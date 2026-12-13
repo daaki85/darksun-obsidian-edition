@@ -113,19 +113,25 @@ if __name__ == "__main__":
 
 
 class SlotTests(unittest.TestCase):
-    def test_default_colours(self):
-        """Shattered Lands' slot (no COLOURS): its frame in SLOT_*'s colours, the weapon in the middle,
-        lit and out of use (a local named SLOT_FACE once made this an UnboundLocalError, so every
-        start crashed, 2026-11-26)."""
+    def test_slot_restores_background(self):
         n = weaponpages.PICK_SLOT
-        weapon = [[5, None], [None, 5]]
-        plain, lit, out = (weaponpages.slot(weapon, state) for state in range(3))
-        self.assertEqual((plain[0][1], plain[n - 1][1], plain[1][1]),
-                         (weaponpages.SLOT_DARK, weaponpages.SLOT_LIGHT, weaponpages.SLOT_FACE))
-        self.assertEqual(lit[0][1], weaponpages.SLOT_LIT)
-        top, left = (n - 2) // 2, (n - 2) // 2
-        self.assertEqual((plain[top][left], out[top][left], out[top][left + 1]),
-                         (5, weaponpages.SLOT_OUT, weaponpages.SLOT_FACE))
+        for game, colours in (("sl", weaponpages.SL_SLOT), ("rav", weaponpages.RAV_SLOT)):
+            panel = weaponpages.panel_art(game)
+            face = weaponpages.panel_art(game, "face")
+            x, y = 74, 75
+            plain, lit, hidden, tinted = weaponpages.slot_frames([[5, None], [None, 5]], x, y, panel, face, colours)
+            self.assertEqual(plain[0][1], colours["dark"])
+            self.assertEqual(lit[0][1], colours["lit"])
+            self.assertEqual(plain[15][15], 5)
+            self.assertIsNone(plain[15][16])
+            self.assertIsNone(lit[15][16])
+            self.assertEqual(lit[15][15], 5)
+            self.assertEqual(tinted, [r[x:x + n] for r in face[y:y + n]])
+            self.assertNotEqual(tinted, hidden)
+            other = weaponpages.slot_frames([[5, None], [None, 5]], 6, 7, panel, face, colours)
+            self.assertEqual([plain, lit], other[:2])
+            self.assertEqual(hidden, [r[x:x + n] for r in panel[y:y + n]])
+
 
 
 class DormantKitTests(unittest.TestCase):

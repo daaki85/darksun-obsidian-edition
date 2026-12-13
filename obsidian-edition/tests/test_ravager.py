@@ -83,7 +83,7 @@ class TableTests(unittest.TestCase):
                             "cr_picks", "psi_grant", "psi_grant_psionicist", "psi_count", "psi_list", "psi_cycle",
                             "psi_click", "pick_top", "level_cap_up", "level_cap_view", "level_clamp", "xp_suffix", "level_ordinal",
                             "thief_hd_roll", "thief_hd_con", "thief_hd_clamp", "save_table", "f10_pin",
-                            "cr_weapons", "pk_win", "pk_title", "pk_fill", "pk_click", "pk_hover", "gear_hands", "lv_weapons",
+                            "cr_weapons", "pk_win", "pk_title", "pk_fill", "pk_click", "pk_icon", "pk_hover", "gear_hands", "lv_weapons",
                             "fig_wide_all", "fig_wide", "fig_keep", "shop_shine",
                             "pp_show", "pp_click", "pp_lit", "pp_arm", "pp_text_hover", "pp_text_info", "pp_info",
                             "pp_hand", "pp_pointer", "shinobi_mage", "psp_use", "psp_can_use", "psp_failed", "psp_hover", "psp_defence", "psionic_defence", "psp_keep",
