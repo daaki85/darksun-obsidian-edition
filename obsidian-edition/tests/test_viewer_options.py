@@ -1,8 +1,9 @@
 """The Options tab's switches (viewer.Viewer._options_changed, restore_defaults) on a real Loader
 window: every switch the Loader reads (launch.CONTENT, game.RULE_SETTINGS, launch.SWITCH_DEFAULTS)
 saved when one changes, and set back by Restore defaults; the picture and the music device; and the Help button, which opens the
-player's guide; and Play Wake of the Ravager, beside Play Shattered Lands. Needs tkinter and a display (else skipped:
-run under xvfb-run for it)."""
+player's guide; and Play Wake of the Ravager, beside Play Shattered Lands. And what the window remembers from one
+opening to the next that is no switch of the game's: the dice log's layout and the Options tab's open sections
+(RememberedTests). Needs tkinter and a display (else skipped: run under xvfb-run for it)."""
 
 import json
 import os
@@ -522,6 +523,139 @@ class OptionsTests(unittest.TestCase):
             self.viewer.take_party_to_wotr()
         self.assertEqual(calls, [])
         self.assertIn("hasn't found Wake of the Ravager", told[-1][1])
+
+
+@unittest.skipIf(viewer is None, "needs tkinter")
+class RememberedTests(unittest.TestCase):
+    """The Loader closed and opened again (both games' window): the dice tab's "Readable layout" box
+    (settings.json's dice_layout) and which of the Options tab's sections are open (options_open) are as they
+    were left."""
+
+    # an attack as the dice log writes it: the roll, what its THAC0 was made of, the damage, the hit points
+    ATTACK = ["Mira attacks Draxan with Bone Long Sword (1d8): d20 = 15, needs 10+ (55%), hits AC -1, target AC 4 -> HIT",
+              "    THAC0 14 = 14",
+              "  Mira hits Draxan for 6: 1d8 = [6]",
+              "  Draxan now 16/22 HP (-6)"]
+
+    def setUp(self):
+        from unittest import mock
+        d = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(d, ignore_errors=True))
+        self.addCleanup(viewer.dosboxx._USABLE.clear)
+        # (as OptionsTests': the settings in a folder of the test's own, no game folder found, no list of music
+        # devices and no DOSBox-X of the Loader's own)
+        for owner, name, value in ((launch, "SETTINGS", os.path.join(d, "settings.json")),
+                                   (launch, "find_game_dir", lambda *given: None),
+                                   (viewer.midiout, "devices", lambda: None),
+                                   (viewer.dosboxx, "BUNDLED_DIR", os.path.join(d, "mod-dosbox-x"))):
+            patcher = mock.patch.object(owner, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.root = None
+        self.addCleanup(self.close)
+
+    def close(self):
+        if self.root is not None:
+            self.root.destroy()
+            self.root = None
+
+    def open(self):
+        """The Loader's window opened, the one before it closed first: it reads settings.json as it stands."""
+        self.close()
+        try:
+            self.root = tk.Tk()
+        except tk.TclError:
+            self.skipTest("needs a display")
+        self.root.withdraw()
+
+        def no_game():
+            raise OSError("no game in a test")
+        v = viewer.Viewer(self.root, Layout.load(LAYOUT), no_game)
+        self.root.update_idletasks()
+        return v
+
+    def saved(self):
+        with open(launch.SETTINGS) as f:
+            return json.load(f)
+
+    def box(self, text):
+        """The window's tick box labelled TEXT."""
+        def widgets(w):
+            yield w
+            for child in w.winfo_children():
+                yield from widgets(child)
+        found = [w for w in widgets(self.root) if w.winfo_class() == "TCheckbutton" and w.cget("text") == text]
+        self.assertEqual(len(found), 1, text)
+        return found[0]
+
+    def shown(self, v):
+        """The Options tab's sections whose parts are on the window (the rest show their headings alone)."""
+        return [key for key, part in v.sections.items() if part.body.winfo_manager()]
+
+    def arrows(self, v):
+        """Each section's heading's arrow, as its button shows it: open or closed."""
+        return {key: part.header.cget("text")[0] for key, part in v.sections.items()}
+
+    def test_the_dice_logs_layout(self):
+        """The dice tab's "Readable layout" box comes ticked: an attack is one row, its outcome first. Unticked,
+        the log shows its own lines again and the choice is saved; the next window opens with the box unticked
+        and shows them so; ticked there, the rows are back, and the window after that has it ticked."""
+        own = "\n".join(self.ATTACK) + "\n"
+        v = self.open()
+        box = self.box("Readable layout")
+        self.assertTrue(box.instate(["selected"]))
+        v._append_dice(self.ATTACK)
+        readable = v.dice_text.get("1.0", "end-1c")
+        self.assertIn("Mira hits Draxan for 6", readable.splitlines()[0])  # (the outcome, then the roll and the HP)
+        self.assertIn("16/22", readable.splitlines()[0])
+        self.assertNotIn("Mira attacks Draxan", readable)
+        box.invoke()
+        self.assertEqual(v.dice_text.get("1.0", "end-1c"), own)
+        self.assertEqual(self.saved()["dice_layout"], "classic")
+        v = self.open()
+        box = self.box("Readable layout")
+        self.assertFalse(box.instate(["selected"]))
+        v._append_dice(self.ATTACK)
+        self.assertEqual(v.dice_text.get("1.0", "end-1c"), own)
+        box.invoke()
+        self.assertEqual(v.dice_text.get("1.0", "end-1c"), readable)
+        self.assertEqual(self.saved()["dice_layout"], "readable")
+        v = self.open()
+        self.assertTrue(self.box("Readable layout").instate(["selected"]))
+        v._append_dice(self.ATTACK)
+        self.assertEqual(v.dice_text.get("1.0", "end-1c"), readable)
+
+    def test_the_options_tabs_open_sections(self):
+        """The Options tab's sections come closed, headings alone. Two opened (their headings pressed) show
+        their parts and are saved; the next window has those two open and the rest closed; one closed there is
+        closed in the window after."""
+        closed, opened = viewer.theme.Section.CLOSED, viewer.theme.Section.OPEN
+        v = self.open()
+        self.assertEqual(self.shown(v), [])
+        self.assertGreater(len(v.sections), 2)
+        self.assertEqual(set(self.arrows(v).values()), {closed})
+        v.sections["rules"].header.invoke()
+        v.sections["speed"].header.invoke()
+        self.assertEqual(self.shown(v), ["rules", "speed"])
+        self.assertEqual(self.saved()["options_open"], ["rules", "speed"])
+        v = self.open()
+        self.assertEqual(self.shown(v), ["rules", "speed"])
+        self.assertEqual(self.arrows(v), {key: opened if key in ("rules", "speed") else closed for key in v.sections})
+        v.sections["rules"].header.invoke()
+        self.assertEqual(self.shown(v), ["speed"])
+        self.assertEqual(self.saved()["options_open"], ["speed"])
+        v = self.open()
+        self.assertEqual(self.shown(v), ["speed"])
+        self.assertEqual(self.arrows(v)["rules"], closed)
+
+    def test_open_sections_saved_by_another_version(self):
+        """A list naming a section this Loader has no more opens the ones it has; anything but a list (a file
+        changed by hand) opens none, and the window still comes up."""
+        launch.save_settings({"options_open": ["picture", "a section since gone"]})
+        self.assertEqual(self.shown(self.open()), ["picture"])
+        launch.save_settings({"options_open": "picture"})
+        self.assertEqual(self.shown(self.open()), [])
+
 
 if __name__ == "__main__":
     unittest.main()
