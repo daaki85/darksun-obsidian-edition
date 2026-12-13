@@ -50,9 +50,54 @@ class SearchTests(unittest.TestCase):
     def test_empty_pattern_finds_nothing(self):
         self.assertEqual(guestmem.GuestMemory.find(None, b"", data=self.DATA), [])
 
+    def test_letter_the_game_lacks_searches_nothing(self):
+        """A letter CP437 has no code for can't be in the game's memory: no search, not one for "?" in its place
+        (each '?' in memory was listed as a hit)."""
+        self.DATA = b"What? Who?\0Lukasz\0"
+        for text in ("\u20ac", "\u0141ukasz"):
+            self.assertEqual(self.search(text), ["kept"], text)
+            self.assertEqual(self.errors, 1)
+
     def test_name_in_any_case(self):
         self.assertEqual(self.search("élan"), [0, 5])
         self.assertEqual(self.search("elan"), [10, 15])
+
+
+class CommandLineTests(unittest.TestCase):
+    """find-text (the command line's name search): the same letters as the Memory tab's, and no negative counts."""
+
+    def run_cli(self, *argv):
+        import contextlib
+        import io
+        from dsloader import __main__ as cli
+        guest = Mock()
+        guest.snapshot.return_value = b"What? Who?\0Lukasz\0Lex\0Lex\0"
+        guest.find.side_effect = lambda pattern, ignore_case=False, data=None: \
+            guestmem.GuestMemory.find(None, pattern, ignore_case, data)
+        out, err = io.StringIO(), io.StringIO()
+        with unittest.mock.patch.object(cli, "connect", return_value=guest), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = cli.main(list(argv))
+            except SystemExit as e:
+                code = e.code
+        return code, out.getvalue(), err.getvalue()
+
+    def test_letter_the_game_lacks(self):
+        code, out, err = self.run_cli("find-text", "\u20ac")
+        self.assertEqual(code, 1)
+        self.assertNotIn("match", out)
+        self.assertIn("\u20ac", err)
+
+    def test_every_hit_up_to_the_limit(self):
+        code, out, _ = self.run_cli("find-text", "Lex", "--context", "0")
+        self.assertEqual((code, out.count("== ")), (0, 2))
+
+    def test_negative_counts_refused(self):
+        for option in ("--limit", "--context"):
+            code, out, _ = self.run_cli("find-text", "Lex", option, "-1")
+            self.assertEqual(code, 2, option)  # (argparse's usage error: -1 dropped the last hit, or showed none)
+            self.assertNotIn("match", out)
 
 
 if __name__ == "__main__":
