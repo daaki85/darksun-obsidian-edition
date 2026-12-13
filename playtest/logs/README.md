@@ -683,3 +683,5 @@ schedules and diffs a log made or used.
 [2026-12-13 · Weapon panel comparison in Shattered Lands](2026-12-13-weapon-art.md)
 
 [2026-12-13 · Weapon panel and first pick in Wake of the Ravager](2026-12-13-ravager-weapon-art.md)
+
+[2026-12-13 · The weapon grid after a pick in Shattered Lands](2026-12-13-sl-weapon-reflow.md)
