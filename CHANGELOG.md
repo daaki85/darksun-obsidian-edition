@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 2.21.4 ([release notes](release-notes/v2.21.4.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-4`): the version is 2.21.4 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
 **Fixed: Codex's review findings on the Loader with Wake of the Ravager attached, and its memory search** (branch
 `claude/codex-issues-756-759`, issues #756, #757, #759): a Shattered Lands party is taken across with the sequel attached
 (its items read by Shattered Lands' own offsets: the roster written is byte for byte the one made without it, all 27
