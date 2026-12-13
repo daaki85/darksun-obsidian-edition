@@ -842,12 +842,12 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   the psionic powers' window. LEVEL 1 turns LEVEL 2 for a 3rd-level preserver's 2nd-level picks.
 - **The weapon window** (after CHOOSE A SPELL and the psionic powers, at DONE; PICK A WEAPON SPECIALTY, OF EXPERTISE for
   a ranger, Battle Mage, Crusader or Mind Warrior, OF CHOICE for a Swashbuckler, its slots WEAPON OF
-  CHOICE under the pointer; at a level up too): icons 33 apart, **four rows
-  of six since Wake of the Ravager's kinds** (logs/2026-11-23-ravager-weapons.md), the window taller
-  and the rows higher: row four is y 134 (the double spear 75,134, the trikal 109,134), so row one
-  about 35 (the long sword about 72,35). The title is under row four. A click closes it and the dice log gives the start weapon ("starts with a plain
-  obsidian cahulaks ... in place of the bone long sword"). A Battle Dancer's has only the long
-  sword (72,46) and the bow in use, a Spellarcher's the bow alone.
+  CHOICE under the pointer, at a level up too). The first tile is centred at (75,32).
+  Count only available choices in weapon order, six per row, 34 pixels apart both ways.
+  After each pick the remaining tiles close up like CHOOSE A SPELL. A Battle Dancer has
+  long sword and bow at (75,32) and (109,32), a Spellarcher just bow at (75,32).
+  The last pick closes the window. The dice log gives the starting weapon.
+  For the [art comparison](logs/2026-12-13-weapon-art.md), a male elf fighter with Air cleric, NO KIT and P-Kinesis had eight choices. Hover (178,33) to show BOW while leaving the crossed swords visible.
 - **Psionic powers at creation** (logs/2026-11-11-psionic-picks.md): before the weapon window PICK A
   PSIONIC POWER opens: icons from (123,62), 17 apart, five to a row (the list closes up after each
   pick: clicking (123,62) again takes the next); the discipline button (117,140); the count beside
