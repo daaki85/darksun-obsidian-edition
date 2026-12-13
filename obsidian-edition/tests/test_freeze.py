@@ -538,6 +538,66 @@ class BundleTests(unittest.TestCase):
                 self.assertEqual(said, "(not found)")
                 self.assertNotIn("logs/dsun.log", files)
 
+    def test_a_log_with_no_line_to_show_is_not_called_missing(self):
+        """Dark Sun Recompiled's dsun.log of this run with no line the text shows (empty, or its end all
+        the [port], [sb] and [resume] lines the text leaves out, as a full log's can be at a freeze): the
+        text said "(not found)" while the zip carried the log. It says why nothing is shown and where the
+        log is; one that is there but can't be read is said so, and is not in the zip. Either game."""
+        import time
+        from dsloader import launch, ravager
+        noise = b"[port] 3C8\n[sb] dsp 14\n(more lines like the last 3)\n[resume] 1\n"
+        nothing = ("(nothing to show: it is empty, or its end holds only lines left out here ([resume], [port], "
+                   "[sb] and their repeats); the zip has it as logs/dsun.log)")
+        for sequel in (False, True):
+            mem, hdr = memory([(0x2000, 0x10)] * 8)
+            mem[hdr:hdr + 8] = freeze.SEQUEL_SIG if sequel else freeze.HDR_SIG
+            recompiled(mem)
+            with tempfile.TemporaryDirectory() as root:
+                program = os.path.join(root, "recompiled", launch.RECOMPILED_EXE)
+                os.makedirs(os.path.dirname(program))
+                log = os.path.join(os.path.dirname(program), launch.RECOMPILED_LOG)
+                started = int(time.time()) - 600
+
+                def report():
+                    """The report of a game this Loader started: its text's words on dsun.log, the rest of
+                    the text and the zip's files."""
+                    with mock.patch.multiple(launch, STARTED=program, STARTED_DIR=None, HERE=root,
+                                             SETTINGS=os.path.join(root, "settings.json"),
+                                             CRASH_DIR=os.path.join(root, "crash-logs"),
+                                             DBX_LOG=os.path.join(root, "dosbox-x.log"),
+                                             GAME_LOCK=os.path.join(root, "game.lock")), \
+                            mock.patch.object(ravager, "find_dir", lambda chosen, given=None: None), \
+                            mock.patch.object(freeze, "WATCH_SECONDS", 0):
+                        path = freeze.loader_report(lambda a, n: bytes(mem[a:a + n]), None, "", "", started)
+                    with zipfile.ZipFile(path) as z:
+                        text = z.read("freeze-report.txt").decode()
+                        files = {name: z.read(name) for name in z.namelist()}
+                    at = text.index("Dark Sun Recompiled's log (dsun.log), its last lines:\n")
+                    listed = text.index("Also in this zip")
+                    return text[at:listed].split("\n", 1)[1].rstrip("\n"), text[:at] + text[listed:], files
+                for data in (noise, b""):
+                    with open(log, "wb") as f:
+                        f.write(data)
+                    said, rest, files = report()
+                    self.assertEqual(said, nothing, (sequel, data))
+                    self.assertEqual(files["logs/dsun.log"], data)
+                    self.assertIn("\n  logs/dsun.log\n", rest)
+                # (an older run's, all such lines: its age said, as for any older log)
+                with open(log, "wb") as f:
+                    f.write(noise)
+                os.utime(log, (started - 3600, started - 3600))
+                said, rest, files = report()
+                self.assertTrue(said.startswith("(last written ") and said.endswith("an older run's, not shown)"), said)
+                self.assertEqual(files["logs/dsun.log"], noise)
+                # (there, but not a file that opens: a folder of that name, on any system)
+                os.remove(log)
+                os.mkdir(log)
+                written = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(os.path.getmtime(log)))
+                said, rest, files = report()
+                self.assertEqual(said, f"(there, last written {written}, but it could not be read: not in the zip either)")
+                self.assertNotIn("logs/dsun.log", files)
+                self.assertNotIn("logs/dsun.log", rest)
+
 
 if __name__ == "__main__":
     unittest.main()

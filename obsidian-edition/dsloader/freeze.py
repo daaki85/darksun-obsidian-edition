@@ -472,19 +472,27 @@ def _program(settings: dict, recompiled: bool) -> Optional[str]:
 def _program_log(program: Optional[str], since: float) -> Optional[str]:
     """What the report's text says of PROGRAM's dsun.log (None: no program known): its last lines if
     it was written since SINCE (launch.recompiled_log_tail: an older run's log is not shown as this
-    run's); of an older one, which the zip carries as it is (loader_bundle), when it was written;
-    None if there is none."""
+    run's). With no line to show, why, so the text and the zip (loader_bundle, which carries any log
+    that can be read) agree: one that can't be read; an older one, when it was written; this run's,
+    that it is empty or its end is all the lines the tail leaves out. None if there is no log."""
     from . import launch
     if not program:
         return None
     tail = launch.recompiled_log_tail(program, since)
-    if tail is None and launch.recompiled_log_tail(program, 0) is not None:  # (its age alone keeps it out)
-        try:
-            written = os.path.getmtime(os.path.join(os.path.dirname(os.path.abspath(program)), launch.RECOMPILED_LOG))
-        except OSError:
-            return None
+    if tail is not None:
+        return tail
+    path = os.path.join(os.path.dirname(os.path.abspath(program)), launch.RECOMPILED_LOG)
+    try:
+        written = os.path.getmtime(path)
+    except OSError:
+        return None
+    if _read(path, 1) is None:
+        return f"(there, last written {_stamp(written)}, but it could not be read: not in the zip either)"
+    if written < since - 1:
         return f"(last written {_stamp(written)}: taken for an older run's, not shown)"
-    return tail
+    left_out = ", ".join(word for word in launch.RECOMPILED_LOG_NOISE if word.startswith("["))
+    return (f"(nothing to show: it is empty, or its end holds only lines left out here ({left_out} and their "
+            f"repeats); the zip has it as logs/{launch.RECOMPILED_LOG})")
 
 
 def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
