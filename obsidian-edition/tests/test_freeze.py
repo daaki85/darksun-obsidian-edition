@@ -305,6 +305,29 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(freeze.private("['/home/pat', '/home/pat/x'] and \"C:/Users/pat\" too"),
                          "['/home/<you>', '/home/<you>/x'] and \"C:/Users/<you>\" too")
 
+    def test_private_name_with_an_apostrophe_in_a_path_in_apostrophes(self):
+        """A path written in apostrophes that goes on after the name ('C:/Users/D' Angelo/Games/save', as
+        a log can have it; Codex's second review of #790): the apostrophe before the space was taken for
+        the path's end and the rest of the name stayed. It is the name's when a folder follows it and the
+        path closes later in the line."""
+        for name in ("D' Angelo", "O' Neil Jr.", "Jo'", "'t Hooft", "O'Brien", "Pat"):
+            for path in (f"C:/Users/{name}/Games/save", f"C:\\Users\\{name}\\Games\\save", f"c:\\users\\{name}/x",
+                         f"/home/{name}/dsun/a.sav", f"/Users/{name}/x"):
+                gone = path.replace(name, "<you>")
+                self.assertEqual(freeze.private(f"opened '{path}'"), f"opened '{gone}'", (name, path))
+                self.assertEqual(freeze.private(f"opened '{path}' and 'D:/Games/x' too\nnext line's own"),
+                                 f"opened '{gone}' and 'D:/Games/x' too\nnext line's own", (name, path))
+        # (controls: a path that ends at the name still ends there, whatever the line goes on to say)
+        for line, want in (
+                ("can't copy 'C:\\Users\\Pat' to D:\\backup\\x: it isn't there",
+                 "can't copy 'C:\\Users\\<you>' to D:\\backup\\x: it isn't there"),
+                ("'/home/pat' and /mnt/x aren't the same", "'/home/<you>' and /mnt/x aren't the same"),
+                ("rename 'C:\\Users\\Pat' -> 'D:\\x'", "rename 'C:\\Users\\<you>' -> 'D:\\x'"),
+                ("'C:/Users/Pat' is not 'C:/Users/Pat/x'", "'C:/Users/<you>' is not 'C:/Users/<you>/x'"),
+                ("'/Users/kim' has no dsun/saves folder", "'/Users/<you>' has no dsun/saves folder"),
+                ("'C:\\Users\\Pat'\n'D:\\Games\\x'", "'C:\\Users\\<you>'\n'D:\\Games\\x'")):
+            self.assertEqual(freeze.private(line), want)
+
     def game(self, root):
         """A game folder with GOG's cloud_saves: seven saves an hour apart (SAVQ02 the newest), the
         running files in cloud_saves, a stale DARKRUN in the folder beneath it."""

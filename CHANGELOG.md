@@ -69,10 +69,11 @@ code after each roll differs from Shattered Lands' by one jump's length).
 on, a pick the game sizes by a local of its routine read "rand() = raw" (one site in Shattered Lands, two in the
 sequel; "0-5 = 3" now). A freeze report's `settings.json`
 kept part of a player's name that has a letter outside ASCII ("Jörg Müller" left as `<you>örg Müller`) or an
-apostrophe (`O'Brien` left as `<you>'Brien`, `D' Angelo` as `<you>' Angelo`), a log written to while it was read
+apostrophe (`O'Brien` left as `<you>'Brien`, `D' Angelo` as `<you>' Angelo`; in a log's path written in
+apostrophes too, `'C:/Users/D' Angelo/Games/save'`), a log written to while it was read
 lost its first line, a log cut to its end lost a whole line when the cut fell just after a line's end, and a save
-that could not be read was left out without a word (the report's list names it). The second name and the cut
-are from Codex's review of the pull request. The crash, freeze and item reports' list of switches left out Day
+that could not be read was left out without a word (the report's list names it). The second name, the path in
+apostrophes and the cut are from Codex's reviews of the pull request. The crash, freeze and item reports' list of switches left out Day
 and night. A read of DOSBox-X's memory file below address 0 gave bytes from the file's end (Windows). The sequel's
 small talk faces were patched in though the `RESOURCE.GFF` copy could not take their window (a file not the GOG
 release's).

@@ -268,8 +268,16 @@ LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the 
 # closes a string of settings.json) or the line's end. An apostrophe is one of its letters, whatever
 # follows it (O'Brien, D' Angelo: left as <you>'Brien and <you>' Angelo), but for a path that itself
 # opens with an apostrophe ('C:\Users\Pat' is not a folder): there the next one closes the path, unless it
-# has a letter on each side.
+# has a letter on each side (_INNER) or the path goes on after it (_GOES_ON: 'C:/Users/D' Angelo/Games/x',
+# a folder straight after the name's rest, and the apostrophe that closes the path later in the line;
+# a drive's colon, a blank before the slash or another apostrophe first, and the path ended at the name).
+# What no rule can tell apart is left as the path's end: 'C:/Users/D' Angelo' loses "D" alone.
 _INNER = r"(?<=\w)'(?=\w|\\u[0-9a-f]{4})"
+
+
+def _goes_on(sep: str) -> str:
+    rest = r"[^" + sep + r"\r\n\"':]"
+    return r"'(?=(?:" + rest + r"*" + rest[:-1] + r"\s])?[" + sep + r"][^\r\n\"']*')"
 
 
 def _home(letter: str, posix: str) -> str:
@@ -280,7 +288,8 @@ def _home(letter: str, posix: str) -> str:
             r"|(/(?:home|Users)/)" + posix + r"+")
 
 
-_HOME = re.compile(r"(?i)(?<=')(?:" + _home(r"(?:[^\\/\r\n\"']|" + _INNER + r")", r"(?:[^/\r\n\"']|" + _INNER + r")")
+_HOME = re.compile(r"(?i)(?<=')(?:" + _home(r"(?:[^\\/\r\n\"']|" + _INNER + r"|" + _goes_on(r"\\/") + r")",
+                                             r"(?:[^/\r\n\"']|" + _INNER + r"|" + _goes_on(r"/") + r")")
                    + r")|(?<!')(?:" + _home(r"[^\\/\r\n\"]", r"[^/\r\n\"]") + r")")
 
 
