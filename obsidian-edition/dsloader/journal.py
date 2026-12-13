@@ -23,7 +23,7 @@ import re
 import struct
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from . import game
+from . import game, quests
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(HERE, "Journal")
@@ -40,20 +40,19 @@ _NOTICES = re.compile(r"^(saving game|game saved|loading game|can't save during 
 # the regions with a name (the rest: "Area 1Fh"); playtest/PLAYTESTING.md's route
 SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena"}
 REGIONS = SL_REGIONS  # (the game the Loader has the layout of: ravlog swaps in the sequel's)
-GAME = "sl"  # the game new entries are written in (quests.SL; ravlog swaps in quests.WOTR)
 STEADY = 2  # looks in a row that must read the same id before it is believed (a game being loaded)
 UNSYNCED_MOST = 500  # entries kept in memory while the game's numbers can't be read
 
 
 def region_name(region: Optional[int], game: Optional[str] = None) -> str:
-    """REGION's name in GAME ("sl" or "wotr"; None: an entry an older Loader wrote, which didn't say,
+    """REGION's name in GAME (quests.SL or quests.WOTR; None: an entry an older Loader wrote, which didn't say,
     named from the table of the game the Loader has the layout of now). An entry keeps its own game's
     names when the Journal is read with the other game's layout, or with none (#742)."""
     if region is None:
         return ""
-    if game == "sl":
+    if game == quests.SL:
         table = SL_REGIONS
-    elif game == "wotr":
+    elif game == quests.WOTR:
         from . import ravlog  # (here: ravlog imports this module)
         table = ravlog.REGIONS
     else:
@@ -120,7 +119,7 @@ class Entry:
             return cls(ident, parent, d["kind"], whole(d.get("clock")), whole(d.get("region")),
                        whole(d.get("portrait")), str(d.get("speaker", "")), str(d.get("text", "")),
                        [str(r) for r in d.get("replies", []) if isinstance(r, str)], str(d.get("title", "")),
-                       d.get("game") if d.get("game") in ("sl", "wotr") else None)
+                       d.get("game") if d.get("game") in (quests.SL, quests.WOTR) else None)
         except (ValueError, KeyError, TypeError):
             return None
 
@@ -226,7 +225,7 @@ class Journal:
             portrait: Optional[int] = None, speaker: str = "", replies: Sequence[str] = (), title: str = "") -> Entry:
         """An entry added after the chain's newest. Before the game's id is known (sync) it waits,
         and joins the chain then."""
-        entry = Entry(0, 0, kind, clock, region, portrait, speaker, text, replies, title, GAME)
+        entry = Entry(0, 0, kind, clock, region, portrait, speaker, text, replies, title, quests.GAME)
         if self.written is None or self.head is None:
             self._unsynced.append(entry)
             del self._unsynced[:-UNSYNCED_MOST]

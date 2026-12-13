@@ -606,13 +606,11 @@ def apply_layout() -> int:
             setattr(module, name, value)
     _SAVED.append((journal, "REGIONS", journal.REGIONS))  # (the Journal tab's headings: the sequel's regions)
     journal.REGIONS = REGIONS
-    _SAVED.append((journal, "GAME", journal.GAME))  # (new entries say they are the sequel's: their areas' names, #742)
-    journal.GAME = "wotr"
     from . import quests, ravquests  # (the Journal tab's quests: the sequel's table and its saves' chunks)
     for name in ("QUESTS", "BY_KEY", "SAVE_FLAGS", "SAVE_NUMBERS"):
         _SAVED.append((quests, name, getattr(quests, name)))
         setattr(quests, name, getattr(ravquests, name))
-    _SAVED.append((quests, "GAME", quests.GAME))  # (the readings kept for later say they are the sequel's)
+    _SAVED.append((quests, "GAME", quests.GAME))  # (the readings kept for later and the Journal's new entries say they are the sequel's: #742)
     quests.GAME = quests.WOTR
     for name, value in (("TSR_LEARN_READ", SH_LEARN_READ), ("TSR_LEARN_SPELL_HI", SH_LEARN_SPELL_HI),
                         ("TSR_EF_WIDE", SH_EF_WIDE)):
