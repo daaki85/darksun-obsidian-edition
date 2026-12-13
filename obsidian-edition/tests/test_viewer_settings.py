@@ -144,7 +144,10 @@ class ViewerSettingsTests(unittest.TestCase):
             proc = ProcessMemory(child.pid)
         except ProcessError as e:
             self.skipTest(f"can't open another process's memory here: {e}")
-        region = next(proc.regions())
+        # (its biggest region, the stack: the first one is 8 KB while the child still starts and 4 KB once it
+        # has, less than the party table's pointers' place, so a slow test read nothing at all from the
+        # process and saw an empty read, not its end: this test failed about one run in three on a busy machine)
+        region = max(proc.regions(), key=lambda r: r.size)
         proc.close()
         v = self.window(connect=lambda: GuestMemory(ProcessMemory(child.pid), region.start, region.size))
         v.reconnect()
