@@ -303,6 +303,9 @@ RAV_CHECK_MODS = (ravager.DGROUP, 0x1943)
 # Dispel Magic's d100 for each effect (dicelog.DISPEL_ROLL_RETURN, the code after its dice call): the sequel's
 # routine is SL's, the level at [BP+14h] and the effect in [BP-2], with one more instruction under its "jl"
 RAV_DISPEL_ROLL_RETURN = bytes.fromhex("83c4045a3bd07c138a46")
+# ... and Abjure's d20 (dicelog.ABJURE_ROLL_RETURN): SL's routine too (11 less the level at [BP+14h] plus the
+# target's on its sheet, kind 14 sent away), its jump past the sending away another length
+RAV_ABJURE_ROLL_RETURN = bytes.fromhex("83c4045a3bd07e03e941")
 
 # Choosing an enemy with Tab, the ring and the chance to hit under the pointer (targeting.py, rings.py,
 # hover.py): the sequel's map things (DS:67BBh, 25h bytes; the feet +0Ah, +0Ch; its finder, 29DBDh, reads
@@ -586,6 +589,8 @@ def apply_layout() -> int:
     dicelog.CHECK_MODS = RAV_CHECK_MODS
     _SAVED.append((dicelog, "DISPEL_ROLL_RETURN", dicelog.DISPEL_ROLL_RETURN))  # (Dispel Magic's chance line)
     dicelog.DISPEL_ROLL_RETURN = RAV_DISPEL_ROLL_RETURN
+    _SAVED.append((dicelog, "ABJURE_ROLL_RETURN", dicelog.ABJURE_ROLL_RETURN))  # (Abjure's line)
+    dicelog.ABJURE_ROLL_RETURN = RAV_ABJURE_ROLL_RETURN
     for module, names in RAV_TARGETING.items():  # (Tab, the ring, the chance under the pointer)
         for name, value in names.items():
             _SAVED.append((module, name, getattr(module, name)))

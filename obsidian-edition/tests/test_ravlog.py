@@ -331,6 +331,15 @@ class SpellRollTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less "
                                            "(50 + 5 x 7) -> dispelled"])
 
+    def test_abjure(self):
+        """Abjure at level 5 on a summoned creature (kind 14) of level 6, both on its sheet at the sequel's
+        offsets: a d20 of 11 - 5 + 6 or more sends it away, as SL's line."""
+        g, log = self.make()
+        g.mem[self.SHEETS + game.SHEET_LEVELS], g.mem[self.SHEETS + game.SHEET_RACE] = 6, dicelog.ABJURE_KIND
+        e = self.roll(14, 20, 5, bytes.fromhex("83c4045a3bd07e03e941"))
+        self.assertEqual(log.describe(e), ["    Abjure on Slig: d20 = 14, needs 12 or more (11 - caster level 5 "
+                                           "+ its level 6) -> sent away"])
+
 
 class AgingTests(unittest.TestCase):
     """Ages in the sequel (RULE_AGING: RavDiceLog._aging_pass), on a party in fake memory: the age alone
