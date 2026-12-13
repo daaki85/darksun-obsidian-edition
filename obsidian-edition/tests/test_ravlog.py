@@ -1475,6 +1475,25 @@ class ChangeLineTests(unittest.TestCase):
         log._party_check(200.0)
         self.assertIsNone(log.round_status())
 
+    def test_a_spells_hp_lines_end_with_a_game_loaded(self):
+        """... and a spell rolled shortly before the load is not the doing of hit points changed after it
+        has settled (the hit points' lines are Shattered Lands': DiceLog.hp_changes)."""
+        g, log = self.make()
+        clock = [600]
+        log.game.game_time = lambda: clock[0]
+        log.game.combatants = lambda: {0: 0, 1: 1}
+        log.game.spell_name = lambda spell: "Fireball"
+        log.hp_changes(100.0)  # (the first look)
+        log._party_check(100.0)
+        log._spell_cast(27, 101.0)
+        clock[0] = 300
+        log.hp_changes(102.0)
+        self.assertTrue(log._party_check(102.0))
+        after = 102.0 + dicelog.LOAD_SETTLE
+        self.assertFalse(log._party_check(after))
+        struct.pack_into("<h", g.mem, self.CREATURES, 55)
+        self.assertEqual(log.hp_changes(after), ["  Gerakis now 55 HP (+5)"])
+
     def test_effects_start_and_end_with_the_sequels_names_and_rules(self):
         g, log = self.make()
         names = {9: "Blessed", 13: "Blur", 42: "Hasted", 120: "Own Effect"}

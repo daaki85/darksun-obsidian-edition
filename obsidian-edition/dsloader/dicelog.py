@@ -3027,6 +3027,7 @@ class DiceLog:
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
             self.round_order = []  # (nor is the round in view its own: round_status, till one is rolled)
+            self._spell_until = 0.0  # (nor a spell rolled before it the doing of hit points changed after)
         if now - self._party_changed_at < LOAD_SETTLE:
             if self.tracker:
                 self.tracker.reset()

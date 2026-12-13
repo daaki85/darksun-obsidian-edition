@@ -2908,6 +2908,29 @@ class NewLinesTests(unittest.TestCase):
         log._party_check(now=300.0)
         self.assertIsNone(log.round_status())
 
+    def test_a_spells_hp_lines_end_with_a_game_loaded(self):
+        """A spell rolled shortly before an earlier save is loaded (_party_check: the clock gone back) is
+        not the loaded game's: once the load has settled, hit points changed with no roll of their own
+        (a power's healing, a script's wound) are not put down to it ("regains 5 HP from Fireball")."""
+        log = make_game()
+        clock = [600]
+        log.game.game_time = lambda: clock[0]
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)  # the first look
+        log._party_check(now=0.5)  # (the party and its clock seen)
+        log._spell_cast(FIREBALL, 1.0)
+        clock[0] = 300  # (a save from before the spell)
+        log.hp_changes(2.0)
+        self.assertTrue(log._party_check(now=2.0))  # (the load: what is there is not news)
+        after = 2.0 + dicelog.LOAD_SETTLE
+        self.assertFalse(log._party_check(now=after))
+        struct.pack_into("<h", m, stalker, 35)
+        self.assertEqual(log.hp_changes(after), ["  Mountain Stalker now 35 HP (+5)"])
+        struct.pack_into("<h", m, stalker, 28)
+        self.assertEqual(log.hp_changes(after + 1.0), ["  Mountain Stalker now 28 HP (-7)"])
+
     def test_speakers_learned_from_conversations(self):
         log = make_game()
         struct.pack_into("<H", log.guest.mem, HDR + dicelog.TSR_SLOTS_OFF, 0x1800)  # spell slots out of the way
