@@ -281,13 +281,14 @@ def _stamp(when: float) -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(when))
 
 
-def _read(path: str, limit: Optional[int] = None) -> Optional[bytes]:
+def _read(path: str, limit: Optional[int] = None) -> Optional[Tuple[bytes, bool]]:
+    """PATH's bytes (its last LIMIT), and whether that left its start out (asked of the read itself, not
+    of the file's size after it: a log is written on meanwhile); None if it can't be read."""
     try:
         with open(path, "rb") as f:
-            if limit is not None:
-                f.seek(0, os.SEEK_END)
-                f.seek(max(0, f.tell() - limit))
-            return f.read()
+            start = 0 if limit is None else max(0, f.seek(0, os.SEEK_END) - limit)
+            f.seek(start)
+            return f.read(), start > 0
     except OSError:
         return None
 
@@ -320,9 +321,10 @@ def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Itera
         newest = sorted(found.values(), key=when, reverse=True)[:SAVES_KEPT]
         wanted = [namedsaves.visible_save(game_dir, name, wotr, overlay) for name in GAME_FILES]
         for path in [p for p in wanted if p] + newest:
-            data = _read(path)
-            if data is None:
+            got = _read(path)
+            if got is None:
                 continue
+            data = got[0]
             name = os.path.basename(path).upper()
             files.append((f"saves/{name}", data))
             typed = namedsaves.save_name(data, wotr) if SAVE_FILE.match(name) else None
@@ -333,14 +335,11 @@ def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Itera
     else:
         lines.append("  (The game's folder isn't known, so no saves are in it.)")
     for path in logs:
-        data = _read(path, LOG_BYTES)
-        if data is None:
+        got = _read(path, LOG_BYTES)
+        if got is None:
             continue
+        data, cut = got
         name = os.path.basename(path)
-        try:
-            cut = os.path.getsize(path) > len(data)
-        except OSError:
-            cut = False
         if cut:  # (from its first whole line)
             data = data[data.find(b"\n") + 1:]
         files.append((f"logs/{name}", private(data.decode("utf-8", errors="replace")).encode("utf-8")))

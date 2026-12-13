@@ -308,6 +308,24 @@ class BundleTests(unittest.TestCase):
             files, _ = freeze.bundle_files(root, False, False)  # (no overlay: the folder's own)
             self.assertEqual(dict(files)["saves/DARKRUN.GFF"], b"old")
 
+    def test_a_log_written_to_meanwhile_is_whole(self):
+        """The game's program writes its log on while the report is made: one shorter than LOG_BYTES is
+        there from its first line (the program's version), and not called its end."""
+        with tempfile.TemporaryDirectory() as root:
+            log = os.path.join(root, "dsun.log")
+            with open(log, "wb") as f:
+                f.write(b"Dark Sun Recompiled 0.2.3\nframe 1\n")
+            size = os.path.getsize
+
+            def grown(path):  # (the program's next line, written once the Loader has read the file)
+                with open(path, "ab") as f:
+                    f.write(b"frame 2\n")
+                return size(path)
+            with mock.patch("os.path.getsize", grown):
+                files, lines = freeze.bundle_files(None, False, True, [log])
+            self.assertEqual(dict(files)["logs/dsun.log"], b"Dark Sun Recompiled 0.2.3\nframe 1\n")
+            self.assertEqual(lines[-1], "  logs/dsun.log")
+
     def test_no_folder(self):
         files, lines = freeze.bundle_files(None, False, True)
         self.assertEqual((files, lines), ([], ["  (The game's folder isn't known, so no saves are in it.)"]))
