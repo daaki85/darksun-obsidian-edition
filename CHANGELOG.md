@@ -66,6 +66,14 @@ Obsidian Edition 2.21.4 ([release notes](release-notes/v2.21.4.md)).
 **Docs: the release made level** (branch `claude/release-2-21-4`): the version is 2.21.4 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.
 
+**Dev: the creation screen's paintings by script, both games** (branch `claude/fable-hair-repaint`, #760):
+`playtest/paintshots.py` shoots the creation screen's big painting for a list of figures and class builds in either
+game, reads the sheet's race and classes back after each, and its `diff` counts the painting's differing pixels
+between two pictures. Made for a hair-only repaint of five figures' paintings, tried in both games and not taken: the
+hair stays as it is and no art changed ([log](playtest/logs/2026-12-13-hair-repaint-options.md)). Noted on the way: the
+sequel makes a painting's colours the nearest steady ones by plain RGB distance and a map figure's in Lab, so one
+Shattered Lands colour can differ between the two (DEVELOPMENT-GRAPHICS, the playtest guide).
+
 **Fixed: Codex's review findings on the Loader with Wake of the Ravager attached, and its memory search** (branch
 `claude/codex-issues-756-759`, issues #756, #757, #759): a Shattered Lands party is taken across with the sequel attached
 (its items read by Shattered Lands' own offsets: the roster written is byte for byte the one made without it, all 27

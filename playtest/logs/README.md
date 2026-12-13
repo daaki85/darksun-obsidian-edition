@@ -535,6 +535,7 @@ schedules and diffs a log made or used.
 | [2026-12-12](2026-12-12-hoods-and-caps.md) | The revised Thief hoods (#747) and the women Fighters' shoulder caps (#737) dressed live and fought in both games |
 | [2026-12-12](2026-12-12-ravager-ceramics.md) | The party's ceramic pieces carried into Wake of the Ravager: 1,810 in Shattered Lands, 1,810 in the sequel (its 5,000 left out) |
 | [2026-12-12](2026-12-12-journal-new-game.md) | The Journal, the quests and the arena count in a new game, both games: the save table's copies were empty till a save |
+| [2026-12-13](2026-12-13-hair-repaint-options.md) | A hair-only repaint of five figures' paintings (not taken: the hair stays as it is), three colour options each and today's art, on both games' creation screens: only the head's box differs, and the sequel turns the golds redder in a painting than on the map figure (`paintshots.py`) |
 
 ## files/
 

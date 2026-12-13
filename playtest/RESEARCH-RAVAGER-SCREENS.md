@@ -501,6 +501,14 @@ and [pictures for the docs](PLAYTESTING.md#pictures-for-the-docs), 2026-12-07.)
   the classes picked, as in Shattered Lands (DSCLOG2's
   CR_FIGURE, CR_DRAW from KP_CLASS and CR_HP), its no-class picture Shattered Lands' own (inventoryart.rav_chunks'
   class-less keys, 2026-11-29).
+- **A painting's colours and the map figure's are not converted alike** (logs/2026-12-13-hair-repaint-options.md): the sequel's
+  paintings take, for each Shattered Lands colour, the nearest steady one by plain RGB distance (`ravitems.picture`, from
+  `inventoryart.rav_chunks`), its map figures the nearest in Lab (`ravdress.Colours`): the two rules give another colour
+  for 72 of the 156 steady entries. Among hair's: the gold 181 is red-orange in a painting (the sequel's 178) and tan on
+  the map figure (205); 182 is 177 against 176; the yellows 65 and 66 are tan and the parchment's own colour in a
+  painting (205, 193), olive and pure yellow on the map (112, 100); 184 is tan (204) against yellow (100). Hair or cloth
+  meant to match in both games must be judged in the sequel's own screen (`paintshots.py rav`), not from Shattered Lands'
+  colours.
 - **The thri-kreen's no-class painting in the sequel** (logs/2026-11-29-thri-kreen-portrait.md): at a native 320 × 200 window the sequel places the 79 × 95 painting at (11, 13).
 - **The creation screen's figure in the sequel** (logs/2026-11-27-creation-figure-outfits.md): it wears the class's outfit
   from the screen's first draw too (CR_HP draws it again once a new character's class is set,
