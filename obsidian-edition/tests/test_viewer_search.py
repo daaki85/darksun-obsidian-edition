@@ -1,0 +1,46 @@
+"""The Memory tab's search (Viewer.search_name): a name in any case, in the game's letters too; bytes given
+after hex: those bytes only (Codex's #759)."""
+
+import os
+import sys
+import unittest
+from unittest.mock import Mock
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from dsloader import guestmem  # noqa: E402
+
+try:
+    import tkinter  # noqa: F401  (the only thing allowed to be missing: the viewer's own imports must not hide)
+except ImportError:  # no tkinter in this Python
+    viewer = None
+else:
+    from dsloader import viewer
+
+
+@unittest.skipIf(viewer is None, "needs tkinter")
+class SearchTests(unittest.TestCase):
+    DATA = "Élan\0élan\0ELAN\0elan\0".encode("cp437")  # (at 0, 5, 10 and 15)
+
+    def search(self, text):
+        view = viewer.Viewer.__new__(viewer.Viewer)
+        view.search_text = Mock()
+        view.search_text.get.return_value = text
+        view.guest = Mock()
+        view.guest.snapshot.return_value = self.DATA
+        view.guest.find.side_effect = lambda pattern, ignore_case=False, data=None: \
+            guestmem.GuestMemory.find(None, pattern, ignore_case, data)
+        view.hit_list = Mock()
+        view.search_name()
+        return view.hits
+
+    def test_hex_finds_those_bytes_only(self):
+        self.assertEqual(self.search("hex:45 4C"), [10])  # (E L: not e l at 15)
+
+    def test_name_in_any_case(self):
+        self.assertEqual(self.search("élan"), [0, 5])
+        self.assertEqual(self.search("elan"), [10, 15])
+
+
+if __name__ == "__main__":
+    unittest.main()

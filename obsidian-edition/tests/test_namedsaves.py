@@ -96,6 +96,22 @@ class NamedSavesTests(unittest.TestCase):
             self.assertEqual(f.read(), save("Before Dinos"))
         self.assertEqual(namedsaves.sync(self.game, self.named), [])  # (nothing new)
 
+    def test_sync_with_the_sequel_attached(self):
+        """Shattered Lands' saves copied the same while the Loader has Wake of the Ravager's layout (its sizes
+        and offsets in game.py's names): checked by Shattered Lands' own (Codex's #757)."""
+        from dsloader import ravlog
+        data = save("Pens")  # (made in Shattered Lands' layout)
+        self.put(self.game, "SAVE01.SAV", data, 1000)
+        ravlog.apply_layout()
+        try:
+            self.assertEqual(namedsaves.save_name(data), "Pens")
+            made = namedsaves.sync(self.game, self.named)
+        finally:
+            ravlog.restore_layout()
+        self.assertEqual(made, ["Page 1 slot 01 - Pens.SAV"])
+        with open(os.path.join(self.named, "Page 1 slot 01 - Pens.SAV"), "rb") as f:
+            self.assertEqual(f.read(), data)
+
     def test_slot_saved_over(self):
         """A slot saved over: its copy under the old name goes, the new one comes."""
         self.put(self.game, "SAVE01.SAV", save("Pens"), 1000)

@@ -208,7 +208,7 @@ def item_spell(rec: bytes, spells: Mapping[int, int]) -> int:
         return WOTR_SCORE_POWER + rec[SL_ITEM_SPELL] - SL_SCORE_POWERS[0]
     spell = rec[SL_ITEM_SPELL] - 1
     if spell < 0:
-        name, = struct.unpack_from("<H", rec, game.ITEM_NAME)
+        name, = struct.unpack_from("<H", rec, SL_ITEM_NAME)  # (SL's own offset: the sequel's layout rebinds game.ITEM_NAME, #756)
         spell = next((a.spell for a in ARROWS if a.name == name), -1)
     return spells[spell] + 1 if spell in spells else 0
 

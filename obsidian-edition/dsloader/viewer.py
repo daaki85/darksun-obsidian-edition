@@ -1443,7 +1443,8 @@ class Viewer:
         except ProcessError as e:
             self._disconnected(e)
             return
-        self.hits = self.guest.find(pattern, ignore_case=True, data=data)
+        exact = text.lower().startswith("hex:")  # (bytes given: those bytes only, not their other case, #759)
+        self.hits = self.guest.find(pattern, ignore_case=not exact, data=data)
         self.hit_list.delete(0, "end")
         for addr in self.hits[:MAX_HITS]:
             self.hit_list.insert("end", f"{addr:#010x}  {_printable(data[addr:addr + 40])}")

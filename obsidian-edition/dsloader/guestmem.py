@@ -88,10 +88,29 @@ class GuestMemory:
         return values.decode(self.read(addr, values.type_size(vtype, length)), 0, vtype, length)
 
     def find(self, pattern: bytes, ignore_case: bool = False, data: Optional[bytes] = None) -> List[int]:
-        """Every guest address where `pattern` occurs."""
+        """Every guest address where `pattern` occurs; IGNORE_CASE: any case in the game's own letters
+        (CP437's: É and é too, not only ASCII's, #759), each byte for one so an address stays the bytes'."""
         data = self.snapshot() if data is None else data
-        flags = re.IGNORECASE if ignore_case else 0
-        return [m.start() for m in re.finditer(re.escape(pattern), data, flags)]
+        if ignore_case:
+            pattern, data = pattern.translate(CP437_FOLD), data.translate(CP437_FOLD)
+        return [m.start() for m in re.finditer(re.escape(pattern), data)]
+
+
+def _cp437_fold() -> bytes:
+    """A byte translation table: each CP437 letter to its small letter where CP437 has one, a byte for a byte."""
+    table = bytearray(range(256))
+    for byte in range(256):
+        small = bytes([byte]).decode("cp437").lower()
+        try:
+            folded = small.encode("cp437")
+        except UnicodeEncodeError:
+            continue
+        if len(folded) == 1:
+            table[byte] = folded[0]
+    return bytes(table)
+
+
+CP437_FOLD = _cp437_fold()
 
 
 def _caller() -> str:

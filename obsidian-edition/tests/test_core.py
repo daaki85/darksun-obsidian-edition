@@ -84,6 +84,19 @@ class LocateTests(unittest.TestCase):
         self.assertEqual(guest.find(b"sadira", ignore_case=True), [0x20000, 0x30000])
         self.assertEqual(guest.find(b"Sadira"), [0x30000])
 
+    def test_find_ignoring_case_in_the_games_letters(self):
+        """Any case in CP437's own letters too (\u00c9lan and \u00e9lan), each byte for one so the address
+        is the bytes' (Codex's #759)."""
+        ram = make_guest_ram()
+        ram[0x20000:0x20004] = "\u00c9lan".encode("cp437")
+        ram[0x20010:0x20014] = "\u00e9lan".encode("cp437")
+        ram[0x20020:0x20027] = b"xx\x8eRZEN"  # (\u00c4)
+        guest = guestmem.locate(FakeProcess(ram))
+        self.assertEqual(guest.find("\u00e9lan".encode("cp437"), ignore_case=True), [0x20000, 0x20010])
+        self.assertEqual(guest.find("\u00e9lan".encode("cp437")), [0x20010])
+        self.assertEqual(guest.find("\u00e4rzen".encode("cp437"), ignore_case=True), [0x20022])
+        self.assertEqual(guest.find(b"\x45\x4c", ignore_case=False), [])  # (EL: no E-L in RAM, only \u00c9-l)
+
 
 class ValuesTests(unittest.TestCase):
     def test_decode(self):
