@@ -267,6 +267,65 @@ class TableTests(unittest.TestCase):
         self.assertNotIn("dispel_effect", ravager.SPELL_FIXES)
         self.assertNotIn("bestow_curse_save", ravager.SPELL_FIXES)
 
+    def test_a_spell_fix_of_another_length_is_refused(self):
+        """A spell fix whose new bytes are not as many as the record's would move all of RESOURCE.GFF after it:
+        the start then stopped under another fix's name (as if the player's file were not the GOG release's) or
+        at a "Truncated GFF". Refused by its own name now, switched off or not, in Shattered Lands' fixes for
+        the sequel's records (SPELL_FIXES, gamepatch's patches) and the sequel's own (RAV_SPELL_FIXES)."""
+        from unittest.mock import patch
+        from test_core import build_gff
+        records = {}
+        for name, (spell, field) in ravager.SPELL_FIXES.items():
+            was = ravager._SL[name].original
+            records.setdefault(spell, bytearray(ravager.SPELL_SIZE))[field:field + len(was)] = was
+        for spell, field, was, _ in ravager.RAV_SPELL_FIXES.values():
+            records.setdefault(spell, bytearray(ravager.SPELL_SIZE))[field:field + len(was)] = was
+        data = build_gff({("DATA", spell): bytes(record) for spell, record in records.items()})
+        fixed, done = ravager.spell_fixed(data)  # (the tables as they are: every fix goes in, nothing moves)
+        self.assertEqual((len(fixed), len(done)), (len(data), len(ravager.SPELL_FIXES) + len(ravager.RAV_SPELL_FIXES) + 1))
+        for name in (next(iter(ravager.RAV_SPELL_FIXES)), list(ravager.RAV_SPELL_FIXES)[-1]):
+            spell, field, was, now = ravager.RAV_SPELL_FIXES[name]
+            for wrong in (now + b"\0", now[:-1]):
+                for skip in (frozenset(), frozenset({name})):
+                    with self.subTest(name, replacement=len(wrong), off=bool(skip)), \
+                            patch.dict(ravager.RAV_SPELL_FIXES, {name: (spell, field, was, wrong)}):
+                        with self.assertRaisesRegex(ravager.RavagerError, f"{name} puts {len(wrong)} bytes in place of {len(was)}"):
+                            ravager.spell_fixed(data, skip)
+        for name in (next(iter(ravager.SPELL_FIXES)), list(ravager.SPELL_FIXES)[-1]):
+            p = ravager._SL[name]
+            for wrong in (p.replacement + b"\0", p.replacement[:-1]):
+                for skip in (frozenset(), frozenset({name})):
+                    with self.subTest(name, replacement=len(wrong), off=bool(skip)), \
+                            patch.dict(ravager._SL, {name: p._replace(replacement=wrong)}):
+                        with self.assertRaisesRegex(ravager.RavagerError, f"{name} puts {len(wrong)} bytes in place of {len(p.original)}"):
+                            ravager.spell_fixed(data, skip)
+
+    def test_a_script_fix_of_another_length_is_refused(self):
+        """The same for the scripts' fixes in GPLDATA.GFF's copy (ravscripts.SCRIPT_FIXES, each "same-length" by
+        its table's word only until now)."""
+        from unittest.mock import patch
+        from test_core import build_gff
+        from dsloader import scriptfixes
+        chunks = {}
+        for chunk, offset, original, _ in ravscripts.SCRIPT_FIXES.values():
+            code = chunks.setdefault(ravscripts.script_key(chunk), bytearray())
+            code.extend(bytes(max(0, offset + len(original) - len(code))))
+            code[offset:offset + len(original)] = original
+        data = build_gff({key: bytes(code) for key, code in chunks.items()})
+        rest = frozenset({r.what for r in ravscripts.SCRIPT_DETOURS} | {ravportraits.SKIP}
+                         | {scriptfixes.text_name(t[0], t[1]) for t in ravscripts.TEXT_FIXES})  # (not these tests')
+        fixed, done = ravscripts.script_fixed(data, rest)
+        self.assertEqual((len(fixed), done), (len(data), list(ravscripts.SCRIPT_FIXES)))
+        for name in (next(iter(ravscripts.SCRIPT_FIXES)), list(ravscripts.SCRIPT_FIXES)[-1]):
+            chunk, offset, original, replacement = ravscripts.SCRIPT_FIXES[name]
+            for wrong in (replacement + b"\0", replacement[:-1]):
+                for skip in (rest, rest | {name}):
+                    with self.subTest(name, replacement=len(wrong), off=name in skip), \
+                            patch.dict(ravscripts.SCRIPT_FIXES, {name: (chunk, offset, original, wrong)}):
+                        with self.assertRaisesRegex(ravager.RavagerError,
+                                                    f"{name} puts {len(wrong)} bytes in place of {len(original)}"):
+                            ravscripts.script_fixed(data, skip)
+
     def test_spells_manual_switch_leaves_its_fixes_out(self):
         self.assertEqual(ravager.skipped({}), frozenset())
         self.assertEqual(ravager.skipped({"spells_manual": False}),

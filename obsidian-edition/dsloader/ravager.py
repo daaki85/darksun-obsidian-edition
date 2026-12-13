@@ -1865,11 +1865,14 @@ def write_patched(game_dir: str, dest: str, skip=frozenset()) -> None:
 def spell_fixed(data: bytes, skip=frozenset()) -> Tuple[bytes, List[str]]:
     """RESOURCE.GFF's bytes with SPELL_FIXES and RAV_SPELL_FIXES applied (but those named in SKIP), and the names of those
     applied. Each only where the record holds gamepatch's original bytes; anything else raises (a
-    RESOURCE.GFF this module doesn't know)."""
+    RESOURCE.GFF this module doesn't know), and so does a fix not as long as what it replaces (it would move
+    the file after it: the table's slip, as gamepatch.patched's)."""
     places = gff.index_places(data, "DATA")
     out, done = bytearray(data), []
     for name, (spell, field) in SPELL_FIXES.items():
         p = _SL[name]
+        if len(p.replacement) != len(p.original):
+            raise RavagerError(f"the spell fix {name} puts {len(p.replacement)} bytes in place of {len(p.original)}")
         if spell not in places or places[spell][2] != SPELL_SIZE:
             raise RavagerError(f"{RESOURCE_FILE} has no spell record {spell}: not the GOG release's")
         at = places[spell][1] + field
@@ -1879,6 +1882,8 @@ def spell_fixed(data: bytes, skip=frozenset()) -> Tuple[bytes, List[str]]:
             out[at:at + len(p.original)] = p.replacement
             done.append(name)
     for name, (spell, field, was, now) in RAV_SPELL_FIXES.items():
+        if len(now) != len(was):
+            raise RavagerError(f"the spell fix {name} puts {len(now)} bytes in place of {len(was)}")
         if spell not in places or places[spell][2] != SPELL_SIZE:
             raise RavagerError(f"{RESOURCE_FILE} has no spell record {spell}: not the GOG release's")
         at = places[spell][1] + field
