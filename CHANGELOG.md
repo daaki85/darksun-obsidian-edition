@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the manual's map outfit pictures redrawn** (branch `claude/outfit-pictures-refresh`): `python -m
+dsloader.docoutfits` run again since #752, so OUTFITS.md's map figures (six races, the human walk and the sequel's
+human) show the new Thief hoods and the women Fighters' shoulder caps. The paintings were already current.
+
 **Fixed: Codex's review finding on the Memory tab's search** (branch `claude/codex-issue-765`, issue #765): `hex:`
 with no byte values says to give some and keeps the last result, where it listed every address of the game's
 memory and one past its end; `GuestMemory.find` finds nothing for an empty pattern. With a test that failed before.
