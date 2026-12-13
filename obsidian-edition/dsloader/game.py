@@ -1534,8 +1534,8 @@ class GameData:
         return bool(flags_pointer(self))
 
     def flag(self, n: int) -> bool:
-        """Flag N (False while the flags have no place in memory: their pointer is null at times,
-        such as in the arena outside a script's run)."""
+        """Flag N (False while the flags have no place in memory: their live pointer is null before
+        the game has made them, as a new game starts)."""
         flags = flags_pointer(self)
         if not flags:
             return False

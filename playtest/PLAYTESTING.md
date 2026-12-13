@@ -359,7 +359,7 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   ([2026-11-28](logs/2026-11-28-outfit-colours.md)).
   For a half-elf (306, 307) it prints "role None" and False: its role lookup predates the half-elves; build
   with the role named to compare ([2026-12-12](logs/2026-12-12-hoods-and-caps.md)). In the sequel,
-  `ravinvfig.py FIG C1 C2 C3 RACE` changes a member's figure and classes live and the dresser redraws them within its pass.
+  `ravinvfig.py FIG C1 C2 C3 [RACE]` changes the member named `$WHO`'s figure and classes live and the dresser redraws them within its pass.
 - **Pixel checks** go through `pixmatch.py` (colours within 3, a row either way, for the
   recompiled program); it uses PIL, or ImageMagick where PIL is broken ("cannot import name
   '_imaging'").

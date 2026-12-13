@@ -102,6 +102,15 @@ class GuestMemory:
         return found
 
 
+def text_bytes(text: str) -> bytes:
+    """TEXT in the game's letters (CP437) to search for; ValueError naming a letter CP437 has no code for: it
+    can't be in the game's memory, and "?" in its place found every question mark there (#771)."""
+    try:
+        return text.encode("cp437")
+    except UnicodeEncodeError as e:
+        raise ValueError(f"{text[e.start]!r} isn't one of the game's letters (code page 437)") from None
+
+
 def _cp437_fold() -> bytes:
     """A byte translation table: each CP437 letter to its small letter where CP437 has one, a byte for a byte."""
     table = bytearray(range(256))

@@ -114,7 +114,7 @@ SCRIPT_FIXES.update({f"ambush_warning_{script}": (script, at, bytes.fromhex("18c
 #   a rest's GPL 218 while number 112, the potion, is set) shared their clock with the earth temple's own count
 #   (GPL 200, which sets 113 to 100 as its area starts and counts it down, back to 100 at 0) and GPL 325 to 328's
 #   states (1 to 3): a potion ordered could come at once, a hundred hours late or, while the temple's count ran,
-#   never. The potions' clock is number 160 (the scripts use 0-150; the Loader 198 and 199).
+#   never. The potions' clock is number 160 (the scripts use 0-150; the Loader 160-164 and 198-199).
 POTION_CLOCK = ((229, (0xF9E, "188771d78f01"), (0xFC8, "5000738771"), (0x1454, "168201d38f188771"),
                  (0x1526, "18e28771d78f00e1"), (0x15E7, "168f008771"), (0x1687, "188771d78f01"),
                  (0x16A6, "5000738771")),
@@ -133,7 +133,7 @@ SCRIPT_FIXES.update({f"potion_clock_{script}_{at:x}": (script, at, bytes.fromhex
 #   it, 1 to 12, GPL 90 to 93 read it). A ride in the mines while a craft was under way set its hours to a station
 #   (ready early or late), and each hour of the craft moved the cart or the lift to another station than the one
 #   it stood at; a craft finished left them at 0, no station. Each craft's hours are a number no script uses (161,
-#   162: the scripts use 0-150, the Loader 160 and 198-199).
+#   162: the scripts use 0-150, the Loader 160-164 and 198-199).
 CRAFT_CLOCKS = {60: (161, ((225, (0xB1, "18cd01bbd5e2873cd78f00e1"), (0x53F, "18873cda8f03"), (0x586, "18873cda8f08"),
                                (0x5C0, "18873cda8f0e"), (0x5FA, "18873cda8f17"), (0x7D3, "168f18873c")),
                               (197, (0x88, "18e2873cd98f00e1"), (0x93, "03873c")),

@@ -272,6 +272,7 @@ powerstones, the spells' weapons and a Broken Weapon passing in silence as Shatt
 | Line | Meaning |
 |---|---|
 | `Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.` | The sequel's own party made ready, once: its weapon specs (`Gerakis specializes in the long sword and the gythka and the trikal.`) and kits ([the sequel's own party](RAVAGER.md#the-sequels-own-party)). |
+| `Lex brings 454 ceramic pieces from Shattered Lands (the party's money: 1,810)` | A member taken across from Shattered Lands, in a new game's first day: its share of the party's money added, after `The new game's 5,000 ceramic pieces left out: the party brings its own` ([the party's ceramic pieces](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)). |
 | `Salesperson stocks 3 of the mod's new items` | A seller in a game saved before the mod's gear came, stocked once as the party meets them ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)); "(N with no room)" when the pack is full. |
 | `    Death Spell on Int. Devourer, an intellect devourer: d100 = 12, works on 25 or less -> it works` | Death Spell on an intellect devourer, which slays one a time in four ([the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs)). |
 | `    Int. Devourer can't touch Terrannus: Protection from Evil keeps an intellect devourer at bay` | A devourer's blow on someone under Protection from Evil, stopped. |

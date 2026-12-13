@@ -8,7 +8,7 @@ from contextlib import ExitStack
 from typing import Optional
 
 from . import values
-from .guestmem import GuestMemory, locate
+from .guestmem import GuestMemory, locate, text_bytes
 from .layout import Layout
 from .process import FileMemory, ProcessMemory, find_dosbox_processes, is_dosbox_x, memory_file
 from .savefile import load_party
@@ -81,6 +81,15 @@ def _located(pid: int, host_base=None) -> GuestMemory:
         raise
 
 
+def count(text: str) -> int:
+    """A count given on the command line (--limit, --context, --range): 0 or more. A negative one
+    dropped the last hit (--limit -1) or showed none of a hit's bytes (#771)."""
+    n = int(text)
+    if n < 0:
+        raise argparse.ArgumentTypeError(f"{n} is less than 0")
+    return n
+
+
 def hexdump(data: bytes, start: int) -> str:
     lines = []
     for row in range(0, len(data), 16):
@@ -107,14 +116,18 @@ def cmd_processes(args) -> None:
 
 
 def cmd_find_text(args) -> None:
+    try:  # (a letter the game lacks: refused before reading, not searched as "?", #771)
+        pattern = text_bytes(args.text)
+    except ValueError as e:
+        raise CliError(str(e)) from None
     guest = connect(args)
     data = guest.snapshot()
-    hits = guest.find(args.text.encode("cp437", errors="replace"), ignore_case=not args.case_sensitive, data=data)
+    hits = guest.find(pattern, ignore_case=not args.case_sensitive, data=data)
     print(f"{len(hits)} match(es) for {args.text!r}")
     for addr in hits[:args.limit]:
         print(f"\n== {addr:#x}")
         start = max(addr - args.context, 0)
-        print(hexdump(data[start:addr + len(args.text.encode("cp437", errors="replace")) + args.context], start))  # (the match whole: #710)
+        print(hexdump(data[start:addr + len(pattern) + args.context], start))  # (the match whole: #710)
 
 
 def cmd_dump(args) -> None:
@@ -134,7 +147,7 @@ def cmd_search(args) -> None:
     lo, hi = 0, None
     if args.near is not None:
         near = values.parse_int(args.near)
-        lo, hi = near - args.range, near + args.range
+        lo, hi = near - args.range, near + args.range + 1  # (the right-hand byte too: HI is exclusive, #778)
     session = SearchSession.start(guest.snapshot(), args.type, values.parse_int(args.value), lo, hi)
     session.save(SEARCH_FILE)
     _print_candidates(session, args.limit)
@@ -148,6 +161,10 @@ def cmd_next(args) -> None:
     op, value = args.condition, None
     if op not in OPS:
         op, value = "eq", values.parse_int(args.condition)
+        try:
+            values.encode(value, session.vtype)  # (a value the search's type can't hold: refused, the candidates kept, #780)
+        except ValueError as e:
+            raise CliError(str(e)) from None
     session.refine(guest.snapshot(), op, value)
     session.save(SEARCH_FILE)
     _print_candidates(session, args.limit)
@@ -633,8 +650,8 @@ def main(argv=None) -> int:
     s = sub.add_parser("find-text", parents=[common], help="find text (e.g. a character name) in guest RAM")
     s.add_argument("text")
     s.add_argument("--case-sensitive", action="store_true")
-    s.add_argument("--context", type=int, default=64, help="bytes of context to show around each hit")
-    s.add_argument("--limit", type=int, default=20)
+    s.add_argument("--context", type=count, default=64, help="bytes of context to show around each hit")
+    s.add_argument("--limit", type=count, default=20)
     s.set_defaults(func=cmd_find_text)
 
     s = sub.add_parser("dump", parents=[common], help="hex dump guest memory")
@@ -646,13 +663,13 @@ def main(argv=None) -> int:
     s.add_argument("type", choices=list(values.FORMATS))
     s.add_argument("value")
     s.add_argument("--near", help="only search around this guest address (e.g. a name hit)")
-    s.add_argument("--range", type=int, default=4096, help="bytes either side of --near")
-    s.add_argument("--limit", type=int, default=30)
+    s.add_argument("--range", type=count, default=4096, help="bytes either side of --near")
+    s.add_argument("--limit", type=count, default=30)
     s.set_defaults(func=cmd_search)
 
     s = sub.add_parser("next", parents=[common], help="narrow the search: a new value, or " + "/".join(OPS[1:]))
     s.add_argument("condition")
-    s.add_argument("--limit", type=int, default=30)
+    s.add_argument("--limit", type=count, default=30)
     s.set_defaults(func=cmd_next)
 
     args = p.parse_args(argv)

@@ -746,3 +746,48 @@ class ItemSpellTests(unittest.TestCase):
         # Cloak of Bravery, Protection from Normal Missiles, Protection from Evil; the arrows' touches
         self.assertEqual([spells.get(s) for s in (116, 72, 13, 87, 109, 36, 76, 3, 10, 39)],
                          [174, 118, 13, 138, 167, 35, 122, 3, 10, 38])
+
+
+@unittest.skipUnless(WOTR and os.environ.get("DSUN_SL"), "needs DSUN_WOTR and DSUN_SL (the games' folders)")
+class LowerCaseFilesTests(unittest.TestCase):
+    """Both games' folders with their files' names in small letters (a copy on Linux, or one moved by hand: the
+    Loader starts either game from one, files.find_file): the transfer reads and writes them as they are spelt."""
+
+    def lowered(self, source, dest, copied=()):
+        os.mkdir(dest)
+        for name in os.listdir(source):
+            path = os.path.join(source, name)
+            if not os.path.isfile(path):
+                continue
+            if name.upper() not in copied:
+                try:
+                    os.symlink(path, os.path.join(dest, name.lower()))
+                    continue
+                except OSError:  # (Windows without the right to make links: copied)
+                    pass
+            with open(path, "rb") as f, open(os.path.join(dest, name.lower()), "wb") as out:
+                out.write(f.read())
+
+    def test_transfer(self):
+        import random
+        with tempfile.TemporaryDirectory() as tmp:
+            sl, rav, dos = (os.path.join(tmp, n) for n in ("sl", "rav", "dos"))
+            self.lowered(os.environ["DSUN_SL"], sl)
+            self.lowered(WOTR, rav, copied=(rt.ROSTER,))
+            if not os.path.exists(os.path.join(rav, rt.ROSTER.lower())):  # (GOG's starting roster, as setup_ravager.sh has it)
+                with open(os.path.join(WOTR, "__support", "save", rt.ROSTER), "rb") as f, \
+                        open(os.path.join(rav, rt.ROSTER.lower()), "wb") as out:
+                    out.write(f.read())
+            os.mkdir(dos)
+            save = os.path.join(SAVES, "pens-after-arena", "SAVE01.SAV")
+            self.assertEqual(rt.same_named_in(save, rav), [])
+            report = rt.transfer(save, rav, sl, dos, random.Random(1))
+            self.assertIn("months have passed", report)
+            self.assertNotIn(rt.ROSTER, os.listdir(rav))  # (the roster as spelt written, not a second one beside it)
+            with open(os.path.join(rav, rt.ROSTER.lower()), "rb") as f:
+                roster = gff.read_gff(f.read())
+            with open(save, "rb") as f:
+                party = rt.party_names(gff.read_gff(f.read()))
+            listed = {rt.roster_name(roster, p) for p in rt.ROSTER_PLACES}
+            self.assertEqual(len(party), 4)
+            self.assertLessEqual(set(party.values()), listed)  # (the four members in the roster as read back)

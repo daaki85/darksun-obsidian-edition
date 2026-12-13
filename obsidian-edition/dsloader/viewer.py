@@ -26,7 +26,7 @@ from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from . import __version__, art, combatlog, dicelog, dosboxx, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, partyview, quests, rings, spellbook, theme, values
 from .dicelog import DiceLog, DiceLogError
-from .guestmem import GuestMemory
+from .guestmem import GuestMemory, text_bytes
 from .layout import Layout
 from .process import ProcessError
 
@@ -71,11 +71,14 @@ def _printable(data: bytes) -> str:
 def _query_bytes(text: str) -> bytes:
     """Search text as bytes: plain text, or "hex:" followed by hex byte values."""
     if text.lower().startswith("hex:"):
-        data = bytes.fromhex(text[4:])
+        try:
+            data = bytes.fromhex(text[4:])
+        except ValueError:
+            raise ValueError("After hex: give byte values like 14 16 12") from None
         if not data:  # (no bytes: no search, or every address would match, #765)
-            raise ValueError("no bytes after hex:")
+            raise ValueError("After hex: give byte values like 14 16 12")
         return data
-    return text.encode("cp437", errors="replace")
+    return text_bytes(text)  # (a letter the game lacks: no search, not one for "?", #771)
 
 
 # the game window's sizes (DOSBox scales the game's 320x200, with the aspect corrected)
@@ -1438,8 +1441,8 @@ class Viewer:
             return
         try:
             pattern = _query_bytes(text)
-        except ValueError:
-            messagebox.showerror("Search", "After hex: give byte values like 14 16 12", parent=self.root)
+        except ValueError as e:
+            messagebox.showerror("Search", str(e), parent=self.root)
             return
         try:
             data = self.guest.snapshot()
