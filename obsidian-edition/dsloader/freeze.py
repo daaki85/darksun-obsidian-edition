@@ -264,10 +264,14 @@ SAVES_KEPT = 5  # the newest save files in the zip (of every page: the quick sav
 GAME_FILES = ("DARKRUN.GFF", "DARKSAVE.GFF", "CHARSAVE.GFF")  # the running save, its start, the roster
 SAVE_FILE = re.compile(r"^SAV[A-Z]\d\d\.SAV$", re.IGNORECASE)  # (SAVE01.SAV, SAVB01, ... SAVQ10)
 LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the end is the freeze)
-_LETTER = r"[^\\/\r\n\"']"  # of the player's name (to the next folder, the line's or the text's end)
+# A letter of the player's name (to the next folder, the line's or the text's end). A quote ends a path
+# written in quotes ('C:\Users\Pat' is not a folder), so it is no letter, but for an apostrophe with a
+# letter on each side: that one is the name's own (O'Brien, which was left as <you>'Brien).
+_INNER = r"(?<=\w)'(?=\w|\\u[0-9a-f]{4})"
+_LETTER = r"(?:[^\\/\r\n\"']|" + _INNER + r")"
 _HOME = re.compile(r"(?i)\b([a-z]:(?:\\\\|/)+(?:users|documents and settings)(?:\\\\|/)+)(?:\\u[0-9a-f]{4}|" + _LETTER + r")+"
                    r"|\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)" + _LETTER + r"+"
-                   r"|(/(?:home|Users)/)[^/\r\n\"']+")
+                   r"|(/(?:home|Users)/)(?:[^/\r\n\"']|" + _INNER + r")+")
 
 
 def private(text: str) -> str:

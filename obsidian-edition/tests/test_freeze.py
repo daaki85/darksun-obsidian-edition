@@ -269,6 +269,28 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(freeze.private("C:\\Users\\Pat\\u1234abc\\dsun.log"),  # (plain text: a folder, not a letter)
                          "C:\\Users\\<you>\\u1234abc\\dsun.log")
 
+    def test_private_name_with_an_apostrophe(self):
+        """An apostrophe inside the name (O'Brien) is one of its letters: all of the name goes, in plain
+        text, in settings.json and in a message that quotes the path. A quote that ends a path at the
+        name still ends it, so the words after it stay."""
+        import json
+        for name in ("O'Brien", "D'Arcy N'Golo", "Ren\u00e9 O'Brien", "O'\u00c9cu"):
+            self.assertEqual(freeze.private(f"C:\\Users\\{name}\\Downloads\\dsun.exe and D:\\Games"),
+                             "C:\\Users\\<you>\\Downloads\\dsun.exe and D:\\Games", name)
+            self.assertEqual(freeze.private(f"saved /home/{name}/dsun/a.sav"), "saved /home/<you>/dsun/a.sav", name)
+            text = json.dumps({"game_dir": f"C:\\Users\\{name}\\Dark Sun", "wotr": f"C:/Users/{name}/Ravager",
+                               "home": f"/home/{name}/dsun"}, indent=2)
+            self.assertEqual(json.loads(freeze.private(text)),
+                             {"game_dir": "C:\\Users\\<you>\\Dark Sun", "wotr": "C:/Users/<you>/Ravager",
+                              "home": "/home/<you>/dsun"}, name)
+            self.assertEqual(freeze.private("No such file: " + repr(f"C:\\Users\\{name}\\x")),
+                             'No such file: "C:\\\\Users\\\\<you>\\\\x"', name)
+        # (controls: a path that ends at the name inside quotes loses the name alone)
+        self.assertEqual(freeze.private("'C:\\Users\\Pat' is not a folder, see D:\\Games"),
+                         "'C:\\Users\\<you>' is not a folder, see D:\\Games")
+        self.assertEqual(freeze.private("['/home/pat', '/home/pat/x'] and \"C:/Users/pat\" too"),
+                         "['/home/<you>', '/home/<you>/x'] and \"C:/Users/<you>\" too")
+
     def game(self, root):
         """A game folder with GOG's cloud_saves: seven saves an hour apart (SAVQ02 the newest), the
         running files in cloud_saves, a stale DARKRUN in the folder beneath it."""

@@ -66,8 +66,8 @@ Shattered Lands' table address, where the sequel has code, so "needs N or less" 
 sequel's own table now); Dispel Magic's, Abjure's and the game's own Turn Undead's lines never showed (the sequel's
 code after each roll differs from Shattered Lands' by one jump's length).
 **Fixed: the Loader**: Shattered Lands' third summoning pick's line never showed. A freeze report's `settings.json`
-kept part of a player's name that has a letter outside ASCII ("Jörg Müller" left as `<you>örg Müller`), and a log
-written to while it was read lost its first line. The crash, freeze and item reports' list of switches left out Day
+kept part of a player's name that has a letter outside ASCII ("Jörg Müller" left as `<you>örg Müller`) or an
+apostrophe (`O'Brien` left as `<you>'Brien`), and a log written to while it was read lost its first line. The crash, freeze and item reports' list of switches left out Day
 and night. A read of DOSBox-X's memory file below address 0 gave bytes from the file's end (Windows). The sequel's
 small talk faces were patched in though the `RESOURCE.GFF` copy could not take their window (a file not the GOG
 release's).
