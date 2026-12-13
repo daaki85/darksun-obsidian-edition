@@ -48,6 +48,7 @@ class StatRecords(unittest.TestCase):
                 os.remove(f.name)
         self.assertIsNone(process.proc_state("/nonexistent/stat"))
 
+    @unittest.skipUnless(hasattr(signal, "SIGSTOP"), "stop_process is POSIX's: Windows suspends the threads instead")
     def test_a_failed_look_lets_the_process_go(self):
         with mock.patch.object(process.os, "kill") as kill, \
                 mock.patch.object(process, "process_stopped", side_effect=RuntimeError("look failed")):
