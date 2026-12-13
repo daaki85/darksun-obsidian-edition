@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+## Pull request #764 ([merged 2026-12-13](https://github.com/daaki85/darksun-obsidian-edition/pull/764))
+
+Obsidian Edition 2.21.4 ([release notes](release-notes/v2.21.4.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-4`): the version is 2.21.4 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
 **Fixed: Codex's review findings on the ceramics carried into Wake of the Ravager and the CLI's value search**
 (branch `claude/codex-issues-775-780`, issues #775, #778, #780): a party taken across into a Wake of the Ravager folder
 whose roster is `charsave.gff` gets its own ceramics, where it kept the new game's 5,000 (the payment pass read
@@ -85,17 +92,17 @@ DOSBox and Recompiled (the click ends the turn, nothing crashes; the sequel has 
 [log](playtest/logs/2026-12-12-attack-an-object.md)). #773 (Codex): `codex-notes/2026-12-13-audit-workflow.md`, the
 audit workflow handed to Claude.
 
-**Fixed: Codex's review finding on overlapping matches in the memory search** (branch `claude/codex-issue-768`, issue
-#768): the Memory tab's search and `find-text` list every address the bytes or the name start at, where a match that
-began inside the last one was left out (`hex:41 42 41` in `ABABA` found 0, not 2). With tests that failed before, and
-Codex's test of the relocated flag and Journal tables from #766.
-
 **Fixed: edge cases found the way Codex reviews, the Loader's memory search and the party transfer** (branch
 `claude/loader-edge-cases`, issues #771, #772): a Memory tab or `find-text` search with a letter the game's code page
 lacks (`€`, `Ł`) says so and keeps the last result, where it searched for `?` and listed every question mark in the
 game's memory; `find-text`, `search` and `next` refuse a negative `--limit`, `--context` or `--range` (#771). The party
 transfer into Wake of the Ravager finds both games' files whatever the case of their names, as the rest of the Loader
 does, where a folder with `gpldata.gff` or `charsave.gff` stopped it (#772). Each with a test that failed before.
+
+**Fixed: Codex's review finding on overlapping matches in the memory search** (branch `claude/codex-issue-768`, issue
+#768): the Memory tab's search and `find-text` list every address the bytes or the name start at, where a match that
+began inside the last one was left out (`hex:41 42 41` in `ABABA` found 0, not 2). With tests that failed before, and
+Codex's test of the relocated flag and Journal tables from #766.
 
 **Docs: the manual's map outfit pictures redrawn** (branch `claude/outfit-pictures-refresh`): `python -m
 dsloader.docoutfits` run again since #752, so OUTFITS.md's map figures (six races, the human walk and the sequel's
@@ -104,6 +111,14 @@ human) show the new Thief hoods and the women Fighters' shoulder caps. The paint
 **Fixed: Codex's review finding on the Memory tab's search** (branch `claude/codex-issue-765`, issue #765): `hex:`
 with no byte values says to give some and keeps the last result, where it listed every address of the game's
 memory and one past its end; `GuestMemory.find` finds nothing for an empty pattern. With a test that failed before.
+
+**Dev: the creation screen's paintings by script, both games** (branch `claude/fable-hair-repaint`, #760):
+`playtest/paintshots.py` shoots the creation screen's big painting for a list of figures and class builds in either
+game, reads the sheet's race and classes back after each, and its `diff` counts the painting's differing pixels
+between two pictures. Made for a hair-only repaint of five figures' paintings, tried in both games and not taken: the
+hair stays as it is and no art changed ([log](playtest/logs/2026-12-13-hair-repaint-options.md)). Noted on the way: the
+sequel makes a painting's colours the nearest steady ones by plain RGB distance and a map figure's in Lab, so one
+Shattered Lands colour can differ between the two (DEVELOPMENT-GRAPHICS, the playtest guide).
 
 **Fixed: Codex's review findings on the Loader with Wake of the Ravager attached, and its memory search** (branch
 `claude/codex-issues-756-759`, issues #756, #757, #759): a Shattered Lands party is taken across with the sequel attached

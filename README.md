@@ -50,10 +50,13 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**Obsidian Edition 2.21.3** is out: *Combat & Tactics*' moonlight and starlight at night (an attacker without
+**Obsidian Edition 2.21.4** is out: the Loader names every face in a talk; your ceramic pieces go on into Wake of the
+Ravager; new Thief hoods and the women Fighters' shoulder caps; the non-human inventory paintings repaired; the Journal
+and the quests work from the start of a new game ([release notes](release-notes/v2.21.4.md)). **2.21.3** brought
+*Combat & Tactics*' moonlight and starlight at night (an attacker without
 infravision is 1 or 3 worse to hit an unlit foe, and can't shoot at one by starlight); Guard strikes again; one in three of a band
 of people carries a torch or lantern, and more shops sell them; RESTART is back in Wake of the Ravager's game menu
-([release notes](release-notes/v2.21.3.md)). **2.21.2** brought brighter, wider lights at night, no -2 to shoot
+([its notes](release-notes/v2.21.3.md)). **2.21.2** brought brighter, wider lights at night, no -2 to shoot
 at a target standing in a light, and the dice log saying why a spell does nothing to an immune target
 ([its notes](release-notes/v2.21.2.md)). **2.21.1** brought Scar's three henchmen
 back to his bout, and the dice log saying why Hold Person or Charm Person does nothing to a thri-kreen
