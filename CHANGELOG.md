@@ -67,6 +67,12 @@ allow them) stayed whole in the attached settings when it is not under `/home` o
 follows the quote, and the attachment no longer read as JSON. Each letter is now looked for as the JSON encoder
 writes it too. With a test that failed before.
 
+**The opening show's Defiler carries a torch** (branch `claude/opening-defiler-torch`, Daaki's ask). **New: the
+Loader, Shattered Lands**: Celgor, the Defiler the Rampager kills in the arena's opening show, now carries a torch
+(an hour of fuel), found on his body beside his Bone Dagger. Only in that show: the champions' Defiler and Kalzith,
+of the same object, carry none. With Day and night on, as every person's light. Wake of the Ravager's opening has no
+such fight; its Draxans' torches in the Tyr ambush already drop.
+
 **Fixed: Codex's review findings on the CLI's saved search and the Linux item pause** (branch
 `claude/codex-search-gate-fixes`, issues #793, #795): each saved search writes a file of its own beside `search.json`,
 so two saves at once both finish, where they shared `search.json.part` and one failed at the swap (#793, after #791);

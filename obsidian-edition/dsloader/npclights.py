@@ -98,6 +98,12 @@ RAV_BANDS = {
 }
 BAND_SHARE = 3
 
+# The arena's opening show (Daaki's, 2026-12-13): the Defiler (Celgor), whom the Rampager kills while the
+# party watches from the gate, carries a torch, found on his body beside his Bone Dagger. {(area, object):
+# light profile}, only while the party's leader stands on no side (the show's spectators: in the arena's own
+# bouts the party fights on its side), as 296 is also the champions' Defiler's and Kalzith's object.
+SL_SHOW = {(0x2A, 296): 1}
+
 # ETAB entries and creature slots observed together in native saves and reloads.
 # Validate the prepared placements and the creature slots, including unlit twins.
 # A scripted reinforcement can have the same object as a slain original.
@@ -178,17 +184,25 @@ def live_rules(gd, ravager, area, table):
                     gd._light_homes.setdefault(obj, {})[entry] = (col, row)
     bands = {obj: kind for obj, kind in (RAV_BANDS if ravager else SL_BANDS).items()
              if obj not in {o for _, o in placements} and obj not in gd._light_homes}
-    if not gd._light_homes and not bands:
+    show = {} if ravager else {obj: kind for (at, obj), kind in SL_SHOW.items() if at == area}
+    if show:
+        leader = gd.creature(0)
+        if len(leader) < game.CREATURE_SIZE or leader[game.CREATURE_SIDE] != rings.SIDE_NEUTRAL:
+            show = {}
+    if not gd._light_homes and not bands and not show:
         return {}
     owners = gd.combatants()
     layout = RAV_THING if ravager else SL_THING
     groups = {}
     band_things = {}
+    show_things = {}
     for thing, owner in owners.items():
         at = thing * layout.size
         if owner < game.PARTY_SIZE or at + layout.size > len(table):
             continue
         obj, = struct.unpack_from('<h', table, at + layout.obj)
+        if obj in show:
+            show_things[thing] = show[obj]
         if obj in bands:
             band_things.setdefault(obj, {})[owner] = thing
         if obj in gd._light_homes:
@@ -222,6 +236,7 @@ def live_rules(gd, ravager, area, table):
             if profile and owner in actors:
                 rules[actors[owner][0], obj] = profile[0]
     rules.update(band_rules(gd, bands, band_things))
+    rules.update({(BAND, thing): kind for thing, kind in show_things.items()})
     return rules
 
 
