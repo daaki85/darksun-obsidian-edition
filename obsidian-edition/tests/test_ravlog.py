@@ -312,12 +312,12 @@ class SpellRollTests(unittest.TestCase):
         return g, log
 
     @staticmethod
-    def roll(face, sides, level, parent_code, effect=0):
-        """The dice routine's 1dSIDES showing FACE, called by a spell's routine cast at LEVEL on combatant 0,
-        EFFECT in its [BP-2], PARENT_CODE after the call."""
+    def roll(face, sides, level, parent_code, effect=0, count=1):
+        """The dice routine's 1dSIDES (one die of its COUNT) showing FACE, called by a spell's routine cast at
+        LEVEL on combatant 0, EFFECT in its [BP-2], PARENT_CODE after the call."""
         record = bytearray(dicelog.Entry.SIZE)
         struct.pack_into("<H", record, 6, (face - 1) * 0x8000 // sides + 1)
-        struct.pack_into("<2H", record, 20, 1, sides)  # (the dice routine's own arguments)
+        struct.pack_into("<2H", record, 20, count, sides)  # (the dice routine's own arguments)
         struct.pack_into("<H", record, 48 + 0x14 - 2, level)
         record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
         record[128:128 + len(parent_code)] = parent_code
@@ -1822,6 +1822,35 @@ class BlastSaveCreationTests(unittest.TestCase):
         out = log._creation_pass(3.0)
         self.assertEqual(out[0], "Character creation, STR 13: best of four 4d4 (5, 4, 4, 4) = 5, +4 = 9, "
                                  "raised to 13 (the Gladiator's minimum)")
+
+    def test_the_rings_creation_dice_say_nothing(self):
+        """An ability's 4d4 reaches the ring too (DSCLOG2 records every call of the dice routine), the few of
+        a tumbling die's that the ring keeps: the creation lines are RL_TRIES' (test_creation_tries), so the
+        ring's dice say nothing, and are not kept as dice no spell claimed ("Dice: 4d4 = [1 + 2 + 3 + 4] = 10"
+        for each try). The 16 bytes after the routine's dice call (6C57Dh) are the patched game's."""
+        _, log, _ = self.make()
+        for face in (1, 2, 3, 4):
+            e = SpellRollTests.roll(face, 4, 0, bytes.fromhex("83c404cdf551908946fe3bc67e038b76"), count=4)
+            self.assertEqual(log.describe(e), [])
+        self.assertEqual(log.flush(60.0, force=True), [])
+
+    def test_creation_dice_code_is_the_patchs(self):
+        """The code the log knows the 4d4 by is what the Loader's patch leaves after the dice call (rl_try: the
+        game's "add ax,[42DAh]" under "add sp,4"; with the sequel's files, DSUN_WOTR, those bytes its own),
+        which neither game's program has (Shattered Lands' with DSUN_SL)."""
+        patch = next(p for p in ravager.PATCHES if p.name == "rl_try")
+        self.make()  # (the sequel's layout)
+        self.assertEqual(dicelog.CREATION_ABILITY_RETURN, bytes.fromhex("83c404") + patch.replacement)
+        folder = os.environ.get("DSUN_WOTR")
+        if folder:
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                exe = f.read()
+            self.assertEqual(exe[patch.offset - 3:patch.offset + 4], bytes.fromhex("83c404") + patch.original)
+            self.assertEqual(exe.count(dicelog.CREATION_ABILITY_RETURN), 0)  # (nowhere before the patch)
+        folder = os.environ.get("DSUN_SL")
+        if folder:
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                self.assertEqual(f.read().count(dicelog.CREATION_ABILITY_RETURN), 0)
 
 
 class StartGearTests(unittest.TestCase):

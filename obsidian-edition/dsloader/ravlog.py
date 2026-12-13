@@ -323,6 +323,10 @@ RAV_SUMMON_CREATURES = {RAV_SUMMON_ROLL_RETURN[0]: 7}
 # "spell" the creature casts on itself, which the routine rolls for again (dicelog.IMAGE_VANISH): the sequel's 133h
 RAV_IMAGE_SPELL_RETURN = bytes.fromhex("83c404") + bytes((0xCD, ravager.VEC_IMAGE, 0x90))
 RAV_IMAGE_VANISH = 0x133
+# ... and an ability's 4d4 on the creation screen (dicelog.CREATION_ABILITY_RETURN): the sequel's routine (6C504h,
+# its dice call 6C57Dh) with DSCLOG2's RL_TRY where it added the race's adjustment + 4 (ravager's rl_try: site
+# 81 and a NOP). The ring keeps a few of a tumbling die's, RL_TRIES every try: RavDiceLog._creation_ability
+RAV_CREATION_ABILITY_RETURN = bytes.fromhex("83c404cdf55190")
 
 # Choosing an enemy with Tab, the ring and the chance to hit under the pointer (targeting.py, rings.py,
 # hover.py): the sequel's map things (DS:67BBh, 25h bytes; the feet +0Ah, +0Ch; its finder, 29DBDh, reads
@@ -616,6 +620,8 @@ def apply_layout() -> int:
     _SAVED.append((dicelog, "IMAGE_SPELL_RETURN", dicelog.IMAGE_SPELL_RETURN))  # (Mirror Images against a spell)
     _SAVED.append((dicelog, "IMAGE_VANISH", dicelog.IMAGE_VANISH))
     dicelog.IMAGE_SPELL_RETURN, dicelog.IMAGE_VANISH = RAV_IMAGE_SPELL_RETURN, RAV_IMAGE_VANISH
+    _SAVED.append((dicelog, "CREATION_ABILITY_RETURN", dicelog.CREATION_ABILITY_RETURN))  # (the creation die's 4d4)
+    dicelog.CREATION_ABILITY_RETURN = RAV_CREATION_ABILITY_RETURN
     for module, names in RAV_TARGETING.items():  # (Tab, the ring, the chance under the pointer)
         for name, value in names.items():
             _SAVED.append((module, name, getattr(module, name)))
@@ -2314,6 +2320,11 @@ class RavDiceLog(dicelog.DiceLog):
         die has been still CREATION_HP_WAIT, each ability's best of four 4d4, +4, the race's adjustment."""
         self._creation_tries_moved(now)
         return self._creation_due(now)  # (and a RECALL's lines, as SL's)
+
+    def _creation_ability(self, e, roll: int, now: float = 0.0) -> List[str]:
+        """An ability's 4d4 as the ring has it: nothing of its own (the lines are RL_TRIES', _creation_pass),
+        but known for what it is, where it waited as dice no spell claimed ("Dice: 4d4 = ..." for each)."""
+        return []
 
     def _pass_loading(self, now: float) -> Tuple[bool, List[str]]:
         """The sequel's loading check: unknown is loading, with nothing said (no save asked for)."""
