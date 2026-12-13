@@ -306,6 +306,9 @@ RAV_DISPEL_ROLL_RETURN = bytes.fromhex("83c4045a3bd07c138a46")
 # ... and Abjure's d20 (dicelog.ABJURE_ROLL_RETURN): SL's routine too (11 less the level at [BP+14h] plus the
 # target's on its sheet, kind 14 sent away), its jump past the sending away another length
 RAV_ABJURE_ROLL_RETURN = bytes.fromhex("83c4045a3bd07e03e941")
+# ... and the game's own Turn Undead's d20 (dicelog.TURN_ROLL_RETURN): SL's routine (the target [BP+6], the priest's
+# level [BP+0Ch], the number needed [BP-6], from the same columns and rows), a far call under its "jl"
+RAV_TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c166668ffffe803")
 
 # Choosing an enemy with Tab, the ring and the chance to hit under the pointer (targeting.py, rings.py,
 # hover.py): the sequel's map things (DS:67BBh, 25h bytes; the feet +0Ah, +0Ch; its finder, 29DBDh, reads
@@ -591,6 +594,8 @@ def apply_layout() -> int:
     dicelog.DISPEL_ROLL_RETURN = RAV_DISPEL_ROLL_RETURN
     _SAVED.append((dicelog, "ABJURE_ROLL_RETURN", dicelog.ABJURE_ROLL_RETURN))  # (Abjure's line)
     dicelog.ABJURE_ROLL_RETURN = RAV_ABJURE_ROLL_RETURN
+    _SAVED.append((dicelog, "TURN_ROLL_RETURN", dicelog.TURN_ROLL_RETURN))  # (the game's own Turn Undead's line)
+    dicelog.TURN_ROLL_RETURN = RAV_TURN_ROLL_RETURN
     for module, names in RAV_TARGETING.items():  # (Tab, the ring, the chance under the pointer)
         for name, value in names.items():
             _SAVED.append((module, name, getattr(module, name)))

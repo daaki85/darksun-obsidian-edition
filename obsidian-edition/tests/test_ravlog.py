@@ -340,6 +340,18 @@ class SpellRollTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Abjure on Slig: d20 = 14, needs 12 or more (11 - caster level 5 "
                                            "+ its level 6) -> sent away"])
 
+    def test_turn_undead(self):
+        """The game's own Turn Undead by a 2nd level priest (Tamar, combatant 1) on an undead of 3 HD: the d20
+        against the routine's number in its [BP-6] (10 + 3 x (3 - 2)), as SL's line."""
+        g, log = self.make()
+        other = self.CREATURES + game.CREATURE_SIZE
+        g.mem[other + game.CREATURE_NAME:other + game.CREATURE_NAME + 5] = b"Tamar"
+        g.mem[self.SHEETS + game.SHEET_LEVELS], g.mem[self.SHEETS + game.SHEET_RACE] = 3, game.UNDEAD
+        e = self.roll(15, 20, 0, bytes.fromhex("83c4043b46fa7c166668ffffe803"))
+        e.parent = struct.pack("<6h", 0, 0, 0, 1, 0, 2) + bytes(20)  # ([BP+6] the target, [BP+8] the caster, [BP+0Ch] the level)
+        e.parent_locals = bytes(0x28 - 6) + struct.pack("<h", 13) + bytes(4)
+        self.assertEqual(log.describe(e), ["Tamar turns Slig: d20 = 15, needs 13+ (priest level 2 vs 3 HD) -> destroyed"])
+
 
 class AgingTests(unittest.TestCase):
     """Ages in the sequel (RULE_AGING: RavDiceLog._aging_pass), on a party in fake memory: the age alone
