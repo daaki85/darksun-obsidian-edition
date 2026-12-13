@@ -1180,7 +1180,7 @@ class DiceLog:
         self.game_dir = settings.get("game_dir") or self.game_dir
         if self.game is not None:
             self.game.game_dir = self.game_dir
-        self.vulture_on = bool(settings.get("vulture", True))
+        self.vulture_on = settings.get("vulture", True) is not False  # (as launch.content, which puts Dinos's question in)
         self.defiler_scrolls = settings.get("defiler_scrolls", True) is not False
         self.ring_mode = rings.mode(settings)
         self.hit_chance = settings.get("hit_chance", True) is not False
