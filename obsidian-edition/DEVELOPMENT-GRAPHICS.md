@@ -229,7 +229,10 @@ over the game's stock painting from the player's RESOURCE.GFF, written into the 
 of its own (`inventoryart.picture_id`: `FIRST` + the figure x 256 + a bit for each class). DSCLOG's
 `CREATION_PORTRAIT` shows the creation screen the painting for the classes being picked, and the
 inventory the selected member's (`INVENTORY_FIGURE`), both read from the copy by `INVENTORY_LOAD`. In Wake of the Ravager the same pictures
-(`inventoryart.rav_chunks`, in the sequel's stable colours) are read by DSCLOG2's `INV_FIGURE` and
+(`inventoryart.rav_chunks`, in the sequel's stable colours: each the nearest by plain RGB distance,
+`ravitems.picture`, where the map figures take the nearest in Lab, `ravdress.Colours`, so one Shattered
+Lands colour can come out differently in a painting and on the map: the gold 181 is the sequel's red-orange 178
+in a painting and its tan 205 on a map figure) are read by DSCLOG2's `INV_FIGURE` and
 `INV_LOAD`; with no class picked its creation screen asks for the class-less key (`CR_KEY`), which holds
 Shattered Lands' stock painting of the figure, as Shattered Lands shows (#371). The thri-kreen's class-less key
 is its one painting in both games (`inventoryart.KREEN`; Shattered Lands' `CREATION_PORTRAIT` fell back to the
