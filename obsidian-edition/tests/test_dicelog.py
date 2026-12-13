@@ -3560,6 +3560,47 @@ class PassTests(unittest.TestCase):
         self.assertEqual((log._dice, log._save_rolls), ({}, {}))
         self.assertIn("(3 rolls came too fast to record)", out)
 
+    def test_a_break_checks_first_roll_dropped_when_rolls_are_missed(self):
+        """A break check's first roll kept (a 3: the game rolls no second), then a second roll read whose
+        own first was among rolls missed: the game only rolls it after a 0, and the line says so, not the 3."""
+        from unittest import mock
+        log = make_game()
+        log._panel_lines = log._panel_input = lambda *a: None  # (the combat log's panel out of it)
+        log._last_attacker = "Dag"
+        wooden = words(0, 0, 6, 10)  # (item 6, type 10: plain wood)
+        self.assertEqual(log.describe(entry(raw_for(4, 8), dicelog.BREAK_ROLL_1, wooden)), [])
+
+        def missed():
+            log.missed += 3
+            return [entry(raw_for(6, 20), dicelog.BREAK_ROLL_2, wooden)]
+        with mock.patch.object(log, "poll", side_effect=missed), \
+                mock.patch.object(log, "_after_rolls", return_value=[]):
+            out = log.lines(now=100.0)
+        self.assertIn("    Dag's Wooden Long Sword nearly broke: 0 on 0-7, then 5 on 0-19 (needed 0)", out)
+
+    def test_a_hit_dies_first_roll_dropped_when_rolls_are_missed(self):
+        """RULE_HP_BEST's first of a level's two hit dice kept, its second among rolls missed: the level's
+        next two rolls (gained again from a save loaded) are a pair of their own, not the first with the
+        one kept and the second left for the pair after."""
+        from unittest import mock
+        log = make_game()
+        log._panel_lines = log._panel_input = lambda *a: None
+        set_rules(self, log, game.RULE_HP_BEST)
+
+        def die(face):  # (party member 0, class 9 (fighter), new level 4)
+            return entry(raw_for(face, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0, 9, 4))
+        self.assertEqual(log.describe(die(9)), [])
+
+        def missed():
+            log.missed += 3
+            return [die(3), die(5)]
+        with mock.patch.object(log, "poll", side_effect=missed), \
+                mock.patch.object(log, "_after_rolls", return_value=[]):
+            out = log.lines(now=100.0)
+        self.assertIn("Dag's 4th Fighter level: hit points d10 = 3 and 5, the better 5, doubled for a half-giant = 10",
+                      out)
+        self.assertIsNone(log._hp_first)
+
 
 class LoadSeenTests(unittest.TestCase):
     """A save of the same party loaded: its clock goes back, and _party_check holds the news back
@@ -3719,6 +3760,29 @@ class RingAndAttachTests(unittest.TestCase):
         self.assertIsNot(log.guest.item_gate, first)  # (the new game's own)
         self.assertIs(log.guest.item_gate.gd, log.game)
         self.assertEqual(log._destroyed, {})
+
+    def test_attach_drops_the_first_of_two_rolls(self):
+        """A game started again in the same DOSBox (the log attached anew): a break check's first roll and
+        the first of a hit die's two (RULE_HP_BEST) kept from the game before are not the new game's."""
+        log = make_game()
+        m = log.guest.mem
+        m[log.rand_addr:log.rand_addr + 2] = dicelog.RAND_PATCHED
+        m[DS * 16 + game.BORLAND_SIG_OFFSET:DS * 16 + game.BORLAND_SIG_OFFSET + len(game.BORLAND_SIG)] = \
+            game.BORLAND_SIG
+        set_rules(self, log, game.RULE_HP_BEST)
+        log._last_attacker = "Dag"
+        wooden = words(0, 0, 6, 10)  # (item 6, type 10: plain wood)
+
+        def die(face):  # (party member 0, class 9 (fighter), new level 4)
+            return entry(raw_for(face, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0, 9, 4))
+        self.assertEqual(log.describe(entry(raw_for(4, 8), dicelog.BREAK_ROLL_1, wooden)), [])  # (a 3: kept)
+        self.assertEqual(log.describe(die(9)), [])  # (the first of two: kept)
+        self.assertEqual(log.attach(), "Dice log attached.")
+        self.assertEqual(log.describe(entry(raw_for(6, 20), dicelog.BREAK_ROLL_2, wooden)),
+                         ["    Dag's Wooden Long Sword nearly broke: 0 on 0-7, then 5 on 0-19 (needed 0)"])
+        self.assertEqual(log.describe(die(3)), [])
+        self.assertEqual(log.describe(die(5)), ["Dag's 4th Fighter level: hit points d10 = 3 and 5, the better 5, "
+                                                "doubled for a half-giant = 10"])
 
 
 class DestroyedTests(unittest.TestCase):

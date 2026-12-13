@@ -414,6 +414,16 @@ class BreakCheckTests(unittest.TestCase):
         self.assertFalse(log.game.item_breaks(self.ITEM, self.TYPE))
         self.assertEqual(log.describe(self.roll(3, 8), show_all=True), ["    Gerakis's Wooden Quarterstaff can't break"])
 
+    def test_a_first_roll_kept_goes_with_the_rolls_missed(self):
+        """A first roll kept from the check before (a 3: no second came) is dropped when rolls are lost from
+        the ring or the log attaches anew (DiceLog._forget_partial_rolls, the sequel's as it is): a second
+        roll whose own first was lost says the 0 the game rolled before it, as in Shattered Lands."""
+        log = self.make()
+        self.assertEqual(log.describe(self.roll(3, 8)), [])
+        log._forget_partial_rolls()
+        self.assertEqual(log.describe(self.roll(5, 20)),
+                         ["    Gerakis's Wooden Quarterstaff nearly broke: 0 on 0-7, then 5 on 0-19 (needed 0)"])
+
 
 class AgingTests(unittest.TestCase):
     """Ages in the sequel (RULE_AGING: RavDiceLog._aging_pass), on a party in fake memory: the age alone

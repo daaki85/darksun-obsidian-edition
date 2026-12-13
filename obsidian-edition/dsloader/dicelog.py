@@ -890,6 +890,10 @@ class DiceLog:
         self._defence_rolls.clear()
         self._initiative.clear()
         self._initiative_roll = None
+        # (the first of a break check's two rolls and of a hit die's two: a second whose own first was
+        # lost, or is another game's, is not its pair)
+        self._break_first = None
+        self._hp_first = None
 
     def set_record_everything(self, record_everything: bool) -> None:
         """Record every rand() call, or (the default) only the ones shaped like rolls."""
