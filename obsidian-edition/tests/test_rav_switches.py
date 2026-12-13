@@ -180,7 +180,7 @@ class Sequel:
         patch = mock.patch.object(combatlog, "draw", draw)
         patch.start()
         test.addCleanup(patch.stop)
-        self.tick()
+        self._first_pass()
         return self
 
     def _attach(self):
@@ -189,9 +189,16 @@ class Sequel:
         log = self.log
         log._labels_font_tried, log._labels.font = True, CodeFont()  # (the game's font, which no test has)
         log._font_tried, log._panel.font = True, CodeFont()
-        # (the round as its initiative rolls gave it: Mira, then the Draxan)
+
+    def _first_pass(self):
+        """The Loader's first pass after attaching, which takes the party it finds for a game just loaded and
+        forgets the round in view (another game's); then the fight's round as its initiative rolls give it,
+        Mira, then the Draxan, and the pass that shows it."""
+        self.tick()
+        log = self.log
         log.round_order = [(MIRA, "Mira", 12), (DRAXAN, "Draxan", 8)]
         log.round_number, log._round_time = 2, 5000
+        self.tick()
 
     def restart(self):
         """The game started again inside the same DOSBox, with DSCLOG2 loaded anew where it was: its words and
@@ -208,7 +215,7 @@ class Sequel:
         log.detach()
         self._helper()
         self._attach()
-        self.tick()
+        self._first_pass()
 
     def tick(self, seconds=0.3):
         """SECONDS later, the Loader's next pass: the lines it says."""
