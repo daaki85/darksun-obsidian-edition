@@ -1,9 +1,10 @@
 """The Memory tab's search (Viewer.search_name): a name in any case, in the game's letters too; bytes given
-after hex: those bytes only (Codex's #759)."""
+after hex: those bytes only (Codex's #759), and none at all no search (#765)."""
 
 import os
 import sys
 import unittest
+import unittest.mock
 from unittest.mock import Mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -31,11 +32,23 @@ class SearchTests(unittest.TestCase):
         view.guest.find.side_effect = lambda pattern, ignore_case=False, data=None: \
             guestmem.GuestMemory.find(None, pattern, ignore_case, data)
         view.hit_list = Mock()
-        view.search_name()
+        view.hits = ["kept"]
+        view.root = None
+        with unittest.mock.patch.object(viewer.messagebox, "showerror") as error:
+            view.search_name()
+        self.errors = error.call_count
         return view.hits
 
     def test_hex_finds_those_bytes_only(self):
         self.assertEqual(self.search("hex:45 4C"), [10])  # (E L: not e l at 15)
+
+    def test_hex_with_no_bytes_searches_nothing(self):
+        for text in ("hex:", "HEX:   "):
+            self.assertEqual(self.search(text), ["kept"])  # (the last result stays, as for hex:4)
+            self.assertEqual(self.errors, 1)
+
+    def test_empty_pattern_finds_nothing(self):
+        self.assertEqual(guestmem.GuestMemory.find(None, b"", data=self.DATA), [])
 
     def test_name_in_any_case(self):
         self.assertEqual(self.search("élan"), [0, 5])

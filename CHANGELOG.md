@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review finding on the Memory tab's search** (branch `claude/codex-issue-765`, issue #765): `hex:`
+with no byte values says to give some and keeps the last result, where it listed every address of the game's
+memory and one past its end; `GuestMemory.find` finds nothing for an empty pattern. With a test that failed before.
+
 **Fixed: Codex's review findings on the Loader with Wake of the Ravager attached, and its memory search** (branch
 `claude/codex-issues-756-759`, issues #756, #757, #759): a Shattered Lands party is taken across with the sequel attached
 (its items read by Shattered Lands' own offsets: the roster written is byte for byte the one made without it, all 27
