@@ -1582,21 +1582,16 @@ DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (it
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
 
-# The sequel's dialogue portraits are its own (its PORTRAIT numbers aren't SL's faces): the Loader keeps them
-# as RAV_PORTRAITS + the number, so the names given and learned (settings.json's "speakers", "speakers_learned")
-# stay apart from Shattered Lands', and none of SL's own (speakers.SL_NAMED) is taken for one of them.
-RAV_PORTRAITS = 10000
-
-
 class SequelText:
     """DSCLOG2's text buffer (textlog.TextBuffer, its TEXT: the header's +126 to +138, DSCLOG's), each
-    portrait's number made RAV_PORTRAITS + the game's (0, the emblem, kept: narration)."""
+    portrait's number made speakers.RAV_PORTRAITS + the game's (0, the emblem, kept: narration), so that
+    DiceLog.speaker names the sequel's faces and never takes one for SL's."""
 
     def __init__(self, inner: textlog.TextBuffer):
         self.inner = inner
 
     def poll(self) -> List[textlog.TextRecord]:
-        return [r._replace(value=RAV_PORTRAITS + r.value) if r.kind == textlog.KIND_PORTRAIT and r.value else r
+        return [r._replace(value=speakers.RAV_PORTRAITS + r.value) if r.kind == textlog.KIND_PORTRAIT and r.value else r
                 for r in self.inner.poll()]
 
     def __getattr__(self, name):
@@ -1667,26 +1662,9 @@ class RavDiceLog(dicelog.DiceLog):
         # again from it at their next pass, as SL's attach makes its own, never kept from the last
         # game (the tint's tables at the old helper's address, the Dresser's old GameData).
         self._rav_night = self._rav_ghosts = self._rav_dresser = None
-        if self.text is not None:  # (the sequel's portraits apart from SL's: RAV_PORTRAITS)
+        if self.text is not None:  # (the sequel's portraits apart from SL's: speakers.RAV_PORTRAITS)
             self.text = SequelText(self.text)
         return result
-
-    def speaker(self, portrait: Optional[int]) -> str:
-        """SL's, for the sequel's portraits (RAV_PORTRAITS + the game's number): the name the player gave,
-        the sequel's own named face (speakers.RAV_NAMED), the name the Loader learned, the sequel's shared
-        face (speakers.RAV_SHARED), never SL's faces' names; else "Portrait N", the game's N."""
-        if portrait is None or portrait < RAV_PORTRAITS:
-            return super().speaker(portrait)
-        return (self.speaker_names.get(portrait) or self.named_speaker(portrait)
-                or self.learned_speakers.get(portrait) or self.shared_speaker(portrait)
-                or f"Portrait {portrait - RAV_PORTRAITS}")
-
-    def named_speaker(self, portrait: int) -> Optional[str]:
-        """The sequel's (speakers.RAV_NAMED, by the game's own number): SL's names never stand for its faces."""
-        return speakers.named(portrait - RAV_PORTRAITS, sequel=True) if portrait >= RAV_PORTRAITS else None
-
-    def shared_speaker(self, portrait: int) -> Optional[str]:
-        return speakers.shared(portrait - RAV_PORTRAITS, sequel=True) if portrait >= RAV_PORTRAITS else None
 
     def _journal_sync(self) -> None:
         """The journal's look (SL's DiceLog._journal_sync) at the id in the sequel's global numbers

@@ -6,7 +6,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dsloader.ravlog import RAV_PORTRAITS, RavDiceLog
+from dsloader.ravlog import RavDiceLog
+from dsloader.speakers import RAV_PORTRAITS
 
 
 class OpeningSpeakerTests(unittest.TestCase):

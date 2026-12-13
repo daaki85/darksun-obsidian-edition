@@ -2845,21 +2845,16 @@ class DiceLog:
             self._spell_until = now + SPELL_WINDOW
 
     def speaker(self, portrait: Optional[int]) -> str:
-        """Who a dialogue portrait belongs to, as far as is known."""
+        """Who a dialogue portrait belongs to, as far as is known, in either game (the sequel's portraits
+        speakers.RAV_PORTRAITS + its number): the name the player gave, the face's one person (speakers.named),
+        the name the Loader learned, a shared face's role (speakers.shared); else "Portrait N", the game's N."""
         if portrait is None:
             return "(no portrait)"
         if portrait == 0:
             return "Narration"  # the window shows an emblem, not a face
-        return (self.speaker_names.get(portrait) or self.named_speaker(portrait)
-                or self.learned_speakers.get(portrait) or self.shared_speaker(portrait) or f"Portrait {portrait}")
-
-    def named_speaker(self, portrait: int) -> Optional[str]:
-        """The one person the game shows with this face (speakers.SL_NAMED), or None."""
-        return speakers.named(portrait)
-
-    def shared_speaker(self, portrait: int) -> Optional[str]:
-        """Who a face the game gives to several people stands for (speakers.SL_SHARED), or None."""
-        return speakers.shared(portrait)
+        return (self.speaker_names.get(portrait) or speakers.named(portrait)
+                or self.learned_speakers.get(portrait) or speakers.shared(portrait)
+                or f"Portrait {speakers.number(portrait)}")
 
     def _follow_talk(self, rec) -> None:
         """Learn portraits' names: a conversation (the window opening to CLOSE) that shows a single
@@ -2886,7 +2881,7 @@ class DiceLog:
             talk, self._talk = self._talk, None
             if len(talk["portraits"]) == 1 and talk["with"] and (talk["replies"] or talk["near"]):
                 portrait = next(iter(talk["portraits"]))
-                if self.named_speaker(portrait):
+                if speakers.named(portrait):
                     pass  # known already (the Announcer calls out mid-fight, "started on" a fighter)
                 elif self.learned_speakers.get(portrait) != talk["with"]:
                     self.learned_speakers[portrait] = talk["with"]

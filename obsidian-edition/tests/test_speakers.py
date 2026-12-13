@@ -47,8 +47,8 @@ class TablesTests(unittest.TestCase):
         self.assertEqual(speakers.named(119), "The Announcer")
         self.assertIsNone(speakers.named(6))
         self.assertEqual(speakers.shared(6), "Guard")
-        self.assertEqual(speakers.named(18, sequel=True), "Uhubito")
-        self.assertIsNone(speakers.named(119 + 1000, sequel=True))
+        self.assertEqual(speakers.named(speakers.RAV_PORTRAITS + 18), "Uhubito")
+        self.assertIsNone(speakers.named(speakers.RAV_PORTRAITS + 119 + 1000))
 
 
 class GameFilesTests(unittest.TestCase):
