@@ -59,6 +59,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A bug hunt, a cleanup and a feature review** (branch `claude/bug-fixes-and-cleanup`; the report, with the feature
+review and what is left open, is `reports/audit-2026-12-13.md`).
+**Fixed: the Loader, Wake of the Ravager's dice log**: an ability check's line read the difficulty's modifier at
+Shattered Lands' table address, where the sequel has code, so "needs N or less" and the result were wrong (the
+sequel's own table now); Dispel Magic's, Abjure's and the game's own Turn Undead's lines never showed (the sequel's
+code after each roll differs from Shattered Lands' by one jump's length).
+**Fixed: the Loader**: Shattered Lands' third summoning pick's line never showed. A freeze report's `settings.json`
+kept part of a player's name that has a letter outside ASCII ("Jörg Müller" left as `<you>örg Müller`), and a log
+written to while it was read lost its first line. The crash, freeze and item reports' list of switches left out Day
+and night. A read of DOSBox-X's memory file below address 0 gave bytes from the file's end (Windows). The sequel's
+small talk faces were patched in though the `RESOURCE.GFF` copy could not take their window (a file not the GOG
+release's).
+**Dev**: sixteen tests pin the helpers' night sight, UNSEEN and Guard handlers in both games, with DSCLOG2's twin of
+`test_vectors_distinct` (no helper change). The speaker lookup is one for both games (`speakers.py` holds
+`RAV_PORTRAITS`), the Journal reads `quests.GAME`, and a map thing's offsets are one named layout a game.
+`test_codex_issues_736_742.py` is `test_memory_tab_slots.py`, and five overlapping test files are three.
+`test_a_reconnected_game_seen_gone` no longer fails on a busy machine (it read nothing from its stand-in game).
+**Docs**: LOADER.md's table of settings kept outside the Options tab lists the squares' shown-or-hidden state.
+
 **Docs: 2.21.4's notes on `hex:`** (branch `claude/codex-issue-782`, issue #782): the bullet on `hex:` with no bytes
 is marked Memory tab only, since `find-text` has no `hex:` and searches for the letters as typed. With Codex's
 test of a saved CLI word search against a shorter memory snapshot, from #783.
