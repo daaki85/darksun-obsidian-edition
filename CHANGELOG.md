@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: stale code comments** (branch `claude/stale-code-comments`, from the docs review of 2026-12-13): `game.py`,
+`dicelog.py`, `quests.py` and `ravlog.py` no longer say the flags and numbers are read at DS:1352h/1356h (15F2h/15F6h)
+or that their pointer is null "in the arena"; `ravscripts.py` names the Loader's numbers 160-164 and 198-199.
+Comments only.
+
 **Fixed: Codex's review finding on overlapping matches in the memory search** (branch `claude/codex-issue-768`, issue
 #768): the Memory tab's search and `find-text` list every address the bytes or the name start at, where a match that
 began inside the last one was left out (`hex:41 42 41` in `ABABA` found 0, not 2). With tests that failed before, and

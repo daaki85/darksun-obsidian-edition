@@ -1946,8 +1946,8 @@ class DiceLog:
 
     def _quest_look(self) -> None:
         """The game's flags and numbers read for the Journal tab's quests (quests.py), with the
-        journal's look and not while a game is loading. Their pointer is null at times (the arena
-        outside a script's run): the last reading is kept then."""
+        journal's look and not while a game is loading. Their live pointer is null before the game
+        has made them: the last reading is kept then."""
         state = quests.read_state(self.game)
         if state is not None:
             self.quest_state = state
