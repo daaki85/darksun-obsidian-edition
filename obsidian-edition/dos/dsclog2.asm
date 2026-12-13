@@ -6660,7 +6660,7 @@ site_table:
         dw fli_key                          ; 173 SITE_FLI_KEY (8335Ch: a FLI's frame shown, Shift tested: the pointer, a click as Shift)
         dw fli_end                          ; 174 SITE_FLI_END (8324Dh: the FLI played or ended: the pointer wiped)
         dw hs_limit                         ; 175 SITE_HS_LIMIT (80593h: the cast's "cmp dx,148h", the game's last spell: the nine's 151h, an iron body's wizard spell none)
-        dw site_none                        ; 176 (none here)
+        dw pk_icon                          ; 176 SITE_PK_ICON (34389h: compact weapon grid)
         dw site_none                        ; 177 (none here)
         dw site_none                        ; 178 (none here)
         dw site_none                        ; 179 (none here)
@@ -28895,7 +28895,8 @@ wp_ask:
         imul ax, si, SHEET_SIZE
         add bx, ax
         call lv_due
-        jcxz .ret
+        test cx, cx
+        jz .ret
         call spec_count         ; (DX those it has)
         cmp dx, cx
         jae .ret
@@ -28914,6 +28915,7 @@ wp_ask:
         inc word [cs:wp_asks]
         push dword [PK_CREATION]        ; (the pop-up sets the sheet being made and its creature: put back)
         push dword [PK_CREATION + 4]
+        mov word [cs:pk_count], 0
         mov byte [cs:lv_mode], 1
         mov ax, ds
         add ax, WP_STUB_CALL
@@ -29388,10 +29390,10 @@ pk_fill:
         add word [bp + 2], PK_FILL_DONE
         pop bp
         mov byte [cs:lv_hovered], PK_UNDRAWN ; (no title yet: PK_HOVER draws it, at once)
-        call pk_ops
+        call pk_init
 .out:   iret
 
-; PK_OPS: every slot in use if its kind is in LV_AVAIL, out of use if not (DS the game's).
+; Pack available choices in kind order, then disable the remaining buttons.
         SHARED_pk_ops
 
 ; PK_CLICK (site 124): the button clicked ([BP+8] of the handler's frame, into AX): in weapon mode a slot it
@@ -29407,8 +29409,10 @@ pk_click:
         sub ax, PICK_FIRST
         cmp ax, KIND_COUNT
         jae .back
-        bt [cs:lv_avail], ax
-        jnc .back
+        cmp ax, [cs:pk_count]
+        jae .back
+        mov bx, ax
+        movzx ax, byte [cs:pk_order + bx]
         btr [cs:lv_avail], ax
         call wp_take
         dec byte [cs:lv_left]
@@ -29434,13 +29438,7 @@ wp_take:
         mov ax, dx
         call wp_put
         inc word [cs:wp_picked]
-        push word 1
-        push word 0
-        add dx, PICK_FIRST
-        push dx
-        push dword [PK_WINDOW]
-        call far [cs:lv_op_call]
-        add sp, 10
+        call pk_ops
         mov al, [cs:lv_left]
         dec al
         mov [PICK_SHOWN], al
@@ -29496,8 +29494,11 @@ pk_hover:
         mov ah, 6
         mul ah
         add al, ch
-        cmp ax, KIND_COUNT
-        jb .got
+        cmp ax, [cs:pk_count]
+        jae .none
+        mov bx, ax
+        mov al, [cs:pk_order + bx]
+        jmp .got
 .none:  mov al, 0xFF
 .got:   cmp al, [cs:lv_hovered]
         je .out

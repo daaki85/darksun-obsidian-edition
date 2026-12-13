@@ -29,7 +29,7 @@ ASM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 TSR, SS = 0x1000, 0x4000
 RULES_HI = 270
 SPEC_SLOTS, SH_RACE, SH_CLASSES, SH_LEVELS = 0x42, 0x12, 0x1B, 0x1E  # (the sequel's 48h sheet)
-SITES = {"cr_weapons": 120, "pk_win": 121, "pk_title": 122, "pk_fill": 123, "pk_click": 124, "pk_hover": 125,
+SITES = {"cr_weapons": 120, "pk_win": 121, "pk_title": 122, "pk_fill": 123, "pk_click": 124, "pk_hover": 125, "pk_icon": 176,
          "lv_weapons": 150}
 
 
@@ -116,8 +116,8 @@ class ResourceTests(unittest.TestCase):
         self.game = gff.read_gff(self.data)
 
     def test_chunks(self):
-        """rav_chunks: the weapon window (WIND 3021, its marble BMP 3022) and a slot for each of the 22 kinds
-        in its three states, none of the sequel's ids; the slots where weaponpages.PICKER has them."""
+        """rav_chunks: the weapon window (WIND 3021, its obsidian BMP 3022) and a slot for each of the 22 kinds
+        in its four frames, none of the sequel's ids; the slots where weaponpages.PICKER has them."""
         added = wp.rav_chunks(self.game, self.objects)
         self.assertFalse(set(added) & set(self.game))
         self.assertIn(("WIND", wp.PICKER), added)

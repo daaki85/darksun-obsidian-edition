@@ -1072,6 +1072,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pk_title", 0x93D63, bytes.fromhex("1e68cc2a"), _site(122, 4)),
     Patch("pk_fill", 0x93DEC, bytes.fromhex("33ff8bf7"), _site(123, 4)),
     Patch("pk_click", 0x93FAB, bytes.fromhex("8b4608"), _site(124, 3)),
+    Patch("pk_icon", 0x34389, bytes.fromhex("66268b4768"), _site(176, 5)),
     Patch("pk_hover", 0x93BBA, bytes.fromhex("0bc07515"), _site(125, 4)),
     # A thief's Pick Pockets button (SL's PICK POCKETS: pickpocket.py), DSCLOG2's sites 180-186: in the USE
     # screen's routine showing the Turn Undead button (97AC8h, SL's 89959h), "cmp word [9C1Ch],0" (the

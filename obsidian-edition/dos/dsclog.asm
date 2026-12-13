@@ -6177,6 +6177,7 @@ lv_ask:
         push es
         mov [cs:lv_avail], eax
         mov [cs:lv_member], si
+        mov word [cs:pk_count], 0
         mov byte [cs:lv_mode], 1
         mov byte [cs:showing], 1
         push si
@@ -6326,10 +6327,10 @@ probe_pk_fill:
         add word [bp + 2], PK_FILL_DONE
         pop bp
         mov byte [cs:lv_hovered], PK_UNDRAWN ; (no title yet: PK_HOVER draws it, at once)
-        call pk_ops
+        call pk_init
 .out:   iret
 
-; every row in use if its kind is in LV_AVAIL, out of use if not (DS the game's)
+; Pack available choices in kind order, then disable the remaining buttons.
         SHARED_pk_ops
 
 probe_pk_click:
@@ -6343,8 +6344,10 @@ probe_pk_click:
         sub ax, PICK_FIRST
         cmp ax, KIND_COUNT
         jae .back
-        bt [cs:lv_avail], ax
-        jnc .back
+        cmp ax, [cs:pk_count]
+        jae .back
+        mov bx, ax
+        movzx ax, byte [cs:pk_order + bx]
         btr [cs:lv_avail], ax
         call pk_take
         dec byte [cs:lv_left]
@@ -6378,13 +6381,7 @@ pk_take:
 .put:   mov al, dl
         inc al
         call spec_set
-.shown: push word 1
-        push word 0
-        add dx, PICK_FIRST
-        push dx
-        push dword [PK_WINDOW]
-        call far [cs:lv_op_call]
-        add sp, 10
+.shown: call pk_ops
         mov al, [cs:lv_left]
         dec al
         add al, '0'
@@ -8860,8 +8857,11 @@ pk_hover:
         mov ah, 6
         mul ah
         add al, ch
-        cmp ax, KIND_COUNT
-        jb .got
+        cmp ax, [cs:pk_count]
+        jae .none
+        mov bx, ax
+        mov al, [cs:pk_order + bx]
+        jmp .got
 .none:  mov al, 0xFF
 .got:   cmp al, [cs:lv_hovered]
         je .out
@@ -16932,6 +16932,7 @@ reach_line:
 ; target behind a wall) when the target is further than beside the attacker (the distance routine's
 ; above 1: a polearm's reach too) and the attacker's NIGHT_SIGHT is STARLIGHT's (no
 ; infravision, the target unlit, the dead of night under the open sky). DS the line test's.
+PK_ICON_SITE equ NS_IMAGE + 150
 LINE_SITE    equ NS_IMAGE + 149   ; 0DEBAh: the line test's clear line (UNSEEN)
 unseen:
         call if_frame           ; (it calls the game: interrupts as the caller had them)
@@ -20902,6 +20903,7 @@ site_tab:
         site NIGHT_SITE, night_site
         site PSI_DEF_SITE, psi_defend
         site LINE_SITE, unseen
+        site PK_ICON_SITE, pk_icon
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
