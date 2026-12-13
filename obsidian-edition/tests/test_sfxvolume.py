@@ -82,6 +82,34 @@ class SfxVolumeTests(unittest.TestCase):
             self.assertIsNone(launch.prepare_patched_game(d, {dosboxx.SETTING: dosboxx.GOG}))
             self.assertEqual(sfxvolume.level(open(path, "rb").read()), sfxvolume.GAME)
 
+    def test_the_notch_is_dosbox_x_s_alone_not_the_recompiled_programs(self):
+        """The effects' starting volume a notch up is for DOSBox-X's mixer (sfxvolume). A start on Dark Sun
+        Recompiled got it too whenever DOSBox-X was the settings' engine or one was found, though the game
+        was not run in it: the patch in the program and the level in the roster. Dark Sun Recompiled does
+        not apply the Sound Blaster's mixer, so the notch changes no sound there (measured, 2026-12-13);
+        it keeps the game's own level now, as GOG's DOSBox does, and its copy of the program no longer
+        depends on whether a DOSBox-X is found."""
+        from dsloader import dosboxx, launch, wotrart
+        d, dos = self.folder(SL_PREF), tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, dos)
+        self.addCleanup(launch.LEFT_OUT.clear)
+        open(os.path.join(d, "DSUN.EXE"), "wb").close()
+        path = os.path.join(d, "CHARSAVE.GFF")
+        skips = []
+
+        def write_patched(source, target, skip=frozenset()):
+            skips.append(frozenset(skip) & frozenset(gamepatch.SFX_VOLUME_DBX))
+        settings = {dosboxx.SETTING: dosboxx.DOSBOX_X}
+        with mock.patch.object(gamepatch, "write_patched", write_patched), \
+                mock.patch.object(launch, "DOS_DIR", dos), mock.patch.object(wotrart, "find_resources", lambda *a: None):
+            with mock.patch.object(launch, "RECOMPILED_NOW", os.path.join(dos, "dsun")):
+                self.assertIsNone(launch.prepare_patched_game(d, dict(settings)))
+            self.assertEqual(sfxvolume.level(open(path, "rb").read()), sfxvolume.GAME)
+            with mock.patch.object(launch, "RECOMPILED_NOW", None):  # (in DOSBox-X itself: the notch)
+                self.assertIsNone(launch.prepare_patched_game(d, dict(settings)))
+            self.assertEqual(sfxvolume.level(open(path, "rb").read()), sfxvolume.SL_DOSBOX_X)
+        self.assertEqual(skips, [frozenset(gamepatch.SFX_VOLUME_DBX), frozenset()])
+
     def test_the_sequels_start_sets_its_roster_last(self):
         """Wake of the Ravager's start (launch._prepare_wotr) sets the roster's volume after its copies
         and files are made, as Shattered Lands': a start whose copy can't be made, or whose roster and

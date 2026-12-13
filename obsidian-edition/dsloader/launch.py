@@ -895,8 +895,10 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     skip = frozenset() if on["steady_pace"] else frozenset(gamepatch.STEADY_PACE)
     # the sound effects' starting volume (sfxvolume): in DOSBox-X a notch up, as loud as GOG's DOSBox
     # plays the game's; a loaded game's from the roster, set to match once the copies are made (the
-    # last step below)
-    dosbox_x = dosboxx.engine(chosen) == dosboxx.DOSBOX_X
+    # last step below). DOSBox-X's alone: the recompiled program, which this start runs when there is
+    # one (recompiled_now), does not apply the Sound Blaster's mixer, so the notch changes no sound
+    # there, and it keeps the game's own as GOG's DOSBox does
+    dosbox_x = recompiled_now(chosen) is None and dosboxx.engine(chosen) == dosboxx.DOSBOX_X
     if not dosbox_x:
         skip |= frozenset(gamepatch.SFX_VOLUME_DBX)
     source = find_file(game_dir, "DSUN.EXE")
