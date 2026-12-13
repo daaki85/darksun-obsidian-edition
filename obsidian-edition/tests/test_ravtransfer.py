@@ -697,6 +697,27 @@ class ItemSpellTests(unittest.TestCase):
         self.assertEqual(rt.item(bytes(sword), sequel)[0][rt.ITEM_POWER], 0)
         self.assertEqual(rt.item(bytes(blade), sequel._replace(spells=None))[0][rt.ITEM_POWER], 0)
 
+    def test_read_with_the_sequel_attached(self):
+        """A Shattered Lands item (21 bytes) read the same while the Loader has the sequel's layout (game.py's
+        ITEM_PLUS, ITEM_POWER and ITEM_NAME then the sequel's, past its end): by SL's own offsets (#756)."""
+        from dsloader import ravitems, ravlog
+        arrows = bytearray(sl_item(1500))
+        struct.pack_into("<H", arrows, 0x12, 0x16D)  # (Chill Arrows, by name: no spell byte)
+        plus = bytearray(sl_item(1500))
+        plus[0x14] = 2  # (+2)
+
+        def reading():
+            return (rt.item_spell(bytes(arrows), {3: 3}), ravitems.sl_magic(bytes(arrows)),
+                    ravitems.sl_magic(bytes(plus)), ravitems.sl_magic(sl_item(1500)))
+
+        before = reading()
+        ravlog.apply_layout()
+        try:
+            self.assertEqual(reading(), before)
+        finally:
+            ravlog.restore_layout()
+        self.assertEqual(before, (4, False, True, False))  # (the arrows' spell by name; magic only by the plus)
+
     def test_tome(self):
         """The Tome of Understanding: the Loader's object of it with the power DSCLOG2's TOME knows (spell
         WOTR_TOME_SPELL + 1), on the item and shown; made a wizard scroll with a sequel scroll's OJFF."""

@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review findings on the Loader with Wake of the Ravager attached, and its memory search** (branch
+`claude/codex-issues-756-759`, issues #756, #757, #759): a Shattered Lands party is taken across with the sequel attached
+(its items read by Shattered Lands' own offsets: the roster written is byte for byte the one made without it, all 27
+archived SL saves) (#756); Shattered Lands' named saves are kept with the sequel attached (its saves checked by its own
+sizes) (#757); the Memory tab's `hex:` search finds those bytes only, and a name search (and `find-text`) finds any case of
+CP437's letters, É and é too (#759). Each with a test that failed before, and Codex's save-command test from #754.
+
 **Fixed: the Journal, the quests and the Loader's flags in a new game, both games** (branch
 `claude/journal-new-game`): the Loader read the game's flags and numbers through the save table's copies of their
 pointers, which stay 0 until a game is first saved or loaded, so in a new game the Journal's place wasn't kept, the
