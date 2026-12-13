@@ -2,8 +2,9 @@
 folder, with the writers mocked (each writes a marker, or raises): the objects copy gating the
 region copies and the scripts copy, stale region copies taken away, the scripts copy and RGN29 all
 or nothing, the slave pens' clones going into Kalzith's RGN29 copy (or the region's own copy
-without him), a failed write's earlier copy dropped, and LEFT_OUT (left_out_line) saying what was
-left out."""
+without him), a failed write's earlier copy dropped, LEFT_OUT (left_out_line) saying what was
+left out, and the game's own folder left as it was by a start that fails (the roster's sound effect
+volume, sfxvolume, which a start sets there)."""
 
 import os
 import sys
@@ -14,7 +15,9 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import champions, gamepatch, icons, kalzith, launch, scenepointer, tome, worldgear  # noqa: E402
+from dsloader import (champions, dosboxx, gamepatch, icons, kalzith, launch, scenepointer, sfxvolume,  # noqa: E402
+                      tome, worldgear)
+from test_core import build_gff  # noqa: E402
 
 REGIONS = worldgear.regions(worldgear.GIFTS + worldgear.MAGIC)
 CLONES = tuple(g.clone[1] for g in worldgear.GIFTS + worldgear.MAGIC if g.clone)
@@ -298,6 +301,61 @@ class PrepareTests(unittest.TestCase):
         self.fail.add("patch")
         self.assertIn("GOG", self.prepare())
         self.assertEqual(os.listdir(self.dos), [])
+
+    def roster(self, level):
+        """The game's roster with the sound effects' LEVEL (sfxvolume: the slider, the volume), as a start
+        finds it; its path."""
+        path = os.path.join(self.game, sfxvolume.ROSTER)
+        with open(path, "wb") as f:
+            f.write(build_gff({("PREF", sfxvolume.PREF_ID): bytes([1, 0, *level, 100, 1, 0, 1, 0, 1, 0])}))
+        self.game_files = self.snapshot(self.game)  # (the game's folder as this start finds it)
+        return path
+
+    def test_a_start_that_fails_leaves_the_roster(self):
+        """The roster's sound effect volume follows the engine (a notch up for DOSBox-X, the game's back
+        for GOG's DOSBox) only at a start whose patched program is made. One that fails (DSUN.EXE gone, a
+        program that can't be patched at either write, an old copy that can't be taken away) leaves the
+        game's folder as it was: the roster used to be written first, whatever came after."""
+        def no_program():
+            os.remove(os.path.join(self.game, "DSUN.EXE"))
+            self.assertIn("has no DSUN.EXE", self.prepare(**engine))
+
+        def patch_refused():
+            self.fail = {"patch"}
+            self.assertIn("GOG", self.prepare(**engine))
+
+        def second_patch_refused():  # (the copy made again for the lantern's slot: its write refused)
+            writes = []
+
+            def write_patched(source, dest, skip=frozenset()):
+                writes.append(dest)
+                if len(writes) == 2:
+                    raise gamepatch.PatchError("the second write")
+                _mark(dest)
+            with mock.patch.object(gamepatch, "write_patched", write_patched):
+                self.assertEqual(self.prepare(**engine), "the second write")
+            self.assertEqual(len(writes), 2)
+
+        def copy_held():
+            self.fail = {"objects"}
+            self.stale(OBJECTS)
+            with self.locked_override(OBJECTS), self.assertRaises(launch.LaunchError):
+                self.prepare(**engine)
+
+        for name, before in ((dosboxx.DOSBOX_X, sfxvolume.GAME), (dosboxx.GOG, sfxvolume.SL_DOSBOX_X)):
+            engine = {dosboxx.SETTING: name}
+            for fails in (patch_refused, second_patch_refused, copy_held, no_program):
+                with self.subTest(engine=name, fails=fails.__name__):
+                    for left in os.listdir(self.dos):  # (an earlier case's copies and their records)
+                        os.remove(os.path.join(self.dos, left))
+                    _mark(os.path.join(self.game, "DSUN.EXE"), "game")  # (back, where a case took it away)
+                    self.fail = set()
+                    path = self.roster(before)
+                    fails()
+                    with open(path, "rb") as f:
+                        now = sfxvolume.level(f.read())
+                    # (assertTrue: this class's `fail` is its set of writers to fail, not TestCase's)
+                    self.assertTrue(now == before, f"the roster's level was {before}, is {now}")
 
     def test_no_kalzith_object_keeps_the_copy(self):
         """A copy of the game where Kalzith's object can't be made (a number of his taken): the

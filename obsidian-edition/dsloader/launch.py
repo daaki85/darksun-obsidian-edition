@@ -877,7 +877,9 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     the plain icons) and Kalzith's object, RESOURCE.GFF with Cat's Grace's icon, GPLDATA.GFF and
     RGN29.GFF with Kalzith (kalzith.py), each addition only if switched on in SETTINGS (CONTENT;
     the saved settings if none given). Returns why the EXE can't be patched, or None. LEFT_OUT
-    lists any additions that were skipped. Raises LaunchError if an unusable override remains."""
+    lists any additions that were skipped. Raises LaunchError if an unusable override remains.
+    The one thing written in the game's own folder is the roster's sound effect volume (sfxvolume),
+    last: a call that returns a reason or raises leaves that folder as it was."""
     del LEFT_OUT[:]
     from . import alagorn, ravlog
     # (Shattered Lands' layout back first: a sequel's game played from this Loader leaves game.py's
@@ -892,11 +894,11 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # 2.18, game.ALWAYS_ON)
     skip = frozenset() if on["steady_pace"] else frozenset(gamepatch.STEADY_PACE)
     # the sound effects' starting volume (sfxvolume): in DOSBox-X a notch up, as loud as GOG's DOSBox
-    # plays the game's; a loaded game's from the roster, set to match
+    # plays the game's; a loaded game's from the roster, set to match once the copies are made (the
+    # last step below)
     dosbox_x = dosboxx.engine(chosen) == dosboxx.DOSBOX_X
     if not dosbox_x:
         skip |= frozenset(gamepatch.SFX_VOLUME_DBX)
-    sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
     source = find_file(game_dir, "DSUN.EXE")
     if source is None:  # (gone since the folder was picked: said, not a TypeError)
         return f"{game_dir} has no DSUN.EXE"
@@ -1019,6 +1021,10 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
                                       find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
         _remove_override(pointer)
+    # the roster's sound effect volume for this engine, as the patched program starts a new game's:
+    # last (as the sequel's, _prepare_wotr), so a start that fails (no program, one that can't be
+    # patched, a copy that can't be taken away) leaves the game's folder as it was
+    sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
     return None
 
 

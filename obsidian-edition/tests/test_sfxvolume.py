@@ -2,6 +2,7 @@
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from dsloader import gamepatch, gff, ravager, sfxvolume
 from test_core import build_gff
@@ -64,21 +65,42 @@ class SfxVolumeTests(unittest.TestCase):
             self.assertEqual(self.pref(path), SL_PREF)
 
     def test_the_loader_sets_shattered_lands_roster_for_its_engine(self):
-        """prepare_patched_game sets the roster for the engine the game starts in, before the copy."""
-        from dsloader import dosboxx, launch
-        d = self.folder(SL_PREF)
+        """prepare_patched_game sets the roster for the engine the game starts in, once the patched
+        program is made (here with every other copy left out: the program runs all the same). A start
+        that fails leaves the roster: test_audit_prepare's test_a_start_that_fails_leaves_the_roster."""
+        from dsloader import dosboxx, launch, wotrart
+        d, dos = self.folder(SL_PREF), tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, dos)
+        self.addCleanup(launch.LEFT_OUT.clear)
         open(os.path.join(d, "DSUN.EXE"), "wb").close()
-        saved = gamepatch.write_patched
-        self.addCleanup(setattr, gamepatch, "write_patched", saved)
-
-        def write_patched(*args, **kwargs):
-            raise gamepatch.PatchError("not in a test")
-        gamepatch.write_patched = write_patched
         path = os.path.join(d, "CHARSAVE.GFF")
-        launch.prepare_patched_game(d, {dosboxx.SETTING: dosboxx.DOSBOX_X})
-        self.assertEqual(sfxvolume.level(open(path, "rb").read()), sfxvolume.SL_DOSBOX_X)
-        launch.prepare_patched_game(d, {dosboxx.SETTING: dosboxx.GOG})
-        self.assertEqual(sfxvolume.level(open(path, "rb").read()), sfxvolume.GAME)
+        # (the copies in a folder of the test's, never the mod's own dos folder; no look beside for the sequel)
+        with mock.patch.object(gamepatch, "write_patched", lambda *a, **k: None), \
+                mock.patch.object(launch, "DOS_DIR", dos), mock.patch.object(wotrart, "find_resources", lambda *a: None):
+            self.assertIsNone(launch.prepare_patched_game(d, {dosboxx.SETTING: dosboxx.DOSBOX_X}))
+            self.assertEqual(sfxvolume.level(open(path, "rb").read()), sfxvolume.SL_DOSBOX_X)
+            self.assertIsNone(launch.prepare_patched_game(d, {dosboxx.SETTING: dosboxx.GOG}))
+            self.assertEqual(sfxvolume.level(open(path, "rb").read()), sfxvolume.GAME)
+
+    def test_the_sequels_start_sets_its_roster_last(self):
+        """Wake of the Ravager's start (launch._prepare_wotr) sets the roster's volume after its copies
+        and files are made, as Shattered Lands': a start whose copy can't be made, or whose roster and
+        saves can't be converted, leaves the level as it was."""
+        from dsloader import launch
+        d = self.folder(RAV_PREF)
+        path = os.path.join(d, "CHARSAVE.GFF")
+        made = {"prepare": lambda *a: None, "widen_files": lambda game_dir: []}
+
+        def held(game_dir):
+            raise OSError("file in use")
+        with mock.patch.object(launch, "find_game_dir", lambda *a: None):
+            for fails in ({"prepare": lambda *a: "not the GOG release's DSUN.EXE"}, {"widen_files": held}):
+                with mock.patch.multiple(ravager, **dict(made, **fails)), self.assertRaises(launch.LaunchError):
+                    launch._prepare_wotr(d, {})
+                self.assertEqual(self.pref(path), RAV_PREF, "after a failed " + next(iter(fails)))
+            with mock.patch.multiple(ravager, **made):
+                launch._prepare_wotr(d, {})
+        self.assertEqual(sfxvolume.level(open(path, "rb").read()), sfxvolume.FULL)
 
     def test_no_roster_or_no_pref_changes_nothing(self):
         d = tempfile.mkdtemp()
