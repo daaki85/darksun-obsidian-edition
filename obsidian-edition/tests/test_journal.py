@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import gpl, journal
+from dsloader import gpl, journal, ravlog
 from dsloader.journal import CHOSEN, MESSAGE, REWARD, TALK, Journal
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
@@ -484,6 +484,42 @@ class TabTests(unittest.TestCase):
         v.keep_journal.set(True)
         v._journal_switched()
         self.assertIs(launch.load_settings()["journal"], True)
+
+
+class JournalAreaTests(unittest.TestCase):
+    def heading(self, folder):
+        kept = journal.Journal(os.path.join(folder, "journal.jsonl"))  # (read from the file afresh)
+        return [line for kind, line in journal.rows(kept.shown()) if kind == "day"]
+
+    def write(self, folder, region):
+        made = journal.Journal(os.path.join(folder, "journal.jsonl"))
+        made.written = made.head = 0  # (the game's numbers known: an empty journal)
+        made.add(journal.TALK, "Welcome to Tyr.", 0, region, speaker="A guard")
+        made.flush()
+
+    def test_an_entry_keeps_its_games_area_names(self):  # #742
+        cases = ((True, 0x32, "Tyr"), (True, 0x29, "Area 29h"), (False, 0x29, "The slave pens"))
+        for sequel, region, name in cases:
+            with self.subTest(sequel=sequel, region=hex(region)), tempfile.TemporaryDirectory() as folder:
+                if sequel:
+                    ravlog.apply_layout()
+                try:
+                    self.write(folder, region)
+                    self.assertEqual(self.heading(folder), [f"Day 1 - {name}"])
+                finally:
+                    if sequel:
+                        ravlog.restore_layout()
+                self.assertEqual(self.heading(folder), [f"Day 1 - {name}"])  # read with SL's layout, or none
+                ravlog.apply_layout()
+                try:
+                    self.assertEqual(self.heading(folder), [f"Day 1 - {name}"])  # and with the sequel's
+                finally:
+                    ravlog.restore_layout()
+
+    def test_an_older_entry_is_named_from_the_layout_shown(self):
+        entry = journal.Entry.parse('{"id":1,"parent":0,"kind":"talk","clock":0,"region":41}')
+        self.assertIsNone(entry.game)
+        self.assertEqual(journal.region_name(entry.region, entry.game), "The slave pens")
 
 
 if __name__ == "__main__":
