@@ -681,7 +681,13 @@ MAP_THING_COUNT = 0x140  # the map objects the game's distance command looks thr
 # script command for giving money (0Ch) adds to
 MONEY_SEG, MONEY = 0x3781, 0x357
 # The game's global flags (its scripts' 13h/8Dh variables): bits, flag n bit n % 8 of byte n // 8,
-# at the far pointer here (a save keeps them: SAVE chunk 29)
+# at the far pointer LIVE_FLAGS of the money's segment (a save keeps them: SAVE chunk 29), and its global
+# numbers (07h/87h variables), words, at LIVE_NUMBERS there (selector 2C0h:34Bh and 347h, the sequel's 2E8h:
+# the same). FLAGS_PTR and NUMBERS_PTR in DS are the save table's copies of those two (69082h, the sequel's
+# 70B4Ah: the routine's only writes of them), 0 in a new game until it is first saved or loaded
+# (2026-12-12: both games' Journal head and quest list read nothing there till then): flags_pointer and
+# numbers_pointer read the live ones
+LIVE_NUMBERS, LIVE_FLAGS = 0x347, 0x34B
 FLAGS_PTR = 0x1352
 FLAG_COUNT = 808  # (the flags a save keeps: DEVELOPMENT-INTERNALS.md's The Loader's game flags, 756-807 the Loader's)
 # The game's global numbers (its scripts' 07h/87h variables): words, at the far pointer here
@@ -965,6 +971,18 @@ def plain_name(raw: bytes) -> bool:
 
 def far_pointer(guest: GuestMemory, ds: int, offset: int) -> int:
     off, seg = struct.unpack("<HH", guest.read(ds * 16 + offset, 4))
+    return seg * 16 + off
+
+
+def flags_pointer(gd) -> int:
+    """Where the game's flags are now (LIVE_FLAGS: 0 while they have no place), from GD's guest and load segment."""
+    off, seg = struct.unpack("<HH", gd.guest.read((gd.load_seg + MONEY_SEG) * 16 + LIVE_FLAGS, 4))
+    return seg * 16 + off
+
+
+def numbers_pointer(gd) -> int:
+    """Where the game's 200 global numbers are now (LIVE_NUMBERS: 0 while they have no place)."""
+    off, seg = struct.unpack("<HH", gd.guest.read((gd.load_seg + MONEY_SEG) * 16 + LIVE_NUMBERS, 4))
     return seg * 16 + off
 
 
@@ -1513,12 +1531,12 @@ class GameData:
 
     def flags_ready(self) -> bool:
         """The flags have a place in memory now (flag, set_flag)."""
-        return bool(far_pointer(self.guest, self.ds, FLAGS_PTR))
+        return bool(flags_pointer(self))
 
     def flag(self, n: int) -> bool:
         """Flag N (False while the flags have no place in memory: their pointer is null at times,
         such as in the arena outside a script's run)."""
-        flags = far_pointer(self.guest, self.ds, FLAGS_PTR)
+        flags = flags_pointer(self)
         if not flags:
             return False
         return bool(self.guest.read(flags + n // 8, 1)[0] >> (n % 8) & 1)
@@ -1527,7 +1545,7 @@ class GameData:
         """Flag N set (or cleared); nothing while the flags have no place in memory (see flag)."""
         if not 0 <= n < FLAG_COUNT:  # (past them: another of the game's numbers, and not saved)
             raise ValueError(f"flag {n} is past the {FLAG_COUNT} a save keeps")
-        flags = far_pointer(self.guest, self.ds, FLAGS_PTR)
+        flags = flags_pointer(self)
         if not flags:
             return
         at = flags + n // 8
@@ -1536,7 +1554,7 @@ class GameData:
 
     def number(self, n: int) -> Optional[int]:
         """Global number N (None while the numbers have no place in memory, as flag)."""
-        numbers = far_pointer(self.guest, self.ds, NUMBERS_PTR)
+        numbers = numbers_pointer(self)
         if not numbers:
             return None
         return struct.unpack("<h", self.guest.read(numbers + n * 2, 2))[0]

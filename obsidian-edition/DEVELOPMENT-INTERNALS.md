@@ -1319,7 +1319,10 @@ up, Alagorn's overflow flags with them, and with `DSUN_GPLDATA` the flags the sc
 sets or reads.
 
 **The game's numbers.** A save also keeps 200 global numbers (`SAVE` chunk 30, 400 bytes; read
-with var 87h, set with var 7). The scripts use 0-136; the Loader uses **198 and 199** for the
+with var 87h, set with var 7). The game keeps both where the far pointers at selector 2C0h (the money's segment) +34Bh
+(the flags) and +347h (the numbers) say, the sequel's at 2E8h; the Loader reads them there (`game.flags_pointer`,
+`numbers_pointer`). DS:1352h and 1356h (the sequel's 15F2h, 15F6h) are only the save table's copies, 0 in a new game
+until it is first saved or loaded. The scripts use 0-136; the Loader uses **198 and 199** for the
 journal's place ([the Journal tab](DEVELOPMENT-SCREENS.md#the-journal-tab);
 `tests/test_journal.py` checks no script uses them), and **137** for the reply given at the
 slave pens' main door (`scriptfixes.MIRLON_SENT`: Kurzak leads to Pehtucl only after "Mirlon sent

@@ -825,7 +825,7 @@ class CeramicsPassTests(unittest.TestCase):
         self.log = log = ravlog.RavDiceLog(FakeGuest())
         self.ds, self.numbers = 0x4982, 0x60000
         self.money_at = (0x1000 + game.MONEY_SEG) * 16 + game.MONEY
-        self.pointer = (0x1000 + game.MONEY_SEG) * 16 + ravlog.RAV_LIVE_NUMBERS
+        self.pointer = (0x1000 + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS
         struct.pack_into("<HH", log.guest.mem, self.pointer, 0, self.numbers >> 4)
         struct.pack_into("<I", log.guest.mem, self.money_at, 5000)
         self.names = [b"Lex", b"Mara", b"Jenna", b""]

@@ -280,7 +280,7 @@ class ShipmentTests(unittest.TestCase):
         self.log = test_ring.arena()
         self.m, self.gd = self.log.guest.mem, self.log.game
         struct.pack_into("<H", self.m, test_ring.DS * 16 + game.REGION, semyon.PENS)
-        struct.pack_into("<HH", self.m, test_ring.DS * 16 + game.FLAGS_PTR, 0, 0xE000)  # (the flags at E000:0)
+        struct.pack_into("<HH", self.m, (self.gd.load_seg + game.MONEY_SEG) * 16 + game.LIVE_FLAGS, 0, 0xE000)  # (the flags at E000:0)
         things, items = test_ring.THINGS, test_ring.ITEMS
         self.things, self.items = things, items
         # the rack: map object 300 (item 10, a rack, its contents object 301); in it item 11, a polearm

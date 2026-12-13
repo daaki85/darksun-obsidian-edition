@@ -132,7 +132,7 @@ class Entry:
 
 def read_head(gd) -> Optional[int]:
     """The id in the game's numbers now, or None while they have no place in memory."""
-    numbers = game.far_pointer(gd.guest, gd.ds, game.NUMBERS_PTR)
+    numbers = game.numbers_pointer(gd)
     if not numbers:
         return None
     return struct.unpack("<I", gd.guest.read(numbers + NUMBERS[0] * 2, 4))[0]
@@ -140,7 +140,7 @@ def read_head(gd) -> Optional[int]:
 
 def write_head(gd, head: int) -> bool:
     """HEAD put in the game's numbers; False while they have no place in memory."""
-    numbers = game.far_pointer(gd.guest, gd.ds, game.NUMBERS_PTR)
+    numbers = game.numbers_pointer(gd)
     if not numbers:
         return False
     gd.guest.write(numbers + NUMBERS[0] * 2, struct.pack("<I", head))

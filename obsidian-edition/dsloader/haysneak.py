@@ -141,7 +141,7 @@ class HaySneak:
     def watch(self, gd) -> List[str]:
         if gd.region() != REGION:
             return []
-        numbers = game.far_pointer(gd.guest, gd.ds, game.NUMBERS_PTR)
+        numbers = game.numbers_pointer(gd)
         if not numbers:
             return []
 

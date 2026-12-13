@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Journal, the quests and the Loader's flags in a new game, both games** (branch
+`claude/journal-new-game`): the Loader read the game's flags and numbers through the save table's copies of their
+pointers, which stay 0 until a game is first saved or loaded, so in a new game the Journal's place wasn't kept, the
+quest list and the arena count weren't read, and a Loader flag set then was lost. It now reads the game's own
+pointers (`game.flags_pointer`, `numbers_pointer`), as does DSCLOG's script-roll probe for the searches' counts.
+Played in both games' new games ([log](playtest/logs/2026-12-12-journal-new-game.md)).
+
 **New: the party's ceramic pieces go on into Wake of the Ravager** (branch `claude/ravager-carry-ceramics`, Daaki's
 ask): the transfer shares the save's money among the members (each roster place's CERA chunk in CHARSAVE.GFF), and
 the dice log adds each member's share to the party's money once a new game has started with it, in place of the
