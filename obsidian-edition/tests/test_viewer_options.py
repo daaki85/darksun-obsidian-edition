@@ -109,6 +109,13 @@ class OptionsTests(unittest.TestCase):
             self.assertEqual(settings.get(key), default, key)
         self.assertEqual(launch.effective_switches(settings), launch.effective_switches({}))
 
+    def test_every_switch_in_the_crash_report(self):
+        """Every switch the tab saves is among the crash report's (launch.effective_switches), as set: Day
+        and night's was not, so a report never said whether the night's rules and tint were on."""
+        self.assertEqual(set(self.viewer._option_values()) - set(launch.effective_switches({})), set())
+        self.assertIs(launch.effective_switches({})["night_tint"], True)
+        self.assertIs(launch.effective_switches({"night_tint": False})["night_tint"], False)
+
     def test_engine(self):
         """The engine (Engine, from the next start): GOG's DOSBox with no DOSBox-X found and none
         chosen; the DOSBox-X program asked for, its version said, one too old for the memory file
