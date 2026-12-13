@@ -184,6 +184,8 @@ TURN_UNDEAD_SPELL = 0xBE
 # ones, and Conjure Elemental's of 1d4 (7B2D4h), through a jump table
 SUMMON_ROLL_RETURN = (bytes.fromhex("83c4043d0100740d3d02"), bytes.fromhex("83c4043d0100740c3d02"),
                       bytes.fromhex("83c404488bd883fb037772"))
+# (a pick whose die has more faces than it has creatures, by its code: none here; the sequel's, ravlog's)
+SUMMON_CREATURES: Dict[bytes, int] = {}
 # What a return address shows when the overlay manager has redirected it (INT 3Fh)
 OVERLAY_TRAP = b"\xcd\x3f"
 # DSCLOG only records calls whose calling code starts like one of these, so
@@ -4118,7 +4120,8 @@ class DiceLog:
             if count == 1 and sides == 20 and e.parent_code.startswith(ABJURE_ROLL_RETURN):
                 return self._abjure(e, faces[0])
             if count == 1 and e.parent_code.startswith(SUMMON_ROLL_RETURN):
-                return [f"    Summoning: 1d{sides} = {faces[0]} picks which of its {sides} creatures comes"]
+                creatures = next((n for code, n in SUMMON_CREATURES.items() if e.parent_code.startswith(code)), sides)
+                return [f"    Summoning: 1d{sides} = {faces[0]} picks which of its {creatures} creatures comes"]
             if e.parent_code.startswith(CHARGE_USED_RETURN) or self._overlay_charge(e, count, sides):
                 who, eid = self._name(e.parent_arg(6)), e.parent_arg(8)
                 if eid == ACID and count == 1:  # (DSCLOG's BURN_PASS: Sunstroke's heat; its line KIND_HEAT's)

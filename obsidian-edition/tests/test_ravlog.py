@@ -352,6 +352,42 @@ class SpellRollTests(unittest.TestCase):
         e.parent_locals = bytes(0x28 - 6) + struct.pack("<h", 13) + bytes(4)
         self.assertEqual(log.describe(e), ["Tamar turns Slig: d20 = 15, needs 13+ (priest level 2 vs 3 HD) -> destroyed"])
 
+    # the 16 bytes after the dice call of each of the sequel's summoning picks (its routine at 86715h), the
+    # die's faces and the creatures they pick from
+    SUMMON_PICKS = (("83c404488bd883fb0b7603e99400d1e3", 12, 12),  # Monster Summoning IV
+                    ("83c404488bd883fb0b7603e9e100d1e3", 12, 7),  # Monster Summoning V: 1-3, 4-6, 7, 8, 9, 10, 11-12
+                    ("83c404488bd883fb037726d1e32effa7", 4, 4),  # Conjure Elemental
+                    ("83c404488bd883fb037707d1e32effa7", 4, 4))  # Conjure Greater Elemental
+
+    def test_summoning_picks(self):
+        """The sequel's summoning spells pick their creature by a jump table after the roll (no pick tests
+        its roll as Shattered Lands' Monster Summonings do): SL's line for each, not dice with no name; and
+        Monster Summoning V's twelve faces pick from seven creatures."""
+        _, log = self.make()
+        for after, sides, creatures in self.SUMMON_PICKS:
+            e = self.roll(3, sides, 0, bytes.fromhex(after))
+            self.assertEqual(log.describe(e), [f"    Summoning: 1d{sides} = 3 picks which of its {creatures} "
+                                               f"creatures comes"], after)
+        self.assertEqual(log.flush(60.0, force=True), [])
+
+    def test_summoning_picks_in_the_programs(self):
+        """With the games' files (DSUN_WOTR, DSUN_SL): each pick's code is in the sequel's program once and
+        not in Shattered Lands', and none of SL's picks' is in the sequel's."""
+        folders = [os.environ.get(env) for env in ("DSUN_WOTR", "DSUN_SL")]
+        if not all(folders):
+            self.skipTest("needs both games' files (DSUN_WOTR, DSUN_SL)")
+        sl_picks = dicelog.SUMMON_ROLL_RETURN
+        self.make()  # (the sequel's layout: its own picks in dicelog's place)
+        programs = []
+        for folder in folders:
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                programs.append(f.read())
+        self.assertEqual(len(dicelog.SUMMON_ROLL_RETURN), len(self.SUMMON_PICKS))
+        for code in dicelog.SUMMON_ROLL_RETURN:
+            self.assertEqual([exe.count(code) for exe in programs], [1, 0], code.hex())
+            self.assertEqual(sum(bytes.fromhex(after).startswith(code) for after, _, _ in self.SUMMON_PICKS), 1)
+        self.assertEqual([programs[0].count(code) for code in sl_picks], [0] * len(sl_picks))
+
 
 class BreakCheckTests(unittest.TestCase):
     """The weapon break check in the sequel (DiceLog._break_check, game.item_breaks): the routine is Shattered

@@ -309,6 +309,14 @@ RAV_ABJURE_ROLL_RETURN = bytes.fromhex("83c4045a3bd07e03e941")
 # ... and the game's own Turn Undead's d20 (dicelog.TURN_ROLL_RETURN): SL's routine (the target [BP+6], the priest's
 # level [BP+0Ch], the number needed [BP-6], from the same columns and rows), a far call under its "jl"
 RAV_TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c166668ffffe803")
+# ... and the summoning spells' picks of which creature comes (dicelog.SUMMON_ROLL_RETURN): the sequel's routine
+# (86715h, the spell its [BP+6]) jumps by a table after each roll, as SL's Conjure Elemental does, where SL's
+# Monster Summonings test theirs: Monster Summoning V's 1d12 (86762h; its twelve faces seven creatures: 1-3,
+# 4-6, 7, 8, 9, 10, 11-12: dicelog.SUMMON_CREATURES), Monster Summoning IV's 1d12 (867AFh, twelve creatures),
+# Conjure Elemental's 1d4 (86820h) and Conjure Greater Elemental's (8683Fh)
+RAV_SUMMON_ROLL_RETURN = (bytes.fromhex("83c404488bd883fb0b7603e9e100"), bytes.fromhex("83c404488bd883fb0b7603e99400"),
+                          bytes.fromhex("83c404488bd883fb037726"), bytes.fromhex("83c404488bd883fb037707"))
+RAV_SUMMON_CREATURES = {RAV_SUMMON_ROLL_RETURN[0]: 7}
 
 # Choosing an enemy with Tab, the ring and the chance to hit under the pointer (targeting.py, rings.py,
 # hover.py): the sequel's map things (DS:67BBh, 25h bytes; the feet +0Ah, +0Ch; its finder, 29DBDh, reads
@@ -596,6 +604,9 @@ def apply_layout() -> int:
     dicelog.ABJURE_ROLL_RETURN = RAV_ABJURE_ROLL_RETURN
     _SAVED.append((dicelog, "TURN_ROLL_RETURN", dicelog.TURN_ROLL_RETURN))  # (the game's own Turn Undead's line)
     dicelog.TURN_ROLL_RETURN = RAV_TURN_ROLL_RETURN
+    _SAVED.append((dicelog, "SUMMON_ROLL_RETURN", dicelog.SUMMON_ROLL_RETURN))  # (a summoning spell's pick)
+    _SAVED.append((dicelog, "SUMMON_CREATURES", dicelog.SUMMON_CREATURES))
+    dicelog.SUMMON_ROLL_RETURN, dicelog.SUMMON_CREATURES = RAV_SUMMON_ROLL_RETURN, RAV_SUMMON_CREATURES
     for module, names in RAV_TARGETING.items():  # (Tab, the ring, the chance under the pointer)
         for name, value in names.items():
             _SAVED.append((module, name, getattr(module, name)))
