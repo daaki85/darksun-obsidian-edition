@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review finding on overlapping matches in the memory search** (branch `claude/codex-issue-768`, issue
+#768): the Memory tab's search and `find-text` list every address the bytes or the name start at, where a match that
+began inside the last one was left out (`hex:41 42 41` in `ABABA` found 0, not 2). With tests that failed before, and
+Codex's test of the relocated flag and Journal tables from #766.
+
 **Fixed: edge cases found the way Codex reviews, the Loader's memory search and the party transfer** (branch
 `claude/loader-edge-cases`, issues #771, #772): a Memory tab or `find-text` search with a letter the game's code page
 lacks (`€`, `Ł`) says so and keeps the last result, where it searched for `?` and listed every question mark in the
