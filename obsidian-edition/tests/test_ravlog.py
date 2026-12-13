@@ -388,6 +388,42 @@ class SpellRollTests(unittest.TestCase):
             self.assertEqual(sum(bytes.fromhex(after).startswith(code) for after, _, _ in self.SUMMON_PICKS), 1)
         self.assertEqual([programs[0].count(code) for code in sl_picks], [0] * len(sl_picks))
 
+    def image_roll(self, target, caster, spell=20):
+        """The sequel's Mirror Images routine's d100 (84BEAh) showing 60 for SPELL cast by combatant CASTER on
+        TARGET, the patched game's 16 bytes after its dice call (DSCLOG2's IMAGE_SPELL in the compare's place)."""
+        e = self.roll(60, 100, 0, bytes.fromhex("83c404cdcc907f1f6a2e569a57000806"))
+        # ([BP+6] the target, [BP+8] the caster, [BP+12h] the spell)
+        e.parent = struct.pack("<9h", 0, 0, target, caster, 0, 0, 0, 0, spell) + bytes(14)
+        return e
+
+    def test_mirror_images_against_a_spell(self):
+        """A foe's spell on a creature with Mirror Images: the d100 an image takes it on, as SL's line (the
+        code after the dice call the sequel's patch's, not SL's); a spell from its own side, which no image
+        takes; and the roll for the game's own sight of an image vanishing (the sequel's "spell" 133h, the
+        creature's on itself) says nothing. No dice left over for a line of their own."""
+        _, log = self.make()
+        ravlog.rebind("EFFECT_NAMES", {game.MIRROR_EFFECT: "Mirror Images"})  # (the sequel's names, from its program)
+        self.assertEqual(log.describe(self.image_roll(0, 9)),
+                         ["    Mirror Images on Slig: d100 = 60, 75 or less strikes an image -> an image is struck "
+                          "instead, the spell lost"])
+        self.assertEqual(log.describe(self.image_roll(0, 1)),
+                         ["    Mirror Images on Slig: d100 = 60, a spell from its own side -> no image takes it"])
+        self.assertEqual(log.describe(self.image_roll(0, 0, spell=0x133)), [])
+        self.assertEqual(log.flush(60.0, force=True), [])
+
+    def test_mirror_images_code_is_the_patchs(self):
+        """The code the log knows the roll by is what the Loader's patch leaves after the dice call (ns_image:
+        the game's "cmp ax,4Bh" under "add sp,4"; with the sequel's files, DSUN_WOTR, those bytes its own)."""
+        patch = next(p for p in ravager.PATCHES if p.name == "ns_image")
+        self.make()  # (the sequel's layout)
+        self.assertEqual(dicelog.IMAGE_SPELL_RETURN, bytes.fromhex("83c404") + patch.replacement)
+        folder = os.environ.get("DSUN_WOTR")
+        if folder:
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                exe = f.read()
+            self.assertEqual(exe[patch.offset - 3:patch.offset + 3], bytes.fromhex("83c404") + patch.original)
+            self.assertEqual(exe.count(dicelog.IMAGE_SPELL_RETURN), 0)  # (nowhere before the patch)
+
 
 class BreakCheckTests(unittest.TestCase):
     """The weapon break check in the sequel (DiceLog._break_check, game.item_breaks): the routine is Shattered

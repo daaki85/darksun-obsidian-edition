@@ -317,6 +317,12 @@ RAV_TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c166668ffffe803")
 RAV_SUMMON_ROLL_RETURN = (bytes.fromhex("83c404488bd883fb0b7603e9e100"), bytes.fromhex("83c404488bd883fb0b7603e99400"),
                           bytes.fromhex("83c404488bd883fb037726"), bytes.fromhex("83c404488bd883fb037707"))
 RAV_SUMMON_CREATURES = {RAV_SUMMON_ROLL_RETURN[0]: 7}
+# ... and Mirror Images taking a spell for one creature (dicelog.IMAGE_SPELL_RETURN): the sequel's routine (84B60h;
+# the target [BP+6], the caster [BP+8], the spell [BP+12h], as SL's) with DSCLOG2's IMAGE_SPELL where it compared
+# the d100 with 75 (ravager's ns_image: the INT and a NOP); and the game's own sight of an image vanishing, the
+# "spell" the creature casts on itself, which the routine rolls for again (dicelog.IMAGE_VANISH): the sequel's 133h
+RAV_IMAGE_SPELL_RETURN = bytes.fromhex("83c404") + bytes((0xCD, ravager.VEC_IMAGE, 0x90))
+RAV_IMAGE_VANISH = 0x133
 
 # Choosing an enemy with Tab, the ring and the chance to hit under the pointer (targeting.py, rings.py,
 # hover.py): the sequel's map things (DS:67BBh, 25h bytes; the feet +0Ah, +0Ch; its finder, 29DBDh, reads
@@ -607,6 +613,9 @@ def apply_layout() -> int:
     _SAVED.append((dicelog, "SUMMON_ROLL_RETURN", dicelog.SUMMON_ROLL_RETURN))  # (a summoning spell's pick)
     _SAVED.append((dicelog, "SUMMON_CREATURES", dicelog.SUMMON_CREATURES))
     dicelog.SUMMON_ROLL_RETURN, dicelog.SUMMON_CREATURES = RAV_SUMMON_ROLL_RETURN, RAV_SUMMON_CREATURES
+    _SAVED.append((dicelog, "IMAGE_SPELL_RETURN", dicelog.IMAGE_SPELL_RETURN))  # (Mirror Images against a spell)
+    _SAVED.append((dicelog, "IMAGE_VANISH", dicelog.IMAGE_VANISH))
+    dicelog.IMAGE_SPELL_RETURN, dicelog.IMAGE_VANISH = RAV_IMAGE_SPELL_RETURN, RAV_IMAGE_VANISH
     for module, names in RAV_TARGETING.items():  # (Tab, the ring, the chance under the pointer)
         for name, value in names.items():
             _SAVED.append((module, name, getattr(module, name)))
