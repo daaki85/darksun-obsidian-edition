@@ -123,8 +123,9 @@ ADDRESSES: Dict[str, object] = {
     "WHOSE_TURN": ravager.WHOSE_TURN, "REGION": 0x140C, "EFFECT_COUNT": 0x2100,
     "FINE_BOW_NAME": ravager.FINE_BOW_NAME,  # (the Spellarcher's Fine Bow: DSCLOG2's FINE_HIT)
     "ELF_OWN_TYPES": ravager.ELF_OWN_TYPES,  # (Bloodletter, a long sword for an elf's +1: DSCLOG2's ELF_HIT)
-    # the game's flags and numbers: far pointers to SAVE chunks 30 (101 bytes) and 31 (200 words), SL's 1352h
-    # and 1356h (the flags' bytes in memory the same as a loaded save's chunk, 2026-11-28; RAV_NUMBERS_PTR)
+    # the save table's copies of the far pointers to the game's flags and numbers (SAVE chunks 30, 101 bytes,
+    # and 31, 200 words; SL's 1352h and 1356h), 0 in a new game till its first save or load: the Loader reads
+    # the live ones (game.flags_pointer, numbers_pointer; RAV_NUMBERS_PTR below)
     "FLAGS_PTR": 0x15F2, "NUMBERS_PTR": 0x15F6,
     # the monsters' poison, a Poisoner's first hits (DSCLOG2's POISON_HIT): the sequel's 273 and 274 are
     # Shattered Lands' 176 and 177 by their records
