@@ -8,10 +8,15 @@ card did: Wake of the Ravager's narration came out 16 dB under its recording in 
 dB under in DOSBox-X, while its CD music, which never passes the card's mixer there, played at full
 (playtest/logs/2026-11-28-ravager-voice-volume.md). So:
 
-- Wake of the Ravager starts it at full in both emulators (ravager's `sfx_volume_full` patch): its
+- Wake of the Ravager starts it at full in every engine (ravager's `sfx_volume_full` patch): its
   speech and effects as recorded, as loud as its music.
 - Shattered Lands, whose music is MIDI, keeps GOG's DOSBox's level: in DOSBox-X it starts at 79
   (gamepatch's `sfx_volume_dosbox_x`), which plays the effects as loud as GOG's DOSBox at 63.
+- Dark Sun Recompiled plays the card's mixer by the rule of GOG's DOSBox 0.74 (its pull request
+  195; measured against a DOSBox 0.74-3 in both games,
+  playtest/logs/2026-12-13-recompiled-sound-levels.md), so it takes what GOG's DOSBox takes: the
+  sequel's at full, Shattered Lands' own 63. Before that pull request the program applied no mixer
+  at all: every sound played 12 dB under full whatever these two bytes held.
 
 The patches set the start of a new game. A loaded game takes the two bytes from the roster
 (CHARSAVE.GFF's PREF 100, written at every save: the slider at +2, the volume at +3, the game's load
@@ -31,7 +36,7 @@ SLIDER_AT, VOLUME_AT = 2, 3  # (in the PREF chunk)
 Level = Tuple[int, int]  # (the slider, the driver's volume)
 GAME = (100, 63)  # what both games start with
 RAVAGER_STOCK = (255, 63)  # (the sequel's own CHARSAVE.GFF as GOG installs it)
-FULL = (255, 127)  # the sequel's, both emulators
+FULL = (255, 127)  # the sequel's, every engine
 SL_DOSBOX_X = (159, 79)  # Shattered Lands' in DOSBox-X
 CLOUD_SAVES = "cloud_saves"  # (GOG's DOSBox overlays this folder on C:, so the roster may be there)
 

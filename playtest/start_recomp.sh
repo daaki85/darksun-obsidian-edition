@@ -3,6 +3,7 @@
 # with the Loader's patched game prepared as start.sh does and the dice log attached. The window
 # is made 320x240 at 0,0, the size of DOSBox's, so the kit's window grabs and pixel checks read
 # the same places. Use with PT_TARGET=recomp exported for every tool afterwards. Restarts this run's processes.
+# PT_AUDIO=FILE records its sound (raw 16-bit stereo at 49,716 Hz).
 set -e
 . "$(dirname "$0")/env.sh"
 [ -x "$DSUN" ] || { echo "no program at $DSUN (DSUN=... names it)"; exit 1; }
@@ -20,7 +21,10 @@ cd "$GAME"
 # (PT_WIDE_SHEETS=1: the Loader's wide sheet files for the program, as its launch gives them; start_dice
 #  then publishes them through widedice.py)
 [ -n "$PT_WIDE_SHEETS" ] && { mkdir -p "$WORK/widesheet"; export DS_WIDE_SHEETS="$WORK/widesheet/party" DS_WIDE_ITEMS="$WORK/widesheet/items"; }
-SDL_AUDIODRIVER=dummy python3 "$PT/session.py" start "$WORK/dsun.pid" "$DSUN" --game "$GAME" --build "$B" --cd "$REPO/obsidian-edition/dos" >"$WORK/dsun.log" 2>&1
+# (PT_AUDIO=FILE: the program's sound into FILE, as start.sh's for DOSBox, through SDL's disk driver: raw
+#  16-bit stereo at the program's own 49,716 Hz, not DOSBox's 44,100. Without it a dummy device.)
+if [ -n "$PT_AUDIO" ]; then export SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE="$PT_AUDIO"; else export SDL_AUDIODRIVER=dummy; fi
+python3 "$PT/session.py" start "$WORK/dsun.pid" "$DSUN" --game "$GAME" --build "$B" --cd "$REPO/obsidian-edition/dos" >"$WORK/dsun.log" 2>&1
 # (the pid is the test's own program: other dsun processes may run, headless tests of the
 #  recompiled program, and the dice log and the tools must not pick those)
 for i in $(seq 1 30); do W=$(timeout 5 xdotool search --all --pid "$(cat "$WORK/dsun.pid")" --name Recompiled | head -1); [ -n "$W" ] && break; sleep 1; done

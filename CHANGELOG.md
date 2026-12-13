@@ -59,6 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev and Docs: Dark Sun Recompiled as loud as DOSBox** (branch `claude/recompiled-sound-levels`, Daaki's ask of 13
+December; goes with Recompiled's pull request 195): the recompiled program now plays the Sound Blaster's volumes by
+the rule of GOG's DOSBox 0.74, so both games' sounds, speech and music are as loud there as in GOG's DOSBox
+(measured sound for sound: `playtest/logs/2026-12-13-recompiled-sound-levels.md`). The mod's part is words and the
+playtest kit; the Loader does what it did (the program already took the levels GOG's DOSBox takes: the sequel's
+full, Shattered Lands' own). `sfxvolume`'s and the launch's notes and the bugs page's "Quiet speech" row say what
+the program does now. The kit records the program's sound (`PT_AUDIO` in `start_recomp.sh` and
+`ravload_recomp.sh`), measures a list of sounds in a recording (`soundlevels.py`), loads the sequel at the Loader's
+full volume (`RAV_FULL_VOLUME`), with the CD's music in DOSBox (`RAV_CD_MUSIC`) or without it on the program
+(`RAV_NO_MUSIC`), stops the program at the sequel's title menu (`RAV_MENU`), and has a DOS test tone for every step
+of the card's volume (`playtest/sound/`).
+
 **Fixed: Codex's review findings on the CLI's saved search and the Linux item pause** (branch
 `claude/codex-search-gate-fixes`, issues #793, #795): each saved search writes a file of its own beside `search.json`,
 so two saves at once both finish, where they shared `search.json.part` and one failed at the swap (#793, after #791);

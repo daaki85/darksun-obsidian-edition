@@ -6,7 +6,9 @@
 # DSCLOG2 and the CD on F:), its window 320x240 at 0,0, its pid in $WORK/dsun.pid, its log $WORK/dsun.log.
 # Shift skips the intro, then LOAD SAVED GAME (game 159,110), the first slot (127,46), LOAD (252,47) through
 # ravclick.py (it reads the pointer in the program's memory as in DOSBox's). Kills only its own earlier
-# program ($WORK/dsun.pid). About 60 s.
+# program ($WORK/dsun.pid). About 60 s. PT_AUDIO=FILE records its sound (raw 16-bit stereo at 49,716 Hz).
+# RAV_FULL_VOLUME=1 writes the roster's sound effect volume full first; RAV_NO_MUSIC=1 leaves the CD's music out.
+# RAV_MENU=1 stops at the title menu (no load).
 . "$(dirname "$0")/env.sh"
 F=${2:-$WORK/ravr}
 [ -x "$DSUN" ] || { echo "no program at $DSUN (DSUN=... names it)"; exit 1; }
@@ -20,19 +22,29 @@ if [ ! -d "$F" ]; then     # (the big files linked, the rest copied: the game wr
     case "$(basename "$f")" in game.gog|MUSIC|cd|*.FLI|*.fli|__support) ln -s "$f" "$F/";; *) cp -r "$f" "$F/";; esac; done
 fi
 cp "$PT/saves/$1"/SAVE01.SAV "$PT/saves/$1"/CHARSAVE.GFF "$PT/saves/$1"/DARKSAVE.GFF "$F/"
+# (RAV_FULL_VOLUME=1: the roster's SOUND EFFECT VOLUME full, as ravload.sh's and the Loader's launch.
+#  RAV_NO_MUSIC=1: the folder without its MUSIC link, so no CD music plays under the sounds (as DOSBox with the
+#  kit's data-only cue); without it the link is put back.)
+[ -n "$RAV_FULL_VOLUME" ] && (cd "$REPO/obsidian-edition" && python3 -c "
+import sys; from dsloader import sfxvolume; print('roster volume full:', sfxvolume.set_roster(sys.argv[1], *sfxvolume.ravager_level()))" "$F")
+if [ -n "$RAV_NO_MUSIC" ]; then rm -f "$F/MUSIC"; elif [ ! -e "$F/MUSIC" ]; then ln -s "$WORK/rav/MUSIC" "$F/MUSIC"; fi
 rm -f "$F"/*.42H
 (cd "$REPO/obsidian-edition" && python3 -c "
 import sys; from dsloader import ravager; ravager.widen_files(sys.argv[1])" "$F") || exit 1
 pgrep -x Xvfb >/dev/null || { setsid nohup Xvfb :55 -screen 0 1024x768x24 >/dev/null 2>&1 & sleep 2; }
 # (PT_WIDE_SHEETS=1: the Loader's wide sheet files, as start_recomp.sh; attach widedice.py after the load)
 [ -n "$PT_WIDE_SHEETS" ] && { mkdir -p "$WORK/widesheet"; export DS_WIDE_SHEETS="$WORK/widesheet/party" DS_WIDE_ITEMS="$WORK/widesheet/items"; }
-cd "$F" && (SDL_AUDIODRIVER=dummy setsid "$DSUN" --game "$F" --build "$B" --cd "$REPO/obsidian-edition/dos" > "$WORK/dsun.log" 2>&1 < /dev/null & echo $! > "$WORK/dsun.pid")
+# (PT_AUDIO=FILE: the program's sound into FILE, as start_recomp.sh's: raw 16-bit stereo at 49,716 Hz)
+if [ -n "$PT_AUDIO" ]; then export SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE="$PT_AUDIO"; else export SDL_AUDIODRIVER=dummy; fi
+cd "$F" && (setsid "$DSUN" --game "$F" --build "$B" --cd "$REPO/obsidian-edition/dos" > "$WORK/dsun.log" 2>&1 < /dev/null & echo $! > "$WORK/dsun.pid")
 for i in $(seq 1 30); do W=$(timeout 5 xdotool search --name Recompiled | head -1); [ -n "$W" ] && break; sleep 1; done
 [ -z "$W" ] && { echo "no window (see $WORK/dsun.log)"; exit 1; }
 grep -q "Obsidian Edition" "$WORK/dsun.log" || { echo "not the mod's build: $(grep -m1 'Dark Sun' "$WORK/dsun.log")"; exit 1; }
 timeout 5 xdotool windowmove $W 0 0; timeout 5 xdotool windowsize $W 320 240; sleep 2
 for t in 1 2 3; do xdotool keydown --window "$W" Shift_L; sleep 1; xdotool keyup --window "$W" Shift_L; sleep 3; done
 import -window "$W" "$WORK/ravr-menu.png"
+# (RAV_MENU=1: stop at the title menu, as ravstart.sh's: its CD music plays there)
+[ -n "$RAV_MENU" ] && { echo "pid $(cat "$WORK/dsun.pid"), window $W: at the title menu ($WORK/ravr-menu.png)"; exit 0; }
 cd "$PT"
 # (the program takes clicks only focused, and its pointer follows the X pointer only over its window:
 #  without these the clicks went nowhere and the menu stayed up, 2026-11-30)

@@ -536,6 +536,7 @@ schedules and diffs a log made or used.
 | [2026-12-12](2026-12-12-ravager-ceramics.md) | The party's ceramic pieces carried into Wake of the Ravager: 1,810 in Shattered Lands, 1,810 in the sequel (its 5,000 left out) |
 | [2026-12-12](2026-12-12-journal-new-game.md) | The Journal, the quests and the arena count in a new game, both games: the save table's copies were empty till a save |
 | [2026-12-13](2026-12-13-hair-repaint-options.md) | A hair-only repaint of five figures' paintings (not taken: the hair stays as it is), three colour options each and today's art, on both games' creation screens: only the head's box differs, and the sequel turns the golds redder in a painting than on the map figure (`paintshots.py`) |
+| [2026-12-13](2026-12-13-recompiled-sound-levels.md) | Dark Sun Recompiled made as loud as DOSBox 0.74 (the owner's ask), both games: the same sounds within 0.02 dB RMS on both (8 of Shattered Lands', 30 of the sequel's, at the game's own volume and at full), the volume's sixteen steps to the sample, the sequel's CD music within 0.06 dB, Shattered Lands' FM music within 0.2 dB; the kit's sound tools (`soundlevels.py`, `PT_AUDIO` for the program, `playtest/sound/`) |
 
 ## files/
 
@@ -679,3 +680,5 @@ schedules and diffs a log made or used.
 | [2026-12-12-rav-ceramics-1810.png](files/2026-12-12-rav-ceramics-1810.png) | [The same](2026-12-12-ravager-ceramics.md): a picture the log names |
 | [2026-12-12-ravager-money-numbers.py](files/2026-12-12-ravager-money-numbers.py) | [The same](2026-12-12-ravager-ceramics.md): the sequel's money and live numbers read |
 | [2026-12-12-sl-new-game-arena-count.png](files/2026-12-12-sl-new-game-arena-count.png) | [The same](2026-12-12-journal-new-game.md): a picture the log names |
+| [2026-12-13-sound-levels-cdmatch.py](files/2026-12-13-sound-levels-cdmatch.py) | [The sound levels](2026-12-13-recompiled-sound-levels.md): two recordings of the same CD track lined up, one's level against the other's |
+| [2026-12-13-sound-levels-fmmatch.py](files/2026-12-13-sound-levels-fmmatch.py) | [The same](2026-12-13-recompiled-sound-levels.md): two recordings of the same FM music lined up by their loudness, their levels compared |

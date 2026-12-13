@@ -827,6 +827,13 @@ index](logs/README.md), by date.
   segment jumped to a tail label, so DOSBox died at the opening talk; found by RAV_SKIP runs, a day's bisecting
   (logs/2026-11-28-kits-both-games.md).
 
+- **2026-12-13**: the recompiled program made as loud as DOSBox 0.74 (the owner's ask). The first comparison
+  of the same sounds on both showed the loudest samples level and two hissing sounds still 2.5 and 2.7 dB louder
+  on the program: DOSBox joins a stream's samples by straight lines, the program held each. And one sound of
+  the sequel's seventeen differed by 5 dB: it had been asked for 3 s after sound 3, a loop played at volume 80,
+  and both engines play what follows a loop at 77h or at the loop's 99h by when the request falls
+  (logs/2026-12-13-recompiled-sound-levels.md).
+
 # Moved from the guide's recipes
 
 History taken out of [PLAYTESTING.md](PLAYTESTING.md)'s recipes on 2026-12-07, under the guide's section
