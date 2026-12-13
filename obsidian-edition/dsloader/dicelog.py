@@ -546,7 +546,8 @@ def generic_roll(code: bytes, entry: Entry) -> Optional[Tuple[str, int]]:
     elif rest[:3] == b"\x66\xc1\xe0":  # shl eax, n
         sides, rest = 1 << rest[3], rest[4:]
     elif rest[:4] == b"\x66\x0f\xbf\x56" and rest[5:9] == b"\x66\x0f\xaf\xc2":  # N = word [bp+x]
-        sides, rest = entry.arg(rest[4]), rest[9:]
+        at = rest[4] - 0x100 if rest[4] >= 0x80 else rest[4]  # (a signed byte: below BP, a local of the caller)
+        sides, rest = (entry.local(at) if at < 0 else entry.arg(at)), rest[9:]
     else:
         return None
     if sides is None or sides <= 0 or not rest.startswith(b"\x66\xbb\x00\x80\x00\x00\x66\x99\x66\xf7\xfb"):

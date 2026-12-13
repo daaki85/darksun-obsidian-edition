@@ -2091,6 +2091,29 @@ class OtherTests(unittest.TestCase):
         self.assertEqual(log.describe(entry(100 * 0x8000 // 200 + 1, range200), show_all=True),
                          ["0-199 = 100  (at 5000:0010)"])
 
+    def test_generic_pick_sized_by_a_local_when_showing_everything(self):
+        """A pick among N where N is a local of the caller (movsx edx, word [bp-2]; the displacement
+        is a signed byte): Shattered Lands has one such site (file 57FC6h), the sequel two (5C507h
+        with [bp-2], 5F489h with [bp-4]). The line read "rand() = raw"; an argument ([bp+6]) reads
+        as before ([bp+8] is the general dice routine's own site, DICE_SITE)."""
+        log = make_game()
+
+        def pick(displacement):
+            return (bytes.fromhex("660fbfc0660fbf56") + bytes([displacement])
+                    + bytes.fromhex("660fafc266bb00800000669966f7fb"))
+        raw = raw_for(4, 6)  # (the fourth of six: index 3)
+        self.assertEqual(log.describe(entry(raw, pick(0xFE), locals_=locals_at(0x10, m2=6)), show_all=True),
+                         ["0-5 = 3  (at 5000:0010)"])
+        self.assertEqual(log.describe(entry(raw, pick(0xFC), locals_=locals_at(0x10, m2=99, m4=6)), show_all=True),
+                         ["0-5 = 3  (at 5000:0010)"])
+        self.assertEqual(log.describe(entry(raw, pick(0x06), words(0, 0, 6), locals_=locals_at(0x10, m2=99)),
+                                      show_all=True), ["0-5 = 3  (at 5000:0010)"])
+        # (a local the entry does not carry, [bp-12h], or an empty list: the raw number, as before)
+        self.assertEqual(log.describe(entry(raw, pick(0xEE), locals_=locals_at(0x10, m2=6)), show_all=True),
+                         [f"rand() = {raw}  (at 5000:0010)"])
+        self.assertEqual(log.describe(entry(raw, pick(0xFE), locals_=locals_at(0x10, m2=0)), show_all=True),
+                         [f"rand() = {raw}  (at 5000:0010)"])
+
     def test_poll_returns_new_entries_in_order_and_counts_missed_ones(self):
         log = make_game()
         nent, esize, ring = 4, Entry.SIZE, 0x100
