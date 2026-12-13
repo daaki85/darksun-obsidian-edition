@@ -193,6 +193,23 @@ class Sequel:
         log.round_order = [(MIRA, "Mira", 12), (DRAXAN, "Draxan", 8)]
         log.round_number, log._round_time = 2, 5000
 
+    def restart(self):
+        """The game started again inside the same DOSBox, with DSCLOG2 loaded anew where it was: its words and
+        tables as its file has them, nothing of the Loader's in them. The Loader finds its game gone and
+        attaches the same dice log again, as its window and its loops do ("The game restarted; attaching
+        again"); the same game is loaded, and the Loader makes its first pass."""
+        log, m = self.log, self.mem
+        for at, size in ((BASE, HDR_END), (SEG * 16 + LOOK_TEXT, dicelog.LOOK_SIZE),
+                         (TAIL * 16 + LABELS, labels.SLOTS * labels.SIZE), (TAIL * 16 + LOOK_FULL, dicelog.LOOK_FULL_SIZE),
+                         (FAR * 16, LIGHT + 256), (RING * 16 + RING_OFF, RING_ENTRIES * dicelog.Entry.SIZE),
+                         (PANEL_SEG * 16 + PANEL_OFF, combatlog.PANEL_W * combatlog.PANEL_H)):
+            m[at:at + size] = bytes(size)
+        self.test.assertFalse(log.still_patched())  # (the helper gone from its place: the game is being started)
+        log.detach()
+        self._helper()
+        self._attach()
+        self.tick()
+
     def tick(self, seconds=0.3):
         """SECONDS later, the Loader's next pass: the lines it says."""
         self.now += seconds
@@ -633,6 +650,40 @@ class ShowUsableTests(SwitchTests):
         self.assertEqual(play.guest.read(FAR * 16 + RING_TAB, rings.THINGS), bytes(rings.THINGS))
         play.tick(labels.NAME_FOR)
         self.assertEqual(play.labels(), {})
+
+
+class RestartTests(SwitchTests):
+    """The game started again inside the same DOSBox while the Loader stays open: the same dice log attaches
+    again, to a DSCLOG2 loaded anew, and the rings show as they did before (their switches on, the defaults)."""
+
+    def test_the_red_ring_shows_after_the_game_is_started_again(self):
+        play = self.start()
+        play.tab()
+        self.assertEqual(play.ringed(), DRAXAN)
+        play.restart()
+        play.tab()
+        self.assertEqual(play.ringed(), DRAXAN)
+        self.assertEqual(play.ring_colours(), play.red())
+
+    def test_alts_gold_rings_show_after_the_game_is_started_again(self):
+        play = self.start()
+        play.restart()
+        play.leave_fight()
+        play.hold_alt()
+        self.assertEqual(play.marked(), {DRAXAN, CHEST})
+        self.assertEqual(play.ring_colours(), play.gold())
+
+    def test_alts_rings_are_marked_again_when_they_were_up_as_the_game_went(self):
+        """Alt down as the game is started again (held, or read as held after Alt+Tab): the new helper's
+        table and colours are written for the marks that were up in the old one."""
+        play = self.start()
+        play.leave_fight()
+        play.hold_alt()
+        play.restart()
+        play.tick()
+        self.assertEqual(play.marked(), {DRAXAN, CHEST})
+        self.assertEqual(play.ring_colours(), play.gold())
+        self.assertEqual(play.labels(), {DRAXAN: "Draxan", CHEST: "Chest"})
 
 
 if __name__ == "__main__":
