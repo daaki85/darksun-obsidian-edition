@@ -38,20 +38,32 @@ _REWARD = re.compile(r"\b(receives?|gains?|earns?)\b[^.!?]*?\b\d[\d,]*\s*(experi
 # message boxes that say nothing of the story (the game's own notices)
 _NOTICES = re.compile(r"^(saving game|game saved|loading game|can't save during combat|disk space low)", re.I)
 # the regions with a name (the rest: "Area 1Fh"); playtest/PLAYTESTING.md's route
-REGIONS = {0x29: "The slave pens", 0x2A: "The arena"}
+SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena"}
+REGIONS = SL_REGIONS  # (the game the Loader has the layout of: ravlog swaps in the sequel's)
+GAME = "sl"  # the game new entries are written in (quests.SL; ravlog swaps in quests.WOTR)
 STEADY = 2  # looks in a row that must read the same id before it is believed (a game being loaded)
 UNSYNCED_MOST = 500  # entries kept in memory while the game's numbers can't be read
 
 
-def region_name(region: Optional[int]) -> str:
+def region_name(region: Optional[int], game: Optional[str] = None) -> str:
+    """REGION's name in GAME ("sl" or "wotr"; None: an entry an older Loader wrote, which didn't say,
+    named from the table of the game the Loader has the layout of now). An entry keeps its own game's
+    names when the Journal is read with the other game's layout, or with none (#742)."""
     if region is None:
         return ""
-    return REGIONS.get(region) or f"Area {region:02X}h"
+    if game == "sl":
+        table = SL_REGIONS
+    elif game == "wotr":
+        from . import ravlog  # (here: ravlog imports this module)
+        table = ravlog.REGIONS
+    else:
+        table = REGIONS
+    return table.get(region) or f"Area {region:02X}h"
 
 
 def day_of(clock: Optional[int]) -> Optional[int]:
     """The day of the game's clock, counted from day 1, whose 0 is 08:00 (game.CLOCK_START)."""
-    return None if clock is None else (max(0, clock) + game.CLOCK_START) // 86400 + 1
+    return None if clock is None else (max(0, clock) + game.CLOCK_START) // game.DAY + 1
 
 
 def time_of(clock: Optional[int]) -> str:
@@ -59,7 +71,7 @@ def time_of(clock: Optional[int]) -> str:
     as the combat log's header (combatlog.clock_line), or "" with no clock."""
     if clock is None:
         return ""
-    rest = (max(0, clock) + game.CLOCK_START) % 86400
+    rest = (max(0, clock) + game.CLOCK_START) % game.DAY
     return f"Day {day_of(clock)}, {rest // 3600:02d}:{rest % 3600 // 60:02d}"
 
 
@@ -74,20 +86,22 @@ def kind_of_message(text: str) -> Optional[str]:
 class Entry:
     """One thing said or done. Its fields are the JSON line's."""
 
-    __slots__ = ("id", "parent", "kind", "clock", "region", "portrait", "speaker", "text", "replies", "title")
+    __slots__ = ("id", "parent", "kind", "clock", "region", "portrait", "speaker", "text", "replies", "title",
+                 "game")
 
     def __init__(self, id: int = 0, parent: int = 0, kind: str = TALK, clock: Optional[int] = None,
                  region: Optional[int] = None, portrait: Optional[int] = None, speaker: str = "",
-                 text: str = "", replies: Sequence[str] = (), title: str = ""):
+                 text: str = "", replies: Sequence[str] = (), title: str = "", game: Optional[str] = None):
         self.id, self.parent, self.kind, self.clock, self.region = id, parent, kind, clock, region
         self.portrait, self.speaker, self.text, self.replies, self.title = portrait, speaker, text, list(replies), title
+        self.game = game  # the game it was written in, for its area's name (None: an older Loader's entry)
 
     def line(self) -> str:
         out = {"id": self.id, "parent": self.parent, "kind": self.kind}
         for name in ("clock", "region", "portrait"):
             if getattr(self, name) is not None:
                 out[name] = getattr(self, name)
-        for name in ("speaker", "text", "replies", "title"):
+        for name in ("speaker", "text", "replies", "title", "game"):
             if getattr(self, name):
                 out[name] = getattr(self, name)
         return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
@@ -105,7 +119,8 @@ class Entry:
             whole = lambda v: v if isinstance(v, int) and not isinstance(v, bool) else None
             return cls(ident, parent, d["kind"], whole(d.get("clock")), whole(d.get("region")),
                        whole(d.get("portrait")), str(d.get("speaker", "")), str(d.get("text", "")),
-                       [str(r) for r in d.get("replies", []) if isinstance(r, str)], str(d.get("title", "")))
+                       [str(r) for r in d.get("replies", []) if isinstance(r, str)], str(d.get("title", "")),
+                       d.get("game") if d.get("game") in ("sl", "wotr") else None)
         except (ValueError, KeyError, TypeError):
             return None
 
@@ -117,7 +132,7 @@ class Entry:
 
 def read_head(gd) -> Optional[int]:
     """The id in the game's numbers now, or None while they have no place in memory."""
-    numbers = game.far_pointer(gd.guest, gd.ds, game.NUMBERS_PTR)
+    numbers = game.numbers_pointer(gd)
     if not numbers:
         return None
     return struct.unpack("<I", gd.guest.read(numbers + NUMBERS[0] * 2, 4))[0]
@@ -125,7 +140,7 @@ def read_head(gd) -> Optional[int]:
 
 def write_head(gd, head: int) -> bool:
     """HEAD put in the game's numbers; False while they have no place in memory."""
-    numbers = game.far_pointer(gd.guest, gd.ds, game.NUMBERS_PTR)
+    numbers = game.numbers_pointer(gd)
     if not numbers:
         return False
     gd.guest.write(numbers + NUMBERS[0] * 2, struct.pack("<I", head))
@@ -211,7 +226,7 @@ class Journal:
             portrait: Optional[int] = None, speaker: str = "", replies: Sequence[str] = (), title: str = "") -> Entry:
         """An entry added after the chain's newest. Before the game's id is known (sync) it waits,
         and joins the chain then."""
-        entry = Entry(0, 0, kind, clock, region, portrait, speaker, text, replies, title)
+        entry = Entry(0, 0, kind, clock, region, portrait, speaker, text, replies, title, GAME)
         if self.written is None or self.head is None:
             self._unsynced.append(entry)
             del self._unsynced[:-UNSYNCED_MOST]
@@ -333,7 +348,7 @@ def rows(entries: Iterable[Entry], speaker: Callable[[Entry], str] = lambda e: e
         here = place(entry)
         if here != where and here != (None, None):
             where = here
-            parts = [f"Day {here[0]}" if here[0] is not None else "", region_name(here[1])]
+            parts = [f"Day {here[0]}" if here[0] is not None else "", region_name(here[1], entry.game)]
             out.append(("day", " - ".join(p for p in parts if p)))
             out.append(("gap", ""))
         if entry.kind == CHOSEN:
@@ -353,9 +368,17 @@ def rows(entries: Iterable[Entry], speaker: Callable[[Entry], str] = lambda e: e
     return out
 
 
-def chosen(entries: Sequence[Entry], kinds: Optional[Sequence[str]] = None, wanted: str = "") -> List[Entry]:
+def chosen(entries: Sequence[Entry], kinds: Optional[Sequence[str]] = None, wanted: str = "",
+           speaker: Optional[Callable[[Entry], str]] = None) -> List[Entry]:
     """The entries of KINDS (None: all) that hold WANTED. A reply chosen goes with the talk it
-    answers: shown when that talk is, and a talk is shown when its answer holds WANTED too."""
+    answers: shown when that talk is, and a talk is shown when its answer holds WANTED too.
+    SPEAKER, given, names who says an entry as it is shown now (a portrait named after the talk
+    was kept), and WANTED is looked for in that name too (#718)."""
+    folded = wanted.casefold()
+
+    def holds(entry: Entry) -> bool:
+        return entry.matches(wanted) or (speaker is not None and folded in speaker(entry).casefold())
+
     out: List[Entry] = []
     for i, entry in enumerate(entries):
         if entry.kind == CHOSEN:
@@ -365,6 +388,6 @@ def chosen(entries: Sequence[Entry], kinds: Optional[Sequence[str]] = None, want
         if kinds is not None and entry.kind not in kinds:
             continue
         answer = entries[i + 1] if i + 1 < len(entries) and entries[i + 1].kind == CHOSEN else None
-        if not wanted or entry.matches(wanted) or (answer is not None and answer.matches(wanted)):
+        if not wanted or holds(entry) or (answer is not None and holds(answer)):
             out.append(entry)
     return out

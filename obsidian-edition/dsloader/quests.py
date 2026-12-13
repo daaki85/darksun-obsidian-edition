@@ -1,10 +1,10 @@
 """The game's quests, for the Journal tab: which are open and which are finished in the game
 being played.
 
-The game keeps no quest log. Its scripts keep a story's progress in global flags (a bit each at
-the far pointer DS:1352h, SAVE chunk 29) and global numbers (words at DS:1356h, SAVE chunk 30),
-and reward a deed through script 74's routines ("... receives N experience points!") or with an
-award of their own. QUESTS is a table of those deeds, made by reading the scripts around each
+The game keeps no quest log. Its scripts keep a story's progress in global flags (a bit each where
+game.flags_pointer says, SAVE chunk 29) and global numbers (words where game.numbers_pointer says,
+SAVE chunk 30), and reward a deed through script 74's routines ("... receives N experience
+points!") or with an award of their own. QUESTS is a table of those deeds, made by reading the scripts around each
 reward (questdraft.py drafts it; DEVELOPMENT-SCREENS.md's The Journal tab tells how) and written
 in the project's own words: nothing here is the game's text.
 
@@ -325,10 +325,10 @@ class State:
 def read_state(gd) -> Optional[State]:
     """The flags and numbers in the game's memory now; None while the flags have no place there
     (their pointer is null at times: whoever asks keeps its last reading)."""
-    flags = game.far_pointer(gd.guest, gd.ds, game.FLAGS_PTR)
+    flags = game.flags_pointer(gd)
     if not flags:
         return None
-    numbers = game.far_pointer(gd.guest, gd.ds, game.NUMBERS_PTR)
+    numbers = game.numbers_pointer(gd)
     return State(gd.guest.read(flags, FLAG_BYTES), gd.guest.read(numbers, NUMBER_COUNT * 2) if numbers else None)
 
 

@@ -357,6 +357,9 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   (`spritegear.set_palette`, which the tool now does): without it the steady-colour remap is skipped on the
   tool's side and every dressed figure reads "as built [False, False]"
   ([2026-11-28](logs/2026-11-28-outfit-colours.md)).
+  For a half-elf (306, 307) it prints "role None" and False: its role lookup predates the half-elves; build
+  with the role named to compare ([2026-12-12](logs/2026-12-12-hoods-and-caps.md)). In the sequel,
+  `ravinvfig.py FIG C1 C2 C3 [RACE]` changes the member named `$WHO`'s figure and classes live and the dresser redraws them within its pass.
 - **Pixel checks** go through `pixmatch.py` (colours within 3, a row either way, for the
   recompiled program); it uses PIL, or ImageMagick where PIL is broken ("cannot import name
   '_imaging'").
@@ -787,6 +790,15 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   The thri-kreen's no-class key is its one painting, not the stock standing figure, in both games
   (logs/2026-11-29-thri-kreen-portrait.md): from NEW's human man, 13 portrait clicks reach the female
   thri-kreen (the last figure), with no class picked.
+  The clicks go round all 14 figures and wrap (human man 0, woman 1, dwarf 2-3, elf 4-5, half-elf 6-7,
+  half-giant 8-9, halfling 10-11, mul 12, thri-kreen 13): (target - current) mod 14 clicks, in both games
+  (logs/2026-12-12-nonhuman-painting-repairs.md, the sequel reached with `ravcreation.sh 0`).
+  **By script, either game** (logs/2026-12-13-hair-repaint-options.md): `python3 paintshots.py sl OUT --menu 4:0,3,1-6 11:8` from
+  Shattered Lands' main menu, `python3 paintshots.py rav OUT 4:0,3,1-6 11:8` on the sequel's open screen: a 320x200
+  picture of each figure and build (0: no class picked), the sheet's race and classes read back, exit 1 if
+  a build did not take. To compare two states of the art, `paintshots.py diff A.png B.png` counts the
+  painting's differing pixels and gives their box: the rest of the screen differs between any two runs
+  (the rolled scores, the name).
 - **The figure at the top** wears the class's outfit (logs/2026-11-27-creation-figure-outfits.md); Wake of the Ravager's: [its pictures](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures). To see the figure, crop a shot at `60x45+130+12` and scale it 400%; it changes at each class, race or
   portrait click. Read the game's blob of the screen's figures with `creationfigure.Figures(gd)`
   ([RESEARCH-MEMORY.md](RESEARCH-MEMORY.md#creation-and-levels)).
@@ -1119,6 +1131,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
    click on the enemy (with Move left the member walks up and fights hand to hand). A shot test
    needs a clear line, a target in range, and a readied missile weapon with ammunition in the
    missile slot. [An archer's shots and its turn](#an-archers-shots).
+   **An attack on an object** (the fountain, a junk pile: an item thing, not a creature) in a fight ends the
+   member's turn with no walk, no blow and no dice log line, in DOSBox and on the recompiled program; behind a
+   wall it says NO PATH FROM HERE; on bare floor the attack click does nothing (logs/2026-12-12-attack-an-object.md).
 8. **Playing the party's turns to a member's.** Which tool:
 
    | Tool | Does | Use it for | Watch out |
@@ -1144,7 +1159,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
    Paralyzed member's turn opens with its END menu up: E ends it, Escape closes it to act. So does
    a member with no Move left at its turn's start (seen after memory edits that moved foes):
    `untilturn.sh` then presses Tab for ever; click the figure and E, or use `passuntil.sh`
-   (logs/2026-11-23-ravager-weapons.md). A turn
+   (logs/2026-11-23-ravager-weapons.md). Tab and Return sent with `xdotool key --window` can also stop reaching the game once the dice
+   log's window has taken the focus (untilturn.sh stalls on a member with Move): a real click on the game
+   first (`xdotool mousemove --window W 265 15 click 1`, the member's box) brings them back
+   ([2026-12-12](logs/2026-12-12-hoods-and-caps.md)). A turn
    passed can come straight back (the round's last but one, then first in the next): check the round
    order in the dice log. `stepfight.sh` from the arena gate clicks south until the fight is on. The
    incidents behind these notes are in [HISTORY.md](HISTORY.md).

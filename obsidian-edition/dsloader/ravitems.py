@@ -36,6 +36,7 @@ NAMES_CHUNK = ("TEXT", 1)  # (in ADDED_FILE: the keepsakes' names, a line each)
 OBJECT_KINDS = ("OJFF", "RDFF", "BMP ")
 OJFF_ICON = 0x0C
 SL_ITEM_TYPE, SL_ITEM_NAME = 0x0A, 0x12
+SL_ITEM_POWER, SL_ITEM_PLUS = 0x0F, 0x14  # (a byte, a signed byte: game.py's, which the sequel's layout rebinds)
 ITEM_TYPE, ITEM_NAME = 0x0A, 0x14
 ITEM_POWER, ITEM_PLUS = 0x10, 0x16  # (the sequel's: a word, a signed byte)
 SL_TYPE_SIZE = 20  # (an SL item type, IT1R's)
@@ -63,8 +64,8 @@ def _first_record(chunks: gff.Chunks, obj: int) -> Optional[bytes]:
 
 def sl_magic(rec: bytes) -> bool:
     """Whether Shattered Lands' item record REC is magic: a plus, a power, or a magic type (sprites')."""
-    from . import game, sprites
-    return struct.unpack_from("b", rec, game.ITEM_PLUS)[0] > 0 or game.item_power(rec) > 0 \
+    from . import sprites  # (by its own offsets, not game.py's: read with the sequel attached too, #756)
+    return struct.unpack_from("b", rec, SL_ITEM_PLUS)[0] > 0 or rec[SL_ITEM_POWER] > 0 \
         or struct.unpack_from("<H", rec, SL_ITEM_TYPE)[0] in sprites.MAGIC_TYPES
 
 

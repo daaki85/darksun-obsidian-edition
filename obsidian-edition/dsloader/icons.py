@@ -901,7 +901,8 @@ def with_chunks(data: bytes, added: gff.Chunks, room: Optional[Dict[Tuple[str, i
     """DATA (a GFF file, its table of contents last; types listing their ids as ranges have their
     offsets in GFFI index chunks, the others in the table itself) with ADDED appended: each added
     chunk (in place of one with its id, if there is one), the index chunks of their types grown
-    by them, and a new table of contents, the header pointing to it. Everything already in the
+    by them (a type the file lacks added to the table, its ids listed one by one), and a new table of
+    contents, the header pointing to it. Everything already in the
     file stays where it was. ROOM: bytes kept free after a chunk (not in its length: for it to be
     written bigger in place later)."""
     room = room or {}
@@ -925,6 +926,9 @@ def with_chunks(data: bytes, added: gff.Chunks, room: Optional[Dict[Tuple[str, i
             types.append([kind, False, entries])
     out = bytearray(data)
     gffi = next((info for kind, ranged, info in types if kind == b"GFFI" and not ranged), [])  # (none in a roster)
+    known = {kind for kind, _, _ in types}
+    for kind in sorted({k.encode("latin1") for k, _ in added} - known):  # (a type the file lacks: listed one by one,
+        types.append([kind, False, []])  # after the file's own: the Loader's CERA in a roster, ravtransfer)
     for kind, ranged, info in types:
         ids = sorted(cid for (k, cid) in added if k.encode("latin1") == kind)
         if not ids:

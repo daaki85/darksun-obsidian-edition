@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -1515,6 +1515,16 @@ class DiceLog:
     def load_seg(self) -> int:
         return (self.rand_addr - RAND_IP) // 16
 
+    @property
+    def night_pass(self) -> "nighttint.NightTint":
+        """The night tint's pass that knows who stands in a light (RavDiceLog's: the sequel's own)."""
+        return self._night
+
+    def header_holds(self, end: int) -> bool:
+        """Whether the helper's header reaches END, so the bytes below it are the header's to write: DSCLOG's
+        fields are all in the header it has always had. (DSCLOG2's grew: RavDiceLog.header_holds.)"""
+        return self.tsr_hdr is not None
+
     def still_patched(self) -> bool:
         """False when the game has quit or been replaced by an unpatched one, when DSCLOG's header
         is gone from its place, or when its ring has read wrong for POLL_FAILS passes in a row
@@ -1936,8 +1946,8 @@ class DiceLog:
 
     def _quest_look(self) -> None:
         """The game's flags and numbers read for the Journal tab's quests (quests.py), with the
-        journal's look and not while a game is loading. Their pointer is null at times (the arena
-        outside a script's run): the last reading is kept then."""
+        journal's look and not while a game is loading. Their live pointer is null before the game
+        has made them: the last reading is kept then."""
         state = quests.read_state(self.game)
         if state is not None:
             self.quest_state = state
@@ -2699,7 +2709,7 @@ class DiceLog:
 
     def _retire_last_hit(self, target: int) -> None:
         """Drop the newest hit on TARGET (a dodged missile's damage roll), keeping the earlier hits still to
-        be seen in its HP and their times (Codex #700)."""
+        be seen in its HP and their times (Codex #700), and the wait for its HP from the newest of them (#706)."""
         entry = self._hits.get(target)
         if not entry:
             return
@@ -2709,6 +2719,8 @@ class DiceLog:
             entry["times"].pop()
         if not entry["hits"]:
             del self._hits[target]
+        elif entry.get("times"):
+            entry["at"] = entry["times"][-1]  # (the wait runs from the newest hit left, not the dodged one: #706)
 
     def _hits_seen(self, index: int, lost: int, hp: int) -> Tuple[int, str, List[int]]:
         """The weapon hits a fall of LOST HP (to HP) took in, in the order they landed: (their
@@ -2837,8 +2849,16 @@ class DiceLog:
             return "(no portrait)"
         if portrait == 0:
             return "Narration"  # the window shows an emblem, not a face
-        return (self.speaker_names.get(portrait) or game.SPEAKERS.get(portrait)
-                or self.learned_speakers.get(portrait) or f"Portrait {portrait}")
+        return (self.speaker_names.get(portrait) or self.named_speaker(portrait)
+                or self.learned_speakers.get(portrait) or self.shared_speaker(portrait) or f"Portrait {portrait}")
+
+    def named_speaker(self, portrait: int) -> Optional[str]:
+        """The one person the game shows with this face (speakers.SL_NAMED), or None."""
+        return speakers.named(portrait)
+
+    def shared_speaker(self, portrait: int) -> Optional[str]:
+        """Who a face the game gives to several people stands for (speakers.SL_SHARED), or None."""
+        return speakers.shared(portrait)
 
     def _follow_talk(self, rec) -> None:
         """Learn portraits' names: a conversation (the window opening to CLOSE) that shows a single
@@ -2865,7 +2885,7 @@ class DiceLog:
             talk, self._talk = self._talk, None
             if len(talk["portraits"]) == 1 and talk["with"] and (talk["replies"] or talk["near"]):
                 portrait = next(iter(talk["portraits"]))
-                if portrait in game.SPEAKERS:
+                if self.named_speaker(portrait):
                     pass  # known already (the Announcer calls out mid-fight, "started on" a fighter)
                 elif self.learned_speakers.get(portrait) != talk["with"]:
                     self.learned_speakers[portrait] = talk["with"]
@@ -3814,9 +3834,8 @@ class DiceLog:
             kit_parts.append(("fine", game.FINE_TO_HIT))
         if weapon and self._elf_weapon(attacker, item, item_type):  # (an elf's +1: DSCLOG's ELF_HIT, with the kits')
             kit_parts.append(("elf", 1))
-        lights = getattr(self, "_rav_night", None) or self._night  # (the sequel's pass, ravlog's, or SL's)
         night = daynight.night_to_hit(g.sheet(attacker), self.day_night,
-                                      target_combatant in lights.lit) if attacker is not None else None
+                                      target_combatant in self.night_pass.lit) if attacker is not None else None
         if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
             kit_parts.append(night)
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,

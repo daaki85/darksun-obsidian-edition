@@ -7,11 +7,12 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 try:
-    import tkinter as tk
+    import tkinter as tk  # (the only thing allowed to be missing: the viewer's own imports must not hide)
     from tkinter import ttk
-    from dsloader import viewer
 except ImportError:  # no tkinter in this Python
     viewer = None
+else:
+    from dsloader import viewer
 
 
 def make_root():
@@ -75,6 +76,28 @@ class FindTests(unittest.TestCase):
         self.entry.event_generate("<Escape>")
         self.assertEqual(self.entry.get(), "")
         self.assertEqual(self.text.tag_ranges("found"), ())
+
+    def test_next_after_the_log_trims_its_top(self):
+        """The match shown keeps its place when lines above it go (the dice log's cap), so Next
+        goes to the following match, not one past it (#722)."""
+        self.text.delete("1.0", "end")
+        self.text.insert("end", "old\nhit A\nhit B\nhit C\ntail\n")
+        self.find("hit")
+        self.assertEqual(self.shown(), "hit")
+        self.assertEqual(self.text.index(self.text.tag_ranges("found_now")[0]), "2.0")
+        self.text.delete("1.0", "2.0")  # (the oldest line trimmed)
+        self.entry.event_generate("<Return>")
+        self.assertEqual(self.text.get("found_now.first linestart", "found_now.first lineend"), "hit B")
+        self.assertEqual(self.root.getvar(self.where.cget("textvariable")), "2 of 3")
+
+    def test_next_after_the_selected_line_is_trimmed(self):
+        self.text.delete("1.0", "end")
+        self.text.insert("end", "hit A\nhit B\nhit C\n")
+        self.find("hit")
+        self.assertEqual(self.text.get("found_now.first", "found_now.first lineend"), "hit A")
+        self.text.delete("1.0", "2.0")
+        self.entry.event_generate("<Return>")
+        self.assertEqual(self.text.get("found_now.first", "found_now.first lineend"), "hit B")
 
     def test_hidden_details_left_out(self):
         self.text.tag_configure("detail", elide=True)

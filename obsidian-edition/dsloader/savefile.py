@@ -18,21 +18,30 @@ CREATURE_CHUNK = ("SAVE", 5)
 SHEET_CHUNK = ("SAVE", 6)
 
 
-def party_chunks(chunks: Chunks) -> Tuple[bytes, bytes]:
-    """The party tables from a parsed save, with complete records and valid sheet links."""
+# Shattered Lands' own sizes and offsets (game.py's PARTY_SIZE, CREATURE_SIZE, SHEET_SIZE, CREATURE_NAME,
+# CREATURE_SHEET_INDEX): game.py's names follow the attached game's layout (ravlog.apply_layout), so a
+# Shattered Lands file checked with the sequel attached (its named saves, #757) asks for these by name.
+SL_PARTY = (4, 0x3A, 0x47, 0x28, 0x04)
+
+
+def party_chunks(chunks: Chunks, shattered_lands: bool = False) -> Tuple[bytes, bytes]:
+    """The party tables from a parsed save, with complete records and valid sheet links: in the attached
+    game's layout, or with SHATTERED_LANDS in Shattered Lands' whatever is attached (SL_PARTY)."""
     try:
         creatures, sheets = chunks[CREATURE_CHUNK], chunks[SHEET_CHUNK]
     except KeyError as err:
         kind, number = err.args[0]
         raise GffError(f"missing {kind} {number} chunk") from None
-    if len(creatures) < game.PARTY_SIZE * game.CREATURE_SIZE or len(creatures) % game.CREATURE_SIZE:
+    party, creature_size, sheet_size, name_at, sheet_at = SL_PARTY if shattered_lands else (
+        game.PARTY_SIZE, game.CREATURE_SIZE, game.SHEET_SIZE, game.CREATURE_NAME, game.CREATURE_SHEET_INDEX)
+    if len(creatures) < party * creature_size or len(creatures) % creature_size:
         raise GffError("the save's creature records are incomplete")
-    if not sheets or len(sheets) % game.SHEET_SIZE:
+    if not sheets or len(sheets) % sheet_size:
         raise GffError("the save's character sheets are incomplete")
-    for at in range(0, game.PARTY_SIZE * game.CREATURE_SIZE, game.CREATURE_SIZE):
-        if creatures[at + game.CREATURE_NAME]:
-            index, = struct.unpack_from("<H", creatures, at + game.CREATURE_SHEET_INDEX)
-            if (index + 1) * game.SHEET_SIZE > len(sheets):
+    for at in range(0, party * creature_size, creature_size):
+        if creatures[at + name_at]:
+            index, = struct.unpack_from("<H", creatures, at + sheet_at)
+            if (index + 1) * sheet_size > len(sheets):
                 raise GffError("a party member's character sheet is missing")
     return creatures, sheets
 

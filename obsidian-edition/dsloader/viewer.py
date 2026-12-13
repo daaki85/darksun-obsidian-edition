@@ -26,7 +26,7 @@ from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from . import __version__, art, combatlog, dicelog, dosboxx, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, partyview, quests, rings, spellbook, theme, values
 from .dicelog import DiceLog, DiceLogError
-from .guestmem import GuestMemory
+from .guestmem import GuestMemory, text_bytes
 from .layout import Layout
 from .process import ProcessError
 
@@ -71,8 +71,14 @@ def _printable(data: bytes) -> str:
 def _query_bytes(text: str) -> bytes:
     """Search text as bytes: plain text, or "hex:" followed by hex byte values."""
     if text.lower().startswith("hex:"):
-        return bytes.fromhex(text[4:])
-    return text.encode("cp437", errors="replace")
+        try:
+            data = bytes.fromhex(text[4:])
+        except ValueError:
+            raise ValueError("After hex: give byte values like 14 16 12") from None
+        if not data:  # (no bytes: no search, or every address would match, #765)
+            raise ValueError("After hex: give byte values like 14 16 12")
+        return data
+    return text_bytes(text)  # (a letter the game lacks: no search, not one for "?", #771)
 
 
 # the game window's sizes (DOSBox scales the game's 320x200, with the aspect corrected)
@@ -1235,18 +1241,26 @@ class Viewer:
                                              "The freeze report could not be saved.")])
 
     def _drop_dice(self) -> None:
+        """Let go of the dice log, the game's last quest reading written first from what it last read
+        (no new read: the game may be gone), so a game that closes or a reconnect keeps it (#734)."""
         if self.dice is not None:
+            self._quests_keep_last()
             self.dice.close()
         self.dice = None
 
     def _drop_guest(self) -> None:
-        """Let go of DOSBox's memory: its process handle closed."""
+        """Let go of DOSBox's memory: its process handle closed, and the memory search's hits, which
+        were its addresses, forgotten, so Assign can't map a slot from them in the next game (#738)."""
         if self.guest is not None:
             try:
                 self.guest.proc.close()
             except Exception:
                 pass
         self.guest = None
+        self.hits = []
+        hit_list = getattr(self, "hit_list", None)
+        if hit_list is not None:
+            hit_list.delete(0, "end")
 
     def reconnect(self, quiet: bool = False) -> None:
         self.ds = None
@@ -1427,15 +1441,16 @@ class Viewer:
             return
         try:
             pattern = _query_bytes(text)
-        except ValueError:
-            messagebox.showerror("Search", "After hex: give byte values like 14 16 12", parent=self.root)
+        except ValueError as e:
+            messagebox.showerror("Search", str(e), parent=self.root)
             return
         try:
             data = self.guest.snapshot()
         except ProcessError as e:
             self._disconnected(e)
             return
-        self.hits = self.guest.find(pattern, ignore_case=True, data=data)
+        exact = text.lower().startswith("hex:")  # (bytes given: those bytes only, not their other case, #759)
+        self.hits = self.guest.find(pattern, ignore_case=not exact, data=data)
         self.hit_list.delete(0, "end")
         for addr in self.hits[:MAX_HITS]:
             self.hit_list.insert("end", f"{addr:#010x}  {_printable(data[addr:addr + 40])}")
@@ -1450,8 +1465,13 @@ class Viewer:
             messagebox.showinfo("Assign", "Select a search hit first.", parent=self.root)
             return
         slot = int(self.assign_slot.get()) - 1
+        base = self.hits[sel[0]] - (self.layout.name.offset or 0)
+        if base < 0:  # (a hit before the name's offset: no record can start there; the slot kept, #736)
+            messagebox.showinfo("Assign", "That hit can't be a name: its record would start before the "
+                                "start of the game's memory. Pick another.", parent=self.root)
+            return
         self.layout.clear_slot(slot)
-        self.layout.name_record.slots[slot] = self.hits[sel[0]] - (self.layout.name.offset or 0)
+        self.layout.name_record.slots[slot] = base
         self.link_records()
         self.hex_slot.current(slot)
         self.prev_hex.clear()
@@ -1527,8 +1547,10 @@ class Viewer:
             return False
 
     def close(self) -> None:
-        """Done with the dice log before closing: it lets go of the game (detach) and stops its thread,
-        and the game's lock goes."""
+        """Done with the dice log before closing: the game's last quest reading kept while the dice log
+        still holds it (detach forgets it, #730), then the dice log lets go of the game (detach) and
+        stops its thread, and the game's lock goes."""
+        self._quests_keep_last()
         try:
             if self.dice:
                 self.dice.detach()
@@ -1536,7 +1558,6 @@ class Viewer:
         except Exception:
             pass
         try:
-            self._quests_keep(now=True)
             self.journal.close()
         except Exception:
             pass
@@ -1596,6 +1617,11 @@ class Viewer:
         records = game.party_records(self.guest, self.ds)
         if not any(c for c, _ in records):  # the game restarted or quit: find DS again
             self.ds = None
+            for slot in range(self.layout.count):  # (and the party it had forgotten: empty slots shown, #740)
+                if creature:
+                    creature.slots[slot] = None
+                if sheet:
+                    sheet.slots[slot] = None
             return
         for slot, (c, s) in enumerate(records[:self.layout.count]):
             if creature:
@@ -1692,6 +1718,7 @@ class Viewer:
         if now >= self.next_try:  # every couple of seconds: has the game restarted?
             self.next_try = now + RETRY_SECONDS
             if not self.dice.still_patched():
+                self._quests_keep_last()  # (detach forgets the reading: a restart kept it too)
                 self.dice.detach()
                 self.dice_status.set("The game restarted; attaching again...")
                 return
@@ -1949,7 +1976,16 @@ class Viewer:
             self.dice.speaker_names[portrait] = name
         else:
             self.dice.speaker_names.pop(portrait, None)
+        self._speaker_renamed(portrait)
+
+    def _speaker_renamed(self, portrait: int) -> None:
+        """A speaker named anew: the Dialogue tab's lines take the name, and the Journal (and Quests) are drawn
+        again, where they were, so no line there keeps the old name."""
         self._rename_portrait(portrait)
+        if getattr(self, "journal_text", None) is not None:
+            self._journal_drawn = (-1, None, None)
+            quests_shown = self.journal_kind.get() == JOURNAL_QUESTS  # (Quests: always where it was, #726)
+            self._journal_tick(keep_place=quests_shown or not self._following.get(self.journal_text, True))
 
     # ---- the journal (journal.py) ------------------------------------------------
 
@@ -1959,7 +1995,7 @@ class Viewer:
         self.journal = journal.Journal()
         self._journal_drawn = (-1, None, None)  # (journal.changed, the kinds shown, the words wanted) as drawn
         self._journal_place = (None, None)  # the day and region of the last entry drawn
-        self._quests_kept = (None, None, 0.0)  # the quests' reading last written: (the head, the reading, when)
+        self._quests_kept = (None, None, 0.0)  # the quests' reading last written: ((its game, the head), the reading, when)
         page = ttk.Frame(tabs, padding=6)
         tabs.add(page, text="Journal", underline=0)
         row = ttk.Frame(page)
@@ -2033,9 +2069,11 @@ class Viewer:
                 return name
         return entry.speaker
 
-    def _journal_tick(self) -> None:
+    def _journal_tick(self, keep_place: bool = False) -> None:
         """The Journal tab kept up: new entries added at its end; drawn again when the game's
-        journal became another (a save loaded) or what to show was changed."""
+        journal became another (a save loaded) or what to show was changed. KEEP_PLACE: drawn
+        again only for entries added at the end, so a reader scrolled up stays where they were
+        (#717)."""
         kinds = dict(JOURNAL_SHOWS).get(self.journal_kind.get())
         wanted = self.journal_wanted.get().strip()
         text = self.journal_text
@@ -2047,18 +2085,23 @@ class Viewer:
             state = ("quests", made)
             if state != self._journal_drawn:
                 self._journal_drawn = state
+                top = text.index("@0,0") if keep_place else None
                 text.delete("1.0", "end")
                 for kind, line in made:
                     text.insert("end", line + "\n", () if kind in ("gap", "text") else (kind,))
                 self.journal_count.set(quests.count_text(open_, finished))
-                text.see("1.0")
+                if top is not None:
+                    text.yview(top)
+                else:
+                    text.see("1.0")
             return
         state = (self.journal.changed, self.journal_kind.get(), wanted)
         if state != self._journal_drawn:
             self._journal_drawn = state
             self.journal.take_added()
             entries = self.journal.shown()
-            shown = journal.chosen(entries, kinds, wanted)
+            shown = journal.chosen(entries, kinds, wanted, self._journal_speaker)
+            top = text.index("@0,0") if keep_place else None
             text.delete("1.0", "end")
             self._journal_place = (None, None)
             self._journal_insert(shown)
@@ -2066,14 +2109,17 @@ class Viewer:
             some = sum(1 for e in shown if e.kind != journal.CHOSEN)
             self.journal_count.set(f"{some} of {total}" if (kinds is not None or wanted) else
                                    (f"{total} entr{'y' if total == 1 else 'ies'}" if total else "Nothing yet"))
-            text.see("end")
+            if top is not None:
+                text.yview(top)
+            else:
+                text.see("end")
             return
         added = self.journal.take_added()
         if not added:
             return
         if kinds is not None or wanted:  # (a choice of entries: looked at whole, a reply with its talk)
             self._journal_drawn = (-1, None, None)
-            self._journal_tick()
+            self._journal_tick(keep_place=not self._following.get(text, True))
             return
         self._journal_insert(added)
         total = sum(1 for e in self.journal.shown() if e.kind != journal.CHOSEN)
@@ -2104,18 +2150,27 @@ class Viewer:
                 return reading, QUESTS_AS_READ if game else QUESTS_AS_READ_OLD, game
         return None, QUESTS_UNREAD, None
 
+    def _quests_keep_last(self) -> None:
+        """The game's last reading written now, before the dice log lets go of it (detach forgets it):
+        at a close (#730), a reconnect (#734) and a game that restarts in the same DOSBox. Never
+        stops the letting go."""
+        try:
+            self._quests_keep(now=True)
+        except Exception:
+            pass
+
     def _quests_keep(self, now: bool = False) -> None:
         """The game's reading written for the next time the Loader runs without the game (with
         the journal's head it was made at), when it changed, every few seconds at most."""
         live, head = self._quests_live(), self.journal.head
         if live is None or head is None:
             return
-        kept_head, kept, at = self._quests_kept
-        clock = time.monotonic()
-        if (head, live) == (kept_head, kept) or (not now and kept is not None and clock - at < QUESTS_KEPT_EVERY):
+        kept_at, kept, at = self._quests_kept  # (kept_at: the game and the head it was written at)
+        clock, here = time.monotonic(), (quests.GAME, head)
+        if (here, live) == (kept_at, kept) or (not now and kept is not None and clock - at < QUESTS_KEPT_EVERY):
             return
         if quests.save_snapshot(quests.snapshot_path(self.journal.path), head, live):
-            self._quests_kept = (head, live, clock)
+            self._quests_kept = (here, live, clock)  # (the game too: the same flags mean other quests in the other, #741)
 
     def _journal_insert(self, entries) -> None:
         text = self.journal_text
@@ -2185,7 +2240,8 @@ class Viewer:
         self._finds[tab] = entry
         text.tag_configure("found", background=theme.SAND, foreground=theme.SHADOW)
         text.tag_configure("found_now", background=theme.AMBER, foreground=theme.SHADOW)
-        shown = {"at": None}
+        shown = {"at": None}  # (a match shown: its place kept by the mark)
+        mark = "find_now"  # (a mark moves with its text when the dice log trims lines above it, #722)
 
         def matches() -> List[Tuple[str, str]]:
             text.tag_remove("found", "1.0", "end")
@@ -2204,20 +2260,24 @@ class Viewer:
                 start = end
 
         def go(step: int) -> None:
+            if shown["at"] and not text.tag_ranges("found_now"):  # (the match shown trimmed away with its
+                shown["at"] = None                                # row: start again from the first left, #725)
             found = matches()
             if not found:
                 shown["at"] = None
                 where.set("no match" if wanted.get() else "")
                 return
             starts = [text.index(a) for a, _ in found]
-            last = shown["at"]
+            last = text.index(mark) if shown["at"] else None
             if last is None:  # (a new search: Next from the top, Previous from the bottom)
                 k = 0 if step > 0 else len(found) - 1
             else:
                 after = [i for i, a in enumerate(starts) if text.compare(a, ">" if step > 0 else "<", last)]
                 k = (after[0] if step > 0 else after[-1]) if after else (0 if step > 0 else len(found) - 1)
             at, end = found[k]
-            shown["at"] = starts[k]
+            shown["at"] = True
+            text.mark_set(mark, starts[k])
+            text.mark_gravity(mark, "left")
             text.tag_add("found_now", at, end)
             text.tag_raise("found")
             text.tag_raise("found_now")
@@ -2399,6 +2459,8 @@ class Viewer:
     def clear_dice(self) -> None:
         self.dice_text.delete("1.0", "end")
         self._raw_dice.clear()
+        for sid in self._slots:  # (Tk keeps a mark when its row goes, #728)
+            self.dice_text.mark_unset(sid)
         self._slots.clear()
         self._ledger = ledger.Ledger(lambda name: False)
 
@@ -2443,13 +2505,18 @@ class Viewer:
         for s in slots:
             addr = s[1].get("creature")
             index = (addr - table) // game.CREATURE_SIZE if addr is not None else None
+            known = index is not None and 0 <= index < game.PARTY_SIZE
+            hit = save = ""  # (one cell each a member, whichever read fails: #715)
             try:
-                known = index is not None and 0 <= index < game.PARTY_SIZE
-                hits.append(", ".join(f"{h.thac0} {h.name}" for h in gd.weapon_hits(index)) if known and gd.items_readable(index) else "")
-                saves.append(" ".join(str(x.needs) for x in gd.saves_now(index)) if known else "")
+                hit = ", ".join(f"{h.thac0} {h.name}" for h in gd.weapon_hits(index)) if known and gd.items_readable(index) else ""
             except (struct.error, IndexError, ValueError):
-                hits.append("")
-                saves.append("")
+                pass
+            try:
+                save = " ".join(str(x.needs) for x in gd.saves_now(index)) if known else ""
+            except (struct.error, IndexError, ValueError):
+                pass
+            hits.append(hit)
+            saves.append(save)
         return [(labels[0], hits), (labels[1], saves)]
 
     def _member_slots(self, slots) -> List[list]:
@@ -2597,8 +2664,8 @@ class Viewer:
                                "Search for the character's name above, pick the hit\n"
                                "that looks like their record, and press Assign.", [])
             return
-        self.hex_start = base - self.layout.hex_before
-        self.hex_data = self.guest.read(self.hex_start, self.layout.hex_before + self.layout.hex_after)
+        self.hex_start = max(base - self.layout.hex_before, 0)  # (read clips below 0: rows labelled as read, #714)
+        self.hex_data = self.guest.read(self.hex_start, base + self.layout.hex_after - self.hex_start)
         now = time.monotonic()
         for i, b in enumerate(self.hex_data):
             addr = self.hex_start + i

@@ -526,8 +526,16 @@ schedules and diffs a log made or used.
 | [2026-12-09](2026-12-09-wide-effects-read-lang.md) | No READ LANG. on the Effects screen in Recompiled's wide view (mod #684): both games wide without it and their inventories' READ, and both at 4:3 with it |
 | [2026-12-09](2026-12-09-moolite-claims.md) | moolite/darksun's three rules claims (dagger -2: Biofeedback on the target; THAC0 by hit dice: wrong; no morale roll: borne out, 162 attacks by foes at 1 HP) and DOSBox-X's own debugger over a socket |
 | [2026-12-09](2026-12-09-guard-strikes.md) | GUARD strikes an enemy that steps up again, both games; walking out of reach still draws blows |
+| [2026-12-09](2026-12-09-trailer-wide-view.md) | The new trailer's footage on Recompiled's wide view, both games: what was recorded, the creation board's notes (`DS_WIDE_CREATION`), the clicks at 1920x1080 |
 | [2026-12-09](2026-12-09-priest-six-names.md) | The 6th-level priest spells' names and descriptions on the USE screen, both games, DOSBox and Recompiled (4:3 and wide): all right, the trailer's blank names not reproduced |
 | [2026-12-09](2026-12-09-ravager-carried-names-and-armour.md) | A party carried into Wake of the Ravager: its items named on Recompiled with the dice log (blank without it), and the Drake Armor, Shimmer Armor, Drake Shield, Storm Ring and Iron Necklace worn as the sequel's own types, not keepsakes, both engines |
+| [2026-12-12](2026-12-12-nonhuman-painting-repairs.md) | The non-human inventory paintings from Codex's repairs (#494) on the creation screen, both games: five builds whole, no parchment through the cloth |
+| [2026-12-12](2026-12-12-wide-shop-shelf.md) | The wide shop shelf on Recompiled, before and after the audit's fix, both games |
+| [2026-12-12](2026-12-12-attack-an-object.md) | Attacking an object in a fight (Enhanced 0.9.5's crash): the turn passes with no blow and no dice log line, in DOSBox and on Recompiled; the sequel has no melee attack on an object |
+| [2026-12-12](2026-12-12-hoods-and-caps.md) | The revised Thief hoods (#747) and the women Fighters' shoulder caps (#737) dressed live and fought in both games |
+| [2026-12-12](2026-12-12-ravager-ceramics.md) | The party's ceramic pieces carried into Wake of the Ravager: 1,810 in Shattered Lands, 1,810 in the sequel (its 5,000 left out) |
+| [2026-12-12](2026-12-12-journal-new-game.md) | The Journal, the quests and the arena count in a new game, both games: the save table's copies were empty till a save |
+| [2026-12-13](2026-12-13-hair-repaint-options.md) | A hair-only repaint of five figures' paintings (not taken: the hair stays as it is), three colour options each and today's art, on both games' creation screens: only the head's box differs, and the sequel turns the golds redder in a painting than on the map figure (`paintshots.py`) |
 
 ## files/
 
@@ -660,3 +668,14 @@ schedules and diffs a log made or used.
 | [2026-12-09-rav-drake-armor-box-before-after.png](files/2026-12-09-rav-drake-armor-box-before-after.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
 | [2026-12-09-rav-jenna-wears-drake-armor.png](files/2026-12-09-rav-jenna-wears-drake-armor.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
 | [2026-12-09-rec-wide-drake-armor-box.png](files/2026-12-09-rec-wide-drake-armor-box.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
+| [2026-12-12-attack-object-d4-jenna-frames.png](files/2026-12-12-attack-object-d4-jenna-frames.png) | [Attacking an object](2026-12-12-attack-an-object.md): DOSBox: Jenna attacks the fountain |
+| [2026-12-12-attack-object-rc3-jenna-frames.png](files/2026-12-12-attack-object-rc3-jenna-frames.png) | [Attacking an object](2026-12-12-attack-an-object.md): Recompiled: the same |
+| [2026-12-12-attack-object-r1.png](files/2026-12-12-attack-object-r1.png) | [Attacking an object](2026-12-12-attack-an-object.md): The sequel: the barred pointer on a scroll |
+| [2026-12-12-hoods-caps-in-game-both-games.png](files/2026-12-12-hoods-caps-in-game-both-games.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
+| [2026-12-12-caps-before-after.png](files/2026-12-12-caps-before-after.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
+| [2026-12-12-hoods-caps-gear-aging.png](files/2026-12-12-hoods-caps-gear-aging.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
+| [2026-12-12-hoods-caps-in-game-closeups.png](files/2026-12-12-hoods-caps-in-game-closeups.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
+| [2026-12-12-sl-ceramics-1810.png](files/2026-12-12-sl-ceramics-1810.png) | [The same](2026-12-12-ravager-ceramics.md): a picture the log names |
+| [2026-12-12-rav-ceramics-1810.png](files/2026-12-12-rav-ceramics-1810.png) | [The same](2026-12-12-ravager-ceramics.md): a picture the log names |
+| [2026-12-12-ravager-money-numbers.py](files/2026-12-12-ravager-money-numbers.py) | [The same](2026-12-12-ravager-ceramics.md): the sequel's money and live numbers read |
+| [2026-12-12-sl-new-game-arena-count.png](files/2026-12-12-sl-new-game-arena-count.png) | [The same](2026-12-12-journal-new-game.md): a picture the log names |

@@ -221,6 +221,31 @@ class CopyTests(unittest.TestCase):
         struct.pack_into("<H", game_write, toc_offset + types_end, 1)
         self.assertEqual(gff.read_gff(bytes(game_write)), {("CHAR", 1): b"a" * 5, ("CHAR", 2): b"c" * 9})
 
+    def test_a_new_type(self):
+        """A type the file lacks (the transfer's CERA in a roster) is added to the table of contents, its ids
+        listed one by one; the file's own types and chunks stay as they were."""
+        data = icons.with_chunks(self._roster(), {("CHAR", 2): b"c" * 9})
+        new = icons.with_chunks(data, {("CERA", 35): b"x" * 20, ("CERA", 32): b"y" * 20})
+        self.assertEqual(gff.read_gff(new), {("CHAR", 1): b"a" * 5, ("CHAR", 2): b"c" * 9,
+                                             ("CERA", 32): b"y" * 20, ("CERA", 35): b"x" * 20})
+        again = icons.with_chunks(new, {("CERA", 35): b"z" * 20})  # (now the file's own: in place of the old)
+        self.assertEqual(gff.read_gff(again)[("CERA", 35)], b"z" * 20)
+
+    def _roster(self):
+        out = bytearray(28)
+        places = []
+        for cid, chunk in {1: b"a" * 5, 2: b"b" * 7}.items():
+            places.append((cid, len(out), len(chunk)))
+            out += chunk
+        toc = bytearray(struct.pack("<IIH4sI", 8, 0, 1, b"CHAR", len(places)))
+        for place in places:
+            toc += struct.pack("<III", *place)
+        end = len(toc)
+        toc += struct.pack("<H", 0)
+        struct.pack_into("<I", toc, 4, end)
+        out[:20] = struct.pack("<4sIIII", b"GFFI", 0x30000, 28, len(out), len(toc))
+        return bytes(out + toc)
+
     def test_new_chunks(self):
         """Each icon's object: the plain one's with the new icon named; its map picture the plain
         one's; its icon made from the plain one's."""

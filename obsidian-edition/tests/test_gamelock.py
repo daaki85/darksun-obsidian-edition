@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -386,6 +387,134 @@ class SettingsTests(unittest.TestCase):
         make.assert_called_once()
         made.attach.assert_called_once()
         self.assertIn("The dice log follows Wake of the Ravager.", said)
+
+    def test_play_builds_the_other_game_when_closed_before_attaching(self):
+        """Build both chosen in windowless Play: the game exits with BUILD_OTHER_EXIT before its memory can be
+        read, and the other game is still built (#707), then the Loader's window opened."""
+        import tempfile
+        dosbox = mock.Mock(pid=7, returncode=launch.BUILD_OTHER_EXIT)
+        dosbox.poll.return_value = launch.BUILD_OTHER_EXIT
+        second = mock.Mock(returncode=0)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
+                mock.patch.object(cli, "_ravager_dir", return_value=None), \
+                mock.patch.object(cli, "_game_dir", return_value="/sl"), \
+                mock.patch.object(launch, "launch", side_effect=[(dosbox, None), (second, None)]) as started, \
+                mock.patch.object(launch, "STARTED", "recompiled"), \
+                mock.patch.object(launch, "other_game_dir", return_value="/wotr"), \
+                mock.patch.object(launch, "built_line", return_value="built"), \
+                mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
+                mock.patch.object(launch, "release_game"), \
+                mock.patch.object(cli, "connect", side_effect=AssertionError("memory read")), \
+                mock.patch.dict(sys.modules, {"dsloader.viewer": mock.Mock()}), mock.patch("time.sleep"):
+            cli.cmd_play(argparse.Namespace(ravager=False))
+            window = sys.modules["dsloader.viewer"].run
+        self.assertEqual(started.call_args_list[1], mock.call("/wotr", "Play Dark Sun (in-game rolls)", build_only=True))
+        second.wait.assert_called_once()
+        window.assert_called_once()
+
+    def test_play_closed_before_attaching_ends_quietly(self):
+        """A game closed (exit 0) before its memory could be read: nothing more started."""
+        import tempfile
+        dosbox = mock.Mock(pid=7, returncode=0)
+        dosbox.poll.return_value = 0
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
+                mock.patch.object(cli, "_ravager_dir", return_value=None), \
+                mock.patch.object(cli, "_game_dir", return_value="/sl"), \
+                mock.patch.object(launch, "launch", return_value=(dosbox, None)) as started, \
+                mock.patch.object(launch, "STARTED", "recompiled"), \
+                mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
+                mock.patch.object(launch, "game_end_note", return_value=None), \
+                mock.patch.object(launch, "release_game"), mock.patch("time.sleep"):
+            cli.cmd_play(argparse.Namespace(ravager=False))
+        started.assert_called_once()
+
+    def test_play_closed_with_an_error_before_attaching_is_told(self):
+        """An engine failing (exit 17) before its memory could be read: the player told why, a crash report saved."""
+        import tempfile
+        dosbox = mock.Mock(pid=7, returncode=17)
+        dosbox.poll.return_value = 17
+        said = []
+        launched = []  # (the time of the launch: the engine's output is read from files written since before it)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
+                mock.patch.object(cli, "_ravager_dir", return_value=None), \
+                mock.patch.object(cli, "_game_dir", return_value="/sl"), \
+                mock.patch.object(launch, "launch", side_effect=lambda *a, **k: (launched.append(time.time()), (dosbox, None))[1]), \
+                mock.patch.object(launch, "STARTED", "recompiled"), \
+                mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
+                mock.patch.object(launch, "game_end_note", return_value=None), \
+                mock.patch.object(launch, "dosbox_output", return_value="") as output, \
+                mock.patch.object(launch, "write_crash_report", return_value="/crash.txt") as report, \
+                mock.patch.object(launch, "crash_report", return_value="report"), \
+                mock.patch.object(launch, "release_game"), \
+                mock.patch.dict(sys.modules, {"tkinter": None}), \
+                mock.patch("builtins.print", lambda *a, **k: said.append(" ".join(map(str, a)))), mock.patch("time.sleep"):
+            cli.cmd_play(argparse.Namespace(ravager=False))
+            with open(os.path.join(d, "play.log")) as f:
+                log = f.read()
+        self.assertEqual(report.call_count, 1, log)
+        self.assertEqual(len(said), 1)
+        self.assertIn("closed with exit code 17.", said[0])
+        self.assertIn("/crash.txt", said[0])
+        self.assertLessEqual(output.call_args[0][1], launched[0])
+
+    def test_find_text_shows_the_match_whole(self):
+        """find-text's dump holds the whole match and the context after it (#710)."""
+        from dsloader.guestmem import GuestMemory
+        from dsloader.process import FileMemory
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ram")
+            with open(path, "wb") as f:
+                f.write(b"0123Daaki4567")
+            guest = GuestMemory(FileMemory(path), 0, 13)
+            for context, shown in ((2, "23Daaki45"), (0, "Daaki")):
+                said = []
+                with mock.patch.object(cli, "connect", return_value=guest), \
+                        mock.patch("builtins.print", lambda *a, **k: said.append(" ".join(map(str, a)))):
+                    cli.cmd_find_text(argparse.Namespace(text="Daaki", case_sensitive=False, limit=5, context=context))
+                self.assertTrue(said[-1].rstrip().endswith(" " + shown), said)
+            guest.proc.close()
+
+    def test_dump_below_zero_labels_the_bytes_read(self):
+        """dump -4 8 shows guest bytes 0-3 at 00000000, not at -0000004 (#711)."""
+        from dsloader.guestmem import GuestMemory
+        from dsloader.process import FileMemory
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ram")
+            with open(path, "wb") as f:
+                f.write(b"ABCD")
+            guest = GuestMemory(FileMemory(path), 0, 4)
+            said = []
+            with mock.patch.object(cli, "connect", return_value=guest), \
+                    mock.patch("builtins.print", lambda *a, **k: said.append(" ".join(map(str, a)))):
+                cli.cmd_dump(argparse.Namespace(address="-4", length="8"))
+                cli.cmd_dump(argparse.Namespace(address="2", length="8"))
+            guest.proc.close()
+        self.assertTrue(said[0].startswith("00000000  41 42 43 44"), said)
+        self.assertTrue(said[1].startswith("00000002  43 44"), said)
+
+    def test_a_wrong_game_dir_is_said_never_a_remembered_one_started(self):
+        """launch/play --game-dir MISTYPED: said, not the remembered Shattered Lands copy started (#712)."""
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "_engine_args"), \
+                mock.patch.object(launch, "is_game_dir", side_effect=lambda f: f == "/remembered"), \
+                mock.patch.object(launch, "find_game_dir", side_effect=AssertionError("searched")), \
+                mock.patch.object(launch, "game_dir_wanted", return_value="DSUN.EXE"):
+            with self.assertRaisesRegex(cli.CliError, "missing has no DSUN.EXE"):
+                cli._game_dir(argparse.Namespace(game_dir=os.path.join(d, "missing")))
+        with mock.patch.object(cli, "_engine_args"), mock.patch.object(cli, "_remember"), \
+                mock.patch.object(launch, "find_game_dir", return_value="/remembered") as found:
+            self.assertEqual(cli._game_dir(argparse.Namespace(game_dir=None)), os.path.abspath("/remembered"))
+        found.assert_called_once_with(None)
+
+    def test_checks_uses_the_folder_given(self):
+        """`checks --game-dir WRONG` says the folder is wrong, never checks a remembered one instead (#708)."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(launch, "find_game_dir", side_effect=AssertionError("searched")):
+            with self.assertRaisesRegex(cli.CliError, "No folder"):
+                cli.cmd_checks(argparse.Namespace(game_dir=os.path.join(d, "missing")))
+            with self.assertRaisesRegex(cli.CliError, "No GPLDATA.GFF in"):
+                cli.cmd_checks(argparse.Namespace(game_dir=d))
 
     def test_a_second_unreadable_file_keeps_the_first(self):
         for text in ("{cut", "{also cut"):

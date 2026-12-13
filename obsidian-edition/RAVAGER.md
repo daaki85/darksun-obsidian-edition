@@ -85,6 +85,14 @@ on its CREATE CHARACTERS screen. A window lists what came across.
   Shattered Lands (SSI made them of no material), so an earth or water cleric, druid or ranger may use
   them there too. The items the Loader makes are kept in its `dos` folder as `RAVITEMS.GFF`: copy it
   across when you [update the mod](README.md#updating), or a party taken across loses them.
+- **The party's ceramic pieces come across.** Each member carries an equal share of the party's money (the
+  first member the odd pieces), and the share goes into the party's money once the new game has started with
+  that member in the party (on the game's first day: a member added later brings nothing), in place of the 5,000 a new game starts with (1,810 in a Shattered Lands save is
+  1,810 in the sequel). A member left out of the party leaves its share behind; a party with no one taken
+  across keeps the 5,000. The dice log sets the money (`Lex brings 454 ceramic pieces from Shattered Lands
+  (the party's money: 1,810)`), so start the sequel from the Loader. Each new game started with the party gets the
+  money again, as it gets the party's items again. Loading a save never pays a second time, and nor does
+  dropping a member and adding them back. A game saved before this came in gets no money when loaded.
 - **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
   chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.
 - **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). If the roster
@@ -244,9 +252,10 @@ which bugs of its own are mended. First, what differs at more length.
 **The Loader's window**
 
 - **The Loader's Dialogue and Journal tabs follow the sequel**: every conversation with the replies
-  offered and the one chosen (`You chose: Who are you?`), the speaker named once a talk shows whose
-  face it is (`Caravan Master`; or name it with **Name speaker...**, kept apart from Shattered Lands'
-  faces), and each message box in the journal and in the dice log (`Message: YOU ALREADY KNOW THIS
+  offered and the one chosen (`You chose: Who are you?`), each speaker named from its face from
+  the first line, as in Shattered Lands (`Matthias Morthen`; a face several people share shows a role or
+  the two it stands for until a talk shows whose it is; or name it with **Name speaker...**, kept apart
+  from Shattered Lands' faces), and each message box in the journal and in the dice log (`Message: YOU ALREADY KNOW THIS
   SPELL`). The journal follows the sequel's saves as Shattered Lands' does: its place is kept in the
   save, so a game loaded shows its own journal. The Journal tab's **Quests** list the sequel's own: 43 deeds read from its
   scripts (the Elder Brain, Helmine in the drakes' nest, Fayina's debt, the halflings of the tunnels and the

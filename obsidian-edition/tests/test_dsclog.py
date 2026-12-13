@@ -1427,7 +1427,7 @@ class ScriptRandTests(unittest.TestCase):
         data = (self.DS + 0x3781 - 0x4356) * 16
         mu.mem_write(data + 0x192, b"\x01")  # the running script's slot: 1, at 2116
         mu.mem_write(data + 0x295 + 2, struct.pack("<H", 2116))
-        mu.mem_write(self.DS * 16 + 0x1356, struct.pack("<HH", 0, self.COUNTS))
+        mu.mem_write(data + 0x347, struct.pack("<HH", 0, self.COUNTS))  # (the live numbers' pointer: game.LIVE_NUMBERS)
         mu.mem_write(self.COUNTS * 16 + 21 * 2, struct.pack("<3H", 4, 3, 2))  # junk, hay, wardrobe
 
     def test_recorded(self):

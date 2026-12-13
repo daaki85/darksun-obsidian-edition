@@ -564,6 +564,63 @@ class PlacesTests(unittest.TestCase):
         self.assertEqual([m.place for m in moved], [38, 32])
 
 
+class CeramicsTests(unittest.TestCase):
+    """The party's ceramic pieces (SAVE 38) across, the Loader's way (Daaki's ask, 2026-12-12): a share each in its
+    roster place's CERA chunk, for the dice log to add once the member is in a new game's party."""
+
+    def save(self, money):
+        save = made_save()
+        save[("SAVE", rt.MONEY)] = struct.pack("<I", money)
+        return save
+
+    def test_money(self):
+        self.assertEqual(rt.party_money(self.save(1234)), 1234)
+        self.assertEqual(rt.party_money(made_save()), 0)  # (no chunk: none)
+
+    def test_shares(self):
+        self.assertEqual(rt.ceramic_shares(1001, [0, 1, 2]), {0: 335, 1: 333, 2: 333})
+        self.assertEqual(rt.ceramic_shares(0, [0, 1]), {0: 0, 1: 0})
+        self.assertEqual(rt.ceramic_shares(5, []), {})
+        self.assertEqual(sum(rt.ceramic_shares(987654, [0, 1, 2, 3]).values()), 987654)
+
+    def test_in_the_roster(self):
+        out, moved = rt.roster(self.save(1001), scroll_sequel(), {0: 38, 1: 32})
+        self.assertEqual([m.ceramics for m in moved], [501, 500])
+        self.assertEqual(rt.CERAMICS.unpack(out[("CERA", 38)]), (501, b"Lex".ljust(16, b"\0")))
+        self.assertEqual(rt.ceramics_of(out), {b"Lex": [(38, 501)], b"Jenna": [(32, 500)]})
+        # (none still writes the chunk: the place's older share goes)
+        out, moved = rt.roster(made_save(), scroll_sequel(), {0: 38, 1: 32})
+        self.assertEqual(rt.CERAMICS.unpack(out[("CERA", 38)])[0], 0)
+        # (a share of 0 still counts: the empty purse in place of the new game's 5,000, Codex's review)
+        self.assertEqual(rt.ceramics_of(out), {b"Lex": [(38, 0)], b"Jenna": [(32, 0)]})
+
+    def test_not_chartrans(self):
+        out, moved = rt.roster(self.save(1001), made_sequel())
+        self.assertFalse([k for k in out if k[0] == "CERA"])
+        self.assertEqual([m.ceramics for m in moved], [0, 0])
+
+    def test_only_for_its_own_character(self):
+        """A share stays with the character it was written for: deleted in the sequel (CACT 0) or another made at
+        its place, none."""
+        chunks = dict(listed(33, b"Lex"))
+        chunks[("CERA", 33)] = rt.ceramics_record(50, b"Lex")
+        self.assertEqual(rt.ceramics_of(chunks), {b"Lex": [(33, 50)]})
+        chunks.update(listed(33, b"Lex", act=b"\0\0"))
+        self.assertEqual(rt.ceramics_of(chunks), {})
+        chunks.update(listed(33, b"Mara"))
+        self.assertEqual(rt.ceramics_of(chunks), {})
+        chunks[("CERA", 33)] = b"short"
+        self.assertEqual(rt.ceramics_of(chunks), {})
+
+    def test_reports(self):
+        moved = [rt.Moved(0, "Lex", [], 35, ceramics=501), rt.Moved(1, "Jenna", [], 34, ceramics=500)]
+        text = rt.player_report(moved, 7, [], {}.get)
+        self.assertIn("The party's 1,001 ceramic pieces come along", text)
+        self.assertIn("Lex: place 4 of the roster (CREATE CHARACTERS, ADD); 501 ceramic pieces", text)
+        self.assertIn("Lex (roster place 4): 0 items, 0 of them a money bag; 501 ceramic pieces", rt.report(moved))
+        self.assertNotIn("ceramic", rt.player_report([rt.Moved(0, "Lex", [], 35)], 7, [], {}.get))
+
+
 def _gff(chunks):
     """A GFF file holding CHUNKS, each type's listed one by one (as a roster's are)."""
     types = {}
@@ -640,6 +697,27 @@ class ItemSpellTests(unittest.TestCase):
         self.assertEqual(rt.item(bytes(sword), sequel)[0][rt.ITEM_POWER], 0)
         self.assertEqual(rt.item(bytes(blade), sequel._replace(spells=None))[0][rt.ITEM_POWER], 0)
 
+    def test_read_with_the_sequel_attached(self):
+        """A Shattered Lands item (21 bytes) read the same while the Loader has the sequel's layout (game.py's
+        ITEM_PLUS, ITEM_POWER and ITEM_NAME then the sequel's, past its end): by SL's own offsets (#756)."""
+        from dsloader import ravitems, ravlog
+        arrows = bytearray(sl_item(1500))
+        struct.pack_into("<H", arrows, 0x12, 0x16D)  # (Chill Arrows, by name: no spell byte)
+        plus = bytearray(sl_item(1500))
+        plus[0x14] = 2  # (+2)
+
+        def reading():
+            return (rt.item_spell(bytes(arrows), {3: 3}), ravitems.sl_magic(bytes(arrows)),
+                    ravitems.sl_magic(bytes(plus)), ravitems.sl_magic(sl_item(1500)))
+
+        before = reading()
+        ravlog.apply_layout()
+        try:
+            self.assertEqual(reading(), before)
+        finally:
+            ravlog.restore_layout()
+        self.assertEqual(before, (4, False, True, False))  # (the arrows' spell by name; magic only by the plus)
+
     def test_tome(self):
         """The Tome of Understanding: the Loader's object of it with the power DSCLOG2's TOME knows (spell
         WOTR_TOME_SPELL + 1), on the item and shown; made a wizard scroll with a sequel scroll's OJFF."""
@@ -668,3 +746,48 @@ class ItemSpellTests(unittest.TestCase):
         # Cloak of Bravery, Protection from Normal Missiles, Protection from Evil; the arrows' touches
         self.assertEqual([spells.get(s) for s in (116, 72, 13, 87, 109, 36, 76, 3, 10, 39)],
                          [174, 118, 13, 138, 167, 35, 122, 3, 10, 38])
+
+
+@unittest.skipUnless(WOTR and os.environ.get("DSUN_SL"), "needs DSUN_WOTR and DSUN_SL (the games' folders)")
+class LowerCaseFilesTests(unittest.TestCase):
+    """Both games' folders with their files' names in small letters (a copy on Linux, or one moved by hand: the
+    Loader starts either game from one, files.find_file): the transfer reads and writes them as they are spelt."""
+
+    def lowered(self, source, dest, copied=()):
+        os.mkdir(dest)
+        for name in os.listdir(source):
+            path = os.path.join(source, name)
+            if not os.path.isfile(path):
+                continue
+            if name.upper() not in copied:
+                try:
+                    os.symlink(path, os.path.join(dest, name.lower()))
+                    continue
+                except OSError:  # (Windows without the right to make links: copied)
+                    pass
+            with open(path, "rb") as f, open(os.path.join(dest, name.lower()), "wb") as out:
+                out.write(f.read())
+
+    def test_transfer(self):
+        import random
+        with tempfile.TemporaryDirectory() as tmp:
+            sl, rav, dos = (os.path.join(tmp, n) for n in ("sl", "rav", "dos"))
+            self.lowered(os.environ["DSUN_SL"], sl)
+            self.lowered(WOTR, rav, copied=(rt.ROSTER,))
+            if not os.path.exists(os.path.join(rav, rt.ROSTER.lower())):  # (GOG's starting roster, as setup_ravager.sh has it)
+                with open(os.path.join(WOTR, "__support", "save", rt.ROSTER), "rb") as f, \
+                        open(os.path.join(rav, rt.ROSTER.lower()), "wb") as out:
+                    out.write(f.read())
+            os.mkdir(dos)
+            save = os.path.join(SAVES, "pens-after-arena", "SAVE01.SAV")
+            self.assertEqual(rt.same_named_in(save, rav), [])
+            report = rt.transfer(save, rav, sl, dos, random.Random(1))
+            self.assertIn("months have passed", report)
+            self.assertNotIn(rt.ROSTER, os.listdir(rav))  # (the roster as spelt written, not a second one beside it)
+            with open(os.path.join(rav, rt.ROSTER.lower()), "rb") as f:
+                roster = gff.read_gff(f.read())
+            with open(save, "rb") as f:
+                party = rt.party_names(gff.read_gff(f.read()))
+            listed = {rt.roster_name(roster, p) for p in rt.ROSTER_PLACES}
+            self.assertEqual(len(party), 4)
+            self.assertLessEqual(set(party.values()), listed)  # (the four members in the roster as read back)

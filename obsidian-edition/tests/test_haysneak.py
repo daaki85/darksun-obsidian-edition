@@ -89,8 +89,9 @@ class FakeGame:
     def __init__(self, best, region=h.REGION):
         self.mem = bytearray(0x20000)
         self.ds = 0x1000
+        self.load_seg = 0x100 - game.MONEY_SEG  # (the live numbers' pointer at 1000h + LIVE_NUMBERS)
         self.numbers = 0x18000
-        struct.pack_into("<HH", self.mem, self.ds * 16 + game.NUMBERS_PTR, self.numbers & 0xF, self.numbers >> 4)
+        struct.pack_into("<HH", self.mem, 0x1000 + game.LIVE_NUMBERS, self.numbers & 0xF, self.numbers >> 4)
         self.guest = self
         self._region = region
         self._best = best

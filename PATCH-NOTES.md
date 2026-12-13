@@ -1,12 +1,12 @@
 # Obsidian Edition: Changes from the Original Game
 
-*A Dark Sun: Shattered Lands mod · Current version 2.21.3 · What the mod adds and changes, and its main bug fixes*
+*A Dark Sun: Shattered Lands mod · Current version 2.21.4 · What the mod adds and changes, and its main bug fixes*
 
 Obsidian Edition is a free mod for the GOG release of Dark Sun: Shattered Lands. It shows the rolls the game keeps hidden, brings its rules closer to AD&D 2nd Edition, adds kits, weapons, magic items and people to Athas, dresses the party in what they wear, and fixes bugs left over since 1993. You start the game with the Loader, which loads the mod with your options and logs every roll as it happens. The new content and a few rules are switchable, the Loader patches program copies, and your saves stay where they are. The sequel's roster and saves are converted in place with backups.
 
 **Download:** https://github.com/daaki85/darksun-obsidian-edition/releases/latest
 
-*These notes describe version 2.21.3, and on GitHub any later change not yet in a release; the [changelog](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CHANGELOG.md) says which pull request brought each one, and each version's [release notes](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/release-notes) what it changed from the one before.*
+*These notes describe version 2.21.4, and on GitHub any later change not yet in a release; the [changelog](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CHANGELOG.md) says which pull request brought each one, and each version's [release notes](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/release-notes) what it changed from the one before.*
 
 Each release also has these notes as a web page, [`patch-notes.html`](https://github.com/daaki85/darksun-obsidian-edition/releases/latest/download/patch-notes.html), with a button that copies them as Markdown for forums.
 
@@ -187,7 +187,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 
 - **[New]** The Loader starts the game with the mod and your options, and stays open while you play ([the Loader's window](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/loader.html#the-loaders-window)).
 - **[New]** **The dice log**: every roll as it happens, with what it needed, its chance and every bonus, a fight's summary at its end, the game's own choices, and why a spell does nothing to a target the game makes immune or a thri-kreen dodges a missile ([the dice log](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/dice-log.html)).
-- **[New]** **Characters**, **Spells** and **Dialogue** tabs: each member's sheet with more than the game shows, on a card with their class painting, every spell's numbers, and everything said ([Characters](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/loader.html#the-characters-tab)).
+- **[New]** **Characters**, **Spells** and **Dialogue** tabs: each member's sheet with more than the game shows, on a card with their class painting, every spell's numbers, and everything said, each speaker named from its portrait in both games ([Characters](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/loader.html#the-characters-tab)).
 - **[New]** **The Journal tab**: everything said and every reward, by day and area, kept on disk and following the save you load; and **Quests**, open and finished, read from the game's own flags ([the Journal tab](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/loader.html#the-journal-tab)).
 - **[New]** **Find** in the dice log and the dialogue (Ctrl+F).
 - **[New]** The Loader can run either game as **Dark Sun Recompiled**, where it is installed; the first start builds the game from your own copy (or both games, with **Build both**), and Dark Sun Recompiled's own OBSIDIAN EDITION buttons start the game through the Loader, with your options ([other ways to start](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/#dark-sun-recompiled)).
@@ -206,7 +206,7 @@ The sequel, started from the Loader when it is installed (GOG sells it with Shat
 
 **The party and its saves**
 
-- **[New]** **Your party goes on**: a Shattered Lands save's party comes across with every item and its effects, kits, weapon specs, spells and ages, after 3 to 12 months between the games ([taking the party](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#taking-the-party-to-wake-of-the-ravager)).
+- **[New]** **Your party goes on**: a Shattered Lands save's party comes across with every item and its effects, its ceramic pieces, kits, weapon specs, spells and ages, after 3 to 12 months between the games ([taking the party](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#taking-the-party-to-wake-of-the-ravager)).
 - **[Changed]** **The sequel's roster and saves are converted** for the mod at each start from the Loader, each file kept first as `NAME.42H`; converted, they load only from the Loader until turned back ([how](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#your-sequel-saves-are-converted)).
 
 **Rules**
@@ -242,6 +242,7 @@ The sequel, started from the Loader when it is installed (GOG sells it with Shat
 **Quality of life**
 
 - **[New]** Shattered Lands' quality of life there too: 40 saves on four pages and the QUICK page, the mouse as in Shattered Lands (the pointer in the films, a click to skip them, drag scrolling, pop-ups closed by a click), the view held still in fights, the whole party in view, steady pace, talk portraits at Shattered Lands' size, and the sequel's quests on the Journal tab ([saves in the sequel](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#saves-in-the-sequel)).
+- **[New]** **RESTART in the game menu**, as in Shattered Lands: under SAVE in the LOAD/SAVE GAME window (in a fight, LOAD and RESTART), back to the title menu *(the sequel had left it out)* ([saves in the sequel](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#saves-in-the-sequel)).
 - **[New]** The Effects screen's lines as in Shattered Lands: an effect's charges ("ARMOR (14 CHARGES)"), Enlarge's damage, the armour spells' AC and Reflected Image by its name.
 
 ## Bug Fixes

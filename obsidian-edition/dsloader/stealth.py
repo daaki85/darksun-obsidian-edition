@@ -80,18 +80,18 @@ SUN_ONLY = frozenset((0x06, 0x26, 0x29))  # (nighttint.OPEN_SKY: open to the sun
 def hour(gd: GameData) -> int:
     """The game's clock's hour (0-23; 12, midday, with CLOCK off or no clock)."""
     seconds = gd.game_time() if CLOCK else None
-    if seconds is None:
-        return 12
-    from .nighttint import DAY
-    return (seconds + game.CLOCK_START) % DAY // 3600
+    return 12 if seconds is None else game.hour_of(seconds)
+
+
+def night_hour(h: int) -> bool:
+    """Hour H (0-23) is one of the night's (NIGHT_FROM to NIGHT_UNTIL)."""
+    return h >= NIGHT_FROM or h < NIGHT_UNTIL
 
 
 def night(gd: GameData) -> bool:
     """The game's clock is in the night's hours (NIGHT_FROM to NIGHT_UNTIL), with CLOCK on."""
-    if not CLOCK or gd.game_time() is None:
-        return False
-    h = hour(gd)
-    return h >= NIGHT_FROM or h < NIGHT_UNTIL
+    seconds = gd.game_time() if CLOCK else None
+    return seconds is not None and night_hour(game.hour_of(seconds))
 
 
 LIGHT_OFFSET = 0  # (the light items' object numbers past this: the sequel's 20000, ravlog's; nighttint.carriers)

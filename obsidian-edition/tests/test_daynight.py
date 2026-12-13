@@ -113,6 +113,25 @@ class DayNightTests(unittest.TestCase):
         self.assertEqual(daynight.night_to_hit(sheet(1), star), ("starlight", -3))
         self.assertIsNone(daynight.night_to_hit(sheet(1), star, True))  # (a lit target)
 
+    def test_slave_pens_sky_exception_across_game_switches(self):
+        """Region 0x29 admits starlight in SL even when no party member is outdoors.
+        Ravager uses a different map at that number. Switching back restores SL's rule.
+        """
+        from dsloader import ravlog
+
+        def check(expected):
+            struct.pack_into("<H", self.m, DS * 16 + game.REGION, 0x29)
+            self.at_hour(2)
+            self.assertEqual(daynight.header_bits(self.gd, 0), expected)
+
+        pens = daynight.DN_SUN_MAP | daynight.DN_NIGHT | daynight.DN_DARK | daynight.DN_STARLIGHT
+        check(pens)
+        self.addCleanup(ravlog.restore_layout)
+        ravlog.apply_layout()
+        check(daynight.DN_NIGHT)
+        ravlog.restore_layout()
+        check(pens)
+
     def test_starlight_hours(self):
         """header_bits: DN_STARLIGHT with DN_DARK from 00:00 to 03:00 only."""
         from unittest import mock

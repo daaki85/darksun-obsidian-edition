@@ -454,7 +454,7 @@ the clock on by no more than 2 days, `NATURAL_JUMP`, and the count and the
 clock's years as the last look found them: a game being loaded may have its
 flags before its clock, or its clock before its sheets, for a moment) and the
 flags have a place in
-memory (`flags_ready`: not in the arena outside a script's run), and otherwise
+memory (`flags_ready`: their far pointer not null), and otherwise
 waits for the next; then `natural_years_due` counts each year of the clock not
 yet counted (`natural_tick`): for each living member, the stored age on, a line
 (`A year has passed: Gerakis is 35.`) and the categories reached (`_changed`,

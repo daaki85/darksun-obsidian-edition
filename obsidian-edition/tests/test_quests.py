@@ -194,15 +194,15 @@ class Guest:
 
 
 class ReadingTests(unittest.TestCase):
-    """The flags and numbers in the game's memory, at their far pointers."""
+    """The flags and numbers in the game's memory, at their live far pointers (game.flags_pointer)."""
 
     def game(self):
-        return SimpleNamespace(guest=Guest(), ds=0x1000)
+        return SimpleNamespace(guest=Guest(), ds=0x1000, load_seg=0x100 - game.MONEY_SEG)  # (the live pointers at 1000h)
 
     def test_read(self):
         gd = self.game()
         self.assertIsNone(quests.read_state(gd))  # (the flags' pointer null)
-        struct.pack_into("<HH", gd.guest.mem, gd.ds * 16 + game.FLAGS_PTR, 0x0010, 0x1800)
+        struct.pack_into("<HH", gd.guest.mem, 0x1000 + game.LIVE_FLAGS, 0x0010, 0x1800)
         flags = 0x1800 * 16 + 0x10
         gd.guest.mem[flags + 528 // 8] |= 1 << (528 % 8)
         gd.guest.mem[flags + 807 // 8] |= 1 << (807 % 8)
@@ -212,7 +212,7 @@ class ReadingTests(unittest.TestCase):
         self.assertFalse(read.flag(527) or read.flag(808) or read.flag(-1))
         self.assertIsNone(read.number(96))  # (the numbers' pointer null: not read)
         self.assertFalse(read.holds(N(96, 0)))
-        struct.pack_into("<HH", gd.guest.mem, gd.ds * 16 + game.NUMBERS_PTR, 0x0040, 0x2000)
+        struct.pack_into("<HH", gd.guest.mem, 0x1000 + game.LIVE_NUMBERS, 0x0040, 0x2000)
         struct.pack_into("<h", gd.guest.mem, 0x2000 * 16 + 0x40 + 96 * 2, 4)
         read = quests.read_state(gd)
         self.assertEqual((read.number(96), read.number(95), read.number(200)), (4, 0, None))
@@ -223,11 +223,11 @@ class ReadingTests(unittest.TestCase):
         log = SimpleNamespace(game=gd, quest_state=None)
         dicelog.DiceLog._quest_look(log)
         self.assertIsNone(log.quest_state)
-        struct.pack_into("<HH", gd.guest.mem, gd.ds * 16 + game.FLAGS_PTR, 0x0010, 0x1800)
+        struct.pack_into("<HH", gd.guest.mem, 0x1000 + game.LIVE_FLAGS, 0x0010, 0x1800)
         gd.guest.mem[0x18010 + 26 // 8] |= 1 << (26 % 8)
         dicelog.DiceLog._quest_look(log)
         self.assertTrue(log.quest_state.flag(26))
-        struct.pack_into("<HH", gd.guest.mem, gd.ds * 16 + game.FLAGS_PTR, 0, 0)  # (null again: in the arena)
+        struct.pack_into("<HH", gd.guest.mem, 0x1000 + game.LIVE_FLAGS, 0, 0)  # (null again: in the arena)
         dicelog.DiceLog._quest_look(log)
         self.assertTrue(log.quest_state.flag(26))
         log.journal, log.rand_addr = None, 1  # (the game gone: the next one's flags are read afresh)

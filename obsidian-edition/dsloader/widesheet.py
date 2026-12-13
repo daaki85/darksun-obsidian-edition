@@ -78,9 +78,9 @@ def publish(log):
 def _ef_wide(log) -> None:
     """The helper's EF_WIDE (dicelog.TSR_EF_WIDE: DSCLOG's +307, DSCLOG2's +2079) set: the game is shown wide, so
     its Effects screen leaves out a thief's READ LANG., which the wide inventory's Skills give as READ."""
-    if log.tsr_hdr is None:
-        return
     from . import dicelog
+    if not log.header_holds(dicelog.TSR_EF_WIDE + 1):  # (an older sequel helper: +2079 may be its code)
+        return
     at = log.tsr_hdr + dicelog.TSR_EF_WIDE
     if log.guest.read(at, 1) != b"\x01":
         allow = getattr(log.guest, "allow", None)  # (the sequel's read-only view: this byte made writable)

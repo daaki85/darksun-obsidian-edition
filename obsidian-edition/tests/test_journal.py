@@ -312,13 +312,14 @@ class HeadTests(unittest.TestCase):
 
     class Game:
         ds = 0x1000
+        load_seg = 0x100 - journal.game.MONEY_SEG  # (the live numbers' pointer at 1000h + LIVE_NUMBERS)
 
     def test_read_and_write(self):
         gd = self.Game()
         gd.guest = self.Guest()
         self.assertIsNone(journal.read_head(gd))
         self.assertFalse(journal.write_head(gd, 7))
-        struct.pack_into("<HH", gd.guest.mem, gd.ds * 16 + journal.game.NUMBERS_PTR, 0x0040, 0x1800)
+        struct.pack_into("<HH", gd.guest.mem, 0x1000 + journal.game.LIVE_NUMBERS, 0x0040, 0x1800)
         numbers = 0x1800 * 16 + 0x40
         self.assertEqual(journal.read_head(gd), 0)
         self.assertTrue(journal.write_head(gd, 0x00012345))

@@ -390,11 +390,9 @@ journal and the quick saves' and autosaves' names all count from there. With **D
   of a band of raiders, slavers, guards or Draxans, random encounters' too. A hostile bearer the
   party defeats can leave a usable light in the loot. A guard's torch follows the guard, and has an
   hour of fuel when recovered.
-- **The hour changes some rules**: undead are stronger at night, every attack is worse in the dark
-  for an attacker without infravision (1 by moonlight, 3 by starlight from midnight to 03:00; not at a
-  target standing in any light: a party member's, a brazier's, a bearer's own; by starlight it can't shoot or
-  throw at such a target at all, only strike one beside it), a fire priest casts a level higher by day under the open sky, and
-  a thief's hiding is halved only by day ([hitting](PLAYER-GUIDE.md#hitting), [how spells
+- **The hour changes some rules**: undead are stronger at night, every attack at night under the open
+  sky is worse for an attacker without infravision unless its target stands in a light, a fire priest
+  casts a level higher by day under the open sky, and a thief's hiding is halved only by day ([hitting](PLAYER-GUIDE.md#hitting), [how spells
   work](MAGIC.md#how-spells-work), [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
 
 With **Day and night** off, every hour is day. Both games.

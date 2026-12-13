@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -59,9 +59,180 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+## Pull request #764 ([merged 2026-12-13](https://github.com/daaki85/darksun-obsidian-edition/pull/764))
+
+Obsidian Edition 2.21.4 ([release notes](release-notes/v2.21.4.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-4`): the version is 2.21.4 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
+**Fixed: Codex's review findings on the ceramics carried into Wake of the Ravager and the CLI's value search**
+(branch `claude/codex-issues-775-780`, issues #775, #778, #780): a party taken across into a Wake of the Ravager folder
+whose roster is `charsave.gff` gets its own ceramics, where it kept the new game's 5,000 (the payment pass read
+the roster by its capital name, after #774 let the transfer find it) (#775); `search --near N --range R` takes the
+bytes on both sides of N, where it left out the right-hand one (`--range 0` found nothing) (#778); `next` with a value
+the search's type can't hold (`256` for `u8`) is refused and the candidates kept, where it emptied the search (#780).
+Each with a test that failed before, and Codex's roster-spelling test from #779.
+
+**Dev: stale code comments** (branch `claude/stale-code-comments`, from the docs review of 2026-12-13): `game.py`,
+`dicelog.py`, `quests.py` and `ravlog.py` no longer say the flags and numbers are read at DS:1352h/1356h (15F2h/15F6h)
+or that their pointer is null "in the arena"; `ravscripts.py` names the Loader's numbers 160-164 and 198-199.
+Comments only.
+
+**Docs: the weekly documentation review of 2026-12-13** (branch `claude/docs-review-2026-12-13`, over #691-#774;
+the report is `reports/docs-review-2026-12-13.md`): the Loader's flags and numbers read through the game's own
+pointers in DEVELOPMENT-SCREENS (no longer DS:1352h/1356h, nor null "in the arena"), the memory search's and the
+command line's rules in DEVELOPMENT-INTERNALS, the sequel's numbers 160-164, `speakers.py` in the module map, the
+ceramic pieces in FEATURES, DICE-LOG and RAVAGER (first day only), `--game-dir` in DEVELOPMENT, the sequel's saves'
+folder in LOADER; RESEARCH-CODE's bullets put back in order, the logs' picture table mended, `reports/thief-hoods/`
+indexed; the pictures #733 and #752 made stale put on DEVELOPMENT's retake list.
+
+**Dev: the lines that were missing.** #753 (`claude/attack-object-dicelog`): attacking an object in a fight played on
+DOSBox and Recompiled (the click ends the turn, nothing crashes; the sequel has no melee attack on an object;
+[log](playtest/logs/2026-12-12-attack-an-object.md)). #773 (Codex): `codex-notes/2026-12-13-audit-workflow.md`, the
+audit workflow handed to Claude.
+
+**Fixed: edge cases found the way Codex reviews, the Loader's memory search and the party transfer** (branch
+`claude/loader-edge-cases`, issues #771, #772): a Memory tab or `find-text` search with a letter the game's code page
+lacks (`€`, `Ł`) says so and keeps the last result, where it searched for `?` and listed every question mark in the
+game's memory; `find-text`, `search` and `next` refuse a negative `--limit`, `--context` or `--range` (#771). The party
+transfer into Wake of the Ravager finds both games' files whatever the case of their names, as the rest of the Loader
+does, where a folder with `gpldata.gff` or `charsave.gff` stopped it (#772). Each with a test that failed before.
+
+**Fixed: Codex's review finding on overlapping matches in the memory search** (branch `claude/codex-issue-768`, issue
+#768): the Memory tab's search and `find-text` list every address the bytes or the name start at, where a match that
+began inside the last one was left out (`hex:41 42 41` in `ABABA` found 0, not 2). With tests that failed before, and
+Codex's test of the relocated flag and Journal tables from #766.
+
+**Docs: the manual's map outfit pictures redrawn** (branch `claude/outfit-pictures-refresh`): `python -m
+dsloader.docoutfits` run again since #752, so OUTFITS.md's map figures (six races, the human walk and the sequel's
+human) show the new Thief hoods and the women Fighters' shoulder caps. The paintings were already current.
+
+**Fixed: Codex's review finding on the Memory tab's search** (branch `claude/codex-issue-765`, issue #765): `hex:`
+with no byte values says to give some and keeps the last result, where it listed every address of the game's
+memory and one past its end; `GuestMemory.find` finds nothing for an empty pattern. With a test that failed before.
+
+**Dev: the creation screen's paintings by script, both games** (branch `claude/fable-hair-repaint`, #760):
+`playtest/paintshots.py` shoots the creation screen's big painting for a list of figures and class builds in either
+game, reads the sheet's race and classes back after each, and its `diff` counts the painting's differing pixels
+between two pictures. Made for a hair-only repaint of five figures' paintings, tried in both games and not taken: the
+hair stays as it is and no art changed ([log](playtest/logs/2026-12-13-hair-repaint-options.md)). Noted on the way: the
+sequel makes a painting's colours the nearest steady ones by plain RGB distance and a map figure's in Lab, so one
+Shattered Lands colour can differ between the two (DEVELOPMENT-GRAPHICS, the playtest guide).
+
+**Fixed: Codex's review findings on the Loader with Wake of the Ravager attached, and its memory search** (branch
+`claude/codex-issues-756-759`, issues #756, #757, #759): a Shattered Lands party is taken across with the sequel attached
+(its items read by Shattered Lands' own offsets: the roster written is byte for byte the one made without it, all 27
+archived SL saves) (#756); Shattered Lands' named saves are kept with the sequel attached (its saves checked by its own
+sizes) (#757); the Memory tab's `hex:` search finds those bytes only, and a name search (and `find-text`) finds any case of
+CP437's letters, É and é too (#759). Each with a test that failed before, and Codex's save-command test from #754.
+
+**Fixed: the Journal, the quests and the Loader's flags in a new game, both games** (branch
+`claude/journal-new-game`): the Loader read the game's flags and numbers through the save table's copies of their
+pointers, which stay 0 until a game is first saved or loaded, so in a new game the Journal's place wasn't kept, the
+quest list and the arena count weren't read, and a Loader flag set then was lost. It now reads the game's own
+pointers (`game.flags_pointer`, `numbers_pointer`), as does DSCLOG's script-roll probe for the searches' counts.
+Played in both games' new games ([log](playtest/logs/2026-12-12-journal-new-game.md)).
+
+**New: the party's ceramic pieces go on into Wake of the Ravager** (branch `claude/ravager-carry-ceramics`, Daaki's
+ask): the transfer shares the save's money among the members (each roster place's CERA chunk in CHARSAVE.GFF), and
+the dice log adds each member's share to the party's money once a new game has started with it, in place of the
+new game's own 5,000 (Daaki's word), once a roster place (the game's number 164, kept in a save), in a game's first
+day only. `icons.with_chunks` adds a type the file lacks. Played: trap-user's 1,810 is 1,810 in the sequel,
+nothing more on the dice log's reattach. Found on the way: the sequel's DS:15F6h (`RAV_NUMBERS_PTR`) is the save
+table's copy of the numbers' pointer, 0 in a new game until a save or a load; the live one is 2E8h:347h.
+
+**Changed: the Thief hoods, and the women Fighters' shoulder caps, both games** (branch `claude/hoods-and-caps-import`, from Codex's PRs #747 and #737): every race's Thief hood redrawn on the map (shaded folds, openings centred on the eyes, broader dwarf rims, the human woman's shoulders closed, the human man's hood as he had it), multiclass Thieves too; elves' and half-elves' ears still show. The human woman's Warrior and the elf woman's six Fighter roles lose the white band drawn across the chest: bone caps at the outer shoulders, as the men's. Only the class outfit layers change; played in both games ([log](playtest/logs/2026-12-12-hoods-and-caps.md)).
+
+**Fixed: Codex's review finding on finding the game on Linux** (branch `claude/codex-issue-748`, issue #748): the
+Loader reads process names as bytes, so one program whose name is outside the system's encoding no longer stops it
+finding DOSBox and the game. With a test that failed before, and Codex's check of the save-slot confirmation in both
+games from #746.
+
+**Fixed: the code and documentation audit of 2026-12-12** (branch `claude/audit-2026-12-12`, over #669-#743; the
+report is `reports/audit-2026-12-12.md`): a game that restarts in the same DOSBox keeps its last quest reading, as
+a close and a reconnect already did; by day nobody stays marked as standing in last night's light; the Loader writes
+the sequel's wide Effects byte only to a helper whose header reaches it; in Shattered Lands an ink that falls short
+on the log panel's well is chosen apart from the inks kept, not from ones discarded. One hour of day and night
+(`game.hour_of`, `stealth.night_hour`), the colour maths in `palette.py` (`combatlog.py` back under 1,000 lines),
+and the night pass asked of the log (`night_pass`). `playtest/dbxdebug.py` kills only its own processes, a
+lost DOSBox-X no longer hangs a command, and a late reply no longer mixes into the next; `gameclock.py` never
+writes a clock below 0. Docs: the night example's numbers (PLAYER-GUIDE), the sequel's speaker names (RAVAGER),
+the patch notes' RESTART and speaker names, the night rule's wording (README, PLAYING-WITH-THE-MOD, FEATURES).
+
+**Dev: the lines that were missing.** #692 (`claude/trailer-wide-view`): the trailer's footage taken on
+Recompiled's wide view (`playtest/trailer/*_wide.py`). #698 and #723 (Codex's tests): the slave pens' starlight
+rule across game switches, and Kael's opening portrait in the sequel's dialogue log.
+
+**Fixed: Codex's review findings on the Loader's quests, Journal and memory tools, both games** (branch
+`claude/codex-issues-734-742`, issues #734 and #736 to #742): the last quest reading is kept when the game closes
+with the Loader still open, or the Loader reconnects (#734), and is written again when the other game reads the same
+(#741); Journal entries keep their own game's area names when read later without the game or with the other one's
+layout (#742); Assign leaves a party slot as it was for a hit before the name's offset (#736), and the memory
+search's hits go with the game they were found in (#738); the party slots empty when the game's creature table does
+(#740). LOADER.md says Put a save in a slot takes either game's saves (#739). Each with a test that failed before
+(#734's from Codex's #735).
+
+**Fixed: the non-human inventory paintings, both games** (branch `claude/nonhuman-painting-repairs`, Codex's
+repairs from #494): the paintings in the inventory and the creation screen's big picture no longer show the
+parchment through their cloth. 677 pinholes are filled, and so are the larger holes in the half-giants' laps and
+three embroidered panels. The half-giant man's stock teal is gone, the staff is in front again on 23 elf men,
+four heads have their race's dark hair, the dwarf women read as women, and the mul Fighter/Psionicist wears a
+jerkin with a blue collar. The thri-kreen's one painting (all 16 of its builds) has 21 see-through
+pixels filled, its arms as before. Humans and Cilla are as they were.
+
+**Fixed: Codex's review finding on closing the Loader** (branch `claude/codex-issue-730`, issue #730): the game's
+last quest reading is kept before the dice log lets go of the game, so a quest changed in the last few seconds before
+the Loader closes shows in Quests the next time it runs without the game. With a test that failed before, and Codex's
+widget check for #726 from #731.
+
+**Fixed: Codex's review findings on the Loader's logs** (branch `claude/codex-issues-725-728`, issues #725, #726,
+#728): the find box goes to the first match left when the dice log trims away the match shown (#725); naming a
+speaker leaves the Journal's Quests where the reader was, not at the top (#726); Clear in the readable dice log
+lets go of the marks of attacks still waiting for their damage (#728). Each with a test that failed before
+(#725's from Codex's #727).
+
+**Fixed: Codex's review finding on the logs' find box** (branch `claude/codex-issue-722`, issue #722): when the
+dice log trims its oldest lines, Next goes to the match after the one shown instead of skipping one. A Tk mark
+keeps the shown match's place. With a test that failed before.
+
+**New: the Loader names every dialogue portrait, both games** (branch `claude/portrait-speaker-names`, Daaki's
+ask): every script line of both games was read with the face it shows, and each face named from what is said
+under it (`dsloader/speakers.py`). The Dialogue and Journal tabs, the quests' journal and the command-line log
+show `Kurzak`, `Matthias Morthen` and the rest from the first line instead of `Portrait 57`; a face the game
+gives several people shows its role or the two it stands for until a talk teaches the name, and the player's
+own name still wins. `tests/test_speakers.py` checks the tables against both games' scripts.
+
+**Fixed: Codex's review findings on the Loader's Journal** (branch `claude/journal-filter-fixes`, issues #717,
+#718): with a filter on, a new entry no longer throws a reader who scrolled up back to the end (#717); the
+"Only entries with" box finds a talk by the speaker's name as shown now, a portrait named after the talk was kept,
+and keeps the chosen reply with it (#718). Codex's tests from #719, which failed before.
+
+**Fixed: Codex's review findings on the Loader's window** (branch `claude/codex-issues-714-715`, issues #714,
+#715): the memory view labels a record near the start of RAM with the addresses and offsets its bytes were read
+from (#714, as #711 for `dump`); the party view's THAC0 row keeps one cell a character when a save can't be read,
+so the later characters' weapons stay under their names (#715). Each with a test that failed before.
+
+**Fixed: Codex's third review findings, the Loader's command line** (branch `claude/codex-issues-710-712`, issues
+#710-#712): `find-text` shows the whole match and the context after it (#710); `dump` from below address 0
+labels the bytes with the addresses they were read from (#711); `launch` and `play` with `--game-dir` naming a
+folder that isn't the game say so, never starting the remembered Shattered Lands copy in its place (#712;
+`--ravager FOLDER` already did). Each with a test that failed before.
+
+**Fixed: Codex's second review findings** (branch `claude/codex-issues-706-708`, issues #706-#708): a thri-kreen's
+dodged missile no longer moves the dice log's wait for the target's HP onto itself, so an earlier hit's damage is
+still seen (#706); windowless Play goes on to build the other game when Build both closes the game before the dice
+log could read it, and an engine failing that early is told with a crash report, not left silent (#707); `checks --game-dir` checks the folder given and says when it is wrong, never a remembered
+one in its place (#708). Each with a test that failed before.
+
 ## Pull request #694 ([merged 2026-12-10](https://github.com/daaki85/darksun-obsidian-edition/pull/694))
 
 Obsidian Edition 2.21.3 ([release notes](release-notes/v2.21.3.md)).
+
+**Docs and Dev, merged into the release branch** (#695-#697): #695, 6th-level priest names checked in both games
+and engines (not reproduced, `playtest/logs/2026-12-09-priest-six-names.md`); #696, the playtest guide on the
+labels over figures in a wide fight (recompiled #176); #697, Shattered Lands Enhanced's 31 new kept-bug entries
+checked (`reports/enhanced-kept-bugs-2026-11-29.md`).
 
 **Docs: the release made level** (branch `claude/release-2-21-3`): the version is 2.21.3 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.

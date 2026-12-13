@@ -139,11 +139,16 @@ class LoaderSideTests(unittest.TestCase):
         self.assertEqual([r.value for r in got], [ravlog.RAV_PORTRAITS + 12, 0, 0])
         log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)
         log.speaker_names, log.learned_speakers = {}, {}
-        sl_face = next(iter(game.SPEAKERS))
-        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + sl_face), f"Portrait {sl_face}")
+        # (SL's face 9, a Tari, is no face of the sequel's: its number stays a number there)
+        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 9), "Portrait 9")
         self.assertEqual(log.speaker(0), "Narration")
-        log.learned_speakers[ravlog.RAV_PORTRAITS + 12] = "Uhubito"
-        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 12), "Uhubito")
+        log.learned_speakers[ravlog.RAV_PORTRAITS + 9] = "Uhubito"
+        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 9), "Uhubito")
+        # the sequel's own faces by its own numbers: 18 Uhubito's alone (named), 56 a miner's (shared)
+        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 18), "Uhubito")
+        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 56), "Miner")
+        log.learned_speakers[ravlog.RAV_PORTRAITS + 56] = "Ceallach"
+        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 56), "Ceallach")
 
     def test_journal_follows_the_saves(self):
         """The sequel's journal keeps its head in the game's global numbers (DS:15F6h's, the last two of 200,
@@ -163,6 +168,7 @@ class LoaderSideTests(unittest.TestCase):
 
         class Game:
             ds = 0x1000
+            load_seg = 0x100 - ravlog.game.MONEY_SEG  # (the live numbers' pointer at 1000h + 347h)
 
             def game_time(self):
                 return 3600
@@ -172,9 +178,10 @@ class LoaderSideTests(unittest.TestCase):
             log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)
             log.guest = ravlog.ReadOnlyGuest(raw)
             log.journal, log.game = journal.Journal(os.path.join(tmp, "j.jsonl")), Game()
+            log.game.guest = log.guest
             self.assertIsNone(log._journal_head())  # (no numbers in memory yet)
             self.assertFalse(log._journal_write(5))
-            struct.pack_into("<HH", raw.mem, Game.ds * 16 + ravlog.RAV_NUMBERS_PTR, 0x0004, 0x6D8A)
+            struct.pack_into("<HH", raw.mem, 0x1000 + ravlog.game.LIVE_NUMBERS, 0x0004, 0x6D8A)
             numbers = 0x6D8A * 16 + 4
             for _ in range(journal.STEADY):
                 log._journal_sync()

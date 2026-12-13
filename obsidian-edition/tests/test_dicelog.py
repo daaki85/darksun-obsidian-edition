@@ -1423,6 +1423,25 @@ class SaveTests(unittest.TestCase):
         log.describe(e, now=2.1)
         self.assertNotIn(STALKER, log._hits)
 
+    def test_dodges_keep_the_earlier_hits_wait(self):
+        """Codex #706: a hit of 10 at second 0 that took nothing, then two missiles dodged at seconds 1 and 2:
+        "takes none" still comes HIT_WAIT after the first hit, not after the last dodge."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.0)
+        log._hit(STALKER, 10, 0.0)
+        e = entry(raw_for(12, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), words(0, 0, 0x29),
+                  parent_code=dicelog.DiceLog.DODGE_RETURN)
+        for t in (1.0, 2.0):
+            log._hit(STALKER, 6, t)
+            log.describe(e, now=t + 0.05)
+        self.assertEqual(log._hits[STALKER]["hits"], [10])
+        out = log.unhurt(dicelog.HIT_WAIT + 0.01)
+        self.assertEqual(len(out), 1)
+        self.assertIn("takes none of the 10 damage", out[0])
+
     def test_charges(self):
         """A negative duration unit: the effect lasts that many uses (Stoneskin: 1 a level + 1d4)."""
         log = make_game()
@@ -2766,9 +2785,10 @@ class NewLinesTests(unittest.TestCase):
         (said,) = log.take_dialogue()
         self.assertEqual((log.speaker(said.portrait), said.text), ("The Announcer", "Watch and enjoy!"))
         self.assertEqual(log.speaker(0), "Narration")
-        self.assertEqual(log.speaker(57), "Portrait 57")
-        log.speaker_names = {57: "Tithian", 119: "Herald"}  # names the player gave
-        self.assertEqual((log.speaker(57), log.speaker(119)), ("Tithian", "Herald"))
+        self.assertEqual(log.speaker(34), "Portrait 34")  # (a face no script shows: no name for it)
+        self.assertEqual((log.speaker(5), log.speaker(57)), ("Kurzak", "Alhena / Lukyan"))  # (speakers' tables)
+        log.speaker_names = {34: "Tithian", 119: "Herald"}  # names the player gave
+        self.assertEqual((log.speaker(34), log.speaker(119)), ("Tithian", "Herald"))
 
     def test_round_status_keeps_the_order_in_view(self):
         log = make_game()
@@ -2811,17 +2831,22 @@ class NewLinesTests(unittest.TestCase):
             struct.pack_into("<H", log.guest.mem, HDR + 126, start + len(data))
             log.lines(now=100.0)
             log.take_dialogue()
-        talking_to[0] = "Legcrusher"
-        conversation(5, 100)  # two faces: a scene, can't tell who is who
+        talking_to[0] = "Dominy"
+        self.assertEqual(log.speaker(26), "Serf / Dominy")  # (a face the game gives several people)
+        conversation(5, 26)  # two faces: a scene, can't tell who is who
         self.assertEqual(log.take_speakers(), {})
-        conversation(0, 100)  # one face (and narration): that's Legcrusher talking
-        self.assertEqual(log.take_speakers(), {100: "Legcrusher"})
+        conversation(0, 26)  # one face (and narration): that's Dominy talking
+        self.assertEqual(log.take_speakers(), {26: "Dominy"})
+        self.assertEqual(log.speaker(26), "Dominy")
+        talking_to[0] = "Monster Trainer"
+        conversation(100)  # Legcrusher's face is his alone: no name learned over it
+        self.assertEqual(log.take_speakers(), {})
         self.assertEqual(log.speaker(100), "Legcrusher")
         talking_to[0] = None
         conversation(57)  # not started on anyone
         self.assertEqual(log.take_speakers(), {})
-        log.speaker_names = {100: "Legs"}  # the player's name comes first
-        self.assertEqual(log.speaker(100), "Legs")
+        log.speaker_names = {26: "Well master"}  # the player's name comes first
+        self.assertEqual(log.speaker(26), "Well master")
 
     def test_the_reply_chosen(self):
         log = make_game()

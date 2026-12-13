@@ -558,7 +558,7 @@ measurements:
 Outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map;
 the hour changes some rules too (at night undead hit better, and under the open sky every attack is
 worse, 1 by moonlight and 3 by starlight, unless its attacker has infravision or its target stands in a
-light; by starlight such an attacker can't shoot at a creature in no light). **Switch:** *Day and night* (In
+light; by starlight such an attacker can't shoot or throw at a creature in no light). **Switch:** *Day and night* (In
 the game, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
 lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights). **Both games.**
@@ -584,7 +584,7 @@ The Options tab's **Wake of the Ravager (optional)** section says where the sequ
 **Choose its folder...** points the Loader to it (from the next start). Its icons and pictures serve
 the new priest spells and weapons ([requirements](README.md#requirements)). The sequel itself starts
 from the Loader, with most of the mod, its saves converted, and **Take the party to Wake of the
-Ravager...** carries a party across: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
+Ravager...** carries a party across, its items and ceramic pieces too: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted), [taking the
 party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
 

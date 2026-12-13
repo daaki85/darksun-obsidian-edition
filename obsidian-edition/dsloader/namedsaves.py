@@ -88,7 +88,7 @@ def save_name(data: bytes, wotr: bool = False) -> Optional[str]:
         if wotr:
             _wotr_save(chunks)
         else:
-            party_chunks(chunks)
+            party_chunks(chunks, shattered_lands=True)  # (whichever game is attached, #757)
         text = chunks.get(NAME_CHUNK)
     except (GffError, ValueError, IndexError, KeyError):
         return None

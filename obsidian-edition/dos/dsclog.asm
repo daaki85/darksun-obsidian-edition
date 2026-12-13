@@ -12443,12 +12443,13 @@ rs_tail   dw RS_TAIL, 0
 ; the script is (the running script's position, past the command's number: what dsloader's
 ; searches.py knows the junk, haystack and wardrobe searches by), and the frame's BP+2, +4 and
 ; +6 the searches' counts (the scripts' variables 135,21 to 23: junk and hay finds, wardrobe
-; searches; words in the table DS:1356h points to).
+; searches; words in the table the far pointer at the interpreter's segment +347h points to: the game's own,
+; LIVE_NUMBERS; DS:1356h is only the save table's copy, 0 in a new game till its first save or load).
 KIND_SCRIPT equ 5
 SCRIPT_DATA equ 0x3781 - 0x4356 ; (DS-relative) the interpreter's: +192h the running script's slot,
 SCRIPT_SLOT equ 0x192           ;   +295h each slot's position (words)
 SCRIPT_POS equ 0x295
-SCRIPT_COUNTS equ 0x1356        ; DS: far pointer to the scripts' variables 135 (words)
+SCRIPT_COUNTS equ 0x347         ; the interpreter's segment: far pointer to the scripts' variables 135 (words)
 SEARCH_FIRST equ 21             ; (junk, hay, wardrobe: 21 to 23)
 probe_script_rand:
         sti
@@ -12472,7 +12473,7 @@ probe_script_rand:
         add bx, bx
         mov cx, [es:bx + SCRIPT_POS]
         mov [cs:extra], cx
-        les bx, [SCRIPT_COUNTS]
+        les bx, [es:SCRIPT_COUNTS]      ; (ES the interpreter's segment, the money's: game.LIVE_NUMBERS)
         push word [es:bx + (SEARCH_FIRST + 2) * 2]
         push word [es:bx + (SEARCH_FIRST + 1) * 2]
         push word [es:bx + SEARCH_FIRST * 2]

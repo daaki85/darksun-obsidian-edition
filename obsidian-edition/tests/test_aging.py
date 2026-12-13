@@ -207,8 +207,9 @@ class PartyTests(unittest.TestCase):
         self.assertEqual(aging.age_by(self.g, 0, -1, "Restore Youth"), [])  # (the race's base: no "0 years")
 
     def flags(self):
-        """The game's flags at FLAGS_AT, as a save keeps them (game.FLAGS_PTR)."""
-        self.m[DS * 16 + game.FLAGS_PTR:DS * 16 + game.FLAGS_PTR + 4] = struct.pack("<HH", FLAGS_AT & 0xF, FLAGS_AT >> 4)
+        """The game's flags at FLAGS_AT, as a save keeps them (game.flags_pointer)."""
+        at = (self.g.load_seg + game.MONEY_SEG) * 16 + game.LIVE_FLAGS
+        self.m[at:at + 4] = struct.pack("<HH", FLAGS_AT & 0xF, FLAGS_AT >> 4)
         return FLAGS_AT
 
     def test_the_log_counts_each_year_once(self):
