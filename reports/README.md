@@ -6,6 +6,7 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 ## Reviews and audits, newest first (each round's open items are taken up by the next; the newest is the live one)
 
 - [audit-2026-12-12.md](audit-2026-12-12.md): Code audit and docs review, 12 December 2026
+- [docs-review-2026-12-13.md](docs-review-2026-12-13.md): Docs review, 2026-12-13 (#691-#774: the Loader fixes, ceramics, speaker names)
 - [docs-review-2026-12-08-evening.md](docs-review-2026-12-08-evening.md): Docs review, 2026-12-08 evening (after the lights; the split pages checked)
 - [docs-review-2026-12-08.md](docs-review-2026-12-08.md): Docs review, 2026-12-08 (redundancy, irrelevancy and bloat first)
 - [audit-2026-12-08-morning.md](audit-2026-12-08-morning.md): Code, memory and docs audit, 8 December 2026 (morning, second)
@@ -69,6 +70,9 @@ research is in [archive/](archive/); a folder holds a report's pictures.
   [thri-kreen-portrait/](thri-kreen-portrait/): portrait and outfit work, before and after
 - [inventory-portrait-repairs/](inventory-portrait-repairs/): Codex's repaired non-human inventory paintings by race
   and sex (the roster #733 imported into `inventory-garments.zip`), and its 2026-12-12 review sheets
+- [thief-hoods/](thief-hoods/): the revised Thief hoods (#747) and the women Fighters' shoulder caps (#737), with
+  [its handoff](thief-hoods/HANDOFF.md) and [review sheets](thief-hoods/review/README.md); played in
+  [the 2026-12-12 log](../playtest/logs/2026-12-12-hoods-and-caps.md)
 - [light-sources/](light-sources/) (its own README): carried and world lights
 - [ravager-figure-redraws/](ravager-figure-redraws/) (its own README), [ravager-furniture/](ravager-furniture/),
   [ravager-item-icons/](ravager-item-icons/), [ravager-map-comparisons/](ravager-map-comparisons/): Wake of the Ravager's art

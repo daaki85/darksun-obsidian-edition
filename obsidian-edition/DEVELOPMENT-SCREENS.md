@@ -118,8 +118,8 @@ that can't be written keeps its entries in memory for the next try.
 
 **Following the saves.** The newest entry's id is kept in the game's global
 numbers 198 and 199 (low word, high word: `journal.NUMBERS`; [the game's
-numbers](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags)), at the far
-pointer DS:1356h, which the game saves whole (`SAVE` chunk 30, 400 bytes, 200
+numbers](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags)), read where the
+game's own far pointer says (`game.numbers_pointer`), which the game saves whole (`SAVE` chunk 30, 400 bytes, 200
 words) and loads back. The game's scripts read and set numbers 0-136 only
 (`ScriptNumbersTests`, with `DSUN_GPLDATA`), and 137-199 are zero in every
 save in `playtest/saves`. Every quarter second, not while a game is loading
@@ -133,7 +133,7 @@ save in `playtest/saves`. Every quarter second, not while a game is loading
   `changed` counted so the tab draws it again). An id no entry has (the file
   lost) gives an empty journal whose new ids start past it, so an id a save
   holds is never given to another entry;
-- none (the pointer null, as in the arena outside a script's run): nothing,
+- none (the pointer null): nothing,
   and entries added meanwhile have ids the game doesn't hold yet. A save made
   then holds the older id; when it is loaded, and that id is on the chain shown
   till then, entries after it can be recovered if their clock is strictly
@@ -182,9 +182,9 @@ choice, **Quests**, draws the list in the journal's own text
 are open and finished.
 
 **What the game keeps.** No quest log: its scripts keep the story in 808
-global flags (a bit each at the far pointer DS:1352h, `SAVE` chunk 29: read
+global flags (a bit each at the far pointer `game.flags_pointer` reads, `SAVE` chunk 29: read
 in a script with variable 8Dh, set with destination 13) and 200 global numbers
-(DS:1356h, `SAVE` chunk 30). A deed is rewarded in one of two ways:
+(`game.numbers_pointer`, `SAVE` chunk 30). A deed is rewarded in one of two ways:
 
 - script 74's routines, at 135 for each party member and at 171 for one
   person, the amount put in number 16 first: 57 calls in 40 scripts, 78,510 XP
@@ -242,15 +242,17 @@ script 62.
 **Reading the game.** With the journal's look, every quarter second and not
 while a game is loading, `DiceLog._quest_look` reads the 101 bytes of flags
 and the 400 of numbers (`quests.read_state`) and keeps the reading
-(`quest_state`); while the flags' pointer is null (the arena outside a
-script's run) the last one stays, until the game is gone or started again
+(`quest_state`); while the flags' pointer is null the last one stays, until the game is gone or started again
 (`DiceLog.detach` forgets it: the next game's is read afresh). The tab asks
 for it at each pass.
 
 **Without the game.** The viewer writes the reading to `Journal/quests.json`
-with the journal's head at that moment, when it changed, every five seconds
-at most, and at closing (`_quests_keep`). With no game attached (or none read
-yet) the tab shows that reading under a line saying so, if its head is an
+with the journal's head at that moment and its game (`sl` or `wotr`), when it
+changed, every five seconds at most (`_quests_keep`), and before the dice log
+lets go of the game: at closing, a reconnect and a game restarted in the same
+DOSBox (`_quests_keep_last`; `detach` forgets the reading). With no game attached (or none read
+yet) the tab shows that reading, as its own game's quests whatever layout the
+Loader has, under a line saying so, if its head is an
 entry of the chain shown (or both are empty: a new game); otherwise the
 reading is some other game's, and the tab shows only what the journal's own
 rewards tell, under a line saying that. The reading is not kept per save: one
@@ -290,9 +292,9 @@ alliance have one): the rest show under Finished only.
 
 **Wake of the Ravager.** `dsloader/ravquests.py` is the sequel's table, put in
 `quests.QUESTS` (with `BY_KEY` and the saves' chunks) by `ravlog.apply_layout`
-while the sequel runs; `game.FLAGS_PTR` and `NUMBERS_PTR` are its DS:15F2h and
-DS:15F6h then (SAVE chunks 30 and 31; the flags' bytes in memory the same as a
-loaded save's), so `quest_look` reads it as Shattered Lands'. Its
+while the sequel runs; its flags and numbers are at the same offsets of its
+money's segment (`game.MONEY_SEG`, 2E8h:34Bh and 347h; SAVE chunks 30 and 31; the flags' bytes in memory
+the same as a loaded save's), so `quest_look` reads it as Shattered Lands'. Its
 rewards: script 27's routines at 112 (each party member) and 148 (one person),
 the amount in number 3, the regions' scratch flags cleared at 228-353
 (`questdraft.SEQUEL`, chosen by the missing GPLX): 125 calls in 60 scripts and
@@ -512,7 +514,7 @@ dice log running:
   been read, the arena's count of fights, read there and in the slave pens (29h, `ARENA_REGIONS`) (`arena_line`, docked or expanded; it once had a
   button, A, dropped as the game's A key turns animations on and off):
   the game's global number 12 (`GameData.number(ARENA_FIGHTS)`, a word at the
-  far pointer `NUMBERS_PTR`, DS:1356h; scripts' 07h/87h variables), which
+  far pointer `game.numbers_pointer` reads; scripts' 07h/87h variables), which
   script 3 adds one to when the party walks out of the arena after a call.
 - **Not checked mid-fight:** saving and loading, and area changes, as the game
   allows neither in a fight. DOSBox's window size doesn't matter (it is drawn
