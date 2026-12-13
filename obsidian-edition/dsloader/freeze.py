@@ -448,8 +448,8 @@ def loader_report(read: Callable[[int, int], bytes], log, dice: str, dialogue: s
                   heading: str = "") -> str:
     """freeze_report as the Loader writes it, from its window or headless: LOG the dice log (its
     header and data segment while attached, else found again), the switches as they are, the
-    Loader's crash folder and Dark Sun Recompiled's dsun.log since STARTED; with the saves and logs
-    of loader_bundle."""
+    Loader's crash folder and Dark Sun Recompiled's dsun.log since STARTED (_program_log); with the
+    saves and logs of loader_bundle."""
     from . import __version__, launch  # (launch imports much: only when a report is written)
     attached = log is not None and log.attached
     hdr = log.tsr_hdr if attached else None
@@ -457,8 +457,34 @@ def loader_report(read: Callable[[int, int], bytes], log, dice: str, dialogue: s
     settings = launch.load_settings()
     return freeze_report(read, hdr, ds, __version__, launch.effective_switches(settings),
                          dice, dialogue, launch.CRASH_DIR,
-                         lambda: launch.recompiled_log_tail(launch.STARTED, started) if launch.STARTED else None,
+                         lambda: _program_log(_program(settings, is_recompiled(read)), started),
                          heading, lambda sequel: loader_bundle(settings, sequel, is_recompiled(read)))
+
+
+def _program(settings: dict, recompiled: bool) -> Optional[str]:
+    """Dark Sun Recompiled's program whose dsun.log the report's text shows and its zip carries: the
+    one launch() started; else, for a game the Loader attached to (RECOMPILED: its memory says it is
+    that program's), the one the Loader would start. One answer for both, so they can't differ."""
+    from . import launch
+    return launch.STARTED or (launch.recompiled_program(settings) if recompiled else None)
+
+
+def _program_log(program: Optional[str], since: float) -> Optional[str]:
+    """What the report's text says of PROGRAM's dsun.log (None: no program known): its last lines if
+    it was written since SINCE (launch.recompiled_log_tail: an older run's log is not shown as this
+    run's); of an older one, which the zip carries as it is (loader_bundle), when it was written;
+    None if there is none."""
+    from . import launch
+    if not program:
+        return None
+    tail = launch.recompiled_log_tail(program, since)
+    if tail is None and launch.recompiled_log_tail(program, 0) is not None:  # (its age alone keeps it out)
+        try:
+            written = os.path.getmtime(os.path.join(os.path.dirname(os.path.abspath(program)), launch.RECOMPILED_LOG))
+        except OSError:
+            return None
+        return f"(last written {_stamp(written)}: taken for an older run's, not shown)"
+    return tail
 
 
 def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
@@ -466,7 +492,7 @@ def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
     """bundle_files for the game this Loader runs: the folder launch() started (else the one the
     Options tab names; the sequel's found from it, SEQUEL telling which game when the helper was
     found), the Loader's settings.json, Dark Sun Recompiled's logs (the program started, else the one
-    the Loader would start), DOSBox-X's log and the headless Loader's play.log."""
+    the Loader would start: _program), DOSBox-X's log and the headless Loader's play.log."""
     from . import launch, ravager
     game_dir = launch.STARTED_DIR
     if game_dir is None or (sequel is not None and sequel != ravager.is_wotr_dir(game_dir)):
@@ -474,7 +500,7 @@ def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
         game_dir = ravager.find_dir(chosen) if sequel else chosen
     wotr = bool(game_dir) and ravager.is_wotr_dir(game_dir)
     logs = [launch.SETTINGS]
-    program = launch.STARTED or (launch.recompiled_program(settings) if recompiled else None)
+    program = _program(settings, recompiled)
     if program:
         here = os.path.dirname(os.path.abspath(program))
         logs += [os.path.join(here, launch.RECOMPILED_LOG), os.path.join(here, "dsun-previous.log")]
