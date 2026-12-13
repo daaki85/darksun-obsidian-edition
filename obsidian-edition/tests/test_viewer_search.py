@@ -54,6 +54,25 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(self.search("élan"), [0, 5])
         self.assertEqual(self.search("elan"), [10, 15])
 
+    def test_hex_finds_overlapping_matches(self):
+        self.DATA = b"ABABA"
+        self.assertEqual(self.search("hex:41 42 41"), [0, 2])  # (ABA at 0 and again at 2, #768)
+
+
+class OverlapTests(unittest.TestCase):
+    """Every address a pattern starts at, when the matches overlap too (#768): no tkinter needed."""
+
+    def test_overlapping_bytes(self):
+        self.assertEqual(guestmem.GuestMemory.find(None, b"ABA", data=b"ABABA"), [0, 2])
+        self.assertEqual(guestmem.GuestMemory.find(None, b"AA", data=b"AAAA"), [0, 1, 2])
+
+    def test_overlapping_names_in_any_case(self):
+        data = "ÉéÉ".encode("cp437")
+        self.assertEqual(guestmem.GuestMemory.find(None, "éé".encode("cp437"), ignore_case=True, data=data), [0, 1])
+
+    def test_separate_matches_still_found(self):
+        self.assertEqual(guestmem.GuestMemory.find(None, b"AB", data=b"AB-AB"), [0, 3])
+
 
 if __name__ == "__main__":
     unittest.main()

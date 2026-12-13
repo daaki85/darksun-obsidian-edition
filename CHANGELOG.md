@@ -66,6 +66,11 @@ Obsidian Edition 2.21.4 ([release notes](release-notes/v2.21.4.md)).
 **Docs: the release made level** (branch `claude/release-2-21-4`): the version is 2.21.4 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.
 
+**Fixed: Codex's review finding on overlapping matches in the memory search** (branch `claude/codex-issue-768`, issue
+#768): the Memory tab's search and `find-text` list every address the bytes or the name start at, where a match that
+began inside the last one was left out (`hex:41 42 41` in `ABABA` found 0, not 2). With tests that failed before, and
+Codex's test of the relocated flag and Journal tables from #766.
+
 **Docs: the manual's map outfit pictures redrawn** (branch `claude/outfit-pictures-refresh`): `python -m
 dsloader.docoutfits` run again since #752, so OUTFITS.md's map figures (six races, the human walk and the sequel's
 human) show the new Thief hoods and the women Fighters' shoulder caps. The paintings were already current.
