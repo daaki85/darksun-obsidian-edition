@@ -264,14 +264,17 @@ SAVES_KEPT = 5  # the newest save files in the zip (of every page: the quick sav
 GAME_FILES = ("DARKRUN.GFF", "DARKSAVE.GFF", "CHARSAVE.GFF")  # the running save, its start, the roster
 SAVE_FILE = re.compile(r"^SAV[A-Z]\d\d\.SAV$", re.IGNORECASE)  # (SAVE01.SAV, SAVB01, ... SAVQ10)
 LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the end is the freeze)
-_HOME = re.compile(r"(?i)\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n\"']+"
+_LETTER = r"[^\\/\r\n\"']"  # of the player's name (to the next folder, the line's or the text's end)
+_HOME = re.compile(r"(?i)\b([a-z]:(?:\\\\|/)+(?:users|documents and settings)(?:\\\\|/)+)(?:\\u[0-9a-f]{4}|" + _LETTER + r")+"
+                   r"|\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)" + _LETTER + r"+"
                    r"|(/(?:home|Users)/)[^/\r\n\"']+")
 
 
 def private(text: str) -> str:
     """TEXT with the player's name taken out of the paths it names (C:\\Users\\NAME\\..., /home/NAME/...:
-    NAME made <you>; a JSON file's doubled backslashes too)."""
-    return _HOME.sub(lambda m: (m.group(1) or m.group(2)) + "<you>", text)
+    NAME made <you>; a JSON file's doubled backslashes too, where a letter outside ASCII is \\uXXXX,
+    _HOME's first form: after one backslash it is a folder's name)."""
+    return _HOME.sub(lambda m: m.group(m.lastindex) + "<you>", text)
 
 
 def _stamp(when: float) -> str:

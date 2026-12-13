@@ -256,6 +256,19 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(freeze.private("c:/users/x/a /home/pat/b /Users/kim/c C:\\Program Files"),
                          "c:/users/<you>/a /home/<you>/b /Users/<you>/c C:\\Program Files")
 
+    def test_private_name_as_settings_json_writes_it(self):
+        """A name with letters outside ASCII as settings.json has it (json.dump's \\uXXXX): all of it
+        goes and the file still reads, with the game's folder after the name ("ubeef": no such letter)."""
+        import json
+        for name in ("J\u00f6rg M\u00fcller", "Ren\u00e9", "\u0141ukasz", "ubeef"):
+            text = json.dumps({"game_dir": f"C:\\Users\\{name}\\Dark Sun", "wotr": f"C:/Users/{name}/Ravager",
+                               "home": f"/home/{name}/dsun"}, indent=2)
+            self.assertEqual(json.loads(freeze.private(text)),
+                             {"game_dir": "C:\\Users\\<you>\\Dark Sun", "wotr": "C:/Users/<you>/Ravager",
+                              "home": "/home/<you>/dsun"}, name)
+        self.assertEqual(freeze.private("C:\\Users\\Pat\\u1234abc\\dsun.log"),  # (plain text: a folder, not a letter)
+                         "C:\\Users\\<you>\\u1234abc\\dsun.log")
+
     def game(self, root):
         """A game folder with GOG's cloud_saves: seven saves an hour apart (SAVQ02 the newest), the
         running files in cloud_saves, a stale DARKRUN in the folder beneath it."""
