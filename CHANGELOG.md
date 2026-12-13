@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The opening show's Defiler carries a torch** (branch `claude/opening-defiler-torch`, Daaki's ask). **New: the
+Loader, Shattered Lands**: Celgor, the Defiler the Rampager kills in the arena's opening show, now carries a torch
+(an hour of fuel), found on his body beside his Bone Dagger. Only in that show: the champions' Defiler and Kalzith,
+of the same object, carry none. With Day and night on, as every person's light. Wake of the Ravager's opening has no
+such fight; its Draxans' torches in the Tyr ambush already drop.
+
 **Fixed: Codex's review findings on the CLI's saved search and the Linux item pause** (branch
 `claude/codex-search-gate-fixes`, issues #793, #795): each saved search writes a file of its own beside `search.json`,
 so two saves at once both finish, where they shared `search.json.part` and one failed at the swap (#793, after #791);
