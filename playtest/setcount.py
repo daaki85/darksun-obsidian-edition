@@ -8,9 +8,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 __file__ = os.path.join(HERE, "live.py")
 exec(open(__file__).read())
-from dsloader.game import NUMBERS_PTR, far_pointer  # noqa: E402
+from dsloader.game import numbers_pointer  # noqa: E402
 
-at = far_pointer(g, ds, NUMBERS_PTR)
+at = numbers_pointer(gd)  # (the live table, there in a new game before its first save: Codex's review of PR 758)
 if not at:
     sys.exit("the numbers have no place in memory here (the arena?)")
 if len(sys.argv) > 1:
