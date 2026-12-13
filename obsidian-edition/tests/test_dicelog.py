@@ -929,6 +929,21 @@ class SaveTests(unittest.TestCase):
             e = entry(raw_for(2, 3), dicelog.DICE_SITE, words(0, 0, 1, 3), parent_code=bytes.fromhex(after))
             self.assertEqual(log.describe(e), ["    Summoning: 1d3 = 2 picks which of its 3 creatures comes"], after)
 
+    def test_conjure_elemental_pick(self):
+        """Conjure Elemental's 1d4 picks which of its four elementals comes through a jump table (7B2D4h: "dec
+        ax", then a jump by the number), where the Monster Summonings test their 1d3: the same line, not dice
+        with no name (or the name of whatever spell's saving throw came next)."""
+        log = make_game()
+        after = bytes.fromhex("83c404488bd883fb037772d1e32effa7")  # (the 16 bytes DSCLOG copies)
+        e = entry(raw_for(3, 4), dicelog.DICE_SITE, words(0, 0, 1, 4), words(0, 0, 59), parent_code=after)
+        self.assertEqual(log.describe(e), ["    Summoning: 1d4 = 3 picks which of its 4 creatures comes"])
+        self.assertEqual(log.flush(60.0, force=True), [])
+        folder = os.environ.get("DSUN_SL")
+        if folder:  # (with the game's files: that code is its program's, once)
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                exe = f.read()
+            self.assertEqual([exe.count(code) for code in dicelog.SUMMON_ROLL_RETURN], [2, 1, 1])
+
     def turn(self, log, roll, level, need, overlay=False):
         """Turn Undead's d20 (7AE4Dh) from Jellybelly (combatant 2) on the stalker (0x29), the
         routine's frame (target, caster, &flags, level) and [BP-6] the number needed."""

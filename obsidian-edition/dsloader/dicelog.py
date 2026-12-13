@@ -179,9 +179,11 @@ ABJURE_KIND = 14
 # undead target (1000 damage, 79A01h) on that number or more; the code after the dice call
 TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c156668ffffe803")
 TURN_UNDEAD_SPELL = 0xBE
-# A summoning spell picking which of its three creatures comes: the game's three picks, two with long jumps
-# under the tests of the roll and one with short ones
-SUMMON_ROLL_RETURN = (bytes.fromhex("83c4043d0100740d3d02"), bytes.fromhex("83c4043d0100740c3d02"))
+# A summoning spell picking which of its creatures comes (the routine at 7B227h, the spell its [BP+6]): the
+# Monster Summonings' three picks of 1d3, two with long jumps under the tests of the roll and one with short
+# ones, and Conjure Elemental's of 1d4 (7B2D4h), through a jump table
+SUMMON_ROLL_RETURN = (bytes.fromhex("83c4043d0100740d3d02"), bytes.fromhex("83c4043d0100740c3d02"),
+                      bytes.fromhex("83c404488bd883fb037772"))
 # What a return address shows when the overlay manager has redirected it (INT 3Fh)
 OVERLAY_TRAP = b"\xcd\x3f"
 # DSCLOG only records calls whose calling code starts like one of these, so
