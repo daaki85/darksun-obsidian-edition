@@ -2286,6 +2286,33 @@ class ManualGroup3Tests(unittest.TestCase):
             with self.subTest(spear=spear, target=target):
                 self.assertTrue(log.describe(e)[0].endswith(want), log.describe(e))
 
+    def test_second_head_ends_with_its_swing(self):
+        """The swing turned to a second foe misses, and DSCLOG's 1 less ends with that round (SF_BACK): the
+        wielder's next hit on the same foe (its first swing of the next round, the foe now its target) is
+        a whole one, as the game deals it."""
+        log = self.make()
+        frame = words(0, 0, 0, 0, 10, 4, 0, 0, 5, game.DOUBLE_SPEAR_TYPE, 1, 0, 0, 0, 0, 0)
+
+        def attack(d20):
+            return entry(raw_for(d20, 20), dicelog.ATTACK_SITE, frame, glob=(0x29, 0, 0, 0),
+                         parent_locals=locals_at(0x28, m20=9, m8=1))
+        damage = entry(raw_for(5, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 1), frame[:22], (0x29, 0, 0, 0),
+                       parent_code=dicelog.WEAPON_DAMAGE_RETURN)
+        log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, 0x29, 0, 1, 1), kind=dicelog.KIND_MANUAL))
+        self.assertTrue(log.describe(attack(2))[0].endswith("-> miss"))  # (the turned swing)
+        self.assertTrue(log.describe(attack(18))[0].endswith("-> HIT"))  # (the next round's first)
+        self.assertEqual(log.describe(damage), ["  Dag hits Mountain Stalker for 18: 1d8 = [5] +1 weapon +12 STR 24"])
+        # (and the turned swing's own hit still shows it, its attack roll between the note and the damage)
+        log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, 0x29, 0, 1, 1), kind=dicelog.KIND_MANUAL))
+        self.assertTrue(log.describe(attack(18))[0].endswith("-> HIT"))
+        self.assertEqual(log.describe(damage),
+                         ["  Dag hits Mountain Stalker for 17: 1d8 = [5] +1 weapon +12 STR 24 -1 second head"])
+        # (a note whose swing was lost from the ring, or was another game's, is not the next hit's either)
+        log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, 0x29, 0, 1, 1), kind=dicelog.KIND_MANUAL))
+        log._forget_partial_rolls()
+        self.assertTrue(log.describe(attack(18))[0].endswith("-> HIT"))
+        self.assertEqual(log.describe(damage), ["  Dag hits Mountain Stalker for 18: 1d8 = [5] +1 weapon +12 STR 24"])
+
     def test_biofeedback_hit(self):
         """The game's 2 less from a blow on a creature with Biofeedback (79BF9h; at least 1 with BIO_SITE)."""
         for manual, effect, want in ((True, True, "for 16: 1d8 = [5] +1 weapon +12 STR 24 -2 Biofeedback"),

@@ -741,7 +741,8 @@ class DiceLog:
         self._stale_turn: Optional[int] = None  # the last round's last turn, until the new one's first
         self._save_rolls: Dict[Tuple[int, int], int] = {}  # (SS, save frame BP) -> natural d20
         self._stink: Optional[Tuple[int, int, bool]] = None  # (a stinkpot's target, thrower, its save line seen)
-        self._second_head: Optional[Tuple[int, int]] = None  # (a double spear's second foe and its wielder: DSCLOG's SF_LESS)
+        # (a double spear's second foe, its wielder, that swing's attack roll seen: DSCLOG's SF_LESS)
+        self._second_head: Optional[Tuple[int, int, bool]] = None
         self._static_rolls: Dict[Tuple[int, int], int] = {}  # (SS, power check BP) -> the first d20 of a Static contest
         self._defence_rolls: Dict[Tuple[int, int], int] = {}  # (SS, defence BP) -> a psionic defence's first roll
         self._errors_said: set = set()  # (the kinds of error a pass has written once: _error_once)
@@ -895,6 +896,7 @@ class DiceLog:
         # lost, or is another game's, is not its pair)
         self._break_first = None
         self._hp_first = None
+        self._second_head = None  # (nor is a swing turned to a second foe the next hit's)
 
     def set_record_everything(self, record_everything: bool) -> None:
         """Record every rand() call, or (the default) only the ones shaped like rolls."""
@@ -3623,7 +3625,7 @@ class DiceLog:
             return [f"    {self._name(a)}'s gythka pierces {name}: AC {c} till the fight ends ({wounds})"]
         if e.raw == MANUAL_SECOND:
             weapon, less = ("double spear", ", 1 less damage") if c else ("lotulis", "")
-            self._second_head = (who, a) if c else None
+            self._second_head = (who, a, False) if c else None
             return [f"    {self._name(a)} turns the {weapon}'s last swing from {self._name(b)} to {name}, "
                     f"beside it (a specialist's second foe{less})"]
         if e.raw == MANUAL_STINK:
@@ -3793,6 +3795,11 @@ class DiceLog:
 
     def _attack(self, e: Entry) -> List[str]:
         g = self.game
+        if self._second_head is not None:
+            # (the swing turned to a second foe is the one rolled next after its MN_SECOND line; any
+            # later swing's roll means it is over, a miss or an image's blow with no damage roll:
+            # DSCLOG's SF_BACK ends its 1 less with the round)
+            self._second_head = None if self._second_head[2] else self._second_head[:2] + (True,)
         d20 = scaled(e.raw, 20) + 1
         thac0, ac = e.arg(0x0A), e.arg(0x0C)
         attacker, item, item_type, mode = e.arg(0x0E), e.arg(0x12), e.arg(0x14), e.arg(0x16)
@@ -4254,7 +4261,7 @@ class DiceLog:
         if self._second_head is not None and e.parent_arg(0x14) == game.DOUBLE_SPEAR_TYPE:
             # (the double spear's second head, at a specialist's second foe: 1 less, at least 1;
             # DSCLOG's SF_LESS, its frame the MN_SECOND line's)
-            if self._second_head == (e.glob[0], attacker) and total > 1:
+            if self._second_head[:2] == (e.glob[0], attacker) and total > 1:
                 total -= 1
                 steps += " -1 second head"
             self._second_head = None
