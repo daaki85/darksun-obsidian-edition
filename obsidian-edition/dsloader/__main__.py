@@ -2,6 +2,7 @@
 
 import argparse
 import collections
+import itertools
 import os
 import sys
 from contextlib import ExitStack
@@ -138,7 +139,7 @@ def cmd_dump(args) -> None:
 
 def _print_candidates(session: SearchSession, limit: int) -> None:
     print(f"{len(session.candidates)} candidate(s)")
-    for addr, v in list(session.candidates.items())[:limit]:
+    for addr, v in itertools.islice(session.candidates.items(), limit):  # (only the rows shown: #788)
         print(f"  {addr:#010x}  {v}")
 
 
@@ -411,7 +412,7 @@ def cmd_launch(args) -> None:
         connect_pid=lambda pid: connect(args, pid))
 
 
-def cmd_play(args) -> None:
+def cmd_play(args) -> Optional[int]:
     """Start the game with DSCLOG and the in-game additions, with no window of our own:
     the dice log runs in the background (for each turn's rolls and the spell slots) until
     DOSBox closes. Problems are shown in a message box and written to play.log. With --ravager,
@@ -568,12 +569,15 @@ def cmd_play(args) -> None:
             tell(f"{launch.closed_line(dosbox.returncode)}\n\n{saved}")
     except (CliError, launch.LaunchError) as e:
         tell(str(e))
+        return 1  # (told, and the process's status says so too: the game didn't start, #789)
     except launch.SettingsUnreadable as e:  # (as the window says it: held by a backup or a scan)
         tell(f"{e.strerror}: it may be held by a backup or a virus scan for a moment. Start the game again "
              "in a little while.")
+        return 1
     except Exception:
         tell("Something went wrong; the details are in " + log_path)
         note(traceback.format_exc())
+        return 1
     finally:
         launch.release_game()  # (the game closed: another Loader may have it now)
 
@@ -676,13 +680,13 @@ def main(argv=None) -> int:
     from . import unblock
     unblock.unblock()  # (Windows: the other .bat files then start without its security warning)
     try:
-        args.func(args)
+        status = args.func(args)  # (play's own failures are told in its message box, and returned: #789)
     except Exception as e:  # report cleanly instead of with a traceback
         if os.environ.get("DSLOADER_DEBUG"):
             raise
         print(f"error: {e}", file=sys.stderr)
         return 1
-    return 0
+    return status if isinstance(status, int) else 0
 
 
 if __name__ == "__main__":
