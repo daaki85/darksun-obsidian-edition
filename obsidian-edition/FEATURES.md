@@ -70,7 +70,8 @@ figures](PLAYING-WITH-THE-MOD.md#names-over-figures). How it works:
 
 What the d20 must show to hit an enemy, and the chance, before the swing: for one chosen with Tab, in
 the dice log and the combat log's header, and over one under the pointer. **Switches:** *The chance to
-hit* and *The chance to hit under the pointer*. Rules: [the chance shown before the
+hit* and *The chance to hit under the pointer* (the second also shows, over the member whose turn it is,
+the [attacks of opportunity](#attacks-of-opportunity) a walk to the square under the walk arrow draws). Rules: [the chance shown before the
 swing](PLAYER-GUIDE.md#the-chance-shown-before-the-swing). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-swing). **Both games.**
 
@@ -314,7 +315,8 @@ beside it, or attacks bare-handed (*Player's Option: Combat & Tactics*), for the
 alike. Casting is safe. The [squares in reach](#squares-in-reach) show where a walk draws blows. GUARD works as in
 the game, beside the rule: a member on Guard strikes the first enemy that steps up to it.
 
-**Always on** (no switch). Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
+**Always on** (no switch; the count a walk would draw, shown over the member before the click, is under
+*The chance to hit under the pointer*). Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#attacks-of-opportunity). **Both games.**
 
 #### Rings and cloaks of protection

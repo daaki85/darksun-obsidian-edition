@@ -67,6 +67,19 @@ class OptionsTableTests(unittest.TestCase):
         for label in labels:
             self.assertTrue(made_of(label, texts), label)
 
+    def test_the_pointers_switch_names_the_attacks_of_opportunity_count_too(self):
+        """One switch hides both labels over figures (the dice log's pass hands hit_hover to the hover
+        label and to the walk's count alike), so its text names both: the owner's choice, 2026-12-13,
+        a line on the label and in the guide rather than a switch of its own."""
+        label = next(t for t in viewer_texts() if t.startswith("The chance to hit under the pointer"))
+        self.assertIn("attacks of opportunity", label)
+        self.assertIn(label, table_labels())
+        with open(os.path.join(HERE, "dsloader", "dicelog.py"), encoding="utf-8") as f:
+            self.assertIn("self._aoo_count.update(self.game, self.tsr_hdr, self.hit_hover,", f.read())
+        with open(os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+            guide = " ".join(f.read().split())
+        self.assertIn("the count is under the Options tab's *The chance to hit under the pointer*", guide)
+
     def test_every_switch_has_its_row(self):
         labels = table_labels()
         for text in switch_texts():  # (a choice under a heading: the heading, then it)

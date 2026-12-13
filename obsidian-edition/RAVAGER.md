@@ -628,5 +628,9 @@ themselves is planned for the [recompiled program](https://github.com/daaki85/da
 
 ## Not in the sequel yet
 
-Both games get each change; a part of the mod the sequel lacks yet would be listed here. Nothing is
-missing now.
+Both games get each change; a part of the mod the sequel lacks yet would be listed here, and none is
+waiting now. The rows of [the table above](#every-feature-in-the-sequel) that say "partly", "most" or
+"no" are not gaps of that kind: Shattered Lands' story (Kalzith, Semyon, the cooked vulture, the
+champions' bout) and the fixes to its people, quests and items are that game's alone; the new items
+the sequel's shops and people do not hold come with a party taken across; and the spells on the
+ground keep the sequel's own pictures, with the mod's Whirlwind funnel.

@@ -470,7 +470,8 @@ class Viewer:
         # ... and over the enemy the game's pointer is on (hover.py)
         self.hit_hover = tk.BooleanVar(value=settings.get("hit_hover", True) is not False)
         ttk.Checkbutton(in_game, text="The chance to hit under the pointer: in a fight, with the pointer over an enemy, "
-                        "what the d20 must show and the chance float over it",
+                        "what the d20 must show and the chance float over it; with the walk arrow on a square, the "
+                        "attacks of opportunity the walk draws float over the member whose turn it is",
                         variable=self.hit_hover, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # the squares the party member whose turn it is can still walk to (squares.py)
         self.show_squares = tk.BooleanVar(value=settings.get("squares", True) is not False)

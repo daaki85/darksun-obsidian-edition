@@ -133,14 +133,16 @@ walk is over.
   until its own next turn, and not while helpless, Paralyzed or Afraid. A character's blow is one
   swing, a monster's its whole set of attacks, and it costs the striker nothing of its own turn. A
   walker or shooter felled by a blow stops there. R's crosses are red where a walk draws blows, and
-  with the walk arrow on one, "2 attacks of opportunity" floats over the member. The dice log says
-  each: `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)`, then
+  with the walk arrow on one, "2 attacks of opportunity" floats over the member (the count is under the
+  Options tab's *The chance to hit under the pointer*: with that box unticked it does not show either).
+  The dice log says each: `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)`, then
   the blow.
 - **GUARD** (the END MOVE menu, or **G**) works as in the game, beside attacks of opportunity: the
   member ends its turn on guard and strikes the first enemy that steps beside it, with its whole set
   of attacks, until its next turn. The foes do the same when they end a turn without attacking. It
   spends one of the member's blows a round, and it can't strike while helpless, Paralyzed or Afraid.
-  The dice log: `Seneca, on Guard, strikes Templar as it steps into reach`.
+  An enemy that is already beside the member when its own move begins is struck too, before its first
+  step, as in the game. The dice log: `Seneca, on Guard, strikes Templar as it steps into reach`.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).

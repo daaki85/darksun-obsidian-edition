@@ -1035,7 +1035,11 @@ Tests: `tests/test_hitchance.py`. Verified: [log](../playtest/logs/2026-11-17-hi
 ### Under the pointer
 
 `dsloader/hover.py`, the Loader's alone again: a label's slot is all it writes. Setting `hit_hover`
-(`DiceLog.hit_hover`), its own: it works with `hit_chance` and "Names over figures" off.
+(`DiceLog.hit_hover`), its own: it works with `hit_chance` and "Names over figures" off. The count of
+attacks of opportunity over the member whose turn it is (`aoo.Count`, "2 attacks of opportunity" with
+the walk arrow on a square) is drawn in the same pass and is under the same setting: with `hit_hover`
+off neither shows, which the switch's label and the guide say (the owner's choice, 2026-12-13: no
+switch of its own).
 
 - **Which enemy: the game's own answer.** Every pass of the map's loop the game lights up the
   thing under the pointer (`DSUN.EXE` 1E126h, called with 270Fh for "the pointer's": it colours a
