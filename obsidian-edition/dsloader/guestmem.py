@@ -90,6 +90,8 @@ class GuestMemory:
     def find(self, pattern: bytes, ignore_case: bool = False, data: Optional[bytes] = None) -> List[int]:
         """Every guest address where `pattern` occurs; IGNORE_CASE: any case in the game's own letters
         (CP437's: É and é too, not only ASCII's, #759), each byte for one so an address stays the bytes'."""
+        if not pattern:  # (an empty pattern is at every address: no match, #765)
+            return []
         data = self.snapshot() if data is None else data
         if ignore_case:
             pattern, data = pattern.translate(CP437_FOLD), data.translate(CP437_FOLD)

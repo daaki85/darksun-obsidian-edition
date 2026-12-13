@@ -66,6 +66,10 @@ Obsidian Edition 2.21.4 ([release notes](release-notes/v2.21.4.md)).
 **Docs: the release made level** (branch `claude/release-2-21-4`): the version is 2.21.4 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.
 
+**Fixed: Codex's review finding on the Memory tab's search** (branch `claude/codex-issue-765`, issue #765): `hex:`
+with no byte values says to give some and keeps the last result, where it listed every address of the game's
+memory and one past its end; `GuestMemory.find` finds nothing for an empty pattern. With a test that failed before.
+
 **Dev: the creation screen's paintings by script, both games** (branch `claude/fable-hair-repaint`, #760):
 `playtest/paintshots.py` shoots the creation screen's big painting for a list of figures and class builds in either
 game, reads the sheet's race and classes back after each, and its `diff` counts the painting's differing pixels
