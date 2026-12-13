@@ -63,6 +63,7 @@ Releases, newest first (2.20.0 and older in the archive):
 `dicelog.py`, `quests.py` and `ravlog.py` no longer say the flags and numbers are read at DS:1352h/1356h (15F2h/15F6h)
 or that their pointer is null "in the arena"; `ravscripts.py` names the Loader's numbers 160-164 and 198-199.
 Comments only.
+
 **Docs: the weekly documentation review of 2026-12-13** (branch `claude/docs-review-2026-12-13`, over #691-#774;
 the report is `reports/docs-review-2026-12-13.md`): the Loader's flags and numbers read through the game's own
 pointers in DEVELOPMENT-SCREENS (no longer DS:1352h/1356h, nor null "in the arena"), the memory search's and the
