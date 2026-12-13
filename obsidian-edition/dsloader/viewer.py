@@ -1861,6 +1861,8 @@ class Viewer:
             return
         if device != self._options_shown.get(midiout.SETTING):
             self._options_changed()
+            if self._options_shown.get(midiout.SETTING) != device:
+                return  # (not saved: the status line says why and how to retry, #801)
             self.soundfont_status.set(self._soundfont_line())
             self.status.set("Music device: from the next start.")
 

@@ -333,6 +333,30 @@ class OptionsTests(unittest.TestCase):
         v._options_changed()
         self.assertEqual(self.saved()["midi_device"], 1)
 
+    def test_music_device_not_saved_says_so(self):
+        """A music device that couldn't be saved (settings.json held) keeps the line that says so and
+        how to retry, as the picture does, and the file keeps the old device; tried again, it is saved (#801)."""
+        v = self.viewer
+        v.midi_device.set("1")
+        v._midi_chosen()
+        self.assertEqual(self.saved()["midi_device"], 1)
+        real = launch.save_settings
+
+        def locked(settings):
+            raise PermissionError("locked")
+        launch.save_settings = locked
+        try:
+            v.midi_device.set("2")
+            v._midi_chosen()
+        finally:
+            launch.save_settings = real
+        self.assertIn("could not be saved", v.status.get())
+        self.assertNotIn("next start", v.status.get())
+        self.assertEqual(self.saved()["midi_device"], 1)
+        v._midi_chosen()  # (the box still shows 2: tried again, saved)
+        self.assertEqual(self.saved()["midi_device"], 2)
+        self.assertIn("next start", v.status.get())
+
     def test_picture_and_music_device_as_stored(self):
         """A window opened on stored choices shows them; on ones it doesn't know, the defaults,
         and leaves the file as it is until something is chosen. With Windows' device names read,
