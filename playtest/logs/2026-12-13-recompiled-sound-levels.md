@@ -16,7 +16,9 @@ volume and at the Loader's full volume; one within 0.04), a test tone at each of
 sixteen steps gives the same numbers to the sample, the sequel's CD music is within 0.06 dB and
 Shattered Lands' FM music within 0.2 dB. Two things had to change in the program for it: the
 card's mixer had to act (part 1's first column against its second), and a sound's samples had to be
-joined by straight lines as DOSBox joins them (the second against the third).
+joined by straight lines as DOSBox joins them (the second against the third). After Codex's review of
+the program's pull request the volumes cross between its threads as one number, and the sounds
+measured again came out the same (part 6).
 
 ## 1. Shattered Lands: eight sounds on both (20:15 to 20:22 UTC)
 
@@ -165,15 +167,49 @@ arithmetic (`sblaster.cpp`: a nibble n is the volume 2n + 1 of 31, 1.3 dB a step
 linear), and the recompiled program's unit test (`tests/sb_mixer.c`) now demands them of the program's
 real mixer, DSP and output, to the sample: it passes.
 
-## 6. What was changed, and what is left
+## 6. After Codex's review: the volumes cross threads as one number (21:27 to 21:31 UTC)
+
+Codex's review of the program's pull request found that the four volumes (the voice's and the FM's, left
+and right) went from the game's thread to the sound device's as four plain numbers: a data race, and a
+frame rendered while a driver wrote the mixer could have half of the change. They now cross as one number
+(`runtime/audio.c`; its test `tests/audio_gains.c` has one thread write the mixer while another renders
+two million frames: before, a third to five sixths of the frames were mixed ones on a quiet machine,
+and ThreadSanitizer named the race; after, none, and ThreadSanitizer reports nothing).
+The program rebuilt, and six of the sounds again, as in parts 1 and 3:
+
+| | sound | before this change: loudest sample, loudest 400 ms RMS | after |
+|---|---|---|---|
+| Shattered Lands, the game's own volume | 104 | 2,964, -26.70 dBFS | 2,964, -26.70 |
+| | 106 | 2,946, -31.23 | 2,962, -31.23 |
+| | 53 | 2,839, -34.23 | 2,979, -34.23 |
+| Wake of the Ravager, the Loader's full volume | 40 | 32,675, -10.85 | 32,721, -10.85 |
+| | 50 | 32,512, -12.54 | 32,512, -12.54 |
+| | 100 | 32,756, -13.90 | 32,747, -13.90 |
+
+Every RMS is the same to 0.01 dB (the loudest sample moves with where a line is caught, as between the
+two engines).
+
+Two things about the kit, found by running it from a fresh checkout (a git worktree of this branch):
+
+- **`ravload_recomp.sh` needs the Loader's copies of the sequel** in the mod's `dos` folder (`DSUNLOG2.EXE`
+  and the rest), which `ravstart.sh` makes with `RAV_LOADER=1`. A checkout that never ran it has none: the
+  program ran the plain game under the mod's build (`no function at D70D2` in its first tenth of a
+  second) and the script stopped with "not the mod's build". The script now makes the copies when they
+  are missing (tried with `DSUNLOG2.EXE` taken away: "the Loader's copies made: ok", then the title menu).
+- **`session.py stop $WORK/dsun.pid` leaves a program `ravload_recomp.sh` started** (it was not started
+  through `session.py`, so it has no owner record): `kill $(cat $WORK/dsun.pid)`.
+
+## 7. What was changed, and what is left
 
 - **The recompiled program** (`claude/sound-levels-as-dosbox`): the mixer's voice, FM and master
   volumes act by DOSBox 0.74's rule; an 8-bit sample is worth 256 times itself (was 64); a DMA
   stream's samples are joined by straight lines; the FM chip's samples count twice; a CD track plays
-  at the level it was recorded at (was 28,000 of 32,767).
+  at the level it was recorded at (was 28,000 of 32,767); the volumes cross from the game's thread to
+  the sound device's as one number (part 6).
 - **The kit**: `PT_AUDIO` records the program too (`start_recomp.sh`, `ravload_recomp.sh`: SDL's disk
   driver, 49,716 Hz); `soundlevels.py`; `RAV_FULL_VOLUME`, `RAV_CD_MUSIC`, `RAV_NO_MUSIC`, and
-  `RAV_MENU` for the program; `playtest/sound/`.
+  `RAV_MENU` for the program; `playtest/sound/`; `ravload_recomp.sh` makes the Loader's copies of the
+  sequel when a checkout has none.
 - **Not done**: the MT-32 and the UltraSound (not behind the card's mixer in the program; no level to
   compare here); the game menu's MUSIC VOLUME bar was not moved on either; DOSBox-X was not measured
   again (its rule is its own: 2 dB a step, hence the Loader's notch for it). The program's `--wav`

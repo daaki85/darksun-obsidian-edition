@@ -68,8 +68,9 @@ full, Shattered Lands' own). `sfxvolume`'s and the launch's notes and the bugs p
 the program does now. The kit records the program's sound (`PT_AUDIO` in `start_recomp.sh` and
 `ravload_recomp.sh`), measures a list of sounds in a recording (`soundlevels.py`), loads the sequel at the Loader's
 full volume (`RAV_FULL_VOLUME`), with the CD's music in DOSBox (`RAV_CD_MUSIC`) or without it on the program
-(`RAV_NO_MUSIC`), stops the program at the sequel's title menu (`RAV_MENU`), and has a DOS test tone for every step
-of the card's volume (`playtest/sound/`).
+(`RAV_NO_MUSIC`), stops the program at the sequel's title menu (`RAV_MENU`), makes the Loader's copies of the sequel
+for the program when a checkout has none, and has a DOS test tone for every step of the card's volume
+(`playtest/sound/`).
 
 **Fixed: Codex's review findings on the CLI's saved search and the Linux item pause** (branch
 `claude/codex-search-gate-fixes`, issues #793, #795): each saved search writes a file of its own beside `search.json`,

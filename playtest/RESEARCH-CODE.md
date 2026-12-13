@@ -449,7 +449,11 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
 - **`ravload_recomp.sh NAME`** is `ravload.sh` for the program: a copy of `$WORK/rav` in `$WORK/ravr` (the
   big files linked), the save as slot 1, the sheets widened, the program started as the Loader starts it
   (`--game --build --cd <mod>/dos`), its window 320x240 at 0,0, its pid in `$WORK/dsun.pid`. It kills only
-  its own earlier program. The tools that read `$WORK/rav.pid` (ravdice.py, ravfight.py, ravlevel.py,
+  its own earlier program; stop it with `kill $(cat $WORK/dsun.pid)` (`session.py stop` leaves it: it has
+  no owner record). It needs the Loader's copies of the sequel in the mod's `dos` folder (`DSUNLOG2.EXE`
+  and the rest: `ravstart.sh` makes them with `RAV_LOADER=1`) and makes them itself when a checkout has
+  none (2026-12-13: a fresh worktree ran the plain game under the mod's build, "not the mod's build").
+  The tools that read `$WORK/rav.pid` (ravdice.py, ravfight.py, ravlevel.py,
   ravgo.py with no PID) need that file pointed at the program's pid for the run, then back; `ravclick.py`,
   `ravgo.py` take a PID. The dice log: `RAV=$WORK/ravr ravdice.py` with rav.pid the program's.
 - **Two games on one display share one pointer**:

@@ -8,14 +8,24 @@
 # ravclick.py (it reads the pointer in the program's memory as in DOSBox's). Kills only its own earlier
 # program ($WORK/dsun.pid). About 60 s. PT_AUDIO=FILE records its sound (raw 16-bit stereo at 49,716 Hz).
 # RAV_FULL_VOLUME=1 writes the roster's sound effect volume full first; RAV_NO_MUSIC=1 leaves the CD's music out.
-# RAV_MENU=1 stops at the title menu (no load).
+# RAV_MENU=1 stops at the title menu (no load). Stop it with `kill $(cat $WORK/dsun.pid)`: session.py's stop
+# leaves it (it was not started through session.py).
 . "$(dirname "$0")/env.sh"
 F=${2:-$WORK/ravr}
 [ -x "$DSUN" ] || { echo "no program at $DSUN (DSUN=... names it)"; exit 1; }
 B=${DSUN_BUILD:-$(cd "$(dirname "$DSUN")/.." && pwd)/ds2o}   # (the program's build/ds2o: its repository's, beside build/cmake)
 [ -f "$B/image.bin" ] || { echo "no $B/image.bin (tools/build_mod.sh <mod> ravager in the program's repository; DSUN_BUILD names another)"; exit 1; }
 [ -d "$PT/saves/$1" ] || { echo "no save $PT/saves/$1"; exit 1; }
-[ -f "$WORK/rav/DSUN.EXE" ] || { echo "no $WORK/rav (setup_ravager.sh, and ravstart.sh once: the Loader's copies)"; exit 1; }
+[ -f "$WORK/rav/DSUN.EXE" ] || { echo "no $WORK/rav (setup_ravager.sh)"; exit 1; }
+# (the Loader's copies of the sequel in the mod's dos folder, DSUNLOG2.EXE and the rest: ravstart.sh makes them
+#  with RAV_LOADER=1, and a checkout that never ran it has none. The program then runs the plain game under the
+#  mod's build and misses a function at once ("not the mod's build" below, 2026-12-13). Made here when missing,
+#  as ravstart.sh makes them; copies that are there are left as they are: a control's, say.)
+[ -f "$REPO/obsidian-edition/dos/DSUNLOG2.EXE" ] || (cd "$REPO/obsidian-edition" && python3 -c "
+import os, sys; from dsloader import ravager
+sl = sys.argv[3] if os.path.isfile(os.path.join(sys.argv[3], 'SEGOBJEX.GFF')) else None
+problem = ravager.prepare(sys.argv[1], sys.argv[2], {}, sl)
+print('the Loader\'s copies made:', problem or 'ok'); sys.exit(1 if problem else 0)" "$WORK/rav" "$REPO/obsidian-edition/dos" "$GAME") || exit 1
 [ -f "$WORK/dsun.pid" ] && kill -9 "$(cat "$WORK/dsun.pid")" 2>/dev/null; sleep 1
 if [ ! -d "$F" ]; then     # (the big files linked, the rest copied: the game writes its saves and roster)
   mkdir -p "$F"; for f in "$WORK/rav"/*; do
