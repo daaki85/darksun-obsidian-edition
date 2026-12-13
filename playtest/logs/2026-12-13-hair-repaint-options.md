@@ -4,8 +4,12 @@
 hair differs from their map figure's (human man 8 pictures, elf man 37, half-elf man 48, half-elf
 woman 48, halfling woman 21), three colour options a figure (A, B, C), each imported with
 `python3 -m dsloader.inventoryart import-roster` into the working tree's archive on branch
-`claude/fable-hair-repaint`. Candidate art: nothing of it is committed, the choice is the user's.
-The map figures are not changed. Against today's art (obsidian-edition at b510823e).
+`claude/fable-hair-repaint`. Candidate art: nothing of it is committed. The map figures are not
+changed. Against today's art (obsidian-edition at b510823e).
+
+**Outcome**: the user saw the pictures and chose to leave the hair as it is (2026-12-13), so none of
+the repaint went in. The options, their rosters and the tools that made them stay in the project
+files (`portrait-hair/fable/`).
 
 **Build**: DOSBox with the Loader (`start.sh`; `ravcreation.sh 0` for the sequel), no save, no
 memory edits. Five states of the archive, each through both games: today's art, all A, all B, all
