@@ -2642,7 +2642,7 @@ class RavDiceLog(dicelog.DiceLog):
             self._ceramics_at = loaded
             return []
         try:
-            with open(os.path.join(folder, ravtransfer.ROSTER), "rb") as f:
+            with open(ravtransfer.game_file(folder, ravtransfer.ROSTER), "rb") as f:  # (any case: charsave.gff too, #775)
                 shares = ravtransfer.ceramics_of(gff.read_gff(f.read()))
         except (OSError, gff.GffError, struct.error, ValueError):
             return []  # (the roster unreadable for now, the game writing it: tried again the next pass)

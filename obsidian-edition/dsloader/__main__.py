@@ -147,7 +147,7 @@ def cmd_search(args) -> None:
     lo, hi = 0, None
     if args.near is not None:
         near = values.parse_int(args.near)
-        lo, hi = near - args.range, near + args.range
+        lo, hi = near - args.range, near + args.range + 1  # (the right-hand byte too: HI is exclusive, #778)
     session = SearchSession.start(guest.snapshot(), args.type, values.parse_int(args.value), lo, hi)
     session.save(SEARCH_FILE)
     _print_candidates(session, args.limit)
@@ -161,6 +161,10 @@ def cmd_next(args) -> None:
     op, value = args.condition, None
     if op not in OPS:
         op, value = "eq", values.parse_int(args.condition)
+        try:
+            values.encode(value, session.vtype)  # (a value the search's type can't hold: refused, the candidates kept, #780)
+        except ValueError as e:
+            raise CliError(str(e)) from None
     session.refine(guest.snapshot(), op, value)
     session.save(SEARCH_FILE)
     _print_candidates(session, args.limit)

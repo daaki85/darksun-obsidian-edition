@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review findings on the ceramics carried into Wake of the Ravager and the CLI's value search**
+(branch `claude/codex-issues-775-780`, issues #775, #778, #780): a party taken across into a Wake of the Ravager folder
+whose roster is `charsave.gff` gets its own ceramics, where it kept the new game's 5,000 (the payment pass read
+the roster by its capital name, after #774 let the transfer find it) (#775); `search --near N --range R` takes the
+bytes on both sides of N, where it left out the right-hand one (`--range 0` found nothing) (#778); `next` with a value
+the search's type can't hold (`256` for `u8`) is refused and the candidates kept, where it emptied the search (#780).
+Each with a test that failed before, and Codex's roster-spelling test from #779.
+
 **Dev: stale code comments** (branch `claude/stale-code-comments`, from the docs review of 2026-12-13): `game.py`,
 `dicelog.py`, `quests.py` and `ravlog.py` no longer say the flags and numbers are read at DS:1352h/1356h (15F2h/15F6h)
 or that their pointer is null "in the arena"; `ravscripts.py` names the Loader's numbers 160-164 and 198-199.
