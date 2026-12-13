@@ -921,6 +921,14 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Abjure on Mountain Stalker: d20 = 4, needs 6 or more (11 - caster "
                                            "level 5 + its level 0) -> fails"])
 
+    def test_summoning_pick(self):
+        """A summoning spell's 1d3 picks which of its three creatures comes: the game has three such picks,
+        two with long jumps under the tests of the roll (a 1 jumps 0Dh on) and one with short ones (0Ch)."""
+        log = make_game()
+        for after in ("83c4043d0100740d3d02", "83c4043d0100740c3d02"):
+            e = entry(raw_for(2, 3), dicelog.DICE_SITE, words(0, 0, 1, 3), parent_code=bytes.fromhex(after))
+            self.assertEqual(log.describe(e), ["    Summoning: 1d3 = 2 picks which of its 3 creatures comes"], after)
+
     def turn(self, log, roll, level, need, overlay=False):
         """Turn Undead's d20 (7AE4Dh) from Jellybelly (combatant 2) on the stalker (0x29), the
         routine's frame (target, caster, &flags, level) and [BP-6] the number needed."""
