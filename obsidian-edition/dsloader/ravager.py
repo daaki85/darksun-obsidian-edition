@@ -775,7 +775,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pick_any", 0x9317F, bytes.fromhex("8946fe0bc0"), gamepatch._interrupt(VEC_PICK_ANY, 5)),
     Patch("pick_list", 0x93246, bytes.fromhex("8bf8"), gamepatch._interrupt(VEC_PICK_LIST, 2)),
     Patch("pick_page", 0x93487, bytes.fromhex("a2ec43"), gamepatch._interrupt(VEC_PICK_PAGE, 3)),
-    # Spells as the manual has them (SL's names, so the option's skip covers them: gamepatch.SPELLS_MANUAL):
+    # Spells as the manual has them (by SL's names: gamepatch.SPELLS_MANUAL, always in):
     # Blur's +1 on saves against magic (DSCLOG2's BLUR_SAVE at Barkskin's test, 8373Ah, SL's 79DC0h) and
     # Fire Shield's +2 against fire and cold (FSHIELD_SAVE at Protection from Cold's, 837F7h, SL's 79E03h)
     Patch("blur_save", 0x8373A, bytes.fromhex("c45e0a26f607407401 47".replace(" ", "")), gamepatch._interrupt(VEC_BLUR_SAVE, 10)),
@@ -2908,29 +2908,26 @@ def write_regions(game_dir: str, dos_dir: str, skip=frozenset()) -> List[str]:
     return done
 
 
-# The sequel's own spells made as the manual has them (the option "spells as the manual describes them", which
-# skips Shattered Lands' gamepatch.SPELLS_MANUAL too): the names of PATCHES' that it leaves out when off.
+# The sequel's own spells made as the manual has them, beside Shattered Lands' gamepatch.SPELLS_MANUAL that it
+# has by name: PATCHES' names. Always in, as Shattered Lands' are (their switch is gone: game.ALWAYS_ON).
 RAV_SPELLS_MANUAL = ("water_of_life_lends", "remove_curse_ends_curse_rav", "dispel_skips_curse_count_rav",
                      "dispel_skips_curse_jump_rav", "dispel_skips_curse_key_rav",
                      "bless_keeps_curse_rav")
 
 
 def skipped(settings: dict) -> frozenset:
-    """The patches and spell fixes the switches leave out: the spells as the manual describes them
-    (as for Shattered Lands, gamepatch.SPELLS_MANUAL), spells kept on the Effects screen
-    (gamepatch.EFFECTS_KEPT), the new items (Shattered Lands' switch, "new_items": ravgear's), the new
-    spells ("new_spells": ravspells'), Shattered Lands' screens and icons (the Options tab's box, ravui.SETTING) and
-    steady pace (gamepatch.STEADY_PACE, "steady_pace")."""
-    on = settings.get("spells_manual", True) is not False
-    kept = settings.get("effects_kept", True) is not False  # (spells kept on the Effects screen)
+    """The patches and spell fixes the switches leave out: the new items (Shattered Lands' switch,
+    "new_items": ravgear's), the new spells ("new_spells": ravspells'), Shattered Lands' screens and icons
+    (the Options tab's box, ravui.SETTING) and steady pace (gamepatch.STEADY_PACE, "steady_pace"). The
+    switches gone from the tab leave nothing out, as in Shattered Lands (game.ALWAYS_ON: the spells as the
+    manual describes them, gamepatch.SPELLS_MANUAL and RAV_SPELLS_MANUAL, and spells kept on the Effects
+    screen, gamepatch.EFFECTS_KEPT, among them)."""
     items = settings.get("new_items", True) is not False
     spells = game.setting_on(settings, "new_spells")  # (the new spells' switch: ravspells)
     screens = settings.get(ravui.SETTING, True) is not False  # (Shattered Lands' screens and icons: ravui)
     pace = settings.get("steady_pace", True) is not False  # (steady pace, Shattered Lands' switch)
-    return (frozenset() if on else frozenset(gamepatch.SPELLS_MANUAL) | frozenset(RAV_SPELLS_MANUAL)) \
-        | (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
-        | (frozenset() if screens else {ravui.SKIP}) \
-        | (frozenset() if kept else frozenset(gamepatch.EFFECTS_KEPT)) | (frozenset() if items else {"new_items"}) \
+    return (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
+        | (frozenset() if screens else {ravui.SKIP}) | (frozenset() if items else {"new_items"}) \
         | (frozenset() if spells else {ravspells.SKIP, *ravspells.SWITCHED_PATCHES})
 
 

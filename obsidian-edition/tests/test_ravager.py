@@ -326,10 +326,16 @@ class TableTests(unittest.TestCase):
                                                     f"{name} puts {len(wrong)} bytes in place of {len(original)}"):
                             ravscripts.script_fixed(data, skip)
 
-    def test_spells_manual_switch_leaves_its_fixes_out(self):
+    def test_switches_gone_leave_nothing_out(self):
+        """The switches gone from the Options tab (game.ALWAYS_ON: the spells as the manual has them,
+        spells kept on the Effects screen and the rest) leave nothing out of the sequel's copy, whatever
+        an older settings file says, as in Shattered Lands. The sequel alone still read two of them.
+        Its own manual patches are in its table by name."""
         self.assertEqual(ravager.skipped({}), frozenset())
-        self.assertEqual(ravager.skipped({"spells_manual": False}),
-                         frozenset(gamepatch.SPELLS_MANUAL) | frozenset(ravager.RAV_SPELLS_MANUAL))
+        self.assertEqual(ravager.skipped({"spells_manual": False}), frozenset())
+        self.assertEqual(ravager.skipped({"effects_kept": False}), frozenset())
+        gone = {key: False for key in game.ALWAYS_ON | frozenset(game.ALWAYS_ON_OLD_NAMES)}
+        self.assertEqual(ravager.skipped(gone), frozenset())
         self.assertLessEqual(set(ravager.RAV_SPELLS_MANUAL), {p.name for p in ravager.PATCHES})
 
     def test_conf_lines(self):
@@ -979,13 +985,17 @@ class GameFileTests(unittest.TestCase):
                 self.assertEqual({len(r.data) for r in new if r.kind == ravager.SHEET_KIND}, {ravager.SHEET_SIZE})
                 self.assertFalse(any(any(r.data[ravager.GAME_SHEET_SIZE:]) for r in new))
 
-    def test_effects_kept_switch(self):
-        """Spells kept on the Effects screen: SL's two patches by name, left out with the switch off."""
-        names = {p.name for p in ravager.PATCHES}
-        self.assertTrue(set(gamepatch.EFFECTS_KEPT) <= names)
-        self.assertEqual(ravager.skipped({}) & set(gamepatch.EFFECTS_KEPT), frozenset())
-        self.assertEqual(ravager.skipped({"effects_kept": False}) & set(gamepatch.EFFECTS_KEPT),
-                         frozenset(gamepatch.EFFECTS_KEPT))
+    def test_effects_kept_always_in(self):
+        """Spells kept on the Effects screen: SL's two patches by name, in the program's copy whatever an
+        older settings file says of their switch, which is gone (game.ALWAYS_ON)."""
+        kept = [p for p in ravager.PATCHES if p.name in gamepatch.EFFECTS_KEPT]
+        self.assertEqual({p.name for p in kept}, set(gamepatch.EFFECTS_KEPT))
+        skip = ravager.skipped({"effects_kept": False})
+        self.assertEqual(skip & set(gamepatch.EFFECTS_KEPT), frozenset())
+        exe = gamepatch.patched(open(os.path.join(WOTR, "DSUN.EXE"), "rb").read(), skip, ravager.PATCHES,
+                                ravager.WOTR_SIZE)
+        for p in kept:
+            self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
 
     def test_hp_best(self):
         """The better hit die: SL's patch by name at the sequel's roll, DSCLOG2's PROBE_HP_BEST (the
@@ -1489,9 +1499,23 @@ class GameFileTests(unittest.TestCase):
                          [(0x16, [("n", 0), ("var", 14, 0)]), (0x16, [("n", 255), ("var", 7, 32)]),
                           (0x16, [("n", 7), ("var", 7, 29)]), (0x15, [])])
 
-    def test_spells_manual_off(self):
+    def test_spells_manual_always_in(self):
+        """The spells as the manual has them have no switch (game.ALWAYS_ON): with an older settings
+        file's False every record fix is made and every program patch of theirs is in the copy. Which
+        fixes are the manual's is still told by name: without those, the game's own bugs' remain."""
+        skip = ravager.skipped({"spells_manual": False})
         data = open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb").read()
-        _, done = ravager.spell_fixed(data, ravager.skipped({"spells_manual": False}))
+        (fixed, done), (every, all_done) = ravager.spell_fixed(data, skip), ravager.spell_fixed(data)
+        self.assertEqual(done, all_done)
+        self.assertTrue(fixed == every)
+        manual = frozenset(gamepatch.SPELLS_MANUAL) | frozenset(ravager.RAV_SPELLS_MANUAL)
+        mine = [p for p in ravager.PATCHES if p.name in manual]
+        self.assertTrue(set(ravager.RAV_SPELLS_MANUAL) <= {p.name for p in mine})
+        exe = gamepatch.patched(open(os.path.join(WOTR, "DSUN.EXE"), "rb").read(), skip, ravager.PATCHES,
+                                ravager.WOTR_SIZE)
+        for p in mine:
+            self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
+        _, done = ravager.spell_fixed(data, manual)
         self.assertEqual(set(done), {"cause_serious", "cause_critical", "brave_fear_21", "brave_fear_43",
                                      "brave_fear_78", "brave_fear_132", "scare_save", ravager.DODGE_FIX,
                                      *ravager.RAV_SPELL_FIXES})
