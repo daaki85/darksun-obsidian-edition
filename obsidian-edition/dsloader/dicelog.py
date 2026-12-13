@@ -179,9 +179,13 @@ ABJURE_KIND = 14
 # undead target (1000 damage, 79A01h) on that number or more; the code after the dice call
 TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c156668ffffe803")
 TURN_UNDEAD_SPELL = 0xBE
-# A summoning spell picking which of its three creatures comes: the game's three picks, two with long jumps
-# under the tests of the roll and one with short ones
-SUMMON_ROLL_RETURN = (bytes.fromhex("83c4043d0100740d3d02"), bytes.fromhex("83c4043d0100740c3d02"))
+# A summoning spell picking which of its creatures comes (the routine at 7B227h, the spell its [BP+6]): the
+# Monster Summonings' three picks of 1d3, two with long jumps under the tests of the roll and one with short
+# ones, and Conjure Elemental's of 1d4 (7B2D4h), through a jump table
+SUMMON_ROLL_RETURN = (bytes.fromhex("83c4043d0100740d3d02"), bytes.fromhex("83c4043d0100740c3d02"),
+                      bytes.fromhex("83c404488bd883fb037772"))
+# (a pick whose die has more faces than it has creatures, by its code: none here; the sequel's, ravlog's)
+SUMMON_CREATURES: Dict[bytes, int] = {}
 # What a return address shows when the overlay manager has redirected it (INT 3Fh)
 OVERLAY_TRAP = b"\xcd\x3f"
 # DSCLOG only records calls whose calling code starts like one of these, so
@@ -741,7 +745,8 @@ class DiceLog:
         self._stale_turn: Optional[int] = None  # the last round's last turn, until the new one's first
         self._save_rolls: Dict[Tuple[int, int], int] = {}  # (SS, save frame BP) -> natural d20
         self._stink: Optional[Tuple[int, int, bool]] = None  # (a stinkpot's target, thrower, its save line seen)
-        self._second_head: Optional[Tuple[int, int]] = None  # (a double spear's second foe and its wielder: DSCLOG's SF_LESS)
+        # (a double spear's second foe, its wielder, that swing's attack roll seen: DSCLOG's SF_LESS)
+        self._second_head: Optional[Tuple[int, int, bool]] = None
         self._static_rolls: Dict[Tuple[int, int], int] = {}  # (SS, power check BP) -> the first d20 of a Static contest
         self._defence_rolls: Dict[Tuple[int, int], int] = {}  # (SS, defence BP) -> a psionic defence's first roll
         self._errors_said: set = set()  # (the kinds of error a pass has written once: _error_once)
@@ -878,6 +883,7 @@ class DiceLog:
         self.last_seq = struct.unpack("<H", self.guest.read(hdr + TSR_SEQ, 2))[0]
         self._effects = None
         self._initiative_fight = None
+        self.round_order = []  # (the round the last game was in: not this one's, round_status)
         self._forget_partial_rolls()
         icons.COPY_OPEN = False  # (a game started anew: its copy not open until DSCLOG says so)
         return "Dice log attached."
@@ -890,6 +896,11 @@ class DiceLog:
         self._defence_rolls.clear()
         self._initiative.clear()
         self._initiative_roll = None
+        # (the first of a break check's two rolls and of a hit die's two: a second whose own first was
+        # lost, or is another game's, is not its pair)
+        self._break_first = None
+        self._hp_first = None
+        self._second_head = None  # (nor is a swing turned to a second foe the next hit's)
 
     def set_record_everything(self, record_everything: bool) -> None:
         """Record every rand() call, or (the default) only the ones shaped like rolls."""
@@ -1169,7 +1180,7 @@ class DiceLog:
         self.game_dir = settings.get("game_dir") or self.game_dir
         if self.game is not None:
             self.game.game_dir = self.game_dir
-        self.vulture_on = bool(settings.get("vulture", True))
+        self.vulture_on = settings.get("vulture", True) is not False  # (as launch.content, which puts Dinos's question in)
         self.defiler_scrolls = settings.get("defiler_scrolls", True) is not False
         self.ring_mode = rings.mode(settings)
         self.hit_chance = settings.get("hit_chance", True) is not False
@@ -3015,6 +3026,8 @@ class DiceLog:
             self._party, self._party_changed_at = party, now
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
+            self.round_order = []  # (nor is the round in view its own: round_status, till one is rolled)
+            self._spell_until = 0.0  # (nor a spell rolled before it the doing of hit points changed after)
         if now - self._party_changed_at < LOAD_SETTLE:
             if self.tracker:
                 self.tracker.reset()
@@ -3617,7 +3630,7 @@ class DiceLog:
             return [f"    {self._name(a)}'s gythka pierces {name}: AC {c} till the fight ends ({wounds})"]
         if e.raw == MANUAL_SECOND:
             weapon, less = ("double spear", ", 1 less damage") if c else ("lotulis", "")
-            self._second_head = (who, a) if c else None
+            self._second_head = (who, a, False) if c else None
             return [f"    {self._name(a)} turns the {weapon}'s last swing from {self._name(b)} to {name}, "
                     f"beside it (a specialist's second foe{less})"]
         if e.raw == MANUAL_STINK:
@@ -3787,6 +3800,11 @@ class DiceLog:
 
     def _attack(self, e: Entry) -> List[str]:
         g = self.game
+        if self._second_head is not None:
+            # (the swing turned to a second foe is the one rolled next after its MN_SECOND line; any
+            # later swing's roll means it is over, a miss or an image's blow with no damage roll:
+            # DSCLOG's SF_BACK ends its 1 less with the round)
+            self._second_head = None if self._second_head[2] else self._second_head[:2] + (True,)
         d20 = scaled(e.raw, 20) + 1
         thac0, ac = e.arg(0x0A), e.arg(0x0C)
         attacker, item, item_type, mode = e.arg(0x0E), e.arg(0x12), e.arg(0x14), e.arg(0x16)
@@ -4103,7 +4121,8 @@ class DiceLog:
             if count == 1 and sides == 20 and e.parent_code.startswith(ABJURE_ROLL_RETURN):
                 return self._abjure(e, faces[0])
             if count == 1 and e.parent_code.startswith(SUMMON_ROLL_RETURN):
-                return [f"    Summoning: 1d{sides} = {faces[0]} picks which of its {sides} creatures comes"]
+                creatures = next((n for code, n in SUMMON_CREATURES.items() if e.parent_code.startswith(code)), sides)
+                return [f"    Summoning: 1d{sides} = {faces[0]} picks which of its {creatures} creatures comes"]
             if e.parent_code.startswith(CHARGE_USED_RETURN) or self._overlay_charge(e, count, sides):
                 who, eid = self._name(e.parent_arg(6)), e.parent_arg(8)
                 if eid == ACID and count == 1:  # (DSCLOG's BURN_PASS: Sunstroke's heat; its line KIND_HEAT's)
@@ -4245,10 +4264,14 @@ class DiceLog:
             if less:
                 total -= less
                 steps += f" -{less} Biofeedback"
-        if self._second_head is not None and e.parent_arg(0x14) == game.DOUBLE_SPEAR_TYPE:
+        if self._second_head is not None \
+                and specialize.kind_of(e.parent_arg(0x14)) == specialize.KINDS.index("double spear"):
             # (the double spear's second head, at a specialist's second foe: 1 less, at least 1;
-            # DSCLOG's SF_LESS, its frame the MN_SECOND line's)
-            if self._second_head == (e.glob[0], attacker) and total > 1:
+            # DSCLOG's SF_LESS, its frame the MN_SECOND line's. The weapon by its kind, as DSCLOG2
+            # knows the sequel's double spear, a type of its own; the wielder DSCLOG's line has by
+            # its creature, DSCLOG2's by its combatant, the attack's [BP+18h])
+            foe, wielder = self._second_head[:2]
+            if foe == e.glob[0] and wielder in (attacker, e.parent_arg(0x18)) and total > 1:
                 total -= 1
                 steps += " -1 second head"
             self._second_head = None

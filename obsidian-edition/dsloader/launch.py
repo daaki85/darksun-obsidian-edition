@@ -6,7 +6,8 @@ small menu). We keep the first and replace the second with our own
 [autoexec], which also mounts the Loader's dos folder as D:, loads
 DSCLOG.EXE into upper memory, and runs DSUNLOG.EXE: a patched copy of the
 game (see gamepatch.py) that the Loader keeps in the dos folder. Nothing in
-the game folder is changed.
+the game folder is changed but the roster's sound effect volume (sfxvolume),
+set once the copies are made.
 
 With DOSBox-X chosen as the engine (the Options tab; dosboxx.py) the Loader starts the player's
 own DOSBox-X instead, with a configuration of its own written whole (nothing of GOG's is read),
@@ -877,7 +878,9 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     the plain icons) and Kalzith's object, RESOURCE.GFF with Cat's Grace's icon, GPLDATA.GFF and
     RGN29.GFF with Kalzith (kalzith.py), each addition only if switched on in SETTINGS (CONTENT;
     the saved settings if none given). Returns why the EXE can't be patched, or None. LEFT_OUT
-    lists any additions that were skipped. Raises LaunchError if an unusable override remains."""
+    lists any additions that were skipped. Raises LaunchError if an unusable override remains.
+    The one thing written in the game's own folder is the roster's sound effect volume (sfxvolume),
+    last: a call that returns a reason or raises leaves that folder as it was."""
     del LEFT_OUT[:]
     from . import alagorn, ravlog
     # (Shattered Lands' layout back first: a sequel's game played from this Loader leaves game.py's
@@ -892,11 +895,13 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # 2.18, game.ALWAYS_ON)
     skip = frozenset() if on["steady_pace"] else frozenset(gamepatch.STEADY_PACE)
     # the sound effects' starting volume (sfxvolume): in DOSBox-X a notch up, as loud as GOG's DOSBox
-    # plays the game's; a loaded game's from the roster, set to match
-    dosbox_x = dosboxx.engine(chosen) == dosboxx.DOSBOX_X
+    # plays the game's; a loaded game's from the roster, set to match once the copies are made (the
+    # last step below). DOSBox-X's alone: the recompiled program, which this start runs when there is
+    # one (recompiled_now), does not apply the Sound Blaster's mixer, so the notch changes no sound
+    # there, and it keeps the game's own as GOG's DOSBox does
+    dosbox_x = recompiled_now(chosen) is None and dosboxx.engine(chosen) == dosboxx.DOSBOX_X
     if not dosbox_x:
         skip |= frozenset(gamepatch.SFX_VOLUME_DBX)
-    sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
     source = find_file(game_dir, "DSUN.EXE")
     if source is None:  # (gone since the folder was picked: said, not a TypeError)
         return f"{game_dir} has no DSUN.EXE"
@@ -1019,6 +1024,10 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
                                       find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
         _remove_override(pointer)
+    # the roster's sound effect volume for this engine, as the patched program starts a new game's:
+    # last (as the sequel's, _prepare_wotr), so a start that fails (no program, one that can't be
+    # patched, a copy that can't be taken away) leaves the game's folder as it was
+    sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
     return None
 
 

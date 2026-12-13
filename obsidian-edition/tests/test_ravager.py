@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, launch, npcitems, ravager, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import dataitems, game, gamepatch, gff, icons, launch, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -267,10 +267,75 @@ class TableTests(unittest.TestCase):
         self.assertNotIn("dispel_effect", ravager.SPELL_FIXES)
         self.assertNotIn("bestow_curse_save", ravager.SPELL_FIXES)
 
-    def test_spells_manual_switch_leaves_its_fixes_out(self):
+    def test_a_spell_fix_of_another_length_is_refused(self):
+        """A spell fix whose new bytes are not as many as the record's would move all of RESOURCE.GFF after it:
+        the start then stopped under another fix's name (as if the player's file were not the GOG release's) or
+        at a "Truncated GFF". Refused by its own name now, switched off or not, in Shattered Lands' fixes for
+        the sequel's records (SPELL_FIXES, gamepatch's patches) and the sequel's own (RAV_SPELL_FIXES)."""
+        from unittest.mock import patch
+        from test_core import build_gff
+        records = {}
+        for name, (spell, field) in ravager.SPELL_FIXES.items():
+            was = ravager._SL[name].original
+            records.setdefault(spell, bytearray(ravager.SPELL_SIZE))[field:field + len(was)] = was
+        for spell, field, was, _ in ravager.RAV_SPELL_FIXES.values():
+            records.setdefault(spell, bytearray(ravager.SPELL_SIZE))[field:field + len(was)] = was
+        data = build_gff({("DATA", spell): bytes(record) for spell, record in records.items()})
+        fixed, done = ravager.spell_fixed(data)  # (the tables as they are: every fix goes in, nothing moves)
+        self.assertEqual((len(fixed), len(done)), (len(data), len(ravager.SPELL_FIXES) + len(ravager.RAV_SPELL_FIXES) + 1))
+        for name in (next(iter(ravager.RAV_SPELL_FIXES)), list(ravager.RAV_SPELL_FIXES)[-1]):
+            spell, field, was, now = ravager.RAV_SPELL_FIXES[name]
+            for wrong in (now + b"\0", now[:-1]):
+                for skip in (frozenset(), frozenset({name})):
+                    with self.subTest(name, replacement=len(wrong), off=bool(skip)), \
+                            patch.dict(ravager.RAV_SPELL_FIXES, {name: (spell, field, was, wrong)}):
+                        with self.assertRaisesRegex(ravager.RavagerError, f"{name} puts {len(wrong)} bytes in place of {len(was)}"):
+                            ravager.spell_fixed(data, skip)
+        for name in (next(iter(ravager.SPELL_FIXES)), list(ravager.SPELL_FIXES)[-1]):
+            p = ravager._SL[name]
+            for wrong in (p.replacement + b"\0", p.replacement[:-1]):
+                for skip in (frozenset(), frozenset({name})):
+                    with self.subTest(name, replacement=len(wrong), off=bool(skip)), \
+                            patch.dict(ravager._SL, {name: p._replace(replacement=wrong)}):
+                        with self.assertRaisesRegex(ravager.RavagerError, f"{name} puts {len(wrong)} bytes in place of {len(p.original)}"):
+                            ravager.spell_fixed(data, skip)
+
+    def test_a_script_fix_of_another_length_is_refused(self):
+        """The same for the scripts' fixes in GPLDATA.GFF's copy (ravscripts.SCRIPT_FIXES, each "same-length" by
+        its table's word only until now)."""
+        from unittest.mock import patch
+        from test_core import build_gff
+        from dsloader import scriptfixes
+        chunks = {}
+        for chunk, offset, original, _ in ravscripts.SCRIPT_FIXES.values():
+            code = chunks.setdefault(ravscripts.script_key(chunk), bytearray())
+            code.extend(bytes(max(0, offset + len(original) - len(code))))
+            code[offset:offset + len(original)] = original
+        data = build_gff({key: bytes(code) for key, code in chunks.items()})
+        rest = frozenset({r.what for r in ravscripts.SCRIPT_DETOURS} | {ravportraits.SKIP}
+                         | {scriptfixes.text_name(t[0], t[1]) for t in ravscripts.TEXT_FIXES})  # (not these tests')
+        fixed, done = ravscripts.script_fixed(data, rest)
+        self.assertEqual((len(fixed), done), (len(data), list(ravscripts.SCRIPT_FIXES)))
+        for name in (next(iter(ravscripts.SCRIPT_FIXES)), list(ravscripts.SCRIPT_FIXES)[-1]):
+            chunk, offset, original, replacement = ravscripts.SCRIPT_FIXES[name]
+            for wrong in (replacement + b"\0", replacement[:-1]):
+                for skip in (rest, rest | {name}):
+                    with self.subTest(name, replacement=len(wrong), off=name in skip), \
+                            patch.dict(ravscripts.SCRIPT_FIXES, {name: (chunk, offset, original, wrong)}):
+                        with self.assertRaisesRegex(ravager.RavagerError,
+                                                    f"{name} puts {len(wrong)} bytes in place of {len(original)}"):
+                            ravscripts.script_fixed(data, skip)
+
+    def test_switches_gone_leave_nothing_out(self):
+        """The switches gone from the Options tab (game.ALWAYS_ON: the spells as the manual has them,
+        spells kept on the Effects screen and the rest) leave nothing out of the sequel's copy, whatever
+        an older settings file says, as in Shattered Lands. The sequel alone still read two of them.
+        Its own manual patches are in its table by name."""
         self.assertEqual(ravager.skipped({}), frozenset())
-        self.assertEqual(ravager.skipped({"spells_manual": False}),
-                         frozenset(gamepatch.SPELLS_MANUAL) | frozenset(ravager.RAV_SPELLS_MANUAL))
+        self.assertEqual(ravager.skipped({"spells_manual": False}), frozenset())
+        self.assertEqual(ravager.skipped({"effects_kept": False}), frozenset())
+        gone = {key: False for key in game.ALWAYS_ON | frozenset(game.ALWAYS_ON_OLD_NAMES)}
+        self.assertEqual(ravager.skipped(gone), frozenset())
         self.assertLessEqual(set(ravager.RAV_SPELLS_MANUAL), {p.name for p in ravager.PATCHES})
 
     def test_conf_lines(self):
@@ -660,8 +725,88 @@ class LayoutTests(unittest.TestCase):
             self.assertTrue(f is None or f < ravager.SHEET_SIZE, hex(o))
 
 
+class PrepareTests(unittest.TestCase):
+    """What ravager.prepare leaves out of the program and the other copies with a part the RESOURCE.GFF copy
+    could not be given (the small portraits' own: test_ravportraits)."""
+    PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER, ravarrows.SKIP]  # (the parts prepare looks for: all made)
+
+    def skips(self, resource_parts):
+        """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer): the SKIP
+        each of the other writers is then given."""
+        from unittest.mock import patch
+        skips = {}
+
+        def writer(name, answer=()):
+            def write(game_dir, dest, skip=frozenset(), *rest):
+                skips[name] = frozenset(skip)
+                with open(dest, "wb") as f:
+                    f.write(name.encode())
+                return list(answer)
+            return write
+        with tempfile.TemporaryDirectory() as game_dir, tempfile.TemporaryDirectory() as dos, \
+                patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
+                patch.object(ravager, "write_resources", writer("resources", resource_parts)), \
+                patch.object(ravager, "write_patched", writer("program")), \
+                patch.object(ravager, "write_scripts", writer("scripts")), \
+                patch.object(ravager, "write_objects", writer("objects")):
+            self.assertIsNone(ravager.prepare(game_dir, dos, {}))
+        return skips
+
+    def test_every_part_made_nothing_left_out(self):
+        self.assertEqual(self.skips(self.PARTS), {"resources": frozenset(), "program": frozenset(),
+                                                  "scripts": frozenset(), "objects": frozenset()})
+
+    def test_no_pick_pointer_no_site_asking_for_it(self):
+        """A RESOURCE.GFF copy without the pick pointer (resources_fixed's none: the boxed face it is made from
+        not the GOG release's) leaves DSCLOG2's PP_POINTER out of the program: the pointer over someone the
+        game's own face while a pick is ready, not a picture the copy does not hold."""
+        made = self.skips([part for part in self.PARTS if part != ravager.PICK_POINTER])
+        self.assertEqual(made["program"], {"pp_pointer"})
+        self.assertIn("pp_pointer", {p.name for p in ravager.PATCHES})  # (the name the program's table has)
+
+    def test_no_arrows_icons_no_arrows_objects(self):
+        """A RESOURCE.GFF copy without the arrows buttons' icons (ravarrows.resource_chunks' none: no touch spell's
+        icon to make one from) leaves the spell arrows' objects out of the OBJEX.GFF copy, as ravarrows.SKIP does:
+        the Loader has DSCLOG2 show the buttons only with those objects there (ravarrows.objects_ready), so no
+        button asks for an icon the copy does not hold."""
+        made = self.skips([part for part in self.PARTS if part != ravarrows.SKIP])
+        self.assertEqual(made["objects"], {ravarrows.SKIP})
+
+
 @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
 class GameFileTests(unittest.TestCase):
+    def test_no_pick_pointer_the_games_own_site(self):
+        """On the game's files, with a RESOURCE.GFF whose boxed face (ICON 19107) is too small a picture for the
+        purse (and no Shattered Lands to take a face from): the start goes on, the copy has no pick pointer, and
+        the program's site that would ask for it (20586h) is the game's own."""
+        from unittest.mock import patch
+        find = ravager.find_file
+        site = next(p for p in ravager.PATCHES if p.name == "pp_pointer")
+        with open(find(WOTR, ravager.RESOURCE_FILE), "rb") as f:
+            small = icons.with_chunks(f.read(), {("ICON", icons.RAV_LOOK_POINTER): icons.encode([[5] * 8] * 8)})
+
+        def write(game_dir, dest, *rest):  # (the scripts' and the objects' copies: not this test's)
+            with open(dest, "wb") as f:
+                f.write(b"copy")
+            return []
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as dos:
+            other = os.path.join(tmp, ravager.RESOURCE_FILE)  # (outside the repository, gone with the test)
+            with open(other, "wb") as f:
+                f.write(small)
+            with patch.object(ravager, "find_file", side_effect=lambda folder, name:
+                              other if name == ravager.RESOURCE_FILE else find(folder, name)), \
+                    patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
+                    patch.object(ravager, "write_scripts", write), patch.object(ravager, "write_objects", write):
+                self.assertIsNone(ravager.prepare(WOTR, dos, {}))
+            with open(os.path.join(dos, ravager.RESOURCE_COPY), "rb") as f:
+                self.assertFalse(("ICON", icons.RAV_PICK_POINTER) in gff.read_gff(f.read()))
+            with open(os.path.join(dos, ravager.PATCHED_EXE), "rb") as f:
+                exe = f.read()
+            self.assertEqual(exe[site.offset:site.offset + len(site.original)], site.original)
+            for p in ravager.PATCHES:  # (every other site in, the purse's own among them)
+                if p is not site:
+                    self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
+
     def test_xp_table_fixed(self):
         """The sequel's XP table (DATA 1000, in hundreds) with DSCLOG2's XP_FIXES is tables.RAV_XP;
         the fixes are where they differ."""
@@ -840,13 +985,17 @@ class GameFileTests(unittest.TestCase):
                 self.assertEqual({len(r.data) for r in new if r.kind == ravager.SHEET_KIND}, {ravager.SHEET_SIZE})
                 self.assertFalse(any(any(r.data[ravager.GAME_SHEET_SIZE:]) for r in new))
 
-    def test_effects_kept_switch(self):
-        """Spells kept on the Effects screen: SL's two patches by name, left out with the switch off."""
-        names = {p.name for p in ravager.PATCHES}
-        self.assertTrue(set(gamepatch.EFFECTS_KEPT) <= names)
-        self.assertEqual(ravager.skipped({}) & set(gamepatch.EFFECTS_KEPT), frozenset())
-        self.assertEqual(ravager.skipped({"effects_kept": False}) & set(gamepatch.EFFECTS_KEPT),
-                         frozenset(gamepatch.EFFECTS_KEPT))
+    def test_effects_kept_always_in(self):
+        """Spells kept on the Effects screen: SL's two patches by name, in the program's copy whatever an
+        older settings file says of their switch, which is gone (game.ALWAYS_ON)."""
+        kept = [p for p in ravager.PATCHES if p.name in gamepatch.EFFECTS_KEPT]
+        self.assertEqual({p.name for p in kept}, set(gamepatch.EFFECTS_KEPT))
+        skip = ravager.skipped({"effects_kept": False})
+        self.assertEqual(skip & set(gamepatch.EFFECTS_KEPT), frozenset())
+        exe = gamepatch.patched(open(os.path.join(WOTR, "DSUN.EXE"), "rb").read(), skip, ravager.PATCHES,
+                                ravager.WOTR_SIZE)
+        for p in kept:
+            self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
 
     def test_hp_best(self):
         """The better hit die: SL's patch by name at the sequel's roll, DSCLOG2's PROBE_HP_BEST (the
@@ -1350,9 +1499,23 @@ class GameFileTests(unittest.TestCase):
                          [(0x16, [("n", 0), ("var", 14, 0)]), (0x16, [("n", 255), ("var", 7, 32)]),
                           (0x16, [("n", 7), ("var", 7, 29)]), (0x15, [])])
 
-    def test_spells_manual_off(self):
+    def test_spells_manual_always_in(self):
+        """The spells as the manual has them have no switch (game.ALWAYS_ON): with an older settings
+        file's False every record fix is made and every program patch of theirs is in the copy. Which
+        fixes are the manual's is still told by name: without those, the game's own bugs' remain."""
+        skip = ravager.skipped({"spells_manual": False})
         data = open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb").read()
-        _, done = ravager.spell_fixed(data, ravager.skipped({"spells_manual": False}))
+        (fixed, done), (every, all_done) = ravager.spell_fixed(data, skip), ravager.spell_fixed(data)
+        self.assertEqual(done, all_done)
+        self.assertTrue(fixed == every)
+        manual = frozenset(gamepatch.SPELLS_MANUAL) | frozenset(ravager.RAV_SPELLS_MANUAL)
+        mine = [p for p in ravager.PATCHES if p.name in manual]
+        self.assertTrue(set(ravager.RAV_SPELLS_MANUAL) <= {p.name for p in mine})
+        exe = gamepatch.patched(open(os.path.join(WOTR, "DSUN.EXE"), "rb").read(), skip, ravager.PATCHES,
+                                ravager.WOTR_SIZE)
+        for p in mine:
+            self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
+        _, done = ravager.spell_fixed(data, manual)
         self.assertEqual(set(done), {"cause_serious", "cause_critical", "brave_fear_21", "brave_fear_43",
                                      "brave_fear_78", "brave_fear_132", "scare_save", ravager.DODGE_FIX,
                                      *ravager.RAV_SPELL_FIXES})

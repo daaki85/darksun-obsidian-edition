@@ -2,7 +2,7 @@
 in a light (LIT: the profile byte's top bit, the helpers' NIGHT_HIT reads it)."""
 import struct
 from typing import Set, Tuple
-from . import game, hover, npclights, rings, targeting
+from . import game, npclights, rings
 
 # A profile and the distance below the top of the sprite to its flame, wick or coals.
 # Profiles 1 and 2 share the carried torch and lantern. 4 is a wick, 5 is banked coal.
@@ -21,15 +21,15 @@ def profiles(gd, ravager, *, daytime_sky=None):
     """One bulk read of the current area's map records. Inactive entries stay dark."""
     rules = {} if daytime_sky is not None else (RAV if ravager else SL)
     layout = npclights.RAV_THING if ravager else npclights.SL_THING
-    size = targeting.MAP_THING_SIZE
-    data = gd.guest.read(gd.ds * 16 + targeting.MAP_THINGS, COUNT * size)
+    size = layout.size
+    data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
     npc_rules = npclights.live_rules(gd, ravager, gd.region(), data)
     lights = bytearray(EMPTY)
     for thing in range(COUNT):
         at = thing * size
         # Static fixtures can have flags zero even while the draw list contains them.
         # The native pass checks membership each frame. Reject an unloaded sprite here.
-        if struct.unpack_from("<H", data, at + hover.MAP_PICTURE)[0] == 0xffff:
+        if struct.unpack_from("<H", data, at + layout.slot)[0] == 0xffff:
             continue
         picture, = struct.unpack_from("<H", data, at + layout.picture)
         kind = npclights.source(data, at, npc_rules, ravager) if npc_rules else None
@@ -72,9 +72,9 @@ RADII = (30, 44, 60, 18, 24)  # (each kind's outer radius: dos/light_sizes.inc's
 def centre(data: bytes, thing: int, kind_height: Tuple[int, int], ravager: bool) -> Tuple[int, int]:
     """A map light's centre on the map, as the helpers' WORLD_COLLECT puts it: the picture's middle across,
     the profile's depth below its top."""
-    at = thing * targeting.MAP_THING_SIZE
-    left, top = struct.unpack_from("<hh", data, at + 3)
     layout = npclights.RAV_THING if ravager else npclights.SL_THING
+    at = thing * layout.size
+    left, top = struct.unpack_from("<hh", data, at + 3)
     width = data[at + layout.width]
     rise = struct.unpack_from("<b", data, at + layout.rise)[0]
     return left + width // 2, top + kind_height[1] - rise
@@ -85,9 +85,10 @@ def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) ->
     (its feet 8 above, as the helpers centre it), a map light's or a bearer's own, the same octagon the
     helpers draw. An attack at a lit target has no moonlight or starlight penalty, and by starlight
     may be a shot (NIGHT_HIT, UNSEEN: Combat & Tactics' Limited Visibility, 2026-12-09)."""
-    size = targeting.MAP_THING_SIZE
-    data = gd.guest.read(gd.ds * 16 + targeting.MAP_THINGS, COUNT * size)
-    feet = targeting.MAP_FEET
+    layout = npclights.RAV_THING if ravager else npclights.SL_THING
+    size = layout.size
+    data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
+    feet = layout.feet
 
     def place(thing):
         x, y = struct.unpack_from("<hh", data, thing * size + feet)

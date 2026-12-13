@@ -312,12 +312,12 @@ class SpellRollTests(unittest.TestCase):
         return g, log
 
     @staticmethod
-    def roll(face, sides, level, parent_code, effect=0):
-        """The dice routine's 1dSIDES showing FACE, called by a spell's routine cast at LEVEL on combatant 0,
-        EFFECT in its [BP-2], PARENT_CODE after the call."""
+    def roll(face, sides, level, parent_code, effect=0, count=1):
+        """The dice routine's 1dSIDES (one die of its COUNT) showing FACE, called by a spell's routine cast at
+        LEVEL on combatant 0, EFFECT in its [BP-2], PARENT_CODE after the call."""
         record = bytearray(dicelog.Entry.SIZE)
         struct.pack_into("<H", record, 6, (face - 1) * 0x8000 // sides + 1)
-        struct.pack_into("<2H", record, 20, 1, sides)  # (the dice routine's own arguments)
+        struct.pack_into("<2H", record, 20, count, sides)  # (the dice routine's own arguments)
         struct.pack_into("<H", record, 48 + 0x14 - 2, level)
         record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
         record[128:128 + len(parent_code)] = parent_code
@@ -351,6 +351,256 @@ class SpellRollTests(unittest.TestCase):
         e.parent = struct.pack("<6h", 0, 0, 0, 1, 0, 2) + bytes(20)  # ([BP+6] the target, [BP+8] the caster, [BP+0Ch] the level)
         e.parent_locals = bytes(0x28 - 6) + struct.pack("<h", 13) + bytes(4)
         self.assertEqual(log.describe(e), ["Tamar turns Slig: d20 = 15, needs 13+ (priest level 2 vs 3 HD) -> destroyed"])
+
+    # the 16 bytes after the dice call of each of the sequel's summoning picks (its routine at 86715h), the
+    # die's faces and the creatures they pick from
+    SUMMON_PICKS = (("83c404488bd883fb0b7603e99400d1e3", 12, 12),  # Monster Summoning IV
+                    ("83c404488bd883fb0b7603e9e100d1e3", 12, 7),  # Monster Summoning V: 1-3, 4-6, 7, 8, 9, 10, 11-12
+                    ("83c404488bd883fb037726d1e32effa7", 4, 4),  # Conjure Elemental
+                    ("83c404488bd883fb037707d1e32effa7", 4, 4))  # Conjure Greater Elemental
+
+    def test_summoning_picks(self):
+        """The sequel's summoning spells pick their creature by a jump table after the roll (no pick tests
+        its roll as Shattered Lands' Monster Summonings do): SL's line for each, not dice with no name; and
+        Monster Summoning V's twelve faces pick from seven creatures."""
+        _, log = self.make()
+        for after, sides, creatures in self.SUMMON_PICKS:
+            e = self.roll(3, sides, 0, bytes.fromhex(after))
+            self.assertEqual(log.describe(e), [f"    Summoning: 1d{sides} = 3 picks which of its {creatures} "
+                                               f"creatures comes"], after)
+        self.assertEqual(log.flush(60.0, force=True), [])
+
+    def test_summoning_picks_in_the_programs(self):
+        """With the games' files (DSUN_WOTR, DSUN_SL): each pick's code is in the sequel's program once and
+        not in Shattered Lands', and none of SL's picks' is in the sequel's."""
+        folders = [os.environ.get(env) for env in ("DSUN_WOTR", "DSUN_SL")]
+        if not all(folders):
+            self.skipTest("needs both games' files (DSUN_WOTR, DSUN_SL)")
+        sl_picks = dicelog.SUMMON_ROLL_RETURN
+        self.make()  # (the sequel's layout: its own picks in dicelog's place)
+        programs = []
+        for folder in folders:
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                programs.append(f.read())
+        self.assertEqual(len(dicelog.SUMMON_ROLL_RETURN), len(self.SUMMON_PICKS))
+        for code in dicelog.SUMMON_ROLL_RETURN:
+            self.assertEqual([exe.count(code) for exe in programs], [1, 0], code.hex())
+            self.assertEqual(sum(bytes.fromhex(after).startswith(code) for after, _, _ in self.SUMMON_PICKS), 1)
+        self.assertEqual([programs[0].count(code) for code in sl_picks], [0] * len(sl_picks))
+
+    def test_aid_vampiric_touch_and_life_drain(self):
+        """The sequel's spell handler rolls Aid's 1d8 (66574h), Vampiric Touch's (level / 2)d6 (665A3h) and Life
+        Drain's 1d6 (665DFh) with Shattered Lands' code after the dice call ("push ax / push [bp+8] / push
+        di", the spell its [BP+0Eh]): the spell's line, as SL's, not dice with no name left to wait."""
+        _, log = self.make()
+        names = [""] * 244
+        names[38], names[127], names[243] = "Vampiric Touch", "Aid", "Life Drain"  # (the sequel's numbers)
+        with mock.patch.object(ravlog.RavGameData, "spell_names", names):
+            for spell, sides, faces, after, line in (
+                    (127, 8, (5,), "83c40450ff7608579a4800280683c408", "Aid: 1d8 = [5] = 5"),
+                    (38, 6, (2, 4, 6), "83c40450ff7608579a4d00280683c408", "Vampiric Touch: 3d6 = [2 + 4 + 6] = 12"),
+                    (243, 6, (4,), "83c40450ff7608579a4d00280683c408", "Life Drain: 1d6 = [4] = 4")):
+                out = []
+                for face in faces:
+                    e = self.roll(face, sides, 6, bytes.fromhex(after), count=len(faces))
+                    e.parent = struct.pack("<7h", 0, 0, 0, 1, 0, 0, spell) + e.parent[14:]  # ([BP+8] the caster, [BP+0Eh])
+                    out += log.describe(e)
+                self.assertEqual(out, [line])
+                self.assertEqual(log._spell_name, names[spell])  # (and the hit points it changes put down to it)
+        self.assertEqual(log.flush(60.0, force=True), [])
+
+    def test_the_handlers_shared_dice_code(self):
+        """That code is in both games' lists, with nothing the game adds; with the games' files (DSUN_WOTR,
+        DSUN_SL) three times in each program (the three rolls)."""
+        shared = (bytes.fromhex("83c40450ff7608"), 0)
+        self.assertIn(shared, dicelog.SPELL_HANDLER_RETURNS)  # (Shattered Lands' layout)
+        self.make()  # (the sequel's)
+        self.assertIn(shared, dicelog.SPELL_HANDLER_RETURNS)
+        for env in ("DSUN_WOTR", "DSUN_SL"):
+            if os.environ.get(env):
+                with open(os.path.join(os.environ[env], "DSUN.EXE"), "rb") as f:
+                    self.assertEqual(f.read().count(shared[0]), 3, env)
+
+    def image_roll(self, target, caster, spell=20):
+        """The sequel's Mirror Images routine's d100 (84BEAh) showing 60 for SPELL cast by combatant CASTER on
+        TARGET, the patched game's 16 bytes after its dice call (DSCLOG2's IMAGE_SPELL in the compare's place)."""
+        e = self.roll(60, 100, 0, bytes.fromhex("83c404cdcc907f1f6a2e569a57000806"))
+        # ([BP+6] the target, [BP+8] the caster, [BP+12h] the spell)
+        e.parent = struct.pack("<9h", 0, 0, target, caster, 0, 0, 0, 0, spell) + bytes(14)
+        return e
+
+    def test_mirror_images_against_a_spell(self):
+        """A foe's spell on a creature with Mirror Images: the d100 an image takes it on, as SL's line (the
+        code after the dice call the sequel's patch's, not SL's); a spell from its own side, which no image
+        takes; and the roll for the game's own sight of an image vanishing (the sequel's "spell" 133h, the
+        creature's on itself) says nothing. No dice left over for a line of their own."""
+        _, log = self.make()
+        ravlog.rebind("EFFECT_NAMES", {game.MIRROR_EFFECT: "Mirror Images"})  # (the sequel's names, from its program)
+        self.assertEqual(log.describe(self.image_roll(0, 9)),
+                         ["    Mirror Images on Slig: d100 = 60, 75 or less strikes an image -> an image is struck "
+                          "instead, the spell lost"])
+        self.assertEqual(log.describe(self.image_roll(0, 1)),
+                         ["    Mirror Images on Slig: d100 = 60, a spell from its own side -> no image takes it"])
+        self.assertEqual(log.describe(self.image_roll(0, 0, spell=0x133)), [])
+        self.assertEqual(log.flush(60.0, force=True), [])
+
+    def test_mirror_images_code_is_the_patchs(self):
+        """The code the log knows the roll by is what the Loader's patch leaves after the dice call (ns_image:
+        the game's "cmp ax,4Bh" under "add sp,4"; with the sequel's files, DSUN_WOTR, those bytes its own)."""
+        patch = next(p for p in ravager.PATCHES if p.name == "ns_image")
+        self.make()  # (the sequel's layout)
+        self.assertEqual(dicelog.IMAGE_SPELL_RETURN, bytes.fromhex("83c404") + patch.replacement)
+        folder = os.environ.get("DSUN_WOTR")
+        if folder:
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                exe = f.read()
+            self.assertEqual(exe[patch.offset - 3:patch.offset + 3], bytes.fromhex("83c404") + patch.original)
+            self.assertEqual(exe.count(dicelog.IMAGE_SPELL_RETURN), 0)  # (nowhere before the patch)
+
+
+class BreakCheckTests(unittest.TestCase):
+    """The weapon break check in the sequel (DiceLog._break_check, game.item_breaks): the routine is Shattered
+    Lands' with the sequel's records (its file's 5E3BFh, SL's 59B58h): the type's material and its 80h at +4
+    of its 15 bytes (SL's +8 of 20), the item's plus at +16h (SL's +14h), and its power a word at +10h ("cmp
+    word [bx+10h],0"; SL's a byte at +0Fh), the sequel's spells and powers going past 255."""
+    LOAD, ITEMS, TYPES = 0x200, 0x60000, 0x70000
+    ITEM, TYPE = 6, 10
+
+    def tearDown(self):
+        ravlog.restore_layout()
+
+    def make(self, power=0, plus=0, material=0):
+        """The log on a quarterstaff of the sequel's: its POWER and PLUS, its type's MATERIAL byte (0 wood)."""
+        g = FakeGuest()
+        log = ravlog.RavDiceLog(g)  # (the sequel's layout from here)
+        ds = self.LOAD + ravager.DGROUP
+        log.guest.ds = ds  # (the view serves the type table in SL's layout by the data segment's pointer to it)
+        struct.pack_into("<HH", g.mem, ds * 16 + game.ITEMS_PTR, 0, self.ITEMS >> 4)
+        struct.pack_into("<HH", g.mem, ds * 16 + game.ITEM_TYPES_PTR, 0, self.TYPES >> 4)
+        item = self.ITEMS + self.ITEM * game.ITEM_SIZE
+        struct.pack_into("<H", g.mem, item + 0x10, power)
+        g.mem[item + 0x16] = plus
+        g.mem[self.TYPES + self.TYPE * ravlog.TYPE_SIZE + 4] = material
+
+        class Game(ravlog.RavGameData):
+            def item_name(self, name_index):
+                return "Quarterstaff"
+
+        log.game = Game(log.guest, ds, 0)
+        log._last_attacker = "Gerakis"
+        return log
+
+    def roll(self, number, sides):
+        """The break routine's roll of 0 to SIDES - 1 showing NUMBER (8 sides its first, 20 its second), its
+        arguments the item and its type."""
+        record = bytearray(dicelog.Entry.SIZE)
+        struct.pack_into("<H", record, 6, number * 0x8000 // sides + 1)
+        struct.pack_into("<2H", record, 20, self.ITEM, self.TYPE)
+        code = dicelog.BREAK_ROLL_1 if sides == 8 else dicelog.BREAK_ROLL_2
+        record[104:104 + len(code)] = code
+        return dicelog.Entry.parse(bytes(record))
+
+    def test_a_plain_wooden_weapon_can_break(self):
+        log = self.make()
+        self.assertTrue(log.game.item_breaks(self.ITEM, self.TYPE))
+        self.assertEqual(log.describe(self.roll(0, 8), show_all=True), [])  # (a 0: one more roll, which says it)
+        self.assertEqual(log.describe(self.roll(5, 20)),
+                         ["    Gerakis's Wooden Quarterstaff nearly broke: 0 on 0-7, then 5 on 0-19 (needed 0)"])
+
+    def test_what_the_game_rules_out(self):
+        """A plus, a power, metal (material 4) and the type's 80h each: can't break."""
+        for case in (dict(plus=1), dict(power=11), dict(material=4), dict(material=0x80)):
+            self.assertFalse(self.make(**case).game.item_breaks(self.ITEM, self.TYPE), case)
+
+    def test_a_power_past_255_is_a_power(self):
+        """A power of 256 (the sequel's spell 255, one past it as the game keeps it): the word's low byte is
+        0, and the game tests the word, so the weapon can't break."""
+        log = self.make(power=0x100)
+        self.assertFalse(log.game.item_breaks(self.ITEM, self.TYPE))
+        self.assertEqual(log.describe(self.roll(3, 8), show_all=True), ["    Gerakis's Wooden Quarterstaff can't break"])
+
+    def test_a_first_roll_kept_goes_with_the_rolls_missed(self):
+        """A first roll kept from the check before (a 3: no second came) is dropped when rolls are lost from
+        the ring or the log attaches anew (DiceLog._forget_partial_rolls, the sequel's as it is): a second
+        roll whose own first was lost says the 0 the game rolled before it, as in Shattered Lands."""
+        log = self.make()
+        self.assertEqual(log.describe(self.roll(3, 8)), [])
+        log._forget_partial_rolls()
+        self.assertEqual(log.describe(self.roll(5, 20)),
+                         ["    Gerakis's Wooden Quarterstaff nearly broke: 0 on 0-7, then 5 on 0-19 (needed 0)"])
+
+
+class SecondHeadTests(unittest.TestCase):
+    """The double spear's second head in the sequel (DiceLog's "-1 second head" on a hit's line, DSCLOG2's
+    SF_LESS): the helper knows the weapon by its kind (the sequel's Double Spear is type 39, not Shattered
+    Lands' 150) and writes the wielder's combatant, the attack's [BP+18h], in its MN_SECOND line (DSCLOG the
+    creature, [BP+0Eh])."""
+    LOAD, CREATURES, SHEETS, ITEMS, TYPES = 0x200, 0x60000, 0x70000, 0x80000, 0x90000
+    DOUBLE_SPEAR, LOTULIS, SLIG = 39, 61, 5
+
+    def tearDown(self):
+        ravlog.restore_layout()
+
+    def make(self):
+        g = FakeGuest()
+        log = ravlog.RavDiceLog(g)  # (the sequel's layout from here)
+        ds = self.LOAD + ravager.DGROUP
+        log.guest.ds = ds
+        for pointer, at in ((game.CREATURES_PTR, self.CREATURES), (game.SHEETS_PTR, self.SHEETS),
+                            (game.ITEMS_PTR, self.ITEMS), (game.ITEM_TYPES_PTR, self.TYPES)):
+            struct.pack_into("<HH", g.mem, ds * 16 + pointer, 0, at >> 4)
+        for index, name in ((0, b"Gerakis"), (2, b"Tamar"), (self.SLIG, b"Slig")):
+            rec = self.CREATURES + index * game.CREATURE_SIZE
+            g.mem[rec + game.CREATURE_NAME:rec + game.CREATURE_NAME + len(name)] = name
+            struct.pack_into("<H", g.mem, rec + game.CREATURE_SHEET_INDEX, index)
+
+        class Game(ravlog.RavGameData):
+            def combatant_creature(self, combatant):
+                return {3: 2}.get(combatant, combatant)  # (combatant 3 is Tamar, creature 2)
+
+            def combatant_name(self, combatant):
+                return self.creature_name(self.combatant_creature(combatant))
+
+        log.game = Game(log.guest, ds, 0)
+        return log
+
+    @staticmethod
+    def entry(raw, frame, kind=dicelog.KIND_ROLL, parent=b"", target=0):
+        record = bytearray(dicelog.Entry.SIZE)
+        struct.pack_into("<H", record, 6, raw)
+        record[16:16 + len(frame)] = frame
+        record[48:48 + len(parent)] = parent
+        struct.pack_into("<H", record, 80, target)  # (the attack's target, a combatant)
+        if kind == dicelog.KIND_ROLL:
+            record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
+            record[128:128 + len(dicelog.WEAPON_DAMAGE_RETURN)] = dicelog.WEAPON_DAMAGE_RETURN
+        struct.pack_into("<H", record, 184, kind)
+        return dicelog.Entry.parse(bytes(record))
+
+    def hit(self, log, item_type, spear, second=SLIG, target=SLIG, creature=0, combatant=0):
+        """DSCLOG2's MN_SECOND line (the SECOND foe, the wielder's COMBATANT, the first target, SPEAR 1 for
+        the double spear), then the wielder's hit on TARGET with a weapon of ITEM_TYPE: 1d8 showing 5."""
+        log.describe(self.entry(dicelog.MANUAL_SECOND, struct.pack("<6h", 0, 0, second, combatant, 1, spear),
+                                kind=dicelog.KIND_MANUAL))
+        # (the attack's frame: [BP+0Eh] the attacker's creature, +12h no item, +14h its type, +16h melee,
+        # +18h the attacker's combatant)
+        parent = struct.pack("<12h", 0, 0, 0, 0, 10, 4, creature, 0, -1, item_type, 1, combatant)
+        return log.describe(self.entry(4 * 0x8000 // 8 + 1, struct.pack("<5h", 0, 0, 1, 8, 0), parent=parent,
+                                       target=target))
+
+    def test_the_double_spears_hit_on_the_second_foe_is_1_less(self):
+        self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1), ["  Gerakis hits Slig for 4: 1d8 = [5] -1 second head"])
+
+    def test_the_wielder_by_its_combatant(self):
+        """DSCLOG2's line has the wielder's combatant, which need not be its creature's number."""
+        self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1, creature=2, combatant=3),
+                         ["  Tamar hits Slig for 4: 1d8 = [5] -1 second head"])
+
+    def test_no_less_for_the_lotulis_or_another_foe(self):
+        self.assertEqual(self.hit(self.make(), self.LOTULIS, 0), ["  Gerakis hits Slig for 5: 1d8 = [5]"])
+        self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1, second=6), ["  Gerakis hits Slig for 5: 1d8 = [5]"])
+        # (nor for Shattered Lands' double spear type, which is no double spear of the sequel's)
+        self.assertEqual(self.hit(self.make(), 150, 1), ["  Gerakis hits Slig for 5: 1d8 = [5]"])
 
 
 class AgingTests(unittest.TestCase):
@@ -1210,6 +1460,40 @@ class ChangeLineTests(unittest.TestCase):
         log._party_changed_at = 11.0
         self.assertEqual(log._psp_ability_changes(11.5), [])
 
+    def test_the_round_in_view_gone_with_a_game_loaded(self):
+        """The round the window's line and the panel's header keep in view (DiceLog.round_status, the
+        sequel's as it is): gone once an earlier save is loaded in the fight (_party_check: the clock gone
+        back), as in Shattered Lands."""
+        _, log = self.make()
+        clock = [600]
+        log.game.game_time = lambda: clock[0]
+        log._party_check(100.0)
+        log._round_time, log.round_number = 600, 3
+        log.round_order = [(0, "Gerakis", 25), (1, "Ar'Anda", 22)]
+        self.assertEqual(log.round_status()["round"], 3)
+        clock[0] = 300
+        log._party_check(200.0)
+        self.assertIsNone(log.round_status())
+
+    def test_a_spells_hp_lines_end_with_a_game_loaded(self):
+        """... and a spell rolled shortly before the load is not the doing of hit points changed after it
+        has settled (the hit points' lines are Shattered Lands': DiceLog.hp_changes)."""
+        g, log = self.make()
+        clock = [600]
+        log.game.game_time = lambda: clock[0]
+        log.game.combatants = lambda: {0: 0, 1: 1}
+        log.game.spell_name = lambda spell: "Fireball"
+        log.hp_changes(100.0)  # (the first look)
+        log._party_check(100.0)
+        log._spell_cast(27, 101.0)
+        clock[0] = 300
+        log.hp_changes(102.0)
+        self.assertTrue(log._party_check(102.0))
+        after = 102.0 + dicelog.LOAD_SETTLE
+        self.assertFalse(log._party_check(after))
+        struct.pack_into("<h", g.mem, self.CREATURES, 55)
+        self.assertEqual(log.hp_changes(after), ["  Gerakis now 55 HP (+5)"])
+
     def test_effects_start_and_end_with_the_sequels_names_and_rules(self):
         g, log = self.make()
         names = {9: "Blessed", 13: "Blur", 42: "Hasted", 120: "Own Effect"}
@@ -1590,6 +1874,35 @@ class BlastSaveCreationTests(unittest.TestCase):
         out = log._creation_pass(3.0)
         self.assertEqual(out[0], "Character creation, STR 13: best of four 4d4 (5, 4, 4, 4) = 5, +4 = 9, "
                                  "raised to 13 (the Gladiator's minimum)")
+
+    def test_the_rings_creation_dice_say_nothing(self):
+        """An ability's 4d4 reaches the ring too (DSCLOG2 records every call of the dice routine), the few of
+        a tumbling die's that the ring keeps: the creation lines are RL_TRIES' (test_creation_tries), so the
+        ring's dice say nothing, and are not kept as dice no spell claimed ("Dice: 4d4 = [1 + 2 + 3 + 4] = 10"
+        for each try). The 16 bytes after the routine's dice call (6C57Dh) are the patched game's."""
+        _, log, _ = self.make()
+        for face in (1, 2, 3, 4):
+            e = SpellRollTests.roll(face, 4, 0, bytes.fromhex("83c404cdf551908946fe3bc67e038b76"), count=4)
+            self.assertEqual(log.describe(e), [])
+        self.assertEqual(log.flush(60.0, force=True), [])
+
+    def test_creation_dice_code_is_the_patchs(self):
+        """The code the log knows the 4d4 by is what the Loader's patch leaves after the dice call (rl_try: the
+        game's "add ax,[42DAh]" under "add sp,4"; with the sequel's files, DSUN_WOTR, those bytes its own),
+        which neither game's program has (Shattered Lands' with DSUN_SL)."""
+        patch = next(p for p in ravager.PATCHES if p.name == "rl_try")
+        self.make()  # (the sequel's layout)
+        self.assertEqual(dicelog.CREATION_ABILITY_RETURN, bytes.fromhex("83c404") + patch.replacement)
+        folder = os.environ.get("DSUN_WOTR")
+        if folder:
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                exe = f.read()
+            self.assertEqual(exe[patch.offset - 3:patch.offset + 4], bytes.fromhex("83c404") + patch.original)
+            self.assertEqual(exe.count(dicelog.CREATION_ABILITY_RETURN), 0)  # (nowhere before the patch)
+        folder = os.environ.get("DSUN_SL")
+        if folder:
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                self.assertEqual(f.read().count(dicelog.CREATION_ABILITY_RETURN), 0)
 
 
 class StartGearTests(unittest.TestCase):

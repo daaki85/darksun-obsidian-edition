@@ -889,7 +889,10 @@ The mod's rule:
   Guard sets the byte's top bit (`AOO_GUARD`, the patches `aoo_guard_mark`; the blows are its low bits,
   `AOO_BLOWS`), and `AOO_TEST` strikes for it when the mover's square after a step is beside the slot (arriving,
   or still beside): `AOO_MAY` with CX 3 (a blow spent, the pair kept), the bit cleared, `AOO_ONE` 0 so a
-  character swings its whole set as in the game. The dice log's line: `MN_AOO` +0Ch 3.
+  character swings its whole set as in the game. The dice log's line: `MN_AOO` +0Ch 3. A mover that begins
+  its move beside the slot is struck before its first step: the Guard path leaves out the walk's "no step
+  yet" check in both helpers, which is the original game's "beside" rule, and it stays so (the owner's word,
+  2026-12-13); the dice log's line reads "as it steps into reach" for it too.
 - **The computer's creatures** were measured, not taught (Daaki's choice): in two fights none walked out of a
   party member's reach; the game's own targeting already goes for a foe in reach when its target is out of it.
 

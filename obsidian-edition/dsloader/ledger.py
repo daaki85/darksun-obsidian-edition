@@ -75,6 +75,9 @@ TURN_LINE = re.compile(r"(?P<who>.+)'s turn$")
 KILLED = re.compile(r"(?P<who>.+) is killed$")
 GOOD_WORDS = ("success", "hidden", "unheard", "resisted", "saved", "sent away", "dispelled", "it works")
 BAD_WORDS = ("fail", "stumbles", "caught", "not resisted", "seen", "heard", "BREAKS", "DESTROYED")
+# dicelog's _dispel ("Dispel Magic on OWNER's EFFECT: d100 = ...") and its effect_changes ("CASTER gives
+# EFFECT to A, B", "EFFECT ends on A, B")
+DISPEL, GIVES, ENDS_ON = "Dispel Magic on ", " gives ", " ends on "
 
 
 SAVE_KIND_TAIL = re.compile(r" \((?P<kind>[a-z/ ]+)\)$")
@@ -112,10 +115,12 @@ class Ledger:
         self._rows = 0
         self._next = 0
         self._summary = False  # (in a fight's summary: its members' lines shown with it, not as working)
+        self._given: Dict[Tuple[str, str], str] = {}  # (effect, who has it) -> who gave it (_note_effect)
 
     # ---------------------------------------------------------------------------------------------
 
     def feed(self, line: str) -> List[Op]:
+        self._note_effect(line)
         ops = self._line(line)
         self._rows += sum(1 for op in ops if isinstance(op, Row))
         stale = [key for key, (_, at) in self._slots.items() if self._rows - at > KEEP]
@@ -135,6 +140,34 @@ class Ledger:
 
     def _pip(self, name: str) -> Piece:
         return Piece(PARTY_PIP if self.is_party(name) else MONSTER_PIP, BODY)
+
+    def _note_effect(self, line: str) -> None:
+        """Whose spell an effect is, from the log's own lines: "CASTER gives EFFECT to A, B[: its rule]"
+        kept until "EFFECT ends on A, B". Dispel Magic's line has the effect and who has it, not who
+        gave it (_ours_dispelled)."""
+        if line.startswith(" "):
+            return
+        head = line.split(": ", 1)[0]  # (its rule after it)
+        if GIVES in head and " to " in head:
+            giver, rest = head.split(GIVES, 1)
+            effect, owners = rest.rsplit(" to ", 1)  # (the last: "Invis to Undead" is an effect)
+            for owner in owners.split(", "):
+                self._given[(effect, owner)] = giver
+        elif ENDS_ON in head:
+            effect, owners = head.split(ENDS_ON, 1)
+            for owner in owners.split(", "):
+                self._given.pop((effect, owner), None)
+
+    def _ours_dispelled(self, owned: str) -> bool:
+        """Dispel Magic took a spell of the party's (OWNED its line's "OWNER's EFFECT"): one a member gave
+        (_note_effect; a foe's hold on a member is the foe's), or with no giver known one a member had.
+        Every "'s " is tried: names and effects have their own ("Cat's Grace")."""
+        pairs = [(owned[:m.start()], owned[m.end():]) for m in re.finditer("'s ", owned)]
+        for owner, effect in pairs:
+            giver = self._given.get((effect, owner))
+            if giver is not None:
+                return self.is_party(giver)
+        return any(self.is_party(owner) for owner, _ in pairs)
 
     def _actor(self, text: str) -> Optional[str]:
         """The name a line starts with, if it is a party member's (else None)."""
@@ -346,6 +379,8 @@ class Ledger:
         good = any(w.lower() in low for w in GOOD_WORDS) and not low.startswith(("fail", "not "))
         bad = not good and any(w.lower() in low for w in BAD_WORDS)
         role = BODY if not (good or bad) else (GOOD if good else BAD) if actor else (BAD if good else GOOD)
+        if good and what.startswith(DISPEL):  # (no caster in its line: by whose spell went, not a monster's success)
+            role = BAD if self._ours_dispelled(what[len(DISPEL):]) else GOOD
         indent = m.group("ind") or ""
         pip = Piece(PARTY_PIP if actor else NO_PIP) if not indent else Piece(indent)
         roll = f"{m.group('die')} {m.group('roll')} vs {_signed(m.group('need'))} or less"

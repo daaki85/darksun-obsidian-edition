@@ -59,6 +59,43 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The audit's open leads, second round** (branch `claude/open-leads-round-two`; the report, with what is left for
+Daaki, is `reports/audit-2026-12-13-round-two.md`). Every fix has a test that failed first; no helper changed.
+**Fixed: the Loader, Wake of the Ravager**: after the game was started again inside the same DOSBox, the red ring
+under the enemy chosen with Tab and Alt's gold rings never showed again (the dice log kept what it had written to
+the old DSCLOG2). The dice log now names the summoning spells' picks (Monster Summoning IV and V, Conjure Elemental,
+Conjure Greater Elemental), shows Mirror Images' roll against a spell and a double spear's "-1 second head", names
+the dice of Aid, Vampiric Touch and Life Drain, and no longer writes the creation screen's ability dice a second
+time as "Dice: 4d4". With a game file that is not the GOG release's (another mod, a translation), three parts go in
+whole or stay out whole: the small talk faces, the pick pointer, a Spellarcher's arrows buttons.
+**Fixed: the Loader, both games**: the dice log kept a half-seen roll when rolls were lost or the game was
+started again (a break check or a hit die was then shown with a first roll that was not its own), kept the round of
+the fight left behind in view after a save was loaded, kept a double spear's "-1 second head" for the next hit when
+the turned swing missed, and put hit points changed after a load down to a spell of the game left behind. Shattered
+Lands' Conjure Elemental's pick is named. The readable layout coloured every "Dispel Magic ... dispelled" as bad
+news: by whose spell went now. A freeze report's text said Dark Sun Recompiled's `dsun.log` was "(not found)" while
+its zip carried it; the player's own home folder is taken out of a report by its name as the machine has it (a
+path in apostrophes that ends at a name like `D' Angelo` kept part of it; a home not under `Users` or `/home` was
+not touched). The cooked vulture's switch was read two ways (a hand-edited `null` gave Dinos's question and no full
+rest). A start of Shattered Lands that failed still changed the roster's sound effect volume. A patch table entry
+longer or shorter than what it replaces is refused by its own name.
+**Changed**: Shattered Lands on Dark Sun Recompiled no longer gets DOSBox-X's louder starting sound effect volume.
+Measured: Recompiled does not apply the Sound Blaster's mixer, so the notch changed no sound there; it changed the
+program's copy, which a Recompiled mod build is made from, with whether a DOSBox-X was found.
+**Docs**: the Loader page and the Options tab's note say the New spells box counts from the sequel's next start;
+the dice log page's Summoning row; the features page.
+**Daaki's answers to the first round's questions** (13 December): `RAVAGER.md`'s last section said "Nothing is
+missing now" under a table with "partly" rows: it now says that no part of the mod waits to be brought to the
+sequel, and what those rows are. The Options tab's *The chance to hit under the pointer* says on its label that it
+also shows the attacks of opportunity a walk draws, over the member whose turn it is (one switch for both, by
+choice; unticking it hid the count without a word); the guide, the features page and the Loader page say the same.
+Guard keeps striking an enemy that begins its move already beside the guarding member, before its first step, as
+in the game: the guide and the developer page now say so. The fourth answer, Dark Sun Recompiled's sound levels
+made DOSBox's, is a change to Recompiled and comes in pull requests of its own.
+**Dev**: the lights' readers take a game's map thing layout from one place; the sequel's dead off paths for two
+switches gone from the tab are removed; new tests for six of the tab's switches on the sequel's path, Steady pace
+off, the dice tab's Readable layout and the tab's open sections.
+
 **A bug hunt, a cleanup and a feature review** (branch `claude/bug-fixes-and-cleanup`; the report, with the feature
 review and what is left open, is `reports/audit-2026-12-13.md`).
 **Fixed: the Loader, Wake of the Ravager's dice log**: an ability check's line read the difficulty's modifier at

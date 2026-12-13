@@ -290,6 +290,17 @@ class LeftoverTests(unittest.TestCase):
                 with mock.patch.object(gff, "read_gff", return_value=chunks):
                     self.assertEqual(ravarrows.objects_ready(d), want, len(rows))
 
+    def test_icons_all_three_or_none(self):
+        """resource_chunks gives the buttons' icons only when each of the three has one (as objects_ready wants every
+        object): with a touch spell's icon missing none, so ravager.prepare leaves the arrows out, not a button
+        of no icon."""
+        game = {("ICON", ravarrows.SEQUEL_SPELL_ICON + a.spell): bytes((a.row,)) for a in ravarrows.ARROWS}
+        self.assertEqual(ravarrows.resource_chunks(game, None),
+                         {("ICON", ravarrows.ICON_FIRST + a.row): bytes((a.row,)) for a in ravarrows.ARROWS})
+        for gone in game:
+            with self.subTest(gone=gone):
+                self.assertEqual(ravarrows.resource_chunks({k: v for k, v in game.items() if k != gone}, None), {})
+
     def test_fine_bow_waits_on_the_arrows(self):
         """ravkitstart.fine_bow names the bow only once the starting arrows are in: a full pack leaves it plain
         (tried again in a later pass, not marked done); with room, the arrows in and then the bow named, by its
@@ -397,6 +408,39 @@ class CopyTests(unittest.TestCase):
         # (without Shattered Lands: the sequel's own touch spells' icons)
         bare = ravarrows.resource_chunks(gff.read_gff(res), None)
         self.assertEqual(bare[("ICON", 3050)], gff.read_gff(res)[("ICON", 21003)])
+
+    @unittest.skipUnless(WOTR and SL, "DSUN_WOTR and DSUN_SL not set")
+    def test_no_icons_no_objects(self):
+        """ravager.prepare on the games' files: with no icon to be had for the arrows' buttons (resource_chunks'
+        none) the OBJEX copy is made without the arrows' objects too, as with RAV_SKIP's spell_arrows, so the Loader
+        never has DSCLOG2 show the buttons (objects_ready); with the icons, the objects."""
+        import tempfile
+        from dsloader import ravdress, ravportraits
+        slow = frozenset({ravdress.SKIP, ravportraits.SKIP, ravager.INVENTORY_ART})  # (not this test's: left out)
+
+        def write(game_dir, dest, *rest):  # (the scripts' copy: not this test's either)
+            with open(dest, "wb") as f:
+                f.write(b"scripts")
+            return []
+
+        def made(chunks):
+            """The arrows' rows with an icon in the RESOURCE copy, those with an object in the OBJEX copy, and
+            objects_ready's answer, after ravager.prepare with CHUNKS for ravarrows.resource_chunks."""
+            with tempfile.TemporaryDirectory() as dos, mock.patch.object(ravager, "skipped", return_value=slow), \
+                    mock.patch.object(ravager, "write_regions", return_value=[]), \
+                    mock.patch.object(ravager, "write_pointer"), mock.patch.object(ravager, "write_scripts", write), \
+                    mock.patch.object(ravarrows, "resource_chunks", chunks):
+                self.assertIsNone(ravager.prepare(WOTR, dos, {}, SL))
+                with open(os.path.join(dos, ravager.RESOURCE_COPY), "rb") as f:
+                    resources = gff.read_gff(f.read())
+                with open(os.path.join(dos, ravager.OBJECTS_COPY), "rb") as f:
+                    objects = gff.read_gff(f.read())
+                return ([a.row for a in ravarrows.ARROWS if ("ICON", ravarrows.ICON_FIRST + a.row) in resources],
+                        [a.row for a in ravarrows.ARROWS if ("OJFF", ravarrows.own_object(a.row)) in objects],
+                        ravarrows.objects_ready(dos))
+        rows = [a.row for a in ravarrows.ARROWS]
+        self.assertEqual(made(ravarrows.resource_chunks), (rows, rows, True))
+        self.assertEqual(made(lambda resource, sl_dir: {}), ([], [], False))
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")

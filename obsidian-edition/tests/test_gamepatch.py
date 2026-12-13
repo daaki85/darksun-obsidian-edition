@@ -4,6 +4,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -282,6 +283,44 @@ class GamePatchTests(unittest.TestCase):
         data[gamepatch.PATCHES[1].offset] ^= 0xFF
         with self.assertRaisesRegex(gamepatch.PatchError, "save differs"):
             gamepatch.patched(bytes(data))
+
+    def test_a_replacement_of_another_length_is_refused(self):
+        """A table entry whose replacement is not as long as its original would move every byte after it:
+        the entries after it in the table then failed under another's name ("rand differs", as if the
+        player's DSUN.EXE were another version), and as the last entry it gave a program a byte out with
+        no word. Refused by its own name now, switched off or not (as a changed site is), in either
+        game's table."""
+        for title, table, size in (("Shattered Lands", gamepatch.PATCHES, gamepatch.GOG_SIZE),
+                                   ("Wake of the Ravager", ravager.PATCHES, ravager.WOTR_SIZE)):
+            for now in (bytes(4), bytes(2)):
+                wrong = gamepatch.Patch("wrong_entry", 0x30, b"\x01\x02\x03", now)
+                for patches in ((wrong, *table), (*table, wrong)):
+                    data = bytearray(size)
+                    for p in patches:
+                        data[p.offset:p.offset + len(p.original)] = p.original
+                    for skip in (frozenset(), frozenset({wrong.name})):
+                        with self.subTest(game=title, replacement=len(now), first=patches[0] is wrong, off=bool(skip)):
+                            with self.assertRaisesRegex(gamepatch.PatchError, "wrong_entry puts"):
+                                gamepatch.patched(bytes(data), skip, patches, size)
+
+    def test_a_wrong_entry_writes_no_program(self):
+        """Either game's own patcher (launch's gamepatch.write_patched with the table by default, the sequel's
+        ravager.write_patched with its own) stops at such an entry and leaves no patched program behind."""
+        wrong = gamepatch.Patch("wrong_entry", 0x30, b"\x01\x02\x03", bytes(4))
+        for module, write, size, name in ((gamepatch, lambda d, dest: gamepatch.write_patched(os.path.join(d, "DSUN.EXE"), dest),
+                                           gamepatch.GOG_SIZE, "DSUNLOG.EXE"),
+                                          (ravager, ravager.write_patched, ravager.WOTR_SIZE, ravager.PATCHED_EXE)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d, \
+                    patch.object(module, "PATCHES", (*module.PATCHES, wrong)):
+                data = bytearray(size)
+                for p in module.PATCHES:
+                    data[p.offset:p.offset + len(p.original)] = p.original
+                with open(os.path.join(d, "DSUN.EXE"), "wb") as f:
+                    f.write(data)
+                dest = os.path.join(d, name)
+                with self.assertRaisesRegex(gamepatch.PatchError, "wrong_entry puts 4 bytes in place of 3"):
+                    write(d, dest)
+                self.assertFalse(os.path.exists(dest))
 
     def test_write_patched_leaves_the_original_alone(self):
         with tempfile.TemporaryDirectory() as d:

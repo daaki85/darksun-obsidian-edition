@@ -1821,7 +1821,8 @@ def relocated(data: bytes) -> set:
 
 def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZE) -> bytes:
     """DSUN.EXE's bytes with the dice log patches applied (but those named in SKIP). A patch
-    must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh").
+    must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh")
+    and put as many bytes as it takes out (a longer or shorter one would move the program after it).
     PATCHES and SIZE: another game's table and GOG size (Wake of the Ravager's: ravager.py);
     Shattered Lands' by default."""
     patches = PATCHES if patches is None else patches
@@ -1830,6 +1831,8 @@ def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZ
                          f"({size} bytes) only")
     data = bytearray(original)
     for p in patches:
+        if len(p.replacement) != len(p.original):  # (the table's slip, not the game's file: switched off or not)
+            raise PatchError(f"the patch {p.name} puts {len(p.replacement)} bytes in place of {len(p.original)}")
         if data[p.offset:p.offset + len(p.original)] != p.original:
             raise PatchError(f"DSUN.EXE is not the version the dice log knows ({p.name} differs)")
         if p.name not in skip:

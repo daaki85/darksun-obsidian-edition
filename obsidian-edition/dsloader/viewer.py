@@ -470,7 +470,8 @@ class Viewer:
         # ... and over the enemy the game's pointer is on (hover.py)
         self.hit_hover = tk.BooleanVar(value=settings.get("hit_hover", True) is not False)
         ttk.Checkbutton(in_game, text="The chance to hit under the pointer: in a fight, with the pointer over an enemy, "
-                        "what the d20 must show and the chance float over it",
+                        "what the d20 must show and the chance float over it; with the walk arrow on a square, the "
+                        "attacks of opportunity the walk draws float over the member whose turn it is",
                         variable=self.hit_hover, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # the squares the party member whose turn it is can still walk to (squares.py)
         self.show_squares = tk.BooleanVar(value=settings.get("squares", True) is not False)
@@ -497,9 +498,12 @@ class Viewer:
         # the Loader's own content: people, a quest and items in the game, and the new spells. Some
         # are written into the game's files when it is started; what a save already has stays
         new = section("new_content", "New content")
+        # (the sequel's new spells are in its copies, made at its start: ravager.skipped, ravspells.SKIP
+        # and SWITCHED_PATCHES; DSCLOG2's rule alone follows the box at once)
         ttk.Label(new, text="People, a quest, an arena bout and items: from the next start, in places "
                   "not yet visited. What a saved game already has (people met, items given) stays in it. "
-                  "The new spells and defilers' scrolls: at once.",
+                  "The new spells and defilers' scrolls: at once; in Wake of the Ravager the new spells "
+                  "from its next start.",
                   wraplength=460).pack(anchor="w")
         options.bind("<Configure>", lambda e, label=new.winfo_children()[-1]: label.configure(
             wraplength=max(200, e.width - 60)), add="+")

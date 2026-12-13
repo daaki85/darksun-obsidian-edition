@@ -289,11 +289,13 @@ RAV_KIT_SPELLS = (
 # The sequel's cures' dice calls, by the code after them (dicelog.SPELL_HANDLER_RETURNS: the handler's own
 # bonus), in the patched game: Cure Light Wounds' 1d8 and Blood Flow's 2d6 healing (66542h, then DSCLOG2's
 # KIT_CURE, site 206, where the game had "push ax / jmp 65811h"), Cure Serious Wounds' 2d8 + 1 (6649Eh), Cure
-# Critical Wounds' 3d8 + 3 (664BCh)
+# Critical Wounds' 3d8 + 3 (664BCh); and the three whose code is Shattered Lands' own ("push ax / push [bp+8] /
+# push di"): Aid's 1d8 (66574h), Vampiric Touch's (level / 2)d6 (665A3h) and Life Drain's 1d6 (665DFh)
 RAV_SPELL_HANDLER_RETURNS = (
     (bytes.fromhex("83c404cdf5ce90"), 0),
     (bytes.fromhex("83c40440e9a000"), 1),
     (bytes.fromhex("83c404050300e9"), 3),
+    (bytes.fromhex("83c40450ff7608"), 0),
 )
 RAV_POISON_POWER = 273  # (a Poisoner's hit's poison: DSCLOG2's RAV_POISON_POWER, kits.POISON_POWER's)
 # An ability check's modifiers by difficulty (dicelog.CHECK_MODS: a segment from the load segment, an offset):
@@ -309,6 +311,24 @@ RAV_ABJURE_ROLL_RETURN = bytes.fromhex("83c4045a3bd07e03e941")
 # ... and the game's own Turn Undead's d20 (dicelog.TURN_ROLL_RETURN): SL's routine (the target [BP+6], the priest's
 # level [BP+0Ch], the number needed [BP-6], from the same columns and rows), a far call under its "jl"
 RAV_TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c166668ffffe803")
+# ... and the summoning spells' picks of which creature comes (dicelog.SUMMON_ROLL_RETURN): the sequel's routine
+# (86715h, the spell its [BP+6]) jumps by a table after each roll, as SL's Conjure Elemental does, where SL's
+# Monster Summonings test theirs: Monster Summoning V's 1d12 (86762h; its twelve faces seven creatures: 1-3,
+# 4-6, 7, 8, 9, 10, 11-12: dicelog.SUMMON_CREATURES), Monster Summoning IV's 1d12 (867AFh, twelve creatures),
+# Conjure Elemental's 1d4 (86820h) and Conjure Greater Elemental's (8683Fh)
+RAV_SUMMON_ROLL_RETURN = (bytes.fromhex("83c404488bd883fb0b7603e9e100"), bytes.fromhex("83c404488bd883fb0b7603e99400"),
+                          bytes.fromhex("83c404488bd883fb037726"), bytes.fromhex("83c404488bd883fb037707"))
+RAV_SUMMON_CREATURES = {RAV_SUMMON_ROLL_RETURN[0]: 7}
+# ... and Mirror Images taking a spell for one creature (dicelog.IMAGE_SPELL_RETURN): the sequel's routine (84B60h;
+# the target [BP+6], the caster [BP+8], the spell [BP+12h], as SL's) with DSCLOG2's IMAGE_SPELL where it compared
+# the d100 with 75 (ravager's ns_image: the INT and a NOP); and the game's own sight of an image vanishing, the
+# "spell" the creature casts on itself, which the routine rolls for again (dicelog.IMAGE_VANISH): the sequel's 133h
+RAV_IMAGE_SPELL_RETURN = bytes.fromhex("83c404") + bytes((0xCD, ravager.VEC_IMAGE, 0x90))
+RAV_IMAGE_VANISH = 0x133
+# ... and an ability's 4d4 on the creation screen (dicelog.CREATION_ABILITY_RETURN): the sequel's routine (6C504h,
+# its dice call 6C57Dh) with DSCLOG2's RL_TRY where it added the race's adjustment + 4 (ravager's rl_try: site
+# 81 and a NOP). The ring keeps a few of a tumbling die's, RL_TRIES every try: RavDiceLog._creation_ability
+RAV_CREATION_ABILITY_RETURN = bytes.fromhex("83c404cdf55190")
 
 # Choosing an enemy with Tab, the ring and the chance to hit under the pointer (targeting.py, rings.py,
 # hover.py): the sequel's map things (DS:67BBh, 25h bytes; the feet +0Ah, +0Ch; its finder, 29DBDh, reads
@@ -596,6 +616,14 @@ def apply_layout() -> int:
     dicelog.ABJURE_ROLL_RETURN = RAV_ABJURE_ROLL_RETURN
     _SAVED.append((dicelog, "TURN_ROLL_RETURN", dicelog.TURN_ROLL_RETURN))  # (the game's own Turn Undead's line)
     dicelog.TURN_ROLL_RETURN = RAV_TURN_ROLL_RETURN
+    _SAVED.append((dicelog, "SUMMON_ROLL_RETURN", dicelog.SUMMON_ROLL_RETURN))  # (a summoning spell's pick)
+    _SAVED.append((dicelog, "SUMMON_CREATURES", dicelog.SUMMON_CREATURES))
+    dicelog.SUMMON_ROLL_RETURN, dicelog.SUMMON_CREATURES = RAV_SUMMON_ROLL_RETURN, RAV_SUMMON_CREATURES
+    _SAVED.append((dicelog, "IMAGE_SPELL_RETURN", dicelog.IMAGE_SPELL_RETURN))  # (Mirror Images against a spell)
+    _SAVED.append((dicelog, "IMAGE_VANISH", dicelog.IMAGE_VANISH))
+    dicelog.IMAGE_SPELL_RETURN, dicelog.IMAGE_VANISH = RAV_IMAGE_SPELL_RETURN, RAV_IMAGE_VANISH
+    _SAVED.append((dicelog, "CREATION_ABILITY_RETURN", dicelog.CREATION_ABILITY_RETURN))  # (the creation die's 4d4)
+    dicelog.CREATION_ABILITY_RETURN = RAV_CREATION_ABILITY_RETURN
     for module, names in RAV_TARGETING.items():  # (Tab, the ring, the chance under the pointer)
         for name, value in names.items():
             _SAVED.append((module, name, getattr(module, name)))
@@ -1656,6 +1684,9 @@ class RavDiceLog(dicelog.DiceLog):
         self._ef_stats_written = None  # (a new helper at the same header: EF_STATS written anew)
         self._rav_stats_written = None  # (and STATS)
         self._untangled = None  # (and UNTANGLED)
+        # (and its rings: RINGS_ON, RED and RING_TAB as last written were the old helper's, and kept, RINGS_ON was
+        # never set in the new one: no ring for Tab or Alt after a restart. SL's attach makes its Rings anew)
+        self._rings_on = self._red_at = self._gold = self._ring_tab = None
         # A new game (a restart reattaches this log): the tint, the ghosts and the Dresser are made
         # again from it at their next pass, as SL's attach makes its own, never kept from the last
         # game (the tint's tables at the old helper's address, the Dresser's old GameData).
@@ -2294,6 +2325,11 @@ class RavDiceLog(dicelog.DiceLog):
         die has been still CREATION_HP_WAIT, each ability's best of four 4d4, +4, the race's adjustment."""
         self._creation_tries_moved(now)
         return self._creation_due(now)  # (and a RECALL's lines, as SL's)
+
+    def _creation_ability(self, e, roll: int, now: float = 0.0) -> List[str]:
+        """An ability's 4d4 as the ring has it: nothing of its own (the lines are RL_TRIES', _creation_pass),
+        but known for what it is, where it waited as dice no spell claimed ("Dice: 4d4 = ..." for each)."""
+        return []
 
     def _pass_loading(self, now: float) -> Tuple[bool, List[str]]:
         """The sequel's loading check: unknown is loading, with nothing said (no save asked for)."""
