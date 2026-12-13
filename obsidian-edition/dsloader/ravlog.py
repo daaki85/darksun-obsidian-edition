@@ -300,6 +300,9 @@ RAV_POISON_POWER = 273  # (a Poisoner's hit's poison: DSCLOG2's RAV_POISON_POWER
 # the sequel's routine, SL's after its d20 (dicelog.CHECK_SITE), reads them in its data segment
 # ("mov al,[si+1943h]"), the same four bytes as SL's table in a segment of its own
 RAV_CHECK_MODS = (ravager.DGROUP, 0x1943)
+# Dispel Magic's d100 for each effect (dicelog.DISPEL_ROLL_RETURN, the code after its dice call): the sequel's
+# routine is SL's, the level at [BP+14h] and the effect in [BP-2], with one more instruction under its "jl"
+RAV_DISPEL_ROLL_RETURN = bytes.fromhex("83c4045a3bd07c138a46")
 
 # Choosing an enemy with Tab, the ring and the chance to hit under the pointer (targeting.py, rings.py,
 # hover.py): the sequel's map things (DS:67BBh, 25h bytes; the feet +0Ah, +0Ch; its finder, 29DBDh, reads
@@ -581,6 +584,8 @@ def apply_layout() -> int:
     dicelog.SPELL_HANDLER_RETURNS = RAV_SPELL_HANDLER_RETURNS
     _SAVED.append((dicelog, "CHECK_MODS", dicelog.CHECK_MODS))  # (an ability check's modifiers: in its data segment)
     dicelog.CHECK_MODS = RAV_CHECK_MODS
+    _SAVED.append((dicelog, "DISPEL_ROLL_RETURN", dicelog.DISPEL_ROLL_RETURN))  # (Dispel Magic's chance line)
+    dicelog.DISPEL_ROLL_RETURN = RAV_DISPEL_ROLL_RETURN
     for module, names in RAV_TARGETING.items():  # (Tab, the ring, the chance under the pointer)
         for name, value in names.items():
             _SAVED.append((module, name, getattr(module, name)))
