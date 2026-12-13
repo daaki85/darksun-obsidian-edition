@@ -497,9 +497,12 @@ class Viewer:
         # the Loader's own content: people, a quest and items in the game, and the new spells. Some
         # are written into the game's files when it is started; what a save already has stays
         new = section("new_content", "New content")
+        # (the sequel's new spells are in its copies, made at its start: ravager.skipped, ravspells.SKIP
+        # and SWITCHED_PATCHES; DSCLOG2's rule alone follows the box at once)
         ttk.Label(new, text="People, a quest, an arena bout and items: from the next start, in places "
                   "not yet visited. What a saved game already has (people met, items given) stays in it. "
-                  "The new spells and defilers' scrolls: at once.",
+                  "The new spells and defilers' scrolls: at once; in Wake of the Ravager the new spells "
+                  "from its next start.",
                   wraplength=460).pack(anchor="w")
         options.bind("<Configure>", lambda e, label=new.winfo_children()[-1]: label.configure(
             wraplength=max(200, e.width - 60)), add="+")
