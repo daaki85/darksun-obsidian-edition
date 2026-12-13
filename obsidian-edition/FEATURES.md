@@ -465,7 +465,7 @@ where each item is in [Items](ITEMS.md).*
 Spells, people, a quest, an arena bout and items the mod adds, in the Options tab's **New content**
 section. The people, the quest, the bout and the items count from the next start, in places not yet
 visited (a saved game keeps what it already has: people met, items given); the new spells and the
-defilers' scrolls at once.
+defilers' scrolls at once (in Wake of the Ravager the new spells from its next start).
 
 ### New wizard spells
 

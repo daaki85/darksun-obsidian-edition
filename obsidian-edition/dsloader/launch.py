@@ -6,7 +6,8 @@ small menu). We keep the first and replace the second with our own
 [autoexec], which also mounts the Loader's dos folder as D:, loads
 DSCLOG.EXE into upper memory, and runs DSUNLOG.EXE: a patched copy of the
 game (see gamepatch.py) that the Loader keeps in the dos folder. Nothing in
-the game folder is changed.
+the game folder is changed but the roster's sound effect volume (sfxvolume),
+set once the copies are made.
 
 With DOSBox-X chosen as the engine (the Options tab; dosboxx.py) the Loader starts the player's
 own DOSBox-X instead, with a configuration of its own written whole (nothing of GOG's is read),
