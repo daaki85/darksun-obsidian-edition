@@ -4258,10 +4258,14 @@ class DiceLog:
             if less:
                 total -= less
                 steps += f" -{less} Biofeedback"
-        if self._second_head is not None and e.parent_arg(0x14) == game.DOUBLE_SPEAR_TYPE:
+        if self._second_head is not None \
+                and specialize.kind_of(e.parent_arg(0x14)) == specialize.KINDS.index("double spear"):
             # (the double spear's second head, at a specialist's second foe: 1 less, at least 1;
-            # DSCLOG's SF_LESS, its frame the MN_SECOND line's)
-            if self._second_head[:2] == (e.glob[0], attacker) and total > 1:
+            # DSCLOG's SF_LESS, its frame the MN_SECOND line's. The weapon by its kind, as DSCLOG2
+            # knows the sequel's double spear, a type of its own; the wielder DSCLOG's line has by
+            # its creature, DSCLOG2's by its combatant, the attack's [BP+18h])
+            foe, wielder = self._second_head[:2]
+            if foe == e.glob[0] and wielder in (attacker, e.parent_arg(0x18)) and total > 1:
                 total -= 1
                 steps += " -1 second head"
             self._second_head = None

@@ -425,6 +425,79 @@ class BreakCheckTests(unittest.TestCase):
                          ["    Gerakis's Wooden Quarterstaff nearly broke: 0 on 0-7, then 5 on 0-19 (needed 0)"])
 
 
+class SecondHeadTests(unittest.TestCase):
+    """The double spear's second head in the sequel (DiceLog's "-1 second head" on a hit's line, DSCLOG2's
+    SF_LESS): the helper knows the weapon by its kind (the sequel's Double Spear is type 39, not Shattered
+    Lands' 150) and writes the wielder's combatant, the attack's [BP+18h], in its MN_SECOND line (DSCLOG the
+    creature, [BP+0Eh])."""
+    LOAD, CREATURES, SHEETS, ITEMS, TYPES = 0x200, 0x60000, 0x70000, 0x80000, 0x90000
+    DOUBLE_SPEAR, LOTULIS, SLIG = 39, 61, 5
+
+    def tearDown(self):
+        ravlog.restore_layout()
+
+    def make(self):
+        g = FakeGuest()
+        log = ravlog.RavDiceLog(g)  # (the sequel's layout from here)
+        ds = self.LOAD + ravager.DGROUP
+        log.guest.ds = ds
+        for pointer, at in ((game.CREATURES_PTR, self.CREATURES), (game.SHEETS_PTR, self.SHEETS),
+                            (game.ITEMS_PTR, self.ITEMS), (game.ITEM_TYPES_PTR, self.TYPES)):
+            struct.pack_into("<HH", g.mem, ds * 16 + pointer, 0, at >> 4)
+        for index, name in ((0, b"Gerakis"), (2, b"Tamar"), (self.SLIG, b"Slig")):
+            rec = self.CREATURES + index * game.CREATURE_SIZE
+            g.mem[rec + game.CREATURE_NAME:rec + game.CREATURE_NAME + len(name)] = name
+            struct.pack_into("<H", g.mem, rec + game.CREATURE_SHEET_INDEX, index)
+
+        class Game(ravlog.RavGameData):
+            def combatant_creature(self, combatant):
+                return {3: 2}.get(combatant, combatant)  # (combatant 3 is Tamar, creature 2)
+
+            def combatant_name(self, combatant):
+                return self.creature_name(self.combatant_creature(combatant))
+
+        log.game = Game(log.guest, ds, 0)
+        return log
+
+    @staticmethod
+    def entry(raw, frame, kind=dicelog.KIND_ROLL, parent=b"", target=0):
+        record = bytearray(dicelog.Entry.SIZE)
+        struct.pack_into("<H", record, 6, raw)
+        record[16:16 + len(frame)] = frame
+        record[48:48 + len(parent)] = parent
+        struct.pack_into("<H", record, 80, target)  # (the attack's target, a combatant)
+        if kind == dicelog.KIND_ROLL:
+            record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
+            record[128:128 + len(dicelog.WEAPON_DAMAGE_RETURN)] = dicelog.WEAPON_DAMAGE_RETURN
+        struct.pack_into("<H", record, 184, kind)
+        return dicelog.Entry.parse(bytes(record))
+
+    def hit(self, log, item_type, spear, second=SLIG, target=SLIG, creature=0, combatant=0):
+        """DSCLOG2's MN_SECOND line (the SECOND foe, the wielder's COMBATANT, the first target, SPEAR 1 for
+        the double spear), then the wielder's hit on TARGET with a weapon of ITEM_TYPE: 1d8 showing 5."""
+        log.describe(self.entry(dicelog.MANUAL_SECOND, struct.pack("<6h", 0, 0, second, combatant, 1, spear),
+                                kind=dicelog.KIND_MANUAL))
+        # (the attack's frame: [BP+0Eh] the attacker's creature, +12h no item, +14h its type, +16h melee,
+        # +18h the attacker's combatant)
+        parent = struct.pack("<12h", 0, 0, 0, 0, 10, 4, creature, 0, -1, item_type, 1, combatant)
+        return log.describe(self.entry(4 * 0x8000 // 8 + 1, struct.pack("<5h", 0, 0, 1, 8, 0), parent=parent,
+                                       target=target))
+
+    def test_the_double_spears_hit_on_the_second_foe_is_1_less(self):
+        self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1), ["  Gerakis hits Slig for 4: 1d8 = [5] -1 second head"])
+
+    def test_the_wielder_by_its_combatant(self):
+        """DSCLOG2's line has the wielder's combatant, which need not be its creature's number."""
+        self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1, creature=2, combatant=3),
+                         ["  Tamar hits Slig for 4: 1d8 = [5] -1 second head"])
+
+    def test_no_less_for_the_lotulis_or_another_foe(self):
+        self.assertEqual(self.hit(self.make(), self.LOTULIS, 0), ["  Gerakis hits Slig for 5: 1d8 = [5]"])
+        self.assertEqual(self.hit(self.make(), self.DOUBLE_SPEAR, 1, second=6), ["  Gerakis hits Slig for 5: 1d8 = [5]"])
+        # (nor for Shattered Lands' double spear type, which is no double spear of the sequel's)
+        self.assertEqual(self.hit(self.make(), 150, 1), ["  Gerakis hits Slig for 5: 1d8 = [5]"])
+
+
 class AgingTests(unittest.TestCase):
     """Ages in the sequel (RULE_AGING: RavDiceLog._aging_pass), on a party in fake memory: the age alone
     at the sheet's +41h, the years the clock passes, Haste's aging, the sequel's dead status."""
