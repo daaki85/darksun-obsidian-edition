@@ -66,6 +66,39 @@ Obsidian Edition 2.21.4 ([release notes](release-notes/v2.21.4.md)).
 **Docs: the release made level** (branch `claude/release-2-21-4`): the version is 2.21.4 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.
 
+**Fixed: Codex's review findings on the ceramics carried into Wake of the Ravager and the CLI's value search**
+(branch `claude/codex-issues-775-780`, issues #775, #778, #780): a party taken across into a Wake of the Ravager folder
+whose roster is `charsave.gff` gets its own ceramics, where it kept the new game's 5,000 (the payment pass read
+the roster by its capital name, after #774 let the transfer find it) (#775); `search --near N --range R` takes the
+bytes on both sides of N, where it left out the right-hand one (`--range 0` found nothing) (#778); `next` with a value
+the search's type can't hold (`256` for `u8`) is refused and the candidates kept, where it emptied the search (#780).
+Each with a test that failed before, and Codex's roster-spelling test from #779.
+
+**Dev: stale code comments** (branch `claude/stale-code-comments`, from the docs review of 2026-12-13): `game.py`,
+`dicelog.py`, `quests.py` and `ravlog.py` no longer say the flags and numbers are read at DS:1352h/1356h (15F2h/15F6h)
+or that their pointer is null "in the arena"; `ravscripts.py` names the Loader's numbers 160-164 and 198-199.
+Comments only.
+
+**Docs: the weekly documentation review of 2026-12-13** (branch `claude/docs-review-2026-12-13`, over #691-#774;
+the report is `reports/docs-review-2026-12-13.md`): the Loader's flags and numbers read through the game's own
+pointers in DEVELOPMENT-SCREENS (no longer DS:1352h/1356h, nor null "in the arena"), the memory search's and the
+command line's rules in DEVELOPMENT-INTERNALS, the sequel's numbers 160-164, `speakers.py` in the module map, the
+ceramic pieces in FEATURES, DICE-LOG and RAVAGER (first day only), `--game-dir` in DEVELOPMENT, the sequel's saves'
+folder in LOADER; RESEARCH-CODE's bullets put back in order, the logs' picture table mended, `reports/thief-hoods/`
+indexed; the pictures #733 and #752 made stale put on DEVELOPMENT's retake list.
+
+**Dev: the lines that were missing.** #753 (`claude/attack-object-dicelog`): attacking an object in a fight played on
+DOSBox and Recompiled (the click ends the turn, nothing crashes; the sequel has no melee attack on an object;
+[log](playtest/logs/2026-12-12-attack-an-object.md)). #773 (Codex): `codex-notes/2026-12-13-audit-workflow.md`, the
+audit workflow handed to Claude.
+
+**Fixed: edge cases found the way Codex reviews, the Loader's memory search and the party transfer** (branch
+`claude/loader-edge-cases`, issues #771, #772): a Memory tab or `find-text` search with a letter the game's code page
+lacks (`€`, `Ł`) says so and keeps the last result, where it searched for `?` and listed every question mark in the
+game's memory; `find-text`, `search` and `next` refuse a negative `--limit`, `--context` or `--range` (#771). The party
+transfer into Wake of the Ravager finds both games' files whatever the case of their names, as the rest of the Loader
+does, where a folder with `gpldata.gff` or `charsave.gff` stopped it (#772). Each with a test that failed before.
+
 **Fixed: Codex's review finding on overlapping matches in the memory search** (branch `claude/codex-issue-768`, issue
 #768): the Memory tab's search and `find-text` list every address the bytes or the name start at, where a match that
 began inside the last one was left out (`hex:41 42 41` in `ABABA` found 0, not 2). With tests that failed before, and

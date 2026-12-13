@@ -87,7 +87,7 @@ on its CREATE CHARACTERS screen. A window lists what came across.
   across when you [update the mod](README.md#updating), or a party taken across loses them.
 - **The party's ceramic pieces come across.** Each member carries an equal share of the party's money (the
   first member the odd pieces), and the share goes into the party's money once the new game has started with
-  that member in the party, in place of the 5,000 a new game starts with (1,810 in a Shattered Lands save is
+  that member in the party (on the game's first day: a member added later brings nothing), in place of the 5,000 a new game starts with (1,810 in a Shattered Lands save is
   1,810 in the sequel). A member left out of the party leaves its share behind; a party with no one taken
   across keeps the 5,000. The dice log sets the money (`Lex brings 454 ceramic pieces from Shattered Lands
   (the party's money: 1,810)`), so start the sequel from the Loader. Each new game started with the party gets the
