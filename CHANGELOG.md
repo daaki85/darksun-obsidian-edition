@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review finding on the Options tab's music device** (branch `claude/music-device-save-error`, issue
+#801): a music device that couldn't be saved (settings.json held by a backup or a scan) keeps the line saying so and how
+to retry, as the picture does, where "Music device: from the next start." went over it with the old device still on disk.
+With a test that failed before.
+
 **Fixed: Codex's review findings on the CLI's saved search and the Linux item pause** (branch
 `claude/codex-search-gate-fixes`, issues #793, #795): each saved search writes a file of its own beside `search.json`,
 so two saves at once both finish, where they shared `search.json.part` and one failed at the swap (#793, after #791);
