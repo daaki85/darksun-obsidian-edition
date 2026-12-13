@@ -386,8 +386,8 @@ the roll.
 | ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)), 500 base coins | the crate in the deepest mine, 500 base coins |
 
 People carry them too: about one in three of a band of raiders, slavers, guards or Draxans at night,
-random encounters' bands included. A foe's falls with it as a real torch or lantern (a torch with an hour of
-fuel); a friend's is only seen.
+random encounters' bands included, and Celgor, the Defiler of the arena's opening show. A foe's falls with it as a
+real torch or lantern (a torch with an hour of fuel); a friend's is only seen.
 
 Prices are before [the leader's CHA](PLAYING-WITH-THE-MOD.md#shops). How far each lights (the widest worn
 counts): [day and night](PLAYING-WITH-THE-MOD.md#day-and-night).
