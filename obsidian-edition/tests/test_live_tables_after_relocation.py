@@ -1,15 +1,28 @@
 """A previous save's flags and numbers must stay untouched after the live tables move."""
+import os
 import struct
+import sys
+import unittest
 
-import pytest
+sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from dsloader import game, journal, ravlog
 from dsloader.guestmem import GuestMemory
 from test_guestmem import FakeProcess
 
 
-@pytest.mark.parametrize("ravager,money_segment", [(False, 0x3781), (True, 0x3C13)])
-def test_relocated_flags_and_journal(ravager, money_segment):
+class RelocatedTablesTests(unittest.TestCase):
+    """(unittest, not pytest: the Windows job runs the suite without pytest)"""
+
+    def test_shattered_lands(self):
+        relocated_flags_and_journal(False, 0x3781)
+
+    def test_wake_of_the_ravager(self):
+        relocated_flags_and_journal(True, 0x3C13)
+
+
+def relocated_flags_and_journal(ravager, money_segment):
     proc = FakeProcess(1 << 20)
     guest = GuestMemory(proc, 0, len(proc.mem))
     load = 0x300
@@ -35,3 +48,7 @@ def test_relocated_flags_and_journal(ravager, money_segment):
         assert guest.read(0x90000, 400) == bytes(400)
     finally:
         ravlog.restore_layout()
+
+
+if __name__ == "__main__":
+    unittest.main()
