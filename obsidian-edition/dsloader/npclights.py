@@ -5,11 +5,18 @@ from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
 
-from . import dataitems, game, gff, itemgate, lightart, npcitems, ravitems, ring, rings, targeting, torchfuel
+from . import dataitems, game, gff, itemgate, lightart, npcitems, ravitems, ring, rings, torchfuel
 
 
 class Thing(NamedTuple):
-    """Where one game's map thing (a record of targeting.MAP_THINGS) keeps what the lights read."""
+    """One game's map things as the lights read them: where the table is, how long a record of it is, and where
+    a record keeps each part. The lights are asked for a game (their `ravager`) and go by its layout alone, not
+    by the Loader's names of the moment for the same numbers (targeting.MAP_THINGS, MAP_THING_SIZE and MAP_FEET,
+    hover.MAP_PICTURE and the rest, which ravlog.apply_layout swaps): a record's length from the one and its
+    offsets from the other could disagree."""
+    things: int  # (the table, in the game's data segment)
+    size: int  # (a record's length)
+    slot: int  # (its picture's slot, a word: FFFFh with none loaded)
     feet: int  # (its x and y on the map, two words)
     rise: int  # (a signed byte)
     width: int
@@ -18,8 +25,10 @@ class Thing(NamedTuple):
     obj: int  # (its object's number, a signed word)
 
 
-SL_THING = Thing(feet=0x09, rise=0x0D, width=0x12, height=0x13, picture=0x18, obj=0x1A)
-RAV_THING = Thing(feet=0x0A, rise=0x0E, width=0x13, height=0x14, picture=0x19, obj=0x1B)  # (each a byte on)
+SL_THING = Thing(things=0x6694, size=32, slot=0x0F, feet=0x09, rise=0x0D, width=0x12, height=0x13, picture=0x18,
+                 obj=0x1A)
+RAV_THING = Thing(things=0x67BB, size=0x25, slot=0x10, feet=0x0A, rise=0x0E, width=0x13, height=0x14, picture=0x19,
+                  obj=0x1B)  # (its records 5 bytes longer, each of these a byte on)
 
 # (Original ETAB entry, object) -> (light profile, starting column, starting row).
 SL = {
@@ -176,8 +185,8 @@ def live_rules(gd, ravager, area, table):
     groups = {}
     band_things = {}
     for thing, owner in owners.items():
-        at = thing * targeting.MAP_THING_SIZE
-        if owner < game.PARTY_SIZE or at + targeting.MAP_THING_SIZE > len(table):
+        at = thing * layout.size
+        if owner < game.PARTY_SIZE or at + layout.size > len(table):
             continue
         obj, = struct.unpack_from('<h', table, at + layout.obj)
         if obj in bands:
@@ -250,10 +259,11 @@ BAND = 'band'  # (a band rule's key: (BAND, map thing))
 
 def source(record, at, rules, ravager, thing=None):
     """The light profile of the map thing whose record is at AT of RECORD (THING: its number, if not AT's)."""
-    kind = rules.get((BAND, at // targeting.MAP_THING_SIZE if thing is None else thing))
+    layout = RAV_THING if ravager else SL_THING
+    kind = rules.get((BAND, at // layout.size if thing is None else thing))
     if kind:
         return kind
-    obj, = struct.unpack_from("<h", record, at + (RAV_THING if ravager else SL_THING).obj)
+    obj, = struct.unpack_from("<h", record, at + layout.obj)
     entity, = struct.unpack_from("<H", record, at + 1)
     return rules.get((entity, obj))
 
@@ -304,8 +314,9 @@ def give_loot(gd, ravager, writable_head=None, *, enabled=True):
     if not enabled or not foes:
         return []
     from . import launch, shopstock
-    base = gd.ds * 16 + targeting.MAP_THINGS
-    size = targeting.MAP_THING_SIZE
+    layout = RAV_THING if ravager else SL_THING
+    base = gd.ds * 16 + layout.things
+    size = layout.size
     table = gd.guest.read(base, size * game.MAP_THING_COUNT)
     rules = live_rules(gd, ravager, area, table)
     candidates = [(thing, kind) for thing in range(game.PARTY_SIZE, game.MAP_THING_COUNT)

@@ -8,7 +8,16 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # (run alone from the repository's root too)
-from dsloader import dataitems, game, npclights, ravlog, targeting, worldlights
+from dsloader import dataitems, game, hover, npclights, ravlog, targeting, worldlights
+
+# Each game's map things as the game keeps them: the table's place in its data segment and a record's length
+# (Shattered Lands', then Wake of the Ravager's)
+THINGS = {False: (0x6694, 32), True: (0x67BB, 37)}
+
+
+def memory(things, data, addr, n):
+    """N bytes of a game's memory at ADDR: its map things DATA at THINGS, nothing anywhere else."""
+    return (bytes(data[addr - things:addr - things + n]) if addr >= things else b"").ljust(n, b"\0")
 
 
 class RegionTests(unittest.TestCase):
@@ -47,6 +56,23 @@ class PlacementTests(unittest.TestCase):
             finally:
                 if rv:
                     ravlog.restore_layout()
+
+    def test_a_games_things_are_read_its_own_way_whatever_the_loaders_layout(self):
+        """The lights are asked for a game (their `ravager`) and took a thing's offsets from it, but the table's
+        place, a record's length and the picture's slot from the Loader's names of the moment (targeting's and
+        hover's, which ravlog.apply_layout swaps): with the two apart every record was read askew. One layout
+        a game now (npclights.SL_THING, RAV_THING): each game's placements still light and still drop their
+        light with the Loader's names the other game's."""
+        for rv in (False, True):
+            ravlog.restore_layout()
+            if not rv:
+                ravlog.apply_layout()  # (Shattered Lands' things, the names the sequel's; and the other way)
+            self.addCleanup(ravlog.restore_layout)
+            self.assertNotEqual(THINGS[rv], (targeting.MAP_THINGS, targeting.MAP_THING_SIZE))
+            for area, rules in (npclights.RAV if rv else npclights.SL).items():
+                for (entity, obj), (kind, _, _) in rules.items():
+                    with self.subTest(rv=rv, area=area, entity=entity):
+                        self.check_placement(rv, area, entity, obj, kind)
 
     def test_workers_keep_their_lantern_after_the_native_region_sort_and_a_walk(self):
         gd = Mock()
@@ -254,7 +280,7 @@ class PlacementTests(unittest.TestCase):
         gd.staged_npc_lights = {}
         gd.ds = 0
         gd.region.return_value = area
-        size = targeting.MAP_THING_SIZE
+        things, size = THINGS[rv]
         data = bytearray(size * game.MAP_THING_COUNT)
         at = size * 17
         struct.pack_into("<H", data, at+1, entity)
@@ -262,7 +288,7 @@ class PlacementTests(unittest.TestCase):
         data[at+(20 if rv else 19)] = 30
         data[at+size:at+2*size] = data[at:at+size]
         struct.pack_into("<H", data, at+size+1, 999)
-        gd.guest.read.side_effect = lambda addr, n: data[addr-targeting.MAP_THINGS:addr-targeting.MAP_THINGS+n]
+        gd.guest.read.side_effect = lambda addr, n: memory(things, data, addr, n)
         gd.combatant_creature.return_value = 12
         actor = bytearray(game.CREATURE_SIZE)
         actor[0] = 10
@@ -318,3 +344,67 @@ class PlacementTests(unittest.TestCase):
                 npclights.give_loot(gd, rv, enabled=False)
                 self.assertEqual(unlink.call_count, 2)
                 self.assertFalse(gd.staged_npc_lights)
+
+
+class OneLayoutTests(unittest.TestCase):
+    """A game's map things by its own layout (npclights.SL_THING, RAV_THING) wherever the Loader's names point."""
+
+    def other_games_names(self, rv):
+        ravlog.restore_layout()
+        if not rv:
+            ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+
+    def test_layouts_are_the_loaders_names(self):
+        """Each layout's numbers are the ones the Loader's other readers go by: targeting's and hover's as they
+        stand for Shattered Lands, and as ravlog.apply_layout sets them for the sequel."""
+        for rv, layout in ((False, npclights.SL_THING), (True, npclights.RAV_THING)):
+            ravlog.restore_layout()
+            if rv:
+                ravlog.apply_layout()
+                self.addCleanup(ravlog.restore_layout)
+            with self.subTest(rv=rv):
+                self.assertEqual((layout.things, layout.size), THINGS[rv])
+                self.assertEqual(
+                    (layout.things, layout.size, layout.feet, layout.slot, layout.rise, layout.width, layout.height),
+                    (targeting.MAP_THINGS, targeting.MAP_THING_SIZE, targeting.MAP_FEET, hover.MAP_PICTURE,
+                     hover.MAP_RISE, hover.MAP_WIDTH, hover.MAP_HEIGHT))
+
+    def test_a_bands_bearer_by_its_thing_number(self):
+        """A band's rule is kept by the map thing's number, which source() works out from the record's place:
+        thing 20 of the sequel's 37-byte records came out as 23 by Shattered Lands' 32."""
+        for rv in (False, True):
+            with self.subTest(rv=rv), patch.object(npclights, 'region_homes', return_value={}):
+                self.other_games_names(rv)
+                size = THINGS[rv][1]
+                obj, kind = next(iter((npclights.RAV_BANDS if rv else npclights.SL_BANDS).items()))
+                table = bytearray(size * 24)
+                for thing in (20, 21, 22):
+                    struct.pack_into('<h', table, thing * size + (27 if rv else 26), obj)
+                gd = Mock()
+                gd.combatants.return_value = {20: 40, 21: 41, 22: 42}
+                rules = npclights.live_rules(gd, rv, 0x32 if rv else 0x02, table)
+                self.assertEqual(rules, {(npclights.BAND, 20): kind})
+                self.assertEqual(npclights.source(table, 20 * size, rules, rv), kind)
+                self.assertIsNone(npclights.source(table, 21 * size, rules, rv))
+
+    def test_who_stands_in_a_light(self):
+        """worldlights.lit_things and its map lights' centres: a torch bearer's own light and a brazier's, each
+        with one combatant inside it and one outside."""
+        for rv in (False, True):
+            with self.subTest(rv=rv):
+                self.other_games_names(rv)
+                things, size = THINGS[rv]
+                data = bytearray(worldlights.COUNT * size)
+                for thing, feet in ((0, (100, 108)), (5, (125, 108)), (6, (135, 108)), (7, (400, 300))):
+                    struct.pack_into("<hh", data, thing * size + 9 + rv, *feet)
+                struct.pack_into("<hh", data, 40 * size + 3, 390, 280)  # (a brazier: its left and top)
+                data[40 * size + 0x12 + rv] = 20  # (its width)
+                world = bytearray(worldlights.EMPTY)
+                world[80:82] = bytes((1, 12))
+                gd = Mock()
+                gd.ds = 0
+                gd.guest.read.side_effect = lambda addr, n: memory(things, data, addr, n)
+                gd.combatants.return_value = {0: 0, 5: 9, 6: 10, 7: 11}
+                self.assertEqual(worldlights.lit_things(gd, rv, bytes(world), bytes((1, 0, 0, 0))), {0, 5, 7})
+                self.assertEqual(worldlights.centre(bytes(data), 40, (1, 12), rv), (400, 292))
