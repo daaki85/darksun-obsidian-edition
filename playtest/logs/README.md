@@ -681,3 +681,5 @@ schedules and diffs a log made or used.
 | [2026-12-12-sl-new-game-arena-count.png](files/2026-12-12-sl-new-game-arena-count.png) | [The same](2026-12-12-journal-new-game.md): a picture the log names |
 
 [2026-12-13 · Weapon panel comparison in Shattered Lands](2026-12-13-weapon-art.md)
+
+[2026-12-13 · Weapon panel and first pick in Wake of the Ravager](2026-12-13-ravager-weapon-art.md)

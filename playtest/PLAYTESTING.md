@@ -848,6 +848,7 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   long sword and bow at (75,32) and (109,32), a Spellarcher just bow at (75,32).
   The last pick closes the window. The dice log gives the starting weapon.
   For the [art comparison](logs/2026-12-13-weapon-art.md), a male elf fighter with Air cleric, NO KIT and P-Kinesis had eight choices. Hover (178,33) to show BOW while leaving the crossed swords visible.
+  In [Wake of the Ravager](logs/2026-12-13-ravager-weapon-art.md), use a human gladiator with NO KIT to test multiple picks. Click (75,32) once and leave the pointer there. LONG SWORD changes to CLUB and the pick count falls from three to two. Check with ravspecs.py 0.
 - **Psionic powers at creation** (logs/2026-11-11-psionic-picks.md): before the weapon window PICK A
   PSIONIC POWER opens: icons from (123,62), 17 apart, five to a row (the list closes up after each
   pick: clicking (123,62) again takes the next); the discipline button (117,140); the count beside
