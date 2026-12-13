@@ -41,6 +41,7 @@ from typing import Callable, Dict, List, Mapping, NamedTuple, Optional, Tuple
 
 from . import dataitems, game, ravager
 from .gff import Chunks, GffError
+from .files import find_file
 
 SL_SHEET_AGE = game.SHEET_AGE
 
@@ -649,12 +650,19 @@ def changed_roster(roster_chunks: Mapping[Tuple[str, int], bytes], new: Mapping[
 ROSTER = "CHARSAVE.GFF"
 
 
+def game_file(folder: str, name: str) -> str:
+    """A game's file NAME in FOLDER as it is spelt there (a copy on Linux, or one moved by hand, may have
+    its files' names in small letters: the Loader starts either game from one, files.find_file), else NAME
+    as it is: the error then names the file missing (#772)."""
+    return find_file(folder, name) or os.path.join(folder, name)
+
+
 def load_sequel(folder: str) -> Sequel:
     """ITEMS.BIN and OBJEX.GFF from the player's Wake of the Ravager folder."""
     from .gff import read_gff
-    with open(os.path.join(folder, "ITEMS.BIN"), "rb") as f:
+    with open(game_file(folder, "ITEMS.BIN"), "rb") as f:
         pairs = counterparts(f.read())
-    with open(os.path.join(folder, "OBJEX.GFF"), "rb") as f:
+    with open(game_file(folder, "OBJEX.GFF"), "rb") as f:
         objects = read_gff(f.read())
     from . import ravager
     objects.update(ravager.retyped_objects(objects))  # (as the Loader's copy has them: Dragonsbane metal)
@@ -730,9 +738,9 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     from .gff import read_gff, write_atomic
     from . import ravlog
     sequel = sequel._replace(scrolls=scroll_objects(sequel))
-    with open(os.path.join(sl_dir, ravager.RESOURCE_FILE), "rb") as f:
+    with open(game_file(sl_dir, ravager.RESOURCE_FILE), "rb") as f:
         sl_resources = read_gff(f.read())
-    with open(os.path.join(folder, ravager.RESOURCE_FILE), "rb") as f:
+    with open(game_file(folder, ravager.RESOURCE_FILE), "rb") as f:
         sequel_names = ravlog.spell_table(f.read())[1]
     sequel = sequel._replace(spells=spell_map(sl_resources, sequel_names))
 
@@ -740,12 +748,12 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
         with open(path, "rb") as f:
             return read_gff(f.read())
     from . import itemtables
-    sl_objects = read(os.path.join(sl_dir, "SEGOBJEX.GFF"))
+    sl_objects = read(game_file(sl_dir, "SEGOBJEX.GFF"))
     sl_objects.update(icons.new_chunks(sl_objects))
     loader_copy = os.path.join(dos_dir, icons.OBJECTS_FILE)  # (the Loader's copy for Shattered Lands:
     if os.path.exists(loader_copy):  # its own objects too, Kalzith's scrolls, the tome, the new items)
         sl_objects.update(read(loader_copy))
-    gpl = read(os.path.join(sl_dir, "GPLDATA.GFF"))
+    gpl = read(game_file(sl_dir, "GPLDATA.GFF"))
     sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
     table = ravager.mod_types_table(ravager.materialled_table(sequel.objects[ravager.TYPES_CHUNK]))
     pairs, typed = loader_pairs(sequel, sl_objects, sl_table, table)
@@ -764,7 +772,7 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     if need:
         sl_names = next(v for k, v in sorted(gpl.items()) if k[0] == "NAME")
         sl_palette = next(art.palette_colours(v) for k, v in sorted(gpl.items()) if k[0] == "PAL " and len(v) >= 768)
-        resources = read(os.path.join(folder, ravager.RESOURCE_FILE))
+        resources = read(game_file(folder, ravager.RESOURCE_FILE))
         regions = ravitems.region_palettes(folder)
         names = ravitems.Names(sl_names, resources[("TEXT", 1000)],
                                [n for n in names_text.split(b"\n") if n])
@@ -808,7 +816,7 @@ def same_named_in(save_path: str, folder: str) -> List[Tuple[str, int]]:
     from .gff import read_gff
     with open(save_path, "rb") as f:
         save = read_gff(f.read())
-    with open(os.path.join(folder, ROSTER), "rb") as f:
+    with open(game_file(folder, ROSTER), "rb") as f:
         current = read_gff(f.read())
     names = party_names(save)
     return [(names[m].decode("latin1"), p - ROSTER_PLACES[0] + 1)
@@ -852,7 +860,7 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     with open(save_path, "rb") as f:
         save = read_gff(f.read())
     sequel = load_sequel(folder)
-    path = os.path.join(folder, ROSTER)
+    path = game_file(folder, ROSTER)
     with open(path, "rb") as f:
         data = f.read()
     current = read_gff(data)  # (a roster the game can read, before anything is written)
@@ -936,7 +944,7 @@ def transfer(save_path: str, folder: str, sl_dir: str, dos_dir: str, rng=None, r
     from . import ravitems
     from .gff import read_gff
     rng = rng or random.Random()
-    with open(os.path.join(sl_dir, "GPLDATA.GFF"), "rb") as f:
+    with open(game_file(sl_dir, "GPLDATA.GFF"), "rb") as f:
         gpl = read_gff(f.read())
     names = ravitems.Names(next(v for k, v in sorted(gpl.items()) if k[0] == "NAME"), b"")
     months = roll_gap(rng)

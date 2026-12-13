@@ -64,6 +64,17 @@ Releases, newest first (2.20.0 and older in the archive):
 began inside the last one was left out (`hex:41 42 41` in `ABABA` found 0, not 2). With tests that failed before, and
 Codex's test of the relocated flag and Journal tables from #766.
 
+**Fixed: edge cases found the way Codex reviews, the Loader's memory search and the party transfer** (branch
+`claude/loader-edge-cases`, issues #771, #772): a Memory tab or `find-text` search with a letter the game's code page
+lacks (`€`, `Ł`) says so and keeps the last result, where it searched for `?` and listed every question mark in the
+game's memory; `find-text`, `search` and `next` refuse a negative `--limit`, `--context` or `--range` (#771). The party
+transfer into Wake of the Ravager finds both games' files whatever the case of their names, as the rest of the Loader
+does, where a folder with `gpldata.gff` or `charsave.gff` stopped it (#772). Each with a test that failed before.
+
+**Docs: the manual's map outfit pictures redrawn** (branch `claude/outfit-pictures-refresh`): `python -m
+dsloader.docoutfits` run again since #752, so OUTFITS.md's map figures (six races, the human walk and the sequel's
+human) show the new Thief hoods and the women Fighters' shoulder caps. The paintings were already current.
+
 **Fixed: Codex's review finding on the Memory tab's search** (branch `claude/codex-issue-765`, issue #765): `hex:`
 with no byte values says to give some and keeps the last result, where it listed every address of the game's
 memory and one past its end; `GuestMemory.find` finds nothing for an empty pattern. With a test that failed before.
