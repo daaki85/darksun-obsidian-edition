@@ -95,7 +95,11 @@ class GuestMemory:
         data = self.snapshot() if data is None else data
         if ignore_case:
             pattern, data = pattern.translate(CP437_FOLD), data.translate(CP437_FOLD)
-        return [m.start() for m in re.finditer(re.escape(pattern), data)]
+        found, at = [], data.find(pattern)
+        while at >= 0:  # (from each match's next byte: overlapping matches count too, ABA twice in ABABA, #768)
+            found.append(at)
+            at = data.find(pattern, at + 1)
+        return found
 
 
 def _cp437_fold() -> bytes:
