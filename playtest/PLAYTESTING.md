@@ -793,6 +793,12 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   The clicks go round all 14 figures and wrap (human man 0, woman 1, dwarf 2-3, elf 4-5, half-elf 6-7,
   half-giant 8-9, halfling 10-11, mul 12, thri-kreen 13): (target - current) mod 14 clicks, in both games
   (logs/2026-12-12-nonhuman-painting-repairs.md, the sequel reached with `ravcreation.sh 0`).
+  **By script, either game** (logs/2026-12-13-hair-repaint-options.md): `python3 paintshots.py sl OUT --menu 4:0,3,1-6 11:8` from
+  Shattered Lands' main menu, `python3 paintshots.py rav OUT 4:0,3,1-6 11:8` on the sequel's open screen: a 320x200
+  picture of each figure and build (0: no class picked), the sheet's race and classes read back, exit 1 if
+  a build did not take. To compare two states of the art, `paintshots.py diff A.png B.png` counts the
+  painting's differing pixels and gives their box: the rest of the screen differs between any two runs
+  (the rolled scores, the name).
 - **The figure at the top** wears the class's outfit (logs/2026-11-27-creation-figure-outfits.md); Wake of the Ravager's: [its pictures](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures). To see the figure, crop a shot at `60x45+130+12` and scale it 400%; it changes at each class, race or
   portrait click. Read the game's blob of the screen's figures with `creationfigure.Figures(gd)`
   ([RESEARCH-MEMORY.md](RESEARCH-MEMORY.md#creation-and-levels)).
