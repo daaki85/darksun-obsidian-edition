@@ -136,7 +136,8 @@ Limitations:
   middle of play is seen only when its clock is earlier than the game's was; a
   later one's effects may be listed as if just cast.
 - Dialogue speakers are named from the portrait, as the game doesn't keep a name
-  with the dialogue: a face only one person speaks with always has that name,
+  with the dialogue: a face only one person speaks with has that name unless
+  the player gives another,
   and a shared face shows a role or "A / B" until the log learns who it is (the
   order: [Who each portrait is](DEVELOPMENT-SCREENS.md#the-dialogue-tab); for
   players, [the Dialogue tab](LOADER.md#the-dialogue-tab)). On a shared face, a
@@ -1090,7 +1091,12 @@ done only once made.
 For Shattered Lands the party is found automatically. The steps below are for
 mapping new fields, or for other layouts:
 
-1. Type a party member's name under **Locate by name** and press **Search**.
+1. Type a party member's name under **Locate by name** and press **Search**. A
+   name is found in any case of the game's letters (code page 437: É and é
+   too); `hex:14 16 12` finds those bytes only. Every address a match starts at
+   is listed, overlapping ones too. A letter the code page lacks (`€`), or
+   `hex:` with no bytes, is refused and the last hits are kept. The hits are
+   forgotten when the Loader lets go of DOSBox.
 2. Select the hit that is the character's record and press **Assign**. In the
    hit list, the record shows its name followed by dots, since binary data
    follows the name. A copy in a text buffer is followed by more text. Slots
@@ -1117,6 +1123,11 @@ python -m dsloader search u8 23 --near 0x1a2c    # Cheat-Engine-style value sear
 python -m dsloader next 17                       # ...narrow after the value changes
 python -m dsloader next decreased                # also: changed, unchanged, increased
 ```
+
+`find-text` searches as **Locate by name** does (any case unless `--case-sensitive`) and shows
+the whole match with `--context` bytes (64) either side, for the first `--limit` (20) hits. `search`
+takes `--range` (4096 bytes either side of `--near`) and `--limit` (30), as `next` does; a negative
+count is refused. `dump` from below address 0 labels its bytes with the addresses they were read from.
 
 ### Practising without the game
 
@@ -1326,7 +1337,10 @@ until it is first saved or loaded. The scripts use 0-136; the Loader uses **198 
 journal's place ([the Journal tab](DEVELOPMENT-SCREENS.md#the-journal-tab);
 `tests/test_journal.py` checks no script uses them), and **137** for the reply given at the
 slave pens' main door (`scriptfixes.MIRLON_SENT`: Kurzak leads to Pehtucl only after "Mirlon sent
-me"). 138-197 are free.
+me"). 138-197 are free. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
+160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
+(`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`) and
+198-199 (the journal's place).
 
 **Reading them for the quests.** The Journal tab's quest list reads the game's own flags
 (0-755) and numbers, and the Loader's flags above, without changing any

@@ -668,7 +668,6 @@ schedules and diffs a log made or used.
 | [2026-12-09-rav-drake-armor-box-before-after.png](files/2026-12-09-rav-drake-armor-box-before-after.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
 | [2026-12-09-rav-jenna-wears-drake-armor.png](files/2026-12-09-rav-jenna-wears-drake-armor.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
 | [2026-12-09-rec-wide-drake-armor-box.png](files/2026-12-09-rec-wide-drake-armor-box.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
-
 | [2026-12-12-attack-object-d4-jenna-frames.png](files/2026-12-12-attack-object-d4-jenna-frames.png) | [Attacking an object](2026-12-12-attack-an-object.md): DOSBox: Jenna attacks the fountain |
 | [2026-12-12-attack-object-rc3-jenna-frames.png](files/2026-12-12-attack-object-rc3-jenna-frames.png) | [Attacking an object](2026-12-12-attack-an-object.md): Recompiled: the same |
 | [2026-12-12-attack-object-r1.png](files/2026-12-12-attack-object-r1.png) | [Attacking an object](2026-12-12-attack-an-object.md): The sequel: the barred pointer on a scroll |
