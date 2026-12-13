@@ -1431,6 +1431,7 @@ PATCHES = (
     Patch("pk_click", 0x862D4, bytes.fromhex("8b4608"), _interrupt(VEC_PK_CLICK, 3)),
     # the pop-up's event loop, each time round: the weapon window's slot the pointer is on named
     # in its lines
+    Patch("pk_icon", 0x2FB74, bytes.fromhex("66268b4768"), _site(NS_IMAGE + 150, 5)),
     Patch("pk_hover", 0x85F44, bytes.fromhex("0bc07515"), bytes((0xCD, VEC_CR_SPELLS, PK_HOVER, 0x90))),
     # the weapon kinds under the selected character's effects on the Effects screen
     Patch("ef_rows", 0x7F13E, bytes.fromhex("5f5e"), _interrupt(VEC_EF_ROWS, 2)),

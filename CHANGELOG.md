@@ -72,6 +72,11 @@ full volume (`RAV_FULL_VOLUME`), with the CD's music in DOSBox (`RAV_CD_MUSIC`) 
 for the program when a checkout has none, and has a DOS test tone for every step of the card's volume
 (`playtest/sound/`).
 
+**Fixed: Codex's review finding on the Options tab's music device** (branch `claude/music-device-save-error`, issue
+#801): a music device that couldn't be saved (settings.json held by a backup or a scan) keeps the line saying so and how
+to retry, as the picture does, where "Music device: from the next start." went over it with the old device still on disk.
+With a test that failed before.
+
 **Fixed: Codex's review finding on a freeze report's attached settings** (branch `claude/freeze-report-quoted-home`,
 from its review of #792): a freeze report takes the player's own home folder out of its text and its attached files
 by the folder's name, but looked for each letter as plain text has it, and `settings.json` writes a double quote as
