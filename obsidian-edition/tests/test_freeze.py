@@ -363,6 +363,43 @@ class BundleTests(unittest.TestCase):
             text = "/root/x and C:\\x and relative/folder/y and /home/pat/z"
             self.assertEqual(private(home, text), "/root/x and C:\\x and relative/folder/y and /home/<you>/z", home)
 
+    def test_private_takes_the_players_own_home_out_as_settings_json_writes_it(self):
+        """settings.json writes a double quote in a folder's name as \\" and a control character as \\t or
+        \\u0007 (Linux and macOS allow both in a name; Codex's review of #792): the player's own home folder,
+        known by its name, goes from the attached settings whatever its letters are. A home outside /home
+        and /Users stayed whole there (/srv/players/Jo"Lee), and one under them kept what follows the quote
+        and lost the backslash before it, so the attached settings.json no longer read as JSON."""
+        import json
+
+        def private(home, text):
+            with mock.patch.object(freeze.os.path, "expanduser", lambda path: home):
+                return freeze.private(text)
+        for home in ('/srv/players/Jo"Lee', '/home/Jo"Lee', '/Users/"Jo"', '/srv/"teams"/Jo', '/srv/players/tab\there',
+                     '/srv/players/bell\x07', '/srv/players/Zo\u00eb "Zed" O\'Neil', '/srv/players/back\\slash"q'):
+            gone = home[:home.rindex("/")] + "/<you>"
+            want = {"game_dir": gone + "/Games", "last": gone, "other": "/srv/games/x"}
+            for ascii_only in (True, False):  # (\u00eb or the letter itself)
+                text = json.dumps({"game_dir": home + "/Games", "last": home, "other": "/srv/games/x"},
+                                  indent=2, ensure_ascii=ascii_only)
+                self.assertEqual(json.loads(private(home, text)), want, (home, ascii_only))
+            if "\t" not in home:  # (plain text, as a log has it: a name with a tab in it would end a line's word)
+                self.assertEqual(private(home, f"started {home}/Games/dsun and {home}"),
+                                 f"started {gone}/Games/dsun and {gone}", home)
+        # the route a report takes: the settings file as the Loader wrote it, through bundle_files
+        home = '/srv/players/Jo"Lee'
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "settings.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"game_dir": home + "/Games", "wotr_dir": home + "/Games/Ravager"}, f, indent=2)
+            with mock.patch.object(freeze.os.path, "expanduser", lambda path: home):
+                files, _ = freeze.bundle_files(None, False, True, [path])
+        self.assertEqual(json.loads(dict(files)["logs/settings.json"].decode("utf-8")),
+                         {"game_dir": "/srv/players/<you>/Games", "wotr_dir": "/srv/players/<you>/Games/Ravager"})
+        # (controls: another's folder that only begins as the player's stays, here and in plain text)
+        text = json.dumps({"a": home + "son/x", "b": "/srv/players/Jo/x"})
+        self.assertEqual(private(home, text), text)
+        self.assertEqual(private(home, f"{home}son/x"), f"{home}son/x")
+
     def game(self, root):
         """A game folder with GOG's cloud_saves: seven saves an hour apart (SAVQ02 the newest), the
         running files in cloud_saves, a stale DARKRUN in the folder beneath it."""
