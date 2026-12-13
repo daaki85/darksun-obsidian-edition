@@ -353,6 +353,68 @@ class SpellRollTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["Tamar turns Slig: d20 = 15, needs 13+ (priest level 2 vs 3 HD) -> destroyed"])
 
 
+class BreakCheckTests(unittest.TestCase):
+    """The weapon break check in the sequel (DiceLog._break_check, game.item_breaks): the routine is Shattered
+    Lands' with the sequel's records (its file's 5E3BFh, SL's 59B58h): the type's material and its 80h at +4
+    of its 15 bytes (SL's +8 of 20), the item's plus at +16h (SL's +14h), and its power a word at +10h ("cmp
+    word [bx+10h],0"; SL's a byte at +0Fh), the sequel's spells and powers going past 255."""
+    LOAD, ITEMS, TYPES = 0x200, 0x60000, 0x70000
+    ITEM, TYPE = 6, 10
+
+    def tearDown(self):
+        ravlog.restore_layout()
+
+    def make(self, power=0, plus=0, material=0):
+        """The log on a quarterstaff of the sequel's: its POWER and PLUS, its type's MATERIAL byte (0 wood)."""
+        g = FakeGuest()
+        log = ravlog.RavDiceLog(g)  # (the sequel's layout from here)
+        ds = self.LOAD + ravager.DGROUP
+        log.guest.ds = ds  # (the view serves the type table in SL's layout by the data segment's pointer to it)
+        struct.pack_into("<HH", g.mem, ds * 16 + game.ITEMS_PTR, 0, self.ITEMS >> 4)
+        struct.pack_into("<HH", g.mem, ds * 16 + game.ITEM_TYPES_PTR, 0, self.TYPES >> 4)
+        item = self.ITEMS + self.ITEM * game.ITEM_SIZE
+        struct.pack_into("<H", g.mem, item + 0x10, power)
+        g.mem[item + 0x16] = plus
+        g.mem[self.TYPES + self.TYPE * ravlog.TYPE_SIZE + 4] = material
+
+        class Game(ravlog.RavGameData):
+            def item_name(self, name_index):
+                return "Quarterstaff"
+
+        log.game = Game(log.guest, ds, 0)
+        log._last_attacker = "Gerakis"
+        return log
+
+    def roll(self, number, sides):
+        """The break routine's roll of 0 to SIDES - 1 showing NUMBER (8 sides its first, 20 its second), its
+        arguments the item and its type."""
+        record = bytearray(dicelog.Entry.SIZE)
+        struct.pack_into("<H", record, 6, number * 0x8000 // sides + 1)
+        struct.pack_into("<2H", record, 20, self.ITEM, self.TYPE)
+        code = dicelog.BREAK_ROLL_1 if sides == 8 else dicelog.BREAK_ROLL_2
+        record[104:104 + len(code)] = code
+        return dicelog.Entry.parse(bytes(record))
+
+    def test_a_plain_wooden_weapon_can_break(self):
+        log = self.make()
+        self.assertTrue(log.game.item_breaks(self.ITEM, self.TYPE))
+        self.assertEqual(log.describe(self.roll(0, 8), show_all=True), [])  # (a 0: one more roll, which says it)
+        self.assertEqual(log.describe(self.roll(5, 20)),
+                         ["    Gerakis's Wooden Quarterstaff nearly broke: 0 on 0-7, then 5 on 0-19 (needed 0)"])
+
+    def test_what_the_game_rules_out(self):
+        """A plus, a power, metal (material 4) and the type's 80h each: can't break."""
+        for case in (dict(plus=1), dict(power=11), dict(material=4), dict(material=0x80)):
+            self.assertFalse(self.make(**case).game.item_breaks(self.ITEM, self.TYPE), case)
+
+    def test_a_power_past_255_is_a_power(self):
+        """A power of 256 (the sequel's spell 255, one past it as the game keeps it): the word's low byte is
+        0, and the game tests the word, so the weapon can't break."""
+        log = self.make(power=0x100)
+        self.assertFalse(log.game.item_breaks(self.ITEM, self.TYPE))
+        self.assertEqual(log.describe(self.roll(3, 8), show_all=True), ["    Gerakis's Wooden Quarterstaff can't break"])
+
+
 class AgingTests(unittest.TestCase):
     """Ages in the sequel (RULE_AGING: RavDiceLog._aging_pass), on a party in fake memory: the age alone
     at the sheet's +41h, the years the clock passes, Haste's aging, the sequel's dead status."""

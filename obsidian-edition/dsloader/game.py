@@ -3202,7 +3202,7 @@ class GameData:
                               ITEM_TYPE_SIZE)
         if len(rec) < ITEM_SIZE or len(typ) < ITEM_TYPE_SIZE:
             return False
-        return not typ[0x08] & 0x80 and rec[ITEM_PLUS] == 0 and rec[ITEM_POWER] == 0 and typ[0x08] & 0x0F <= 3
+        return not typ[0x08] & 0x80 and rec[ITEM_PLUS] == 0 and item_power(rec) == 0 and typ[0x08] & 0x0F <= 3
 
     def weapon(self, item: int, item_type: int) -> Optional[Weapon]:
         if item < 0 or item_type < 0:
