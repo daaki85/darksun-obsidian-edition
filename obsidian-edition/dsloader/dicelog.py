@@ -878,6 +878,7 @@ class DiceLog:
         self.last_seq = struct.unpack("<H", self.guest.read(hdr + TSR_SEQ, 2))[0]
         self._effects = None
         self._initiative_fight = None
+        self.round_order = []  # (the round the last game was in: not this one's, round_status)
         self._forget_partial_rolls()
         icons.COPY_OPEN = False  # (a game started anew: its copy not open until DSCLOG says so)
         return "Dice log attached."
@@ -3019,6 +3020,7 @@ class DiceLog:
             self._party, self._party_changed_at = party, now
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
+            self.round_order = []  # (nor is the round in view its own: round_status, till one is rolled)
         if now - self._party_changed_at < LOAD_SETTLE:
             if self.tracker:
                 self.tracker.reset()

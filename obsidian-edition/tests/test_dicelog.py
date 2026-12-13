@@ -2845,6 +2845,27 @@ class NewLinesTests(unittest.TestCase):
         log.game.game_time = lambda: 600 + dicelog.FIGHT_GAP + 1  # the fight is over
         self.assertIsNone(log.round_status())
 
+    def test_round_status_gone_with_a_game_loaded(self):
+        """An earlier save loaded in the middle of a fight (_party_check: the game's clock gone back): the
+        round left behind isn't the loaded game's (the window's round line, the panel's header), nor is
+        it back when the clock comes round to its time again with no round rolled."""
+        log = make_game()
+        clock = [600]
+        log.game.game_time = lambda: clock[0]
+        log.game.whose_turn = lambda: 1
+        log._party_check(now=100.0)  # (the party and its clock seen)
+        log._round_time, log.round_number = 600, 3
+        log.round_order = [(0, "Dag", 25), (1, "Daaki", 22), (0x29, "Mountain Stalker", 18)]
+        for index in (0, 1, STALKER):
+            struct.pack_into("<h", log.guest.mem, CREATURES + index * game.CREATURE_SIZE, 30)
+        self.assertEqual(log.round_status()["now"], ("Daaki", 22))
+        clock[0] = 300  # (a save from before the fight)
+        log._party_check(now=200.0)
+        self.assertIsNone(log.round_status())
+        clock[0] = 610
+        log._party_check(now=300.0)
+        self.assertIsNone(log.round_status())
+
     def test_speakers_learned_from_conversations(self):
         log = make_game()
         struct.pack_into("<H", log.guest.mem, HDR + dicelog.TSR_SLOTS_OFF, 0x1800)  # spell slots out of the way
@@ -3783,6 +3804,21 @@ class RingAndAttachTests(unittest.TestCase):
         self.assertEqual(log.describe(die(3)), [])
         self.assertEqual(log.describe(die(5)), ["Dag's 4th Fighter level: hit points d10 = 3 and 5, the better 5, "
                                                 "doubled for a half-giant = 10"])
+
+    def test_attach_forgets_the_round_in_view(self):
+        """A game started again in the same DOSBox while a fight was on: the round it was in is not the new
+        game's, whatever its clock (a save of a little later loaded: the same party, the clock not back)."""
+        log = make_game()
+        m = log.guest.mem
+        m[log.rand_addr:log.rand_addr + 2] = dicelog.RAND_PATCHED
+        m[DS * 16 + game.BORLAND_SIG_OFFSET:DS * 16 + game.BORLAND_SIG_OFFSET + len(game.BORLAND_SIG)] = \
+            game.BORLAND_SIG
+        log._round_time, log.round_number = 600, 3
+        log.round_order = [(0, "Dag", 25), (1, "Daaki", 22), (0x29, "Mountain Stalker", 18)]
+        self.assertEqual(log.attach(), "Dice log attached.")
+        log.game.game_time = lambda: 630
+        log.game.whose_turn = lambda: 1
+        self.assertIsNone(log.round_status())
 
 
 class DestroyedTests(unittest.TestCase):

@@ -1282,6 +1282,21 @@ class ChangeLineTests(unittest.TestCase):
         log._party_changed_at = 11.0
         self.assertEqual(log._psp_ability_changes(11.5), [])
 
+    def test_the_round_in_view_gone_with_a_game_loaded(self):
+        """The round the window's line and the panel's header keep in view (DiceLog.round_status, the
+        sequel's as it is): gone once an earlier save is loaded in the fight (_party_check: the clock gone
+        back), as in Shattered Lands."""
+        _, log = self.make()
+        clock = [600]
+        log.game.game_time = lambda: clock[0]
+        log._party_check(100.0)
+        log._round_time, log.round_number = 600, 3
+        log.round_order = [(0, "Gerakis", 25), (1, "Ar'Anda", 22)]
+        self.assertEqual(log.round_status()["round"], 3)
+        clock[0] = 300
+        log._party_check(200.0)
+        self.assertIsNone(log.round_status())
+
     def test_effects_start_and_end_with_the_sequels_names_and_rules(self):
         g, log = self.make()
         names = {9: "Blessed", 13: "Blur", 42: "Hasted", 120: "Own Effect"}
