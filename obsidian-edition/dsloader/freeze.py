@@ -28,6 +28,7 @@ it has the player's name taken out of the paths it names (private).
 """
 
 import functools
+import json
 import os
 import re
 import struct
@@ -296,18 +297,14 @@ _HOME = re.compile(r"(?i)(?<=')(?:" + _home(r"(?:[^\\/\r\n\"']|" + _INNER + r"|"
 
 
 def _letter(c: str) -> str:
-    """One letter of the player's own home folder as a text can have it: itself; an apostrophe with a
-    backslash before it too (Python's repr); a backslash doubled too; a letter outside ASCII as
-    settings.json writes it too (\\uXXXX, two of them for a letter past FFFFh)."""
+    """One letter of the player's own home folder as a text can have it: itself; as settings.json
+    writes it (the JSON encoder's own word for it: a backslash doubled, a double quote \\", a control
+    character \\t or \\u0007, a letter outside ASCII \\uXXXX, two of them for a letter past FFFFh); an
+    apostrophe with a backslash before it too (Python's repr)."""
+    forms = {c, json.dumps(c)[1:-1]}
     if c == "'":
-        return r"\\?'"
-    if c == "\\":
-        return r"\\{1,2}"
-    if ord(c) < 128:
-        return re.escape(c)
-    units = c.encode("utf-16-be")
-    return "(?:" + re.escape(c) + "|" + "".join(r"\\u%04x" % int.from_bytes(units[i:i + 2], "big")
-                                                for i in range(0, len(units), 2)) + ")"
+        forms.add("\\'")
+    return "(?:" + "|".join(map(re.escape, sorted(forms, key=len, reverse=True))) + ")"
 
 
 @functools.lru_cache(maxsize=4)

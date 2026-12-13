@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review finding on a freeze report's attached settings** (branch `claude/freeze-report-quoted-home`,
+from its review of #792): a freeze report takes the player's own home folder out of its text and its attached files
+by the folder's name, but looked for each letter as plain text has it, and `settings.json` writes a double quote as
+`\"` and a control character as `\t` or `\u0007`. A home folder with such a letter in its name (Linux and macOS
+allow them) stayed whole in the attached settings when it is not under `/home` or `/Users`; under them it kept what
+follows the quote, and the attachment no longer read as JSON. Each letter is now looked for as the JSON encoder
+writes it too. With a test that failed before.
+
 **The opening show's Defiler carries a torch** (branch `claude/opening-defiler-torch`, Daaki's ask). **New: the
 Loader, Shattered Lands**: Celgor, the Defiler the Rampager kills in the arena's opening show, now carries a torch
 (an hour of fuel), found on his body beside his Bone Dagger. Only in that show: the champions' Defiler and Kalzith,
