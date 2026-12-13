@@ -330,6 +330,22 @@ class BundleTests(unittest.TestCase):
             files, _ = freeze.bundle_files(root, False, False)  # (no overlay: the folder's own)
             self.assertEqual(dict(files)["saves/DARKRUN.GFF"], b"old")
 
+    def test_a_save_that_cannot_be_read_is_named(self):
+        """A save that is there but can't be read (another program holds it, as Windows lets one) was
+        left out of the zip without a word: the report's list names it."""
+        with tempfile.TemporaryDirectory() as root:
+            self.game(root)
+            read = freeze._read
+
+            def held(path, limit=None):
+                return None if os.path.basename(path) == "DARKRUN.GFF" else read(path, limit)
+            with mock.patch.object(freeze, "_read", held):
+                files, lines = freeze.bundle_files(root, False, True)
+            self.assertNotIn("saves/DARKRUN.GFF", dict(files))
+            self.assertIn("  (saves/DARKRUN.GFF is there but could not be read, so it is not in this zip.)", lines)
+            self.assertEqual(dict(files)["saves/CHARSAVE.GFF"], b"new CHARSAVE.GFF")  # (the rest as before)
+            self.assertFalse(any("wasn't found" in line for line in lines))
+
     def test_a_log_written_to_meanwhile_is_whole(self):
         """The game's program writes its log on while the report is made: one shorter than LOG_BYTES is
         there from its first line (the program's version), and not called its end."""

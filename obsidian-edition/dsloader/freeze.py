@@ -326,10 +326,11 @@ def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Itera
         wanted = [namedsaves.visible_save(game_dir, name, wotr, overlay) for name in GAME_FILES]
         for path in [p for p in wanted if p] + newest:
             got = _read(path)
-            if got is None:
+            name = os.path.basename(path).upper()
+            if got is None:  # (there, as it was just found, and held by another program, say)
+                lines.append(f"  (saves/{name} is there but could not be read, so it is not in this zip.)")
                 continue
             data = got[0]
-            name = os.path.basename(path).upper()
             files.append((f"saves/{name}", data))
             typed = namedsaves.save_name(data, wotr) if SAVE_FILE.match(name) else None
             lines.append(f"  saves/{name}, written {_stamp(when(path))}" + (f": \"{typed}\"" if typed else ""))
