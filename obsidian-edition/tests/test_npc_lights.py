@@ -255,6 +255,26 @@ class PlacementTests(unittest.TestCase):
         gd._light_region = None
         self.assertEqual(npclights.live_rules(gd, False, 0x1d, table), {(npclights.BAND, 4): 2})
 
+    def test_the_opening_shows_defiler_carries_a_torch(self):
+        """Daaki's 2026-12-13: the Defiler the Rampager kills in the arena's opening show (object 296, the party
+        watching on no side) carries a torch, dropped on his body. Not the champions' Defiler or Kalzith (296 too,
+        with the party on its side), and nowhere else."""
+        from dsloader import rings
+        self.homes.return_value = {}
+        table = self.band_table(False, 296, 1)
+        for area, side, want in ((0x2A, rings.SIDE_NEUTRAL, {(npclights.BAND, 4): 1}),
+                                 (0x2A, 1, {}), (0x2B, rings.SIDE_NEUTRAL, {})):
+            with self.subTest(area=area, side=side):
+                gd = Mock()
+                leader = bytearray(game.CREATURE_SIZE)
+                leader[game.CREATURE_SIDE] = side
+                gd.creature.return_value = bytes(leader)
+                gd.combatants.return_value = {4: 6}
+                rules = npclights.live_rules(gd, False, area, table)
+                self.assertEqual(rules, want)
+                if want:
+                    self.assertEqual(npclights.source(table, 4 * targeting.MAP_THING_SIZE, rules, False), 1)
+
     def test_band_objects_are_people(self):
         """Every band's object is a person of the game's, by the name its record gives (with the games' files)."""
         import os
