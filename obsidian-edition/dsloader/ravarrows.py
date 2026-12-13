@@ -285,7 +285,14 @@ def from_files(sequel_objects: gff.Chunks, sl_dir: str, sequel_dir: str) -> gff.
 
 def resource_chunks(resource: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int], bytes]:
     """The arrows buttons' icons (ICON ICON_FIRST + the row) for the copy of the sequel's RESOURCE.GFF: Shattered
-    Lands' (icons.ARROW_BUTTONS, from SL_DIR's RESOURCE.GFF) in the sequel's palette, else its touch spells' own."""
+    Lands' (icons.ARROW_BUTTONS, from SL_DIR's RESOURCE.GFF) in the sequel's palette, else its touch spells' own;
+    none unless every button has one (as objects_ready: ravager.prepare then leaves the arrows' objects out, so no
+    button of no icon is shown)."""
+    out = _button_icons(resource, sl_dir)
+    return out if len(out) == len(ARROWS) else {}
+
+
+def _button_icons(resource: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int], bytes]:
     from . import art, icons, ravspells
     out = {("ICON", ICON_FIRST + a.row): resource[("ICON", SEQUEL_SPELL_ICON + a.spell)] for a in ARROWS
            if ("ICON", SEQUEL_SPELL_ICON + a.spell) in resource}

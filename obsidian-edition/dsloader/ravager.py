@@ -1980,7 +1980,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         (KIT_PAGES, kitpages.rav_chunks, (KeyError, ValueError, IndexError, StopIteration, struct.error)),
         # (STORE and RECALL: DSCLOG2's RS_CLICK, site 83; no such buttons to copy: the screen as the game has it)
         (ROLL_BUTTONS, rollstore.rav_chunks, (KeyError, ValueError, IndexError, struct.error)),
-        # (a Spellarcher's arrows buttons: DSCLOG2's SPELL ARROWS, site 240)
+        # (a Spellarcher's arrows buttons: DSCLOG2's SPELL ARROWS, site 240; none: prepare leaves the arrows' objects
+        # out of the OBJEX.GFF copy, so the Loader never has the buttons shown)
         (ravarrows.SKIP, lambda c: ravarrows.resource_chunks(c, sl_dir), plain),
         # (the Tarrasque, its cinematic and the drakes redrawn: ravfigures)
         (ravfigures.SKIP, ravfigures.resource_chunks, (ravfigures.FigureError, gff.GffError, struct.error)),
@@ -2952,6 +2953,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
             skip |= {ravportraits.SKIP}
         if PICK_POINTER not in resources:  # (no pick pointer in the copy: the program's pointer over someone the game's face)
             skip |= {"pp_pointer"}
+        if ravarrows.SKIP not in resources:  # (no icons for the arrows' buttons: no arrows' objects, so no buttons shown)
+            skip |= {ravarrows.SKIP}
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)

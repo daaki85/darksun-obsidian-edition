@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, launch, npcitems, ravager, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import dataitems, game, gamepatch, gff, icons, launch, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -722,7 +722,7 @@ class LayoutTests(unittest.TestCase):
 class PrepareTests(unittest.TestCase):
     """What ravager.prepare leaves out of the program and the other copies with a part the RESOURCE.GFF copy
     could not be given (the small portraits' own: test_ravportraits)."""
-    PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER]  # (the parts prepare looks for: all made)
+    PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER, ravarrows.SKIP]  # (the parts prepare looks for: all made)
 
     def skips(self, resource_parts):
         """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer): the SKIP
@@ -757,6 +757,14 @@ class PrepareTests(unittest.TestCase):
         made = self.skips([part for part in self.PARTS if part != ravager.PICK_POINTER])
         self.assertEqual(made["program"], {"pp_pointer"})
         self.assertIn("pp_pointer", {p.name for p in ravager.PATCHES})  # (the name the program's table has)
+
+    def test_no_arrows_icons_no_arrows_objects(self):
+        """A RESOURCE.GFF copy without the arrows buttons' icons (ravarrows.resource_chunks' none: no touch spell's
+        icon to make one from) leaves the spell arrows' objects out of the OBJEX.GFF copy, as ravarrows.SKIP does:
+        the Loader has DSCLOG2 show the buttons only with those objects there (ravarrows.objects_ready), so no
+        button asks for an icon the copy does not hold."""
+        made = self.skips([part for part in self.PARTS if part != ravarrows.SKIP])
+        self.assertEqual(made["objects"], {ravarrows.SKIP})
 
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
