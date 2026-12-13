@@ -296,6 +296,10 @@ RAV_SPELL_HANDLER_RETURNS = (
     (bytes.fromhex("83c404050300e9"), 3),
 )
 RAV_POISON_POWER = 273  # (a Poisoner's hit's poison: DSCLOG2's RAV_POISON_POWER, kits.POISON_POWER's)
+# An ability check's modifiers by difficulty (dicelog.CHECK_MODS: a segment from the load segment, an offset):
+# the sequel's routine, SL's after its d20 (dicelog.CHECK_SITE), reads them in its data segment
+# ("mov al,[si+1943h]"), the same four bytes as SL's table in a segment of its own
+RAV_CHECK_MODS = (ravager.DGROUP, 0x1943)
 
 # Choosing an enemy with Tab, the ring and the chance to hit under the pointer (targeting.py, rings.py,
 # hover.py): the sequel's map things (DS:67BBh, 25h bytes; the feet +0Ah, +0Ch; its finder, 29DBDh, reads
@@ -575,6 +579,8 @@ def apply_layout() -> int:
         setattr(kits, name, value)
     _SAVED.append((dicelog, "SPELL_HANDLER_RETURNS", dicelog.SPELL_HANDLER_RETURNS))  # (the cures' lines)
     dicelog.SPELL_HANDLER_RETURNS = RAV_SPELL_HANDLER_RETURNS
+    _SAVED.append((dicelog, "CHECK_MODS", dicelog.CHECK_MODS))  # (an ability check's modifiers: in its data segment)
+    dicelog.CHECK_MODS = RAV_CHECK_MODS
     for module, names in RAV_TARGETING.items():  # (Tab, the ring, the chance under the pointer)
         for name, value in names.items():
             _SAVED.append((module, name, getattr(module, name)))

@@ -257,6 +257,34 @@ class WindowTests(unittest.TestCase):
                          [2, 2, 0, 0, 1, 0, 2, 0, 1, 2])  # (18 and 19 the sequel's new classes)
 
 
+class AbilityCheckTests(unittest.TestCase):
+    """An ability check's line in the sequel (DiceLog._check): the routine is Shattered Lands' (the same code
+    after its d20, dicelog.CHECK_SITE), but it reads the difficulty's modifier in its data segment
+    ("mov al,[si+1943h]"), where SL has a segment of its own for the table (dicelog.CHECK_MODS)."""
+    LOAD, CREATURES = 0x200, 0x60000
+
+    def tearDown(self):
+        ravlog.restore_layout()
+
+    def test_the_modifier_is_read_from_the_sequels_table(self):
+        g = FakeGuest()
+        log = ravlog.RavDiceLog(g)  # (the sequel's layout from here)
+        ds = self.LOAD + ravager.DGROUP
+        log.rand_addr = self.LOAD * 16 + dicelog.RAND_IP
+        struct.pack_into("<HH", g.mem, ds * 16 + game.CREATURES_PTR, 0, self.CREATURES >> 4)
+        g.mem[self.CREATURES + game.CREATURE_ABILITIES] = 18  # (STR)
+        g.mem[self.CREATURES + game.CREATURE_NAME:self.CREATURES + game.CREATURE_NAME + 7] = b"Gerakis"
+        g.mem[ds * 16 + 0x1943 + 2] = 0xFB  # (the sequel's table, a hard check's: -5)
+        g.mem[(self.LOAD + 0x3971) * 16 + 4 + 2] = 3  # (where SL's table would be: the sequel's code there)
+        log.game = ravlog.RavGameData(log.guest, ds, 0)
+        record = bytearray(dicelog.Entry.SIZE)
+        struct.pack_into("<H", record, 6, 19661)  # (rand() for a d20 of 13)
+        struct.pack_into("<3H", record, 20, 0, 2, 0)  # ([BP+6] the creature, [BP+8] the difficulty, [BP+0Ah] STR)
+        record[104:104 + len(dicelog.CHECK_SITE)] = dicelog.CHECK_SITE
+        self.assertEqual(log.describe(dicelog.Entry.parse(bytes(record))),
+                         ["Gerakis STR check: d20 = 13, needs 13 or less (STR 18 -5) -> success"])
+
+
 class AgingTests(unittest.TestCase):
     """Ages in the sequel (RULE_AGING: RavDiceLog._aging_pass), on a party in fake memory: the age alone
     at the sheet's +41h, the years the clock passes, Haste's aging, the sequel's dead status."""
