@@ -59,6 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev and Docs: Dark Sun Recompiled as loud as DOSBox** (branch `claude/recompiled-sound-levels`, Daaki's ask of 13
+December; goes with Recompiled's pull request 195): the recompiled program now plays the Sound Blaster's volumes by
+the rule of GOG's DOSBox 0.74, so both games' sounds, speech and music are as loud there as in GOG's DOSBox
+(measured sound for sound: `playtest/logs/2026-12-13-recompiled-sound-levels.md`). The mod's part is words and the
+playtest kit; the Loader does what it did (the program already took the levels GOG's DOSBox takes: the sequel's
+full, Shattered Lands' own). `sfxvolume`'s and the launch's notes and the bugs page's "Quiet speech" row say what
+the program does now. The kit records the program's sound (`PT_AUDIO` in `start_recomp.sh` and
+`ravload_recomp.sh`), measures a list of sounds in a recording (`soundlevels.py`), loads the sequel at the Loader's
+full volume (`RAV_FULL_VOLUME`), with the CD's music in DOSBox (`RAV_CD_MUSIC`) or without it on the program
+(`RAV_NO_MUSIC`), stops the program at the sequel's title menu (`RAV_MENU`), makes the Loader's copies of the sequel
+for the program when a checkout has none, and has a DOS test tone for every step of the card's volume
+(`playtest/sound/`).
+
 **Fixed: Codex's review finding on the Options tab's music device** (branch `claude/music-device-save-error`, issue
 #801): a music device that couldn't be saved (settings.json held by a backup or a scan) keeps the line saying so and how
 to retry, as the picture does, where "Music device: from the next start." went over it with the old device still on disk.

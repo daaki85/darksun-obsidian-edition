@@ -29,9 +29,41 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   only be made denser (make.py's soft-limiter drive): hide now -27.5, pick -30.5 dBFS.
 - **Recording DOSBox-X's sound**: `SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE=FILE` works for it too (SDL2), but
   the raw file is 48,000 Hz (DOSBox-X's default `rate`), not 0.74's 44,100 (logs/2026-11-28-ravager-voice-volume.md).
-  **The game menu's SOUND EFFECT VOLUME sets the ceiling** through the card's mixer: at the game's 63 of 127 a
-  full-scale clip comes out at about -16 dB in 0.74 and -24 dB in DOSBox-X; at 127 at full scale. The Loader
-  starts Shattered Lands at 79 in DOSBox-X (as loud as 0.74 at 63) and the sequel at 127 (`sfxvolume`).
+  **The game menu's SOUND EFFECT VOLUME sets the ceiling** through the card's mixer: the driver writes the
+  mixer's voice register (04h) for a sound it starts, both nibbles (127 x volume) >> 10. At the game's 63 of 127
+  that is 77h: a full-scale clip comes out 20.8 dB down in 0.74 (its loudest sample 2,964). A sound the game
+  plays at 80 (the sequel's narration, its sounds 1 to 3) gets 99h: 15.6 dB down in 0.74, 24 dB in DOSBox-X.
+  At 127, FFh, full scale. The Loader starts Shattered Lands at 79 in DOSBox-X (as loud as 0.74 at 63) and the
+  sequel at 127 (`sfxvolume`). **The rule and every step's number**: [sound/README.md](sound/README.md).
+- **One step for a loudness comparison: `soundlevels.py [--sequel] [--pid PID] [--rate HZ] [--gap S] N...`**
+  (2026-12-13, logs/2026-12-13-recompiled-sound-levels.md): it asks for each sound, waits, and prints the
+  loudest sample and the loudest 400 ms RMS of its stretch of `PT_AUDIO`'s recording. The same list on two
+  engines gives a table to lay side by side: DOSBox 0.74 and the recompiled program agree within 0.02 dB RMS on
+  every sound tried (the loudest samples differ by up to 0.3 dB: the two record at different rates).
+- **The recompiled program's sound into a file**: `PT_AUDIO=FILE` before `start_recomp.sh` (`loadsave.sh` with
+  `PT_TARGET=recomp`) or `ravload_recomp.sh`, as for DOSBox, through SDL's disk driver: raw 16-bit stereo at the
+  program's own **49,716 Hz** (`soundlevels.py --rate 49716`; in the sequel `--pid $(cat $WORK/dsun.pid)` too).
+  The program's own `--wav FILE` writes an empty file while a sound device is open. **Its music is in the
+  recording**: Shattered Lands' FM music (silence it with `DS_MT32_PORT=1`, which sends the music to an MT-32
+  that is not there, as GOG's copy does in DOSBox here), the sequel's CD music (`RAV_NO_MUSIC=1` before
+  `ravload_recomp.sh` takes the folder's `MUSIC` link away; DOSBox with the kit's cue has none).
+  `DS_TRACE_OPL=1` puts every mixer write in `dsun.log` with the driver's call (`ADV 8 +0CAD (0000 0050 ...) ->
+  0225:0099`: the set-volume call, volume 80).
+- **The sequel's sounds for a level**: `RAV_FULL_VOLUME=1` before `ravload.sh` or `ravload_recomp.sh` writes the
+  roster's volume full, as the Loader's launch does (the kit's own start does not: a loaded save plays at its
+  own 63). `RAV_CD_MUSIC=1` before `ravstart.sh` mounts the CD with its music tracks (GOG's `game.ins`, its
+  `music\TrackNN.ogg` made `MUSIC/TrackNN.ogg`: apt's DOSBox 0.74-3 plays them), and `RAV_MENU=1` stops either
+  engine at the title menu, where track 2 plays. **Sounds 1 to 3 are loops, played at volume 80**
+  (`SOUND003.VOC` goes on past five seconds): a sound asked for while one plays may stop the loop, may not play,
+  and may come out at the loop's 99h, 5.2 dB up, in either engine. For a level, ask from silence or after a
+  plain sound (40, 50, 100), never after 1 to 3.
+- **Shattered Lands' FM music in DOSBox**: GOG's copy plays an MT-32 by MIDI (unheard here). For the Sound
+  Blaster's FM music, which the recompiled program plays, put the sequel's `SOUND.CFG` in the game folder
+  (`cp $WORK/rav/SOUND.CFG $WORK/inst/SOUND.CFG`: `sbp2fm.adv`, ADV 11; keep GOG's and put it back after) and
+  start with `PT_NO_LOADER=1 sh start.sh`: the opening's music is in the recording.
+- **Two recordings of the same music, lined up**: logs/files/2026-12-13-sound-levels-cdmatch.py (a CD track:
+  sample against sample, r 0.996 between DOSBox and the program) and -fmmatch.py (FM music by its loudness
+  curve: two emulations of the chip don't match sample for sample).
 - **The game's table of sounds**: at load segment + 3A98h, offset 08A2h, 6 bytes each: +1 the kind
   (5 a digital clip), +2 a far pointer to a 12-byte descriptor (+7 its BVOC). 0-130 are digital,
   131-180 another kind (4), past 180 other data: a BVOC numbered past 130 isn't played by its number
