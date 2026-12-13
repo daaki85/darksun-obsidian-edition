@@ -59,6 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the weekly documentation review of 2026-12-13** (branch `claude/docs-review-2026-12-13`, over #691-#774;
+the report is `reports/docs-review-2026-12-13.md`): the Loader's flags and numbers read through the game's own
+pointers in DEVELOPMENT-SCREENS (no longer DS:1352h/1356h, nor null "in the arena"), the memory search's and the
+command line's rules in DEVELOPMENT-INTERNALS, the sequel's numbers 160-164, `speakers.py` in the module map, the
+ceramic pieces in FEATURES, DICE-LOG and RAVAGER (first day only), `--game-dir` in DEVELOPMENT, the sequel's saves'
+folder in LOADER; RESEARCH-CODE's bullets put back in order, the logs' picture table mended, `reports/thief-hoods/`
+indexed; the pictures #733 and #752 made stale put on DEVELOPMENT's retake list.
+
+**Dev: the lines that were missing.** #753 (`claude/attack-object-dicelog`): attacking an object in a fight played on
+DOSBox and Recompiled (the click ends the turn, nothing crashes; the sequel has no melee attack on an object;
+[log](playtest/logs/2026-12-12-attack-an-object.md)). #773 (Codex): `codex-notes/2026-12-13-audit-workflow.md`, the
+audit workflow handed to Claude.
+
 **Fixed: Codex's review finding on overlapping matches in the memory search** (branch `claude/codex-issue-768`, issue
 #768): the Memory tab's search and `find-text` list every address the bytes or the name start at, where a match that
 began inside the last one was left out (`hex:41 42 41` in `ABABA` found 0, not 2). With tests that failed before, and

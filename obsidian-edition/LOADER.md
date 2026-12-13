@@ -220,7 +220,8 @@ Only the game's list says which file is which save. While the Loader's window is
 `.bat` files that start the game without it), the Loader copies each manual save slot, under the
 name you typed for it, into its own **Named saves** folder (`Page 2 slot 05 - Before Scar's
 battle.SAV`). Saving over a slot replaces that slot's copy. The QUICK page's quick saves and
-autosaves are not copied ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)).
+autosaves are not copied ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)). Wake of
+the Ravager's go into a folder of their own ([saves in the sequel](RAVAGER.md#saves-in-the-sequel)).
 
 - **Open the folder**, in the Options tab's **Saves** section, opens it.
 - **Put a save in a slot...** copies a named save, or any other save of either game, into the page and
