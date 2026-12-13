@@ -296,6 +296,19 @@ RAV_SPELL_HANDLER_RETURNS = (
     (bytes.fromhex("83c404050300e9"), 3),
 )
 RAV_POISON_POWER = 273  # (a Poisoner's hit's poison: DSCLOG2's RAV_POISON_POWER, kits.POISON_POWER's)
+# An ability check's modifiers by difficulty (dicelog.CHECK_MODS: a segment from the load segment, an offset):
+# the sequel's routine, SL's after its d20 (dicelog.CHECK_SITE), reads them in its data segment
+# ("mov al,[si+1943h]"), the same four bytes as SL's table in a segment of its own
+RAV_CHECK_MODS = (ravager.DGROUP, 0x1943)
+# Dispel Magic's d100 for each effect (dicelog.DISPEL_ROLL_RETURN, the code after its dice call): the sequel's
+# routine is SL's, the level at [BP+14h] and the effect in [BP-2], with one more instruction under its "jl"
+RAV_DISPEL_ROLL_RETURN = bytes.fromhex("83c4045a3bd07c138a46")
+# ... and Abjure's d20 (dicelog.ABJURE_ROLL_RETURN): SL's routine too (11 less the level at [BP+14h] plus the
+# target's on its sheet, kind 14 sent away), its jump past the sending away another length
+RAV_ABJURE_ROLL_RETURN = bytes.fromhex("83c4045a3bd07e03e941")
+# ... and the game's own Turn Undead's d20 (dicelog.TURN_ROLL_RETURN): SL's routine (the target [BP+6], the priest's
+# level [BP+0Ch], the number needed [BP-6], from the same columns and rows), a far call under its "jl"
+RAV_TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c166668ffffe803")
 
 # Choosing an enemy with Tab, the ring and the chance to hit under the pointer (targeting.py, rings.py,
 # hover.py): the sequel's map things (DS:67BBh, 25h bytes; the feet +0Ah, +0Ch; its finder, 29DBDh, reads
@@ -575,6 +588,14 @@ def apply_layout() -> int:
         setattr(kits, name, value)
     _SAVED.append((dicelog, "SPELL_HANDLER_RETURNS", dicelog.SPELL_HANDLER_RETURNS))  # (the cures' lines)
     dicelog.SPELL_HANDLER_RETURNS = RAV_SPELL_HANDLER_RETURNS
+    _SAVED.append((dicelog, "CHECK_MODS", dicelog.CHECK_MODS))  # (an ability check's modifiers: in its data segment)
+    dicelog.CHECK_MODS = RAV_CHECK_MODS
+    _SAVED.append((dicelog, "DISPEL_ROLL_RETURN", dicelog.DISPEL_ROLL_RETURN))  # (Dispel Magic's chance line)
+    dicelog.DISPEL_ROLL_RETURN = RAV_DISPEL_ROLL_RETURN
+    _SAVED.append((dicelog, "ABJURE_ROLL_RETURN", dicelog.ABJURE_ROLL_RETURN))  # (Abjure's line)
+    dicelog.ABJURE_ROLL_RETURN = RAV_ABJURE_ROLL_RETURN
+    _SAVED.append((dicelog, "TURN_ROLL_RETURN", dicelog.TURN_ROLL_RETURN))  # (the game's own Turn Undead's line)
+    dicelog.TURN_ROLL_RETURN = RAV_TURN_ROLL_RETURN
     for module, names in RAV_TARGETING.items():  # (Tab, the ring, the chance under the pointer)
         for name, value in names.items():
             _SAVED.append((module, name, getattr(module, name)))
@@ -585,13 +606,11 @@ def apply_layout() -> int:
             setattr(module, name, value)
     _SAVED.append((journal, "REGIONS", journal.REGIONS))  # (the Journal tab's headings: the sequel's regions)
     journal.REGIONS = REGIONS
-    _SAVED.append((journal, "GAME", journal.GAME))  # (new entries say they are the sequel's: their areas' names, #742)
-    journal.GAME = "wotr"
     from . import quests, ravquests  # (the Journal tab's quests: the sequel's table and its saves' chunks)
     for name in ("QUESTS", "BY_KEY", "SAVE_FLAGS", "SAVE_NUMBERS"):
         _SAVED.append((quests, name, getattr(quests, name)))
         setattr(quests, name, getattr(ravquests, name))
-    _SAVED.append((quests, "GAME", quests.GAME))  # (the readings kept for later say they are the sequel's)
+    _SAVED.append((quests, "GAME", quests.GAME))  # (the readings kept for later and the Journal's new entries say they are the sequel's: #742)
     quests.GAME = quests.WOTR
     for name, value in (("TSR_LEARN_READ", SH_LEARN_READ), ("TSR_LEARN_SPELL_HI", SH_LEARN_SPELL_HI),
                         ("TSR_EF_WIDE", SH_EF_WIDE)):
@@ -1561,21 +1580,16 @@ DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (it
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
 
-# The sequel's dialogue portraits are its own (its PORTRAIT numbers aren't SL's faces): the Loader keeps them
-# as RAV_PORTRAITS + the number, so the names given and learned (settings.json's "speakers", "speakers_learned")
-# stay apart from Shattered Lands', and none of SL's own (speakers.SL_NAMED) is taken for one of them.
-RAV_PORTRAITS = 10000
-
-
 class SequelText:
     """DSCLOG2's text buffer (textlog.TextBuffer, its TEXT: the header's +126 to +138, DSCLOG's), each
-    portrait's number made RAV_PORTRAITS + the game's (0, the emblem, kept: narration)."""
+    portrait's number made speakers.RAV_PORTRAITS + the game's (0, the emblem, kept: narration), so that
+    DiceLog.speaker names the sequel's faces and never takes one for SL's."""
 
     def __init__(self, inner: textlog.TextBuffer):
         self.inner = inner
 
     def poll(self) -> List[textlog.TextRecord]:
-        return [r._replace(value=RAV_PORTRAITS + r.value) if r.kind == textlog.KIND_PORTRAIT and r.value else r
+        return [r._replace(value=speakers.RAV_PORTRAITS + r.value) if r.kind == textlog.KIND_PORTRAIT and r.value else r
                 for r in self.inner.poll()]
 
     def __getattr__(self, name):
@@ -1646,26 +1660,9 @@ class RavDiceLog(dicelog.DiceLog):
         # again from it at their next pass, as SL's attach makes its own, never kept from the last
         # game (the tint's tables at the old helper's address, the Dresser's old GameData).
         self._rav_night = self._rav_ghosts = self._rav_dresser = None
-        if self.text is not None:  # (the sequel's portraits apart from SL's: RAV_PORTRAITS)
+        if self.text is not None:  # (the sequel's portraits apart from SL's: speakers.RAV_PORTRAITS)
             self.text = SequelText(self.text)
         return result
-
-    def speaker(self, portrait: Optional[int]) -> str:
-        """SL's, for the sequel's portraits (RAV_PORTRAITS + the game's number): the name the player gave,
-        the sequel's own named face (speakers.RAV_NAMED), the name the Loader learned, the sequel's shared
-        face (speakers.RAV_SHARED), never SL's faces' names; else "Portrait N", the game's N."""
-        if portrait is None or portrait < RAV_PORTRAITS:
-            return super().speaker(portrait)
-        return (self.speaker_names.get(portrait) or self.named_speaker(portrait)
-                or self.learned_speakers.get(portrait) or self.shared_speaker(portrait)
-                or f"Portrait {portrait - RAV_PORTRAITS}")
-
-    def named_speaker(self, portrait: int) -> Optional[str]:
-        """The sequel's (speakers.RAV_NAMED, by the game's own number): SL's names never stand for its faces."""
-        return speakers.named(portrait - RAV_PORTRAITS, sequel=True) if portrait >= RAV_PORTRAITS else None
-
-    def shared_speaker(self, portrait: int) -> Optional[str]:
-        return speakers.shared(portrait - RAV_PORTRAITS, sequel=True) if portrait >= RAV_PORTRAITS else None
 
     def _journal_sync(self) -> None:
         """The journal's look (SL's DiceLog._journal_sync) at the id in the sequel's global numbers
@@ -3115,7 +3112,7 @@ PASS_LEFT_OUT = {
     "drawn": "Shattered Lands' story only",
     "kalzith_sold_out": "Shattered Lands' story only",
     "hay_sneak": "Shattered Lands' story only (Merzol's hay in the slave pens: haysneak.py)",
-    "scroll": "not ported",
+    "scroll": "DSCLOG2 has the map's drag on from the start (its scroll_on): the Loader writes nothing",
     "creation_tries_moved": "the sequel's creation screen is its own step (creation)",
     "creation_lines": "the sequel's creation screen is its own step (creation)",
 }

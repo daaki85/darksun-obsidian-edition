@@ -1523,7 +1523,7 @@ def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
 
 # The Options tab's switches and their defaults (what a key missing from settings.json means)
 SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear": True, "rings": "chosen",
-                   "hit_chance": True, "hit_hover": True, "squares": True, "move_back": True, "show_usable": True, "quick_save": True, "autosave": True,
+                   "hit_chance": True, "hit_hover": True, "squares": True, "night_tint": True, "move_back": True, "show_usable": True, "quick_save": True, "autosave": True,
                    "cycles": DEFAULT_SPEED, "picture": DEFAULT_PICTURE, midiout.SETTING: midiout.DEFAULT,
                    dosboxx.SETTING: None,  # (none chosen: DOSBox-X when one is found, else GOG's: dosboxx.engine)
                    "combat_log_level": "short", "defiler_scrolls": True, NEW_ITEMS: True,  # (combat_log_level: combatlog.SHORT, the panel's level unless chosen)

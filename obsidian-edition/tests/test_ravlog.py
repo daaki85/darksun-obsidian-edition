@@ -257,6 +257,102 @@ class WindowTests(unittest.TestCase):
                          [2, 2, 0, 0, 1, 0, 2, 0, 1, 2])  # (18 and 19 the sequel's new classes)
 
 
+class AbilityCheckTests(unittest.TestCase):
+    """An ability check's line in the sequel (DiceLog._check): the routine is Shattered Lands' (the same code
+    after its d20, dicelog.CHECK_SITE), but it reads the difficulty's modifier in its data segment
+    ("mov al,[si+1943h]"), where SL has a segment of its own for the table (dicelog.CHECK_MODS)."""
+    LOAD, CREATURES = 0x200, 0x60000
+
+    def tearDown(self):
+        ravlog.restore_layout()
+
+    def test_the_modifier_is_read_from_the_sequels_table(self):
+        g = FakeGuest()
+        log = ravlog.RavDiceLog(g)  # (the sequel's layout from here)
+        ds = self.LOAD + ravager.DGROUP
+        log.rand_addr = self.LOAD * 16 + dicelog.RAND_IP
+        struct.pack_into("<HH", g.mem, ds * 16 + game.CREATURES_PTR, 0, self.CREATURES >> 4)
+        g.mem[self.CREATURES + game.CREATURE_ABILITIES] = 18  # (STR)
+        g.mem[self.CREATURES + game.CREATURE_NAME:self.CREATURES + game.CREATURE_NAME + 7] = b"Gerakis"
+        g.mem[ds * 16 + 0x1943 + 2] = 0xFB  # (the sequel's table, a hard check's: -5)
+        g.mem[(self.LOAD + 0x3971) * 16 + 4 + 2] = 3  # (where SL's table would be: the sequel's code there)
+        log.game = ravlog.RavGameData(log.guest, ds, 0)
+        record = bytearray(dicelog.Entry.SIZE)
+        struct.pack_into("<H", record, 6, 19661)  # (rand() for a d20 of 13)
+        struct.pack_into("<3H", record, 20, 0, 2, 0)  # ([BP+6] the creature, [BP+8] the difficulty, [BP+0Ah] STR)
+        record[104:104 + len(dicelog.CHECK_SITE)] = dicelog.CHECK_SITE
+        self.assertEqual(log.describe(dicelog.Entry.parse(bytes(record))),
+                         ["Gerakis STR check: d20 = 13, needs 13 or less (STR 18 -5) -> success"])
+
+
+class SpellRollTests(unittest.TestCase):
+    """The rolls of the sequel's spell routines that are Shattered Lands' but for a jump after the dice call
+    (the level cast at in [BP+14h], the target [BP+6]): the code after the call is the sequel's own."""
+    LOAD, CREATURES, SHEETS = 0x200, 0x60000, 0x70000
+
+    def tearDown(self):
+        ravlog.restore_layout()
+
+    def make(self):
+        g = FakeGuest()
+        log = ravlog.RavDiceLog(g)  # (the sequel's layout from here)
+        ds = self.LOAD + ravager.DGROUP
+        struct.pack_into("<HH", g.mem, ds * 16 + game.CREATURES_PTR, 0, self.CREATURES >> 4)
+        struct.pack_into("<HH", g.mem, ds * 16 + game.SHEETS_PTR, 0, self.SHEETS >> 4)
+        g.mem[self.CREATURES + game.CREATURE_NAME:self.CREATURES + game.CREATURE_NAME + 4] = b"Slig"
+
+        class Game(ravlog.RavGameData):
+            def combatant_creature(self, combatant):
+                return combatant
+
+            def combatant_name(self, combatant):
+                return self.creature_name(combatant)
+
+        log.game = Game(log.guest, ds, 0)
+        return g, log
+
+    @staticmethod
+    def roll(face, sides, level, parent_code, effect=0):
+        """The dice routine's 1dSIDES showing FACE, called by a spell's routine cast at LEVEL on combatant 0,
+        EFFECT in its [BP-2], PARENT_CODE after the call."""
+        record = bytearray(dicelog.Entry.SIZE)
+        struct.pack_into("<H", record, 6, (face - 1) * 0x8000 // sides + 1)
+        struct.pack_into("<2H", record, 20, 1, sides)  # (the dice routine's own arguments)
+        struct.pack_into("<H", record, 48 + 0x14 - 2, level)
+        record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
+        record[128:128 + len(parent_code)] = parent_code
+        struct.pack_into("<H", record, 144 + 0x28 - 2, effect)
+        return dicelog.Entry.parse(bytes(record))
+
+    def test_dispel_magic(self):
+        """Dispel Magic at level 7 on Slig's Blessed (no such effect listed: nothing to weigh), as SL's line."""
+        _, log = self.make()
+        e = self.roll(60, 100, 7, bytes.fromhex("83c4045a3bd07c138a46"), effect=7)
+        self.assertEqual(log.describe(e), ["    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less "
+                                           "(50 + 5 x 7) -> dispelled"])
+
+    def test_abjure(self):
+        """Abjure at level 5 on a summoned creature (kind 14) of level 6, both on its sheet at the sequel's
+        offsets: a d20 of 11 - 5 + 6 or more sends it away, as SL's line."""
+        g, log = self.make()
+        g.mem[self.SHEETS + game.SHEET_LEVELS], g.mem[self.SHEETS + game.SHEET_RACE] = 6, dicelog.ABJURE_KIND
+        e = self.roll(14, 20, 5, bytes.fromhex("83c4045a3bd07e03e941"))
+        self.assertEqual(log.describe(e), ["    Abjure on Slig: d20 = 14, needs 12 or more (11 - caster level 5 "
+                                           "+ its level 6) -> sent away"])
+
+    def test_turn_undead(self):
+        """The game's own Turn Undead by a 2nd level priest (Tamar, combatant 1) on an undead of 3 HD: the d20
+        against the routine's number in its [BP-6] (10 + 3 x (3 - 2)), as SL's line."""
+        g, log = self.make()
+        other = self.CREATURES + game.CREATURE_SIZE
+        g.mem[other + game.CREATURE_NAME:other + game.CREATURE_NAME + 5] = b"Tamar"
+        g.mem[self.SHEETS + game.SHEET_LEVELS], g.mem[self.SHEETS + game.SHEET_RACE] = 3, game.UNDEAD
+        e = self.roll(15, 20, 0, bytes.fromhex("83c4043b46fa7c166668ffffe803"))
+        e.parent = struct.pack("<6h", 0, 0, 0, 1, 0, 2) + bytes(20)  # ([BP+6] the target, [BP+8] the caster, [BP+0Ch] the level)
+        e.parent_locals = bytes(0x28 - 6) + struct.pack("<h", 13) + bytes(4)
+        self.assertEqual(log.describe(e), ["Tamar turns Slig: d20 = 15, needs 13+ (priest level 2 vs 3 HD) -> destroyed"])
+
+
 class AgingTests(unittest.TestCase):
     """Ages in the sequel (RULE_AGING: RavDiceLog._aging_pass), on a party in fake memory: the age alone
     at the sheet's +41h, the years the clock passes, Haste's aging, the sequel's dead status."""

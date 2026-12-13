@@ -264,27 +264,56 @@ SAVES_KEPT = 5  # the newest save files in the zip (of every page: the quick sav
 GAME_FILES = ("DARKRUN.GFF", "DARKSAVE.GFF", "CHARSAVE.GFF")  # the running save, its start, the roster
 SAVE_FILE = re.compile(r"^SAV[A-Z]\d\d\.SAV$", re.IGNORECASE)  # (SAVE01.SAV, SAVB01, ... SAVQ10)
 LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the end is the freeze)
-_HOME = re.compile(r"(?i)\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n\"']+"
-                   r"|(/(?:home|Users)/)[^/\r\n\"']+")
+# The player's name in a path runs to the next folder, a double quote (no Windows name has one, and it
+# closes a string of settings.json) or the line's end. An apostrophe is one of its letters, whatever
+# follows it (O'Brien, D' Angelo: left as <you>'Brien and <you>' Angelo), but for a path that itself
+# opens with an apostrophe ('C:\Users\Pat' is not a folder): there the next one closes the path, unless it
+# has a letter on each side (_INNER) or the path goes on after it (_GOES_ON: 'C:/Users/D' Angelo/Games/x',
+# a folder straight after the name's rest, and the apostrophe that closes the path later in the line;
+# a drive's colon, a blank before the slash or another apostrophe first, and the path ended at the name).
+# What no rule can tell apart is left as the path's end: 'C:/Users/D' Angelo' loses "D" alone.
+_INNER = r"(?<=\w)'(?=\w|\\u[0-9a-f]{4})"
+
+
+def _goes_on(sep: str) -> str:
+    rest = r"[^" + sep + r"\r\n\"':]"
+    return r"'(?=(?:" + rest + r"*" + rest[:-1] + r"\s])?[" + sep + r"][^\r\n\"']*')"
+
+
+def _home(letter: str, posix: str) -> str:
+    """A home folder's path with the name after it: settings.json's way (doubled backslashes, a letter
+    outside ASCII \\uXXXX), plain text's, and /home or /Users (where a backslash is a letter: POSIX)."""
+    return (r"\b([a-z]:(?:\\\\|/)+(?:users|documents and settings)(?:\\\\|/)+)(?:\\u[0-9a-f]{4}|" + letter + r")+"
+            r"|\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)" + letter + r"+"
+            r"|(/(?:home|Users)/)" + posix + r"+")
+
+
+_HOME = re.compile(r"(?i)(?<=')(?:" + _home(r"(?:[^\\/\r\n\"']|" + _INNER + r"|" + _goes_on(r"\\/") + r")",
+                                             r"(?:[^/\r\n\"']|" + _INNER + r"|" + _goes_on(r"/") + r")")
+                   + r")|(?<!')(?:" + _home(r"[^\\/\r\n\"]", r"[^/\r\n\"]") + r")")
 
 
 def private(text: str) -> str:
     """TEXT with the player's name taken out of the paths it names (C:\\Users\\NAME\\..., /home/NAME/...:
-    NAME made <you>; a JSON file's doubled backslashes too)."""
-    return _HOME.sub(lambda m: (m.group(1) or m.group(2)) + "<you>", text)
+    NAME made <you>; a JSON file's doubled backslashes too, where a letter outside ASCII is \\uXXXX,
+    _home's first form: after one backslash it is a folder's name)."""
+    return _HOME.sub(lambda m: m.group(m.lastindex) + "<you>", text)
 
 
 def _stamp(when: float) -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(when))
 
 
-def _read(path: str, limit: Optional[int] = None) -> Optional[bytes]:
+def _read(path: str, limit: Optional[int] = None) -> Optional[Tuple[bytes, bytes]]:
+    """PATH's bytes (its last LIMIT) and the byte before them (b"" when they start the file: asked of
+    the read itself, not of the file's size after it, since a log is written on meanwhile); None if it
+    can't be read."""
     try:
         with open(path, "rb") as f:
-            if limit is not None:
-                f.seek(0, os.SEEK_END)
-                f.seek(max(0, f.tell() - limit))
-            return f.read()
+            start = 0 if limit is None else max(0, f.seek(0, os.SEEK_END) - limit)
+            f.seek(max(0, start - 1))
+            data = f.read()
+            return (data[1:], data[:1]) if start else (data, b"")
     except OSError:
         return None
 
@@ -317,10 +346,12 @@ def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Itera
         newest = sorted(found.values(), key=when, reverse=True)[:SAVES_KEPT]
         wanted = [namedsaves.visible_save(game_dir, name, wotr, overlay) for name in GAME_FILES]
         for path in [p for p in wanted if p] + newest:
-            data = _read(path)
-            if data is None:
-                continue
+            got = _read(path)
             name = os.path.basename(path).upper()
+            if got is None:  # (there, as it was just found, and held by another program, say)
+                lines.append(f"  (saves/{name} is there but could not be read, so it is not in this zip.)")
+                continue
+            data = got[0]
             files.append((f"saves/{name}", data))
             typed = namedsaves.save_name(data, wotr) if SAVE_FILE.match(name) else None
             lines.append(f"  saves/{name}, written {_stamp(when(path))}" + (f": \"{typed}\"" if typed else ""))
@@ -330,18 +361,15 @@ def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Itera
     else:
         lines.append("  (The game's folder isn't known, so no saves are in it.)")
     for path in logs:
-        data = _read(path, LOG_BYTES)
-        if data is None:
+        got = _read(path, LOG_BYTES)
+        if got is None:
             continue
+        data, before = got
         name = os.path.basename(path)
-        try:
-            cut = os.path.getsize(path) > len(data)
-        except OSError:
-            cut = False
-        if cut:  # (from its first whole line)
+        if before not in (b"", b"\n"):  # (cut inside a line: from its first whole line)
             data = data[data.find(b"\n") + 1:]
         files.append((f"logs/{name}", private(data.decode("utf-8", errors="replace")).encode("utf-8")))
-        lines.append(f"  logs/{name}" + (" (its end)" if cut else ""))
+        lines.append(f"  logs/{name}" + (" (its end)" if before else ""))
     return files, lines
 
 

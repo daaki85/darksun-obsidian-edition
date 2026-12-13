@@ -2942,6 +2942,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         resources = cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
         if "light_slot" not in resources:
             skip |= gamepatch.LANTERN_PATCHES | {"light_slot"}
+        if ravportraits.SKIP not in resources:  # (no small talk window: the program's and the scripts' faces the game's too)
+            skip |= {ravportraits.SKIP}
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)

@@ -15,10 +15,16 @@ Two tables a game:
     learned from a talk started on its speaker (DiceLog._follow_talk) wins; else this name, a role or "A / B"
     for the two it can be.
 A name the player gives a face (settings.json's "speakers") wins over both. Shattered Lands' tables are keyed
-by its portrait numbers, the sequel's by its own numbers (ravlog keeps a sequel face as RAV_PORTRAITS + the
-game's number, so the two games' names never mix)."""
+by its portrait numbers, the sequel's by its own numbers. The Loader keeps a sequel face as RAV_PORTRAITS + the
+game's number (ravlog.SequelText), and named, shared and number take that number: so the two games' names never
+mix, and one lookup serves both."""
 
 from typing import Dict, Optional
+
+# The sequel's dialogue portraits are its own (its PORTRAIT numbers aren't SL's faces): the Loader keeps them
+# as RAV_PORTRAITS + the number, so the names given and learned (settings.json's "speakers", "speakers_learned")
+# stay apart from Shattered Lands', and none of SL's own (SL_NAMED) is taken for one of them.
+RAV_PORTRAITS = 10000
 
 # Shattered Lands: a face, one person
 SL_NAMED: Dict[int, str] = {
@@ -89,11 +95,17 @@ RAV_SHARED: Dict[int, str] = {
 }
 
 
-def named(portrait: int, sequel: bool = False) -> Optional[str]:
-    """The one person who speaks with this face, or None (a face shared, or not in the tables)."""
-    return (RAV_NAMED if sequel else SL_NAMED).get(portrait)
+def number(portrait: int) -> int:
+    """The game's own number of the Loader's PORTRAIT (the sequel's without RAV_PORTRAITS)."""
+    return portrait - RAV_PORTRAITS if portrait >= RAV_PORTRAITS else portrait
 
 
-def shared(portrait: int, sequel: bool = False) -> Optional[str]:
-    """The role or the two people a shared face stands for, or None."""
-    return (RAV_SHARED if sequel else SL_SHARED).get(portrait)
+def named(portrait: int) -> Optional[str]:
+    """The one person who speaks with the Loader's PORTRAIT (SL's number, or RAV_PORTRAITS + the sequel's),
+    or None (a face shared, or not in its game's tables)."""
+    return (RAV_NAMED if portrait >= RAV_PORTRAITS else SL_NAMED).get(number(portrait))
+
+
+def shared(portrait: int) -> Optional[str]:
+    """The role or the two people a shared face (the Loader's PORTRAIT, as named's) stands for, or None."""
+    return (RAV_SHARED if portrait >= RAV_PORTRAITS else SL_SHARED).get(number(portrait))

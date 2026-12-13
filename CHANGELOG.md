@@ -59,6 +59,31 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A bug hunt, a cleanup and a feature review** (branch `claude/bug-fixes-and-cleanup`; the report, with the feature
+review and what is left open, is `reports/audit-2026-12-13.md`).
+**Fixed: the Loader, Wake of the Ravager's dice log**: an ability check's line read the difficulty's modifier at
+Shattered Lands' table address, where the sequel has code, so "needs N or less" and the result were wrong (the
+sequel's own table now); Dispel Magic's, Abjure's and the game's own Turn Undead's lines never showed (the sequel's
+code after each roll differs from Shattered Lands' by one jump's length).
+**Fixed: the Loader**: Shattered Lands' third summoning pick's line never showed. With "Show unlabelled rolls"
+on, a pick the game sizes by a local of its routine read "rand() = raw" (one site in Shattered Lands, two in the
+sequel; "0-5 = 3" now). A freeze report's `settings.json`
+kept part of a player's name that has a letter outside ASCII ("Jörg Müller" left as `<you>örg Müller`) or an
+apostrophe (`O'Brien` left as `<you>'Brien`, `D' Angelo` as `<you>' Angelo`; in a log's path written in
+apostrophes too, `'C:/Users/D' Angelo/Games/save'`), a log written to while it was read
+lost its first line, a log cut to its end lost a whole line when the cut fell just after a line's end, and a save
+that could not be read was left out without a word (the report's list names it). The second name, the path in
+apostrophes and the cut are from Codex's reviews of the pull request. The crash, freeze and item reports' list of switches left out Day
+and night. A read of DOSBox-X's memory file below address 0 gave bytes from the file's end (Windows). The sequel's
+small talk faces were patched in though the `RESOURCE.GFF` copy could not take their window (a file not the GOG
+release's).
+**Dev**: sixteen tests pin the helpers' night sight, UNSEEN and Guard handlers in both games, with DSCLOG2's twin of
+`test_vectors_distinct` (no helper change). The speaker lookup is one for both games (`speakers.py` holds
+`RAV_PORTRAITS`), the Journal reads `quests.GAME`, and a map thing's offsets are one named layout a game.
+`test_codex_issues_736_742.py` is `test_memory_tab_slots.py`, and five overlapping test files are three.
+`test_a_reconnected_game_seen_gone` no longer fails on a busy machine (it read nothing from its stand-in game).
+**Docs**: LOADER.md's table of settings kept outside the Options tab lists the squares' shown-or-hidden state.
+
 **Fixed: Codex's review findings on the command line's saved search and `play`** (branch `claude/codex-cli-fixes`,
 issues #787-#789): a saved search is written whole beside its file and then put in its place, so a write that fails
 part way (a full disk) keeps the last search to try again, where it left half a file that `next` couldn't read (#787);

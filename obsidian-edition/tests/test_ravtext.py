@@ -13,7 +13,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, journal, ravager, ravlog, textlog  # noqa: E402
+from dsloader import game, journal, ravager, ravlog, speakers, textlog  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -136,19 +136,19 @@ class LoaderSideTests(unittest.TestCase):
         recs = [textlog.TextRecord(textlog.KIND_PORTRAIT, 0, 12, ""), textlog.TextRecord(textlog.KIND_PORTRAIT, 0, 0, ""),
                 textlog.TextRecord(textlog.KIND_TEXT, 0, 0, "Hello")]
         got = ravlog.SequelText(_Inner(recs)).poll()
-        self.assertEqual([r.value for r in got], [ravlog.RAV_PORTRAITS + 12, 0, 0])
+        self.assertEqual([r.value for r in got], [speakers.RAV_PORTRAITS + 12, 0, 0])
         log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)
         log.speaker_names, log.learned_speakers = {}, {}
         # (SL's face 9, a Tari, is no face of the sequel's: its number stays a number there)
-        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 9), "Portrait 9")
+        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 9), "Portrait 9")
         self.assertEqual(log.speaker(0), "Narration")
-        log.learned_speakers[ravlog.RAV_PORTRAITS + 9] = "Uhubito"
-        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 9), "Uhubito")
+        log.learned_speakers[speakers.RAV_PORTRAITS + 9] = "Uhubito"
+        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 9), "Uhubito")
         # the sequel's own faces by its own numbers: 18 Uhubito's alone (named), 56 a miner's (shared)
-        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 18), "Uhubito")
-        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 56), "Miner")
-        log.learned_speakers[ravlog.RAV_PORTRAITS + 56] = "Ceallach"
-        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 56), "Ceallach")
+        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 18), "Uhubito")
+        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 56), "Miner")
+        log.learned_speakers[speakers.RAV_PORTRAITS + 56] = "Ceallach"
+        self.assertEqual(log.speaker(speakers.RAV_PORTRAITS + 56), "Ceallach")
 
     def test_journal_follows_the_saves(self):
         """The sequel's journal keeps its head in the game's global numbers (DS:15F6h's, the last two of 200,

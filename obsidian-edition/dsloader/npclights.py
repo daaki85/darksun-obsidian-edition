@@ -3,8 +3,23 @@ import struct
 from contextlib import nullcontext
 from functools import lru_cache
 from pathlib import Path
+from typing import NamedTuple
 
 from . import dataitems, game, gff, itemgate, lightart, npcitems, ravitems, ring, rings, targeting, torchfuel
+
+
+class Thing(NamedTuple):
+    """Where one game's map thing (a record of targeting.MAP_THINGS) keeps what the lights read."""
+    feet: int  # (its x and y on the map, two words)
+    rise: int  # (a signed byte)
+    width: int
+    height: int
+    picture: int  # (a word)
+    obj: int  # (its object's number, a signed word)
+
+
+SL_THING = Thing(feet=0x09, rise=0x0D, width=0x12, height=0x13, picture=0x18, obj=0x1A)
+RAV_THING = Thing(feet=0x0A, rise=0x0E, width=0x13, height=0x14, picture=0x19, obj=0x1B)  # (each a byte on)
 
 # (Original ETAB entry, object) -> (light profile, starting column, starting row).
 SL = {
@@ -157,18 +172,19 @@ def live_rules(gd, ravager, area, table):
     if not gd._light_homes and not bands:
         return {}
     owners = gd.combatants()
+    layout = RAV_THING if ravager else SL_THING
     groups = {}
     band_things = {}
     for thing, owner in owners.items():
         at = thing * targeting.MAP_THING_SIZE
         if owner < game.PARTY_SIZE or at + targeting.MAP_THING_SIZE > len(table):
             continue
-        obj, = struct.unpack_from('<h', table, at + (27 if ravager else 26))
+        obj, = struct.unpack_from('<h', table, at + layout.obj)
         if obj in bands:
             band_things.setdefault(obj, {})[owner] = thing
         if obj in gd._light_homes:
             entity, = struct.unpack_from('<H', table, at + 1)
-            x, y = struct.unpack_from('<HH', table, at + (10 if ravager else 9))
+            x, y = struct.unpack_from('<HH', table, at + layout.feet)
             groups.setdefault(obj, {})[owner] = (entity, x >> 4, y >> 4)
     rules = {}
     for obj, actors in groups.items():
@@ -237,7 +253,7 @@ def source(record, at, rules, ravager, thing=None):
     kind = rules.get((BAND, at // targeting.MAP_THING_SIZE if thing is None else thing))
     if kind:
         return kind
-    obj, = struct.unpack_from("<h", record, at + (0x1b if ravager else 0x1a))
+    obj, = struct.unpack_from("<h", record, at + (RAV_THING if ravager else SL_THING).obj)
     entity, = struct.unpack_from("<H", record, at + 1)
     return rules.get((entity, obj))
 

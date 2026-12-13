@@ -199,6 +199,55 @@ class PatchTests(unittest.TestCase):
         self.assertEqual(shop.replacement, bytes.fromhex("bffc00c746fe0b00"))
 
 
+class PrepareTests(unittest.TestCase):
+    def prepared(self, resource_parts, game=None):
+        """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer): the
+        SKIP its program and its scripts are then made with, and the program's bytes when GAME's is patched."""
+        skips = {}
+
+        def writer(name, answer=()):
+            def write(game_dir, dest, skip=frozenset(), *rest):
+                skips[name] = frozenset(skip)
+                with open(dest, "wb") as f:
+                    f.write(name.encode())
+                return list(answer)
+            return write
+        program = (patch.object(ravager, "write_patched", wraps=ravager.write_patched) if game
+                   else patch.object(ravager, "write_patched", writer("program")))
+        with tempfile.TemporaryDirectory() as empty, tempfile.TemporaryDirectory() as dos, \
+                patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
+                patch.object(ravager, "write_resources", writer("resources", resource_parts)), \
+                program as patched, \
+                patch.object(ravager, "write_scripts", writer("scripts")), \
+                patch.object(ravager, "write_objects", writer("objects")):
+            self.assertIsNone(ravager.prepare(game or empty, dos, {}))
+            if game:
+                skips["program"] = frozenset(patched.call_args[0][2])
+                with open(os.path.join(dos, ravager.PATCHED_EXE), "rb") as f:
+                    skips["exe"] = f.read()
+        return skips
+
+    def test_no_small_window_no_small_faces(self):
+        """A RESOURCE.GFF whose talk window can't be made Shattered Lands' (resource_chunks' none: not the GOG
+        release's) leaves all of it out, as SKIP does: the program's patches and the scripts' faces too, not
+        small faces drawn at (8, 6) in the sequel's own 72-high window."""
+        made = self.prepared(["light_slot"])
+        self.assertIn(rp.SKIP, made["program"])
+        self.assertIn(rp.SKIP, made["scripts"])
+        made = self.prepared(["light_slot", rp.SKIP])  # (the window made: nothing of it left out)
+        self.assertNotIn(rp.SKIP, made["program"])
+        self.assertNotIn(rp.SKIP, made["scripts"])
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR not set (the sequel's own files)")
+    def test_no_small_window_the_games_own_program_sites(self):
+        exe = self.prepared(["light_slot"], WOTR)["exe"]
+        for p in rp.PATCHES:
+            self.assertEqual(exe[p.offset:p.offset + len(p.original)], p.original, p.name)
+        exe = self.prepared(["light_slot", rp.SKIP], WOTR)["exe"]
+        for p in rp.PATCHES:
+            self.assertEqual(exe[p.offset:p.offset + len(p.original)], p.replacement, p.name)
+
+
 @unittest.skipUnless(WOTR, "DSUN_WOTR not set (the sequel's own files)")
 class GameFileTests(unittest.TestCase):
     def test_painted_pixels_use_only_the_matching_stock_faces_fixed_entries(self):

@@ -921,6 +921,14 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Abjure on Mountain Stalker: d20 = 4, needs 6 or more (11 - caster "
                                            "level 5 + its level 0) -> fails"])
 
+    def test_summoning_pick(self):
+        """A summoning spell's 1d3 picks which of its three creatures comes: the game has three such picks,
+        two with long jumps under the tests of the roll (a 1 jumps 0Dh on) and one with short ones (0Ch)."""
+        log = make_game()
+        for after in ("83c4043d0100740d3d02", "83c4043d0100740c3d02"):
+            e = entry(raw_for(2, 3), dicelog.DICE_SITE, words(0, 0, 1, 3), parent_code=bytes.fromhex(after))
+            self.assertEqual(log.describe(e), ["    Summoning: 1d3 = 2 picks which of its 3 creatures comes"], after)
+
     def turn(self, log, roll, level, need, overlay=False):
         """Turn Undead's d20 (7AE4Dh) from Jellybelly (combatant 2) on the stalker (0x29), the
         routine's frame (target, caster, &flags, level) and [BP-6] the number needed."""
@@ -2082,6 +2090,29 @@ class OtherTests(unittest.TestCase):
         self.assertEqual(log.describe(entry(raw_for(7, 10), d10), show_all=True), ["d10 = 7  (at 5000:0010)"])
         self.assertEqual(log.describe(entry(100 * 0x8000 // 200 + 1, range200), show_all=True),
                          ["0-199 = 100  (at 5000:0010)"])
+
+    def test_generic_pick_sized_by_a_local_when_showing_everything(self):
+        """A pick among N where N is a local of the caller (movsx edx, word [bp-2]; the displacement
+        is a signed byte): Shattered Lands has one such site (file 57FC6h), the sequel two (5C507h
+        with [bp-2], 5F489h with [bp-4]). The line read "rand() = raw"; an argument ([bp+6]) reads
+        as before ([bp+8] is the general dice routine's own site, DICE_SITE)."""
+        log = make_game()
+
+        def pick(displacement):
+            return (bytes.fromhex("660fbfc0660fbf56") + bytes([displacement])
+                    + bytes.fromhex("660fafc266bb00800000669966f7fb"))
+        raw = raw_for(4, 6)  # (the fourth of six: index 3)
+        self.assertEqual(log.describe(entry(raw, pick(0xFE), locals_=locals_at(0x10, m2=6)), show_all=True),
+                         ["0-5 = 3  (at 5000:0010)"])
+        self.assertEqual(log.describe(entry(raw, pick(0xFC), locals_=locals_at(0x10, m2=99, m4=6)), show_all=True),
+                         ["0-5 = 3  (at 5000:0010)"])
+        self.assertEqual(log.describe(entry(raw, pick(0x06), words(0, 0, 6), locals_=locals_at(0x10, m2=99)),
+                                      show_all=True), ["0-5 = 3  (at 5000:0010)"])
+        # (a local the entry does not carry, [bp-12h], or an empty list: the raw number, as before)
+        self.assertEqual(log.describe(entry(raw, pick(0xEE), locals_=locals_at(0x10, m2=6)), show_all=True),
+                         [f"rand() = {raw}  (at 5000:0010)"])
+        self.assertEqual(log.describe(entry(raw, pick(0xFE), locals_=locals_at(0x10, m2=0)), show_all=True),
+                         [f"rand() = {raw}  (at 5000:0010)"])
 
     def test_poll_returns_new_entries_in_order_and_counts_missed_ones(self):
         log = make_game()

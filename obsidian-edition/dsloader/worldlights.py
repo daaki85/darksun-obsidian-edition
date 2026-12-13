@@ -20,6 +20,7 @@ EMPTY = bytes(2 * COUNT)
 def profiles(gd, ravager, *, daytime_sky=None):
     """One bulk read of the current area's map records. Inactive entries stay dark."""
     rules = {} if daytime_sky is not None else (RAV if ravager else SL)
+    layout = npclights.RAV_THING if ravager else npclights.SL_THING
     size = targeting.MAP_THING_SIZE
     data = gd.guest.read(gd.ds * 16 + targeting.MAP_THINGS, COUNT * size)
     npc_rules = npclights.live_rules(gd, ravager, gd.region(), data)
@@ -30,11 +31,11 @@ def profiles(gd, ravager, *, daytime_sky=None):
         # The native pass checks membership each frame. Reject an unloaded sprite here.
         if struct.unpack_from("<H", data, at + hover.MAP_PICTURE)[0] == 0xffff:
             continue
-        picture, = struct.unpack_from("<H", data, at + (0x19 if ravager else 0x18))
+        picture, = struct.unpack_from("<H", data, at + layout.picture)
         kind = npclights.source(data, at, npc_rules, ravager) if npc_rules else None
         if kind:
             if daytime_sky is not None:
-                x, y = struct.unpack_from("<HH", data, at + (10 if ravager else 9))
+                x, y = struct.unpack_from("<HH", data, at + layout.feet)
                 if daytime_sky((x >> 4, y >> 4)):
                     continue
             index = gd.combatant_creature(thing)
@@ -44,7 +45,7 @@ def profiles(gd, ravager, *, daytime_sky=None):
             if (len(rec) <= game.CREATURE_STATUS or struct.unpack_from("<h", rec)[0] <= 0
                     or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, 8)):
                 continue
-            height = data[at + (0x14 if ravager else 0x13)]
+            height = data[at + layout.height]
             lights[2*thing:2*thing+2] = bytes((kind, height // 3 if kind == 1 else height * 2 // 3))
             continue
         if picture not in rules:
@@ -73,8 +74,9 @@ def centre(data: bytes, thing: int, kind_height: Tuple[int, int], ravager: bool)
     the profile's depth below its top."""
     at = thing * targeting.MAP_THING_SIZE
     left, top = struct.unpack_from("<hh", data, at + 3)
-    width = data[at + (0x13 if ravager else 0x12)]
-    rise = struct.unpack_from("<b", data, at + (0x0E if ravager else 0x0D))[0]
+    layout = npclights.RAV_THING if ravager else npclights.SL_THING
+    width = data[at + layout.width]
+    rise = struct.unpack_from("<b", data, at + layout.rise)[0]
     return left + width // 2, top + kind_height[1] - rise
 
 

@@ -179,8 +179,9 @@ ABJURE_KIND = 14
 # undead target (1000 damage, 79A01h) on that number or more; the code after the dice call
 TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c156668ffffe803")
 TURN_UNDEAD_SPELL = 0xBE
-# A summoning spell picking which of its three creatures comes
-SUMMON_ROLL_RETURN = bytes.fromhex("83c4043d0100740d3d02")
+# A summoning spell picking which of its three creatures comes: the game's three picks, two with long jumps
+# under the tests of the roll and one with short ones
+SUMMON_ROLL_RETURN = (bytes.fromhex("83c4043d0100740d3d02"), bytes.fromhex("83c4043d0100740c3d02"))
 # What a return address shows when the overlay manager has redirected it (INT 3Fh)
 OVERLAY_TRAP = b"\xcd\x3f"
 # DSCLOG only records calls whose calling code starts like one of these, so
@@ -545,7 +546,8 @@ def generic_roll(code: bytes, entry: Entry) -> Optional[Tuple[str, int]]:
     elif rest[:3] == b"\x66\xc1\xe0":  # shl eax, n
         sides, rest = 1 << rest[3], rest[4:]
     elif rest[:4] == b"\x66\x0f\xbf\x56" and rest[5:9] == b"\x66\x0f\xaf\xc2":  # N = word [bp+x]
-        sides, rest = entry.arg(rest[4]), rest[9:]
+        at = rest[4] - 0x100 if rest[4] >= 0x80 else rest[4]  # (a signed byte: below BP, a local of the caller)
+        sides, rest = (entry.local(at) if at < 0 else entry.arg(at)), rest[9:]
     else:
         return None
     if sides is None or sides <= 0 or not rest.startswith(b"\x66\xbb\x00\x80\x00\x00\x66\x99\x66\xf7\xfb"):
@@ -2844,21 +2846,16 @@ class DiceLog:
             self._spell_until = now + SPELL_WINDOW
 
     def speaker(self, portrait: Optional[int]) -> str:
-        """Who a dialogue portrait belongs to, as far as is known."""
+        """Who a dialogue portrait belongs to, as far as is known, in either game (the sequel's portraits
+        speakers.RAV_PORTRAITS + its number): the name the player gave, the face's one person (speakers.named),
+        the name the Loader learned, a shared face's role (speakers.shared); else "Portrait N", the game's N."""
         if portrait is None:
             return "(no portrait)"
         if portrait == 0:
             return "Narration"  # the window shows an emblem, not a face
-        return (self.speaker_names.get(portrait) or self.named_speaker(portrait)
-                or self.learned_speakers.get(portrait) or self.shared_speaker(portrait) or f"Portrait {portrait}")
-
-    def named_speaker(self, portrait: int) -> Optional[str]:
-        """The one person the game shows with this face (speakers.SL_NAMED), or None."""
-        return speakers.named(portrait)
-
-    def shared_speaker(self, portrait: int) -> Optional[str]:
-        """Who a face the game gives to several people stands for (speakers.SL_SHARED), or None."""
-        return speakers.shared(portrait)
+        return (self.speaker_names.get(portrait) or speakers.named(portrait)
+                or self.learned_speakers.get(portrait) or speakers.shared(portrait)
+                or f"Portrait {speakers.number(portrait)}")
 
     def _follow_talk(self, rec) -> None:
         """Learn portraits' names: a conversation (the window opening to CLOSE) that shows a single
@@ -2885,7 +2882,7 @@ class DiceLog:
             talk, self._talk = self._talk, None
             if len(talk["portraits"]) == 1 and talk["with"] and (talk["replies"] or talk["near"]):
                 portrait = next(iter(talk["portraits"]))
-                if self.named_speaker(portrait):
+                if speakers.named(portrait):
                     pass  # known already (the Announcer calls out mid-fight, "started on" a fighter)
                 elif self.learned_speakers.get(portrait) != talk["with"]:
                     self.learned_speakers[portrait] = talk["with"]

@@ -282,6 +282,7 @@ SL_QUESTS = QUESTS  # (Shattered Lands' table, under a name the sequel's layout 
 
 # The game whose table QUESTS is: SL, or WOTR while the Loader has the sequel's layout (ravlog.apply_layout).
 # A reading kept for later says which (save_snapshot), so it is read with its own game's table (table).
+# The Journal's new entries say which too (journal.Journal.add), for their areas' names (journal.region_name).
 SL, WOTR = "sl", "wotr"
 GAME = SL
 

@@ -445,6 +445,8 @@ class FileMemory:
 
     def read(self, addr: int, size: int) -> bytes:
         self._check_alive()
+        if addr < 0:  # (a mapping's slice would count it back from the file's end, and give those bytes)
+            raise ProcessError(f"Read at {addr:#x} is before the memory file's start")
         try:
             if self._map is not None:
                 data = self._map[addr:addr + size]
