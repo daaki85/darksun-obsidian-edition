@@ -7,6 +7,7 @@ a few addresses are left.
 
 import json
 import os
+import tempfile
 from typing import Dict, Optional
 
 from . import values
@@ -54,9 +55,11 @@ class SearchSession:
         disk) leaves the last search as it was, to try again (#787)."""
         data = json.dumps({"type": self.vtype,
                            "candidates": {f"{a:#x}": v for a, v in self.candidates.items()}})
-        part = f"{path}.part"
+        # (a file of this save's own beside it: two saves at once each put a whole one in place, #793)
+        fd, part = tempfile.mkstemp(prefix=os.path.basename(path) + ".", suffix=".part",
+                                    dir=os.path.dirname(os.path.abspath(path)))
         try:
-            with open(part, "w") as f:
+            with open(fd, "w") as f:
                 f.write(data)
             os.replace(part, path)
         except BaseException:
