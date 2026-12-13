@@ -289,11 +289,13 @@ RAV_KIT_SPELLS = (
 # The sequel's cures' dice calls, by the code after them (dicelog.SPELL_HANDLER_RETURNS: the handler's own
 # bonus), in the patched game: Cure Light Wounds' 1d8 and Blood Flow's 2d6 healing (66542h, then DSCLOG2's
 # KIT_CURE, site 206, where the game had "push ax / jmp 65811h"), Cure Serious Wounds' 2d8 + 1 (6649Eh), Cure
-# Critical Wounds' 3d8 + 3 (664BCh)
+# Critical Wounds' 3d8 + 3 (664BCh); and the three whose code is Shattered Lands' own ("push ax / push [bp+8] /
+# push di"): Aid's 1d8 (66574h), Vampiric Touch's (level / 2)d6 (665A3h) and Life Drain's 1d6 (665DFh)
 RAV_SPELL_HANDLER_RETURNS = (
     (bytes.fromhex("83c404cdf5ce90"), 0),
     (bytes.fromhex("83c40440e9a000"), 1),
     (bytes.fromhex("83c404050300e9"), 3),
+    (bytes.fromhex("83c40450ff7608"), 0),
 )
 RAV_POISON_POWER = 273  # (a Poisoner's hit's poison: DSCLOG2's RAV_POISON_POWER, kits.POISON_POWER's)
 # An ability check's modifiers by difficulty (dicelog.CHECK_MODS: a segment from the load segment, an offset):

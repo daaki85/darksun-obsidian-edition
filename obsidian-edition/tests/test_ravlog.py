@@ -388,6 +388,39 @@ class SpellRollTests(unittest.TestCase):
             self.assertEqual(sum(bytes.fromhex(after).startswith(code) for after, _, _ in self.SUMMON_PICKS), 1)
         self.assertEqual([programs[0].count(code) for code in sl_picks], [0] * len(sl_picks))
 
+    def test_aid_vampiric_touch_and_life_drain(self):
+        """The sequel's spell handler rolls Aid's 1d8 (66574h), Vampiric Touch's (level / 2)d6 (665A3h) and Life
+        Drain's 1d6 (665DFh) with Shattered Lands' code after the dice call ("push ax / push [bp+8] / push
+        di", the spell its [BP+0Eh]): the spell's line, as SL's, not dice with no name left to wait."""
+        _, log = self.make()
+        names = [""] * 244
+        names[38], names[127], names[243] = "Vampiric Touch", "Aid", "Life Drain"  # (the sequel's numbers)
+        with mock.patch.object(ravlog.RavGameData, "spell_names", names):
+            for spell, sides, faces, after, line in (
+                    (127, 8, (5,), "83c40450ff7608579a4800280683c408", "Aid: 1d8 = [5] = 5"),
+                    (38, 6, (2, 4, 6), "83c40450ff7608579a4d00280683c408", "Vampiric Touch: 3d6 = [2 + 4 + 6] = 12"),
+                    (243, 6, (4,), "83c40450ff7608579a4d00280683c408", "Life Drain: 1d6 = [4] = 4")):
+                out = []
+                for face in faces:
+                    e = self.roll(face, sides, 6, bytes.fromhex(after), count=len(faces))
+                    e.parent = struct.pack("<7h", 0, 0, 0, 1, 0, 0, spell) + e.parent[14:]  # ([BP+8] the caster, [BP+0Eh])
+                    out += log.describe(e)
+                self.assertEqual(out, [line])
+                self.assertEqual(log._spell_name, names[spell])  # (and the hit points it changes put down to it)
+        self.assertEqual(log.flush(60.0, force=True), [])
+
+    def test_the_handlers_shared_dice_code(self):
+        """That code is in both games' lists, with nothing the game adds; with the games' files (DSUN_WOTR,
+        DSUN_SL) three times in each program (the three rolls)."""
+        shared = (bytes.fromhex("83c40450ff7608"), 0)
+        self.assertIn(shared, dicelog.SPELL_HANDLER_RETURNS)  # (Shattered Lands' layout)
+        self.make()  # (the sequel's)
+        self.assertIn(shared, dicelog.SPELL_HANDLER_RETURNS)
+        for env in ("DSUN_WOTR", "DSUN_SL"):
+            if os.environ.get(env):
+                with open(os.path.join(os.environ[env], "DSUN.EXE"), "rb") as f:
+                    self.assertEqual(f.read().count(shared[0]), 3, env)
+
     def image_roll(self, target, caster, spell=20):
         """The sequel's Mirror Images routine's d100 (84BEAh) showing 60 for SPELL cast by combatant CASTER on
         TARGET, the patched game's 16 bytes after its dice call (DSCLOG2's IMAGE_SPELL in the compare's place)."""
