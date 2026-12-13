@@ -71,7 +71,10 @@ def _printable(data: bytes) -> str:
 def _query_bytes(text: str) -> bytes:
     """Search text as bytes: plain text, or "hex:" followed by hex byte values."""
     if text.lower().startswith("hex:"):
-        return bytes.fromhex(text[4:])
+        data = bytes.fromhex(text[4:])
+        if not data:  # (no bytes: no search, or every address would match, #765)
+            raise ValueError("no bytes after hex:")
+        return data
     return text.encode("cp437", errors="replace")
 
 
