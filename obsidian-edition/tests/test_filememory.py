@@ -114,6 +114,14 @@ class FileMemoryTests(unittest.TestCase):
         with self.assertRaises(ProcessError):
             self.memory().read(SIZE - 2, 8)
 
+    def test_a_read_below_zero_is_a_process_error(self):
+        """(an address from a wrong segment: never the bytes that far from the file's end, a mapping's slice)"""
+        with open(self.path, "r+b") as f:
+            f.seek(SIZE - 16)
+            f.write(b"THE-FILE'S-END!!")
+        with self.assertRaises(ProcessError):
+            self.memory().read(-16, 8)
+
     def test_no_file_is_a_process_error_that_says_why(self):
         with self.assertRaises(ProcessError) as raised:
             FileMemory(os.path.join(self.dir.name, "none.mem"), mapped=self.mapped)
