@@ -262,11 +262,8 @@ else:
 
         def is_alive(self) -> bool:
             """Running still: not gone, and not a zombie (ended, not yet reaped by its parent)."""
-            try:
-                with open(f"/proc/{self.pid}/stat") as f:
-                    return f.read().rsplit(")", 1)[1].split()[0] not in ("Z", "X")
-            except (OSError, IndexError):
-                return False
+            state = proc_state(f"/proc/{self.pid}/stat")
+            return state is not None and state not in (b"Z", b"X")
 
         def close(self) -> None:
             self._mem.close()
@@ -279,15 +276,34 @@ def stop_process(pid: int) -> bool:
         os.kill(pid, signal.SIGSTOP)
     except OSError:
         return False
-    for _ in range(STOP_TRIES):
-        if process_stopped(pid):
-            return True
-        time.sleep(STOP_STEP)
+    try:
+        for _ in range(STOP_TRIES):
+            if process_stopped(pid):
+                return True
+            time.sleep(STOP_STEP)
+    except BaseException:  # (never left stopped behind a failed look: #795)
+        _let_go_of(pid)
+        raise
+    _let_go_of(pid)
+    return False
+
+
+def _let_go_of(pid: int) -> None:
     try:
         os.kill(pid, signal.SIGCONT)
     except OSError:
         pass
-    return False
+
+
+def proc_state(path: str) -> Optional[bytes]:
+    """The state letter of a /proc stat record (b"R", b"S", b"T", b"Z" ...), or None when it can't be
+    read. Read as bytes: the name in brackets before it is cut at 15 bytes by Linux, which can split a
+    letter of more than one byte, so the record is not always text (#795)."""
+    try:
+        with open(path, "rb") as f:
+            return f.read().rsplit(b")", 1)[1].split()[0]
+    except (OSError, IndexError):
+        return None
 
 
 def process_stopped(pid: int) -> bool:
@@ -297,9 +313,8 @@ def process_stopped(pid: int) -> bool:
         return True
     try:
         for task in os.listdir(f"/proc/{pid}/task"):
-            with open(f"/proc/{pid}/task/{task}/stat") as f:
-                if f.read().rsplit(")", 1)[1].split()[0] not in ("T", "t"):
-                    return False
+            if proc_state(f"/proc/{pid}/task/{task}/stat") not in (b"T", b"t"):
+                return False
         return True
     except OSError:
         return False
@@ -325,11 +340,8 @@ def process_running(pid: int) -> bool:
         return False
     except OSError:
         return True  # (someone else's: there)
-    try:
-        with open(f"/proc/{pid}/stat") as f:
-            return f.read().rsplit(")", 1)[1].split()[0] != "Z"
-    except (OSError, IndexError):
-        return True  # (no /proc: the signal's answer stands)
+    state = proc_state(f"/proc/{pid}/stat")
+    return state != b"Z"  # (None, no /proc: the signal's answer stands)
 
 
 # DOSBox-X's memory file. DOSBox-X (2025.01.01 and later) can keep the emulated PC's RAM in a file

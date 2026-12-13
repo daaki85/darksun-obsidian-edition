@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review findings on the CLI's saved search and the Linux item pause** (branch
+`claude/codex-search-gate-fixes`, issues #793, #795): each saved search writes a file of its own beside `search.json`,
+so two saves at once both finish, where they shared `search.json.part` and one failed at the swap (#793, after #791);
+on Linux the Loader reads a thread's state from `/proc` as bytes, so a thread name that Linux cut in the middle of a
+letter no longer raises after the game is stopped for an item write, and any failed look lets the game go again,
+where the game could be left stopped (#795). Each with a test that failed before, and Codex's retry-after-a-failed-read
+test from #794.
+
 **The audit's open leads, second round** (branch `claude/open-leads-round-two`; the report, with what is left for
 Daaki, is `reports/audit-2026-12-13-round-two.md`). Every fix has a test that failed first; no helper changed.
 **Fixed: the Loader, Wake of the Ravager**: after the game was started again inside the same DOSBox, the red ring
