@@ -1990,7 +1990,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         (MOD_SOUNDS, sounds.rav_chunks, plain),
         # (DSCLOG2's INV_FIGURE and INV_LOAD read them: sites 251, 252; no SL folder: the sequel's own figures)
         (INVENTORY_ART, lambda c: inventoryart.rav_chunks(c, sl_dir, game_dir), (OSError,) + plain),
-        # (the talk window and empty frame at Shattered Lands' size: ravportraits)
+        # (the talk window and empty frame at Shattered Lands' size: ravportraits; none unless the scripts' faces
+        # can be made that size too, and prepare leaves the program's sites and the faces out with it)
         (ravportraits.SKIP, portraits, (OSError, gff.GffError, struct.error)),
         # (Shattered Lands' interface)
         (ravui.SKIP, lambda c: ravui.chunks(c, sl_dir, game_dir, gff.read_gff(data)), (gff.GffError,)),
