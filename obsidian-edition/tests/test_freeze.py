@@ -285,6 +285,20 @@ class BundleTests(unittest.TestCase):
                               "home": "/home/<you>/dsun"}, name)
             self.assertEqual(freeze.private("No such file: " + repr(f"C:\\Users\\{name}\\x")),
                              'No such file: "C:\\\\Users\\\\<you>\\\\x"', name)
+        # A space, a dot or nothing may follow the apostrophe (D' Angelo; Codex's review of #790): it is
+        # still the name's, in settings.json with either slash, in plain text and in a message's double quotes.
+        for name in ("D' Angelo", "O' Neil Jr.", "Jo'", "'t Hooft"):
+            text = json.dumps({"game_dir": f"C:\\Users\\{name}\\Games", "wotr": f"C:/Users/{name}/Games",
+                               "mac": f"/Users/{name}/dsun", "last": f"C:/Users/{name}"}, indent=2)
+            self.assertEqual(json.loads(freeze.private(text)),
+                             {"game_dir": "C:\\Users\\<you>\\Games", "wotr": "C:/Users/<you>/Games",
+                              "mac": "/Users/<you>/dsun", "last": "C:/Users/<you>"}, name)
+            self.assertEqual(freeze.private(f"started C:\\Users\\{name}\\Games\\dsun.exe"),
+                             "started C:\\Users\\<you>\\Games\\dsun.exe", name)
+            self.assertEqual(freeze.private("No such file: " + repr(f"C:\\Users\\{name}\\x")),
+                             'No such file: "C:\\\\Users\\\\<you>\\\\x"', name)
+        # (a path written in apostrophes keeps a name like O'Brien whole too)
+        self.assertEqual(freeze.private("'C:\\Users\\O'Brien\\x' is locked"), "'C:\\Users\\<you>\\x' is locked")
         # (controls: a path that ends at the name inside quotes loses the name alone)
         self.assertEqual(freeze.private("'C:\\Users\\Pat' is not a folder, see D:\\Games"),
                          "'C:\\Users\\<you>' is not a folder, see D:\\Games")
@@ -329,6 +343,25 @@ class BundleTests(unittest.TestCase):
             self.assertTrue(any(line.startswith("  saves/SAVQ02.SAV, written ") for line in lines))
             files, _ = freeze.bundle_files(root, False, False)  # (no overlay: the folder's own)
             self.assertEqual(dict(files)["saves/DARKRUN.GFF"], b"old")
+
+    def test_a_whole_line_at_the_cut_is_kept(self):
+        """A log's last LOG_BYTES start with a whole line when the cut falls just after a line's end:
+        that line was thrown away as if it were the end of a longer one (Codex's review of #790). A cut
+        inside a line still starts at the next one, and a cut between \\r and \\n loses nothing more."""
+        with tempfile.TemporaryDirectory() as root:
+            log = os.path.join(root, "dsun.log")
+            for text, kept, listed in ((b"old\none\ntwo\n", b"one\ntwo\n", "  logs/dsun.log (its end)"),
+                                       (b"old!one\ntwo\n", b"two\n", "  logs/dsun.log (its end)"),
+                                       (b"old\r\none\ntw\n", b"one\ntw\n", "  logs/dsun.log (its end)"),
+                                       (b"old\r\none\ntwo\n", b"one\ntwo\n", "  logs/dsun.log (its end)"),
+                                       (b"one\ntwo\n", b"one\ntwo\n", "  logs/dsun.log"),
+                                       (b"a line longer than the cut", b" the cut", "  logs/dsun.log (its end)")):
+                with open(log, "wb") as f:
+                    f.write(text)
+                with mock.patch.object(freeze, "LOG_BYTES", 8):
+                    files, lines = freeze.bundle_files(None, False, True, [log])
+                self.assertEqual(dict(files)["logs/dsun.log"], kept, text)
+                self.assertEqual(lines[-1], listed, text)
 
     def test_a_save_that_cannot_be_read_is_named(self):
         """A save that is there but can't be read (another program holds it, as Windows lets one) was

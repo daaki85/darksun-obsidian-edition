@@ -264,20 +264,30 @@ SAVES_KEPT = 5  # the newest save files in the zip (of every page: the quick sav
 GAME_FILES = ("DARKRUN.GFF", "DARKSAVE.GFF", "CHARSAVE.GFF")  # the running save, its start, the roster
 SAVE_FILE = re.compile(r"^SAV[A-Z]\d\d\.SAV$", re.IGNORECASE)  # (SAVE01.SAV, SAVB01, ... SAVQ10)
 LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the end is the freeze)
-# A letter of the player's name (to the next folder, the line's or the text's end). A quote ends a path
-# written in quotes ('C:\Users\Pat' is not a folder), so it is no letter, but for an apostrophe with a
-# letter on each side: that one is the name's own (O'Brien, which was left as <you>'Brien).
+# The player's name in a path runs to the next folder, a double quote (no Windows name has one, and it
+# closes a string of settings.json) or the line's end. An apostrophe is one of its letters, whatever
+# follows it (O'Brien, D' Angelo: left as <you>'Brien and <you>' Angelo), but for a path that itself
+# opens with an apostrophe ('C:\Users\Pat' is not a folder): there the next one closes the path, unless it
+# has a letter on each side.
 _INNER = r"(?<=\w)'(?=\w|\\u[0-9a-f]{4})"
-_LETTER = r"(?:[^\\/\r\n\"']|" + _INNER + r")"
-_HOME = re.compile(r"(?i)\b([a-z]:(?:\\\\|/)+(?:users|documents and settings)(?:\\\\|/)+)(?:\\u[0-9a-f]{4}|" + _LETTER + r")+"
-                   r"|\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)" + _LETTER + r"+"
-                   r"|(/(?:home|Users)/)(?:[^/\r\n\"']|" + _INNER + r")+")
+
+
+def _home(letter: str, posix: str) -> str:
+    """A home folder's path with the name after it: settings.json's way (doubled backslashes, a letter
+    outside ASCII \\uXXXX), plain text's, and /home or /Users (where a backslash is a letter: POSIX)."""
+    return (r"\b([a-z]:(?:\\\\|/)+(?:users|documents and settings)(?:\\\\|/)+)(?:\\u[0-9a-f]{4}|" + letter + r")+"
+            r"|\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)" + letter + r"+"
+            r"|(/(?:home|Users)/)" + posix + r"+")
+
+
+_HOME = re.compile(r"(?i)(?<=')(?:" + _home(r"(?:[^\\/\r\n\"']|" + _INNER + r")", r"(?:[^/\r\n\"']|" + _INNER + r")")
+                   + r")|(?<!')(?:" + _home(r"[^\\/\r\n\"]", r"[^/\r\n\"]") + r")")
 
 
 def private(text: str) -> str:
     """TEXT with the player's name taken out of the paths it names (C:\\Users\\NAME\\..., /home/NAME/...:
     NAME made <you>; a JSON file's doubled backslashes too, where a letter outside ASCII is \\uXXXX,
-    _HOME's first form: after one backslash it is a folder's name)."""
+    _home's first form: after one backslash it is a folder's name)."""
     return _HOME.sub(lambda m: m.group(m.lastindex) + "<you>", text)
 
 
@@ -285,14 +295,16 @@ def _stamp(when: float) -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(when))
 
 
-def _read(path: str, limit: Optional[int] = None) -> Optional[Tuple[bytes, bool]]:
-    """PATH's bytes (its last LIMIT), and whether that left its start out (asked of the read itself, not
-    of the file's size after it: a log is written on meanwhile); None if it can't be read."""
+def _read(path: str, limit: Optional[int] = None) -> Optional[Tuple[bytes, bytes]]:
+    """PATH's bytes (its last LIMIT) and the byte before them (b"" when they start the file: asked of
+    the read itself, not of the file's size after it, since a log is written on meanwhile); None if it
+    can't be read."""
     try:
         with open(path, "rb") as f:
             start = 0 if limit is None else max(0, f.seek(0, os.SEEK_END) - limit)
-            f.seek(start)
-            return f.read(), start > 0
+            f.seek(max(0, start - 1))
+            data = f.read()
+            return (data[1:], data[:1]) if start else (data, b"")
     except OSError:
         return None
 
@@ -343,12 +355,12 @@ def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Itera
         got = _read(path, LOG_BYTES)
         if got is None:
             continue
-        data, cut = got
+        data, before = got
         name = os.path.basename(path)
-        if cut:  # (from its first whole line)
+        if before not in (b"", b"\n"):  # (cut inside a line: from its first whole line)
             data = data[data.find(b"\n") + 1:]
         files.append((f"logs/{name}", private(data.decode("utf-8", errors="replace")).encode("utf-8")))
-        lines.append(f"  logs/{name}" + (" (its end)" if cut else ""))
+        lines.append(f"  logs/{name}" + (" (its end)" if before else ""))
     return files, lines
 
 
