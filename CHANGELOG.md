@@ -74,6 +74,16 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: the Loader's Memory tools, three of Codex's findings** (branch `claude/codex-memory-tools-fixes`, Codex's
+#822, #825 and #827). **Slot 1 assigned again**: the slots placed by the stride from slot 1 kept the sheets linked for
+the last party, so a member showed another's Max HP and a saved layout kept it; their linked records are now found
+again (a slot assigned by hand keeps its own), and the same after a new stride. **Record bytes**: a byte clicked
+right after switching slot or record was decoded against the new base in the old row, and the decode stayed over
+another byte after the refresh; a click now decodes the row shown, a switch clears the pick, and the value under a
+pick follows the bytes. **DOSBox-X closed**: after the first read said so, reads and writes within the next 100 ms
+used the file left behind; the check is now only skipped after DOSBox-X was seen running. With tests that failed
+before (Codex's own for #822, from #826).
+
 **New: DSCLOG, DSCLOG2: the weapon window can open from Dark Sun Recompiled's wide creation board**
 (branch `claude/board-weapons`, Daaki's ask): the header's +174 is now `BOARD_OFF`, the offset of `BOARD_WEAPONS`, a
 far routine Recompiled calls with a new member before DONE: it asks the member's weapon specs on the game's weapon

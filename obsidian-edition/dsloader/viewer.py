@@ -117,6 +117,8 @@ class Viewer:
         self.hits: List[int] = []
         self.hex_start = 0  # guest address of the first byte in the hex view
         self.hex_data = b""
+        self.hex_shown_base: Optional[int] = None  # the record base hex_data was read for (#825)
+        self.hex_picked: Optional[int] = None  # index in hex_data of the byte clicked, decoded below
         self.prev_hex: Dict[int, int] = {}  # guest address -> last byte value
         self.changed_at: Dict[int, float] = {}  # guest address -> time it last changed
         self.ds: Optional[int] = None  # the game's data segment, once found
@@ -1496,6 +1498,8 @@ class Viewer:
             return
         self.layout.clear_slot(slot)
         self.layout.name_record.slots[slot] = base
+        if slot == 0:  # (the slots that follow slot 1 by the stride move with it: their links found again, #822)
+            self.layout.clear_derived_links()
         self.link_records()
         self.hex_slot.current(slot)
         self.prev_hex.clear()
@@ -1522,6 +1526,7 @@ class Viewer:
         except ValueError:
             messagebox.showerror("Stride", f"Not a number: {text}", parent=self.root)
             return
+        self.layout.clear_derived_links()  # (the slots it places are other creatures now, #822)
         self.link_records()
 
     def on_hex_click(self, event) -> str:
@@ -1530,15 +1535,30 @@ class Viewer:
         i = (line - 1) * 16 + column
         if col < HEX_PREFIX or column >= 16 or i >= len(self.hex_data):
             return "break"
-        base = self._hex_base() or 0
-        offset = self.hex_start + i - base
-        parts = [f"{t}={v}" for t in ("u8", "s8", "u16", "s16", "u32")
-                 if (v := values.decode(self.hex_data, i, t)) is not None]
-        self.inspect.set(f"offset {'-' if offset < 0 else '+'}{abs(offset):#x}: " + "  ".join(parts))
+        if self.hex_shown_base is None:
+            return "break"
+        self.hex_picked = i
+        self._decode_picked()
         self.hex.tag_remove("selected", "1.0", "end")
         self.hex.tag_add("selected", f"{line}.{HEX_PREFIX + column * 3}",
                          f"{line}.{HEX_PREFIX + column * 3 + 2}")
         return "break"
+
+    def _decode_picked(self) -> None:
+        """The clicked byte decoded against the base its row was read for (the slot or record just
+        switched to is only read at the next refresh, Codex's #825), from the bytes now shown."""
+        i, base = self.hex_picked, self.hex_shown_base
+        if i is None or base is None or i >= len(self.hex_data):
+            return
+        offset = self.hex_start + i - base
+        parts = [f"{t}={v}" for t in ("u8", "s8", "u16", "s16", "u32")
+                 if (v := values.decode(self.hex_data, i, t)) is not None]
+        self.inspect.set(f"offset {'-' if offset < 0 else '+'}{abs(offset):#x}: " + "  ".join(parts))
+
+    def _forget_pick(self) -> None:
+        self.hex_picked = None
+        self.hex.tag_remove("selected", "1.0", "end")
+        self.inspect.set("Click a byte to decode it.")
 
     # ---- refresh loop --------------------------------------------------------------
 
@@ -2705,6 +2725,9 @@ class Viewer:
 
     def _refresh_hex(self) -> None:
         base = self._hex_base()
+        if base != self.hex_shown_base:  # (another slot or record: its bytes, not the last one's pick)
+            self._forget_pick()
+        self.hex_shown_base = base
         if base is None:
             self.hex_data = b""
             self._set_hex_text(f"The {self.hex_record.get()} record of slot {self.hex_slot.get()} "
@@ -2731,6 +2754,7 @@ class Viewer:
                 if now - self.changed_at.get(self.hex_start + row + i, -1e9) < HIGHLIGHT_SECONDS:
                     marks.append((row // 16 + 1, HEX_PREFIX + i * 3))
         self._set_hex_text("\n".join(lines), marks)
+        self._decode_picked()  # (the value under the selection as it is now)
 
     def _set_hex_text(self, text: str, marks) -> None:
         selected = self.hex.tag_ranges("selected")
