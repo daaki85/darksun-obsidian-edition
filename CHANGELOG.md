@@ -86,7 +86,7 @@ last roll among them.
 in the pens if he wins** (branch `claude/celgor-wins-show`, Daaki's asks of 14 December). **Shattered Lands**, with
 Kalzith's switch: in the show only, Celgor is a 7th-level fighter dual-classed to a 10th-level defiler (STR 18,
 45 HP, THAC0 14), with Erdlu Claw for his bone dagger and the Ashen Robe; his base AC is a human's 10, and he comes
-in with Spirit Armor (AC -3), Stoneskin (1d4+5 blows) and Mirror Image (1d4+3 images) cast. He won 1 show in 13 before, 9 in 20 now. The outcome goes in the game's number 138, and the
+in with Spirit Armor (AC -3), Stoneskin (1d4+5 blows), Mirror Image (1d4+3 images) and Blur (-2 to hit him, +1 on his saves, the rampager's Fear and acid among them) cast. He won 1 show in 13 before, 16 in 20 now. The outcome goes in the game's number 138, and the
 arena's script waits for it: if he wins, the Announcer says so and Celgor walks up to the party at the gate with a
 word for them. In the slave pens he then takes Kalzith's place, as strong as in the arena (the same sheet, AC 1 with the robe and Bracers of Defense, no spells on him,
 saves the better of a 7th-level fighter's and a 10th-level wizard's, worth 2,000 XP), with his name and story, a

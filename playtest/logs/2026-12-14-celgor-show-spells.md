@@ -28,6 +28,13 @@ forget it as each round starts (ACID_ROUND). Played again on the rebuilt helpers
 3024346c): a show (one Stoneskin charge a claw, images vanishing, Celgor won) and the sequel's Draxan ambush with
 Stone Skin (one charge a blow, the dice log's "Stone Skin on Terrannus: the blow stopped, one charge used").
 
+## Blur added (Daaki's ask, 19:21 UTC)
+
+Blur (effect 55, spell 12) put on Celgor with the other show spells. 20 new games' shows: Celgor won 16, lost
+4. The dice log shows "-2 target's Blur" in each of the rampager's attacks (322 of them) and "+1 Blur" on his
+saves: the Fear's (25 saved, 10 failed) and the acid's (paralysis/poison/death) too, since the game's Blur
+counts on every save with the spells as the manual has them.
+
 ## Not seen
 
 - The charge labels over Celgor ("Mirror Images: 3 left") show in a calm scene (the pens) but were not

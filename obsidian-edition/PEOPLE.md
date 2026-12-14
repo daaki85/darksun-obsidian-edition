@@ -76,7 +76,8 @@ gladiator who turned to defiling, which is why the templars throw him to the ram
 fighter dual-classed to a 10th-level defiler, with STR 18, talons (Erdlu Claw) in place of his bone
 dagger, Kalzith's [Ashen Robe](ITEMS.md#robes) and 45 hit points; his skin is a human's, AC 10 before
 DEX and the robe, but he comes in with Spirit Armor, Stoneskin (6 to 9 blows stopped) and Mirror Image
-(4 to 7 images that take the rampager's blows) cast. He wins about one show in two (same switch as Kalzith's).
+(4 to 7 images that take the rampager's blows) and Blur (2 worse for the rampager to hit him, 1 better on his
+saves) cast. He wins about four shows in five (same switch as Kalzith's).
 
 If he wins, the Announcer says so ("The rampager falls! The defiler Celgor lives to burn another
 day. Guards, take him back to his pen!"), and Celgor walks up to the party at the gate with a word

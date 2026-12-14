@@ -1392,12 +1392,14 @@ is made as he is first seen in it:
   once a fight what he cast before it (`SHOW_SPELLS`, Daaki's): Spirit Armor (effect 56, spell 38:
   armour 4 from every side, AC -3, and +3 on saves but PPD), Stoneskin (effect 48, spell 52, 1d4+5
   blows stopped whole) and Mirror Image (Mirror Images, effect 25, spell 19, 1d4+3 images: each blow
-  that lands strikes an image on a d100 of 75 or less, DSCLOG's `NS_BLOW`), the charges a 10th-level
+  that lands strikes an image on a d100 of 75 or less, DSCLOG's `NS_BLOW`) and Blur (effect 55, spell
+  12: -2 to hit him, and with the spells as the manual has them +1 on every save, the Fear's and the
+  acid's among them, DSCLOG's `BLUR_SITE`), the charges a 10th-level
   caster's at +8 of the entry, as the game's spell records count them; one ended is not put on again.
   Each charge used floats over him ("Stoneskin: 5 left", *Names over figures*).
 
-Played: the game's Celgor won 1 of 13 new games' shows (untouched), this one 9 of 20 (base AC 10 with
-Spirit Armor, Stoneskin and Mirror Image; with Shield and Mirror Image alone 10 of 20; before them,
+Played: the game's Celgor won 1 of 13 new games' shows (untouched), this one 16 of 20 (base AC 10 with
+Spirit Armor, Stoneskin, Mirror Image and Blur; without Blur 9 of 20; with Shield and Mirror Image alone 10 of 20; before them,
 base -3 and Cloak of Bravery, a memory prototype won 10 of 20).
 
 **The outcome** goes in the game's number 138 (`RESULT`): 1 once the Rampager lies dead with Celgor

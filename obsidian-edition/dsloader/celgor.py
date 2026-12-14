@@ -13,12 +13,12 @@ the templars throw him to the Rampager:
   2 rounds, a 7th-level fighter's; 45 hit points (a fighter's seven d10s and two d4s);
 - a human's base AC, 10 (BASE_AC; his record's is -3), and the Ashen Robe (robes.py), worn: AC 1
   better (AC 3 with DEX 25);
-- Spirit Armor, Stoneskin and Mirror Image cast before the fight (SHOW_SPELLS: AC -3, 1d4 + 5 blows
-  stopped, 1d4 + 3 images);
+- Spirit Armor, Stoneskin, Mirror Image and Blur cast before the fight (SHOW_SPELLS: AC -3, 1d4 + 5
+  blows stopped, 1d4 + 3 images, -2 to hit him);
 - no dagger, and Erdlu Claw on him for the fight: talons, +1 to hit, 1d6+1, a +1 weapon (full
   damage to the Rampager).
 
-Played: the game's Celgor won 1 of 13 untouched shows, this one 9 of 20.
+Played: the game's Celgor won 1 of 13 untouched shows, this one 16 of 20 (9 of 20 without Blur).
 
 All of it only in the show: the arena (area 2Ah) with the party's leader on no side (the show's
 spectators: in the arena's bouts the party fights on its side, rings.SIDE_NEUTRAL), to a living creature
@@ -65,10 +65,12 @@ BASE_AC = 10
 #   and +3 on saves but paralysis, poison and death;
 # - Stoneskin (spell 52, effect 48): 1d4 + 5 blows (one for every two levels at the 10th) stopped whole;
 # - Mirror Image (spell 19, Mirror Images, effect 25): 1d4 + 3 images (one for every three levels);
-#   each blow that lands strikes an image on a d100 of 75 or less, a miss that takes it (DSCLOG's NS_BLOW).
-SPIRIT_ARMOR, STONESKIN, MIRROR_IMAGE = 38, 52, 19
+#   each blow that lands strikes an image on a d100 of 75 or less, a miss that takes it (DSCLOG's NS_BLOW);
+# - Blur (spell 12, effect 55; Daaki's, 2026-12-14): -2 to hit him, and with the spells as the manual has
+#   them +1 on his saves against spells, the rampager's Fear among them (DSCLOG's BLUR_SITE).
+SPIRIT_ARMOR, STONESKIN, MIRROR_IMAGE, BLUR = 38, 52, 19, 12
 SHOW_SPELLS = ((game.EFFECT_SPIRIT_ARMOR, SPIRIT_ARMOR, None), (game.EFFECT_STONESKIN, STONESKIN, 5),
-               (game.MIRROR_EFFECT, MIRROR_IMAGE, 3))
+               (game.MIRROR_EFFECT, MIRROR_IMAGE, 3), (game.BLUR_EFFECT, BLUR, None))
 
 SHEET_STR = 0x1B  # (the sheet's first score)
 EFFECT_LIMIT = 400  # (a count past it: the table read mid-change)
