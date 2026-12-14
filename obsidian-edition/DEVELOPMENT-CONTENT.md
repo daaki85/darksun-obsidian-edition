@@ -1328,7 +1328,8 @@ His state is in the game's own flags (760 to 763: met, friendly, cold, his
 scrolls given; the game uses flags up to 755), so a save keeps it. The first
 time the party is in the pens, the Loader puts his six scrolls among his
 things (from the game's free list, as for
-[the arena's ring](FEATURES.md#new-items)), once a game. If he is killed, the
+[the arena's ring](FEATURES.md#new-items)), once a game. All of it waits until the free lists have room for
+everything past the game's reserve (`ring.RESERVE`), so that he is never left with part of it (Codex's #849). If he is killed, the
 Loader marks it (flag 772) and the others speak of him as dead (see
 [Dinos and the Trustee](PEOPLE.md#what-dinos-and-the-trustee-say-about-them));
 after the party's escape he is gone from the pens with everyone else.
