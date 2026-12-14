@@ -3053,8 +3053,10 @@ def window_layout(sl_raw: dict) -> dict:
     field = {"creature": ravager.creature_field, "sheet": ravager.sheet_field}
     size = {"creature": ravager.CREATURE_SIZE, "sheet": ravager.SHEET_SIZE}
 
-    def mapped(record: str, offset) -> Optional[int]:
-        return field[record](int(offset, 0) if isinstance(offset, str) else offset) if record in field else None
+    def mapped(record: str, offset) -> Optional[int]:  # (no offset, null or left out: not mapped, #835)
+        if record not in field or offset is None:
+            return None
+        return field[record](int(offset, 0) if isinstance(offset, str) else offset)
 
     raw["game"] = "Dark Sun: Wake of the Ravager"
     for name, spec in raw.get("records", {}).items():
@@ -3064,17 +3066,20 @@ def window_layout(sl_raw: dict) -> dict:
         if link:
             pairs = [[mapped(name, a), mapped(link["to"], b), n] for a, b, n in link["match"]]
             link["match"] = [[hex(a), hex(b), n] for a, b, n in pairs if a is not None and b is not None]
+    default = next(iter(raw.get("records") or {"record": {}}))  # (Layout's default record)
     name = raw.get("name", {})
-    name["offset"] = hex(mapped(name.get("record", "creature"), name.get("offset", 0)))
+    at = mapped(name.get("record", default), name.get("offset", 0))  # (a name at 0 when unset, as Layout)
+    name["offset"] = None if at is None else hex(at)
     fields = []
     for f in raw.get("fields", []):
-        at = mapped(f.get("record", "creature"), f.get("offset", 0))
+        record = f.get("record", default)
+        at = mapped(record, f.get("offset"))
         if at is None:
             continue
         f["offset"] = hex(at)
         base = f.get("base")
-        if base is not None:
-            b = mapped(base["record"], base["offset"])
+        if base is not None:  # (its record the field's when it names none, as Field.from_json)
+            b = mapped(base.get("record", record), base.get("offset"))
             if b is None:
                 f.pop("base")
             else:
