@@ -1440,13 +1440,23 @@ class Viewer:
             button.state(["disabled"] if running else ["!disabled"])
 
     def reload_layout(self) -> None:
+        """The layout file again; while the sequel runs, made the sequel's before it replaces the one in use,
+        so a file that can't be made the sequel's leaves the working layout as it was (#835)."""
+        from . import ravlog
         try:
-            self.layout = Layout.load(self.layout.path)
-        except (OSError, ValueError, KeyError) as e:
+            loaded = Layout.load(self.layout.path)
+            sequel = None
+            if isinstance(self.dice, ravlog.RavDiceLog) and loaded.raw.get("auto_locate"):
+                sequel = Layout(ravlog.window_layout(loaded.raw), loaded.path)
+                sequel.sequel = True  # (not saved over Shattered Lands' file: save_layout)
+        except (OSError, ValueError, KeyError, TypeError) as e:
             messagebox.showerror("Layout", f"Could not load {self.layout.path}:\n{e}", parent=self.root)
             return
-        self._sl_layout = None  # (the file's, Shattered Lands': made the sequel's again while it runs)
-        self._layout_for_game()
+        if sequel is not None:
+            self.layout, self._sl_layout, self.ds = sequel, loaded, None
+        else:  # (Shattered Lands', or a layout of the player's own: _layout_for_game leaves those alone)
+            self.layout, self._sl_layout = loaded, None
+            self._layout_for_game()
         self._apply_layout()
 
     def save_layout(self) -> None:
