@@ -1396,7 +1396,7 @@ is made as he is first seen in it:
   caster's at +8 of the entry, as the game's spell records count them; one ended is not put on again.
   Each charge used floats over him ("Stoneskin: 5 left", *Names over figures*).
 
-Played: the game's Celgor won 1 of 13 new games' shows (untouched), this one WINRATE_N (base AC 10 with
+Played: the game's Celgor won 1 of 13 new games' shows (untouched), this one 9 of 20 (base AC 10 with
 Spirit Armor, Stoneskin and Mirror Image; with Shield and Mirror Image alone 10 of 20; before them,
 base -3 and Cloak of Bravery, a memory prototype won 10 of 20).
 

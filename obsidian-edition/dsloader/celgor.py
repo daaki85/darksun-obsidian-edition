@@ -18,7 +18,7 @@ the templars throw him to the Rampager:
 - no dagger, and Erdlu Claw on him for the fight: talons, +1 to hit, 1d6+1, a +1 weapon (full
   damage to the Rampager).
 
-Played: the game's Celgor won 1 of 13 untouched shows, this one WINRATE_N.
+Played: the game's Celgor won 1 of 13 untouched shows, this one 9 of 20.
 
 All of it only in the show: the arena (area 2Ah) with the party's leader on no side (the show's
 spectators: in the arena's bouts the party fights on its side, rings.SIDE_NEUTRAL), to a living creature
