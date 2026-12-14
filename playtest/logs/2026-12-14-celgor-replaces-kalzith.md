@@ -1,0 +1,54 @@
+# 2026-12-14: the stronger Celgor, his win told, his walk to the party, Celgor in Kalzith's place
+
+**Under test:** Daaki's asks of the day (thread "Handle Celgor winning the opening show"): Celgor a fairer
+match for the rampager (a fighter 7 dual-classed to defiler 10, STR 18, 45 HP, Erdlu Claw for his dagger,
+the Ashen Robe with Cloak of Bravery); if he wins, the Announcer says so and he walks back to the pens past
+the party with a word for them; Celgor replaces Kalzith in the pens, and a Celgor who died leaves no pen
+defiler and no scroll shop. Build: obsidian-edition `claude/celgor-wins-show` (celgor.py), DOSBox 0.74-3,
+window 320x240, autosave and quick save off, new games from `start.sh`.
+
+**The stronger Celgor, Loader as built** (one show, `oneshow.sh`-style, not touched): the dice log had
+"Defiler now 45/45 HP (+27)", his spells at caster level 10, "THAC0 14, +2 STR, +1 Erdlu Claw = 11" on his
+talons, no Bone Dagger, "+1 Ashen Robe +4 Cloak of Bravery" on each save against the rampager's Fear (all
+three saved). He died in round 9 there; the outcome read RESULT (number 138) = 2.
+
+**First try at the outcome:** the watch looked for him by object 296, but a dead creature's object is 0 at once
+(creature 6 read `obj 0 status 5` after the fight): RESULT stayed 0. Fixed: the two fighters are found once,
+then told by their creature numbers.
+
+**The walk, three tries:**
+- Put back where he stood (27, 28) and sent to the party (3Ch to 30, 12): he never moved, and his 6Fh "arrived"
+  ran at once (his word to the party came while he stood far off). Semyon's walk out sets field 75 to 8 first
+  (script 2 at 265); with it, still no walk from there.
+- Put back at (27, 18), in view below the gate: he walked up to the party (488, 232 -> 488, 216) and spoke as he
+  got there. The show's end is run several hundred times a second while the party stands (number 139 counted
+  541 in his 1.5-second walk): the first wait limit (400 runs) took him off mid-walk; now 2,000 runs to wait for
+  the dice log's word and 30,000 for the walk.
+- A walk on through the gate (3Ch to 30, 8) ended at once (the party fills the gate): he is now taken off the map
+  as he finishes his word, as the game's own Semyon is at the gate.
+
+**Won, from a new game to the pens** (`topartyfight.sh`, `arenawaves.sh`, `leavearena.sh`, nothing pinned):
+Celgor won in 5 rounds; the Announcer's "The rampager falls!...", then "[Celgor] Still breathing?..." at the
+gate, then "Gladiators: Step forward"; RESULT 5. Through the waves to the pens: creature 33 there named
+Celgor (object 1000), stocked (flag 763).
+
+**The pens' talk** (`selling-junk-user`, RESULT set to 5 and flags 760-762 cleared in memory, never saved): his
+Look box reads Celgor (his pen stats are still Kalzith's: level 5, 16 HP, THAC0 18); "You were at the gate. So
+you saw it..." and the first menu with "How did you beat the rampager?"; its two pages (dual class, the
+Arcanist), and the question gone from the menu after.
+
+**Died, from a new game to the pens** (the same route; his HP held at 1 by a memory loop after the Loader's 45,
+so he lost): "Defiler is killed" in round 1, then "Gladiators: Step forward" with no wait (number 139 at 0: the
+script read RESULT 2 at its first run after the fight). In the pens RESULT read 6 (the pens' master script took
+him off as the party came), no creature of object 1000 among the 32 there (in the won game Celgor was among the
+same 32 from the same spot), and his stock flag 763 clear: no defiler, no shop.
+
+**The Ashen Robe's bravery on a party member** (`selling-junk-user`, a robe given to Cermak's chest in memory,
+never saved): nothing until the robe was taken off and put on again on his inventory screen (the game puts an
+item's spell on whoever readies it), then `effects.py`: "owner=2 caster=2 id=9 Brave (15 charges)".
+
+**Water:** none new (the arena and the pens' known places).
+
+**Ravager:** no show fight in its opening; nothing to compare.
+
+Pictures: obsidian-edition/docs/celgor-wins.png, celgor-pens.png; project files celgor-wins/.
