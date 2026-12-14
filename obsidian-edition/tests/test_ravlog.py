@@ -340,6 +340,50 @@ class SpellRollTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Abjure on Slig: d20 = 14, needs 12 or more (11 - caster level 5 "
                                            "+ its level 6) -> sent away"])
 
+    def test_spell_switch_rolls(self):
+        """Rolls of the sequel's own spells' cases in its spell switch (65653h), which read as nameless dice: Power
+        Word Stun's dice by hit points, Heal's and Harm's 1d4, Reincarnation's race and sex."""
+        _, log = self.make()
+        for face, sides, count, code, line in (
+                (3, 4, 2, dicelog.STUN_ROLL_RETURN, "    Power Word Stun: 2d4 = [3 + 3] = 6 rounds stunned (by its "
+                 "target's hit points: 4d4 under 31, 2d4 under 61, 1d4 under 91)"),
+                (3, 4, 1, dicelog.HEAL_ROLL_RETURN, "    Heal: 1d4 = 3: healed to all but 3 of its hit points"),
+                (2, 4, 1, dicelog.HARM_ROLL_RETURN, "    Harm: 1d4 = 2: left with 2 hit points"),
+                (6, 8, 1, dicelog.REINCARNATE_RACE_RETURN, "    Reincarnation: 1d8 = 6 picks the new race: halfling"),
+                (1, 8, 1, dicelog.REINCARNATE_RACE_RETURN, "    Reincarnation: 1d8 = 1 picks the new race: human "
+                 "(rolled again unless the dead was human)"),
+                (2, 2, 1, dicelog.REINCARNATE_SEX_RETURN, "    Reincarnation: 1d2 = 2 picks the sex (a mul's and a "
+                 "thri-kreen's set by the race)")):
+            lines = []
+            for _ in range(count):  # (one entry a die)
+                lines += log.describe(self.roll(face, sides, 0, code, count=count), show_all=True)
+            lines += log.flush(10 ** 9, force=True)
+            self.assertEqual(lines, [line], line)
+
+    def test_the_other_saving_throw(self):
+        """The sequel's second saving-throw routine (8DF0Eh; none in Shattered Lands): a d20 against the save of its
+        [BP+8] on the sheet of combatant [BP+6], its adjustments (the effects', race and the abilities': 8DFC4h)
+        added after. A natural 1 fails and a natural 20 saves whatever they are. It read as nameless dice."""
+        g, log = self.make()
+        g.mem[self.SHEETS + game.SHEET_SAVES] = 13  # (paralysis/poison/death's, the first)
+        code = bytes.fromhex("83c4048846fe807efe017437807efe14")
+        for face, after in ((7, ""), (1, " -> failed (a natural 1)"), (20, " -> saved (a natural 20)")):
+            e = self.roll(face, 20, 0, code)
+            e.parent = bytes(4) + struct.pack("<hh", 0, 1) + bytes(24)  # ([BP+6] combatant 0, [BP+8] save 1)
+            self.assertEqual(log.describe(e, show_all=True) + log.flush(10 ** 9, force=True),
+                             [f"    Slig's saving throw vs paralysis/poison/death: d20 = {face}, needs 13 with the "
+                              f"game's adjustments{after}"])
+
+    def test_item_save_against_acid_told_once(self):
+        """The acid's d20 against a weapon (7CF22h) and armour (7D0BEh): DSCLOG2's ITEM_WEAPON and ITEM_ARMOUR
+        sites (22 and 24) stand right after the dice call, and their record says the roll with the item and the
+        number. The roll itself was told too, as nameless dice ("Dice: 1d20 = [7] = 7")."""
+        g, log = self.make()
+        for site in (22, 24):
+            code = bytes.fromhex("83c404") + bytes((0xCD, ravager.VEC_SITE, site)) + b"\x90" * 3
+            self.assertEqual(log.describe(self.roll(7, 20, 0, code), show_all=True) + log.flush(10 ** 9, force=True), [],
+                             site)
+
     def test_turn_undead(self):
         """The game's own Turn Undead by a 2nd level priest (Tamar, combatant 1) on an undead of 3 HD: the d20
         against the routine's number in its [BP-6] (10 + 3 x (3 - 2)), as SL's line."""

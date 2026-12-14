@@ -69,6 +69,13 @@ as off, for every switch (a 0 left eight of them on). An item's power is read as
 glint and the champions' plain weapons (latent). A stale comment in `dsclog2.asm` (the helper builds the same).
 With tests that failed before.
 
+**Fixed: round two's open leads, the dice log** (branch `claude/round-two-dice-leads`, the second audit round's
+list of 13 December): an item's save against acid was told twice in both games, the helper's line and the d20 again
+as nameless dice; the d20 is left to the helper's line now. Wake of the Ravager's second saving-throw routine
+(8DF0Eh) has a saving throw line (who, the save, the number on the sheet, a natural 1 or 20), and five rolls of its
+spell switch have their own: Power Word Stun's rounds, Heal's and Harm's 1d4, Reincarnation's race and sex. With
+tests that failed before.
+
 **Fixed: the New spells box ticked in play listed spells Wake of the Ravager had no record for** (branch
 `claude/new-spells-next-start`, a lead of the audit of 13 December, Daaki's decision of 14 December). **The Loader,
 Wake of the Ravager**: in a game started with New spells unticked, ticking the box in play switched the helper's rule
