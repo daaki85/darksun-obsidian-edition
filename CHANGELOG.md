@@ -90,6 +90,16 @@ Kalzith's Quarterstaff in one he doesn't fight from; worn things go in the worn 
 as the game's own people keep theirs (six saves looked at, the mod's own gear on Kurzak, Legcrusher, Pehtucl and
 Churrr included: all in place), and a save's Kalzith is mended (his Look box AC 10, now 9). The sequel has no such show and no such gifts. Log: `playtest/logs/2026-12-14-celgor-replaces-kalzith.md`.
 
+**Fixed: the game, one charge for a blow and the power it carries** (branch `claude/celgor-show-spells`, Daaki's
+asks of 14 December; DSCLOG and DSCLOG2). A blow that carries a power, as the rampager's acid claw, used a charge of
+Stoneskin, Ironskin or Armor for the blow and another for its power: two for one attack. Now the power rides on the
+blow's charge (played in both games: one charge a claw in the opening show, one a blow in the sequel's Draxan
+ambush; Armor in the show spent two a claw before). With the mod's image rule, a power riding a blow that got past
+the images gets past them too, where it could strike an image of its own. Minor Spell Turning was looked at and
+needs nothing: it never turns a blow's power and spends no charge on one. **Fixed: the dice log** (both games): a
+blow Stoneskin stopped showed as damage split "X from the acid and Y from the hit"; it now says "the blow stopped,
+one charge used", and the acid is the damage that got through. In GAME-BUGS.md.
+
 **Fixed: the Loader, two of Codex's findings** (branch `claude/speaker-names-null-tables`, Codex's #837, #839 and
 test draft #838). **Settings between two Loaders**: naming a portrait, a portrait name the dice log learned, and
 the Options tab's save read and wrote settings.json under this process's lock only, so a second Loader (the window

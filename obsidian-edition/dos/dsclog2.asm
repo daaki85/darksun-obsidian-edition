@@ -1452,7 +1452,8 @@ npp_count dw 0                          ; times it was asked (for the tests)
 ; area spells, its 680h:20h test).
 ; IMAGE_SPELL: "cmp ax,4Bh" (84BF8h; 3 bytes) where a spell lands on thing SI ([BP+8] the caster, AX
 ; the d100): with caster and target on one side (party members, below 4, or not) the chance is 0, as
-; if the d100 were over; else 75. Its flags into the INT's frame.
+; if the d100 were over; else 75; 0 too for a power riding a blow that got past the images (SKIN_WHO,
+; in the same turn: DSCLOG's NS_IMAGE). Its flags into the INT's frame.
 ; IMAGE_BLOW: "cmp word [bp+1Ah],0" (5D09Fh; 4 bytes) where an attack (its d20 rolled) hits combatant
 ; [TARGET]: with Mirror Images on it, a d100 with the game's rand (rand() at the load segment's 822h)
 ; of 75 or less strikes an image instead: one used up through the charge spender (stub 608h:57h, as
@@ -1481,8 +1482,14 @@ image_spell:
         cmp si, IMAGE_PARTY
         setb bh
         cmp bl, bh
-        jne .cmp
-        xor dx, dx
+        jne .ride
+.none:  xor dx, dx
+        jmp short .cmp
+.ride:  cmp si, [cs:skin_who]           ; (a power riding a blow that got past the images, in the
+        jne .cmp                        ;   same turn: DSCLOG's NS_IMAGE)
+        mov cx, [WHOSE_TURN]
+        cmp cx, [cs:skin_turn]
+        je .none
 .cmp:   cmp ax, dx
         pushf
         jg .flags
@@ -1582,6 +1589,10 @@ image_blow:
         and word [ss:di + 38], ~FLAGS_MASK
         or [ss:di + 38], ax
         mov ax, [TARGET]
+        mov [cs:skin_who], ax           ; (a blow on it: Stoneskin's charge for it to come, ACID_USE)
+        mov cx, [WHOSE_TURN]
+        mov [cs:skin_turn], cx
+        mov dword [cs:skin_used], 0FFFFFFFFh
         mov cl, MIRROR_EFFECT
         call has_effect
         jnz .out
@@ -1747,13 +1758,46 @@ acid_once:
 
 ; ACID_USE: "mov di,[bp+6]" (7FD99h; 3 bytes) at the start of the routine spending creature [BP+6]'s
 ; charges of effect [BP+8] (7FD94h): Acid's spent only from ACID_ROUND (ACID_MINE), any other call
-; returning at once (its "pop di / pop si / pop bp / retf"); else the move made.
+; returning at once (its "pop di / pop si / pop bp / retf"). Any other effect's once a blow (the
+; game's bug, as Shattered Lands': Stoneskin's check, 7F31Ah, and the rest spend a charge on each
+; damage, so a power riding a blow spent a second for the same attack; DSCLOG's ACID_USE): an effect's
+; second on the creature IMAGE_BLOW last saw hit, in the same turn, returns at once; else the move made.
+SKIN_MOST equ 4                 ; (effects whose charges one blow may spend)
+skin_who  dw 0FFFFh             ; (IMAGE_BLOW's: the creature a blow hit, the turn, and the effects that
+skin_turn dw 0                  ;   spent a charge on it since, SKIN_MOST at most, FFh none)
+skin_used times SKIN_MOST db 0FFh
 acid_use:
         cmp byte [bp + 8], ACID_EFFECT
-        jne .go
+        je .acid
+        push ax
+        push bx
+        mov ax, [bp + 6]
+        cmp ax, [cs:skin_who]
+        jne .spend
+        mov ax, [WHOSE_TURN]
+        cmp ax, [cs:skin_turn]
+        jne .spend
+        mov al, [bp + 8]
+        xor bx, bx
+.find:  cmp [cs:skin_used + bx], al
+        je .twice
+        cmp byte [cs:skin_used + bx], 0FFh
+        je .note
+        inc bx
+        cmp bx, SKIN_MOST
+        jb .find
+        jmp short .spend
+.note:  mov [cs:skin_used + bx], al
+.spend: pop bx
+        pop ax
+        jmp short .go
+.twice: pop bx
+        pop ax
+        jmp short .none
+.acid:
         cmp byte [cs:acid_mine], 0
         jne .go
-        push bx
+.none:  push bx
         mov bx, sp
         add word [ss:bx + 2], USE_OUT   ; (none spent: return at once)
         pop bx
