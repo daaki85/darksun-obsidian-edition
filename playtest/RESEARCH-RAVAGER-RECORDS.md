@@ -442,10 +442,14 @@ casts preserver spells by thief level (its slots: SHINOBI_MAGE, site 190, the ki
   blue in Tyr's street), so `convert FRAME -format %c histogram:info:` finds the frames with it.
 - **The sequel's speech level** (2026-11-28, logs/2026-11-28-ravager-voice-volume.md): its speech is the CD's
   `SPEECH\SPCHn.VOC` and the opening's `INTR\INTR49.VOC` (21,739 Hz 8-bit, about -20 dB RMS, as loud as the music
-  tracks). The game menu's SOUND EFFECT VOLUME (DS:26B4h the slider, 26B5h the driver's volume; file 4F6B4h;
-  Shattered Lands' DS:232Eh, file 4AC8Eh) starts at 100 and 63, half, which the emulated mixer made 16 dB (0.74)
-  or 24 dB (DOSBox-X) under the recordings; at 127 both play them as recorded. A loaded game takes them from the
-  roster's PREF 100 (+2, +3). The Loader starts the sequel at full and sets the roster (`sfxvolume`). The
+  tracks). The game menu's SOUND EFFECT VOLUME (DS:26B5h, file 4F6B5h; Shattered Lands' DS:232Fh, file 4AC8Fh)
+  starts at 63 of 127, half, which the emulated mixer made 16 dB (0.74) or 24 dB (DOSBox-X) under the
+  recordings; at 127 both play them as recorded. The byte before it (DS:26B4h; Shattered Lands' 232Eh) is the
+  MUSIC volume and the byte after it the top of the music bar, 100 each in the program and 255 each in the
+  sequel's roster as GOG installs it; the first was taken for the effects' slider until 2026-12-14
+  (logs/2026-12-14-music-volume-notch.md, with the sequel's window, which has no music volume bar). A loaded
+  game takes the three from the roster's PREF 100 (+2, +3, +4). The Loader starts the sequel's effects at full
+  and sets the roster (`sfxvolume`); `volbytes.py --sequel` reads them. The
   narration and Kael's first line play with no CD track under them.
 - **The sequel's music** is its CD's audio (README.TXT: "no MIDI music (just off the CD)"; SOUND.INI
   `[MidiNotEnabled]`; GOG's SOUND.CFG the SB Pro II's FM and digital drivers; 40 .ogg tracks): the Loader's

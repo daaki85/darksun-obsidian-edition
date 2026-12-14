@@ -74,6 +74,24 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: DOSBox-X's louder start for Shattered Lands' sound effects moved the music volume too** (branch
+`claude/dosbox-x-music-volume`, a lead of the audit of 13 December, Daaki's decision of 14 December). **The
+Loader, Shattered Lands**: the level it starts the game at in DOSBox-X was (159, 79), written when the first
+number was taken for a slider of the effects. It is the game's music volume, which the music driver plays as 100,
+so nothing was louder; but the game then made 159 the top of the preferences window's music bar. Played in
+DOSBox-X: after a load the bar stood under two thirds at full volume and its up arrow pushed the number to 106;
+with the music switched on in the menu the bar was full and the down arrow did nothing nine times before it
+lowered the music; a save kept the 159 in the roster, for GOG's DOSBox afterwards too. The level is (100, 79) now,
+the effects' notch alone, and a start puts a roster right that holds what the 159 left: a music volume or a bar's
+top above 100 is written as 100, which is what it played as, and a music volume the player set under 100 stays.
+The notch follows the effects' volume alone: the two bytes were matched as a pair, so a roster whose music the
+player had set got no notch in DOSBox-X and kept the notch in GOG's DOSBox. Played again in DOSBox-X and in GOG's
+DOSBox over the roster the old Loader left: the bar full, and the first press of the down arrow lowers the music.
+**Wake of the Ravager** has no music volume bar (the bar beside its music note is MESSAGE DELAY; played) and is
+unchanged. No helper changed. With tests that failed before. The playtest kit has `volbytes.py` (the volume bytes
+of a running game or a roster) and `PT_ROSTER` for `loadsave.sh` and `start_dosboxx.sh`. Log:
+`playtest/logs/2026-12-14-music-volume-notch.md`.
+
 **Fixed: round two's open leads, the Loader** (branch `claude/round-two-loader-leads`, the second audit round's
 list of 13 December): after the game was started again in the same DOSBox, the combat log's panel did not show
 again in a fight, and an L pressed before the restart hid it (both games); the sequel's dust did not come back

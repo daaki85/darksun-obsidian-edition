@@ -202,6 +202,13 @@ levels. Go ahead with your recommendations for the others".
    louder, but after a loaded game the music bar's top becomes 159 (measured), and by the menu's code the first
    presses of the bar's down arrow then do nothing. Not tried in play. The cure would be (100, 79), with rosters
    that already hold 159 put right. It is the same in DOSBox-X, where the notch is meant to be.
+   **Done on 14 December** (Daaki: "Do 1 and 2, not 3"; branch `claude/dosbox-x-music-volume`): played in
+   DOSBox-X, and it is real, though not quite as written above. After a plain load the bar stands under two
+   thirds at full volume and its up arrow pushes the number to 106 with nothing louder; the presses of the down
+   arrow that do nothing, nine of them, come when the music is switched on in the menu. A save kept the 159 in
+   the roster, for GOG's DOSBox afterwards too. The level is (100, 79) now, and a start puts such a roster right.
+   Wake of the Ravager has no music volume bar and is unchanged. Still a sum and not a measurement: whether 87
+   would sit nearer GOG's level in DOSBox-X than 79. Log: `playtest/logs/2026-12-14-music-volume-notch.md`.
 2. **Wake of the Ravager: the New spells box ticked in play, in a game started with it unticked.** The helper's
    rule follows the box at once, but the copy of the game's files has no record, icon or text for the new spells
    until the next start. The game's spell record reader answers a null pointer for a missing record and its
@@ -220,6 +227,9 @@ levels. Go ahead with your recommendations for the others".
    fatal "Failed to open window" at the creation screen. Shattered Lands has the same gap for its two windows. The
    choices: mask the rules at run time (which also switches off kits already on a saved party), refuse the start
    with a message, or change the helpers.
+   **Left alone, by Daaki's decision of 14 December**: players with Steam's files or their own original discs
+   must be able to play the mod, so no start is refused over game files that are not GOG's. Of the three
+   choices, refusing the start is out; nothing was changed here.
 
 ## Open leads (seen, not fixed)
 

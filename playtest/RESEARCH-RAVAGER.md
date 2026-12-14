@@ -518,7 +518,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   object, +0Bh the next).
 - **Keys** (gibberishh's walkthrough, in the private repository's guide/): I inventory, O overhead map, V
   character, C cast, 1-4 leader, 5 the whole party shown, 6 the leader only, F1 save (straight to the save
-  screen), F2 load, Tab preferences (difficulty), A animations, H the view back to the party; in a fight
+  screen), F2 load, Tab the game menu (played 2026-12-14: its sliders, 158,100, open the preferences, whose bars are MESSAGE DELAY, SOUND EFFECT VOLUME and
+  GAME DIFFICULTY: [RESEARCH-PICTURES.md](RESEARCH-PICTURES.md#sounds)), A animations, H the view back to the party; in a fight
   W wait, G guard, Q end turn (with the mod Q opens a GUARD / WAIT / END TURN menu beside the member: click END TURN, its place found on a grab, 2026-11-30); in a talk the number keys, Space to go on. The save screen's name field:
   End, then Backspace, before typing (the cursor starts at its start).
 - **The sequel's rest at the Roost** (2026-11-29, [the rest cures by sphere](logs/2026-11-29-ravager-parity-followups.md)):
