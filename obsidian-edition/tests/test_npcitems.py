@@ -180,6 +180,43 @@ class NpcItemTests(unittest.TestCase):
         self.assertTrue(npcitems.add_to(self.gd, 0, npcitems.CLOAK_ITEM, game.CLOAK_SLOT))
         self.assertEqual(self.gd.ring_plus(0), 1)
 
+    def test_worn_in_first_list(self):
+        """Something worn by someone not of the party goes in the first list (+08h), where the game's
+        own people keep theirs and its AC routine counts it, a weapon in the held one (+0Ah); a
+        backpack item in the list they have (Pehtucl's +0Ch)."""
+        lists = lambda c: struct.unpack_from("<hhh", self.gd.creature(c), 8)
+        chest = game.EQUIP_SLOTS.index("chest")
+        self.assertTrue(npcitems.add_to(self.gd, PEHTUCL, npcitems.CHEST_ARMOR, chest))
+        first, held, pack = lists(PEHTUCL)
+        self.assertEqual((held, pack), (game.NO_ITEM, 403))  # (no weapon yet)
+        it = ring.Items(self.gd)
+        self.assertEqual([d[game.ITEM_SLOT] for _, d in it.chain(first)], [chest])
+        right = game.EQUIP_SLOTS.index("right hand")
+        self.assertTrue(npcitems.add_to(self.gd, PEHTUCL, npcitems.SWORD, right))  # (a weapon: held)
+        held = lists(PEHTUCL)[1]
+        self.assertEqual([d[game.ITEM_SLOT] for _, d in ring.Items(self.gd).chain(held)], [right])
+        self.assertTrue(npcitems.add_to(self.gd, PEHTUCL, npcitems.RING_ITEM))  # (a backpack cell)
+        self.assertEqual(sorted(d[game.ITEM_SLOT] for _, d in ring.Items(self.gd).chain(403)), [0x0E, 0x0F])
+
+    def test_mend_npc_lists(self):
+        """An earlier version's worn gifts in the backpack's list moved to the first, for those
+        picked (Kalzith); a backpack cell's item left; others not picked left."""
+        chest = game.EQUIP_SLOTS.index("chest")
+        for creature in (PEHTUCL, LEGCRUSHER):  # (as add_to put them before: in the list they had)
+            it = ring.Items(self.gd)
+            item = it.word(ring.FREE_ITEMS)
+            self.assertTrue(npcitems.add_to(self.gd, creature, npcitems.CLOAK_ITEM, None))
+            self.m[ITEMS + item * game.ITEM_SIZE + game.ITEM_SLOT] = chest
+        out = pickpocket.mend_npc_lists(self.gd, lambda rec: rec[game.CREATURE_NAME:game.CREATURE_NAME + 7] == b"Templar")
+        self.assertEqual(len(out), 1)
+        self.assertIn("Templar's", out[0])
+        first, held, pack = struct.unpack_from("<hhh", self.gd.creature(PEHTUCL), 8)
+        it = ring.Items(self.gd)
+        self.assertEqual([d[game.ITEM_SLOT] for _, d in it.chain(first)], [chest])
+        self.assertEqual([d[game.ITEM_SLOT] for _, d in it.chain(pack)], [0x0E])
+        self.assertEqual(struct.unpack_from("<hhh", self.gd.creature(LEGCRUSHER), 8)[0], game.NO_ITEM)
+        self.assertEqual(len(pickpocket.mend_npc_lists(self.gd, lambda rec: True)), 1)  # (Legcrusher's, then)
+
 
 if __name__ == "__main__":
     unittest.main()

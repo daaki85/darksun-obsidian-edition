@@ -59,6 +59,21 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: Celgor, the defiler of the arena's opening show, a fairer match for the rampager, and in Kalzith's place
+in the pens if he wins** (branch `claude/celgor-wins-show`, Daaki's asks of 14 December). **Shattered Lands**, with
+Kalzith's switch: in the show only, Celgor is a 7th-level fighter dual-classed to a 10th-level defiler (STR 18,
+45 HP, THAC0 14), with Erdlu Claw for his bone dagger and the Ashen Robe, which now carries Cloak of Bravery for
+whoever wears it. He won 1 show in 13 before, about half now. The outcome goes in the game's number 138, and the
+arena's script waits for it: if he wins, the Announcer says so and Celgor walks up to the party at the gate with a
+word for them. In the slave pens he then takes Kalzith's place, as strong as in the arena (the same sheet, the arena's AC with what he wears there: -9 in his Look box,
+saves the better of a 7th-level fighter's and a 10th-level wizard's, worth 2,000 XP), with his name and story, a
+question on how he beat the rampager, and Dinos and the Trustee naming him; if he died there is no pen defiler and no scroll shop. A game from
+before keeps Kalzith. Also fixed: what the Loader gives anyone not in the party to wear (Kalzith's Ashen Robe, Cloak and
+Bracers of Defense, Celgor's robe) went in an item list the game's AC routine never reads, so it gave no AC, and
+Kalzith's Quarterstaff in one he doesn't fight from; worn things go in the worn list now and weapons in the held one,
+as the game's own people keep theirs (six saves looked at, the mod's own gear on Kurzak, Legcrusher, Pehtucl and
+Churrr included: all in place), and a save's Kalzith is mended (his Look box AC 10, now 9). The sequel has no such show and no such gifts. Log: `playtest/logs/2026-12-14-celgor-replaces-kalzith.md`.
+
 **Fixed: the Loader, two of Codex's findings** (branch `claude/speaker-names-null-tables`, Codex's #837, #839 and
 test draft #838). **Settings between two Loaders**: naming a portrait, a portrait name the dice log learned, and
 the Options tab's save read and wrote settings.json under this process's lock only, so a second Loader (the window

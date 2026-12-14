@@ -119,7 +119,7 @@ class DefilerScrolls:
         for index in range(game.PARTY_SIZE, len(table) // size):
             rec = table[index * size:(index + 1) * size]
             name = rec[game.CREATURE_NAME:game.CREATURE_NAME + 16].split(b"\0", 1)[0]
-            if not name or name == kalzith.NAME.encode("ascii"):
+            if not name or name in (n.encode("ascii") for n in kalzith.NAMES):
                 continue
             if struct.unpack_from("<h", rec, 0)[0] <= 0 or rec[game.CREATURE_STATUS] in DEAD_STATUS:
                 continue
