@@ -213,6 +213,23 @@ class FillTests(FinishNewTests):
         self.assertIn("lotulis +1", out[0])
         self.assertIn("goes into the backpack", out[1])
 
+    def test_the_weapons_link_kept_after_the_shield_moves(self):
+        """Taking the shield out of the list the long sword shares changes the long sword's link (pickpocket._take
+        sets its predecessor's ITEM_NEXT): the lotulis is made from the record as it is then, not as it was read
+        before, so the list isn't joined back to the shield's new place (Codex's review of #857)."""
+        right, left = self.fighter(["lotulis"])
+        next_at = self.ITEMS + game.ITEM_NEXT
+        struct.pack_into("<h", self.mem, next_at, 1)  # (sword -> shield)
+
+        def place(gd, member, item, slot):
+            self.mem[self.ITEMS + item * game.ITEM_SIZE + game.ITEM_SLOT] = slot
+            struct.pack_into("<h", self.mem, next_at, -1)  # (the shield taken out: the sword now ends the list)
+            return True
+        with mock.patch("dsloader.pickpocket.place", place):
+            W.fill(self.gd)
+        self.assertEqual(self.item(0), (61, right))
+        self.assertEqual(struct.unpack_from("<h", self.mem, next_at)[0], -1)
+
     def test_a_one_handed_pick_keeps_the_shield(self):
         right, left = self.fighter(["mace"])
         W.fill(self.gd)

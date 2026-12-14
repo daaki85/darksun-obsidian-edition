@@ -204,7 +204,9 @@ def fill_member(gd, member: int, new_items: bool = True) -> List[str]:
             moved.append(f"    {who}'s {name(other[1])} goes into the backpack: the weapon takes both hands")
     if held is not None:
         was = name(held[1])
-        gd.guest.write(items + held[0] * game.ITEM_SIZE, made_over(held[1], weapon))
+        # (the record as it is now: moving the other hand's item out of the list may have changed its link)
+        now = gd.guest.read(items + held[0] * game.ITEM_SIZE, game.ITEM_SIZE)
+        gd.guest.write(items + held[0] * game.ITEM_SIZE, made_over(now, weapon))
         line = f"{who} starts with a {given} for the weapon specialization chosen, in place of the {was}"
     elif npcitems.add_to(gd, member, weapon.record, slot):
         line = f"{who} starts with a {given} for the weapon specialization chosen"
