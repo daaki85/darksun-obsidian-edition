@@ -575,7 +575,9 @@ class Dresser:
             return False
         ok, data = self.copy.refresh()
         if data is not None:
-            self.shown = {}
+            # (the built pictures too: plain ones were chosen to fit the old copy's room, and a copy
+            # with more room would hold them as they are: never dressed. Codex's #846)
+            self.shown, self._built = {}, {}
         return ok
 
     def _room(self, picture: int) -> int:

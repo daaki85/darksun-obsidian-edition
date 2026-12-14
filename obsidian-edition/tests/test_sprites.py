@@ -258,16 +258,22 @@ class SpriteTests(unittest.TestCase):
         self.assertEqual(gd.entry_fields(0)[1], sprites.NO_SLOT)
         self.assertEqual(gd.guest.read(gd.ds * 16 + sprites.MAP_ENTRIES, 1)[0] & sprites.MAP_CHANGED, 0)
 
-    def dressed_copy(self, d, figures=(0,)):
-        """A Dresser for FIGURES with a copy of SEGOBJEX (as the Loader writes it) in D."""
+    @staticmethod
+    def copy_bytes(room=True):
+        """SEGOBJEX's copy as the Loader writes it: with the room for outfits (ROOM), or without."""
         from test_icons import ranged_gff
         chunks = game_chunks()
         data = ranged_gff({"OJFF": {300: chunks[("OJFF", 300)]},
                            "BMP ": {k[1]: v for k, v in chunks.items() if k[0] == "BMP "}})
         new = sprites.new_chunks(chunks)
+        return icons.with_chunks(data, new, sprites.new_room(chunks, new)) if room else icons.with_chunks(data, new)
+
+    def dressed_copy(self, d, figures=(0,), room=True):
+        """A Dresser for FIGURES with a copy of SEGOBJEX (as the Loader writes it) in D."""
+        chunks = game_chunks()
         path = os.path.join(d, "SEGOBJEX.GFF")
         with open(path, "wb") as f:
-            f.write(icons.with_chunks(data, new, sprites.new_room(chunks, new)))
+            f.write(self.copy_bytes(room))
         dresser = sprites.Dresser.__new__(sprites.Dresser)
         dresser.gd, dresser.pics = FakeGame(figures=list(figures)), sprites.Pictures(chunks)
         dresser.copy_file, dresser.copy = path, gff.CopyIndex(path)
@@ -674,6 +680,29 @@ class SpriteTests(unittest.TestCase):
             data = read(path)
             walk = sprites.picture_ids(300)[0]
             self.assertEqual(gff.read_gff(data)[("BMP ", walk)], dresser.pics.build(300, False, *outfits[0]))
+
+    def test_copy_written_anew_with_more_room(self):
+        """Plain in a copy with no room for the outfit, then the copy written anew with room for it
+        (the same outfit, the same Dresser): dressed now, not the plain pictures built for the old
+        copy kept (Codex's #846)."""
+        outfits = [({"right": (SWORD, METAL), "cloak": (65, 5), "boots": (68, 5)}, (57,))]
+        worn, sprites.worn = sprites.worn, lambda gd, member, chunks=None: outfits[0]
+        self.addCleanup(setattr, sprites, "worn", worn)
+        with tempfile.TemporaryDirectory() as d:
+            dresser, path = self.dressed_copy(d, room=False)
+            walk, fight = sprites.picture_ids(300)
+            plain = {p: dresser.pics.build(300, c, {}, ()) for p, c in ((walk, False), (fight, True))}
+            dressed = {p: dresser.pics.build(300, c, *outfits[0]) for p, c in ((walk, False), (fight, True))}
+            self.assertGreater(len(dressed[walk]), gff.rooms(read(path), "BMP ")[walk])  # (no room: plain)
+            dresser.update(True, 1.0)
+            for p in (walk, fight):
+                self.assertEqual(gff.read_gff(read(path))[("BMP ", p)], plain[p])
+            with open(path, "wb") as f:
+                f.write(self.copy_bytes(room=True))
+            self.assertEqual(dresser.update(True, 2.0), [300])
+            data = gff.read_gff(read(path))
+            for p in (walk, fight):
+                self.assertEqual(data[("BMP ", p)], dressed[p])
 
     def test_copy_not_writable(self):
         """The copy can't be written: nothing changed in the game, tried again next time."""
