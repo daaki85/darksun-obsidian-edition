@@ -682,6 +682,39 @@ class RestartTests(SwitchTests):
         self.assertEqual(play.marked(), {DRAXAN, CHEST})
         self.assertEqual(play.ring_colours(), play.gold())
 
+    def test_the_combat_log_shows_after_the_game_is_started_again(self):
+        """In a fight with the combat log shown: the new helper's PANEL_ON is 0, and the panel kept that it had
+        last written 1 (to the old one), so it wrote nothing and the panel never showed again."""
+        play = self.start()
+        self.assertIsNotNone(play.header())
+        play.restart()
+        self.assertIsNotNone(play.header())
+
+    def test_l_pressed_before_the_game_is_started_again_doesnt_hide_the_log(self):
+        """L pressed in the game left behind: the new helper counts its presses from 0, and the panel took the
+        step down from the old count for a press of L, hiding itself."""
+        play = self.start()
+        play.set_word(combatlog.TSR_KEYS, 2)  # (L twice: hidden and shown again)
+        play.log._panel.open = True
+        play.tick()
+        play.log._panel.open = True
+        play.restart()
+        self.assertTrue(play.log._panel.open)
+        self.assertIsNotNone(play.header())
+
+    def test_dust_after_the_game_is_started_again(self):
+        """SL's dust on the sequel's helper: DUST_ON set with LIGHT made from the palette, each time DSCLOG2's count
+        of palette changes moves. The new helper's count was the old one's (it has read the palette once), so the
+        log kept its LIGHT as made and never set the new helper's DUST_ON."""
+        play = self.start()
+        play.set_word(ravlog.DUST_SIG, ravlog.DUST_SIG_WORD)
+        play.tick(1)
+        self.assertEqual(play.word(ravlog.DUST_ON), 1)
+        play.restart()
+        play.set_word(ravlog.DUST_SIG, ravlog.DUST_SIG_WORD)
+        play.tick(1)
+        self.assertEqual(play.word(ravlog.DUST_ON), 1)
+
     def test_alts_rings_are_marked_again_when_they_were_up_as_the_game_went(self):
         """Alt down as the game is started again (held, or read as held after Alt+Tab): the new helper's
         table and colours are written for the marks that were up in the old one."""

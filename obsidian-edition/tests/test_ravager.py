@@ -728,7 +728,8 @@ class LayoutTests(unittest.TestCase):
 class PrepareTests(unittest.TestCase):
     """What ravager.prepare leaves out of the program and the other copies with a part the RESOURCE.GFF copy
     could not be given (the small portraits' own: test_ravportraits)."""
-    PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER, ravarrows.SKIP]  # (the parts prepare looks for: all made)
+    PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER, ravarrows.SKIP,
+             ravspells.SUNSTROKE_SKIP]  # (the parts prepare looks for: all made)
 
     def skips(self, resource_parts):
         """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer): the SKIP
@@ -764,6 +765,23 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(made["program"], {"pp_pointer"})
         self.assertIn("pp_pointer", {p.name for p in ravager.PATCHES})  # (the name the program's table has)
 
+    def test_no_sunstroke_record_no_sunstroke_patches(self):
+        """A RESOURCE.GFF copy without Sunstroke's record of 2 rounds a level (its record not as the GOG release's)
+        leaves the program's two Sunstroke patches out too: they hold a target for the record's time, and the
+        game's own record says -9999. The game's Sunstroke whole, or the mod's whole."""
+        made = self.skips([part for part in self.PARTS if part != ravspells.SUNSTROKE_SKIP])
+        self.assertEqual(made["program"], set(ravspells.SUNSTROKE_PATCHES))
+        self.assertLessEqual(set(ravspells.SUNSTROKE_PATCHES), {p.name for p in ravager.PATCHES})
+
+    def test_sunstroke_whole_with_new_spells_unticked(self):
+        """Sunstroke is the sequel's own spell, put right as a bug of the game's (GAME-BUGS.md): its record, its
+        text and its two program patches stay with the New spells box unticked, which leaves out the new spells
+        alone. Before, the box took the record and the text out and left the patches in."""
+        skip = ravager.skipped({"new_spells": False})
+        self.assertIn(ravspells.SKIP, skip)
+        self.assertFalse(set(ravspells.SUNSTROKE_PATCHES) & skip)
+        self.assertNotIn(ravspells.SUNSTROKE_SKIP, skip)
+
     def test_no_arrows_icons_no_arrows_objects(self):
         """A RESOURCE.GFF copy without the arrows buttons' icons (ravarrows.resource_chunks' none: no touch spell's
         icon to make one from) leaves the spell arrows' objects out of the OBJEX.GFF copy, as ravarrows.SKIP does:
@@ -775,6 +793,19 @@ class PrepareTests(unittest.TestCase):
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
 class GameFileTests(unittest.TestCase):
+    def test_sunstroke_record_with_new_spells_unticked(self):
+        """On the game's files, the New spells box unticked: the copy's Sunstroke lasts 2 rounds a level, as the
+        program's patches expect, and has Shattered Lands' description; none of the new spells is in it."""
+        with open(ravager.find_file(WOTR, ravager.RESOURCE_FILE), "rb") as f:
+            data = f.read()
+        out, done = ravager.resources_fixed(data, ravager.skipped({"new_spells": False}))
+        res = gff.read_gff(out)
+        self.assertIn(ravspells.SUNSTROKE_SKIP, done)
+        self.assertEqual(res[("DATA", ravspells.SUNSTROKE)][5:9], ravspells.SUNSTROKE_DURATION)
+        self.assertEqual(res[("SPIN", ravspells.SUNSTROKE + ravspells.TEXT_BASE)],
+                         ravspells.sunstroke(gff.read_gff(data))[("SPIN", ravspells.SUNSTROKE + ravspells.TEXT_BASE)])
+        self.assertNotIn(("DATA", ravspells.GRACE), res)
+
     def test_no_pick_pointer_the_games_own_site(self):
         """On the game's files, with a RESOURCE.GFF whose boxed face (ICON 19107) is too small a picture for the
         purse (and no Shattered Lands to take a face from): the start goes on, the copy has no pick pointer, and

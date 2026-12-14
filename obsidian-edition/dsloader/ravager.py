@@ -1977,6 +1977,9 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (CHOOSE A SPELL's icons six to a row: SL's spellgrid, the same window)
         (SPELL_GRID, spellgrid.chunks, plain),
         (ravspells.SKIP, lambda c: ravspells.chunks(c, sl_dir), plain),
+        # (Sunstroke as Shattered Lands', a bug of the game's put right: with the new spells or without them; none:
+        # prepare leaves the program's two Sunstroke patches out with it, the game's own spell whole)
+        (ravspells.SUNSTROKE_SKIP, ravspells.sunstroke, plain),
         # (DSCLOG2's WEAPON PICKS opens it: sites 120-125; no psionicists' window to make it from: none)
         (WEAPON_WINDOW, lambda c: weaponpages.rav_chunks(c, gff.read_gff(objects)) if objects else {}, plain),
         # (a RESOURCE.GFF without the panel's windows: no kit pages, KITS never shown)
@@ -2955,6 +2958,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
             skip |= {"pp_pointer"}
         if ravarrows.SKIP not in resources:  # (no icons for the arrows' buttons: no arrows' objects, so no buttons shown)
             skip |= {ravarrows.SKIP}
+        if ravspells.SUNSTROKE_SKIP not in resources:  # (no Sunstroke record of 2 rounds a level: the game's own spell)
+            skip |= set(ravspells.SUNSTROKE_PATCHES)
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)

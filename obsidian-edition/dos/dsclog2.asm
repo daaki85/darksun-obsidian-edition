@@ -6073,8 +6073,8 @@ bit_known:
         pop bx
         pop ax
         ret
-; SPELLS AS THE MANUAL HAS THEM (SL's spells_manual; gamepatch.SPELLS_MANUAL, the Loader's copy without them
-; with the option off). In the sequel's save modifiers (83606h, SL's 79D46h; DI the modifier, [BP+0Ah]
+; SPELLS AS THE MANUAL HAS THEM (SL's spells_manual, always on since its switch went: game.ALWAYS_ON;
+; gamepatch.SPELLS_MANUAL). In the sequel's save modifiers (83606h, SL's 79D46h; DI the modifier, [BP+0Ah]
 ; the target's effects' bits, far: bit n effect n, the sequel's numbers; [BP-4] the spell's flags, 2
 ; fire, 4 cold):
 ; - BLUR_SAVE replaces Barkskin's "les bx,[bp+0Ah] / test byte [es:bx],40h / jz / inc di" (8373Ah; 10

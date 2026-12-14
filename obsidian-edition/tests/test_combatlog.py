@@ -470,6 +470,21 @@ class StatesTests(unittest.TestCase):
         self.assertEqual(self.panel.size, c.EXPANDED)  # (its size kept for next time)
         self.assertEqual(self.panel.keys(self.game, HDR), 0)  # (counted once)
 
+    def test_a_new_dsclog_counts_from_its_own_start(self):
+        """The game started again in the same DOSBox (both games): the new DSCLOG counts L and the presses from 0.
+        Reattached, the panel takes that as where it starts, not as L pressed (which hid it) or a press; and it
+        writes its PANEL_ON to the new one though it had last written the same to the old."""
+        keys = HDR + c.TSR_KEYS
+        self.game.guest.mem[keys:keys + 2] = c.struct.pack("<H", 7)  # (L pressed in the game left behind)
+        self.panel.mouse(self.game, HDR)
+        self.panel.open = True  # (shown again)
+        self.panel._on = True  # (shown, as last written to the old DSCLOG)
+        self.game.guest.mem[keys:keys + 2] = c.struct.pack("<H", 0)  # (the new one's)
+        self.panel.reattached()
+        self.panel.mouse(self.game, HDR)
+        self.assertTrue(self.panel.open)
+        self.assertIsNone(self.panel._on)  # (written anew at the next update)
+
     def test_l_label(self):
         """The header's L, left of the level chip: a click on it hides the panel, as L does."""
         self.panel.mouse(self.game, HDR)

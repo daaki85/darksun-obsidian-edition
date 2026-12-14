@@ -487,7 +487,8 @@ the same *New spells*. Rules: [spell lists](MAGIC.md#spell-lists). How it works:
 
 Ten 6th-level priest spells (Heal, Harm, Restore Youth, and each element's: Blade Barrier, Whirlwind,
 Wall of Thorns, Heartseeker, Sunstroke, Fire Seeds, Water of Life), from 11th level. **Switch:** the
-same *New spells*. Rules: [spell lists](MAGIC.md#spell-lists) (with pictures), [how spells
+same *New spells* (Wake of the Ravager's own Sunstroke keeps [its fix](GAME-BUGS.md#the-sequels-own-bugs) with the box
+unticked). Rules: [spell lists](MAGIC.md#spell-lists) (with pictures), [how spells
 work](MAGIC.md#how-spells-work), [ages](CHARACTERS.md#ages) (Restore Youth). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). **Both games.**
 
