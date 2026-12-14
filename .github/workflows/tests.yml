@@ -74,6 +74,7 @@ jobs:
         if: steps.games.outputs.have
         # (Ubuntu 24.04's nasm is 2.16.01, the version DSCLOG.EXE is built with, as on Windows)
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources   # (the image's own Microsoft source, which no job uses: its 403s stopped runs)
           sudo apt-get update -q
           sudo apt-get install -y -q innoextract nasm xvfb
           nasm -v | grep -qw 2.16.01
