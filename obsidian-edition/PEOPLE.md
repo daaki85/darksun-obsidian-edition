@@ -79,13 +79,18 @@ DEX and the robe, but he comes in with Spirit Armor, Stoneskin (6 to 9 blows sto
 (4 to 7 images that take the rampager's blows) and Blur (2 worse for the rampager to hit him, 1 better on his
 saves) cast. He wins about four shows in five (same switch as Kalzith's).
 
+He has a figure of his own, a bald gladiator in a grey mantle, walking and fighting, where the game
+draws him as the arena's other defilers, and a face of his own for his lines (pictures by Codex):
+
+![Celgor's own figure: against the rampager in the opening show (left), and back in the slave pens (right)](docs/celgor-own-figure.png)
+
 If he wins, the Announcer says so ("The rampager falls! The defiler Celgor lives to burn another
 day. Guards, take him back to his pen!"), and Celgor walks up to the party at the gate with a word
 for them on his way back to the pens:
 
 ![The Announcer's line as the rampager falls (left), and Celgor at the gate with a word for the party (right)](docs/celgor-wins.png)
 
-He is then the defiler in the slave pens, in Kalzith's place: the same pen, face, scrolls and talk,
+He is then the defiler in the slave pens, in Kalzith's place: the same pen, scrolls and talk, his own figure and face,
 but as strong as he was in the arena (45 hit points, a fighter's THAC0, AC 1 with the robe and Bracers of Defense, no spells cast, a dual-classed
 fighter's and wizard's saves; worth 2,000 XP to a party that kills him), his own name and story, a
 greeting for a party that survived the arena too, and a question of his own, **How did you beat a rampager?**, in which
