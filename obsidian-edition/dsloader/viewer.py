@@ -83,6 +83,8 @@ def _query_bytes(text: str) -> bytes:
 
 # the game window's sizes (DOSBox scales the game's 320x200, with the aspect corrected)
 WINDOW_CHOICES = {"Single (320x240)": 1, "Double (640x480)": 2, "Triple (960x720)": 3, "Quadruple (1280x960)": 4, "Full screen": None}
+_NO_SUCH = object()  # (a Game window line in neither list, #805)
+
 
 def tabs_width(tabs: "ttk.Notebook") -> int:
     """The width TABS needs to show every tab's name whole, in the tabs' own font: each name with
@@ -1086,8 +1088,9 @@ class Viewer:
         # soundfont file stay remembered)
         self.engine.set(dosboxx.engine({dosboxx.PATH_SETTING: self.dosbox_x_path}))
         self._show_midi(midiout.DEFAULT)
-        self._options_changed(every=True)
-        self._speed_chosen()
+        # (the game's speed in the same write as the switches, and success said only once it went in, #806)
+        if not self._options_changed(every=True, retry="press Restore defaults again"):
+            return
         self._refresh_window_choices()  # (no engine chosen: Recompiled's 16:9 list when it is found)
         self.status.set("Options set back to their defaults (a switch marked \"from the next start\" applies from the next start).")
 
@@ -1794,14 +1797,29 @@ class Viewer:
             wanted, fallback = settings.get("window_scale", launch.DEFAULT_SCALE), "Triple (960x720)"
         return next((label for label, v in choices.items() if v == wanted), fallback)
 
+    def _every_window_choice(self) -> Dict[str, object]:
+        """Every line the Game window list can show, for either engine."""
+        choices: Dict[str, object] = dict(WINDOW_CHOICES)
+        choices.update({f"Wide ({w}x{h})": (w, h) for w, h in launch.WIDE_SIZES})
+        return choices
+
     def _refresh_window_choices(self) -> None:
         """The list made again for the next start's engine (DOSBox's 4:3 sizes or Recompiled's 16:9)."""
         self.window_box.configure(values=list(self._window_choices()))
         self.window_choice.set(self._window_label(launch.load_settings()))
 
     def _window_chosen(self, _event=None) -> None:
-        """Remember the game window's size; it applies the next time the game is started."""
-        size = self._window_choices().get(self.window_choice.get())
+        """Remember the game window's size; it applies the next time the game is started. The line
+        is read as the list shows it (DOSBox's 4:3 lines and Recompiled's 16:9 ones never share a
+        label): the list made again as the click came may be the other engine's, if settings.json
+        was held for a moment, and its missing line must not read as Full screen (#805)."""
+        label = self.window_choice.get()
+        size = self._window_choices().get(label, _NO_SUCH)
+        if size is _NO_SUCH:
+            size = self._every_window_choice().get(label, _NO_SUCH)
+        if size is _NO_SUCH:
+            self.status.set("Game window: not saved, that line isn't in the list; choose again.")
+            return
         if size is None:
             changes = {"fullscreen": True}
         elif isinstance(size, tuple):
@@ -1820,10 +1838,14 @@ class Viewer:
             self.status.set(f"Game window: {self.window_choice.get()}, from the next start "
                             f"({keys} full screen while playing).{plain}")
 
+    def _speed_value(self):
+        """The game's speed as settings.json keeps it."""
+        value = self.game_speed.get()
+        return value if value == launch.GOG_SPEED else int(value)
+
     def _speed_chosen(self) -> None:
         """Remember the game's speed; it applies the next time the game is started."""
-        value = self.game_speed.get()
-        if self._save_settings({"cycles": value if value == launch.GOG_SPEED else int(value)}):
+        if self._save_settings({"cycles": self._speed_value()}):
             self.status.set("Game speed: from the next start.")
 
     def _picture_chosen(self) -> None:
@@ -1885,17 +1907,19 @@ class Viewer:
         values.update({key: var.get() for key, var in self.rule_vars.items()})
         return values
 
-    def _options_changed(self, every: bool = False) -> None:
+    def _options_changed(self, every: bool = False, retry: str = "change one again") -> bool:
         """A switch on the Options tab changed: saved, and the log told. Only the switches changed
         since the tab was read or last saved are written (EVERY: all of them, for Restore defaults),
         so a tab that had to show the defaults (settings.json held elsewhere as it opened) never
-        puts them over the player's other choices."""
+        puts them over the player's other choices. EVERY writes the game's speed too, in the same
+        write. False (and the status line says so, and to RETRY) if it couldn't be saved."""
         values = self._option_values()
         shown = getattr(self, "_options_shown", {})
         changes = values if every else {key: value for key, value in values.items()
                                         if key not in shown or shown[key] != value}
         if every:  # (Restore defaults: no engine chosen, so DOSBox-X when one is found, as for a new player)
             changes = {key: value for key, value in changes.items() if key != dosboxx.SETTING}
+            changes["cycles"] = self._speed_value()
         try:
             with launch.SETTINGS_LOCK:  # (read and written as one step)
                 settings = launch.load_settings(strict=True)
@@ -1906,8 +1930,8 @@ class Viewer:
                     settings.pop(dosboxx.SETTING, None)
                 launch.save_settings(settings)
         except OSError as e:  # (settings.json held elsewhere: kept as it was, not saved over)
-            self.status.set(f"The options could not be saved just now ({e}); change one again to retry.")
-            return
+            self.status.set(f"The options could not be saved just now ({e}); {retry} to retry.")
+            return False
         self._options_shown = values
         if self.dice is not None:
             self.dice._settings = settings  # (the item reports' switches, as now)
@@ -1928,6 +1952,7 @@ class Viewer:
             self.dice.vulture_on = self.content_vars["vulture"].get()
             self.dice.defiler_scrolls = self.content_vars["defiler_scrolls"].get()
             self.dice.set_rules(self._rules())
+        return True
 
     def _rules(self) -> int:
         return game.rules_from_settings({key: var.get() for key, var in self.rule_vars.items()})

@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review findings on the Options tab's Game window and Restore defaults** (branch
+`claude/options-reset-and-scale`, issues #805 and #806): a Game window line picked while settings.json was held for a
+moment is saved as the line picked (it could be saved as Full screen when the held read made the list Dark Sun
+Recompiled's); Restore defaults saves the game's speed in the same write as the switches and says "set back to their
+defaults" only once that write went in, else it says it couldn't and to press Restore defaults again. With tests that
+failed before.
+
 **Dev and Docs: Dark Sun Recompiled as loud as DOSBox** (branch `claude/recompiled-sound-levels`, Daaki's ask of 13
 December; goes with Recompiled's pull request 195): the recompiled program now plays the Sound Blaster's volumes by
 the rule of GOG's DOSBox 0.74, so both games' sounds, speech and music are as loud there as in GOG's DOSBox
