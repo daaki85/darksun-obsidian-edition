@@ -16,7 +16,7 @@ the templars throw him to the Rampager:
 - no dagger, and Erdlu Claw on him for the fight: talons, +1 to hit, 1d6+1, a +1 weapon (full
   damage to the Rampager).
 
-Played in memory (20 new games each): the game's Celgor won 1 in 13, this one 10 in 20.
+Played: the game's Celgor won 1 of 13 untouched shows, a memory prototype of this one 10 of 20.
 
 All of it only in the show: the arena (area 2Ah) with the party's leader on no side (the show's
 spectators: in the arena's bouts the party fights on its side, rings.SIDE_NEUTRAL), to a living creature
@@ -175,19 +175,22 @@ class Show:
 
     def _strengthen(self, gd, celgor: int, rec: bytes) -> None:
         number = struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0]
-        base = game.far_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
+        # (both tables found before any write: a null pointer, the game rebuilding a table, is
+        # TableGone and the pass is tried again with nothing half done)
+        base = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
         at = base + number * game.SHEET_SIZE
         sheet = gd.guest.read(at, game.SHEET_SIZE)
-        creature = game.far_pointer(gd.guest, gd.ds, game.CREATURES_PTR) + celgor * game.CREATURE_SIZE
+        creature = game.table_pointer(gd.guest, gd.ds, game.CREATURES_PTR) + celgor * game.CREATURE_SIZE
         if sheet[game.SHEET_LEVELS] == GAME_LEVEL:  # (the game's sheet: made afresh as the fight began)
             self.sheets.setdefault(number, sheet)
             gd.guest.write(at, stronger_sheet(sheet))
             self.lines.append(f"sheet {number}")
         key = (celgor, number)
-        if key not in self.done:
-            self.done.add(key)
-            gd.guest.write(creature, struct.pack("<h", HP))
+        if key not in self.done:  # (marked done only once both writes went in: a refused one is tried
+            # again next pass; STR first, the hit points last, so a retry never heals damage taken)
             gd.guest.write(creature + game.CREATURE_ABILITIES, bytes((STR,)))
+            gd.guest.write(creature, struct.pack("<h", HP))
+            self.done.add(key)
             self.lines.append(f"hit points {HP}")
         if rec[game.CREATURE_THAC0] != THAC0:
             gd.guest.write(creature + game.CREATURE_THAC0, bytes((THAC0,)))

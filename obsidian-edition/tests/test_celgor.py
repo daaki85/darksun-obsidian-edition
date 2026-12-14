@@ -218,3 +218,47 @@ class NamesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StrengthenRetryTests(unittest.TestCase):
+    """A write refused (the game's table moving) leaves nothing marked done: the next pass writes
+    STR and the hit points again; once both went in, damage taken later stays."""
+
+    def test_retry(self):
+        sheets, creatures = 0x10000, 0x20000
+        mem = bytearray(0x30000)
+        sheet = bytearray(game.SHEET_SIZE)
+        sheet[game.SHEET_LEVELS] = celgor.GAME_LEVEL
+        mem[sheets + 3 * game.SHEET_SIZE:sheets + 4 * game.SHEET_SIZE] = sheet
+        rec = bytearray(_rec(celgor.OBJECT, b"Defiler", hp=18))
+        struct.pack_into("<H", rec, game.CREATURE_SHEET_INDEX, 3)
+        at = creatures + 6 * game.CREATURE_SIZE
+        mem[at:at + game.CREATURE_SIZE] = rec
+        refuse = {"hp": True}
+
+        class Guest:
+            def read(self, a, n):
+                return bytes(mem[a:a + n])
+
+            def write(self, a, data):
+                if a == at and refuse["hp"]:
+                    refuse["hp"] = False
+                    raise RuntimeError("refused")
+                mem[a:a + len(data)] = data
+
+        gd = mock.Mock()
+        gd.guest, gd.ds = Guest(), 0
+        pointers = {game.SHEETS_PTR: sheets, game.CREATURES_PTR: creatures}
+        show = celgor.Show()
+        with mock.patch.object(game, "table_pointer", lambda g, ds, off: pointers[off]), \
+                mock.patch.object(celgor.Show, "_effects", lambda *a: None), \
+                mock.patch.object(celgor.Show, "_dress", lambda *a: None):
+            with self.assertRaises(RuntimeError):
+                show._strengthen(gd, 6, bytes(mem[at:at + game.CREATURE_SIZE]))
+            self.assertEqual(show.done, set())
+            show._strengthen(gd, 6, bytes(mem[at:at + game.CREATURE_SIZE]))
+            self.assertEqual(struct.unpack_from("<h", mem, at)[0], celgor.HP)
+            self.assertEqual(mem[at + game.CREATURE_ABILITIES], celgor.STR)
+            struct.pack_into("<h", mem, at, 20)  # (a claw's damage)
+            show._strengthen(gd, 6, bytes(mem[at:at + game.CREATURE_SIZE]))
+            self.assertEqual(struct.unpack_from("<h", mem, at)[0], 20)

@@ -1385,7 +1385,8 @@ is made as he is first seen in it:
 - Erdlu Claw (effect 6, spell 197) and Cloak of Bravery (effect 9, spell 109) in the table of
   active effects, as foeset.py adds them.
 
-Played in memory (20 new games each): the game's Celgor won 1 in 13, this one 10 in 20.
+Played: the game's Celgor won 1 of 13 new games' shows (untouched), this one 10 of 20 (a memory
+prototype of these changes); not samples of the same size, so a rough comparison.
 
 **The outcome** goes in the game's number 138 (`RESULT`): 1 once the Rampager lies dead with Celgor
 standing, 2 once he is down (told by his creature's number: a dead creature's object is 0 at
