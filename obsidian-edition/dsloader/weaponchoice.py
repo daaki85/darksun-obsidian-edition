@@ -289,6 +289,9 @@ def finish_new(gd) -> List[str]:
                     moved = _shield_off(gd, member, owned, items)
                     if moved is None:
                         break
+                    # (the record read again: taking the shield out of the list may have changed its link)
+                    new = plain_weapon(gd.guest.read(items + item_index * game.ITEM_SIZE, game.ITEM_SIZE),
+                                       kind, weapon)[0]
                 gd.guest.write(items + item_index * game.ITEM_SIZE, new)
                 if packed and slot is None:
                     pickpocket.place(gd, member, item_index, RIGHT_HAND)
@@ -418,7 +421,8 @@ def kit_gear(gd) -> List[str]:
                 moved = _shield_off(gd, member, list(gd._worn(member)), items)
                 if moved is None:
                     continue
-            gd.guest.write(at, plain_weapon(item, kind, weapon)[0])
+            # (the record as it is now: taking the shield out of the list may have changed its link)
+            gd.guest.write(at, plain_weapon(gd.guest.read(at, game.ITEM_SIZE), kind, weapon)[0])
             if packed:
                 pickpocket.place(gd, member, item_index, right)
             material = MATERIALS.get(read(weapon[0])[8] & 0x4F, "")

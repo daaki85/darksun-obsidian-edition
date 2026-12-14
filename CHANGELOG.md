@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the sequel's first-pick +1 weapon no longer leaves a shield beside a two-handed weapon** (branch
+`claude/ravager-first-pick-shield`, Codex's #855, Wake of the Ravager): a New character whose first weapon pick
+takes both hands (a lotulis) had the +1 weapon made before the shield was moved. When the game was short of
+objects and the move was refused, the character held both, and no later pass tried again. As in #853, the shield
+now moves first, and if it can't, the starting weapon stays as it was until a later pass can make the change.
+With a test that failed before.
+
 **Fixed: three things the Loader did when the game ran short of objects, and one menu dropped without a word**
 (branch `claude/codex-merchant-menus-shield`, Codex's #849, #851, #852): the Loader keeps a reserve of the
 game's free item records and objects for the game's own use, and some steps went wrong when that reserve
