@@ -65,11 +65,11 @@ def load_image():
 
 def vector_table(image):
     """DSCLOG's ALL_VECTORS, as its install sets them: {vector: (where its entry is, the handler)};
-    the table is at the header's +144 in the image (+174 0: no FAR_DATA before it now)."""
+    the table is at the header's +144 in the image (its +174, once FAR_DATA's count before it, is
+    BOARD_OFF now)."""
     hdr = struct.unpack_from("<H", image, 20)[0]
     src, = struct.unpack_from("<H", image, hdr + 144)
-    n, = struct.unpack_from("<H", image, hdr + 174)
-    table, at = {}, src + n
+    table, at = {}, src
     while at + 3 <= len(image) and image[at]:
         assert image[at] not in table, hex(image[at])  # (each vector once: its own probe's)
         table[image[at]] = (at, struct.unpack_from("<H", image, at + 1)[0])

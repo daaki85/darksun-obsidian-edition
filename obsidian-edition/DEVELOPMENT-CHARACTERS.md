@@ -84,6 +84,15 @@ the picks. Picks left unmade (EXIT) are then the Loader's
 (`weaponchoice.kinds_for`: the kit's weapon, `kits.default_kind`; a thri-kreen's
 chatkcha; the long sword, a gladiator's club).
 
+Dark Sun Recompiled's wide creation board asks the same before DONE (its WEAPONS button): `BOARD_WEAPONS`
+(far, its offset the header's +174, `BOARD_OFF`; the game's DS, the member pushed) asks as `CR_WEAPONS`
+would, on a sheet whose specs it clears for the while (DSCLOG2 leaves the sequel's as its DONE does, and
+asks through `WP_ASK` with `WP_FILLS` 0: EXIT leaves the rest unpicked), keeps the kinds picked in
+`BOARD_SPECS` (after `BOARD_WHO`, the member + 1, two bytes into the routine, over which it jumps) and puts
+the specs back. `CR_WEAPONS` puts them in with `BOARD_PUT` (after `AGE_PUT` in DSCLOG, before `WP_ASK` in
+DSCLOG2), each in the first slot empty, and clears `BOARD_WHO`; the window then opens only for picks left.
+On Recompiled the weapon window opens with the creation screen up (its far heap has room above 1 MB).
+
 Window 3021 uses the psionicists' window 17501 as a template. Its own BMP 3022
 shows crossed swords on obsidian. Each game has two 214 × 182 layers in
 `dsloader/weapon-panel.zip`, with one stable palette index per pixel in row order.
