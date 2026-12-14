@@ -65,8 +65,9 @@ Kalzith's switch: in the show only, Celgor is a 7th-level fighter dual-classed t
 45 HP, THAC0 14), with Erdlu Claw for his bone dagger and the Ashen Robe, which now carries Cloak of Bravery for
 whoever wears it. He won 1 show in 13 before, about half now. The outcome goes in the game's number 138, and the
 arena's script waits for it: if he wins, the Announcer says so and Celgor walks up to the party at the gate with a
-word for them. In the slave pens he then takes Kalzith's place (his name and story, a question on dual-classing and
-the Arcanist kit; Dinos and the Trustee name him); if he died there is no pen defiler and no scroll shop. A game from
+word for them. In the slave pens he then takes Kalzith's place, as strong as in the arena (the same sheet, AC -9,
+saves the better of a 7th-level fighter's and a 10th-level wizard's, worth 2,000 XP), with his name and story, a
+question on how he beat the rampager, and Dinos and the Trustee naming him; if he died there is no pen defiler and no scroll shop. A game from
 before keeps Kalzith. The sequel has no such show. Log: `playtest/logs/2026-12-14-celgor-replaces-kalzith.md`.
 
 **Fixed: the Loader on Linux finds the game's memory whatever files the game has open** (branch

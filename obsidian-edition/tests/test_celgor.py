@@ -51,7 +51,7 @@ class ShowScriptTests(unittest.TestCase):
         texts = " ".join(o.args[1][1] for o in says)
         self.assertIn("Step forward", texts)
         self.assertIn("rampager falls", texts)
-        self.assertIn("Still breathing", texts)
+        self.assertIn("Somehow I'm still breathing", texts)
         tests = " ".join(str(o.args) for o in added if o.code == 0x18)
         self.assertIn(str(("var", 0x87, celgor.RESULT)), tests)
         self.assertIn(str(("n", celgor.WAIT)), tests)
@@ -210,10 +210,11 @@ class NamesTests(unittest.TestCase):
     def test_conversation(self):
         """His talk tells Celgor's story when RESULT is GONE, Kalzith's otherwise."""
         texts = " ".join(gpl.strings(gpl.decode(kalzith.conversation(), b"")))
-        self.assertIn("Celgor. Ten years a gladiator", texts)
+        self.assertIn("The name is Celgor. I've been a gladiator in Draj", texts)
+        self.assertIn("So you survived the arena as well.", texts)
         self.assertIn("Kalzith. I kept the tallies", texts)
-        self.assertIn("How did you beat the rampager?", texts)
-        self.assertIn("Arcanists", texts)
+        self.assertIn("How did you beat a rampager?", texts)
+        self.assertIn("Luck, mostly. I'm both a trained gladiator and an Arcanist.", texts)
 
 
 if __name__ == "__main__":
@@ -291,6 +292,16 @@ class NullTableTests(unittest.TestCase):
         gd.guest.write.assert_not_called()
 
 
+class SavesTests(unittest.TestCase):
+    """His saves: each the better of a 7th-level fighter's and a 10th-level wizard's (the Handbook's)."""
+
+    def test_saves(self):
+        sheet = celgor.stronger_sheet(bytes(game.SHEET_SIZE))
+        # (PPD, RSW, PP, BW, SP: the fighter's 10, 12, 11, 12, 13; the wizard's 13, 9, 11, 13, 10)
+        self.assertEqual(list(sheet[game.SHEET_SAVES:game.SHEET_SAVES + 5]), [10, 9, 11, 12, 10])
+        self.assertEqual(struct.unpack_from("<I", sheet, game.SHEET_XP_VALUE)[0], 2000)
+
+
 class PensStatsTests(unittest.TestCase):
     """In the pens, with RESULT at GONE: Kalzith's creature named Celgor, at the arena's strength."""
 
@@ -326,6 +337,9 @@ class PensStatsTests(unittest.TestCase):
             self.assertEqual(mem[at + game.CREATURE_ABILITIES], celgor.STR)
             got = mem[sheets + 7 * game.SHEET_SIZE:sheets + 8 * game.SHEET_SIZE]
             self.assertEqual(got[game.SHEET_LEVELS:game.SHEET_LEVELS + 3], celgor.LEVELS)
+            self.assertEqual(mem[at + game.CREATURE_ABILITIES + 1], celgor.DEX)
+            self.assertEqual(struct.unpack_from("b", got, game.SHEET_BASE_AC)[0], celgor.PENS_BASE_AC)
+            self.assertEqual(struct.unpack_from("<I", got, game.SHEET_XP_VALUE)[0], celgor.XP_VALUE)
             struct.pack_into("<h", mem, at, 30)  # (hurt later: not healed by the next pass)
             self.assertFalse(celgor.rename(gd))
             self.assertEqual(struct.unpack_from("<h", mem, at)[0], 30)

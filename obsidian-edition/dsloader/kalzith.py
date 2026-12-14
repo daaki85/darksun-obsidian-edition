@@ -410,7 +410,7 @@ def conversation() -> bytes:
         s.menu([("We mean no harm. We're slaves too.", then_leave(lambda: s.call("respect")), ALWAYS),
                 ("You're a defiler. You kill the land.", then_leave(lambda: s.call("accused")), ALWAYS),
                 ("Who are you?", who, ALWAYS),
-                ("How did you beat the rampager?", how, won),
+                ("How did you beat a rampager?", how, won),
                 ("Farewell.", then_leave(go), ALWAYS)])
 
     won = ("expr", [("var", 0x87, celgor.RESULT), "==", ("n", celgor.GONE)])  # (Celgor: he won the show)
@@ -419,20 +419,20 @@ def conversation() -> bytes:
         s.when(won, celgor_who, kalzith_who)
 
     def celgor_who():
-        s.say("Celgor. Ten years a gladiator before I ever drew on the land. The templars caught "
-              "me at it, and the arena wanted to watch a defiler burn. You saw how that went.")
+        # (Daaki's words, 2026-12-14)
+        s.say("The name is Celgor. I've been a gladiator in Draj for almost 10 years now. With age "
+              "catching up to me, I needed to find new ways to survive.")
+        s.page()
+        s.say("I had no choice but to engage in the Arcane arts. When the templars found out, they "
+              "accused me of defiling.")
         s.page()
         s.say("Now I'm Pehtucl's property again. They'll throw me to something bigger next time. "
               "Until then they keep me in here, where the ground's already dead.")
 
     def how():
-        s.say("A human can leave one trade for another and start again from nothing. Once my "
-              "magic outgrew my sword arm, the arm came back: a gladiator's strength and aim, "
-              "with a mage's talons on my hands.")
-        s.page()
-        s.say("And I hoard my spells the way the Alliance's Arcanists do, the ones who live for "
-              "the Art: their spells strike as a mage's a level beyond them. Every trade has such "
-              "ways. The scribes call them kits.")
+        # (Daaki's words, 2026-12-14: a fighter dual-classed to defiler, and an Arcanist)
+        s.say("Luck, mostly. I'm both a trained gladiator and an Arcanist. My magicks empower my "
+              "strikes, and my powers are stronger than most.")
 
     def kalzith_who():
         # (a slave scribe of a Draji merchant house, taught in secret by a defiler hiding among its
@@ -465,7 +465,7 @@ def conversation() -> bytes:
                 ("Anything left to sell?", nothing_left, _is(sold_out, 1)),
                 ("Why would a defiler help a preserver?", why, ALWAYS),
                 ("Isn't this dangerous for you?", danger, ALWAYS),
-                ("How did you beat the rampager?", how, won),
+                ("How did you beat a rampager?", how, won),
                 ("Farewell.", then_leave(see_you), ALWAYS)])
 
     def shop():
@@ -534,9 +534,9 @@ def conversation() -> bytes:
 
     def meeting():
         s.when(won,
-               lambda: s.say("So you lived through the sand too. I saw you at the gate when the rampager "
-                             "fell; now we've both disappointed the templars. Mind the dust: nothing "
-                             "grows near me. What do you want?"),
+               lambda: s.say("So you survived the arena as well. I saw you watching as I felled the "
+                             "rampager. Guess we've both disappointed the templars now. Do mind the "
+                             "dead straw around me. There's little life left for me to drain from it."),
                lambda: s.say("New faces in the pens. Mind the dust: nothing has grown in here since "
                              "they put me in. What do you want?"))
         s.flag(MET, 1)

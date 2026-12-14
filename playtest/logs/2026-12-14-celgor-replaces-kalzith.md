@@ -52,6 +52,18 @@ through the arena.** `selling-junk-user`, RESULT 5 and flags 760-762 cleared in 
 "Celgor LEVEL 10 HP 45/45 AC 10 THAC0 14" (before: level 5, 16/16, THAC0 18), and his first words "So you lived
 through the sand too. I saw you at the gate when the rampager fell; now we've both disappointed the templars...".
 
+**Daaki's second follow-up (11:45 UTC): his words, the same AC, his saves, the XP for killing him.**
+`selling-junk-user`, RESULT 5 and flags 760-762 cleared in memory, never saved: creature 33 Celgor, sheet
+classes 18/9 levels 10/7, XP value 2,000, base AC -2, saves 10/9/11/12/10, STR 18 DEX 25, THAC0 14; his Look
+box "Celgor LEVEL 10 HP 45/45 AC -8" (the show's Defiler, the same base AC and DEX, reads -9 in the dice log's
+attack lines: the game's attack routine's own number, in nat1.txt and the built show alike). The robe and the
+pens' gear sit in his later item lists, which the game's AC routine doesn't read for anyone not in the party
+(counted_ac: first list only), so his AC is the base and DEX alone, in the show as in the pens. Daaki's greeting,
+"Who are you?" (split over two pages: in one, "defiling." spilled onto a page of its own) and "How did you beat a
+rampager?" shown. A new game's show with the Rampager pinned at 1 HP (Celgor's win): at the gate "Somehow I'm
+still breathing. The templars may not be happy about that... if you survive, too, maybe we'll run into each other
+again in the pens." Pictures redone: docs/celgor-wins.png (right half), docs/celgor-pens.png.
+
 **Water:** none new (the arena and the pens' known places).
 
 **Ravager:** no show fight in its opening; nothing to compare.

@@ -11,8 +11,9 @@ the templars throw him to the Rampager:
   first's), so his spells are cast at the 10th level and he fights with a fighter's THAC0, 14 (the
   creature's own, which the game set from his record as the show began); STR 18 and 3 attacks every
   2 rounds, a 7th-level fighter's; 45 hit points (a fighter's seven d10s and two d4s);
-- the Ashen Robe (robes.py), worn: AC 1 better, +1 on saves against spells, and Cloak of Bravery
-  while worn, so the Rampager's Fear seldom takes his turns;
+- the Ashen Robe (robes.py) on him, and Cloak of Bravery for the fight, so the Rampager's Fear
+  seldom takes his turns (the robe's AC doesn't count for him: the game's AC routine reads only a
+  creature's first item list, game.counted_ac; his AC stays his record's, -9);
 - no dagger, and Erdlu Claw on him for the fight: talons, +1 to hit, 1d6+1, a +1 weapon (full
   damage to the Rampager).
 
@@ -47,6 +48,17 @@ DEFILER_CLASS, FIGHTER_CLASS = 18, 9  # (game.CLASS_NAMES' numbers: the sheet's 
 CLASSES, LEVELS = bytes((DEFILER_CLASS, FIGHTER_CLASS, 0)), bytes((10, 7, 0))
 GAME_LEVEL = 9  # (his record's: a sheet still at it is the game's, or made afresh)
 STR, THAC0, HP, ATTACKS = 18, 14, 45, 3  # (attacks a round in halves: 3/2)
+DEX = 25  # (the show's Defiler's record: AC -6)
+# What the party gets for killing him (the sheet's XP value; Daaki's ask, 2026-12-14): the game's own
+# ladder for its people runs 120 (3rd-5th level), 650 (7th-level fighters), 1,400 (the 8th-level
+# templar); a fighter-defiler casting at the 10th level is the next step up it.
+XP_VALUE = 2000
+# The pens' Celgor's base AC: the show's Defiler's record's, so that with DEX 25 his AC is the show's,
+# -9 in the dice log (Daaki's "same ac"). A creature not of the party wears nothing for the game's AC
+# routine but what is in its first item list (game.counted_ac), where the Loader's gifts don't go
+# (npcitems.add_to: the last list), so neither his robe nor the pens' bracers count.
+PENS_BASE_AC = -2
+
 SHEET_STR = 0x1B  # (the sheet's first score)
 BRAVERY_SPELL = 109  # (Cloak of Bravery: worldgear.CLOAK_OF_BRAVERY)
 EFFECT_LIMIT = 400  # (a count past it: the table read mid-change)
@@ -54,6 +66,12 @@ FIRST_HANDLE = 200  # (an effect's handle of ours: no timer, it lasts the fight)
 SEEN = 64  # creature records looked at
 BEATEN = (3, 4, 5)  # (game.STATUS_NAMES: Out Cold, Dying, Dead)
 CHEST_SLOT = 9  # (champions' CHEST: game.EQUIP_SLOTS)
+
+
+def _saves() -> Tuple[int, ...]:
+    """His five saves (stronger_sheet's doc)."""
+    from . import tables
+    return tables.class_saves(((tables.PRESERVER, LEVELS[0]), (FIGHTER_CLASS, LEVELS[1])))
 
 
 def _object(rec: bytes) -> int:
@@ -82,13 +100,25 @@ def in_show(gd) -> bool:
 
 def stronger_sheet(sheet: bytes) -> bytes:
     """His character sheet as the stronger Celgor's (the module's doc): classes, levels, STR, attacks,
-    most hit points."""
+    most hit points, his saves and his XP value. The saves as the Player's Handbook has them for a
+    human dual-classed past his old class's level, and as the game works out a party member's
+    (tables.class_saves): each the better of a 7th-level fighter's and a 10th-level wizard's (the
+    defiler a wizard: the game's class groups have no defiler, a class only its people have)."""
     out = bytearray(sheet)
     out[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] = CLASSES
     out[game.SHEET_LEVELS:game.SHEET_LEVELS + 3] = LEVELS
     out[SHEET_STR] = STR
     out[game.SHEET_ATTACKS] = ATTACKS
     struct.pack_into("<h", out, game.SHEET_MAX_HP, HP)
+    struct.pack_into("<I", out, game.SHEET_XP_VALUE, XP_VALUE)
+    out[game.SHEET_SAVES:game.SHEET_SAVES + 5] = bytes(_saves())
+    return bytes(out)
+
+
+def pens_sheet(sheet: bytes) -> bytes:
+    """The pens' Celgor's sheet: the stronger one, with PENS_BASE_AC."""
+    out = bytearray(stronger_sheet(sheet))
+    struct.pack_into("b", out, game.SHEET_BASE_AC, PENS_BASE_AC)
     return bytes(out)
 
 
@@ -268,8 +298,8 @@ MODE, MOVED = 75, 8  # (a creature's field, as script 2 sets Semyon's before his
 ANNOUNCER, PORTRAIT = 119, 101  # the Announcer's portrait; his (Kalzith's face, kalzith.PORTRAIT)
 WIN_LINE = ("The rampager falls! The defiler Celgor lives to burn another day. Guards, take him "
             "back to his pen!")
-PARTY_LINE = ("Still breathing? So am I, and no templar wagered on that. Win your bout and find me "
-              "in the pens. A dead man has nothing to teach.")
+PARTY_LINE = ("Somehow I'm still breathing. The templars may not be happy about that... if you "
+              "survive, too, maybe we'll run into each other again in the pens.")  # (Daaki's words)
 
 
 def _number(n: int) -> tuple:
@@ -405,11 +435,14 @@ def rename(gd) -> bool:
         at = sheets + number * game.SHEET_SIZE
         sheet = gd.guest.read(at, game.SHEET_SIZE)
         wrote = False
-        if sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] != CLASSES:
-            gd.guest.write(at, stronger_sheet(sheet))
+        if pens_sheet(sheet) != sheet:
+            gd.guest.write(at, pens_sheet(sheet))
             wrote = True
         if rec[game.CREATURE_THAC0] != THAC0:
             gd.guest.write(creature + game.CREATURE_THAC0, bytes((THAC0,)))
+            wrote = True
+        if rec[game.CREATURE_ABILITIES + 1] != DEX:
+            gd.guest.write(creature + game.CREATURE_ABILITIES + 1, bytes((DEX,)))
             wrote = True
         if kalzith.named(rec) and rec[game.CREATURE_NAME:game.CREATURE_NAME + 8] == kalzith.NAME.encode("ascii") + b"\0":
             # (named last: a write refused before it leaves him Kalzith, and all is tried again)

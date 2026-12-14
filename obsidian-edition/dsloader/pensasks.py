@@ -138,10 +138,10 @@ TRUSTEE_ASKS = (
         "Quiet, for a defiler. Never gave me any trouble. The templars won't miss him; the crowd "
         "might."),
     Ask("  What can you tell me about Celgor?", None, (CELGOR_ALIVE,),
-        "Keep clear of that one. A defiler, and he killed the templars' rampager. Mind you, he "
-        "never gave me any trouble."),
+        "Keep clear of that one. A defiler, and he killed a rampager. Mind you, he never gave me "
+        "any trouble."),
     Ask("  What was Celgor like?", None, (CELGOR_DEAD,),
-        "He beat the rampager and died anyway. The crowd will miss him."),
+        "He beat a rampager and died anyway."),
     Ask("  What can you tell me about Semyon?", 769, (SEMYON_ALIVE,),
         "Semyon? The templars tied him out in the arena for asking after the Veiled Alliance. "
         "He's back in his pen now. Mouthy. If he talks to you about rebels, you didn't hear it "
