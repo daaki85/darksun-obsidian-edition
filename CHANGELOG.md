@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: a damaged container list no longer stops the Loader's passes over the items** (branch
+`claude/container-loop-icons`, Codex's #842, both games): a container whose contents led back to itself, or two
+holding each other, sent the item walk round and round until Python gave up, so that pass (the pictures switched
+between the game's and the Loader's, and every other walk of the region's items) stopped before the items after
+it. Each object's list is now walked once in a walk. With tests that failed before.
+
 **Fixed: the dice log's creation lines after the screen is left before they come** (branch
 `claude/creation-hp-sheet`, Codex's #840, both games): the creation lines wait 300 ms for the die to stop, and
 checked the hit points and abilities the screen shows then. Left in that wait (DONE, EXIT), the screen's
