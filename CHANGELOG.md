@@ -59,6 +59,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the New spells box ticked in play listed spells Wake of the Ravager had no record for** (branch
+`claude/new-spells-next-start`, a lead of the audit of 13 December, Daaki's decision of 14 December). **The Loader,
+Wake of the Ravager**: in a game started with New spells unticked, ticking the box in play switched the helper's rule
+on at once, over a copy of the game's files with no record, icon or text for the new spells (they are made as the
+game starts, with the box ticked). Played: a wizard who knows them got five slots with no icon before her own
+1st-level spells, and an air cleric of level 12 one for Whirlwind; a slot's name was a stray character read from the
+interrupt table and its description UNKNOWN, and aiming one answered OUT OF RANGE, NO TARGET or YOU WERE HIT. Nothing
+was cast and nothing crashed in the playtest's DOSBox, though the numbers read depend on where the program is loaded.
+The sequel's dice log now asks the file the game runs on before it switches the rule on (the new spells' records in
+the index of its RESOURC2.GFF) and holds it back while they are missing, so a box ticked in play takes effect from
+the next start, as the Options tab's note and the Loader page already say; unticked in play, the new spells still go
+at once. The Spells tab leaves them out while the rule waits. No game file is refused and no helper changed. With
+tests that failed before.
+
 **Fixed: Codex's review finding on the Options tab's Wake of the Ravager folder** (branch
 `claude/ravager-folder-check`, issue #808): **Choose its folder...** checks the folder chosen (and the folders in it)
 alone, so a folder without the sequel is refused and the one remembered kept, where it was taken because another

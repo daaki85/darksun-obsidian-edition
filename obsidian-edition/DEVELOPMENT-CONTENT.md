@@ -906,6 +906,26 @@ compares as priest spells (`NS_PRIEST_AS`) and its sphere test at `PRIEST_SPHERE
 Whirlwind the air's, Restore Youth the druids' and, by `COSMOS_MORE`, a Healer's). Tests:
 `tests/test_ravspells.py`.
 
+**The sequel's rule waits for a copy with the records.** The records are the copy's, made at the
+game's start and only with the New spells box ticked, and DSCLOG2 lists a new spell for whoever knows
+it whenever its rule is on. The game's record reader answers a null pointer for a record its file
+lacks, so with the box ticked in play, in a game started with it unticked, the USE screen listed slots
+with no icon (five before a 1st-level wizard's own spells, Whirlwind's on an air cleric's 6th-level
+page), a stray character for a name (the bytes at 0000:0020h, the interrupt table's), a scroll saying
+UNKNOWN and an aim that answered OUT OF RANGE, NO TARGET or YOU WERE HIT; nothing was cast and nothing
+crashed in the playtest's DOSBox, but the numbers read depend on where the program is loaded (played
+2026-12-14). So the sequel's dice log asks the file
+the game runs on before it tells DSCLOG2 the rule (`RavDiceLog.set_rules`: `ravlog.rules_over_copy`,
+`new_spells_in_copy`, `ravspells.in_copy`, which wants DATA 320-336 in the index of the Loader's
+RESOURC2.GFF, or of the game's own file with no copy), and holds the bit back while they are missing: a
+box ticked in play takes effect from the next start, whose copy is made with them, and a copy the
+records could not be made for (a file their maker cannot read) never lists them. Unticked in play, the
+rule goes off at once, as before. The file is asked at each `set_rules` (the attach, each change of the
+Options tab: its index alone, a few milliseconds), not remembered: `RavDiceLog.rules` keeps what was
+asked for, so the attach after a restart asks the new copy, and `rules_held` is the bit held back,
+which the window's own records of the game leave out too (`viewer._game_data`: the Spells tab's list).
+With no file to ask, the rule is as asked. Tests: `tests/test_new_spells_copy.py`.
+
 **The nine 8th and 9th-level wizard spells** (`dsloader/ravhigh.py`, DSCLOG2's HIGH SPELLS: the sequel
 alone, Shattered Lands' wizards stopping below 8th) are 328-336, NEW SPELLS' tables grown to 17
 (`NS_COUNT`): known bits the sheet's +47h top four, then the known list's free 115-119 (`NS_IN_LIST`,

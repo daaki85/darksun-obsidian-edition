@@ -903,6 +903,34 @@ def resources_file() -> Optional[str]:
     return os.path.join(folder, ravager.RESOURCE_FILE) if folder else None
 
 
+def new_spells_in_copy() -> Optional[bool]:
+    """Whether the RESOURCE.GFF the game reads (resources_file) holds the new spells' records
+    (ravspells.in_copy): asked of the file itself each time, so it is true whatever the copy was made with
+    and whenever it was made. None when that cannot be told: no file found, or one that cannot be read."""
+    from . import gff
+    path = resources_file()
+    if path is None:
+        return None
+    try:
+        with open(path, "rb") as f:
+            return ravspells.in_copy(f.read())
+    except (OSError, gff.GffError):
+        return None
+
+
+def rules_over_copy(rules: int) -> int:
+    """RULES as the sequel can take them over the copy of its files it runs on: the new spells' rule
+    (game.RULE_NEW_SPELLS) held back while that copy has no record for them (new_spells_in_copy says no: one
+    made at a start with the New spells box unticked, or from a file their maker could not read). DSCLOG2
+    lists a new spell whenever the rule is on, and over such a copy the USE screen showed slots with no icon,
+    a name read from the interrupt table and UNKNOWN for a description
+    (playtest/logs/2026-12-14-new-spells-mid-game.md). The copy is made as the game starts, so the rule waits
+    for the next start. With no file to ask (None), as asked."""
+    if rules & game.RULE_NEW_SPELLS and new_spells_in_copy() is False:
+        return rules & ~game.RULE_NEW_SPELLS
+    return rules
+
+
 # The sequel's item names: RESOURCE.GFF's TEXT 1000, a name a line, an item's name number the line's
 # (from 1: Ar'anda's +1 long sword is 26, "Longsword"; the Draxans' 24, "Lotulis", as the game's Look box
 # names it). In memory the lines end in CR NUL; the list is found by its first two names.
@@ -1648,6 +1676,7 @@ class RavDiceLog(dicelog.DiceLog):
         # run turned the panel's orange letters through yellow and back, Daaki 2026-12-06)
         self._panel.ink_first = self._labels.ink_first = combatlog.SEQUEL_FIRST
         self._next_stock = 0.0
+        self.rules_held = 0  # (the rules asked for that set_rules held back: the new spells' over a copy without them)
         self._ceramics_at: Optional[float] = None  # (the party change the transfer's ceramics were last looked at for)
         self._ceramics_up: Optional[float] = None  # (when the game's numbers were first seen there: _ceramics_pass)
         self.first_pick_weapon = True  # (a new warrior's weapon a +1 of its first pick: ravfirstweapon; off for a control)
@@ -1752,10 +1781,18 @@ class RavDiceLog(dicelog.DiceLog):
     def set_rules(self, rules: int) -> None:
         """SL's, the rules ported to the sequel alone (ravager.RULES_PORTED), into DSCLOG2's header
         (+170, +270) made writable for them; the rest of SL's writes (the spell save's table, the
-        stealth gear's word) dropped."""
+        stealth gear's word) dropped. The new spells' rule reaches DSCLOG2, and the Loader's own count of the
+        rules in force (game.RULES_IN_FORCE, the game's records'), only over a copy of the game's files that
+        holds their records (rules_over_copy): a New spells box ticked in play takes effect from the game's
+        next start. self.rules stays what was asked for, which attach asks again of the next start's copy;
+        self.rules_held is what was held back, for the window's own records (viewer._game_data)."""
         if self.tsr_hdr is not None:
             self.guest.allow(((self.tsr_hdr + dicelog.TSR_RULES, 2), (self.tsr_hdr + dicelog.TSR_RULES_HI, 2)))
-        super().set_rules(rules & ravager.RULES_PORTED)
+        asked = rules & ravager.RULES_PORTED
+        told = rules_over_copy(asked)
+        self.rules_held = asked & ~told
+        super().set_rules(told)
+        self.rules = asked
 
     def _set_stealth(self, hidden: bool, member: int = 0) -> None:
         """SL's: DSCLOG2's STEALTH (its header's +204) made writable and set, this party member's next
