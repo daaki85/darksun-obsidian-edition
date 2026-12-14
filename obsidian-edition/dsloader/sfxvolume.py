@@ -45,7 +45,10 @@ what it plays as, and so is a bar's top above it (`music_mended`). The same is d
 there, which the game's menu writes, by its code, when it opens while the driver cannot say its
 volume (not met in play). The sequel's roster holds 255 in both places as GOG installs it, and its
 menu has no music volume bar (the bar beside its music note is MESSAGE DELAY, the word at DS:26B7h;
-played, the same log): the Loader leaves its music bytes as they are.
+played, the same log), so the sequel's rule is as it was: its two bytes are matched and written
+together. GOG's 255 and 63 become 255 and 127; the program's own 100 and 63 become 255 and 127 as
+well, the music byte as GOG's roster has it; any other pair is left, and its bar's top is never
+written.
 """
 import os
 from typing import Iterable, Optional, Tuple

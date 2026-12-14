@@ -24,8 +24,8 @@ the player went back to GOG's DOSBox. With the change the roster is 100, 79, 100
 100 in GOG's DOSBox), the bar is full after a load, and the first press of the down arrow lowers the
 music, also over a roster the old Loader left. The notch also follows the effects' volume alone now: a
 music volume the player set no longer keeps a roster from it, or from going back to 63 for GOG's DOSBox
-(part 5). Wake of the Ravager has no music volume bar at all, so it has no such fault, and the Loader
-leaves its music bytes as GOG has them.
+(part 5). Wake of the Ravager has no music volume bar at all, so it has no such fault, and the Loader's
+rule for its roster is as it was (the music byte the 255 GOG's roster has).
 
 ## 1. The three bytes, from the game's code
 
