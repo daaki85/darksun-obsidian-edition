@@ -74,6 +74,12 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: the Loader on Linux finds the game's memory whatever files the game has open** (branch
+`claude/linux-maps-filenames`, Codex's #829 and test draft #830): the list of a process's memory read
+`/proc/<pid>/maps` as text, so one mapped file whose name is not in the locale's letters stopped the whole list,
+and with it the direct attach to either game. The list is read as bytes now; it needs only the addresses and
+permissions. With Codex's test, which failed before.
+
 **Fixed: the Loader's Memory tools, three of Codex's findings** (branch `claude/codex-memory-tools-fixes`, Codex's
 #822, #825 and #827). **Slot 1 assigned again**: the slots placed by the stride from slot 1 kept the sheets linked for
 the last party, so a member showed another's Max HP and a saved layout kept it; their linked records are now found

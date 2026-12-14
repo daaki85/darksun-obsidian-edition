@@ -226,11 +226,11 @@ else:
                     "You may need root, or kernel.yama.ptrace_scope=0.") from e
 
         def regions(self) -> Iterator[Region]:
-            with open(f"/proc/{self.pid}/maps") as f:
-                for line in f:
+            with open(f"/proc/{self.pid}/maps", "rb") as f:  # (bytes: a mapped file's name outside the
+                for line in f:                                # locale's letters stopped the whole list, #829)
                     addrs, perms = line.split()[:2]
-                    if perms.startswith("rw"):
-                        start, end = (int(x, 16) for x in addrs.split("-"))
+                    if perms.startswith(b"rw"):
+                        start, end = (int(x, 16) for x in addrs.split(b"-"))
                         yield Region(start, end - start)
 
         def read(self, addr: int, size: int) -> bytes:
