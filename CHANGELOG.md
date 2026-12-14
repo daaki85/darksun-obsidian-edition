@@ -74,6 +74,12 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Dev: the game-files job no longer stops at the runner's Microsoft package source** (branch
+`claude/ci-drop-microsoft-apt`): `packages.microsoft.com` answered 403 to `apt-get update` and failed the tests
+workflow's `game-files` job before any test (run 49220006983, on the 2.21.5 release pull request). The job removes
+the runner image's own Microsoft source first, as Dark Sun Recompiled's build workflow does since its #204; no job
+installs anything from it.
+
 **Fixed: the Loader, three of Codex's findings** (branch `claude/codex-play-log-layout`, Codex's #818, #820 and
 draft #811, its retest of #808). **The Ravager folder**: a folder chosen on the Options tab that was missing when
 the Loader started (a drive not plugged in) stayed missing for the run, so once it was back, choosing it again
