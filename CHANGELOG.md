@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Ar'Anda's sword checked again just before it becomes Shadowseeker** (branch
+`claude/ravager-blade-fresh-records`, Codex's #856, Wake of the Ravager): the Loader read her Longsword +1 (and
+Terrannus's hands) before waiting for the game to leave its item lists alone, then made the change from what it
+had read. Moving the sword into a backpack list during that wait doesn't change the counts the wait compares, so
+the Loader could put the sword's old hand slot and list link back, cutting off the items after it, and still give
+her Detect Invisible. Both are looked at again now, with the game held still, right before anything is written.
+With a test that failed before.
+
 **Fixed: the sequel's first-pick +1 weapon no longer leaves a shield beside a two-handed weapon** (branch
 `claude/ravager-first-pick-shield`, Codex's #855, Wake of the Ravager): a New character whose first weapon pick
 takes both hands (a lotulis) had the +1 weapon made before the shield was moved. When the game was short of
