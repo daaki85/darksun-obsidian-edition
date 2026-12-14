@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: DSCLOG, DSCLOG2: the weapon window can open from Dark Sun Recompiled's wide creation board**
+(branch `claude/board-weapons`, Daaki's ask): the header's +174 is now `BOARD_OFF`, the offset of `BOARD_WEAPONS`, a
+far routine Recompiled calls with a new member before DONE: it asks the member's weapon specs on the game's weapon
+window as DONE would (DSCLOG's `LV_CHECK` on a sheet with no specs, DSCLOG2's `WP_ASK` with no defaults on EXIT), keeps
+the kinds picked in `BOARD_SPECS` (`BOARD_WHO` the member + 1) and puts the sheet's specs back. At DONE, `BOARD_PUT`
+puts them in before the helper asks, so the window opens then only for picks left. Without Recompiled's board nothing
+changes. The internals page's memory figures are this build's.
+
 **New: DSCLOG, DSCLOG2: the psionic powers' pop-up can open from Dark Sun Recompiled's wide creation board**
 (branch `claude/board-psionics`, Daaki's ask): the helpers' header gets `BOARD_PSI` (+172) and `BOARD_DISC` (+173).
 While Recompiled sets `BOARD_PSI` and opens the game's own PICK A PSIONIC POWER for a new member before DONE, the pop-up
