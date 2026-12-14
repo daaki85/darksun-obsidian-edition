@@ -2145,6 +2145,7 @@ class DiceLog:
             out += self._natural_aging()  # (a year of the game's clock: each a year older)
             if not self.game.in_combat():  # (items an earlier version put in the wrong list)
                 out += pickpocket.mend_lists(self.game)
+                out += pickpocket.mend_npc_lists(self.game, kalzith.named)  # (his gear, worn again)
             itemgate.release(self.game)
         return still
 

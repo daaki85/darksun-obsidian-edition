@@ -64,6 +64,15 @@ rampager?" shown. A new game's show with the Rampager pinned at 1 HP (Celgor's w
 still breathing. The templars may not be happy about that... if you survive, too, maybe we'll run into each other
 again in the pens." Pictures redone: docs/celgor-wins.png (right half), docs/celgor-pens.png.
 
+**Daaki's third follow-up (12:35 UTC): NPCs not wearing their gear.** A survey of every living creature's item lists
+in seven saves (`selling-junk-user`, `fountain-user`, `arena-celgor-user`, `sewers-worshipper`, `temple-gate`,
+`skull-temple-attack`, `warren-gate`): every one of the game's own people keeps armour, shield and weapon in the first
+list (+08h). Only the Loader's gifts were elsewhere: in `selling-junk-user` Kalzith's Ashen Robe and Cloak sat in the
+held list (+0Ah). With the fix the dice log said "Kalzith's Ashen Robe is now counted as worn" and "... Cloak ...",
+and his Look box read AC 9 (was 10). Bracers of Defense AC 8 given to the pens' Celgor by the new `add_to` landed in
+the first list; with base AC -2 his Look box read -11 (the game caps nothing), with base 0 -9, the show's. A new
+game's show (untouched, s7.txt): the Rampager's attacks on Celgor read target AC -10 (was -9: the robe counts now).
+
 **Water:** none new (the arena and the pens' known places).
 
 **Ravager:** no show fight in its opening; nothing to compare.

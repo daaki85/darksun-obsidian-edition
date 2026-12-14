@@ -197,13 +197,29 @@ def list_for(slot: int, typ: bytes) -> int:
     return HOLD_LIST if typ and typ[0] & WEAPON_KINDS else WEAR_LIST
 
 
+def npc_list_for(slot: int) -> Optional[int]:
+    """The list a creature not of the party keeps an item in SLOT in, as the game's own people have
+    theirs: everything on the body, weapons too, in the first (+08h) one, which the game's AC
+    routine counts and its people fight from (seen 2026-12-14 in seven saves: every guard's,
+    templar's, gladiator's and warren dweller's armour, shield and weapon there, and the show's
+    Defiler fighting with the Bone Dagger in it). None for a backpack cell (any list will do)."""
+    return None if slot in BACKPACK else WEAR_LIST
+
+
 def party_list(gd: GameData, it: ring.Items, member: int, slot: int, typ: bytes = b"",
                *, write: Optional[Callable[[int, bytes], None]] = None) -> Optional[int]:
     """The list (its object) that party member MEMBER keeps an item of type record TYP in SLOT
     in (list_for); a new one, as the game's allocator gives it, if it has none. None if there's
     none to be had. A caller restoring failed transfers can supply WRITE for the allocation."""
+    return list_at(gd, it, member, list_for(slot, typ), write=write)
+
+
+def list_at(gd: GameData, it: ring.Items, creature: int, offset: int,
+            *, write: Optional[Callable[[int, bytes], None]] = None) -> Optional[int]:
+    """The creature's list (its object) at OFFSET in its record; a new one, as the game's allocator
+    gives it, if it has none. None if there's none to be had."""
+    member = creature
     it = ring.held(gd)  # (IT as the caller read it may be from before the game's last move)
-    offset = list_for(slot, typ)
     thing, = struct.unpack_from("<h", gd.creature(member), offset)
     if 0 <= thing < ring.THING_COUNT and it.thing(thing)[0] == game.THING_ITEM:
         return thing
@@ -308,6 +324,53 @@ def mend_lists(gd: GameData) -> List[str]:
                     out.append(f"{who}'s {name} is now counted as worn (it had been counted as held, and gave no AC)")
                 else:
                     out.append(f"{who}'s {name} is now counted as worn (it had been counted as held)")
+    return out
+
+
+NPCS_SEEN = 64  # creature records looked at for mend_npc_lists
+
+
+def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:
+    """What the Loader gave people not of the party to wear or hold before 2026-12-14 (Kalzith's
+    gear: the only such gift that outlives a fight) put where the game's own people keep theirs
+    (npc_list_for), for those WHO picks (by creature record): an item in a slot of the body found
+    in the held or the backpack's list moved to the first, where it counts for AC. Lines for the
+    log. (The game's own people need none: seven saves' looked at, 2026-12-14, all on the body in
+    the first list.)"""
+    out: List[str] = []
+    table = gd.creatures(NPCS_SEEN)
+    size = game.CREATURE_SIZE
+    for creature in range(game.PARTY_SIZE, len(table) // size):
+        rec = table[creature * size:(creature + 1) * size]
+        if not rec[game.CREATURE_NAME] or struct.unpack_from("<h", rec, 0)[0] <= 0 or not who(rec):
+            continue
+        for list_no, offset in enumerate(game.CREATURE_ITEM_LISTS):
+            if offset == WEAR_LIST:
+                continue
+            it = ring.held(gd)
+            thing, = struct.unpack_from("<h", gd.creature(creature), offset)
+            wrong = [item for item, data in _chain(it, thing) if data[game.ITEM_SLOT] not in BACKPACK]
+            for item in wrong:
+                it = ring.held(gd)
+                thing, = struct.unpack_from("<h", gd.creature(creature), offset)
+                before = -1
+                for index, _ in _chain(it, thing):
+                    if index == item:
+                        break
+                    before = index
+                if list_at(gd, it, creature, WEAR_LIST) is None:
+                    return out
+                it = ring.Items(gd)
+                data = it.item(item)
+                try:
+                    _take(gd, it, creature, list_no, item, before)
+                except ValueError:
+                    return out
+                it = ring.Items(gd)
+                wear, = struct.unpack_from("<h", gd.creature(creature), WEAR_LIST)
+                link_item(it, wear, item, data[game.ITEM_SLOT], gd.guest.write)
+                name = gd.item_name(struct.unpack_from("<H", data, game.ITEM_NAME)[0])
+                out.append(f"{gd.creature_name(creature)}'s {name} is now counted as worn")
     return out
 
 

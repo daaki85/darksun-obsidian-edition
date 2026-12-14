@@ -65,10 +65,13 @@ Kalzith's switch: in the show only, Celgor is a 7th-level fighter dual-classed t
 45 HP, THAC0 14), with Erdlu Claw for his bone dagger and the Ashen Robe, which now carries Cloak of Bravery for
 whoever wears it. He won 1 show in 13 before, about half now. The outcome goes in the game's number 138, and the
 arena's script waits for it: if he wins, the Announcer says so and Celgor walks up to the party at the gate with a
-word for them. In the slave pens he then takes Kalzith's place, as strong as in the arena (the same sheet, the arena's DEX and base AC: AC -8 in his Look box,
+word for them. In the slave pens he then takes Kalzith's place, as strong as in the arena (the same sheet, the arena's AC with what he wears there: -9 in his Look box,
 saves the better of a 7th-level fighter's and a 10th-level wizard's, worth 2,000 XP), with his name and story, a
 question on how he beat the rampager, and Dinos and the Trustee naming him; if he died there is no pen defiler and no scroll shop. A game from
-before keeps Kalzith. The sequel has no such show. Log: `playtest/logs/2026-12-14-celgor-replaces-kalzith.md`.
+before keeps Kalzith. Also fixed: what the Loader gives anyone not in the party to wear (Kalzith's Ashen Robe, Cloak and
+Bracers of Defense, Celgor's robe) went in an item list the game's AC routine never reads, so it gave no AC; it goes
+in the first list now, as the game's own people keep theirs (seven saves looked at: all of theirs there), and a
+save's Kalzith is mended (his Look box AC 10, now 9). The sequel has no such show and no such gifts. Log: `playtest/logs/2026-12-14-celgor-replaces-kalzith.md`.
 
 **Fixed: the Loader, two of Codex's findings** (branch `claude/ravager-arg-and-layout`, Codex's #832, #835 and
 test draft #833). **`--ravager ""`**: `launch` and `play` given an empty Ravager folder (a script's empty

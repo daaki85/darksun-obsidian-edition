@@ -197,7 +197,9 @@ def add_to(gd: GameData, creature: int, rec: bytes, slot: Optional[int] = None) 
     """An item from the game's free list, made `rec`, put first in the creature's (last
     non-empty) item list, or a new one if they have none: worn in `slot` if given and free,
     else in a backpack cell of its own. A party member's in the list for that slot
-    (pickpocket.party_list: worn, held or in the backpack, as the inventory screen keeps it). False if there's nowhere (or no item
+    (pickpocket.party_list: worn, held or in the backpack, as the inventory screen keeps it); anyone
+    else's worn or held in the first list, as the game's own people's are (pickpocket.npc_list_for:
+    there it counts for AC). False if there's nowhere (or no item
     record) for it. The lists read with the gate held (ring.held)."""
     it = ring.held(gd)
     lists = [struct.unpack_from("<h", gd.creature(creature), o)[0] for o in game.CREATURE_ITEM_LISTS]
@@ -210,6 +212,11 @@ def add_to(gd: GameData, creature: int, rec: bytes, slot: Optional[int] = None) 
     if creature < game.PARTY_SIZE:
         thing = pickpocket.party_list(gd, it, creature, cell, gd.item_type_record(rec)
                                       if struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] < game.NO_ITEM else b"")
+        if thing is None:
+            return False
+        it = ring.Items(gd)  # (read again: the list may be new)
+    elif pickpocket.npc_list_for(cell) is not None:  # (on the body: where the game's own people keep it)
+        thing = pickpocket.list_at(gd, it, creature, pickpocket.npc_list_for(cell))
         if thing is None:
             return False
         it = ring.Items(gd)  # (read again: the list may be new)

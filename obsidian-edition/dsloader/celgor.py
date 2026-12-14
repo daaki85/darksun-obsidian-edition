@@ -11,9 +11,8 @@ the templars throw him to the Rampager:
   first's), so his spells are cast at the 10th level and he fights with a fighter's THAC0, 14 (the
   creature's own, which the game set from his record as the show began); STR 18 and 3 attacks every
   2 rounds, a 7th-level fighter's; 45 hit points (a fighter's seven d10s and two d4s);
-- the Ashen Robe (robes.py) on him, and Cloak of Bravery for the fight, so the Rampager's Fear
-  seldom takes his turns (the robe's AC doesn't count for him: the game's AC routine reads only a
-  creature's first item list, game.counted_ac; his AC stays his record's, -9);
+- the Ashen Robe (robes.py), worn: AC 1 better (-10 on the attack rolls, -9 in his Look box), and
+  Cloak of Bravery for the fight, so the Rampager's Fear seldom takes his turns;
 - no dagger, and Erdlu Claw on him for the fight: talons, +1 to hit, 1d6+1, a +1 weapon (full
   damage to the Rampager).
 
@@ -53,11 +52,12 @@ DEX = 25  # (the show's Defiler's record: AC -6)
 # ladder for its people runs 120 (3rd-5th level), 650 (7th-level fighters), 1,400 (the 8th-level
 # templar); a fighter-defiler casting at the 10th level is the next step up it.
 XP_VALUE = 2000
-# The pens' Celgor's base AC: the show's Defiler's record's, so that with DEX 25 his AC is the show's,
-# -9 in the dice log (Daaki's "same ac"). A creature not of the party wears nothing for the game's AC
-# routine but what is in its first item list (game.counted_ac), where the Loader's gifts don't go
-# (npcitems.add_to: the last list), so neither his robe nor the pens' bracers count.
-PENS_BASE_AC = -2
+# The pens' Celgor's base AC: with DEX 25 and what he wears there (kalzith.gear: the Ashen Robe's +1,
+# Bracers of Defense AC 8's +2), the show's AC (base -2, DEX 25, the robe): -9 in his Look box, -10 on
+# the attack rolls, AD&D's best (Daaki's "same ac" and "the ac cap is -10"; the game has no cap of its
+# own: with base -2 and the bracers his Look box read -11). Both count since npcitems.add_to puts
+# what a creature not of the party wears in its first item list, the one the game's AC routine reads.
+PENS_BASE_AC = 0
 
 SHEET_STR = 0x1B  # (the sheet's first score)
 BRAVERY_SPELL = 109  # (Cloak of Bravery: worldgear.CLOAK_OF_BRAVERY)

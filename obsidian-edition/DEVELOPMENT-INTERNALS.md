@@ -1222,6 +1222,16 @@ cloak) to the worn list. Worn items found in `+0x0c` are left alone (the
 game's own party starts with its armour in `+0x08`, where the screen puts it:
 Gerakis's arm armour in a new game).
 
+**People not of the party** keep everything on the body, weapons too, in the `+0x08` list: every
+guard's, templar's, gladiator's and warren dweller's armour, shield and weapon in seven saves
+(2026-12-14), and the arena show's Defiler fights with the Bone Dagger there. The AC routine counts that
+list for them as for the party, so `npcitems.add_to` puts what it gives such a creature to wear or hold
+there (`pickpocket.npc_list_for`, `list_at`); before 2026-12-14 it went in the creature's last list, and
+Kalzith's Ashen Robe, Cloak and Bracers of Defense and Celgor's robe gave no AC (Kalzith's Look box read AC
+10, 9 once mended). `mend_npc_lists` moves an older save's (Kalzith's or Celgor's, `kalzith.named`) body
+items from `+0x0a` and `+0x0c` to `+0x08`. The game has no AC cap: Celgor read AC -11 in his Look box with
+the robe and bracers on base -2, so the pens' base AC is 0 (Daaki's cap, -10, on the attack rolls).
+
 **A list emptied is given back.** A list is a thing of kind 1 whose word is its first item; the game
 never leaves one empty in a creature's head: a list it empties is given back (the head 9999, the thing
 on its free list: DSUN's 1A0A:0391h). Its look through a creature's items (0826:0344h over the three
