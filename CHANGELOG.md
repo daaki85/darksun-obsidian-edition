@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Ar'Anda's sword checked again just before it becomes Shadowseeker** (branch
+`claude/ravager-blade-fresh-records`, Codex's #856, Wake of the Ravager): the Loader read her Longsword +1 (and
+Terrannus's hands) before waiting for the game to leave its item lists alone, then made the change from what it
+had read. Moving the sword into a backpack list during that wait doesn't change the counts the wait compares, so
+the Loader could put the sword's old hand slot and list link back, cutting off the items after it, and still give
+her Detect Invisible. Both are looked at again now, with the game held still, right before anything is written.
+With a test that failed before.
+
 **Fixed: three things the Loader did when the game ran short of objects, and one menu dropped without a word**
 (branch `claude/codex-merchant-menus-shield`, Codex's #849, #851, #852): the Loader keeps a reserve of the
 game's free item records and objects for the game's own use, and some steps went wrong when that reserve
