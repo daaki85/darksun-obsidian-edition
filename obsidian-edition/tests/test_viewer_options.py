@@ -294,6 +294,41 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(v.engine.get(), "gog")
         self.assertEqual((v.dosbox_x_path, v.soundfont), ("", ""))
 
+    def test_reselect_ravager_after_installation_returns(self):
+        """An explicit choice must replace a cached fallback when the same drive returns."""
+        from pathlib import Path
+        from unittest.mock import patch
+
+        from dsloader import ravager, wotrart
+        from test_core import build_gff
+
+        def install(folder):
+            number, name = wotrart.HEAL_SPIN
+            (folder / "RESOURCE.GFF").write_bytes(build_gff({("SPIN", number): name + b"  Cures..."}))
+            with (folder / "DSUN.EXE").open("wb") as exe:
+                exe.truncate(ravager.WOTR_SIZE)
+
+        root = Path(launch.SETTINGS).parent
+        gog = root / "gog"
+        gog.mkdir()
+        install(gog)
+        v = self.viewer
+        for fallback in (True, False):
+            with self.subTest(fallback=fallback):
+                chosen = root / ("external" if fallback else "only")
+                self.assertTrue(v._save_settings({wotrart.SETTING: str(chosen)}))
+                with patch.object(wotrart, "_FOUND", {}), patch.object(launch, "find_game_dir", return_value=None), \
+                        patch.object(wotrart, "_gog_folders", return_value=[str(gog)] if fallback else []), \
+                        patch.object(viewer.filedialog, "askdirectory", return_value=str(chosen)), \
+                        patch.object(viewer.messagebox, "showinfo"), patch.object(v, "_start") as start:
+                    self.assertEqual(ravager.find_dir(), str(gog) if fallback else None)
+                    chosen.mkdir()
+                    install(chosen)
+                    v.choose_wotr()
+                    v.start_ravager()
+                    start.assert_called_once_with(str(chosen), "Play Wake of the Ravager")
+                    self.assertIn(str(chosen), v.wotr_status.get())
+
     def test_ravager_folder_validation_stays_local(self):
         """Automatic GOG discovery must not validate an empty directory chosen in Options."""
         from pathlib import Path

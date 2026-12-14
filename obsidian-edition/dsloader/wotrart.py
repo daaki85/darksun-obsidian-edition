@@ -165,6 +165,9 @@ def find_resources(sl_dir: Optional[str], given: Optional[str] = None) -> Option
     found. A search's answer is kept for the run (_FOUND), while the file is still there: the
     Options tab asks each time it is built, and the folders beside the game's can be many."""
     first = given or _chosen()
+    own = resources_in(first)  # (the chosen folder first, uncached: one that comes back, as a drive
+    if own:                    # plugged in again, wins over another installation's file kept, #811)
+        return own
     key = (sl_dir, first)
     if key in _FOUND and (_FOUND[key] is None or os.path.isfile(_FOUND[key])):
         return _FOUND[key]
