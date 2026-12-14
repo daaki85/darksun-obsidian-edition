@@ -2850,6 +2850,12 @@ class RavDiceLog(dicelog.DiceLog):
                 self._hands_at = loaded
             elif self._items_still():
                 try:
+                    # (looked again with the item gate held: the records read before the wait may be old,
+                    # an item moved between lists that already were leaves the free heads and count as they
+                    # were, and a write from them would put back its slot and link, #856)
+                    itemgate.hold(gd)
+                    due = defaultparty.rav_hands_due(gd)
+                    blades = defaultparty.rav_blades_due(gd) if new_items else []
                     with self._items_writable():
                         if blades:  # (and Shadowseeker's power on her, as the game puts it on when it is readied)
                             self.guest.allow(defaultparty.rav_blade_ranges(gd))
