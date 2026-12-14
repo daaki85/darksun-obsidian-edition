@@ -83,7 +83,8 @@ gets everything once there is room, and nothing before then (#849, Shattered Lan
 two-handed starting weapon was made before the shield was moved to the backpack. When the move failed, the
 character held the weapon and the shield together, the log said the shield had gone into the backpack, and
 nothing tried again. Now the shield moves first, and if it can't, the starting weapon stays as it was and a
-later pass tries again. That applies to the weapon chosen at creation and to kit gear, in both games (#852).
+later pass tries again. That applies to Shattered Lands' starting weapons and to Wake of the Ravager's kit replacements (#852); the
+sequel's first-pick +1 weapon is not covered yet (#855).
 A kit's forbidden item is reported as moved to the backpack only when it really moved. Alagorn's copied menus
 (220-222) are told in the Loader's "left out" list when his talk script (211) is missing, where before they
 were dropped without a warning (#851, Shattered Lands). With tests that failed before.
