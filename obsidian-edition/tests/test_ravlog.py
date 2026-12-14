@@ -340,6 +340,26 @@ class SpellRollTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Abjure on Slig: d20 = 14, needs 12 or more (11 - caster level 5 "
                                            "+ its level 6) -> sent away"])
 
+    def test_spell_switch_rolls(self):
+        """Rolls of the sequel's own spells' cases in its spell switch (65653h), which read as nameless dice: Power
+        Word Stun's dice by hit points, Heal's and Harm's 1d4, Reincarnation's race and sex."""
+        _, log = self.make()
+        for face, sides, count, code, line in (
+                (3, 4, 2, dicelog.STUN_ROLL_RETURN, "    Power Word Stun: 2d4 = [3 + 3] = 6 rounds stunned (by its "
+                 "target's hit points: 4d4 under 31, 2d4 under 61, 1d4 under 91)"),
+                (3, 4, 1, dicelog.HEAL_ROLL_RETURN, "    Heal: 1d4 = 3: healed to all but 3 of its hit points"),
+                (2, 4, 1, dicelog.HARM_ROLL_RETURN, "    Harm: 1d4 = 2: left with 2 hit points"),
+                (6, 8, 1, dicelog.REINCARNATE_RACE_RETURN, "    Reincarnation: 1d8 = 6 picks the new race: halfling"),
+                (1, 8, 1, dicelog.REINCARNATE_RACE_RETURN, "    Reincarnation: 1d8 = 1 picks the new race: human "
+                 "(rolled again unless the dead was human)"),
+                (2, 2, 1, dicelog.REINCARNATE_SEX_RETURN, "    Reincarnation: 1d2 = 2 picks the sex (a mul's and a "
+                 "thri-kreen's set by the race)")):
+            lines = []
+            for _ in range(count):  # (one entry a die)
+                lines += log.describe(self.roll(face, sides, 0, code, count=count), show_all=True)
+            lines += log.flush(10 ** 9, force=True)
+            self.assertEqual(lines, [line], line)
+
     def test_the_other_saving_throw(self):
         """The sequel's second saving-throw routine (8DF0Eh; none in Shattered Lands): a d20 against the save of its
         [BP+8] on the sheet of combatant [BP+6], its adjustments (the effects', race and the abilities': 8DFC4h)

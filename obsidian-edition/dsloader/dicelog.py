@@ -259,6 +259,16 @@ DETONATE_ROLL_RETURN = bytes.fromhex("83c4048bde6bdb0a8d96e4fc")
 # 8DFC4h) added only after the roll, a natural 1 failing and a natural 20 saving ("mov [bp-2],al / cmp byte [bp-2],1
 # / je / cmp byte [bp-2],14h")
 SAVE2_ROLL_RETURN = bytes.fromhex("83c4048846fe807efe017437807efe14")
+# Wake of the Ravager's spell switch (65653h): rolls of its own spells' cases, each known by the 16 bytes after its
+# dice call. Power Word Stun's 4d4, 2d4 or 1d4 by its target's hit points (under 31, 61, 91: 659D4h), times 60
+# seconds; Heal's 1d4 (the target healed to all but that, 66428h); Harm's 1d4 (left with that many, 66462h);
+# Reincarnation's 1d8 for the new race (a 1, human, rolled again unless the dead was human: 668B6h) and its 1d2
+# for the sex (668D8h; a mul's and a thri-kreen's then set by the race)
+STUN_ROLL_RETURN = bytes.fromhex("83c4046bc03c8846f16a008a46f19866")
+HEAL_ROLL_RETURN = bytes.fromhex("83c404c45efa268b5708c45ef6262b17")
+HARM_ROLL_RETURN = bytes.fromhex("83c404c45ef6268b172bd0526affff76")
+REINCARNATE_RACE_RETURN = bytes.fromhex("83c404c45efa26884712837ee8017407")
+REINCARNATE_SEX_RETURN = bytes.fromhex("83c404c45efa2688471326807f120875")
 ITEM_ROLL_RETURNS = (bytes.fromhex("83c404cdd6"), bytes.fromhex("83c404cdd4"),
                      bytes.fromhex("83c404cdf516"), bytes.fromhex("83c404cdf518"))
 KIND_SCRIPT = 5  # DSCLOG's scripts' random command (PROBE_SCRIPT_RAND): raw = result | N << 8
@@ -4130,6 +4140,9 @@ class DiceLog:
                 return self._dispel(e, faces[0])
             if count == 1 and sides == 20 and e.parent_code.startswith(DETONATE_ROLL_RETURN):
                 return []  # (DET_ITEM's record shows it, with the item and the number)
+            told = self._sequel_spell_roll(e.parent_code, count, sides, faces)
+            if told is not None:
+                return self.flush(now, force=True) + [told]
             if count == 1 and sides == 20 and e.parent_code.startswith(SAVE2_ROLL_RETURN):
                 return self.flush(now, force=True) + [self._other_save(e.parent_arg(6), e.parent_arg(8), faces[0])]
             if count == 1 and sides == 20 and e.parent_code.startswith(ITEM_ROLL_RETURNS):
@@ -5107,6 +5120,24 @@ class DiceLog:
         against = f" - 5 x {sum(levels)} (its caster's level)" if levels else ""
         return [f"    Dispel Magic on {self._name(target)}'s {name}: d100 = {roll}, needs {chance} or less "
                 f"(50 + 5 x {level}{against}) -> {'dispelled' if roll <= chance else 'stays'}"]
+
+    @staticmethod
+    def _sequel_spell_roll(code: bytes, count: int, sides: int, faces: List[int]) -> Optional[str]:
+        """A roll of the sequel's spell switch known by CODE (STUN_ROLL_RETURN and the rest), else None."""
+        dice = f"{count}d{sides} = " + (f"[{' + '.join(map(str, faces))}] = {sum(faces)}" if count > 1 else f"{faces[0]}")
+        if sides == 4 and code.startswith(STUN_ROLL_RETURN):
+            return (f"    Power Word Stun: {dice} rounds stunned (by its target's hit points: 4d4 under 31, 2d4 under 61, "
+                    "1d4 under 91)")
+        if count == 1 and sides == 4 and code.startswith(HEAL_ROLL_RETURN):
+            return f"    Heal: {dice}: healed to all but {faces[0]} of its hit points"
+        if count == 1 and sides == 4 and code.startswith(HARM_ROLL_RETURN):
+            return f"    Harm: {dice}: left with {faces[0]} hit points"
+        if count == 1 and sides == 8 and code.startswith(REINCARNATE_RACE_RETURN):
+            return (f"    Reincarnation: {dice} picks the new race: {game.RACE_NAMES.get(faces[0], faces[0])}"
+                    + (" (rolled again unless the dead was human)" if faces[0] == 1 else ""))
+        if count == 1 and sides == 2 and code.startswith(REINCARNATE_SEX_RETURN):
+            return f"    Reincarnation: {dice} picks the sex (a mul's and a thri-kreen's set by the race)"
+        return None
 
     def _other_save(self, target: Optional[int], index: Optional[int], roll: int) -> str:
         """The sequel's second saving throw (SAVE2_ROLL_RETURN): the d20, the number on the sheet it is measured
