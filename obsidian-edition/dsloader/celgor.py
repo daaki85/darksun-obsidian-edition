@@ -48,8 +48,7 @@ CLASSES, LEVELS = bytes((DEFILER_CLASS, FIGHTER_CLASS, 0)), bytes((10, 7, 0))
 GAME_LEVEL = 9  # (his record's: a sheet still at it is the game's, or made afresh)
 STR, THAC0, HP, ATTACKS = 18, 14, 45, 3  # (attacks a round in halves: 3/2)
 SHEET_STR = 0x1B  # (the sheet's first score)
-CLAW_EFFECT, CLAW_SPELL = game.CLAW_EFFECT, game.CLAW_SPELL
-BRAVE_EFFECT, BRAVERY_SPELL = game.EFFECT_BRAVE, 109
+BRAVERY_SPELL = 109  # (Cloak of Bravery: worldgear.CLOAK_OF_BRAVERY)
 EFFECT_LIMIT = 400  # (a count past it: the table read mid-change)
 FIRST_HANDLE = 200  # (an effect's handle of ours: no timer, it lasts the fight)
 SEEN = 64  # creature records looked at
@@ -203,7 +202,7 @@ class Show:
         if combatant is None:
             return
         base = (gd.load_seg + game.EFFECTS_SEG) * 16 + game.EFFECTS_OFF
-        for effect, spell in ((CLAW_EFFECT, CLAW_SPELL), (BRAVE_EFFECT, BRAVERY_SPELL)):
+        for effect, spell in ((game.CLAW_EFFECT, game.CLAW_SPELL), (game.EFFECT_BRAVE, BRAVERY_SPELL)):
             count = gd._word(game.EFFECT_COUNT)
             if not 0 <= count < EFFECT_LIMIT:
                 return
