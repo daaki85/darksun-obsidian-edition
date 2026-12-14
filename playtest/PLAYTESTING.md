@@ -457,10 +457,21 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   (no Ctrl+F10), and it connects by itself ("Connected to the game (process N)"). `import -window
   root` on that display for a picture; `xdotool mousemove X Y click 1` for its tabs (Journal at
   828,132; the Show box at 775,200, its Quests row 99 below). The window tests' display can be
-  the same one. A DOSBox killed under a window that attached by itself shows
+  the same one. **A switch changed in play, as a player changes it**
+  (logs/2026-12-14-new-spells-mid-game.md): `view --pid $(cat $WORK/dsun.pid)` (the sequel: `rav.pid`) attaches
+  to that DOSBox, after `python3 session.py stop $WORK/dice.pid` for start.sh's text dice log. On the
+  1280x1024 display the tabs are Dice log 655,132, Spells 907,132 and Options 1117,132; with `"options_open":
+  ["new_content"]` in `settings.json` only the Options tab's New content section is open, and its New spells
+  box is at 633,452 (the sequel's window: 633,454). A click there saves `settings.json` and gives the running
+  game the rule by the window's own code, which a word written into the helper does not test; read it back
+  with `helpervars.py --sl rules` (the sequel: `helpervars.py rules`). The window copies the loaded save into
+  the Loader's `Named saves` (ignored by git). Stop the window by its pid when done: it needs a second or two
+  to go. A DOSBox killed under a window that attached by itself shows
   "Disconnected (Read at ... failed: [Errno 5] Input/output error). Waiting for the game..." (the
   Reconnect path says "process N has ended"); either way no party table error. **`start.sh` starts no Xvfb when any Xvfb is running** (`pgrep -x Xvfb`): with
-  `:77` up, start `:55` by hand first. Look at the Characters tab once: an error there shows as
+  `:77` up, start `:55` by hand first. The same when a display's socket is left in `/tmp/.X11-unix` by an Xvfb
+  that has gone (2026-12-14: env.sh takes the socket for a display that is up, and DOSBox then finds none):
+  `pgrep -x Xvfb` first, and start the missing one by hand. Look at the Characters tab once: an error there shows as
   a line in the dice log's pane ("Loader error in the party table") and only with a game attached.
 - **The Loader window's Help**: in this container `gio` takes the URL and finds no browser, so
   nothing opens; the status line names the guide either way.
@@ -1529,9 +1540,16 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   wooden arrows in the quiver the new stack goes to the pack: swap them in the inventory (quiver
   66,26, a backpack cell). **In the sequel** the same buttons and places ([spell arrows made in
   the sequel](RESEARCH-RAVAGER-RECORDS.md): the party to ADD again at every start, the way out to a fight, the quiver).
-- **A spell's description box**: U, a member's portrait (Cermak 66,108), then right-click a spell's
-  icon (from 177,59, about 14 apart); in a fight the same on the USE screen (Fire Shield's and Cat's
-  Grace's, logs/img/2026-11-09-group-3-*.png); a known bit or `spellsetup.py 0=10 44` first. Seven
+- **A spell's description box**: U, a member's portrait (Cermak 66,108; the four are at 66,45, 110,45,
+  66,108 and 110,108), then right-click a spell's icon (five a row, 19 apart: x 176, 195, 214, 233, 252, y 59,
+  the second row y 78; measured 2026-12-14, logs/2026-12-14-new-spells-mid-game.md) and left-click the box to
+  close it; the pointer on an icon shows the spell's name in the bar at the bottom. In a fight the same on the
+  USE screen (Fire Shield's and Cat's Grace's, logs/img/2026-11-09-group-3-*.png); a known bit or
+  `spellsetup.py 0=10 44` first. **All six new wizard spells known**: `sheetbyte.py M 0x45 or0xF8` and
+  `sheetbyte.py M 0x43 or0x80` (Friends' bit is the kit byte's); **a new 6th-level priest page**:
+  `spellsetup.py M=12 200` for a cleric or druid, then LEVEL (197,171) five times. Friends, which works on
+  its caster, was cast by the left-click on its icon alone ("FRIENDS" under the portrait at once; the SPELLS
+  LEFT line caught up at the next click on the portrait). Seven
   lines fill the box: an eighth spills over its edge, so check a lengthened text in the game (the
   box's limits are in [new
   spells](../obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)). Doc

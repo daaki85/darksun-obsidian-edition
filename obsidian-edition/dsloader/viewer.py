@@ -501,7 +501,9 @@ class Viewer:
         # are written into the game's files when it is started; what a save already has stays
         new = section("new_content", "New content")
         # (the sequel's new spells are in its copies, made at its start: ravager.skipped, ravspells.SKIP
-        # and SWITCHED_PATCHES; DSCLOG2's rule alone follows the box at once)
+        # and SWITCHED_PATCHES. DSCLOG2's rule follows the box at once only over a copy that has them: ticked
+        # in a game started without them it waits for the next start, ravlog.rules_over_copy, or the USE
+        # screen lists slots the game has no record, icon or name for; unticked, it is off at once)
         ttk.Label(new, text="People, a quest, an arena bout and items: from the next start, in places "
                   "not yet visited. What a saved game already has (people met, items given) stays in it. "
                   "The new spells and defilers' scrolls: at once; in Wake of the Ravager the new spells "
@@ -1110,11 +1112,12 @@ class Viewer:
 
     def _game_data(self) -> game.GameData:
         """The game's records for the window's tabs: Wake of the Ravager's (ravlog.RavGameData, with the
-        rules ported to it: ravager.RULES_PORTED, as DSCLOG2 applies them, #527) while its dice log is
-        attached, else Shattered Lands'."""
+        rules ported to it: ravager.RULES_PORTED, as DSCLOG2 applies them, #527; the new spells' not while
+        the dice log holds it back, over a copy of the game's files without them: its rules_held) while its
+        dice log is attached, else Shattered Lands'."""
         from . import ravlog
         if isinstance(self.dice, ravlog.RavDiceLog):
-            return ravlog.RavGameData(self.dice.guest, self.ds, self._rules())
+            return ravlog.RavGameData(self.dice.guest, self.ds, self._rules() & ~self.dice.rules_held)
         return game.GameData(self.guest, self.ds, self._rules())
 
     def _layout_for_game(self) -> None:

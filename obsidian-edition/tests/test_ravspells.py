@@ -113,6 +113,10 @@ class GameFileTests(unittest.TestCase):
         off, _ = ravager.resources_fixed(self.data, frozenset({ravspells.SKIP}), None, SL)
         without = gff.read_gff(off)
         self.assertNotIn(("DATA", ravspells.GRACE), without)
+        # (what the dice log asks of the copy before it sets the new spells' rule: ravlog.rules_over_copy)
+        self.assertEqual([ravspells.in_copy(file) for file in (out, off, self.data)], [True, False, False])
+        self.assertEqual({n for kind, n in set(got) - set(without) if kind == "DATA"},
+                         set(range(ravspells.FIRST, ravhigh.SPELLS_END)))  # (the records in_copy looks for)
         replaced = set(ravspells.sunstroke(self.game)) | {("SPIN", s + 1) for s in ravhigh.BIGBY_TEXTS}  # (the sequel's own Sunstroke: its record and text Shattered Lands'; Bigby's two texts, ravhigh's)
         self.assertEqual(set(got) - set(without), set(ravspells.chunks(self.game)) - replaced)
         for key in replaced:

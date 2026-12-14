@@ -74,6 +74,25 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: the New spells box ticked in play listed spells Wake of the Ravager had no record for** (branch
+`claude/new-spells-next-start`, a lead of the audit of 13 December, Daaki's decision of 14 December). **The Loader,
+Wake of the Ravager**: in a game started with New spells unticked, ticking the box in play switched the helper's rule
+on at once, over a copy of the game's files with no record, icon or text for the new spells (they are made as the
+game starts, with the box ticked). Played: a wizard who knows them got five slots with no icon before her own
+1st-level spells, and an air cleric of level 12 one for Whirlwind; a slot's name was a stray character read from the
+interrupt table and its description UNKNOWN, and aiming one answered OUT OF RANGE, NO TARGET or YOU WERE HIT. Nothing
+was cast and nothing crashed in the playtest's DOSBox, though the numbers read depend on where the program is loaded.
+The sequel's dice log now asks the file the game runs on before it switches the rule on (the new spells' records in
+the index of its RESOURC2.GFF) and holds it back while they are missing, so a box ticked in play takes effect from
+the next start, as the Options tab's note and the Loader page already say; unticked in play, the new spells still go
+at once. The Spells tab leaves them out while the rule waits. No game file is refused and no helper changed.
+**Shattered Lands** has no such hole and is unchanged: its records are DSCLOG's own, made in the game's memory when
+the rule comes on, and its copy holds the icons and descriptions whatever the box says (played: ticked in play, a
+wizard's five new 1st-level spells and a druid's five new 6th-level ones listed at once with icons, names and
+descriptions, and Friends cast). With tests that failed before for the sequel, and three that pin why Shattered Lands
+needs none. The playtest kit's `ravstart.sh` makes the sequel's copies with the Loader's saved switches when asked
+(`RAV_SETTINGS=1`). Log: `playtest/logs/2026-12-14-new-spells-mid-game.md`.
+
 **Fixed: Codex's review finding on the Options tab's Wake of the Ravager folder** (branch
 `claude/ravager-folder-check`, issue #808): **Choose its folder...** checks the folder chosen (and the folders in it)
 alone, so a folder without the sequel is refused and the one remembered kept, where it was taken because another
