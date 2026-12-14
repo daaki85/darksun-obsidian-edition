@@ -50,9 +50,12 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**Obsidian Edition 2.21.4** is out: the Loader names every face in a talk; your ceramic pieces go on into Wake of the
+**Obsidian Edition 2.21.5** is out: weapon specialties get a window of their own; the Defiler killed in the opening
+show drops a torch; Wake of the Ravager's dice log reads ability checks, Dispel Magic, Abjure and Turn Undead right;
+with Dark Sun Recompiled 0.2.5, the sound as loud as in DOSBox ([release notes](release-notes/v2.21.5.md)).
+**2.21.4** brought the Loader naming every face in a talk; your ceramic pieces going on into Wake of the
 Ravager; new Thief hoods and the women Fighters' shoulder caps; the non-human inventory paintings repaired; the Journal
-and the quests work from the start of a new game ([release notes](release-notes/v2.21.4.md)). **2.21.3** brought
+and the quests working from the start of a new game ([its notes](release-notes/v2.21.4.md)). **2.21.3** brought
 *Combat & Tactics*' moonlight and starlight at night (an attacker without
 infravision is 1 or 3 worse to hit an unlit foe, and can't shoot at one by starlight); Guard strikes again; one in three of a band
 of people carries a torch or lantern, and more shops sell them; RESTART is back in Wake of the Ravager's game menu

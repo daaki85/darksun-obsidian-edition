@@ -59,6 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 2.21.5 ([release notes](release-notes/v2.21.5.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-5`): the version is 2.21.5 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt. #797 had no entry of its own: it is
+the next one.
+
+**Changed: the weapon specialty window, both games** (branch `claude/weapon-picker-art`, pull request #797, Codex's):
+PICK A WEAPON SPECIALTY has its own background of crossed bone and obsidian swords, where it borrowed the psionics
+window's, shows only the specialties the character can take, and fills its grid in weapon order, six a row, after
+each pick, as the spell picker does; drawing, hover text and clicks use one slot map in both helpers
+(`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
+its pull request 198). With `tests/test_weapon_grid.py`.
+
 **Fixed: Codex's review finding on the Options tab's Wake of the Ravager folder** (branch
 `claude/ravager-folder-check`, issue #808): **Choose its folder...** checks the folder chosen (and the folders in it)
 alone, so a folder without the sequel is refused and the one remembered kept, where it was taken because another
