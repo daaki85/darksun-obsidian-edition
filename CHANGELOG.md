@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: world gear no longer overwrites an object a changed game file already uses** (branch
+`claude/world-gear-clone-numbers`, Codex's #859, Shattered Lands): a person given gear of their own (a Castle
+Guard's polearm) is made a new object at a number the stock game leaves free (2560). In a SEGOBJEX.GFF that
+already used that number for someone else, the Loader's copy replaced that character's look and records with
+the guard's, and the guard was never placed. Now a clone whose number is taken in either half is left out, with
+a warning in the log, and the object already there is kept. Stock files are unchanged. With a test that failed
+before.
+
 **Fixed: Ar'Anda's sword checked again just before it becomes Shadowseeker** (branch
 `claude/ravager-blade-fresh-records`, Codex's #856, Wake of the Ravager): the Loader read her Longsword +1 (and
 Terrannus's hands) before waiting for the game to leave its item lists alone, then made the change from what it
