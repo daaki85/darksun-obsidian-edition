@@ -250,6 +250,17 @@ ITEM_ARMOUR = 0x8000  # (in the entry's extra, with the item)
 ITEM_DETONATE = 0x4000  # (... Detonate's blast on a worn item: DSCLOG's DET_ITEM)
 # Detonate's 1d20 against a worn item (7AAEBh): the line comes with DET_ITEM's record
 DETONATE_ROLL_RETURN = bytes.fromhex("83c4048bde6bdb0a8d96e4fc")
+# ... and the acid's 1d20 against a weapon or armour: the helper's item save stands right after the dice call
+# and its record (KIND_ITEM) says the roll, so the roll itself is told no more. Shattered Lands' PROBE_ITEM_WEAPON
+# and PROBE_ITEM_ARMOUR (INT D6h, INT D4h at 7AABCh, 7AC59h); the sequel's ITEM_WEAPON and ITEM_ARMOUR (DSCLOG2's
+# INT F5h, sites 22 and 24, at 7CF22h, 7D0BEh)
+# Wake of the Ravager's second saving-throw routine (8DF0Eh; Shattered Lands has none): a d20 against the save of its
+# [BP+8] (SAVE_NAMES' number) on the sheet of combatant [BP+6], its adjustments (the effects', race and abilities':
+# 8DFC4h) added only after the roll, a natural 1 failing and a natural 20 saving ("mov [bp-2],al / cmp byte [bp-2],1
+# / je / cmp byte [bp-2],14h")
+SAVE2_ROLL_RETURN = bytes.fromhex("83c4048846fe807efe017437807efe14")
+ITEM_ROLL_RETURNS = (bytes.fromhex("83c404cdd6"), bytes.fromhex("83c404cdd4"),
+                     bytes.fromhex("83c404cdf516"), bytes.fromhex("83c404cdf518"))
 KIND_SCRIPT = 5  # DSCLOG's scripts' random command (PROBE_SCRIPT_RAND): raw = result | N << 8
 KIND_REQUEST = 6  # DSCLOG's REQ_SITE: a script's REQUEST (command 22h): raw = the request, the frame
 # its arguments: [BP+8] who, [BP+0Ah] and [BP+0Ch] its two values (the game's jump table at 7FF30h)
@@ -4119,6 +4130,10 @@ class DiceLog:
                 return self._dispel(e, faces[0])
             if count == 1 and sides == 20 and e.parent_code.startswith(DETONATE_ROLL_RETURN):
                 return []  # (DET_ITEM's record shows it, with the item and the number)
+            if count == 1 and sides == 20 and e.parent_code.startswith(SAVE2_ROLL_RETURN):
+                return self.flush(now, force=True) + [self._other_save(e.parent_arg(6), e.parent_arg(8), faces[0])]
+            if count == 1 and sides == 20 and e.parent_code.startswith(ITEM_ROLL_RETURNS):
+                return []  # (the item save's record shows it, with the item and the number: KIND_ITEM)
             if count == 1 and sides == 20 and e.parent_code.startswith(ABJURE_ROLL_RETURN):
                 return self._abjure(e, faces[0])
             if count == 1 and e.parent_code.startswith(SUMMON_ROLL_RETURN):
@@ -5092,6 +5107,20 @@ class DiceLog:
         against = f" - 5 x {sum(levels)} (its caster's level)" if levels else ""
         return [f"    Dispel Magic on {self._name(target)}'s {name}: d100 = {roll}, needs {chance} or less "
                 f"(50 + 5 x {level}{against}) -> {'dispelled' if roll <= chance else 'stays'}"]
+
+    def _other_save(self, target: Optional[int], index: Optional[int], roll: int) -> str:
+        """The sequel's second saving throw (SAVE2_ROLL_RETURN): the d20, the number on the sheet it is measured
+        against, and the result where a natural 1 or 20 decides it (the adjustments come after the roll)."""
+        g = self.game
+        who = g.combatant_name(target) if target is not None else "someone"
+        kind = SAVE_NAMES.get(index, "?")
+        creature = g.combatant_creature(target) if target is not None else None
+        sheet = g.sheet(creature) if creature is not None else b""
+        need = ""
+        if index in SAVE_NAMES and len(sheet) > game.SHEET_SAVES + index - 1:
+            need = f", needs {sheet[game.SHEET_SAVES + index - 1]} with the game's adjustments"
+        after = " -> failed (a natural 1)" if roll == 1 else " -> saved (a natural 20)" if roll == 20 else ""
+        return f"    {who}'s saving throw vs {kind}: d20 = {roll}{need}{after}"
 
     def _abjure(self, e: Entry, roll: int) -> List[str]:
         g = self.game
