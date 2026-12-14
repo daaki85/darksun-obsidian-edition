@@ -1387,7 +1387,7 @@ is made as he is first seen in it:
   uses);
 - his Bone Dagger taken (back to the game's free items) and the Ashen Robe given him (in his
   last item list: the game's AC routine reads only a creature's first, so its AC counts for him no
-  more than the pens' gear does for Kalzith; his AC stays the record's -9, base -2 and DEX 25);
+  more than the pens' gear does for Kalzith; his AC stays the record's, base -2 and DEX 25: -9 on the Rampager's attacks in the dice log);
 - Erdlu Claw (effect 6, spell 197) and Cloak of Bravery (effect 9, spell 109) in the table of
   active effects, as foeset.py adds them.
 
@@ -1412,7 +1412,9 @@ Then the party's turn, as in the game.
 **The pens.** Kalzith is the pens' defiler in every game the Loader made. With 138 at 5 the dice log
 names that creature Celgor in the pens (`rename`, its object 1000) and gives him the arena's
 strength (his own sheet made the stronger one with the show's base AC -2, 45 hit points once, STR
-18, DEX 25, THAC0 14: AC -9 as in the show), his talk (script 218) tells
+18, DEX 25, THAC0 14: the show's AC; his Look box shows -8 in the pens, and in the arena the dice log
+recorded -9 on the Rampager's attacks on him, the attack routine's own number; no attack on him in the pens was
+measured), his talk (script 218) tells
 Celgor's story and has "How did you beat a rampager?" (a trained gladiator and an Arcanist;
 Daaki's words), and Dinos's and the Trustee's questions name him
 (`pensasks.CELGOR_*`, shown by their own tests: the Loader's flags are all used). With 138 at 2 the
