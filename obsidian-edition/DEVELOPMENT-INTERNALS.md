@@ -1222,6 +1222,19 @@ cloak) to the worn list. Worn items found in `+0x0c` are left alone (the
 game's own party starts with its armour in `+0x08`, where the screen puts it:
 Gerakis's arm armour in a new game).
 
+**People not of the party** keep theirs as the party does: everything worn (armour, a shield, a ring, a
+cloak) in the `+0x08` list and weapons in the `+0x0a` one (every guard, templar, gladiator and warren dweller
+in six saves, 2026-12-14; the Loader's own Shadowseeker, Gutterknot, Inixhide and Pehtucl's Ring and Cloak of
+Protection too, the game readying them from their objects). So `npcitems.add_to` gives such a creature
+something to wear or hold in the list `list_for` names (`pickpocket.npc_list_for`, `list_at`); before
+2026-12-14 it went in the creature's last list: Kalzith's Ashen Robe, Cloak and Bracers of Defense and
+Celgor's robe gave no AC (Kalzith's Look box read AC 10, 9 once mended) and Kalzith's Quarterstaff sat in the
+worn list, not fought with. `mend_npc_lists` moves an older save's (Kalzith's or Celgor's, `kalzith.named`)
+body items to their own lists. A band's leftover gear in its backpack's list (Scar's in `pens-after-scar`,
+from a build before the champions' gear) stays there: its slots are taken. The game has no AC cap: Celgor
+read AC -11 in his Look box with the robe and bracers on base -2, so the pens' base AC is 0 (Daaki's cap,
+-10, on the attack rolls).
+
 **A list emptied is given back.** A list is a thing of kind 1 whose word is its first item; the game
 never leaves one empty in a creature's head: a list it empties is given back (the head 9999, the thing
 on its free list: DSUN's 1A0A:0391h). Its look through a creature's items (0826:0344h over the three
@@ -1337,7 +1350,10 @@ until it is first saved or loaded. The scripts use 0-136; the Loader uses **198 
 journal's place ([the Journal tab](DEVELOPMENT-SCREENS.md#the-journal-tab);
 `tests/test_journal.py` checks no script uses them), and **137** for the reply given at the
 slave pens' main door (`scriptfixes.MIRLON_SENT`: Kurzak leads to Pehtucl only after "Mirlon sent
-me"). 138-197 are free. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
+me"), **138** for the outcome of the arena's opening show (`celgor.RESULT`: 1 Celgor won, 2 he died,
+3 walking to the party, 5 gone to the pens, 6 died and the pens' defiler taken off their map) and **139** for the
+show's end's waiting count (`celgor.WAITED`) ([Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show)).
+140-197 are free. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`) and
 198-199 (the journal's place).

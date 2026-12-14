@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -683,6 +683,7 @@ class DiceLog:
         self._wheel: Optional[wheel.WheelHook] = None  # ... the mouse wheel over it (Windows)
         self._ghosts = ghost.Ghosts()  # the hidden and the invisible drawn see-through (ghost.py)
         self.vulture_on = True  # the cooked vulture quest (vulture.py)
+        self.kalzith_on = True  # Kalzith, and Celgor of the arena's opening show in his place (celgor.py)
         self._dust = dust.Dust()  # dust raised by walkers on sand and dirt (dust.py)
         self.ring_mode = rings.ONLY_CHOSEN  # a ring in a fight: off, or the chosen enemy's (rings.py)
         self._rings = rings.Rings()
@@ -826,6 +827,7 @@ class DiceLog:
         self.defilers = defilerscrolls.DefilerScrolls()  # (a defiler in a fight may carry a scroll)
         self.champions = champions.Gear()  # (the champions' bout: their gear worn and held)
         self.people = people.People()  # (the game's people in their gear from the start: people.py)
+        self.celgor = celgor.Show()  # (the opening show's Celgor, a fairer match: celgor.py)
         self.walkers = stuckwalk.StuckWalkers()  # (people a saved walk left standing)
         self.kurzak_door = kurzakdoor.DoorMend()  # (Kurzak's door open, its doorway shut on the walk map)
         self.defiler_scrolls = True
@@ -892,6 +894,7 @@ class DiceLog:
         self.defilers = defilerscrolls.DefilerScrolls()
         self.champions = champions.Gear()
         self.people = people.People()
+        self.celgor = celgor.Show()
         self.walkers.forget()
         self.kurzak_door.forget()
         heapcheck.WATCH = heapcheck.Watch()  # (a new game, a new session's lowest)
@@ -999,6 +1002,7 @@ class DiceLog:
             self.defilers.reset()  # (a save loaded: its fights rolled for again)
             self.champions.reset()  # (and its champions equipped again)
             self.people.reset()  # (and its people)
+            self.celgor.reset()
             self._mended_in = None  # (a save loaded: its scrolls looked at again)
             self._party_done.clear()  # (a new game: the game's own party made ready again; each step checks itself)
         # A try later than the game's clock is not this game's: one undone by loading an earlier
@@ -1203,6 +1207,7 @@ class DiceLog:
         if self.game is not None:
             self.game.game_dir = self.game_dir
         self.vulture_on = settings.get("vulture", True) is not False  # (as launch.content, which puts Dinos's question in)
+        self.kalzith_on = settings.get("kalzith", True) is not False  # (as launch.content: Celgor's show with Kalzith's switch)
         self.defiler_scrolls = settings.get("defiler_scrolls", True) is not False
         self.ring_mode = rings.mode(settings)
         self.hit_chance = settings.get("hit_chance", True) is not False
@@ -2002,6 +2007,8 @@ class DiceLog:
             out += self._step(lambda: self.champions.watch(self.game, new_spells))
             # (the game's people wearing and wielding their gear as they come on the map: people.py)
             out += self._step(lambda: self.people.watch(self.game))
+            if self.kalzith_on:  # (the stronger Celgor of the arena's opening show, and his outcome: celgor.py)
+                out += self._step(lambda: self.celgor.watch(self.game))
             # (Pehtucl's chest a chest again once its lock is picked: pehtuclchest.py)
             out += self._step(lambda: pehtuclchest.watch(self.game))
         finally:
@@ -2138,6 +2145,7 @@ class DiceLog:
             out += self._natural_aging()  # (a year of the game's clock: each a year older)
             if not self.game.in_combat():  # (items an earlier version put in the wrong list)
                 out += pickpocket.mend_lists(self.game)
+                out += pickpocket.mend_npc_lists(self.game, kalzith.named)  # (his gear, worn again)
             itemgate.release(self.game)
         return still
 
@@ -3056,6 +3064,7 @@ class DiceLog:
             self.defilers.reset()
             self.champions.reset()
             self.people.reset()
+            self.celgor.reset()
             self.itemwatch.reset()
             return True
         return False
