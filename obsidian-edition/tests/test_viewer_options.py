@@ -294,6 +294,40 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(v.engine.get(), "gog")
         self.assertEqual((v.dosbox_x_path, v.soundfont), ("", ""))
 
+    def test_ravager_folder_validation_stays_local(self):
+        """Automatic GOG discovery must not validate an empty directory chosen in Options."""
+        from pathlib import Path
+        from unittest.mock import patch
+
+        from dsloader import ravager, wotrart
+        from test_core import build_gff
+
+        def install(folder):
+            folder.mkdir(parents=True)
+            number, name = wotrart.HEAL_SPIN
+            (folder / "RESOURCE.GFF").write_bytes(build_gff({("SPIN", number): name + b"  Cures..."}))
+            with (folder / "DSUN.EXE").open("wb") as exe:
+                exe.truncate(ravager.WOTR_SIZE)
+
+        root = Path(launch.SETTINGS).parent
+        custom, gog, empty = root / "custom", root / "gog", root / "empty"
+        install(custom / "game")
+        install(gog)
+        empty.mkdir()
+        v = self.viewer
+        with patch.object(wotrart, "_FOUND", {}), patch.object(launch, "find_game_dir", return_value=None), \
+                patch.object(wotrart, "_gog_folders", return_value=[str(gog)]), \
+                patch.object(viewer.filedialog, "askdirectory", side_effect=[str(custom), str(empty)]), \
+                patch.object(viewer.messagebox, "showerror") as error:
+            v.choose_wotr()
+            error.assert_not_called()
+            self.assertEqual(ravager.find_dir(), str(custom / "game"))
+            previous = self.saved()[wotrart.SETTING]
+            v.choose_wotr()
+            self.assertEqual(self.saved()[wotrart.SETTING], previous)
+            error.assert_called_once()
+            self.assertEqual(ravager.find_dir(), str(custom / "game"))
+
     def test_picture_retry_in_single_window(self):
         """A failed save must keep the retry message even when Single forces a plain picture."""
         from unittest.mock import patch
