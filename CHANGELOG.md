@@ -74,6 +74,21 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: Ar'Anda's sword checked again just before it becomes Shadowseeker** (branch
+`claude/ravager-blade-fresh-records`, Codex's #856, Wake of the Ravager): the Loader read her Longsword +1 (and
+Terrannus's hands) before waiting for the game to leave its item lists alone, then made the change from what it
+had read. Moving the sword into a backpack list during that wait doesn't change the counts the wait compares, so
+the Loader could put the sword's old hand slot and list link back, cutting off the items after it, and still give
+her Detect Invisible. Both are looked at again now, with the game held still, right before anything is written.
+With a test that failed before.
+
+**Fixed: the sequel's first-pick +1 weapon no longer leaves a shield beside a two-handed weapon** (branch
+`claude/ravager-first-pick-shield`, Codex's #855, Wake of the Ravager): a New character whose first weapon pick
+takes both hands (a lotulis) had the +1 weapon made before the shield was moved. When the game was short of
+objects and the move was refused, the character held both, and no later pass tried again. As in #853, the shield
+now moves first, and if it can't, the starting weapon stays as it was until a later pass can make the change.
+With a test that failed before.
+
 **Fixed: three things the Loader did when the game ran short of objects, and one menu dropped without a word**
 (branch `claude/codex-merchant-menus-shield`, Codex's #849, #851, #852): the Loader keeps a reserve of the
 game's free item records and objects for the game's own use, and some steps went wrong when that reserve
@@ -84,7 +99,7 @@ two-handed starting weapon was made before the shield was moved to the backpack.
 character held the weapon and the shield together, the log said the shield had gone into the backpack, and
 nothing tried again. Now the shield moves first, and if it can't, the starting weapon stays as it was and a
 later pass tries again. That applies to Shattered Lands' starting weapons and to Wake of the Ravager's kit replacements (#852); the
-sequel's first-pick +1 weapon is not covered yet (#855).
+sequel's first-pick +1 weapon since #857 (#855).
 A kit's forbidden item is reported as moved to the backpack only when it really moved. Alagorn's copied menus
 (220-222) are told in the Loader's "left out" list when his talk script (211) is missing, where before they
 were dropped without a warning (#851, Shattered Lands). With tests that failed before.

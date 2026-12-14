@@ -191,9 +191,22 @@ def fill_member(gd, member: int, new_items: bool = True) -> List[str]:
         if cell is not None and pickpocket.place(gd, member, held[0], cell):
             out.append(f"    {who}'s {name(held[1])} goes into the backpack")
             held = None
+    # (a weapon taking both hands: the other hand's item into the backpack first. If it can't go (no free
+    # cell, or no backpack list past the game's reserve), nothing changes and a later pass tries again, so
+    # the shield is never left beside a two-handed weapon, #855)
+    moved: List[str] = []
+    if slot in (right, left) and weaponchoice.two_handed(gd, sheet, weapon.type):
+        other = at(left if slot == right else right)
+        if other is not None:
+            cell = pickpocket.free_cell(gd, ring.Items(gd), member)
+            if cell is None or not pickpocket.place(gd, member, other[0], cell):
+                return []
+            moved.append(f"    {who}'s {name(other[1])} goes into the backpack: the weapon takes both hands")
     if held is not None:
         was = name(held[1])
-        gd.guest.write(items + held[0] * game.ITEM_SIZE, made_over(held[1], weapon))
+        # (the record as it is now: moving the other hand's item out of the list may have changed its link)
+        now = gd.guest.read(items + held[0] * game.ITEM_SIZE, game.ITEM_SIZE)
+        gd.guest.write(items + held[0] * game.ITEM_SIZE, made_over(now, weapon))
         line = f"{who} starts with a {given} for the weapon specialization chosen, in place of the {was}"
     elif npcitems.add_to(gd, member, weapon.record, slot):
         line = f"{who} starts with a {given} for the weapon specialization chosen"
@@ -206,13 +219,7 @@ def fill_member(gd, member: int, new_items: bool = True) -> List[str]:
         if at(weaponchoice.AMMO_SLOT) is None and npcitems.add_to(gd, member, ARROWS_PLUS_ONE, weaponchoice.AMMO_SLOT):
             out.append(f"    {who} has +1 arrows with it")
         weaponchoice.bow_ahead(gd, member)
-    if slot in (right, left) and weaponchoice.two_handed(gd, sheet, weapon.type):
-        other = at(left if slot == right else right)
-        if other is not None:
-            cell = pickpocket.free_cell(gd, ring.Items(gd), member)
-            if cell is not None and pickpocket.place(gd, member, other[0], cell):
-                out.append(f"    {who}'s {name(other[1])} goes into the backpack: the weapon takes both hands")
-    return out
+    return out + moved
 
 
 def weapon_first(gd) -> None:
