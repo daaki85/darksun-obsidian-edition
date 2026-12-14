@@ -108,7 +108,7 @@ and 9, and Tyr's street thieves had their armour in slots 14-16 at the fight's s
 --worn` moves it). A foe under the spell's pointer shows red; `ravclick.py` takes 320x200 game pixels, and
 a foe was taken about (8, 5) off its `ravfight.py state` place. A rule-off control records nothing in
 the helper: read the dice log's plain d20 and the items gone (`ravitems.py`). Casting the last of a
-level's slots shows "ZERO LEVEL 9 SPELLS TO CAST": write the slots again and press LEVEL round.
+level's slots shows "ZERO LEVEL 9 SPELLS TO CAST": write the slots again and press LEVEL round. Crystal Brittle is a touch ("OUT OF RANGE" from two squares): walk the caster beside the foe first, and keep it from being hit that round ("YOU WERE HIT" crosses the icon out: base AC -10 at sheet +21h for the test); the USE screen's LEVEL button is game (197,171) and skips levels with no spell known (2026-12-14, logs/2026-12-14-acid-told-once.md).
 
 **Weapon specialization in the sequel** (2026-11-24, logs/2026-11-24-ravager-specialize.md): the weapon attack routine (5CE80h, SL's 58780h) has SL's frame with its locals two lower: the attacks a round in halves `[BP-0Ah]` (stored at 5CEE8h from the sheet's +24h in melee, the type's +7 for a missile), the damage dice `[BP-10h]` (type +9), sides `[BP-12h]` (+8), bonus `[BP-14h]` (+0Ah; the item's plus +16h added unless an Enlarge-like effect 4 is on either side, then the strength bonus, 98h:42Bh, at 5CF6Dh); `[BP+0Ah]` the THAC0 the d20 is held against (less `[BP+0Ch]`), `[BP+10h]` the sheet, `[BP+12h]` the item, `[BP+14h]` the type, `[BP+16h]` above 1 a missile. After the store the game doubles the halves for a status 4, halves them for 1, a ninth for 7 (628h:5Ch), then (the round's parity + halves) / 2, and cuts a shot's attacks to the ammunition left (5D007h-5D046h: "Out of ammo"). The sequel gives every warrior 3 halves (sheet +24h) as SL does. **A specialist's line in the dice log** reads "THAC0 19 base, +3 in bonuses, +1 specialized = 15" (the sequel's set-up frame isn't SL's, so the bonuses aren't itemized) and "1d6 = [3] +1 weapon +2 specialized +4 STR 18". DSCLOG2's `spec_hits`, `spec_damages`, `spec_rates` count what it did (scratch `spcount.py`: the symbols from `nasm`, the helper found by its `DSCLOGR1` header). **The transferred party in Tyr's ambush** under Computer Control: give the four HP 250 and base AC -10 in memory (48h sheets: `sheet * 48h + 21h`; never saved) so the fight lasts 30 rounds or more; put an archer's melee weapon in the pack (an item's +13h 14) to have the AI shoot, though it may take it up again. **"Illegal Op (gpl=49)"**: 9 of 14 of those fights (ravG48's 48h party: 5 of 9 with the rule on, 4 of 5 with it off) end with the game quitting so (`RAV_STDOUT=1` shows it, `RAV_MARK=1` writes ENDED.TXT), mostly at Ester's turn; not yet looked into. **Another agent's dice log** attached to this DOSBox (a Loader test of its own) wrote its rules word into DSCLOG2's header: a run whose `rules` (header +170) isn't the Loader's is void (`spcount.py` prints it).
 
@@ -635,7 +635,17 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   own keeps them on the copy's game.
 - **The leader on screen**: in `ravager-roost` the leader is
   party object 2 and object 1 is an empty slot that is never drawn: tools taking the first object on screen
-  as the leader (ravgo.py) read the wrong one.
+  as the leader (ravgo.py) read the wrong one. **After a load the party stands spread**, and ravgo.py then reads
+  a member who is not the leader and says "stuck" (2026-12-14, `ravager-after-ambush`): press 6 (the party
+  gathers on the leader) before a route.
+- **The copies as the Loader's switches make them** (logs/2026-12-14-new-spells-mid-game.md): the kit makes
+  the sequel's copies with every switch on, whatever `settings.json` says. `RAV_SETTINGS=1` (with `RAV_LOADER=1`,
+  which `ravload.sh` sets) gives `ravager.prepare` the Loader's saved settings, as the Loader's own start does,
+  and prints the parts they leave out ("new_spells, priest6_spheres, ww_draw, ww_gate, ww_setup" with New spells
+  unticked): the way to test a switch that changes the copies. Set the switch in `obsidian-edition/settings.json`
+  first (with `"autosave": false` and `"quick_save": false`), and use a copy of the game's folder
+  (`cp -a $WORK/rav $WORK/ravNS`, the folder as `ravload.sh`'s second argument) so the shared one's roster and
+  saves stay as they were.
 - **A quick DOSBox-X check without a 2025 build** (no memory file, so no dice log or live.py tools):
   Ubuntu's `apt-get install dosbox-x` (2024.03.01) and a `dosbox` wrapper first in `PATH` that
   `exec`s it with the conf and `-set "sdl NAME=VALUE"` lines (`-nomenu -fastlaunch`): `ravload.sh`
@@ -795,10 +805,12 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 (Shattered Lands' side, in the guide: [Casting spells for a test](PLAYTESTING.md#casting-spells-for-a-test).)
 
-- **The USE screen's icons in the sequel** (logs/2026-11-26-ravager-kit-casting.md): five a row as in Shattered Lands, at x 175, 197, 220,
-  242, 262 and y 60, 79, 98 (game pixels); a quick hover sweep names only the first three of a row (the
-  rest show "N LEVEL N SPELLS TO CAST"): a right-click on an icon shows its description with the name, a
-  left-click closes it. A spell for a party member is picked up and dropped on the member's **portrait** in
+- **The USE screen's icons in the sequel** (logs/2026-11-26-ravager-kit-casting.md): five a row as in Shattered Lands, 19 apart: x 176, 195,
+  214, 233, 252 and y 60, 79, 98 (game pixels; measured 2026-12-14, logs/2026-12-14-new-spells-mid-game.md: the
+  175, 197, 220, 242, 262 written here before missed the fourth and fifth icons); a quick hover sweep names only
+  the first three of a row (the rest show "N LEVEL N SPELLS TO CAST"): a right-click on an icon shows its
+  description with the name, and a left-click **on the scroll** (150,100) closes it (one beside the scroll does
+  not). A spell for a party member is picked up and dropped on the member's **portrait** in
   the USE screen (`ravfight.py cast ... OBJECT` with a member leaves it on the pointer). To reach a member's
   next turn in the Tyr ambush let the others attack (`ravfight.py attack`): ending every turn with Q lost it.
   **The sequel's USE screen keeps the LEVEL last shown** (logs/2026-11-29-ravager-sequel-gaps.md): `ravfight.py cast
@@ -810,6 +822,22 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   2,0,0 12,0,0` makes the opening party's earth cleric (Terrannus) 12th level; write his priest casts (DS:446Ah + 22h
   + 0Bh, 7 bytes). USE acts for the leader: MAKE LEADER (98,42) on USE, Escape, U again, LEVEL five times. On
   Recompiled, copy `$WORK/dsun.pid` to `$WORK/rav.pid` after `ravload_recomp.sh` for the tools that read rav.pid.
+- **The new spells' box in play** (logs/2026-12-14-new-spells-mid-game.md): the new spells' records, icons and
+  texts are in RESOURC2.GFF only when the game was started with New spells ticked (`RAV_SETTINGS=1`, above; the
+  copy is 8,061,042 bytes without them and 8,078,970 with), and the sequel's dice log sets DSCLOG2's rule only
+  over a copy that has them (`ravlog.rules_over_copy`). To see what the game has: `helpervars.py rules` (64453,
+  FBC5h, with the rule off; 64485, FBE5h, with it on: bit 20h) and `ns_listed`, `ns_casts`. **A wizard who knows
+  them**: `logs/files/2026-12-14-new-spells-sheet.py teach 0 0xF8 0x80` (the sheet's +3Fh and +3Dh bits, as a
+  saved wizard has them; the game's known bitset is not theirs). **An air cleric for Whirlwind**: `ravlevel.py
+  set 1 1500000 1 1,0,0 12,0,0`, his casts by `logs/files/2026-12-14-new-spells-casts.py 1 5,5,4,3,2,2,1`, MAKE
+  LEADER (98,42), Escape, U, LEVEL five times. **What a spell without a record looks like** (the rule on over a
+  copy without them, before the guard): a slot with no picture (a row of five before a 1st-level wizard's own
+  spells), no name under the pointer but a stray character at the screen's bottom-left (the interrupt table's
+  bytes: `logs/files/2026-12-14-new-spells-ivt.py`), UNKNOWN on a right-click, and a barred aim on a left-click
+  that answers OUT OF RANGE, NO TARGET or YOU WERE HIT. Tick the box in the Loader's real window (`view --pid`:
+  [the Loader's own window with the game](PLAYTESTING.md#builds-the-loader-and-the-tests)), not by writing the
+  word: the guard is in the window's path. The fight nearest that save: Tyr's thieves (6, then `ravgo.py y 1224
+  x 1835 y 1253 x 1841`, answer 2, Space).
 - **A power aimed at a party member, in Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md):
   the game refuses a member as a power's target; make the target's side byte (creature +15h) 7, a
   Draxan's, for the click, and both members' if two stand on the spot; put it back after. A failed

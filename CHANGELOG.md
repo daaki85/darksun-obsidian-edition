@@ -66,6 +66,42 @@ opens for one pick, leaves out powers known, and its discipline button turns thr
 keeps the discipline picked on the panel (`PSI_ON`, in `shared_routines.inc`). With neither set, nothing changes.
 The internals page's memory figures are this build's.
 
+**Fixed: round two's open leads, the Loader** (branch `claude/round-two-loader-leads`, the second audit round's
+list of 13 December): after the game was started again in the same DOSBox, the combat log's panel did not show
+again in a fight, and an L pressed before the restart hid it (both games); the sequel's dust did not come back
+either. With the New spells box unticked, Wake of the Ravager's own Sunstroke kept the program's two patches for it
+but lost the record they rely on: the record, its text and the patches now go in together, box ticked or not (a bug
+of the game's put right, GAME-BUGS.md). A switch typed into settings.json as null now reads as its default and a 0
+as off, for every switch (a 0 left eight of them on). An item's power is read as the sequel's word for a figure's
+glint and the champions' plain weapons (latent). A stale comment in `dsclog2.asm` (the helper builds the same).
+With tests that failed before.
+
+**Fixed: round two's open leads, the dice log** (branch `claude/round-two-dice-leads`, the second audit round's
+list of 13 December): an item's save against acid was told twice in both games, the helper's line and the d20 again
+as nameless dice; the d20 is left to the helper's line now. Wake of the Ravager's second saving-throw routine
+(8DF0Eh) has a saving throw line (who, the save, the number on the sheet, a natural 1 or 20), and five rolls of its
+spell switch have their own: Power Word Stun's rounds, Heal's and Harm's 1d4, Reincarnation's race and sex. With
+tests that failed before.
+
+**Fixed: the New spells box ticked in play listed spells Wake of the Ravager had no record for** (branch
+`claude/new-spells-next-start`, a lead of the audit of 13 December, Daaki's decision of 14 December). **The Loader,
+Wake of the Ravager**: in a game started with New spells unticked, ticking the box in play switched the helper's rule
+on at once, over a copy of the game's files with no record, icon or text for the new spells (they are made as the
+game starts, with the box ticked). Played: a wizard who knows them got five slots with no icon before her own
+1st-level spells, and an air cleric of level 12 one for Whirlwind; a slot's name was a stray character read from the
+interrupt table and its description UNKNOWN, and aiming one answered OUT OF RANGE, NO TARGET or YOU WERE HIT. Nothing
+was cast and nothing crashed in the playtest's DOSBox, though the numbers read depend on where the program is loaded.
+The sequel's dice log now asks the file the game runs on before it switches the rule on (the new spells' records in
+the index of its RESOURC2.GFF) and holds it back while they are missing, so a box ticked in play takes effect from
+the next start, as the Options tab's note and the Loader page already say; unticked in play, the new spells still go
+at once. The Spells tab leaves them out while the rule waits. No game file is refused and no helper changed.
+**Shattered Lands** has no such hole and is unchanged: its records are DSCLOG's own, made in the game's memory when
+the rule comes on, and its copy holds the icons and descriptions whatever the box says (played: ticked in play, a
+wizard's five new 1st-level spells and a druid's five new 6th-level ones listed at once with icons, names and
+descriptions, and Friends cast). With tests that failed before for the sequel, and three that pin why Shattered Lands
+needs none. The playtest kit's `ravstart.sh` makes the sequel's copies with the Loader's saved switches when asked
+(`RAV_SETTINGS=1`). Log: `playtest/logs/2026-12-14-new-spells-mid-game.md`.
+
 **Fixed: Codex's review finding on the Options tab's Wake of the Ravager folder** (branch
 `claude/ravager-folder-check`, issue #808): **Choose its folder...** checks the folder chosen (and the folders in it)
 alone, so a folder without the sequel is refused and the one remembered kept, where it was taken because another

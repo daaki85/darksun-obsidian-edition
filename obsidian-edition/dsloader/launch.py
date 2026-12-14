@@ -406,6 +406,7 @@ def load_settings(strict: bool = False, tries: int = SETTINGS_TRIES) -> dict:
             _keep_aside(strict)
             return {}
         _drop_misshapen(settings)
+        plain_switches(settings)
         from . import game
         game.drop_always_on(settings)  # (a switch now always on: an older file's False passed over)
         if upgrade_settings(settings):
@@ -1541,6 +1542,33 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
                    WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, ZOOM_SETTING: "", RIM_SETTING: "",
                    FULL_LOG_SETTING: False}
+
+
+def _switch_keys() -> frozenset:
+    from . import game
+    return frozenset([key for key, default in SWITCH_DEFAULTS.items() if isinstance(default, bool)]
+                     + list(CONTENT) + [NEW_ITEMS, "journal"] + [key for key, _ in game.RULE_SETTINGS]
+                     + list(game.OLD_SETTING_NAMES.values()))
+
+
+# every on-or-off switch with a box (the Options tab's, the new content's, the rule changes' and the Journal
+# tab's) and an older name of one: what plain_switches reads alike for all of them
+SWITCH_KEYS = _switch_keys()
+
+
+def plain_switches(settings: dict) -> None:
+    """SETTINGS' switches as the Loader writes them, for a file edited by hand: a null is dropped (the
+    switch's default, as a missing key), a 0 or 1 is false or true. Each switch had readers that took a
+    null or 0 as off (bool) and others as on (on unless false); each switch's own readers agreed, but a 0
+    typed to switch off What hurts a monster worked and one for the chance to hit did not."""
+    for key in SWITCH_KEYS:
+        if key not in settings:
+            continue
+        value = settings[key]
+        if value is None:
+            del settings[key]
+        elif isinstance(value, int) and not isinstance(value, bool):
+            settings[key] = value != 0
 
 
 def effective_switches(settings: dict) -> Dict[str, object]:

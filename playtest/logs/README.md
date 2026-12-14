@@ -538,6 +538,7 @@ schedules and diffs a log made or used.
 | [2026-12-13](2026-12-13-hair-repaint-options.md) | A hair-only repaint of five figures' paintings (not taken: the hair stays as it is), three colour options each and today's art, on both games' creation screens: only the head's box differs, and the sequel turns the golds redder in a painting than on the map figure (`paintshots.py`) |
 | [2026-12-13](2026-12-13-opening-defiler-torch.md) | The arena's opening show: Celgor the Defiler drops a torch beside his Bone Dagger, looted with T after the waves (`npclights.SL_SHOW`) |
 | [2026-12-13](2026-12-13-recompiled-sound-levels.md) | Dark Sun Recompiled made as loud as DOSBox 0.74 (the owner's ask), both games: the same sounds within 0.02 dB RMS on both (8 of Shattered Lands', 30 of the sequel's, at the game's own volume and at full), the volume's sixteen steps to the sample, the sequel's CD music within 0.06 dB, Shattered Lands' FM music within 0.2 dB; the kit's sound tools (`soundlevels.py`, `PT_AUDIO` for the program, `playtest/sound/`) |
+| [2026-12-14](2026-12-14-new-spells-mid-game.md) | The New spells box ticked in play, in a game started with it unticked, both games (the audit's lead, Daaki's decision): in Wake of the Ravager slots with no picture, a name from the interrupt table and UNKNOWN, nothing cast and no crash; with the guard nothing changes until the next start, when the new spells are there and one is cast; Shattered Lands lists them at once, with a cast |
 
 ## files/
 
@@ -683,9 +684,25 @@ schedules and diffs a log made or used.
 | [2026-12-12-sl-new-game-arena-count.png](files/2026-12-12-sl-new-game-arena-count.png) | [The same](2026-12-12-journal-new-game.md): a picture the log names |
 | [2026-12-13-sound-levels-cdmatch.py](files/2026-12-13-sound-levels-cdmatch.py) | [The sound levels](2026-12-13-recompiled-sound-levels.md): two recordings of the same CD track lined up, one's level against the other's |
 | [2026-12-13-sound-levels-fmmatch.py](files/2026-12-13-sound-levels-fmmatch.py) | [The same](2026-12-13-recompiled-sound-levels.md): two recordings of the same FM music lined up by their loudness, their levels compared |
+| [2026-12-14-new-spells-rav-before-guard-wizard.png](files/2026-12-14-new-spells-rav-before-guard-wizard.png) | [The new spells mid-game](2026-12-14-new-spells-mid-game.md): Wake of the Ravager before the guard: the wizard's 1st-level page before and after the box was ticked in play (five slots with no picture above her own spells), and the Options tab's box |
+| [2026-12-14-new-spells-rav-before-guard-slot.png](files/2026-12-14-new-spells-rav-before-guard-slot.png) | [The same](2026-12-14-new-spells-mid-game.md): a slot with no picture under the pointer (the stray 9), right-clicked (UNKNOWN) and picked up (the barred aim) |
+| [2026-12-14-new-spells-rav-before-guard-cleric.png](files/2026-12-14-new-spells-rav-before-guard-cleric.png) | [The same](2026-12-14-new-spells-mid-game.md): the air cleric's 6th-level page: Whirlwind's blank slot and Sunstroke, each under the pointer and right-clicked |
+| [2026-12-14-new-spells-rav-before-guard-fight.png](files/2026-12-14-new-spells-rav-before-guard-fight.png) | [The same](2026-12-14-new-spells-mid-game.md): in a fight: YOU WERE HIT, the wizard's page in round 2, the aim at a thief, and the dice log's OUT OF RANGE and NO TARGET |
+| [2026-12-14-new-spells-rav-guard-ticked-in-play.png](files/2026-12-14-new-spells-rav-guard-ticked-in-play.png) | [The same](2026-12-14-new-spells-mid-game.md): with the guard: the wizard's page before the tick and after it with the box ticked, and the cleric's page with Sunstroke alone |
+| [2026-12-14-new-spells-rav-next-start-wizard.png](files/2026-12-14-new-spells-rav-next-start-wizard.png) | [The same](2026-12-14-new-spells-mid-game.md): the next start with the box ticked: the five new 1st-level spells with icons, names and three descriptions |
+| [2026-12-14-new-spells-rav-next-start-friends.png](files/2026-12-14-new-spells-rav-next-start-friends.png) | [The same](2026-12-14-new-spells-mid-game.md): Spook's and Friends' descriptions, Friends cast, the dice log's lines and the Characters tab's CHA |
+| [2026-12-14-new-spells-rav-next-start-cleric-untick.png](files/2026-12-14-new-spells-rav-next-start-cleric-untick.png) | [The same](2026-12-14-new-spells-mid-game.md): Whirlwind on the air cleric's page with its description; the pages after the box was unticked in play, and ticked again |
+| [2026-12-14-new-spells-sl-ticked-in-play.png](files/2026-12-14-new-spells-sl-ticked-in-play.png) | [The same](2026-12-14-new-spells-mid-game.md): Shattered Lands: the wizard's 1st-level page and the Options tab before the tick, and after it with the five new spells |
+| [2026-12-14-new-spells-sl-names-descriptions.png](files/2026-12-14-new-spells-sl-names-descriptions.png) | [The same](2026-12-14-new-spells-mid-game.md): Shattered Lands: the five new spells' descriptions and their names under the pointer |
+| [2026-12-14-new-spells-sl-cast-priest-untick.png](files/2026-12-14-new-spells-sl-cast-priest-untick.png) | [The same](2026-12-14-new-spells-mid-game.md): Shattered Lands: Friends cast with the dice log's lines, the fire druid's 6th-level page with its five new spells, and the wizard's page after the untick |
+| [2026-12-14-new-spells-sheet.py](files/2026-12-14-new-spells-sheet.py) | [The same](2026-12-14-new-spells-mid-game.md): the party sheets' new-spell bytes in the running sequel, read or taught |
+| [2026-12-14-new-spells-casts.py](files/2026-12-14-new-spells-casts.py) | [The same](2026-12-14-new-spells-mid-game.md): a member's priest casts left by spell level in the running sequel, read or set |
+| [2026-12-14-new-spells-ivt.py](files/2026-12-14-new-spells-ivt.py) | [The same](2026-12-14-new-spells-mid-game.md): the first bytes of the running sequel's memory, as a spell record read through a null pointer gives them |
 
 [2026-12-13 · Weapon panel comparison in Shattered Lands](2026-12-13-weapon-art.md)
 
 [2026-12-13 · Weapon panel and first pick in Wake of the Ravager](2026-12-13-ravager-weapon-art.md)
 
 [2026-12-13 · The weapon grid after a pick in Shattered Lands](2026-12-13-sl-weapon-reflow.md)
+
+[2026-12-14 · An item's save against acid told once, Wake of the Ravager](2026-12-14-acid-told-once.md)

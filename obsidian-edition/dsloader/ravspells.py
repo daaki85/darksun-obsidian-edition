@@ -163,7 +163,7 @@ def icons_for(chunks: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int]
 
 def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str, int], bytes]:
     """The chunks the copy of the sequel's RESOURCE.GFF (RESOURCE its own) gains: DATA 320-325, their
-    icons and their descriptions; Whirlwind's, Restore Youth's and Sunstroke's; and the 8th- and 9th-level
+    icons and their descriptions; Whirlwind's and Restore Youth's; and the 8th- and 9th-level
     wizard spells' (ravhigh: DATA 328-336), with Bigby's two descriptions."""
     out: Dict[Tuple[str, int], bytes] = {("DATA", spell): record(resource, spell) for spell in SPELLS}
     out.update(icons_for(resource, sl_dir))
@@ -190,14 +190,28 @@ def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str
         out["DATA", spell] = bytes(data)
         out["ICON", ICON_BASE + spell] = whirl_icon if spell == WHIRLWIND else youth_icon
         out["SPIN", spell + TEXT_BASE] = spelltexts.TEXTS[original + 1].encode("ascii") + b"\r\n"
-    out.update(sunstroke(resource))
     from . import ravhigh
     out.update(ravhigh.chunks(resource, stable, palette))  # (the 8th- and 9th-level wizard spells, Bigby's texts)
     return out
 
 
-# Sunstroke as Shattered Lands' (the 6th-level priest spells' switch): the sequel's own (213, its effect Sunstroke,
-# 101, then Paralyzed, 69, and 1d4 of fire on the creature at each of its turns while Sunstroke holds: its
+def in_copy(data: bytes) -> bool:
+    """Whether a RESOURCE.GFF (DATA its bytes: the Loader's copy, or the game's own) holds the new spells: a
+    record for each number chunks gives it (DATA 320-336: the six wizard spells', Whirlwind's, Restore Youth's
+    and ravhigh's nine; their icons and texts come and go with them). The game's own file has none, nor has a
+    copy made with the New spells box unticked (ravager.skipped) or from a file chunks could not read
+    (ravager.resources_fixed leaves them out). DSCLOG2 lists a new spell whenever its rule is on, and the game
+    reads a record its file does not hold through a null pointer (a name and numbers from the interrupt table:
+    playtest/logs/2026-12-14-new-spells-mid-game.md), so the dice log sets the rule only over a copy that has
+    them (ravlog.rules_over_copy). The file's index alone is read (a broken one raises gff.GffError)."""
+    from . import ravhigh
+    held = gff.index_places(data, "DATA")
+    return all(spell in held for spell in range(FIRST, ravhigh.SPELLS_END))
+
+
+# Sunstroke as Shattered Lands' (a bug of the game's put right, GAME-BUGS.md: with the New spells box unticked
+# too, which leaves out the mod's spells alone; ravager.resources_fixed's SUNSTROKE_SKIP part): the sequel's own
+# (213, its effect Sunstroke, 101, then Paralyzed, 69, and 1d4 of fire on the creature at each of its turns while Sunstroke holds: its
 # per-creature routine at 81CE1h, the dice log's HEAT_RETURN) held it for good (+7 -9999, the victim burnt to death);
 # Shattered Lands' holds it 2 rounds a caster level (+5 2, +7 60 seconds a round, Hold Person's), then the heat
 # ends with it. Its description Shattered Lands' too.
@@ -205,6 +219,10 @@ SUNSTROKE = 213
 SUNSTROKE_SAVED_AT = 0x65B69  # (the spell switch's Sunstroke case: "cmp byte [bp+10h],0 / jne": ravager.PATCHES)
 SUNSTROKE_HELD_AT = 0x82321   # (the effects' start, Sunstroke's effect 101: Paralyzed for good: ravager.PATCHES)
 SUNSTROKE_DURATION = bytes((2, 0, 60, 0))  # (+5: per level; +7: seconds a unit)
+SUNSTROKE_SKIP = "sunstroke"  # (the record and text's part of the RESOURCE.GFF copy: resources_fixed)
+# ... and the program's two patches (ravager.PATCHES), which go with it: they hold a target for the record's time,
+# and the game's own record's is -9999 (for good), so a copy without the record leaves them out (ravager.prepare)
+SUNSTROKE_PATCHES = ("sunstroke_saved", "sunstroke_held")
 
 
 def sunstroke(resource: gff.Chunks) -> Dict[Tuple[str, int], bytes]:
