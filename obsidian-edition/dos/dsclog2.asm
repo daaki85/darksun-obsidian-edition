@@ -219,7 +219,12 @@ stats_req  dw 0                 ; +166 counted up when a screen is about to show
 stats_reply dw 0                ; +168 ... and set to it by the Loader once STATS are up to date
 rules      dw 0                 ; +170 the rule changes the Loader turns on, as DSCLOG's (RULE_HP_BEST, ...;
                                 ;      the Loader writes only the ported ones: ravager.RULES_PORTED)
-        times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +172 to +195: none of them here yet, zero)
+board_psi  db 0                 ; +172 Dark Sun Recompiled's wide creation board sets 1 while it has the
+                                ;      psionicists' pop-up up for a new member before DONE (its PSIONICS
+                                ;      button): one pick, powers known left out, the discipline button as
+                                ;      BOARD_DISC says (PSI_ON; DSCLOG's +172) ...
+board_disc db 0                 ; +173 ... 0FFh a psionicist (all three disciplines), else its discipline
+        times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +174 to +195: none of them here yet, zero)
 names_off  dw item_names        ; +196 offset of ITEM_NAMES in the tail (+1834's): the item names past the
 names_count dw NAME_STORAGE_ROWS       ; +198   game's 256 (as DSCLOG's EXTRA_NAMES), NAME_KEPT bytes each,
                                 ;        written by the Loader (dsloader/ravager.item_names)
@@ -28168,6 +28173,9 @@ psi_count:
         jne .shown
         mov al, [cs:psi_due]
         cmp byte [cs:psi_mode], 0
+        jne .shown
+        mov al, 1                       ; (the board's: one pick)
+        cmp byte [cs:board_psi], 0
         je .pop
 .shown: mov [PICK_SHOWN], al
         pop ax
@@ -28188,8 +28196,8 @@ psi_list:
         mov bp, sp
         or ax, ax
         jz .list
-        cmp byte [cs:psi_mode], 0
-        je .out
+        call psi_on
+        jz .out
         add word [bp + 2], 0x93E4A - 0x93E1E
         jmp .out
 .list:  add word [bp + 2], 0x93E41 - 0x93E1E
@@ -28199,12 +28207,17 @@ psi_list:
 ; PSI_CYCLE (site 97): "inc byte [bx-6285h]" (93FF1h; the discipline button): the next discipline, but in
 ; PSI_MODE for one not a psionicist (its own only).
 psi_cycle:
-        cmp byte [cs:psi_mode], 0
-        je .inc
+        call psi_on
+        jz .inc
+        cmp byte [cs:board_psi], 0
+        jne .board
         cmp byte [cs:psi_isp], 0
         je .out
 .inc:   inc byte [bx + PSI_SHOWN - 0x10000]
 .out:   iret
+.board: cmp byte [cs:board_disc], 0xFF
+        je .inc
+        iret
 
 ; PSI_CLICK (site 98): "or al,al / jz" (94245h; 4 bytes) where a power's button is clicked (AL 1 when the
 ; member has it: the game raises its number): in PSI_MODE a known one does nothing.
@@ -28213,13 +28226,18 @@ psi_click:
         mov bp, sp
         or al, al
         jz .give
-        cmp byte [cs:psi_mode], 0
-        je .out
+        call psi_on
+        jz .out
         add word [bp + 2], 0x94389 - 0x94248
         jmp .out
 .give:  add word [bp + 2], 0x94269 - 0x94248
 .out:   pop bp
         iret
+
+; PSI_ON: ZF clear when the psionicists' pop-up is up for creation's picks: PSI_ASK's after DONE
+; (PSI_MODE), or the wide creation board's before it (BOARD_PSI, the header's, Dark Sun Recompiled's).
+; All registers kept.
+        SHARED_psi_on
 
 ; PICK_TOP (site 99): "cmp ax,[bp-2]" (93831h; 3 bytes) where CHOOSE A SPELL's level button goes on a page
 ; (AX the next, [BP-2] the highest the reader casts): no higher than PICK_MOST. Its flags back.

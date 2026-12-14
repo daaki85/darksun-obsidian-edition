@@ -271,7 +271,12 @@ stats_stamp dw 0                ; +164 the BIOS timer when the Loader last wrote
 stats_req  dw 0                 ; +166 counted up when a screen is about to show STATS ...
 stats_reply dw 0                ; +168 ... and set to it by the Loader once STATS are up to date
 rules      dw 0                 ; +170 rule changes the Loader turns on (RULE_HELMS, ...)
-           dw 0, 0              ; +172, +174 (unused, 0: FAR_DATA's, the item types copied to the
+board_psi  db 0                 ; +172 Dark Sun Recompiled's wide creation board sets 1 while it has the
+                                ;      psionicists' pop-up up for a new member before DONE (its PSIONICS
+                                ;      button): the pop-up opens for one pick, powers known left out, and the
+                                ;      discipline button as BOARD_DISC says (PSI_ON) ...
+board_disc db 0                 ; +173 ... 0FFh a psionicist (all three disciplines), else its discipline
+           dw 0                 ; +174 (unused, 0; +172 to +175 were FAR_DATA's, the item types copied to the
                                 ;      far block, which are the tail's now)
 pick_off   dw pick_text         ; +176 offset of PICK_TEXT: what came of it, NUL-terminated (empty:
                                 ;      nothing to show)
@@ -6233,8 +6238,8 @@ probe_pk_count:
         cmp byte [cs:lv_mode], 0
         je .psi
         mov dx, 2               ; (2: [4AECh] 1, as the routine counts; PROBE_PK_LEFT shows ours,
-.psi:   cmp byte [cs:psi_mode], 0       ;   or puts PSI_ASK's count there)
-        je .flags
+.psi:   call psi_on                     ;   or puts PSI_ASK's count there; the board's: one)
+        jz .flags
         mov dx, 2
 .flags: push bp
         mov bp, sp
@@ -23513,8 +23518,8 @@ psi_list:
         mov bp, sp
         or ax, ax
         jz .add
-        cmp byte [cs:psi_mode], 0
-        je .on
+        call psi_on
+        jz .on
         add word [bp + 2], PSI_LIST_SKIP
         jmp .out
 .add:   add word [bp + 2], PSI_LIST_ADD
@@ -23527,12 +23532,22 @@ psi_list:
 ; pop-up's discipline button (BX the member): the next discipline, or with PSI_MODE for one not a
 ; psionicist its own kept.
 psi_cycle:
-        cmp byte [cs:psi_mode], 0
-        je .next
+        call psi_on
+        jz .next
+        cmp byte [cs:board_psi], 0
+        jne .board
         cmp byte [cs:psi_psion], 0
         je .out
 .next:  inc byte [bx + PSI_SHOWN]
 .out:   iret
+.board: cmp byte [cs:board_disc], 0xFF
+        je .next
+        iret
+
+; PSI_ON: ZF clear when the psionicists' pop-up is up for creation's picks: PSI_ASK's after DONE
+; (PSI_MODE), or the wide creation board's before it (BOARD_PSI, the header's, Dark Sun Recompiled's).
+; All registers kept.
+        SHARED_psi_on
 
 psi_call    dd 0                ; 4F8:3Eh, a power given (member, power), as fixed up
 psi_member  dw 0xFFFF           ; (PSI_GRANT's member, for PSI_ASK)

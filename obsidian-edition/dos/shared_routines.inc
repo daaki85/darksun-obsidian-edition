@@ -2304,3 +2304,11 @@ wide_damage_begin:
 wide_damage_emit:
         ret
 %endmacro
+
+%macro SHARED_psi_on 0
+psi_on:
+        cmp byte [cs:psi_mode], 0
+        jne .ret
+        cmp byte [cs:board_psi], 0
+.ret:   ret
+%endmacro
