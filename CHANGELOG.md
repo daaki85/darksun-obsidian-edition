@@ -74,6 +74,14 @@ Kalzith's Quarterstaff in one he doesn't fight from; worn things go in the worn 
 as the game's own people keep theirs (six saves looked at, the mod's own gear on Kurzak, Legcrusher, Pehtucl and
 Churrr included: all in place), and a save's Kalzith is mended (his Look box AC 10, now 9). The sequel has no such show and no such gifts. Log: `playtest/logs/2026-12-14-celgor-replaces-kalzith.md`.
 
+**Fixed: the Loader, two of Codex's findings** (branch `claude/speaker-names-null-tables`, Codex's #837, #839 and
+test draft #838). **Settings between two Loaders**: naming a portrait, a portrait name the dice log learned, and
+the Options tab's save read and wrote settings.json under this process's lock only, so a second Loader (the window
+and `play`) saving between the read and the write lost its change, or theirs undid it; they take the file's lock
+too, as every other change does. **All fields** (both games): while the game's creature or sheet table pointer
+read null (between screens), the party was read from the low memory under it, with false names and stats; a null
+table now gives no address. With tests that failed before (Codex's own for #837).
+
 **Fixed: the Loader, two of Codex's findings** (branch `claude/ravager-arg-and-layout`, Codex's #832, #835 and
 test draft #833). **`--ravager ""`**: `launch` and `play` given an empty Ravager folder (a script's empty
 `"$folder"`, or `--ravager=`) started Shattered Lands; they now stop with a message and start nothing. **Reload

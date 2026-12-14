@@ -1001,9 +1001,12 @@ def table_pointer(guest: GuestMemory, ds: int, offset: int) -> int:
 
 
 def party_records(guest: GuestMemory, ds: int) -> List[Tuple[Optional[int], Optional[int]]]:
-    """(creature record, character sheet) addresses for each party slot."""
+    """(creature record, character sheet) addresses for each party slot; with a table's pointer null (the
+    game between screens), no address from it: the low memory under a null pointer read as party (#839)."""
     creatures = far_pointer(guest, ds, CREATURES_PTR)
     sheets = far_pointer(guest, ds, SHEETS_PTR)
+    if not creatures:
+        return [(None, None)] * PARTY_SIZE
     result = []
     for slot in range(PARTY_SIZE):
         creature = creatures + slot * CREATURE_SIZE
@@ -1012,7 +1015,7 @@ def party_records(guest: GuestMemory, ds: int) -> List[Tuple[Optional[int], Opti
             result.append((None, None))
             continue
         sheet_index = struct.unpack_from("<H", record, CREATURE_SHEET_INDEX)[0]
-        result.append((creature, sheets + sheet_index * SHEET_SIZE))
+        result.append((creature, sheets + sheet_index * SHEET_SIZE if sheets else None))
     return result
 
 
