@@ -294,6 +294,31 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(v.engine.get(), "gog")
         self.assertEqual((v.dosbox_x_path, v.soundfont), ("", ""))
 
+    def test_picture_retry_in_single_window(self):
+        """A failed save must keep the retry message even when Single forces a plain picture."""
+        from unittest.mock import patch
+
+        v = self.viewer
+        v.window_choice.set("Single (320x240)")
+        v._window_chosen()
+        v.picture.set("scanlines")
+        v._picture_chosen()
+        self.assertEqual(self.saved()["picture"], "scanlines")
+
+        v.picture.set("sharp")
+        with patch.object(launch, "save_settings", side_effect=PermissionError("locked")):
+            v._picture_chosen()
+        self.assertIn("could not be saved", v.status.get())
+        self.assertEqual(self.saved()["picture"], "scanlines")
+
+        v._picture_chosen()
+        self.assertEqual(self.saved()["picture"], "sharp")
+        self.assertIn("always plain", v.status.get())
+        self.assertIn("scaler=none", launch.display_lines(self.saved()))
+        v.window_choice.set("Full screen")
+        v._window_chosen()
+        self.assertIn("output=openglnb", launch.display_lines(self.saved()))
+
     def test_picture_and_music_device(self):
         """The picture and the music device (Picture and music): each saved as it is chosen, in
         settings.json as launch.display_lines and midiout.conf_lines read them; a music device
