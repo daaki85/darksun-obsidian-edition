@@ -524,6 +524,20 @@ class DataTests(unittest.TestCase):
         self.assertEqual([entity.unpack_from(new, i * 8)[4] for i in range(3)], [-9, -2560, -55])
         self.assertEqual(worldgear.region_chunks(0x1C, {("ETAB", 0x1C): new}, [guard]), {})  # (not twice)
 
+    def test_a_clone_number_taken_is_left_alone(self):
+        """A changed SEGOBJEX with the clone's number (2560) taken already, its OJFF, its RDFF or both: that
+        object kept as it is, no clone made over it, and no half of one written (Codex's #859)."""
+        guard = worldgear.Gift("Castle Guard", (worldgear.weapon(worldgear.METAL_POLEARM),), (55,), 0x1C, clone=(1, 2560))
+        for taken in (("OJFF",), ("RDFF",), ("OJFF", "RDFF")):
+            with self.subTest(taken=taken):
+                chunks = dict(self.chunks)
+                for kind in taken:
+                    chunks[(kind, 2560)] = b"someone else's " + kind.encode()
+                with self.assertLogs("dsloader.worldgear", "WARNING"):
+                    out = worldgear.object_chunks(chunks, [guard])
+                self.assertNotIn(("OJFF", 2560), out)
+                self.assertNotIn(("RDFF", 2560), out)
+
     def test_switches(self):
         """The plain weapons, the magic ones (and the cloak's object), the bone scale set: each by
         its switch."""
