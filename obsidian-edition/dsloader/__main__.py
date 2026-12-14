@@ -381,8 +381,11 @@ def _engine_args(args) -> None:
 def _ravager_dir(args) -> Optional[str]:
     """With --ravager: Wake of the Ravager's folder (given, chosen on the Options tab, or found);
     None without it."""
-    if not getattr(args, "ravager", None):
+    if getattr(args, "ravager", None) is None:
         return None
+    if args.ravager is not True and not args.ravager.strip():  # (an empty "$folder": not Shattered Lands, #832)
+        raise CliError("--ravager was given an empty folder: give Wake of the Ravager's folder, or --ravager "
+                       "alone to find it.")
     from . import launch, ravager
     _engine_args(args)
     given = None if args.ravager is True else args.ravager
