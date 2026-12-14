@@ -200,6 +200,16 @@ class Layout:
         for rec in self.records.values():
             rec.slots[slot] = None
 
+    def clear_derived_links(self) -> None:
+        """Forget the linked records (a sheet) of every slot whose name record isn't assigned but
+        follows slot 1 by the stride: slot 1 moved, so they belong to other creatures now (Codex's
+        #822). A slot assigned by hand keeps its own."""
+        for slot, own in enumerate(self.name_record.slots):
+            if slot and own is None:
+                for rec in self.records.values():
+                    if rec.link is not None:
+                        rec.slots[slot] = None
+
     def window(self, record: str) -> Tuple[int, int]:
         """(start, end) offsets, relative to a record base, covering its mapped fields."""
         every = [self.name] + self.fields + [f.base for f in self.fields if f.base]
