@@ -20,12 +20,18 @@ charge for a blow and the power it carries.
   blow, blows stopped.
 - **Mirror Image**: images vanish to the rampager's claws in every show (75% each hit).
 
+## Codex's review: a blow carried into the next round
+
+Codex found that the tracked blow (the target and whose turn it was) stayed until the next blow, so the same
+attacker's spell on the same target a round later skipped Mirror Image's roll and a charge. Both helpers now
+forget it as each round starts (ACID_ROUND). Played again on the rebuilt helpers (DSCLOG fb591760, DSCLOG2
+3024346c): a show (one Stoneskin charge a claw, images vanishing, Celgor won) and the sequel's Draxan ambush with
+Stone Skin (one charge a blow, the dice log's "Stone Skin on Terrannus: the blow stopped, one charge used").
+
 ## Not seen
 
 - The charge labels over Celgor ("Mirror Images: 3 left") show in a calm scene (the pens) but were not
   caught on screen during the show's fight in about 25 grabs.
-- The sequel's dice log line "the blow stopped" was added after the ambush play (its effect number 96 in
-  ravlog); the test covers it, a play doesn't yet.
 
 ## Water
 

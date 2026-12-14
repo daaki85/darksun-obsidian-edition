@@ -1811,6 +1811,8 @@ acid_use:
 ; that code over the caller's), the creatures in turn by their number (the table changes as entries
 ; go); then the compare made, its flags returned. DS the game's; all registers kept.
 acid_round:
+        mov word [cs:skin_who], 0FFFFh  ; (no blow carried into a new round: a combatant's next turn,
+                                        ;   or another fight, is an attack of its own: ACID_USE, IMAGE_BLOW)
         pushad
         push es
         sti

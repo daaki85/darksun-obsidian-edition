@@ -103,7 +103,7 @@ Stoneskin, Ironskin or Armor for the blow and another for its power: two for one
 blow's charge (played in both games: one charge a claw in the opening show, one a blow in the sequel's Draxan
 ambush; Armor in the show spent two a claw before). With the mod's image rule, a power riding a blow that got past
 the images gets past them too, where it could strike an image of its own. Minor Spell Turning was looked at and
-needs nothing: it never turns a blow's power and spends no charge on one. **Fixed: the dice log** (both games): a
+needs nothing: it never turns a blow's power and spends no charge on one. A blow is the attack it came with only: each round forgets it (Codex's review), so the same attacker's spell a round later rolls against the images and uses its own charge. **Fixed: the dice log** (both games): a
 blow Stoneskin stopped showed as damage split "X from the acid and Y from the hit"; it now says "the blow stopped,
 one charge used", and the acid is the damage that got through. In GAME-BUGS.md.
 

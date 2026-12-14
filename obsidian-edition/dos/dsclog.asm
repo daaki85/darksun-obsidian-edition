@@ -13928,6 +13928,8 @@ initiative_fight dw 0
 initiative_round dw 0
 acid_round:
         call whirl_clear                ; (DRAW_SITE: each Whirlwind's middle found again)
+        mov word [cs:skin_who], 0FFFFh  ; (no blow carried into a new round: a combatant's next turn,
+                                        ;   or another fight, is an attack of its own: ACID_USE, NS_IMAGE)
         pushad
         push es
         sti
