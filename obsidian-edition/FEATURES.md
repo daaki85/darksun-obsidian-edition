@@ -499,6 +499,16 @@ the game has no scroll of. **Switch:** *Kalzith*. The story: [People: Kalzith](P
 (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith). **Shattered Lands only.**
 
+### Celgor in the arena's opening show
+
+Celgor, the defiler the party watches fight a rampager as a new game starts, is a fairer match for
+it: a gladiator who turned to defiling (a dual-classed fighter and defiler), with talons, the Ashen
+Robe and more hit points, so he wins about half the time. If he wins, the Announcer says so and he
+walks up to the party at the gate with a word for them, and he is the defiler in the slave pens in
+Kalzith's place; if he dies, the pens have no defiler and no scroll shop. **Switch:** *Kalzith*.
+The story: [People: Celgor](PEOPLE.md#celgor) (spoilers). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show). **Shattered Lands only.**
+
 ### Semyon
 
 The arena's tied-up prisoner, once freed, is in a pen of his own in the slave pens, and a party that

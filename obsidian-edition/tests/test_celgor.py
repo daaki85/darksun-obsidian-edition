@@ -1,0 +1,220 @@
+import struct
+import unittest
+from unittest import mock
+
+from dsloader import celgor, game, gpl, kalzith, rings, robes, worldgear
+
+
+def _show_script() -> bytes:
+    """A script laid out as the game's arena script is round the show's end: filler up to
+    STEP_TEST, then its test, the Announcer's "Step forward" lines, the "end if", a return, the end."""
+    head = bytes((gpl.FILL,)) * celgor.STEP_TEST
+    lines = [(0x54, [("n", celgor.ANNOUNCER)]),
+             (0x4F, [("n", 115), ("str", "Gladiators: Step forward, into the arena! ")]),
+             (0x16, [("n", 1), ("var", 13, 16)]),
+             (0x16, [("n", 1), ("var", 7, 3)])]
+    test = gpl.encode_op((0x18, [("expr", ["(", celgor.FIGHTING, "==", ("n", 0), ")"])]))
+    body = b"".join(gpl.encode_op(op) for op in lines)
+    end_if = gpl.encode_op((0x67, []))
+    at = celgor.STEP_TEST + len(test) + 3
+    skip = gpl.encode_op((0x3E, [("n", at + len(body))]))
+    script = head + test + skip + body + end_if + gpl.encode_op((0x15, [])) + gpl.encode_op((0x31, []))
+    assert celgor.STEP_TEST + len(test) + len(skip) == celgor.STEP_AT
+    return script
+
+
+class ShowScriptTests(unittest.TestCase):
+    """The arena's script: the show's end waits for the Loader's word (RESULT), and a won show
+    has the Announcer's line, Celgor's walk to the party and his word to them."""
+
+    def setUp(self):
+        self.script = _show_script()
+        self.out = celgor.with_show(self.script)
+        self.ops = gpl.decode(self.out, b"")
+
+    def test_jump(self):
+        """The game's test becomes a jump past its end; what was there is left to decode."""
+        jump = next(o for o in self.ops if o.at == celgor.STEP_TEST)
+        self.assertEqual((jump.code, jump.args), (0x64, [("n", len(self.script))]))
+        self.assertEqual(self.out[:celgor.STEP_TEST], self.script[:celgor.STEP_TEST])
+        self.assertEqual(self.out[celgor.STEP_AT:len(self.script)], self.script[celgor.STEP_AT:])
+
+    def test_once(self):
+        """Unchanged if the test isn't the game's (done already, or another script)."""
+        self.assertEqual(celgor.with_show(self.out), self.out)
+        self.assertEqual(celgor.with_show(b"\x31"), b"\x31")
+
+    def test_lines_after_the_word(self):
+        """The game's lines, copied, only once the outcome is told (or waited for long enough)."""
+        added = [o for o in self.ops if o.at >= len(self.script)]
+        says = [o for o in added if o.code == 0x4F and o.args[1][0] == "str"]
+        texts = " ".join(o.args[1][1] for o in says)
+        self.assertIn("Step forward", texts)
+        self.assertIn("rampager falls", texts)
+        self.assertIn("Still breathing", texts)
+        tests = " ".join(str(o.args) for o in added if o.code == 0x18)
+        self.assertIn(str(("var", 0x87, celgor.RESULT)), tests)
+        self.assertIn(str(("n", celgor.WAIT)), tests)
+        self.assertIn(str(("n", celgor.WALK_WAIT)), tests)
+
+    def test_walk(self):
+        """Won: Celgor put back on the map, neutral, walking to the party, his word on arrival
+        (6Fh to a part of this script), and taken off the map after it (GONE)."""
+        added = [o for o in self.ops if o.at >= len(self.script)]
+        made = next(o for o in added if o.code == 0x25)
+        self.assertEqual(made.args[:4], [("n", -celgor.OBJECT), ("n", 1), ("n", celgor.SHOW_SPOT[0]),
+                                         ("n", celgor.SHOW_SPOT[1])])
+        walk = next(o for o in added if o.code == celgor.WALK)
+        self.assertEqual(walk.args, [("n", celgor.BY_PARTY[0]), ("n", celgor.BY_PARTY[1]), ("n", -celgor.OBJECT)])
+        arrived = next(o for o in added if o.code == celgor.ARRIVED and o.args[0][1])
+        self.assertEqual(arrived.args[1:], [("n", celgor.ARENA_SCRIPT), ("n", -celgor.OBJECT)])
+        there = [o for o in self.ops if o.at >= arrived.args[0][1]]
+        self.assertEqual(there[0].code, 0x18)  # (only while walking: a later 6Fh of a Defiler's does nothing)
+        self.assertIn((0x54, [("n", celgor.PORTRAIT)]), [(o.code, o.args) for o in there])
+        self.assertIn((0x16, [("n", celgor.GONE), ("var", 7, celgor.RESULT)]), [(o.code, o.args) for o in there])
+        modes = [o for o in added if o.code == celgor.SET_FIELD]
+        self.assertEqual([o.args for o in modes], [[("field", celgor.OBJECT, [celgor.SIDE]), ("n", celgor.NEUTRAL)],
+                                                    [("field", celgor.OBJECT, [celgor.MODE]), ("n", celgor.MOVED)]])
+
+    def test_numbers_free(self):
+        """RESULT and WAITED: past the game's scripts' numbers (0-136) and the Loader's 137."""
+        self.assertEqual((celgor.RESULT, celgor.WAITED), (138, 139))
+
+
+class PensTests(unittest.TestCase):
+    """The pens' master script: the defiler taken off the map once Celgor died in the show."""
+
+    def test_part(self):
+        master = gpl.encode_op((0x16, [("n", 0), ("var", 7, 13)])) + gpl.encode_op((kalzith.END, []))
+        out = celgor.with_pens(master)
+        ops = gpl.decode(out, b"")
+        self.assertEqual(ops[-1].code, kalzith.END)
+        self.assertEqual(ops[1].args, [("expr", ["(", ("var", 0x87, celgor.RESULT), "==", ("n", celgor.LOST), ")"])])
+        self.assertIn((0x5E, [("n", -kalzith.OBJECT)] + [("n", v) for v in celgor.GONE_AT]),
+                      [(o.code, o.args) for o in ops])
+        self.assertIn((0x16, [("n", celgor.LOST_GONE), ("var", 7, celgor.RESULT)]), [(o.code, o.args) for o in ops])
+        self.assertEqual(celgor.with_pens(out), out)
+        self.assertEqual(celgor.KALZITH_OBJECT, kalzith.OBJECT)
+
+
+class SheetTests(unittest.TestCase):
+    def test_stronger(self):
+        sheet = bytes(game.SHEET_SIZE)
+        out = celgor.stronger_sheet(sheet)
+        self.assertEqual(out[game.SHEET_CLASSES:game.SHEET_CLASSES + 3], bytes((18, 9, 0)))
+        self.assertEqual(out[game.SHEET_LEVELS:game.SHEET_LEVELS + 3], bytes((10, 7, 0)))
+        self.assertEqual(out[celgor.SHEET_STR], 18)
+        self.assertEqual(out[game.SHEET_ATTACKS], 3)
+        self.assertEqual(struct.unpack_from("<h", out, game.SHEET_MAX_HP)[0], 45)
+        self.assertEqual(len(out), len(sheet))
+
+    def test_robe_bravery(self):
+        """The Ashen Robe carries Cloak of Bravery (its wearer's, while worn)."""
+        item = robes.item(robes.ASHEN)
+        self.assertEqual(item, celgor.robe())
+        self.assertEqual(item[worldgear.ITEM_SPELL], worldgear.CLOAK_OF_BRAVERY + 1)  # (one past its number)
+        veiled = robes.item(robes.VEILED)
+        self.assertEqual(veiled[worldgear.ITEM_SPELL], 0)
+
+
+class _Gd:
+    """Just enough of a game for watch's outcome: creatures by index, the numbers, a fight."""
+
+    def __init__(self, recs, fighting=True, area=celgor.AREA, numbers=None):
+        self.recs, self.fighting, self.area = recs, fighting, area
+        self.numbers = numbers if numbers is not None else {}
+
+    def in_combat(self):
+        return self.fighting
+
+    def region(self):
+        return self.area
+
+    def creature(self, index):
+        return self.recs.get(index, bytes(game.CREATURE_SIZE))
+
+    def creatures(self, seen):
+        return b"".join(self.creature(i) for i in range(seen))
+
+    def number(self, n):
+        return self.numbers.get(n, 0)
+
+
+def _rec(obj, name=b"", hp=10, status=1, side=2):
+    rec = bytearray(game.CREATURE_SIZE)
+    struct.pack_into("<h", rec, 0, hp)
+    struct.pack_into("<h", rec, game.CREATURE_OBJECT, -obj)
+    rec[game.CREATURE_NAME:game.CREATURE_NAME + len(name) + 1] = name + b"\0"
+    rec[game.CREATURE_STATUS] = status
+    rec[game.CREATURE_SIDE] = side
+    return bytes(rec)
+
+
+class WatchTests(unittest.TestCase):
+    """RESULT from the show's two fighters, found once by their objects and told by their numbers
+    after (a dead creature's object is 0 at once)."""
+
+    def setUp(self):
+        self.written = {}
+        patch = mock.patch.object(celgor.Show, "_result", staticmethod(
+            lambda gd, value: self.written.setdefault(celgor.RESULT, value)))
+        patch.start()
+        self.addCleanup(patch.stop)
+        mock.patch.object(celgor.Show, "_strengthen", lambda *a: None).start()
+        self.addCleanup(mock.patch.stopall)
+
+    def _gd(self, celgor_rec, rampager_rec, **kw):
+        recs = {0: _rec(32000, b"Gerakis", side=rings.SIDE_NEUTRAL), 6: celgor_rec, 7: rampager_rec}
+        return _Gd(recs, **kw)
+
+    def test_won(self):
+        show = celgor.Show()
+        show.watch(self._gd(_rec(celgor.OBJECT, b"Defiler"), _rec(celgor.RAMPAGER, b"Rampager")))
+        self.assertEqual(show.fighters, (6, 7))
+        show.watch(self._gd(_rec(celgor.OBJECT, b"Defiler"), _rec(0, b"Rampager", hp=0, status=5)))
+        self.assertEqual(self.written, {celgor.RESULT: celgor.WON})
+
+    def test_lost(self):
+        show = celgor.Show()
+        show.watch(self._gd(_rec(celgor.OBJECT, b"Defiler"), _rec(celgor.RAMPAGER, b"Rampager")))
+        show.watch(self._gd(_rec(0, b"Defiler", hp=0, status=5), _rec(celgor.RAMPAGER, b"Rampager")))
+        self.assertEqual(self.written, {celgor.RESULT: celgor.LOST})
+
+    def test_told_at_the_end(self):
+        """Missed in the fight: told by his record as it ends."""
+        show = celgor.Show()
+        show.watch(self._gd(_rec(celgor.OBJECT, b"Defiler"), _rec(celgor.RAMPAGER, b"Rampager")))
+        mock.patch.object(celgor.Show, "_give_back", lambda *a: None).start()
+        show.watch(self._gd(_rec(0, b"Defiler", hp=20), _rec(0, b"Rampager", hp=0, status=5), fighting=False))
+        self.assertEqual(self.written, {celgor.RESULT: celgor.WON})
+        self.assertIsNone(show.fighters)
+
+    def test_not_the_show(self):
+        """The arena's later bouts (the party's leader on its side) and other areas: nothing."""
+        show = celgor.Show()
+        gd = self._gd(_rec(celgor.OBJECT, b"Defiler"), _rec(celgor.RAMPAGER, b"Rampager"))
+        gd.recs[0] = _rec(32000, b"Gerakis", side=1)
+        show.watch(gd)
+        self.assertIsNone(show.fighters)
+        show.watch(self._gd(_rec(celgor.OBJECT, b"Defiler"), _rec(celgor.RAMPAGER, b"Rampager"), area=0x29))
+        self.assertIsNone(show.fighters)
+
+
+class NamesTests(unittest.TestCase):
+    def test_named(self):
+        """The pens' defiler is found by either name."""
+        self.assertTrue(kalzith.named(_rec(kalzith.OBJECT, b"Kalzith")))
+        self.assertTrue(kalzith.named(_rec(kalzith.OBJECT, b"Celgor")))
+        self.assertFalse(kalzith.named(_rec(kalzith.OBJECT, b"Celgorr")))
+
+    def test_conversation(self):
+        """His talk tells Celgor's story when RESULT is GONE, Kalzith's otherwise."""
+        texts = " ".join(gpl.strings(gpl.decode(kalzith.conversation(), b"")))
+        self.assertIn("Celgor. Ten years a gladiator", texts)
+        self.assertIn("Kalzith. I kept the tallies", texts)
+        self.assertIn("How did you beat the rampager?", texts)
+        self.assertIn("Arcanists", texts)
+
+
+if __name__ == "__main__":
+    unittest.main()

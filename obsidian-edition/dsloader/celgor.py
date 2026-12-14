@@ -1,0 +1,421 @@
+"""Celgor, the defiler of the arena's opening show, a fairer match for the Rampager (Daaki's, 2026-12-14).
+
+In the game the show is hardly a fight: Celgor (the arena's Defiler, object 296: a 9th-level defiler
+with 18 hit points and THAC0 18) dies to the Rampager's first claw, whose 20 acid kills him outright,
+and he spends his turns stabbing at it with a bone dagger that hits only on a 20 and does half damage
+to it. He won 1 show in 13 played. Here he is a gladiator who turned to defiling magic, which is why
+the templars throw him to the Rampager:
+
+- a 7th-level fighter dual-classed to a 10th-level defiler (his sheet's classes and levels: a human's
+  first class is his current one, the later his old one, counting while its level is below the
+  first's), so his spells are cast at the 10th level and he fights with a fighter's THAC0, 14 (the
+  creature's own, which the game set from his record as the show began); STR 18 and 3 attacks every
+  2 rounds, a 7th-level fighter's; 45 hit points (a fighter's seven d10s and two d4s);
+- the Ashen Robe (robes.py), worn: AC 1 better, +1 on saves against spells, and Cloak of Bravery
+  while worn, so the Rampager's Fear seldom takes his turns;
+- no dagger, and Erdlu Claw on him for the fight: talons, +1 to hit, 1d6+1, a +1 weapon (full
+  damage to the Rampager).
+
+Played in memory (20 new games each): the game's Celgor won 1 in 13, this one 10 in 20.
+
+All of it only in the show: the arena (area 2Ah) with the party's leader on no side (the show's
+spectators: in the arena's bouts the party fights on its side, rings.SIDE_NEUTRAL), to a living creature
+of object 296 named Defiler; object 296 is also the Defilers of the arena's waves and of the war, and the
+game hands a creature's sheet on to the next one, so his sheet is given back as it was once the fight
+is over. The game makes the show's fighters afresh as the fight begins (an edit before it is lost), so
+this is done as he is first seen in it, before his first turn.
+
+The fight's outcome goes in the game's number RESULT (138; the scripts use 0-136, the Loader 137 and
+198-199): WON once the Rampager (object 171) lies dead with Celgor alive, LOST once he is dead, for the
+arena's script (script_chunks) to tell after the fight.
+"""
+
+import struct
+from typing import Dict, List, Optional, Set, Tuple
+
+from . import game, gpl, itemgate, npcitems, ring, rings
+
+AREA = 0x2A  # the arena
+OBJECT, RAMPAGER = 296, 171  # the show's Defiler and Rampager (their creatures' objects, negated)
+NAME = b"Defiler"
+RESULT = 138  # (the game's number: UNDECIDED, WON, LOST)
+UNDECIDED, WON, LOST = 0, 1, 2
+LOST_GONE = 6  # (LOST, and the pens' defiler taken off their map)
+DIED_IN_SHOW = (LOST, LOST_GONE)
+
+DEFILER_CLASS, FIGHTER_CLASS = 18, 9  # (game.CLASS_NAMES' numbers: the sheet's +21h)
+CLASSES, LEVELS = bytes((DEFILER_CLASS, FIGHTER_CLASS, 0)), bytes((10, 7, 0))
+GAME_LEVEL = 9  # (his record's: a sheet still at it is the game's, or made afresh)
+STR, THAC0, HP, ATTACKS = 18, 14, 45, 3  # (attacks a round in halves: 3/2)
+SHEET_STR = 0x1B  # (the sheet's first score)
+CLAW_EFFECT, CLAW_SPELL = game.CLAW_EFFECT, game.CLAW_SPELL
+BRAVE_EFFECT, BRAVERY_SPELL = game.EFFECT_BRAVE, 109
+EFFECT_LIMIT = 400  # (a count past it: the table read mid-change)
+FIRST_HANDLE = 200  # (an effect's handle of ours: no timer, it lasts the fight)
+SEEN = 64  # creature records looked at
+BEATEN = (3, 4, 5)  # (game.STATUS_NAMES: Out Cold, Dying, Dead)
+CHEST_SLOT = 9  # (champions' CHEST: game.EQUIP_SLOTS)
+
+
+def _object(rec: bytes) -> int:
+    return -struct.unpack_from("<h", rec, game.CREATURE_OBJECT)[0] if len(rec) >= game.CREATURE_OBJECT + 2 else 0
+
+
+def _alive(rec: bytes) -> bool:
+    """Standing: hit points left, and neither out cold, dying nor dead."""
+    return (len(rec) > game.CREATURE_STATUS and struct.unpack_from("<h", rec, 0)[0] > 0
+            and rec[game.CREATURE_STATUS] not in BEATEN)
+
+
+def result(gd) -> Optional[int]:
+    """RESULT now (None while the numbers have no place in memory)."""
+    number = getattr(gd, "number", None)
+    return number(RESULT) if number else None
+
+
+def in_show(gd) -> bool:
+    """The arena with the party's leader on no side: the opening show (rings.SIDE_NEUTRAL)."""
+    if gd.region() != AREA:
+        return False
+    leader = gd.creature(0)
+    return len(leader) >= game.CREATURE_SIZE and leader[game.CREATURE_SIDE] == rings.SIDE_NEUTRAL
+
+
+def stronger_sheet(sheet: bytes) -> bytes:
+    """His character sheet as the stronger Celgor's (the module's doc): classes, levels, STR, attacks,
+    most hit points."""
+    out = bytearray(sheet)
+    out[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] = CLASSES
+    out[game.SHEET_LEVELS:game.SHEET_LEVELS + 3] = LEVELS
+    out[SHEET_STR] = STR
+    out[game.SHEET_ATTACKS] = ATTACKS
+    struct.pack_into("<h", out, game.SHEET_MAX_HP, HP)
+    return bytes(out)
+
+
+def robe() -> bytes:
+    """His robe: the Ashen Robe (robes.py, Cloak of Bravery on its wearer while worn)."""
+    from . import robes
+    return robes.item(robes.ASHEN)
+
+
+class Show:
+    """Each pass: Celgor made the stronger one as he is first seen in the show's fight; the fight's
+    outcome kept in RESULT; his sheet given back once it is over."""
+
+    def __init__(self):
+        self.done: Set[Tuple[int, int]] = set()  # (creature, sheet) made stronger, this fight
+        self.dressed: Set[int] = set()  # (creature) dagger taken, robe on
+        self.sheets: Dict[int, bytes] = {}  # sheet number -> the game's sheet, to give back
+        self.lines: List[str] = []  # (what was done, for tests)
+        self.fighters: Optional[Tuple[int, int]] = None  # (Celgor's creature, the Rampager's), this show
+
+    def reset(self) -> None:
+        """A game loaded: forget the fight (its sheet back first, if one is changed)."""
+        self.done.clear()
+        self.dressed.clear()
+        self.sheets.clear()
+        self.fighters = None
+
+    def _give_back(self, gd) -> None:
+        if not self.sheets:
+            return
+        base = game.far_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
+        for number, sheet in list(self.sheets.items()):
+            gd.guest.write(base + number * game.SHEET_SIZE, sheet)
+            del self.sheets[number]
+        self.done.clear()
+        self.dressed.clear()
+
+    def _find(self, gd) -> Tuple[Optional[int], Optional[bytes], Optional[int]]:
+        """(Celgor's creature, his record, the Rampager's creature) among the first SEEN."""
+        table = gd.creatures(SEEN)
+        size = game.CREATURE_SIZE
+        celgor = rec_c = rec_r = None
+        for index in range(game.PARTY_SIZE, len(table) // size):
+            rec = table[index * size:(index + 1) * size]
+            obj = _object(rec)
+            if obj == OBJECT and rec[game.CREATURE_NAME:game.CREATURE_NAME + len(NAME) + 1] == NAME + b"\0":
+                celgor, rec_c = index, rec
+            elif obj == RAMPAGER and _alive(rec):
+                rec_r = index
+        return celgor, rec_c, rec_r
+
+    def watch(self, gd) -> List[str]:
+        rename(gd)
+        if not gd.in_combat():
+            if self.fighters is not None:  # (the fight over: told by his record, which stays in its place)
+                rec = gd.creature(self.fighters[0])
+                self._result(gd, WON if _alive(rec) else LOST)
+                self.fighters = None
+            self._give_back(gd)
+            return []
+        if not in_show(gd):
+            return []
+        if self.fighters is None:
+            celgor, rec, rampager = self._find(gd)
+            if celgor is None or rampager is None:
+                return []
+            self.fighters = (celgor, rampager)
+        celgor, rampager = self.fighters
+        rec = gd.creature(celgor)
+        if not _alive(rec):  # (a dead creature's object is 0 at once: he is told by his number)
+            self._result(gd, LOST)
+            return []
+        if not _alive(gd.creature(rampager)):
+            self._result(gd, WON)
+            return []
+        self._strengthen(gd, celgor, rec)
+        return []
+
+    @staticmethod
+    def _result(gd, value: int) -> None:
+        numbers = game.numbers_pointer(gd)
+        if numbers and gd.number(RESULT) == UNDECIDED:
+            gd.guest.write(numbers + RESULT * 2, struct.pack("<h", value))
+
+    def _strengthen(self, gd, celgor: int, rec: bytes) -> None:
+        number = struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0]
+        base = game.far_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
+        at = base + number * game.SHEET_SIZE
+        sheet = gd.guest.read(at, game.SHEET_SIZE)
+        creature = game.far_pointer(gd.guest, gd.ds, game.CREATURES_PTR) + celgor * game.CREATURE_SIZE
+        if sheet[game.SHEET_LEVELS] == GAME_LEVEL:  # (the game's sheet: made afresh as the fight began)
+            self.sheets.setdefault(number, sheet)
+            gd.guest.write(at, stronger_sheet(sheet))
+            self.lines.append(f"sheet {number}")
+        key = (celgor, number)
+        if key not in self.done:
+            self.done.add(key)
+            gd.guest.write(creature, struct.pack("<h", HP))
+            gd.guest.write(creature + game.CREATURE_ABILITIES, bytes((STR,)))
+            self.lines.append(f"hit points {HP}")
+        if rec[game.CREATURE_THAC0] != THAC0:
+            gd.guest.write(creature + game.CREATURE_THAC0, bytes((THAC0,)))
+        self._effects(gd, celgor)
+        if celgor not in self.dressed:
+            self._dress(gd, celgor)
+
+    def _effects(self, gd, celgor: int) -> None:
+        """Erdlu Claw and Cloak of Bravery on him (the combatant: in the show the creature's own
+        number), as foeset.py adds them: no timer, in owner order."""
+        combatant = next((c for c, i in gd.combatants().items() if i == celgor), None)
+        if combatant is None:
+            return
+        base = (gd.load_seg + game.EFFECTS_SEG) * 16 + game.EFFECTS_OFF
+        for effect, spell in ((CLAW_EFFECT, CLAW_SPELL), (BRAVE_EFFECT, BRAVERY_SPELL)):
+            count = gd._word(game.EFFECT_COUNT)
+            if not 0 <= count < EFFECT_LIMIT:
+                return
+            entries = [gd.guest.read(base + i * 10, 10) for i in range(count)]
+            if any(struct.unpack_from("<h", e)[0] == combatant and e[6] == effect for e in entries):
+                continue
+            handles = {e[7] for e in entries if struct.unpack_from("<h", e)[0] == combatant}
+            handle = next(h for h in range(FIRST_HANDLE, 256) if h not in handles)
+            at = next((i for i, e in enumerate(entries) if struct.unpack_from("<h", e)[0] > combatant), len(entries))
+            entries.insert(at, struct.pack("<hhhBBBb", combatant, combatant, spell, effect, handle, 0, 0))
+            gd.guest.write(base, b"".join(entries))
+            gd.guest.write(gd.ds * 16 + game.EFFECT_COUNT, struct.pack("<H", len(entries)))
+            self.lines.append(f"effect {effect}")
+
+    def _dress(self, gd, celgor: int) -> None:
+        """His dagger taken (out of every list he has, back to the game's free items) and the robe
+        put on; a later pass if the game is busy with its lists."""
+        itemgate.hold(gd)
+        it = ring.held(gd)
+        rec = gd.creature(celgor)
+        for offset in game.CREATURE_ITEM_LISTS:
+            for index, item in list(it.chain(struct.unpack_from("<h", rec, offset)[0], inside=False)):
+                if struct.unpack_from("<H", item, game.ITEM_TYPE)[0] == game.BONE_DAGGER_TYPE:
+                    if not ring.unlink(gd, it, index, "Celgor's dagger", empty=True):
+                        return
+                    self.lines.append("dagger taken")
+        if npcitems.add_to(gd, celgor, robe(), CHEST_SLOT):
+            self.lines.append("robe on")
+            self.dressed.add(celgor)
+
+
+# ---------------------------------------------------------------------------------------------
+# The show's end in the arena's script (GPL 2), told by RESULT
+#
+# The game's show (script 2 at 2524h, run again and again while its flag 16 is clear): the
+# Announcer's lines and the bout (22h, action 14) the first time; each later time, once the fight
+# is over (FIGHTING 0), "Gladiators: Step forward, into the arena!" and flag 16, whoever won. Here the
+# test at STEP_TEST becomes a jump to a part of ours (with_show) that goes on to those lines only
+# once the Loader has told who won (RESULT; at most WAIT runs, for a game without it): if Celgor
+# won, the Announcer says so (WIN_LINE), Celgor is put back on the map (SHOW_SPOT, in view below the
+# gate: the game takes a living one off it as the fight ends, and a thing far from the party
+# doesn't walk), walks up to the party at the gate (BY_PARTY), has a word for them (PARTY_LINE) and
+# goes on through it to the pens: taken off the map there, as the game's own Semyon is (the party
+# fills the gate, so a walk on ends where it starts); then the party's turn. A Celgor held up on his
+# way is taken off after WALK_WAIT runs.
+
+ARENA_SCRIPT = 2
+STEP_TEST, STEP_AT, STEP_END = 0x25F0, 0x25FB, 0x263D  # (its test, its lines, their "end if")
+FIGHTING = ("var", 0x89, 32)  # (1 in a fight: haysneak.FIGHTING)
+WAITED = 139  # (the game's number: runs of the show's end waited, this stage)
+WALKING, GONE = 3, 5  # (RESULT's stages after WON; 4 was a walk on through the gate, which the party fills)
+WAIT, WALK_WAIT = 2000, 30000  # (runs: the show's end is run again each pass of the game's loop, a few hundred a second)
+SHOW_SPOT = (27, 18)  # (tiles) where he comes back on: the foot of the view at the gate (a far thing does not walk)
+BY_PARTY = (30, 12)  # (tiles) before the party at the gate (the game's Semyon walks to it, 3Ch to 30, 11, and is taken off there)
+MADE_AS = 6  # (25h's fifth number, as semyon.MADE_AS)
+REMOVE, WALK, ARRIVED = 0x5E, 0x3C, 0x6F  # (object, region 255: none, ...); (x, y, object); (offset, script, object)
+GONE_AT = (255, 20, 20, 1)
+SET_FIELD, SIDE, NEUTRAL = 0x40, 74, 4
+MODE, MOVED = 75, 8  # (a creature's field, as script 2 sets Semyon's before his walk out: without it 3Ch does nothing)
+ANNOUNCER, PORTRAIT = 119, 101  # the Announcer's portrait; his (Kalzith's face, kalzith.PORTRAIT)
+WIN_LINE = ("The rampager falls! The defiler Celgor lives to burn another day. Guards, take him "
+            "back to his pen!")
+PARTY_LINE = ("Still breathing? So am I, and no templar wagered on that. Win your bout and find me "
+              "in the pens. A dead man has nothing to teach.")
+
+
+def _number(n: int) -> tuple:
+    return ("var", 0x87, n)
+
+
+def _set(n: int, value: int) -> tuple:
+    return (0x16, ("n", value), ("var", 7, n))
+
+
+def _test(*parts) -> tuple:
+    """PARTS (each a test) joined by "and", or by a word between them ("or")."""
+    out: list = []
+    for part in parts:
+        if isinstance(part, str):
+            out.append(part)
+            continue
+        if out and out[-1] not in ("and", "or"):
+            out.append("and")
+        out += ["("] + part + [")"]
+    return ("expr", out)
+
+
+def _eq(n: int, value: int) -> list:
+    return [_number(n), "==", ("n", value)]
+
+
+def with_show(script: bytes, field_types: bytes = b"") -> bytes:
+    """The arena's script with the show's end told by RESULT (above). Unchanged if the test at
+    STEP_TEST isn't the game's."""
+    from .kalzith import _Script, CLEAR, MORE
+    from .champions import _put
+    from . import pensasks
+    try:
+        ops = gpl.decode(script, field_types)
+    except gpl.ScriptError:
+        return script
+    test = next((o for o in ops if o.at == STEP_TEST), None)
+    lines = [o for o in ops if STEP_AT <= o.at < STEP_END]
+    if test is None or test.code != 0x18 or test.args != [("expr", ["(", FIGHTING, "==", ("n", 0), ")"])]:
+        return script
+    if not lines or lines[0].code != 0x54:
+        return script
+    s = _Script()
+    s.label("show")
+
+    def won():
+        s.op(*_set(WAITED, 0))
+        s.op(0x25, ("n", -OBJECT), ("n", 1), ("n", SHOW_SPOT[0]), ("n", SHOW_SPOT[1]), ("n", MADE_AS), ("n", 0))
+        s.op(SET_FIELD, ("field", OBJECT, [SIDE]), ("n", NEUTRAL))
+        s.op(0x54, ("n", ANNOUNCER))
+        s.say(WIN_LINE)
+        s.op(0x4F, ("n", 115), MORE)
+        s.op(0x4F, ("n", 115), CLEAR)
+        s.op(SET_FIELD, ("field", OBJECT, [MODE]), ("n", MOVED))
+        s.op(WALK, ("n", BY_PARTY[0]), ("n", BY_PARTY[1]), ("n", -OBJECT))
+        s.op(ARRIVED, ("label", "by party"), ("n", ARENA_SCRIPT), ("n", -OBJECT))
+        s.op(*_set(RESULT, WALKING))
+
+    def after_fight():
+        s.when(_test(_eq(RESULT, UNDECIDED)), lambda: s.op(0x06, _number(WAITED)))
+        s.when(_test(_eq(RESULT, WON)), won)
+        s.when(_test(_eq(RESULT, WALKING)), lambda: s.op(0x06, _number(WAITED)))
+        s.when(_test(_eq(RESULT, WALKING), [_number(WAITED), ">", ("n", WALK_WAIT)]),
+               lambda: (s.op(ARRIVED, ("n", 0), ("n", 0), ("n", -OBJECT)),  # (his 6Fh taken back: as script 14's)
+                        s.op(REMOVE, ("n", -OBJECT), *(("n", v) for v in GONE_AT)), s.op(*_set(RESULT, GONE))))
+        s.when(_test(_eq(RESULT, LOST), "or", _eq(RESULT, GONE), "or",
+                     ["("] + _eq(RESULT, UNDECIDED) + [")", "and", "(", _number(WAITED), ">", ("n", WAIT), ")"]),
+               lambda: [s.op(o.code, *o.args) for o in lines])
+
+    s.when(_test([FIGHTING, "==", ("n", 0)]), after_fight)
+    s.op(0x15)
+    s.label("by party")  # (run as he gets there: 6Fh)
+    s.when(_test(_eq(RESULT, WALKING)), lambda: (
+        s.op(0x54, ("n", PORTRAIT)), s.say(PARTY_LINE), s.op(0x4F, ("n", 115), MORE), s.op(0x4F, ("n", 115), CLEAR),
+        s.op(REMOVE, ("n", -OBJECT), *(("n", v) for v in GONE_AT)), s.op(*_set(RESULT, GONE))))
+    s.op(0x31)
+    added = s.bytes(base=len(script), end=False)
+    out = bytearray(script) + added
+    _put(out, STEP_TEST, STEP_AT - STEP_TEST, (0x64, [("n", s.at["show"])]))
+    return bytes(out) if len(out) <= pensasks.LONGEST else script
+
+
+def script_chunks(chunks, field_types: bytes, out) -> Dict[Tuple[str, int], bytes]:
+    """For the Loader's copy of GPLDATA: the arena's script with the show's end, and the pens'
+    master script with the defiler gone if Celgor died (on OUT's changes)."""
+    from . import kalzith
+    new: Dict[Tuple[str, int], bytes] = {}
+    for key, change in ((("GPL ", ARENA_SCRIPT), with_show), (("MAS ", kalzith.MASTER), with_pens)):
+        if key in chunks:
+            was = out.get(key, chunks[key])
+            changed = change(was, field_types)
+            if changed != was:
+                new[key] = changed
+    return new
+
+
+
+# ---------------------------------------------------------------------------------------------
+# The slave pens: Celgor in Kalzith's place (Daaki's, 2026-12-14)
+#
+# Kalzith (kalzith.py) is the pens' defiler in every game the Loader made, put there by the pens'
+# entity table the first time the party comes. Once Celgor has won the show (RESULT GONE) that
+# defiler is Celgor: the Loader names the creature so in the pens (rename), and his talk tells his
+# own story (kalzith.conversation). Once Celgor has died in it (LOST), the pens' master script
+# takes him off their map as the party first comes (with_pens: no defiler, no scroll shop), and
+# RESULT becomes LOST_GONE. A game from before (RESULT 0) keeps Kalzith.
+
+PENS = 0x29
+KALZITH_OBJECT = 1000  # (kalzith.OBJECT)
+
+
+def rename(gd) -> bool:
+    """In the pens, with RESULT at GONE: the creature named Kalzith (object KALZITH_OBJECT) named
+    Celgor. True when it was renamed now."""
+    from . import kalzith
+    if gd.region() != PENS or result(gd) != GONE:
+        return False
+    table = gd.creatures(kalzith.CREATURES_SEEN)
+    size = game.CREATURE_SIZE
+    want = kalzith.NAME.encode("ascii") + b"\0"
+    for index in range(game.PARTY_SIZE, len(table) // size):
+        rec = table[index * size:(index + 1) * size]
+        if rec[game.CREATURE_NAME:game.CREATURE_NAME + len(want)] == want and _object(rec) == KALZITH_OBJECT:
+            name = kalzith.CELGOR.encode("ascii").ljust(len(want), b"\0")
+            base = game.far_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
+            gd.guest.write(base + index * size + game.CREATURE_NAME, name)
+            return True
+    return False
+
+
+def pens_part(base: int) -> bytes:
+    """For the end of the pens' master script, at offset BASE: the defiler taken off the map once
+    Celgor has died in the show (RESULT LOST, then LOST_GONE)."""
+    from .kalzith import _Script
+    s = _Script()
+    s.when(_test(_eq(RESULT, LOST)), lambda: (
+        s.op(REMOVE, ("n", -KALZITH_OBJECT), *(("n", v) for v in GONE_AT)), s.op(*_set(RESULT, LOST_GONE))))
+    return s.bytes(base=base, end=False)
+
+
+def with_pens(master: bytes, field_types: bytes = b"") -> bytes:
+    """The pens' master script with pens_part (once), just before its end."""
+    from . import kalzith
+    ops = gpl.decode(master, field_types)
+    if ops[-1].code != kalzith.END:
+        raise gpl.ScriptError("the master script doesn't end as expected")
+    end = ops[-1].at
+    if gpl.encode_op((0x16, [("n", LOST_GONE), ("var", 7, RESULT)])) in master:  # (there already)
+        return master
+    return master[:end] + pens_part(end) + master[end:]

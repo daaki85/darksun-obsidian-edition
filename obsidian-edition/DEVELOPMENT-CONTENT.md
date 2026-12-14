@@ -19,6 +19,7 @@
   - [Robes](#robes)
   - [Girdles and the amulet](#girdles-and-the-amulet)
   - [Kalzith](#kalzith)
+  - [Celgor in the arena's opening show](#celgor-in-the-arenas-opening-show)
   - [Semyon](#semyon)
   - [What Dinos and the Trustee say about them](#what-dinos-and-the-trustee-say-about-them)
   - [The game's people's gear](#the-games-peoples-gear)
@@ -1256,7 +1257,9 @@ psionicists and druids (+10h: 190h). `BRACERS_AX` answers for it as for the
 bracers, so it is no armour to the class restrictions, the casting test or the
 protection rules, and its plus counts only without armour (`PROBE_RING_AC`'s
 bracers branch). The Ashen Robe is +1, the Veiled Robe +2, and the plus tells
-them apart: `ROBE_PLUS` finds the one worn on the chest (`WORN_SCAN`).
+them apart: `ROBE_PLUS` finds the one worn on the chest (`WORN_SCAN`). The Ashen Robe also
+carries Cloak of Bravery as its item spell, put on its wearer while worn as the Warden's Helm's is
+(Daaki's, 2026-12-14, for [Celgor](#celgor-in-the-arenas-opening-show)).
 `KIT_SAVE` adds 1 to every save for +2, and for +1 to a save against a wizard's
 or priest's spell (0-137); `PROBE_SLOTS` adds a wizard slot at spell levels 1-3
 for +2 where there are any. The Loader: `restrict.is_robe`, `robes.save`,
@@ -1352,6 +1355,61 @@ dead person carried in the body; the Loader takes the other scrolls out of it
 
 He is a slave of the pens like the game's own (his record is Dinos's): attacked,
 he turns on the party as they do, and only the guards near him join the fight.
+
+## Celgor in the arena's opening show
+
+([In the features page](FEATURES.md#celgor-in-the-arenas-opening-show).) Daaki's, 2026-12-14; `celgor.py`.
+With Kalzith's switch, Shattered Lands only (the sequel has no such show).
+
+**The game's show.** As a new game starts, the party watches from the arena's gate while Celgor (the
+arena's Defiler, object 296: a 9th-level defiler with 18 hit points, THAC0 18 and a Bone Dagger)
+fights a Rampager (72 hit points, AC -4, 25% magic resistance, a flat 20 acid on a hit). The first
+claw that lands kills him, and he won 1 show in 13 played. Nothing in the game's scripts asks who
+won: the arena's script 2 at 2524h, run again and again while flag 16 is clear, says its lines and
+starts the bout (22h, action 14) the first time, and once the fight is over (var 137,32 at 0)
+"Gladiators: Step forward" and flag 16, either way. A living Celgor is taken off the map as the
+fight ends.
+
+**The stronger Celgor** (the dice log's `Show` watch, only in the arena with the party's leader on
+no side, rings.SIDE_NEUTRAL: the show's spectators; object 296 is also the Defilers of the arena's
+waves and of the war). The game makes the show's fighters afresh as the fight begins, so the change
+is made as he is first seen in it:
+
+- his sheet: a 7th-level fighter dual-classed to a 10th-level defiler (classes 18, 9; levels 10,
+  7), STR 18, 3 attacks in 2 rounds, 45 hit points; given back as it was once the fight is over (the
+  game hands a sheet on to the next creature of the object);
+- his creature: 45 hit points, STR 18, THAC0 14 (the creature's own byte, +1Fh, is what the game
+  uses);
+- his Bone Dagger taken (back to the game's free items) and the Ashen Robe put on (+1 AC, +1 on
+  saves against spells, Cloak of Bravery while worn: the Rampager's Fear seldom takes his turns);
+- Erdlu Claw (effect 6, spell 197) and Cloak of Bravery (effect 9, spell 109) in the table of
+  active effects, as foeset.py adds them.
+
+Played in memory (20 new games each): the game's Celgor won 1 in 13, this one 10 in 20.
+
+**The outcome** goes in the game's number 138 (`RESULT`): 1 once the Rampager lies dead with Celgor
+standing, 2 once he is down (told by his creature's number: a dead creature's object is 0 at
+once), or by his record as the fight ends if a pass missed it. The arena's script waits for it: its
+test at 25F0h becomes a jump to a part of the Loader's (`with_show`), which counts its runs in number
+139 and goes on to the game's lines once 138 is told (or after 2,000 runs, a few seconds, for a game
+without the dice log). Won: the Announcer says "The rampager falls! The defiler Celgor lives to burn
+another day. Guards, take him back to his pen!", Celgor is put back on the map (25h, in view below
+the gate at 27, 18: a thing far from the party doesn't walk), made neutral (field 74) and walking
+(field 75 at 8, as script 2 sets Semyon's before his walk out: without it 3Ch does nothing), walks
+to the party at the gate (3Ch to 30, 12) and, as he gets there (6Fh, to the Loader's part), has a
+word for them with his portrait (101, Kalzith's face) and goes through the gate to the pens: taken
+off the map there (5Eh to region 255), as the game's own Semyon is (the party fills the gate: a walk
+on ends where it starts). 138 is then 5. One held up on his way is taken off after 30,000 runs.
+Then the party's turn, as in the game.
+
+**The pens.** Kalzith is the pens' defiler in every game the Loader made. With 138 at 5 the dice log
+names that creature Celgor in the pens (`rename`, its object 1000), his talk (script 218) tells
+Celgor's story and has "How did you beat the rampager?" (a human's dual class, and the Arcanist's
+kit: kits taught through his talk), and Dinos's and the Trustee's questions name him
+(`pensasks.CELGOR_*`, shown by their own tests: the Loader's flags are all used). With 138 at 2 the
+pens' master script (MAS 41) takes him off their map as the party first comes and sets 138 to 6: no
+defiler, no scroll shop; the dice log doesn't stock him then. A game from before (138 at 0) keeps
+Kalzith. The code finds him by either name (`kalzith.NAMES`).
 
 ## Semyon
 

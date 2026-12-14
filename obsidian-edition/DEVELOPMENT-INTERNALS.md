@@ -1337,7 +1337,10 @@ until it is first saved or loaded. The scripts use 0-136; the Loader uses **198 
 journal's place ([the Journal tab](DEVELOPMENT-SCREENS.md#the-journal-tab);
 `tests/test_journal.py` checks no script uses them), and **137** for the reply given at the
 slave pens' main door (`scriptfixes.MIRLON_SENT`: Kurzak leads to Pehtucl only after "Mirlon sent
-me"). 138-197 are free. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
+me"), **138** for the outcome of the arena's opening show (`celgor.RESULT`: 1 Celgor won, 2 he died,
+3 walking to the party, 5 gone to the pens, 6 died and the pens' defiler taken off their map) and **139** for the
+show's end's waiting count (`celgor.WAITED`) ([Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show)).
+140-197 are free. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`) and
 198-199 (the journal's place).

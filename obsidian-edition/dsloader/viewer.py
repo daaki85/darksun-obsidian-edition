@@ -551,7 +551,8 @@ class Viewer:
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}
         for key, text in (
-                ("kalzith", "Kalzith, a defiler slave in the slave pens who sells arcane scrolls"),
+                ("kalzith", "Kalzith, a defiler slave in the slave pens who sells arcane scrolls, or Celgor "
+                            "if he wins the arena's opening show"),
                 ("semyon", "Semyon in the slave pens after he leaves the arena, and breaking out with Scar"),
                 ("vulture", "The cooked vulture: Dinos cooks it for the party (XP and a full rest)"),
                 ("defiler_scrolls", "Defilers' scrolls: a defiler in a fight carries a scroll of a random "
