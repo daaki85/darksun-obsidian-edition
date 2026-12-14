@@ -74,6 +74,16 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: the Loader, two of Codex's findings** (branch `claude/ravager-arg-and-layout`, Codex's #832, #835 and
+test draft #833). **`--ravager ""`**: `launch` and `play` given an empty Ravager folder (a script's empty
+`"$folder"`, or `--ravager=`) started Shattered Lands; they now stop with a message and start nothing. **Reload
+layout while Wake of the Ravager runs**: a field with no offset (null, as the layout notes allow, or left out)
+stopped the reload, or showed the sequel's HP under its label, and a `base` that named no record stopped it too,
+each time leaving Shattered Lands' record spacing in use. Such a field is left out of the sequel's layout, a base
+takes its field's record as in Shattered Lands, and the sequel's layout is made before it replaces the working
+one, so a file that can't be made the sequel's leaves the window as it was. The shipped layout makes the same
+sequel layout as before. With tests that failed before (Codex's own for #832).
+
 **Fixed: the Loader on Linux finds the game's memory whatever files the game has open** (branch
 `claude/linux-maps-filenames`, Codex's #829 and test draft #830): the list of a process's memory read
 `/proc/<pid>/maps` as text, so one mapped file whose name is not in the locale's letters stopped the whole list,
