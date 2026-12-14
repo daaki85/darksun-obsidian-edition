@@ -81,7 +81,7 @@ between the game's and the Loader's, and every other walk of the region's items)
 it. Each object's list is now walked once in a walk. With tests that failed before.
 
 **Fixed: the dice log's creation lines after the screen is left before they come** (branch
-`claude/creation-hp-sheet`, Codex's #840, both games): the creation lines wait 300 ms for the die to stop, and
+`claude/creation-hp-sheet`, Codex's #840; the mix-up was Shattered Lands'): the creation lines wait 300 ms for the die to stop, and
 checked the hit points and abilities the screen shows then. Left in that wait (DONE, EXIT), the screen's
 pointers had moved to the party's first character, or to nothing in a game loaded first, so the log gave that
 character's hit points, or low memory's, with "some of its rolls came too fast to record". The sheet the rolls
