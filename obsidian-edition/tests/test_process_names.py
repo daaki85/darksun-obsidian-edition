@@ -1,6 +1,8 @@
 """The Loader's process list on Linux reads every name, one outside the locale's encoding too: such a
 name stopped the whole list, so neither game was found (Codex's #748)."""
 
+import ctypes
+import mmap
 import os
 import shutil
 import subprocess
@@ -16,6 +18,19 @@ from dsloader import process  # noqa: E402
 
 @unittest.skipUnless(sys.platform.startswith("linux") and os.path.isdir("/proc"), "Linux's /proc")
 class ProcessNameTests(unittest.TestCase):
+    def test_region_survives_a_mapped_filename_outside_utf8(self):
+        # Enumerating maps needs only the PID. Leave /proc/self/mem unopened.
+        proc = process.ProcessMemory.__new__(process.ProcessMemory)
+        proc.pid = os.getpid()
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(os.fsencode(folder), b"map-\xff")
+            with open(path, "w+b") as f:
+                f.truncate(mmap.PAGESIZE)
+                with mmap.mmap(f.fileno(), 0) as mapping:
+                    address = ctypes.addressof(ctypes.c_char.from_buffer(mapping))
+                    regions = list(proc.regions())
+                    self.assertTrue(any(r.start <= address < r.end for r in regions))
+
     def test_a_name_outside_the_encoding_stops_nothing(self):
         sleep = shutil.which("sleep")
         if sleep is None:
