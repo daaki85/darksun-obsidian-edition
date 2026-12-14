@@ -7,9 +7,15 @@ from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from dsloader import viewer
+try:
+    import tkinter  # noqa: F401  (viewer's import)
+except ImportError:  # no tkinter in this Python
+    viewer = None
+else:
+    from dsloader import viewer
 
 
+@unittest.skipIf(viewer is None, "needs tkinter")
 class ReassignLinkTests(unittest.TestCase):
     def test_stride_derived_member_gets_its_own_sheet(self):
         raw = json.loads((ROOT / "layouts/shattered_lands.json").read_text(encoding="utf-8"))

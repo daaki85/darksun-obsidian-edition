@@ -451,9 +451,9 @@ class FileMemory:
         now = time.monotonic()
         if now - self._checked < ALIVE_EVERY:
             return
-        self._checked = now
         if not process_running(self.pid):  # (ended and not yet collected by its parent, too; Windows' whole check)
             raise ProcessError(f"DOSBox-X (process {self.pid}) has closed")
+        self._checked = now  # (only once seen running: a retry after "closed" asks again, Codex's #827)
 
     def read(self, addr: int, size: int) -> bytes:
         self._check_alive()

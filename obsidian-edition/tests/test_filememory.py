@@ -153,6 +153,23 @@ class FileMemoryTests(unittest.TestCase):
             proc.read(0, 4)
         self.assertEqual(asked, [os.getpid()])
 
+    def test_a_retry_after_closed_is_refused_too(self):
+        """Codex's #827: an ended process not yet collected (its pid still there) was asked about
+        once, and the next reads within ALIVE_EVERY read and wrote the file left behind."""
+        saved = process.process_running
+        self.addCleanup(lambda: setattr(process, "process_running", saved))
+        process.process_running = lambda pid: False
+        proc = self.memory(os.getpid())  # (a pid that is there: the quick signal check passes)
+        with open(self.path, "rb") as f:
+            before = f.read(8)
+        for _ in range(3):
+            with self.assertRaises(ProcessError):
+                proc.read(0, 1)
+            with self.assertRaises(ProcessError):
+                proc.write(1, b"!")
+        with open(self.path, "rb") as f:
+            self.assertEqual(f.read(8), before)
+
     @unittest.skipIf(sys.platform == "win32", "a signal: not Windows")
     def test_a_collected_process_is_seen_at_the_very_next_read(self):
         child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
