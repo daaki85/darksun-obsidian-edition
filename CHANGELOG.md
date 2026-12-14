@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review finding on the Options tab's Wake of the Ravager folder** (branch
+`claude/ravager-folder-check`, issue #808): **Choose its folder...** checks the folder chosen (and the folders in it)
+alone, so a folder without the sequel is refused and the one remembered kept, where it was taken because another
+installation found in GOG's usual places passed the check (Play then started that one). A folder with the sequel's
+pictures but no DSUN.EXE of GOG's release is said as such, not as one Play Wake of the Ravager starts. With a test
+that failed before.
+
 **Fixed: Codex's review findings on the Options tab's Game window and Restore defaults** (branch
 `claude/options-reset-and-scale`, issues #805 and #806): a Game window line picked while settings.json was held for a
 moment is saved as the line picked (it could be saved as Full screen when the held read made the list Dark Sun
