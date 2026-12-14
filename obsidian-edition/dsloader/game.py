@@ -3156,6 +3156,11 @@ class GameData:
         sheet = far_pointer(self.guest, self.ds, CREATION_SHEET_PTR)
         return sheet != 0 and far_pointer(self.guest, self.ds, CREATION_CREATURE_PTR) == sheet + SHEET_SIZE
 
+    def creation_sheet_at(self) -> int:
+        """Where the creation screen's sheet is while the screen is up (creating: its creature straight after it);
+        0 once it is left, the pointers then on the party's first sheet and creature, or null (#840)."""
+        return far_pointer(self.guest, self.ds, CREATION_SHEET_PTR) if self.creating() else 0
+
     def creation_sheet(self) -> bytes:
         """The character being made on the creation screen."""
         return self.guest.read(far_pointer(self.guest, self.ds, CREATION_SHEET_PTR), SHEET_SIZE)
