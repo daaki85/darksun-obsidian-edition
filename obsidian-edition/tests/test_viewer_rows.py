@@ -61,29 +61,34 @@ class ViewerRowTests(unittest.TestCase):
             with open(path, "wb") as f:
                 f.write(ram)
             guest = GuestMemory(FileMemory(path), 0, 0x300)
-            self.addCleanup(guest.proc.close)
-            base = [0x100]
-            me = types.SimpleNamespace(guest=guest, layout=types.SimpleNamespace(hex_before=0, hex_after=16),
-                                       prev_hex={}, changed_at={}, _hex_base=lambda: base[0],
-                                       hex_shown_base=None, hex_picked=None,
-                                       hex=tkinter.Text(root), inspect=tkinter.StringVar(root))
-            me.hex.tag_configure("selected")
-            me.hex.index = lambda at: f"1.{viewer.HEX_PREFIX}"  # (the click lands on the row's first byte)
-            for name in ("_set_hex_text", "_decode_picked", "_forget_pick"):
-                setattr(me, name, types.MethodType(getattr(viewer.Viewer, name), me))
-            refresh = lambda: viewer.Viewer._refresh_hex(me)
-            click = lambda: viewer.Viewer.on_hex_click(me, types.SimpleNamespace(x=0, y=0))
-            refresh()
-            click()
-            self.assertIn("offset +0x0: u8=11", me.inspect.get())
-            base[0] = 0x200  # (slot 2 chosen: not read yet)
-            click()
-            self.assertIn("offset +0x0: u8=11", me.inspect.get())  # (the row shown is still slot 1's)
-            refresh()
-            self.assertEqual(me.inspect.get(), "Click a byte to decode it.")
-            self.assertEqual(me.hex.tag_ranges("selected"), ())
-            click()
-            self.assertIn("offset +0x0: u8=22", me.inspect.get())
+            try:
+                self._pick_follows_the_shown_row(root, guest)
+            finally:
+                guest.proc.close()  # (before the folder goes: Windows can't remove an open file)
+
+    def _pick_follows_the_shown_row(self, root, guest):
+        base = [0x100]
+        me = types.SimpleNamespace(guest=guest, layout=types.SimpleNamespace(hex_before=0, hex_after=16),
+                                   prev_hex={}, changed_at={}, _hex_base=lambda: base[0],
+                                   hex_shown_base=None, hex_picked=None,
+                                   hex=tkinter.Text(root), inspect=tkinter.StringVar(root))
+        me.hex.tag_configure("selected")
+        me.hex.index = lambda at: f"1.{viewer.HEX_PREFIX}"  # (the click lands on the row's first byte)
+        for name in ("_set_hex_text", "_decode_picked", "_forget_pick"):
+            setattr(me, name, types.MethodType(getattr(viewer.Viewer, name), me))
+        refresh = lambda: viewer.Viewer._refresh_hex(me)
+        click = lambda: viewer.Viewer.on_hex_click(me, types.SimpleNamespace(x=0, y=0))
+        refresh()
+        click()
+        self.assertIn("offset +0x0: u8=11", me.inspect.get())
+        base[0] = 0x200  # (slot 2 chosen: not read yet)
+        click()
+        self.assertIn("offset +0x0: u8=11", me.inspect.get())  # (the row shown is still slot 1's)
+        refresh()
+        self.assertEqual(me.inspect.get(), "Click a byte to decode it.")
+        self.assertEqual(me.hex.tag_ranges("selected"), ())
+        click()
+        self.assertIn("offset +0x0: u8=22", me.inspect.get())
 
     def test_a_failed_save_read_keeps_the_weapon_row_in_step(self):
         hit = lambda n: [types.SimpleNamespace(thac0=10 + n, name=f"weapon{n}")]
