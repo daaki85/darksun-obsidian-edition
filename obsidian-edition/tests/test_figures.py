@@ -103,6 +103,17 @@ class GearTests(unittest.TestCase):
         self.assertTrue(sprites._magic(item(0x2C, plus=1), 0x2C))
         self.assertFalse(sprites._magic(item(0x2C, plus=-1), 0x2C))
 
+    def test_a_sequel_power_past_255_glows(self):
+        """The sequel keeps an item's power as a word at +10h (the spell + 1; its spells go past 255, Domination
+        255 among them): a power of 256 has a low byte of 0 and is still a power, so the figure's weapon glints."""
+        from dsloader import game, ravlog
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        rec = bytearray(game.ITEM_SIZE)
+        struct.pack_into("<H", rec, game.ITEM_TYPE, 0x2C)
+        struct.pack_into("<H", rec, game.ITEM_POWER, 0x100)
+        self.assertTrue(sprites._magic(bytes(rec), 0x2C))
+
     def test_armour_only_where_worn(self):
         """Armour recolours the figure's own clothes (Own.clothes), only where it wore them."""
         rows = [[N, 140, 140, N]] * 3 + [[N, 204, 205, N]] * 4

@@ -52,6 +52,57 @@ class VultureTests(unittest.TestCase):
             self.assertIs(alone(settings).vulture_on, on, repr(value))
 
 
+class PlainValueTests(unittest.TestCase):
+    """A hand-edited null reads as the switch's default and a 0 or 1 as off or on, for every switch: before,
+    null and 0 were off for What hurts a monster, Names over figures, Fuller starting gear and the rule
+    changes (bool) but on for the rest (on unless false), so a 0 typed to switch one off left it on."""
+
+    def setUp(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        patcher = mock.patch.object(launch, "SETTINGS", os.path.join(d, "settings.json"))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def read(self, value) -> dict:
+        launch.save_settings({key: value for key in launch.SWITCH_KEYS})
+        return launch.load_settings()
+
+    def test_every_switch_key_is_a_switch(self):
+        """SWITCH_KEYS: the switches with a box, each on or off (a default of True or False), nothing else."""
+        for key in launch.SWITCH_KEYS:
+            default = launch.SWITCH_DEFAULTS.get(key, True)
+            self.assertIsInstance(default, bool, key)
+        for key in ("monster_info", "vulture", "new_items", "steady_pace", "journal", "new_spells", "kits",
+                    ravui.SETTING, launch.WIDE_VIEW_SETTING, launch.FULL_LOG_SETTING):
+            self.assertIn(key, launch.SWITCH_KEYS)
+        for key in ("rings", "cycles", "picture", "combat_log_level"):
+            self.assertNotIn(key, launch.SWITCH_KEYS)
+
+    def test_null_is_the_default(self):
+        settings = self.read(None)
+        for key in launch.SWITCH_KEYS:
+            self.assertNotIn(key, settings)  # (as if never set: each reader's own default)
+        log = alone(settings)
+        self.assertTrue(log.monster_info and log.floating_names and log.starting_gear and log.vulture_on)
+        self.assertEqual(log.rules & sum(bit for _, bit in game.RULE_SETTINGS),
+                         sum(bit for _, bit in game.RULE_SETTINGS))
+
+    def test_zero_is_off_and_one_is_on(self):
+        for value, on in ((0, False), (1, True)):
+            settings = self.read(value)
+            for key in launch.SWITCH_KEYS:
+                self.assertIs(settings[key], on, key)
+            log = alone(settings)
+            for key, read in (("hit_chance", log.hit_chance), ("squares", log.show_squares),
+                              ("vulture", log.vulture_on), ("monster_info", log.monster_info),
+                              ("quick_save", log.quicksave.keys)):
+                self.assertIs(read, on, (key, value))
+            self.assertIs(launch.content(settings)["vulture"], on)
+            self.assertIs(game.setting_on(settings, "kits"), on)
+            self.assertEqual("new_items" not in ravager.skipped(settings), on)
+
+
 @unittest.skipIf(viewer is None, "needs tkinter")
 class BoxTests(unittest.TestCase):
     """Every switch's box on the Options tab against the Loader's other readers of the same file."""
@@ -120,9 +171,8 @@ class BoxTests(unittest.TestCase):
 
     def test_every_box_shows_what_the_other_readers_do(self):
         """With every switch null, 0, false or missing in settings.json, each box shows what the dice log
-        on its own, the games' copies and Dark Sun Recompiled make of the same file. (Null and 0 are off
-        for What hurts a monster, Names over figures, Fuller starting gear and the rule changes, on for
-        the rest: each switch's readers agree, which is what this pins.)"""
+        on its own, the games' copies and Dark Sun Recompiled make of the same file (a null the default,
+        a 0 off: launch.plain_switches, PlainValueTests)."""
         for value in VALUES:
             launch.save_settings(settings_with(self.KEYS, value))
             settings = launch.load_settings()

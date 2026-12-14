@@ -423,8 +423,9 @@ MAGIC_TYPES = frozenset((game.SPEED_BOOTS_TYPE, game.ELVEN_CLOAK_TYPE, game.ELVE
 
 
 def _magic(item, kind: int) -> bool:
-    """A plus or a power, or KIND (the item's Shattered Lands type) one of MAGIC_TYPES."""
-    return struct.unpack("b", item[game.ITEM_PLUS:game.ITEM_PLUS + 1])[0] > 0 or bool(item[game.ITEM_POWER]) \
+    """A plus or a power (game.item_power: the sequel's a word), or KIND (the item's Shattered Lands type) one
+    of MAGIC_TYPES."""
+    return struct.unpack("b", item[game.ITEM_PLUS:game.ITEM_PLUS + 1])[0] > 0 or game.item_power(item) > 0 \
         or kind in MAGIC_TYPES
 
 
