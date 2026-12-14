@@ -1185,6 +1185,13 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ### Foes in a test fight
 
+- **The arena's opening show, either way** (logs/2026-12-14-celgor-replaces-kalzith.md): edits before Round 1 are
+  lost (the bout makes its fighters afresh); a loop by name from "Watch and enjoy" on holds one fighter's HP (the
+  Rampager at 1 for Celgor's win; the Defiler at 1, side 1 only, after the Loader's 45, for his death). A dead
+  creature's object reads 0 at once: tell a fighter by its creature number after. The show's end (GPL 2, run several
+  hundred times a second while the party stands) counts in number 139 and the outcome is number 138
+  (`gameflags.py n138 n139`). A script's walk (3Ch) needs the creature near the party (one put back 18 squares
+  off never moved, its 6Fh "arrived" ran at once) and its field 75 set to 8 first, as script 2 does Semyon's.
 - **A thrown weapon's power in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
 - **The tools count AC with the Options' rules** (`live.py` reads `settings.json`: *Helms give AC 1* and the
   like, on by default; logs/2026-12-08-chitinward-spread.md).
@@ -1295,6 +1302,12 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   **A band's light** (`npclights.SL_BANDS`/`RAV_BANDS`: one in three of a kind's people): the Tyr ambush's three
   Draxans (object 204) give one torch; the warrens' six thugs (`warren-gate`, object 64) two. A bearer gets its
   profile byte only while on the draw list, so walk up to it before reading (logs/2026-12-09-night-visibility.md).
+
+- **Where a creature not of the party keeps its things**: as the party, worn things in its first item
+  list (+08h, the one the AC routine counts), weapons in the second (+0Ah, the ones it fights with). A
+  survey (each creature's three lists, each item's slot and type, against `pickpocket.list_for`) shows
+  any out of place: Kalzith's robe, cloak and quarterstaff were, 2026-12-14. The game caps no AC (a Look
+  box read -11).
 
 ### An archer's shots
 

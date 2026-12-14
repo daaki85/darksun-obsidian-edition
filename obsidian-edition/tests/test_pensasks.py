@@ -89,7 +89,7 @@ class PensAsksTests(unittest.TestCase):
         self.assertEqual(back.args, [("n", nxt.at)])
         part = ops[:ops.index(back)]
         self.assertTrue(_ifs_closed(part))
-        for ask in pensasks.DINOS_ASKS:
+        for ask in (a for a in pensasks.DINOS_ASKS if a.flag is not None):  # (Celgor's: by its own test)
             self.assertIn((0x16, [("n", 0), ("var", 13, ask.flag)]), [(o.code, o.args) for o in part])
             self.assertIn((0x16, [("n", 1), ("var", 13, ask.flag)]), [(o.code, o.args) for o in part])
         tests = " ".join(str(o.args) for o in part if o.code == 0x18)
@@ -110,7 +110,8 @@ class PensAsksTests(unittest.TestCase):
         added = new[1:1 + len(asks)]
         self.assertEqual(new[:1] + new[1 + len(asks):], old)
         self.assertEqual([r["text"] for r in added], [("str", a.text) for a in asks])
-        self.assertEqual([r["if"] for r in added], [("var", 0x8D, a.flag) for a in asks])
+        self.assertEqual([r["if"] for r in added],
+                         [("var", 0x8D, a.flag) if a.flag is not None else a.shown[0] for a in asks])
         self.assertEqual(menu.args[0]["title"], self.menu.args[0]["title"])
         after = self.ops[self.ops.index(self.menu) + 1]
         self.assertEqual((ops[1].code, ops[1].args), (pensasks.GOTO, [("n", after.at)]))
@@ -119,7 +120,8 @@ class PensAsksTests(unittest.TestCase):
             body = body[:next(i for i, o in enumerate(body) if o.code == 0x15) + 1]
             said = "".join(t for t in gpl.strings(body)).replace("  ", " ")
             self.assertEqual(said.split(), (ask.dead_answer + " " + ask.answer).split())  # (dead, else alive)
-            self.assertIn((0x16, [("n", 0), ("var", 13, ask.flag)]), [(o.code, o.args) for o in body])
+            if ask.flag is not None:
+                self.assertIn((0x16, [("n", 0), ("var", 13, ask.flag)]), [(o.code, o.args) for o in body])
 
     def test_once(self):
         self.assertEqual(pensasks.with_asks(self.out, b"", self.FIRST, pensasks.DINOS_ASKS), self.out)
@@ -135,9 +137,15 @@ class PensAsksTests(unittest.TestCase):
         self.assertEqual(trustee["What was Kalzith like?"].shown, (pensasks.KALZITH_DEAD,))
         self.assertEqual(trustee["What can you tell me about Semyon?"].shown, (pensasks.SEMYON_ALIVE,))
         self.assertEqual(trustee["What was Semyon like?"].shown, (pensasks.SEMYON_DEAD,))
+        self.assertEqual(trustee["What can you tell me about Celgor?"].shown, (pensasks.CELGOR_ALIVE,))
+        self.assertEqual(trustee["What was Celgor like?"].shown, (pensasks.CELGOR_DEAD,))
         for ask in pensasks.DINOS_ASKS:
-            self.assertEqual(len(ask.shown), 2)
-            self.assertIs(ask.dead, ask.shown[1])
+            if ask.flag is None:  # (Celgor's: one test for alive or dead, shown as the menu is)
+                self.assertEqual(ask.shown, (pensasks.CELGOR_KNOWN,))
+                self.assertIs(ask.dead, pensasks.CELGOR_DEAD)
+            else:
+                self.assertEqual(len(ask.shown), 2)
+                self.assertIs(ask.dead, ask.shown[1])
             self.assertTrue(ask.dead_answer)
         self.assertIn(("var", 0x8D, kalzith.DIED), pensasks.KALZITH_DEAD[1])
         self.assertIn(("var", 0x8D, semyon.DIED), pensasks.SEMYON_DEAD[1])
@@ -150,7 +158,7 @@ class PensAsksTests(unittest.TestCase):
 
     def test_flags(self):
         """Flags of their own: past Kalzith's and Semyon's (760-765), within what a save keeps."""
-        flags = [a.flag for a in pensasks.DINOS_ASKS + pensasks.TRUSTEE_ASKS]
+        flags = [a.flag for a in pensasks.DINOS_ASKS + pensasks.TRUSTEE_ASKS if a.flag is not None]
         self.assertEqual(len(set(flags)), len(flags))
         self.assertTrue(all(semyon.MET < f < 808 for f in flags))
 
@@ -368,3 +376,17 @@ class RoundsPausesTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CelgorAsksTests(unittest.TestCase):
+    """Once Celgor won the arena's show (the game's number 138 at 5, celgor.py), the pens' defiler
+    is asked about as Celgor, and Kalzith's questions aren't shown."""
+
+    def test_won_or_not(self):
+        from dsloader import celgor
+        won = ["(", ("var", 0x87, celgor.RESULT), "==", ("n", celgor.GONE), ")"]
+        not_won = ["(", ("var", 0x87, celgor.RESULT), "!=", ("n", celgor.GONE), ")"]
+        for value in (pensasks.KALZITH_ALIVE, pensasks.KALZITH_DEAD):
+            self.assertEqual(value[1][-5:], not_won)
+        for value in (pensasks.CELGOR_KNOWN, pensasks.CELGOR_ALIVE, pensasks.CELGOR_DEAD):
+            self.assertEqual(value[1][-5:], won)
