@@ -276,8 +276,10 @@ board_psi  db 0                 ; +172 Dark Sun Recompiled's wide creation board
                                 ;      button): the pop-up opens for one pick, powers known left out, and the
                                 ;      discipline button as BOARD_DISC says (PSI_ON) ...
 board_disc db 0                 ; +173 ... 0FFh a psionicist (all three disciplines), else its discipline
-           dw 0                 ; +174 (unused, 0; +172 to +175 were FAR_DATA's, the item types copied to the
-                                ;      far block, which are the tail's now)
+board_off  dw board_weapons     ; +174 offset of BOARD_WEAPONS: Dark Sun Recompiled's wide creation board
+                                ;      calls it (far, the member pushed) for its WEAPONS button; BOARD_WHO
+                                ;      and BOARD_SPECS follow its first two bytes (+172 to +175 were
+                                ;      FAR_DATA's once, the item types copied to the far block)
 pick_off   dw pick_text         ; +176 offset of PICK_TEXT: what came of it, NUL-terminated (empty:
                                 ;      nothing to show)
 pick_on    dw 0                 ; +178 the Loader sets bit 0 to be asked about items used on the map
@@ -22034,7 +22036,8 @@ cr_weapons:
 .new:   mov ax, si
         mov [cs:gear_who], al           ; (which, for the Loader's gear: game.being_new)
         call age_put                    ; (no specs, and the creation screen's roll and age: a new
-        mov ax, ds                      ;   member, whatever the slot's last character left)
+        call board_put                  ;   member, whatever the slot's last character left; then
+        mov ax, ds                      ;   those picked on Recompiled's board: BOARD_PUT)
         add ax, PICK_STUB
         mov word [cs:lv_psi], DK_PSI
         mov [cs:lv_psi + 2], ax
@@ -22047,6 +22050,92 @@ cr_weapons:
         mov byte [cs:ed_on], 0
         jmp ovr_back             ; (the way back as the overlay manager left it)
 .iret:  iret
+
+; BOARD_WEAPONS (far; its offset the header's +174): Dark Sun Recompiled's wide creation board, before
+; DONE, has the new member [SP+4] (DS the game's) pick its weapon specs on the weapon window, as DONE's
+; CR_WEAPONS would (LV_CHECK, with no specs in its sheet, as AGE_PUT leaves it), its WEAPONS button. What it
+; picks is kept in BOARD_SPECS (kind + 1 each, 0 none), BOARD_WHO the member + 1 (0 none), and the
+; sheet's +14h..+17h put back as they were: at DONE, BOARD_PUT puts the picks in after AGE_PUT, and
+; LV_CHECK asks only for any left. A call again starts them over. All registers kept.
+board_weapons:
+        jmp short board_go
+board_who   db 0
+board_specs times SPEC_COUNT db 0
+board_go: push bp
+        mov bp, sp
+        pushad
+        push es
+        mov si, [bp + 6]
+        mov byte [cs:board_who], 0
+        cmp si, LV_PARTY
+        jae .out
+        les bx, [LV_SHEETS]
+        imul ax, si, 0x47
+        add bx, ax
+        push dword [es:bx + SPEC_SLOTS]
+        mov dword [es:bx + SPEC_SLOTS], (SPEC_PACKED | SPEC_V2) << 16 | ROLL_UNKNOWN << ROLL_SHIFT
+        mov ax, ds
+        add ax, PICK_STUB
+        mov word [cs:lv_psi], DK_PSI
+        mov [cs:lv_psi + 2], ax
+        mov byte [cs:lv_creating], 1
+        push si
+        call lv_check
+        pop si
+        mov byte [cs:lv_creating], 0
+        les bx, [LV_SHEETS]
+        imul ax, si, 0x47
+        add bx, ax
+        xor di, di
+.each:  push si
+        mov si, di
+        call spec_get
+        pop si
+        mov [cs:di + board_specs], al
+        inc di
+        cmp di, SPEC_COUNT
+        jb .each
+        pop dword [es:bx + SPEC_SLOTS]
+        inc si
+        mov ax, si
+        mov [cs:board_who], al
+.out:   pop es
+        popad
+        pop bp
+        retf
+
+; BOARD_PUT: member SI's sheet ES:BX, just made at DONE (CR_WEAPONS, after AGE_PUT): the weapon specs picked
+; on Recompiled's board (BOARD_WEAPONS) put in, if they are this member's; BOARD_WHO cleared. All kept.
+board_put:
+        pusha
+        mov al, [cs:board_who]
+        mov byte [cs:board_who], 0
+        dec al
+        cbw
+        cmp ax, si
+        jne .out
+        xor di, di
+.each:  mov al, [cs:di + board_specs]
+        or al, al
+        jz .next
+        call spec_find
+        je .next                ; (not twice)
+        xor si, si              ; (in the first slot empty)
+.slot:  push ax
+        call spec_get
+        or ax, ax
+        pop ax
+        jz .put
+        inc si
+        cmp si, SPEC_COUNT
+        jb .slot
+        jmp .out
+.put:   call spec_set
+.next:  inc di
+        cmp di, SPEC_COUNT
+        jb .each
+.out:   popa
+        ret
 
 ; SCR_KEEP, SCR_BACK: the screen shown (A000h or A400h, its four planes) kept in a block of XMS before a
 ; window of DONE's (CHOOSE A SPELL, the psionicists' pop-up, the weapon window) opens, and put back once

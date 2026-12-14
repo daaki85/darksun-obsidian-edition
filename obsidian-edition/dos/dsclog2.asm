@@ -224,7 +224,8 @@ board_psi  db 0                 ; +172 Dark Sun Recompiled's wide creation board
                                 ;      button): one pick, powers known left out, the discipline button as
                                 ;      BOARD_DISC says (PSI_ON; DSCLOG's +172) ...
 board_disc db 0                 ; +173 ... 0FFh a psionicist (all three disciplines), else its discipline
-        times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +174 to +195: none of them here yet, zero)
+board_off  dw board_weapons     ; +174 offset of BOARD_WEAPONS (DSCLOG's): Recompiled's board's WEAPONS
+        times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +176 to +195: none of them here yet, zero)
 names_off  dw item_names        ; +196 offset of ITEM_NAMES in the tail (+1834's): the item names past the
 names_count dw NAME_STORAGE_ROWS       ; +198   game's 256 (as DSCLOG's EXTRA_NAMES), NAME_KEPT bytes each,
                                 ;        written by the Loader (dsloader/ravager.item_names)
@@ -28818,6 +28819,7 @@ cr_weapons:
         mov byte [cs:psi_keep], 0 ; character made closed the game, 2026-11-28)
         call scr_back
         push si
+        call board_put          ; (those picked on Recompiled's board first: BOARD_PUT)
         mov byte [cs:wp_fills], 1       ; (EXIT's picks left: the defaults, at creation only)
         call wp_ask             ; (SI the member, as the game has it)
         mov byte [cs:wp_fills], 0
@@ -28900,6 +28902,118 @@ lv_weapons:
         retf 2
 lv_weapon_calls dw 0            ; (for a look in play)
 wp_fills   db 0                 ; (1 while CR_WEAPONS asks: EXIT's picks left get the defaults, WP_FILL)
+
+; BOARD_WEAPONS (far; its offset the header's +174): DSCLOG's, for the sequel: Dark Sun Recompiled's wide
+; creation board, before DONE, has the new member [SP+4] (DS the game's) pick its weapon specs on the weapon
+; window as DONE's CR_WEAPONS would (WP_ASK; EXIT leaves the rest unpicked, no defaults), its WEAPONS button.
+; The kinds it picks are kept in BOARD_SPECS (kind + 1 each, 0 none), BOARD_WHO the member + 1 (0 none), and
+; the sheet's specs (+42h to +47h) put back as they were: at DONE, BOARD_PUT puts the picks in before WP_ASK,
+; which asks only for any left. A call again starts them over. All registers kept.
+board_weapons:
+        jmp short board_go
+board_who   db 0
+board_specs times SPEC_ALL db 0
+board_was   times SPEC_ALL db 0
+board_go: push bp
+        mov bp, sp
+        pushad
+        push es
+        mov si, [bp + 6]
+        mov byte [cs:board_who], 0
+        cmp si, 4
+        jae .out
+        call board_sheet
+        push dword [es:bx + SPEC_SLOTS]
+        push word [es:bx + SPEC_SLOTS + 4]
+        mov di, board_was
+        call board_read
+        push si
+        call wp_ask
+        pop si
+        call board_sheet
+        mov di, board_specs
+        call board_read
+        xor di, di              ; (those new: the picks)
+.each:  mov al, [cs:di + board_specs]
+        push di
+        mov di, SPEC_ALL - 1
+.was:   cmp al, [cs:di + board_was]
+        je .old
+        dec di
+        jns .was
+        jmp .keep
+.old:   mov al, 0
+.keep:  pop di
+        mov [cs:di + board_specs], al
+        inc di
+        cmp di, SPEC_ALL
+        jb .each
+        pop word [es:bx + SPEC_SLOTS + 4]
+        pop dword [es:bx + SPEC_SLOTS]
+        inc si
+        mov ax, si
+        mov [cs:board_who], al
+.out:   pop es
+        popad
+        pop bp
+        retf
+
+; BOARD_SHEET: ES:BX member SI's sheet. BOARD_READ: its specs (SPEC_ALL) at CS:DI. Others kept.
+board_sheet:
+        push ax
+        les bx, [SHEETS_PTR]
+        imul ax, si, SHEET_SIZE
+        add bx, ax
+        pop ax
+        ret
+board_read:
+        pusha
+        xor si, si
+.each:  call spec_get
+        mov [cs:di], al
+        inc di
+        inc si
+        cmp si, SPEC_ALL
+        jb .each
+        popa
+        ret
+
+; BOARD_PUT: member SI (DS the game's), just made at DONE (CR_WEAPONS): the weapon specs picked on
+; Recompiled's board (BOARD_WEAPONS) put in, if they are this member's, each in the first slot empty;
+; BOARD_WHO cleared. All kept.
+board_put:
+        pusha
+        push es
+        mov al, [cs:board_who]
+        mov byte [cs:board_who], 0
+        dec al
+        cbw
+        cmp ax, si
+        jne .out
+        call board_sheet
+        xor di, di
+.each:  mov al, [cs:di + board_specs]
+        or al, al
+        jz .next
+        call spec_find
+        je .next                ; (not twice)
+        xor si, si
+.slot:  push ax
+        call spec_get
+        or ax, ax
+        pop ax
+        jz .put
+        inc si
+        cmp si, SPEC_COUNT
+        jb .slot
+        jmp .out
+.put:   call spec_set
+.next:  inc di
+        cmp di, SPEC_ALL
+        jb .each
+.out:   pop es
+        popa
+        ret
 
 ; WP_ASK: member SI (DS the game's) asked for the weapon specs it is due (LV_DUE) and hasn't, from those its
 ; classes and kit allow (WP_KINDS), on the pop-up in weapon mode; on EXIT the rest from WP_FILL; a

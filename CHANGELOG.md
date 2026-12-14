@@ -74,6 +74,14 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**New: DSCLOG, DSCLOG2: the weapon window can open from Dark Sun Recompiled's wide creation board**
+(branch `claude/board-weapons`, Daaki's ask): the header's +174 is now `BOARD_OFF`, the offset of `BOARD_WEAPONS`, a
+far routine Recompiled calls with a new member before DONE: it asks the member's weapon specs on the game's weapon
+window as DONE would (DSCLOG's `LV_CHECK` on a sheet with no specs, DSCLOG2's `WP_ASK` with no defaults on EXIT), keeps
+the kinds picked in `BOARD_SPECS` (`BOARD_WHO` the member + 1) and puts the sheet's specs back. At DONE, `BOARD_PUT`
+puts them in before the helper asks, so the window opens then only for picks left. Without Recompiled's board nothing
+changes. The internals page's memory figures are this build's.
+
 **Dev: the game-files job no longer stops at the runner's Microsoft package source** (branch
 `claude/ci-drop-microsoft-apt`): `packages.microsoft.com` answered 403 to `apt-get update` and failed the tests
 workflow's `game-files` job before any test (run 49220006983, on the 2.21.5 release pull request). The job removes
