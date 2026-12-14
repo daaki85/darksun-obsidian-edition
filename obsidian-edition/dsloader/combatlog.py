@@ -820,6 +820,15 @@ class Panel:
         self.pointer = (-1, -1)  # where the game's pointer is (DSCLOG's), on the screen
         self.open = True  # the panel over the map shown, at first (L hides and shows it, in fights and out)
 
+    def reattached(self) -> None:
+        """A new DSCLOG (the game started again in the same DOSBox): what was last written to the old one and its
+        counts as last seen forgotten, so the new one is drawn and shown, and its presses and L counted from its
+        own start (a count from the old one read as L, hiding the panel). The lines, the level, the size, the
+        filter and whether it is open stay the player's."""
+        self._on, self._palettes, self._ink, self._backgrounds, self._shown = None, 0, None, {}, None
+        self._hits = self._keys = self._grab = None
+        self.first, self._back_rows, self._rows = None, 0, 0
+
     @property
     def g(self) -> Geometry:
         return SIZES[self.size]

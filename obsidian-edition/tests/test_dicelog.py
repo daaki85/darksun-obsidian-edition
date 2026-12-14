@@ -921,6 +921,16 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Abjure on Mountain Stalker: d20 = 4, needs 6 or more (11 - caster "
                                            "level 5 + its level 0) -> fails"])
 
+    def test_item_save_against_acid_told_once(self):
+        """The acid's d20 against a weapon (7AABCh) and armour (7AC59h): DSCLOG's PROBE_ITEM_WEAPON and
+        PROBE_ITEM_ARMOUR (INT D6h, INT D4h) stand right after the dice call, and their record (KIND_ITEM) says
+        the roll with the item and the number. The roll itself was told too ("Dice: 1d20 = [7] = 7")."""
+        log = make_game()
+        for vec in (0xD6, 0xD4):
+            code = bytes.fromhex("83c404") + bytes((0xCD, vec)) + b"\x90" * 4 + bytes.fromhex("3bc2")
+            e = entry(raw_for(7, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), parent_code=code)
+            self.assertEqual(log.describe(e, show_all=True) + log.flush(10 ** 9, force=True), [], hex(vec))
+
     def test_summoning_pick(self):
         """A summoning spell's 1d3 picks which of its three creatures comes: the game has three such picks,
         two with long jumps under the tests of the roll (a 1 jumps 0Dh on) and one with short ones (0Ch)."""

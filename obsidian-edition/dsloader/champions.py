@@ -95,7 +95,7 @@ def game_item(chunks, kind: int) -> Optional[bytes]:
             continue
         for rec in items:
             if len(rec) == game.ITEM_SIZE and struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] == kind \
-                    and rec[game.ITEM_PLUS] == 0 and rec[game.ITEM_POWER] == 0:
+                    and rec[game.ITEM_PLUS] == 0 and game.item_power(rec) == 0:
                 return rec
     return None
 
