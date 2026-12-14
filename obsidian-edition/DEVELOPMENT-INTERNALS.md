@@ -1232,8 +1232,7 @@ Celgor's robe gave no AC (Kalzith's Look box read AC 10, 9 once mended) and Kalz
 worn list, not fought with. `mend_npc_lists` moves an older save's (Kalzith's or Celgor's, `kalzith.named`)
 body items to their own lists. A band's leftover gear in its backpack's list (Scar's in `pens-after-scar`,
 from a build before the champions' gear) stays there: its slots are taken. The game has no AC cap: Celgor
-read AC -11 in his Look box with the robe and bracers on base -2, so the pens' base AC is 0 (Daaki's cap,
--10, on the attack rolls).
+read AC -11 in his Look box with the robe and bracers on base -2.
 
 **A list emptied is given back.** A list is a thing of kind 1 whose word is its first item; the game
 never leaves one empty in a creature's head: a list it empties is given back (the head 9999, the thing
