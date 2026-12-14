@@ -177,18 +177,28 @@ _FOUND: Dict[Tuple[Optional[str], Optional[str]], Optional[str]] = {}
 
 def _search(sl_dir: Optional[str], first: Optional[str]) -> Optional[str]:
     for folder in itertools.chain([first] if first else [], _beside(sl_dir), _gog_folders()):
-        if not folder or not os.path.isdir(folder):
-            continue
-        inner = []
-        try:
-            inner = [os.path.join(folder, d) for d in sorted(os.listdir(folder))
-                     if os.path.isdir(os.path.join(folder, d))]
-        except OSError:
-            pass
-        for place in [folder] + inner:
-            path = find_file(place, "RESOURCE.GFF")
-            if path and is_wotr_resources(path):
-                return path
+        path = resources_in(folder)
+        if path:
+            return path
+    return None
+
+
+def resources_in(folder: Optional[str]) -> Optional[str]:
+    """Wake of the Ravager's RESOURCE.GFF in FOLDER or a folder inside it, and nowhere else (for a
+    folder the player chose: find_resources also looks beside the game and in GOG's places, so an
+    empty folder would pass on another installation's file, #808). None if it has none."""
+    if not folder or not os.path.isdir(folder):
+        return None
+    inner = []
+    try:
+        inner = [os.path.join(folder, d) for d in sorted(os.listdir(folder))
+                 if os.path.isdir(os.path.join(folder, d))]
+    except OSError:
+        pass
+    for place in [folder] + inner:
+        path = find_file(place, "RESOURCE.GFF")
+        if path and is_wotr_resources(path):
+            return path
     return None
 
 

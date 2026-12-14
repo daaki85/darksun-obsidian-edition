@@ -447,6 +447,49 @@ class OptionsTests(unittest.TestCase):
                                      (True, launch.SWITCH_DEFAULTS["cycles"]))
                     self.assertIn("set back to their defaults", v.status.get())
 
+    def test_wotr_folder_chosen_is_checked_alone(self):
+        """Choose its folder... checks the folder chosen (and the folders in it), never the
+        installations the Loader finds elsewhere: an empty folder is refused, and the one remembered
+        kept, while GOG's usual places hold the game (#808). A folder with the sequel's pictures but
+        no DSUN.EXE the Loader can start is said as such."""
+        from unittest import mock
+        from dsloader import ravager, wotrart
+        v = self.viewer
+        d = os.path.dirname(launch.SETTINGS)
+        mine, gog, empty, art_only = (os.path.join(d, n) for n in ("mine", "gog", "empty", "art"))
+        for folder in (mine, gog, empty, os.path.join(art_only, "DATA")):
+            os.makedirs(folder)
+        for folder in (mine, gog, os.path.join(art_only, "DATA")):
+            open(os.path.join(folder, "RESOURCE.GFF"), "wb").close()
+        for folder in (mine, gog):
+            open(os.path.join(folder, "DSUN.EXE"), "wb").close()
+        self.addCleanup(wotrart._FOUND.clear)
+        wotrart._FOUND.clear()
+        errors = []
+        with mock.patch.object(wotrart, "is_wotr_resources", lambda path: True), \
+                mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder in (mine, gog)), \
+                mock.patch.object(wotrart, "_gog_folders", lambda: iter([gog])), \
+                mock.patch.object(viewer.messagebox, "showerror", lambda title, text, **k: errors.append(text)):
+            v._save_settings({wotrart.SETTING: mine})
+            with mock.patch.object(viewer.filedialog, "askdirectory", lambda **k: empty):
+                v.choose_wotr()
+            self.assertEqual(len(errors), 1)
+            self.assertIn("RESOURCE.GFF", errors[0])
+            self.assertEqual(self.saved()[wotrart.SETTING], mine)
+            wotrart._FOUND.clear()
+            self.assertEqual(ravager.find_dir(), mine)
+            with mock.patch.object(viewer.filedialog, "askdirectory", lambda **k: art_only):
+                v.choose_wotr()  # (its pictures in a folder inside it: taken, but no game to start)
+            self.assertEqual(len(errors), 1)
+            self.assertEqual(self.saved()[wotrart.SETTING], art_only)
+            wotrart._FOUND.clear()
+            self.assertNotIn("starts it", v.wotr_status.get())
+            self.assertIn("can't start", v.wotr_status.get())
+            with mock.patch.object(viewer.filedialog, "askdirectory", lambda **k: mine):
+                v.choose_wotr()
+            self.assertEqual(self.saved()[wotrart.SETTING], mine)
+            self.assertIn("starts it", v.wotr_status.get())
+
     def test_picture_and_music_device_as_stored(self):
         """A window opened on stored choices shows them; on ones it doesn't know, the defaults,
         and leaves the file as it is until something is chosen. With Windows' device names read,

@@ -763,11 +763,16 @@ class Viewer:
 
     def _wotr_status(self) -> str:
         """Where the Loader finds Wake of the Ravager, for Play Wake of the Ravager and its art."""
-        from . import wotrart
-        found = wotrart.find_resources(launch.find_game_dir())
-        if found:
+        from . import ravager, wotrart
+        sl_dir = launch.find_game_dir()
+        found = wotrart.find_resources(sl_dir)
+        if found and ravager.find_dir(sl_dir):
             return (f"Found in {os.path.dirname(found)}: Play Wake of the Ravager starts it, and the 6th-level "
                     "priest spells and its weapons use its icons and pictures.")
+        if found:  # (its pictures, but no DSUN.EXE of GOG's release beside them: ravager.is_wotr_dir, #808)
+            return (f"Its pictures found in {os.path.dirname(found)}: the 6th-level priest spells and its weapons "
+                    f"use its icons and pictures, but Play Wake of the Ravager can't start it (no DSUN.EXE of "
+                    f"GOG's release, {ravager.WOTR_SIZE:,} bytes, there).")
         return ("Not found (looked beside the game's folder and in GOG's usual folders): Play Wake of the "
                 "Ravager can't start it, and the 6th-level priest spells use the Loader's own icons. If it is "
                 "installed, choose its folder.")
@@ -905,7 +910,7 @@ class Viewer:
         folder = filedialog.askdirectory(parent=self.root, title="Where is Dark Sun: Wake of the Ravager installed?")
         if not folder:
             return
-        if not wotrart.find_resources(None, folder):
+        if not wotrart.resources_in(folder):  # (this folder alone, not another installation, #808)
             messagebox.showerror("Wake of the Ravager", f"{folder} has no Wake of the Ravager RESOURCE.GFF.",
                                  parent=self.root)
             return
