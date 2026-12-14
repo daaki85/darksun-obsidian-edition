@@ -50,6 +50,30 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(bytes(m[ITEMS + 60 * game.ITEM_SIZE:ITEMS + 61 * game.ITEM_SIZE]), bytes(rec))
         self.assertFalse(ring.ring_needed(log.game))
 
+    def test_repaint_reaches_later_items_after_a_container_cycle(self):
+        """A damaged container before the ring must not abort the region's icon pass."""
+        from dsloader import icons
+
+        for contents in (game.NO_ITEM, 505, 400, 401):
+            with self.subTest(contents=contents):
+                log = arena()
+                m = log.guest.mem
+                ring.give_ring(log.game)  # object 505, item 60
+                at = ITEMS + 60 * game.ITEM_SIZE
+                struct.pack_into("<HH", m, at + icons.PICTURE_CACHE, 1234, 5678)
+                # Empty, a valid nested list, a self-link, or 400 -> 401 -> 400.
+                for thing, item, child in ((400, 70, contents), (401, 71, 400 if contents == 401 else game.NO_ITEM)):
+                    struct.pack_into("<Bh", m, THINGS + 3 * thing, game.THING_ITEM, item)
+                    record = ITEMS + game.ITEM_SIZE * item
+                    struct.pack_into("<H", m, record + ring.ITEM_CONTENTS, child)
+                    struct.pack_into("<H", m, record + game.ITEM_NEXT, game.NO_ITEM)
+                self.assertEqual(icons.repaint(log.game, True), 1)
+                self.assertEqual(word(m, at), icons.picture("Ring of Protection +1", True))
+                self.assertEqual(struct.unpack_from("<HH", m, at + icons.PICTURE_CACHE), (0, 5678))
+                self.assertEqual(icons.repaint(log.game, True), 0)
+                self.assertEqual(icons.repaint(log.game, False), 1)
+                self.assertEqual(word(m, at), ring.RING_PICTURE)
+
     def test_its_own_icon_at_once(self):
         """With the game's copy of the objects open, the ring is given with its own icon (the
         fire-coloured one) and an empty picture cache, not the plain ring's until a later pass
