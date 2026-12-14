@@ -565,8 +565,9 @@ def script_chunks(chunks, field_types: bytes, arms: bool = True, magic: bool = T
                 if ("GPL ", target) in chunks:
                     left_out(chosen, f"script {target} is the game's")
                     continue
-                if ("GPL ", TALK) not in chunks:
-                    continue  # (no talk to call it: nothing to tell from)
+                if ("GPL ", TALK) not in chunks:  # (no talk to call it: told, #851)
+                    left_out(chosen, f"his talk ({TALK}) is missing")
+                    continue
                 talk = out.get(("GPL ", TALK), chunks[("GPL ", TALK)])
                 for kind in chosen:
                     entry = _entry(chunks[key], field_types, kind)
