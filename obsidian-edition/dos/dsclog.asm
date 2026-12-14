@@ -13870,13 +13870,47 @@ acid_once:
 
 ; ACID_USE: "mov di,[bp+6]" (76808h; 3 bytes: the INT and the site's number) at the start of the
 ; routine spending creature [BP+6]'s charges of effect [BP+8] (76803h): Acid's spent only from
-; ACID_ROUND (ACID_MINE), any other call returning at once; else the move made.
+; ACID_ROUND (ACID_MINE), any other call returning at once. Any other effect's once a blow: the
+; game spends a charge of Stoneskin, Ironskin or Armor on each damage a creature takes (74DC0h,
+; 74601h), so a power riding a blow (the Rampager's acid) spent a second one for the same attack (the
+; game's bug; one attack is one, as AD&D's): an effect's second on the creature NS_BLOW last saw hit
+; (SKIN_WHO), in the same turn (WHOSE_TURN), returns at once; else the move made.
+SKIN_MOST equ 4                 ; (effects whose charges one blow may spend)
+skin_who  dw 0FFFFh             ; (NS_BLOW's: the creature a blow hit, the turn, and the effects that
+skin_turn dw 0                  ;   spent a charge on it since, SKIN_MOST at most, FFh none)
+skin_used times SKIN_MOST db 0FFh
 acid_use:
         cmp byte [bp + 8], ACID_EFFECT
-        jne .go
+        je .acid
+        push ax
+        push bx
+        mov ax, [bp + 6]
+        cmp ax, [cs:skin_who]
+        jne .spend
+        mov ax, [WHOSE_TURN]
+        cmp ax, [cs:skin_turn]
+        jne .spend
+        mov al, [bp + 8]
+        xor bx, bx
+.find:  cmp [cs:skin_used + bx], al
+        je .twice
+        cmp byte [cs:skin_used + bx], 0FFh
+        je .note
+        inc bx
+        cmp bx, SKIN_MOST
+        jb .find
+        jmp short .spend
+.note:  mov [cs:skin_used + bx], al
+.spend: pop bx
+        pop ax
+        jmp short .go
+.twice: pop bx
+        pop ax
+        jmp short .none
+.acid:
         cmp byte [cs:acid_mine], 0
         jne .go
-        push bp
+.none:  push bp
         mov bp, sp
         add word [bp + 2], USE_OUT      ; (none spent: return at once)
         pop bp
@@ -13894,6 +13928,8 @@ initiative_fight dw 0
 initiative_round dw 0
 acid_round:
         call whirl_clear                ; (DRAW_SITE: each Whirlwind's middle found again)
+        mov word [cs:skin_who], 0FFFFh  ; (no blow carried into a new round: a combatant's next turn,
+                                        ;   or another fight, is an attack of its own: ACID_USE, NS_IMAGE)
         pushad
         push es
         sti
@@ -21111,6 +21147,8 @@ ns_claw:
 ; the INT's frame. Only a foe's: the game's took the caster's own too (Armor cast on oneself), a
 ; friend's and an enemy's on its own side; with caster and target on one side (party members,
 ; below 4, or not) the chance is 0, as if the d100 were over.
+; Nor a power riding a blow that got past them (the Rampager's acid on its claw's target: SKIN_WHO,
+; in the same turn).
 IMAGE_CHANCE equ 75
 REFLECT_CHANCE equ 50
 IMAGE_PARTY equ 4
@@ -21126,8 +21164,14 @@ ns_image:
         cmp ax, IMAGE_PARTY
         setb bh
         cmp bl, bh
-        jne .cmp
-        xor dx, dx
+        jne .ride
+.none:  xor dx, dx
+        jmp short .cmp
+.ride:  cmp ax, [cs:skin_who]           ; (a power riding a blow that got past the images, in the
+        jne .cmp                        ;   same turn: the Rampager's acid comes with its claw)
+        mov cx, [WHOSE_TURN]
+        cmp cx, [cs:skin_turn]
+        je .none
 .cmp:   mov ax, [ss:di + NS_AX]
         cmp ax, dx
         jmp ns_flags_iret
@@ -21173,6 +21217,10 @@ ns_blow:
         pop ax
         call ns_flags
         mov ax, [BLOW_TARGET]
+        mov [cs:skin_who], ax           ; (a blow on it: Stoneskin's charge for it to come, ACID_USE)
+        mov cx, [WHOSE_TURN]
+        mov [cs:skin_turn], cx
+        mov dword [cs:skin_used], 0FFFFFFFFh
         mov cl, MIRROR_EFFECT
         call ns_has
         jnz .out

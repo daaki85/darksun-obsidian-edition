@@ -5,9 +5,9 @@ head, as the bracers; not as the armour's value, which the Armor spell's AC 6 wo
 place of), and it isn't armour: a preserver casts in it, a cloak of protection still counts
 (DSCLOG's ROBE type, BRACERS_AX, PROBE_RING_AC, ROBE_PLUS).
 
-- The Ashen Robe (+1): AC 1 better, +1 on saves against wizards' and priests' spells, and Cloak of
-  Bravery on its wearer while worn (Daaki's, 2026-12-14). Worn by Kalzith, who sells it, and left with
-  his body (kalzith.py); worn by Celgor in the arena's opening show (celgor.py).
+- The Ashen Robe (+1): AC 1 better, and +1 on saves against wizards' and priests' spells. Worn by
+  Kalzith, who sells it, and left with his body (kalzith.py); worn by Celgor in the arena's opening
+  show (celgor.py).
 - The Veiled Robe (+2), a robe of the Veiled Alliance: AC 2 better, +1 on every save, and a
   wizard spell slot more at spell levels 1 to 3 where its wearer has any. Sold by Kel
   (worldgear.py).
@@ -34,8 +34,7 @@ def item(name: int) -> bytes:
     from . import worldgear
     plus, value, picture = ((ASHEN_PLUS, ASHEN_VALUE, PICTURE_ASHEN) if name == ASHEN
                             else (VEILED_PLUS, VEILED_VALUE, PICTURE_VEILED))
-    spell = worldgear.CLOAK_OF_BRAVERY if name == ASHEN else None  # (the Ashen Robe's bravery: Daaki's, 2026-12-14)
-    return worldgear.armour(game.ROBE_TYPE, name, picture, value, spell, plus=plus)
+    return worldgear.armour(game.ROBE_TYPE, name, picture, value, plus=plus)
 
 
 def save(plus: int, spell: int) -> int:
