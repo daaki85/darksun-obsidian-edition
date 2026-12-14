@@ -5299,6 +5299,44 @@ class NewSpellTests(RuleTests):
         self.assertEqual(struct.unpack("<HHH", self.mu.mem_read(names + 73 * 6, 6))[1:], (TSR, 21201))
         self.assertEqual(bytes(self.mu.mem_read(names + 16 * 6, 6)), afraid)  # (Afraid's own, as it was)
 
+    def test_rule_set_in_play(self):
+        """The New spells box ticked in play, in a game started with it unticked (the rule's bit set in the
+        running helper: DiceLog.set_rules): NS_SETUP makes the sixteen rows and records at the game's next
+        question about a spell, each from its template's record as at a start with the box ticked, and empties
+        them when it is unticked again. Shattered Lands' records are DSCLOG's own, made in the game's memory,
+        where the sequel's are in the copy of its files (ravlog.rules_over_copy holds its rule back over a copy
+        without them): nothing waits for the next start here (played 2026-12-14)."""
+        from dsloader import gamepatch
+        recs = (GAME_DS - (0x4356 - 0x3CB4)) * 16 + 0x30
+        rows = (GAME_DS + 0x3FB9 - 0x4356) * 16 + 0x19C
+        names = (GAME_DS - (0x4356 - 0x3F8D)) * 16
+        new = range(game.GRACE_SPELL, game.NEW_SPELLS_END)
+        self.assertEqual(len(new), 16)
+        for spell in range(1, game.GRACE_SPELL):  # (the game's own records, the templates among them: not empty)
+            self.mu.mem_write(recs + spell * 0x20, bytes([spell]) * 0x20)
+
+        def asked():
+            self.site(gamepatch.NS_CMP + 11, edx=0)
+            return ([self.mu.mem_read(rows + n * 7, 1)[0] for n in new],
+                    [bytes(self.mu.mem_read(recs + n * 0x20, 0x20)) for n in new],
+                    bytes(self.mu.mem_read(names + 73 * 6, 6)))  # (Friends' effect, 74: its name and icon)
+
+        self.moved(1)
+        self.rules(0)  # (the start, the box unticked)
+        off = asked()
+        self.assertEqual(off[:2], ([0] * 16, [bytes(0x20)] * 16))
+        self.assertEqual(struct.unpack("<HHH", off[2])[2], 0)  # (no icon of the helper's for the effect)
+        self.rules(game.RULE_NEW_SPELLS)  # (ticked in play)
+        levels, records, friends = asked()
+        self.assertEqual(levels, [2, 1, 1, 1, 1, 1] + [6] * 10)
+        self.assertEqual([spell for spell, record in zip(new, records) if not any(record)], [])
+        self.assertEqual(struct.unpack("<HHH", friends)[1:], (TSR, 21201))
+        self.assertEqual(records[game.CLAW_SPELL - game.GRACE_SPELL][0], 5)  # (Enlarge's record, its template)
+        self.rules(0)  # (unticked again)
+        self.assertEqual(asked(), off)
+        self.rules(game.RULE_NEW_SPELLS)  # (and ticked once more: made again)
+        self.assertEqual(asked(), (levels, records, friends))
+
     def test_claw(self):
         """A natural attack's dice (NS_CLAW, thing SI, attack DX): with Erdlu Claw's effect (6) on the
         thing, the first set's (fists; a thri-kreen's claws, not its bite, set 2) 1d6+1 where that is
