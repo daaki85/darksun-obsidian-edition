@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader, three of Codex's findings** (branch `claude/codex-play-log-layout`, Codex's #818, #820 and
+draft #811, its retest of #808). **The Ravager folder**: a folder chosen on the Options tab that was missing when
+the Loader started (a drive not plugged in) stayed missing for the run, so once it was back, choosing it again
+still played another GOG copy, or nothing; the chosen folder is now looked at each time before the search's kept
+answer. **The dice log and the talk log** (both games): with Readable layout unticked, the window dropped its oldest
+line one line before Save did, so Find could not reach a line the saved file still had; the row after the last
+newline is no longer counted as a line. **Memory tab**: Reload layout took a layout whose `count` was 0, below 0
+or not a whole number, and left Assign with no slot; such a layout is refused with the error box and the working
+one is kept. With tests that failed before (Codex's own for #811).
+
 **New: DSCLOG, DSCLOG2: the psionic powers' pop-up can open from Dark Sun Recompiled's wide creation board**
 (branch `claude/board-psionics`, Daaki's ask): the helpers' header gets `BOARD_PSI` (+172) and `BOARD_DISC` (+173).
 While Recompiled sets `BOARD_PSI` and opens the game's own PICK A PSIONIC POWER for a new member before DONE, the pop-up
