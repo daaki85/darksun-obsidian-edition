@@ -35,6 +35,15 @@ SAVES_EVERY = 3.0  # seconds between looks at the game's saves (namedsaves.py)
 DICE_MS = 50
 RETRY_SECONDS = 2.0
 MAX_LOG_LINES = 3000
+
+
+def _rows(text: "tk.Text") -> int:
+    """TEXT's written lines: every one ends with a newline, so the empty row after the last isn't one
+    (counting it trimmed the log one line before Save's deque did, #818)."""
+    last = int(text.index("end-1c").split(".")[0])
+    return last - 1 if text.get("end-2c") == "\n" else last
+
+
 # (the Music device's hint: the device is for Shattered Lands; launch.write_conf_wotr leaves the sequel's music, its
 # CD's audio tracks, as it is)
 # the Options tab's engine, in a window Dark Sun Recompiled's picker opened (launch.RECOMPILED_NOW)
@@ -2260,7 +2269,7 @@ class Viewer:
             for n, reply in enumerate(entry.replies, 1):
                 self.talk_text.insert("end", f"  {n}. {reply}\n", "reply")
             self.talk_text.insert("end", "\n")
-        excess = int(self.talk_text.index("end-1c").split(".")[0]) - MAX_LOG_LINES
+        excess = _rows(self.talk_text) - MAX_LOG_LINES
         if excess > 0:  # (kept to the last MAX_LOG_LINES lines, as the dice log)
             self.talk_text.delete("1.0", f"{excess + 1}.0")
         if self._following.get(self.talk_text, True):
@@ -2423,7 +2432,7 @@ class Viewer:
                     self._fill(op, names)
                 else:
                     self._row(op, line, names)
-        excess = int(self.dice_text.index("end-1c").split(".")[0]) - MAX_LOG_LINES
+        excess = _rows(self.dice_text) - MAX_LOG_LINES
         if excess > 0:
             self.dice_text.delete("1.0", f"{excess + 1}.0")
             for sid in [sid for sid in self._slots if self.dice_text.index(sid) == "1.0"]:

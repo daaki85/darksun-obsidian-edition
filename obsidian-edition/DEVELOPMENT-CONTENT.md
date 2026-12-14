@@ -681,7 +681,8 @@ repository: the folder chosen on the Options tab (`wotr_dir` in the settings),
 else any folder beside Shattered Lands' (those named Ravager, Wake or Dark Sun
 first: GOG Galaxy's are `Dark Sun` and `Dark Sun 2`), else GOG's usual folders
 on any drive, each or a folder inside it holding a RESOURCE.GFF whose Heal
-description is Wake of the Ravager's (`find_resources`; its answer kept for the
+description is Wake of the Ravager's (`find_resources`; the chosen folder looked
+at each time, as a drive can come back, #811, and the search's answer kept for the
 run, as the Options tab asks each time it is built, and the drives looked at one at
 a time from C:, as `launch.drives` does for Shattered Lands' own folder:
 `find_game_dir` tries the folder given and the one saved first, and searches the

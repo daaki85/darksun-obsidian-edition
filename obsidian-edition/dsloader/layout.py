@@ -137,6 +137,8 @@ class Layout:
         self.path = path
         self.game = raw.get("game", "")
         self.count = raw.get("count", 4)
+        if type(self.count) is not int or self.count < 1:  # (0 left Assign with no slot to pick, #820)
+            raise ValueError(f"count must be a whole number of slots, 1 or more, not {self.count!r}")
         records = raw.get("records") or {"record": {}}
         self.records: Dict[str, Record] = {}
         for rname, spec in records.items():
