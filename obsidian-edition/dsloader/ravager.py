@@ -390,7 +390,7 @@ PICKER_WOTR = bytes.fromhex(  # (the sequel's weapon picker, 5D73Bh: gamepatch.P
     "75635666ff76080ee87aff83c4063d110075528bc66bc00ac45e0803d8268b47046bc017c41ec11903d8268b470a6bc0"
     "0fc41ecd1903d8268a4706b4008bd083fa017e06837e0c017f0b83fa017516837e0c017f10ff053b76067e09837efeff"
     "75038976fe46c45e08268a4701983bc67e03e97cff8b46fe5f5ec9cb")
-SFX_VOLUME_AT = 0x4F6B4  # (DS:26B4h in the file: the game menu's sound effect volume, slider then volume)
+SFX_VOLUME_AT = 0x4F6B4  # (DS:26B4h in the file: the game's music volume byte, then its sound effect volume)
 
 # The game menu's LOAD/SAVE GAME window with Shattered Lands' RESTART under SAVE (the sequel's own has its third
 # button an empty slot, no "RESTART" in the program), and in a fight its title LOAD/RESTART GAME, SAVE left out.
@@ -1613,10 +1613,12 @@ PATCHES: Tuple[Patch, ...] = (
     # The talk portraits at Shattered Lands' size (ravportraits: its window, faces and frame in the copies):
     # the face or the empty frame drawn at (8, 6). RAV_SKIP=small_portraits leaves them out with the rest.
     *ravportraits.PATCHES,
-    # The game menu's SOUND EFFECT VOLUME (DS:26B4h the slider, DS:26B5h the driver's volume) starting at
-    # full, not the game's half, which the emulated card's mixer took 16 dB (GOG's DOSBox) or 24 dB
-    # (DOSBox-X) under the recordings while the CD music played at full: the speech barely heard
-    # (sfxvolume: a loaded game's in the roster)
+    # The game menu's SOUND EFFECT VOLUME (DS:26B5h) starting at full, not the game's half, which the
+    # emulated card's mixer took 16 dB (GOG's DOSBox) or 24 dB (DOSBox-X) under the recordings while the CD
+    # music played at full: the speech barely heard. The byte before it, DS:26B4h, is the music volume byte,
+    # written as the 255 the sequel's own roster holds as GOG installs it (the sequel's menu has no music
+    # volume bar: the one beside its music note is MESSAGE DELAY, DS:26B7h; sfxvolume, which also sets a
+    # loaded game's in the roster)
     Patch("sfx_volume_full", SFX_VOLUME_AT, bytes.fromhex("643f"), bytes.fromhex("ff7f")),
     *RESTART_PATCHES,
 )

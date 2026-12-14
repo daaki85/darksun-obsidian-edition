@@ -577,7 +577,7 @@ the `DEVELOPMENT-*.md` pages.
 | `art.py` | the game's portraits and font, read from the installed game | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#what-the-game-allows) |
 | `spellgrid.py` | CHOOSE A SPELL's icons in a centred grid | [SCREENS: CHOOSE A SPELL](DEVELOPMENT-SCREENS.md#choose-a-spells-grid) |
 | `scenepointer.py` | the game's own pointer in the scenes | [SCREENS: the pointer](DEVELOPMENT-SCREENS.md#the-pointer-in-scenes-and-where-it-starts) |
-| `sfxvolume.py` | the game menu's SOUND EFFECT VOLUME where both games start it, loud enough under the emulators | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
+| `sfxvolume.py` | the game menu's SOUND EFFECT VOLUME where both games start it, loud enough under the emulators; Shattered Lands' music volume and its bar's top kept at the game's 100 in the roster | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 
 **UI: controls and the Loader's window**
 

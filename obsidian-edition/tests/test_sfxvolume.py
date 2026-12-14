@@ -1,4 +1,5 @@
-"""sfxvolume: the sound effects' starting volume in both games, and a loaded game's in the roster."""
+"""sfxvolume: the sound effects' starting volume in both games, and a loaded game's in the roster; and
+Shattered Lands' music volume and its bar's top, which the roster keeps beside it."""
 import os
 import tempfile
 import unittest
@@ -13,6 +14,12 @@ RAV_PREF = bytes.fromhex("0000ff3fff01010001")  # (the sequel's CHARSAVE.GFF as 
 
 def roster(pref: bytes) -> bytes:
     return build_gff({("CHAR", 15): b"x" * 8, ("PREF", 100): pref, ("TEXT", 0): b"t"})
+
+
+def sl_pref(music: int, effects: int, top: int) -> bytes:
+    """Shattered Lands' PREF with this music volume, sound effect volume and music bar's top (its +2, +3
+    and +4), the rest as the game saves it."""
+    return SL_PREF[:2] + bytes((music, effects, top)) + SL_PREF[5:]
 
 
 class SfxVolumeTests(unittest.TestCase):
@@ -38,8 +45,23 @@ class SfxVolumeTests(unittest.TestCase):
         sl = {p.name: p for p in gamepatch.PATCHES}["sfx_volume_dosbox_x"]
         self.assertEqual((rav.original, rav.replacement), (bytes(sfxvolume.GAME), bytes(sfxvolume.FULL)))
         self.assertEqual((sl.original, sl.replacement), (bytes(sfxvolume.GAME), bytes(sfxvolume.SL_DOSBOX_X)))
-        self.assertEqual(sfxvolume.SL_DOSBOX_X[0] >> 1, sfxvolume.SL_DOSBOX_X[1])  # (the menu's own slider for it)
         self.assertEqual(gamepatch.SFX_VOLUME_DBX, (sl.name,))
+
+    def test_the_notch_is_the_sound_effects_alone(self):
+        """The two bytes are the game's MUSIC volume and its SOUND EFFECT volume, not a slider and a volume of
+        the sound effects (the game menu's code, 7F549h and 7F678h: the first goes to the music driver's
+        routine, which cuts it at 100, and its bar's top is the byte after the two; the second is cut at 127
+        and goes to the sound driver). The notch was written as (159, 79): the music volume moved with it,
+        which no ear could tell (159 plays as 100) but the game menu could: the game makes the bar's top
+        whatever music volume the driver would not take, so a loaded game's music bar had its top at 159: the
+        bar under two thirds at full volume, and, with the music switched on in the menu, nine presses of the
+        down arrow that did nothing (playtest/logs/2026-12-14-music-volume-notch.md). The notch leaves the
+        music where the game has it."""
+        sl = {p.name: p for p in gamepatch.PATCHES}["sfx_volume_dosbox_x"]
+        self.assertEqual(sfxvolume.SL_DOSBOX_X, (sfxvolume.GAME[0], 79))
+        self.assertEqual(sl.replacement[0], sl.original[0])
+        self.assertEqual(sfxvolume.GAME[0], sfxvolume.MUSIC_TOP)  # (the game starts its music at the top)
+        self.assertEqual(SL_PREF[sfxvolume.TOP_AT], sfxvolume.MUSIC_TOP)  # (and the bar's top there, as saved)
 
     def test_the_sequels_roster_made_full(self):
         d = self.folder(RAV_PREF)
@@ -49,7 +71,7 @@ class SfxVolumeTests(unittest.TestCase):
         self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.ravager_level()), [])  # (once)
 
     def test_a_volume_the_player_chose_stays(self):
-        chosen = bytes.fromhex("0000502801")  # (slider 80, volume 40)
+        chosen = bytes.fromhex("0000502801")  # (music 80, effects 40)
         d = self.folder(chosen + RAV_PREF[5:])
         self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.ravager_level()), [])
         self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.sl_level(True)), [])
@@ -63,6 +85,68 @@ class SfxVolumeTests(unittest.TestCase):
         self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.sl_level(False)), paths)  # (back for GOG's DOSBox)
         for path in paths:
             self.assertEqual(self.pref(path), SL_PREF)
+
+    def test_a_roster_the_old_notch_wrote_is_put_right(self):
+        """A roster the Loader gave (159, 79) before: as it wrote it (the bar's top still the game's 100),
+        and as the game saved it after a load (the top 159 too). In DOSBox-X the music is back at the game's
+        100 with the bar's top, the effects still the notch's 79; in GOG's DOSBox (and for Dark Sun
+        Recompiled) the effects are the game's 63 again as well. Once: a second start changes nothing."""
+        for dosbox_x, effects in ((True, 79), (False, 63)):
+            for top in (100, 159):
+                with self.subTest(dosbox_x=dosbox_x, top=top):
+                    d = self.folder(sl_pref(159, 79, top), cloud=sl_pref(159, 79, top))
+                    paths = [os.path.join(d, "CHARSAVE.GFF"), os.path.join(d, "cloud_saves", "charsave.gff")]
+                    self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.sl_level(dosbox_x)), paths)
+                    for path in paths:
+                        self.assertEqual(self.pref(path), sl_pref(100, effects, 100))
+                    self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.sl_level(dosbox_x)), [])
+
+    def test_what_the_159_left_in_a_roster_is_put_right(self):
+        """What a game played on from the old notch's 159 saved (the numbers the play of 14 December read,
+        playtest/logs/2026-12-14-music-volume-notch.md): the down arrow pressed in vain (153 down to 105, the
+        top following it), the up arrow's 106 with its top, the top left at 159 or at 105 once the down arrow
+        had worked, the 255 the menu writes when it cannot read the music driver's volume, an effects volume
+        the player set since. A music volume above 100 plays as 100, so 100 is written, and the top is the
+        game's 100 again; a music volume the player set under it and an effects volume the player set stay."""
+        for before, in_x, in_gog in (
+                ((153, 79, 153), (100, 79, 100), (100, 63, 100)),
+                ((105, 79, 105), (100, 79, 100), (100, 63, 100)),
+                ((106, 79, 106), (100, 79, 100), (100, 63, 100)),
+                ((255, 79, 159), (100, 79, 100), (100, 63, 100)),
+                ((100, 79, 159), (100, 79, 100), (100, 63, 100)),
+                ((94, 79, 159), (94, 79, 100), (94, 79, 100)),    # (the music the player's: the pair is theirs)
+                ((99, 79, 105), (99, 79, 100), (99, 79, 100)),
+                ((159, 92, 159), (100, 92, 100), (100, 92, 100)),  # (the effects the player's)
+                ((88, 50, 100), None, None)):                      # (both the player's, the top right: nothing)
+            for dosbox_x, after in ((True, in_x), (False, in_gog)):
+                with self.subTest(before=before, dosbox_x=dosbox_x):
+                    d = self.folder(sl_pref(*before))
+                    path = os.path.join(d, "CHARSAVE.GFF")
+                    changed = sfxvolume.set_roster(d, *sfxvolume.sl_level(dosbox_x))
+                    self.assertEqual(changed, [path] if after else [])
+                    self.assertEqual(self.pref(path), sl_pref(*(after or before)))
+
+    def test_a_roster_the_game_left_at_255_gets_the_notch(self):
+        """The game's own roster after its menu wrote 255 for a music volume it could not read (as the
+        sequel's roster has it, as GOG installs it): the music is written as the 100 it plays as, and the
+        effects, still the game's 63, get DOSBox-X's notch, which the 255 kept from them before."""
+        d = self.folder(sl_pref(255, 63, 100))
+        path = os.path.join(d, "CHARSAVE.GFF")
+        self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.sl_level(True)), [path])
+        self.assertEqual(self.pref(path), sl_pref(100, 79, 100))
+        self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.sl_level(False)), [path])
+        self.assertEqual(self.pref(path), SL_PREF)
+
+    def test_the_sequels_music_byte_is_left_as_gog_has_it(self):
+        """Wake of the Ravager's roster keeps the 255 its first byte and its bar's top have as GOG installs
+        it: its menu has no music volume bar (the bar beside its music note is MESSAGE DELAY, the word at
+        DS:26B7h), and nothing of the Loader's put a number of its own there."""
+        d = self.folder(RAV_PREF)
+        path = os.path.join(d, "CHARSAVE.GFF")
+        sfxvolume.set_roster(d, *sfxvolume.ravager_level())
+        pref = self.pref(path)
+        self.assertEqual((pref[sfxvolume.MUSIC_AT], pref[sfxvolume.TOP_AT]), (255, 255))
+        self.assertEqual(sfxvolume.FULL[0], RAV_PREF[sfxvolume.MUSIC_AT])
 
     def test_the_loader_sets_shattered_lands_roster_for_its_engine(self):
         """prepare_patched_game sets the roster for the engine the game starts in, once the patched

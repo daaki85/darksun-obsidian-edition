@@ -1746,10 +1746,11 @@ PATCHES = (
                         "eb14")),  # jmp to mov byte [si],0
     *(new_as_okay(offset, jump) for offset, jump in NEW_AS_OKAY
       if offset not in {o for o, _ in AMMO_OK_SITES}),  # (those three: ammo_okay_*)
-    # The game menu's SOUND EFFECT VOLUME (DS:232Eh the slider, DS:232Fh the driver's volume) starting
-    # at 79 of 127 in DOSBox-X alone, not the game's 63, which plays the effects 8 dB quieter there than
-    # in GOG's DOSBox (SFX_VOLUME_DBX; sfxvolume: a loaded game's in the roster)
-    Patch("sfx_volume_dosbox_x", 0x4AC8E, bytes.fromhex("643f"), bytes.fromhex("9f4f")),
+    # The game menu's SOUND EFFECT VOLUME (DS:232Fh; DS:232Eh before it is the MUSIC volume, which stays the
+    # game's 100) starting at 79 of 127 in DOSBox-X alone, not the game's 63, which plays the effects 8 dB
+    # quieter there than in GOG's DOSBox (SFX_VOLUME_DBX; sfxvolume: a loaded game's in the roster, and why
+    # the first byte is no longer written as 159)
+    Patch("sfx_volume_dosbox_x", 0x4AC8E, bytes.fromhex("643f"), bytes.fromhex("644f")),
     # Energy Containment shut out every spell with no kind of damage (a heal, Bless, Haste) as well as fire,
     # cold, electricity and magic: the damage routine's percentage (7B492h) is 0 under the power (+4 20h)
     # whenever the spell's kinds (its record's +1Ah) are none but those four, "test [bp+0Ch],0FD79h / jnz",
