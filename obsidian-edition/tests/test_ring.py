@@ -91,6 +91,44 @@ class SearchTests(unittest.TestCase):
         self.assertFalse(ring.ring_needed(log.game))
 
 
+
+class ContainerLoopTests(unittest.TestCase):
+    """Codex's #842: a damaged list whose container leads back to itself, or to one walked already, is walked
+    once; the walk ends, and the items after it are still reached."""
+
+    def put(self, m, thing, item, nxt=game.NO_ITEM, contents=game.NO_ITEM):
+        struct.pack_into("<Bh", m, THINGS + thing * 3, game.THING_ITEM, item)
+        at = ITEMS + item * game.ITEM_SIZE
+        struct.pack_into("<h", m, at + game.ITEM_NEXT, nxt)
+        struct.pack_into("<H", m, at + ring.ITEM_CONTENTS, contents)
+
+    def items(self, build):
+        log = arena()
+        build(log.guest.mem)
+        return [index for index, _ in ring.Items(log.game).chain(400)]
+
+    def test_a_container_holding_itself(self):
+        def build(m):
+            self.put(m, 400, 70, nxt=71, contents=400)
+            self.put(m, 402, 71)  # (an item after the container, in the same list)
+            struct.pack_into("<Bh", m, THINGS + 400 * 3, game.THING_ITEM, 70)
+        self.assertEqual(self.items(build), [70, 71])
+
+    def test_two_containers_holding_each_other(self):
+        def build(m):
+            self.put(m, 400, 70, nxt=72, contents=401)
+            self.put(m, 401, 71, contents=400)
+            self.put(m, 403, 72)
+        self.assertEqual(self.items(build), [70, 71, 72])
+
+    def test_nesting_still_walked(self):
+        def build(m):
+            self.put(m, 400, 70, nxt=72, contents=401)
+            self.put(m, 401, 71, contents=402)
+            self.put(m, 402, 73)
+            self.put(m, 403, 72)
+        self.assertEqual(self.items(build), [70, 71, 73, 72])
+
 class NameTests(unittest.TestCase):
     def test_rule_names(self):
         """Helms and boots by the game's own names, the rule on or off (the item box shows a helm's
