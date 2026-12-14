@@ -1222,15 +1222,18 @@ cloak) to the worn list. Worn items found in `+0x0c` are left alone (the
 game's own party starts with its armour in `+0x08`, where the screen puts it:
 Gerakis's arm armour in a new game).
 
-**People not of the party** keep everything on the body, weapons too, in the `+0x08` list: every
-guard's, templar's, gladiator's and warren dweller's armour, shield and weapon in seven saves
-(2026-12-14), and the arena show's Defiler fights with the Bone Dagger there. The AC routine counts that
-list for them as for the party, so `npcitems.add_to` puts what it gives such a creature to wear or hold
-there (`pickpocket.npc_list_for`, `list_at`); before 2026-12-14 it went in the creature's last list, and
-Kalzith's Ashen Robe, Cloak and Bracers of Defense and Celgor's robe gave no AC (Kalzith's Look box read AC
-10, 9 once mended). `mend_npc_lists` moves an older save's (Kalzith's or Celgor's, `kalzith.named`) body
-items from `+0x0a` and `+0x0c` to `+0x08`. The game has no AC cap: Celgor read AC -11 in his Look box with
-the robe and bracers on base -2, so the pens' base AC is 0 (Daaki's cap, -10, on the attack rolls).
+**People not of the party** keep theirs as the party does: everything worn (armour, a shield, a ring, a
+cloak) in the `+0x08` list and weapons in the `+0x0a` one (every guard, templar, gladiator and warren dweller
+in six saves, 2026-12-14; the Loader's own Shadowseeker, Gutterknot, Inixhide and Pehtucl's Ring and Cloak of
+Protection too, the game readying them from their objects). So `npcitems.add_to` gives such a creature
+something to wear or hold in the list `list_for` names (`pickpocket.npc_list_for`, `list_at`); before
+2026-12-14 it went in the creature's last list: Kalzith's Ashen Robe, Cloak and Bracers of Defense and
+Celgor's robe gave no AC (Kalzith's Look box read AC 10, 9 once mended) and Kalzith's Quarterstaff sat in the
+worn list, not fought with. `mend_npc_lists` moves an older save's (Kalzith's or Celgor's, `kalzith.named`)
+body items to their own lists. A band's leftover gear in its backpack's list (Scar's in `pens-after-scar`,
+from a build before the champions' gear) stays there: its slots are taken. The game has no AC cap: Celgor
+read AC -11 in his Look box with the robe and bracers on base -2, so the pens' base AC is 0 (Daaki's cap,
+-10, on the attack rolls).
 
 **A list emptied is given back.** A list is a thing of kind 1 whose word is its first item; the game
 never leaves one empty in a creature's head: a list it empties is given back (the head 9999, the thing

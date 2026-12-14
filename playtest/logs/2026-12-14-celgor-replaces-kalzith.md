@@ -73,6 +73,16 @@ and his Look box read AC 9 (was 10). Bracers of Defense AC 8 given to the pens' 
 the first list; with base AC -2 his Look box read -11 (the game caps nothing), with base 0 -9, the show's. A new
 game's show (untouched, s7.txt): the Rampager's attacks on Celgor read target AC -10 (was -9: the robe counts now).
 
+**Daaki's fourth question (14:14 UTC): NPCs given custom items.** Every item of every creature in six saves
+(`selling-junk-user`, `fountain-user`, `pens-after-scar`, `sewers-worshipper`, `skull-temple-attack`, `temple-saved`)
+checked against the list the inventory screen would keep it in (`pickpocket.list_for`). This corrected the first
+survey, which looked at armour only: the game's own people keep weapons in the held list (+0Ah), as the party does,
+and worn things in the first. The mod's own gear is all in place: Kurzak's Shadowseeker (held) and helm, Legcrusher's
+Inixhide, Pehtucl's Bloodwrath, Ring and Cloak of Protection, Churrr's Gutterknot. Out of place: only Kalzith's
+Quarterstaff (in the worn list: not fought with), and in `pens-after-scar` Scar's band's old gear in their backpacks,
+their slots taken by the champions' gear (left alone). After the fix the dice log said "Kalzith's Quarterstaff is
+now held, ready to fight with", then the robe and cloak "now counted as worn"; Look box AC 9.
+
 **Water:** none new (the arena and the pens' known places).
 
 **Ravager:** no show fight in its opening; nothing to compare.

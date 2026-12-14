@@ -181,16 +181,20 @@ class NpcItemTests(unittest.TestCase):
         self.assertEqual(self.gd.ring_plus(0), 1)
 
     def test_worn_in_first_list(self):
-        """Something worn or held by someone not of the party goes in the first list (+08h), where
-        the game's own people keep theirs and its AC routine counts it; a backpack item in the
-        list they have (Pehtucl's +0Ch)."""
+        """Something worn by someone not of the party goes in the first list (+08h), where the game's
+        own people keep theirs and its AC routine counts it, a weapon in the held one (+0Ah); a
+        backpack item in the list they have (Pehtucl's +0Ch)."""
         lists = lambda c: struct.unpack_from("<hhh", self.gd.creature(c), 8)
         chest = game.EQUIP_SLOTS.index("chest")
         self.assertTrue(npcitems.add_to(self.gd, PEHTUCL, npcitems.CHEST_ARMOR, chest))
         first, held, pack = lists(PEHTUCL)
-        self.assertEqual((held, pack), (game.NO_ITEM, 403))
+        self.assertEqual((held, pack), (game.NO_ITEM, 403))  # (no weapon yet)
         it = ring.Items(self.gd)
         self.assertEqual([d[game.ITEM_SLOT] for _, d in it.chain(first)], [chest])
+        right = game.EQUIP_SLOTS.index("right hand")
+        self.assertTrue(npcitems.add_to(self.gd, PEHTUCL, npcitems.SWORD, right))  # (a weapon: held)
+        held = lists(PEHTUCL)[1]
+        self.assertEqual([d[game.ITEM_SLOT] for _, d in ring.Items(self.gd).chain(held)], [right])
         self.assertTrue(npcitems.add_to(self.gd, PEHTUCL, npcitems.RING_ITEM))  # (a backpack cell)
         self.assertEqual(sorted(d[game.ITEM_SLOT] for _, d in ring.Items(self.gd).chain(403)), [0x0E, 0x0F])
 

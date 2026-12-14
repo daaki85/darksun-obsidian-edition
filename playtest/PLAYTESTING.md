@@ -1303,10 +1303,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   Draxans (object 204) give one torch; the warrens' six thugs (`warren-gate`, object 64) two. A bearer gets its
   profile byte only while on the draw list, so walk up to it before reading (logs/2026-12-09-night-visibility.md).
 
-- **What a creature not of the party counts as worn**: only its first item list (+08h), weapons
-  included (the game's own people keep all there). `/tmp`-style survey: for each creature, its three
-  lists' items with their slot and type; a Loader gift elsewhere gives no AC (Kalzith's robe, 2026-12-14).
-  The game caps no AC: the Look box read -11.
+- **Where a creature not of the party keeps its things**: as the party, worn things in its first item
+  list (+08h, the one the AC routine counts), weapons in the second (+0Ah, the ones it fights with). A
+  survey (each creature's three lists, each item's slot and type, against `pickpocket.list_for`) shows
+  any out of place: Kalzith's robe, cloak and quarterstaff were, 2026-12-14. The game caps no AC (a Look
+  box read -11).
 
 ### An archer's shots
 

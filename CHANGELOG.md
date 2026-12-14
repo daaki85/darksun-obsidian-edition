@@ -69,9 +69,10 @@ word for them. In the slave pens he then takes Kalzith's place, as strong as in 
 saves the better of a 7th-level fighter's and a 10th-level wizard's, worth 2,000 XP), with his name and story, a
 question on how he beat the rampager, and Dinos and the Trustee naming him; if he died there is no pen defiler and no scroll shop. A game from
 before keeps Kalzith. Also fixed: what the Loader gives anyone not in the party to wear (Kalzith's Ashen Robe, Cloak and
-Bracers of Defense, Celgor's robe) went in an item list the game's AC routine never reads, so it gave no AC; it goes
-in the first list now, as the game's own people keep theirs (seven saves looked at: all of theirs there), and a
-save's Kalzith is mended (his Look box AC 10, now 9). The sequel has no such show and no such gifts. Log: `playtest/logs/2026-12-14-celgor-replaces-kalzith.md`.
+Bracers of Defense, Celgor's robe) went in an item list the game's AC routine never reads, so it gave no AC, and
+Kalzith's Quarterstaff in one he doesn't fight from; worn things go in the worn list now and weapons in the held one,
+as the game's own people keep theirs (six saves looked at, the mod's own gear on Kurzak, Legcrusher, Pehtucl and
+Churrr included: all in place), and a save's Kalzith is mended (his Look box AC 10, now 9). The sequel has no such show and no such gifts. Log: `playtest/logs/2026-12-14-celgor-replaces-kalzith.md`.
 
 **Fixed: the Loader, two of Codex's findings** (branch `claude/ravager-arg-and-layout`, Codex's #832, #835 and
 test draft #833). **`--ravager ""`**: `launch` and `play` given an empty Ravager folder (a script's empty
