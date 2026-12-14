@@ -11,12 +11,20 @@ holds the records, so a box ticked in play takes effect from the game's next sta
 
 The sequel's tests run its dice log as the Loader starts it (test_rav_switches' Sequel) over a made-up copy in
 the Loader's dos folder, and tick the box as the window does (viewer._options_changed: the dice log's
-set_rules); each looks at the word DSCLOG2 reads its rules from."""
+set_rules); each looks at the word DSCLOG2 reads its rules from.
+
+Shattered Lands has nothing to wait for: its copy of RESOURCE.GFF holds the new spells' icons and texts whatever
+the box says (launch.prepare_patched_game gives its writers no word of it: test_audit_prepare's
+test_the_new_spells_box_changes_no_copy), and the records are DSCLOG's own, made in the game's memory when the
+rule comes on (test_dsclog's test_rule_set_in_play). ShatteredLandsStartTests shows the first on the player's
+real files (DSUN_SL), and that its dice log is told the rule as the box says, over any copy."""
 
 import os
 import sys
+import tempfile
 import types
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -26,10 +34,12 @@ except ImportError:  # no tkinter in this Python
     viewer = None
 else:
     from dsloader import viewer
-from dsloader import dicelog, game, gff, launch, ravager, ravhigh, ravlog, ravspells  # noqa: E402
+from dsloader import (dicelog, game, gff, icons, launch, prepcache, ravager, ravhigh, ravlog, ravspells,  # noqa: E402
+                      sfxvolume)
 from test_core import build_gff  # noqa: E402
 from test_rav_switches import Sequel, SwitchTests  # noqa: E402
 
+SL = os.environ.get("DSUN_SL")
 NEW_RECORDS = range(ravspells.FIRST, ravhigh.SPELLS_END)  # (the records the copy gains: DATA 320-336)
 
 
@@ -178,6 +188,60 @@ class SequelTests(SwitchTests):
         self.assertFalse(self.in_force(play))
         self.tick_box(play, True)
         self.assertTrue(self.in_force(play))
+
+
+class ShatteredLandsRuleTests(unittest.TestCase):
+    """Shattered Lands' dice log tells DSCLOG the new spells' rule as the box says, whatever a copy of
+    RESOURCE.GFF holds: the hold is the sequel's dice log's alone (RavDiceLog.set_rules)."""
+
+    def test_the_rule_is_set_as_asked(self):
+        for owner, name in ((game, "RULES_IN_FORCE"), (game, "BELT_IN_FORCE")):
+            self.addCleanup(setattr, owner, name, getattr(owner, name))
+        log = dicelog.DiceLog(None)  # (not attached: no header to write, the rules kept for the attach)
+        with mock.patch.object(ravlog, "new_spells_in_copy", return_value=False) as asked:
+            for on in (True, False, True):
+                rules = game.rules_from_settings({"new_spells": on})
+                log.set_rules(rules)
+                self.assertEqual((log.rules, game.RULES_IN_FORCE), (rules, rules))
+                self.assertEqual(bool(log.rules & game.RULE_NEW_SPELLS), on)
+        asked.assert_not_called()
+
+
+@unittest.skipUnless(SL, "needs DSUN_SL (Shattered Lands' folder)")
+class ShatteredLandsStartTests(unittest.TestCase):
+    """Shattered Lands' start on the player's real game files, with the New spells box unticked and ticked."""
+
+    def copies(self, **settings):
+        """The copies a start with SETTINGS makes of the game's files, in a dos folder of its own: {name: its
+        bytes}, the record of when each was made left out (prepcache's file). The game's own folder is left as
+        it is (the roster's sound effect volume, which a start sets there, is not this test's)."""
+        with tempfile.TemporaryDirectory() as dos:
+            with mock.patch.object(launch, "DOS_DIR", dos), mock.patch.object(sfxvolume, "set_roster"):
+                self.assertIsNone(launch.prepare_patched_game(SL, dict(launch.SWITCH_DEFAULTS, **settings)))
+                self.assertIsNone(launch.left_out_line())
+            made = {}
+            for name in sorted(os.listdir(dos)):
+                if name != prepcache.CACHE_FILE:
+                    with open(os.path.join(dos, name), "rb") as f:
+                        made[name] = f.read()
+            return made
+
+    def test_the_copy_holds_the_new_spells_whatever_the_box_says(self):
+        """The copies made with the box unticked are byte for byte those made with it ticked, and the
+        resources' holds all sixteen new spells' icons (ICON 21000 + the spell) and descriptions (SPIN the
+        spell + 1): a box ticked in play finds them there."""
+        unticked, ticked = self.copies(new_spells=False), self.copies(new_spells=True)
+        self.assertEqual(sorted(unticked), sorted(ticked))
+        self.assertEqual([name for name in ticked if unticked[name] != ticked[name]], [])
+        resources = unticked[icons.RESOURCE_FILE]
+        new = range(game.GRACE_SPELL, game.NEW_SPELLS_END)
+        self.assertEqual(len(new), 16)
+        pictures, texts = gff.index_places(resources, "ICON"), gff.index_places(resources, "SPIN")
+        self.assertEqual([spell for spell in new if 21000 + spell not in pictures], [])
+        self.assertEqual([spell for spell in new if spell + 1 not in texts], [])
+        with open(os.path.join(SL, icons.RESOURCE_FILE), "rb") as f:
+            own = gff.index_places(f.read(), "ICON")
+        self.assertEqual([spell for spell in new if 21000 + spell in own], [])  # (the game's own file has none)
 
 
 if __name__ == "__main__":

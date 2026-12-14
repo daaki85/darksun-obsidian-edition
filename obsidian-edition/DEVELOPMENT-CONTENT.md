@@ -634,7 +634,16 @@ like, Strength (23), Enlarge (5) and Charm Person (2), with its own effect
 number and, for Fogbolt, its own duration (2d4 rounds) and save, and each
 one's sounds and Fogbolt's bolt (below); writes their rows in the spell rows
 (level, mask, name, `3FB9:19Ch`, 7 bytes each); and gives the effects' table
-(6 bytes each, from 3F8Dh) their names and icons.
+(6 bytes each, from 3F8Dh) their names and icons. It runs before each of
+DSCLOG's answers about a new spell (`NS_CMP`, `NS_KNOWN`, `NS_ENTRY`, a pick's
+`PICK_INT_ANY`) and empties the rows and records again when the rule goes off,
+so the Options tab's box works at once here, ticked or unticked in play: the
+records are made in the game's memory, and the copy of RESOURCE.GFF holds the
+icons and descriptions whatever the box says (played 2026-12-14;
+`tests/test_dsclog.py`'s `test_rule_set_in_play`, `tests/test_audit_prepare.py`'s
+`test_the_new_spells_box_changes_no_copy`). The sequel's records are its
+files', and its rule waits for a copy that has them (In Wake of the Ravager,
+below).
 
 **Known.** The game keeps a party member's known spells in a table of its own
 (8Ah bytes each), with no room for more. A new spell's is a bit in the sheet's

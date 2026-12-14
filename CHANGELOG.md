@@ -70,8 +70,12 @@ was cast and nothing crashed in the playtest's DOSBox, though the numbers read d
 The sequel's dice log now asks the file the game runs on before it switches the rule on (the new spells' records in
 the index of its RESOURC2.GFF) and holds it back while they are missing, so a box ticked in play takes effect from
 the next start, as the Options tab's note and the Loader page already say; unticked in play, the new spells still go
-at once. The Spells tab leaves them out while the rule waits. No game file is refused and no helper changed. With
-tests that failed before.
+at once. The Spells tab leaves them out while the rule waits. No game file is refused and no helper changed.
+**Shattered Lands** has no such hole and is unchanged: its records are DSCLOG's own, made in the game's memory when
+the rule comes on, and its copy holds the icons and descriptions whatever the box says (played: ticked in play, a
+wizard's five new 1st-level spells and a druid's five new 6th-level ones listed at once with icons, names and
+descriptions, and Friends cast). With tests that failed before for the sequel, and three that pin why Shattered Lands
+needs none.
 
 **Fixed: Codex's review finding on the Options tab's Wake of the Ravager folder** (branch
 `claude/ravager-folder-check`, issue #808): **Choose its folder...** checks the folder chosen (and the folders in it)
