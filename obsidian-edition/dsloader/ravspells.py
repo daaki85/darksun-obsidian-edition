@@ -196,6 +196,20 @@ def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str
     return out
 
 
+def in_copy(data: bytes) -> bool:
+    """Whether a RESOURCE.GFF (DATA its bytes: the Loader's copy, or the game's own) holds the new spells: a
+    record for each number chunks gives it (DATA 320-336: the six wizard spells', Whirlwind's, Restore Youth's
+    and ravhigh's nine; their icons and texts come and go with them). The game's own file has none, nor has a
+    copy made with the New spells box unticked (ravager.skipped) or from a file chunks could not read
+    (ravager.resources_fixed leaves them out). DSCLOG2 lists a new spell whenever its rule is on, and the game
+    reads a record its file does not hold through a null pointer (a name and numbers from the interrupt table:
+    playtest/logs/2026-12-14-new-spells-mid-game.md), so the dice log sets the rule only over a copy that has
+    them (ravlog.rules_over_copy). The file's index alone is read (a broken one raises gff.GffError)."""
+    from . import ravhigh
+    held = gff.index_places(data, "DATA")
+    return all(spell in held for spell in range(FIRST, ravhigh.SPELLS_END))
+
+
 # Sunstroke as Shattered Lands' (the 6th-level priest spells' switch): the sequel's own (213, its effect Sunstroke,
 # 101, then Paralyzed, 69, and 1d4 of fire on the creature at each of its turns while Sunstroke holds: its
 # per-creature routine at 81CE1h, the dice log's HEAT_RETURN) held it for good (+7 -9999, the victim burnt to death);

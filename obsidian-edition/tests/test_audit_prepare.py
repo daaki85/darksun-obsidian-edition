@@ -6,6 +6,7 @@ without him), a failed write's earlier copy dropped, LEFT_OUT (left_out_line) sa
 left out, and the game's own folder left as it was by a start that fails (the roster's sound effect
 volume, sfxvolume, which a start sets there)."""
 
+import contextlib
 import os
 import sys
 import tempfile
@@ -403,6 +404,57 @@ class PrepareTests(unittest.TestCase):
         self.fail.clear()
         self.prepare()
         self.assertEqual(launch.LEFT_OUT, [])
+
+    def test_the_new_spells_box_changes_no_copy(self):
+        """Shattered Lands' copies do not wait for the New spells box, as the sequel's do (ravspells.SKIP, one
+        of ravager.skipped's with the box unticked): it is none of launch.CONTENT, so a start with it unticked
+        keeps the objects' and resources' copies a start with it ticked made (their keys the same: neither
+        writer runs again), tells the other writers and the program's patches exactly the same, and leaves the
+        same files. The new spells' icons and texts are in the resources' copy either way (icons.write_resources)
+        and their records are DSCLOG's own, made in the game's memory while the rule is on (NS_SETUP:
+        test_dsclog's test_rule_set_in_play). So the box ticked in play works at once there, with nothing for a
+        guard like the sequel's (ravlog.rules_over_copy) to hold back (played 2026-12-14)."""
+        from dsloader import ravager, ravspells
+        box = ravspells.SKIP  # (the Options tab's key, the same in both games: "new_spells")
+        # (assertTrue throughout: this class's `fail` is its set of writers to fail, not TestCase's)
+        self.assertTrue(box in ravager.skipped({box: False}), "the sequel's copy no longer follows the box")
+        self.assertTrue(box not in launch.CONTENT and launch.content({box: False}) == launch.content({box: True}),
+                        "the New spells box is one of the switches Shattered Lands' copies are made with")
+        told = []
+
+        def recording(target, name):
+            inner = getattr(target, name)
+
+            def writer(source, dest, *args, **kwargs):
+                told.append((target.__name__, name, os.path.basename(dest), args, kwargs))
+                return inner(source, dest, *args, **kwargs)
+            return mock.patch.object(target, name, writer)
+
+        def start(**settings):
+            del told[:]
+            problem = self.prepare(**settings)
+            self.assertTrue(problem is None and not launch.LEFT_OUT, f"{settings}: {problem}, {launch.LEFT_OUT}")
+            return list(told), self.snapshot(self.dos)
+
+        def made(calls):  # (which of the two kept copies' writers ran)
+            return {call[:2] for call in calls} & {(icons.__name__, "write_objects"), (icons.__name__, "write_resources")}
+
+        with contextlib.ExitStack() as stack:
+            for target, name in ((icons, "write_objects"), (icons, "write_resources"), (gamepatch, "write_patched"),
+                                 (worldgear, "write_region"), (kalzith, "write_scripts"), (kalzith, "write_region")):
+                stack.enter_context(recording(target, name))
+            first, _ = start(**{box: True})
+            self.assertTrue(len(made(first)) == 2, f"the first start made {made(first)}")
+            again = start(**{box: True})  # (a start with nothing changed: both kept)
+            self.assertTrue(not made(again[0]), f"a start with nothing changed made {made(again[0])} again")
+            for settings in ({box: False}, {}):  # (unticked; never set, which is ticked)
+                told_now, files = start(**settings)
+                other = [call for call in told_now + again[0] if call not in told_now or call not in again[0]]
+                self.assertTrue(told_now == again[0], f"{settings}: the writers were told otherwise: {other}")
+                self.assertTrue(files == again[1], f"{settings}: other files in the dos folder")
+            # (a box that is one of CONTENT does have the objects' copy made again: the test can tell one)
+            other, _ = start(new_items=False)
+            self.assertTrue((icons.__name__, "write_objects") in made(other), "New items unticked: the objects' copy kept")
 
 
 if __name__ == "__main__":

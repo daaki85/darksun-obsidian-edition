@@ -76,6 +76,7 @@ class Sequel:
         self.mem = self.guest.mem
         self.now = 100.0
         self.log = None
+        self.resources = None  # (the RESOURCE.GFF the Loader finds for the game: none, unless a test made one)
         self.drawn = []  # (the combat log's pictures as drawn: the header, the picture)
         self._game()
         self._helper()
@@ -184,7 +185,8 @@ class Sequel:
         return self
 
     def _attach(self):
-        with mock.patch.object(ravlog, "resources_file", lambda: None):  # (no game's files on this machine)
+        # (no game's files on this machine: none found, or the copy a test made, self.resources)
+        with mock.patch.object(ravlog, "resources_file", lambda: self.resources):
             self.test.assertEqual(self.log.attach(), "Dice log attached.")
         log = self.log
         log._labels_font_tried, log._labels.font = True, CodeFont()  # (the game's font, which no test has)
