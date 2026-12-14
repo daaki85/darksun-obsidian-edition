@@ -11,12 +11,14 @@ the templars throw him to the Rampager:
   first's), so his spells are cast at the 10th level and he fights with a fighter's THAC0, 14 (the
   creature's own, which the game set from his record as the show began); STR 18 and 3 attacks every
   2 rounds, a 7th-level fighter's; 45 hit points (a fighter's seven d10s and two d4s);
-- the Ashen Robe (robes.py), worn: AC 1 better (-10 on the attack rolls, -9 in his Look box), and
-  Cloak of Bravery for the fight, so the Rampager's Fear seldom takes his turns;
+- a human's base AC, 10 (BASE_AC; his record's is -3), and the Ashen Robe (robes.py), worn: AC 1
+  better (AC 3 with DEX 25);
+- Spirit Armor, Stoneskin, Mirror Image and Blur cast before the fight (SHOW_SPELLS: AC -3, 1d4 + 5
+  blows stopped, 1d4 + 3 images, -2 to hit him);
 - no dagger, and Erdlu Claw on him for the fight: talons, +1 to hit, 1d6+1, a +1 weapon (full
   damage to the Rampager).
 
-Played: the game's Celgor won 1 of 13 untouched shows, a memory prototype of this one 10 of 20.
+Played: the game's Celgor won 1 of 13 untouched shows, this one 16 of 20 (9 of 20 without Blur).
 
 All of it only in the show: the arena (area 2Ah) with the party's leader on no side (the show's
 spectators: in the arena's bouts the party fights on its side, rings.SIDE_NEUTRAL), to a living creature
@@ -30,6 +32,7 @@ The fight's outcome goes in the game's number RESULT (138; the scripts use 0-136
 arena's script (script_chunks) to tell after the fight.
 """
 
+import random
 import struct
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -52,15 +55,24 @@ DEX = 25  # (the show's Defiler's record: AC -6)
 # ladder for its people runs 120 (3rd-5th level), 650 (7th-level fighters), 1,400 (the 8th-level
 # templar); a fighter-defiler casting at the 10th level is the next step up it.
 XP_VALUE = 2000
-# The pens' Celgor's base AC: with DEX 25 and what he wears there (kalzith.gear: the Ashen Robe's +1,
-# Bracers of Defense AC 8's +2), the show's AC (base -2, DEX 25, the robe): -9 in his Look box, -10 on
-# the attack rolls, AD&D's best (Daaki's "same ac" and "the ac cap is -10"; the game has no cap of its
-# own: with base -2 and the bracers his Look box read -11). Both count since npcitems.add_to puts
-# what a creature not of the party wears in its first item list, the one the game's AC routine reads.
-PENS_BASE_AC = 0
+# His base AC: a human's natural 10 (Daaki's, 2026-12-14), in the show and in the pens alike: with
+# DEX 25 (-6) and the Ashen Robe (+1) AC 3, in the pens with Bracers of Defense AC 8 (+2) as well AC 1.
+# In the show his spells make up for it (SHOW_SPELLS).
+BASE_AC = 10
+# What he cast before the show (Daaki's ask, 2026-12-14), on him for the show's fight only, as
+# (effect, spell, charges: 1d4 + this, or 0 for none):
+# - Spirit Armor (spell 38, effect 56): armour AC 4 from every side, so AC -3 with DEX and the robe,
+#   and +3 on saves but paralysis, poison and death;
+# - Stoneskin (spell 52, effect 48): 1d4 + 5 blows (one for every two levels at the 10th) stopped whole;
+# - Mirror Image (spell 19, Mirror Images, effect 25): 1d4 + 3 images (one for every three levels);
+#   each blow that lands strikes an image on a d100 of 75 or less, a miss that takes it (DSCLOG's NS_BLOW);
+# - Blur (spell 12, effect 55; Daaki's, 2026-12-14): -2 to hit him, and with the spells as the manual has
+#   them +1 on his saves against spells, the rampager's Fear among them (DSCLOG's BLUR_SITE).
+SPIRIT_ARMOR, STONESKIN, MIRROR_IMAGE, BLUR = 38, 52, 19, 12
+SHOW_SPELLS = ((game.EFFECT_SPIRIT_ARMOR, SPIRIT_ARMOR, None), (game.EFFECT_STONESKIN, STONESKIN, 5),
+               (game.MIRROR_EFFECT, MIRROR_IMAGE, 3), (game.BLUR_EFFECT, BLUR, None))
 
 SHEET_STR = 0x1B  # (the sheet's first score)
-BRAVERY_SPELL = 109  # (Cloak of Bravery: worldgear.CLOAK_OF_BRAVERY)
 EFFECT_LIMIT = 400  # (a count past it: the table read mid-change)
 FIRST_HANDLE = 200  # (an effect's handle of ours: no timer, it lasts the fight)
 SEEN = 64  # creature records looked at
@@ -100,7 +112,7 @@ def in_show(gd) -> bool:
 
 def stronger_sheet(sheet: bytes) -> bytes:
     """His character sheet as the stronger Celgor's (the module's doc): classes, levels, STR, attacks,
-    most hit points, his saves and his XP value. The saves as the Player's Handbook has them for a
+    most hit points, his saves, his XP value and his base AC (BASE_AC). The saves as the Player's Handbook has them for a
     human dual-classed past his old class's level, and as the game works out a party member's
     (tables.class_saves): each the better of a 7th-level fighter's and a 10th-level wizard's (the
     defiler a wizard: the game's class groups have no defiler, a class only its people have)."""
@@ -112,18 +124,12 @@ def stronger_sheet(sheet: bytes) -> bytes:
     struct.pack_into("<h", out, game.SHEET_MAX_HP, HP)
     struct.pack_into("<I", out, game.SHEET_XP_VALUE, XP_VALUE)
     out[game.SHEET_SAVES:game.SHEET_SAVES + 5] = bytes(_saves())
-    return bytes(out)
-
-
-def pens_sheet(sheet: bytes) -> bytes:
-    """The pens' Celgor's sheet: the stronger one, with PENS_BASE_AC."""
-    out = bytearray(stronger_sheet(sheet))
-    struct.pack_into("b", out, game.SHEET_BASE_AC, PENS_BASE_AC)
+    struct.pack_into("b", out, game.SHEET_BASE_AC, BASE_AC)
     return bytes(out)
 
 
 def robe() -> bytes:
-    """His robe: the Ashen Robe (robes.py, Cloak of Bravery on its wearer while worn)."""
+    """His robe: the Ashen Robe (robes.py)."""
     from . import robes
     return robes.item(robes.ASHEN)
 
@@ -135,6 +141,8 @@ class Show:
     def __init__(self):
         self.done: Set[Tuple[int, int]] = set()  # (creature, sheet) made stronger, this fight
         self.dressed: Set[int] = set()  # (creature) dagger taken, robe on
+        self.cast: Set[int] = set()  # (creature) Shield and Mirror Image put on, this fight
+        self.charges: Optional[List[int]] = None  # (SHOW_SPELLS' charges, rolled once a fight)
         self.sheets: Dict[int, bytes] = {}  # sheet number -> the game's sheet, to give back
         self.lines: List[str] = []  # (what was done, for tests)
         self.fighters: Optional[Tuple[int, int]] = None  # (Celgor's creature, the Rampager's), this show
@@ -143,6 +151,8 @@ class Show:
         """A game loaded: forget the fight (its sheet back first, if one is changed)."""
         self.done.clear()
         self.dressed.clear()
+        self.cast.clear()
+        self.charges = None
         self.sheets.clear()
         self.fighters = None
 
@@ -229,13 +239,19 @@ class Show:
             self._dress(gd, celgor)
 
     def _effects(self, gd, celgor: int) -> None:
-        """Erdlu Claw and Cloak of Bravery on him (the combatant: in the show the creature's own
-        number), as foeset.py adds them: no timer, in owner order."""
+        """Erdlu Claw on him (the combatant: in the show the creature's own number), as foeset.py
+        adds it: no timer, in owner order; and once a fight, SHOW_SPELLS (one used up, Stoneskin with
+        its last blow or Mirror Images with the last image, stays ended), each one's charges rolled."""
         combatant = next((c for c, i in gd.combatants().items() if i == celgor), None)
         if combatant is None:
             return
+        wanted = [(game.CLAW_EFFECT, game.CLAW_SPELL, 0)]
+        if celgor not in self.cast:
+            if self.charges is None:
+                self.charges = [0 if more is None else random.randint(1, 4) + more for _, _, more in SHOW_SPELLS]
+            wanted += [(effect, spell, n) for (effect, spell, _), n in zip(SHOW_SPELLS, self.charges)]
         base = (gd.load_seg + game.EFFECTS_SEG) * 16 + game.EFFECTS_OFF
-        for effect, spell in ((game.CLAW_EFFECT, game.CLAW_SPELL), (game.EFFECT_BRAVE, BRAVERY_SPELL)):
+        for effect, spell, charges in wanted:
             count = gd._word(game.EFFECT_COUNT)
             if not 0 <= count < EFFECT_LIMIT:
                 return
@@ -245,10 +261,11 @@ class Show:
             handles = {e[7] for e in entries if struct.unpack_from("<h", e)[0] == combatant}
             handle = next(h for h in range(FIRST_HANDLE, 256) if h not in handles)
             at = next((i for i, e in enumerate(entries) if struct.unpack_from("<h", e)[0] > combatant), len(entries))
-            entries.insert(at, struct.pack("<hhhBBBb", combatant, combatant, spell, effect, handle, 0, 0))
+            entries.insert(at, struct.pack("<hhhBBBb", combatant, combatant, spell, effect, handle, charges, 0))
             gd.guest.write(base, b"".join(entries))
             gd.guest.write(gd.ds * 16 + game.EFFECT_COUNT, struct.pack("<H", len(entries)))
-            self.lines.append(f"effect {effect}")
+            self.lines.append(f"effect {effect}" + (f" ({charges})" if charges else ""))
+        self.cast.add(celgor)
 
     def _dress(self, gd, celgor: int) -> None:
         """His dagger taken (out of every list he has, back to the game's free items) and the robe
@@ -435,8 +452,8 @@ def rename(gd) -> bool:
         at = sheets + number * game.SHEET_SIZE
         sheet = gd.guest.read(at, game.SHEET_SIZE)
         wrote = False
-        if pens_sheet(sheet) != sheet:
-            gd.guest.write(at, pens_sheet(sheet))
+        if stronger_sheet(sheet) != sheet:
+            gd.guest.write(at, stronger_sheet(sheet))
             wrote = True
         if rec[game.CREATURE_THAC0] != THAC0:
             gd.guest.write(creature + game.CREATURE_THAC0, bytes((THAC0,)))

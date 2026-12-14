@@ -2751,6 +2751,18 @@ class DiceLog:
         entry.setdefault("times", []).append(now)  # (each hit's: the hits are taken from the front)
         entry["at"] = now
 
+    def _stoneskin_stopped(self, combatant: Optional[int], now: float) -> bool:
+        """A Stoneskin charge used on COMBATANT just after a weapon hit's damage roll on it: the game's
+        Stoneskin stopped that blow (74DC0h: crushing, edged or pointed damage), so its roll is taken off
+        the hits still to be seen in the creature's HP (else a power riding the blow, the Rampager's acid,
+        read as so much acid and so much from the hit)."""
+        index = self.game.combatant_creature(combatant) if combatant is not None else None
+        entry = self._hits.get(index) if index is not None else None
+        if not entry or not entry["hits"] or now - entry["at"] >= HIT_WAIT:
+            return False
+        self._retire_last_hit(index)
+        return True
+
     def _retire_last_hit(self, target: int) -> None:
         """Drop the newest hit on TARGET (a dodged missile's damage roll), keeping the earlier hits still to
         be seen in its HP and their times (Codex #700), and the wait for its HP from the newest of them (#706)."""
@@ -4180,6 +4192,8 @@ class DiceLog:
                 if eid == game.MIRROR_EFFECT:
                     return [f"    {EFFECT_NAMES[eid]} on {who}: an image vanishes, {tail}"]
                 name = EFFECT_NAMES.get(eid, f"effect {eid}")
+                if eid == game.EFFECT_STONESKIN and self._stoneskin_stopped(owner, now):
+                    return [f"    {name} on {who}: the blow stopped, one charge used, {tail}"]
                 return [f"    {name} on {who}: one charge used, {tail}"]
             handler = next((bonus for code, bonus in SPELL_HANDLER_RETURNS if e.parent_code.startswith(code)), None)
             if handler is not None and e.parent_arg(0x0E) is not None:

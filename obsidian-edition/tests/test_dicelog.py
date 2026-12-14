@@ -1742,6 +1742,20 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.hp_changes(1.3), ["  Mountain Stalker now -16 HP (-19)"])
         self.assertEqual(log.unhurt(1.3 + dicelog.HIT_WAIT, force=True), [])
 
+    def test_stoneskin_stopped_blow(self):
+        """A Stoneskin charge used just after a hit: the blow stopped, its roll taken off the hits, so
+        a riding power's damage (the Rampager's 20 acid) is not read as so much from the hit; no
+        "takes none" later for it. A charge with no hit just before is the plain line."""
+        log = make_game()
+        log.game.combatant_creature = lambda c: STALKER
+        log._hit(STALKER, 8, 1.0)
+        self.assertTrue(log._stoneskin_stopped(5, 1.1))
+        self.assertNotIn(STALKER, log._hits)
+        self.assertEqual(log.unhurt(1.1 + dicelog.HIT_WAIT, force=True), [])
+        self.assertFalse(log._stoneskin_stopped(5, 1.2))
+        log._hit(STALKER, 8, 2.0)
+        self.assertFalse(log._stoneskin_stopped(5, 2.0 + dicelog.HIT_WAIT))
+
     def test_reduced_hits_seen_together(self):
         """Two hits on a creature that halves weapons, seen as one fall of HP: both of them, and
         no "takes none" later for the second."""
