@@ -846,7 +846,7 @@ def stock(gd, new_spells: bool) -> List[str]:
     """In the pens, once a game, Kalzith gets his scrolls (Cat's Grace only with the new spells on) and
     his gear, worn (DRESSED); the game's flag STOCKED marks it done (a save keeps it, a new game
     starts without it). What was given, by name."""
-    from . import npcitems, celgor
+    from . import npcitems, celgor, ring
     if gd.region() != REGION or not gd.flags_ready() or gd.flag(STOCKED):
         return []  # (STOCKED reads clear while the flags have no place: not given again then)
     if celgor.result(gd) in celgor.DIED_IN_SHOW:
@@ -858,10 +858,18 @@ def stock(gd, new_spells: bool) -> List[str]:
         at = index * game.CREATURE_SIZE
         if not named(table[at:at + game.CREATURE_SIZE]):
             continue
-        out = [name_ for rec, slot, name_ in gear() if npcitems.add_to(gd, index, rec, slot)]
-        out += [name_ for k, (spell, name_, price) in enumerate(SCROLLS)
-                if (new_spells or spell not in game.NEW_SPELLS)
-                and npcitems.add_to(gd, index, scroll(spell, price, k))]
+        worn = gear()
+        scrolls = [(k, spell, name_, price) for k, (spell, name_, price) in enumerate(SCROLLS)
+                   if new_spells or spell not in game.NEW_SPELLS]
+        # (room for all of it first, past the game's reserve: else nothing given and STOCKED left
+        # clear, tried again in a later pass, not a part given and the rest never, #849)
+        it = ring.held(gd)
+        if not it.spare_items(len(worn) + len(scrolls) - 1) \
+                or not it.spare_things(len(game.CREATURE_ITEM_LISTS) - 1):
+            return []
+        out = [name_ for rec, slot, name_ in worn if npcitems.add_to(gd, index, rec, slot)]
+        out += [name_ for k, spell, name_, price in scrolls
+                if npcitems.add_to(gd, index, scroll(spell, price, k))]
         gd.set_flag(DRESSED)
         gd.set_flag(STOCKED)
         return out
