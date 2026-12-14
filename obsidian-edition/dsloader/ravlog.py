@@ -1716,6 +1716,9 @@ class RavDiceLog(dicelog.DiceLog):
         # (and its rings: RINGS_ON, RED and RING_TAB as last written were the old helper's, and kept, RINGS_ON was
         # never set in the new one: no ring for Tab or Alt after a restart. SL's attach makes its Rings anew)
         self._rings_on = self._red_at = self._gold = self._ring_tab = None
+        # (and the dust's LIGHT: made for the old helper's count of palette changes, which the new one's may match,
+        # so its DUST_ON was never set. The combat log's panel forgets its own in the base attach)
+        self._dust_light = None
         # A new game (a restart reattaches this log): the tint, the ghosts and the Dresser are made
         # again from it at their next pass, as SL's attach makes its own, never kept from the last
         # game (the tint's tables at the old helper's address, the Dresser's old GameData).

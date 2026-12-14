@@ -850,6 +850,7 @@ class DiceLog:
         self._poll_fails = 0
         self._dust = dust.Dust()
         self._rings = rings.Rings()
+        self._panel.reattached()  # (the combat log's: what it last wrote was the last DSCLOG's)
         self._squares = squares.Squares()
         self._night = nighttint.NightTint(floor_map=self._region_map)
         self._keys.forget()
