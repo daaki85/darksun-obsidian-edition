@@ -53,6 +53,12 @@ the bar with the speaker, its right arrow at game 218,91; each press a step, 0.3
   slider, then the sound driver's volume); found by three memory dumps (the start, full, and full again: the
   bytes that changed with the bar and stayed). They are initialised data in DSUN.EXE (file 4F6B4h, after
   "865\0"); Shattered Lands has the same at file 4AC8Eh (DS:232Eh, 232Fh).
+  **Corrected on 2026-12-14** ([the music volume and the notch](2026-12-14-music-volume-notch.md)): the first
+  byte is no slider of the effects. It is the game's MUSIC volume, the sound effect volume is the second byte
+  alone, and a third (DS:26B6h; Shattered Lands' 2330h) is the top of the music bar. The first changed in
+  these dumps because the sequel's menu, as it opens with the music on, writes into it the volume its music
+  driver reports: 255. So the 159 that Shattered Lands' notch got below moved its music volume, not its
+  effects. The notch is the effects' 79 alone now, the music 100 as the game has it.
 - The narration in DOSBox-X with the copy's 4F6B4h poked (sbmixer on): volume 63, peak -24.1 (the first 21 s:
   -26.5); 71, -20.2; 79, -18.5 (RMS -34.9, GOG's DOSBox at 63: -34.4); 87, -14.5; 91 and 95, -10.5; 111, -2.5;
   127, **0.0**. GOG's DOSBox at 127: 0.0. So DOSBox-X at 79 plays as loud as GOG's DOSBox at 63.

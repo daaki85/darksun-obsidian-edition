@@ -304,8 +304,8 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(os.listdir(self.dos), [])
 
     def roster(self, level):
-        """The game's roster with the sound effects' LEVEL (sfxvolume: the slider, the volume), as a start
-        finds it; its path."""
+        """The game's roster with the LEVEL (sfxvolume: the music volume, the sound effect volume), as a
+        start finds it; its path."""
         path = os.path.join(self.game, sfxvolume.ROSTER)
         with open(path, "wb") as f:
             f.write(build_gff({("PREF", sfxvolume.PREF_ID): bytes([1, 0, *level, 100, 1, 0, 1, 0, 1, 0])}))
