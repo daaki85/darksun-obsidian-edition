@@ -250,7 +250,8 @@ writes it too. With a test that failed before.
 
 **The opening show's Defiler carries a torch** (branch `claude/opening-defiler-torch`, Daaki's ask). **New: the
 Loader, Shattered Lands**: Celgor, the Defiler the Rampager kills in the arena's opening show, now carries a torch
-(an hour of fuel), found on his body beside his Bone Dagger. Only in that show: the champions' Defiler and Kalzith,
+(an hour of fuel), found on his body beside his Bone Dagger (since #834 he can win the show, and then there is
+no body to loot). Only in that show: the champions' Defiler and Kalzith,
 of the same object, carry none. With Day and night on, as every person's light. Wake of the Ravager's opening has no
 such fight; its Draxans' torches in the Tyr ambush already drop.
 
