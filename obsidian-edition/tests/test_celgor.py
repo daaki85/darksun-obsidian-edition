@@ -108,13 +108,11 @@ class SheetTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<h", out, game.SHEET_MAX_HP)[0], 45)
         self.assertEqual(len(out), len(sheet))
 
-    def test_robe_bravery(self):
-        """The Ashen Robe carries Cloak of Bravery (its wearer's, while worn)."""
+    def test_robe_no_bravery(self):
+        """The Ashen Robe carries no spell (Daaki's, 2026-12-14: no Cloak of Bravery)."""
         item = robes.item(robes.ASHEN)
         self.assertEqual(item, celgor.robe())
-        self.assertEqual(item[worldgear.ITEM_SPELL], worldgear.CLOAK_OF_BRAVERY + 1)  # (one past its number)
-        veiled = robes.item(robes.VEILED)
-        self.assertEqual(veiled[worldgear.ITEM_SPELL], 0)
+        self.assertEqual(item[worldgear.ITEM_SPELL], 0)
 
 
 class _Gd:
@@ -338,10 +336,48 @@ class PensStatsTests(unittest.TestCase):
             got = mem[sheets + 7 * game.SHEET_SIZE:sheets + 8 * game.SHEET_SIZE]
             self.assertEqual(got[game.SHEET_LEVELS:game.SHEET_LEVELS + 3], celgor.LEVELS)
             self.assertEqual(mem[at + game.CREATURE_ABILITIES + 1], celgor.DEX)
-            self.assertEqual(struct.unpack_from("b", got, game.SHEET_BASE_AC)[0], celgor.PENS_BASE_AC)
+            self.assertEqual(struct.unpack_from("b", got, game.SHEET_BASE_AC)[0], celgor.BASE_AC)
             self.assertEqual(struct.unpack_from("<I", got, game.SHEET_XP_VALUE)[0], celgor.XP_VALUE)
             struct.pack_into("<h", mem, at, 30)  # (hurt later: not healed by the next pass)
             self.assertFalse(celgor.rename(gd))
             self.assertEqual(struct.unpack_from("<h", mem, at)[0], 30)
         gd.numbers[celgor.RESULT] = 0  # (a game from before: Kalzith as he was)
         self.assertFalse(celgor.rename(gd))
+
+
+class ShowSpellsTests(unittest.TestCase):
+    """Spirit Armor, Stoneskin (1d4 + 5) and Mirror Image (1d4 + 3) on him once a fight, Erdlu Claw each
+    pass: a spell ended by the Rampager's blows is not cast again."""
+
+    def test_once(self):
+        mem = bytearray(0x10000)
+        base = game.EFFECTS_OFF
+
+        class Guest:
+            def read(self, a, n):
+                return bytes(mem[a:a + n])
+
+            def write(self, a, data):
+                mem[a:a + len(data)] = data
+
+        gd = mock.Mock()
+        gd.guest, gd.ds, gd.load_seg = Guest(), 0, -game.EFFECTS_SEG
+        gd._word = lambda off: struct.unpack_from("<H", mem, off)[0]
+        gd.combatants.return_value = {5: 5}
+        show = celgor.Show()
+        show._effects(gd, 5)
+        count = gd._word(game.EFFECT_COUNT)
+        got = {mem[base + i * 10 + 6]: mem[base + i * 10 + 8] for i in range(count)}
+        self.assertEqual(set(got), {game.CLAW_EFFECT, game.EFFECT_SPIRIT_ARMOR, 48, game.MIRROR_EFFECT})
+        self.assertEqual(got[game.EFFECT_SPIRIT_ARMOR], 0)
+        self.assertIn(got[48], range(6, 10))
+        self.assertIn(got[game.MIRROR_EFFECT], range(4, 8))
+        struct.pack_into("<H", mem, game.EFFECT_COUNT, 0)  # (all ended)
+        show._effects(gd, 5)
+        count = gd._word(game.EFFECT_COUNT)
+        self.assertEqual({mem[base + i * 10 + 6] for i in range(count)}, {game.CLAW_EFFECT})
+
+    def test_base_ac(self):
+        """A human's natural 10."""
+        sheet = celgor.stronger_sheet(bytes(game.SHEET_SIZE))
+        self.assertEqual(struct.unpack_from("b", sheet, game.SHEET_BASE_AC)[0], 10)

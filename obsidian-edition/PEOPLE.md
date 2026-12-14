@@ -74,8 +74,9 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 the game he is hardly a match for it: the first claw that lands kills him. With the Loader he is a
 gladiator who turned to defiling, which is why the templars throw him to the rampager: a 7th-level
 fighter dual-classed to a 10th-level defiler, with STR 18, talons (Erdlu Claw) in place of his bone
-dagger, Kalzith's [Ashen Robe](ITEMS.md#robes) (whose Cloak of Bravery keeps the rampager's fear
-from him) and 45 hit points. He wins about half the time (same switch as Kalzith's).
+dagger, Kalzith's [Ashen Robe](ITEMS.md#robes) and 45 hit points; his skin is a human's, AC 10 before
+DEX and the robe, but he comes in with Spirit Armor, Stoneskin (6 to 9 blows stopped) and Mirror Image
+(4 to 7 images that take the rampager's blows) cast. He wins about WINRATE (same switch as Kalzith's).
 
 If he wins, the Announcer says so ("The rampager falls! The defiler Celgor lives to burn another
 day. Guards, take him back to his pen!"), and Celgor walks up to the party at the gate with a word
@@ -84,7 +85,7 @@ for them on his way back to the pens:
 ![The Announcer's line as the rampager falls (left), and Celgor at the gate with a word for the party (right)](docs/celgor-wins.png)
 
 He is then the defiler in the slave pens, in Kalzith's place: the same pen, face, scrolls and talk,
-but as strong as he was in the arena (45 hit points, a fighter's THAC0, the arena's AC with what he wears there, -9 in his Look box, a dual-classed
+but as strong as he was in the arena (45 hit points, a fighter's THAC0, AC 1 with the robe and Bracers of Defense, no spells cast, a dual-classed
 fighter's and wizard's saves; worth 2,000 XP to a party that kills him), his own name and story, a
 greeting for a party that survived the arena too, and a question of his own, **How did you beat a rampager?**, in which
 he tells that he is both a trained gladiator and an Arcanist.
