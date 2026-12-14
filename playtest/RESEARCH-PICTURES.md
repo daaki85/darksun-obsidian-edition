@@ -35,6 +35,25 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   plays at 80 (the sequel's narration, its sounds 1 to 3) gets 99h: 15.6 dB down in 0.74, 24 dB in DOSBox-X.
   At 127, FFh, full scale. The Loader starts Shattered Lands at 79 in DOSBox-X (as loud as 0.74 at 63) and the
   sequel at 127 (`sfxvolume`). **The rule and every step's number**: [sound/README.md](sound/README.md).
+- **The music volume, its bar and the preferences window** (2026-12-14, logs/2026-12-14-music-volume-notch.md):
+  Shattered Lands keeps three bytes together, DS:232Eh the music volume, 232Fh the sound effect volume (0 to
+  127) and 2330h the top of the music bar (file 4AC8Eh: 100, 63, 100). A save writes them into the roster's
+  PREF 100 (+2, +3, +4) and a load takes them from it; **`volbytes.py`** prints them from the running game, or
+  from the rosters named (`--sequel`: Wake of the Ravager's DS:26B4h to 26B6h). The music driver takes 0 to 100
+  and cuts a higher volume down (3B11Ah), and after each hand-over (a load, the music switched on, an arrow)
+  the game makes the bar's top whatever volume the driver cut. **The window**: I, GAME MENU (267,187), the
+  sliders (160,99). The music note (112,72) switches the music as F4 does on the map; its bar's arrows are
+  at 124,72 and 218,72, six a press. The speaker's bar is under it (arrows at y 91, seven a press, top 127),
+  then the difficulty; Escape closes it. Opened with the music playing, the window reads the driver's own
+  volume back into DS:232Eh. **A start over a roster of the test's own**: `PT_ROSTER=FILE sh loadsave.sh NAME`,
+  and the same variable for `start_dosboxx.sh` (the Loader's start sets the roster's volumes for the engine,
+  `dsloader/sfxvolume.py`; with no engine chosen in `settings.json` and no DOSBox-X found, `start.sh` is GOG's
+  DOSBox's side of it). **The sequel's window**
+  (Tab, then the sliders, 158,100) has no music volume bar: the bar beside its music note is MESSAGE DELAY
+  (the word at DS:26B7h, 20 to 100, eight a press; arrows at 123,73 and 218,73), then SOUND EFFECT VOLUME and
+  GAME DIFFICULTY, and the line under them names the bar whose arrow the pointer is on. Its note (112,73)
+  switches the music, and switching it on draws the first bar from the two music bytes (full, 255 of 255)
+  until an arrow draws the delay again: the game's own, the same with GOG's roster by its code.
 - **One step for a loudness comparison: `soundlevels.py [--sequel] [--pid PID] [--rate HZ] [--gap S] N...`**
   (2026-12-13, logs/2026-12-13-recompiled-sound-levels.md): it asks for each sound, waits, and prints the
   loudest sample and the loudest 400 ms RMS of its stretch of `PT_AUDIO`'s recording. The same list on two
