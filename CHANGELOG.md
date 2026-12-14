@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: DSCLOG, DSCLOG2: the psionic powers' pop-up can open from Dark Sun Recompiled's wide creation board**
+(branch `claude/board-psionics`, Daaki's ask): the helpers' header gets `BOARD_PSI` (+172) and `BOARD_DISC` (+173).
+While Recompiled sets `BOARD_PSI` and opens the game's own PICK A PSIONIC POWER for a new member before DONE, the pop-up
+opens for one pick, leaves out powers known, and its discipline button turns through all three for a psionicist or
+keeps the discipline picked on the panel (`PSI_ON`, in `shared_routines.inc`). With neither set, nothing changes.
+The internals page's memory figures are this build's.
+
 **Fixed: DOSBox-X's louder start for Shattered Lands' sound effects moved the music volume too** (branch
 `claude/dosbox-x-music-volume`, a lead of the audit of 13 December, Daaki's decision of 14 December). **The
 Loader, Shattered Lands**: the level it starts the game at in DOSBox-X was (159, 79), written when the first
