@@ -174,7 +174,9 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
             off = weaponchoice._shield_off(gd, member, worn(), items)
             if off is None:
                 continue
-        write(item_index, ravfirstweapon.made_over(item, weapon))
+        # (the record as it is now: taking the shield out of the list may have changed its link)
+        write(item_index, ravfirstweapon.made_over(gd.guest.read(items + item_index * game.ITEM_SIZE,
+                                                                 game.ITEM_SIZE), weapon))
         if packed:
             pickpocket.place(gd, member, item_index, right)
         out.append(f"{who} starts with {called(kind, weapon)} in place of the {name(item)}: a {kit} can't use it")
