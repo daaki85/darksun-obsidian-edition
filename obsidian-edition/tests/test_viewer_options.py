@@ -382,6 +382,71 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(self.saved()["midi_device"], 2)
         self.assertIn("next start", v.status.get())
 
+    def test_window_choice_kept_when_settings_held_as_chosen(self):
+        """A Game window line picked while settings.json was held for a moment (its plain read
+        empty, so the next start's engine read as Dark Sun Recompiled's, whose 16:9 list has no
+        Double) is the line picked, never Full screen (#805)."""
+        v = self.viewer
+        found = launch.recompiled_program
+        self.addCleanup(lambda: setattr(launch, "recompiled_program", found))
+        launch.recompiled_program = lambda settings=None: "/somewhere/dsun"
+        v._save_settings({"engine": "gog", "window_scale": 3, "fullscreen": False})
+        v._refresh_window_choices()
+        self.assertIn("Double (640x480)", v.window_box.cget("values"))
+        real = launch.load_settings
+
+        def held(strict=False, tries=launch.SETTINGS_TRIES):  # (a plain read given up: {})
+            return real(strict=True, tries=tries) if strict else {}
+        launch.load_settings = held
+        try:
+            v.window_choice.set("Double (640x480)")
+            v._window_chosen()
+        finally:
+            launch.load_settings = real
+        settings = self.saved()
+        self.assertEqual((settings["window_scale"], settings["fullscreen"], settings["engine"]), (2, False, "gog"))
+        self.assertIn("Double (640x480)", v.status.get())
+
+    def test_restore_defaults_says_when_not_saved(self):
+        """Restore defaults saves the switches and the game's speed in one write, and says it did
+        only when that write went in; else the line says so and how to retry, and the file keeps
+        what it had (#806)."""
+        v = self.viewer
+        asked = viewer.messagebox.askyesno
+        self.addCleanup(lambda: setattr(viewer.messagebox, "askyesno", asked))
+        viewer.messagebox.askyesno = lambda *a, **k: True
+        real = launch.save_settings
+        self.addCleanup(lambda: setattr(launch, "save_settings", real))
+        for fail in ((), (0,), (1,), (0, 1)):
+            with self.subTest(failed_writes=fail):
+                v.autosave.set(False)
+                v._options_changed()
+                v.game_speed.set("20000")
+                v._speed_chosen()
+                self.assertEqual((self.saved()["autosave"], self.saved()["cycles"]), (False, 20000))
+                writes = [0]
+
+                def save(settings):
+                    n, writes[0] = writes[0], writes[0] + 1
+                    if n in fail:
+                        raise PermissionError("locked")
+                    real(settings)
+                launch.save_settings = save
+                try:
+                    v.restore_defaults()
+                finally:
+                    launch.save_settings = real
+                settings = self.saved()
+                if 0 in fail:  # (the one write of the defaults: nothing of them saved, and said)
+                    self.assertEqual((settings["autosave"], settings["cycles"]), (False, 20000))
+                    self.assertIn("could not be saved", v.status.get())
+                    self.assertIn("Restore defaults", v.status.get())
+                    self.assertNotIn("set back to their defaults", v.status.get())
+                else:
+                    self.assertEqual((settings["autosave"], settings["cycles"]),
+                                     (True, launch.SWITCH_DEFAULTS["cycles"]))
+                    self.assertIn("set back to their defaults", v.status.get())
+
     def test_picture_and_music_device_as_stored(self):
         """A window opened on stored choices shows them; on ones it doesn't know, the defaults,
         and leaves the file as it is until something is chosen. With Windows' device names read,
