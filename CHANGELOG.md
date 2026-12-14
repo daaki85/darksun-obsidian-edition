@@ -68,6 +68,7 @@ arena's script waits for it: if he wins, the Announcer says so and Celgor walks 
 word for them. In the slave pens he then takes Kalzith's place (his name and story, a question on dual-classing and
 the Arcanist kit; Dinos and the Trustee name him); if he died there is no pen defiler and no scroll shop. A game from
 before keeps Kalzith. The sequel has no such show. Log: `playtest/logs/2026-12-14-celgor-replaces-kalzith.md`.
+
 **Fixed: the Loader on Linux finds the game's memory whatever files the game has open** (branch
 `claude/linux-maps-filenames`, Codex's #829 and test draft #830): the list of a process's memory read
 `/proc/<pid>/maps` as text, so one mapped file whose name is not in the locale's letters stopped the whole list,
