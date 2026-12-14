@@ -197,6 +197,22 @@ class FillTests(FinishNewTests):
         self.assertIn("goes into the backpack", out[1])
         self.assertEqual(W.fill(self.gd), [])  # (once)
 
+    def test_a_shield_that_cant_move_keeps_the_long_sword(self):
+        """The shield can't go into the backpack (no list to be had past the game's reserve): the long
+        sword +1 stays as it was, nothing told, and a later pass gives the lotulis once it can (#855)."""
+        right, left = self.fighter(["lotulis"])
+        refused = []
+        with mock.patch("dsloader.pickpocket.place", lambda gd, m, item, slot: refused.append(slot) and False):
+            self.assertEqual(W.fill(self.gd), [])
+        self.assertEqual(refused, [30])
+        self.assertEqual(self.item(0), (self.the("long sword").type, right))
+        self.assertEqual(self.item(1), (SHIELD, left))
+        out = W.fill(self.gd)
+        self.assertEqual(self.item(0), (61, right))
+        self.assertEqual(self.item(1), (SHIELD, 30))
+        self.assertIn("lotulis +1", out[0])
+        self.assertIn("goes into the backpack", out[1])
+
     def test_a_one_handed_pick_keeps_the_shield(self):
         right, left = self.fighter(["mace"])
         W.fill(self.gd)
