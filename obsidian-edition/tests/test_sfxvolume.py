@@ -107,15 +107,16 @@ class SfxVolumeTests(unittest.TestCase):
         top following it), the up arrow's 106 with its top, the top left at 159 or at 105 once the down arrow
         had worked, the 255 the menu writes when it cannot read the music driver's volume, an effects volume
         the player set since. A music volume above 100 plays as 100, so 100 is written, and the top is the
-        game's 100 again; a music volume the player set under it and an effects volume the player set stay."""
+        game's 100 again; a music volume the player set under it and an effects volume the player set stay.
+        The effects' 79 goes back to the game's 63 for GOG's DOSBox whatever the music volume is."""
         for before, in_x, in_gog in (
                 ((153, 79, 153), (100, 79, 100), (100, 63, 100)),
                 ((105, 79, 105), (100, 79, 100), (100, 63, 100)),
                 ((106, 79, 106), (100, 79, 100), (100, 63, 100)),
                 ((255, 79, 159), (100, 79, 100), (100, 63, 100)),
                 ((100, 79, 159), (100, 79, 100), (100, 63, 100)),
-                ((94, 79, 159), (94, 79, 100), (94, 79, 100)),    # (the music the player's: the pair is theirs)
-                ((99, 79, 105), (99, 79, 100), (99, 79, 100)),
+                ((94, 79, 159), (94, 79, 100), (94, 63, 100)),    # (the music the player's, and it stays)
+                ((99, 79, 105), (99, 79, 100), (99, 63, 100)),
                 ((159, 92, 159), (100, 92, 100), (100, 92, 100)),  # (the effects the player's)
                 ((88, 50, 100), None, None)):                      # (both the player's, the top right: nothing)
             for dosbox_x, after in ((True, in_x), (False, in_gog)):
@@ -125,6 +126,23 @@ class SfxVolumeTests(unittest.TestCase):
                     changed = sfxvolume.set_roster(d, *sfxvolume.sl_level(dosbox_x))
                     self.assertEqual(changed, [path] if after else [])
                     self.assertEqual(self.pref(path), sl_pref(*(after or before)))
+
+    def test_the_notch_follows_the_effects_whatever_the_music(self):
+        """The notch is the sound effect volume's, so a music volume the player set keeps no roster from it
+        (the two were matched as a pair while the first was taken for the effects' slider): with the effects
+        the game's 63, a start in DOSBox-X gives them the 79, and a start in GOG's DOSBox takes the 79 back.
+        79 is the notch's alone: the game's arrows move the volume in sevens from 63, 127 or 1 (7F678h), and
+        none of those reaches it. The music volume stays the player's both ways."""
+        d = self.folder(sl_pref(94, 63, 100))
+        path = os.path.join(d, "CHARSAVE.GFF")
+        self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.sl_level(False)), [])
+        self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.sl_level(True)), [path])
+        self.assertEqual(self.pref(path), sl_pref(94, 79, 100))
+        self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.sl_level(True)), [])
+        self.assertEqual(sfxvolume.set_roster(d, *sfxvolume.sl_level(False)), [path])
+        self.assertEqual(self.pref(path), sl_pref(94, 63, 100))
+        for value in (63, 127, 1):  # (what the arrows can reach: the game's start, the top, the least with sound)
+            self.assertNotEqual((sfxvolume.SL_DOSBOX_X[1] - value) % 7, 0)
 
     def test_a_roster_the_game_left_at_255_gets_the_notch(self):
         """The game's own roster after its menu wrote 255 for a music volume it could not read (as the

@@ -25,7 +25,9 @@ The patches set the start of a new game. A loaded game takes the bytes from the 
 (CHARSAVE.GFF's PREF 100, written at every save: the music at +2, the effects at +3, the bar's top at
 +4; the game's load at 7D97Eh in the sequel, 74821h in Shattered Lands), so `set_roster` writes the
 Loader's values there too, but only over the ones the game or the Loader start with: a volume the
-player set stays.
+player set stays. In Shattered Lands that is the effects' volume alone, 63 or the notch's 79 (which
+the game's arrows, moving in sevens from 63, 127 or 1, never reach): the music volume is a bar of
+the player's and keeps no roster from the notch.
 
 **The music volume is not the notch's to move.** Shattered Lands' music driver takes a volume of 0 to
 100 and cuts a higher one down (its routine at 3B11Ah), and the game, after each time it hands the
@@ -71,9 +73,10 @@ def ravager_level() -> Tuple[Level, Tuple[Level, ...]]:
 
 def sl_level(dosbox_x: bool) -> Tuple[Level, Tuple[Level, ...], int]:
     """Shattered Lands': in DOSBox-X SL_DOSBOX_X over the game's; in GOG's DOSBox the game's back
-    over SL_DOSBOX_X (a roster saved under DOSBox-X). And the music's top, MUSIC_TOP, for set_roster to
-    hold the roster's music volume and its bar's top to first (music_mended): the (159, 79) the notch
-    was before is SL_DOSBOX_X after that."""
+    over SL_DOSBOX_X (a roster saved under DOSBox-X). And the music's top, MUSIC_TOP, with which
+    set_roster holds the roster's music volume and its bar's top to it (music_mended: what the notch's
+    old 159 left) and takes the levels' sound effect volumes alone: 79 for 63 or 63 for 79, whatever
+    music volume the player set."""
     return (SL_DOSBOX_X, (GAME,), MUSIC_TOP) if dosbox_x else (GAME, (SL_DOSBOX_X,), MUSIC_TOP)
 
 
@@ -114,6 +117,17 @@ def with_level(data: bytes, wanted: Level, replaces: Iterable[Level]) -> Optiona
     return bytes(out)
 
 
+def with_effects(data: bytes, wanted: int, replaces: Iterable[int]) -> Optional[bytes]:
+    """DATA with its PREF's sound effect volume WANTED if it is one of REPLACES, else None (nothing to
+    change). The music volume beside it is left as it is."""
+    offset = _pref(data, VOLUME_AT)
+    if offset is None or data[offset + VOLUME_AT] == wanted or data[offset + VOLUME_AT] not in set(replaces):
+        return None
+    out = bytearray(data)
+    out[offset + VOLUME_AT] = wanted
+    return bytes(out)
+
+
 def music_mended(data: bytes, top: int = MUSIC_TOP) -> Optional[bytes]:
     """DATA with its PREF's music volume and its music bar's top brought down to TOP where either is
     above it, else None (nothing to change, or no PREF chunk long enough). Shattered Lands' music
@@ -132,17 +146,22 @@ def music_mended(data: bytes, top: int = MUSIC_TOP) -> Optional[bytes]:
 
 def set_roster(game_dir: str, wanted: Level, replaces: Iterable[Level], music_top: Optional[int] = None) -> list:
     """Each of GAME_DIR's rosters with the level WANTED where it had one of REPLACES; the paths
-    changed. With MUSIC_TOP (Shattered Lands': sl_level gives it) the roster's music volume and its
-    bar's top are held to it first (music_mended), so the level is looked at as it then stands. A
-    roster that can't be read or written is left as it is."""
+    changed. Without MUSIC_TOP (the sequel's, whose menu has no music bar) the level is the two
+    bytes together. With it (Shattered Lands': sl_level gives it) the music volume is a bar of the
+    player's: it and its bar's top are held to MUSIC_TOP (music_mended) and otherwise left, and the
+    level is the sound effect volume alone, WANTED's written where the roster has that of one of
+    REPLACES, whatever its music volume. A roster that can't be read or written is left as it is."""
     replaces = tuple(replaces)
     changed = []
     for path in rosters(game_dir):
         try:
             with open(path, "rb") as f:
                 data = f.read()
-            new = data if music_top is None else music_mended(data, music_top) or data
-            new = with_level(new, wanted, replaces) or new
+            if music_top is None:
+                new = with_level(data, wanted, replaces) or data
+            else:
+                new = music_mended(data, music_top) or data
+                new = with_effects(new, wanted[1], (pair[1] for pair in replaces)) or new
             if new != data:
                 gff.write_atomic(path, new)
                 changed.append(path)
