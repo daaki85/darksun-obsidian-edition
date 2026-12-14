@@ -119,7 +119,7 @@ class Show:
     def _give_back(self, gd) -> None:
         if not self.sheets:
             return
-        base = game.far_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
+        base = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
         for number, sheet in list(self.sheets.items()):
             gd.guest.write(base + number * game.SHEET_SIZE, sheet)
             del self.sheets[number]
@@ -395,7 +395,7 @@ def rename(gd) -> bool:
         rec = table[index * size:(index + 1) * size]
         if rec[game.CREATURE_NAME:game.CREATURE_NAME + len(want)] == want and _object(rec) == KALZITH_OBJECT:
             name = kalzith.CELGOR.encode("ascii").ljust(len(want), b"\0")
-            base = game.far_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
+            base = game.table_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
             gd.guest.write(base + index * size + game.CREATURE_NAME, name)
             return True
     return False

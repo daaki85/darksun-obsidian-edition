@@ -262,3 +262,30 @@ class StrengthenRetryTests(unittest.TestCase):
             struct.pack_into("<h", mem, at, 20)  # (a claw's damage)
             show._strengthen(gd, 6, bytes(mem[at:at + game.CREATURE_SIZE]))
             self.assertEqual(struct.unpack_from("<h", mem, at)[0], 20)
+
+
+class NullTableTests(unittest.TestCase):
+    """A table's pointer read null (the game rebuilding it): no write through it, and the sheet
+    kept to give back next pass."""
+
+    def _gd(self):
+        gd = mock.Mock()
+        gd.guest.read.return_value = bytes(4)  # (every far pointer null)
+        gd.ds = 0
+        return gd
+
+    def test_give_back(self):
+        show = celgor.Show()
+        show.sheets[24] = bytes(game.SHEET_SIZE)
+        gd = self._gd()
+        with self.assertRaises(game.TableGone):
+            show._give_back(gd)
+        gd.guest.write.assert_not_called()
+        self.assertIn(24, show.sheets)
+
+    def test_rename(self):
+        gd = _Gd({30: _rec(kalzith.OBJECT, b"Kalzith")}, area=celgor.PENS, numbers={celgor.RESULT: celgor.GONE})
+        gd.guest, gd.ds = self._gd().guest, 0
+        with self.assertRaises(game.TableGone):
+            celgor.rename(gd)
+        gd.guest.write.assert_not_called()
