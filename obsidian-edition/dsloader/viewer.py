@@ -1968,7 +1968,7 @@ class Viewer:
             changes = {key: value for key, value in changes.items() if key != dosboxx.SETTING}
             changes["cycles"] = self._speed_value()
         try:
-            with launch.SETTINGS_LOCK:  # (read and written as one step)
+            with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (one step, against another Loader too: #837)
                 settings = launch.load_settings(strict=True)
                 for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
                     settings.pop(old, None)

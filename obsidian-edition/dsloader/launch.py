@@ -567,7 +567,7 @@ def speaker_names() -> Dict[int, str]:
 
 def set_speaker_name(portrait: int, name: str) -> None:
     """Remember a name for a portrait (an empty name forgets it)."""
-    with SETTINGS_LOCK:
+    with SETTINGS_LOCK, _settings_file_lock():  # (against another Loader's save too, as update_settings, #837)
         _set_speaker_name(portrait, name)
 
 
@@ -599,7 +599,7 @@ def set_pickpocketed(entries: List[str]) -> None:
 
 
 def add_learned_speakers(learned: Dict[int, str]) -> None:
-    with SETTINGS_LOCK:
+    with SETTINGS_LOCK, _settings_file_lock():  # (#837, as set_speaker_name)
         settings = load_settings(strict=True)
         _dict_in(settings, "speakers_learned").update({str(k): v for k, v in learned.items()})
         save_settings(settings)
