@@ -1257,9 +1257,7 @@ psionicists and druids (+10h: 190h). `BRACERS_AX` answers for it as for the
 bracers, so it is no armour to the class restrictions, the casting test or the
 protection rules, and its plus counts only without armour (`PROBE_RING_AC`'s
 bracers branch). The Ashen Robe is +1, the Veiled Robe +2, and the plus tells
-them apart: `ROBE_PLUS` finds the one worn on the chest (`WORN_SCAN`). The Ashen Robe also
-carries Cloak of Bravery as its item spell, put on its wearer while worn as the Warden's Helm's is
-(Daaki's, 2026-12-14, for [Celgor](#celgor-in-the-arenas-opening-show)).
+them apart: `ROBE_PLUS` finds the one worn on the chest (`WORN_SCAN`).
 `KIT_SAVE` adds 1 to every save for +2, and for +1 to a save against a wizard's
 or priest's spell (0-137); `PROBE_SLOTS` adds a wizard slot at spell levels 1-3
 for +2 where there are any. The Loader: `restrict.is_robe`, `robes.save`,
@@ -1328,7 +1326,8 @@ His state is in the game's own flags (760 to 763: met, friendly, cold, his
 scrolls given; the game uses flags up to 755), so a save keeps it. The first
 time the party is in the pens, the Loader puts his six scrolls among his
 things (from the game's free list, as for
-[the arena's ring](FEATURES.md#new-items)), once a game. If he is killed, the
+[the arena's ring](FEATURES.md#new-items)), once a game. All of it waits until the free lists have room for
+everything past the game's reserve (`ring.RESERVE`), so that he is never left with part of it (Codex's #849). If he is killed, the
 Loader marks it (flag 772) and the others speak of him as dead (see
 [Dinos and the Trustee](PEOPLE.md#what-dinos-and-the-trustee-say-about-them));
 after the party's escape he is gone from the pens with everyone else.
@@ -1387,13 +1386,22 @@ is made as he is first seen in it:
   uses);
 - his Bone Dagger taken (back to the game's free items) and the Ashen Robe put on (in his first
   item list, as `npcitems.add_to` puts anything worn by someone not of the party: the list the
-  game's AC routine reads; +1 AC, so -10 on the attack rolls from his record's -9, base -2 and DEX
-  25; Cloak of Bravery while worn: the Rampager's Fear seldom takes his turns);
-- Erdlu Claw (effect 6, spell 197) and Cloak of Bravery (effect 9, spell 109) in the table of
-  active effects, as foeset.py adds them.
+  game's AC routine reads; +1 AC);
+- base AC 10, a human's (Daaki's, 2026-12-14; the record's is -3, which with DEX 25 and the robe made
+  -10): AC 3 with DEX 25's -6 and the robe;
+- Erdlu Claw (effect 6, spell 197) in the table of active effects, as foeset.py adds it, every pass;
+  once a fight what he cast before it (`SHOW_SPELLS`, Daaki's): Spirit Armor (effect 56, spell 38:
+  armour 4 from every side, AC -3, and +3 on saves but PPD), Stoneskin (effect 48, spell 52, 1d4+5
+  blows stopped whole) and Mirror Image (Mirror Images, effect 25, spell 19, 1d4+3 images: each blow
+  that lands strikes an image on a d100 of 75 or less, DSCLOG's `NS_BLOW`) and Blur (effect 55, spell
+  12: -2 to hit him, and with the spells as the manual has them +1 on every save, the Fear's and the
+  acid's among them, DSCLOG's `BLUR_SITE`), the charges a 10th-level
+  caster's at +8 of the entry, as the game's spell records count them; one ended is not put on again.
+  Each charge used floats over him ("Stoneskin: 5 left", *Names over figures*).
 
-Played: the game's Celgor won 1 of 13 new games' shows (untouched), this one 10 of 20 (a memory
-prototype of these changes); not samples of the same size, so a rough comparison.
+Played: the game's Celgor won 1 of 13 new games' shows (untouched), this one 16 of 20 (base AC 10 with
+Spirit Armor, Stoneskin, Mirror Image and Blur; without Blur 9 of 20; with Shield and Mirror Image alone 10 of 20; before them,
+base -3 and Cloak of Bravery, a memory prototype won 10 of 20).
 
 **The outcome** goes in the game's number 138 (`RESULT`): 1 once the Rampager lies dead with Celgor
 standing, 2 once he is down (told by his creature's number: a dead creature's object is 0 at
@@ -1413,9 +1421,8 @@ Then the party's turn, as in the game.
 **The pens.** Kalzith is the pens' defiler in every game the Loader made. With 138 at 5 the dice log
 names that creature Celgor in the pens (`rename`, its object 1000) and gives him the arena's
 strength (his own sheet made the stronger one, 45 hit points once, STR 18, DEX 25, THAC0 14,
-base AC 0: with the robe and Bracers of Defense AC 8 he wears there, the show's AC,
--9 in his Look box (-10 on attack rolls in the show's dice log; AD&D's best, Daaki's cap: with the show's
-base -2 his Look box read -11, the game having no cap of its own), his talk (script 218) tells
+base AC 10: AC 1 with the robe and Bracers of Defense AC 8 he wears there, and none of the show's
+spells), his talk (script 218) tells
 Celgor's story and has "How did you beat a rampager?" (a trained gladiator and an Arcanist;
 Daaki's words), and Dinos's and the Trustee's questions name him
 (`pensasks.CELGOR_*`, shown by their own tests: the Loader's flags are all used). With 138 at 2 the

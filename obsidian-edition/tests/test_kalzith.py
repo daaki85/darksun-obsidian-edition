@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import game, gpl, kalzith
+from dsloader import game, gpl, kalzith, ring
 
 
 def labels_land(ops) -> bool:
@@ -19,6 +19,26 @@ def labels_land(ops) -> bool:
         if o.code == 0x48 and any(r["goto"][1] not in starts for r in o.args[0]["replies"]):
             return False
     return True
+
+
+class StockGame:
+    """The game's memory as kalzith.stock reads it: the pens, Kalzith the tenth creature."""
+    def __init__(self): self.flags = set()
+    def region(self): return kalzith.REGION
+    def flag(self, n): return n in self.flags
+    def flags_ready(self): return True
+    def set_flag(self, n, on=True): self.flags.add(n)
+    def creatures(self, count):
+        t = bytearray(count * game.CREATURE_SIZE)
+        at = 9 * game.CREATURE_SIZE + game.CREATURE_NAME
+        t[at:at + 8] = b"Kalzith\0"
+        return bytes(t)
+
+
+class Room:
+    """The game's free lists with room for anything (ring.held's answer)."""
+    def spare_items(self, more=0): return True
+    def spare_things(self, more=0): return True
 
 
 class KalzithTests(unittest.TestCase):
@@ -193,19 +213,10 @@ class KalzithTests(unittest.TestCase):
         scrolls; Cat's Grace only with its rule."""
         from unittest import mock
         from dsloader import npcitems
-        class Game:
-            flags = set()
-            def region(self): return kalzith.REGION
-            def flag(self, n): return n in self.flags
-            def flags_ready(self): return True
-            def set_flag(self, n, on=True): self.flags.add(n)
-            def creatures(self, count):
-                t = bytearray(count * game.CREATURE_SIZE)
-                at = 9 * game.CREATURE_SIZE + game.CREATURE_NAME
-                t[at:at + 8] = b"Kalzith\0"
-                return bytes(t)
+        Game = StockGame
         gd, given = Game(), []
-        with mock.patch.object(npcitems, "add_to", lambda g, i, rec, slot=None: given.append((i, rec, slot)) or True):
+        with mock.patch.object(npcitems, "add_to", lambda g, i, rec, slot=None: given.append((i, rec, slot)) or True), \
+                mock.patch("dsloader.ring.held", lambda g: Room()):
             self.assertEqual(kalzith.stock(gd, new_spells=False), ["Quarterstaff", "Cloak", "Ashen Robe", "Bracers of Defense AC 8"]
                              + [n for s, n, _ in kalzith.SCROLLS if s not in game.NEW_SPELLS])
             self.assertEqual({i for i, _, _ in given}, {9})
@@ -220,6 +231,32 @@ class KalzithTests(unittest.TestCase):
             self.assertEqual(len(kalzith.stock(gd, new_spells=True)), 4 + 6)
             # each scroll its own object
             self.assertEqual(len({struct.unpack_from("<h", r, 0)[0] for _, r, _ in given[4:]}), 6)
+
+    def test_stock_waits_for_room(self):
+        """Too few of the game's item records (or objects) free past its reserve for all he gets:
+        nothing given and STOCKED left clear, all of it given in a later pass once there's room,
+        not a part now and the rest never (Codex's #849)."""
+        from unittest import mock
+        from dsloader import npcitems
+        gd, given = StockGame(), []
+        free = {"items": 0, "things": 0}
+
+        class Short:
+            def spare_items(self, more=0): return free["items"] > ring.RESERVE + more
+            def spare_things(self, more=0): return free["things"] > ring.RESERVE + more
+        need = 4 + sum(1 for s, _, _ in kalzith.SCROLLS if s not in game.NEW_SPELLS)
+        with mock.patch.object(npcitems, "add_to", lambda g, i, rec, slot=None: given.append(i) or True), \
+                mock.patch("dsloader.ring.held", lambda g: Short()):
+            for items, things in ((ring.RESERVE, 99), (ring.RESERVE + 1, 99), (ring.RESERVE + need - 1, 99),
+                                  (99, ring.RESERVE + 2)):
+                free.update(items=items, things=things)
+                self.assertEqual(kalzith.stock(gd, new_spells=False), [])
+                self.assertEqual(given, [])
+                self.assertFalse({kalzith.STOCKED, kalzith.DRESSED} & gd.flags)
+            free.update(items=ring.RESERVE + need, things=ring.RESERVE + 3)
+            self.assertEqual(len(kalzith.stock(gd, new_spells=False)), need)
+            self.assertEqual(len(given), need)
+            self.assertTrue({kalzith.STOCKED, kalzith.DRESSED} <= gd.flags)
 
     def test_mend(self):
         """His scrolls stocked with the spell before their own are made to teach their own,
