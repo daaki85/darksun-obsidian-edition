@@ -67,8 +67,7 @@ BASE_AC = 10
 # - Mirror Image (spell 19, Mirror Images, effect 25): 1d4 + 3 images (one for every three levels);
 #   each blow that lands strikes an image on a d100 of 75 or less, a miss that takes it (DSCLOG's NS_BLOW).
 SPIRIT_ARMOR, STONESKIN, MIRROR_IMAGE = 38, 52, 19
-EFFECT_SPIRIT_ARMOR, EFFECT_STONESKIN = 56, 48
-SHOW_SPELLS = ((EFFECT_SPIRIT_ARMOR, SPIRIT_ARMOR, None), (EFFECT_STONESKIN, STONESKIN, 5),
+SHOW_SPELLS = ((game.EFFECT_SPIRIT_ARMOR, SPIRIT_ARMOR, None), (game.EFFECT_STONESKIN, STONESKIN, 5),
                (game.MIRROR_EFFECT, MIRROR_IMAGE, 3))
 
 SHEET_STR = 0x1B  # (the sheet's first score)

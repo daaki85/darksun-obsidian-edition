@@ -368,7 +368,7 @@ class ShowSpellsTests(unittest.TestCase):
         show._effects(gd, 5)
         count = gd._word(game.EFFECT_COUNT)
         got = {mem[base + i * 10 + 6]: mem[base + i * 10 + 8] for i in range(count)}
-        self.assertEqual(set(got), {game.CLAW_EFFECT, game.EFFECT_SPIRIT_ARMOR, 48, game.MIRROR_EFFECT})
+        self.assertEqual(set(got), {game.CLAW_EFFECT, game.EFFECT_SPIRIT_ARMOR, game.EFFECT_STONESKIN, game.MIRROR_EFFECT})
         self.assertEqual(got[game.EFFECT_SPIRIT_ARMOR], 0)
         self.assertIn(got[48], range(6, 10))
         self.assertIn(got[game.MIRROR_EFFECT], range(4, 8))
