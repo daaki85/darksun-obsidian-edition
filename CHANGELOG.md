@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: round two's open leads, the Loader** (branch `claude/round-two-loader-leads`, the second audit round's
+list of 13 December): after the game was started again in the same DOSBox, the combat log's panel did not show
+again in a fight, and an L pressed before the restart hid it (both games); the sequel's dust did not come back
+either. With the New spells box unticked, Wake of the Ravager's own Sunstroke kept the program's two patches for it
+but lost the record they rely on: the record, its text and the patches now go in together, box ticked or not (a bug
+of the game's put right, GAME-BUGS.md). A switch typed into settings.json as null now reads as its default and a 0
+as off, for every switch (a 0 left eight of them on). An item's power is read as the sequel's word for a figure's
+glint and the champions' plain weapons (latent). A stale comment in `dsclog2.asm` (the helper builds the same).
+With tests that failed before.
+
 **Fixed: the New spells box ticked in play listed spells Wake of the Ravager had no record for** (branch
 `claude/new-spells-next-start`, a lead of the audit of 13 December, Daaki's decision of 14 December). **The Loader,
 Wake of the Ravager**: in a game started with New spells unticked, ticking the box in play switched the helper's rule
