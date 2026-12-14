@@ -639,8 +639,9 @@ DSCLOG's answers about a new spell (`NS_CMP`, `NS_KNOWN`, `NS_ENTRY`, a pick's
 `PICK_INT_ANY`) and empties the rows and records again when the rule goes off,
 so the Options tab's box works at once here, ticked or unticked in play: the
 records are made in the game's memory, and the copy of RESOURCE.GFF holds the
-icons and descriptions whatever the box says (played 2026-12-14;
-`tests/test_dsclog.py`'s `test_rule_set_in_play`, `tests/test_audit_prepare.py`'s
+icons and descriptions whatever the box says (played 2026-12-14:
+[log](../playtest/logs/2026-12-14-new-spells-mid-game.md); `tests/test_dsclog.py`'s
+`test_rule_set_in_play`, `tests/test_audit_prepare.py`'s
 `test_the_new_spells_box_changes_no_copy`). The sequel's records are its
 files', and its rule waits for a copy that has them (In Wake of the Ravager,
 below).
@@ -923,7 +924,7 @@ with no icon (five before a 1st-level wizard's own spells, Whirlwind's on an air
 page), a stray character for a name (the bytes at 0000:0020h, the interrupt table's), a scroll saying
 UNKNOWN and an aim that answered OUT OF RANGE, NO TARGET or YOU WERE HIT; nothing was cast and nothing
 crashed in the playtest's DOSBox, but the numbers read depend on where the program is loaded (played
-2026-12-14). So the sequel's dice log asks the file
+2026-12-14: [log](../playtest/logs/2026-12-14-new-spells-mid-game.md)). So the sequel's dice log asks the file
 the game runs on before it tells DSCLOG2 the rule (`RavDiceLog.set_rules`: `ravlog.rules_over_copy`,
 `new_spells_in_copy`, `ravspells.in_copy`, which wants DATA 320-336 in the index of the Loader's
 RESOURC2.GFF, or of the game's own file with no copy), and holds the bit back while they are missing: a

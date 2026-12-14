@@ -75,7 +75,8 @@ at once. The Spells tab leaves them out while the rule waits. No game file is re
 the rule comes on, and its copy holds the icons and descriptions whatever the box says (played: ticked in play, a
 wizard's five new 1st-level spells and a druid's five new 6th-level ones listed at once with icons, names and
 descriptions, and Friends cast). With tests that failed before for the sequel, and three that pin why Shattered Lands
-needs none.
+needs none. The playtest kit's `ravstart.sh` makes the sequel's copies with the Loader's saved switches when asked
+(`RAV_SETTINGS=1`). Log: `playtest/logs/2026-12-14-new-spells-mid-game.md`.
 
 **Fixed: Codex's review finding on the Options tab's Wake of the Ravager folder** (branch
 `claude/ravager-folder-check`, issue #808): **Choose its folder...** checks the folder chosen (and the folders in it)
