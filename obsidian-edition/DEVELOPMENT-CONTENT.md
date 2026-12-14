@@ -1404,7 +1404,8 @@ on ends where it starts). 138 is then 5. One held up on his way is taken off aft
 Then the party's turn, as in the game.
 
 **The pens.** Kalzith is the pens' defiler in every game the Loader made. With 138 at 5 the dice log
-names that creature Celgor in the pens (`rename`, its object 1000), his talk (script 218) tells
+names that creature Celgor in the pens (`rename`, its object 1000) and gives him the arena's
+strength (his own sheet made the stronger one, 45 hit points once, STR 18, THAC0 14), his talk (script 218) tells
 Celgor's story and has "How did you beat the rampager?" (a human's dual class, and the Arcanist's
 kit: kits taught through his talk), and Dinos's and the Trustee's questions name him
 (`pensasks.CELGOR_*`, shown by their own tests: the Loader's flags are all used). With 138 at 2 the

@@ -84,7 +84,8 @@ for them on his way back to the pens:
 ![The Announcer's line as the rampager falls (left), and Celgor at the gate with a word for the party (right)](docs/celgor-wins.png)
 
 He is then the defiler in the slave pens, in Kalzith's place: the same pen, face, scrolls and talk,
-but his own name and story, and a question of his own, **How did you beat the rampager?**, in which
+but as strong as he was in the arena (45 hit points, a fighter's THAC0), his own name and story, a
+greeting for a party that lived through the sand too, and a question of his own, **How did you beat the rampager?**, in which
 he tells how a human's old class comes back once the new one outgrows it, and what an Arcanist is.
 Dinos and the Trustee speak of him by his name.
 

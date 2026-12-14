@@ -534,8 +534,9 @@ def conversation() -> bytes:
 
     def meeting():
         s.when(won,
-               lambda: s.say("You were at the gate. So you saw it: the rampager down, and me still "
-                             "standing. Mind the dust: nothing grows near me. What do you want?"),
+               lambda: s.say("So you lived through the sand too. I saw you at the gate when the rampager "
+                             "fell; now we've both disappointed the templars. Mind the dust: nothing "
+                             "grows near me. What do you want?"),
                lambda: s.say("New faces in the pens. Mind the dust: nothing has grown in here since "
                              "they put me in. What do you want?"))
         s.flag(MET, 1)

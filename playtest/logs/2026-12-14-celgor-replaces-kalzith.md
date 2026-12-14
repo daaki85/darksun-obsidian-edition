@@ -47,6 +47,11 @@ same 32 from the same spot), and his stock flag 763 clear: no defiler, no shop.
 never saved): nothing until the robe was taken off and put on again on his inventory screen (the game puts an
 item's spell on whoever readies it), then `effects.py`: "owner=2 caster=2 id=9 Brave (15 charges)".
 
+**Daaki's follow-up (11:04 UTC): the pens' Celgor at the arena's strength, and a greeting for a party that lived
+through the arena.** `selling-junk-user`, RESULT 5 and flags 760-762 cleared in memory: his Look box read
+"Celgor LEVEL 10 HP 45/45 AC 10 THAC0 14" (before: level 5, 16/16, THAC0 18), and his first words "So you lived
+through the sand too. I saw you at the gate when the rampager fell; now we've both disappointed the templars...".
+
 **Water:** none new (the arena and the pens' known places).
 
 **Ravager:** no show fight in its opening; nothing to compare.

@@ -383,21 +383,41 @@ KALZITH_OBJECT = 1000  # (kalzith.OBJECT)
 
 
 def rename(gd) -> bool:
-    """In the pens, with RESULT at GONE: the creature named Kalzith (object KALZITH_OBJECT) named
-    Celgor. True when it was renamed now."""
+    """In the pens, with RESULT at GONE: the defiler (object KALZITH_OBJECT) is Celgor. Named so
+    once (the creature named Kalzith), at the arena's strength then: the stronger sheet (his own,
+    object 1000's: no one else's), full hit points, STR 18, THAC0 14 (Daaki's, 2026-12-14); the
+    sheet and THAC0 put right on any later pass that finds them otherwise (a save from before).
+    True when anything was written now."""
     from . import kalzith
     if gd.region() != PENS or result(gd) != GONE:
         return False
     table = gd.creatures(kalzith.CREATURES_SEEN)
     size = game.CREATURE_SIZE
-    want = kalzith.NAME.encode("ascii") + b"\0"
     for index in range(game.PARTY_SIZE, len(table) // size):
         rec = table[index * size:(index + 1) * size]
-        if rec[game.CREATURE_NAME:game.CREATURE_NAME + len(want)] == want and _object(rec) == KALZITH_OBJECT:
-            name = kalzith.CELGOR.encode("ascii").ljust(len(want), b"\0")
-            base = game.table_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
-            gd.guest.write(base + index * size + game.CREATURE_NAME, name)
-            return True
+        if _object(rec) != KALZITH_OBJECT or not kalzith.named(rec):
+            continue
+        # (both tables found before any write: TableGone, the pass tried again)
+        creatures = game.table_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
+        sheets = game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR)
+        creature = creatures + index * size
+        number = struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0]
+        at = sheets + number * game.SHEET_SIZE
+        sheet = gd.guest.read(at, game.SHEET_SIZE)
+        wrote = False
+        if sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] != CLASSES:
+            gd.guest.write(at, stronger_sheet(sheet))
+            wrote = True
+        if rec[game.CREATURE_THAC0] != THAC0:
+            gd.guest.write(creature + game.CREATURE_THAC0, bytes((THAC0,)))
+            wrote = True
+        if kalzith.named(rec) and rec[game.CREATURE_NAME:game.CREATURE_NAME + 8] == kalzith.NAME.encode("ascii") + b"\0":
+            # (named last: a write refused before it leaves him Kalzith, and all is tried again)
+            gd.guest.write(creature + game.CREATURE_ABILITIES, bytes((STR,)))
+            gd.guest.write(creature, struct.pack("<h", HP))
+            gd.guest.write(creature + game.CREATURE_NAME, kalzith.CELGOR.encode("ascii").ljust(8, b"\0"))
+            wrote = True
+        return wrote
     return False
 
 

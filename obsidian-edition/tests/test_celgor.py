@@ -289,3 +289,45 @@ class NullTableTests(unittest.TestCase):
         with self.assertRaises(game.TableGone):
             celgor.rename(gd)
         gd.guest.write.assert_not_called()
+
+
+class PensStatsTests(unittest.TestCase):
+    """In the pens, with RESULT at GONE: Kalzith's creature named Celgor, at the arena's strength."""
+
+    def test_rename_and_stats(self):
+        sheets, creatures = 0x10000, 0x20000
+        mem = bytearray(0x30000)
+        sheet = bytearray(game.SHEET_SIZE)
+        sheet[game.SHEET_CLASSES], sheet[game.SHEET_LEVELS] = 18, 5
+        mem[sheets + 7 * game.SHEET_SIZE:sheets + 8 * game.SHEET_SIZE] = sheet
+        rec = bytearray(_rec(kalzith.OBJECT, b"Kalzith", hp=16))
+        struct.pack_into("<H", rec, game.CREATURE_SHEET_INDEX, 7)
+        rec[game.CREATURE_THAC0] = 18
+        at = creatures + 30 * game.CREATURE_SIZE
+        mem[at:at + game.CREATURE_SIZE] = rec
+
+        class Guest:
+            def read(self, a, n):
+                return bytes(mem[a:a + n])
+
+            def write(self, a, data):
+                mem[a:a + len(data)] = data
+
+        gd = _Gd({}, area=celgor.PENS, numbers={celgor.RESULT: celgor.GONE})
+        gd.creature = lambda i: bytes(mem[creatures + i * game.CREATURE_SIZE:creatures + (i + 1) * game.CREATURE_SIZE])
+        gd.guest, gd.ds = Guest(), 0
+        pointers = {game.SHEETS_PTR: sheets, game.CREATURES_PTR: creatures}
+        with mock.patch.object(game, "table_pointer", lambda g, ds, off: pointers[off]):
+            self.assertTrue(celgor.rename(gd))
+            self.assertTrue(kalzith.named(gd.creature(30)))
+            self.assertEqual(gd.creature(30)[game.CREATURE_NAME:game.CREATURE_NAME + 7], b"Celgor\0")
+            self.assertEqual(struct.unpack_from("<h", mem, at)[0], celgor.HP)
+            self.assertEqual(mem[at + game.CREATURE_THAC0], celgor.THAC0)
+            self.assertEqual(mem[at + game.CREATURE_ABILITIES], celgor.STR)
+            got = mem[sheets + 7 * game.SHEET_SIZE:sheets + 8 * game.SHEET_SIZE]
+            self.assertEqual(got[game.SHEET_LEVELS:game.SHEET_LEVELS + 3], celgor.LEVELS)
+            struct.pack_into("<h", mem, at, 30)  # (hurt later: not healed by the next pass)
+            self.assertFalse(celgor.rename(gd))
+            self.assertEqual(struct.unpack_from("<h", mem, at)[0], 30)
+        gd.numbers[celgor.RESULT] = 0  # (a game from before: Kalzith as he was)
+        self.assertFalse(celgor.rename(gd))
