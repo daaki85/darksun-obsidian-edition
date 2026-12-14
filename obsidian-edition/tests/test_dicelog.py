@@ -3310,6 +3310,8 @@ def make_creation():
     log = make_game()
     m = log.guest.mem
     m[DS * 16 + game.CREATION_SHEET_PTR:DS * 16 + game.CREATION_SHEET_PTR + 4] = far(CREATION)
+    m[DS * 16 + game.CREATION_CREATURE_PTR:DS * 16 + game.CREATION_CREATURE_PTR + 4] = \
+        far(CREATION + game.SHEET_SIZE)  # (the screen up: its creature straight after its sheet, game.creating)
     m[CREATION + game.SHEET_RACE] = 2
     m[CREATION + game.SHEET_CLASSES:CREATION + game.SHEET_CLASSES + 2] = bytes((3, 8))  # creation numbering
     tables = (LOAD_SEG + game.CREATION_SEG) * 16
@@ -3408,6 +3410,64 @@ class CreationTests(unittest.TestCase):
                          ["Character creation, hit points 21 (some of its rolls came too fast to record; those "
                           "caught: Fighter d10 per level: 10; Thief d6 per level: 3 + 6 = 19, +3 CON 17 on each of "
                           "3 dice = 28, / 2 classes = 14)"])
+
+    def test_screen_left_before_the_lines(self):
+        """Codex's #840: DONE or EXIT before the die's lines come moves the creation pointers to the party's
+        first sheet and creature; its numbers are no missed roll's, and the lines are the rolls' own."""
+        log = make_creation()
+        set_rules(self, log, game.RULE_MULTI_HP)
+        for cls, sides, level, face in ((9, 10, 1, 10), (9, 10, 2, 5), (17, 6, 1, 1), (17, 6, 2, 6)):
+            e = entry(raw_for(face, sides), dicelog.DICE_SITE, words(0, 0, 1, sides),
+                      words(dicelog.CREATION_HP_CALLER, 0x54FA, 1, cls, level), parent_code=dicelog.LEVEL_HP_RETURN)
+            log.describe(e)
+        m = log.guest.mem
+        struct.pack_into("<h", m, SHEETS + game.SHEET_MAX_HP, 42)  # (the party's first: not the roll's)
+        m[CREATURES + game.CREATURE_ABILITIES:CREATURES + game.CREATURE_ABILITIES + 6] = bytes((9, 9, 9, 9, 9, 9))
+        m[DS * 16 + game.CREATION_SHEET_PTR:DS * 16 + game.CREATION_SHEET_PTR + 4] = far(SHEETS)
+        m[DS * 16 + game.CREATION_CREATURE_PTR:DS * 16 + game.CREATION_CREATURE_PTR + 4] = far(CREATURES)
+        lines = log.creation_lines()
+        self.assertIn("Character creation, hit points 17: Fighter d10 per level: 10 + 5; Thief d6 per level: "
+                      "1 + 6 = 22, +3 CON 17 on each of 4 dice = 34, / 2 classes = 17", lines)
+        self.assertFalse([line for line in lines if "42" in line or "too fast" in line], lines)
+
+    def test_screen_left_with_the_last_roll_still_queued(self):
+        """Codex's review of the #840 fix: the screen left before the last roll's entry is read; the pointers
+        then already on the party's, at the roll as at the lines."""
+        for before in (3, 0):  # (moved before the last roll, or before them all)
+            with self.subTest(moved_before_roll=before):
+                log = make_creation()
+                set_rules(self, log, game.RULE_MULTI_HP)
+                m = log.guest.mem
+                struct.pack_into("<h", m, SHEETS + game.SHEET_MAX_HP, 42)
+                rolls = ((9, 10, 1, 10), (9, 10, 2, 5), (17, 6, 1, 1), (17, 6, 2, 6))
+                for n, (cls, sides, level, face) in enumerate(rolls):
+                    if n == before:
+                        m[DS * 16 + game.CREATION_SHEET_PTR:DS * 16 + game.CREATION_SHEET_PTR + 4] = far(SHEETS)
+                        m[DS * 16 + game.CREATION_CREATURE_PTR:DS * 16 + game.CREATION_CREATURE_PTR + 4] = \
+                            far(CREATURES)
+                    e = entry(raw_for(face, sides), dicelog.DICE_SITE, words(0, 0, 1, sides),
+                              words(dicelog.CREATION_HP_CALLER, 0x54FA, 1, cls, level),
+                              parent_code=dicelog.LEVEL_HP_RETURN)
+                    log.describe(e)
+                lines = log.creation_lines()
+                self.assertFalse([line for line in lines if "42" in line or "too fast" in line], lines)
+                self.assertTrue([line for line in lines if line.endswith("/ 2 classes = 17")], lines)
+
+    def test_screen_left_with_null_pointers(self):
+        """#840 too: a game loaded first leaves both pointers null; low memory is no missed roll either."""
+        log = make_creation()
+        set_rules(self, log, game.RULE_MULTI_HP)
+        for cls, sides, level, face in ((9, 10, 1, 10), (9, 10, 2, 5), (17, 6, 1, 1), (17, 6, 2, 6)):
+            e = entry(raw_for(face, sides), dicelog.DICE_SITE, words(0, 0, 1, sides),
+                      words(dicelog.CREATION_HP_CALLER, 0x54FA, 1, cls, level), parent_code=dicelog.LEVEL_HP_RETURN)
+            log.describe(e)
+        m = log.guest.mem
+        struct.pack_into("<h", m, game.SHEET_MAX_HP, 777)
+        m[DS * 16 + game.CREATION_SHEET_PTR:DS * 16 + game.CREATION_SHEET_PTR + 8] = bytes(8)
+        lines = log.creation_lines()
+        self.assertIn("Character creation, hit points 17: Fighter d10 per level: 10 + 5; Thief d6 per level: "
+                      "1 + 6 = 22, +3 CON 17 on each of 4 dice = 34, / 2 classes = 17", lines)
+        self.assertFalse([line for line in lines if "777" in line or "too fast" in line], lines)
 
     def test_hit_points_shared(self):
         """RULE_MULTI_HP: as Demihuman Deities, CON's bonus (a warrior's, the character having a warrior

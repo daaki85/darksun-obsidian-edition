@@ -1152,6 +1152,11 @@ class RavGameData(game.GameData):
         logs mustn't take for a wound or a level (the user's crash report, 2026-11-29: "now 0 HP (-72)")."""
         return any(game.far_pointer(self.guest, self.ds, at) for at in RAV_CREATION_WINDOWS)
 
+    def creation_sheet_at(self) -> int:
+        """The sequel's creation sheet (DS:1429h), a sheet of its own apart from the party's (see creating): no
+        screen check needed, its numbers are the character being made's whenever it is set."""
+        return game.far_pointer(self.guest, self.ds, game.CREATION_SHEET_PTR)
+
     def creating(self) -> bool:
         """Never (SL's test reads its creation screen's pointers, not the sequel's): the sequel's screen
         keeps the character being made apart from the party (DS:1429h, not a party slot), so give_ages

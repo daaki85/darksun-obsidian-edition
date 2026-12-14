@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the dice log's creation lines after the screen is left before they come** (branch
+`claude/creation-hp-sheet`, Codex's #840, both games): the creation lines wait 300 ms for the die to stop, and
+checked the hit points and abilities the screen shows then. Left in that wait (DONE, EXIT), the screen's
+pointers had moved to the party's first character, or to nothing in a game loaded first, so the log gave that
+character's hit points, or low memory's, with "some of its rolls came too fast to record". The sheet the rolls
+were made on is kept now, taken only while the screen is up (its creature straight after its sheet, so a roll read
+after the screen was left takes none), and the screen's numbers are checked only while it still shows that sheet;
+the sequel's creation sheet is its own and needs no such check. With tests that failed before, Codex's queued
+last roll among them.
+
 **New: Celgor, the defiler of the arena's opening show, a fairer match for the rampager, and in Kalzith's place
 in the pens if he wins** (branch `claude/celgor-wins-show`, Daaki's asks of 14 December). **Shattered Lands**, with
 Kalzith's switch: in the show only, Celgor is a 7th-level fighter dual-classed to a 10th-level defiler (STR 18,

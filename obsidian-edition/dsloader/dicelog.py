@@ -795,6 +795,7 @@ class DiceLog:
         self._ability_of: Optional[int] = None  # ... and which ability they are for
         self._creation_hp: List[Tuple[int, int, int, str, int]] = []  # (sheet, class, hit points, text, level)
         self._creation_hp_at = 0.0
+        self._creation_sheet_at = 0  # (the sheet the rolls were made on: game.creation_sheet_at, #840)
         self._hp_first: Optional[Tuple[tuple, int]] = None  # RULE_HP_BEST: a hit die's first roll
         self._creation_con: Optional[int] = None  # the CON just rolled
         self._creation_abilities: Dict[int, Tuple[int, str]] = {}  # ability: (value, line), this set's
@@ -4729,7 +4730,7 @@ class DiceLog:
         # one whose hit points have come, gives way to the next; the last is logged when it stops)
         if self._creation_hp or (ability is not None and any(a >= ability for a in self._creation_abilities)):
             self._creation_hp, self._creation_abilities = [], {}
-        self._creation_hp_at = now
+        self._creation_rolled(now)
         out: List[str] = []
         if ability is None or not 0 <= ability < 6:
             return out + [f"Character creation: 4d4 four times: {', '.join(map(str, tries))}"]
@@ -4772,7 +4773,8 @@ class DiceLog:
         except (struct.error, IndexError, ValueError):
             return
         if self._tries_seq is not None and seq != self._tries_seq:
-            self._tries_new, self._creation_hp_at, self._tries_at = True, now, now
+            self._tries_new, self._tries_at = True, now
+            self._creation_rolled(now)
         self._tries_seq = seq
 
     def _creation_tries(self) -> Optional[List[List[int]]]:
@@ -4808,15 +4810,34 @@ class DiceLog:
         if any(r[1] == cls and r[4] == level for r in self._creation_hp):
             self._creation_hp = []  # (rolled again: a new set, the last one given way)
         self._creation_hp.append((index, cls, gained, text, level))
-        self._creation_hp_at = now
+        self._creation_rolled(now)
         return []
+
+    def _creation_rolled(self, now: float) -> None:
+        """The die rolled on the creation screen: its lines wait CREATION_HP_WAIT, and the sheet it rolled
+        on is kept, to check against the one the screen shows when they come (#840)."""
+        self._creation_hp_at = now
+        try:
+            self._creation_sheet_at = self.game.creation_sheet_at()
+        except Exception:  # (a stand-in game, or the guest gone: nothing to check against)
+            self._creation_sheet_at = 0
+
+    def _creation_still_shown(self) -> bool:
+        """Whether the screen's sheet is still the one the rolls were made on: Shattered Lands' screen left
+        (DONE, EXIT) before the lines came points at the party's first sheet, whose numbers aren't the roll's,
+        or at nothing in a game loaded first. (The sequel keeps its own sheet, DS:1429h: the same either way.)"""
+        try:
+            return bool(self._creation_sheet_at) and self.game.creation_sheet_at() == self._creation_sheet_at
+        except Exception:
+            return False
 
     def creation_lines(self) -> List[str]:
         """The character the die stopped on: its abilities as rolled, each checked against the one
         the game shows (rolls that came too fast to record leave only the game's), and its hit
         points."""
         got, self._creation_abilities = self._creation_abilities, {}
-        shown = self.game.creation_abilities()
+        still = self._creation_still_shown()
+        shown = self.game.creation_abilities() if still else None  # (the screen gone: the rolls' own)
         tries = self._creation_tries() if self._tries_new else None
         self._tries_new = False
         out = []
@@ -4841,7 +4862,7 @@ class DiceLog:
                 out.append(f"Character creation: the six scores add up to {sum(shown)}")
         if shown is not None:
             self._creation_con = shown[2]
-        hp_lines, shot = self.creation_hp_lines(), self._creation_shown()
+        hp_lines, shot = self.creation_hp_lines(still), self._creation_shown()
         if out and not hp_lines and shot is not None and shot[4] > 0:
             # (no hit dice seen as the creation screen's: the sequel's come as level lines, "7th Fighter level")
             hp_lines = [f"Character creation, hit points {shot[4]}"]
@@ -4901,7 +4922,7 @@ class DiceLog:
         return [f"Character creation: RECALL puts back the stored roll: {scores}; the six add up to "
                 f"{sum(shot[3])}; hit points {shot[4]}"]
 
-    def creation_hp_lines(self) -> List[str]:
+    def creation_hp_lines(self, shown_here: bool = True) -> List[str]:
         """The new character's hit points, from the rolls collected. The game adds them up,
         divides by the number of classes (a dual-classed human counts one) and adds CON's
         bonus for each level that rolled: the full bonus for warriors, at most +2 for others."""
@@ -4961,8 +4982,8 @@ class DiceLog:
         if hp < least:
             hp = least
             steps += f", raised to {least} (at least 1 per level)"
-        shown = struct.unpack_from("<h", g.creation_sheet(), game.SHEET_MAX_HP)[0] \
-            if len(g.creation_sheet()) >= game.SHEET_SIZE else 0
+        sheet = g.creation_sheet() if shown_here else b""  # (SHOWN_HERE: the screen still on the rolls' sheet, #840)
+        shown = struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0] if len(sheet) >= game.SHEET_SIZE else 0
         if shown > 0 and shown != hp:  # (rolls missed: the game's own)
             return [f"Character creation, hit points {shown} (some of its rolls came too fast to record; "
                     f"those caught: {steps})"]
