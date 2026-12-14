@@ -449,6 +449,25 @@ class FinishNewTests(unittest.TestCase):
         self.assertEqual(self.item(1), (36, 30))  # (into a backpack cell)
         self.assertIn("goes into the backpack", out[0])
 
+    def test_shield_that_cant_move_keeps_the_long_sword(self):
+        """The shield can't go into the backpack (no list to be had past the game's reserve): the
+        long sword stays, nothing told, and a later pass makes the weapon once it can (#852)."""
+        from dsloader import weaponchoice
+        right, left = self.setup_character("great axe")
+        moves = []
+        self.place = lambda gd, member, item, slot: moves.append(slot) and False
+        from unittest import mock
+        with mock.patch("dsloader.pickpocket.place", lambda *a: self.place(*a)):
+            self.assertEqual(weaponchoice.finish_new(self.gd), [])
+            self.assertEqual(moves, [30])
+            self.assertEqual(self.item(0), (weaponchoice.START_TYPE, right))
+            self.assertEqual(self.item(1), (36, left))
+            self.place = FinishNewTests.place.__get__(self)
+            out = weaponchoice.finish_new(self.gd)
+        self.assertEqual(self.item(0), (weaponchoice.PLAIN[specialize.KINDS.index("great axe")][0], right))
+        self.assertEqual(self.item(1), (36, 30))
+        self.assertIn("goes into the backpack", out[0])
+
     def test_one_hand_keeps_the_shield(self):
         from dsloader import weaponchoice
         right, left = self.setup_character("axe")

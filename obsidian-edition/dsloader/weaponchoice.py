@@ -220,16 +220,16 @@ def two_handed(gd, sheet: bytes, type_: int) -> bool:
     return bool(gd.guest.read(types + type_ * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE)[0x0F] & TWO_HANDED)
 
 
-def _shield_off(gd, member: int, owned, items: int) -> List[str]:
+def _shield_off(gd, member: int, owned, items: int) -> Optional[List[str]]:
     """What the left hand holds (the game's starting shield) into a backpack cell, for a weapon
-    in both hands."""
+    in both hands. None if it couldn't be moved (no free cell, or no backpack list to be had past
+    the game's reserve): the left hand as it was, for the caller to leave the weapon too (#852)."""
     from . import pickpocket, ring
     for item_index, item, _ in owned:
         if item[game.ITEM_SLOT] == LEFT_HAND:
             cell = pickpocket.free_cell(gd, ring.Items(gd), member)
-            if cell is None:
-                return []
-            pickpocket.place(gd, member, item_index, cell)
+            if cell is None or not pickpocket.place(gd, member, item_index, cell):
+                return None
             name = gd.item_name(struct.unpack_from("<H", item, game.ITEM_NAME)[0])
             return [f"    {gd.creature_name(member)}'s {name} goes into the backpack: "
                     f"the weapon takes both hands"]
@@ -281,16 +281,21 @@ def finish_new(gd) -> List[str]:
                     and struct.unpack_from("<H", item, game.ITEM_NAME)[0] == START_NAME \
                     and (item[game.ITEM_SLOT] in game.WEAPON_HANDS or packed) and item[game.ITEM_PLUS] == 0:
                 new, slot = plain_weapon(item, kind, weapon)
+                # (a two-handed weapon in a hand needs the other free; the game asks nothing of a
+                # bow or a staff sling in the missile slot: the shield stays. The shield moved
+                # first: if it can't be, the long sword stays, made in a later pass, #852)
+                moved: List[str] = []
+                if slot is None and two_handed(gd, sheet, weapon[0]):
+                    moved = _shield_off(gd, member, owned, items)
+                    if moved is None:
+                        break
                 gd.guest.write(items + item_index * game.ITEM_SIZE, new)
                 if packed and slot is None:
                     pickpocket.place(gd, member, item_index, RIGHT_HAND)
                 if kind == BOW:
                     npcitems.add_to(gd, member, arrows(new), AMMO_SLOT)
                     bow_ahead(gd, member)
-                # (a two-handed weapon in a hand needs the other free; the game asks nothing of a
-                # bow or a staff sling in the missile slot: the shield stays)
-                if slot is None and two_handed(gd, sheet, weapon[0]):
-                    out += _shield_off(gd, member, owned, items)
+                out += moved
                 material = MATERIALS.get(read(weapon[0])[8] & 0x4F, "")
                 why = "" if kind == kinds[0] - 1 else f" (no {specialize.KINDS[kinds[0] - 1]} it can use to start with)"
                 out.append(f"{gd.creature_name(member)} starts with a plain {material}{specialize.KINDS[kind]} "
@@ -404,19 +409,22 @@ def kit_gear(gd) -> List[str]:
                     out.append(f"{who}'s {name(item)} is left behind: a {kit} wears no armour")
                     continue  # (armour the kit forbids: no use in the backpack either)
                 cell = pickpocket.free_cell(gd, ring.Items(gd), member)
-                if cell is not None:
-                    pickpocket.place(gd, member, item_index, cell)
+                if cell is not None and pickpocket.place(gd, member, item_index, cell):
                     out.append(f"{who}'s {name(item)} goes into the backpack: a {kit} can't use it")
                 continue
             kind, weapon = new
+            moved: List[str] = []
+            if two_handed(gd, sheet, weapon[0]):  # (the shield off first: else the weapon left as it is, #852)
+                moved = _shield_off(gd, member, list(gd._worn(member)), items)
+                if moved is None:
+                    continue
             gd.guest.write(at, plain_weapon(item, kind, weapon)[0])
             if packed:
                 pickpocket.place(gd, member, item_index, right)
             material = MATERIALS.get(read(weapon[0])[8] & 0x4F, "")
             out.append(f"{who} starts with a plain {material}{specialize.KINDS[kind]} in place of the "
                        f"{name(item)}: a {kit} can't use it")
-            if two_handed(gd, sheet, weapon[0]):
-                out += _shield_off(gd, member, list(gd._worn(member)), items)
+            out += moved
         owned = list(gd._worn(member))
         if kid == kits.CHAMPION and not any(read(struct.unpack_from("<H", i, game.ITEM_TYPE)[0])[0] & kits.SHIELD
                                             for _, i, _ in owned):

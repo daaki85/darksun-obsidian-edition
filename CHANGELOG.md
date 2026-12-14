@@ -74,6 +74,20 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: three things the Loader did when the game ran short of objects, and one menu dropped without a word**
+(branch `claude/codex-merchant-menus-shield`, Codex's #849, #851, #852): the Loader keeps a reserve of the
+game's free item records and objects for the game's own use, and some steps went wrong when that reserve
+stopped them halfway. Kalzith (or Celgor) in the pens was marked stocked even when the game had too few free
+item records for his gear and scrolls, so he stayed empty or partly stocked for the rest of the save. Now he
+gets everything once there is room, and nothing before then (#849, Shattered Lands). A New character's
+two-handed starting weapon was made before the shield was moved to the backpack. When the move failed, the
+character held the weapon and the shield together, the log said the shield had gone into the backpack, and
+nothing tried again. Now the shield moves first, and if it can't, the starting weapon stays as it was and a
+later pass tries again. That applies to the weapon chosen at creation and to kit gear, in both games (#852).
+A kit's forbidden item is reported as moved to the backpack only when it really moved. Alagorn's copied menus
+(220-222) are told in the Loader's "left out" list when his talk script (211) is missing, where before they
+were dropped without a warning (#851, Shattered Lands). With tests that failed before.
+
 **Fixed: outfits drawn after the Loader writes the game's object file anew with more room** (branch
 `claude/dresser-copy-room`, Codex's #846, Shattered Lands): when the copy of SEGOBJEX the Loader dresses had no
 room for an outfit, the party's map and fight pictures were built plain to fit, and kept. Written anew with room

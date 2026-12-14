@@ -129,17 +129,19 @@ class Items:
     def word(self, offset: int) -> int:
         return struct.unpack("<H", self.guest.read(self.gd.ds * 16 + offset, 2))[0]
 
-    def spare_things(self) -> bool:
-        """More than RESERVE things on the game's free list (its count out, DS:4C48h, of the 200)."""
-        return DYNAMIC_THINGS - self.word(THINGS_USED) > RESERVE
+    def spare_things(self, more: int = 0) -> bool:
+        """More than RESERVE (and MORE beside: a batch's) things on the game's free list (its count
+        out, DS:4C48h, of the 200)."""
+        return DYNAMIC_THINGS - self.word(THINGS_USED) > RESERVE + more
 
-    def spare_items(self) -> bool:
-        """More than RESERVE item records on the game's free list (walked that far, no further)."""
+    def spare_items(self, more: int = 0) -> bool:
+        """More than RESERVE (and MORE beside: a batch's) item records on the game's free list
+        (walked that far, no further)."""
         at, seen = self.word(FREE_ITEMS), 0
-        while at < game.NO_ITEM and seen <= RESERVE:
+        while at < game.NO_ITEM and seen <= RESERVE + more:
             seen += 1
             at = struct.unpack_from("<H", self.item(at), game.ITEM_NEXT)[0]
-        return seen > RESERVE
+        return seen > RESERVE + more
 
     def chain(self, thing: int, inside: bool = True, _walked: Optional[Set[int]] = None):
         """The item numbers and records in the list starting at object `thing`, and (`inside`)
