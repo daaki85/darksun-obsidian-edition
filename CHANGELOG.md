@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: outfits drawn after the Loader writes the game's object file anew with more room** (branch
+`claude/dresser-copy-room`, Codex's #846, Shattered Lands): when the copy of SEGOBJEX the Loader dresses had no
+room for an outfit, the party's map and fight pictures were built plain to fit, and kept. Written anew with room
+(the same Loader running), those plain pictures were found already in place, so the outfit was never drawn. The
+built pictures are forgotten with the old copy now, as the sequel's Dresser already did. With a test that failed
+before, and Codex's test of the item walk's picture switch after a container loop (#845).
+
 **Fixed: a damaged container list no longer stops the Loader's passes over the items** (branch
 `claude/container-loop-icons`, Codex's #842, both games): a container whose contents led back to itself, or two
 holding each other, sent the item walk round and round until Python gave up, so that pass (the pictures switched
