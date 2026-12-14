@@ -67,6 +67,22 @@ the kinds picked in `BOARD_SPECS` (`BOARD_WHO` the member + 1) and puts the shee
 puts them in before the helper asks, so the window opens then only for picks left. Without Recompiled's board nothing
 changes. The internals page's memory figures are this build's.
 
+**Dev: the game-files job no longer stops at the runner's Microsoft package source** (branch
+`claude/ci-drop-microsoft-apt`): `packages.microsoft.com` answered 403 to `apt-get update` and failed the tests
+workflow's `game-files` job before any test (run 49220006983, on the 2.21.5 release pull request). The job removes
+the runner image's own Microsoft source first, as Dark Sun Recompiled's build workflow does since its #204; no job
+installs anything from it.
+
+**Fixed: the Loader, three of Codex's findings** (branch `claude/codex-play-log-layout`, Codex's #818, #820 and
+draft #811, its retest of #808). **The Ravager folder**: a folder chosen on the Options tab that was missing when
+the Loader started (a drive not plugged in) stayed missing for the run, so once it was back, choosing it again
+still played another GOG copy, or nothing; the chosen folder is now looked at each time before the search's kept
+answer. **The dice log and the talk log** (both games): with Readable layout unticked, the window dropped its oldest
+line one line before Save did, so Find could not reach a line the saved file still had; the row after the last
+newline is no longer counted as a line. **Memory tab**: Reload layout took a layout whose `count` was 0, below 0
+or not a whole number, and left Assign with no slot; such a layout is refused with the error box and the working
+one is kept. With tests that failed before (Codex's own for #811).
+
 **New: DSCLOG, DSCLOG2: the psionic powers' pop-up can open from Dark Sun Recompiled's wide creation board**
 (branch `claude/board-psionics`, Daaki's ask): the helpers' header gets `BOARD_PSI` (+172) and `BOARD_DISC` (+173).
 While Recompiled sets `BOARD_PSI` and opens the game's own PICK A PSIONIC POWER for a new member before DONE, the pop-up
