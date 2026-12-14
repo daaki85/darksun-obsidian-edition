@@ -209,6 +209,11 @@ levels. Go ahead with your recommendations for the others".
    from the disassembly, not seen. To try it: untick New spells, start the sequel, load a party with an air cleric
    of level 11 or more (or a wizard who knows a new spell), tick the box, open the USE spell list. A guard is
    possible (never set the rule over a copy without the spells) and needs that play to prove it.
+   **Done on 14 December** (Daaki: "Do 1 and 2, not 3"; branch `claude/new-spells-next-start`): played, and it is
+   real (slots with no picture, a name read from the interrupt table, UNKNOWN for a description; nothing was cast
+   and nothing crashed). The sequel's dice log now sets the rule only over a copy that holds the new spells'
+   records, so the box ticked in play counts from the next start. Shattered Lands has no such hole. Log:
+   `playtest/logs/2026-12-14-new-spells-mid-game.md`.
 3. **Parts the sequel's helper asks for whatever the copy holds**, with a game file that is not GOG's: the kit
    pages, the weapon window, the new spells' records and the pick button's icon cannot be left out by leaving
    program patches out (item 11's way), because the helper's own paths lead to them. Expected result: the game's
