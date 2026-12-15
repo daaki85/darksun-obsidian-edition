@@ -12,8 +12,8 @@ Loader's copy of the game's scripts; many were found by yuan-ti and the OpenDS p
 Arkana-Mechanika-Studios' rewrite of the game, keeps of the bugs it reproduces on purpose
 ([which, and how each was checked](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/enhanced-kept-bugs-2026-11-29.md));
 their rows say so. The rest of that list (with the two entries it gained on 2026-12-08) was fixed here
-already, or never matters in play and is left as the game has it. A stack's price in a shop and the
-dwarves' and halflings' saves were found by the Preserver Engine, a remake of the game (their rows say so). How the fixes work:
+already, or never matters in play and is left as the game has it. A stack's price in a shop, the
+dwarves' and halflings' saves and the music's volume after a fight were found by the Preserver Engine, a remake of the game (their rows say so). How the fixes work:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md) (the script bugs, the spells, worn items), the
 memory fixes in [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#room-and-memory), and the rows' own links.
 
@@ -119,6 +119,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | **Random monsters** (a vanishing body, a survivor's warning) | How many came was worked out from the wrong monster's strength: the next one on the region's list | Worked out from the monster that comes: 1 to 6, fewer of the strong ones | Fixed |
 | A creature **sent to someone** (to fetch, follow or attack them) | Measured how far it had to go to the wrong square: both numbers taken from where the other stood north to south, so one more than 24 squares off that way could skip its walk, or go on when it should have waited | Measured to where the other stands (found by Shattered Lands Enhanced) | Fixed |
 | A fight's **music** | An attack that starts a fight asks for the music level the region gives its creature, but read it with the wrong step, so every creature but the region's first got another's level | The creature's own level (found by yuan-ti) | Not needed: the sequel's program has neither the routine nor its faulty read (both searched for); its music is the CD's |
+| The **music's volume after a fight** | A fight's start raised the music by 15 and its end lowered it by 15, but the raise stopped at the top (100, where the game starts it), so each fight left the music 15 quieter than the game menu's setting, until a load | Back at the game menu's MUSIC volume when the fight ends (found by the Preserver Engine) | Not needed: its music is the CD's, and its program changes no volume in a fight (searched for) |
 
 ### Resting
 
