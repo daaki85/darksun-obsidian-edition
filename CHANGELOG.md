@@ -499,6 +499,16 @@ a test that failed before, and Codex's signed and unsigned word comparisons test
 **Dev: the lines that were missing.** #785, #802 and #804 (Codex's tests): `find-text` given text that begins
 `hex:` searches for the letters as typed; a word search's `--near`/`--range` window keeps only whole words at both
 its edges; a Picture that couldn't be saved in a Single window keeps the retry message, and the retry saves it.
+#850 and #894 (Codex's tests): both helpers, run in Unicorn, let a blow and the power it carries share one charge
+and one pass of the images only within the blow's round; and KITS.md's and the manual's Shinobi weapons are held
+against the kit's allowed kinds in `kits.py` (they failed on the pages before #865's darts).
+
+**Docs: the review of 15 December** (branch `claude/docs-review-2026-12-15`, pull request #866; the report is
+`reports/docs-review-2026-12-15.md`): Codex credited for its art, its code (#576, #578, #580) and its reviews, and
+the Preserver Engine for the shop's stack price and its notes on the game's quirks, in both READMEs and the pages
+that show their work; the rules books the pages cite and the combat log's 5x7 font in the Credits. Celgor (16 of
+20 shows), one charge a blow, the wide creation board's three buttons and Codex's Loader fixes brought into the
+pages; the manual and the patch notes made again.
 
 **Docs: 2.21.4's notes on `hex:`** (branch `claude/codex-issue-782`, issue #782): the bullet on `hex:` with no bytes
 is marked Memory tab only, since `find-text` has no `hex:` and searches for the letters as typed. With Codex's

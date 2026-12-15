@@ -26,7 +26,10 @@ The window has the party on one side and the logs and tools on the other, with
 (see [reports](README.md#crash-freeze-and-item-reports)), **Reconnect** (to find the
 game again) and **Help** (this manual, in your browser) along the top. The party pane has the
 **Characters** tab (Alt+C): a card for each character, laid out like the game's View Character
-screen ([The Characters tab](#the-characters-tab)).
+screen ([The Characters tab](#the-characters-tab)). While Dark Sun Recompiled builds the game at its
+[first start](README.md#dark-sun-recompiled), the Loader's status line says how far the build has got
+(its percentage, step, files done and time left), then that the game is starting, or that the build
+stopped (its window says why).
 
 The other side has the **Dice log**, **Dialogue**, **Journal** and **Spells** tabs (below) and **Options**
 (Alt+O) with the Loader's switches, in sections that open and close: click a section's heading (or

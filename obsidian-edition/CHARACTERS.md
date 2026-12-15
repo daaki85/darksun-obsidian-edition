@@ -128,18 +128,19 @@ is their armour.
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
 | Human | | | | | | | can dual class |
-| Dwarf | +1 | −1 | +2 | | | −2 | poison saving throw bonus; infravision |
+| Dwarf | +1 | −1 | +2 | | | −2 | saving throw bonus by CON against poison, wizard spells and rods, staves and wands; infravision |
 | Elf | | +2 | −2 | +1 | −1 | | +1 to hit with a bow, long sword or short sword; infravision |
 | Half-elf | | +1 | −1 | | | | infravision |
 | Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; can wield a two-handed weapon in one hand; large (below) |
-| Halfling | −2 | +2 | −1 | | +2 | −1 | poison saving throw bonus; +1 to hit with a sling or staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
+| Halfling | −2 | +2 | −1 | | +2 | −1 | saving throw bonus by CON against poison, wizard spells and rods, staves and wands; +1 to hit with a sling or staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
 | Mul | +2 | | +1 | −1 | | −2 | |
 | Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; moves 15; four claws and a bite; paralysing bite at 5th level (below); dodge missiles at 7th level; immune to Hold Person and Charm Person |
 
 *In Wake of the Ravager:* the same. The sequel's table of score adjustments is Shattered Lands' byte for
 byte, and the rules in the notes hold there too: an elf's +1 (the sequel's Bloodletter counts as a long sword), a
 half-giant's two-handed weapon in one hand and its size, a halfling's sling, a human's dual class, a thri-kreen's
-edged claws and bite and its chatkcha; poison saves, hit dice, AC and moves are the game's own in both.
+edged claws and bite and its chatkcha; hit dice, AC and moves are the game's own in both, and a dwarf's or
+halfling's save bonus is Dark Sun's in both ([saving throws](PLAYER-GUIDE.md#saving-throws)).
 
 **A half-giant** is large: weapons roll their larger dice against it, Hold and Charm Person fail on
 it, and cahulaks can't tangle it ([size](PLAYER-GUIDE.md#size)).

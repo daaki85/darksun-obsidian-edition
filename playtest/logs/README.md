@@ -543,6 +543,15 @@ schedules and diffs a log made or used.
 | [2026-12-14](2026-12-14-new-spells-mid-game.md) | The New spells box ticked in play, in a game started with it unticked, both games (the audit's lead, Daaki's decision): in Wake of the Ravager slots with no picture, a name from the interrupt table and UNKNOWN, nothing cast and no crash; with the guard nothing changes until the next start, when the new spells are there and one is cast; Shattered Lands lists them at once, with a cast |
 | [2026-12-14](2026-12-14-music-volume-notch.md) | The music volume and DOSBox-X's notch (the audit's lead, Daaki's decision): the notch's 159 was Shattered Lands' music volume, which plays as 100 but left the music bar under two thirds after a load, its up arrow pushing the number to 106 and, with the music switched on in the menu, nine presses of the down arrow that did nothing; a save kept it for GOG's DOSBox too; with (100, 79) and the rosters put right the bar is full and the first press works, in DOSBox-X and in GOG's DOSBox; the notch follows the effects' volume alone, whatever music volume the player set; the sequel's window has no music volume bar (its first bar is MESSAGE DELAY); the three bytes, `volbytes.py`, `PT_ROSTER` |
 | [2026-12-15](2026-12-15-docs-retakes.md) | Five docs pictures retaken in the game: `celgor-wins.png` (an unforced win), `celgor-pens.png` (Celgor's own figure and face), `weapon-of-choice.png` and `creation-weapons.png` (the weapon window's crossed swords, only the specs a character can take), `options.png` (the three new labels, 706x3336); a Loader window attaches to a running DOSBox on any display |
+| [2026-12-13](2026-12-13-weapon-art.md) | Weapon panel comparison in Shattered Lands |
+| [2026-12-13](2026-12-13-ravager-weapon-art.md) | Weapon panel and first pick in Wake of the Ravager |
+| [2026-12-13](2026-12-13-sl-weapon-reflow.md) | The weapon grid after a pick in Shattered Lands |
+| [2026-12-14](2026-12-14-acid-told-once.md) | An item's save against acid told once, Wake of the Ravager |
+| [2026-12-15](2026-12-15-dwarf-halfling-saves.md) | Dwarves' and halflings' saving throws, both games |
+| [2026-12-15](2026-12-15-preserver-quirks.md) | The Preserver Engine's open quirks: the music after a fight, the creation screen, both games |
+| [2026-12-14](2026-12-14-celgor-own-figure.md) | Celgor's own figure and face (Codex's pictures, #854: pictures 3150/3151, portrait 121), shown only where the defiler is Celgor |
+| [2026-12-14](2026-12-14-celgor-show-spells.md) | Celgor's show spells (base AC 10, Spirit Armor, Stoneskin, Mirror Image; no Cloak of Bravery on the Ashen Robe) and one charge a blow |
+| [2026-12-15](2026-12-15-acid-damage-source.md) | The dice log's source for the rampager's acid: a power's flat damage named as its own, not the last spell's |
 
 ## files/
 
@@ -706,15 +715,7 @@ schedules and diffs a log made or used.
 | [2026-12-14-music-volume-dbx-music-switched-on.png](files/2026-12-14-music-volume-dbx-music-switched-on.png) | [The same](2026-12-14-music-volume-notch.md): the music switched on in the window, before (full at 159, one press and ten presses of the down arrow) and with the change (full at 100, the first press lowers it) |
 | [2026-12-14-music-volume-gog-dosbox.png](files/2026-12-14-music-volume-gog-dosbox.png) | [The same](2026-12-14-music-volume-notch.md): GOG's DOSBox over a roster saved under DOSBox-X, before (the top left at 159) and with the change |
 | [2026-12-14-music-volume-sequel-window.png](files/2026-12-14-music-volume-sequel-window.png) | [The same](2026-12-14-music-volume-notch.md): Wake of the Ravager's preferences window: the first bar is MESSAGE DELAY, and the music note's click draws it from the music bytes |
-
-[2026-12-13 · Weapon panel comparison in Shattered Lands](2026-12-13-weapon-art.md)
-
-[2026-12-13 · Weapon panel and first pick in Wake of the Ravager](2026-12-13-ravager-weapon-art.md)
-
-[2026-12-13 · The weapon grid after a pick in Shattered Lands](2026-12-13-sl-weapon-reflow.md)
-
-[2026-12-14 · An item's save against acid told once, Wake of the Ravager](2026-12-14-acid-told-once.md)
-
-[2026-12-15 · Dwarves' and halflings' saving throws, both games](2026-12-15-dwarf-halfling-saves.md)
-
-[2026-12-15 · The Preserver Engine's open quirks: the music after a fight, the creation screen, both games](2026-12-15-preserver-quirks.md)
+| [2026-12-13-ravager-A.png](files/2026-12-13-ravager-A.png) | [The sequel's weapon panel](2026-12-13-ravager-weapon-art.md): an elf fighter and air cleric in DOSBox, the crossed swords behind eight choices |
+| [2026-12-13-ravager-wide-before.png](files/2026-12-13-ravager-wide-before.png) | [The same](2026-12-13-ravager-weapon-art.md): Recompiled's wide view, a gladiator's 22 choices, Long Sword the first tile |
+| [2026-12-13-ravager-wide-after.png](files/2026-12-13-ravager-wide-after.png) | [The same](2026-12-13-ravager-weapon-art.md): after one pick, Club in that tile |
+| [2026-12-13-sl-weapon-reflow.png](files/2026-12-13-sl-weapon-reflow.png) | [The weapon grid after a pick](2026-12-13-sl-weapon-reflow.md): Shattered Lands' grid before and after the first pick |

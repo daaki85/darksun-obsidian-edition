@@ -479,7 +479,10 @@ dice log running:
   **Latest** chip; the mouse wheel comes from a Windows low-level mouse hook
   (`wheel.py`, its own thread), counted only with DOSBox's window in front
   and the pointer over the panel. Scrolled back, the top row stays put
-  (`Panel.first`; `None` follows the newest).
+  (`Panel.first`; `None` follows the newest). Once the log holds 200 lines each new
+  one pushes the oldest out: `combatlog.Log` keeps those lines and their count
+  (`evicted`, `dropped`), and the panel takes their rows off `first` and the
+  Latest chip's count, so the same line stays in view (#870, `test_combatlog.py`).
 - **Drawn again.** Besides the floor and the redrawn rectangles, the game
   draws parts of the view in a fight as the pointer moves over it (what it is
   over), through routines not hooked: `PANEL_TICK` puts the panel again when
