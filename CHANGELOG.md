@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the wide view in the manual, and the latest releases** (branch `claude/manual-wide-view`): the start
+page's Dark Sun Recompiled section has a new "The wide view" part (the map, zoom, the inventory and item
+parchment, the creation board's panel and pick buttons, the other screens), with pictures from both games
+of the game's own 4:3 beside the wide view, a GIF of the zoom and four pages of the creation panel; every manual page's bar, and the start page's "Where to start",
+link the latest release of Obsidian Edition and of Dark Sun Recompiled.
+
 **Fixed: Codex's #909** (branch `claude/birthday-refused-write`): with ages on, a year of the game's clock
 passed while one of the Loader's writes is refused (by its guard) is taken back whole and passed on the next
 look, both games. Before, Shattered Lands counted the year with no one older, or made a member older without
