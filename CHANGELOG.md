@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the game: the music no longer stays 15 quieter after every fight** (branch `claude/preserver-quirks`,
+Shattered Lands; found by the Preserver Engine): a fight's start raises the music by 15 and its end lowers it by
+15, but the raise is cut at the driver's top (100, the game's default), so with the music at or near the top every
+fight left it at 85 until a load or the music switched off and on. The fight's end now sets the music back to the
+game menu's MUSIC volume. Seen in DOSBox: 100 before the fight, 100 after (85 before the fix, four fights in two
+regions). Not needed in Wake of the Ravager: its music is the CD's, and its program has neither change of volume.
+
 **Fixed: dwarves' and halflings' saving throws** (branch `claude/dwarf-halfling-saves`, both games; found by the
 Preserver Engine, Daaki's go with Dark Sun's Tables 9 and 11): the games took a dwarf's or halfling's CON bonus off
 all five saves of a fighter, gladiator or ranger only, and added it again to everyone's paralysis/poison/death save

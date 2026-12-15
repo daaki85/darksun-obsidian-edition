@@ -716,3 +716,5 @@ schedules and diffs a log made or used.
 [2026-12-14 · An item's save against acid told once, Wake of the Ravager](2026-12-14-acid-told-once.md)
 
 [2026-12-15 · Dwarves' and halflings' saving throws, both games](2026-12-15-dwarf-halfling-saves.md)
+
+[2026-12-15 · The Preserver Engine's open quirks: the music after a fight, the creation screen, both games](2026-12-15-preserver-quirks.md)
