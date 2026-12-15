@@ -39,6 +39,22 @@ class PartWayTests(MonsterRetryTests):
                     monsters.mend(self.gd, not manual)
                     self.assertEqual(self.values(), self.stock if manual else self.manual)
 
+    def test_refused_again_on_the_way_back(self):
+        """Codex's review of #904: stopped going one way, then stopped again switched back, and then
+        a pass with every write let through: the last asked-for numbers, whichever fields the two
+        refusals hit (and a third pass the other way after that)."""
+        import itertools
+        for manual, first, second in itertools.product((True, False), self.fields, self.fields):
+            with self.subTest(manual=manual, first=first, second=second):
+                self.install(self.stock if manual else self.manual)
+                self.refused_at(first, manual)
+                self.refused_at(second, not manual)
+                monsters.mend(self.gd, not manual)
+                self.assertEqual(self.values(), self.stock if manual else self.manual)
+                self.refused_at(first, manual)
+                monsters.mend(self.gd, manual)
+                self.assertEqual(self.values(), self.manual if manual else self.stock)
+
     def test_not_in_write_order_left_alone(self):
         # (the manual's AC but the game's THAC0, HD and bite: no pass of mend's leaves that)
         for values in ((0, 18, 2, 6, 2), (40, 18, 3, 10, 3), (0, 17, 2, 10, 3)):
