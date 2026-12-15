@@ -542,7 +542,10 @@ With the mod, the character creation board is widened to 16:9 with a parchment o
   discipline. A multiclass pick gives what the combination gives and allows.
 - **SPELLS, PSIONICS and WEAPONS**, under the parchment, open the game's own pick windows before
   **DONE**: a preserver's first spells, the psionic powers, and the weapon specs. Each button shows
-  once the character has picks of that kind due; a second press starts that kind's picks over. At
+  once the character has picks of that kind due: SPELLS for a preserver of the levels whose spells
+  are picked at creation, PSIONICS for every character once a class and a psionic discipline are
+  marked (a psionicist's powers once the class is), WEAPONS for a fighter, gladiator or ranger, or
+  a kit with a weapon of choice. A second press starts that kind's picks over. At
   **DONE** the picks are taken as they are, and the windows the game would open then are answered
   for you. Picks not made from the board are made at **DONE** as on the game's own board.
 - **STORE and RECALL** sit a little lower than on the game's board, clear of the scores.
