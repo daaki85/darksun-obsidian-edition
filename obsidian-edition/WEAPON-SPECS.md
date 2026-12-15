@@ -216,7 +216,7 @@ spells and every character's psionic powers ([Psionic powers at creation](FEATUR
 **EDIT** on a party member keeps its weapon specs while its classes and kit stay the same; another
 class or kit asks for them again after DONE ([Choosing a kit](KITS.md#choosing-a-kit)).
 
-![After DONE on the creation screen for a human gladiator: the weapon window over it, a picture of each of the twenty-two weapon specs, PICK A WEAPON SPECIALTY, the new character's name, and the picks left (2) beside EXIT; the gladiator's painting at the top left](docs/creation-weapons.png)
+![After DONE on the creation screen for a human gladiator: the weapon window over it, a picture of each of the twenty-two weapon specs over the window's crossed swords, PICK A WEAPON SPECIALTY, the new character's name, and the picks left (2) beside EXIT; the gladiator's painting at the top left](docs/creation-weapons.png)
 
 ## Starting weapons
 

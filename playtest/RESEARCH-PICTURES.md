@@ -407,8 +407,9 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     was at (1116,132) on 2026-11-27; a section's header toggles it, or settings.json's `options_open`
     (a list of the sections' keys: `in_game`, `rules`, `custom`, `new_content`, `engine`, `speed`,
     `picture`, `ravager`, `saves`, `recompiled`: name all ten) opens them as the window starts. The picture is
-    x 608-1314 from y 116 to under Restore defaults (706x3282 on 2026-12-07), saved as a 256-colour
-    PNG. Earlier sizes and set-ups: [HISTORY.md](HISTORY.md#pictures-for-the-docs).
+    x 608-1314 from y 116 to 10 rows under Restore defaults (706x3282 on 2026-12-07, 706x3336 on 2026-12-15: longer
+    labels wrap), saved as a 256-colour PNG. **Stop any game first**: the window attaches to a DOSBox running on
+    another display too (2026-12-15: "Connected to the game", a second Loader beside start.sh's dice log). Earlier sizes and set-ups: [HISTORY.md](HISTORY.md#pictures-for-the-docs).
 - **`docs/dicelog-readable.png`** (logs/2026-11-29-docs-pictures-bracers.md): the Loader's window
   attached to a game the kit started, so the kit's loops still run. The game on `:55` at 320x240
   (`loadsave.sh`), the window on a second display (Xvfb `:56` 1700x900), so no window move, no
@@ -555,6 +556,23 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     house's door top right, the shop below). `ravclock.py 12` and `23`; the torch is faint on Tyr's cobbles, so
     `lightprobe.py 3 0 0 0` (the Eternal Light Coin on the leader, memory only); the two 1920x1080 grabs side by
     side (3840x1080). Park the pointer on the street (330,760): at the window's bottom it scrolls the map.
+- **The retake for Celgor's figure and face, the weapon window's art and the Options tab's labels**
+  (logs/2026-12-15-docs-retakes.md; #861, #797):
+  - `celgor-wins.png`: no edit needed (he wins about four shows in five): `start.sh`, then a loop from the title (two
+    clicks, S) that takes a `shot.sh` of every box with the dice log's last line and clicks it away until "Step
+    forward"; the Announcer's "The rampager falls!" box and Celgor's line at the gate (his face, his figure walking up
+    to the party) are two of them. A script outside `playtest/` that sources `env.sh` sets `PT` and `REPO` after it.
+  - `celgor-pens.png`: `selling-junk-user`, `gameflags.py n138=5 760=0 761=0 762=0` (memory only, never save), a few
+    seconds for his figure, `panel.sh hide`, the eye on creature "Celgor" (openshop.sh's way of finding Kalzith), Talk
+    (163,86), the pointer parked at (300,120); a shot, key 4, a shot.
+  - `weapon-of-choice.png`: NEW starts with nothing chosen, so from `kitbegin.sh`: NEW in slot 2, thief (250,69),
+    P-KINESIS (250,106), KITS (232,138), SWASHBUCK (240,114), DONE; the powers one click at a time at (122,62) with a
+    shot after each (four this time) until the weapon window; `click.py 72 35 none`. The window is x 53-266, y 9-190:
+    crop `216x184+52+8`, 200%.
+  - `creation-weapons.png`: GLADIATOR (250,37), P-KINESIS, KITS, NO KIT, VIEW PSIONICS (240,138: the discipline list
+    back, as the picture has it), DONE, the powers as above (four clicks), the pointer to (298,190) off the tiles
+    (on a tile the line says SPECIALIZE IN, not PICK A WEAPON SPECIALTY).
+
 ## Research with pictures, not for the docs
 
 Recipes that use pictures to look into the game rather than to make a docs picture (those are

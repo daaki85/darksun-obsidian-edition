@@ -1640,6 +1640,8 @@ the Loader's window in the container, video for a trailer) is in
   that grab with `import -window`, not `shot.sh`, while a Ctrl+F5 loop runs (shot.sh moves the loop's captures).
   `toturn.sh` and `passto.sh` stall on a turn that stays up after Tab + Return (nothing in reach).
 - **Wake of the Ravager's screen in its own pixels and colours**: [its recipe](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures).
+- **A Loader window attaches to any running DOSBox**, whatever its display (2026-12-15): stop the kit's game (by
+  pid) before a picture of the Loader alone, or it says "Connected to the game" and runs a second Loader against it.
 - **The Loader window under Xvfb** (logs/2026-11-27-loader-pictures.md): a click on a tab or button
   reaches Tk only after `xdotool windowfocus --sync $W`, and `xdotool type --window` types nothing
   (focus, then a plain `type`); a Tk message box grabs black with `import -window`, so crop from
