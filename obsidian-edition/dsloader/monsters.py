@@ -369,10 +369,28 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     return out
 
 
+def _order(have: List[int], want: List[int], other: List[int]) -> Optional[List[int]]:
+    """The fields of HAVE to write, in the order to write them, for WANT; None when HAVE is not
+    WANT, OTHER, or part way between as mend's own writes leave it (#901): the first K fields one way
+    and the rest the other. WANT's side the first K: the rest written from the front; WANT's side the
+    rest: the first K written from their end. Either way one boundary stays, so a pass a refused write
+    stops leaves a record the next one takes up (a manual number left between stock ones, another
+    refusal on the way back, would look like another mod's). A creature with any other numbers is
+    left alone."""
+    n = len(have)
+    for k in range(n + 1):
+        if have == want[:k] + other[k:]:
+            return [i for i in range(k, n) if have[i] != want[i]]
+        if have == other[:k] + want[k:]:
+            return [i for i in reversed(range(k)) if have[i] != want[i]]
+    return None
+
+
 def mend(gd, manual: bool) -> List[str]:
     """MANUAL_MONSTERS in the running game (a saved game's, or one begun before the switch) made as the
     Loader's copy of SEGOBJEX has them with MANUAL, or as the game's without it: each creature on the
-    map by name and race with every field one way, its other way written."""
+    map by name and race with every field one way, or part way between as a refused write left it,
+    its other way written."""
     out: List[str] = []
     combatants = gd.combatants()
     creatures = game.far_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
@@ -394,13 +412,14 @@ def mend(gd, manual: bool) -> List[str]:
         parts = {"c": (rec, creatures + index * game.CREATURE_SIZE), "s": (sheet, sheets + sheet_index * game.SHEET_SIZE)}
         have = [_get(parts[part][0], at, _size(at)) for part, at, _, _ in m.fields]
         old, new = [f[2] for f in m.fields], [f[3] for f in m.fields]
-        want = new if manual else old
-        if have == want or have != (old if manual else new):
+        want, other = (new, old) if manual else (old, new)
+        order = _order(have, want, other)
+        if not order:
             continue
-        for (part, at, _, _), value in zip(m.fields, want):
-            data, address = parts[part]
+        for i in order:  # (only fields still to change: a pass a refused write stopped part way, #901)
+            part, at, _, _ = m.fields[i]
             size = _size(at)
-            gd.guest.write(address + at, struct.pack("<H", value) if size == 2 else bytes((value,)))
+            gd.guest.write(parts[part][1] + at, struct.pack("<H", want[i]) if size == 2 else bytes((want[i],)))
         out.append(f"({gd.creature_name(index)}: as the manual describes it)" if manual else
                    f"({gd.creature_name(index)}: as the game has it)")
     return out
