@@ -1519,7 +1519,8 @@ def recompiled_build_line(program: Optional[str], since: float = 0.0, now: Optio
     if not program:
         return None
     now = time.time() if now is None else now
-    root = os.path.join(os.path.dirname(os.path.abspath(program)), "build")
+    # (the folder escaped: only the tag is a pattern; "Dark Sun [GOG]" is a folder, not a character class)
+    root = glob.escape(os.path.join(os.path.dirname(os.path.abspath(program)), "build"))
     newest = None
     for path in (os.path.join(root, "*", "progress.json"), os.path.join(root, "previous", "*", "progress.json")):
         for name in glob.glob(path):

@@ -65,6 +65,22 @@ class BuildLineTests(unittest.TestCase):
         self.progress("ds1o", state="failed")
         self.assertIn("stopped: its window says why", launch.recompiled_build_line(self.program, 0.0, now=1100.0))
 
+    def test_a_folder_name_with_brackets_is_no_pattern(self):
+        """Codex on #871: "Dark Sun [GOG]" read as a character class missed its own build and took a
+        sibling folder's ("Dark Sun G")."""
+        parent = self.root
+        self.root = os.path.join(parent, "Dark Sun [GOG]")
+        os.makedirs(self.root)
+        self.program = os.path.join(self.root, "dsun.exe")
+        open(self.program, "w").close()
+        self.progress("ds1o")
+        sibling = os.path.join(parent, "Dark Sun G", "build", "ds2o")
+        os.makedirs(sibling)
+        with open(os.path.join(sibling, "progress.json"), "w") as f:
+            json.dump({"game": "Wake of the Ravager (Obsidian Edition)", "state": "running", "updated": 1004.0}, f)
+        line = launch.recompiled_build_line(self.program, 990.0, now=1005.0)
+        self.assertIn("Building Shattered Lands (Obsidian Edition)", line)
+
     def test_half_written_file_is_skipped(self):
         d = os.path.join(self.root, "build", "ds1")
         os.makedirs(d)
