@@ -41,6 +41,7 @@ START = os.path.join(MANUAL, "index.html")  # (what the Loader's Help button ope
 CSS = "manual.css"  # (the pages' shared style and fonts, beside them)
 STYLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pagestyle.css")
 REPO = "https://github.com/daaki85/darksun-obsidian-edition"
+RECOMPILED = "https://github.com/daaki85/darksun-recompiled"  # (Dark Sun Recompiled: its latest release, in the bar)
 MAIN = REPO + "/blob/main/"  # (the release's branch: a link there is read as the repository's file too)
 DEV = REPO + "/blob/obsidian-edition/"  # (the Markdown's own GitHub links, and the root's patch-notes.html: the
 # branch the work is on, never behind as main is between releases)
@@ -99,6 +100,8 @@ nav.manual a { color: var(--fg); text-decoration: none; }
 nav.manual a:hover { color: var(--sun); }
 nav.manual a[aria-current="page"] { color: var(--sun); text-decoration: underline; text-decoration-thickness: 2px; }
 nav.manual .spoil { color: var(--muted); font-size: 13px; }
+nav.manual .get { display: inline; margin: 0 0 0 10px; font-size: 14px; color: var(--muted); }
+nav.manual .get a { color: var(--sun); text-decoration: underline; }
 .banner { padding-block: 40px 32px; }
 nav.index { max-height: calc(100vh - 40px); overflow-y: auto; }
 nav.index ol ol { gap: 3px; margin: 4px 0 4px 12px; font-size: 13px; }
@@ -418,6 +421,8 @@ def _bar(current: str) -> str:
         links.append(f'<li><a href="{page}"{mark}>{html.escape(name)}</a>{note}</li>')
     return ('<nav class="manual" aria-label="The manual\'s pages">\n'
             '  <a class="home" href="index.html">Obsidian Edition manual</a>\n'
+            f'  <p class="get">Latest releases: <a href="{REPO}/releases/latest">Obsidian Edition</a> \u00b7 '
+            f'<a href="{RECOMPILED}/releases/latest">Dark Sun Recompiled</a></p>\n'
             f'  <ol>{"".join(links)}</ol>\n</nav>')
 
 
@@ -455,7 +460,7 @@ def _page(current: str, source: str, title: str, opening: str, index: str, conte
   </main>
 </div>
 <footer>
-  <p>Made from <code>{os.path.basename(source)}</code>, which reads the same on <a href="{BLOB}{source}">GitHub</a>. Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, in DOSBox. <a href="index.html">The manual's start page</a> · <a href="{REPO}/releases/latest">The latest release</a> · <a href="{REPO}">The project on GitHub</a></p>
+  <p>Made from <code>{os.path.basename(source)}</code>, which reads the same on <a href="{BLOB}{source}">GitHub</a>. Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, in DOSBox or on Dark Sun Recompiled. <a href="index.html">The manual's start page</a> · <a href="{REPO}/releases/latest">The latest release</a> · <a href="{REPO}">The project on GitHub</a></p>
 </footer>
 </body>
 </html>

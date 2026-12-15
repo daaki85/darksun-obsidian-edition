@@ -9,6 +9,10 @@ with most of the mod, and your party can go on into it ([Wake of the Ravager](RA
 
 **Where to start**
 
+- **To download:** the latest release of [Obsidian
+  Edition](https://github.com/daaki85/darksun-obsidian-edition/releases/latest) and of [Dark Sun
+  Recompiled](https://github.com/daaki85/darksun-recompiled/releases/latest), the game as a program of
+  its own with the [wide view](#the-wide-view) (a separate download, optional).
 - **To play:** [Running it](#running-it-windows): unzip, double-click
   `Start Obsidian Edition.bat`, press **Play Shattered Lands**.
 - **To learn the rules:** [the player's guide](PLAYER-GUIDE.md), without
@@ -59,6 +63,9 @@ with most of the mod, and your party can go on into it ([Wake of the Ravager](RA
     [what has been tried](#what-has-been-tried), [the picture](#the-picture), [the music
     device](#the-music-device)
 - [Dark Sun Recompiled](#dark-sun-recompiled)
+  - [The wide view](#the-wide-view): [the map](#the-map-in-the-wide-view), [zoom](#zoom),
+    [the inventory and shops](#the-inventory-and-shops-in-the-wide-view), [making
+    characters](#making-characters-in-the-wide-view), [the other screens](#the-other-screens-in-the-wide-view)
   - [Its switches on the Options tab](#its-switches-on-the-options-tab)
 - [Updating](#updating)
 - [Compatibility with older saves](#compatibility-with-older-saves)
@@ -72,7 +79,7 @@ with most of the mod, and your party can go on into it ([Wake of the Ravager](RA
 
 ## What it does
 
-Nine families of changes. Most are always on; the new content and a few others have a switch on the
+Ten families of changes. Most are always on; the new content and a few others have a switch on the
 Loader's **Options** tab ([each switch, its default and when it counts](LOADER.md#the-options-tab-at-a-glance));
 [Features and rules](FEATURES.md) has every one in full.
 
@@ -104,6 +111,9 @@ Loader's **Options** tab ([each switch, its default and when it counts](LOADER.m
   figures, elves and half-elves of their own look, magic items' icons
   that shine ([Graphics](FEATURES.md#graphics)), and [day and night](FEATURES.md#day-and-night) with
   lights to carry.
+- **A wide view.** On [Dark Sun Recompiled](#dark-sun-recompiled), both games in 16:9 with the map
+  zoomed by the mouse wheel, and an inventory and a character creation screen made for the wider
+  screen ([The wide view](#the-wide-view)).
 - **Quality of life.** Better [controls](FEATURES.md#controls), [quick saves and
   autosaves](FEATURES.md#quick-save-quick-load-and-autosave), [more saves and
   characters](FEATURES.md#saves), a [game
@@ -454,6 +464,113 @@ program would have only the mod's files.
 widening the roster's sheets as for DOSBox, and the first time unpacks the CD's files from
 `game.gog` into a `cd` folder in the sequel's folder. An older program without it is passed over and
 the sequel starts in DOSBox.
+
+### The wide view
+
+Dark Sun Recompiled shows both games in 16:9 (the Options tab's **Wide view**, on by default), where
+DOSBox shows the game's own 4:3 picture. The game is the same underneath: it still plays out in its
+own 320 by 200 view, and the wide view draws the map around it and gives its busiest screens a
+layout for the wider screen. The pictures below put the game's own picture (Wide view off) beside
+the wide one.
+
+#### The map in the wide view
+
+![The slave pens in Shattered Lands, the game's own 4:3 picture beside the wide view](docs/wide-map-sl.png)
+
+![Tyr in Wake of the Ravager, the game's own 4:3 picture beside the wide view](docs/wide-map-ravager.png)
+
+- **More of the map.** The map reaches out to the window's sides, at 3x the game's pixels at first
+  ([Zoom](#zoom)), and the [combat log](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map) sits at
+  the bottom right.
+- **Walking off the game's view.** A left click on the wider map walks the party there: it sets off
+  towards that side, and once the view has followed far enough, walks on to the spot. A right click
+  there changes the pointer as on the game's own view.
+- **What stays in the game's view.** The game itself only sees its own 320 by 200 view, in the middle
+  of the window. The hit chance, "Miss" and the like show over figures there, not
+  in the wider rim, and a monster the game brings on "off the screen" can step in from the rim.
+- **Scrolling** is the mod's as in DOSBox (the pointer at the window's edge, or a drag with the
+  wheel held down), but the map glides between the game's scroll steps instead of jumping
+  (**Smooth scrolling**, on by default).
+
+#### Zoom
+
+![The mouse wheel zooming the map in the slave pens out from 3x to 2x, then in to 5x and back to 3x](docs/wide-zoom.gif)
+
+**The mouse wheel zooms the map**, forward to come closer and back to see more, in five steps: 2x,
+2.5x, 3x (the first start's), 4x and 5x the game's pixels on a 1080-line screen. At 5x the window
+shows little more than the game's own view, at the size of the game's own windows. Only the map
+zooms: the game's windows, the pointer and the combat log keep their size. The wheel does nothing with
+a window open over the map, and over the combat log it scrolls the log instead. The zoom you leave
+the game at is the next start's, unless the Options tab's **Map zoom at the start** names one. DOSBox
+can't zoom ([the map and the view](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer)).
+
+#### The inventory and shops in the wide view
+
+![Gerakis in Shattered Lands, the game's own 4:3 beside the wide view: above, the inventory with his attributes, saving throws and weapons; below, his gythka's item box and the wide view's parchment with its rows and its trait](docs/wide-inventory-sl.png)
+
+![Thy'rokh in Wake of the Ravager, the game's own 4:3 beside the wide view: above, the inventory with his attributes; below, his gythka's item box and the wide view's parchment](docs/wide-inventory-ravager.png)
+
+The inventory and the shops are drawn again at 16:9 from the game's own background, with the same
+places to click:
+
+- **The character's page** beside the portrait gives the attributes, the saving throws by name, and
+  each weapon's damage, attacks a round and THAC0 in a table, where the game's own screen abbreviates
+  them down a narrow column.
+- **A thief's skills** get a column of their own, **SKILLS**, beside the saving throws: picking
+  pockets, opening locks, finding traps, moving silently, hiding in shadows and climbing walls, and
+  under them **READ**, the mod's chance to [read languages](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets).
+
+![Cilla in Shattered Lands and Ar'Anda in Wake of the Ravager, the game's own 4:3 beside the wide view: the thief skills squeezed beside the attributes, then the wide view's SKILLS column beside the saving throws](docs/wide-inventory-thief.png)
+
+- **The item box** opens on a parchment where the character sheet is, its lines as labelled rows:
+  the value, the hands it takes (for the member whose inventory it is: Gerakis, a half-giant, swings a
+  gythka in one), its material, its damage against small and large, its bonus to
+  hit, and after **INFO**, who can use it. With the Loader running it also gives each item's full
+  name (where the game cuts it short), a weapon's kind and what its [trait](PLAYER-GUIDE.md#equipment)
+  does, and a short word on armour and the other things carried.
+- **Under the message bar**, each member's classes in white (a priest's in the colour of the
+  sphere) and kits in gold, which the game's own screen has no room for.
+- Windows opened over it (the portrait's menu, a spell's text, INFO's list, a shop's question) open
+  at the size of the game's windows where they would on the game's screen.
+
+#### Making characters in the wide view
+
+![Making a Battle Mage in Shattered Lands, the game's own board beside the wide board with the kit's panel, SPELLS and WEAPONS](docs/wide-creation-sl.png)
+
+![Making a Mind Warrior in Wake of the Ravager, the game's own board beside the wide board with the kit's panel, PSIONICS and WEAPONS](docs/wide-creation-ravager.png)
+
+With the mod, the character creation board is widened to 16:9 with a parchment on its right:
+
+- **The panel** tells about what was picked last: the race while no class is chosen (its score
+  changes and the classes open to it), then the class or kit (how it plays, from
+  [Characters](CHARACTERS.md) and [Kits](KITS.md)), the priest's sphere or the psionicist's
+  discipline. A multiclass pick gives what the combination gives and allows.
+- **SPELLS, PSIONICS and WEAPONS**, under the parchment, open the game's own pick windows before
+  **DONE**: a preserver's first spells, the psionic powers, and the weapon specs. Each button shows
+  once the character has picks of that kind due: SPELLS for a preserver of the levels whose spells
+  are picked at creation, PSIONICS for every character once a class and a psionic discipline are
+  marked (a psionicist's powers once the class is), WEAPONS for a fighter, gladiator or ranger, or
+  a kit with a weapon of choice. A second press starts that kind's picks over. At
+  **DONE** the picks are taken as they are, and the windows the game would open then are answered
+  for you. Picks not made from the board are made at **DONE** as on the game's own board.
+- **STORE and RECALL** sit a little lower than on the game's board, clear of the scores.
+
+![Four of the panel's pages: the thri-kreen, a mul druid/fighter, the sphere of fire, and Wake of the Ravager's half-giant](docs/wide-creation-panels.png)
+
+The game without the mod (on Dark Sun Recompiled with neither the Loader nor the mod's files) shows
+its own board, at the size of the game's windows on a background of its own.
+
+#### The other screens in the wide view
+
+Conversations have a wide layout of their own, the speaker's words and your replies in wider
+boxes. Every other window (the game menu, saving and loading, USE, the overhead map, resting)
+shows at the size of the game's windows over the darkened map, a level-up's choices larger, and the title, the main menu and the cut scenes on their own background.
+
+**Wake of the Ravager** has the same wide map, zoom and screens as Shattered Lands. On a PC where its
+wide map runs slowly, **Wake of the Ravager's map edge** draws the outer part of it less often.
+
+**To play in 4:3**, switch **Wide view** off: the game shows its own picture throughout, at the
+4:3 **Game window** sizes.
 
 ### Its switches on the Options tab
 

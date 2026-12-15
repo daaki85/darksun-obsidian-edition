@@ -155,7 +155,9 @@ switching windows can't leave them up.
   pointer, as if dragged, in fights too. The game still scrolls when the pointer touches the
   screen's edge, and brings the view back to whoever's turn it is. Turning the wheel does nothing
   (in DOSBox-X too, where it would have walked the party, in both games). The view can't be zoomed
-  in DOSBox: the game draws a 320 by 200 screen at one scale, built into its drawing code.
+  in DOSBox: the game draws a 320 by 200 screen at one scale, built into its drawing code. Dark Sun
+  Recompiled's [wide view](README.md#the-wide-view) draws more of the map around it, and its mouse
+  wheel [zooms](README.md#zoom).
 - **The view in fights** moves only once a walking figure has gone off the screen, to bring it back.
   *Without the mod:* it moved after a figure as soon as it came near the screen's edge, a step at a
   time, so the view drifted after every figure that walked. Out of fights the view follows the party
