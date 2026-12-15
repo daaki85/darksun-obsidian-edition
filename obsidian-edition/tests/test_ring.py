@@ -19,7 +19,10 @@ def arena():
     m = log.guest.mem
     struct.pack_into("<H", m, DS * 16 + game.REGION, ring.ARENA)
     struct.pack_into("<HH", m, DS * 16 + ring.FREE_ITEMS, 60, 0)
-    struct.pack_into("<h", m, ITEMS + 60 * game.ITEM_SIZE + game.ITEM_NEXT, 61)
+    # Leave the reserve after one allocation. Keep 70 onwards available for the container tests.
+    free = [60, 61, *range(350, 369)]
+    for index, following in zip(free, free[1:] + [game.NO_ITEM]):
+        struct.pack_into("<H", m, ITEMS + index * game.ITEM_SIZE + game.ITEM_NEXT, following)
     struct.pack_into("<H", m, DS * 16 + ring.FREE_THINGS, 505)
     struct.pack_into("<Bh", m, THINGS + 505 * 3, 0, 504)
     struct.pack_into("<H", m, DS * 16 + ring.THINGS_USED, 15)
@@ -35,6 +38,25 @@ def word(m, addr):
 
 
 class SearchTests(unittest.TestCase):
+    def test_ring_requires_distinct_free_records(self):
+        """A repeated index is not another spare. Never put a free record in the backpack."""
+        for count, loop in ((1, True), (2, True), (20, True), (21, True), (20, False), (21, False)):
+            with self.subTest(count=count, loop=loop):
+                log = arena()
+                m = log.guest.mem
+                for index in range(60, 60 + count):
+                    following = index + 1 if index < 59 + count else (60 if loop else game.NO_ITEM)
+                    struct.pack_into("<H", m, ITEMS + index * game.ITEM_SIZE + game.ITEM_NEXT, following)
+                before = bytes(m)
+                message = ring.give_ring(log.game)
+                if loop or count <= ring.RESERVE:
+                    self.assertIsNone(message)
+                    self.assertEqual(bytes(m), before)
+                else:
+                    self.assertEqual(message, ring.MESSAGE.format(who=log.game.creature_name(0)))
+                    self.assertEqual(word(m, DS * 16 + ring.FREE_ITEMS), 61)
+                    self.assertFalse(ring.ring_needed(log.game))
+
     def test_found_on_the_body(self):
         """Looked for on the body: into the leader's backpack (its first cell), and then no
         more is needed."""
