@@ -74,6 +74,11 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: Codex's #895** (branch `claude/gpl-text-end`): the Loader's game-script reader reads an 8-bit text
+(the kind a translation for Dark Sun Recompiled uses) to its closing 03h even when it is the full 299 bytes
+long; before, the 03h and the commands after it were read as the wrong commands. A text longer than 299 bytes
+is now refused as a broken script instead of being cut. Neither stock game has such a text.
+
 **Fixed: Codex's #891 and #892** (branch `claude/codex-891-892`): Dark Sun Recompiled's wide item board (both
 games) looks an item's name up again when the names' table wasn't readable on an earlier poll (the row stayed
 missing until the cache was cleared); and the outcome of Shattered Lands' opening show is kept when the game's
