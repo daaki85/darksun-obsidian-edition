@@ -13,6 +13,9 @@ from dsloader import gpl, speakers  # noqa: E402
 # Faces a script shows that never have a line under them (no one to name): the sequel's 123 (GPL 53) and 155
 # (GPL 59), each set just before another face takes the window
 SILENT = {False: set(), True: {123, 155}}
+# Faces only the Loader's copy of GPLDATA has (named for the Journal, shown by no stock script): Celgor's own
+# (celgor.FACE)
+LOADER_FACES = {False: {121}, True: set()}
 
 
 def faces_spoken(folder: str) -> dict:
@@ -60,7 +63,7 @@ class GameFilesTests(unittest.TestCase):
         # (the silent ones stay silent: a script that gives one a line needs its name)
         self.assertEqual({face: spoken.get(face) for face in SILENT[sequel]},
                          {face: 0 for face in SILENT[sequel]}, "a silent face has lines now: name it")
-        self.assertEqual((named | shared) - set(spoken), set(), "names for faces no script shows")
+        self.assertEqual((named | shared) - set(spoken) - LOADER_FACES[sequel], set(), "names for faces no script shows")
 
     @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs DSUN_SL, the Shattered Lands folder")
     def test_shattered_lands(self):

@@ -1430,6 +1430,18 @@ pens' master script (MAS 41) takes him off their map as the party first comes an
 defiler, no scroll shop; the dice log doesn't stock him then. A game from before (138 at 0) keeps
 Kalzith. The code finds him by either name (`kalzith.NAMES`).
 
+**His own figure and face** (Codex's pictures, `art/celgor/`, in `celgorart.py`): pictures 3150
+(walking, 15 frames in the order of the arena Defiler's 2123) and 3151 (fighting, 12 frames as 2124),
+put in the Loader's SEGOBJEX copy (`celgor.figure_chunks`, none where a copy of the game has either
+number), and portrait 121 in its GPLDATA (`celgor.face_chunk`; `speakers.py` names it). Object 296 is
+also the waves' and the war's Defilers, and object 1000 is Kalzith, so the objects keep 2123 and the dice
+log changes Celgor's map thing instead (`celgor.own_figure`, run from the `Show` watch once the copy holds
+3150): a thing of object 296 drawn as 2123 in the arena while the leader is on no side or 138 is 1 or 3
+(his walk to the gate, when the party may be on its side again), or of object 1000 in the pens with 138
+at 5, gets +18h = 3150 and +0Fh (its picture cache slot) = FFFFh; the view is drawn again (DSCLOG's
+redraw word) and the game loads 3150, and 3151 in a fight, as for any picture. The show's line at the
+gate and the pens' talk (`kalzith.conversation`: 121 with 138 at 5, 101 else) show portrait 121.
+
 ## Semyon
 
 ([In the features page](FEATURES.md#semyon).)

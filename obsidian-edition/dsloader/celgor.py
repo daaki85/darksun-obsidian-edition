@@ -34,7 +34,7 @@ arena's script (script_chunks) to tell after the fight.
 
 import random
 import struct
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from . import game, gpl, itemgate, npcitems, ring, rings
 
@@ -146,6 +146,8 @@ class Show:
         self.sheets: Dict[int, bytes] = {}  # sheet number -> the game's sheet, to give back
         self.lines: List[str] = []  # (what was done, for tests)
         self.fighters: Optional[Tuple[int, int]] = None  # (Celgor's creature, the Rampager's), this show
+        self.figure_ready = False  # (the game's SEGOBJEX copy has his pictures: own_figure)
+        self.request_redraw: Optional[Callable[[], None]] = None  # (the view drawn again: shadows.redraw)
 
     def reset(self) -> None:
         """A game loaded: forget the fight (its sheet back first, if one is changed)."""
@@ -182,6 +184,8 @@ class Show:
 
     def watch(self, gd) -> List[str]:
         rename(gd)
+        if self.figure_ready and own_figure(gd) and self.request_redraw is not None:
+            self.request_redraw()
         if not gd.in_combat():
             if self.fighters is not None:  # (the fight over: told by his record, which stays in its place)
                 rec = gd.creature(self.fighters[0])
@@ -312,7 +316,75 @@ REMOVE, WALK, ARRIVED = 0x5E, 0x3C, 0x6F  # (object, region 255: none, ...); (x,
 GONE_AT = (255, 20, 20, 1)
 SET_FIELD, SIDE, NEUTRAL = 0x40, 74, 4
 MODE, MOVED = 75, 8  # (a creature's field, as script 2 sets Semyon's before his walk out: without it 3Ch does nothing)
-ANNOUNCER, PORTRAIT = 119, 101  # the Announcer's portrait; his (Kalzith's face, kalzith.PORTRAIT)
+ANNOUNCER = 119  # the Announcer's portrait
+# His own face (celgorart.py, Codex's painting at Daaki's ask, 2026-12-14): a portrait number no chunk of
+# the game's GPLDATA.GFF has, nor speakers.py's tables (Kalzith keeps his, kalzith.PORTRAIT)
+FACE = 121
+PORTRAIT = FACE
+
+
+def face_chunk() -> bytes:
+    """His portrait's PORT chunk (FACE): Codex's painting (celgorart.face)."""
+    from . import celgorart, icons
+    return icons.encode(celgorart.face())
+
+
+# ---------------------------------------------------------------------------------------------
+# His own figure (Daaki's ask, 2026-12-14; Codex's drawing, celgorart.py)
+#
+# The show's Defiler is object 296, which the arena's waves and the war's Defilers share, and the
+# pens' defiler is Kalzith's object 1000 (kalzith.py): both drawn with the arena Defiler's picture,
+# STOCK (STOCK + 1 in a fight). So the object keeps it and Celgor's map thing is given FIGURE in
+# its place as he is seen, only where he is Celgor: in the show (in_show) and on his walk to the party after it
+# (RESULT at WON or WALKING),
+# and in the pens once he has come back to them (RESULT at GONE). A map thing names its picture at
+# +18h and the picture cache's slot holding it at +0Fh (FFFFh: none yet); with the slot let go the
+# game loads FIGURE as it next draws him, and in a fight FIGURE + 1, as for any picture.
+
+STOCK = 2123  # (the arena Defiler's walking picture in SEGOBJEX.GFF; 2124 his fighting one)
+FIGURE = 3150  # (his walking picture, FIGURE + 1 his fighting one: numbers the game's SEGOBJEX.GFF lacks)
+THING_SLOT, THING_PICTURE, THING_OBJECT = 0x0F, 0x18, 0x1A  # (npclights.SL_THING)
+THINGS, THING_SIZE = 0x6694, 32  # (DS: the map things)
+NO_SLOT = 0xFFFF
+
+
+def figure_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
+    """For the Loader's SEGOBJEX copy: his two pictures (FIGURE, FIGURE + 1), or none where this
+    copy of the game has either number."""
+    from . import celgorart, sprites
+    keys = (("BMP ", FIGURE), ("BMP ", FIGURE + 1))
+    if any(k in chunks for k in keys):
+        return {}
+    return {keys[0]: sprites.encode_frames(celgorart.walk()), keys[1]: sprites.encode_frames(celgorart.fight())}
+
+
+def _figure_object(gd) -> Optional[int]:
+    """The object whose map thing is Celgor here and now, or None."""
+    region = gd.region()
+    if region == AREA and (result(gd) in (WON, WALKING) or in_show(gd)):  # (his walk to the party: the
+        return OBJECT  # party's leader may be on its side again by then)
+    if region == PENS and result(gd) == GONE:
+        return KALZITH_OBJECT
+    return None
+
+
+def own_figure(gd) -> bool:
+    """Celgor's map thing given his own picture (the section's doc); True when one was changed (the
+    view to be drawn again)."""
+    obj = _figure_object(gd)
+    if obj is None:
+        return False
+    base = gd.ds * 16 + THINGS
+    table = gd.guest.read(base, game.MAP_THING_COUNT * THING_SIZE)
+    changed = False
+    for thing in range(game.PARTY_SIZE, game.MAP_THING_COUNT):
+        at = thing * THING_SIZE
+        picture, number = struct.unpack_from("<Hh", table, at + THING_PICTURE)
+        if picture == STOCK and number == obj:
+            gd.guest.write(base + at + THING_SLOT, struct.pack("<H", NO_SLOT))
+            gd.guest.write(base + at + THING_PICTURE, struct.pack("<H", FIGURE))
+            changed = True
+    return changed
 WIN_LINE = ("The rampager falls! The defiler Celgor lives to burn another day. Guards, take him "
             "back to his pen!")
 PARTY_LINE = ("Somehow I'm still breathing. The templars may not be happy about that... if you "
