@@ -2,6 +2,7 @@
 one of its files can't be read, or nothing was imported; a real import is still packed."""
 
 import os
+import struct
 import sys
 import tempfile
 import unittest
@@ -56,6 +57,27 @@ class PackGuardTests(unittest.TestCase):
         with self.assertRaises(ravfigures.FigureError):
             ravfigures.pack(self.imported, self.stock, self.dest)
         self.kept()
+
+    def test_moves_alone_are_refused(self):
+        """An object moved to another stock picture with no OBJEX.GFF picture changed: object_chunks would
+        apply nothing, so nothing is packed (Codex's review of #890); with a changed picture it is packed."""
+        record = bytearray(ravfigures.PICTURE + 4)
+        struct.pack_into("<H", record, ravfigures.PICTURE, 2452)
+        stock = {("OJFF", 83): bytes(record), ("BMP ", 2452): b"a" * 16, ("BMP ", 1): b"b" * 16}
+        Path(self.stock, "OBJEX.GFF").write_bytes(rt._gff_file(stock))
+        moved = bytearray(record)
+        struct.pack_into("<H", moved, ravfigures.PICTURE, 1)
+        Path(self.imported, "OBJEX.GFF").write_bytes(rt._gff_file(stock | {("OJFF", 83): bytes(moved)}))
+        with self.assertRaises(ravfigures.FigureError):
+            ravfigures.pack(self.imported, self.stock, self.dest)
+        self.kept()
+        Path(self.imported, "OBJEX.GFF").write_bytes(rt._gff_file(stock | {("OJFF", 83): bytes(moved),
+                                                                           ("BMP ", 1): b"c" * 16}))
+        counts = ravfigures.pack(self.imported, self.stock, self.dest)
+        self.assertEqual(counts, {"OBJEX.GFF": 1, "objects": 1})
+        data = ravfigures.load(self.dest)
+        out = ravfigures.object_chunks(stock, data)
+        self.assertEqual(struct.unpack_from("<H", out[("OJFF", 83)], ravfigures.PICTURE)[0], 1)
 
     def test_a_change_is_packed(self):
         Path(self.imported, "RESOURCE.GFF").write_bytes(rt._gff_file({("BMP ", 7): b"new"}))

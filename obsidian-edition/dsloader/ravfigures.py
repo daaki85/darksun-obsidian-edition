@@ -687,6 +687,11 @@ def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
     if not read or not (files or objects):
         raise FigureError(f"{imported}: nothing imported (none of {', '.join(FILES)} with a change); "
                           "the archive left as it was")
+    if objects and not files.get("OBJEX.GFF"):  # (object_chunks moves objects only with OBJEX.GFF's own
+        # pictures in the archive, its sign of a stock file: moves alone would be packed and never applied,
+        # Codex's review of #890)
+        raise FigureError(f"{imported}: objects moved to other pictures, but no OBJEX.GFF picture changed: "
+                          "an archive of moves alone does nothing; the archive left as it was")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         man = {"source": source, "files": {f: sorted(c) for f, c in files.items()}, "added": added, "objects": objects,
