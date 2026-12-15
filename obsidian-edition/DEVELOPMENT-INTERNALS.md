@@ -686,9 +686,13 @@ says the game is Wake of the Ravager), where the game sees them (`namedsaves.vis
 `cloud_saves` over the folder when DOSBox or DOSBox-X mounts it): `DARKRUN.GFF`, `DARKSAVE.GFF` and
 `CHARSAVE.GFF`, and the newest `SAVES_KEPT` (5) save files of every page, the QUICK page's autosaves too,
 as `saves/`; the Loader's `settings.json`, Dark Sun Recompiled's `dsun.log` and `dsun-previous.log` (the
-program started, else the one the Loader would start), DOSBox-X's log and `play.log`, each its last 2 MB, as
-`logs/`. The report's text lists them, with each save's typed name. Every text in the zip goes through
-`freeze.private`, which makes the user name in a `C:\Users\NAME` or `/home/NAME` path `<you>`.
+program started, else the one the Loader would start), DOSBox-X's log and `play.log`, each its last 2 MB
+(`LOG_BYTES`), from its first whole line, as `logs/`. The report's text lists them, with each save's typed name. Every text in the zip goes through
+`freeze.private`, which takes out the player's own home folder by its name as the machine has it (wherever it is,
+each letter also as settings.json and Python write it), then makes the user name in any other `C:\Users\NAME` or
+`/home/NAME` path `<you>`. The log tails the report's text quotes (`launch.recompiled_log_tail`, DOSBox-X's output)
+start at a whole line too, so a home folder's path is never cut at its front where the redaction can't know it
+(Codex's #873, `tests/test_codex_873.py`).
 
 ### The item watch
 
@@ -738,7 +742,10 @@ DOSBox chosen skips the recompiled program too);
 the [recompiled program](README.md#dark-sun-recompiled) when it is found or remembered; DOSBox-X by
 default; GOG's DOSBox. For the sequel the recompiled program is taken only when it has the sequel's
 mod built (`build/ds2o`) or a release's `builder` folder to build it on first start
-(`launch.recompiled_has_sequel`), else DOSBox. Restore defaults removes `engine` (`SWITCH_DEFAULTS` has `None` for it). Wake of the
+(`launch.recompiled_has_sequel`), else DOSBox. While that first-start build runs the game can't be connected to, so the
+window's status line says how far it has got (`launch.recompiled_build_line`, from the `build/<tag>/progress.json` the
+builder writes beside the program every two seconds: percent, step, time so far and left; taken as running while
+written in the last `BUILD_PROGRESS_FRESH`, 20 s; `tests/test_recompiled_build_line.py`). Restore defaults removes `engine` (`SWITCH_DEFAULTS` has `None` for it). Wake of the
 Ravager follows the same engine (`launch._launch_wotr`): with DOSBox-X, `_launch_wotr_dosbox_x`
 makes its copies as for GOG's DOSBox and writes DOSBox-X's whole configuration with the sequel's
 autoexec (`dosboxx.conf_lines(sequel=...)`, from `ravager.conf_lines`), the CD as F: from
@@ -758,7 +765,8 @@ DOSBox-X (`launch._launch_dosbox_x`):
 2. The patched game and the copies are made as ever (`prepare_patched_game`).
 3. The memory file's name is `dosboxx.memory_path`: `obsidian-edition-<ten hex digits of the
    Loader folder's path>.mem`, in `/dev/shm` on Linux (memory, not a disk), else the temp folder
-   (`dosbox_x_memory_dir` in `settings.json` names another folder; hand-edited). One name for
+   (`dosbox_x_memory_dir` in `settings.json` names another folder; hand-edited; used only if it is there, and made a
+whole path, since the emulator starts in its own folder: Codex's #878). One name for
    each Loader folder, since only one game runs from a folder at a time ([the game's
    lock](#reading-and-writing-memory)). A file left by an earlier game is
    removed before the start.
@@ -1393,7 +1401,8 @@ begins or ends something the player would call a quest belongs in its table too.
 
 Bugs of DSUN.EXE that are known but not fixed, because nothing in play reaches them or they don't show
 (Shattered Lands Enhanced's list, checked 2026-11-29, its two later entries on 2026-12-08 and its 31 more on 2026-12-10:
-[the report](../reports/enhanced-kept-bugs-2026-11-29.md)).
+[the report](../reports/enhanced-kept-bugs-2026-11-29.md); two of the Preserver Engine's quirks on 2026-12-15:
+[the play](../playtest/logs/2026-12-15-preserver-quirks.md)).
 The user's ask (2026-11-29): keep them in mind, so that **a change that could reach one fixes it first**.
 The addresses are Shattered Lands'. The sequel is likely alike where nothing says otherwise.
 
@@ -1421,4 +1430,5 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | The trigger pool full: a new trigger overwrites the node the walk stopped at | CD25h | added many triggers (the pool has never come close to full) |
 | The roster's DELETE leaves the roster's file open when none of its chunks holds the character | 54AC1h (the jump at 54B66h goes past the close at 54BB5h) | let DELETE run for a character whose chunk is not in the file |
 | The exclusive-or line and point read plane 0, not the point's plane (the read map is never set), so a point in columns 1 to 3 of a group of four is not erased by drawing it again (2026-12-10) | the line 166B5h and the point 16B58h (the `xor` at 16967h, 16993h, 16B0Bh, 16B2Fh; the sequel 18BE5h, 19088h); the box of four lines 2E8E4h | drew with them and erased by drawing again over a picture whose four pixels of a group differ |
-
+| A fight's end asks for the walking music only when the scripts' last asked branch (the latch, DS:0D9Ah) isn't 1, while the fight's own music level is asked of the driver without the latch: a fight whose music only that level asked for, with the latch at 1, keeps its music after the fight (2026-12-15) | the fight's end 63004h; the fight's level 62F2Ah; REQUEST 16 62FD9h | started a fight's music some other way than its script's REQUEST (every fight played had the latch at the fight's branch, or no music asked) |
+| The cutscene request (REQUEST 6) tests DS:1162h, a music device installed, not the game menu's music switch (DS:11AAh): the Preserver Engine's "cutscenes need a music device" (2026-12-15) | REQUEST 6, 809F7h | let a copy run with no music device set (GOG's and Steam's set one) |
