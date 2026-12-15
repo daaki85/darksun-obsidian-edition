@@ -536,6 +536,7 @@ def item_rows(gd) -> Optional[bytes]:
         one_hand.append(len(sheet) > game.SHEET_RACE and sheet[game.SHEET_RACE] == game.RACE_HALF_GIANT
                         and bool(game.RULES_IN_FORCE & game.RULE_HALF_GIANT))
     rows: Dict[str, bytes] = {}
+    unnamed: Dict[Tuple[int, int], Tuple[str, str, bool, str, bool]] = {}  # (this poll's only: see below)
     for at in range(0, len(table), game.ITEM_SIZE):
         rec = table[at:at + game.ITEM_SIZE]
         item_type, name_index = struct.unpack_from("<H", rec, game.ITEM_TYPE)[0], struct.unpack_from("<H", rec, game.ITEM_NAME)[0]
@@ -543,15 +544,18 @@ def item_rows(gd) -> Optional[bytes]:
         if kind is None:  # (the sequel's Bloodletter, Promere Hammer and Jasmine by their nearest kind)
             kind = specialize.spec_kind_of(item_type)
         key = (item_type, name_index)
-        if key not in _kinds:
+        entry = _kinds.get(key) or unnamed.get(key)
+        if entry is None:
             name = gd.item_name(name_index)
             typ = gd.guest.read(types + item_type * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE) if types else b""
             blurb = _blurb_key(gd, item_type, name, typ, kind) or "thing"  # (Daaki: every item says something)
             weapon = kind is not None and blurb == specialize.KINDS[kind]
-            _kinds[key] = (name, specialize.KINDS[kind] if weapon else "", weapon and gd.two_handed_type(item_type),
-                           blurb, weapon or blurb in ("net", "flame blade", "shillelagh", "spiritual hammer",
-                                                      "rainbow"))
-        name, family, both, blurb, wielded = _kinds[key]
+            entry = (name, specialize.KINDS[kind] if weapon else "", weapon and gd.two_handed_type(item_type),
+                     blurb, weapon or blurb in ("net", "flame blade", "shillelagh", "spiritual hammer", "rainbow"))
+            # (a name not read yet, "item N", the names' table not there yet: kept for this poll alone and
+            # looked up again at the next, Codex's #891)
+            (unnamed if name.startswith("item ") else _kinds)[key] = entry
+        name, family, both, blurb, wielded = entry
         if not blurb or name.startswith("item ") or name in rows:
             continue
         shown = name.lower() if family and sorted(name.lower()) == sorted(family) else family  # (the sequel's Chatchka)

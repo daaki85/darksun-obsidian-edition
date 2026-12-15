@@ -1,4 +1,5 @@
 import struct
+import types
 import unittest
 from unittest import mock
 
@@ -381,3 +382,63 @@ class ShowSpellsTests(unittest.TestCase):
         """A human's natural 10."""
         sheet = celgor.stronger_sheet(bytes(game.SHEET_SIZE))
         self.assertEqual(struct.unpack_from("b", sheet, game.SHEET_BASE_AC)[0], 10)
+
+
+class OutcomeKeptTests(unittest.TestCase):
+    """The show's end told while the numbers' table is away for a pass (the game rebuilding it): the
+    outcome is kept and written once the table is back, unless the game decided it (Codex's #892)."""
+
+    def setUp(self):
+        mock.patch.object(celgor.Show, "_strengthen", lambda *a: None).start()
+        mock.patch.object(celgor.Show, "_give_back", lambda *a: None).start()
+        self.addCleanup(mock.patch.stopall)
+
+    def run_show(self, celgor_end, decided=None):
+        written = {}
+        gd = _Gd({0: _rec(32000, b"Gerakis", side=rings.SIDE_NEUTRAL), 6: _rec(celgor.OBJECT, b"Defiler"),
+                  7: _rec(celgor.RAMPAGER, b"Rampager")})
+        gd.ptr = 0x5000
+        gd.guest = types.SimpleNamespace(
+            write=lambda at, data: written.__setitem__(at, data),
+            read=lambda at, n: struct.pack("<h", gd.numbers.get((at - gd.ptr) // 2, celgor.UNDECIDED)))
+        mock.patch.object(celgor.game, "numbers_pointer", lambda g: g.ptr).start()
+        show = celgor.Show()
+        show.watch(gd)
+        gd.recs[6], gd.fighting, gd.ptr = celgor_end, False, 0  # (the fight over, the table away)
+        show.watch(gd)
+        self.assertEqual(written, {})
+        gd.ptr = 0x5000
+        if decided is not None:
+            gd.numbers[celgor.RESULT] = decided
+        show.watch(gd)
+        show.watch(gd)
+        self.assertIsNone(show.outcome)
+        return written
+
+    def test_won_and_lost_kept(self):
+        for end, want in ((_rec(0, b"Defiler", hp=12), celgor.WON), (_rec(0, b"Defiler", hp=0, status=5), celgor.LOST)):
+            with self.subTest(want=want):
+                self.assertEqual(self.run_show(end), {0x5000 + celgor.RESULT * 2: struct.pack("<h", want)})
+
+    def test_decided_by_the_game_kept(self):
+        self.assertEqual(self.run_show(_rec(0, b"Defiler", hp=12), decided=celgor.LOST), {})
+
+    def test_table_gone_between_reads(self):
+        """The pointer found, then gone (or moved) as RESULT is read: not written, kept for the next pass
+        (Codex's review of #893)."""
+        written = {}
+        reads = iter((0x5000, 0, 0x5000, 0x5000))
+        gd = _Gd({})
+        gd.guest = types.SimpleNamespace(write=lambda at, data: written.__setitem__(at, data),
+                                         read=lambda at, n: struct.pack("<h", celgor.UNDECIDED))
+        mock.patch.object(celgor.game, "numbers_pointer", lambda g: next(reads)).start()
+        self.assertFalse(celgor.Show._result(gd, celgor.WON))
+        self.assertEqual(written, {})
+        self.assertTrue(celgor.Show._result(gd, celgor.WON))
+        self.assertEqual(written, {0x5000 + celgor.RESULT * 2: struct.pack("<h", celgor.WON)})
+
+    def test_reset_forgets(self):
+        show = celgor.Show()
+        show.outcome = celgor.WON
+        show.reset()
+        self.assertIsNone(show.outcome)
