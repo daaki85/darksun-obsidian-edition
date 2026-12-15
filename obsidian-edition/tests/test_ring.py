@@ -13,13 +13,18 @@ from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, make
 
 THINGS = (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
 def arena():
-    """The arena, the ring still to be found; item 60 first on the free item list, object 505
+    """The arena, the ring still to be found; item 60 first on the free item list (then 61 and
+    340-379), object 505
     first on the free object list; Dag (creature 0) leads."""
     log = make_game()
     m = log.guest.mem
     struct.pack_into("<H", m, DS * 16 + game.REGION, ring.ARENA)
     struct.pack_into("<HH", m, DS * 16 + ring.FREE_ITEMS, 60, 0)
     struct.pack_into("<h", m, ITEMS + 60 * game.ITEM_SIZE + game.ITEM_NEXT, 61)
+    # (the list's rest, ended as the game ends it: 61 -> 340 ... 379 -> none; zero-filled records
+    # would loop on record 0, a damaged list nothing is taken from, #897)
+    for item, nxt in [(61, 340)] + [(n, n + 1 if n < 379 else game.NO_ITEM) for n in range(340, 380)]:
+        struct.pack_into("<H", m, ITEMS + item * game.ITEM_SIZE + game.ITEM_NEXT, nxt)
     struct.pack_into("<H", m, DS * 16 + ring.FREE_THINGS, 505)
     struct.pack_into("<Bh", m, THINGS + 505 * 3, 0, 504)
     struct.pack_into("<H", m, DS * 16 + ring.THINGS_USED, 15)
@@ -35,6 +40,26 @@ def word(m, addr):
 
 
 class SearchTests(unittest.TestCase):
+    def test_ring_requires_distinct_free_records(self):
+        """A repeated index is not another spare. Never put a free record in the backpack.
+        (Codex's test, from #898.)"""
+        for count, loop in ((1, True), (2, True), (20, True), (21, True), (20, False), (21, False)):
+            with self.subTest(count=count, loop=loop):
+                log = arena()
+                m = log.guest.mem
+                for index in range(60, 60 + count):
+                    following = index + 1 if index < 59 + count else (60 if loop else game.NO_ITEM)
+                    struct.pack_into("<H", m, ITEMS + index * game.ITEM_SIZE + game.ITEM_NEXT, following)
+                before = bytes(m)
+                message = ring.give_ring(log.game)
+                if loop or count <= ring.RESERVE:
+                    self.assertIsNone(message)
+                    self.assertEqual(bytes(m), before)
+                else:
+                    self.assertEqual(message, ring.MESSAGE.format(who=log.game.creature_name(0)))
+                    self.assertEqual(word(m, DS * 16 + ring.FREE_ITEMS), 61)
+                    self.assertFalse(ring.ring_needed(log.game))
+
     def test_found_on_the_body(self):
         """Looked for on the body: into the leader's backpack (its first cell), and then no
         more is needed."""
