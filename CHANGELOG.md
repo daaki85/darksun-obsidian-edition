@@ -59,6 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the party's own figures no longer overwrite another mod's pictures** (branch
+`claude/party-pictures-log-scroll`, Codex's #867, Shattered Lands): each party figure gets its own pair of
+pictures in the Loader's copy of SEGOBJEX (2450 on), with room for what they wear. In a modded game file that
+already used one of those numbers for its own people, the Loader replaced those pictures, so the modded person
+and a party member were drawn alike. Now a figure whose numbers are taken keeps the game's own look, and the
+Dresser leaves those pictures alone in play too. Stock files are unchanged. With tests that failed before.
+
+**Fixed: the combat log, scrolled back, keeps its place once it holds 200 lines** (Codex's #870, both games):
+with the log's 200 lines all kept, each new line pushed the oldest out, so the view crept forward by a line and
+the Latest chip counted nothing new. The rows pushed out are now taken off the place in view, so the same line
+stays at the top and the new ones are counted. With a test that failed before.
+
 **Fixed: Celgor named where the pens' defiler is spoken of** (branch `claude/celgor-pens-mentions`, Daaki's
 question, Shattered Lands): once Celgor has won the opening show and is the pens' defiler, two places still said
 Kalzith. Alagorn's word on the Ashen Robe now says "the defiler of the slave pens took it from her", and the dice

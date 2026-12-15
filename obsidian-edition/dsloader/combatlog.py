@@ -217,6 +217,10 @@ class Log:
     def __init__(self):
         self.lines: Deque[Tuple[str, str]] = deque(maxlen=HISTORY)  # (kind, the log's line)
         self.version = 0  # counts changes
+        # (the lines HISTORY pushed out at the front, oldest first, and how many in all: the panel, scrolled
+        # back, takes their rows off its place so the line it shows stays in view, #870)
+        self.evicted: Deque[Tuple[str, str]] = deque(maxlen=HISTORY)
+        self.dropped = 0
         self._keep = True  # (out of a fight: whether the last line not indented was kept, its lines under it with it)
 
     def add(self, lines: Sequence[str], rolls_only: bool = False) -> None:
@@ -231,14 +235,18 @@ class Log:
                     keep = bool(A_ROLL.search(line)) and not line.startswith(NOT_A_FIGHT_ROLL)
                 if not keep:
                     continue
+            if len(self.lines) == self.lines.maxlen:
+                self.evicted.append(self.lines[0])
+                self.dropped += 1
             self.lines.append((line_kind(line), line))
             self.version += 1
         self._keep = keep if rolls_only else True
 
-    def at(self, level: str, names: Dict[str, str]) -> List[Line]:
-        """The lines at a level, `names` the colours' keys of the names to know (whose line it is)."""
+    def at(self, level: str, names: Dict[str, str], entries=None) -> List[Line]:
+        """The lines at a level, `names` the colours' keys of the names to know (whose line it is); ENTRIES in
+        place of the log's own (kind, line) pairs if given."""
         out: List[Line] = []
-        for kind, line in self.lines:
+        for kind, line in (self.lines if entries is None else entries):
             text = shorten(line, level)
             if text is None:
                 continue
@@ -814,6 +822,7 @@ class Panel:
         self.first: Optional[int] = None  # the top row shown when scrolled back (None: the newest)
         self._back_rows = 0  # ... the rows there were then (the chip's "new")
         self._rows = 0  # the rows at the last drawing
+        self._dropped = 0  # the log's lines pushed out by HISTORY, as at the last drawing
         self._hits: Optional[int] = None  # DSCLOG's count of presses on the panel, as last seen
         self._keys: Optional[int] = None  # ... and of L
         self._grab: Optional[int] = None  # dragging the handle: the press's distance below its top
@@ -853,6 +862,16 @@ class Panel:
             if size != EXPANDED:
                 self.filter = "all"
             self.first, self._grab = None, None
+
+    def _evicted_rows(self, lines: List[Line], names: Dict[str, str], g: Geometry) -> int:
+        """The rows, as the well shows them, of the log's lines HISTORY pushed out since the last drawing (LINES the
+        lines shown now): the first line in view, as the rows are counted from the front, moves up by these."""
+        n, self._dropped = self.log.dropped - self._dropped, self.log.dropped
+        if n <= 0 or self.font is None:
+            return 0
+        gone = list(self.log.evicted)[-n:]
+        before = filtered(self.log.at(self.level, names, gone + list(self.log.lines)), self.filter)
+        return max(0, len(rows_of(self.font, before, names, g)) - len(rows_of(self.font, lines, names, g)))
 
     def wheel(self, notches: int) -> None:
         """The mouse wheel turned over the panel: NOTCHES up (back) or, below 0, down."""
@@ -966,6 +985,10 @@ class Panel:
                     self._backgrounds[size] = render(self._dac, self._ink, g)
                 lines = filtered(self.log.at(self.level, names), self.filter)
                 if g.rows:
+                    gone = self._evicted_rows(lines, names, g)
+                    if gone and self.first is not None:  # (the same line kept in view, the new rows still counted)
+                        self.first = max(0, self.first - gone)
+                        self._back_rows = max(0, self._back_rows - gone)
                     self._rows = len(rows_of(self.font, lines, names, g)) if self.font is not None else 0
                     self.first = scroll_to(self.first, self._rows, g)
                 elif not arena:  # collapsed: the newest line in the header

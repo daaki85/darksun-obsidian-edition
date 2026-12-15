@@ -230,6 +230,13 @@ def picture_ids(obj: int) -> Tuple[int, int]:
     return walk, walk + 1
 
 
+def pair_free(chunks, obj: int) -> bool:
+    """Whether the game's SEGOBJEX (CHUNKS) leaves both of OBJ's picture numbers (picture_ids) free: a
+    changed copy of the game may use them for its own people, whose pictures the Loader then leaves as
+    they are, and OBJ keeps the game's own look (#867)."""
+    return not any(("BMP ", p) in chunks for p in picture_ids(obj))
+
+
 def encode_frames(frames: List[sg.Rows]) -> bytes:
     """A picture chunk of FRAMES (the game's format: art.decode_frame reads it back)."""
     from .icons import encode
@@ -386,7 +393,7 @@ def new_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     pics = Pictures(chunks)
     out = {}
     for obj in PARTY_OBJECTS:
-        if pics.model(obj) is None or pics.model(obj) not in sp.MODELS:
+        if pics.model(obj) is None or pics.model(obj) not in sp.MODELS or not pair_free(chunks, obj):
             continue
         walk, fight = picture_ids(obj)
         out[("BMP ", walk)] = pics.build(obj, False, {}, ())
@@ -397,6 +404,8 @@ def new_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     spare_model = _spare_model(chunks)
     if spare_model is not None:  # (no object of their own: the Loader names them on the map)
         for obj in SPARES:
+            if not pair_free(chunks, obj):
+                continue
             walk, fight = picture_ids(obj)
             out[("BMP ", walk)] = pics.build(obj, False, {}, (), spare_model)
             out[("BMP ", fight)] = pics.build(obj, True, {}, (), spare_model)
@@ -783,6 +792,8 @@ class Dresser:
             return []
         changed = []
         for obj, (member, figure) in self.objects().items():
+            if not pair_free(self.pics.chunks, obj):
+                continue  # (its numbers another's in this copy of the game: no pictures of ours there, #867)
             outfit = worn(self.gd, member, self.items) if on else ({}, ())
             model = self.pics.model(figure)
             stage = greyhair.stage_of(self.gd, member) if on else 0
