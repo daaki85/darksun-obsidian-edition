@@ -187,6 +187,21 @@ class ItemWatchTest(unittest.TestCase):
         out, _ = self.run_for(5, start=3)
         self.assertEqual((out, self.watch.reports), ([], []))
 
+    def test_picked_up_then_lost_is_reported(self):
+        """An item picked up after the watch started and then lost is reported: its own arrival, before it went,
+        is no hand-over (Codex's #883); one handed to another member under a new number still isn't news."""
+        for handed in (False, True):
+            with self.subTest(handed=handed):
+                self.setUp()
+                self.data.items = []
+                self.watch.check(self.data, 0.0)
+                self.data.items = [self.armour]            # picked up
+                self.watch.check(self.data, 1.0)
+                self.data.items = [self.armour._replace(index=40, member=1, owner="Nira", slot=None)] if handed else []
+                self.data.records[12] = bytes(game.ITEM_SIZE)
+                out, _ = self.run_for(17, start=2)
+                self.assertEqual(len(out), 0 if handed else 1, out)
+
     def test_context_is_kept(self):
         self.watch.remember(["Garyn attacks: 17 vs AC 5, hit"])
         self.run_for(2)

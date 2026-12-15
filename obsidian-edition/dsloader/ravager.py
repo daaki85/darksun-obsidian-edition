@@ -3000,6 +3000,15 @@ def cd_image(game_dir: str) -> Optional[str]:
     return find_file(game_dir, "game.ins")
 
 
+def _host_path(path: str) -> bytes:
+    """PATH's bytes as the system names the file, for DOSBox-X to open: Linux's and macOS's own bytes
+    (os.fsencode: UTF-8 there, so a folder named José or 東京 is found, Codex's #881); Windows' as before
+    (Latin-1, an error for a name it can't hold, so the sheet is left out and game.ins used as it is)."""
+    if os.name == "nt":
+        return path.encode("latin-1")
+    return os.fsencode(path)
+
+
 def cd_sheet(game_dir: str, path: str) -> Optional[str]:
     """The CD's sheet (game.ins) written again at PATH with each FILE's full path as the folder has
     it, or None if game.ins or a file it names isn't there. GOG's sheet names its tracks as Windows
@@ -3008,10 +3017,11 @@ def cd_sheet(game_dir: str, path: str) -> Optional[str]:
     sheet = cd_image(game_dir)
     if sheet is None:
         return None
-    out = []
+    out: List[bytes] = []
     try:
-        with open(sheet, encoding="latin-1") as f:
-            for line in f.read().splitlines():
+        with open(sheet, "rb") as f:
+            for raw in f.read().splitlines():
+                line = raw.decode("latin-1")  # (the sheet's own bytes: any byte reads, and is written back as it was)
                 head, _, rest = line.strip().partition(" ")
                 if head.upper() == "FILE" and rest.startswith('"') and rest.count('"') >= 2:
                     name, after = rest[1:].split('"', 1)
@@ -3020,10 +3030,11 @@ def cd_sheet(game_dir: str, path: str) -> Optional[str]:
                         found = found and find_file(found, part)
                     if not found:
                         return None
-                    line = f'FILE "{os.path.abspath(found)}"{after}'
-                out.append(line)
-        with open(path, "w", encoding="latin-1", newline="\r\n") as f:
-            f.write("\n".join(out) + "\n")
+                    raw = b'FILE "' + _host_path(os.path.abspath(found)) + b'"' + after.encode("latin-1")
+                out.append(raw)
+        data = b"\r\n".join(out) + b"\r\n"  # (all made before the file is opened: a failure leaves no half sheet)
+        with open(path, "wb") as f:
+            f.write(data)
     except (OSError, UnicodeEncodeError):
         return None
     return path
