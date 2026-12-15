@@ -398,8 +398,9 @@ class OutcomeKeptTests(unittest.TestCase):
         gd = _Gd({0: _rec(32000, b"Gerakis", side=rings.SIDE_NEUTRAL), 6: _rec(celgor.OBJECT, b"Defiler"),
                   7: _rec(celgor.RAMPAGER, b"Rampager")})
         gd.ptr = 0x5000
-        gd.guest = types.SimpleNamespace(write=lambda at, data: written.__setitem__(at, data))
-        gd.number = lambda n: None if not gd.ptr else gd.numbers.get(n, celgor.UNDECIDED)
+        gd.guest = types.SimpleNamespace(
+            write=lambda at, data: written.__setitem__(at, data),
+            read=lambda at, n: struct.pack("<h", gd.numbers.get((at - gd.ptr) // 2, celgor.UNDECIDED)))
         mock.patch.object(celgor.game, "numbers_pointer", lambda g: g.ptr).start()
         show = celgor.Show()
         show.watch(gd)
@@ -421,6 +422,20 @@ class OutcomeKeptTests(unittest.TestCase):
 
     def test_decided_by_the_game_kept(self):
         self.assertEqual(self.run_show(_rec(0, b"Defiler", hp=12), decided=celgor.LOST), {})
+
+    def test_table_gone_between_reads(self):
+        """The pointer found, then gone (or moved) as RESULT is read: not written, kept for the next pass
+        (Codex's review of #893)."""
+        written = {}
+        reads = iter((0x5000, 0, 0x5000, 0x5000))
+        gd = _Gd({})
+        gd.guest = types.SimpleNamespace(write=lambda at, data: written.__setitem__(at, data),
+                                         read=lambda at, n: struct.pack("<h", celgor.UNDECIDED))
+        mock.patch.object(celgor.game, "numbers_pointer", lambda g: next(reads)).start()
+        self.assertFalse(celgor.Show._result(gd, celgor.WON))
+        self.assertEqual(written, {})
+        self.assertTrue(celgor.Show._result(gd, celgor.WON))
+        self.assertEqual(written, {0x5000 + celgor.RESULT * 2: struct.pack("<h", celgor.WON)})
 
     def test_reset_forgets(self):
         show = celgor.Show()

@@ -223,8 +223,12 @@ class Show:
         numbers = game.numbers_pointer(gd)
         if not numbers:
             return False
-        if gd.number(RESULT) == UNDECIDED:
-            gd.guest.write(numbers + RESULT * 2, struct.pack("<h", value))
+        at = numbers + RESULT * 2  # (read and written at the one table: a second look at the pointer could
+        now, = struct.unpack("<h", gd.guest.read(at, 2))  # find it away or moved, Codex's review of #893)
+        if game.numbers_pointer(gd) != numbers:
+            return False  # (the table moved or went as it was read: tried again next pass)
+        if now == UNDECIDED:
+            gd.guest.write(at, struct.pack("<h", value))
         return True
 
     def _strengthen(self, gd, celgor: int, rec: bytes) -> None:
