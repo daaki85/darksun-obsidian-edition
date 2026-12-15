@@ -212,7 +212,8 @@ log stays put as new lines come in. The Dialogue tab has the same box.
 
 The log keeps its newest line in view. Scroll up to read back and it stays
 where you are; scroll to the bottom again and it follows the new lines once
-more. The Dialogue tab does the same.
+more. The Dialogue tab does the same. Both keep their last 3,000 lines, and **Save...** writes
+those same lines.
 
 ### Named saves
 
@@ -332,7 +333,7 @@ once; in Wake of the Ravager the new spells from its next start.")
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Choose its folder... | found by itself where it can be | next start | [Requirements](README.md#requirements) |
+| Choose its folder... | found by itself where it can be | next start | a folder with no Wake of the Ravager RESOURCE.GFF in it is refused; the line under the button says whether the sequel can be started from there or only its pictures used: [Requirements](README.md#requirements) |
 | Shattered Lands' screens and icons in Wake of the Ravager (the USE screen, the inventory, the menus and the spell and psionic icons, from its next start) | on | next start (of the sequel) | [Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | Take the party to Wake of the Ravager... | (a button) |  | [Taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | Quick save and quick load: on the map, F5 saves at once on the QUICK page of the save window, and F9 opens the load window there (in Wake of the Ravager too, where F5 is otherwise the sound effects' key) | on | at once | [Quick save](FEATURES.md#quick-save-quick-load-and-autosave) |

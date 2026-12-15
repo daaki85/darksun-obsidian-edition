@@ -12,7 +12,8 @@ Loader's copy of the game's scripts; many were found by yuan-ti and the OpenDS p
 Arkana-Mechanika-Studios' rewrite of the game, keeps of the bugs it reproduces on purpose
 ([which, and how each was checked](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/enhanced-kept-bugs-2026-11-29.md));
 their rows say so. The rest of that list (with the two entries it gained on 2026-12-08) was fixed here
-already, or never matters in play and is left as the game has it. How the fixes work:
+already, or never matters in play and is left as the game has it. A stack's price in a shop was found
+by the Preserver Engine, a remake of the game (its row says so). How the fixes work:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md) (the script bugs, the spells, worn items), the
 memory fixes in [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#room-and-memory), and the rows' own links.
 

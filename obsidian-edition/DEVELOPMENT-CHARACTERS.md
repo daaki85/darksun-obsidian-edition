@@ -94,7 +94,7 @@ DSCLOG2), each in the first slot empty, and clears `BOARD_WHO`; the window then 
 On Recompiled the weapon window opens with the creation screen up (its far heap has room above 1 MB).
 
 Window 3021 uses the psionicists' window 17501 as a template. Its own BMP 3022
-shows crossed swords on obsidian. Each game has two 214 × 182 layers in
+shows crossed swords on obsidian (Codex's art, #797). Each game has two 214 × 182 layers in
 `dsloader/weapon-panel.zip`, with one stable palette index per pixel in row order.
 
 The 22 buttons start at 0x8C0, six per row. `PK_PACK` lists the available kinds
@@ -292,6 +292,14 @@ a power known (the game lists it again, to raise its own number); `PSI_CYCLE` (`
 EXIT ("YOU HAVE MORE", EXIT) leaves the count above none: `PSI_ASK` gives that many of
 `PSI_DEFAULTS`, in the game's order, less any known. A character dropped and added back from the
 roster keeps the powers it picked.
+
+Dark Sun Recompiled's wide creation board opens the same pop-up before DONE (its PSIONICS button,
+#819): it sets the header's +172 `BOARD_PSI` to 1 around each call of the pop-up (one pick a window)
+and +173 `BOARD_DISC` (0FFh a psionicist, else the member's discipline). `PSI_ON` (shared by both
+helpers) answers `PSI_MODE` or `BOARD_PSI`, so the count, `PSI_LIST` and `PSI_CYCLE` (and the sequel's
+click) act as for `PSI_ASK`'s picks: powers known left out, the discipline button a psionicist's three
+or the member's one. With neither set nothing changes. Recompiled's side: `runtime/wide_creation.c`,
+`power_tick`.
 
 **One window at a time** (the owner's, 2026-11-29). The game's windows leave their picture on the
 screen when they close, so the powers' pop-up was drawn over what was left of the weapon window.

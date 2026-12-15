@@ -1302,6 +1302,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   **A band's light** (`npclights.SL_BANDS`/`RAV_BANDS`: one in three of a kind's people): the Tyr ambush's three
   Draxans (object 204) give one torch; the warrens' six thugs (`warren-gate`, object 64) two. A bearer gets its
   profile byte only while on the draw list, so walk up to it before reading (logs/2026-12-09-night-visibility.md).
+  **The opening show's Defiler** (`npclights.SL_SHOW`, logs/2026-12-13-opening-defiler-torch.md): creature 6,
+  object 296, side 1, while the party's leader stands on side 4 (`rings.SIDE_NEUTRAL`) for the whole show; in the
+  arena's own bouts the party is on side 1. If he dies, `bodyitems.py` straight after the show lists his body's
+  Bone Dagger and Torch (thing 306), which the party loots after the waves.
 
 - **Where a creature not of the party keeps its things**: as the party, worn things in its first item
   list (+08h, the one the AC routine counts), weapons in the second (+0Ah, the ones it fights with). A

@@ -75,6 +75,18 @@ after the `ns_list_` patches):
   the damage routine too (the attack routine's one damage call, 5B8:20h at
   58B1Fh, with spell FFFFh), so DSCLOG needs no site for blows. Seen in the
   arena: a hit takes Armor from 9 charges to 8.
+- **One charge a blow** (both games, #848; [in the bugs fixed](GAME-BUGS.md#effects-that-did-the-wrong-thing)): the game spends a
+  charge of Stoneskin, Ironskin or Armor on each damage a creature takes (74DC0h, 74601h), so a power
+  riding a blow (the Rampager's acid on its claw) spent a second charge for the same attack.
+  `NS_BLOW` (DSCLOG2's `IMAGE_BLOW`) notes the creature a blow hit and the turn (`SKIN_WHO`,
+  `SKIN_TURN`, from `WHOSE_TURN`), and `ACID_USE` (76808h, the sequel's 7FD99h, at the start of the charge spender)
+  returns at once for an effect's second charge on that creature in that turn (`SKIN_USED`, up to
+  `SKIN_MOST` 4 effects). `ACID_ROUND` forgets the blow at each round's start, so a later attack or
+  spell by the same attacker is its own. Mirror Image likewise: a power riding a blow that got past
+  the images (`SKIN_WHO`, the same turn) gets past them too (`NS_IMAGE`'s `.ride`), rather than
+  striking an image of its own. The dice log says a blow Stoneskin stopped ("the blow stopped, one
+  charge used": `DiceLog._stoneskin_stopped`, `game.EFFECT_STONESKIN`, the sequel's 96), and takes
+  its roll off the hits still to be seen. Played: [log](../playtest/logs/2026-12-14-celgor-show-spells.md).
 - **Charges on the Effects screen**: `EF_CHARGES` (in `NS_ENTRY`, for the line
   under the pointer, 7ED37h, the way back's third byte on "mov bx,ax") points
   the effect's entry at `REFLECT_ENTRY` with its name and the charges left (+8
@@ -938,6 +950,15 @@ asked for, so the attach after a restart asks the new copy, and `rules_held` is 
 which the window's own records of the game leave out too (`viewer._game_data`: the Spells tab's list).
 With no file to ask, the rule is as asked. Tests: `tests/test_new_spells_copy.py`.
 
+**Sunstroke goes in whatever the box says.** The sequel's own Sunstroke (spell 213) held its target for
+good (a bug of the game's: [GAME-BUGS](GAME-BUGS.md#the-sequels-own-bugs)). Its fix is a record of 2 rounds a
+level with its text (`ravspells.sunstroke`, the `SUNSTROKE_SKIP` part of the RESOURCE.GFF copy) and two
+program patches that hold the target for the record's time (`sunstroke_saved` at 65B69h, `sunstroke_held` at
+82321h, `ravspells.SUNSTROKE_PATCHES`). Until #815 the record and text went out with the New spells box
+unticked while the patches stayed, holding the target for the game's own -9999; now the three go in
+together, ticked or not, and a copy that can't take the record (a RESOURCE.GFF not as GOG's) leaves the
+patches out too (`ravager.prepare`), the game's own spell whole. Tests: `tests/test_ravager.py`.
+
 **The nine 8th and 9th-level wizard spells** (`dsloader/ravhigh.py`, DSCLOG2's HIGH SPELLS: the sequel
 alone, Shattered Lands' wizards stopping below 8th) are 328-336, NEW SPELLS' tables grown to 17
 (`NS_COUNT`): known bits the sheet's +47h top four, then the known list's free 115-119 (`NS_IN_LIST`,
@@ -1000,6 +1021,9 @@ every clone of a person; not the rack, the skeleton or the chest), its items, ma
 object, staying with it. Scar's third henchman has the same gear as the others, so no object of
 his own (a clone left out of his kind would be missing from Scar's bout); object 2611, his once,
 is kept for a saved game's, which `mend_kin` makes 229.
+A clone whose number the game's SEGOBJEX already holds (an `OJFF` or `RDFF` of that number, in a
+changed copy of the game) is left out with a warning, and the object there is kept
+(`worldgear.object_chunks`; Codex's #859, `tests/test_worldgear.py`).
 (People of a kind share an object, so every Tari, Renegade and Wild Mul carries
 theirs; the caravan's buried chest is an object the dig's script makes, and has
 the Boots of Elvenkind in it.) The Elven Leader's script (46, in the scripts'
@@ -1413,7 +1437,7 @@ another day. Guards, take him back to his pen!", Celgor is put back on the map (
 the gate at 27, 18: a thing far from the party doesn't walk), made neutral (field 74) and walking
 (field 75 at 8, as script 2 sets Semyon's before his walk out: without it 3Ch does nothing), walks
 to the party at the gate (3Ch to 30, 12) and, as he gets there (6Fh, to the Loader's part), has a
-word for them with his portrait (101, Kalzith's face) and goes through the gate to the pens: taken
+word for them with his own portrait (121, `celgor.FACE`) and goes through the gate to the pens: taken
 off the map there (5Eh to region 255), as the game's own Semyon is (the party fills the gate: a walk
 on ends where it starts). 138 is then 5. One held up on his way is taken off after 30,000 runs.
 Then the party's turn, as in the game.

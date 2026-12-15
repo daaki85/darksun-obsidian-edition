@@ -100,7 +100,7 @@ Loader's **Options** tab ([each switch, its default and when it counts](LOADER.m
   content](FEATURES.md#new-content), with spoilers; without them, the guide's
   [spell lists](MAGIC.md#spell-lists) and [new
   items](PLAYER-GUIDE.md#new-items); every item in [Items](ITEMS.md)).
-- **Graphics.** The party's gear on its figures, shadows, dust, see-through
+- **Graphics.** The party dressed for its classes ([outfits and portraits](OUTFITS.md)), its gear on its figures, shadows, dust, see-through
   figures, elves and half-elves of their own look, magic items' icons
   that shine ([Graphics](FEATURES.md#graphics)), and [day and night](FEATURES.md#day-and-night) with
   lights to carry.
@@ -703,7 +703,10 @@ with or endorsed by the owners of Dark Sun or Dungeons & Dragons, whose names an
 theirs, and it includes none of the game's files: you need your own copy of the GOG release.
 
 **Credits:** the code and documentation were written by Claude, Anthropic's AI model, in Claude
-Code, under the direction and testing of daaki85. The game is Dark Sun: Shattered Lands (1993), by
+Code, under the direction and testing of daaki85. Most of the mod's own art (the class outfits, the
+inventory paintings, the sequel's redrawn figures, the new item icons, Celgor's figure and face) was
+drawn by Codex, OpenAI's AI coding model, which also wrote some of the code and reviews the work for
+bugs. The game is Dark Sun: Shattered Lands (1993), by
 Strategic Simulations, Inc., under licence from TSR, Inc.; the Dark Sun setting was created by Troy
 Denning and Timothy B. Brown. The research, rules and tools the mod draws on are credited in full on
 [the project's page](https://github.com/daaki85/darksun-obsidian-edition#credits).
