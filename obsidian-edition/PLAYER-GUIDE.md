@@ -910,7 +910,7 @@ own Polearm +1, which it never placed, can be found now.
 | Item | What it does |
 |---|---|
 | Ring of Protection +1 (two), Cloak of Protection +1 | +1 AC and +1 on every save ([protection](#protection)) |
-| Bracers of Defense (five pairs: AC 8, sold by Kalzith, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
+| Bracers of Defense (five pairs: AC 8, sold by Kalzith or Celgor, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
 | Ashen Robe | worn on the chest by preservers, psionicists and druids, not armour: AC 1 better with no armour, +1 on saves against spells |
 | Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at spell levels 1, 2 and 3 |
 | Inixhide | leather chest armour +1 |
@@ -926,7 +926,7 @@ own Polearm +1, which it never placed, can be found now.
 | Cloak of Elvenkind, Boots of Elvenkind | help a thief or ranger [hide and move silently](#hiding-in-shadows); thieves and rangers only |
 | Boots of Speed | in a fight, double movement and AC 2 better while the wearer can move (not Stuck, Paralyzed or Slowed); anyone may wear them |
 | Tome of Understanding | read from the inventory as a scroll: +1 WIS for good (at most 25) |
-| Kalzith's six scrolls | Shield, Burning Hands, Blur, Cat's Grace (with the new spells on), Lightning Bolt and Haste, sold by Kalzith: spells the game has no scroll of |
+| Kalzith's six scrolls | Shield, Burning Hands, Blur, Cat's Grace (with the new spells on), Lightning Bolt and Haste, sold by Kalzith (or Celgor in his place): spells the game has no scroll of |
 | Defilers' scrolls | a scroll of any preserver spell (the game's 69, and the new ones with the new spells on), carried by a defiler 1 time in 20 and found on its body; the arena's defiler in the champions' bout always has one, of Fogbolt, Spook or Reflected Image (of the game's own spells with the new spells off) |
 | Chill, Shocking and Vampiric Arrows | made only by a [Spellarcher](CHARACTERS.md#multiclass-kits) from its own spells, one a slot; they last until shot, and only a Spellarcher carries them (their item box's INFO lists the SPELLARCHERS:) |
 | Fine Bow | a Spellarcher's own bow from the start: +1 to hit, not magic |

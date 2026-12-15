@@ -1037,7 +1037,7 @@ Warriors train in **weapon specs**: kinds of weapon, whatever their material
 (a bone, obsidian or metal long sword is the long sword spec alike). Pick
 them in a window of weapon pictures that comes up after **DONE** on the
 creation screen, and again at a level up that brings another (point at one for
-its name; those you can't pick are greyed); EXIT leaves the rest to the mod.
+its name; only those it can pick are shown); EXIT leaves the rest to the mod.
 A fighter specializes in one (+1 to hit, +2 damage), on to mastery at 5th level
 and grand mastery at 9th; a gladiator in two, a third at 6th level and a fourth
 at 9th; a ranger has expertise with the bow and one more. With a chosen weapon

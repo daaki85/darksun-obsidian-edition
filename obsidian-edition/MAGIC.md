@@ -230,6 +230,12 @@ limits:
   caster's own Armor.
 - **Armor** uses a charge for each damaging hit. *Without the mod:* two for
   each hit, and one for any spell landing on its wearer, a friend's Bless too.
+- **A blow that carries a power** (the rampager's acid claw) uses one charge of
+  Stoneskin, Ironskin or Armor, for the blow and its power together, and a power
+  riding a blow that got past Mirror Image's images gets past them too (both
+  games). The dice log says `the blow stopped, one charge used`. *Without the
+  mod:* a charge for the blow and another for its power, and the power could
+  still strike an image of its own.
 - **Share Strength** ends on its receiver when the power ends. *Without the
   mod:* the receiver kept the strength.
 - **Dispel Magic** only dispels. *Without the mod:* the preserver's also stopped
@@ -652,7 +658,7 @@ stay on the map: [spells on the ground](PLAYING-WITH-THE-MOD.md#how-the-party-lo
 | Blind | AC 4 worse, −2 initiative; can't cast spells that need sight |
 | Acid | 2d4 a round |
 | Poisoned | fatal if time passes out of a fight (resting, for one) before it wears off or is cured |
-| Stoneskin, Mirror Image | each blow stopped, or image struck, uses a charge (an image takes a hit, or a foe's spell for one creature, three times in four) |
+| Stoneskin, Mirror Image | each blow stopped, or image struck, uses a charge (an image takes a hit, or a foe's spell for one creature, three times in four); a blow and the power it carries use one |
 | Invisible | ends with an attack or a harmful spell (Improved Invisibility doesn't) |
 
 ### Resting

@@ -89,7 +89,8 @@ other's faces. Two sequel faces have no line under them, 123 (GPL 53) and 155
 (GPL 59), and no name. `tests/test_speakers.py` reads both games' scripts
 (`DSUN_SL`, `DSUN_WOTR`) and fails on any face a script shows with no name
 (but 123 and 155, which must still have no line: given one, they fail too),
-or a name for a face no script shows: after a script change that adds a face,
+or a name for a face no script shows (but the Loader's own faces that no stock script shows,
+`LOADER_FACES`: Celgor's 121, `celgor.FACE`): after a script change that adds a face,
 name it there. The Journal and Dialogue tabs show `DiceLog.speaker` as
 it stands, so an older entry takes the new name too.
 

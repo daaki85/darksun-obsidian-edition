@@ -189,7 +189,7 @@ OF CHOICE** and names the weapon under the pointer **WEAPON OF CHOICE** (not
 SPECIALIZE IN), in both games; its weapon of choice is the long sword
 for an EXIT.
 
-![A new Swashbuckler's weapon window: only the long sword, dagger and short sword in use, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
+![A new Swashbuckler's weapon window: only the long sword's, dagger's and short sword's pictures, over the window's crossed swords, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
  Its **bad luck** is rolled each time; the skills shown are without
 it, and the dice log names it. **Starts with** the thief's gear, and a plain
 weapon of its weapon of choice in place of the long sword. Can't dual to fighter, gladiator or ranger.
