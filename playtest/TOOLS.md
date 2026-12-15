@@ -49,7 +49,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `figwatch.py SECONDS [EVERY] [TAG]` | passive watch for the party's figures (no writes). |
 | `fillcache.py MEMBER SLOT UNTIL` | fills the game's picture slots (cachelist.py) the way a change of gear does, fast. |
 | `foepos.py` | each combatant past the party: its name, HP and figure on screen (feet x, y - 10) |
-| `foeset.py` | foeset.py [COMBATANT [race=R] [cls=A,B,C] [lv=A,B,C] [mr=N] [hp=N] [int=N] [name=S] [eff=ID[:SPELL[:AMOUNT]]] ...]: memory only, never save after (2026-11-09, logs/2026-11-09-group-3.md). |
+| `foeset.py` | foeset.py [COMBATANT [race=R] [cls=A,B,C] [lv=A,B,C] [mr=N] [hp=N] [int=N] [con=N] [name=S] [eff=ID[:SPELL[:AMOUNT]]] ...]: memory only, never save after (2026-11-09, logs/2026-11-09-group-3.md). |
 | `follow.py OBJECT [ROUNDS]` | keep the party within a few squares of a map object that walks (an escort). |
 | `framegrab.sh DIR SECONDS` | the game window grabbed (import -window) as fast as it goes, about 36 a second, into DIR/f00000.png on, for SECONDS; |
 | `framerate.py SECONDS [X1 X2 Y]` | walks the party back and forth between screen points (X1,Y) and (X2,Y) for SECONDS and reports the frame rate, a second at a time and in all. |
@@ -152,6 +152,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravfight.py [state\|end\|wait N\|until N\|cast X Y LEVELS\|attack\|fight [S]\|tabfight [S]]` | Wake of the Ravager's fight by its memory. |
 | `ravfirst.py` | a sequel party member's wizard spells and psionic powers as the game holds them, and DSCLOG2's first spells' and powers' counts (the running sequel, $WORK/rav.pid; |
 | `ravfixes.py [OUT] [--skip=NAME,...]` | a copy of Wake of the Ravager ($RAV, default $WORK/rav) in OUT (default $WORK/ravfix, hard links but for the two files changed and those the game writes) with the mod's bug fixes that carry over unchanged: five of... |
+| `ravfoeset.py [INDEX [race=N] [con=N]]` | Wake of the Ravager's foes for a test (memory only, never save after): lists each foe standing (creature side +15h 7, HP +0 above 0; |
 | `ravframerate.py SECONDS [X1 Y1 X2 Y2]` | Wake of the Ravager's framerate.py: walks the party back and forth between game points (X1,Y1) and (X2,Y2) (ravclick.py; |
 | `ravgo.py [x\|y TARGET]... [PID]` | walk Wake of the Ravager's leader with the arrow keys until its world x (or y) is within 10 of each TARGET in turn (the leader: the party's map object 0-3 on screen; |
 | `ravhold.sh [FOLDER]` | a real Hold Person in Wake of the Ravager's first fight (the Draxans' ambush in Tyr), for the held-target rule (DSCLOG2's HELD_HIT, HELD_DAMAGE): ravstart.sh FOLDER (default $WORK/rav; |

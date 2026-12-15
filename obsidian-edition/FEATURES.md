@@ -132,7 +132,7 @@ bugs](GAME-BUGS.md) that the mod mends. All are always on now, with no switch.
 | Class restrictions | The game's item lists, one class allowing an item enough | [Class restrictions](#class-restrictions) |
 | Multiclass hit points | CON's bonus once a level | [Multiclass hit points](#multiclass-hit-points) |
 | Class tables | Priests' THAC0 a level early, short spell slots, a little too little XP for 2nd level, saves that stop improving | [AD&D's class tables](#adds-class-tables) |
-| CON 20 and up | A hit point back every 5 minutes at any CON; CON's adjustment on a dwarf's or halfling's poison save | [CON as in AD&D](#con-as-in-add) |
+| CON 20 and up; dwarves' and halflings' saves | A hit point back every 5 minutes at any CON; a dwarf's or halfling's CON bonus on every save of a warrior's, and again on any paralysis/poison/death save | [CON as in AD&D](#con-as-in-add) |
 | Two weapons | No penalty (a small bonus at DEX 5 or less), the full rate in each hand | [Two weapons](#two-weapons) |
 | Warriors' attacks | 3/2 with any weapon | [Weapon specialization](#weapon-specialization) |
 | Held and Out Cold targets | A roll to hit as ever, and double damage | [Held targets](#held-targets) |
@@ -188,8 +188,11 @@ preservers' spell slots, and the saving throws, which the game stopped improving
 #### CON as in AD&D
 
 CON 20 or more gives hit points back at the Player's Handbook's rate (one an hour at 20 to one every
-10 minutes at 25, where the game gave one every 5 minutes), and a dwarf's or halfling's poison save
-gets its racial bonus alone, not CON's on top.
+10 minutes at 25, where the game gave one every 5 minutes). A dwarf or halfling of any class gets Dark
+Sun's racial bonus by CON (+1 at CON 4-6 up to +5 at 19-21, a dwarf's +6 at 22 and up) against rods,
+staves and wands, wizard spells and poison, and CON's adjustment is not added on top; the game gave a
+bonus of its own to warriors alone, on every save, and to everyone on any paralysis, poison or death
+save (found by the Preserver Engine).
 
 **Always on** (no switch). Rules: [hit points](CHARACTERS.md#hit-points), [saving
 throws](PLAYER-GUIDE.md#saving-throws). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#con-as-in-add). **Both games.**

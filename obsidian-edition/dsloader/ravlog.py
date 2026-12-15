@@ -1455,17 +1455,19 @@ class RavGameData(game.GameData):
             adjust = struct.unpack("b", self.guest.read(self.ds * 16 + game.SAVE_WIS + wis, 1))[0] if wis < 26 else 0
             if adjust:
                 out.append((adjust, f"WIS {wis}"))
+        con = self._ability(ti, 2)
+        given = self._race_part(out, sheet[game.SHEET_RACE], con, save, spell, kinds)  # (DSCLOG2's RACE_SAVE)
         if save == game.PPD_SAVE:
-            con, race = self._ability(ti, 2), sheet[game.SHEET_RACE]
-            small = race in (DWARF_RACE, HALFLING_RACE)
-            if small:
-                out.append((con * 2 // 7, f"{'dwarf' if race == DWARF_RACE else 'halfling'} CON {con}"))
             adjust = struct.unpack("b", self.guest.read(self.ds * 16 + game.SAVE_CON + con, 1))[0] if con < 26 else 0
-            if small and self.rules & game.RULE_CON:
+            if given:
                 adjust = 0  # (DSCLOG2's CON_SAVE)
             if adjust:
                 out.append((adjust, f"CON {con}"))
         return [(amount, why) for amount, why in out if amount]
+
+    def race_wizard(self, spell: int) -> bool:
+        """The sequel's wizard spells (0-72h and its new ones; 326 and 327 are priests'), for RACE_SAVE."""
+        return 0 <= spell <= ravager.RAV_WIZARD_LAST or spell in ravager.RAV_NEW_WIZARD_SPELLS
 
     def dual_level(self, creature: int, cls: int) -> int:
         """The level in CLS that counts (98h:C1h, 1D111h): a human's class past the first only while its

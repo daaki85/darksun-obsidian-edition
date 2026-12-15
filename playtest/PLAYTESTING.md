@@ -1456,6 +1456,11 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   the screen up and wait for a **portrait** (66,62 / 112,62 / 66,108 / 112,108): their icon
   "does nothing" until one is clicked, and through a portrait even Blood Flow lands on the party.
   Self spells (Minor Spell Turning) cast at the icon's click.
+- **A cast that leaves the aiming pointer up holds the turn** (logs/2026-12-15-dwarf-halfling-saves.md): after a
+  cast, G on that member said "Ester GUARDS" again and again and the turn stayed; `pointer.py walk` first, then G.
+  **A foe's race for a saving-throw test**: `foeset.py C race=2 con=17` (the sheet's race is shared by its kind);
+  DSCLOG's `race_save_count` counts each racial bonus given. A touch spell's miss ("touch attack ... MISS")
+  spends the slot: cast again next turn.
 - **Touch spells: adjacent only** ("too far away" from two squares, diagonally too): click a floor
   square beside the target with the walk arrow on the caster's turn, then cast in the same turn (it
   worked with Move left) or the next. Moving a combatant in memory (DS:669Dh + 32n) moves neither
