@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #905** (branch `claude/pocket-refused-write`): a pocket picked when one of the Loader's
+writes into the thief's backpack is refused (by its guard, or the game busy with its items) leaves the pocket
+as it was, and the next try takes the item, both games. Before, the item was gone from the pocket and never in
+the backpack, and the retry, finding the pocket empty, paid ceramic pieces instead.
+
 **Changed: no Kalzith anywhere, Shattered Lands** (branch `claude/remove-kalzith-mentions`, Daaki's ask of
 2026-12-15): Celgor replaced him, so the pens' defiler is only ever Celgor (after a win in the arena's opening
 show) or nobody. The Options switch reads "Celgor, the defiler of the arena's opening show: a fairer match for

@@ -380,6 +380,43 @@ def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:
     return out
 
 
+class _undone_on_error:
+    """Within it, the guest's writes noted with the bytes they replaced; one that fails (refused by the
+    guard, or the game busy with its items) has those written before it put back, last first, and the
+    error goes on: a move from one list to another is never left half made, an item in no list or in
+    two (#905: lifted from a pocket, the thief's backpack write refused, the bag gone and the retry paid
+    in coins). A put-back that fails as well is left as far as it got."""
+
+    def __init__(self, gd: GameData):
+        self.guest, self.done = gd.guest, []
+
+    def __enter__(self):
+        guest, done = self.guest, self.done
+        self._write = write = guest.write
+        self._own = "write" in vars(guest)  # (a write set on the guest itself, a test's: put back after)
+
+        def noted(addr: int, data: bytes) -> None:
+            was = guest.read(addr, len(data))
+            write(addr, data)
+            done.append((addr, was))
+
+        guest.write = noted
+        return self
+
+    def __exit__(self, kind, error, trace):
+        if self._own:
+            self.guest.write = self._write
+        else:
+            del self.guest.write  # (the class's write again)
+        if error is not None:
+            for addr, was in reversed(self.done):
+                try:
+                    self._write(addr, was)
+                except Exception:  # noqa: BLE001 (the refusal itself goes on)
+                    break
+        return False
+
+
 def give(gd: GameData, it: ring.Items, member: int, item: int, cell: int) -> bool:
     """Put ITEM (in no list) first in the party member's backpack list, in backpack cell CELL."""
     return _link(gd, it, member, item, cell)
@@ -447,8 +484,10 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
             name = gd.item_label(data, gd.item_type_record(data))
             if party_list(gd, it, leader, cell) is None:  # (the thief's backpack list first: the item is
                 return Attempt(f"{thief} can't take anything now.", lines)  #   never left in no list)
-            _take(gd, it, who, list_no, item, before)
-            if not give(gd, ring.Items(gd), leader, item, cell):  # (put back: never left in no list)
+            with _undone_on_error(gd):  # (a write refused part way: the pocket as it was, for the retry, #905)
+                _take(gd, it, who, list_no, item, before)
+                given = give(gd, ring.Items(gd), leader, item, cell)
+            if not given:  # (put back: never left in no list)
                 from . import buyback
                 if not buyback.to_pack(gd, who, item):
                     ring.free(gd, item, f"lifted from {npc}, not given")
