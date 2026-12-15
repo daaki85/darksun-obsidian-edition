@@ -65,6 +65,13 @@ parchment, the creation board's panel and pick buttons, the other screens), with
 of the game's own 4:3 beside the wide view, a GIF of the zoom and four pages of the creation panel; every manual page's bar, and the start page's "Where to start",
 link the latest release of Obsidian Edition and of Dark Sun Recompiled.
 
+**Fixed: Codex's #909** (branch `claude/birthday-refused-write`): with ages on, a year of the game's clock
+passed while one of the Loader's writes is refused (by its guard) is taken back whole and passed on the next
+look, both games. Before, Shattered Lands counted the year with no one older, or made a member older without
+the score changes, or changed a score on the sheet but not on the creature; Wake of the Ravager lost the year
+the same way. The undoing (`guestmem.undone_on_error`, Pick Pockets' since #906) is shared. Codex's test
+(#910) is taken in.
+
 **Fixed: Codex's #905** (branch `claude/pocket-refused-write`): a pocket picked when one of the Loader's
 writes into the thief's backpack is refused (by its guard, or the game busy with its items) leaves the pocket
 as it was, and the next try takes the item, both games. Before, the item was gone from the pocket and never in
