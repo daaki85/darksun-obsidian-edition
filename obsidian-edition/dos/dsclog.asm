@@ -14182,33 +14182,97 @@ regen_site:
         imul dx, dx, 0x3A
         iret
 
-; DWARVES' AND HALFLINGS' POISON SAVES (RULE_HI_CON): the game's saving throw adds CON's
-; adjustment (5EA91h: DS:810h by CON, +1 at 19 to +4 at 25) to the paralysis/poison/death save,
-; and for a dwarf or a halfling its CON x 2 / 7 too; AD&D's gives those two only the racial
-; bonus. CON_SAVE: "mov bx,ax / mov al,[bx+810h]" (5EAA1h; 6 bytes, AX the CON, [BP+6] the
-; creature's thing): with the rule, 0 for a dwarf or a halfling; else the table's.
+; DWARVES' AND HALFLINGS' SAVES (RULE_HI_CON), as Dark Sun's rules have them (the Campaign Setting's
+; Tables 9 and 11): a dwarf or a halfling adds a bonus by CON (1 at 4-6, 2 at 7-10, 3 at 11-14, 4 at
+; 15-18, 5 at 19-21 and, a dwarf's, 6 at 22 and up: RACE_BONUS) against rods, staves and wands,
+; wizard spells and poison, and against nothing else. The game's save modifiers (79D3Ch) gave it CON
+; x 2 / 7 on the paralysis/poison/death save alone, whatever the spell (79F3Dh: "cmp word [bp+12h],1
+; / jnz", the race and the sum), and CON's adjustment (5EA91h: DS:810h by CON, +1 at 19 to +4 at 25)
+; on top; its level up gave a dwarf or halfling warrior the same off all five saves (SAVE_BASE, which
+; now leaves it out). Found by the Preserver Engine (its DwarfSaveBonusByGroup).
+; RACE_SAVE (gamepatch "race_save", 79F3Dh, 41 bytes up to the CON adjustment's "push di"): in the
+; save modifiers' frame, [BP+12h] the save (1-5), [BP+14h] the spell, [BP-4] its record's kinds of
+; damage (bit 0 poison), [BP-0Eh] the target's sheet (far; the race +18h), [BP-0Ah] its creature
+; (far; CON +24h), SI the modifier so far. With the rule the bonus is added against a save of rod,
+; staff and wand (2), a wizard spell (0-68, the new 196-201) or a poison (the kinds' bit 0), and
+; RACE_GIVEN says so to CON_SAVE; the rule off, the game's CON x 2 / 7 on the paralysis/poison/death
+; save. Then on as the game: to the CON adjustment (79F66h) for that save, else past it (79F6Fh).
+; CON_SAVE: "mov bx,ax / mov al,[bx+810h]" (5EAA1h; 6 bytes, AX the CON): CON's adjustment from the
+; game's table, none where RACE_SAVE has just given the racial bonus (AD&D's gives the two races that
+; bonus in place of CON's adjustment), so a dwarf's save against paralysis or death keeps CON's.
 DWARF_RACE equ 2
 HALFLING_RACE equ 6
-con_save:
+RACE_SAVE_PPD equ 0x79F66 - (0x79F3D + 3)
+RACE_SAVE_ON equ 0x79F6F - (0x79F3D + 3)
+RACE_WIZARD_LAST equ 68                 ; (the game's wizard spells, 0-68, and the new ones)
+RACE_NEW_FIRST equ 196
+RACE_NEW_LAST equ 201
+race_given db 0
+race_save_count dw 0                    ; (racial bonuses so given, for a look in play)
+race_save:
+        push ax
+        push bx
+        push dx
         push es
+        mov byte [cs:race_given], 0
+        les bx, [bp - 0x0E]
+        mov dl, [es:bx + 0x18]          ; (the race)
+        cmp dl, DWARF_RACE
+        je .small
+        cmp dl, HALFLING_RACE
+        jne .back
+.small: les bx, [bp - 0x0A]
+        mov al, [es:bx + 0x24]          ; (CON)
+        test word [cs:rules_hi], RULE_HI_CON
+        jnz .rule
+        cmp word [bp + 0x12], 1         ; the game's: CON x 2 / 7, paralysis/poison/death alone
+        jne .back
+        mov ah, 0
+        shl ax, 1
+        mov bl, 7
+        div bl
+        mov ah, 0
+        add si, ax
+        jmp .back
+.rule:  cmp word [bp + 0x12], 2         ; rod, staff and wand
+        je .give
+        test byte [bp - 4], 1           ; a poison
+        jnz .give
+        mov bx, [bp + 0x14]
+        cmp bx, RACE_WIZARD_LAST        ; a wizard spell
+        jbe .give
+        cmp bx, RACE_NEW_FIRST
+        jb .back
+        cmp bx, RACE_NEW_LAST
+        ja .back
+.give:  call race_bonus
+        mov ah, 0
+        add si, ax
+        mov byte [cs:race_given], 1
+        inc word [cs:race_save_count]
+.back:  mov ax, RACE_SAVE_ON
+        cmp word [bp + 0x12], 1
+        jne .ret
+        mov ax, RACE_SAVE_PPD
+.ret:   push bp
+        mov bp, sp
+        add [bp + 10], ax               ; (the INT's return address)
+        pop bp
+        pop es
+        pop dx
+        pop bx
+        pop ax
+        iret
+; RACE_BONUS: AL the racial bonus of a CON of AL, DL the race (Dark Sun's Tables 9 and 11).
+        SHARED_race_bonus
+con_save:
         mov bx, ax
         mov al, [bx + 0x810]
-        push ax
-        mov ax, [bp + 6]
-        call combatant_creature
-        jc .keep
-        call creature_sheet
-        mov bl, [es:bx + 0x18]          ; (the race)
-        pop ax
-        cmp bl, DWARF_RACE
-        je .none
-        cmp bl, HALFLING_RACE
-        jne .done
-.none:  xor al, al
-        jmp .done
-.keep:  pop ax
-.done:  pop es
-        iret
+        cmp byte [cs:race_given], 0
+        je .done
+        mov byte [cs:race_given], 0
+        xor al, al
+.done:  iret
 
 ; STINK_SITE (gamepatch "stinking_cloud_round", with the spells as the manual has them): in the
 ; routine working out a spell's time from its record (76CB3h), "les bx,[bp-4]" (the record) before
@@ -16976,6 +17040,7 @@ reach_line:
 ; above 1: a polearm's reach too) and the attacker's NIGHT_SIGHT is STARLIGHT's (no
 ; infravision, the target unlit, the dead of night under the open sky). DS the line test's.
 PK_ICON_SITE equ NS_IMAGE + 150
+RACE_SAVE_SITE equ NS_IMAGE + 151 ; 79F3Dh: a dwarf's or halfling's racial bonus on a save (RACE_SAVE)
 LINE_SITE    equ NS_IMAGE + 149   ; 0DEBAh: the line test's clear line (UNSEEN)
 unseen:
         call if_frame           ; (it calls the game: interrupts as the caller had them)
@@ -20947,6 +21012,7 @@ site_tab:
         site PSI_DEF_SITE, psi_defend
         site LINE_SITE, unseen
         site PK_ICON_SITE, pk_icon
+        site RACE_SAVE_SITE, race_save
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.

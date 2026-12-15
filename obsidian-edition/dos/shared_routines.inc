@@ -2312,3 +2312,30 @@ psi_on:
         cmp byte [cs:board_psi], 0
 .ret:   ret
 %endmacro
+
+%macro SHARED_race_bonus 0
+race_bonus:
+        mov ah, 0
+        cmp al, 4
+        jb .got
+        inc ah
+        cmp al, 7
+        jb .got
+        inc ah
+        cmp al, 11
+        jb .got
+        inc ah
+        cmp al, 15
+        jb .got
+        inc ah
+        cmp al, 19
+        jb .got
+        inc ah
+        cmp dl, HALFLING_RACE
+        je .got
+        cmp al, 22
+        jb .got
+        inc ah
+.got:   mov al, ah
+        ret
+%endmacro

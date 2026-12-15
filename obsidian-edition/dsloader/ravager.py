@@ -969,6 +969,12 @@ PATCHES: Tuple[Patch, ...] = (
     # mov al,[bx+880h]", SL's 5EAA1h): DSCLOG2's REGEN_SITE and CON_SAVE
     Patch("regen_rate", 0x26599, bytes.fromhex("8bd16bd231"), _site(35, 5)),
     Patch("con_save", 0x1D36B, bytes.fromhex("8bd88a878008"), _site(36, 6)),
+    # Dark Sun's racial bonus on a save (SL's race_save): the save modifiers' (83A56h) and the poison
+    # check's (8E067h), each up to its CON adjustment's push (DSCLOG2's RACE_SAVE and RACE_POISON)
+    Patch("race_save", 0x83A56, bytes.fromhex("837e1201752dc45ef226807f1202740726807f12067513c45ef6268a471b"
+                                             "b400d1e0bb070099f7fb03f8"), _site(177, 42)),
+    Patch("race_poison", 0x8E067, bytes.fromhex("837e0c01752dc45ef826807f1202740726807f12067513c45efc268a471b"
+                                               "b400d1e0bb070099f7fb03f0"), _site(178, 42)),
     # Dual-classing as the manual has it (SL's dual_*; game.RULE_DUAL_CLASS, always on): the level DUAL
     # needs on the two portrait menus (7926Ch, 7948Bh) and in the DUAL window (94BCCh), "cmp byte
     # [es:bx+1Eh],2" (SL's 70CE4h, 70F03h, 86F58h), and the old and new class's prime requisite (94B70h,
