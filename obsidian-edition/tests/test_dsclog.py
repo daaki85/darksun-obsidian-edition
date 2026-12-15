@@ -4868,34 +4868,70 @@ class NewSpellTests(RuleTests):
         self.assertEqual(regen(1024, 3, 23, (-600) & 0xFFFFFFFF), 0)  # (the clock gone back)
 
     def test_dwarves_poison_saves(self):
-        """CON_SAVE (5EAA1h, AX the CON, [BP+6] the creature's thing): CON's adjustment from the game's
-        table (DS:810h); none for a dwarf or a halfling (only its racial bonus), RULE_HI_CON always on
-        (its bit clear the same)."""
+        """RACE_SAVE (79F3Dh, the save modifiers' "cmp word [bp+12h],1 / jnz", 41 bytes; SI the modifier,
+        [BP+12h] the save, [BP+14h] the spell, [BP-4] its kinds, [BP-0Eh] the sheet, [BP-0Ah] the creature)
+        and CON_SAVE (5EAA1h, AX the CON): Dark Sun's racial bonus of a dwarf or halfling (Tables 9 and 11,
+        found by the Preserver Engine's team) against rods, staves and wands, poison and wizard spells, CON's
+        adjustment none then; with RULE_HI_CON clear the game's CON x 2 / 7 on the paralysis/poison/death
+        save alone and CON's adjustment too. Out at the CON getter's call (79F66h) for that save, past it
+        (79F6Fh) for the rest."""
         from dsloader import gamepatch
-        patch = next(p for p in gamepatch.PATCHES if p.name == "con_save")
-        self.assertEqual((patch.offset, patch.replacement[2]), (0x5EAA1, gamepatch.CON_SITE))
+        race = next(p for p in gamepatch.PATCHES if p.name == "race_save")
+        con = next(p for p in gamepatch.PATCHES if p.name == "con_save")
+        self.assertEqual((race.offset, race.replacement[2]), (0x79F3D, gamepatch.RACE_SAVE_SITE))
+        self.assertEqual((con.offset, con.replacement[2]), (0x5EAA1, gamepatch.CON_SITE))
         mu = self.mu
-        things = (GAME_DS + 0x3972 - 0x4356) * 16 + 0xC36
-        mu.mem_write(things + 40 * 3, struct.pack("<BH", 2, 7))
-        mu.mem_write(GAME_DS * 16 + 0x1665, struct.pack("<HH", 0, 0x9000))
-        mu.mem_write(GAME_DS * 16 + 0x1661, struct.pack("<HH", 0, 0xA000))
-        mu.mem_write(0x9000 * 16 + 7 * 0x3A + 4, struct.pack("<H", 3))  # (creature 7: sheet 3)
-        mu.mem_write(GAME_DS * 16 + 0x810 + 21, bytes((2,)))
-        def adjust(rules_hi, race):
-            self.rules_hi(rules_hi)
-            mu.mem_write(0xA000 * 16 + 3 * 0x47 + 0x18, bytes((race,)))
-            mu.mem_write(SS * 16 + BP + 6, struct.pack("<H", 40))
-            self.at += 0x20
+        ppd, rest = 0x79F66 - 0x79F3D, 0x79F6F - 0x79F3D
+        mu.mem_write(GAME_DS * 16 + 0x810, bytes(range(26)))  # (CON's adjustment: the CON itself, to tell)
+        mu.mem_write(SS * 16 + BP - 0x0E, struct.pack("<HH", 0x100, 0xA000))
+        mu.mem_write(SS * 16 + BP - 0x0A, struct.pack("<HH", 0x200, 0x9000))
+
+        def run(code, outs, **regs):
+            self.at += 0x40
             start = CALLER * 16 + self.at
-            mu.mem_write(start, patch.replacement)
-            for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x800, ebp=BP, eflags=IF | 2, eax=21,
-                                    es=0x4444).items():
+            mu.mem_write(start, code)
+            for back in outs:  # (a HLT at each way out)
+                mu.mem_write(start + back, b"\xf4")
+            for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x800, ebp=BP, eflags=IF | 2, es=0x4444,
+                                    **regs).items():
                 mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
-            mu.emu_start(start, start + len(patch.replacement))
-            self.assertEqual(mu.reg_read(r.UC_X86_REG_ES), 0x4444)
-            return mu.reg_read(r.UC_X86_REG_AL)
-        self.assertEqual([adjust(0, race) for race in (1, 2, 6)], [2, 0, 0])
-        self.assertEqual([adjust(1024, race) for race in (1, 2, 6, 7)], [2, 0, 0, 2])
+            mu.emu_start(start, 0, count=300)
+            self.assertEqual([mu.reg_read(x) for x in (r.UC_X86_REG_SP, r.UC_X86_REG_BP, r.UC_X86_REG_ES)],
+                             [0x800, BP, 0x4444])
+            return mu.reg_read(r.UC_X86_REG_IP) - self.at - 1
+
+        def save(rules_hi, kind, spell, kinds, race_no, con_score):
+            """(the bonus added to SI, the way out, CON's adjustment then; None past the CON getter)."""
+            self.rules_hi(rules_hi)
+            mu.mem_write(SS * 16 + BP + 0x12, struct.pack("<Hh", kind, spell))
+            mu.mem_write(SS * 16 + BP - 4, struct.pack("<H", kinds))
+            mu.mem_write(0xA000 * 16 + 0x100 + 0x18, bytes((race_no,)))
+            mu.mem_write(0x9000 * 16 + 0x200 + 0x24, bytes((con_score,)))
+            out = run(race.replacement, (ppd, rest), esi=100, eax=0x1234)
+            self.assertEqual(mu.reg_read(r.UC_X86_REG_AX), 0x1234)
+            bonus = mu.reg_read(r.UC_X86_REG_SI) - 100
+            if out != ppd:
+                return bonus, out, None
+            run(con.replacement, (len(con.replacement),), eax=con_score)
+            return bonus, out, mu.reg_read(r.UC_X86_REG_AL)
+        on = 1024
+        # (Dark Sun's: rod, staff, wand whatever the spell; poison; a wizard spell, the new ones too)
+        self.assertEqual(save(on, 2, -1, 0, 2, 17), (4, rest, None))
+        self.assertEqual(save(on, 1, 57, 1, 2, 17), (4, ppd, 0))  # (a poison: no CON adjustment)
+        self.assertEqual(save(on, 5, 10, 0, 6, 21), (5, rest, None))  # (a wizard spell)
+        self.assertEqual(save(on, 5, 198, 0, 6, 25), (5, rest, None))  # (a new one; a halfling's most 5)
+        self.assertEqual(save(on, 5, 198, 0, 2, 25), (6, rest, None))  # (a dwarf's 6)
+        self.assertEqual(save(on, 5, 120, 0, 2, 17), (0, rest, None))  # (a priest's spell: none)
+        self.assertEqual(save(on, 1, 120, 0, 2, 17), (0, ppd, 17))  # (paralysis, death: CON's adjustment)
+        self.assertEqual(save(on, 1, -1, 0, 6, 3), (0, ppd, 3))  # (CON 3: none)
+        self.assertEqual(save(on, 1, 57, 1, 1, 17), (0, ppd, 17))  # (a human)
+        self.assertEqual([save(on, 2, -1, 0, 2, c)[0] for c in (3, 4, 6, 7, 10, 11, 14, 15, 18, 19, 21, 22, 24)],
+                         [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6])
+        # (the game's, the rule off: CON x 2 / 7 on paralysis/poison/death alone, CON's adjustment too)
+        self.assertEqual(save(0, 1, -1, 0, 2, 17), (4, ppd, 17))
+        self.assertEqual(save(0, 1, 57, 1, 6, 18), (5, ppd, 18))
+        self.assertEqual(save(0, 2, -1, 0, 2, 17), (0, rest, None))
+        self.assertEqual(save(0, 1, 57, 1, 1, 17), (0, ppd, 17))
 
     def test_wall_damage(self):
         """HARM_SITE for Wall of Thorns' damage (761A9h; DI the spell, keyed in its own ground

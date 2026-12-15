@@ -336,8 +336,8 @@ They are the Player's Handbook's by class group and level, a psionicist's Dark
 Sun's own (a character of several classes has the best of each; kits change some of these
 tables), set at each
 level up and again each time a game is loaded (so a party from before is put
-right at once). A dwarf's or halfling's CON bonus comes off a warrior's, but no
-save goes below 2. PPD/RSW/PP/BW/SP:
+right at once). No save goes below 2. A dwarf's or halfling's racial bonus is
+added when it rolls (Other modifiers, below). PPD/RSW/PP/BW/SP:
 
 | Group | Level: saves |
 |---|---|
@@ -374,7 +374,8 @@ Other modifiers:
 | Modifier | On |
 |---|---|
 | WIS: −6 at 1, −4 at 2, −3 at 3, −2 at 4, −1 at 5-7, +1 at 15, +2 at 16, +3 at 17, +4 at 18 or more | mind-affecting spells, charms, holds, fear and illusions |
-| CON: −2 at 1, −1 at 2, +1 at 19-20, +2 at 21-22, +3 at 23-24, +4 at 25; dwarves and halflings +1 more for every 3.5 points of CON (against poison, with [CON as in AD&D](FEATURES.md#con-as-in-add), in place of CON's own: a dwarf with CON 19 saves at +5, not +6) | paralysis, poison and death |
+| CON: −2 at 1, −1 at 2, +1 at 19-20, +2 at 21-22, +3 at 23-24, +4 at 25 | paralysis, poison and death |
+| Dwarves and halflings, by CON (Dark Sun's, [CON as in AD&D](FEATURES.md#con-as-in-add)): +1 at 4-6, +2 at 7-10, +3 at 11-14, +4 at 15-18, +5 at 19-21, a dwarf's +6 at 22 and up (a halfling's stays +5); CON's own adjustment is then not added | rods, staves and wands; wizard spells; poison |
 | Druids +2 | fire and electricity |
 | Psionicists +2 | mind-affecting spells and charms |
 | Bless +1, Barkskin +1, Spirit Armor +3 (not PPD), Prayer ±1, a ring or cloak of protection +1 | every save |

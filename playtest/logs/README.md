@@ -714,3 +714,5 @@ schedules and diffs a log made or used.
 [2026-12-13 · The weapon grid after a pick in Shattered Lands](2026-12-13-sl-weapon-reflow.md)
 
 [2026-12-14 · An item's save against acid told once, Wake of the Ravager](2026-12-14-acid-told-once.md)
+
+[2026-12-15 · Dwarves' and halflings' saving throws, both games](2026-12-15-dwarf-halfling-saves.md)

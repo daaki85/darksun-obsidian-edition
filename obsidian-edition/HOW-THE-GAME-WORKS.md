@@ -366,8 +366,12 @@ Class, race and abilities:
   and +4 at 18 and up.
 - CON, on paralysis/poison/death saves: −2 at CON 1, −1 at 2, +1 at 19-20, +2
   at 21-22, +3 at 23-24 and +4 at 25. Dwarves and halflings also add CON x 2 /
-  7 (+1 for every 3.5 points); in AD&D that bonus replaces the adjustment
-  (with the Loader: [CON as in AD&D](FEATURES.md#con-as-in-add)).
+  7 (+1 for every 3.5 points) to this save, whatever its cause, and a dwarf or
+  halfling fighter, gladiator or ranger has the same bonus taken off all five
+  of its saves when it levels up, no other class. Dark Sun's rule is a bonus by
+  CON against rods, staves and wands, wizard spells and poison, for every class,
+  in place of the adjustment (with the Loader: [CON as in
+  AD&D](FEATURES.md#con-as-in-add)).
 - Druids +2 against fire and electricity; psionicists +2 against
   mind-affecting spells and charms.
 - Some spells carry a modifier of their own (a monster's poison at −4).
