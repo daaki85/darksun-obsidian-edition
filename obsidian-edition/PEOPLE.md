@@ -116,7 +116,7 @@ out through the arena's entrance to the pens, where a script takes him off the m
 the pens brings him back.
 
 With the Loader (switch: **Semyon in the slave pens after he leaves the arena, and breaking out with
-Scar**), if he left after the fight he helped in, he is in a pen of his own above Kalzith's the
+Scar**), if he left after the fight he helped in, he is in a pen of his own above the defiler's (Kalzith's, or Celgor's) the
 first time the party is in the pens after it. His other ways out stay as in the game, and so does a
 Semyon who was killed. Talked to (Look, then Talk), he says why the templars tied him up, passes on
 what he has heard (who carries keys), reminds the party where he hid his gem (the grain pots), and
@@ -163,7 +163,7 @@ answers it differently.
 ![The Trustee's menu with both dead (left): "What was Kalzith like?" and "What was Semyon like?" after the game's own questions; and his answer about Kalzith (right)](docs/pens-asks-dead.png)
 
 After the party's escape, when the game empties the pens ("They killed everybody except for
-myself", the Trustee says on the torture rack), Kalzith and Semyon are taken off the map too, the
+myself", the Trustee says on the torture rack), Kalzith (or Celgor) and Semyon are taken off the map too, the
 way the game takes the others, and Semyon is never put in his pen after it.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
