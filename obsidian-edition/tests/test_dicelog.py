@@ -3678,6 +3678,17 @@ class PassTests(unittest.TestCase):
         semyon.assert_called_once()
         kurzak.assert_called_once()
 
+    def test_the_pens_defiler_leaves_by_his_name(self):
+        """What the pens' defiler leaves when killed is told by his name: Celgor's once he won the
+        arena's opening show (RESULT at GONE), Kalzith's otherwise."""
+        from unittest import mock
+        for result, who in ((dicelog.celgor.GONE, "Celgor"), (0, "Kalzith")):
+            log = make_game()
+            with mock.patch.object(dicelog.kalzith, "loot", return_value=["Scroll of Blur"]), \
+                    mock.patch.object(dicelog.celgor, "result", return_value=result):
+                out = log._watches()
+            self.assertIn(f"{who} leaves: Scroll of Blur", out)
+
     def test_monsters_mended_either_way(self):
         """Each pass mends the running game's manual monsters to the game's copy: the manual's with
         the spells as the manual has them (the copy's Stinking Cloud), the game's own without (the

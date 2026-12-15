@@ -241,7 +241,7 @@ Worn in a hand, in this game.
 | ![](docs/items/wand-of-metal-detection.png) | Wand of Metal Detection ("Metal Detection" in the game) | detects metal (25 charges) | the sage's gift in the Red Sands Plateau, after he identifies the party's magic items (with an obelisk gem) |
 | ![](docs/items/llods-rod.png) | Llod's Rod | travel between the obelisks | the Visionary |
 | ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | read as a scroll is (right-click it in the inventory, click its icon): the one whose pack it is in gains a point of WIS for good (at most 25), and the tome is gone. Not in a fight, as no scroll can be read in one | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
-| ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/kalzith-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Kalzith's six scrolls*** | used once | many places; Kalzith's in [his shop](FEATURES.md#kalzith), spells the game has no scroll of; and a scroll of any preserver spell on a defiler's body ([defilers' scrolls](FEATURES.md#defilers-scrolls)) |
+| ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/kalzith-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Kalzith's six scrolls*** | used once | many places; Kalzith's in [his shop](FEATURES.md#kalzith) (Celgor's, once [Celgor](PEOPLE.md#celgor) is the pens' defiler), spells the game has no scroll of; and a scroll of any preserver spell on a defiler's body ([defilers' scrolls](FEATURES.md#defilers-scrolls)) |
 
 ## Every mundane weapon
 
@@ -372,7 +372,7 @@ fight has a 1 in 20 chance of carrying a scroll of a random preserver spell (the
 new ones with the new spells on), found on its body when it dies. The defilers are those the game
 makes defilers, on either side: Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler, the
 Dark Spiders and the Spider Mother, the Hermit, and the thri-kreen Click-tunk!, Churr-te-tunk! and
-Cheee-smak-tunk!. Kalzith keeps his own. It is the game's own kind of scroll (3,000 a spell level to
+Cheee-smak-tunk!. Kalzith (or Celgor in the pens) keeps his own. It is the game's own kind of scroll (3,000 a spell level to
 sell). Each defiler is rolled for once a fight, the arena's later ones too. A fight played again from
 a save is a new chance, and a game saved mid-fight keeps the scroll given. The dice log doesn't show
 the roll.
@@ -502,7 +502,7 @@ their price: [Prices](#prices).
 They are the same item in Wake of the Ravager, where the sequel's own bracers become AC 9, AC 4 and AC 2 pairs
 ([the sequel's items](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel)).
 
-| AC 8 · Kalzith | AC 6 · Arena defiler | AC 5 · Wyrmias | AC 4 · Balkazar | AC 2 · Dagolar |
+| AC 8 · Kalzith (or Celgor) | AC 6 · Arena defiler | AC 5 · Wyrmias | AC 4 · Balkazar | AC 2 · Dagolar |
 |---|---|---|---|---|
 | ![Laced leather cuffs](docs/items/bracers-of-defense-ac-8.png) | ![Short rolled cuffs](docs/items/bracers-of-defense.png) | ![Flared, double-banded cuffs](docs/items/bracers-of-defense-ac-5.png) | ![Overlapping steel plates](docs/items/bracers-of-defense-ac-4.png) | ![Pointed cuffs with a gold spine](docs/items/bracers-of-defense-ac-2.png) |
 
