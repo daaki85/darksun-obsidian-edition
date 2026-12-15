@@ -85,7 +85,12 @@ class KalzithTests(unittest.TestCase):
         # opening as the game's scripts do, and talking starting after that, at his own portrait
         self.assertEqual(ops[0].code, kalzith.BEGIN)
         self.assertEqual(ops[1].at, kalzith.START)
-        self.assertEqual((ops[1].code, ops[1].args), (0x54, [("n", kalzith.PORTRAIT)]))
+        # (Celgor's own face once he won the arena's show, Kalzith's otherwise: celgor.FACE)
+        from dsloader import celgor
+        won = [("expr", [("var", 0x87, celgor.RESULT), "==", ("n", celgor.GONE)])]
+        self.assertEqual((ops[1].code, ops[1].args), (0x18, won))
+        portraits = [o.args for o in ops[2:6] if o.code == 0x54]
+        self.assertEqual(portraits, [[("n", celgor.FACE)], [("n", kalzith.PORTRAIT)]])
         self.assertIn((0x24, [kalzith.SPEAKER]), [(o.code, o.args) for o in ops])  # (his own shop)
         texts = [s for o in ops for s in gpl.strings(o.args)]
         self.assertTrue(all(len(s) <= kalzith.LINE + 1 for s in texts if not s.startswith("  ")))
@@ -105,7 +110,7 @@ class KalzithTests(unittest.TestCase):
         """With the escape's alarm sounding (the game's flag 20, only read), a line for the party by
         how he stands with them, and no menu before it."""
         ops = gpl.decode(kalzith.conversation(), b"")
-        first_test = next(o for o in ops if o.code == 0x18)
+        first_test = [o for o in ops if o.code == 0x18][1]  # (after the portrait's: test_conversation)
         self.assertEqual(first_test.args, [("expr", [("var", 0x8D, kalzith.ALARM), "==", ("n", 1)])])
         lines = " ".join(s for o in ops for s in gpl.strings(o.args))
         for text in (kalzith.ALARM_FRIENDLY, kalzith.ALARM_COLD, kalzith.ALARM_STRANGER):

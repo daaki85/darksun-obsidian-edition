@@ -38,6 +38,7 @@ SL_NAMED: Dict[int, str] = {
     80: "Wyrmias", 85: "Blind One", 94: "The genie", 95: "Arantarl", 96: "The Outcast",
     99: "The mayor of Gedron", 100: "Legcrusher", 105: "Demothi", 108: "Loweman", 109: "Nnamdi", 110: "Toonuu",
     113: "Jark", 116: "Merzol", 117: "Dinos", 118: "Semyon", 119: "The Announcer",
+    121: "Celgor",  # (the Loader's own: celgor.FACE)
 }
 
 # Shattered Lands: a face the game gives to several people

@@ -1472,6 +1472,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None) 
     except KeyError:  # (a number of his taken in this copy of the game: no Kalzith, the rest kept)
         his = {}
     added.update(his)
+    from . import celgor  # (Celgor's own figure, once he wins the arena's opening show)
+    added.update(celgor.figure_chunks({**chunks, **added}))
     try:
         added.update(bolt_chunks(chunks))
     except (KeyError, ValueError, IndexError, struct.error):

@@ -557,7 +557,7 @@ def conversation() -> bytes:
         s.page()
 
     s.op(BEGIN)  # (every script of the game's opens so; its talk commands start after it)
-    s.op(0x54, ("n", PORTRAIT))
+    s.when(won, lambda: s.op(0x54, ("n", celgor.FACE)), lambda: s.op(0x54, ("n", PORTRAIT)))  # (his own face)
     s.when(_is(("var", 0x8D, ALARM), 1), alarm, greeting)
     return s.bytes()
 
@@ -637,6 +637,9 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
         face = portrait_chunk(chunks)
         if face and ("PORT", PORTRAIT) not in chunks:
             out[("PORT", PORTRAIT)] = face
+        from . import celgor
+        if ("PORT", celgor.FACE) not in chunks:  # (Celgor's own face, once he won the arena's show)
+            out[("PORT", celgor.FACE)] = celgor.face_chunk()
     if semyon:  # Semyon, in the pens as he promises (semyon.py): his part after Kalzith's
         out[("MAS ", MASTER)] = sm.with_semyon(out.get(("MAS ", MASTER), chunks[("MAS ", MASTER)]), field_types)
         arena = ("GPL ", sm.ARENA_TALK)

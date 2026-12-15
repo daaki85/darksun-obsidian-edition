@@ -185,6 +185,15 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
 - **The inventory and the picture cache**: opening it puts every picture out of memory, and its
   icons are loaded through the same cache and let go once drawn, so at 300 slots they are free for
   reuse. PIC_REUSE searches round from after the last slot it reused ([why](HISTORY.md#slot-reuse-and-the-inventorys-icons)).
+- **One map thing drawn with another picture** (logs/2026-12-14-celgor-own-figure.md): a thing's +18h
+  is its picture, +0Fh the cache slot holding it (FFFFh none; the slot table is 300 entries of 16 bytes
+  at (load_seg + 3E60h) * 16, +0 the picture held). Write the new picture to +18h and FFFFh to +0Fh,
+  then have the view drawn again (DSCLOG's redraw word, `shadows.redraw`): the game loads it at the next
+  drawing, and picture + 1 in a fight, as for any thing. Without a redraw nothing changes on screen
+  until the game draws the view for its own reasons (the inventory opened and closed does). The object
+  keeps its own picture, so a thing made afresh (an area change, a script's 25h) comes back with it:
+  `celgor.own_figure` writes again each pass. `/tmp`-style checks: list the things of a picture and
+  their slots, and the slot table's entries for the pictures (both with `live.py`).
 
 ## Frame rate and cycles (framerate.py)
 
