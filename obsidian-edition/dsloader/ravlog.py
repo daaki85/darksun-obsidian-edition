@@ -2738,13 +2738,18 @@ class RavDiceLog(dicelog.DiceLog):
             # (a transferred party brings its own money in place of the new game's 5,000: Daaki, 2026-12-12)
             money = 0
             out.append(f"The new game's {RAV_START_MONEY:,} ceramic pieces left out: the party brings its own")
-        for member in range(game.PARTY_SIZE):
-            rec = gd.creature(member)  # (the sequel's 31h bytes, its name at +21h as the roster's)
-            name = rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0]
-            # (the first of the name's places not paid yet: two members of one name each bring their own share)
-            bit, share = next(((1 << (p - ravtransfer.ROSTER_PLACES[0]), s) for p, s in shares.get(name, ())
-                               if not paid & (1 << (p - ravtransfer.ROSTER_PLACES[0]))), (0, 0))
-            if not bit:
+        met: Dict[bytes, int] = {}
+        for name in self._party_names(gd):
+            # (the name's Nth member in the party is its Nth place in the roster, paid or not: two members of
+            # one name each bring their own share, and one of them alone after a load is not paid the other's,
+            # Codex's #882; which of two same-named characters is which the name alone can't tell)
+            nth = met[name] = met.get(name, 0) + 1
+            places = shares.get(name, ())
+            if nth > len(places):
+                continue
+            place, share = places[nth - 1]
+            bit = 1 << (place - ravtransfer.ROSTER_PLACES[0])
+            if paid & bit:
                 continue
             paid |= bit
             money = min(money + share, 0xFFFFFFFF)

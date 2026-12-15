@@ -1284,6 +1284,25 @@ class CeramicsPassTests(unittest.TestCase):
         self.assertEqual(self.run_pass(), [])
         self.assertEqual(self.money(), 1001)
 
+    def test_one_of_two_of_one_name_after_a_load(self):
+        """One of two members named alike in the party, paid, then a load: the other's share isn't paid to him
+        (Codex's #882): the name's Nth member in the party is its Nth place in the roster, paid or not."""
+        self.addCleanup(self.dir.cleanup)
+        self.write_roster(((32, b"Lex", 500), (38, b"Lex", 500)))
+        self.names[:] = [b"Lex", b"Mara", b"", b""]
+        self.assertEqual(len(self.run_pass()), 2)  # (the 5,000 left out, Lex's 500)
+        self.assertEqual(self.money(), 500)
+        at = self.numbers + ravlog.CERAMICS_PAID * 2
+        self.assertEqual(struct.unpack_from("<H", self.log.guest.mem, at)[0], 1)
+        for _ in range(2):  # (an ordinary pass, and one after a load: the same party, the same mask)
+            self.assertEqual(self.run_pass(), [])
+            self.assertEqual(self.money(), 500)
+            self.assertEqual(struct.unpack_from("<H", self.log.guest.mem, at)[0], 1)
+        self.names[:] = [b"Lex", b"Mara", b"Lex", b""]  # (the second Lex joins: his own share)
+        self.assertEqual(len(self.run_pass()), 1)
+        self.assertEqual(self.money(), 1000)
+        self.assertEqual(struct.unpack_from("<H", self.log.guest.mem, at)[0], (1 << 6) | 1)
+
     def test_an_unreadable_roster_is_tried_again(self):
         """The roster unreadable for one pass (the game writing it) doesn't lose the party's money (Codex's review)."""
         from dsloader import ravtransfer as rt

@@ -152,8 +152,9 @@ class ItemWatch:
             if now - since < GONE_WAIT:
                 continue
             del self._missing[key]
-            if _same(was.record) in self._arrived:
-                continue              # (handed over: the same item with another member, a new number)
+            if self._arrived.get(_same(was.record), -1.0) >= since:
+                continue              # (handed over: the same item with another member, a new number, come
+                # as or after this one went; its own pickup before it went is no hand-over, Codex's #883)
             if changed_in_place(was, current):
                 continue              # (made another item where it was: the Loader's starting gear)
             out += self._gone(data, was, current, now, settings, bool(gains & sale_prices(was.record)), was.member in broke)
