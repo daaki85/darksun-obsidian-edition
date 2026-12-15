@@ -253,12 +253,13 @@ def problem(settings: dict) -> Optional[str]:
 # ---- the memory file -----------------------------------------------------------------------
 
 def memory_dir(settings: Optional[dict] = None) -> str:
-    """The folder the memory file goes in: the settings' own if they name one that is there; else
+    """The folder the memory file goes in: the settings' own if they name one that is there (as a
+    whole path, so the Loader and the emulator, which starts in its own folder, mean one file); else
     Linux's /dev/shm (memory, not a disk: the system then never writes the game's changing memory
     out); else the temp folder."""
     named = (settings or {}).get(MEMORY_DIR_SETTING)
     if isinstance(named, str) and named and os.path.isdir(named):
-        return named
+        return os.path.abspath(named)  # (made whole here: the emulator starts in another folder)
     if sys.platform.startswith("linux") and os.path.isdir("/dev/shm") and os.access("/dev/shm", os.W_OK):
         return "/dev/shm"
     return tempfile.gettempdir()
@@ -285,7 +286,8 @@ def remove_memory_file(path: Optional[str]) -> bool:
     return True
 
 
-_MEMORY_LINE = re.compile(r"^\s*memory file\s*=\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
+_MEMORY_LINE = re.compile(r"^[ \t]*memory file[ \t]*=[ \t]*(\S(?:[^\n]*\S)?)[ \t]*$", re.IGNORECASE | re.MULTILINE)
+# (spaces and tabs only, within the line: a blank setting is no file, not the next line)
 
 
 def conf_memory_file(conf: str) -> Optional[str]:

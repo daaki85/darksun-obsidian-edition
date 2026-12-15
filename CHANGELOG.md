@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #875, #877, #878 and #879** (branch `claude/codex-four-issues`, both games): a GPL script
+already too long for the game is left as it is before a repair's jump address could overflow (it raised an
+error at the start); the manual's third heading of one name gets its own anchor (`magic-2`, not a second
+`magic-1`); DOSBox-X's blank `memory file=` setting no longer reads the next line as the file, and a
+relative memory folder is made a whole path so the Loader and the emulator mean one file; the sequel's start
+converts only its own save names (`SAVEnn`, `SAVBnn`, `SAVCnn`, `SAVDnn`, `SAVQnn`, 01 to 10, files only),
+not a copy named `SAVE01-backup.SAV` or a folder, and RAVAGER.md lists the three extra save pages.
+
 **Fixed: the game: the music no longer stays 15 quieter after every fight** (branch `claude/preserver-quirks`,
 Shattered Lands; found by the Preserver Engine): a fight's start raises the music by 15 and its end lowers it by
 15, but the raise is cut at the driver's top (100, the game's default), so with the music at or near the top every

@@ -25,8 +25,10 @@ problem said in a message box and written to `play.log`).
 ### Your sequel saves are converted
 
 **Each start from the Loader converts the sequel's roster and saves**, in the sequel's own folder:
-`CHARSAVE.GFF` (the roster), `DARKRUN.GFF`, `DARKSAVE.GFF`, the saves `SAVEnn.SAV` and the quick
-saves and autosaves `SAVQnn.SAV`, each made to hold the Loader's longer character sheet. Each file
+`CHARSAVE.GFF` (the roster), `DARKRUN.GFF`, `DARKSAVE.GFF`, the saves `SAVEnn.SAV`, `SAVBnn.SAV`,
+`SAVCnn.SAV` and `SAVDnn.SAV` (`01` to `10`) and the quick saves and autosaves `SAVQnn.SAV`, each made to
+hold the Loader's longer character sheet. A copy you named otherwise (`SAVE01-backup.SAV`) is left
+alone. Each file
 is copied first as it was, as `NAME.42H` (`CHARSAVE.GFF.42H`). A file already converted is left
 alone; one the game wrote again in its own form (the sequel played without the Loader) is converted
 again at the next start, and its `.42H` copy replaced by the newer one. [Taking the party
