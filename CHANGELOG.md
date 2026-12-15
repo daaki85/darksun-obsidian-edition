@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Loader says how far Dark Sun Recompiled's first-start build has got** (branch `claude/build-progress`,
+with darksun-recompiled#211, both games): while Recompiled built the game, the Loader's status line said it couldn't
+find DOSBox's memory for minutes on end, which looked like a fault (Daaki, 2026-12-15). Now, while the builder's
+`build/<tag>/progress.json` beside the program is fresh, the line says "Building Shattered Lands (Obsidian Edition)
+for Dark Sun Recompiled (first start only): 62%, step 7 of 8 (compiling), 56 of 65 files done, 9 compiling, 4:12 so
+far, about 3 min left.", then that it is built and the game is starting, or that the build stopped (its window says
+why). `launch.recompiled_build_line`, tests in `tests/test_recompiled_build_line.py`.
+
 **Fixed: the party's own figures no longer overwrite another mod's pictures** (branch
 `claude/party-pictures-log-scroll`, Codex's #867, Shattered Lands): each party figure gets its own pair of
 pictures in the Loader's copy of SEGOBJEX (2450 on), with room for what they wear. In a modded game file that

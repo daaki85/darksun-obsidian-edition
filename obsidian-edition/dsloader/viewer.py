@@ -1301,6 +1301,11 @@ class Viewer:
                 self.guest = self.connect()
         except Exception as e:  # shown to the user, who can fix it and retry
             self.guest = None
+            building = launch.recompiled_build_line(launch.STARTED, self._started)
+            if building:  # (Dark Sun Recompiled building the game first: how far, not "Not connected")
+                self.status.set(building)
+                self.next_try = time.monotonic() + RETRY_SECONDS
+                return
             if not quiet or not self.status.get().startswith(("Not connected", "Disconnected")):
                 # (a quiet try after the game was lost: "Disconnected (why)" stays up)
                 self.status.set(f"Not connected: {e}")
