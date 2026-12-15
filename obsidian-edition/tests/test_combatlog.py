@@ -534,6 +534,36 @@ class StatesTests(unittest.TestCase):
         self.assertEqual(c.clock_line(46 * 86400 + 6 * 3600 + 20 * 60 + 59), "Day 47, 14:20")
         self.assertEqual(c.clock_line(365 * 86400 - 8 * 3600), "Day 366, 00:00")
 
+    def test_scrolled_back_keeps_its_line_when_history_is_full(self):
+        """Scrolled back with the HISTORY lines all kept: a new line pushes the oldest out, and the panel keeps
+        the same line at the top of the well and counts the new row for the Latest chip (Codex's #870)."""
+        from unittest import mock
+        g = self.game.guest
+        g.mem[HDR + c.TSR_PANEL_SEG:HDR + c.TSR_PANEL_SEG + 2] = c.struct.pack("<H", 0x800)
+        g.mem[HDR + c.TSR_HDR_OFF:HDR + c.TSR_HDR_OFF + 2] = c.struct.pack("<H", 0)
+        g.mem[HDR + c.TSR_DAC:HDR + c.TSR_DAC + 2] = c.struct.pack("<H", 0x2000)
+        g.mem[HDR + c.TSR_FAR_SEG:HDR + c.TSR_FAR_SEG + 2] = c.struct.pack("<H", HDR // 16)
+        self.panel.font = FakeFont()
+        self.panel.level = c.DETAIL
+        drawn = []
+
+        def draw(background, font, ink, top, lines, names, first, new, *rest):
+            drawn.append((lines[c.top_row(first, len(lines))].text, new))
+            return bytes(c.PANEL_W * self.panel.g.height)
+        for start in (c.HISTORY - 1, c.HISTORY):  # (one short of full: the control; full)
+            with self.subTest(start=start):
+                self.panel.log, self.panel.first, self.panel._back_rows, self.panel._dropped = c.Log(), None, 0, 0
+                self.panel._shown = None
+                self.panel.log.add([f"Note {n}" for n in range(start)])
+                with mock.patch.object(c, "draw", draw):
+                    self.panel.update(self.game, HDR, True, 1, "Round 1", NAMES)
+                    self.panel.wheel(3)
+                    self.panel.update(self.game, HDR, True, 1, "Round 1", NAMES)
+                    seen = drawn[-1][0]
+                    self.panel.log.add([f"Note {start}"])
+                    self.panel.update(self.game, HDR, True, 1, "Round 1", NAMES)
+                self.assertEqual(drawn[-1], (seen, 1))
+
     def test_update_writes_the_size(self):
         g = self.game.guest
         g.mem[HDR + c.TSR_PANEL_SEG:HDR + c.TSR_PANEL_SEG + 2] = c.struct.pack("<H", 0x800)
