@@ -609,6 +609,26 @@ class HelplessTests(unittest.TestCase):
             log.guest.mem[sheet + game.SHEET_CLASSES + 1], log.guest.mem[sheet + game.SHEET_LEVELS + 1] = 17, 6
         return log.describe(self.blow(stab, state), now=now)
 
+    def test_power_loss_read_before_the_next_attack(self):
+        """A power's loss in the pass's records, read before the next attack's roll in the same pass,
+        is still the power's: once the rampager's acid read "Defiler now 15/45 HP (-20)", its second
+        claw read first (the attack shuts the spell's window for what comes after it)."""
+        log = make_game()
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", log.guest.mem, stalker, 100)
+        log.hp_changes(0.5)
+        acid = game.SpellDamage(0, 0, 20, 7, 0, 0)
+        with mock.patch.object(log.game, "spell_damage", lambda spell: acid):
+            log._spell_cast(game.ACID, 1.0)  # (the acid's save)
+            struct.pack_into("<h", log.guest.mem, stalker, 80)  # (its 20 in)
+            log._snapshot = log._records_now()  # (the pass's records, before its entries)
+            miss = AttackTests.attack(None, 2, 20, 0, 0, 0, 0, 0)  # (the next claw's attack roll: a miss)
+            log.describe(miss, now=1.1)
+            self.assertEqual(log._spell_until, 0.0)  # (shut for what comes after it)
+            self.assertEqual(log.hp_changes(1.2), ["  Mountain Stalker takes 20 from Acid, now 80 HP"])
+            struct.pack_into("<h", log.guest.mem, stalker, 70)  # (a later loss: the window is shut)
+            self.assertEqual(log.hp_changes(1.3)[0][:27], "  Mountain Stalker now 70 H")
+
     def test_as_it_was_at_the_roll(self):
         """DSCLOG writes the target's state into the entry as the dice are rolled (+188, HELPLESS_OF):
         that is what counts, not the game's state when the entry is read (a blow that killed an Out Cold
@@ -2624,6 +2644,22 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(list(log._recent_damage), [(10, 10)])  # (left for its own damage)
         dicelog._new_fight(log)
         self.assertEqual(list(log._recent_damage), [])
+
+    def test_fixed_power_damage_named(self):
+        """A power's flat damage (the rampager's acid: no dice, 20, halved on a save) is the power's,
+        not an earlier spell's unmatched roll: once "takes 20 from Fireball" after Celgor's Fireball
+        rolled 40, and "takes 5 from Fireball (all it had: 28 rolled)" for the acid that killed him."""
+        log = make_game()
+        acid = game.SpellDamage(0, 0, 20, 7, 0, 0)
+        fireball = game.SpellDamage(5, 1, 0, 1, 0, 6)
+        log.game.spell_damage = lambda spell: acid if spell == game.ACID else fireball
+        log._recent_damage.extend([(41, 40), (41, 28)])  # (Fireball's rolls, unmatched)
+        log._spell_cast(game.ACID, 1.0)  # (the acid's save)
+        self.assertEqual(log._damage_source(20)[0], game.ACID)  # (failed: whole)
+        self.assertEqual(log._damage_source(10)[0], game.ACID)  # (saved: half)
+        self.assertEqual(log._damage_source(5, killed=True)[0], game.ACID)  # (all he had)
+        self.assertEqual(list(log._recent_damage), [(41, 40), (41, 28)])  # (left for their own damage)
+        self.assertEqual(log._damage_source(28)[0], 41)  # (a loss the acid can't make: a roll's)
 
     def test_prime_requisite_bonus(self):
         """10% more XP for a class whose prime requisites are all 16 or more (the manual's; the

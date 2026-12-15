@@ -811,6 +811,7 @@ class DiceLog:
         self._hp: Dict[int, int] = {}  # creature index -> HP at the last look
         self._hp_who: Dict[int, Tuple[int, bytes]] = {}  # creature index -> (combatant, its record's name) at the last look
         self._spell_until = 0.0  # HP changes before this are a spell's doing
+        self._spell_in_snapshot = False  # (the window shut by an attack after this pass's records were read)
         self._source_rolled: Optional[int] = None  # (_damage_source's matched roll)
         self._acid_burn = False  # an Acid burn's line just given (its damage's duration roll follows)
         self._charges_ahead: Dict[Tuple[int, int], float] = {}  # charges this poll still to tell of
@@ -2648,6 +2649,8 @@ class DiceLog:
         out = []
         current = {}
         snapshot, self._snapshot = getattr(self, "_snapshot", None), None
+        spell_on = now <= self._spell_until or self._spell_in_snapshot
+        self._spell_in_snapshot = False
         # (a creature destroyed outright whose fall isn't seen in DESTROYED_WAIT, removed or the
         # game loaded first, is forgotten: its record, reused by a later fight's monster, would
         # have that one's wound read "destroyed by Turn Undead")
@@ -2705,7 +2708,7 @@ class DiceLog:
             for rolled in unhurt:
                 reason = self._weapon_reason(index) or "a protection or resistance took it"
                 out.append(f"  {who} takes none of the {rolled} damage: {reason}")
-            if now <= self._spell_until and before - hp > hit:
+            if spell_on and before - hp > hit:
                 # the game's damage code gives a helpless creature (Out Cold before the blow, or
                 # Paralyzed) the most the dice can do (up to 2.17 said only for one Out Cold: a held
                 # foe's 15 from Magic Missile read as the 9 rolled)
@@ -2723,7 +2726,7 @@ class DiceLog:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
-            elif now <= self._spell_until and hp > before:
+            elif spell_on and hp > before:
                 out.append(f"  {who} regains {hp - before} HP from {self._spell_name}, {left}")
             elif hp < before:
                 out.append(f"  {who} {left} (-{before - hp}{resisted})")
@@ -2891,10 +2894,13 @@ class DiceLog:
         off the list), the spell being cast's first, the latest first, else the spell being cast. A
         loss that KILLED is the HP that was left, so any roll as big matches it (a Fireball's 38 on a
         foe with 21 left read "takes 21 from Ice Storm", an earlier round's unmatched roll of 21,
-        2026-12-07). A poison's fixed damage (a monster's poisoned hit, a Poisoner's) is its own, its
-        save the latest: no roll to match."""
+        2026-12-07). A power's fixed damage (a monster's poisoned hit, a Poisoner's, the rampager's
+        acid: no dice, only a flat amount, _fixed_damage) is its own, whole, halved by a save or, one
+        that killed, as much as was left; its save the latest: no roll to match (an earlier spell's
+        unmatched roll of 40 read the acid's 20 as "from Fireball", 2026-12-14)."""
         self._source_rolled = None
-        if self._spell_id in game.POISON_DAMAGE and lost == game.POISON_DAMAGE[self._spell_id]:
+        fixed = self._fixed_damage(self._spell_id)
+        if fixed and (lost in (fixed, fixed // 2) or (killed and lost <= fixed)):
             return self._spell_id, self._spell_name
         tests = [lambda rolled: lost in (rolled, rolled // 2)]
         if killed:
@@ -2908,6 +2914,19 @@ class DiceLog:
                         self._source_rolled = rolled
                         return spell, self.game.spell_name(spell)
         return self._spell_id, self._spell_name
+
+    def _fixed_damage(self, spell: Optional[int]) -> Optional[int]:
+        """SPELL's damage if it is a flat amount, the same every time (its record's dice none, its
+        bonus the same at every level: the monsters' poisons and acid), else None."""
+        if spell is None:
+            return None
+        try:
+            rule = self.game.spell_damage(spell)
+        except (struct.error, IndexError, ValueError, TypeError, AttributeError, OSError):
+            rule = None
+        if rule is None or rule.base_dice or rule.step_dice or rule.step_bonus <= 0 or not rule.flat():
+            return game.POISON_DAMAGE.get(spell)  # (no record read: the poisons' known amounts, as before)
+        return rule.step_bonus
 
     def _spell_cast(self, spell: Optional[int], now: float) -> None:
         """A spell is taking effect: HP changes for the next few seconds are its doing."""
@@ -3548,6 +3567,10 @@ class DiceLog:
             return out
         code = e.code
         if code.startswith(ATTACK_SITE):
+            # (the pass's records were read before this attack's entries: a loss in them from the spell
+            # or power saved against just before, the rampager's acid, is still its doing, and it is
+            # said at the pass's end; once "Defiler now 15/45 HP (-20)", its second claw read first)
+            self._spell_in_snapshot |= getattr(self, "_snapshot", None) is not None and now <= self._spell_until
             self._spell_until = 0.0
             out = self.flush(now, force=True) + self._attack(e)
             if len(out) >= 2 and out[-2].endswith("-> miss"):

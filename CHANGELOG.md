@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the dice log names a power's flat damage right** (branch `claude/acid-damage-source`, both games): a
+monster's power that does a set amount of damage, with no dice (the rampager's acid: 20, 10 on a save), was put
+down to an earlier spell whose unused roll matched it ("Defiler takes 20 from Fireball", "takes 5 from Fireball
+(all it had: 28 rolled)"). Now the power's own damage, whole, halved or all that was left, is the power's. A loss
+read just before the next attack's roll in the same pass was also given no source at all ("Defiler now 15/45 HP
+(-20)"); it is now the power's as well. With tests that failed before.
+
 **New: Celgor's own figure and face** (branch `claude/celgor-own-figure`, Daaki's ask; pictures by Codex,
 pull request #854, Shattered Lands): Celgor was drawn as the arena's other defilers and talked with Kalzith's
 face. Now he has a figure of his own (a bald gladiator in a grey mantle, walking and fighting) in the opening
