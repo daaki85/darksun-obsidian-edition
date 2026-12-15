@@ -2174,7 +2174,8 @@ class DiceLog:
         # lists can be busy the first time)
         left = quiet(lambda: kalzith.loot(self.game))
         if left:
-            out.append("Kalzith leaves: " + ", ".join(left))
+            who = kalzith.CELGOR if celgor.result(self.game) == celgor.GONE else kalzith.NAME  # (the pens' defiler)
+            out.append(f"{who} leaves: " + ", ".join(left))
         quiet(self._mend_scrolls)
         quiet(lambda: worldgear.mend_searing_blade(self.game))  # (a saved game's Flame Blade, as it is now)
         quiet(lambda: worldgear.mend_kin(self.game))  # (a clone's person one of their kind to the scripts again)
