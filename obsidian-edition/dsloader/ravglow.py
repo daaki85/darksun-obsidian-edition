@@ -129,18 +129,19 @@ def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> g
     """chunks() from the sequel in SEQUEL_DIR (its RESOURCE.GFF's palette, ITEMS.BIN) and the Shattered Lands
     in SL_DIR (None: WEAK alone)."""
     from . import art, itemtables, ravager, ravtransfer
+    from .ravtransfer import game_file as _gf  # (each file's name in any case, as ravgear's: Codex's #886)
 
     def read(path):
         with open(path, "rb") as f:
             return gff.read_gff(f.read())
-    palette = art.palette_colours(read(os.path.join(sequel_dir, ravager.RESOURCE_FILE))[("PAL ", 1000)])
+    palette = art.palette_colours(read(_gf(sequel_dir, ravager.RESOURCE_FILE))[("PAL ", 1000)])
     if not sl_dir:
         return chunks(objects, palette)
-    sl_objects = read(os.path.join(sl_dir, icons.OBJECTS_FILE))
+    sl_objects = read(_gf(sl_dir, icons.OBJECTS_FILE))
     sl_objects.update(icons.new_chunks(sl_objects))
-    gpl = read(os.path.join(sl_dir, "GPLDATA.GFF"))
+    gpl = read(_gf(sl_dir, "GPLDATA.GFF"))
     sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
-    with open(os.path.join(sequel_dir, "ITEMS.BIN"), "rb") as f:
+    with open(_gf(sequel_dir, "ITEMS.BIN"), "rb") as f:
         counterparts = ravtransfer.counterparts(f.read())
     sequel = ravtransfer.Sequel(counterparts, objects)
     table = ravager.mod_types_table(ravager.materialled_table(objects[ravager.TYPES_CHUNK]))

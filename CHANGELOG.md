@@ -74,6 +74,13 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: Codex's #885, #886 and #887** (branch `claude/codex-transfer-gear-files`, Wake of the Ravager): the
+party transfer shows its error for a roster character whose record is cut short (it stopped without a word);
+the sequel's new gear, arrows, glows and icons read Shattered Lands' `SEGOBJEX.GFF` and `GPLDATA.GFF` and the
+sequel's `RESOURCE.GFF` and `ITEMS.BIN` whatever case their names have (a copy with small letters stopped the
+start on Linux); and the region palettes are found in a folder named with brackets (`Dark Sun [GOG]`) and under
+any case of `RGNnnn.GFF`, so the gear's colours hold across regions there.
+
 **Fixed: Codex's #881, #882 and #883** (branch `claude/codex-three-more`): Wake of the Ravager's CD sheet for
 DOSBox-X writes the install folder's own bytes on Linux and macOS (UTF-8), so a folder named `José` or `東京`
 keeps its CD (it was written as Latin-1, or not at all); one of two transferred characters of one name, in
