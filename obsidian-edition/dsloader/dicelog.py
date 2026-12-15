@@ -2508,7 +2508,7 @@ class DiceLog:
         copy = os.path.join(launch.DOS_DIR, icons.OBJECTS_FILE)
         try:
             with open(copy, "rb") as f:
-                show.figure_ready = celgor.FIGURE in gff.index_places(f.read(), "BMP ")
+                show.figure_ready = celgor.figure_in(f.read())  # (his own pair, not a picture at its number, #862)
         except (OSError, gff.GffError, ValueError, struct.error):
             return
         hdr = self.tsr_hdr
