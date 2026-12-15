@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Celgor named where the pens' defiler is spoken of** (branch `claude/celgor-pens-mentions`, Daaki's
+question, Shattered Lands): once Celgor has won the opening show and is the pens' defiler, two places still said
+Kalzith. Alagorn's word on the Ashen Robe now says "the defiler of the slave pens took it from her", and the dice
+log says "Celgor leaves: ..." when he is killed. The items and people pages name him beside Kalzith too. His Look
+box, his talk, Dinos's and the Trustee's questions and the Journal already named him.
+
 **Fixed: Celgor drawn with his own figure only, never another mod's picture at its number** (branch
 `claude/celgor-picture-shinobi-darts`, Codex's #862, Shattered Lands): the Loader adds his two pictures (3150,
 3151) to its copy of SEGOBJEX only where both numbers are free, but the check that switches him to them looked
