@@ -74,6 +74,13 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: Codex's #881, #882 and #883** (branch `claude/codex-three-more`): Wake of the Ravager's CD sheet for
+DOSBox-X writes the install folder's own bytes on Linux and macOS (UTF-8), so a folder named `José` or `東京`
+keeps its CD (it was written as Latin-1, or not at all); one of two transferred characters of one name, in
+the party alone after a load, is no longer paid the other's ceramics (the name's Nth member is its Nth roster
+place, paid or not); and the item watch (both games) reports an item picked up and then lost, its own arrival
+no longer taken for a hand-over.
+
 **Fixed: Codex's #875, #877, #878 and #879** (branch `claude/codex-four-issues`, both games): a GPL script
 already too long for the game is left as it is before a repair's jump address could overflow (it raised an
 error at the start); the manual's third heading of one name gets its own anchor (`magic-2`, not a second
