@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #901** (branch `claude/monster-mend-retry`): with the manual's monsters switched on, a Styr or
+a Tari of a saved game that the Loader had begun to change (to the manual's numbers or back) when one of its
+writes was refused is finished on the next pass, either way. Before, it stayed with some of the game's
+numbers and some of the manual's (a Tari of the manual's kind with the game's THAC0, Hit Dice and AC, say),
+and switching the option back didn't mend it either. A change undone part way is undone from its far end, so a
+second refusal on the way back leaves a creature the next pass still finishes. Numbers set any other way are
+still left alone. Codex's test (#902) is taken in.
+
 **Changed: no Kalzith anywhere, Shattered Lands** (branch `claude/remove-kalzith-mentions`, Daaki's ask of
 2026-12-15): Celgor replaced him, so the pens' defiler is only ever Celgor (after a win in the arena's opening
 show) or nobody. The Options switch reads "Celgor, the defiler of the arena's opening show: a fairer match for
