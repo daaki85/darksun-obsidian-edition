@@ -217,8 +217,8 @@ at a level up from 13th, with its slot, or sooner from a scroll, to cast from
 its **read languages**, [INT's adjustment](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) in it) and then learns it ([INT's
 chance](MAGIC.md#learning-preserver-spells)): a failed roll uses the scroll up. No spell but its own from a scroll.
 
-Its weapons: dagger, short sword, quarterstaff, chatkcha, sling, staff sling and
-bow only; light armour only (the limit sleeps with the kit after a change of
+Its weapons: dagger, short sword, quarterstaff, chatkcha, sling, staff sling,
+bow and darts only; light armour only (the limit sleeps with the kit after a change of
 class); no shield. **Starts with** a bone short sword in place of the long sword;
 with fuller starting gear, a cloak. Can't dual to preserver.
 

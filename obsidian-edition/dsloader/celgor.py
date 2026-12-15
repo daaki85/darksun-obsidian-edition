@@ -32,6 +32,7 @@ The fight's outcome goes in the game's number RESULT (138; the scripts use 0-136
 arena's script (script_chunks) to tell after the fight.
 """
 
+import functools
 import random
 import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
@@ -351,11 +352,33 @@ NO_SLOT = 0xFFFF
 def figure_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's SEGOBJEX copy: his two pictures (FIGURE, FIGURE + 1), or none where this
     copy of the game has either number."""
-    from . import celgorart, sprites
     keys = (("BMP ", FIGURE), ("BMP ", FIGURE + 1))
     if any(k in chunks for k in keys):
         return {}
-    return {keys[0]: sprites.encode_frames(celgorart.walk()), keys[1]: sprites.encode_frames(celgorart.fight())}
+    walk, fight = _pictures()
+    return {keys[0]: walk, keys[1]: fight}
+
+
+@functools.lru_cache(maxsize=1)
+def _pictures() -> Tuple[bytes, bytes]:
+    """His walking and fighting pictures, encoded once (figure_in looks at them each pass till they're found)."""
+    from . import celgorart, sprites
+    return sprites.encode_frames(celgorart.walk()), sprites.encode_frames(celgorart.fight())
+
+
+def figure_in(data: bytes) -> bool:
+    """Whether the Loader's SEGOBJEX copy (DATA) holds his two pictures, his own (figure_chunks'), at FIGURE
+    and FIGURE + 1: not another mod's at a number its copy of the game had taken (figure_chunks then adds
+    none, and a picture there is that game's, #862)."""
+    from . import gff
+    places = gff.index_places(data, "BMP ")
+    for number, chunk in zip((FIGURE, FIGURE + 1), _pictures()):
+        if number not in places:
+            return False
+        _, offset, length = places[number]
+        if data[offset:offset + length] != chunk:
+            return False
+    return True
 
 
 def _figure_object(gd) -> Optional[int]:

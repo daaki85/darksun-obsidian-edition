@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Celgor drawn with his own figure only, never another mod's picture at its number** (branch
+`claude/celgor-picture-shinobi-darts`, Codex's #862, Shattered Lands): the Loader adds his two pictures (3150,
+3151) to its copy of SEGOBJEX only where both numbers are free, but the check that switches him to them looked
+only for a picture at 3150. In a modded game file that already used 3150, Celgor was drawn with that other
+picture (and had no fighting one). Now he is switched only when both pictures in the copy are his own, and
+otherwise keeps the arena Defiler's look. With a test that failed before.
+
+**Docs: the Shinobi's weapons include darts** (Codex's #863): KITS.md and the manual's kits page listed the
+Shinobi's weapons without darts, which the kit has always allowed in both games (DSCLOG and DSCLOG2's Shinobi
+mask, `kits.py`), as the player's guide already said.
+
 **Fixed: the dice log names a power's flat damage right** (branch `claude/acid-damage-source`, both games): a
 monster's power that does a set amount of damage, with no dice (the rampager's acid: 20, 10 on a save), was put
 down to an earlier spell whose unused roll matched it ("Defiler takes 20 from Fireball", "takes 5 from Fireball
