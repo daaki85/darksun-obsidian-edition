@@ -81,7 +81,7 @@ open question is DEVELOPMENT.md's Codex line (proposal 2).
 - **obsidian-edition/README.md:705-709**: the credits paragraph now names Codex for most of the art and some code and
   reviews; still points to the root page.
 - **obsidian-edition/README.md:103**: Graphics bullet starts "The party dressed for its classes ([outfits and
-  portraits](OUTFITS.md))".
+  portraits](../obsidian-edition/OUTFITS.md))".
 - **PATCH-NOTES.md**: :45 "on a weapon window of four rows" -> "of their own that shows only those the character can
   take" (#797, WEAPON-SPECS.md); :144 new [Changed] Celgor bullet (FEATURES.md:502-511, PEOPLE.md:81, anchor
   checked in manual/features.html); :256 new [Fixed] one charge a blow (GAME-BUGS.md:80, CHANGELOG #848); :251 "found
