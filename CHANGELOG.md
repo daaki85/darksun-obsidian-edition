@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: dwarves' and halflings' saving throws** (branch `claude/dwarf-halfling-saves`, both games; found by the
+Preserver Engine, Daaki's go with Dark Sun's Tables 9 and 11): the games took a dwarf's or halfling's CON bonus off
+all five saves of a fighter, gladiator or ranger only, and added it again to everyone's paralysis/poison/death save
+against anything, CON's adjustment on top. Now every dwarf or halfling adds Dark Sun's bonus by CON (+1 at 4-6 up to
++5 at 19-21, a dwarf's +6 at 22 and up) against rods, staves and wands, wizard spells and poison, at the roll, and
+CON's adjustment is not added then; the stored saves are the Handbook's (an old party's put right at load). The
+dice log names it ("+4 dwarf CON 17"). Played in both games. With tests that failed before.
+
 **Fixed: Celgor drawn with his own figure only, never another mod's picture at its number** (branch
 `claude/celgor-picture-shinobi-darts`, Codex's #862, Shattered Lands): the Loader adds his two pictures (3150,
 3151) to its copy of SEGOBJEX only where both numbers are free, but the check that switches him to them looked

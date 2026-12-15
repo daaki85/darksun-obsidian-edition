@@ -780,6 +780,11 @@ What these pages owe to others:
   alone](DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone). [The
   report](../reports/enhanced-kept-bugs-2026-11-29.md) has every entry of the list and what was done
   with it.
+- **The Preserver Engine**, a new engine for the game written from scratch in C# (not yet public; its
+  author shared a test build with daaki85, 2026-12-14): the list of the original's quirks it reproduces on
+  purpose gave the lead for [dwarves' and halflings' saves](GAME-BUGS.md#saving-throws) (its
+  `DwarfSaveBonusByGroup`; read again in both games' code, none of its code used), and it found the shop's
+  stack price bug ([OpenDS issue #33](https://github.com/VirInvictus/opends/issues/33)).
 - **SSI's note 2712** for Wake of the Ravager (the same engine): [graphics disappearing in a busy
   area](DEVELOPMENT-CONTENT.md#graphics-disappearing-in-a-busy-area).
 - **[dsun_music](https://github.com/JohnGlassmyer/dsun_music)**, John Glassmyer's tools for the games' files
