@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -58,6 +58,21 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
 ## Unreleased (branch `obsidian-edition`)
+
+## Pull request #813 ([merged 2026-12-15](https://github.com/daaki85/darksun-obsidian-edition/pull/813))
+
+Obsidian Edition 2.21.5 ([release notes](release-notes/v2.21.5.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-5`): the version is 2.21.5 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt. #797 had no entry of its own: it is
+the next one.
+
+**Changed: the weapon specialty window, both games** (branch `claude/weapon-picker-art`, pull request #797, Codex's):
+PICK A WEAPON SPECIALTY has its own background of crossed bone and obsidian swords, where it borrowed the psionics
+window's, shows only the specialties the character can take, and fills its grid in weapon order, six a row, after
+each pick, as the spell picker does; drawing, hover text and clicks use one slot map in both helpers
+(`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
+its pull request 198). With `tests/test_weapon_grid.py`.
 
 **Fixed: Codex's #897** (branch `claude/free-list-loop`): the Loader's count of the game's free item records
 (`Items.spare_items`, both games) walks the list to its end and gives nothing from one that comes back to a
@@ -207,7 +222,8 @@ gets everything once there is room, and nothing before then (#849, Shattered Lan
 two-handed starting weapon was made before the shield was moved to the backpack. When the move failed, the
 character held the weapon and the shield together, the log said the shield had gone into the backpack, and
 nothing tried again. Now the shield moves first, and if it can't, the starting weapon stays as it was and a
-later pass tries again. That applies to the weapon chosen at creation and to kit gear, in both games (#852).
+later pass tries again. That applies to Shattered Lands' starting weapons and to Wake of the Ravager's kit replacements (#852); the
+sequel's first-pick +1 weapon since #857 (#855).
 A kit's forbidden item is reported as moved to the backpack only when it really moved. Alagorn's copied menus
 (220-222) are told in the Loader's "left out" list when his talk script (211) is missing, where before they
 were dropped without a warning (#851, Shattered Lands). With tests that failed before.
@@ -226,7 +242,7 @@ between the game's and the Loader's, and every other walk of the region's items)
 it. Each object's list is now walked once in a walk. With tests that failed before.
 
 **Fixed: the dice log's creation lines after the screen is left before they come** (branch
-`claude/creation-hp-sheet`, Codex's #840, both games): the creation lines wait 300 ms for the die to stop, and
+`claude/creation-hp-sheet`, Codex's #840; the mix-up was Shattered Lands'): the creation lines wait 300 ms for the die to stop, and
 checked the hit points and abilities the screen shows then. Left in that wait (DONE, EXIT), the screen's
 pointers had moved to the party's first character, or to nothing in a game loaded first, so the log gave that
 character's hit points, or low memory's, with "some of its rolls came too fast to record". The sheet the rolls
@@ -421,7 +437,8 @@ writes it too. With a test that failed before.
 
 **The opening show's Defiler carries a torch** (branch `claude/opening-defiler-torch`, Daaki's ask). **New: the
 Loader, Shattered Lands**: Celgor, the Defiler the Rampager kills in the arena's opening show, now carries a torch
-(an hour of fuel), found on his body beside his Bone Dagger. Only in that show: the champions' Defiler and Kalzith,
+(an hour of fuel), found on his body (beside his Bone Dagger with Kalzith's switch off; since #834 he can win the show, and then there is
+no body to loot). Only in that show: the champions' Defiler and Kalzith,
 of the same object, carry none. With Day and night on, as every person's light. Wake of the Ravager's opening has no
 such fight; its Draxans' torches in the Tyr ambush already drop.
 
