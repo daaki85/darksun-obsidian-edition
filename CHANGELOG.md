@@ -74,6 +74,12 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: Codex's #897** (branch `claude/free-list-loop`): the Loader's count of the game's free item records
+(`Items.spare_items`, both games) walks the list to its end and gives nothing from one that comes back to a
+record it passed. A damaged list that looped counted as 21 free records, so the Ring +1 (and the other items
+the Loader hands out) could take a record that stayed on the free list for the game to hand out again. The
+Ring +1 tests' arena now ends its free list as the game does, not in zeroed records that loop on record 0.
+
 **Fixed: Codex's #895** (branch `claude/gpl-text-end`): the Loader's game-script reader reads an 8-bit text
 (the kind a translation for Dark Sun Recompiled uses) to its closing 03h even when it is the full 299 bytes
 long; before, the 03h and the commands after it were read as the wrong commands. A text longer than 299 bytes
