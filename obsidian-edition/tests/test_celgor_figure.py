@@ -63,6 +63,20 @@ class ChunkTests(unittest.TestCase):
         """A copy of the game with either number taken: none of his (own_figure then never runs)."""
         self.assertEqual(celgor.figure_chunks({("BMP ", celgor.FIGURE + 1): b"x"}), {})
 
+    def test_figure_in_the_copy_only_his_own(self):
+        """The Loader's copy is taken to hold his figure only where both numbers hold his own pictures:
+        another mod's at FIGURE, at FIGURE + 1, or at both (figure_chunks then added none) is not his (#862)."""
+        from test_core import build_gff as copy
+        walk, fight = celgor.figure_chunks({}).values()
+        base = {("BMP ", 1781): b"someone"}
+        self.assertTrue(celgor.figure_in(copy({**base, ("BMP ", celgor.FIGURE): walk, ("BMP ", celgor.FIGURE + 1): fight})))
+        for taken in ({("BMP ", celgor.FIGURE): b"another mod's picture"},
+                      {("BMP ", celgor.FIGURE + 1): b"another mod's picture"},
+                      {("BMP ", celgor.FIGURE): b"another", ("BMP ", celgor.FIGURE + 1): b"mod's"},
+                      {("BMP ", celgor.FIGURE): walk}):
+            with self.subTest(taken=sorted(taken)):
+                self.assertFalse(celgor.figure_in(copy({**base, **taken})))
+
     def test_face_chunk(self):
         self.assertEqual(icons.decode(celgor.face_chunk()), celgorart.face())
 
