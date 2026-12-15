@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #901** (branch `claude/monster-mend-retry`): with the manual's monsters switched on, a Styr or
+a Tari of a saved game that the Loader had begun to change (to the manual's numbers or back) when one of its
+writes was refused is finished on the next pass, either way. Before, it stayed with some of the game's
+numbers and some of the manual's (a Tari of the manual's kind with the game's THAC0, Hit Dice and AC, say),
+and switching the option back didn't mend it either. Numbers set any other way are still left alone. Codex's
+test (#902) is taken in.
+
 ## Pull request #813 ([merged 2026-12-15](https://github.com/daaki85/darksun-obsidian-edition/pull/813))
 
 Obsidian Edition 2.21.5 ([release notes](release-notes/v2.21.5.md)).

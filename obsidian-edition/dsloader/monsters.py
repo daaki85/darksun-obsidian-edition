@@ -369,10 +369,18 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     return out
 
 
+def _part_way(have: List[int], old: List[int], new: List[int]) -> bool:
+    """HAVE one way, the other, or part way between as mend's own writes leave it when one is refused
+    (#901): the fields written in order, so the first K one way and the rest the other, either way round.
+    A creature with any other numbers (made otherwise: another mod's) is left alone."""
+    return any(have == a[:k] + b[k:] for a, b in ((old, new), (new, old)) for k in range(len(have) + 1))
+
+
 def mend(gd, manual: bool) -> List[str]:
     """MANUAL_MONSTERS in the running game (a saved game's, or one begun before the switch) made as the
     Loader's copy of SEGOBJEX has them with MANUAL, or as the game's without it: each creature on the
-    map by name and race with every field one way, its other way written."""
+    map by name and race with every field one way, or part way between as a refused write left it,
+    its other way written."""
     out: List[str] = []
     combatants = gd.combatants()
     creatures = game.far_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
@@ -395,9 +403,11 @@ def mend(gd, manual: bool) -> List[str]:
         have = [_get(parts[part][0], at, _size(at)) for part, at, _, _ in m.fields]
         old, new = [f[2] for f in m.fields], [f[3] for f in m.fields]
         want = new if manual else old
-        if have == want or have != (old if manual else new):
+        if have == want or not _part_way(have, old, new):
             continue
-        for (part, at, _, _), value in zip(m.fields, want):
+        for (part, at, _, _), was, value in zip(m.fields, have, want):
+            if was == value:
+                continue  # (written already: a pass a refused write stopped part way, #901)
             data, address = parts[part]
             size = _size(at)
             gd.guest.write(address + at, struct.pack("<H", value) if size == 2 else bytes((value,)))
