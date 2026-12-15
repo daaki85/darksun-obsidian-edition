@@ -111,6 +111,20 @@ class ItemRows(unittest.TestCase):
         self.assertIn("thri-kreen", blurb_of(self.data, "Kreenfang"))
         self.assertEqual(out["Long Sword"][:3], ("Long sword", [1, 1, 1, 1], ""))
 
+    def test_a_name_read_late_is_looked_up_again(self):
+        """A poll before the names' table is readable ("item 2") keeps no row and doesn't hold the name back:
+        the next poll reads it again and the row is there (Codex's #891); a name once read stays cached."""
+        names = {}
+        self.data.item_name = lambda index: names.get(index, f"item {index}")
+        with mock.patch.object(game, "RULES_IN_FORCE", game.RULE_WEAPON_TRAITS):
+            self.assertEqual(rows(widesheet.item_rows(self.data))[1], {})
+            names.update(Data.NAMES)
+            out = rows(widesheet.item_rows(self.data))[1]
+            self.assertEqual(out["Long Sword"][:2], ("Long sword", [1, 1, 1, 1]))
+            self.assertEqual(len(out), 7)
+            names.clear()  # (read once: kept, the table needn't be read again)
+            self.assertEqual(len(rows(widesheet.item_rows(self.data))[1]), 7)
+
     def test_cahulaks_both_hands_for_a_half_giant(self):
         """A blade in each hand: the cahulaks take both hands, a half-giant's too (restrict's rule)."""
         data = Data([(game.CAHULAKS_TYPE, 1)], [game.RACE_HALF_GIANT, 1, 1, 8])

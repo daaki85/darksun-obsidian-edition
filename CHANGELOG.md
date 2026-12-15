@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #891 and #892** (branch `claude/codex-891-892`): Dark Sun Recompiled's wide item board (both
+games) looks an item's name up again when the names' table wasn't readable on an earlier poll (the row stayed
+missing until the cache was cleared); and the outcome of Shattered Lands' opening show is kept when the game's
+numbers table is away on the first pass after the fight, and written once it is back (Celgor's walk and lines
+after a win, or the pens' defiler gone after a loss, could be lost).
+
 **Fixed: Codex's #889** (branch `claude/figures-pack-guard`, maintainers' tool): `python -m dsloader.ravfigures
 pack` stops with an error and leaves `ravager-figures.zip` as it was when the import folder isn't there, one of
 its files can't be read, or nothing changed (a mistyped folder had replaced the archive with an empty one).
