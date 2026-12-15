@@ -494,7 +494,7 @@ the wide one.
 
 #### Zoom
 
-![The same spot in the slave pens at the farthest zoom, 2x, and the nearest, 5x](docs/wide-zoom.png)
+![The mouse wheel zooming the map in the slave pens out from 3x to 2x, then in to 5x and back to 3x](docs/wide-zoom.gif)
 
 **The mouse wheel zooms the map**, forward to come closer and back to see more, in five steps: 2x,
 2.5x, 3x (the first start's), 4x and 5x the game's pixels on a 1080-line screen. At 5x the window
@@ -506,12 +506,16 @@ can't zoom ([the map and the view](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-
 
 #### The inventory and shops in the wide view
 
-![Gerakis's gythka in Shattered Lands: the game's own item box, and the wide view's parchment with its rows and its trait](docs/wide-inventory-sl.png)
+![Gerakis in Shattered Lands, the game's own 4:3 beside the wide view: above, the inventory with his attributes, saving throws and weapons; below, his gythka's item box and the wide view's parchment with its rows and its trait](docs/wide-inventory-sl.png)
 
-![Thy'rokh's gythka in Wake of the Ravager, the game's own item box beside the wide view's parchment](docs/wide-inventory-ravager.png)
+![Thy'rokh in Wake of the Ravager, the game's own 4:3 beside the wide view: above, the inventory with his attributes; below, his gythka's item box and the wide view's parchment](docs/wide-inventory-ravager.png)
 
 The inventory and the shops are drawn again at 16:9 from the game's own background, with the same
 places to click:
+
+- **The character's page** beside the portrait gives the attributes, the saving throws by name, and
+  each weapon's damage, attacks a round and THAC0 in a table, where the game's own screen abbreviates
+  them down a narrow column.
 
 - **The item box** opens on a parchment where the character sheet is, its lines as labelled rows:
   the value, the hands it takes (for the member whose inventory it is: Gerakis, a half-giant, swings a
@@ -526,9 +530,9 @@ places to click:
 
 #### Making characters in the wide view
 
-![Making a preserver in Shattered Lands, the game's own board beside the wide board with the preserver's panel and SPELLS](docs/wide-creation-sl.png)
+![Making a Battle Mage in Shattered Lands, the game's own board beside the wide board with the kit's panel, SPELLS and WEAPONS](docs/wide-creation-sl.png)
 
-![Making a gladiator in Wake of the Ravager, the game's own board beside the wide board with PSIONICS and WEAPONS](docs/wide-creation-ravager.png)
+![Making a Mind Warrior in Wake of the Ravager, the game's own board beside the wide board with the kit's panel, PSIONICS and WEAPONS](docs/wide-creation-ravager.png)
 
 With the mod, the character creation board is widened to 16:9 with a parchment on its right:
 
@@ -542,6 +546,8 @@ With the mod, the character creation board is widened to 16:9 with a parchment o
   **DONE** the picks are taken as they are, and the windows the game would open then are answered
   for you. Picks not made from the board are made at **DONE** as on the game's own board.
 - **STORE and RECALL** sit a little lower than on the game's board, clear of the scores.
+
+![Four of the panel's pages: the thri-kreen, a mul druid/fighter, the sphere of fire, and Wake of the Ravager's half-giant](docs/wide-creation-panels.png)
 
 The game without the mod (on Dark Sun Recompiled with neither the Loader nor the mod's files) shows
 its own board, at the size of the game's windows on a background of its own.
