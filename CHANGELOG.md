@@ -74,6 +74,13 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: a freeze report no longer keeps part of a home folder's name where its log is cut** (branch
+`claude/freeze-log-cut`, Codex's #873, both games): the report's text takes the end of Dark Sun Recompiled's
+dsun.log (its last 4,000,000 bytes) and of DOSBox's or DOSBox-X's output (their last 20,000 characters). A cut
+that fell inside a line holding a home folder's path kept the rest of it ("ExamplePlayer/game") without the part
+the report's redaction looks for, so the name stayed in the text. Each now starts at its first whole line, as
+the log files attached to the report already did. With tests that failed before.
+
 **The Loader says how far Dark Sun Recompiled's first-start build has got** (branch `claude/build-progress`,
 with darksun-recompiled#211, both games): while Recompiled built the game, the Loader's status line said it couldn't
 find DOSBox's memory for minutes on end, which looked like a fault (Daaki, 2026-12-15). Now, while the builder's
