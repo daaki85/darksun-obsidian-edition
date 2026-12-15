@@ -236,11 +236,19 @@ SCREEN_OWN = range(1, 16)  # (palette numbers the sequel's screens set for thems
 
 def region_palettes(game_dir: str) -> List[bytes]:
     """Every region's map palette in the sequel's folder GAME_DIR (each RGNxxx.GFF holds one PAL), the
-    files' names in either case: what stable_colours is given (ravarrows, ravgear, ravtransfer, ravui)."""
-    import glob
+    files' names in any case: what stable_colours is given (ravarrows, ravgear, ravtransfer, ravui)."""
     import os
     out = []
-    for path in sorted(set(glob.glob(os.path.join(game_dir, "RGN*.GFF")) + glob.glob(os.path.join(game_dir, "rgn*.gff")))):
+    try:
+        names = sorted(os.listdir(game_dir))  # (the folder's own names: no pattern, so a folder named
+    except OSError:                           # "Dark Sun [GOG]" is read as it is, Codex's #887)
+        return out
+    for name in names:
+        if not (name.upper().startswith("RGN") and name.upper().endswith(".GFF")):
+            continue
+        path = os.path.join(game_dir, name)
+        if not os.path.isfile(path):
+            continue
         with open(path, "rb") as f:
             out += [v for k, v in gff.read_gff(f.read()).items() if k[0] == "PAL "]
     return out

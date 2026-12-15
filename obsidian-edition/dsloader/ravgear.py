@@ -550,17 +550,16 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
 def from_files(objects: gff.Chunks, sl_dir: str, sequel_dir: str, books: bool = True) -> gff.Chunks:
     """chunks() from the Shattered Lands in SL_DIR and the sequel in SEQUEL_DIR (its RESOURCE.GFF and region
     palettes, for the pictures' colours and the names), the spellbooks with BOOKS."""
-    import os
-    from . import art, ravager
+    from . import art, ravager, ravtransfer  # (each file's name in either case, Codex's #886)
 
     def read(path):
         with open(path, "rb") as f:
             return gff.read_gff(f.read())
-    sl_objects = read(os.path.join(sl_dir, icons.OBJECTS_FILE))
+    sl_objects = read(ravtransfer.game_file(sl_dir, icons.OBJECTS_FILE))
     sl_objects.update(icons.new_chunks(sl_objects))
-    gpl = read(os.path.join(sl_dir, "GPLDATA.GFF"))
+    gpl = read(ravtransfer.game_file(sl_dir, "GPLDATA.GFF"))
     sl_palette = next(art.palette_colours(v) for k, v in sorted(gpl.items()) if k[0] == "PAL " and len(v) >= 768)
-    resources = read(os.path.join(sequel_dir, ravager.RESOURCE_FILE))
+    resources = read(ravtransfer.game_file(sequel_dir, ravager.RESOURCE_FILE))
     regions = ravitems.region_palettes(sequel_dir)
     return chunks(objects, sl_objects, sl_palette, ravitems.stable_colours(resources, regions),
                   resources[("TEXT", 1000)], books=books)
