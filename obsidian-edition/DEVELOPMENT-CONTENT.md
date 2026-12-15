@@ -1429,7 +1429,10 @@ base -3 and Cloak of Bravery, a memory prototype won 10 of 20).
 
 **The outcome** goes in the game's number 138 (`RESULT`): 1 once the Rampager lies dead with Celgor
 standing, 2 once he is down (told by his creature's number: a dead creature's object is 0 at
-once), or by his record as the fight ends if a pass missed it. The arena's script waits for it: its
+once), or by his record as the fight ends if a pass missed it. An outcome is written only while 138 is still 0,
+and only at the numbers' table found (read, the pointer looked at again, then written); with no table, or one
+that moved, `Show` keeps the outcome and tries again next pass (`Show.outcome`, Codex's #892,
+`test_celgor`'s `OutcomeKeptTests`). The arena's script waits for it: its
 test at 25F0h becomes a jump to a part of the Loader's (`with_show`), which counts its runs in number
 139 and goes on to the game's lines once 138 is told (or after 2,000 runs, a few seconds, for a game
 without the dice log). Won: the Announcer says "The rampager falls! The defiler Celgor lives to burn

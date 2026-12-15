@@ -287,7 +287,7 @@ there. "—" means it is as in Shattered Lands.
 | [Hit dice: the better of two](FEATURES.md#hit-dice-the-better-of-two) | yes, the same switch | — |
 | [Scores and hit points as rolled](FEATURES.md#scores-and-hit-points-as-rolled) | yes | — |
 | [AD&D's class tables](FEATURES.md#adds-class-tables) | yes | on to the sequel's higher levels ([the tables](CHARACTERS.md#in-wake-of-the-ravager)) |
-| [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | — |
+| [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | its second saving-throw routine, which names no spell, gives a dwarf's or halfling's bonus on its paralysis/poison/death and rod/staff/wand saves ([dwarves' and halflings' saves](GAME-BUGS.md#saving-throws)) |
 | [Ages and magical aging](FEATURES.md#ages-and-magical-aging) | yes | the party ages between the games ([taking it across](#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greys on the map and in a fight |
 | [Dual-classing as the manual has it](FEATURES.md#dual-classing-as-the-manual-has-it) | yes | — |
 | [Level cap by XP](FEATURES.md#level-cap-by-xp) | a cap of its own | 5,625,000 XP, levels on to 30th ([above](#the-mod-in-the-sequel)) |
