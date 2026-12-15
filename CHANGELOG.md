@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the wide view in the manual, and the latest releases** (branch `claude/manual-wide-view`): the start
+page's Dark Sun Recompiled section has a new "The wide view" part (the map, zoom, the inventory and item
+parchment, the creation board's panel and pick buttons, the other screens), with pictures from both games
+of the game's own 4:3 beside the wide view; every manual page's bar, and the start page's "Where to start",
+link the latest release of Obsidian Edition and of Dark Sun Recompiled.
+
 **Fixed: Codex's #901** (branch `claude/monster-mend-retry`): with the manual's monsters switched on, a Styr or
 a Tari of a saved game that the Loader had begun to change (to the manual's numbers or back) when one of its
 writes was refused is finished on the next pass, either way. Before, it stayed with some of the game's
