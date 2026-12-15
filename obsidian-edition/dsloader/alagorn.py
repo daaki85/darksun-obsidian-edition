@@ -270,7 +270,7 @@ MAGIC = {
                "tunnels; much good it did him."),
               ("Ashen Robe",
                "An Ashen Robe! A preserver of the Veiled Alliance wore this once, woven to turn "
-               "a blade and a spell alike. The defiler Kalzith took it from her, and the ash of "
+               "a blade and a spell alike. The defiler of the slave pens took it from her, and the ash of "
                "all he drained has greyed it since. It is a preserver's robe still: wear it with "
                "a clearer conscience than he did."),
               ("Veiled Robe",
