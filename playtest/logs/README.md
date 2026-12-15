@@ -552,6 +552,7 @@ schedules and diffs a log made or used.
 | [2026-12-14](2026-12-14-celgor-own-figure.md) | Celgor's own figure and face (Codex's pictures, #854: pictures 3150/3151, portrait 121), shown only where the defiler is Celgor |
 | [2026-12-14](2026-12-14-celgor-show-spells.md) | Celgor's show spells (base AC 10, Spirit Armor, Stoneskin, Mirror Image; no Cloak of Bravery on the Ashen Robe) and one charge a blow |
 | [2026-12-15](2026-12-15-acid-damage-source.md) | The dice log's source for the rampager's acid: a power's flat damage named as its own, not the last spell's |
+| [2026-12-15](2026-12-15-no-kalzith.md) | No Kalzith anywhere: Celgor's shop and Dinos's questions retaken, an old game's pens without a defiler |
 
 ## files/
 

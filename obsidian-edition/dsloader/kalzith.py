@@ -840,8 +840,9 @@ def stock(gd, new_spells: bool) -> List[str]:
     from . import npcitems, celgor, ring
     if gd.region() != REGION or not gd.flags_ready() or gd.flag(STOCKED):
         return []  # (STOCKED reads clear while the flags have no place: not given again then)
-    if celgor.result(gd) in celgor.DIED_IN_SHOW:
-        return []  # (Celgor died in the arena's show: no defiler in the pens, celgor.py)
+    if celgor.result(gd) != celgor.GONE:
+        return []  # (only Celgor, back from his win in the arena's show, is stocked: when he died there, or in a
+        # game from before (OLD_GONE), the pens' master script takes their defiler off the map, celgor.py)
     # (found by name among the region's creatures: not among the first 256 objects, where he
     # is not - the pens' last, past the 256th)
     table = gd.creatures(CREATURES_SEEN)
