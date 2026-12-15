@@ -40,6 +40,26 @@ def word(m, addr):
 
 
 class SearchTests(unittest.TestCase):
+    def test_ring_requires_distinct_free_records(self):
+        """A repeated index is not another spare. Never put a free record in the backpack.
+        (Codex's test, from #898.)"""
+        for count, loop in ((1, True), (2, True), (20, True), (21, True), (20, False), (21, False)):
+            with self.subTest(count=count, loop=loop):
+                log = arena()
+                m = log.guest.mem
+                for index in range(60, 60 + count):
+                    following = index + 1 if index < 59 + count else (60 if loop else game.NO_ITEM)
+                    struct.pack_into("<H", m, ITEMS + index * game.ITEM_SIZE + game.ITEM_NEXT, following)
+                before = bytes(m)
+                message = ring.give_ring(log.game)
+                if loop or count <= ring.RESERVE:
+                    self.assertIsNone(message)
+                    self.assertEqual(bytes(m), before)
+                else:
+                    self.assertEqual(message, ring.MESSAGE.format(who=log.game.creature_name(0)))
+                    self.assertEqual(word(m, DS * 16 + ring.FREE_ITEMS), 61)
+                    self.assertFalse(ring.ring_needed(log.game))
+
     def test_found_on_the_body(self):
         """Looked for on the body: into the leader's backpack (its first cell), and then no
         more is needed."""
