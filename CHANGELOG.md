@@ -74,6 +74,10 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: Codex's #889** (branch `claude/figures-pack-guard`, maintainers' tool): `python -m dsloader.ravfigures
+pack` stops with an error and leaves `ravager-figures.zip` as it was when the import folder isn't there, one of
+its files can't be read, or nothing changed (a mistyped folder had replaced the archive with an empty one).
+
 **Fixed: Codex's #885, #886 and #887** (branch `claude/codex-transfer-gear-files`, Wake of the Ravager): the
 party transfer shows its error for a roster character whose record is cut short (it stopped without a word);
 the sequel's new gear, arrows, glows and icons read Shattered Lands' `SEGOBJEX.GFF` and `GPLDATA.GFF` and the
