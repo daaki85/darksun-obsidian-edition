@@ -95,12 +95,16 @@ def _string(r: _Reader) -> tuple:
         # (six bits: no script of either game uses the kind); Dark Sun Recompiled takes the shift
         # out, which makes it a translation's 8-bit text (its tools/build_image.py, GPL_KIND2).
         # Read as that: the bytes as they are, to the 03h that ends it.
+        # At most 12Bh (299) bytes before the 03h; the 03h is read even after the 299th, so the
+        # commands after the text start where they should, and a 300th byte is no text of the kind.
         r.byte()
         out = []
-        while len(out) < 0x12B:
+        while True:
             c = r.byte()
             if c == 3:
                 break
+            if len(out) == 0x12B:
+                raise ScriptError("a kind-2 text longer than 299 bytes")
             out.append(c)
         return ("str", bytes(out).decode("cp437"))
     if kind == 5:
