@@ -1498,12 +1498,26 @@ def recompiled_log_tail(program: str, since: float) -> Optional[str]:
             return None
         with open(path, "rb") as f:
             f.seek(0, os.SEEK_END)
-            f.seek(max(0, f.tell() - 4_000_000))  # (its end is enough: it can grow to tens of MB)
-            text = f.read().decode("utf-8", errors="replace")
+            start = max(0, f.tell() - 4_000_000)  # (its end is enough: it can grow to tens of MB)
+            f.seek(max(0, start - 1))
+            before = f.read(1) if start else b""
+            data = f.read()
+        if before not in (b"", b"\n"):  # (cut inside a line: from its first whole line, so a path's front isn't
+            data = data[data.find(b"\n") + 1:] if b"\n" in data else b""  # lost and its rest kept unredacted, #873)
+        text = data.decode("utf-8", errors="replace")
     except OSError:
         return None
     kept = [line for line in text.splitlines() if not any(word in line for word in RECOMPILED_LOG_NOISE)]
     return "\n".join(kept[-RECOMPILED_LOG_LINES:]).rstrip() or None
+
+
+def _text_end(text: str, most: int = 20000) -> str:
+    """TEXT's last MOST characters, from its first whole line when that cuts one: a home folder's path cut at its
+    front would keep the rest of it where the freeze report's redaction no longer knows it (#873)."""
+    if len(text) > most:
+        cut = text[-most:]
+        text = cut if text[-most - 1] == "\n" else cut[cut.find("\n") + 1:] if "\n" in cut else ""
+    return text.rstrip()
 
 
 # how long a build's progress.json may go unwritten and still be taken as a build running (the builder
@@ -1575,7 +1589,7 @@ def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
         try:
             if os.path.getmtime(DBX_LOG) >= since - 1:
                 with open(DBX_LOG, encoding="utf-8", errors="replace") as f:
-                    out["output (dosbox-x.log)"] = f.read()[-20000:].rstrip()
+                    out["output (dosbox-x.log)"] = _text_end(f.read())
         except OSError:
             pass
         return out
@@ -1585,7 +1599,7 @@ def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
         try:
             if path and os.path.getmtime(path) >= since:
                 with open(path, encoding="utf-8", errors="replace") as f:
-                    out[name] = f.read()[-20000:].rstrip()
+                    out[name] = _text_end(f.read())
         except OSError:
             pass
     return out
