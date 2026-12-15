@@ -965,7 +965,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # (the slave pens' clones go into Kalzith's copy of the pens, when he's in it: one copy)
     with_kalzith = on["kalzith"] and objects_ok and kalzith_object
     if on["kalzith"] and objects_ok and not kalzith_object:  # (the rest of the copy kept)
-        LEFT_OUT.append(f"Kalzith, the slave pens' defiler ({icons.OBJECTS_FILE}: his object couldn't be "
+        LEFT_OUT.append(f"Celgor in the slave pens ({icons.OBJECTS_FILE}: his object couldn't be "
                         "made in this copy of the game)")
     gifts = (worldgear.GIFTS if on["world_gear"] else ()) + (worldgear.MAGIC if on["world_magic"] else ())
     pens_clones = [g for g in gifts if g.region == kalzith.REGION and g.clone and g.clone[1] in new_objects]
@@ -1022,7 +1022,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         except (gff.GffError, OSError, KeyError, struct.error, ValueError, IndexError):
             items_too = "; with it the new items' types and names"
             _remove_override(os.path.join(DOS_DIR, kalzith.SCRIPTS_FILE))
-        LEFT_OUT.append(f"the new scripts: Kalzith, Semyon, the new people's talk ({kalzith.SCRIPTS_FILE}: {e})"
+        LEFT_OUT.append(f"the new scripts: Celgor, Semyon, the new people's talk ({kalzith.SCRIPTS_FILE}: {e})"
                         + gifts_too + items_too)
     # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
     pointer = os.path.join(DOS_DIR, scenepointer.POINTER_FILE)

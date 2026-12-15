@@ -18,7 +18,7 @@
   - [Bracers of defense](#bracers-of-defense)
   - [Robes](#robes)
   - [Girdles and the amulet](#girdles-and-the-amulet)
-  - [Kalzith](#kalzith)
+  - [The pens' defiler](#the-pens-defiler)
   - [Celgor in the arena's opening show](#celgor-in-the-arenas-opening-show)
   - [Semyon](#semyon)
   - [What Dinos and the Trustee say about them](#what-dinos-and-the-trustee-say-about-them)
@@ -1009,7 +1009,7 @@ the Gemfields (Skycutter's: 2598, entity 22 in the copy of `RGN06.GFF`; its
 kind's object, 215, is the whole pack's). So does the slave pens' weapon rack
 (2563: the Lower Castle's rack is the same object 1647; a thing's record has its
 number first, a person's at +6), with its own two bone polearms (Thornwall
-comes onto it later: [Semyon](#semyon)), in Kalzith's copy of `RGN29.GFF` (one copy of the pens: with Kalzith
+comes onto it later: [Semyon](#semyon)), in the pens' defiler's copy of `RGN29.GFF` (one copy of the pens: with his switch
 off, the rack's alone). The Elven Leader's Gythka +2 is his own Gythka +1 (in
 his pack, object 124, and the item object 2534 his script gives) made +2.
 A person given an object of their own is no longer one of their kind to the game's scripts,
@@ -1048,7 +1048,7 @@ object 2550) is in the Hot Springs' Templar's pack (object 34); up to 2.18.0 it
 was the Flame Blade, an obsidian long sword +1 (type 45) of the same name entry
 and picture, so a saved game's keeps its new name and icon and the dice log
 makes it the Searing Blade wherever it lies in the region it is in (its type,
-plus and price: `worldgear.mend_searing_blade`, each pass, as Kalzith's scrolls
+plus and price: `worldgear.mend_searing_blade`, each pass, as the pens' defiler's scrolls
 are mended). An object can only have so many
 records: the routine that reads them (DSUN.EXE 68000h) keeps a 6-byte entry for
 each in a table on its stack, 80 of them, and gives up on an object with 80 or
@@ -1253,7 +1253,7 @@ How: where the game's AC routine asks DSCLOG about each worn item
 (`INT F8h`) and where it starts a saving throw's modifiers (`INT F9h`), DSCLOG looks at what else the character wears.
 
 The pairs are one item type (`game.BRACERS_TYPE`), their AC 10 less their plus, priced
-by `worldgear.bracers_price` (the DMG's 3,000 a point). Kalzith wears the AC 8 pair
+by `worldgear.bracers_price` (the DMG's 3,000 a point). The pens' defiler wears the AC 8 pair
 (`kalzith.gear`). In Wake of the Ravager they are the mod's type there
 (`ravager.mod_type`, which DSCLOG2's `ARMOUR_TYPE` and `PROT_AC` know): the sequel's
 magic bracers (its type 20, objects 30007 and 30008, and the people who carry them)
@@ -1266,7 +1266,7 @@ the AC 9 one too, so no copy of the sequel has its leather pair left). Their pic
 people as a new game starts, so a game saved before keeps the bracers it has (in the new pictures, which are
 changed in place); its two sellers get the AC 8 pair beside their plain one (`shopstock.SELLERS`). Played:
 [log](../playtest/logs/2026-11-29-leather-bracers.md)
-(Kalzith's pair bought; the AC 8 pair worn in the sequel, from a record made by hand: its shops are far from
+(the pens' defiler's pair bought; the AC 8 pair worn in the sequel, from a record made by hand: its shops are far from
 any save); tests: `tests/test_ravager.py` (`test_bracers_objects`), `tests/test_ravgear.py`,
 `tests/test_kalzith.py`, `tests/test_worldgear.py`.
 
@@ -1287,7 +1287,7 @@ or priest's spell (0-137); `PROBE_SLOTS` adds a wizard slot at spell levels 1-3
 for +2 where there are any. The Loader: `restrict.is_robe`, `robes.save`,
 `robes.slots`, `GameData.protection` (not armour). The icons are drawn
 (`icons.robe_icon`, objects 2580 and 2582); Kel's object (107) carries the
-Veiled Robe in the data (`worldgear.MAGIC`), and Kalzith's Ashen Robe is put
+Veiled Robe in the data (`worldgear.MAGIC`), and the pens' defiler's Ashen Robe is put
 on him with his cloak, Bracers of Defense AC 8 and scrolls (`kalzith.stock`).
 
 ## Girdles and the amulet
@@ -1317,9 +1317,15 @@ The Loader's dice log names each (`_thac0_breakdown`'s Urnst part,
 icons are drawn (`icons.ICONS`, objects 2606 to 2609, 2612 and 2613); placement
 is `worldgear.GIFTS` (Kel, Wyrmias, the Troop Leader).
 
-## Kalzith
+## The pens' defiler
 
-([In the features page](FEATURES.md#kalzith).)
+([In the features page](FEATURES.md#celgor).)
+
+The pens' defiler is [Celgor](#celgor-in-the-arenas-opening-show), once he has won the arena's opening
+show. The code still calls him Kalzith (`kalzith.py`, the creature's name in the copies' records until
+the dice log renames him, the Options key `kalzith` that settings.json keeps): Kalzith was the pens'
+defiler before Celgor replaced him, and since 2026-12-15 (Daaki's: no Kalzith anywhere a player looks)
+nothing shows that name; his talk, Dinos's and the Trustee's questions and the dice log all say Celgor.
 
 How: he is the game's own kind of person, in the Loader's copies of three of
 its files, which DSCLOG has the game open instead of the
@@ -1372,7 +1378,7 @@ while a talk, menu or shop is open.)
 
 Killed, he leaves one of the scrolls he still had, chosen at random, and
 whatever of his gear he still had, in his body where he fell, and the Loader
-logs the scroll ("Kalzith leaves: Scroll of Blur"). The game puts everything a
+logs the scroll ("Celgor leaves: Scroll of Blur"). The game puts everything a
 dead person carried in the body; the Loader takes the other scrolls out of it
 (flag 777, once).
 
@@ -1381,8 +1387,8 @@ he turns on the party as they do, and only the guards near him join the fight.
 
 ## Celgor in the arena's opening show
 
-([In the features page](FEATURES.md#celgor-in-the-arenas-opening-show).) Daaki's, 2026-12-14; `celgor.py`.
-With Kalzith's switch, Shattered Lands only (the sequel has no such show).
+([In the features page](FEATURES.md#celgor).) Daaki's, 2026-12-14; `celgor.py`.
+With the switch *Celgor* (settings key `kalzith`), Shattered Lands only (the sequel has no such show).
 
 **The game's show.** As a new game starts, the party watches from the arena's gate while Celgor (the
 arena's Defiler, object 296: a 9th-level defiler with 18 hit points, THAC0 18 and a Bone Dagger)
@@ -1445,7 +1451,8 @@ off the map there (5Eh to region 255), as the game's own Semyon is (the party fi
 on ends where it starts). 138 is then 5. One held up on his way is taken off after 30,000 runs.
 Then the party's turn, as in the game.
 
-**The pens.** Kalzith is the pens' defiler in every game the Loader made. With 138 at 5 the dice log
+**The pens.** The pens' entity table puts the defiler (object 1000, named Kalzith in the record) in his pen
+in every game the Loader made. With 138 at 5 the dice log
 names that creature Celgor in the pens (`rename`, its object 1000) and gives him the arena's
 strength (his own sheet made the stronger one, 45 hit points once, STR 18, DEX 25, THAC0 14,
 base AC 10: AC 1 with the robe and Bracers of Defense AC 8 he wears there, and none of the show's
@@ -1454,20 +1461,22 @@ Celgor's story and has "How did you beat a rampager?" (a trained gladiator and a
 Daaki's words), and Dinos's and the Trustee's questions name him
 (`pensasks.CELGOR_*`, shown by their own tests: the Loader's flags are all used). With 138 at 2 the
 pens' master script (MAS 41) takes him off their map as the party first comes and sets 138 to 6: no
-defiler, no scroll shop; the dice log doesn't stock him then. A game from before (138 at 0) keeps
-Kalzith. The code finds him by either name (`kalzith.NAMES`).
+defiler, no scroll shop; the dice log doesn't stock him then. A game from before (138 at 0, its show the
+game's own) loses him the same way, 138 then 7 (`celgor.OLD_GONE`; Daaki's, 2026-12-15: no Kalzith anywhere);
+the dice log stocks him only with 138 at 5 (`kalzith.stock`).
+The code finds him by either name (`kalzith.NAMES`).
 
 **His own figure and face** (Codex's pictures, `art/celgor/`, in `celgorart.py`): pictures 3150
 (walking, 15 frames in the order of the arena Defiler's 2123) and 3151 (fighting, 12 frames as 2124),
 put in the Loader's SEGOBJEX copy (`celgor.figure_chunks`, none where a copy of the game has either
 number), and portrait 121 in its GPLDATA (`celgor.face_chunk`; `speakers.py` names it). Object 296 is
-also the waves' and the war's Defilers, and object 1000 is Kalzith, so the objects keep 2123 and the dice
+also the waves' and the war's Defilers, and object 1000 the pens' defiler, so the objects keep 2123 and the dice
 log changes Celgor's map thing instead (`celgor.own_figure`, run from the `Show` watch once the copy holds
 3150): a thing of object 296 drawn as 2123 in the arena while the leader is on no side or 138 is 1 or 3
 (his walk to the gate, when the party may be on its side again), or of object 1000 in the pens with 138
 at 5, gets +18h = 3150 and +0Fh (its picture cache slot) = FFFFh; the view is drawn again (DSCLOG's
 redraw word) and the game loads 3150, and 3151 in a fight, as for any picture. The show's line at the
-gate and the pens' talk (`kalzith.conversation`: 121 with 138 at 5, 101 else) show portrait 121.
+gate and the pens' talk (`kalzith.conversation`: 121 with 138 at 5, the old face 101 else, which nobody sees now) show portrait 121.
 
 ## Semyon
 
@@ -1500,7 +1509,7 @@ pen the pens' script makes him as they are, with the command the game's scripts
 use to change someone (40h: his fields 74, the side, to 4, theirs, and 70 to
 12), once (flag 779). Attacked, he is then like any of them: he turns on the
 party, and only guards near him join the fight; in a fight in the pens he isn't
-on the party's side. Like Kalzith's, his commands come after everything of the
+on the party's side. Like the pens' defiler's, his commands come after everything of the
 game's, which keeps its place.
 
 The weapon shipment: his answer to "Seen anything useful?"
@@ -1688,7 +1697,7 @@ where they are), so a kreen body goes with the others. Tested in an emulator
 
 How: in the Loader's copy of `GPLDATA.GFF`, Dinos's talk (script 139) has the
 question in its first menu (a copy of the game's with the question added, as
-for the questions about Kalzith and Semyon, see
+for the questions about Celgor and Semyon, see
 [Dinos and the Trustee](PEOPLE.md#what-dinos-and-the-trustee-say-about-them)),
 shown while the game's own test says someone in the party carries the cooked
 vulture (33h, as the campfire's script asks about the plucked one; the game's
@@ -1716,7 +1725,7 @@ the death itself, so `defilerscrolls.py` gives it earlier: in a fight
 stays up while the party walks spread out), each living creature after the party of one of
 the game's defiler objects (`DEFILER_OBJECTS`: those whose SEGOBJEX record has
 class 18, the defilers', at `+6Fh`; a creature record's `+06h` is its object,
-negated) is rolled for once in the fight (d100, 5 or less; Kalzith left out; the rolls
+negated) is rolled for once in the fight (d100, 5 or less; the pens' defiler left out; the rolls
 forgotten as it ends, so a later fight's defiler in the same place under the
 same name, as the arena's, is rolled for too), and a scroll
 put in its pack (`npcitems.add_to`, a list of its own if it has none), which the

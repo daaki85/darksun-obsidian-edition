@@ -45,6 +45,7 @@ NAME = b"Defiler"
 RESULT = 138  # (the game's number: UNDECIDED, WON, LOST)
 UNDECIDED, WON, LOST = 0, 1, 2
 LOST_GONE = 6  # (LOST, and the pens' defiler taken off their map)
+OLD_GONE = 7  # (a game from before the show was the Loader's: the pens' defiler taken off their map)
 DIED_IN_SHOW = (LOST, LOST_GONE)
 
 DEFILER_CLASS, FIGHTER_CLASS = 18, 9  # (game.CLASS_NAMES' numbers: the sheet's +21h)
@@ -531,7 +532,9 @@ def script_chunks(chunks, field_types: bytes, out) -> Dict[Tuple[str, int], byte
 # defiler is Celgor: the Loader names the creature so in the pens (rename), and his talk tells his
 # own story (kalzith.conversation). Once Celgor has died in it (LOST), the pens' master script
 # takes him off their map as the party first comes (with_pens: no defiler, no scroll shop), and
-# RESULT becomes LOST_GONE. A game from before (RESULT 0) keeps Kalzith.
+# RESULT becomes LOST_GONE. A game from before (RESULT 0, its show the game's own) has no defiler in the
+# pens either: he is taken off their map as the party comes, and RESULT becomes OLD_GONE (Daaki's, 2026-12-15:
+# no Kalzith anywhere).
 
 PENS = 0x29
 KALZITH_OBJECT = 1000  # (kalzith.OBJECT)
@@ -581,11 +584,14 @@ def rename(gd) -> bool:
 
 def pens_part(base: int) -> bytes:
     """For the end of the pens' master script, at offset BASE: the defiler taken off the map once
-    Celgor has died in the show (RESULT LOST, then LOST_GONE)."""
+    Celgor has died in the show (RESULT LOST, then LOST_GONE), or in a game from before the show was
+    the Loader's (RESULT UNDECIDED, then OLD_GONE)."""
     from .kalzith import _Script
     s = _Script()
     s.when(_test(_eq(RESULT, LOST)), lambda: (
         s.op(REMOVE, ("n", -KALZITH_OBJECT), *(("n", v) for v in GONE_AT)), s.op(*_set(RESULT, LOST_GONE))))
+    s.when(_test(_eq(RESULT, UNDECIDED)), lambda: (
+        s.op(REMOVE, ("n", -KALZITH_OBJECT), *(("n", v) for v in GONE_AT)), s.op(*_set(RESULT, OLD_GONE))))
     return s.bytes(base=base, end=False)
 
 

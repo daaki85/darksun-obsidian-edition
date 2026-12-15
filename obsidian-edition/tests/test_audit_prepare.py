@@ -370,7 +370,7 @@ class PrepareTests(unittest.TestCase):
         self.assertIsNone(self.calls["pens"])
         self.assertIsNone(self.there(PENS))
         self.assertEqual(len(launch.LEFT_OUT), 1)
-        self.assertIn("Kalzith", launch.LEFT_OUT[0])
+        self.assertIn("Celgor", launch.LEFT_OUT[0])
         self.kalzith_object = True
         self.prepare()
         self.assertEqual(launch.LEFT_OUT, [])
