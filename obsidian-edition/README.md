@@ -516,6 +516,11 @@ places to click:
 - **The character's page** beside the portrait gives the attributes, the saving throws by name, and
   each weapon's damage, attacks a round and THAC0 in a table, where the game's own screen abbreviates
   them down a narrow column.
+- **A thief's skills** get a column of their own, **SKILLS**, beside the saving throws: picking
+  pockets, opening locks, finding traps, moving silently, hiding in shadows and climbing walls, and
+  under them **READ**, the mod's chance to [read languages](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets).
+
+![Cilla in Shattered Lands and Ar'Anda in Wake of the Ravager, the game's own 4:3 beside the wide view: the thief skills squeezed beside the attributes, then the wide view's SKILLS column beside the saving throws](docs/wide-inventory-thief.png)
 
 - **The item box** opens on a parchment where the character sheet is, its lines as labelled rows:
   the value, the hands it takes (for the member whose inventory it is: Gerakis, a half-giant, swings a

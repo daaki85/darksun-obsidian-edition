@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: a thief's skills in the manual's wide view** (branch `claude/manual-thief-skills`): the
+start page's wide inventory part names the SKILLS column a thief's page gets, with a picture of
+Cilla (Shattered Lands) and Ar'Anda (Wake of the Ravager), 4:3 beside wide (Daaki's ask).
+
 **Docs: the wide view in the manual, and the latest releases** (branch `claude/manual-wide-view`): the start
 page's Dark Sun Recompiled section has a new "The wide view" part (the map, zoom, the inventory and item
 parchment, the creation board's panel and pick buttons, the other screens), with pictures from both games
