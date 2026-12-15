@@ -323,8 +323,12 @@ def natural_years_due(gd: "game.GameData", years: int) -> List[str]:
         return []
     if years == counted:
         return []
-    set_counted(gd, years)
-    return natural_tick(gd, years - counted)
+    # (the count and the ages a whole: a write refused part way puts back those made before it, so the
+    # next look finds the year still due, no one older and no score half changed, #909)
+    from .guestmem import undone_on_error
+    with undone_on_error(gd.guest):
+        set_counted(gd, years)
+        return natural_tick(gd, years - counted)
 
 
 def natural_tick(gd: "game.GameData", years: int) -> List[str]:

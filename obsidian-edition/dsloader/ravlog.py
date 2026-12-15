@@ -3051,7 +3051,15 @@ class RavDiceLog(dicelog.DiceLog):
         self._aging_writable(range(game.PARTY_SIZE))
         out = aging.give_ages(gd)
         if clock // aging.YEAR > last[1] // aging.YEAR:
-            out += aging.natural_tick(gd, clock // aging.YEAR - last[1] // aging.YEAR)
+            # (the year whole: a write refused part way puts back those made before it, and the next
+            # look, from this one's clock and Hasted effects again, finds the year still to pass, #909)
+            from .guestmem import undone_on_error
+            try:
+                with undone_on_error(gd.guest):
+                    out += aging.natural_tick(gd, clock // aging.YEAR - last[1] // aging.YEAR)
+            except Exception:
+                self._aging_at, self._hastes = last, before
+                raise
         if before is None:
             return out
         for owner, caster, _, _ in sorted(hastes - before):
