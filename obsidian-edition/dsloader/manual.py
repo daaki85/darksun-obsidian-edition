@@ -374,11 +374,12 @@ class Page:
                 continue
             flush()
             level, text = len(heading.group(1)), heading.group(2).strip()
-            anchor = slug(text)
-            if seen[anchor]:  # (GitHub's: a heading's anchor taken before gets -1, -2, ...)
-                anchor, seen[anchor] = f"{anchor}-{seen[anchor]}", seen[anchor] + 1
-            else:
-                seen[anchor] += 1
+            anchor = base = slug(text)
+            while seen[anchor]:  # (GitHub's: a heading's anchor taken before gets -1, -2, ...; one
+                # already taken by a heading of that name is passed by)
+                anchor = f"{base}-{seen[base]}"
+                seen[base] += 1
+            seen[anchor] += 1
             if level == 1:
                 self.title = self.title or text
                 continue
