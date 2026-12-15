@@ -142,7 +142,8 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   from-scratch rebuild of the game's engine (not yet public), which found the
   shop's stack price bug fixed here ([OpenDS issue
   #33](https://github.com/VirInvictus/opends/issues/33)), and whose notes on
-  the original's quirks were checked against the mod's.
+  the original's quirks were checked against the mod's (one of them, the
+  dwarves' and halflings' saving throws, fixed here).
 - **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Demihuman Deities*,
   *Player's Option: Combat & Tactics* and *Skills & Powers*, and the
   *Complete* handbooks (*Ranger's*, *Fighter's*, *Thief's* and *Barbarian's*,

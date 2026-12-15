@@ -74,6 +74,14 @@ each pick, as the spell picker does; drawing, hover text and clicks use one slot
 (`dos/shared_routines.inc`). Both helpers changed (DSCLOG `5d0a3237`, DSCLOG2 `cfdb39cf`; Recompiled's entry lists in
 its pull request 198). With `tests/test_weapon_grid.py`.
 
+**Fixed: dwarves' and halflings' saving throws** (branch `claude/dwarf-halfling-saves`, both games; found by the
+Preserver Engine, Daaki's go with Dark Sun's Tables 9 and 11): the games took a dwarf's or halfling's CON bonus off
+all five saves of a fighter, gladiator or ranger only, and added it again to everyone's paralysis/poison/death save
+against anything, CON's adjustment on top. Now every dwarf or halfling adds Dark Sun's bonus by CON (+1 at 4-6 up to
++5 at 19-21, a dwarf's +6 at 22 and up) against rods, staves and wands, wizard spells and poison, at the roll, and
+CON's adjustment is not added then; the stored saves are the Handbook's (an old party's put right at load). The
+dice log names it ("+4 dwarf CON 17"). Played in both games. With tests that failed before.
+
 **Fixed: a freeze report no longer keeps part of a home folder's name where its log is cut** (branch
 `claude/freeze-log-cut`, Codex's #873, both games): the report's text takes the end of Dark Sun Recompiled's
 dsun.log (its last 4,000,000 bytes) and of DOSBox's or DOSBox-X's output (their last 20,000 characters). A cut

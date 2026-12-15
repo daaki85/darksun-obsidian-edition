@@ -299,6 +299,7 @@ def ac_limit_fixed(original: bytes) -> bytes:
     return out + b"\x90" * (52 - len(out))
 PSI_DEF_SITE = NS_IMAGE + 148  # (a psionic defence: a party member's defence modes, DSCLOG's PSI_DEFEND)
 LINE_SITE = NS_IMAGE + 149  # (the line test's clear line: no shot at an unseen target in starlight, DSCLOG's UNSEEN)
+RACE_SAVE_SITE = NS_IMAGE + 151  # (the save modifiers' racial bonus: Dark Sun's dwarves and halflings, DSCLOG's RACE_SAVE)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
 # table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
 # and on) never take one: they were 199-210 until PSI_DEF_SITE took 199, and the inventory's opening
@@ -1214,9 +1215,17 @@ PATCHES = (
                                                  "66f7fb8bf0"), _site(ENL_SITE, 32)),
     # a party member with CON 20 or more regenerating (227E5h), after its "div ebx" by 300 seconds:
     # AD&D's rate by CON with RULE_CON (DSCLOG's REGEN_SITE); and CON's adjustment to the
-    # paralysis/poison/death save (5EA91h), none for a dwarf or a halfling with it (CON_SAVE)
+    # paralysis/poison/death save (5EA91h), none where RACE_SAVE has just given a dwarf or a halfling
+    # its racial bonus (CON_SAVE)
     Patch("regen_rate", 0x228BF, bytes.fromhex("8bd16bd23a"), _site(REGEN_SITE, 5)),
     Patch("con_save", 0x5EAA1, bytes.fromhex("8bd88a871008"), _site(CON_SITE, 6)),
+    # A dwarf's or halfling's racial bonus on a save as Dark Sun's rules have it (Tables 9 and 11: by CON,
+    # against rods, staves and wands, wizard spells and poison), where the game's save modifiers gave CON
+    # x 2 / 7 on the paralysis/poison/death save alone: its "cmp word [bp+12h],1 / jnz" and the race's sum
+    # (79F3Dh, up to the CON adjustment's "push di"; DSCLOG's RACE_SAVE, which goes on to it or past it).
+    # Found by the Preserver Engine (its DwarfSaveBonusByGroup)
+    Patch("race_save", 0x79F3D, bytes.fromhex("837e1201752cc45ef226807f1802740726807f18067512c45ef6268a4724"
+                                             "98d1e0bb070099f7fb03f0"), _site(RACE_SAVE_SITE, 41)),
     *(Patch(f"area_table_{n}", offset, bytes.fromhex("b8813c8ec0268a870200"),
             bytes.fromhex("3d813c") + _site(AREA_SITE, 7))
       for n, offset in enumerate((0x23D32, 0x23D65, 0x23EBD, 0x23EF0, 0x28092, 0x280C6))),

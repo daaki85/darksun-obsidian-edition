@@ -15,10 +15,12 @@ SAVE_PSIONICIST equ 12
 ; 954D2h, run at a level up: for each class group CX 0-3, at the best level of its classes in it,
 ; [BP-0Ah] + CX x 2, and each save SI 0-4, the group's 1st-level save less (level - 1) x a rate / 100, but
 ; no more than its table's third byte, AD&D's last save, taken off in "cbw / sub ax,[bp-2]", [BP-2]
-; that improvement plus a dwarf's or halfling's CON bonus; DI the creature). With RULE_HI_TABLES, AL
-; the Handbook's save plus the game's improvement worked out again, so the game's sum is the
-; Handbook's less the race's bonus, but SAVE_LEAST at least (a dwarf fighter's PPD at 13th, 5, less CON 18's
-; 5 was 0, and at 17th 254: a byte under 0, a save never made; 2026-11-28); for the rogues, the better of a thief's save at its thief level and
+; that improvement plus, for a dwarf or halfling of the warriors' group (1), CON x 2 / 7, on all five
+; saves; DI the creature). With RULE_HI_TABLES, AL the Handbook's save (SAVE_LEAST at least) plus all
+; that [BP-2] holds, so the game's sum is the Handbook's: the racial bonus counts at the roll alone,
+; as Dark Sun's rules give it, against rods, staves and wands, wizard spells and poison (DSCLOG's
+; RACE_SAVE; the game's own on all five saves of a warrior was found by the Preserver Engine). Till
+; 2026-12-15 the sum was the Handbook's less that bonus, SAVE_LEAST at least; for the rogues, the better of a thief's save at its thief level and
 ; a psionicist's (Dark Sun's table) at its psionicist level, from the sheet (the game lumps the two at
 ; the best level of either). The best of the groups is the game's (its "jle" keeps the lowest). The
 ; rule off, the game's byte. Others kept.
@@ -39,18 +41,6 @@ save_base:
         mov di, cx
         add di, di
         movsx di, byte [bp + di - 0x0A] ; (the group's level)
-        mov ax, di                      ; the game's improvement, which it takes off:
-        dec ax                          ;   (level - 1) x rate / 100, the third byte at most
-        movsx dx, byte [es:bx + 0x6D]
-        imul dx                         ; (at most 29 x 82: a byte's quotient)
-        mov dl, 100
-        idiv dl
-        cbw
-        movsx dx, byte [es:bx + 0x6E]
-        cmp dx, ax
-        jle .imp
-        mov dx, ax
-.imp:                                   ; (DX the improvement)
         pop ax                          ; (the creature)
         mov bx, cx
         cmp cx, SAVE_ROGUES
@@ -98,12 +88,11 @@ save_base:
 .group: mov ds, [cs:tail_seg]
         call band_save
         mov cl, al
-.sum:   mov al, [bp - 2]                ; (what the game takes off: the improvement and a dwarf's or a
-        add al, SAVE_LEAST              ;   halfling's CON bonus, which could take a warrior's save under 0,
-        add cl, dl                      ;   a byte of 254 that no roll makes: a save SAVE_LEAST at least)
-        cmp cl, al                      ; the Handbook's, and the game's improvement
-        jl .least
-        mov al, cl
+.sum:   cmp cl, SAVE_LEAST              ; the Handbook's (SAVE_LEAST at least), and all the game takes
+        jge .most                       ;   off, its improvement and a dwarf's or halfling's CON
+        mov cl, SAVE_LEAST              ;   bonus (a warrior's): the bonus counts at the roll alone,
+.most:  mov al, cl                      ;   Dark Sun's (RACE_SAVE)
+        add al, [bp - 2]
 .least:
         inc word [cs:save_count]
         pop es

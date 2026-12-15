@@ -819,6 +819,14 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (a level-4 slot spent for Sunstroke's 6th); shoot the bar first. Sunstroke is Thy'rokh's (fire druid)
   CLERIC LEVEL 6, the first row's fourth icon (233,62). An effect's end comes sooner for a test by moving its
   event in the queue (`game.EVENT_QUEUE`, kind 7 for the effect's owner) to the game time + N.
+- **Saves in the Tyr ambush** (logs/2026-12-15-dwarf-halfling-saves.md): the sequel's dice log writes no "X's
+  turn" lines: follow `ravfight.py state`'s turn (0-3 the party) and press G once a party member's turn starts.
+  Hold Person (the priest's, Terrannus's CLERIC LEVEL 2, 214,79) keeps its aiming pointer for more targets after
+  the first: a right-click on bare floor ends the cast and the turn. Ar'Anda's Fireball (MAGE LEVEL 3, 176,60) on
+  the Draxans once they close in catches the party too. `ravfoeset.py 26 race=2` makes the three Draxans (one
+  sheet) dwarves. **A window that opened away from 0,0** (192,184 on a 1024x768 screen) left ravclick's moves
+  doing nothing (pointer stuck at 158,99): `xdotool windowmove` it to 0,0, move the mouse inside and click on the
+  window's frame once to capture it.
 - **A 6th-level priest page for a test** (2026-12-09, logs/2026-12-09-priest-six-names.md): `ravlevel.py set 1 1500000 1
   2,0,0 12,0,0` makes the opening party's earth cleric (Terrannus) 12th level; write his priest casts (DS:446Ah + 22h
   + 0Bh, 7 bytes). USE acts for the leader: MAKE LEADER (98,42) on USE, Escape, U again, LEVEL five times. On
