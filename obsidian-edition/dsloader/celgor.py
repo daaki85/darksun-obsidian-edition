@@ -147,6 +147,8 @@ class Show:
         self.sheets: Dict[int, bytes] = {}  # sheet number -> the game's sheet, to give back
         self.lines: List[str] = []  # (what was done, for tests)
         self.fighters: Optional[Tuple[int, int]] = None  # (Celgor's creature, the Rampager's), this show
+        self.outcome: Optional[int] = None  # (the show's end, WON or LOST, not written yet: the numbers' table
+        # away for a pass; written once it is back, unless the game decided it already: Codex's #892)
         self.figure_ready = False  # (the game's SEGOBJEX copy has his pictures: own_figure)
         self.request_redraw: Optional[Callable[[], None]] = None  # (the view drawn again: shadows.redraw)
 
@@ -158,6 +160,7 @@ class Show:
         self.charges = None
         self.sheets.clear()
         self.fighters = None
+        self.outcome = None
 
     def _give_back(self, gd) -> None:
         if not self.sheets:
@@ -190,8 +193,10 @@ class Show:
         if not gd.in_combat():
             if self.fighters is not None:  # (the fight over: told by his record, which stays in its place)
                 rec = gd.creature(self.fighters[0])
-                self._result(gd, WON if _alive(rec) else LOST)
+                self.outcome = WON if _alive(rec) else LOST  # (told now, while the record is his)
                 self.fighters = None
+            if self.outcome is not None and self._result(gd, self.outcome):
+                self.outcome = None
             self._give_back(gd)
             return []
         if not in_show(gd):
@@ -213,10 +218,18 @@ class Show:
         return []
 
     @staticmethod
-    def _result(gd, value: int) -> None:
+    def _result(gd, value: int) -> bool:
+        """VALUE written to RESULT if it is still UNDECIDED; False if the numbers' table isn't there (try again)."""
         numbers = game.numbers_pointer(gd)
-        if numbers and gd.number(RESULT) == UNDECIDED:
-            gd.guest.write(numbers + RESULT * 2, struct.pack("<h", value))
+        if not numbers:
+            return False
+        at = numbers + RESULT * 2  # (read and written at the one table: a second look at the pointer could
+        now, = struct.unpack("<h", gd.guest.read(at, 2))  # find it away or moved, Codex's review of #893)
+        if game.numbers_pointer(gd) != numbers:
+            return False  # (the table moved or went as it was read: tried again next pass)
+        if now == UNDECIDED:
+            gd.guest.write(at, struct.pack("<h", value))
+        return True
 
     def _strengthen(self, gd, celgor: int, rec: bytes) -> None:
         number = struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0]
