@@ -47,7 +47,8 @@ is there only with [the new spells](FEATURES.md#new-wizard-spells) on. A preserv
 as from any scroll, by the game's rules, rolling by [Preservers' INT](MAGIC.md#learning-preserver-spells).
 He also sells what he wears and carries (an Ashen Robe, a Cloak, a Quarterstaff and [Bracers of
 Defense](ITEMS.md#bracers-of-defense) AC 8, at 6,000), as the game's
-merchants sell everything they carry; once the party has bought it all, he has nothing more. He
+merchants sell everything they carry; once the party has bought it all, he has nothing more. (In a
+game short of room for new items, his shop stays empty until there is room for all of it.) He
 remembers a friend ("Back again? Keep your voice down."), and, as with the game's own people, a
 question goes from his list once asked, until the next talk; the shop stays.
 

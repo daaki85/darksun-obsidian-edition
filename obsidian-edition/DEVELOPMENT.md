@@ -531,6 +531,8 @@ the `DEVELOPMENT-*.md` pages.
 | `pehtuclchest.py` | Pehtucl's chest, locked and trapped | [CONTENT: Pehtucl's chest](DEVELOPMENT-CONTENT.md#pehtucls-chest) |
 | `kalzith.py` | Kalzith, the defiler in the slave pens | [CONTENT: Kalzith](DEVELOPMENT-CONTENT.md#kalzith) |
 | `kalzithface.py` | Kalzith's portrait | [CONTENT: Kalzith](DEVELOPMENT-CONTENT.md#kalzith) |
+| `celgor.py` | Celgor in the arena's opening show (stronger, his win told, his walk to the pens) and in the pens in Kalzith's place | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
+| `celgorart.py` | Celgor's own map figure (pictures 3150, 3151) and talk portrait (121), Codex's pictures | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `semyon.py` | Semyon in the slave pens after his fight | [CONTENT: Semyon](DEVELOPMENT-CONTENT.md#semyon) |
 | `pensasks.py` | Dinos and the Trustee asked about Kalzith and Semyon; the Trustee's script fixes | [CONTENT: Dinos and the Trustee](DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them) |
 | `champions.py` | the champions' bout after Scar | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
@@ -786,5 +788,11 @@ What these pages owe to others:
 - **The X11 misc-fixed 5x7 font** (public domain): the combat log panel's lines (`smallfont.py`).
 - **DOSBox 0.74's source**, which comes with the game: [where DOSBox's memory
   is](DEVELOPMENT-INTERNALS.md#where-dosboxs-memory-is).
+- **Codex**, the coding agent daaki85 runs beside Claude: most of the redrawn art (the class outfits,
+  the inventory paintings, the sequel's figures redrawn in Shattered Lands' style and its talk faces,
+  the named items', bracers', Chitinward's and lights' icons, the weapon window's crossed swords,
+  Celgor's figure and face: [OUTFITS: the pictures](OUTFITS.md#the-pictures-on-this-page)),
+  and many of the issues, reviews and tests that found the Loader's and the helpers' bugs (the pages and
+  the changelog mark each "Codex's #N").
 - **The user**, daaki85: the designs credited "the user's" on these pages (Legcrusher at the
   fountain, the grate's weapon search, looting and selling, the sounds chosen).

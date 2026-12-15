@@ -318,10 +318,10 @@ there. "—" means it is as in Shattered Lands.
 | [STORE and RECALL](FEATURES.md#store-and-recall-on-the-creation-screen) | yes | — |
 | [Fuller starting gear](FEATURES.md#fuller-starting-gear) | yes | fitted to the class and kit from the sequel's own items |
 | [The game's own party](FEATURES.md#the-games-own-party) | the sequel's own four | [the sequel's own party](#the-sequels-own-party) |
-| [New wizard spells](FEATURES.md#new-wizard-spells) | yes | with spellbooks at Notaku's ([the mod's gear](#the-mods-gear-in-the-sequel)) |
+| [New wizard spells](FEATURES.md#new-wizard-spells) | yes | the *New spells* box counts from the sequel's next start (Shattered Lands' at once); with spellbooks at Notaku's ([the mod's gear](#the-mods-gear-in-the-sequel)) |
 | [Nine high-level wizard spells](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) | the sequel's alone | Shattered Lands' wizards stop below 8th level |
 | [6th-level priest spells](FEATURES.md#6th-level-priest-spells) | yes, with the switch | the sequel's own spells sorted as Shattered Lands' (Blade Barrier for air, Sunstroke for fire alone, Wall of Thorns for earth), the mod's Whirlwind and Restore Youth added, and Water of Life passing the wounds to the caster; a Healer cleric casts Heal and Restore Youth as the sphere of the cosmos's. Sunstroke as in Shattered Lands: paralysed 2 rounds a level unless the target saves, burning 1d4 a round, nothing on a save (the sequel's held its target for good, and gave one that saved Heat Exhaustion for good) |
-| [Kalzith](FEATURES.md#kalzith), [Semyon](FEATURES.md#semyon), [the cooked vulture](FEATURES.md#the-cooked-vulture), [the champions' bout](FEATURES.md#the-champions-bout) | no | Shattered Lands' story only |
+| [Kalzith](FEATURES.md#kalzith), [Celgor](FEATURES.md#celgor-in-the-arenas-opening-show), [Semyon](FEATURES.md#semyon), [the cooked vulture](FEATURES.md#the-cooked-vulture), [the champions' bout](FEATURES.md#the-champions-bout) | no | Shattered Lands' story only |
 | [Defilers' scrolls](FEATURES.md#defilers-scrolls) | yes, with the switch | its defilers are the Lord Warrior, El, Fermin, the Pyramid's Defilers, the Yuan-ti, Solurnis and Raenika; the scroll is the sequel's kind that teaches, a Spellbook (right-clicked, its spell icon teaches it), of any of its wizard spells (and the new ones with the new spells on), 3,000 a spell level |
 | [New items](FEATURES.md#new-items) | partly | the mod's weapons and Bone Helm in its shops and on its people; Bracers of Defense AC 8 in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](#the-mods-gear-in-the-sequel)); the rest come with a party taken across |
 | [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) | yes | the same engine |
@@ -630,7 +630,7 @@ themselves is planned for the [recompiled program](https://github.com/daaki85/da
 
 Both games get each change; a part of the mod the sequel lacks yet would be listed here, and none is
 waiting now. The rows of [the table above](#every-feature-in-the-sequel) that say "partly", "most" or
-"no" are not gaps of that kind: Shattered Lands' story (Kalzith, Semyon, the cooked vulture, the
+"no" are not gaps of that kind: Shattered Lands' story (Kalzith, Celgor, Semyon, the cooked vulture, the
 champions' bout) and the fixes to its people, quests and items are that game's alone; the new items
 the sequel's shops and people do not hold come with a party taken across; and the spells on the
 ground keep the sequel's own pictures, with the mod's Whirlwind funnel.

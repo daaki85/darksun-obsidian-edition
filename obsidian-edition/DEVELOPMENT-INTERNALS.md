@@ -115,7 +115,10 @@ Every roll in the game goes through one function, Borland C++'s `rand()`.
    known deadline while the effect is active and the timer is absent.
    When a `dicelog` connection ends, the command waits for the stats worker
    before closing the process handle. A game restart inside the same DOSBox
-   reuses the connection and worker.
+   reuses the connection and worker. What the Loader last wrote to the old
+   helper is forgotten at the new attach (#815): the combat log panel's
+   `PANEL_ON` and its last L (`Panel.reattached`), and the sequel's dust table
+   and `DUST_ON`, so the new helper gets them again.
 
 Because the replacement produces identical numbers, the game plays exactly as
 it would without it, apart from what you choose on the Options tab (picking
@@ -150,6 +153,13 @@ Limitations:
 ### Labelling rolls
 
 The log labels a roll by the code that asked for it. Outside fights, the scripts' random command is one routine for every script, so DSCLOG records where the running script is, and the Loader tells the rolls apart by that place.
+
+Elsewhere the Loader knows a roll by the bytes of the code after its dice call (`parent_code`, the `*_RETURN`
+constants of `dicelog.py`). Some are left to a line of the helper's own: an item's save against acid
+(`ITEM_ROLL_RETURNS`, both games) is told once, by the helper's item save that stands right after the
+call. Wake of the Ravager's second saving-throw routine (8DF0Eh, `SAVE2_ROLL_RETURN`) and five rolls
+of its spell switch (Power Word Stun's rounds, Heal's and Harm's 1d4, Reincarnation's race and sex)
+have lines of their own (#816). A roll nothing names is told as nameless dice ("Dice: 1d20 = [7] = 7").
 
 #### Searching junk, hay and wardrobes
 
@@ -282,7 +292,7 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 | upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,098 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,084 |
 | upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,720 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 998 (about 16 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
-| the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 56 names, 44 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
+| the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 61 names, 49 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
 
 **Dark Sun Recompiled's conventional memory**: the Recompiled replay measures Shattered Lands'
 free memory at Ester's Curse cast in the fountain ambush at the normal ceiling, less 57,392 bytes
@@ -1007,7 +1017,9 @@ log's step drops it whole (`_step`) and tells it once. A write the Loader works 
 from a table's far pointer (the character sheets', the creatures', the known spells')
 takes the pointer through `game.table_pointer`, which raises `TableGone` while it reads
 null (an area loading), the step then tried again in a later pass: a null pointer plus
-a sheet index of 22 or more passes the 600h guard. Each pass, and each write of the
+a sheet index of 22 or more passes the 600h guard. Reads guard the same way: `game.party_records`
+gives no creature or sheet address from a table whose pointer reads null, so the window's All fields
+never shows low memory as the party (Codex's #839). Each pass, and each write of the
 stats thread, first looks that the game and DSCLOG it attached to are still there
 (`DiceLog._same_game`): after a restart inside the same DOSBox nothing is written
 through the old data segment or header before the window's own check attaches again.
@@ -1102,14 +1114,20 @@ mapping new fields, or for other layouts:
    follows the name. A copy in a text buffer is followed by more text. Slots
    2–4 follow automatically if the party's records sit next to each other in
    memory, as they do in save files. Otherwise assign each slot by name.
+   Assigning slot 1 again (or a new stride) moves the slots placed by the stride
+   and finds their sheets again; a slot assigned by hand keeps its own (Codex's #822).
 3. The **character sheet** (XP, classes, levels, saves) is found automatically:
    it carries the same ability scores and entity ID as the creature record.
 4. **Save layout** (beside **Search**) stores the addresses. They may change
    when you load a save or restart the game. If a slot starts showing garbage,
-   locate it again.
+   locate it again. A layout file's `count` (slots) must be a whole number of 1
+   or more, and **Reload layout** keeps the working layout when the file can't be
+   read or, with the sequel running, made the sequel's (Codex's #820, #835).
 
 The **Record bytes** panel shows the raw record. Bytes that change light up
-orange, and clicking a byte decodes it as u8/s8/u16/s16/u32. Use it to map
+orange, and clicking a byte decodes it as u8/s8/u16/s16/u32: the row shown, and
+the value follows the bytes as they change; switching the record clears the pick
+(Codex's #825). Use it to map
 fields that aren't known yet. Watch a byte change as you take damage, spend
 PSP, or equip armour, then add it to `layouts/shattered_lands.json` and press
 **Reload layout**.
@@ -1128,6 +1146,11 @@ python -m dsloader next decreased                # also: changed, unchanged, inc
 the whole match with `--context` bytes (64) either side, for the first `--limit` (20) hits. `search`
 takes `--range` (4096 bytes either side of `--near`) and `--limit` (30), as `next` does; a negative
 count is refused. `dump` from below address 0 labels its bytes with the addresses they were read from.
+`search` keeps its candidates for `next` in `.dsloader-search.json`, written whole to a file of its own beside it
+and then put in its place, so a write that fails part way keeps the last search, and two saves at once both
+finish (Codex's #787, #793); only the rows printed are walked, not every match (#788). `play` and
+`launch` with a game folder that isn't there end with status 1 (#789), and `--ravager` given empty starts
+nothing (#832).
 
 ### Practising without the game
 
@@ -1246,6 +1269,10 @@ back a list whose last item it takes (`ring.release_list`: each head or containe
 it made 9999, the thing freed as the game frees one), as do the sale's `buyback._empty`, and the dice
 log's `empty_lists` step gives back, once a game is loaded, the empty lists earlier Loaders left in
 saves (`ring.mend_empty_lists`; the sequel's the party's alone, the heads it may write).
+The Loader's own walk of a creature's items (`ring.Items.chain`, the icons' pass among others) goes into
+each container's contents too, and keeps the objects it has walked: a container holding itself, or two
+holding each other, is walked once, not recursed into until Python's limit stopped the pass before the
+later items (Codex's #842, `tests/test_ring.py`).
 
 Items are 21-byte records (`DS:0x165D`), item types 20-byte ones
 (`DS:0x1669`, 115 of them, from GPLDATA.GFF; DSCLOG adds the Loader's own types after them, from

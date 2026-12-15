@@ -503,7 +503,8 @@ the game has no scroll of. **Switch:** *Kalzith*. The story: [People: Kalzith](P
 
 Celgor, the defiler the party watches fight a rampager as a new game starts, is a fairer match for
 it: a gladiator who turned to defiling (a dual-classed fighter and defiler), with talons, the Ashen
-Robe and more hit points, so he wins about half the time. If he wins, the Announcer says so and he
+Robe, more hit points and four spells cast before the fight (Spirit Armor, Stoneskin, Mirror Image
+and Blur), so he wins about four shows in five. He has his own figure and face (pictures by Codex). If he wins, the Announcer says so and he
 walks up to the party at the gate with a word for them, and he is the defiler in the slave pens in
 Kalzith's place; if he dies, the pens have no defiler and no scroll shop. **Switch:** *Kalzith*.
 The story: [People: Celgor](PEOPLE.md#celgor) (spoilers). How it works:
@@ -588,7 +589,9 @@ picture](README.md#the-picture), [the music device](README.md#the-music-device).
 
 The switches only [Dark Sun Recompiled](README.md#dark-sun-recompiled) reads. **Switches** (Dark Sun
 Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom at the start*, *Wake of
-the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. More: [its
+the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. In its wide view the creation
+board's **SPELLS**, **PSIONICS** and **WEAPONS** buttons open the game's own pick windows
+([the picks after DONE](CHARACTERS.md#on-the-creation-screen)) before DONE. More: [its
 switches](README.md#its-switches-on-the-options-tab). **Both games.**
 
 ## Wake of the Ravager

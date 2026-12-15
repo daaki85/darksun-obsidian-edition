@@ -183,6 +183,10 @@ sequel, the talk portraits at Shattered Lands' size among it:
 
 ## The pictures on this page
 
+Much of the art on this page is Codex's: the class outfits themselves and their later folds and
+colours, the human paintings, Cilla's painting and outfit, the Thief hoods and the women Fighters' shoulder caps, and the repairs to the other
+races' paintings (the thri-kreen's arms among them).
+
 They are drawn from the game's files by the Loader's own code, as the game draws them, so they show
 the outfits and paintings the mod has now. How the outfits
 were drawn and reviewed, figure by figure, with the game's own beside them, is in the developers'

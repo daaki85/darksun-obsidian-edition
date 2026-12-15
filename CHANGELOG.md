@@ -428,6 +428,10 @@ the candidates shown walk only the rows printed, where `--limit 0` copied every 
 folder that isn't there ends with status 1, as `launch` does, where it was told and then ended with 0 (#789). Each with
 a test that failed before, and Codex's signed and unsigned word comparisons test from #786.
 
+**Dev: the lines that were missing.** #785, #802 and #804 (Codex's tests): `find-text` given text that begins
+`hex:` searches for the letters as typed; a word search's `--near`/`--range` window keeps only whole words at both
+its edges; a Picture that couldn't be saved in a Single window keeps the retry message, and the retry saves it.
+
 **Docs: 2.21.4's notes on `hex:`** (branch `claude/codex-issue-782`, issue #782): the bullet on `hex:` with no bytes
 is marked Memory tab only, since `find-text` has no `hex:` and searches for the letters as typed. With Codex's
 test of a saved CLI word search against a shorter memory snapshot, from #783.

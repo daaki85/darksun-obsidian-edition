@@ -487,7 +487,10 @@ and against fire, cold and electricity the save's d20 counts double: see
 A round is 60 game seconds. Some effects last a number of uses instead
 (charges):
 - Stoneskin: 1 a level + 1d4. Any damage uses a charge, even fire that gets
-  through, but only blows are stopped.
+  through, but only blows are stopped. A blow that carries a power (the
+  Rampager's acid claw) uses two, one for the blow and one for its power, and
+  Ironskin and Armor do the same (with the Loader: one, [The game's bugs,
+  fixed](GAME-BUGS.md#effects-that-did-the-wrong-thing)).
 - Ironskin: 1d6 blows stopped.
 - Mirror Image: 1 a level + 1d4 images. They stop no weapon blow, and take a
   spell for one creature three times in four, whoever cast it, so Armor cast on
