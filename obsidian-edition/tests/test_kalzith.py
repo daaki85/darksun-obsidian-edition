@@ -94,7 +94,8 @@ class KalzithTests(unittest.TestCase):
         self.assertIn((0x24, [kalzith.SPEAKER]), [(o.code, o.args) for o in ops])  # (his own shop)
         texts = [s for o in ops for s in gpl.strings(o.args)]
         self.assertTrue(all(len(s) <= kalzith.LINE + 1 for s in texts if not s.startswith("  ")))
-        self.assertTrue(any("Kalzith" in s for s in texts))
+        self.assertFalse(any("Kalzith" in s for s in texts))  # (Celgor in his place: Daaki's, 2026-12-15)
+        self.assertTrue(any("Celgor" in s for s in texts))
         replies = [r["text"][1] for o in ops if o.code == 0x48 for r in o.args[0]["replies"]]
         self.assertTrue(all(len(r) <= kalzith.REPLY for r in replies), [r for r in replies if len(r) > kalzith.REPLY])
         self.assertEqual(sum(1 for o in ops if o.code == 0x31), 1)  # (one end; parts are subroutines)

@@ -348,7 +348,15 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   Cermak has Enlarge, Grease and Magic Missile memorised, not Armor (2026-11-28: the first icon at (177,59)
   is Enlarge); `new-spells-effects.png` is `pens-after-arena`'s Cilla with Cat's Grace, Erdlu Claw and Armor (NEW_KNOWN at
   sheet +45h: 10h, 20h), `effects-weapons.png` its Gerakis made a 9th-level fighter (SHEET_CLASSES 21h = 9), memory only.
-- **Kalzith's shop and body** (`docs/kalzith.png`, `kalzith-body.png`; logs/2026-11-29-release-pictures.md): both from
+- **Celgor's shop and Dinos's questions** (`docs/celgor-shop.png`, `pens-asks.png`, `pens-asks-dead.png`;
+  logs/2026-12-15-no-kalzith.md): `selling-junk-user`, `gameflags.py n138=5 760=0 761=0 762=0` (memory only); the
+  shop: `openshop.sh`'s steps one by one (it finds Celgor now), a shot of the talk with "Show us what you have" and of
+  the shop, side by side, 200%. Dinos: `route.py 1672 1480` (twice: it stops short), the eye on him from memory
+  (feet less 16; from the room's west end NO LINE OF SIGHT), Talk at the box's left + 19, y 158, 5, the menu's down
+  arrow (313,190) to its end; the answer from a fresh talk with 5 unscrolled (after a scroll the keys count the
+  visible lines). Dead: `gameflags.py 772=1 764=1 771=1`, a fresh talk. The Trustee walks off behind walls: Dinos is
+  the easier one.
+- **Kalzith's shop and body, before Celgor replaced him** (`docs/kalzith.png`, now `celgor-body.png`; logs/2026-11-29-release-pictures.md): both from
   `pens-after-scar` (`selling-junk-user`'s shop holds the party's sold junk) by [ROUTE.md's Kalzith](ROUTE.md#kalzith) to
   `route.py 1560 880`. The talk: the look pointer on him (his square from memory, as openshop.sh finds it), the look box's
   Talk at (163,150) there, 1, four box clicks, the shot; 1 and a box for the shop (his scrolls and his worn gear); reply

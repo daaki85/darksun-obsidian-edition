@@ -679,7 +679,7 @@ for one with a plus (`+14h` above 0) or a power (`+0Fh`), with the Loader there
 pointer, and up to 2.18 it was lost; now it is freed as the game does), pushes 270Fh in its
 place (the registers kept, the interrupt's frame moved down a word, the word
 under it) and queues the thing, the shop's merchant (`DS:179Ch`, the object
-whose item lists the shop's list is built from at 8347Ah: Kalzith's map object,
+whose item lists the shop's list is built from at 8347Ah: the pens' defiler's map object,
 229, a person, creature 33) and the item in the header (`SOLD_SEQ` +308 counted, `SOLD_Q`
 +310, four entries, `SOLD_ITEMS` +1868 their items). The Loader (`buyback.py`, every quarter of a second,
 the item gate held before it reads the queue) puts
@@ -693,7 +693,7 @@ after); a merchant that isn't a person (none known) has the item freed as the
 game would. Bought back, it costs its price less the CHA discount, at least 60%:
 no less than the shop paid (the same at CHA 25). Checked with the emulator (both
 sites), unit tests (the move) and in the game: a Shield scroll (price 3000) sold
-to Kalzith for 1,800 went first in his stock at 3000, and a Cloak (24) sold for
+to the pens' defiler for 1,800 went first in his stock at 3000, and a Cloak (24) sold for
 14 was gone, the inventory screen picking things up as before.
 
 ## Thief skills from AD&D's table

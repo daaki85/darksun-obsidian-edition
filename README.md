@@ -51,7 +51,7 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 ## What's new
 
 **Obsidian Edition 2.21.5** is out: weapon specialties get a window of their own; Celgor, the opening show's Defiler,
-can win and take Kalzith's place in the pens; Wake of the Ravager's dice log reads ability checks, Dispel Magic, Abjure and Turn Undead right;
+can win and become the slave pens' defiler; Wake of the Ravager's dice log reads ability checks, Dispel Magic, Abjure and Turn Undead right;
 with Dark Sun Recompiled 0.2.5, the sound as loud as in DOSBox ([release notes](release-notes/v2.21.5.md)).
 **2.21.4** brought the Loader naming every face in a talk; your ceramic pieces going on into Wake of the
 Ravager; new Thief hoods and the women Fighters' shoulder caps; the non-human inventory paintings repaired; the Journal

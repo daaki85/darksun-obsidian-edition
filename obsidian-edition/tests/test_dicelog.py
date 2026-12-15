@@ -3679,10 +3679,10 @@ class PassTests(unittest.TestCase):
         kurzak.assert_called_once()
 
     def test_the_pens_defiler_leaves_by_his_name(self):
-        """What the pens' defiler leaves when killed is told by his name: Celgor's once he won the
-        arena's opening show (RESULT at GONE), Kalzith's otherwise."""
+        """What the pens' defiler leaves when killed is told by his name: Celgor's, the only defiler
+        the pens have now (Daaki's, 2026-12-15: no Kalzith anywhere)."""
         from unittest import mock
-        for result, who in ((dicelog.celgor.GONE, "Celgor"), (0, "Kalzith")):
+        for result, who in ((dicelog.celgor.GONE, "Celgor"), (0, "Celgor")):
             log = make_game()
             with mock.patch.object(dicelog.kalzith, "loot", return_value=["Scroll of Blur"]), \
                     mock.patch.object(dicelog.celgor, "result", return_value=result):

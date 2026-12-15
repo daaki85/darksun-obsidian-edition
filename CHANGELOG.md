@@ -59,6 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: no Kalzith anywhere, Shattered Lands** (branch `claude/remove-kalzith-mentions`, Daaki's ask of
+2026-12-15): Celgor replaced him, so the pens' defiler is only ever Celgor (after a win in the arena's opening
+show) or nobody. The Options switch reads "Celgor, the defiler of the arena's opening show: a fairer match for
+the rampager, and the slave pens' scroll seller if he wins" (its settings key stays `kalzith`, so settings.json
+files keep working); the Loader's two "left out" messages name Celgor. A game from before 2.21.5 (number 138 at
+0, its show the game's own) has no defiler in the pens either: the pens' master script takes him off their map
+as the party comes in, as it does when Celgor died, and sets 138 to 7 (`celgor.OLD_GONE`). Dinos's and the
+Trustee's questions about Kalzith and his "Kalzith. I kept the tallies..." story are gone, and the dice log's
+"leaves:" line names Celgor. The manual (features, people, items, the Player's Guide, Loader, dice log, Ravager
+pages, the patch notes) describes Celgor only; `docs/celgor-shop.png`, `pens-asks.png` and `pens-asks-dead.png`
+retaken in the game with Celgor, `kalzith-body.png` and the scroll icon renamed for him. The code keeps its
+names (`kalzith.py`). The sequel had no Kalzith. Log: `playtest/logs/2026-12-15-no-kalzith.md`.
+
 ## Pull request #813 ([merged 2026-12-15](https://github.com/daaki85/darksun-obsidian-edition/pull/813))
 
 Obsidian Edition 2.21.5 ([release notes](release-notes/v2.21.5.md)).

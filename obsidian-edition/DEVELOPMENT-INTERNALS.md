@@ -70,7 +70,7 @@ Every roll in the game goes through one function, Borland C++'s `rand()`.
    - DOS's `INT 21h`, to open the Loader's copies of `SEGOBJEX.GFF`,
      `RESOURCE.GFF`, `GPLDATA.GFF` and some regions' files (its table `copies`: each name once,
      the copy's `D:\` path made in `COPY_PATH` as the file is opened) (for the [new
-     items](FEATURES.md#new-items), [Kalzith](FEATURES.md#kalzith),
+     items](FEATURES.md#new-items), [Celgor](FEATURES.md#celgor),
      [Semyon](FEATURES.md#semyon) and [no manual
      check](FEATURES.md#no-manual-check)), and to keep what the game last wrote
      to the screen for a crash report ([the crash report](#the-crash-report));
@@ -1092,7 +1092,7 @@ strays, Semyon's Thornwall) first looks without the gate, and holds it only with
 Whatever can't be done twice takes the gate before it starts (`itemgate.hold`),
 so a refusal leaves nothing half done: Pick Pockets before its d100 (the request
 stays unanswered until a later pass), a defiler's scroll before its roll (the
-defiler isn't marked rolled for), Kalzith's loot before `LOOTED`, and the arena
+defiler isn't marked rolled for), the pens' defiler's loot before `LOOTED`, and the arena
 ring before the search counts as answered. An item moved (`pickpocket.place`)
 has its new list found or made before it leaves its old one: with the game's
 things all in use nothing moves. The Loader leaves the game a reserve
@@ -1258,9 +1258,9 @@ cloak) in the `+0x08` list and weapons in the `+0x0a` one (every guard, templar,
 in six saves, 2026-12-14; the Loader's own Shadowseeker, Gutterknot, Inixhide and Pehtucl's Ring and Cloak of
 Protection too, the game readying them from their objects). So `npcitems.add_to` gives such a creature
 something to wear or hold in the list `list_for` names (`pickpocket.npc_list_for`, `list_at`); before
-2026-12-14 it went in the creature's last list: Kalzith's Ashen Robe, Cloak and Bracers of Defense and
-Celgor's robe gave no AC (Kalzith's Look box read AC 10, 9 once mended) and Kalzith's Quarterstaff sat in the
-worn list, not fought with. `mend_npc_lists` moves an older save's (Kalzith's or Celgor's, `kalzith.named`)
+2026-12-14 it went in the creature's last list: the pens' defiler's Ashen Robe, Cloak and Bracers of Defense and
+Celgor's robe gave no AC (the pens' defiler's Look box read AC 10, 9 once mended) and his Quarterstaff sat in the
+worn list, not fought with. `mend_npc_lists` moves an older save's (the pens' defiler's, `kalzith.named`)
 body items to their own lists. A band's leftover gear in its backpack's list (Scar's in `pens-after-scar`,
 from a build before the champions' gear) stays there: its slots are taken. The game has no AC cap: Celgor
 read AC -11 in his Look box with the robe and bracers on base -2.
@@ -1302,7 +1302,7 @@ Items are 21-byte records (`DS:0x165D`), item types 20-byte ones
 | type | `+0x12` | its AC (on top of the item's plus) | |
 
 Free item records and free objects are kept in lists (`DS:0x4D76`, `DS:0x4D72`),
-which is how the Loader adds [the Ring +1](FEATURES.md#new-items) and Kalzith's
+which is how the Loader adds [the Ring +1](FEATURES.md#new-items) and the pens' defiler's
 scrolls as the game would.
 
 Also seen: per-region `RGnn` chunks hold a combined creature record, sheet and
@@ -1351,13 +1351,13 @@ Loader keeps its own state in the numbers past them, so a save keeps it too:
 |---|---|
 | 756-758 | Semyon's shipment: told of, Thornwall put on the rack, a party member carrying it (`semyon.py`) |
 | 759 | a party member killed Scar in the arena (the champions' bout due) |
-| 760-763 | Kalzith: met, friendly, cold, his scrolls and gear given (`kalzith.py`) |
+| 760-763 | the pens' defiler: met, friendly, cold, his scrolls and gear given (`kalzith.py`) |
 | 764-765 | Semyon: placed in the pens, met (`semyon.py`) |
 | 766-769, 773-774 | Dinos's and the Trustee's questions (`pensasks.py`) |
 | 770-771 | Semyon: left the arena after his fight, died |
-| 772 | Kalzith seen dead |
-| 775 | Kalzith and Semyon taken off the map after the escape |
-| 776-778 | Kalzith: dressed, looted, sold out |
+| 772 | the pens' defiler seen dead |
+| 775 | the pens' defiler and Semyon taken off the map after the escape |
+| 776-778 | the pens' defiler: dressed, looted, sold out |
 | 779, 782 | Semyon: settled in his pen; escaping with Scar |
 | 780-781 | the cooked vulture: the meal, the reward given (`vulture.py`) |
 | 783 | the arena ring's XP given (`ring.py`) |

@@ -586,7 +586,7 @@ are read only by the mod's patched game.
   the `"game_dir"` entry from `settings.json` in this folder, and the Loader
   looks in GOG's usual folders again and asks if it can't find the game.
 - **"Started without ..."** as the game starts: the Loader couldn't make one of
-  its copies of the game's files (the new items, Kalzith, the script repairs), and
+  its copies of the game's files (the new items, Celgor, the script repairs), and
   says which and why. The game runs on its own file there, and a save made
   meanwhile may not load once the copy is back: put the cause right (often a
   file of the game's missing or held by another program) and start the game

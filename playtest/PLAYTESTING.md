@@ -714,7 +714,8 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   PgDn; the Loader takes none of them ([an earlier note said they did
   nothing](HISTORY.md#message-boxes-and-yesno-questions)). The list scrolls: its down arrow is at
   (311, 187), and the last visible line is about y 189. The dice log lists every choice with a
-  number, which helps find the one wanted.
+  number, which helps find the one wanted; but once the menu is scrolled (its down arrow, about 313,190) a
+  number key counts the lines on screen, not the dice log's numbers (5 picked Goodbye, 2026-12-15).
 - **Talking to someone who walks** (the Trustee): wait where his rounds pass (his thing from
   `gd.combatants()`, his place at DS:669Dh + 32n), and when he is on screen and near, `pointer.py
   look`: the eye pauses the game, so he stops. A slow press on his figure (about 12 pixels above

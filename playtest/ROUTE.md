@@ -9,11 +9,14 @@ and back to the arena. Tools: [TOOLS.md](TOOLS.md).
 A new game (`start.sh`, then `topartyfight.sh`: START GAME, the ready-made party, the opening,
 the step forward) ends in the arena's first fight (region 2Ah), party at about (488, 424).
 - The opening's show fight (Celgor, the arena's Defiler, against a Rampager) isn't the party's: leave it be.
-  With the Loader's Kalzith switch (on by default) Celgor is stronger and wins about four shows in five: the
+  With the Loader's Celgor switch (settings key `kalzith`, on by default) Celgor is stronger and wins about four shows in five: the
   Announcer's "The rampager falls!...", Celgor's word at the gate, then "Step forward" as before; `topartyfight.sh`
   goes through either ending. Number 138 says which (`gameflags.py n138`: 5 won and gone to the pens, 2 or 6 he
-  died); in the pens a won game has Celgor in Kalzith's place, a lost one no defiler and no scroll shop
-  ([logs/2026-12-14-celgor-replaces-kalzith.md](logs/2026-12-14-celgor-replaces-kalzith.md)).
+  died); in the pens a won game has Celgor as their defiler, a lost one no defiler and no scroll shop
+  ([logs/2026-12-14-celgor-replaces-kalzith.md](logs/2026-12-14-celgor-replaces-kalzith.md)). A save from before
+  2.21.5 (138 at 0) loses its defiler (Kalzith) as the party next comes into the pens (138 then 7); loaded in the
+  pens he stays until then, so `selling-junk-user` and the other pens saves still have him: `gameflags.py n138=5`
+  makes him Celgor for a test ([logs/2026-12-15-no-kalzith.md](logs/2026-12-15-no-kalzith.md)).
 - The party then waits at the gate (488, 168-184): "Gladiators: Step forward, into the arena!".
   One step south takes it to (488, 232), between the gate and the bone wall; the game brings it
   into the arena (488, 424) and starts the fight on its own once some game time has passed:
