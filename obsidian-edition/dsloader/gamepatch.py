@@ -799,6 +799,15 @@ PATCHES = (
     # creature but the region's first got another's level or a byte past the list. The SHL made two
     # NOPs: the creature's own level (found by CalvinRodo's yuan-ti, checked in DSUN.EXE)
     Patch("fight_music", 0x62FC0, bytes.fromhex("d1e3b848038ec0"), bytes.fromhex("9090b848038ec0")),
+    # ... and the music's volume after a fight: a fight's start (571B1h) sets the music driver's volume
+    # (35D1:0Ah, which keeps it within 0-100) to its own volume + 15 and the fight's end (57298h) to its
+    # volume - 15, so with the music at or near the top (100, the game's default) the +15 was cut at 100
+    # and every fight left the music 15 quieter than the setting, until a load or the music switched off
+    # and on (seen in DOSBox: 100, 85 after each fight). The end's "mov al,es:[2AEh] / mov ah,0 / add
+    # ax,-15" made "mov al,[232Eh] / mov ah,0" (the game menu's MUSIC volume, which a load and the menu
+    # give the driver): the music is back at its setting. The segment word before it (a fixup) stays put
+    # (found by the Preserver Engine)
+    Patch("fight_music_volume", 0x5729D, bytes.fromhex("26a0ae02b40005f1ff"), bytes.fromhex("a02e23b400909090" "90")),
     # Scare's save (the save modifiers' routine, 80F5:119Ch: spell 15h): a target of 6th level or
     # more always saves, and one below may save as usual only if a priest whose race is elf (3)
     # and half-elf (4) at once ("cmp race,3 / jne fail", then "cmp race,4 / je save"), so no one
