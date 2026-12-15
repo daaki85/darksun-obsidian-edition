@@ -426,7 +426,8 @@ commands are typed the same way.)
 **The first start builds the game.** Its release carries none of the game: the first time it starts
 a game (Shattered Lands or Wake of the Ravager, with or without the mod) it asks to build it from
 your own copy, a few minutes in a window of its own, and again, by itself, after you update the mod
-(a new helper). With both games installed it also offers **Build both**: the Loader then builds the
+(a new helper). Meanwhile the Loader's status line says how far the build has got (from Dark Sun
+Recompiled 0.2.5). With both games installed it also offers **Build both**: the Loader then builds the
 other game too, and its window comes up with neither game started. Nothing is downloaded or sent
 anywhere; the Loader attaches once the game appears. The program reads the game's data from the GOG
 folder and the mod's `dos` folder, and keeps what it builds (`build\ds1o` and the like: the memory
