@@ -521,6 +521,8 @@ def roster_name(chunks: Mapping[Tuple[str, int], bytes], place: int) -> Optional
         recs, _ = dataitems.records(chunks[("CHAR", place)])
     except (GffError, struct.error):
         return None
+    except ValueError as e:  # (a record cut short: the place is taken, its character unreadable, Codex's #885)
+        raise GffError(f"the roster's character at place {place} can't be read: {e}") from e
     return recs[0].data[CREATURE_NAME:CREATURE_NAME + NAME_LENGTH].split(b"\0")[0] if recs else None
 
 
