@@ -136,12 +136,16 @@ class Items:
 
     def spare_items(self, more: int = 0) -> bool:
         """More than RESERVE (and MORE beside: a batch's) item records on the game's free list
-        (walked that far, no further)."""
-        at, seen = self.word(FREE_ITEMS), 0
-        while at < game.NO_ITEM and seen <= RESERVE + more:
-            seen += 1
+        (walked to its end, past the item table's records: a list that comes back to a record it
+        passed is damaged, and none is taken from it, since the record handed out would stay on the
+        free list for the game to hand out again, #897)."""
+        at, seen = self.word(FREE_ITEMS), set()
+        while 0 <= at < ITEM_RECORDS:
+            if at in seen:
+                return False
+            seen.add(at)
             at = struct.unpack_from("<H", self.item(at), game.ITEM_NEXT)[0]
-        return seen > RESERVE + more
+        return len(seen) > RESERVE + more
 
     def chain(self, thing: int, inside: bool = True, _walked: Optional[Set[int]] = None):
         """The item numbers and records in the list starting at object `thing`, and (`inside`)

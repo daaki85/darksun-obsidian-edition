@@ -13,13 +13,18 @@ from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, make
 
 THINGS = (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
 def arena():
-    """The arena, the ring still to be found; item 60 first on the free item list, object 505
+    """The arena, the ring still to be found; item 60 first on the free item list (then 61 and
+    340-379), object 505
     first on the free object list; Dag (creature 0) leads."""
     log = make_game()
     m = log.guest.mem
     struct.pack_into("<H", m, DS * 16 + game.REGION, ring.ARENA)
     struct.pack_into("<HH", m, DS * 16 + ring.FREE_ITEMS, 60, 0)
     struct.pack_into("<h", m, ITEMS + 60 * game.ITEM_SIZE + game.ITEM_NEXT, 61)
+    # (the list's rest, ended as the game ends it: 61 -> 340 ... 379 -> none; zero-filled records
+    # would loop on record 0, a damaged list nothing is taken from, #897)
+    for item, nxt in [(61, 340)] + [(n, n + 1 if n < 379 else game.NO_ITEM) for n in range(340, 380)]:
+        struct.pack_into("<H", m, ITEMS + item * game.ITEM_SIZE + game.ITEM_NEXT, nxt)
     struct.pack_into("<H", m, DS * 16 + ring.FREE_THINGS, 505)
     struct.pack_into("<Bh", m, THINGS + 505 * 3, 0, 504)
     struct.pack_into("<H", m, DS * 16 + ring.THINGS_USED, 15)
