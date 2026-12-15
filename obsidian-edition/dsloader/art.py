@@ -313,6 +313,8 @@ class GameArt:
         face = kalzith.portrait_chunk(chunks)
         if face:
             self.portraits.setdefault(kalzith.PORTRAIT, face)
+        from . import celgor  # (and Celgor's)
+        self.portraits.setdefault(celgor.FACE, celgor.face_chunk())
         palette = chunks.get(("PAL ", PORTRAIT_PALETTE))
         if palette and len(palette) >= 768:
             self.colours = palette_colours(palette)

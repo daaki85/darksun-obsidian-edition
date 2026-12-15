@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: Celgor's own figure and face** (branch `claude/celgor-own-figure`, Daaki's ask; pictures by Codex,
+pull request #854, Shattered Lands): Celgor was drawn as the arena's other defilers and talked with Kalzith's
+face. Now he has a figure of his own (a bald gladiator in a grey mantle, walking and fighting) in the opening
+show, on his walk to the party and in the slave pens once he has won, and a portrait of his own for his line at
+the gate and his talk in the pens. The waves' Defilers and Kalzith keep theirs. Played in a new game's show
+and in the pens. With tests.
+
 **Fixed: world gear no longer overwrites an object a changed game file already uses** (branch
 `claude/world-gear-clone-numbers`, Codex's #859, Shattered Lands): a person given gear of their own (a Castle
 Guard's polearm) is made a new object at a number the stock game leaves free (2560). In a SEGOBJEX.GFF that

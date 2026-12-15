@@ -2009,6 +2009,7 @@ class DiceLog:
             # (the game's people wearing and wielding their gear as they come on the map: people.py)
             out += self._step(lambda: self.people.watch(self.game))
             if self.kalzith_on:  # (the stronger Celgor of the arena's opening show, and his outcome: celgor.py)
+                self._celgor_figure()
                 out += self._step(lambda: self.celgor.watch(self.game))
             # (Pehtucl's chest a chest again once its lock is picked: pehtuclchest.py)
             out += self._step(lambda: pehtuclchest.watch(self.game))
@@ -2496,6 +2497,22 @@ class DiceLog:
             self._cfigure = creationfigure.CreationFigure(self.game)
         dresser = self._made_dresser(now) if self.game.creating() else self._dresser
         self._cfigure.update(dresser.pics if dresser is not None else None, self.tsr_hdr)
+
+    def _celgor_figure(self) -> None:
+        """Celgor's own figure shown (celgor.own_figure) once the game has the Loader's SEGOBJEX copy
+        and it holds his pictures (a copy of the game with their numbers taken has none)."""
+        show = self.celgor
+        if show.figure_ready or self.tsr_hdr is None or not icons.ready(self.game, self.tsr_hdr):
+            return
+        from . import gff, launch
+        copy = os.path.join(launch.DOS_DIR, icons.OBJECTS_FILE)
+        try:
+            with open(copy, "rb") as f:
+                show.figure_ready = celgor.FIGURE in gff.index_places(f.read(), "BMP ")
+        except (OSError, gff.GffError, ValueError, struct.error):
+            return
+        hdr = self.tsr_hdr
+        show.request_redraw = lambda: shadows.redraw(self.game, hdr)
 
     def _made_dresser(self, now: float) -> Optional[sprites.Dresser]:
         """The Dresser, made once the game has the Loader's SEGOBJEX (None till then)."""
