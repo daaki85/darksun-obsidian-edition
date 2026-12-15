@@ -67,6 +67,39 @@ against anything, CON's adjustment on top. Now every dwarf or halfling adds Dark
 CON's adjustment is not added then; the stored saves are the Handbook's (an old party's put right at load). The
 dice log names it ("+4 dwarf CON 17"). Played in both games. With tests that failed before.
 
+**Fixed: a freeze report no longer keeps part of a home folder's name where its log is cut** (branch
+`claude/freeze-log-cut`, Codex's #873, both games): the report's text takes the end of Dark Sun Recompiled's
+dsun.log (its last 4,000,000 bytes) and of DOSBox's or DOSBox-X's output (their last 20,000 characters). A cut
+that fell inside a line holding a home folder's path kept the rest of it ("ExamplePlayer/game") without the part
+the report's redaction looks for, so the name stayed in the text. Each now starts at its first whole line, as
+the log files attached to the report already did. With tests that failed before.
+
+**The Loader says how far Dark Sun Recompiled's first-start build has got** (branch `claude/build-progress`,
+with darksun-recompiled#211, both games): while Recompiled built the game, the Loader's status line said it couldn't
+find DOSBox's memory for minutes on end, which looked like a fault (Daaki, 2026-12-15). Now, while the builder's
+`build/<tag>/progress.json` beside the program is fresh, the line says "Building Shattered Lands (Obsidian Edition)
+for Dark Sun Recompiled (first start only): 62%, step 7 of 8 (compiling), 56 of 65 files done, 9 compiling, 4:12 so
+far, about 3 min left.", then that it is built and the game is starting, or that the build stopped (its window says
+why). `launch.recompiled_build_line`, tests in `tests/test_recompiled_build_line.py`.
+
+**Fixed: the party's own figures no longer overwrite another mod's pictures** (branch
+`claude/party-pictures-log-scroll`, Codex's #867, Shattered Lands): each party figure gets its own pair of
+pictures in the Loader's copy of SEGOBJEX (2450 on), with room for what they wear. In a modded game file that
+already used one of those numbers for its own people, the Loader replaced those pictures, so the modded person
+and a party member were drawn alike. Now a figure whose numbers are taken keeps the game's own look, and the
+Dresser leaves those pictures alone in play too. Stock files are unchanged. With tests that failed before.
+
+**Fixed: the combat log, scrolled back, keeps its place once it holds 200 lines** (Codex's #870, both games):
+with the log's 200 lines all kept, each new line pushed the oldest out, so the view crept forward by a line and
+the Latest chip counted nothing new. The rows pushed out are now taken off the place in view, so the same line
+stays at the top and the new ones are counted. With a test that failed before.
+
+**Fixed: Celgor named where the pens' defiler is spoken of** (branch `claude/celgor-pens-mentions`, Daaki's
+question, Shattered Lands): once Celgor has won the opening show and is the pens' defiler, two places still said
+Kalzith. Alagorn's word on the Ashen Robe now says "the defiler of the slave pens took it from her", and the dice
+log says "Celgor leaves: ..." when he is killed. The items and people pages name him beside Kalzith too. His Look
+box, his talk, Dinos's and the Trustee's questions and the Journal already named him.
+
 **Fixed: Celgor drawn with his own figure only, never another mod's picture at its number** (branch
 `claude/celgor-picture-shinobi-darts`, Codex's #862, Shattered Lands): the Loader adds his two pictures (3150,
 3151) to its copy of SEGOBJEX only where both numbers are free, but the check that switches him to them looked

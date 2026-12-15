@@ -15,6 +15,7 @@ own DOSBox-X instead, with a configuration of its own written whole (nothing of 
 and follows the game through DOSBox-X's memory file.
 """
 
+import glob
 import json
 import os
 import string
@@ -1497,12 +1498,81 @@ def recompiled_log_tail(program: str, since: float) -> Optional[str]:
             return None
         with open(path, "rb") as f:
             f.seek(0, os.SEEK_END)
-            f.seek(max(0, f.tell() - 4_000_000))  # (its end is enough: it can grow to tens of MB)
-            text = f.read().decode("utf-8", errors="replace")
+            start = max(0, f.tell() - 4_000_000)  # (its end is enough: it can grow to tens of MB)
+            f.seek(max(0, start - 1))
+            before = f.read(1) if start else b""
+            data = f.read()
+        if before not in (b"", b"\n"):  # (cut inside a line: from its first whole line, so a path's front isn't
+            data = data[data.find(b"\n") + 1:] if b"\n" in data else b""  # lost and its rest kept unredacted, #873)
+        text = data.decode("utf-8", errors="replace")
     except OSError:
         return None
     kept = [line for line in text.splitlines() if not any(word in line for word in RECOMPILED_LOG_NOISE)]
     return "\n".join(kept[-RECOMPILED_LOG_LINES:]).rstrip() or None
+
+
+def _text_end(text: str, most: int = 20000) -> str:
+    """TEXT's last MOST characters, from its first whole line when that cuts one: a home folder's path cut at its
+    front would keep the rest of it where the freeze report's redaction no longer knows it (#873)."""
+    if len(text) > most:
+        cut = text[-most:]
+        text = cut if text[-most - 1] == "\n" else cut[cut.find("\n") + 1:] if "\n" in cut else ""
+    return text.rstrip()
+
+
+# how long a build's progress.json may go unwritten and still be taken as a build running (the builder
+# writes it every two seconds; a builder that was closed leaves "running" in it)
+BUILD_PROGRESS_FRESH = 20.0
+
+
+def recompiled_build_line(program: Optional[str], since: float = 0.0, now: Optional[float] = None) -> Optional[str]:
+    """What Dark Sun Recompiled's first-start build is doing, for the Loader's status line while the
+    game can't be connected to yet (Daaki 2026-12-15: a red "can't find DOSBox guest RAM" all through a
+    build looked like a fault); None when no build is running. The builder (darksun-recompiled's
+    tools/build_game.py) writes build/<tag>/progress.json beside the program every two seconds."""
+    if not program:
+        return None
+    now = time.time() if now is None else now
+    # (the folder escaped: only the tag is a pattern; "Dark Sun [GOG]" is a folder, not a character class)
+    root = glob.escape(os.path.join(os.path.dirname(os.path.abspath(program)), "build"))
+    newest = None
+    for path in (os.path.join(root, "*", "progress.json"), os.path.join(root, "previous", "*", "progress.json")):
+        for name in glob.glob(path):
+            try:
+                with open(name, encoding="utf-8") as f:
+                    info = json.load(f)
+                updated = float(info.get("updated", 0))
+            except (OSError, ValueError, TypeError, AttributeError):
+                continue  # (being written just then: the next look reads it)
+            if updated >= since - 1 and (newest is None or updated > newest[0]):
+                newest = (updated, info)
+    if newest is None:
+        return None
+    updated, info = newest
+    game = str(info.get("game") or "the game")
+    state = info.get("state")
+    if state == "failed":
+        if now - updated > 600:
+            return None
+        return f"Dark Sun Recompiled's build of {game} stopped: its window says why."
+    if state == "done":
+        return f"Dark Sun Recompiled has built {game}; the game is starting." if now - updated < 60 else None
+    if now - updated > BUILD_PROGRESS_FRESH:
+        return None
+
+    def clock(seconds) -> str:
+        seconds = int(max(0, seconds or 0))
+        return f"{seconds // 3600}:{seconds // 60 % 60:02}:{seconds % 60:02}" if seconds >= 3600 else f"{seconds // 60}:{seconds % 60:02}"
+    bits = [f"{int(info.get('percent', 0))}%"]
+    if info.get("step") and info.get("steps"):
+        bits.append(f"step {info['step']} of {info['steps']}" + (f" ({info['step_name']})" if info.get("step_name") else ""))
+    if info.get("detail"):
+        bits.append(str(info["detail"]))
+    bits.append(f"{clock(info.get('elapsed'))} so far")
+    left = info.get("left")
+    if isinstance(left, (int, float)):
+        bits.append("under a minute left" if left < 50 else f"about {max(1, round(left / 60))} min left")
+    return f"Building {game} for Dark Sun Recompiled (first start only): " + ", ".join(bits) + "."
 
 
 def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
@@ -1519,7 +1589,7 @@ def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
         try:
             if os.path.getmtime(DBX_LOG) >= since - 1:
                 with open(DBX_LOG, encoding="utf-8", errors="replace") as f:
-                    out["output (dosbox-x.log)"] = f.read()[-20000:].rstrip()
+                    out["output (dosbox-x.log)"] = _text_end(f.read())
         except OSError:
             pass
         return out
@@ -1529,7 +1599,7 @@ def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
         try:
             if path and os.path.getmtime(path) >= since:
                 with open(path, encoding="utf-8", errors="replace") as f:
-                    out[name] = f.read()[-20000:].rstrip()
+                    out[name] = _text_end(f.read())
         except OSError:
             pass
     return out

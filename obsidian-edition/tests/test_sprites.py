@@ -141,6 +141,21 @@ class SpriteTests(unittest.TestCase):
         self.assertEqual(len(art.decode_frame(new[("BMP ", fight)], 0)[2][0]),
                          len(art.decode_frame(game_chunks()[("BMP ", 2096)], 0)[2][0]) + 2 * sprites.PAD)
 
+    def test_numbers_taken_left_alone(self):
+        """A changed SEGOBJEX that uses a party object's picture numbers for its own people (the walking one, the
+        fighting one or both): those pictures kept, and the object keeps the game's own look, not pointed at
+        them; the Dresser leaves it alone too (Codex's #867)."""
+        walk, fight = sprites.picture_ids(300)
+        for taken in ((walk,), (fight,), (walk, fight)):
+            with self.subTest(taken=taken):
+                chunks = dict(game_chunks())
+                for p in taken:
+                    chunks[("BMP ", p)] = b"another mod's picture"
+                new = sprites.new_chunks(chunks)
+                self.assertFalse({("BMP ", walk), ("BMP ", fight), ("OJFF", 300)} & set(new))
+                self.assertFalse(sprites.pair_free(chunks, 300))
+        self.assertTrue(sprites.pair_free(game_chunks(), 300))
+
     def test_room_in_the_copy(self):
         """In the copy each party picture has room after it for its bulkiest outfit, not counted
         in its length (the game loads, and draws, only what the index says)."""
@@ -343,6 +358,25 @@ class SpriteTests(unittest.TestCase):
             self.assertNotIn(("OJFF", 2590), dresser.pics.chunks)
             plain = sprites.Dresser(FakeGame(figures=[0]), own, [(0, 0, 0)] * 256)
             self.assertIs(plain.items, plain.pics.chunks)
+
+    def test_dresser_leaves_numbers_taken_alone(self):
+        """The game's file uses party object 300's picture numbers for someone of its own: the Dresser dresses
+        nothing there and the copy's picture stays that game's (Codex's #867)."""
+        from test_core import build_gff
+        walk, _ = sprites.picture_ids(300)
+        with tempfile.TemporaryDirectory() as d:
+            chunks = dict(game_chunks())
+            chunks[("BMP ", walk)] = b"another mod's picture"
+            own = os.path.join(d, "GAME.GFF")
+            with open(own, "wb") as f:
+                f.write(build_gff(chunks))
+            copy = os.path.join(d, "SEGOBJEX.GFF")
+            with open(copy, "wb") as f:
+                f.write(build_gff(chunks))
+            before = read(copy)
+            dresser = sprites.Dresser(FakeGame(figures=[0]), own, [(0, 0, 0)] * 256, copy)
+            self.assertEqual(dresser.update(True, 1.0), [])
+            self.assertEqual(read(copy), before)
 
     def test_outfit_written_to_the_copy(self):
         """A new outfit: both pictures written into the copy at their own length (the index says
