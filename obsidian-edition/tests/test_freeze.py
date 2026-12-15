@@ -256,6 +256,150 @@ class BundleTests(unittest.TestCase):
         self.assertEqual(freeze.private("c:/users/x/a /home/pat/b /Users/kim/c C:\\Program Files"),
                          "c:/users/<you>/a /home/<you>/b /Users/<you>/c C:\\Program Files")
 
+    def test_private_name_as_settings_json_writes_it(self):
+        """A name with letters outside ASCII as settings.json has it (json.dump's \\uXXXX): all of it
+        goes and the file still reads, with the game's folder after the name ("ubeef": no such letter)."""
+        import json
+        for name in ("J\u00f6rg M\u00fcller", "Ren\u00e9", "\u0141ukasz", "ubeef"):
+            text = json.dumps({"game_dir": f"C:\\Users\\{name}\\Dark Sun", "wotr": f"C:/Users/{name}/Ravager",
+                               "home": f"/home/{name}/dsun"}, indent=2)
+            self.assertEqual(json.loads(freeze.private(text)),
+                             {"game_dir": "C:\\Users\\<you>\\Dark Sun", "wotr": "C:/Users/<you>/Ravager",
+                              "home": "/home/<you>/dsun"}, name)
+        self.assertEqual(freeze.private("C:\\Users\\Pat\\u1234abc\\dsun.log"),  # (plain text: a folder, not a letter)
+                         "C:\\Users\\<you>\\u1234abc\\dsun.log")
+
+    def test_private_name_with_an_apostrophe(self):
+        """An apostrophe inside the name (O'Brien) is one of its letters: all of the name goes, in plain
+        text, in settings.json and in a message that quotes the path. A quote that ends a path at the
+        name still ends it, so the words after it stay."""
+        import json
+        for name in ("O'Brien", "D'Arcy N'Golo", "Ren\u00e9 O'Brien", "O'\u00c9cu"):
+            self.assertEqual(freeze.private(f"C:\\Users\\{name}\\Downloads\\dsun.exe and D:\\Games"),
+                             "C:\\Users\\<you>\\Downloads\\dsun.exe and D:\\Games", name)
+            self.assertEqual(freeze.private(f"saved /home/{name}/dsun/a.sav"), "saved /home/<you>/dsun/a.sav", name)
+            text = json.dumps({"game_dir": f"C:\\Users\\{name}\\Dark Sun", "wotr": f"C:/Users/{name}/Ravager",
+                               "home": f"/home/{name}/dsun"}, indent=2)
+            self.assertEqual(json.loads(freeze.private(text)),
+                             {"game_dir": "C:\\Users\\<you>\\Dark Sun", "wotr": "C:/Users/<you>/Ravager",
+                              "home": "/home/<you>/dsun"}, name)
+            self.assertEqual(freeze.private("No such file: " + repr(f"C:\\Users\\{name}\\x")),
+                             'No such file: "C:\\\\Users\\\\<you>\\\\x"', name)
+        # A space, a dot or nothing may follow the apostrophe (D' Angelo; Codex's review of #790): it is
+        # still the name's, in settings.json with either slash, in plain text and in a message's double quotes.
+        for name in ("D' Angelo", "O' Neil Jr.", "Jo'", "'t Hooft"):
+            text = json.dumps({"game_dir": f"C:\\Users\\{name}\\Games", "wotr": f"C:/Users/{name}/Games",
+                               "mac": f"/Users/{name}/dsun", "last": f"C:/Users/{name}"}, indent=2)
+            self.assertEqual(json.loads(freeze.private(text)),
+                             {"game_dir": "C:\\Users\\<you>\\Games", "wotr": "C:/Users/<you>/Games",
+                              "mac": "/Users/<you>/dsun", "last": "C:/Users/<you>"}, name)
+            self.assertEqual(freeze.private(f"started C:\\Users\\{name}\\Games\\dsun.exe"),
+                             "started C:\\Users\\<you>\\Games\\dsun.exe", name)
+            self.assertEqual(freeze.private("No such file: " + repr(f"C:\\Users\\{name}\\x")),
+                             'No such file: "C:\\\\Users\\\\<you>\\\\x"', name)
+        # (a path written in apostrophes keeps a name like O'Brien whole too)
+        self.assertEqual(freeze.private("'C:\\Users\\O'Brien\\x' is locked"), "'C:\\Users\\<you>\\x' is locked")
+        # (controls: a path that ends at the name inside quotes loses the name alone)
+        self.assertEqual(freeze.private("'C:\\Users\\Pat' is not a folder, see D:\\Games"),
+                         "'C:\\Users\\<you>' is not a folder, see D:\\Games")
+        self.assertEqual(freeze.private("['/home/pat', '/home/pat/x'] and \"C:/Users/pat\" too"),
+                         "['/home/<you>', '/home/<you>/x'] and \"C:/Users/<you>\" too")
+
+    def test_private_name_with_an_apostrophe_in_a_path_in_apostrophes(self):
+        """A path written in apostrophes that goes on after the name ('C:/Users/D' Angelo/Games/save', as
+        a log can have it; Codex's second review of #790): the apostrophe before the space was taken for
+        the path's end and the rest of the name stayed. It is the name's when a folder follows it and the
+        path closes later in the line."""
+        for name in ("D' Angelo", "O' Neil Jr.", "Jo'", "'t Hooft", "O'Brien", "Pat"):
+            for path in (f"C:/Users/{name}/Games/save", f"C:\\Users\\{name}\\Games\\save", f"c:\\users\\{name}/x",
+                         f"/home/{name}/dsun/a.sav", f"/Users/{name}/x"):
+                gone = path.replace(name, "<you>")
+                self.assertEqual(freeze.private(f"opened '{path}'"), f"opened '{gone}'", (name, path))
+                self.assertEqual(freeze.private(f"opened '{path}' and 'D:/Games/x' too\nnext line's own"),
+                                 f"opened '{gone}' and 'D:/Games/x' too\nnext line's own", (name, path))
+        # (controls: a path that ends at the name still ends there, whatever the line goes on to say)
+        for line, want in (
+                ("can't copy 'C:\\Users\\Pat' to D:\\backup\\x: it isn't there",
+                 "can't copy 'C:\\Users\\<you>' to D:\\backup\\x: it isn't there"),
+                ("'/home/pat' and /mnt/x aren't the same", "'/home/<you>' and /mnt/x aren't the same"),
+                ("rename 'C:\\Users\\Pat' -> 'D:\\x'", "rename 'C:\\Users\\<you>' -> 'D:\\x'"),
+                ("'C:/Users/Pat' is not 'C:/Users/Pat/x'", "'C:/Users/<you>' is not 'C:/Users/<you>/x'"),
+                ("'/Users/kim' has no dsun/saves folder", "'/Users/<you>' has no dsun/saves folder"),
+                ("'C:\\Users\\Pat'\n'D:\\Games\\x'", "'C:\\Users\\<you>'\n'D:\\Games\\x'")):
+            self.assertEqual(freeze.private(line), want)
+
+    def test_private_takes_the_players_own_home_out_by_its_name(self):
+        """The player's own home folder is known on the machine that writes the report, so its name goes
+        whole with no rule about where a name ends: 'C:/Users/D' Angelo', a path in apostrophes that ends at
+        such a name, kept " Angelo" (what no rule on the text can tell from 'C:/Users/Pat' said 'x'), and a
+        home that is not under Users or /home was not touched at all."""
+        import json
+
+        def private(home, text):
+            with mock.patch.object(freeze.os.path, "expanduser", lambda path: home):
+                return freeze.private(text)
+        home = "C:\\Users\\D' Angelo"
+        for text, want in (("'C:/Users/D' Angelo'", "'C:/Users/<you>'"),
+                           ("'c:\\users\\d' angelo' is not a folder, see 'D:\\Games'",
+                            "'c:\\users\\<you>' is not a folder, see 'D:\\Games'"),
+                           ("['C:\\\\Users\\\\D\\' Angelo', 'D:\\\\x']", "['C:\\\\Users\\\\<you>', 'D:\\\\x']"),
+                           ("opened 'C:/Users/D' Angelo/Games/save'", "opened 'C:/Users/<you>/Games/save'"),
+                           # (another's folder that begins as the player's is not the player's: the rules take it)
+                           ("C:\\Users\\D' Angelou\\x", "C:\\Users\\<you>\\x")):
+            self.assertEqual(private(home, text), want, text)
+        home = "D:\\Profiles\\J\u00f6rg O'Neil"  # (no Users folder: only the name tells)
+        self.assertEqual(private(home, f"started {home}\\Games\\dsun.exe, then d:/profiles/j\u00f6rg o'neil/x"),
+                         "started D:\\Profiles\\<you>\\Games\\dsun.exe, then d:/profiles/<you>/x")
+        text = json.dumps({"game_dir": home + "\\Dark Sun", "last": home}, indent=2)  # (\\ doubled, \u00f6 for the letter)
+        self.assertEqual(json.loads(private(home, text)),
+                         {"game_dir": "D:\\Profiles\\<you>\\Dark Sun", "last": "D:\\Profiles\\<you>"})
+        self.assertEqual(private(home, f"{home}son\\x and {home}"), f"{home}son\\x and D:\\Profiles\\<you>")
+        home = "/srv/players/Jo'"
+        self.assertEqual(private(home, f"saved '{home}/dsun/a.sav', not '{home}' or /srv/players/Jo'e/x"),
+                         "saved '/srv/players/<you>/dsun/a.sav', not '/srv/players/<you>' or /srv/players/Jo'e/x")
+        self.assertEqual(private("C:\\Users\\Jo", "C:\\Users\\Jo'Anne\\x and 'C:\\Users\\Jo'Anne\\x' and C:\\Users\\Jo"),
+                         "C:\\Users\\<you>\\x and 'C:\\Users\\<you>\\x' and C:\\Users\\<you>")
+        for home in ("/root", "/", "C:\\", "~", "", "relative/folder"):  # (no name in it, or no folder of the machine's)
+            text = "/root/x and C:\\x and relative/folder/y and /home/pat/z"
+            self.assertEqual(private(home, text), "/root/x and C:\\x and relative/folder/y and /home/<you>/z", home)
+
+    def test_private_takes_the_players_own_home_out_as_settings_json_writes_it(self):
+        """settings.json writes a double quote in a folder's name as \\" and a control character as \\t or
+        \\u0007 (Linux and macOS allow both in a name; Codex's review of #792): the player's own home folder,
+        known by its name, goes from the attached settings whatever its letters are. A home outside /home
+        and /Users stayed whole there (/srv/players/Jo"Lee), and one under them kept what follows the quote
+        and lost the backslash before it, so the attached settings.json no longer read as JSON."""
+        import json
+
+        def private(home, text):
+            with mock.patch.object(freeze.os.path, "expanduser", lambda path: home):
+                return freeze.private(text)
+        for home in ('/srv/players/Jo"Lee', '/home/Jo"Lee', '/Users/"Jo"', '/srv/"teams"/Jo', '/srv/players/tab\there',
+                     '/srv/players/bell\x07', '/srv/players/Zo\u00eb "Zed" O\'Neil', '/srv/players/back\\slash"q'):
+            gone = home[:home.rindex("/")] + "/<you>"
+            want = {"game_dir": gone + "/Games", "last": gone, "other": "/srv/games/x"}
+            for ascii_only in (True, False):  # (\u00eb or the letter itself)
+                text = json.dumps({"game_dir": home + "/Games", "last": home, "other": "/srv/games/x"},
+                                  indent=2, ensure_ascii=ascii_only)
+                self.assertEqual(json.loads(private(home, text)), want, (home, ascii_only))
+            if "\t" not in home:  # (plain text, as a log has it: a name with a tab in it would end a line's word)
+                self.assertEqual(private(home, f"started {home}/Games/dsun and {home}"),
+                                 f"started {gone}/Games/dsun and {gone}", home)
+        # the route a report takes: the settings file as the Loader wrote it, through bundle_files
+        home = '/srv/players/Jo"Lee'
+        with tempfile.TemporaryDirectory() as root:
+            path = os.path.join(root, "settings.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"game_dir": home + "/Games", "wotr_dir": home + "/Games/Ravager"}, f, indent=2)
+            with mock.patch.object(freeze.os.path, "expanduser", lambda path: home):
+                files, _ = freeze.bundle_files(None, False, True, [path])
+        self.assertEqual(json.loads(dict(files)["logs/settings.json"].decode("utf-8")),
+                         {"game_dir": "/srv/players/<you>/Games", "wotr_dir": "/srv/players/<you>/Games/Ravager"})
+        # (controls: another's folder that only begins as the player's stays, here and in plain text)
+        text = json.dumps({"a": home + "son/x", "b": "/srv/players/Jo/x"})
+        self.assertEqual(private(home, text), text)
+        self.assertEqual(private(home, f"{home}son/x"), f"{home}son/x")
+
     def game(self, root):
         """A game folder with GOG's cloud_saves: seven saves an hour apart (SAVQ02 the newest), the
         running files in cloud_saves, a stale DARKRUN in the folder beneath it."""
@@ -294,6 +438,59 @@ class BundleTests(unittest.TestCase):
             self.assertTrue(any(line.startswith("  saves/SAVQ02.SAV, written ") for line in lines))
             files, _ = freeze.bundle_files(root, False, False)  # (no overlay: the folder's own)
             self.assertEqual(dict(files)["saves/DARKRUN.GFF"], b"old")
+
+    def test_a_whole_line_at_the_cut_is_kept(self):
+        """A log's last LOG_BYTES start with a whole line when the cut falls just after a line's end:
+        that line was thrown away as if it were the end of a longer one (Codex's review of #790). A cut
+        inside a line still starts at the next one, and a cut between \\r and \\n loses nothing more."""
+        with tempfile.TemporaryDirectory() as root:
+            log = os.path.join(root, "dsun.log")
+            for text, kept, listed in ((b"old\none\ntwo\n", b"one\ntwo\n", "  logs/dsun.log (its end)"),
+                                       (b"old!one\ntwo\n", b"two\n", "  logs/dsun.log (its end)"),
+                                       (b"old\r\none\ntw\n", b"one\ntw\n", "  logs/dsun.log (its end)"),
+                                       (b"old\r\none\ntwo\n", b"one\ntwo\n", "  logs/dsun.log (its end)"),
+                                       (b"one\ntwo\n", b"one\ntwo\n", "  logs/dsun.log"),
+                                       (b"a line longer than the cut", b" the cut", "  logs/dsun.log (its end)")):
+                with open(log, "wb") as f:
+                    f.write(text)
+                with mock.patch.object(freeze, "LOG_BYTES", 8):
+                    files, lines = freeze.bundle_files(None, False, True, [log])
+                self.assertEqual(dict(files)["logs/dsun.log"], kept, text)
+                self.assertEqual(lines[-1], listed, text)
+
+    def test_a_save_that_cannot_be_read_is_named(self):
+        """A save that is there but can't be read (another program holds it, as Windows lets one) was
+        left out of the zip without a word: the report's list names it."""
+        with tempfile.TemporaryDirectory() as root:
+            self.game(root)
+            read = freeze._read
+
+            def held(path, limit=None):
+                return None if os.path.basename(path) == "DARKRUN.GFF" else read(path, limit)
+            with mock.patch.object(freeze, "_read", held):
+                files, lines = freeze.bundle_files(root, False, True)
+            self.assertNotIn("saves/DARKRUN.GFF", dict(files))
+            self.assertIn("  (saves/DARKRUN.GFF is there but could not be read, so it is not in this zip.)", lines)
+            self.assertEqual(dict(files)["saves/CHARSAVE.GFF"], b"new CHARSAVE.GFF")  # (the rest as before)
+            self.assertFalse(any("wasn't found" in line for line in lines))
+
+    def test_a_log_written_to_meanwhile_is_whole(self):
+        """The game's program writes its log on while the report is made: one shorter than LOG_BYTES is
+        there from its first line (the program's version), and not called its end."""
+        with tempfile.TemporaryDirectory() as root:
+            log = os.path.join(root, "dsun.log")
+            with open(log, "wb") as f:
+                f.write(b"Dark Sun Recompiled 0.2.3\nframe 1\n")
+            size = os.path.getsize
+
+            def grown(path):  # (the program's next line, written once the Loader has read the file)
+                with open(path, "ab") as f:
+                    f.write(b"frame 2\n")
+                return size(path)
+            with mock.patch("os.path.getsize", grown):
+                files, lines = freeze.bundle_files(None, False, True, [log])
+            self.assertEqual(dict(files)["logs/dsun.log"], b"Dark Sun Recompiled 0.2.3\nframe 1\n")
+            self.assertEqual(lines[-1], "  logs/dsun.log")
 
     def test_no_folder(self):
         files, lines = freeze.bundle_files(None, False, True)
@@ -340,6 +537,138 @@ class BundleTests(unittest.TestCase):
                     mock.patch.object(launch, "saves_overlay", lambda settings=None: True):
                 freeze.loader_bundle({"game_dir": sl}, None, False)
         self.assertEqual(seen, [(sl, False), (sl, False), (wotr, True), (sl, False)])
+
+    def test_a_recompiled_game_the_loader_did_not_start(self):
+        """Dark Sun Recompiled that a Loader opened later is attached to (launch.STARTED None): the
+        report's text said its dsun.log was "(not found)" while the zip carried it, each finding the
+        program its own way. Both take the program the Loader would start, so the text gives that
+        log's last lines. A log older than the start the report is told is still not shown as this
+        run's: the text says when the one in the zip was written. Either game."""
+        import json
+        import time
+        from dsloader import launch, ravager
+        for sequel in (False, True):
+            mem, hdr = memory([(0x2000, 0x10)] * 8)
+            mem[hdr:hdr + 8] = freeze.SEQUEL_SIG if sequel else freeze.HDR_SIG
+            recompiled(mem)
+            with tempfile.TemporaryDirectory() as root:
+                program = os.path.join(root, "recompiled", launch.RECOMPILED_EXE)
+                os.makedirs(os.path.dirname(program))
+                with open(program, "wb") as f:
+                    f.write(b"\x7fELF" + bytes(60))  # (a program of the computer's own: launch.native_program)
+                log = os.path.join(os.path.dirname(program), launch.RECOMPILED_LOG)
+                with open(log, "wb") as f:
+                    f.write(b"[main] Dark Sun Recompiled, started\n[port] 3C8\n[wide] a map pass ran away\n")
+                settings = os.path.join(root, "settings.json")
+                started = int(time.time()) - 600
+
+                def report(by_loader=False):
+                    """The report written (BY_LOADER: of a game this Loader started, the settings naming no
+                    program); its text's words on dsun.log, the rest of the text and the zip's files."""
+                    with open(settings, "w") as f:
+                        json.dump({} if by_loader else {"recompiled": program}, f)
+                    with mock.patch.multiple(launch, STARTED=program if by_loader else None, STARTED_DIR=None,
+                                             SETTINGS=settings, HERE=root, CRASH_DIR=os.path.join(root, "crash-logs"),
+                                             DBX_LOG=os.path.join(root, "dosbox-x.log"),
+                                             GAME_LOCK=os.path.join(root, "game.lock")), \
+                            mock.patch.object(ravager, "find_dir", lambda chosen, given=None: None), \
+                            mock.patch.object(freeze, "WATCH_SECONDS", 0):
+                        path = freeze.loader_report(lambda a, n: bytes(mem[a:a + n]), None, "", "", started)
+                    with zipfile.ZipFile(path) as z:
+                        text = z.read("freeze-report.txt").decode()
+                        files = {name: z.read(name) for name in z.namelist()}
+                    at = text.index("Dark Sun Recompiled's log (dsun.log), its last lines:\n")
+                    listed = text.index("Also in this zip")
+                    return text[at:listed].split("\n", 1)[1].rstrip("\n"), text[:at] + text[listed:], files
+                for by_loader in (True, False):  # (a game the Loader started, as before; then one it attached to)
+                    said, rest, files = report(by_loader)
+                    self.assertIn("Wake of the Ravager\nDark Sun Recompiled\n" if sequel else "\nDark Sun Recompiled\n", rest)
+                    self.assertEqual(said, "[main] Dark Sun Recompiled, started\n[wide] a map pass ran away",
+                                     (sequel, by_loader))
+                    self.assertIn(b"[wide] a map pass ran away\n", files["logs/dsun.log"])  # (the same log)
+                    self.assertIn("\n  logs/dsun.log\n", rest)
+                # (a run before this one's: its log in the zip as it is, its lines not given as this run's)
+                os.utime(log, (started - 3600, started - 3600))
+                written = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(started - 3600))
+                for by_loader in (True, False):
+                    said, rest, files = report(by_loader)
+                    self.assertEqual(said, f"(last written {written}: taken for an older run's, not shown)",
+                                     (sequel, by_loader))
+                    self.assertIn(b"[wide] a map pass ran away\n", files["logs/dsun.log"])
+                    self.assertIn("\n  logs/dsun.log\n", rest)
+                # (no log beside the program: not found, and none in the zip)
+                os.remove(log)
+                said, rest, files = report()
+                self.assertEqual(said, "(not found)")
+                self.assertNotIn("logs/dsun.log", files)
+                self.assertNotIn("logs/dsun.log", rest)
+                # (no program the Loader would start: the same, whatever log lies there)
+                with open(log, "wb") as f:
+                    f.write(b"[wide] another program's\n")
+                with mock.patch.object(launch, "recompiled_program", lambda settings=None: None):
+                    said, rest, files = report()
+                self.assertEqual(said, "(not found)")
+                self.assertNotIn("logs/dsun.log", files)
+
+    def test_a_log_with_no_line_to_show_is_not_called_missing(self):
+        """Dark Sun Recompiled's dsun.log of this run with no line the text shows (empty, or its end all
+        the [port], [sb] and [resume] lines the text leaves out, as a full log's can be at a freeze): the
+        text said "(not found)" while the zip carried the log. It says why nothing is shown and where the
+        log is; one that is there but can't be read is said so, and is not in the zip. Either game."""
+        import time
+        from dsloader import launch, ravager
+        noise = b"[port] 3C8\n[sb] dsp 14\n(more lines like the last 3)\n[resume] 1\n"
+        nothing = ("(nothing to show: it is empty, or its end holds only lines left out here ([resume], [port], "
+                   "[sb] and their repeats); the zip has it as logs/dsun.log)")
+        for sequel in (False, True):
+            mem, hdr = memory([(0x2000, 0x10)] * 8)
+            mem[hdr:hdr + 8] = freeze.SEQUEL_SIG if sequel else freeze.HDR_SIG
+            recompiled(mem)
+            with tempfile.TemporaryDirectory() as root:
+                program = os.path.join(root, "recompiled", launch.RECOMPILED_EXE)
+                os.makedirs(os.path.dirname(program))
+                log = os.path.join(os.path.dirname(program), launch.RECOMPILED_LOG)
+                started = int(time.time()) - 600
+
+                def report():
+                    """The report of a game this Loader started: its text's words on dsun.log, the rest of
+                    the text and the zip's files."""
+                    with mock.patch.multiple(launch, STARTED=program, STARTED_DIR=None, HERE=root,
+                                             SETTINGS=os.path.join(root, "settings.json"),
+                                             CRASH_DIR=os.path.join(root, "crash-logs"),
+                                             DBX_LOG=os.path.join(root, "dosbox-x.log"),
+                                             GAME_LOCK=os.path.join(root, "game.lock")), \
+                            mock.patch.object(ravager, "find_dir", lambda chosen, given=None: None), \
+                            mock.patch.object(freeze, "WATCH_SECONDS", 0):
+                        path = freeze.loader_report(lambda a, n: bytes(mem[a:a + n]), None, "", "", started)
+                    with zipfile.ZipFile(path) as z:
+                        text = z.read("freeze-report.txt").decode()
+                        files = {name: z.read(name) for name in z.namelist()}
+                    at = text.index("Dark Sun Recompiled's log (dsun.log), its last lines:\n")
+                    listed = text.index("Also in this zip")
+                    return text[at:listed].split("\n", 1)[1].rstrip("\n"), text[:at] + text[listed:], files
+                for data in (noise, b""):
+                    with open(log, "wb") as f:
+                        f.write(data)
+                    said, rest, files = report()
+                    self.assertEqual(said, nothing, (sequel, data))
+                    self.assertEqual(files["logs/dsun.log"], data)
+                    self.assertIn("\n  logs/dsun.log\n", rest)
+                # (an older run's, all such lines: its age said, as for any older log)
+                with open(log, "wb") as f:
+                    f.write(noise)
+                os.utime(log, (started - 3600, started - 3600))
+                said, rest, files = report()
+                self.assertTrue(said.startswith("(last written ") and said.endswith("an older run's, not shown)"), said)
+                self.assertEqual(files["logs/dsun.log"], noise)
+                # (there, but not a file that opens: a folder of that name, on any system)
+                os.remove(log)
+                os.mkdir(log)
+                written = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(os.path.getmtime(log)))
+                said, rest, files = report()
+                self.assertEqual(said, f"(there, last written {written}, but it could not be read: not in the zip either)")
+                self.assertNotIn("logs/dsun.log", files)
+                self.assertNotIn("logs/dsun.log", rest)
 
 
 if __name__ == "__main__":

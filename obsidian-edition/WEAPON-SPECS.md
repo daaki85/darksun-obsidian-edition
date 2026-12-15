@@ -28,11 +28,11 @@ How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obs
 
 ## The twenty-two weapon specs
 
-The weapon window's rows, six to a row, from the top: long sword, club, dagger, short sword, mace,
+The weapon window shows the weapon specs a character can choose, six to a row, in this order: long sword, club, dagger, short sword, mace,
 axe; great axe, pick, quarterstaff, polearm, gythka, cahulaks; chatkcha, bow, sling, staff sling,
 two-handed sword, lotulis; double spear, trikal, javelin, darts. The last six are Wake of the
 Ravager's kinds, which the mod brings into Shattered Lands ([new items](FEATURES.md#new-items)):
-the double spear and the trikal are for gladiators only, as in the sequel (greyed for a fighter or
+the double spear and the trikal are for gladiators only, as in the sequel (hidden for a fighter or
 ranger). The net is no weapon spec in either game, as it does no damage: Shattered Lands has none, and Wake of the
 Ravager's counts as no kind (below). The lotulis, double spear and
 trikal have [traits](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) of their own for a specialist. They take in
@@ -189,7 +189,9 @@ Warrior or Swashbuckler) picks its weapon specs on the weapon window, the one a 
 brings up ([below](#at-a-level-gained)), as a preserver picks its spells on CHOOSE A SPELL:
 [who picks what](#who-picks-what) says how many. A preserver warrior picks its spells first. A
 multiclass warrior can choose only the weapon specs its other class lets it use: those of which
-the game (or the Loader) has a weapon the character may use, in any material. The rest are greyed:
+the game (or the Loader) has a weapon the character may use, in any material. The window skips the rest.
+In Dark Sun Recompiled's wide view, the creation screen's **WEAPONS** button opens the same window
+before DONE, and DONE then asks only for the picks left (both games).
 
 | A warrior (fighter, gladiator or ranger)… | Weapon specs it can choose | Starts with |
 |---|---|---|
@@ -214,7 +216,7 @@ spells and every character's psionic powers ([Psionic powers at creation](FEATUR
 **EDIT** on a party member keeps its weapon specs while its classes and kit stay the same; another
 class or kit asks for them again after DONE ([Choosing a kit](KITS.md#choosing-a-kit)).
 
-![After DONE on the creation screen for a human gladiator: the weapon window over it, a picture of each of the twenty-two weapon specs, PICK A WEAPON SPECIALTY, the new character's name, and the picks left (2) beside EXIT; the gladiator's painting at the top left](docs/creation-weapons.png)
+![After DONE on the creation screen for a human gladiator: the weapon window over it, a picture of each of the twenty-two weapon specs over the window's crossed swords, PICK A WEAPON SPECIALTY, the new character's name, and the picks left (2) beside EXIT; the gladiator's painting at the top left](docs/creation-weapons.png)
 
 ## Starting weapons
 
@@ -249,15 +251,15 @@ it. The weapon is made once: a long sword handed to the character later stays on
 
 A warrior with fewer weapon specs than it is due (a gladiator reaching 6th or 9th, or any warrior
 from a game begun before the rule) picks the rest the way a psionicist picks a new power: in the
-game's own pop-up, made bigger, a picture of each weapon spec on a slot, six to a row, those its
-classes can't use (or it has) greyed. The pointer on a slot names it under them (**SPECIALIZE IN**
+game's own pop-up, made bigger: a picture of each weapon spec it can choose, six to a row, and after
+each pick the rest move up to close the gap, as spells do on CHOOSE A SPELL. The pointer on a slot names it under them (**SPECIALIZE IN**
 / **POLEARM**, or **EXPERT IN** where the pick would be expertise: a ranger's, a Battle Mage's, a
 Crusader's or Mind Warrior's; **WEAPON OF CHOICE** for a Swashbuckler's, which gives no skill but a
 warrior's THAC0, pictured with [the kit](KITS.md#swashbuckler); as CHOOSE A SPELL names a spell), and lights the slot if it can be
 picked; off the slots the title comes back. The picks left are beside **EXIT** (which asks, as for
 powers, whether to leave with picks unmade: they're offered again at the next level).
 
-![The weapon window (a new elf fighter/air cleric's; a level up opens the same): four rows of six slots, a picture for each weapon spec, the pointer on the dagger's, lit, and SPECIALIZE IN / DAGGER under them; the swords, axes, polearms and the rest a cleric can't use greyed, the throwing and missile weapons in colour](docs/weapon-picker.png)
+![The weapon window of a fighter (left) and of a fighter/air cleric (right): only the weapon specs each can choose, the pointer on the bow's, lit, and SPECIALIZE IN / BOW under them](docs/weapon-picker-options.png)
 
 ## Changing class
 

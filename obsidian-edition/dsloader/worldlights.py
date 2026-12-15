@@ -2,7 +2,7 @@
 in a light (LIT: the profile byte's top bit, the helpers' NIGHT_HIT reads it)."""
 import struct
 from typing import Set, Tuple
-from . import game, hover, npclights, rings, targeting
+from . import game, npclights, rings
 
 # A profile and the distance below the top of the sprite to its flame, wick or coals.
 # Profiles 1 and 2 share the carried torch and lantern. 4 is a wick, 5 is banked coal.
@@ -20,21 +20,22 @@ EMPTY = bytes(2 * COUNT)
 def profiles(gd, ravager, *, daytime_sky=None):
     """One bulk read of the current area's map records. Inactive entries stay dark."""
     rules = {} if daytime_sky is not None else (RAV if ravager else SL)
-    size = targeting.MAP_THING_SIZE
-    data = gd.guest.read(gd.ds * 16 + targeting.MAP_THINGS, COUNT * size)
+    layout = npclights.RAV_THING if ravager else npclights.SL_THING
+    size = layout.size
+    data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
     npc_rules = npclights.live_rules(gd, ravager, gd.region(), data)
     lights = bytearray(EMPTY)
     for thing in range(COUNT):
         at = thing * size
         # Static fixtures can have flags zero even while the draw list contains them.
         # The native pass checks membership each frame. Reject an unloaded sprite here.
-        if struct.unpack_from("<H", data, at + hover.MAP_PICTURE)[0] == 0xffff:
+        if struct.unpack_from("<H", data, at + layout.slot)[0] == 0xffff:
             continue
-        picture, = struct.unpack_from("<H", data, at + (0x19 if ravager else 0x18))
+        picture, = struct.unpack_from("<H", data, at + layout.picture)
         kind = npclights.source(data, at, npc_rules, ravager) if npc_rules else None
         if kind:
             if daytime_sky is not None:
-                x, y = struct.unpack_from("<HH", data, at + (10 if ravager else 9))
+                x, y = struct.unpack_from("<HH", data, at + layout.feet)
                 if daytime_sky((x >> 4, y >> 4)):
                     continue
             index = gd.combatant_creature(thing)
@@ -44,7 +45,7 @@ def profiles(gd, ravager, *, daytime_sky=None):
             if (len(rec) <= game.CREATURE_STATUS or struct.unpack_from("<h", rec)[0] <= 0
                     or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, 8)):
                 continue
-            height = data[at + (0x14 if ravager else 0x13)]
+            height = data[at + layout.height]
             lights[2*thing:2*thing+2] = bytes((kind, height // 3 if kind == 1 else height * 2 // 3))
             continue
         if picture not in rules:
@@ -71,10 +72,11 @@ RADII = (30, 44, 60, 18, 24)  # (each kind's outer radius: dos/light_sizes.inc's
 def centre(data: bytes, thing: int, kind_height: Tuple[int, int], ravager: bool) -> Tuple[int, int]:
     """A map light's centre on the map, as the helpers' WORLD_COLLECT puts it: the picture's middle across,
     the profile's depth below its top."""
-    at = thing * targeting.MAP_THING_SIZE
+    layout = npclights.RAV_THING if ravager else npclights.SL_THING
+    at = thing * layout.size
     left, top = struct.unpack_from("<hh", data, at + 3)
-    width = data[at + (0x13 if ravager else 0x12)]
-    rise = struct.unpack_from("<b", data, at + (0x0E if ravager else 0x0D))[0]
+    width = data[at + layout.width]
+    rise = struct.unpack_from("<b", data, at + layout.rise)[0]
     return left + width // 2, top + kind_height[1] - rise
 
 
@@ -83,9 +85,10 @@ def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) ->
     (its feet 8 above, as the helpers centre it), a map light's or a bearer's own, the same octagon the
     helpers draw. An attack at a lit target has no moonlight or starlight penalty, and by starlight
     may be a shot (NIGHT_HIT, UNSEEN: Combat & Tactics' Limited Visibility, 2026-12-09)."""
-    size = targeting.MAP_THING_SIZE
-    data = gd.guest.read(gd.ds * 16 + targeting.MAP_THINGS, COUNT * size)
-    feet = targeting.MAP_FEET
+    layout = npclights.RAV_THING if ravager else npclights.SL_THING
+    size = layout.size
+    data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
+    feet = layout.feet
 
     def place(thing):
         x, y = struct.unpack_from("<hh", data, thing * size + feet)

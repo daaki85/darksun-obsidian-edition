@@ -21,7 +21,7 @@ with the others on [the spells, items and people page](DEVELOPMENT-CONTENT.md#gr
 How a magic item's icon shines in a shop and in both games, and how Wake of the Ravager's item
 pictures are matched to Shattered Lands' (`ravshine.py`, `ravicons.py`, `ravglow.py`). The mod's
 named weapons, shields and each tier of Bracers of Defense (the AC 9 pair, the sequel's plain Bracer's, among
-them) have icons drawn pixel by pixel in
+them) have icons drawn pixel by pixel (by Codex) in
 `namedicons.py`: each character of a pattern is one game pixel (`INK`, the palette's shades), and
 `sprite` walks the marked edge in the same diagonal phases as `icons.glow`. For players: [magic
 items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icons-and-names).
@@ -142,6 +142,9 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
 
 ([In the features page](FEATURES.md#what-the-party-wears).)
 
+Much of the outfits' and paintings' art is Codex's ([which](OUTFITS.md#the-pictures-on-this-page)); the
+code that dresses the figures is below.
+
 How: the party's figures are objects 300 to 313 in `SEGOBJEX.GFF` (300 and the
 figure picked at character creation). The Loader's copy of the file (see
 [Icons and names](ITEMS.md#icons-and-names)) gives each its own walking and fighting
@@ -155,7 +158,10 @@ head, hair, hands and the rest in each frame), writes them into its copy of
 the file with their new lengths in the file's index (the game reads a
 picture's place and length there each time it loads one), and empties the
 figure's slot on the map: the game draws the new pictures at once, in a few
-thousandths of a second (`dsloader/sprites.py`).
+thousandths of a second (`dsloader/sprites.py`). When the Loader writes its copy anew (the next start,
+a copy with more room), `Dresser._check_copy` forgets what it had shown and built for the old copy:
+plain pictures chosen to fit the old copy's room would otherwise be kept and the outfit never drawn
+(Codex's #846, `tests/test_sprites.py`).
 
 The game keeps every picture it loads in a table of 300 slots and a store of
 a fixed 741,376 bytes, appends a slot (and the room after the last) for each
@@ -559,7 +565,9 @@ the game's own death pass leaves it in the body's pack, with an hour of fuel. A 
 Bands (`SL_BANDS`, `RAV_BANDS`: object to profile) light one in `BAND_SHARE` (3) of a kind's people in the area,
 script-made ones too, keyed `(BAND, map thing)`: the lowest creature numbers first, kept while any of the band
 is left (a dead bearer stays dark); a band with none of the old left is a new one. Not where the object has a
-placement.
+placement. `SL_SHOW` lights the arena's opening show's Defiler (area 2Ah, object 296) with a torch, keyed as a band,
+only while the party's leader stands on the neutral side (the show's spectators): 296 is also the champions'
+Defiler's and Kalzith's object, fought with the party on its side.
 
 Tests: `tests/test_nighttint.py`, `test_daynight.py`, `test_lightart.py`, `test_npc_lights.py`,
 `test_torch_rest.py`, `test_stealth.py` (the switch reaching the clock).

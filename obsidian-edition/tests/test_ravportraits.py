@@ -169,13 +169,18 @@ class WindowTests(unittest.TestCase):
         self.assertEqual({p for r in washed[rp.TOP:rp.TOP + rp.FACE] for p in r[rp.LEFT:rp.LEFT + rp.FACE]}, {7})
         self.assertEqual(washed[1][1], 200)
 
-    def test_the_empty_frame_has_both_pictures(self):
+    def resource(self):
+        """A RESOURCE.GFF's chunks as the GOG release has them: the empty frame's two pictures, the talk window
+        72 high, the shop's window."""
         clear = sequel_face()
         for y in range(7, 65):
             clear[y][8:64] = [0] * 56
         washed = sequel_face(90)
-        resource = {rp.EMPTY_FRAME: art.plnr_frames([clear, washed]), ("WIND", rp.TALK_WINDOW): self.window(),
-                    rp.PALETTE: bytes(768), ("WIND", rp.SHOP_WINDOW): self.shop()}
+        return {rp.EMPTY_FRAME: art.plnr_frames([clear, washed]), ("WIND", rp.TALK_WINDOW): self.window(),
+                rp.PALETTE: bytes(768), ("WIND", rp.SHOP_WINDOW): self.shop()}
+
+    def test_the_empty_frame_has_both_pictures(self):
+        resource = self.resource()
         out = rp.resource_chunks(resource, {("PORT", 1): art.plnr_frames([sequel_face()])})
         empty = out[rp.EMPTY_FRAME]
         self.assertEqual(struct.unpack_from("<H", empty, 4)[0], 2)
@@ -184,6 +189,21 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(rp.resource_chunks(resource, None), {})
         self.assertEqual(rp.resource_chunks({**resource, ("WIND", rp.TALK_WINDOW): self.window(58)},
                                             {("PORT", 1): art.plnr_frames([sequel_face()])}), {})
+
+    def test_no_small_faces_no_small_window(self):
+        """The reverse of PrepareTests' gate: scripts whose faces can't all be made Shattered Lands' size (one of
+        them no 72 by 72 picture, so script_chunks makes none) give no small window and empty frame either, and
+        ravager.prepare then leaves the program's patches out with them: not the sequel's 72 by 72 faces drawn at
+        (8, 6) in a window 58 high, 22 columns over its text (from x 58) and 20 rows out of its bottom."""
+        big = art.plnr_frames([sequel_face()])
+        made = rp.resource_chunks(self.resource(), {("PORT", 1): big, ("PORT", 2): big})
+        self.assertEqual(set(made), {rp.EMPTY_FRAME, ("WIND", rp.TALK_WINDOW), ("WIND", rp.SHOP_WINDOW)})
+        for what, other in (("already small", art.plnr_frames([[[5] * 32 for _ in range(32)]])),
+                            ("no picture", b"torn")):
+            with self.subTest(what):
+                scripts = {("PORT", 1): big, ("PORT", 2): other}
+                self.assertEqual(rp.script_chunks(scripts), {})
+                self.assertEqual(rp.resource_chunks(self.resource(), scripts), {})
 
 
 class PatchTests(unittest.TestCase):
@@ -197,6 +217,92 @@ class PatchTests(unittest.TestCase):
         self.assertEqual((rp.SHOP_X, rp.SHOP_Y), (252, 11))  # (Shattered Lands' frame in its shop)
         shop = next(p for p in rp.PATCHES if p.name == "small_portraits_shop")
         self.assertEqual(shop.replacement, bytes.fromhex("bffc00c746fe0b00"))
+
+
+class PrepareTests(unittest.TestCase):
+    def prepared(self, resource_parts, game=None):
+        """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer): the
+        SKIP its program and its scripts are then made with, and the program's bytes when GAME's is patched."""
+        skips = {}
+
+        def writer(name, answer=()):
+            def write(game_dir, dest, skip=frozenset(), *rest):
+                skips[name] = frozenset(skip)
+                with open(dest, "wb") as f:
+                    f.write(name.encode())
+                return list(answer)
+            return write
+        program = (patch.object(ravager, "write_patched", wraps=ravager.write_patched) if game
+                   else patch.object(ravager, "write_patched", writer("program")))
+        with tempfile.TemporaryDirectory() as empty, tempfile.TemporaryDirectory() as dos, \
+                patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
+                patch.object(ravager, "write_resources", writer("resources", resource_parts)), \
+                program as patched, \
+                patch.object(ravager, "write_scripts", writer("scripts")), \
+                patch.object(ravager, "write_objects", writer("objects")):
+            self.assertIsNone(ravager.prepare(game or empty, dos, {}))
+            if game:
+                skips["program"] = frozenset(patched.call_args[0][2])
+                with open(os.path.join(dos, ravager.PATCHED_EXE), "rb") as f:
+                    skips["exe"] = f.read()
+        return skips
+
+    def test_no_small_window_no_small_faces(self):
+        """A RESOURCE.GFF whose talk window can't be made Shattered Lands' (resource_chunks' none: not the GOG
+        release's) leaves all of it out, as SKIP does: the program's patches and the scripts' faces too, not
+        small faces drawn at (8, 6) in the sequel's own 72-high window."""
+        made = self.prepared(["light_slot"])
+        self.assertIn(rp.SKIP, made["program"])
+        self.assertIn(rp.SKIP, made["scripts"])
+        made = self.prepared(["light_slot", rp.SKIP])  # (the window made: nothing of it left out)
+        self.assertNotIn(rp.SKIP, made["program"])
+        self.assertNotIn(rp.SKIP, made["scripts"])
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR not set (the sequel's own files)")
+    def test_no_small_window_the_games_own_program_sites(self):
+        exe = self.prepared(["light_slot"], WOTR)["exe"]
+        for p in rp.PATCHES:
+            self.assertEqual(exe[p.offset:p.offset + len(p.original)], p.original, p.name)
+        exe = self.prepared(["light_slot", rp.SKIP], WOTR)["exe"]
+        for p in rp.PATCHES:
+            self.assertEqual(exe[p.offset:p.offset + len(p.original)], p.replacement, p.name)
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR not set (the sequel's own files)")
+    def test_no_small_faces_the_games_own_window_and_program_sites(self):
+        """The reverse, on the game's files: with a GPLDATA.GFF one of whose portraits is no 72 by 72 picture (the
+        scripts' faces can't be made: they stay the game's), the talk window, the empty frame and the program's
+        sites stay the game's too, and the start goes on."""
+        find = ravager.find_file
+        with open(find(WOTR, ravager.SCRIPT_FILE), "rb") as f:
+            scripts = icons.with_chunks(f.read(), {("PORT", 7): art.plnr_frames([[[5] * 32 for _ in range(32)]])})
+        with open(find(WOTR, ravager.RESOURCE_FILE), "rb") as f:
+            game = gff.read_gff(f.read())
+
+        def write(game_dir, dest, *rest):  # (the objects' copy: not this test's)
+            with open(dest, "wb") as f:
+                f.write(b"objects")
+            return []
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as dos:
+            other = os.path.join(tmp, ravager.SCRIPT_FILE)  # (outside the repository, gone with the test)
+            with open(other, "wb") as f:
+                f.write(scripts)
+            with patch.object(ravager, "find_file", side_effect=lambda folder, name:
+                              other if name == ravager.SCRIPT_FILE else find(folder, name)), \
+                    patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
+                    patch.object(ravager, "write_objects", write):
+                self.assertIsNone(ravager.prepare(WOTR, dos, {}))
+            with open(os.path.join(dos, ravager.SCRIPT_COPY), "rb") as f:
+                faces = {k: v for k, v in gff.read_gff(f.read()).items() if k[0] == "PORT"}
+            self.assertEqual(faces, {k: v for k, v in gff.read_gff(scripts).items() if k[0] == "PORT"})
+            with open(os.path.join(dos, ravager.RESOURCE_COPY), "rb") as f:
+                res = gff.read_gff(f.read())
+            for key in (("WIND", rp.TALK_WINDOW), rp.EMPTY_FRAME):
+                self.assertEqual(res[key], game[key], key)
+            self.assertIsNotNone(rp.shop_window(res[("WIND", rp.SHOP_WINDOW)]))  # (SELL and MORE where the game has them)
+            with open(os.path.join(dos, ravager.PATCHED_EXE), "rb") as f:
+                exe = f.read()
+            for p in rp.PATCHES:
+                self.assertEqual(exe[p.offset:p.offset + len(p.original)], p.original, p.name)
 
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR not set (the sequel's own files)")

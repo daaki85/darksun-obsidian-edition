@@ -289,9 +289,12 @@ AD&D's best save, not the most a save improves, so a warrior's stop at 11/11/11/
 And the game puts psionicists with thieves (group 3), at the best level of either.
 `SAVE_BASE` (site `SAVE_BASE_SITE`, NS_IMAGE + 123, gamepatch `save_table`) replaces its `mov
 al,es:[bx+6Ch]` (878F7h, 5 bytes) before `cbw / sub ax,[bp-2]`: with `RULE_HI_TABLES` AL is the
-Player's Handbook's save (Table 60) plus the game's improvement worked out again, so the game's sum is
-the Handbook's less the race's bonus, but 2 at least (`SAVE_LEAST`: the bonus took a high-level dwarf or
-halfling warrior's save under 0, a byte of 254 no roll makes); for group 3 the sheet's classes (DI the creature: DS:1661h + DI
+Player's Handbook's save (Table 60), 2 at least (`SAVE_LEAST`), plus the game's whole `[BP-2]`, so the
+game's sum is the Handbook's save. Before 2026-12-15 only the improvement was added back, so a dwarf's or
+halfling's CON / 3.5 still came off a warrior's five saves (once under 0, a byte of 254 no roll makes): a
+bonus by class group where Dark Sun's is by kind of save, found by the Preserver Engine's team (their
+`DwarfSaveBonusByGroup`); the racial bonus is now `RACE_SAVE`'s, at the roll ([CON as in
+AD&D](#con-as-in-add)), and `savemend` puts an old party's saves right at load; for group 3 the sheet's classes (DI the creature: DS:1661h + DI
 x 47h, classes +21h, levels +24h) give a thief level and a psionicist level, and AL is the better of the
 thief's save at the one and the psionicist's (Dark Sun's Table 8) at the other; without the rule, the
 game's byte. The code and the bands (`SAVE_BANDS`, 33 of a first level and five saves: the four
@@ -337,21 +340,42 @@ member's own count (`REGEN_SECS`, the remainder kept) and gives a hit point
 for each (26 − CON) × 600 seconds: AD&D's one an hour at 20 to one every 10
 minutes at 25. The psionic points are left as they are.
 
-Poison saves: the saving throw's CON adjustment (5EA91h, the table at DS:810h
-by CON) is added to the paralysis/poison/death save, and for a dwarf or a
-halfling its CON × 2 / 7 as well. DSCLOG's `CON_SAVE` (5EAA1h) makes the
-adjustment 0 for a dwarf or a halfling with the rule, so only the racial bonus
-counts; the Loader's saves (`GameData.save_modifiers`, `saves_now`) do the
-same. Verified in play (no log kept). The saves
-are checked by the emulator (`test_dwarves_poison_saves`): the party has no
-dwarf or halfling.
+Dwarves' and halflings' saves: the save modifiers (79D3Ch) add, to the
+paralysis/poison/death save alone and whatever its cause, a dwarf's or
+halfling's CON × 2 / 7 (79F3Dh) and then the saving throw's CON adjustment
+(5EA91h, the table at DS:810h by CON); the level up takes the same CON × 2 / 7
+off a warrior's five saves (above). Dark Sun's rule (*Dark Sun Campaign
+Setting*, Tables 9 and 11) is a bonus by CON, +1 at 4-6, +2 at 7-10, +3 at
+11-14, +4 at 15-18, +5 at 19-21 and a dwarf's +6 at 22 and up, for every
+class, against rods, staves and wands, wizard spells and poison: found by the
+Preserver Engine's team (`DwarfSaveBonusByGroup`). DSCLOG's `RACE_SAVE` (site
+`RACE_SAVE_SITE`, gamepatch `race_save`, 79F3Dh, the 41 bytes up to the CON
+adjustment's call) with the rule adds it to SI when the save is rod, staff and
+wand (2), the spell's kinds word (`[BP-4]`) has poison (bit 0), or the spell
+is a wizard's (0-68, the new 196-201), and marks it given (`race_given`);
+then goes on at the CON adjustment's call (79F66h) for save 1, past it
+(79F6Fh) for the rest, by the INT frame's return address. `CON_SAVE` (5EAA1h)
+gives CON's adjustment as the table has it unless the bonus was given (then
+0). Without the rule, the game's CON × 2 / 7 on save 1 alone. The Loader's
+saves (`GameData.save_modifiers`, `saves_now`: `game.race_bonus`,
+`race_save_counts`) do the same. Played 2026-12-15 (a Templar made a dwarf in
+memory: +4 against a wizard's Hold Person, none against a priest's; a Guard
+made a halfling +5 against a priest's Poison;
+[log](../playtest/logs/2026-12-15-dwarf-halfling-saves.md)); the sites are
+checked by the emulator (`test_dwarves_poison_saves`, `test_race_saves`).
 
 In Wake of the Ravager (`RULE_CON` in `RULES_PORTED`) both routines are SL's: regeneration at 264BFh
 (the last time DS:19B8h, the creatures' +1Bh CON, 31h bytes a creature) and CON's save adjustment at
-1D35Bh (DS:880h by CON), added with a dwarf's or halfling's CON x 2 / 7 by the save modifiers (83A81h)
-and a poison check (8E092h). DSCLOG2's `REGEN_SITE` (site 35, `regen_rate`, 26599h) and `CON_SAVE`
-(site 36, `con_save`, 1D36Bh; the race the sheet's +12h through the creature's +4) do what DSCLOG's do,
-each with the rule. The dice log's save modifiers drop the CON adjustment only with the rule.
+1D35Bh (DS:880h by CON), added with a dwarf's or halfling's CON x 2 / 7 by the save modifiers (83606h,
+the race's at 83A56h) and by the second saving-throw routine's modifiers (8DFC4h, at 8E067h: a save with
+no spell). DSCLOG2's `REGEN_SITE` (site 35, `regen_rate`, 26599h), `RACE_SAVE` (site 177, `race_save`,
+83A56h: the sheet's race +12h, the creature's CON +1Bh, DI the modifier; the sequel's wizard spells 0-72h
+and 320-336 but its priests' 326 and 327), `RACE_POISON` (site 178, `race_poison`, 8E067h: no spell, so its
+paralysis/poison/death save taken as against poison, as the game did, and its rod/staff/wand save) and
+`CON_SAVE` (site 36, `con_save`, 1D36Bh) do what DSCLOG's do, each with the rule; `race_bonus` is
+`shared_routines.inc`'s. Played 2026-12-15 in the Tyr ambush (the Draxans made dwarves: +5 against
+Ar'Anda's Fireball, saves of 15 and 17 against 13 that the game halved; none against a priest's Hold
+Person; +5 against a thri-kreen's paralysing bite).
 
 ## Dual-classing as the manual has it
 
@@ -889,7 +913,10 @@ The mod's rule:
   Guard sets the byte's top bit (`AOO_GUARD`, the patches `aoo_guard_mark`; the blows are its low bits,
   `AOO_BLOWS`), and `AOO_TEST` strikes for it when the mover's square after a step is beside the slot (arriving,
   or still beside): `AOO_MAY` with CX 3 (a blow spent, the pair kept), the bit cleared, `AOO_ONE` 0 so a
-  character swings its whole set as in the game. The dice log's line: `MN_AOO` +0Ch 3.
+  character swings its whole set as in the game. The dice log's line: `MN_AOO` +0Ch 3. A mover that begins
+  its move beside the slot is struck before its first step: the Guard path leaves out the walk's "no step
+  yet" check in both helpers, which is the original game's "beside" rule, and it stays so (the owner's word,
+  2026-12-13); the dice log's line reads "as it steps into reach" for it too.
 - **The computer's creatures** were measured, not taught (Daaki's choice): in two fights none walked out of a
   party member's reach; the game's own targeting already goes for a foe in reach when its target is out of it.
 

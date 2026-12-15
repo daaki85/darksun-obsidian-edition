@@ -189,7 +189,7 @@ OF CHOICE** and names the weapon under the pointer **WEAPON OF CHOICE** (not
 SPECIALIZE IN), in both games; its weapon of choice is the long sword
 for an EXIT.
 
-![A new Swashbuckler's weapon window: only the long sword, dagger and short sword in use, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
+![A new Swashbuckler's weapon window: only the long sword's, dagger's and short sword's pictures, over the window's crossed swords, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
  Its **bad luck** is rolled each time; the skills shown are without
 it, and the dice log names it. **Starts with** the thief's gear, and a plain
 weapon of its weapon of choice in place of the long sword. Can't dual to fighter, gladiator or ranger.
@@ -217,8 +217,8 @@ at a level up from 13th, with its slot, or sooner from a scroll, to cast from
 its **read languages**, [INT's adjustment](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) in it) and then learns it ([INT's
 chance](MAGIC.md#learning-preserver-spells)): a failed roll uses the scroll up. No spell but its own from a scroll.
 
-Its weapons: dagger, short sword, quarterstaff, chatkcha, sling, staff sling and
-bow only; light armour only (the limit sleeps with the kit after a change of
+Its weapons: dagger, short sword, quarterstaff, chatkcha, sling, staff sling,
+bow and darts only; light armour only (the limit sleeps with the kit after a change of
 class); no shield. **Starts with** a bone short sword in place of the long sword;
 with fuller starting gear, a cloak. Can't dual to preserver.
 

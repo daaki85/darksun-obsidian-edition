@@ -1,6 +1,7 @@
 """The Loader page's Options tab at a glance (LOADER.md): each row's Loader label is the
 Options tab's own text (viewer.py's strings, read without Tk; a radio group's choices in one row,
-separated by " / "), and every rule change and new content switch has its row."""
+separated by " / "), every rule change and new content switch has its row, and the New content
+section's note is quoted as the tab has it."""
 
 import ast
 import os
@@ -66,10 +67,31 @@ class OptionsTableTests(unittest.TestCase):
         for label in labels:
             self.assertTrue(made_of(label, texts), label)
 
+    def test_the_pointers_switch_names_the_attacks_of_opportunity_count_too(self):
+        """One switch hides both labels over figures (the dice log's pass hands hit_hover to the hover
+        label and to the walk's count alike), so its text names both: the owner's choice, 2026-12-13,
+        a line on the label and in the guide rather than a switch of its own."""
+        label = next(t for t in viewer_texts() if t.startswith("The chance to hit under the pointer"))
+        self.assertIn("attacks of opportunity", label)
+        self.assertIn(label, table_labels())
+        with open(os.path.join(HERE, "dsloader", "dicelog.py"), encoding="utf-8") as f:
+            self.assertIn("self._aoo_count.update(self.game, self.tsr_hdr, self.hit_hover,", f.read())
+        with open(os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+            guide = " ".join(f.read().split())
+        self.assertIn("the count is under the Options tab's *The chance to hit under the pointer*", guide)
+
     def test_every_switch_has_its_row(self):
         labels = table_labels()
         for text in switch_texts():  # (a choice under a heading: the heading, then it)
             self.assertTrue(any(label == text or label.endswith(" " + text) for label in labels), text)
+
+    def test_the_new_content_note_is_the_tabs(self):
+        """The page quotes the New content section's note (when its switches take effect): the tab's own
+        words, so the two can't come to say different things."""
+        with open(os.path.join(HERE, "LOADER.md"), encoding="utf-8") as f:
+            part = f.read().split("\n## The Options tab at a glance\n", 1)[1]
+        quoted = part.split('**New content** (the tab\'s note: "', 1)[1].split('")', 1)[0]
+        self.assertIn(" ".join(quoted.split()), viewer_texts())
 
     def test_takes_effect_given(self):
         with open(os.path.join(HERE, "LOADER.md"), encoding="utf-8") as f:

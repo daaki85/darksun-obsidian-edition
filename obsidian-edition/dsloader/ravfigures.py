@@ -588,12 +588,18 @@ def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
     added: Dict[str, List[str]] = {}
     objects = []
     placements = {}
+    if not os.path.isdir(imported):  # (a mistyped folder: the archive kept as it is, Codex's #889)
+        raise FigureError(f"{imported}: no such folder (the archive left as it was)")
+    read = 0
     for f in FILES:
         try:
             with open(os.path.join(imported, f), "rb") as h:
                 new = gff.read_gff(h.read())
-        except OSError:
-            continue
+        except FileNotFoundError:
+            continue  # (a file the import didn't touch)
+        except OSError as e:  # (one there but unreadable: no archive with its part missing)
+            raise FigureError(f"{f}: can't be read ({e}); the archive left as it was") from e
+        read += 1
         with open(os.path.join(stock, f), "rb") as h:
             old = gff.read_gff(h.read())
         gone = [k for k in old if k not in new and k[0] in KINDS]
@@ -678,6 +684,14 @@ def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
                 files.setdefault(f, {})[_name(*k)] = cleared_edges(v) if k in CLEAR_EDGE else v
                 if k not in old:
                     added.setdefault(f, []).append(_name(*k))
+    if not read or not (files or objects):
+        raise FigureError(f"{imported}: nothing imported (none of {', '.join(FILES)} with a change); "
+                          "the archive left as it was")
+    if objects and not files.get("OBJEX.GFF"):  # (object_chunks moves objects only with OBJEX.GFF's own
+        # pictures in the archive, its sign of a stock file: moves alone would be packed and never applied,
+        # Codex's review of #890)
+        raise FigureError(f"{imported}: objects moved to other pictures, but no OBJEX.GFF picture changed: "
+                          "an archive of moves alone does nothing; the archive left as it was")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         man = {"source": source, "files": {f: sorted(c) for f, c in files.items()}, "added": added, "objects": objects,
@@ -695,4 +709,7 @@ if __name__ == "__main__":
     import sys
     if len(sys.argv) < 4 or sys.argv[1] != "pack":
         sys.exit("usage: python -m dsloader.ravfigures pack IMPORTED_DIR STOCK_DIR [SOURCE]")
-    print(pack(sys.argv[2], sys.argv[3], DATA, sys.argv[4] if len(sys.argv) > 4 else ""))
+    try:
+        print(pack(sys.argv[2], sys.argv[3], DATA, sys.argv[4] if len(sys.argv) > 4 else ""))
+    except FigureError as e:
+        sys.exit(f"ravfigures pack: {e}")

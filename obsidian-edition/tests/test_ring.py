@@ -13,13 +13,18 @@ from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, make
 
 THINGS = (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
 def arena():
-    """The arena, the ring still to be found; item 60 first on the free item list, object 505
+    """The arena, the ring still to be found; item 60 first on the free item list (then 61 and
+    340-379), object 505
     first on the free object list; Dag (creature 0) leads."""
     log = make_game()
     m = log.guest.mem
     struct.pack_into("<H", m, DS * 16 + game.REGION, ring.ARENA)
     struct.pack_into("<HH", m, DS * 16 + ring.FREE_ITEMS, 60, 0)
     struct.pack_into("<h", m, ITEMS + 60 * game.ITEM_SIZE + game.ITEM_NEXT, 61)
+    # (the list's rest, ended as the game ends it: 61 -> 340 ... 379 -> none; zero-filled records
+    # would loop on record 0, a damaged list nothing is taken from, #897)
+    for item, nxt in [(61, 340)] + [(n, n + 1 if n < 379 else game.NO_ITEM) for n in range(340, 380)]:
+        struct.pack_into("<H", m, ITEMS + item * game.ITEM_SIZE + game.ITEM_NEXT, nxt)
     struct.pack_into("<H", m, DS * 16 + ring.FREE_THINGS, 505)
     struct.pack_into("<Bh", m, THINGS + 505 * 3, 0, 504)
     struct.pack_into("<H", m, DS * 16 + ring.THINGS_USED, 15)
@@ -35,6 +40,26 @@ def word(m, addr):
 
 
 class SearchTests(unittest.TestCase):
+    def test_ring_requires_distinct_free_records(self):
+        """A repeated index is not another spare. Never put a free record in the backpack.
+        (Codex's test, from #898.)"""
+        for count, loop in ((1, True), (2, True), (20, True), (21, True), (20, False), (21, False)):
+            with self.subTest(count=count, loop=loop):
+                log = arena()
+                m = log.guest.mem
+                for index in range(60, 60 + count):
+                    following = index + 1 if index < 59 + count else (60 if loop else game.NO_ITEM)
+                    struct.pack_into("<H", m, ITEMS + index * game.ITEM_SIZE + game.ITEM_NEXT, following)
+                before = bytes(m)
+                message = ring.give_ring(log.game)
+                if loop or count <= ring.RESERVE:
+                    self.assertIsNone(message)
+                    self.assertEqual(bytes(m), before)
+                else:
+                    self.assertEqual(message, ring.MESSAGE.format(who=log.game.creature_name(0)))
+                    self.assertEqual(word(m, DS * 16 + ring.FREE_ITEMS), 61)
+                    self.assertFalse(ring.ring_needed(log.game))
+
     def test_found_on_the_body(self):
         """Looked for on the body: into the leader's backpack (its first cell), and then no
         more is needed."""
@@ -49,6 +74,30 @@ class SearchTests(unittest.TestCase):
         struct.pack_into("<H", rec, game.ITEM_NEXT, game.NO_ITEM)
         self.assertEqual(bytes(m[ITEMS + 60 * game.ITEM_SIZE:ITEMS + 61 * game.ITEM_SIZE]), bytes(rec))
         self.assertFalse(ring.ring_needed(log.game))
+
+    def test_repaint_reaches_later_items_after_a_container_cycle(self):
+        """A damaged container before the ring must not abort the region's icon pass."""
+        from dsloader import icons
+
+        for contents in (game.NO_ITEM, 505, 400, 401):
+            with self.subTest(contents=contents):
+                log = arena()
+                m = log.guest.mem
+                ring.give_ring(log.game)  # object 505, item 60
+                at = ITEMS + 60 * game.ITEM_SIZE
+                struct.pack_into("<HH", m, at + icons.PICTURE_CACHE, 1234, 5678)
+                # Empty, a valid nested list, a self-link, or 400 -> 401 -> 400.
+                for thing, item, child in ((400, 70, contents), (401, 71, 400 if contents == 401 else game.NO_ITEM)):
+                    struct.pack_into("<Bh", m, THINGS + 3 * thing, game.THING_ITEM, item)
+                    record = ITEMS + game.ITEM_SIZE * item
+                    struct.pack_into("<H", m, record + ring.ITEM_CONTENTS, child)
+                    struct.pack_into("<H", m, record + game.ITEM_NEXT, game.NO_ITEM)
+                self.assertEqual(icons.repaint(log.game, True), 1)
+                self.assertEqual(word(m, at), icons.picture("Ring of Protection +1", True))
+                self.assertEqual(struct.unpack_from("<HH", m, at + icons.PICTURE_CACHE), (0, 5678))
+                self.assertEqual(icons.repaint(log.game, True), 0)
+                self.assertEqual(icons.repaint(log.game, False), 1)
+                self.assertEqual(word(m, at), ring.RING_PICTURE)
 
     def test_its_own_icon_at_once(self):
         """With the game's copy of the objects open, the ring is given with its own icon (the
@@ -90,6 +139,44 @@ class SearchTests(unittest.TestCase):
         struct.pack_into("<H", log.guest.mem, DS * 16 + game.REGION, 0x2B)
         self.assertFalse(ring.ring_needed(log.game))
 
+
+
+class ContainerLoopTests(unittest.TestCase):
+    """Codex's #842: a damaged list whose container leads back to itself, or to one walked already, is walked
+    once; the walk ends, and the items after it are still reached."""
+
+    def put(self, m, thing, item, nxt=game.NO_ITEM, contents=game.NO_ITEM):
+        struct.pack_into("<Bh", m, THINGS + thing * 3, game.THING_ITEM, item)
+        at = ITEMS + item * game.ITEM_SIZE
+        struct.pack_into("<h", m, at + game.ITEM_NEXT, nxt)
+        struct.pack_into("<H", m, at + ring.ITEM_CONTENTS, contents)
+
+    def items(self, build):
+        log = arena()
+        build(log.guest.mem)
+        return [index for index, _ in ring.Items(log.game).chain(400)]
+
+    def test_a_container_holding_itself(self):
+        def build(m):
+            self.put(m, 400, 70, nxt=71, contents=400)
+            self.put(m, 402, 71)  # (an item after the container, in the same list)
+            struct.pack_into("<Bh", m, THINGS + 400 * 3, game.THING_ITEM, 70)
+        self.assertEqual(self.items(build), [70, 71])
+
+    def test_two_containers_holding_each_other(self):
+        def build(m):
+            self.put(m, 400, 70, nxt=72, contents=401)
+            self.put(m, 401, 71, contents=400)
+            self.put(m, 403, 72)
+        self.assertEqual(self.items(build), [70, 71, 72])
+
+    def test_nesting_still_walked(self):
+        def build(m):
+            self.put(m, 400, 70, nxt=72, contents=401)
+            self.put(m, 401, 71, contents=402)
+            self.put(m, 402, 73)
+            self.put(m, 403, 72)
+        self.assertEqual(self.items(build), [70, 71, 73, 72])
 
 class NameTests(unittest.TestCase):
     def test_rule_names(self):

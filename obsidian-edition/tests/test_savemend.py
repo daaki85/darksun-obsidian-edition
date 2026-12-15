@@ -93,13 +93,14 @@ class RoutineTests(unittest.TestCase):
         self.each_layout(check)
 
     def test_rogues_and_race(self):
-        """A psionicist/thief the better of each class's; a dwarf's CON off the warriors' alone, 2 at least."""
+        """A psionicist/thief the better of each class's; a dwarf's CON no longer off the warriors' (since
+        2026-12-15 its bonus is at the roll, RACE_SAVE)."""
         def check():
             self.assertEqual(list(savemend.routine_saves(sheet(ELF, (PRESERVER, PSIONICIST, THIEF), (6, 6, 7)), 17)),
                              [12, 9, 9, 13, 10])
-            self.assertEqual(list(savemend.routine_saves(sheet(DWARF, (FIGHTER,), (7,)), 18)), [5, 7, 6, 7, 8])
+            self.assertEqual(list(savemend.routine_saves(sheet(DWARF, (FIGHTER,), (7,)), 18)), [10, 12, 11, 12, 13])
             self.assertEqual(list(savemend.routine_saves(sheet(DWARF, (CLERIC,), (7,)), 18)), [7, 11, 10, 13, 12])
-            self.assertEqual(list(savemend.routine_saves(sheet(DWARF, (FIGHTER,), (17,)), 18)), [2, 2, 2, 2, 2])
+            self.assertEqual(list(savemend.routine_saves(sheet(DWARF, (FIGHTER,), (17,)), 18)), [3, 5, 4, 4, 6])
             self.assertIsNone(savemend.routine_saves(sheet(HUMAN, (), ()), 15))
         self.each_layout(check)
 
@@ -127,7 +128,7 @@ class MendTests(unittest.TestCase):
     def test_shattered_lands(self):
         gd = FakeGame([("Dwarf", 18, sheet(DWARF, (FIGHTER,), (13,), (254, 0, 255, 255, 1)))])
         self.assertEqual(len(savemend.mend(gd)), 1)
-        self.assertEqual(gd.saves(0), [2, 2, 2, 2, 3])
+        self.assertEqual(gd.saves(0), [5, 7, 6, 5, 8])
 
 
 if __name__ == "__main__":

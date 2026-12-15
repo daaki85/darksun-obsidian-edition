@@ -70,7 +70,8 @@ figures](PLAYING-WITH-THE-MOD.md#names-over-figures). How it works:
 
 What the d20 must show to hit an enemy, and the chance, before the swing: for one chosen with Tab, in
 the dice log and the combat log's header, and over one under the pointer. **Switches:** *The chance to
-hit* and *The chance to hit under the pointer*. Rules: [the chance shown before the
+hit* and *The chance to hit under the pointer* (the second also shows, over the member whose turn it is,
+the [attacks of opportunity](#attacks-of-opportunity) a walk to the square under the walk arrow draws). Rules: [the chance shown before the
 swing](PLAYER-GUIDE.md#the-chance-shown-before-the-swing). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-swing). **Both games.**
 
@@ -131,7 +132,7 @@ bugs](GAME-BUGS.md) that the mod mends. All are always on now, with no switch.
 | Class restrictions | The game's item lists, one class allowing an item enough | [Class restrictions](#class-restrictions) |
 | Multiclass hit points | CON's bonus once a level | [Multiclass hit points](#multiclass-hit-points) |
 | Class tables | Priests' THAC0 a level early, short spell slots, a little too little XP for 2nd level, saves that stop improving | [AD&D's class tables](#adds-class-tables) |
-| CON 20 and up | A hit point back every 5 minutes at any CON; CON's adjustment on a dwarf's or halfling's poison save | [CON as in AD&D](#con-as-in-add) |
+| CON 20 and up; dwarves' and halflings' saves | A hit point back every 5 minutes at any CON; a dwarf's or halfling's CON bonus on every save of a warrior's, and again on any paralysis/poison/death save | [CON as in AD&D](#con-as-in-add) |
 | Two weapons | No penalty (a small bonus at DEX 5 or less), the full rate in each hand | [Two weapons](#two-weapons) |
 | Warriors' attacks | 3/2 with any weapon | [Weapon specialization](#weapon-specialization) |
 | Held and Out Cold targets | A roll to hit as ever, and double damage | [Held targets](#held-targets) |
@@ -187,8 +188,11 @@ preservers' spell slots, and the saving throws, which the game stopped improving
 #### CON as in AD&D
 
 CON 20 or more gives hit points back at the Player's Handbook's rate (one an hour at 20 to one every
-10 minutes at 25, where the game gave one every 5 minutes), and a dwarf's or halfling's poison save
-gets its racial bonus alone, not CON's on top.
+10 minutes at 25, where the game gave one every 5 minutes). A dwarf or halfling of any class gets Dark
+Sun's racial bonus by CON (+1 at CON 4-6 up to +5 at 19-21, a dwarf's +6 at 22 and up) against rods,
+staves and wands, wizard spells and poison, and CON's adjustment is not added on top; the game gave a
+bonus of its own to warriors alone, on every save, and to everyone on any paralysis, poison or death
+save (found by the Preserver Engine).
 
 **Always on** (no switch). Rules: [hit points](CHARACTERS.md#hit-points), [saving
 throws](PLAYER-GUIDE.md#saving-throws). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#con-as-in-add). **Both games.**
@@ -314,7 +318,8 @@ beside it, or attacks bare-handed (*Player's Option: Combat & Tactics*), for the
 alike. Casting is safe. The [squares in reach](#squares-in-reach) show where a walk draws blows. GUARD works as in
 the game, beside the rule: a member on Guard strikes the first enemy that steps up to it.
 
-**Always on** (no switch). Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
+**Always on** (no switch; the count a walk would draw, shown over the member before the click, is under
+*The chance to hit under the pointer*). Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#attacks-of-opportunity). **Both games.**
 
 #### Rings and cloaks of protection
@@ -465,7 +470,7 @@ where each item is in [Items](ITEMS.md).*
 Spells, people, a quest, an arena bout and items the mod adds, in the Options tab's **New content**
 section. The people, the quest, the bout and the items count from the next start, in places not yet
 visited (a saved game keeps what it already has: people met, items given); the new spells and the
-defilers' scrolls at once.
+defilers' scrolls at once (in Wake of the Ravager the new spells from its next start).
 
 ### New wizard spells
 
@@ -485,7 +490,8 @@ the same *New spells*. Rules: [spell lists](MAGIC.md#spell-lists). How it works:
 
 Ten 6th-level priest spells (Heal, Harm, Restore Youth, and each element's: Blade Barrier, Whirlwind,
 Wall of Thorns, Heartseeker, Sunstroke, Fire Seeds, Water of Life), from 11th level. **Switch:** the
-same *New spells*. Rules: [spell lists](MAGIC.md#spell-lists) (with pictures), [how spells
+same *New spells* (Wake of the Ravager's own Sunstroke keeps [its fix](GAME-BUGS.md#the-sequels-own-bugs) with the box
+unticked). Rules: [spell lists](MAGIC.md#spell-lists) (with pictures), [how spells
 work](MAGIC.md#how-spells-work), [ages](CHARACTERS.md#ages) (Restore Youth). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). **Both games.**
 
@@ -495,6 +501,17 @@ A defiler slave in a pen of his own in the slave pens, with a face of his own, w
 the game has no scroll of. **Switch:** *Kalzith*. The story: [People: Kalzith](PEOPLE.md#kalzith)
 (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith). **Shattered Lands only.**
+
+### Celgor in the arena's opening show
+
+Celgor, the defiler the party watches fight a rampager as a new game starts, is a fairer match for
+it: a gladiator who turned to defiling (a dual-classed fighter and defiler), with talons, the Ashen
+Robe, more hit points and four spells cast before the fight (Spirit Armor, Stoneskin, Mirror Image
+and Blur), so he wins about four shows in five. He has his own figure and face (pictures by Codex). If he wins, the Announcer says so and he
+walks up to the party at the gate with a word for them, and he is the defiler in the slave pens in
+Kalzith's place; if he dies, the pens have no defiler and no scroll shop. **Switch:** *Kalzith*.
+The story: [People: Celgor](PEOPLE.md#celgor) (spoilers). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show). **Shattered Lands only.**
 
 ### Semyon
 
@@ -575,7 +592,9 @@ picture](README.md#the-picture), [the music device](README.md#the-music-device).
 
 The switches only [Dark Sun Recompiled](README.md#dark-sun-recompiled) reads. **Switches** (Dark Sun
 Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom at the start*, *Wake of
-the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. More: [its
+the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. In its wide view the creation
+board's **SPELLS**, **PSIONICS** and **WEAPONS** buttons open the game's own pick windows
+([the picks after DONE](CHARACTERS.md#on-the-creation-screen)) before DONE. More: [its
 switches](README.md#its-switches-on-the-options-tab). **Both games.**
 
 ## Wake of the Ravager

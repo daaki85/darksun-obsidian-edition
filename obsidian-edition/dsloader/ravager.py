@@ -390,7 +390,7 @@ PICKER_WOTR = bytes.fromhex(  # (the sequel's weapon picker, 5D73Bh: gamepatch.P
     "75635666ff76080ee87aff83c4063d110075528bc66bc00ac45e0803d8268b47046bc017c41ec11903d8268b470a6bc0"
     "0fc41ecd1903d8268a4706b4008bd083fa017e06837e0c017f0b83fa017516837e0c017f10ff053b76067e09837efeff"
     "75038976fe46c45e08268a4701983bc67e03e97cff8b46fe5f5ec9cb")
-SFX_VOLUME_AT = 0x4F6B4  # (DS:26B4h in the file: the game menu's sound effect volume, slider then volume)
+SFX_VOLUME_AT = 0x4F6B4  # (DS:26B4h in the file: the game's music volume byte, then its sound effect volume)
 
 # The game menu's LOAD/SAVE GAME window with Shattered Lands' RESTART under SAVE (the sequel's own has its third
 # button an empty slot, no "RESTART" in the program), and in a fight its title LOAD/RESTART GAME, SAVE left out.
@@ -775,7 +775,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pick_any", 0x9317F, bytes.fromhex("8946fe0bc0"), gamepatch._interrupt(VEC_PICK_ANY, 5)),
     Patch("pick_list", 0x93246, bytes.fromhex("8bf8"), gamepatch._interrupt(VEC_PICK_LIST, 2)),
     Patch("pick_page", 0x93487, bytes.fromhex("a2ec43"), gamepatch._interrupt(VEC_PICK_PAGE, 3)),
-    # Spells as the manual has them (SL's names, so the option's skip covers them: gamepatch.SPELLS_MANUAL):
+    # Spells as the manual has them (by SL's names: gamepatch.SPELLS_MANUAL, always in):
     # Blur's +1 on saves against magic (DSCLOG2's BLUR_SAVE at Barkskin's test, 8373Ah, SL's 79DC0h) and
     # Fire Shield's +2 against fire and cold (FSHIELD_SAVE at Protection from Cold's, 837F7h, SL's 79E03h)
     Patch("blur_save", 0x8373A, bytes.fromhex("c45e0a26f607407401 47".replace(" ", "")), gamepatch._interrupt(VEC_BLUR_SAVE, 10)),
@@ -969,6 +969,12 @@ PATCHES: Tuple[Patch, ...] = (
     # mov al,[bx+880h]", SL's 5EAA1h): DSCLOG2's REGEN_SITE and CON_SAVE
     Patch("regen_rate", 0x26599, bytes.fromhex("8bd16bd231"), _site(35, 5)),
     Patch("con_save", 0x1D36B, bytes.fromhex("8bd88a878008"), _site(36, 6)),
+    # Dark Sun's racial bonus on a save (SL's race_save): the save modifiers' (83A56h) and the poison
+    # check's (8E067h), each up to its CON adjustment's push (DSCLOG2's RACE_SAVE and RACE_POISON)
+    Patch("race_save", 0x83A56, bytes.fromhex("837e1201752dc45ef226807f1202740726807f12067513c45ef6268a471b"
+                                             "b400d1e0bb070099f7fb03f8"), _site(177, 42)),
+    Patch("race_poison", 0x8E067, bytes.fromhex("837e0c01752dc45ef826807f1202740726807f12067513c45efc268a471b"
+                                               "b400d1e0bb070099f7fb03f0"), _site(178, 42)),
     # Dual-classing as the manual has it (SL's dual_*; game.RULE_DUAL_CLASS, always on): the level DUAL
     # needs on the two portrait menus (7926Ch, 7948Bh) and in the DUAL window (94BCCh), "cmp byte
     # [es:bx+1Eh],2" (SL's 70CE4h, 70F03h, 86F58h), and the old and new class's prime requisite (94B70h,
@@ -1072,6 +1078,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pk_title", 0x93D63, bytes.fromhex("1e68cc2a"), _site(122, 4)),
     Patch("pk_fill", 0x93DEC, bytes.fromhex("33ff8bf7"), _site(123, 4)),
     Patch("pk_click", 0x93FAB, bytes.fromhex("8b4608"), _site(124, 3)),
+    Patch("pk_icon", 0x34389, bytes.fromhex("66268b4768"), _site(176, 5)),
     Patch("pk_hover", 0x93BBA, bytes.fromhex("0bc07515"), _site(125, 4)),
     # A thief's Pick Pockets button (SL's PICK POCKETS: pickpocket.py), DSCLOG2's sites 180-186: in the USE
     # screen's routine showing the Turn Undead button (97AC8h, SL's 89959h), "cmp word [9C1Ch],0" (the
@@ -1612,10 +1619,12 @@ PATCHES: Tuple[Patch, ...] = (
     # The talk portraits at Shattered Lands' size (ravportraits: its window, faces and frame in the copies):
     # the face or the empty frame drawn at (8, 6). RAV_SKIP=small_portraits leaves them out with the rest.
     *ravportraits.PATCHES,
-    # The game menu's SOUND EFFECT VOLUME (DS:26B4h the slider, DS:26B5h the driver's volume) starting at
-    # full, not the game's half, which the emulated card's mixer took 16 dB (GOG's DOSBox) or 24 dB
-    # (DOSBox-X) under the recordings while the CD music played at full: the speech barely heard
-    # (sfxvolume: a loaded game's in the roster)
+    # The game menu's SOUND EFFECT VOLUME (DS:26B5h) starting at full, not the game's half, which the
+    # emulated card's mixer took 16 dB (GOG's DOSBox) or 24 dB (DOSBox-X) under the recordings while the CD
+    # music played at full: the speech barely heard. The byte before it, DS:26B4h, is the music volume byte,
+    # written as the 255 the sequel's own roster holds as GOG installs it (the sequel's menu has no music
+    # volume bar: the one beside its music note is MESSAGE DELAY, DS:26B7h; sfxvolume, which also sets a
+    # loaded game's in the roster)
     Patch("sfx_volume_full", SFX_VOLUME_AT, bytes.fromhex("643f"), bytes.fromhex("ff7f")),
     *RESTART_PATCHES,
 )
@@ -1865,11 +1874,14 @@ def write_patched(game_dir: str, dest: str, skip=frozenset()) -> None:
 def spell_fixed(data: bytes, skip=frozenset()) -> Tuple[bytes, List[str]]:
     """RESOURCE.GFF's bytes with SPELL_FIXES and RAV_SPELL_FIXES applied (but those named in SKIP), and the names of those
     applied. Each only where the record holds gamepatch's original bytes; anything else raises (a
-    RESOURCE.GFF this module doesn't know)."""
+    RESOURCE.GFF this module doesn't know), and so does a fix not as long as what it replaces (it would move
+    the file after it: the table's slip, as gamepatch.patched's)."""
     places = gff.index_places(data, "DATA")
     out, done = bytearray(data), []
     for name, (spell, field) in SPELL_FIXES.items():
         p = _SL[name]
+        if len(p.replacement) != len(p.original):
+            raise RavagerError(f"the spell fix {name} puts {len(p.replacement)} bytes in place of {len(p.original)}")
         if spell not in places or places[spell][2] != SPELL_SIZE:
             raise RavagerError(f"{RESOURCE_FILE} has no spell record {spell}: not the GOG release's")
         at = places[spell][1] + field
@@ -1879,6 +1891,8 @@ def spell_fixed(data: bytes, skip=frozenset()) -> Tuple[bytes, List[str]]:
             out[at:at + len(p.original)] = p.replacement
             done.append(name)
     for name, (spell, field, was, now) in RAV_SPELL_FIXES.items():
+        if len(now) != len(was):
+            raise RavagerError(f"the spell fix {name} puts {len(now)} bytes in place of {len(was)}")
         if spell not in places or places[spell][2] != SPELL_SIZE:
             raise RavagerError(f"{RESOURCE_FILE} has no spell record {spell}: not the GOG release's")
         at = places[spell][1] + field
@@ -1969,13 +1983,17 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (CHOOSE A SPELL's icons six to a row: SL's spellgrid, the same window)
         (SPELL_GRID, spellgrid.chunks, plain),
         (ravspells.SKIP, lambda c: ravspells.chunks(c, sl_dir), plain),
+        # (Sunstroke as Shattered Lands', a bug of the game's put right: with the new spells or without them; none:
+        # prepare leaves the program's two Sunstroke patches out with it, the game's own spell whole)
+        (ravspells.SUNSTROKE_SKIP, ravspells.sunstroke, plain),
         # (DSCLOG2's WEAPON PICKS opens it: sites 120-125; no psionicists' window to make it from: none)
         (WEAPON_WINDOW, lambda c: weaponpages.rav_chunks(c, gff.read_gff(objects)) if objects else {}, plain),
         # (a RESOURCE.GFF without the panel's windows: no kit pages, KITS never shown)
         (KIT_PAGES, kitpages.rav_chunks, (KeyError, ValueError, IndexError, StopIteration, struct.error)),
         # (STORE and RECALL: DSCLOG2's RS_CLICK, site 83; no such buttons to copy: the screen as the game has it)
         (ROLL_BUTTONS, rollstore.rav_chunks, (KeyError, ValueError, IndexError, struct.error)),
-        # (a Spellarcher's arrows buttons: DSCLOG2's SPELL ARROWS, site 240)
+        # (a Spellarcher's arrows buttons: DSCLOG2's SPELL ARROWS, site 240; none: prepare leaves the arrows' objects
+        # out of the OBJEX.GFF copy, so the Loader never has the buttons shown)
         (ravarrows.SKIP, lambda c: ravarrows.resource_chunks(c, sl_dir), plain),
         # (the Tarrasque, its cinematic and the drakes redrawn: ravfigures)
         (ravfigures.SKIP, ravfigures.resource_chunks, (ravfigures.FigureError, gff.GffError, struct.error)),
@@ -1985,7 +2003,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         (MOD_SOUNDS, sounds.rav_chunks, plain),
         # (DSCLOG2's INV_FIGURE and INV_LOAD read them: sites 251, 252; no SL folder: the sequel's own figures)
         (INVENTORY_ART, lambda c: inventoryart.rav_chunks(c, sl_dir, game_dir), (OSError,) + plain),
-        # (the talk window and empty frame at Shattered Lands' size: ravportraits)
+        # (the talk window and empty frame at Shattered Lands' size: ravportraits; none unless the scripts' faces
+        # can be made that size too, and prepare leaves the program's sites and the faces out with it)
         (ravportraits.SKIP, portraits, (OSError, gff.GffError, struct.error)),
         # (Shattered Lands' interface)
         (ravui.SKIP, lambda c: ravui.chunks(c, sl_dir, game_dir, gff.read_gff(data)), (gff.GffError,)),
@@ -1995,7 +2014,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         ("light_slot", lightslot.chunks, plain),
 
         # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
-        # site 127, shows it; none: the face, as before)
+        # site 127, shows it; none: prepare leaves that site out, the face as before)
         (PICK_POINTER, pick_pointer, plain),
     )
     for name, make, errors in makers:
@@ -2736,14 +2755,15 @@ def resized_chunks(chunks: gff.Chunks, size: int) -> gff.Chunks:
 
 def sheet_files(game_dir: str) -> List[str]:
     """The files of GAME_DIR that may hold sheets (SHEET_FILES, the saves SAVEnn.SAV, SAVB, SAVC and SAVDnn.SAV,
-    and the quick saves SAVQnn.SAV)."""
+    and the quick saves SAVQnn.SAV, nn 01 to 10, any case), only files: a copy the player named
+    otherwise (SAVE01-backup.SAV) or a folder is left alone."""
     try:
         names = sorted(os.listdir(game_dir))
     except OSError:
         return []
-    wanted = {n.upper() for n in SHEET_FILES}
+    wanted = {n.upper() for n in SHEET_FILES} | {f"{p}{i:02d}.SAV" for p in SAVE_PREFIXES for i in range(1, 11)}
     return [os.path.join(game_dir, n) for n in names
-            if n.upper() in wanted or (n.upper()[:4] in SAVE_PREFIXES and n.upper().endswith(".SAV"))]
+            if n.upper() in wanted and os.path.isfile(os.path.join(game_dir, n))]
 
 
 def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
@@ -2901,29 +2921,26 @@ def write_regions(game_dir: str, dos_dir: str, skip=frozenset()) -> List[str]:
     return done
 
 
-# The sequel's own spells made as the manual has them (the option "spells as the manual describes them", which
-# skips Shattered Lands' gamepatch.SPELLS_MANUAL too): the names of PATCHES' that it leaves out when off.
+# The sequel's own spells made as the manual has them, beside Shattered Lands' gamepatch.SPELLS_MANUAL that it
+# has by name: PATCHES' names. Always in, as Shattered Lands' are (their switch is gone: game.ALWAYS_ON).
 RAV_SPELLS_MANUAL = ("water_of_life_lends", "remove_curse_ends_curse_rav", "dispel_skips_curse_count_rav",
                      "dispel_skips_curse_jump_rav", "dispel_skips_curse_key_rav",
                      "bless_keeps_curse_rav")
 
 
 def skipped(settings: dict) -> frozenset:
-    """The patches and spell fixes the switches leave out: the spells as the manual describes them
-    (as for Shattered Lands, gamepatch.SPELLS_MANUAL), spells kept on the Effects screen
-    (gamepatch.EFFECTS_KEPT), the new items (Shattered Lands' switch, "new_items": ravgear's), the new
-    spells ("new_spells": ravspells'), Shattered Lands' screens and icons (the Options tab's box, ravui.SETTING) and
-    steady pace (gamepatch.STEADY_PACE, "steady_pace")."""
-    on = settings.get("spells_manual", True) is not False
-    kept = settings.get("effects_kept", True) is not False  # (spells kept on the Effects screen)
+    """The patches and spell fixes the switches leave out: the new items (Shattered Lands' switch,
+    "new_items": ravgear's), the new spells ("new_spells": ravspells'), Shattered Lands' screens and icons
+    (the Options tab's box, ravui.SETTING) and steady pace (gamepatch.STEADY_PACE, "steady_pace"). The
+    switches gone from the tab leave nothing out, as in Shattered Lands (game.ALWAYS_ON: the spells as the
+    manual describes them, gamepatch.SPELLS_MANUAL and RAV_SPELLS_MANUAL, and spells kept on the Effects
+    screen, gamepatch.EFFECTS_KEPT, among them)."""
     items = settings.get("new_items", True) is not False
     spells = game.setting_on(settings, "new_spells")  # (the new spells' switch: ravspells)
     screens = settings.get(ravui.SETTING, True) is not False  # (Shattered Lands' screens and icons: ravui)
     pace = settings.get("steady_pace", True) is not False  # (steady pace, Shattered Lands' switch)
-    return (frozenset() if on else frozenset(gamepatch.SPELLS_MANUAL) | frozenset(RAV_SPELLS_MANUAL)) \
-        | (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
-        | (frozenset() if screens else {ravui.SKIP}) \
-        | (frozenset() if kept else frozenset(gamepatch.EFFECTS_KEPT)) | (frozenset() if items else {"new_items"}) \
+    return (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
+        | (frozenset() if screens else {ravui.SKIP}) | (frozenset() if items else {"new_items"}) \
         | (frozenset() if spells else {ravspells.SKIP, *ravspells.SWITCHED_PATCHES})
 
 
@@ -2942,6 +2959,14 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         resources = cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
         if "light_slot" not in resources:
             skip |= gamepatch.LANTERN_PATCHES | {"light_slot"}
+        if ravportraits.SKIP not in resources:  # (no small talk window: the program's and the scripts' faces the game's too)
+            skip |= {ravportraits.SKIP}
+        if PICK_POINTER not in resources:  # (no pick pointer in the copy: the program's pointer over someone the game's face)
+            skip |= {"pp_pointer"}
+        if ravarrows.SKIP not in resources:  # (no icons for the arrows' buttons: no arrows' objects, so no buttons shown)
+            skip |= {ravarrows.SKIP}
+        if ravspells.SUNSTROKE_SKIP not in resources:  # (no Sunstroke record of 2 rounds a level: the game's own spell)
+            skip |= set(ravspells.SUNSTROKE_PATCHES)
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
@@ -2975,6 +3000,15 @@ def cd_image(game_dir: str) -> Optional[str]:
     return find_file(game_dir, "game.ins")
 
 
+def _host_path(path: str) -> bytes:
+    """PATH's bytes as the system names the file, for DOSBox-X to open: Linux's and macOS's own bytes
+    (os.fsencode: UTF-8 there, so a folder named José or 東京 is found, Codex's #881); Windows' as before
+    (Latin-1, an error for a name it can't hold, so the sheet is left out and game.ins used as it is)."""
+    if os.name == "nt":
+        return path.encode("latin-1")
+    return os.fsencode(path)
+
+
 def cd_sheet(game_dir: str, path: str) -> Optional[str]:
     """The CD's sheet (game.ins) written again at PATH with each FILE's full path as the folder has
     it, or None if game.ins or a file it names isn't there. GOG's sheet names its tracks as Windows
@@ -2983,10 +3017,11 @@ def cd_sheet(game_dir: str, path: str) -> Optional[str]:
     sheet = cd_image(game_dir)
     if sheet is None:
         return None
-    out = []
+    out: List[bytes] = []
     try:
-        with open(sheet, encoding="latin-1") as f:
-            for line in f.read().splitlines():
+        with open(sheet, "rb") as f:
+            for raw in f.read().splitlines():
+                line = raw.decode("latin-1")  # (the sheet's own bytes: any byte reads, and is written back as it was)
                 head, _, rest = line.strip().partition(" ")
                 if head.upper() == "FILE" and rest.startswith('"') and rest.count('"') >= 2:
                     name, after = rest[1:].split('"', 1)
@@ -2995,10 +3030,11 @@ def cd_sheet(game_dir: str, path: str) -> Optional[str]:
                         found = found and find_file(found, part)
                     if not found:
                         return None
-                    line = f'FILE "{os.path.abspath(found)}"{after}'
-                out.append(line)
-        with open(path, "w", encoding="latin-1", newline="\r\n") as f:
-            f.write("\n".join(out) + "\n")
+                    raw = b'FILE "' + _host_path(os.path.abspath(found)) + b'"' + after.encode("latin-1")
+                out.append(raw)
+        data = b"\r\n".join(out) + b"\r\n"  # (all made before the file is opened: a failure leaves no half sheet)
+        with open(path, "wb") as f:
+            f.write(data)
     except (OSError, UnicodeEncodeError):
         return None
     return path

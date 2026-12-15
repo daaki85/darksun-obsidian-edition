@@ -133,14 +133,16 @@ walk is over.
   until its own next turn, and not while helpless, Paralyzed or Afraid. A character's blow is one
   swing, a monster's its whole set of attacks, and it costs the striker nothing of its own turn. A
   walker or shooter felled by a blow stops there. R's crosses are red where a walk draws blows, and
-  with the walk arrow on one, "2 attacks of opportunity" floats over the member. The dice log says
-  each: `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)`, then
+  with the walk arrow on one, "2 attacks of opportunity" floats over the member (the count is under the
+  Options tab's *The chance to hit under the pointer*: with that box unticked it does not show either).
+  The dice log says each: `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)`, then
   the blow.
 - **GUARD** (the END MOVE menu, or **G**) works as in the game, beside attacks of opportunity: the
   member ends its turn on guard and strikes the first enemy that steps beside it, with its whole set
   of attacks, until its next turn. The foes do the same when they end a turn without attacking. It
   spends one of the member's blows a round, and it can't strike while helpless, Paralyzed or Afraid.
-  The dice log: `Seneca, on Guard, strikes Templar as it steps into reach`.
+  An enemy that is already beside the member when its own move begins is struck too, before its first
+  step, as in the game. The dice log: `Seneca, on Guard, strikes Templar as it steps into reach`.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
@@ -334,8 +336,8 @@ They are the Player's Handbook's by class group and level, a psionicist's Dark
 Sun's own (a character of several classes has the best of each; kits change some of these
 tables), set at each
 level up and again each time a game is loaded (so a party from before is put
-right at once). A dwarf's or halfling's CON bonus comes off a warrior's, but no
-save goes below 2. PPD/RSW/PP/BW/SP:
+right at once). No save goes below 2. A dwarf's or halfling's racial bonus is
+added when it rolls (Other modifiers, below). PPD/RSW/PP/BW/SP:
 
 | Group | Level: saves |
 |---|---|
@@ -372,7 +374,8 @@ Other modifiers:
 | Modifier | On |
 |---|---|
 | WIS: −6 at 1, −4 at 2, −3 at 3, −2 at 4, −1 at 5-7, +1 at 15, +2 at 16, +3 at 17, +4 at 18 or more | mind-affecting spells, charms, holds, fear and illusions |
-| CON: −2 at 1, −1 at 2, +1 at 19-20, +2 at 21-22, +3 at 23-24, +4 at 25; dwarves and halflings +1 more for every 3.5 points of CON (against poison, with [CON as in AD&D](FEATURES.md#con-as-in-add), in place of CON's own: a dwarf with CON 19 saves at +5, not +6) | paralysis, poison and death |
+| CON: −2 at 1, −1 at 2, +1 at 19-20, +2 at 21-22, +3 at 23-24, +4 at 25 | paralysis, poison and death |
+| Dwarves and halflings, by CON (Dark Sun's, [CON as in AD&D](FEATURES.md#con-as-in-add)): +1 at 4-6, +2 at 7-10, +3 at 11-14, +4 at 15-18, +5 at 19-21, a dwarf's +6 at 22 and up (a halfling's stays +5); CON's own adjustment is then not added | rods, staves and wands; wizard spells; poison |
 | Druids +2 | fire and electricity |
 | Psionicists +2 | mind-affecting spells and charms |
 | Bless +1, Barkskin +1, Spirit Armor +3 (not PPD), Prayer ±1, a ring or cloak of protection +1 | every save |
@@ -908,7 +911,7 @@ own Polearm +1, which it never placed, can be found now.
 | Item | What it does |
 |---|---|
 | Ring of Protection +1 (two), Cloak of Protection +1 | +1 AC and +1 on every save ([protection](#protection)) |
-| Bracers of Defense (five pairs: AC 8, sold by Kalzith, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
+| Bracers of Defense (five pairs: AC 8, sold by Kalzith or Celgor, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
 | Ashen Robe | worn on the chest by preservers, psionicists and druids, not armour: AC 1 better with no armour, +1 on saves against spells |
 | Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at spell levels 1, 2 and 3 |
 | Inixhide | leather chest armour +1 |
@@ -924,7 +927,7 @@ own Polearm +1, which it never placed, can be found now.
 | Cloak of Elvenkind, Boots of Elvenkind | help a thief or ranger [hide and move silently](#hiding-in-shadows); thieves and rangers only |
 | Boots of Speed | in a fight, double movement and AC 2 better while the wearer can move (not Stuck, Paralyzed or Slowed); anyone may wear them |
 | Tome of Understanding | read from the inventory as a scroll: +1 WIS for good (at most 25) |
-| Kalzith's six scrolls | Shield, Burning Hands, Blur, Cat's Grace (with the new spells on), Lightning Bolt and Haste, sold by Kalzith: spells the game has no scroll of |
+| Kalzith's six scrolls | Shield, Burning Hands, Blur, Cat's Grace (with the new spells on), Lightning Bolt and Haste, sold by Kalzith (or Celgor in his place): spells the game has no scroll of |
 | Defilers' scrolls | a scroll of any preserver spell (the game's 69, and the new ones with the new spells on), carried by a defiler 1 time in 20 and found on its body; the arena's defiler in the champions' bout always has one, of Fogbolt, Spook or Reflected Image (of the game's own spells with the new spells off) |
 | Chill, Shocking and Vampiric Arrows | made only by a [Spellarcher](CHARACTERS.md#multiclass-kits) from its own spells, one a slot; they last until shot, and only a Spellarcher carries them (their item box's INFO lists the SPELLARCHERS:) |
 | Fine Bow | a Spellarcher's own bow from the start: +1 to hit, not magic |

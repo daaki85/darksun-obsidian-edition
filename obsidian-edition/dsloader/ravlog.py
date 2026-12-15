@@ -48,7 +48,7 @@ EFFECTS: Dict[str, object] = {
     "EFFECT_BLESSED": 9, "EFFECT_BLIND": 10, "EFFECT_DETECT_INVIS": 25, "EFFECT_INVISIBLE": 53,
     "EFFECT_INVIS_UNDEAD": 54, "EFFECT_PROT_EVIL": 75, "EFFECT_PROT_COLD": 73, "EFFECT_PROT_FIRE": 77,
     "EFFECT_PROT_LIGHTNING": 78, "EFFECT_FIRE_SHIELD": 38, "EFFECT_SPIRIT_ARMOR": 94, "EFFECT_BARKSKIN": 6,
-    "EFFECT_PRAYER": 72, "EFFECT_FLESH_ARMOR": 40, "EFFECT_VESTMENTS": 104, "EFFECT_BRAVE": 18,
+    "EFFECT_PRAYER": 72, "EFFECT_FLESH_ARMOR": 40, "EFFECT_VESTMENTS": 104, "EFFECT_BRAVE": 18, "EFFECT_STONESKIN": 96,
     # the AC's effects (game.attack_ac, the chance to hit): Armor, Bio-Feedback, Shielded, Dispel Evil, Displaced
     "EFFECT_IMPROVED_AC": 5, "EFFECT_BIOFEEDBACK": 8, "EFFECT_SHIELDED": 89, "EFFECT_DISPEL_EVIL": 28,
     "EFFECT_DISPLACEMENT": 29,
@@ -289,13 +289,46 @@ RAV_KIT_SPELLS = (
 # The sequel's cures' dice calls, by the code after them (dicelog.SPELL_HANDLER_RETURNS: the handler's own
 # bonus), in the patched game: Cure Light Wounds' 1d8 and Blood Flow's 2d6 healing (66542h, then DSCLOG2's
 # KIT_CURE, site 206, where the game had "push ax / jmp 65811h"), Cure Serious Wounds' 2d8 + 1 (6649Eh), Cure
-# Critical Wounds' 3d8 + 3 (664BCh)
+# Critical Wounds' 3d8 + 3 (664BCh); and the three whose code is Shattered Lands' own ("push ax / push [bp+8] /
+# push di"): Aid's 1d8 (66574h), Vampiric Touch's (level / 2)d6 (665A3h) and Life Drain's 1d6 (665DFh)
 RAV_SPELL_HANDLER_RETURNS = (
     (bytes.fromhex("83c404cdf5ce90"), 0),
     (bytes.fromhex("83c40440e9a000"), 1),
     (bytes.fromhex("83c404050300e9"), 3),
+    (bytes.fromhex("83c40450ff7608"), 0),
 )
 RAV_POISON_POWER = 273  # (a Poisoner's hit's poison: DSCLOG2's RAV_POISON_POWER, kits.POISON_POWER's)
+# An ability check's modifiers by difficulty (dicelog.CHECK_MODS: a segment from the load segment, an offset):
+# the sequel's routine, SL's after its d20 (dicelog.CHECK_SITE), reads them in its data segment
+# ("mov al,[si+1943h]"), the same four bytes as SL's table in a segment of its own
+RAV_CHECK_MODS = (ravager.DGROUP, 0x1943)
+# Dispel Magic's d100 for each effect (dicelog.DISPEL_ROLL_RETURN, the code after its dice call): the sequel's
+# routine is SL's, the level at [BP+14h] and the effect in [BP-2], with one more instruction under its "jl"
+RAV_DISPEL_ROLL_RETURN = bytes.fromhex("83c4045a3bd07c138a46")
+# ... and Abjure's d20 (dicelog.ABJURE_ROLL_RETURN): SL's routine too (11 less the level at [BP+14h] plus the
+# target's on its sheet, kind 14 sent away), its jump past the sending away another length
+RAV_ABJURE_ROLL_RETURN = bytes.fromhex("83c4045a3bd07e03e941")
+# ... and the game's own Turn Undead's d20 (dicelog.TURN_ROLL_RETURN): SL's routine (the target [BP+6], the priest's
+# level [BP+0Ch], the number needed [BP-6], from the same columns and rows), a far call under its "jl"
+RAV_TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c166668ffffe803")
+# ... and the summoning spells' picks of which creature comes (dicelog.SUMMON_ROLL_RETURN): the sequel's routine
+# (86715h, the spell its [BP+6]) jumps by a table after each roll, as SL's Conjure Elemental does, where SL's
+# Monster Summonings test theirs: Monster Summoning V's 1d12 (86762h; its twelve faces seven creatures: 1-3,
+# 4-6, 7, 8, 9, 10, 11-12: dicelog.SUMMON_CREATURES), Monster Summoning IV's 1d12 (867AFh, twelve creatures),
+# Conjure Elemental's 1d4 (86820h) and Conjure Greater Elemental's (8683Fh)
+RAV_SUMMON_ROLL_RETURN = (bytes.fromhex("83c404488bd883fb0b7603e9e100"), bytes.fromhex("83c404488bd883fb0b7603e99400"),
+                          bytes.fromhex("83c404488bd883fb037726"), bytes.fromhex("83c404488bd883fb037707"))
+RAV_SUMMON_CREATURES = {RAV_SUMMON_ROLL_RETURN[0]: 7}
+# ... and Mirror Images taking a spell for one creature (dicelog.IMAGE_SPELL_RETURN): the sequel's routine (84B60h;
+# the target [BP+6], the caster [BP+8], the spell [BP+12h], as SL's) with DSCLOG2's IMAGE_SPELL where it compared
+# the d100 with 75 (ravager's ns_image: the INT and a NOP); and the game's own sight of an image vanishing, the
+# "spell" the creature casts on itself, which the routine rolls for again (dicelog.IMAGE_VANISH): the sequel's 133h
+RAV_IMAGE_SPELL_RETURN = bytes.fromhex("83c404") + bytes((0xCD, ravager.VEC_IMAGE, 0x90))
+RAV_IMAGE_VANISH = 0x133
+# ... and an ability's 4d4 on the creation screen (dicelog.CREATION_ABILITY_RETURN): the sequel's routine (6C504h,
+# its dice call 6C57Dh) with DSCLOG2's RL_TRY where it added the race's adjustment + 4 (ravager's rl_try: site
+# 81 and a NOP). The ring keeps a few of a tumbling die's, RL_TRIES every try: RavDiceLog._creation_ability
+RAV_CREATION_ABILITY_RETURN = bytes.fromhex("83c404cdf55190")
 
 # Choosing an enemy with Tab, the ring and the chance to hit under the pointer (targeting.py, rings.py,
 # hover.py): the sequel's map things (DS:67BBh, 25h bytes; the feet +0Ah, +0Ch; its finder, 29DBDh, reads
@@ -575,6 +608,22 @@ def apply_layout() -> int:
         setattr(kits, name, value)
     _SAVED.append((dicelog, "SPELL_HANDLER_RETURNS", dicelog.SPELL_HANDLER_RETURNS))  # (the cures' lines)
     dicelog.SPELL_HANDLER_RETURNS = RAV_SPELL_HANDLER_RETURNS
+    _SAVED.append((dicelog, "CHECK_MODS", dicelog.CHECK_MODS))  # (an ability check's modifiers: in its data segment)
+    dicelog.CHECK_MODS = RAV_CHECK_MODS
+    _SAVED.append((dicelog, "DISPEL_ROLL_RETURN", dicelog.DISPEL_ROLL_RETURN))  # (Dispel Magic's chance line)
+    dicelog.DISPEL_ROLL_RETURN = RAV_DISPEL_ROLL_RETURN
+    _SAVED.append((dicelog, "ABJURE_ROLL_RETURN", dicelog.ABJURE_ROLL_RETURN))  # (Abjure's line)
+    dicelog.ABJURE_ROLL_RETURN = RAV_ABJURE_ROLL_RETURN
+    _SAVED.append((dicelog, "TURN_ROLL_RETURN", dicelog.TURN_ROLL_RETURN))  # (the game's own Turn Undead's line)
+    dicelog.TURN_ROLL_RETURN = RAV_TURN_ROLL_RETURN
+    _SAVED.append((dicelog, "SUMMON_ROLL_RETURN", dicelog.SUMMON_ROLL_RETURN))  # (a summoning spell's pick)
+    _SAVED.append((dicelog, "SUMMON_CREATURES", dicelog.SUMMON_CREATURES))
+    dicelog.SUMMON_ROLL_RETURN, dicelog.SUMMON_CREATURES = RAV_SUMMON_ROLL_RETURN, RAV_SUMMON_CREATURES
+    _SAVED.append((dicelog, "IMAGE_SPELL_RETURN", dicelog.IMAGE_SPELL_RETURN))  # (Mirror Images against a spell)
+    _SAVED.append((dicelog, "IMAGE_VANISH", dicelog.IMAGE_VANISH))
+    dicelog.IMAGE_SPELL_RETURN, dicelog.IMAGE_VANISH = RAV_IMAGE_SPELL_RETURN, RAV_IMAGE_VANISH
+    _SAVED.append((dicelog, "CREATION_ABILITY_RETURN", dicelog.CREATION_ABILITY_RETURN))  # (the creation die's 4d4)
+    dicelog.CREATION_ABILITY_RETURN = RAV_CREATION_ABILITY_RETURN
     for module, names in RAV_TARGETING.items():  # (Tab, the ring, the chance under the pointer)
         for name, value in names.items():
             _SAVED.append((module, name, getattr(module, name)))
@@ -585,13 +634,11 @@ def apply_layout() -> int:
             setattr(module, name, value)
     _SAVED.append((journal, "REGIONS", journal.REGIONS))  # (the Journal tab's headings: the sequel's regions)
     journal.REGIONS = REGIONS
-    _SAVED.append((journal, "GAME", journal.GAME))  # (new entries say they are the sequel's: their areas' names, #742)
-    journal.GAME = "wotr"
     from . import quests, ravquests  # (the Journal tab's quests: the sequel's table and its saves' chunks)
     for name in ("QUESTS", "BY_KEY", "SAVE_FLAGS", "SAVE_NUMBERS"):
         _SAVED.append((quests, name, getattr(quests, name)))
         setattr(quests, name, getattr(ravquests, name))
-    _SAVED.append((quests, "GAME", quests.GAME))  # (the readings kept for later say they are the sequel's)
+    _SAVED.append((quests, "GAME", quests.GAME))  # (the readings kept for later and the Journal's new entries say they are the sequel's: #742)
     quests.GAME = quests.WOTR
     for name, value in (("TSR_LEARN_READ", SH_LEARN_READ), ("TSR_LEARN_SPELL_HI", SH_LEARN_SPELL_HI),
                         ("TSR_EF_WIDE", SH_EF_WIDE)):
@@ -856,6 +903,34 @@ def resources_file() -> Optional[str]:
     return os.path.join(folder, ravager.RESOURCE_FILE) if folder else None
 
 
+def new_spells_in_copy() -> Optional[bool]:
+    """Whether the RESOURCE.GFF the game reads (resources_file) holds the new spells' records
+    (ravspells.in_copy): asked of the file itself each time, so it is true whatever the copy was made with
+    and whenever it was made. None when that cannot be told: no file found, or one that cannot be read."""
+    from . import gff
+    path = resources_file()
+    if path is None:
+        return None
+    try:
+        with open(path, "rb") as f:
+            return ravspells.in_copy(f.read())
+    except (OSError, gff.GffError):
+        return None
+
+
+def rules_over_copy(rules: int) -> int:
+    """RULES as the sequel can take them over the copy of its files it runs on: the new spells' rule
+    (game.RULE_NEW_SPELLS) held back while that copy has no record for them (new_spells_in_copy says no: one
+    made at a start with the New spells box unticked, or from a file their maker could not read). DSCLOG2
+    lists a new spell whenever the rule is on, and over such a copy the USE screen showed slots with no icon,
+    a name read from the interrupt table and UNKNOWN for a description
+    (playtest/logs/2026-12-14-new-spells-mid-game.md). The copy is made as the game starts, so the rule waits
+    for the next start. With no file to ask (None), as asked."""
+    if rules & game.RULE_NEW_SPELLS and new_spells_in_copy() is False:
+        return rules & ~game.RULE_NEW_SPELLS
+    return rules
+
+
 # The sequel's item names: RESOURCE.GFF's TEXT 1000, a name a line, an item's name number the line's
 # (from 1: Ar'anda's +1 long sword is 26, "Longsword"; the Draxans' 24, "Lotulis", as the game's Look box
 # names it). In memory the lines end in CR NUL; the list is found by its first two names.
@@ -1076,6 +1151,11 @@ class RavGameData(game.GameData):
         which the screen closes as it goes. Its rolls change a party slot's numbers (0 HP, then the roll), which the
         logs mustn't take for a wound or a level (the user's crash report, 2026-11-29: "now 0 HP (-72)")."""
         return any(game.far_pointer(self.guest, self.ds, at) for at in RAV_CREATION_WINDOWS)
+
+    def creation_sheet_at(self) -> int:
+        """The sequel's creation sheet (DS:1429h), a sheet of its own apart from the party's (see creating): no
+        screen check needed, its numbers are the character being made's whenever it is set."""
+        return game.far_pointer(self.guest, self.ds, game.CREATION_SHEET_PTR)
 
     def creating(self) -> bool:
         """Never (SL's test reads its creation screen's pointers, not the sequel's): the sequel's screen
@@ -1375,17 +1455,19 @@ class RavGameData(game.GameData):
             adjust = struct.unpack("b", self.guest.read(self.ds * 16 + game.SAVE_WIS + wis, 1))[0] if wis < 26 else 0
             if adjust:
                 out.append((adjust, f"WIS {wis}"))
+        con = self._ability(ti, 2)
+        given = self._race_part(out, sheet[game.SHEET_RACE], con, save, spell, kinds)  # (DSCLOG2's RACE_SAVE)
         if save == game.PPD_SAVE:
-            con, race = self._ability(ti, 2), sheet[game.SHEET_RACE]
-            small = race in (DWARF_RACE, HALFLING_RACE)
-            if small:
-                out.append((con * 2 // 7, f"{'dwarf' if race == DWARF_RACE else 'halfling'} CON {con}"))
             adjust = struct.unpack("b", self.guest.read(self.ds * 16 + game.SAVE_CON + con, 1))[0] if con < 26 else 0
-            if small and self.rules & game.RULE_CON:
+            if given:
                 adjust = 0  # (DSCLOG2's CON_SAVE)
             if adjust:
                 out.append((adjust, f"CON {con}"))
         return [(amount, why) for amount, why in out if amount]
+
+    def race_wizard(self, spell: int) -> bool:
+        """The sequel's wizard spells (0-72h and its new ones; 326 and 327 are priests'), for RACE_SAVE."""
+        return 0 <= spell <= ravager.RAV_WIZARD_LAST or spell in ravager.RAV_NEW_WIZARD_SPELLS
 
     def dual_level(self, creature: int, cls: int) -> int:
         """The level in CLS that counts (98h:C1h, 1D111h): a human's class past the first only while its
@@ -1561,21 +1643,16 @@ DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (it
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
 
-# The sequel's dialogue portraits are its own (its PORTRAIT numbers aren't SL's faces): the Loader keeps them
-# as RAV_PORTRAITS + the number, so the names given and learned (settings.json's "speakers", "speakers_learned")
-# stay apart from Shattered Lands', and none of SL's own (speakers.SL_NAMED) is taken for one of them.
-RAV_PORTRAITS = 10000
-
-
 class SequelText:
     """DSCLOG2's text buffer (textlog.TextBuffer, its TEXT: the header's +126 to +138, DSCLOG's), each
-    portrait's number made RAV_PORTRAITS + the game's (0, the emblem, kept: narration)."""
+    portrait's number made speakers.RAV_PORTRAITS + the game's (0, the emblem, kept: narration), so that
+    DiceLog.speaker names the sequel's faces and never takes one for SL's."""
 
     def __init__(self, inner: textlog.TextBuffer):
         self.inner = inner
 
     def poll(self) -> List[textlog.TextRecord]:
-        return [r._replace(value=RAV_PORTRAITS + r.value) if r.kind == textlog.KIND_PORTRAIT and r.value else r
+        return [r._replace(value=speakers.RAV_PORTRAITS + r.value) if r.kind == textlog.KIND_PORTRAIT and r.value else r
                 for r in self.inner.poll()]
 
     def __getattr__(self, name):
@@ -1606,6 +1683,7 @@ class RavDiceLog(dicelog.DiceLog):
         # run turned the panel's orange letters through yellow and back, Daaki 2026-12-06)
         self._panel.ink_first = self._labels.ink_first = combatlog.SEQUEL_FIRST
         self._next_stock = 0.0
+        self.rules_held = 0  # (the rules asked for that set_rules held back: the new spells' over a copy without them)
         self._ceramics_at: Optional[float] = None  # (the party change the transfer's ceramics were last looked at for)
         self._ceramics_up: Optional[float] = None  # (when the game's numbers were first seen there: _ceramics_pass)
         self.first_pick_weapon = True  # (a new warrior's weapon a +1 of its first pick: ravfirstweapon; off for a control)
@@ -1642,30 +1720,19 @@ class RavDiceLog(dicelog.DiceLog):
         self._ef_stats_written = None  # (a new helper at the same header: EF_STATS written anew)
         self._rav_stats_written = None  # (and STATS)
         self._untangled = None  # (and UNTANGLED)
+        # (and its rings: RINGS_ON, RED and RING_TAB as last written were the old helper's, and kept, RINGS_ON was
+        # never set in the new one: no ring for Tab or Alt after a restart. SL's attach makes its Rings anew)
+        self._rings_on = self._red_at = self._gold = self._ring_tab = None
+        # (and the dust's LIGHT: made for the old helper's count of palette changes, which the new one's may match,
+        # so its DUST_ON was never set. The combat log's panel forgets its own in the base attach)
+        self._dust_light = None
         # A new game (a restart reattaches this log): the tint, the ghosts and the Dresser are made
         # again from it at their next pass, as SL's attach makes its own, never kept from the last
         # game (the tint's tables at the old helper's address, the Dresser's old GameData).
         self._rav_night = self._rav_ghosts = self._rav_dresser = None
-        if self.text is not None:  # (the sequel's portraits apart from SL's: RAV_PORTRAITS)
+        if self.text is not None:  # (the sequel's portraits apart from SL's: speakers.RAV_PORTRAITS)
             self.text = SequelText(self.text)
         return result
-
-    def speaker(self, portrait: Optional[int]) -> str:
-        """SL's, for the sequel's portraits (RAV_PORTRAITS + the game's number): the name the player gave,
-        the sequel's own named face (speakers.RAV_NAMED), the name the Loader learned, the sequel's shared
-        face (speakers.RAV_SHARED), never SL's faces' names; else "Portrait N", the game's N."""
-        if portrait is None or portrait < RAV_PORTRAITS:
-            return super().speaker(portrait)
-        return (self.speaker_names.get(portrait) or self.named_speaker(portrait)
-                or self.learned_speakers.get(portrait) or self.shared_speaker(portrait)
-                or f"Portrait {portrait - RAV_PORTRAITS}")
-
-    def named_speaker(self, portrait: int) -> Optional[str]:
-        """The sequel's (speakers.RAV_NAMED, by the game's own number): SL's names never stand for its faces."""
-        return speakers.named(portrait - RAV_PORTRAITS, sequel=True) if portrait >= RAV_PORTRAITS else None
-
-    def shared_speaker(self, portrait: int) -> Optional[str]:
-        return speakers.shared(portrait - RAV_PORTRAITS, sequel=True) if portrait >= RAV_PORTRAITS else None
 
     def _journal_sync(self) -> None:
         """The journal's look (SL's DiceLog._journal_sync) at the id in the sequel's global numbers
@@ -1724,10 +1791,18 @@ class RavDiceLog(dicelog.DiceLog):
     def set_rules(self, rules: int) -> None:
         """SL's, the rules ported to the sequel alone (ravager.RULES_PORTED), into DSCLOG2's header
         (+170, +270) made writable for them; the rest of SL's writes (the spell save's table, the
-        stealth gear's word) dropped."""
+        stealth gear's word) dropped. The new spells' rule reaches DSCLOG2, and the Loader's own count of the
+        rules in force (game.RULES_IN_FORCE, the game's records'), only over a copy of the game's files that
+        holds their records (rules_over_copy): a New spells box ticked in play takes effect from the game's
+        next start. self.rules stays what was asked for, which attach asks again of the next start's copy;
+        self.rules_held is what was held back, for the window's own records (viewer._game_data)."""
         if self.tsr_hdr is not None:
             self.guest.allow(((self.tsr_hdr + dicelog.TSR_RULES, 2), (self.tsr_hdr + dicelog.TSR_RULES_HI, 2)))
-        super().set_rules(rules & ravager.RULES_PORTED)
+        asked = rules & ravager.RULES_PORTED
+        told = rules_over_copy(asked)
+        self.rules_held = asked & ~told
+        super().set_rules(told)
+        self.rules = asked
 
     def _set_stealth(self, hidden: bool, member: int = 0) -> None:
         """SL's: DSCLOG2's STEALTH (its header's +204) made writable and set, this party member's next
@@ -2298,6 +2373,11 @@ class RavDiceLog(dicelog.DiceLog):
         self._creation_tries_moved(now)
         return self._creation_due(now)  # (and a RECALL's lines, as SL's)
 
+    def _creation_ability(self, e, roll: int, now: float = 0.0) -> List[str]:
+        """An ability's 4d4 as the ring has it: nothing of its own (the lines are RL_TRIES', _creation_pass),
+        but known for what it is, where it waited as dice no spell claimed ("Dice: 4d4 = ..." for each)."""
+        return []
+
     def _pass_loading(self, now: float) -> Tuple[bool, List[str]]:
         """The sequel's loading check: unknown is loading, with nothing said (no save asked for)."""
         try:
@@ -2658,13 +2738,18 @@ class RavDiceLog(dicelog.DiceLog):
             # (a transferred party brings its own money in place of the new game's 5,000: Daaki, 2026-12-12)
             money = 0
             out.append(f"The new game's {RAV_START_MONEY:,} ceramic pieces left out: the party brings its own")
-        for member in range(game.PARTY_SIZE):
-            rec = gd.creature(member)  # (the sequel's 31h bytes, its name at +21h as the roster's)
-            name = rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0]
-            # (the first of the name's places not paid yet: two members of one name each bring their own share)
-            bit, share = next(((1 << (p - ravtransfer.ROSTER_PLACES[0]), s) for p, s in shares.get(name, ())
-                               if not paid & (1 << (p - ravtransfer.ROSTER_PLACES[0]))), (0, 0))
-            if not bit:
+        met: Dict[bytes, int] = {}
+        for name in self._party_names(gd):
+            # (the name's Nth member in the party is its Nth place in the roster, paid or not: two members of
+            # one name each bring their own share, and one of them alone after a load is not paid the other's,
+            # Codex's #882; which of two same-named characters is which the name alone can't tell)
+            nth = met[name] = met.get(name, 0) + 1
+            places = shares.get(name, ())
+            if nth > len(places):
+                continue
+            place, share = places[nth - 1]
+            bit = 1 << (place - ravtransfer.ROSTER_PLACES[0])
+            if paid & bit:
                 continue
             paid |= bit
             money = min(money + share, 0xFFFFFFFF)
@@ -2772,6 +2857,12 @@ class RavDiceLog(dicelog.DiceLog):
                 self._hands_at = loaded
             elif self._items_still():
                 try:
+                    # (looked again with the item gate held: the records read before the wait may be old,
+                    # an item moved between lists that already were leaves the free heads and count as they
+                    # were, and a write from them would put back its slot and link, #856)
+                    itemgate.hold(gd)
+                    due = defaultparty.rav_hands_due(gd)
+                    blades = defaultparty.rav_blades_due(gd) if new_items else []
                     with self._items_writable():
                         if blades:  # (and Shadowseeker's power on her, as the game puts it on when it is readied)
                             self.guest.allow(defaultparty.rav_blade_ranges(gd))
@@ -2980,8 +3071,10 @@ def window_layout(sl_raw: dict) -> dict:
     field = {"creature": ravager.creature_field, "sheet": ravager.sheet_field}
     size = {"creature": ravager.CREATURE_SIZE, "sheet": ravager.SHEET_SIZE}
 
-    def mapped(record: str, offset) -> Optional[int]:
-        return field[record](int(offset, 0) if isinstance(offset, str) else offset) if record in field else None
+    def mapped(record: str, offset) -> Optional[int]:  # (no offset, null or left out: not mapped, #835)
+        if record not in field or offset is None:
+            return None
+        return field[record](int(offset, 0) if isinstance(offset, str) else offset)
 
     raw["game"] = "Dark Sun: Wake of the Ravager"
     for name, spec in raw.get("records", {}).items():
@@ -2991,17 +3084,20 @@ def window_layout(sl_raw: dict) -> dict:
         if link:
             pairs = [[mapped(name, a), mapped(link["to"], b), n] for a, b, n in link["match"]]
             link["match"] = [[hex(a), hex(b), n] for a, b, n in pairs if a is not None and b is not None]
+    default = next(iter(raw.get("records") or {"record": {}}))  # (Layout's default record)
     name = raw.get("name", {})
-    name["offset"] = hex(mapped(name.get("record", "creature"), name.get("offset", 0)))
+    at = mapped(name.get("record", default), name.get("offset", 0))  # (a name at 0 when unset, as Layout)
+    name["offset"] = None if at is None else hex(at)
     fields = []
     for f in raw.get("fields", []):
-        at = mapped(f.get("record", "creature"), f.get("offset", 0))
+        record = f.get("record", default)
+        at = mapped(record, f.get("offset"))
         if at is None:
             continue
         f["offset"] = hex(at)
         base = f.get("base")
-        if base is not None:
-            b = mapped(base["record"], base["offset"])
+        if base is not None:  # (its record the field's when it names none, as Field.from_json)
+            b = mapped(base.get("record", record), base.get("offset"))
             if b is None:
                 f.pop("base")
             else:
@@ -3115,7 +3211,7 @@ PASS_LEFT_OUT = {
     "drawn": "Shattered Lands' story only",
     "kalzith_sold_out": "Shattered Lands' story only",
     "hay_sneak": "Shattered Lands' story only (Merzol's hay in the slave pens: haysneak.py)",
-    "scroll": "not ported",
+    "scroll": "DSCLOG2 has the map's drag on from the start (its scroll_on): the Loader writes nothing",
     "creation_tries_moved": "the sequel's creation screen is its own step (creation)",
     "creation_lines": "the sequel's creation screen is its own step (creation)",
 }

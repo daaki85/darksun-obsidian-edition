@@ -50,9 +50,12 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**Obsidian Edition 2.21.4** is out: the Loader names every face in a talk; your ceramic pieces go on into Wake of the
+**Obsidian Edition 2.21.5** is out: weapon specialties get a window of their own; Celgor, the opening show's Defiler,
+can win and take Kalzith's place in the pens; Wake of the Ravager's dice log reads ability checks, Dispel Magic, Abjure and Turn Undead right;
+with Dark Sun Recompiled 0.2.5, the sound as loud as in DOSBox ([release notes](release-notes/v2.21.5.md)).
+**2.21.4** brought the Loader naming every face in a talk; your ceramic pieces going on into Wake of the
 Ravager; new Thief hoods and the women Fighters' shoulder caps; the non-human inventory paintings repaired; the Journal
-and the quests work from the start of a new game ([release notes](release-notes/v2.21.4.md)). **2.21.3** brought
+and the quests working from the start of a new game ([its notes](release-notes/v2.21.4.md)). **2.21.3** brought
 *Combat & Tactics*' moonlight and starlight at night (an attacker without
 infravision is 1 or 3 worse to hit an unlit foe, and can't shoot at one by starlight); Guard strikes again; one in three of a band
 of people carries a torch or lantern, and more shops sell them; RESTART is back in Wake of the Ravager's game menu
@@ -98,7 +101,24 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
 
 - **Code and documentation:** written by Claude, Anthropic's AI model, working
   in Claude Code: the patched game and its helper, the Loader, the tests and
-  every page here. The project's commits name it as co-author.
+  every page here. The project's commits name it as co-author. Codex, OpenAI's
+  AI coding model, wrote some of the code too (the Eternal Light Coin shown in
+  full, lit people known again after a load, large figures' inventory damage
+  for Recompiled) and tests for many of the bugs it reported.
+- **Art:** most of the mod's own pictures were drawn by Codex, at daaki85's
+  direction, and reviewed and put into the game by Claude: the class outfits
+  on the map and in a fight, Thief hoods and shoulder caps included; the
+  inventory and creation-screen paintings for every race and class (Cilla's
+  too); Wake of the Ravager's figures redrawn in Shattered Lands' style (its
+  people and creatures, the Tarrasque and the drakes, and its furniture fitted
+  to the steeper view); the icons of the mod's named magic items, the Bracers of
+  Defense, the Chitinward, the torch, the Hooded Lantern and the Eternal Light
+  Coin, and, with Claude, of the sequel's own items redrawn; the sequel's talk
+  faces touched up; the weapon specialty window's crossed swords; and Celgor's
+  figure and face.
+- **Reviews and bug reports:** Codex also reviews the pull requests and files
+  issues: dozens of the Loader's and the dice log's fixes come from its
+  reports (the changelog marks each "Codex's #N").
 - **Direction and testing:** daaki85, who asked for the features, chose
   between the options and played the game to find what was wrong.
 - **The game:** Dark Sun: Shattered Lands (1993), by Strategic Simulations,
@@ -118,17 +138,29 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   read again in the game's own code; none of its code or text is used); and
   [dsun_music](https://github.com/JohnGlassmyer/dsun_music), John Glassmyer's
   tools for the games' files, whose region-tool the play kit's region maps are
-  ported from (MIT licence).
+  ported from (MIT licence); and the Preserver Engine, its maker's
+  from-scratch rebuild of the game's engine (not yet public), which found the
+  shop's stack price bug fixed here ([OpenDS issue
+  #33](https://github.com/VirInvictus/opends/issues/33)), and whose notes on
+  the original's quirks were checked against the mod's (two of them fixed
+  here: the dwarves' and halflings' saving throws, and the music left 15
+  quieter after each fight).
 - **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Demihuman Deities*,
   *Player's Option: Combat & Tactics* and *Skills & Powers*, and the
   *Complete* handbooks (*Ranger's*, *Fighter's*, *Thief's* and *Barbarian's*,
   the *Book of Dwarves*), and *Dragon* #214's "The Complete Half-Elf" (the
   half-elves' Spellarcher, Shadowblade, Military Scout, Wilderness Avenger and Rescuer),
-  where the mod's rule changes and its kits come from; Baldur's Gate, for keeping a
-  creation roll (STORE and RECALL) and Charisma's shop prices.
+  where the mod's rule changes and its kits come from; the Dark Sun rules (the
+  races' ages and infravision), *Thri-Kreen of Athas* (the gythka's piercing
+  attack, the chatkcha's rate), *Defilers and Preservers* and the *Tome of
+  Magic* (new spells), the *Dungeon Master's Guide* and *Monstrous Manual*;
+  [a Dark Sun weapons guide](https://www.geocities.ws/danach.geo/guide_1.html),
+  for the sequel's weapons' traits and some weapons' dice; Baldur's Gate, for
+  keeping a creation roll (STORE and RECALL) and Charisma's shop prices.
 - **Tools:** [DOSBox](https://www.dosbox.com/) and [DOSBox-X](https://dosbox-x.com) (which comes with the mod on
   Windows, under the GNU GPL, version 2), [NASM](https://www.nasm.us/),
   [Python](https://www.python.org/) and
   [Unicorn](https://www.unicorn-engine.org/) (the CPU emulator the helper's
   tests run in); the web pages' fonts, Marcellus SC, Alegreya Sans and IBM Plex
-  Mono (SIL Open Font License), carried inside the pages.
+  Mono (SIL Open Font License), carried inside the pages; and the X11
+  misc-fixed 5x7 font (public domain), drawn in the combat log's panel.

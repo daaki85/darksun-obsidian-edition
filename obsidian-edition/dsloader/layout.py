@@ -137,6 +137,8 @@ class Layout:
         self.path = path
         self.game = raw.get("game", "")
         self.count = raw.get("count", 4)
+        if type(self.count) is not int or self.count < 1:  # (0 left Assign with no slot to pick, #820)
+            raise ValueError(f"count must be a whole number of slots, 1 or more, not {self.count!r}")
         records = raw.get("records") or {"record": {}}
         self.records: Dict[str, Record] = {}
         for rname, spec in records.items():
@@ -197,6 +199,16 @@ class Layout:
     def clear_slot(self, slot: int) -> None:
         for rec in self.records.values():
             rec.slots[slot] = None
+
+    def clear_derived_links(self) -> None:
+        """Forget the linked records (a sheet) of every slot whose name record isn't assigned but
+        follows slot 1 by the stride: slot 1 moved, so they belong to other creatures now (Codex's
+        #822). A slot assigned by hand keeps its own."""
+        for slot, own in enumerate(self.name_record.slots):
+            if slot and own is None:
+                for rec in self.records.values():
+                    if rec.link is not None:
+                        rec.slots[slot] = None
 
     def window(self, record: str) -> Tuple[int, int]:
         """(start, end) offsets, relative to a record base, covering its mapped fields."""

@@ -2,9 +2,11 @@
 folder, with the writers mocked (each writes a marker, or raises): the objects copy gating the
 region copies and the scripts copy, stale region copies taken away, the scripts copy and RGN29 all
 or nothing, the slave pens' clones going into Kalzith's RGN29 copy (or the region's own copy
-without him), a failed write's earlier copy dropped, and LEFT_OUT (left_out_line) saying what was
-left out."""
+without him), a failed write's earlier copy dropped, LEFT_OUT (left_out_line) saying what was
+left out, and the game's own folder left as it was by a start that fails (the roster's sound effect
+volume, sfxvolume, which a start sets there)."""
 
+import contextlib
 import os
 import sys
 import tempfile
@@ -14,7 +16,9 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import champions, gamepatch, icons, kalzith, launch, scenepointer, tome, worldgear  # noqa: E402
+from dsloader import (champions, dosboxx, gamepatch, icons, kalzith, launch, scenepointer, sfxvolume,  # noqa: E402
+                      tome, worldgear)
+from test_core import build_gff  # noqa: E402
 
 REGIONS = worldgear.regions(worldgear.GIFTS + worldgear.MAGIC)
 CLONES = tuple(g.clone[1] for g in worldgear.GIFTS + worldgear.MAGIC if g.clone)
@@ -299,6 +303,61 @@ class PrepareTests(unittest.TestCase):
         self.assertIn("GOG", self.prepare())
         self.assertEqual(os.listdir(self.dos), [])
 
+    def roster(self, level):
+        """The game's roster with the LEVEL (sfxvolume: the music volume, the sound effect volume), as a
+        start finds it; its path."""
+        path = os.path.join(self.game, sfxvolume.ROSTER)
+        with open(path, "wb") as f:
+            f.write(build_gff({("PREF", sfxvolume.PREF_ID): bytes([1, 0, *level, 100, 1, 0, 1, 0, 1, 0])}))
+        self.game_files = self.snapshot(self.game)  # (the game's folder as this start finds it)
+        return path
+
+    def test_a_start_that_fails_leaves_the_roster(self):
+        """The roster's sound effect volume follows the engine (a notch up for DOSBox-X, the game's back
+        for GOG's DOSBox) only at a start whose patched program is made. One that fails (DSUN.EXE gone, a
+        program that can't be patched at either write, an old copy that can't be taken away) leaves the
+        game's folder as it was: the roster used to be written first, whatever came after."""
+        def no_program():
+            os.remove(os.path.join(self.game, "DSUN.EXE"))
+            self.assertIn("has no DSUN.EXE", self.prepare(**engine))
+
+        def patch_refused():
+            self.fail = {"patch"}
+            self.assertIn("GOG", self.prepare(**engine))
+
+        def second_patch_refused():  # (the copy made again for the lantern's slot: its write refused)
+            writes = []
+
+            def write_patched(source, dest, skip=frozenset()):
+                writes.append(dest)
+                if len(writes) == 2:
+                    raise gamepatch.PatchError("the second write")
+                _mark(dest)
+            with mock.patch.object(gamepatch, "write_patched", write_patched):
+                self.assertEqual(self.prepare(**engine), "the second write")
+            self.assertEqual(len(writes), 2)
+
+        def copy_held():
+            self.fail = {"objects"}
+            self.stale(OBJECTS)
+            with self.locked_override(OBJECTS), self.assertRaises(launch.LaunchError):
+                self.prepare(**engine)
+
+        for name, before in ((dosboxx.DOSBOX_X, sfxvolume.GAME), (dosboxx.GOG, sfxvolume.SL_DOSBOX_X)):
+            engine = {dosboxx.SETTING: name}
+            for fails in (patch_refused, second_patch_refused, copy_held, no_program):
+                with self.subTest(engine=name, fails=fails.__name__):
+                    for left in os.listdir(self.dos):  # (an earlier case's copies and their records)
+                        os.remove(os.path.join(self.dos, left))
+                    _mark(os.path.join(self.game, "DSUN.EXE"), "game")  # (back, where a case took it away)
+                    self.fail = set()
+                    path = self.roster(before)
+                    fails()
+                    with open(path, "rb") as f:
+                        now = sfxvolume.level(f.read())
+                    # (assertTrue: this class's `fail` is its set of writers to fail, not TestCase's)
+                    self.assertTrue(now == before, f"the roster's level was {before}, is {now}")
+
     def test_no_kalzith_object_keeps_the_copy(self):
         """A copy of the game where Kalzith's object can't be made (a number of his taken): the
         objects copy is kept (icons, items, the region copies and gifts), the scripts are written
@@ -345,6 +404,57 @@ class PrepareTests(unittest.TestCase):
         self.fail.clear()
         self.prepare()
         self.assertEqual(launch.LEFT_OUT, [])
+
+    def test_the_new_spells_box_changes_no_copy(self):
+        """Shattered Lands' copies do not wait for the New spells box, as the sequel's do (ravspells.SKIP, one
+        of ravager.skipped's with the box unticked): it is none of launch.CONTENT, so a start with it unticked
+        keeps the objects' and resources' copies a start with it ticked made (their keys the same: neither
+        writer runs again), tells the other writers and the program's patches exactly the same, and leaves the
+        same files. The new spells' icons and texts are in the resources' copy either way (icons.write_resources)
+        and their records are DSCLOG's own, made in the game's memory while the rule is on (NS_SETUP:
+        test_dsclog's test_rule_set_in_play). So the box ticked in play works at once there, with nothing for a
+        guard like the sequel's (ravlog.rules_over_copy) to hold back (played 2026-12-14)."""
+        from dsloader import ravager, ravspells
+        box = ravspells.SKIP  # (the Options tab's key, the same in both games: "new_spells")
+        # (assertTrue throughout: this class's `fail` is its set of writers to fail, not TestCase's)
+        self.assertTrue(box in ravager.skipped({box: False}), "the sequel's copy no longer follows the box")
+        self.assertTrue(box not in launch.CONTENT and launch.content({box: False}) == launch.content({box: True}),
+                        "the New spells box is one of the switches Shattered Lands' copies are made with")
+        told = []
+
+        def recording(target, name):
+            inner = getattr(target, name)
+
+            def writer(source, dest, *args, **kwargs):
+                told.append((target.__name__, name, os.path.basename(dest), args, kwargs))
+                return inner(source, dest, *args, **kwargs)
+            return mock.patch.object(target, name, writer)
+
+        def start(**settings):
+            del told[:]
+            problem = self.prepare(**settings)
+            self.assertTrue(problem is None and not launch.LEFT_OUT, f"{settings}: {problem}, {launch.LEFT_OUT}")
+            return list(told), self.snapshot(self.dos)
+
+        def made(calls):  # (which of the two kept copies' writers ran)
+            return {call[:2] for call in calls} & {(icons.__name__, "write_objects"), (icons.__name__, "write_resources")}
+
+        with contextlib.ExitStack() as stack:
+            for target, name in ((icons, "write_objects"), (icons, "write_resources"), (gamepatch, "write_patched"),
+                                 (worldgear, "write_region"), (kalzith, "write_scripts"), (kalzith, "write_region")):
+                stack.enter_context(recording(target, name))
+            first, _ = start(**{box: True})
+            self.assertTrue(len(made(first)) == 2, f"the first start made {made(first)}")
+            again = start(**{box: True})  # (a start with nothing changed: both kept)
+            self.assertTrue(not made(again[0]), f"a start with nothing changed made {made(again[0])} again")
+            for settings in ({box: False}, {}):  # (unticked; never set, which is ticked)
+                told_now, files = start(**settings)
+                other = [call for call in told_now + again[0] if call not in told_now or call not in again[0]]
+                self.assertTrue(told_now == again[0], f"{settings}: the writers were told otherwise: {other}")
+                self.assertTrue(files == again[1], f"{settings}: other files in the dos folder")
+            # (a box that is one of CONTENT does have the objects' copy made again: the test can tell one)
+            other, _ = start(new_items=False)
+            self.assertTrue((icons.__name__, "write_objects") in made(other), "New items unticked: the objects' copy kept")
 
 
 if __name__ == "__main__":

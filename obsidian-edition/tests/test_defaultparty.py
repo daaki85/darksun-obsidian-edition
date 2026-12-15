@@ -494,3 +494,36 @@ class SequelBladeTests(unittest.TestCase):
         blade_type = struct.unpack_from("<H", dp.RAV_BLADE, game.ITEM_TYPE)[0]
         self.assertEqual(blade_type, 102)  # (the sequel's number for it: ravager.mod_type)
         self.assertTrue(restrict.usable(sheet(11, 12, 17), blade_type, record))
+
+
+class BladesFreshTests(unittest.TestCase):
+    """RavDiceLog._party_pass looks at Ar'Anda's Longsword +1 again with the item gate held: one she moved into a
+    backpack list during the stillness wait (the free heads and count as they were) is not made over from the record
+    read before, its old slot and link written back, nor her Detect Invisible given (Codex's #856)."""
+
+    def test_moved_during_the_wait_left_alone(self):
+        import contextlib
+        import time
+        from dsloader import dicelog, itemgate, ravlog
+        log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)
+        stale = [(1, 5, b"\x00" * game.ITEM_SIZE)]
+        moved = []
+
+        class Gd:
+            rules = 0
+            def in_combat(self): return False
+        log.game, log.tsr_hdr, log._settings = Gd(), 0x1000, {"new_items": True}
+        log._party_changed_at = time.monotonic() - dicelog.LOAD_SETTLE - 1
+        log._items_still = lambda: moved.append(True) or True  # (the wait: she moves the sword in it)
+        log._items_writable = contextlib.nullcontext
+        held = []
+        due = lambda gd: [] if moved else stale
+        with mock.patch.object(dp, "rav_hands_due", lambda gd: []), \
+                mock.patch.object(dp, "rav_blades_due", due), \
+                mock.patch.object(dp, "rav_blades", lambda gd, blades: [f"made {len(blades)}"] if blades else []), \
+                mock.patch.object(dp, "rav_hands", lambda gd, members: []), \
+                mock.patch.object(itemgate, "hold", lambda gd: held.append(True)), \
+                mock.patch.object(itemgate, "release", lambda gd: None):
+            self.assertEqual(log._party_pass(), [])
+        self.assertEqual(held, [True])
+        self.assertEqual(log._hands_at, log._party_changed_at)

@@ -26,7 +26,10 @@ The window has the party on one side and the logs and tools on the other, with
 (see [reports](README.md#crash-freeze-and-item-reports)), **Reconnect** (to find the
 game again) and **Help** (this manual, in your browser) along the top. The party pane has the
 **Characters** tab (Alt+C): a card for each character, laid out like the game's View Character
-screen ([The Characters tab](#the-characters-tab)).
+screen ([The Characters tab](#the-characters-tab)). While Dark Sun Recompiled builds the game at its
+[first start](README.md#dark-sun-recompiled), the Loader's status line says how far the build has got
+(its percentage, step, files done and time left), then that the game is starting, or that the build
+stopped (its window says why).
 
 The other side has the **Dice log**, **Dialogue**, **Journal** and **Spells** tabs (below) and **Options**
 (Alt+O) with the Loader's switches, in sections that open and close: click a section's heading (or
@@ -212,7 +215,8 @@ log stays put as new lines come in. The Dialogue tab has the same box.
 
 The log keeps its newest line in view. Scroll up to read back and it stays
 where you are; scroll to the bottom again and it follows the new lines once
-more. The Dialogue tab does the same.
+more. The Dialogue tab does the same. Both keep their last 3,000 lines, and **Save...** writes
+those same lines.
 
 ### Named saves
 
@@ -259,7 +263,7 @@ settings file from an older Loader with one of those unticked has it on all the 
 | Names over figures: a spell's name over its caster, "Miss" over whoever an attack missed, a used charge ("Armor: 7 left") over its owner, and the arrows left over a party archer after each shot | on | at once | [Names](FEATURES.md#names-over-figures) |
 | A red ring on the ground in a fight: ... none / ... under the enemy chosen with Tab | under the enemy | at once | [Rings](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) |
 | The chance to hit: with an enemy chosen with Tab, what the d20 must show to hit it and the chance, in the dice log and the combat log's header | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
-| The chance to hit under the pointer: in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
+| The chance to hit under the pointer: in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it; with the walk arrow on a square, the attacks of opportunity the walk draws float over the member whose turn it is | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
 | Squares in reach: in a fight, a small cross on each square the party member whose turn it is can still walk to (hidden until R shows them in a fight) | on | at once | [Squares](FEATURES.md#squares-in-reach) |
 | Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once | [Day and night](FEATURES.md#day-and-night) |
 | F10 takes a whole move back: after the last step too, the party member can walk again (the game's F10 puts it back but lets it walk no more) | on | at once | [F10](FEATURES.md#f10-takes-a-whole-move-back) |
@@ -283,12 +287,12 @@ settings file from an older Loader with one of those unticked has it on all the 
 **New content** (the tab's note: "People, a quest, an arena bout and items:
 from the next start, in places not yet visited. What a saved game already has
 (people met, items given) stays in it. The new spells and defilers' scrolls: at
-once.")
+once; in Wake of the Ravager the new spells from its next start.")
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); in Wake of the Ravager also nine 8th and 9th-level wizard spells | on | at once | [Wizard](FEATURES.md#new-wizard-spells), [priest](FEATURES.md#6th-level-priest-spells), [Ravager](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) spells |
-| Kalzith, a defiler slave in the slave pens who sells arcane scrolls | on | first visit (the slave pens) | [Kalzith](FEATURES.md#kalzith) (spoilers) |
+| New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); in Wake of the Ravager also nine 8th and 9th-level wizard spells | on | at once (Wake of the Ravager: next start) | [Wizard](FEATURES.md#new-wizard-spells), [priest](FEATURES.md#6th-level-priest-spells), [Ravager](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) spells |
+| Kalzith, a defiler slave in the slave pens who sells arcane scrolls, or Celgor if he wins the arena's opening show | on | first visit (the slave pens; the arena's opening show in a new game) | [Kalzith](FEATURES.md#kalzith) (spoilers) |
 | Semyon in the slave pens after he leaves the arena, and breaking out with Scar | on | first visit (the slave pens) | [Semyon](FEATURES.md#semyon) (spoilers) |
 | The cooked vulture: Dinos cooks it for the party (XP and a full rest) | on | next start | [Vulture](FEATURES.md#the-cooked-vulture) (spoilers) |
 | Defilers' scrolls: a defiler in a fight carries a scroll of a random preserver spell one time in 20, dropped where it dies | on | at once | [Scrolls](FEATURES.md#defilers-scrolls) (spoilers) |
@@ -332,7 +336,7 @@ once.")
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Choose its folder... | found by itself where it can be | next start | [Requirements](README.md#requirements) |
+| Choose its folder... | found by itself where it can be | next start | a folder with no Wake of the Ravager RESOURCE.GFF in it is refused; the line under the button says whether the sequel can be started from there or only its pictures used: [Requirements](README.md#requirements) |
 | Shattered Lands' screens and icons in Wake of the Ravager (the USE screen, the inventory, the menus and the spell and psionic icons, from its next start) | on | next start (of the sequel) | [Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | Take the party to Wake of the Ravager... | (a button) |  | [Taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | Quick save and quick load: on the map, F5 saves at once on the QUICK page of the save window, and F9 opens the load window there (in Wake of the Ravager too, where F5 is otherwise the sound effects' key) | on | at once | [Quick save](FEATURES.md#quick-save-quick-load-and-autosave) |
@@ -356,6 +360,7 @@ The Loader's other settings are outside the Options tab, and **Restore defaults*
 | **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](README.md#dark-sun-recompiled)) | Recompiled when it is found and no engine is chosen on the Options tab; else the Options tab's engine | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
 | **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](README.md#dosbox-x-or-gogs-dosbox)) | none | remembered (`settings.json`); **Restore defaults** sets the engine back to the default (DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
 | **The combat log's panel**: shown or hidden (**L**), and its size (**-** and **+**) | on the game's map ([the combat log](FEATURES.md#the-combat-log-in-the-game)) | shown, seven lines | remembered (`settings.json`) |
+| **The squares in reach**: shown or hidden (**R**), with their switch on | on the game's map, in a fight ([squares in reach](FEATURES.md#squares-in-reach)) | hidden | remembered (`settings.json`) |
 | **Speakers' names** | the Dialogue tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |
 | **Which Options sections are open** | the Options tab (a section's header) | all closed | remembered (`settings.json`) |
 | **Show** and **Only spells the party has a caster level for** | the Spells tab | all, off | for this session |

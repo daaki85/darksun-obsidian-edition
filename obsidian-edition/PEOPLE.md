@@ -4,7 +4,7 @@
 are, where they are and what happens with them. [Features and rules](FEATURES.md#new-content) has
 each one's switch, without the story.*
 
-The people and scenes the mod adds to the slave pens and the arena of Draj: Kalzith, Semyon, what
+The people and scenes the mod adds to the slave pens and the arena of Draj: Kalzith, Celgor, Semyon, what
 Dinos and the Trustee say of them, the champions' bout, the cooked vulture and Legcrusher at the
 fountain. All but Legcrusher's scene have a switch in the Options tab's **New content** section,
 on by default; people and the bout count from the next start, in places not yet visited, and a
@@ -17,6 +17,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
 ## Contents
 
 - [Kalzith](#kalzith)
+- [Celgor](#celgor)
 - [Semyon](#semyon)
   - [Breaking out with Scar](#breaking-out-with-scar)
 - [What Dinos and the Trustee say about them](#what-dinos-and-the-trustee-say-about-them)
@@ -29,7 +30,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
 **Kalzith** is a defiler slave the templars put in the arena now and then (the crowd loves to watch
 a defiler burn), kept in a pen of his own in the middle column of the slave pens the rest of the
 time. He is there when the party first enters the pens in a game started from the Loader (switch:
-**Kalzith, a defiler slave in the slave pens who sells arcane scrolls**). He has the arena
+**Kalzith, a defiler slave in the slave pens who sells arcane scrolls, or Celgor if he wins the arena's opening show**). He has the arena
 Defiler's figure and a face of his own, painted in the game's portrait style: an old man, white of
 brow and beard, in the green-teal hood his figure wears. No one else has it, so the Loader's
 Dialogue tab never mistakes him for anyone else.
@@ -46,7 +47,8 @@ is there only with [the new spells](FEATURES.md#new-wizard-spells) on. A preserv
 as from any scroll, by the game's rules, rolling by [Preservers' INT](MAGIC.md#learning-preserver-spells).
 He also sells what he wears and carries (an Ashen Robe, a Cloak, a Quarterstaff and [Bracers of
 Defense](ITEMS.md#bracers-of-defense) AC 8, at 6,000), as the game's
-merchants sell everything they carry; once the party has bought it all, he has nothing more. He
+merchants sell everything they carry; once the party has bought it all, he has nothing more. (In a
+game short of room for new items, his shop stays empty until there is room for all of it.) He
 remembers a friend ("Back again? Keep your voice down."), and, as with the game's own people, a
 question goes from his list once asked, until the next talk; the shop stays.
 
@@ -67,6 +69,42 @@ escape he is gone from the pens with everyone else.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith).
 
+## Celgor
+
+**Celgor** is the defiler the party watches fight a rampager in the arena as a new game starts. In
+the game he is hardly a match for it: the first claw that lands kills him. With the Loader he is a
+gladiator who turned to defiling, which is why the templars throw him to the rampager: a 7th-level
+fighter dual-classed to a 10th-level defiler, with STR 18, talons (Erdlu Claw) in place of his bone
+dagger, Kalzith's [Ashen Robe](ITEMS.md#robes) and 45 hit points; his skin is a human's, AC 10 before
+DEX and the robe, but he comes in with Spirit Armor, Stoneskin (6 to 9 blows stopped) and Mirror Image
+(4 to 7 images that take the rampager's blows) and Blur (2 worse for the rampager to hit him, 1 better on his
+saves) cast. He wins about four shows in five (same switch as Kalzith's).
+
+He has a figure of his own, a bald gladiator in a grey mantle, walking and fighting, where the game
+draws him as the arena's other defilers, and a face of his own for his lines (pictures by Codex):
+
+![Celgor's own figure: against the rampager in the opening show (left), and back in the slave pens (right)](docs/celgor-own-figure.png)
+
+If he wins, the Announcer says so ("The rampager falls! The defiler Celgor lives to burn another
+day. Guards, take him back to his pen!"), and Celgor walks up to the party at the gate with a word
+for them on his way back to the pens:
+
+![The Announcer's line as the rampager falls (left), and Celgor at the gate with a word for the party (right)](docs/celgor-wins.png)
+
+He is then the defiler in the slave pens, in Kalzith's place: the same pen, scrolls and talk, his own figure and face,
+but as strong as he was in the arena (45 hit points, a fighter's THAC0, AC 1 with the robe and Bracers of Defense, no spells cast, a dual-classed
+fighter's and wizard's saves; worth 2,000 XP to a party that kills him), his own name and story, a
+greeting for a party that survived the arena too, and a question of his own, **How did you beat a rampager?**, in which
+he tells that he is both a trained gladiator and an Arcanist.
+Dinos and the Trustee speak of him by his name.
+
+![Celgor in the slave pens: his greeting and first menu (left), and his answer about the rampager (right)](docs/celgor-pens.png)
+
+If he dies in the arena, the pens have no defiler: no Kalzith, and no scroll shop. A game from
+before this has Kalzith as it always had.
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show).
+
 ## Semyon
 
 Untie the arena's prisoner and he is **Semyon**, a slave the templars tied up in the sun for asking
@@ -78,7 +116,7 @@ out through the arena's entrance to the pens, where a script takes him off the m
 the pens brings him back.
 
 With the Loader (switch: **Semyon in the slave pens after he leaves the arena, and breaking out with
-Scar**), if he left after the fight he helped in, he is in a pen of his own above Kalzith's the
+Scar**), if he left after the fight he helped in, he is in a pen of his own above the defiler's (Kalzith's, or Celgor's) the
 first time the party is in the pens after it. His other ways out stay as in the game, and so does a
 Semyon who was killed. Talked to (Look, then Talk), he says why the templars tied him up, passes on
 what he has heard (who carries keys), reminds the party where he hid his gem (the grain pots), and
@@ -113,7 +151,8 @@ questions about the others in the pens. With the Loader their menus also ask abo
 about Semyon once he is in his pen ("What do you know about Kalzith?", "What can you tell me about
 Semyon?"). Kalzith's question waits until the Loader has found him in the pens (the game's test for
 whether someone is there knows only the game's own people); Semyon's until he has been in his pen.
-As with the game's own questions, each is shown only until it's answered in that talk.
+As with the game's own questions, each is shown only until it's answered in that talk. When
+[Celgor](#celgor) is the pens' defiler, they ask about him by his name instead.
 
 ![The Trustee's menu (left) and Dinos's (right), scrolled to the end: after the game's own questions about people, the new ones about Kalzith and Semyon, then "Let's change the subject." and "Goodbye."](docs/pens-asks.png)
 
@@ -124,7 +163,7 @@ answers it differently.
 ![The Trustee's menu with both dead (left): "What was Kalzith like?" and "What was Semyon like?" after the game's own questions; and his answer about Kalzith (right)](docs/pens-asks-dead.png)
 
 After the party's escape, when the game empties the pens ("They killed everybody except for
-myself", the Trustee says on the torture rack), Kalzith and Semyon are taken off the map too, the
+myself", the Trustee says on the torture rack), Kalzith (or Celgor) and Semyon are taken off the map too, the
 way the game takes the others, and Semyon is never put in his pen after it.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).

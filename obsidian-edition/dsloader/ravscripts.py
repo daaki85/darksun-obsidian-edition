@@ -514,12 +514,15 @@ def script_key(chunk) -> Tuple[str, int]:
 
 def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, List[str]]:
     """GPLDATA.GFF's bytes with SCRIPT_FIXES applied (but those named in SKIP), and the names of those
-    applied; anything not as a fix expects raises (a GPLDATA.GFF this module doesn't know). The talk
+    applied; anything not as a fix expects raises (a GPLDATA.GFF this module doesn't know), and so does a fix
+    not as long as what it replaces (it would move the file after it: the table's slip). The talk
     portraits made Shattered Lands' size too (ravportraits, PALETTE the sequel's interface colours to make
     them smaller in) unless ravportraits.SKIP is in SKIP."""
     places = {kind: gff.index_places(data, kind) for kind in {script_key(f[0])[0] for f in SCRIPT_FIXES.values()}}
     out, done = bytearray(data), []
     for name, (chunk, offset, original, replacement) in SCRIPT_FIXES.items():
+        if len(replacement) != len(original):
+            raise RavagerError(f"the script fix {name} puts {len(replacement)} bytes in place of {len(original)}")
         kind, number = script_key(chunk)
         if number not in places[kind] or places[kind][number][2] < offset + len(original):
             raise RavagerError(f"{SCRIPT_FILE} has no script {chunk}: not the GOG release's")

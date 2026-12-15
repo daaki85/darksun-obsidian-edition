@@ -35,6 +35,15 @@ SAVES_EVERY = 3.0  # seconds between looks at the game's saves (namedsaves.py)
 DICE_MS = 50
 RETRY_SECONDS = 2.0
 MAX_LOG_LINES = 3000
+
+
+def _rows(text: "tk.Text") -> int:
+    """TEXT's written lines: every one ends with a newline, so the empty row after the last isn't one
+    (counting it trimmed the log one line before Save's deque did, #818)."""
+    last = int(text.index("end-1c").split(".")[0])
+    return last - 1 if text.get("end-2c") == "\n" else last
+
+
 # (the Music device's hint: the device is for Shattered Lands; launch.write_conf_wotr leaves the sequel's music, its
 # CD's audio tracks, as it is)
 # the Options tab's engine, in a window Dark Sun Recompiled's picker opened (launch.RECOMPILED_NOW)
@@ -83,6 +92,8 @@ def _query_bytes(text: str) -> bytes:
 
 # the game window's sizes (DOSBox scales the game's 320x200, with the aspect corrected)
 WINDOW_CHOICES = {"Single (320x240)": 1, "Double (640x480)": 2, "Triple (960x720)": 3, "Quadruple (1280x960)": 4, "Full screen": None}
+_NO_SUCH = object()  # (a Game window line in neither list, #805)
+
 
 def tabs_width(tabs: "ttk.Notebook") -> int:
     """The width TABS needs to show every tab's name whole, in the tabs' own font: each name with
@@ -106,6 +117,8 @@ class Viewer:
         self.hits: List[int] = []
         self.hex_start = 0  # guest address of the first byte in the hex view
         self.hex_data = b""
+        self.hex_shown_base: Optional[int] = None  # the record base hex_data was read for (#825)
+        self.hex_picked: Optional[int] = None  # index in hex_data of the byte clicked, decoded below
         self.prev_hex: Dict[int, int] = {}  # guest address -> last byte value
         self.changed_at: Dict[int, float] = {}  # guest address -> time it last changed
         self.ds: Optional[int] = None  # the game's data segment, once found
@@ -470,7 +483,8 @@ class Viewer:
         # ... and over the enemy the game's pointer is on (hover.py)
         self.hit_hover = tk.BooleanVar(value=settings.get("hit_hover", True) is not False)
         ttk.Checkbutton(in_game, text="The chance to hit under the pointer: in a fight, with the pointer over an enemy, "
-                        "what the d20 must show and the chance float over it",
+                        "what the d20 must show and the chance float over it; with the walk arrow on a square, the "
+                        "attacks of opportunity the walk draws float over the member whose turn it is",
                         variable=self.hit_hover, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # the squares the party member whose turn it is can still walk to (squares.py)
         self.show_squares = tk.BooleanVar(value=settings.get("squares", True) is not False)
@@ -497,9 +511,14 @@ class Viewer:
         # the Loader's own content: people, a quest and items in the game, and the new spells. Some
         # are written into the game's files when it is started; what a save already has stays
         new = section("new_content", "New content")
+        # (the sequel's new spells are in its copies, made at its start: ravager.skipped, ravspells.SKIP
+        # and SWITCHED_PATCHES. DSCLOG2's rule follows the box at once only over a copy that has them: ticked
+        # in a game started without them it waits for the next start, ravlog.rules_over_copy, or the USE
+        # screen lists slots the game has no record, icon or name for; unticked, it is off at once)
         ttk.Label(new, text="People, a quest, an arena bout and items: from the next start, in places "
                   "not yet visited. What a saved game already has (people met, items given) stays in it. "
-                  "The new spells and defilers' scrolls: at once.",
+                  "The new spells and defilers' scrolls: at once; in Wake of the Ravager the new spells "
+                  "from its next start.",
                   wraplength=460).pack(anchor="w")
         options.bind("<Configure>", lambda e, label=new.winfo_children()[-1]: label.configure(
             wraplength=max(200, e.width - 60)), add="+")
@@ -532,7 +551,8 @@ class Viewer:
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}
         for key, text in (
-                ("kalzith", "Kalzith, a defiler slave in the slave pens who sells arcane scrolls"),
+                ("kalzith", "Kalzith, a defiler slave in the slave pens who sells arcane scrolls, or Celgor "
+                            "if he wins the arena's opening show"),
                 ("semyon", "Semyon in the slave pens after he leaves the arena, and breaking out with Scar"),
                 ("vulture", "The cooked vulture: Dinos cooks it for the party (XP and a full rest)"),
                 ("defiler_scrolls", "Defilers' scrolls: a defiler in a fight carries a scroll of a random "
@@ -757,11 +777,16 @@ class Viewer:
 
     def _wotr_status(self) -> str:
         """Where the Loader finds Wake of the Ravager, for Play Wake of the Ravager and its art."""
-        from . import wotrart
-        found = wotrart.find_resources(launch.find_game_dir())
-        if found:
+        from . import ravager, wotrart
+        sl_dir = launch.find_game_dir()
+        found = wotrart.find_resources(sl_dir)
+        if found and ravager.find_dir(sl_dir):
             return (f"Found in {os.path.dirname(found)}: Play Wake of the Ravager starts it, and the 6th-level "
                     "priest spells and its weapons use its icons and pictures.")
+        if found:  # (its pictures, but no DSUN.EXE of GOG's release beside them: ravager.is_wotr_dir, #808)
+            return (f"Its pictures found in {os.path.dirname(found)}: the 6th-level priest spells and its weapons "
+                    f"use its icons and pictures, but Play Wake of the Ravager can't start it (no DSUN.EXE of "
+                    f"GOG's release, {ravager.WOTR_SIZE:,} bytes, there).")
         return ("Not found (looked beside the game's folder and in GOG's usual folders): Play Wake of the "
                 "Ravager can't start it, and the 6th-level priest spells use the Loader's own icons. If it is "
                 "installed, choose its folder.")
@@ -899,7 +924,7 @@ class Viewer:
         folder = filedialog.askdirectory(parent=self.root, title="Where is Dark Sun: Wake of the Ravager installed?")
         if not folder:
             return
-        if not wotrart.find_resources(None, folder):
+        if not wotrart.resources_in(folder):  # (this folder alone, not another installation, #808)
             messagebox.showerror("Wake of the Ravager", f"{folder} has no Wake of the Ravager RESOURCE.GFF.",
                                  parent=self.root)
             return
@@ -1082,8 +1107,9 @@ class Viewer:
         # soundfont file stay remembered)
         self.engine.set(dosboxx.engine({dosboxx.PATH_SETTING: self.dosbox_x_path}))
         self._show_midi(midiout.DEFAULT)
-        self._options_changed(every=True)
-        self._speed_chosen()
+        # (the game's speed in the same write as the switches, and success said only once it went in, #806)
+        if not self._options_changed(every=True, retry="press Restore defaults again"):
+            return
         self._refresh_window_choices()  # (no engine chosen: Recompiled's 16:9 list when it is found)
         self.status.set("Options set back to their defaults (a switch marked \"from the next start\" applies from the next start).")
 
@@ -1098,11 +1124,12 @@ class Viewer:
 
     def _game_data(self) -> game.GameData:
         """The game's records for the window's tabs: Wake of the Ravager's (ravlog.RavGameData, with the
-        rules ported to it: ravager.RULES_PORTED, as DSCLOG2 applies them, #527) while its dice log is
-        attached, else Shattered Lands'."""
+        rules ported to it: ravager.RULES_PORTED, as DSCLOG2 applies them, #527; the new spells' not while
+        the dice log holds it back, over a copy of the game's files without them: its rules_held) while its
+        dice log is attached, else Shattered Lands'."""
         from . import ravlog
         if isinstance(self.dice, ravlog.RavDiceLog):
-            return ravlog.RavGameData(self.dice.guest, self.ds, self._rules())
+            return ravlog.RavGameData(self.dice.guest, self.ds, self._rules() & ~self.dice.rules_held)
         return game.GameData(self.guest, self.ds, self._rules())
 
     def _layout_for_game(self) -> None:
@@ -1274,6 +1301,11 @@ class Viewer:
                 self.guest = self.connect()
         except Exception as e:  # shown to the user, who can fix it and retry
             self.guest = None
+            building = launch.recompiled_build_line(launch.STARTED, self._started)
+            if building:  # (Dark Sun Recompiled building the game first: how far, not "Not connected")
+                self.status.set(building)
+                self.next_try = time.monotonic() + RETRY_SECONDS
+                return
             if not quiet or not self.status.get().startswith(("Not connected", "Disconnected")):
                 # (a quiet try after the game was lost: "Disconnected (why)" stays up)
                 self.status.set(f"Not connected: {e}")
@@ -1414,13 +1446,23 @@ class Viewer:
             button.state(["disabled"] if running else ["!disabled"])
 
     def reload_layout(self) -> None:
+        """The layout file again; while the sequel runs, made the sequel's before it replaces the one in use,
+        so a file that can't be made the sequel's leaves the working layout as it was (#835)."""
+        from . import ravlog
         try:
-            self.layout = Layout.load(self.layout.path)
-        except (OSError, ValueError, KeyError) as e:
+            loaded = Layout.load(self.layout.path)
+            sequel = None
+            if isinstance(self.dice, ravlog.RavDiceLog) and loaded.raw.get("auto_locate"):
+                sequel = Layout(ravlog.window_layout(loaded.raw), loaded.path)
+                sequel.sequel = True  # (not saved over Shattered Lands' file: save_layout)
+        except (OSError, ValueError, KeyError, TypeError) as e:
             messagebox.showerror("Layout", f"Could not load {self.layout.path}:\n{e}", parent=self.root)
             return
-        self._sl_layout = None  # (the file's, Shattered Lands': made the sequel's again while it runs)
-        self._layout_for_game()
+        if sequel is not None:
+            self.layout, self._sl_layout, self.ds = sequel, loaded, None
+        else:  # (Shattered Lands', or a layout of the player's own: _layout_for_game leaves those alone)
+            self.layout, self._sl_layout = loaded, None
+            self._layout_for_game()
         self._apply_layout()
 
     def save_layout(self) -> None:
@@ -1472,6 +1514,8 @@ class Viewer:
             return
         self.layout.clear_slot(slot)
         self.layout.name_record.slots[slot] = base
+        if slot == 0:  # (the slots that follow slot 1 by the stride move with it: their links found again, #822)
+            self.layout.clear_derived_links()
         self.link_records()
         self.hex_slot.current(slot)
         self.prev_hex.clear()
@@ -1498,6 +1542,7 @@ class Viewer:
         except ValueError:
             messagebox.showerror("Stride", f"Not a number: {text}", parent=self.root)
             return
+        self.layout.clear_derived_links()  # (the slots it places are other creatures now, #822)
         self.link_records()
 
     def on_hex_click(self, event) -> str:
@@ -1506,15 +1551,30 @@ class Viewer:
         i = (line - 1) * 16 + column
         if col < HEX_PREFIX or column >= 16 or i >= len(self.hex_data):
             return "break"
-        base = self._hex_base() or 0
-        offset = self.hex_start + i - base
-        parts = [f"{t}={v}" for t in ("u8", "s8", "u16", "s16", "u32")
-                 if (v := values.decode(self.hex_data, i, t)) is not None]
-        self.inspect.set(f"offset {'-' if offset < 0 else '+'}{abs(offset):#x}: " + "  ".join(parts))
+        if self.hex_shown_base is None:
+            return "break"
+        self.hex_picked = i
+        self._decode_picked()
         self.hex.tag_remove("selected", "1.0", "end")
         self.hex.tag_add("selected", f"{line}.{HEX_PREFIX + column * 3}",
                          f"{line}.{HEX_PREFIX + column * 3 + 2}")
         return "break"
+
+    def _decode_picked(self) -> None:
+        """The clicked byte decoded against the base its row was read for (the slot or record just
+        switched to is only read at the next refresh, Codex's #825), from the bytes now shown."""
+        i, base = self.hex_picked, self.hex_shown_base
+        if i is None or base is None or i >= len(self.hex_data):
+            return
+        offset = self.hex_start + i - base
+        parts = [f"{t}={v}" for t in ("u8", "s8", "u16", "s16", "u32")
+                 if (v := values.decode(self.hex_data, i, t)) is not None]
+        self.inspect.set(f"offset {'-' if offset < 0 else '+'}{abs(offset):#x}: " + "  ".join(parts))
+
+    def _forget_pick(self) -> None:
+        self.hex_picked = None
+        self.hex.tag_remove("selected", "1.0", "end")
+        self.inspect.set("Click a byte to decode it.")
 
     # ---- refresh loop --------------------------------------------------------------
 
@@ -1790,14 +1850,29 @@ class Viewer:
             wanted, fallback = settings.get("window_scale", launch.DEFAULT_SCALE), "Triple (960x720)"
         return next((label for label, v in choices.items() if v == wanted), fallback)
 
+    def _every_window_choice(self) -> Dict[str, object]:
+        """Every line the Game window list can show, for either engine."""
+        choices: Dict[str, object] = dict(WINDOW_CHOICES)
+        choices.update({f"Wide ({w}x{h})": (w, h) for w, h in launch.WIDE_SIZES})
+        return choices
+
     def _refresh_window_choices(self) -> None:
         """The list made again for the next start's engine (DOSBox's 4:3 sizes or Recompiled's 16:9)."""
         self.window_box.configure(values=list(self._window_choices()))
         self.window_choice.set(self._window_label(launch.load_settings()))
 
     def _window_chosen(self, _event=None) -> None:
-        """Remember the game window's size; it applies the next time the game is started."""
-        size = self._window_choices().get(self.window_choice.get())
+        """Remember the game window's size; it applies the next time the game is started. The line
+        is read as the list shows it (DOSBox's 4:3 lines and Recompiled's 16:9 ones never share a
+        label): the list made again as the click came may be the other engine's, if settings.json
+        was held for a moment, and its missing line must not read as Full screen (#805)."""
+        label = self.window_choice.get()
+        size = self._window_choices().get(label, _NO_SUCH)
+        if size is _NO_SUCH:
+            size = self._every_window_choice().get(label, _NO_SUCH)
+        if size is _NO_SUCH:
+            self.status.set("Game window: not saved, that line isn't in the list; choose again.")
+            return
         if size is None:
             changes = {"fullscreen": True}
         elif isinstance(size, tuple):
@@ -1816,10 +1891,14 @@ class Viewer:
             self.status.set(f"Game window: {self.window_choice.get()}, from the next start "
                             f"({keys} full screen while playing).{plain}")
 
+    def _speed_value(self):
+        """The game's speed as settings.json keeps it."""
+        value = self.game_speed.get()
+        return value if value == launch.GOG_SPEED else int(value)
+
     def _speed_chosen(self) -> None:
         """Remember the game's speed; it applies the next time the game is started."""
-        value = self.game_speed.get()
-        if self._save_settings({"cycles": value if value == launch.GOG_SPEED else int(value)}):
+        if self._save_settings({"cycles": self._speed_value()}):
             self.status.set("Game speed: from the next start.")
 
     def _picture_chosen(self) -> None:
@@ -1857,6 +1936,8 @@ class Viewer:
             return
         if device != self._options_shown.get(midiout.SETTING):
             self._options_changed()
+            if self._options_shown.get(midiout.SETTING) != device:
+                return  # (not saved: the status line says why and how to retry, #801)
             self.soundfont_status.set(self._soundfont_line())
             self.status.set("Music device: from the next start.")
 
@@ -1879,19 +1960,21 @@ class Viewer:
         values.update({key: var.get() for key, var in self.rule_vars.items()})
         return values
 
-    def _options_changed(self, every: bool = False) -> None:
+    def _options_changed(self, every: bool = False, retry: str = "change one again") -> bool:
         """A switch on the Options tab changed: saved, and the log told. Only the switches changed
         since the tab was read or last saved are written (EVERY: all of them, for Restore defaults),
         so a tab that had to show the defaults (settings.json held elsewhere as it opened) never
-        puts them over the player's other choices."""
+        puts them over the player's other choices. EVERY writes the game's speed too, in the same
+        write. False (and the status line says so, and to RETRY) if it couldn't be saved."""
         values = self._option_values()
         shown = getattr(self, "_options_shown", {})
         changes = values if every else {key: value for key, value in values.items()
                                         if key not in shown or shown[key] != value}
         if every:  # (Restore defaults: no engine chosen, so DOSBox-X when one is found, as for a new player)
             changes = {key: value for key, value in changes.items() if key != dosboxx.SETTING}
+            changes["cycles"] = self._speed_value()
         try:
-            with launch.SETTINGS_LOCK:  # (read and written as one step)
+            with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (one step, against another Loader too: #837)
                 settings = launch.load_settings(strict=True)
                 for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
                     settings.pop(old, None)
@@ -1900,8 +1983,8 @@ class Viewer:
                     settings.pop(dosboxx.SETTING, None)
                 launch.save_settings(settings)
         except OSError as e:  # (settings.json held elsewhere: kept as it was, not saved over)
-            self.status.set(f"The options could not be saved just now ({e}); change one again to retry.")
-            return
+            self.status.set(f"The options could not be saved just now ({e}); {retry} to retry.")
+            return False
         self._options_shown = values
         if self.dice is not None:
             self.dice._settings = settings  # (the item reports' switches, as now)
@@ -1922,6 +2005,7 @@ class Viewer:
             self.dice.vulture_on = self.content_vars["vulture"].get()
             self.dice.defiler_scrolls = self.content_vars["defiler_scrolls"].get()
             self.dice.set_rules(self._rules())
+        return True
 
     def _rules(self) -> int:
         return game.rules_from_settings({key: var.get() for key, var in self.rule_vars.items()})
@@ -2221,7 +2305,7 @@ class Viewer:
             for n, reply in enumerate(entry.replies, 1):
                 self.talk_text.insert("end", f"  {n}. {reply}\n", "reply")
             self.talk_text.insert("end", "\n")
-        excess = int(self.talk_text.index("end-1c").split(".")[0]) - MAX_LOG_LINES
+        excess = _rows(self.talk_text) - MAX_LOG_LINES
         if excess > 0:  # (kept to the last MAX_LOG_LINES lines, as the dice log)
             self.talk_text.delete("1.0", f"{excess + 1}.0")
         if self._following.get(self.talk_text, True):
@@ -2384,7 +2468,7 @@ class Viewer:
                     self._fill(op, names)
                 else:
                     self._row(op, line, names)
-        excess = int(self.dice_text.index("end-1c").split(".")[0]) - MAX_LOG_LINES
+        excess = _rows(self.dice_text) - MAX_LOG_LINES
         if excess > 0:
             self.dice_text.delete("1.0", f"{excess + 1}.0")
             for sid in [sid for sid in self._slots if self.dice_text.index(sid) == "1.0"]:
@@ -2657,6 +2741,9 @@ class Viewer:
 
     def _refresh_hex(self) -> None:
         base = self._hex_base()
+        if base != self.hex_shown_base:  # (another slot or record: its bytes, not the last one's pick)
+            self._forget_pick()
+        self.hex_shown_base = base
         if base is None:
             self.hex_data = b""
             self._set_hex_text(f"The {self.hex_record.get()} record of slot {self.hex_slot.get()} "
@@ -2683,6 +2770,7 @@ class Viewer:
                 if now - self.changed_at.get(self.hex_start + row + i, -1e9) < HIGHLIGHT_SECONDS:
                     marks.append((row // 16 + 1, HEX_PREFIX + i * 3))
         self._set_hex_text("\n".join(lines), marks)
+        self._decode_picked()  # (the value under the selection as it is now)
 
     def _set_hex_text(self, text: str, marks) -> None:
         selected = self.hex.tag_ranges("selected")

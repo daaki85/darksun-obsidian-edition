@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -179,8 +179,13 @@ ABJURE_KIND = 14
 # undead target (1000 damage, 79A01h) on that number or more; the code after the dice call
 TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c156668ffffe803")
 TURN_UNDEAD_SPELL = 0xBE
-# A summoning spell picking which of its three creatures comes
-SUMMON_ROLL_RETURN = bytes.fromhex("83c4043d0100740d3d02")
+# A summoning spell picking which of its creatures comes (the routine at 7B227h, the spell its [BP+6]): the
+# Monster Summonings' three picks of 1d3, two with long jumps under the tests of the roll and one with short
+# ones, and Conjure Elemental's of 1d4 (7B2D4h), through a jump table
+SUMMON_ROLL_RETURN = (bytes.fromhex("83c4043d0100740d3d02"), bytes.fromhex("83c4043d0100740c3d02"),
+                      bytes.fromhex("83c404488bd883fb037772"))
+# (a pick whose die has more faces than it has creatures, by its code: none here; the sequel's, ravlog's)
+SUMMON_CREATURES: Dict[bytes, int] = {}
 # What a return address shows when the overlay manager has redirected it (INT 3Fh)
 OVERLAY_TRAP = b"\xcd\x3f"
 # DSCLOG only records calls whose calling code starts like one of these, so
@@ -245,6 +250,27 @@ ITEM_ARMOUR = 0x8000  # (in the entry's extra, with the item)
 ITEM_DETONATE = 0x4000  # (... Detonate's blast on a worn item: DSCLOG's DET_ITEM)
 # Detonate's 1d20 against a worn item (7AAEBh): the line comes with DET_ITEM's record
 DETONATE_ROLL_RETURN = bytes.fromhex("83c4048bde6bdb0a8d96e4fc")
+# ... and the acid's 1d20 against a weapon or armour: the helper's item save stands right after the dice call
+# and its record (KIND_ITEM) says the roll, so the roll itself is told no more. Shattered Lands' PROBE_ITEM_WEAPON
+# and PROBE_ITEM_ARMOUR (INT D6h, INT D4h at 7AABCh, 7AC59h); the sequel's ITEM_WEAPON and ITEM_ARMOUR (DSCLOG2's
+# INT F5h, sites 22 and 24, at 7CF22h, 7D0BEh)
+# Wake of the Ravager's second saving-throw routine (8DF0Eh; Shattered Lands has none): a d20 against the save of its
+# [BP+8] (SAVE_NAMES' number) on the sheet of combatant [BP+6], its adjustments (the effects', race and abilities':
+# 8DFC4h) added only after the roll, a natural 1 failing and a natural 20 saving ("mov [bp-2],al / cmp byte [bp-2],1
+# / je / cmp byte [bp-2],14h")
+SAVE2_ROLL_RETURN = bytes.fromhex("83c4048846fe807efe017437807efe14")
+# Wake of the Ravager's spell switch (65653h): rolls of its own spells' cases, each known by the 16 bytes after its
+# dice call. Power Word Stun's 4d4, 2d4 or 1d4 by its target's hit points (under 31, 61, 91: 659D4h), times 60
+# seconds; Heal's 1d4 (the target healed to all but that, 66428h); Harm's 1d4 (left with that many, 66462h);
+# Reincarnation's 1d8 for the new race (a 1, human, rolled again unless the dead was human: 668B6h) and its 1d2
+# for the sex (668D8h; a mul's and a thri-kreen's then set by the race)
+STUN_ROLL_RETURN = bytes.fromhex("83c4046bc03c8846f16a008a46f19866")
+HEAL_ROLL_RETURN = bytes.fromhex("83c404c45efa268b5708c45ef6262b17")
+HARM_ROLL_RETURN = bytes.fromhex("83c404c45ef6268b172bd0526affff76")
+REINCARNATE_RACE_RETURN = bytes.fromhex("83c404c45efa26884712837ee8017407")
+REINCARNATE_SEX_RETURN = bytes.fromhex("83c404c45efa2688471326807f120875")
+ITEM_ROLL_RETURNS = (bytes.fromhex("83c404cdd6"), bytes.fromhex("83c404cdd4"),
+                     bytes.fromhex("83c404cdf516"), bytes.fromhex("83c404cdf518"))
 KIND_SCRIPT = 5  # DSCLOG's scripts' random command (PROBE_SCRIPT_RAND): raw = result | N << 8
 KIND_REQUEST = 6  # DSCLOG's REQ_SITE: a script's REQUEST (command 22h): raw = the request, the frame
 # its arguments: [BP+8] who, [BP+0Ah] and [BP+0Ch] its two values (the game's jump table at 7FF30h)
@@ -545,7 +571,8 @@ def generic_roll(code: bytes, entry: Entry) -> Optional[Tuple[str, int]]:
     elif rest[:3] == b"\x66\xc1\xe0":  # shl eax, n
         sides, rest = 1 << rest[3], rest[4:]
     elif rest[:4] == b"\x66\x0f\xbf\x56" and rest[5:9] == b"\x66\x0f\xaf\xc2":  # N = word [bp+x]
-        sides, rest = entry.arg(rest[4]), rest[9:]
+        at = rest[4] - 0x100 if rest[4] >= 0x80 else rest[4]  # (a signed byte: below BP, a local of the caller)
+        sides, rest = (entry.local(at) if at < 0 else entry.arg(at)), rest[9:]
     else:
         return None
     if sides is None or sides <= 0 or not rest.startswith(b"\x66\xbb\x00\x80\x00\x00\x66\x99\x66\xf7\xfb"):
@@ -656,6 +683,7 @@ class DiceLog:
         self._wheel: Optional[wheel.WheelHook] = None  # ... the mouse wheel over it (Windows)
         self._ghosts = ghost.Ghosts()  # the hidden and the invisible drawn see-through (ghost.py)
         self.vulture_on = True  # the cooked vulture quest (vulture.py)
+        self.kalzith_on = True  # Kalzith, and Celgor of the arena's opening show in his place (celgor.py)
         self._dust = dust.Dust()  # dust raised by walkers on sand and dirt (dust.py)
         self.ring_mode = rings.ONLY_CHOSEN  # a ring in a fight: off, or the chosen enemy's (rings.py)
         self._rings = rings.Rings()
@@ -739,7 +767,8 @@ class DiceLog:
         self._stale_turn: Optional[int] = None  # the last round's last turn, until the new one's first
         self._save_rolls: Dict[Tuple[int, int], int] = {}  # (SS, save frame BP) -> natural d20
         self._stink: Optional[Tuple[int, int, bool]] = None  # (a stinkpot's target, thrower, its save line seen)
-        self._second_head: Optional[Tuple[int, int]] = None  # (a double spear's second foe and its wielder: DSCLOG's SF_LESS)
+        # (a double spear's second foe, its wielder, that swing's attack roll seen: DSCLOG's SF_LESS)
+        self._second_head: Optional[Tuple[int, int, bool]] = None
         self._static_rolls: Dict[Tuple[int, int], int] = {}  # (SS, power check BP) -> the first d20 of a Static contest
         self._defence_rolls: Dict[Tuple[int, int], int] = {}  # (SS, defence BP) -> a psionic defence's first roll
         self._errors_said: set = set()  # (the kinds of error a pass has written once: _error_once)
@@ -766,6 +795,7 @@ class DiceLog:
         self._ability_of: Optional[int] = None  # ... and which ability they are for
         self._creation_hp: List[Tuple[int, int, int, str, int]] = []  # (sheet, class, hit points, text, level)
         self._creation_hp_at = 0.0
+        self._creation_sheet_at = 0  # (the sheet the rolls were made on: game.creation_sheet_at, #840)
         self._hp_first: Optional[Tuple[tuple, int]] = None  # RULE_HP_BEST: a hit die's first roll
         self._creation_con: Optional[int] = None  # the CON just rolled
         self._creation_abilities: Dict[int, Tuple[int, str]] = {}  # ability: (value, line), this set's
@@ -781,6 +811,7 @@ class DiceLog:
         self._hp: Dict[int, int] = {}  # creature index -> HP at the last look
         self._hp_who: Dict[int, Tuple[int, bytes]] = {}  # creature index -> (combatant, its record's name) at the last look
         self._spell_until = 0.0  # HP changes before this are a spell's doing
+        self._spell_in_snapshot = False  # (the window shut by an attack after this pass's records were read)
         self._source_rolled: Optional[int] = None  # (_damage_source's matched roll)
         self._acid_burn = False  # an Acid burn's line just given (its damage's duration roll follows)
         self._charges_ahead: Dict[Tuple[int, int], float] = {}  # charges this poll still to tell of
@@ -798,6 +829,7 @@ class DiceLog:
         self.defilers = defilerscrolls.DefilerScrolls()  # (a defiler in a fight may carry a scroll)
         self.champions = champions.Gear()  # (the champions' bout: their gear worn and held)
         self.people = people.People()  # (the game's people in their gear from the start: people.py)
+        self.celgor = celgor.Show()  # (the opening show's Celgor, a fairer match: celgor.py)
         self.walkers = stuckwalk.StuckWalkers()  # (people a saved walk left standing)
         self.kurzak_door = kurzakdoor.DoorMend()  # (Kurzak's door open, its doorway shut on the walk map)
         self.defiler_scrolls = True
@@ -843,6 +875,7 @@ class DiceLog:
         self._poll_fails = 0
         self._dust = dust.Dust()
         self._rings = rings.Rings()
+        self._panel.reattached()  # (the combat log's: what it last wrote was the last DSCLOG's)
         self._squares = squares.Squares()
         self._night = nighttint.NightTint(floor_map=self._region_map)
         self._keys.forget()
@@ -863,6 +896,7 @@ class DiceLog:
         self.defilers = defilerscrolls.DefilerScrolls()
         self.champions = champions.Gear()
         self.people = people.People()
+        self.celgor = celgor.Show()
         self.walkers.forget()
         self.kurzak_door.forget()
         heapcheck.WATCH = heapcheck.Watch()  # (a new game, a new session's lowest)
@@ -876,6 +910,7 @@ class DiceLog:
         self.last_seq = struct.unpack("<H", self.guest.read(hdr + TSR_SEQ, 2))[0]
         self._effects = None
         self._initiative_fight = None
+        self.round_order = []  # (the round the last game was in: not this one's, round_status)
         self._forget_partial_rolls()
         icons.COPY_OPEN = False  # (a game started anew: its copy not open until DSCLOG says so)
         return "Dice log attached."
@@ -888,6 +923,11 @@ class DiceLog:
         self._defence_rolls.clear()
         self._initiative.clear()
         self._initiative_roll = None
+        # (the first of a break check's two rolls and of a hit die's two: a second whose own first was
+        # lost, or is another game's, is not its pair)
+        self._break_first = None
+        self._hp_first = None
+        self._second_head = None  # (nor is a swing turned to a second foe the next hit's)
 
     def set_record_everything(self, record_everything: bool) -> None:
         """Record every rand() call, or (the default) only the ones shaped like rolls."""
@@ -964,6 +1004,7 @@ class DiceLog:
             self.defilers.reset()  # (a save loaded: its fights rolled for again)
             self.champions.reset()  # (and its champions equipped again)
             self.people.reset()  # (and its people)
+            self.celgor.reset()
             self._mended_in = None  # (a save loaded: its scrolls looked at again)
             self._party_done.clear()  # (a new game: the game's own party made ready again; each step checks itself)
         # A try later than the game's clock is not this game's: one undone by loading an earlier
@@ -1167,7 +1208,8 @@ class DiceLog:
         self.game_dir = settings.get("game_dir") or self.game_dir
         if self.game is not None:
             self.game.game_dir = self.game_dir
-        self.vulture_on = bool(settings.get("vulture", True))
+        self.vulture_on = settings.get("vulture", True) is not False  # (as launch.content, which puts Dinos's question in)
+        self.kalzith_on = settings.get("kalzith", True) is not False  # (as launch.content: Celgor's show with Kalzith's switch)
         self.defiler_scrolls = settings.get("defiler_scrolls", True) is not False
         self.ring_mode = rings.mode(settings)
         self.hit_chance = settings.get("hit_chance", True) is not False
@@ -1967,6 +2009,9 @@ class DiceLog:
             out += self._step(lambda: self.champions.watch(self.game, new_spells))
             # (the game's people wearing and wielding their gear as they come on the map: people.py)
             out += self._step(lambda: self.people.watch(self.game))
+            if self.kalzith_on:  # (the stronger Celgor of the arena's opening show, and his outcome: celgor.py)
+                self._celgor_figure()
+                out += self._step(lambda: self.celgor.watch(self.game))
             # (Pehtucl's chest a chest again once its lock is picked: pehtuclchest.py)
             out += self._step(lambda: pehtuclchest.watch(self.game))
         finally:
@@ -2103,6 +2148,7 @@ class DiceLog:
             out += self._natural_aging()  # (a year of the game's clock: each a year older)
             if not self.game.in_combat():  # (items an earlier version put in the wrong list)
                 out += pickpocket.mend_lists(self.game)
+                out += pickpocket.mend_npc_lists(self.game, kalzith.named)  # (his gear, worn again)
             itemgate.release(self.game)
         return still
 
@@ -2128,7 +2174,8 @@ class DiceLog:
         # lists can be busy the first time)
         left = quiet(lambda: kalzith.loot(self.game))
         if left:
-            out.append("Kalzith leaves: " + ", ".join(left))
+            who = kalzith.CELGOR if celgor.result(self.game) == celgor.GONE else kalzith.NAME  # (the pens' defiler)
+            out.append(f"{who} leaves: " + ", ".join(left))
         quiet(self._mend_scrolls)
         quiet(lambda: worldgear.mend_searing_blade(self.game))  # (a saved game's Flame Blade, as it is now)
         quiet(lambda: worldgear.mend_kin(self.game))  # (a clone's person one of their kind to the scripts again)
@@ -2453,6 +2500,22 @@ class DiceLog:
         dresser = self._made_dresser(now) if self.game.creating() else self._dresser
         self._cfigure.update(dresser.pics if dresser is not None else None, self.tsr_hdr)
 
+    def _celgor_figure(self) -> None:
+        """Celgor's own figure shown (celgor.own_figure) once the game has the Loader's SEGOBJEX copy
+        and it holds his pictures (a copy of the game with their numbers taken has none)."""
+        show = self.celgor
+        if show.figure_ready or self.tsr_hdr is None or not icons.ready(self.game, self.tsr_hdr):
+            return
+        from . import gff, launch
+        copy = os.path.join(launch.DOS_DIR, icons.OBJECTS_FILE)
+        try:
+            with open(copy, "rb") as f:
+                show.figure_ready = celgor.figure_in(f.read())  # (his own pair, not a picture at its number, #862)
+        except (OSError, gff.GffError, ValueError, struct.error):
+            return
+        hdr = self.tsr_hdr
+        show.request_redraw = lambda: shadows.redraw(self.game, hdr)
+
     def _made_dresser(self, now: float) -> Optional[sprites.Dresser]:
         """The Dresser, made once the game has the Loader's SEGOBJEX (None till then)."""
         if not icons.ready(self.game, self.tsr_hdr):
@@ -2587,6 +2650,8 @@ class DiceLog:
         out = []
         current = {}
         snapshot, self._snapshot = getattr(self, "_snapshot", None), None
+        spell_on = now <= self._spell_until or self._spell_in_snapshot
+        self._spell_in_snapshot = False
         # (a creature destroyed outright whose fall isn't seen in DESTROYED_WAIT, removed or the
         # game loaded first, is forgotten: its record, reused by a later fight's monster, would
         # have that one's wound read "destroyed by Turn Undead")
@@ -2644,7 +2709,7 @@ class DiceLog:
             for rolled in unhurt:
                 reason = self._weapon_reason(index) or "a protection or resistance took it"
                 out.append(f"  {who} takes none of the {rolled} damage: {reason}")
-            if now <= self._spell_until and before - hp > hit:
+            if spell_on and before - hp > hit:
                 # the game's damage code gives a helpless creature (Out Cold before the blow, or
                 # Paralyzed) the most the dice can do (up to 2.17 said only for one Out Cold: a held
                 # foe's 15 from Magic Missile read as the 9 rolled)
@@ -2662,7 +2727,7 @@ class DiceLog:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
-            elif now <= self._spell_until and hp > before:
+            elif spell_on and hp > before:
                 out.append(f"  {who} regains {hp - before} HP from {self._spell_name}, {left}")
             elif hp < before:
                 out.append(f"  {who} {left} (-{before - hp}{resisted})")
@@ -2706,6 +2771,18 @@ class DiceLog:
         entry["hits"].append(damage)
         entry.setdefault("times", []).append(now)  # (each hit's: the hits are taken from the front)
         entry["at"] = now
+
+    def _stoneskin_stopped(self, combatant: Optional[int], now: float) -> bool:
+        """A Stoneskin charge used on COMBATANT just after a weapon hit's damage roll on it: the game's
+        Stoneskin stopped that blow (74DC0h: crushing, edged or pointed damage), so its roll is taken off
+        the hits still to be seen in the creature's HP (else a power riding the blow, the Rampager's acid,
+        read as so much acid and so much from the hit)."""
+        index = self.game.combatant_creature(combatant) if combatant is not None else None
+        entry = self._hits.get(index) if index is not None else None
+        if not entry or not entry["hits"] or now - entry["at"] >= HIT_WAIT:
+            return False
+        self._retire_last_hit(index)
+        return True
 
     def _retire_last_hit(self, target: int) -> None:
         """Drop the newest hit on TARGET (a dodged missile's damage roll), keeping the earlier hits still to
@@ -2818,10 +2895,13 @@ class DiceLog:
         off the list), the spell being cast's first, the latest first, else the spell being cast. A
         loss that KILLED is the HP that was left, so any roll as big matches it (a Fireball's 38 on a
         foe with 21 left read "takes 21 from Ice Storm", an earlier round's unmatched roll of 21,
-        2026-12-07). A poison's fixed damage (a monster's poisoned hit, a Poisoner's) is its own, its
-        save the latest: no roll to match."""
+        2026-12-07). A power's fixed damage (a monster's poisoned hit, a Poisoner's, the rampager's
+        acid: no dice, only a flat amount, _fixed_damage) is its own, whole, halved by a save or, one
+        that killed, as much as was left; its save the latest: no roll to match (an earlier spell's
+        unmatched roll of 40 read the acid's 20 as "from Fireball", 2026-12-14)."""
         self._source_rolled = None
-        if self._spell_id in game.POISON_DAMAGE and lost == game.POISON_DAMAGE[self._spell_id]:
+        fixed = self._fixed_damage(self._spell_id)
+        if fixed and (lost in (fixed, fixed // 2) or (killed and lost <= fixed)):
             return self._spell_id, self._spell_name
         tests = [lambda rolled: lost in (rolled, rolled // 2)]
         if killed:
@@ -2836,6 +2916,19 @@ class DiceLog:
                         return spell, self.game.spell_name(spell)
         return self._spell_id, self._spell_name
 
+    def _fixed_damage(self, spell: Optional[int]) -> Optional[int]:
+        """SPELL's damage if it is a flat amount, the same every time (its record's dice none, its
+        bonus the same at every level: the monsters' poisons and acid), else None."""
+        if spell is None:
+            return None
+        try:
+            rule = self.game.spell_damage(spell)
+        except (struct.error, IndexError, ValueError, TypeError, AttributeError, OSError):
+            rule = None
+        if rule is None or rule.base_dice or rule.step_dice or rule.step_bonus <= 0 or not rule.flat():
+            return game.POISON_DAMAGE.get(spell)  # (no record read: the poisons' known amounts, as before)
+        return rule.step_bonus
+
     def _spell_cast(self, spell: Optional[int], now: float) -> None:
         """A spell is taking effect: HP changes for the next few seconds are its doing."""
         if spell is not None:
@@ -2844,21 +2937,16 @@ class DiceLog:
             self._spell_until = now + SPELL_WINDOW
 
     def speaker(self, portrait: Optional[int]) -> str:
-        """Who a dialogue portrait belongs to, as far as is known."""
+        """Who a dialogue portrait belongs to, as far as is known, in either game (the sequel's portraits
+        speakers.RAV_PORTRAITS + its number): the name the player gave, the face's one person (speakers.named),
+        the name the Loader learned, a shared face's role (speakers.shared); else "Portrait N", the game's N."""
         if portrait is None:
             return "(no portrait)"
         if portrait == 0:
             return "Narration"  # the window shows an emblem, not a face
-        return (self.speaker_names.get(portrait) or self.named_speaker(portrait)
-                or self.learned_speakers.get(portrait) or self.shared_speaker(portrait) or f"Portrait {portrait}")
-
-    def named_speaker(self, portrait: int) -> Optional[str]:
-        """The one person the game shows with this face (speakers.SL_NAMED), or None."""
-        return speakers.named(portrait)
-
-    def shared_speaker(self, portrait: int) -> Optional[str]:
-        """Who a face the game gives to several people stands for (speakers.SL_SHARED), or None."""
-        return speakers.shared(portrait)
+        return (self.speaker_names.get(portrait) or speakers.named(portrait)
+                or self.learned_speakers.get(portrait) or speakers.shared(portrait)
+                or f"Portrait {speakers.number(portrait)}")
 
     def _follow_talk(self, rec) -> None:
         """Learn portraits' names: a conversation (the window opening to CLOSE) that shows a single
@@ -2885,7 +2973,7 @@ class DiceLog:
             talk, self._talk = self._talk, None
             if len(talk["portraits"]) == 1 and talk["with"] and (talk["replies"] or talk["near"]):
                 portrait = next(iter(talk["portraits"]))
-                if self.named_speaker(portrait):
+                if speakers.named(portrait):
                     pass  # known already (the Announcer calls out mid-fight, "started on" a fighter)
                 elif self.learned_speakers.get(portrait) != talk["with"]:
                     self.learned_speakers[portrait] = talk["with"]
@@ -3018,12 +3106,15 @@ class DiceLog:
             self._party, self._party_changed_at = party, now
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
+            self.round_order = []  # (nor is the round in view its own: round_status, till one is rolled)
+            self._spell_until = 0.0  # (nor a spell rolled before it the doing of hit points changed after)
         if now - self._party_changed_at < LOAD_SETTLE:
             if self.tracker:
                 self.tracker.reset()
             self.defilers.reset()
             self.champions.reset()
             self.people.reset()
+            self.celgor.reset()
             self.itemwatch.reset()
             return True
         return False
@@ -3477,6 +3568,10 @@ class DiceLog:
             return out
         code = e.code
         if code.startswith(ATTACK_SITE):
+            # (the pass's records were read before this attack's entries: a loss in them from the spell
+            # or power saved against just before, the rampager's acid, is still its doing, and it is
+            # said at the pass's end; once "Defiler now 15/45 HP (-20)", its second claw read first)
+            self._spell_in_snapshot |= getattr(self, "_snapshot", None) is not None and now <= self._spell_until
             self._spell_until = 0.0
             out = self.flush(now, force=True) + self._attack(e)
             if len(out) >= 2 and out[-2].endswith("-> miss"):
@@ -3620,7 +3715,7 @@ class DiceLog:
             return [f"    {self._name(a)}'s gythka pierces {name}: AC {c} till the fight ends ({wounds})"]
         if e.raw == MANUAL_SECOND:
             weapon, less = ("double spear", ", 1 less damage") if c else ("lotulis", "")
-            self._second_head = (who, a) if c else None
+            self._second_head = (who, a, False) if c else None
             return [f"    {self._name(a)} turns the {weapon}'s last swing from {self._name(b)} to {name}, "
                     f"beside it (a specialist's second foe{less})"]
         if e.raw == MANUAL_STINK:
@@ -3790,6 +3885,11 @@ class DiceLog:
 
     def _attack(self, e: Entry) -> List[str]:
         g = self.game
+        if self._second_head is not None:
+            # (the swing turned to a second foe is the one rolled next after its MN_SECOND line; any
+            # later swing's roll means it is over, a miss or an image's blow with no damage roll:
+            # DSCLOG's SF_BACK ends its 1 less with the round)
+            self._second_head = None if self._second_head[2] else self._second_head[:2] + (True,)
         d20 = scaled(e.raw, 20) + 1
         thac0, ac = e.arg(0x0A), e.arg(0x0C)
         attacker, item, item_type, mode = e.arg(0x0E), e.arg(0x12), e.arg(0x14), e.arg(0x16)
@@ -4103,10 +4203,18 @@ class DiceLog:
                 return self._dispel(e, faces[0])
             if count == 1 and sides == 20 and e.parent_code.startswith(DETONATE_ROLL_RETURN):
                 return []  # (DET_ITEM's record shows it, with the item and the number)
+            told = self._sequel_spell_roll(e.parent_code, count, sides, faces)
+            if told is not None:
+                return self.flush(now, force=True) + [told]
+            if count == 1 and sides == 20 and e.parent_code.startswith(SAVE2_ROLL_RETURN):
+                return self.flush(now, force=True) + [self._other_save(e.parent_arg(6), e.parent_arg(8), faces[0])]
+            if count == 1 and sides == 20 and e.parent_code.startswith(ITEM_ROLL_RETURNS):
+                return []  # (the item save's record shows it, with the item and the number: KIND_ITEM)
             if count == 1 and sides == 20 and e.parent_code.startswith(ABJURE_ROLL_RETURN):
                 return self._abjure(e, faces[0])
             if count == 1 and e.parent_code.startswith(SUMMON_ROLL_RETURN):
-                return [f"    Summoning: 1d{sides} = {faces[0]} picks which of its {sides} creatures comes"]
+                creatures = next((n for code, n in SUMMON_CREATURES.items() if e.parent_code.startswith(code)), sides)
+                return [f"    Summoning: 1d{sides} = {faces[0]} picks which of its {creatures} creatures comes"]
             if e.parent_code.startswith(CHARGE_USED_RETURN) or self._overlay_charge(e, count, sides):
                 who, eid = self._name(e.parent_arg(6)), e.parent_arg(8)
                 if eid == ACID and count == 1:  # (DSCLOG's BURN_PASS: Sunstroke's heat; its line KIND_HEAT's)
@@ -4125,6 +4233,8 @@ class DiceLog:
                 if eid == game.MIRROR_EFFECT:
                     return [f"    {EFFECT_NAMES[eid]} on {who}: an image vanishes, {tail}"]
                 name = EFFECT_NAMES.get(eid, f"effect {eid}")
+                if eid == game.EFFECT_STONESKIN and self._stoneskin_stopped(owner, now):
+                    return [f"    {name} on {who}: the blow stopped, one charge used, {tail}"]
                 return [f"    {name} on {who}: one charge used, {tail}"]
             handler = next((bonus for code, bonus in SPELL_HANDLER_RETURNS if e.parent_code.startswith(code)), None)
             if handler is not None and e.parent_arg(0x0E) is not None:
@@ -4248,10 +4358,14 @@ class DiceLog:
             if less:
                 total -= less
                 steps += f" -{less} Biofeedback"
-        if self._second_head is not None and e.parent_arg(0x14) == game.DOUBLE_SPEAR_TYPE:
+        if self._second_head is not None \
+                and specialize.kind_of(e.parent_arg(0x14)) == specialize.KINDS.index("double spear"):
             # (the double spear's second head, at a specialist's second foe: 1 less, at least 1;
-            # DSCLOG's SF_LESS, its frame the MN_SECOND line's)
-            if self._second_head == (e.glob[0], attacker) and total > 1:
+            # DSCLOG's SF_LESS, its frame the MN_SECOND line's. The weapon by its kind, as DSCLOG2
+            # knows the sequel's double spear, a type of its own; the wielder DSCLOG's line has by
+            # its creature, DSCLOG2's by its combatant, the attack's [BP+18h])
+            foe, wielder = self._second_head[:2]
+            if foe == e.glob[0] and wielder in (attacker, e.parent_arg(0x18)) and total > 1:
                 total -= 1
                 steps += " -1 second head"
             self._second_head = None
@@ -4671,7 +4785,7 @@ class DiceLog:
         # one whose hit points have come, gives way to the next; the last is logged when it stops)
         if self._creation_hp or (ability is not None and any(a >= ability for a in self._creation_abilities)):
             self._creation_hp, self._creation_abilities = [], {}
-        self._creation_hp_at = now
+        self._creation_rolled(now)
         out: List[str] = []
         if ability is None or not 0 <= ability < 6:
             return out + [f"Character creation: 4d4 four times: {', '.join(map(str, tries))}"]
@@ -4714,7 +4828,8 @@ class DiceLog:
         except (struct.error, IndexError, ValueError):
             return
         if self._tries_seq is not None and seq != self._tries_seq:
-            self._tries_new, self._creation_hp_at, self._tries_at = True, now, now
+            self._tries_new, self._tries_at = True, now
+            self._creation_rolled(now)
         self._tries_seq = seq
 
     def _creation_tries(self) -> Optional[List[List[int]]]:
@@ -4750,15 +4865,34 @@ class DiceLog:
         if any(r[1] == cls and r[4] == level for r in self._creation_hp):
             self._creation_hp = []  # (rolled again: a new set, the last one given way)
         self._creation_hp.append((index, cls, gained, text, level))
-        self._creation_hp_at = now
+        self._creation_rolled(now)
         return []
+
+    def _creation_rolled(self, now: float) -> None:
+        """The die rolled on the creation screen: its lines wait CREATION_HP_WAIT, and the sheet it rolled
+        on is kept, to check against the one the screen shows when they come (#840)."""
+        self._creation_hp_at = now
+        try:
+            self._creation_sheet_at = self.game.creation_sheet_at()
+        except Exception:  # (a stand-in game, or the guest gone: nothing to check against)
+            self._creation_sheet_at = 0
+
+    def _creation_still_shown(self) -> bool:
+        """Whether the screen's sheet is still the one the rolls were made on: Shattered Lands' screen left
+        (DONE, EXIT) before the lines came points at the party's first sheet, whose numbers aren't the roll's,
+        or at nothing in a game loaded first. (The sequel keeps its own sheet, DS:1429h: the same either way.)"""
+        try:
+            return bool(self._creation_sheet_at) and self.game.creation_sheet_at() == self._creation_sheet_at
+        except Exception:
+            return False
 
     def creation_lines(self) -> List[str]:
         """The character the die stopped on: its abilities as rolled, each checked against the one
         the game shows (rolls that came too fast to record leave only the game's), and its hit
         points."""
         got, self._creation_abilities = self._creation_abilities, {}
-        shown = self.game.creation_abilities()
+        still = self._creation_still_shown()
+        shown = self.game.creation_abilities() if still else None  # (the screen gone: the rolls' own)
         tries = self._creation_tries() if self._tries_new else None
         self._tries_new = False
         out = []
@@ -4783,7 +4917,7 @@ class DiceLog:
                 out.append(f"Character creation: the six scores add up to {sum(shown)}")
         if shown is not None:
             self._creation_con = shown[2]
-        hp_lines, shot = self.creation_hp_lines(), self._creation_shown()
+        hp_lines, shot = self.creation_hp_lines(still), self._creation_shown()
         if out and not hp_lines and shot is not None and shot[4] > 0:
             # (no hit dice seen as the creation screen's: the sequel's come as level lines, "7th Fighter level")
             hp_lines = [f"Character creation, hit points {shot[4]}"]
@@ -4843,7 +4977,7 @@ class DiceLog:
         return [f"Character creation: RECALL puts back the stored roll: {scores}; the six add up to "
                 f"{sum(shot[3])}; hit points {shot[4]}"]
 
-    def creation_hp_lines(self) -> List[str]:
+    def creation_hp_lines(self, shown_here: bool = True) -> List[str]:
         """The new character's hit points, from the rolls collected. The game adds them up,
         divides by the number of classes (a dual-classed human counts one) and adds CON's
         bonus for each level that rolled: the full bonus for warriors, at most +2 for others."""
@@ -4903,8 +5037,8 @@ class DiceLog:
         if hp < least:
             hp = least
             steps += f", raised to {least} (at least 1 per level)"
-        shown = struct.unpack_from("<h", g.creation_sheet(), game.SHEET_MAX_HP)[0] \
-            if len(g.creation_sheet()) >= game.SHEET_SIZE else 0
+        sheet = g.creation_sheet() if shown_here else b""  # (SHOWN_HERE: the screen still on the rolls' sheet, #840)
+        shown = struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0] if len(sheet) >= game.SHEET_SIZE else 0
         if shown > 0 and shown != hp:  # (rolls missed: the game's own)
             return [f"Character creation, hit points {shown} (some of its rolls came too fast to record; "
                     f"those caught: {steps})"]
@@ -5071,6 +5205,38 @@ class DiceLog:
         against = f" - 5 x {sum(levels)} (its caster's level)" if levels else ""
         return [f"    Dispel Magic on {self._name(target)}'s {name}: d100 = {roll}, needs {chance} or less "
                 f"(50 + 5 x {level}{against}) -> {'dispelled' if roll <= chance else 'stays'}"]
+
+    @staticmethod
+    def _sequel_spell_roll(code: bytes, count: int, sides: int, faces: List[int]) -> Optional[str]:
+        """A roll of the sequel's spell switch known by CODE (STUN_ROLL_RETURN and the rest), else None."""
+        dice = f"{count}d{sides} = " + (f"[{' + '.join(map(str, faces))}] = {sum(faces)}" if count > 1 else f"{faces[0]}")
+        if sides == 4 and code.startswith(STUN_ROLL_RETURN):
+            return (f"    Power Word Stun: {dice} rounds stunned (by its target's hit points: 4d4 under 31, 2d4 under 61, "
+                    "1d4 under 91)")
+        if count == 1 and sides == 4 and code.startswith(HEAL_ROLL_RETURN):
+            return f"    Heal: {dice}: healed to all but {faces[0]} of its hit points"
+        if count == 1 and sides == 4 and code.startswith(HARM_ROLL_RETURN):
+            return f"    Harm: {dice}: left with {faces[0]} hit points"
+        if count == 1 and sides == 8 and code.startswith(REINCARNATE_RACE_RETURN):
+            return (f"    Reincarnation: {dice} picks the new race: {game.RACE_NAMES.get(faces[0], faces[0])}"
+                    + (" (rolled again unless the dead was human)" if faces[0] == 1 else ""))
+        if count == 1 and sides == 2 and code.startswith(REINCARNATE_SEX_RETURN):
+            return f"    Reincarnation: {dice} picks the sex (a mul's and a thri-kreen's set by the race)"
+        return None
+
+    def _other_save(self, target: Optional[int], index: Optional[int], roll: int) -> str:
+        """The sequel's second saving throw (SAVE2_ROLL_RETURN): the d20, the number on the sheet it is measured
+        against, and the result where a natural 1 or 20 decides it (the adjustments come after the roll)."""
+        g = self.game
+        who = g.combatant_name(target) if target is not None else "someone"
+        kind = SAVE_NAMES.get(index, "?")
+        creature = g.combatant_creature(target) if target is not None else None
+        sheet = g.sheet(creature) if creature is not None else b""
+        need = ""
+        if index in SAVE_NAMES and len(sheet) > game.SHEET_SAVES + index - 1:
+            need = f", needs {sheet[game.SHEET_SAVES + index - 1]} with the game's adjustments"
+        after = " -> failed (a natural 1)" if roll == 1 else " -> saved (a natural 20)" if roll == 20 else ""
+        return f"    {who}'s saving throw vs {kind}: d20 = {roll}{need}{after}"
 
     def _abjure(self, e: Entry, roll: int) -> List[str]:
         g = self.game

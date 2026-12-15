@@ -366,8 +366,12 @@ Class, race and abilities:
   and +4 at 18 and up.
 - CON, on paralysis/poison/death saves: −2 at CON 1, −1 at 2, +1 at 19-20, +2
   at 21-22, +3 at 23-24 and +4 at 25. Dwarves and halflings also add CON x 2 /
-  7 (+1 for every 3.5 points); in AD&D that bonus replaces the adjustment
-  (with the Loader: [CON as in AD&D](FEATURES.md#con-as-in-add)).
+  7 (+1 for every 3.5 points) to this save, whatever its cause, and a dwarf or
+  halfling fighter, gladiator or ranger has the same bonus taken off all five
+  of its saves when it levels up, no other class. Dark Sun's rule is a bonus by
+  CON against rods, staves and wands, wizard spells and poison, for every class,
+  in place of the adjustment (with the Loader: [CON as in
+  AD&D](FEATURES.md#con-as-in-add)).
 - Druids +2 against fire and electricity; psionicists +2 against
   mind-affecting spells and charms.
 - Some spells carry a modifier of their own (a monster's poison at −4).
@@ -487,7 +491,10 @@ and against fire, cold and electricity the save's d20 counts double: see
 A round is 60 game seconds. Some effects last a number of uses instead
 (charges):
 - Stoneskin: 1 a level + 1d4. Any damage uses a charge, even fire that gets
-  through, but only blows are stopped.
+  through, but only blows are stopped. A blow that carries a power (the
+  Rampager's acid claw) uses two, one for the blow and one for its power, and
+  Ironskin and Armor do the same (with the Loader: one, [The game's bugs,
+  fixed](GAME-BUGS.md#effects-that-did-the-wrong-thing)).
 - Ironskin: 1d6 blows stopped.
 - Mirror Image: 1 a level + 1d4 images. They stop no weapon blow, and take a
   spell for one creature three times in four, whoever cast it, so Armor cast on

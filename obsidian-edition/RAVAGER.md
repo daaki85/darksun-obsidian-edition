@@ -25,8 +25,10 @@ problem said in a message box and written to `play.log`).
 ### Your sequel saves are converted
 
 **Each start from the Loader converts the sequel's roster and saves**, in the sequel's own folder:
-`CHARSAVE.GFF` (the roster), `DARKRUN.GFF`, `DARKSAVE.GFF`, the saves `SAVEnn.SAV` and the quick
-saves and autosaves `SAVQnn.SAV`, each made to hold the Loader's longer character sheet. Each file
+`CHARSAVE.GFF` (the roster), `DARKRUN.GFF`, `DARKSAVE.GFF`, the saves `SAVEnn.SAV`, `SAVBnn.SAV`,
+`SAVCnn.SAV` and `SAVDnn.SAV` (`01` to `10`) and the quick saves and autosaves `SAVQnn.SAV`, each made to
+hold the Loader's longer character sheet. A copy you named otherwise (`SAVE01-backup.SAV`) is left
+alone. Each file
 is copied first as it was, as `NAME.42H` (`CHARSAVE.GFF.42H`). A file already converted is left
 alone; one the game wrote again in its own form (the sequel played without the Loader) is converted
 again at the next start, and its `.42H` copy replaced by the newer one. [Taking the party
@@ -285,7 +287,7 @@ there. "—" means it is as in Shattered Lands.
 | [Hit dice: the better of two](FEATURES.md#hit-dice-the-better-of-two) | yes, the same switch | — |
 | [Scores and hit points as rolled](FEATURES.md#scores-and-hit-points-as-rolled) | yes | — |
 | [AD&D's class tables](FEATURES.md#adds-class-tables) | yes | on to the sequel's higher levels ([the tables](CHARACTERS.md#in-wake-of-the-ravager)) |
-| [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | — |
+| [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | its second saving-throw routine, which names no spell, gives a dwarf's or halfling's bonus on its paralysis/poison/death and rod/staff/wand saves ([dwarves' and halflings' saves](GAME-BUGS.md#saving-throws)) |
 | [Ages and magical aging](FEATURES.md#ages-and-magical-aging) | yes | the party ages between the games ([taking it across](#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greys on the map and in a fight |
 | [Dual-classing as the manual has it](FEATURES.md#dual-classing-as-the-manual-has-it) | yes | — |
 | [Level cap by XP](FEATURES.md#level-cap-by-xp) | a cap of its own | 5,625,000 XP, levels on to 30th ([above](#the-mod-in-the-sequel)) |
@@ -318,10 +320,10 @@ there. "—" means it is as in Shattered Lands.
 | [STORE and RECALL](FEATURES.md#store-and-recall-on-the-creation-screen) | yes | — |
 | [Fuller starting gear](FEATURES.md#fuller-starting-gear) | yes | fitted to the class and kit from the sequel's own items |
 | [The game's own party](FEATURES.md#the-games-own-party) | the sequel's own four | [the sequel's own party](#the-sequels-own-party) |
-| [New wizard spells](FEATURES.md#new-wizard-spells) | yes | with spellbooks at Notaku's ([the mod's gear](#the-mods-gear-in-the-sequel)) |
+| [New wizard spells](FEATURES.md#new-wizard-spells) | yes | the *New spells* box counts from the sequel's next start (Shattered Lands' at once); with spellbooks at Notaku's ([the mod's gear](#the-mods-gear-in-the-sequel)) |
 | [Nine high-level wizard spells](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) | the sequel's alone | Shattered Lands' wizards stop below 8th level |
 | [6th-level priest spells](FEATURES.md#6th-level-priest-spells) | yes, with the switch | the sequel's own spells sorted as Shattered Lands' (Blade Barrier for air, Sunstroke for fire alone, Wall of Thorns for earth), the mod's Whirlwind and Restore Youth added, and Water of Life passing the wounds to the caster; a Healer cleric casts Heal and Restore Youth as the sphere of the cosmos's. Sunstroke as in Shattered Lands: paralysed 2 rounds a level unless the target saves, burning 1d4 a round, nothing on a save (the sequel's held its target for good, and gave one that saved Heat Exhaustion for good) |
-| [Kalzith](FEATURES.md#kalzith), [Semyon](FEATURES.md#semyon), [the cooked vulture](FEATURES.md#the-cooked-vulture), [the champions' bout](FEATURES.md#the-champions-bout) | no | Shattered Lands' story only |
+| [Kalzith](FEATURES.md#kalzith), [Celgor](FEATURES.md#celgor-in-the-arenas-opening-show), [Semyon](FEATURES.md#semyon), [the cooked vulture](FEATURES.md#the-cooked-vulture), [the champions' bout](FEATURES.md#the-champions-bout) | no | Shattered Lands' story only |
 | [Defilers' scrolls](FEATURES.md#defilers-scrolls) | yes, with the switch | its defilers are the Lord Warrior, El, Fermin, the Pyramid's Defilers, the Yuan-ti, Solurnis and Raenika; the scroll is the sequel's kind that teaches, a Spellbook (right-clicked, its spell icon teaches it), of any of its wizard spells (and the new ones with the new spells on), 3,000 a spell level |
 | [New items](FEATURES.md#new-items) | partly | the mod's weapons and Bone Helm in its shops and on its people; Bracers of Defense AC 8 in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](#the-mods-gear-in-the-sequel)); the rest come with a party taken across |
 | [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) | yes | the same engine |
@@ -628,5 +630,9 @@ themselves is planned for the [recompiled program](https://github.com/daaki85/da
 
 ## Not in the sequel yet
 
-Both games get each change; a part of the mod the sequel lacks yet would be listed here. Nothing is
-missing now.
+Both games get each change; a part of the mod the sequel lacks yet would be listed here, and none is
+waiting now. The rows of [the table above](#every-feature-in-the-sequel) that say "partly", "most" or
+"no" are not gaps of that kind: Shattered Lands' story (Kalzith, Celgor, Semyon, the cooked vulture, the
+champions' bout) and the fixes to its people, quests and items are that game's alone; the new items
+the sequel's shops and people do not hold come with a party taken across; and the spells on the
+ground keep the sequel's own pictures, with the mod's Whirlwind funnel.

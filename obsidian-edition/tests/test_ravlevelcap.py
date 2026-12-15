@@ -320,18 +320,18 @@ class LevelCapTests(unittest.TestCase):
         return struct.unpack("b", bytes((mu.reg_read(r.UC_X86_REG_AL),)))[0] - improve
 
     def test_saves(self):
-        """With AD&D's tables the Player's Handbook's, less a dwarf's CON bonus as the game takes it; without,
-        the game's, a warrior at 11/11/11/13/11 from 10th."""
+        """With AD&D's tables the Player's Handbook's, a dwarf's CON bonus no longer stored (RACE_SAVE's at
+        the roll since 2026-12-15); without, the game's, a warrior at 11/11/11/13/11 from 10th."""
         for group in range(4):
             for level in range(1, 25):
                 for save in range(5):
                     with self.subTest(group=group, level=level, save=save):
                         self.assertEqual(self.save(8, group, level, save), tables.rav_saves(group, level)[save])
-        self.assertEqual(self.save(8, 1, 12, 0, race_bonus=5), tables.rav_saves(1, 12)[0] - 5)
+        self.assertEqual(self.save(8, 1, 12, 0, race_bonus=5), tables.rav_saves(1, 12)[0])
         self.assertEqual([self.save(0, 1, 12, s) for s in range(5)], [11, 11, 11, 13, 11])
-        # (no save under 2, SAVE_LEAST: a dwarf fighter's with CON 18 at 13th and 30th; a byte of 254 before)
-        self.assertEqual([self.save(8, 1, 13, s, race_bonus=5) for s in range(5)], [2, 2, 2, 2, 3])
-        self.assertEqual([self.save(8, 1, 30, s, race_bonus=5) for s in range(5)], [2, 2, 2, 2, 2])
+        # (a dwarf fighter's with CON 18 at 13th and 30th: the Handbook's; a byte of 254 once, then 2s)
+        self.assertEqual([self.save(8, 1, 13, s, race_bonus=5) for s in range(5)], [5, 7, 6, 5, 8])
+        self.assertEqual([self.save(8, 1, 30, s, race_bonus=5) for s in range(5)], [3, 5, 4, 4, 6])
 
     def test_psionicist_saves(self):
         """A psionicist's saves Dark Sun's (Table 8) at its psionicist level, to 30th; a psionicist/thief the

@@ -104,7 +104,13 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
   after the logos are skipped** (about 5 s before the main menu, the stock game's too) is the music
   changing: 1FB12h asks the music driver (35D1:265h) with 1388h (5000) when the song changes, and
   the game waits in 3B440h (a loop on the timer's count) for the old song's fade (the mod's
-  `music_fade` makes it 1 second; Ravager's script command for it does nothing). Finding where a
+  `music_fade` makes it 1 second; Ravager's script command for it does nothing). **The music's volume and branches**
+  (logs/2026-12-15-preserver-quirks.md, `musicwatch.py`): the driver's volume is at load + 3931h:2AEh (its
+  set-volume 3B11Ah keeps 0-100), the game menu's MUSIC volume DS:232Eh, the switch DS:11AAh (the menu's note;
+  F4 sent by xdotool did nothing), a music device present DS:1162h; a fight's start raises the volume by 15
+  (571B1h) and its end (57298h) gives back the menu's (the mod's fix). The branch asked of the driver (37BC:0
+  in memory) is at load + 3931h:2C8h, the scripts' latch DS:0D9Ah (62FD9h); the fight's end asks for branch 1
+  at 63004h. Finding where a
   wait is: the freeze report's TICKS (`dsloader.freeze.ticks` on the live memory, DSCLOG's header by
   its signature: works from the first logo, before the game's DS can be found); an overlay's
   CS:IP is the overlay buffer's (DC60h and up), so match its bytes in DSUN.EXE with the relocated
@@ -305,6 +311,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   or two, then grep `dsun.log` for `no function` (2026-11-30: AOO_BARE's visit, found that way). **Rest once too** (`resthere.sh`, the Roost's ring in the sequel): the first rest on the program crashed it on
   RP_PASS's calls into the game (2026-11-30, logs/2026-11-30-recompiled-ranger-rest.md; the build now seeds those).
   `restvars.py` reads DOSBox only: on the program read the dice log's "At rest:" lines.
+- **Its sound**: `PT_AUDIO=FILE` records it (49,716 Hz), and since 2026-12-13 it is as loud as DOSBox 0.74,
+  sound for sound: [the sounds' recipes](RESEARCH-PICTURES.md#sounds).
 - **Started by hand** (no Loader, no dice log: a quick look at the intro), run `dsun --game GAME --cd
   MOD/dos` from the program's repository: it finds `build/ds1o` beside the current folder, and
   says "cannot find build/ds1o" from anywhere else. Its first click is a click (DOSBox's only takes
@@ -447,7 +455,11 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
 - **`ravload_recomp.sh NAME`** is `ravload.sh` for the program: a copy of `$WORK/rav` in `$WORK/ravr` (the
   big files linked), the save as slot 1, the sheets widened, the program started as the Loader starts it
   (`--game --build --cd <mod>/dos`), its window 320x240 at 0,0, its pid in `$WORK/dsun.pid`. It kills only
-  its own earlier program. The tools that read `$WORK/rav.pid` (ravdice.py, ravfight.py, ravlevel.py,
+  its own earlier program; stop it with `kill $(cat $WORK/dsun.pid)` (`session.py stop` leaves it: it has
+  no owner record). It needs the Loader's copies of the sequel in the mod's `dos` folder (`DSUNLOG2.EXE`
+  and the rest: `ravstart.sh` makes them with `RAV_LOADER=1`) and makes them itself when a checkout has
+  none (2026-12-13: a fresh worktree ran the plain game under the mod's build, "not the mod's build").
+  The tools that read `$WORK/rav.pid` (ravdice.py, ravfight.py, ravlevel.py,
   ravgo.py with no PID) need that file pointed at the program's pid for the run, then back; `ravclick.py`,
   `ravgo.py` take a PID. The dice log: `RAV=$WORK/ravr ravdice.py` with rav.pid the program's.
 - **Two games on one display share one pointer**:

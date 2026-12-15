@@ -165,6 +165,9 @@ def find_resources(sl_dir: Optional[str], given: Optional[str] = None) -> Option
     found. A search's answer is kept for the run (_FOUND), while the file is still there: the
     Options tab asks each time it is built, and the folders beside the game's can be many."""
     first = given or _chosen()
+    own = resources_in(first)  # (the chosen folder first, uncached: one that comes back, as a drive
+    if own:                    # plugged in again, wins over another installation's file kept, #811)
+        return own
     key = (sl_dir, first)
     if key in _FOUND and (_FOUND[key] is None or os.path.isfile(_FOUND[key])):
         return _FOUND[key]
@@ -177,18 +180,28 @@ _FOUND: Dict[Tuple[Optional[str], Optional[str]], Optional[str]] = {}
 
 def _search(sl_dir: Optional[str], first: Optional[str]) -> Optional[str]:
     for folder in itertools.chain([first] if first else [], _beside(sl_dir), _gog_folders()):
-        if not folder or not os.path.isdir(folder):
-            continue
-        inner = []
-        try:
-            inner = [os.path.join(folder, d) for d in sorted(os.listdir(folder))
-                     if os.path.isdir(os.path.join(folder, d))]
-        except OSError:
-            pass
-        for place in [folder] + inner:
-            path = find_file(place, "RESOURCE.GFF")
-            if path and is_wotr_resources(path):
-                return path
+        path = resources_in(folder)
+        if path:
+            return path
+    return None
+
+
+def resources_in(folder: Optional[str]) -> Optional[str]:
+    """Wake of the Ravager's RESOURCE.GFF in FOLDER or a folder inside it, and nowhere else (for a
+    folder the player chose: find_resources also looks beside the game and in GOG's places, so an
+    empty folder would pass on another installation's file, #808). None if it has none."""
+    if not folder or not os.path.isdir(folder):
+        return None
+    inner = []
+    try:
+        inner = [os.path.join(folder, d) for d in sorted(os.listdir(folder))
+                 if os.path.isdir(os.path.join(folder, d))]
+    except OSError:
+        pass
+    for place in [folder] + inner:
+        path = find_file(place, "RESOURCE.GFF")
+        if path and is_wotr_resources(path):
+            return path
     return None
 
 

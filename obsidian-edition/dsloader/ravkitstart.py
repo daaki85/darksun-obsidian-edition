@@ -169,12 +169,18 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
                 out.append(f"{who}'s {name(item)} goes into the backpack: a {kit} can't use it")
             continue
         kind, weapon = new
-        write(item_index, ravfirstweapon.made_over(item, weapon))
+        off: List[str] = []
+        if weaponchoice.two_handed(gd, sheet, weapon.type):  # (the shield off first: else the weapon left, #852)
+            off = weaponchoice._shield_off(gd, member, worn(), items)
+            if off is None:
+                continue
+        # (the record as it is now: taking the shield out of the list may have changed its link)
+        write(item_index, ravfirstweapon.made_over(gd.guest.read(items + item_index * game.ITEM_SIZE,
+                                                                 game.ITEM_SIZE), weapon))
         if packed:
             pickpocket.place(gd, member, item_index, right)
         out.append(f"{who} starts with {called(kind, weapon)} in place of the {name(item)}: a {kit} can't use it")
-        if weaponchoice.two_handed(gd, sheet, weapon.type):
-            out += weaponchoice._shield_off(gd, member, worn(), items)
+        out += off
 
     if kid == kits.CHAMPION and not any(read(_type(i))[0] & kits.SHIELD for _, i, _ in worn()):
         held = at(left)  # (the gladiator's second long sword)

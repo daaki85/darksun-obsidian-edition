@@ -695,15 +695,104 @@ pf_mark:                                ; BX a slot (any word): its bit in PF_US
 %endmacro
 
 %macro SHARED_pk_ops 0
+; Pack in kind order. One map drives drawing, clicks and hover. The empty
+; tail keeps its own disabled frames, each restoring its part of the panel.
+pk_pack:
+        xor si, si
+        xor di, di
+.next:  bt [cs:lv_avail], si
+        jnc .skip
+        mov ax, si
+        mov [cs:pk_order + di], al
+        inc di
+.skip:  inc si
+        cmp si, KIND_COUNT
+        jb .next
+        mov [cs:pk_count], di
+        ret
+
+; Collect the original icon pointers once per window. Both button operations
+; call the game's BUTN lookup at +26h (140:740h or 168:745h).
+pk_init:
+        pushad
+        push es
+        les bx, [cs:lv_op_call]
+        mov eax, [es:bx + 0x27]
+        mov [cs:pk_find], eax
+        ; The same image draw call as the button renderer, at 140:5D7h
+        ; or 168:5DCh. Its relocated far address is 142h before the operation.
+        mov eax, [es:bx - 0x142]
+        mov [cs:pk_paint], eax
+        xor si, si
+.next:  lea ax, [si + PICK_FIRST]
+        push ax
+        push dword 0x4E545542
+        push dword [PK_WINDOW]
+        call far [cs:pk_find]
+        add sp, 10
+        mov bx, ax
+        mov es, dx
+        mov di, si
+        shl di, 2
+        or ax, dx
+        jz .done
+        mov eax, [es:bx + 0x68]
+        mov [cs:pk_icons + di], eax
+        inc si
+        cmp si, KIND_COUNT
+        jb .next
+        call pk_ops
+.done:  pop es
+        popad
+        ret
+
+; The button renderer loads its ICON at +68h. Only substitute the displayed
+; picture, leaving ownership, hit boxes and the disabled frame untouched.
+pk_icon:
+        mov eax, [es:bx + 0x68]
+        cmp byte [cs:lv_mode], 0
+        je .ret
+        push si
+        mov si, [es:bx + 0x64]
+        sub si, PICK_FIRST
+        cmp si, [cs:pk_count]
+        jae .out
+        ; Clear the previous icon with frame 3 of the physical tile, then
+        ; let the game paint the current kind's border and opaque pixels.
+        pushad
+        push es
+        push ds
+        push word 3
+        push eax
+        push word 0
+        push word [es:bx + 0x5E]
+        push word [es:bx + 0x5C]
+        call far [cs:pk_paint]
+        add sp, 12
+        pop ds
+        pop es
+        popad
+        movzx si, byte [cs:pk_order + si]
+        shl si, 2
+        mov eax, [cs:pk_icons + si]
+.out:   pop si
+.ret:   iret
+
+pk_paint dd 0
+pk_find  dd 0
+pk_count dw 0
+pk_order times KIND_COUNT db 0
+pk_icons times KIND_COUNT dd 0
+
 pk_ops:
         pusha
         push es
+        call pk_pack
         xor si, si
-.row:   xor ax, ax
-        bt [cs:lv_avail], si
-        jc .op
-        inc ax
-.op:    push ax
+.row:   cmp si, [cs:pk_count]
+        setae al
+        xor ah, ah
+        push ax
         push word 0
         lea bx, [si + PICK_FIRST]
         push bx
@@ -2213,5 +2302,40 @@ wide_damage:
 wide_damage_begin:
         ret
 wide_damage_emit:
+        ret
+%endmacro
+
+%macro SHARED_psi_on 0
+psi_on:
+        cmp byte [cs:psi_mode], 0
+        jne .ret
+        cmp byte [cs:board_psi], 0
+.ret:   ret
+%endmacro
+
+%macro SHARED_race_bonus 0
+race_bonus:
+        mov ah, 0
+        cmp al, 4
+        jb .got
+        inc ah
+        cmp al, 7
+        jb .got
+        inc ah
+        cmp al, 11
+        jb .got
+        inc ah
+        cmp al, 15
+        jb .got
+        inc ah
+        cmp al, 19
+        jb .got
+        inc ah
+        cmp dl, HALFLING_RACE
+        je .got
+        cmp al, 22
+        jb .got
+        inc ah
+.got:   mov al, ah
         ret
 %endmacro

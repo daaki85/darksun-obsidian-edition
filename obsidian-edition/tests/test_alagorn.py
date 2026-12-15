@@ -407,6 +407,16 @@ class ToldApartTests(unittest.TestCase):
         # the swords stay in 213, told there
         self.assertIn("Shadowseeker! The head guards", " ".join(gpl.strings(gpl.decode(out[("GPL ", 213)], FIELDS))))
 
+    def test_missing_talk_reported(self):
+        """His talk script (211) missing: the copies that need calling from it are left out, and
+        why, in LEFT_OUT and the log, not dropped silently (Codex's #851)."""
+        chunks = {("GPL ", alagorn.SCRIPT): self.script}
+        with self.assertLogs("dsloader.alagorn", "WARNING"):
+            out = alagorn.script_chunks(chunks, FIELDS)
+        self.assertFalse({("GPL ", n) for n in alagorn.COPY_OF.values()} & set(out))
+        self.assertTrue(alagorn.LEFT_OUT)
+        self.assertTrue(all(f"his talk ({alagorn.TALK}) is missing" in line for line in alagorn.LEFT_OUT))
+
     def test_too_long_reported(self):
         """A kind whose script would be too long: the game's script, and why, in LEFT_OUT and the log."""
         from unittest import mock

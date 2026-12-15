@@ -84,16 +84,34 @@ the picks. Picks left unmade (EXIT) are then the Loader's
 (`weaponchoice.kinds_for`: the kit's weapon, `kits.default_kind`; a thri-kreen's
 chatkcha; the long sword, a gladiator's club).
 
-The pop-up in weapon mode is the psionicists' window (17501) made bigger:
-window 3021 is 214 by 156 (its marble, BMP 3022, the psionicists' 17001
-carried on to that size), with a slot for each weapon type, six to a row: a
-button 0x860 + type whose picture (ICON, same number) is the game's inventory
-picture of a weapon of that type (`weaponpages.PICTURES`, objects in
-`SEGOBJEX.GFF`; the polearm's made smaller) on a slot, in three frames as the
-game uses them: as it is, lit (the pointer on a button in use), and out of use
-(the weapon a grey shape). The game puts the window where it would centre the
+Dark Sun Recompiled's wide creation board asks the same before DONE (its WEAPONS button): `BOARD_WEAPONS`
+(far, its offset the header's +174, `BOARD_OFF`; the game's DS, the member pushed) asks as `CR_WEAPONS`
+would, on a sheet whose specs it clears for the while (DSCLOG2 leaves the sequel's as its DONE does, and
+asks through `WP_ASK` with `WP_FILLS` 0: EXIT leaves the rest unpicked), keeps the kinds picked in
+`BOARD_SPECS` (after `BOARD_WHO`, the member + 1, two bytes into the routine, over which it jumps) and puts
+the specs back. `CR_WEAPONS` puts them in with `BOARD_PUT` (after `AGE_PUT` in DSCLOG, before `WP_ASK` in
+DSCLOG2), each in the first slot empty, and clears `BOARD_WHO`; the window then opens only for picks left.
+On Recompiled the weapon window opens with the creation screen up (its far heap has room above 1 MB).
+
+Window 3021 uses the psionicists' window 17501 as a template. Its own BMP 3022
+shows crossed swords on obsidian (Codex's art, #797). Each game has two 214 × 182 layers in
+`dsloader/weapon-panel.zip`, with one stable palette index per pixel in row order.
+
+The 22 buttons start at 0x8C0, six per row. `PK_PACK` lists the available kinds
+in number order from `LV_AVAIL` on opening and after each pick. The icon, hover
+and click handlers read the same list. `PK_INIT` uses the button lookup from
+the game's button operation to record the original ICON pointers. `PK_ICON`
+at 2FB74h (34389h in the sequel) supplies the pointer for the displayed kind
+without changing the button's own resource. Frame 3 of the physical button
+draws the tile face using 14.5% of the background and 85.5% blue-grey,
+mapped to the game's palette. Frames 0 and 1 draw just the opaque weapon
+and its normal or highlighted border. Keeping the face tied to the position
+makes the swords stay in place as choices move. Positions past the list
+use frame 2 to restore the corresponding part of the bare panel.
+
+The game puts the window where it would centre the
 psionicists' (`push 2B0050h` before `PROBE_PK_WIN`), so `PROBE_PK_WIN` gives
-it the place that centres 214 by 156; `PROBE_PK_TITLE` puts the two lines
+it the place that centres 214 by 182. `PROBE_PK_TITLE` puts the two lines
 under the slots, centred in the wider window (the routine's width and y,
 pushed as bytes after it). Naming the slot under the pointer: a button in use
 takes the pointer itself (its lit frame), so no cell handler of the window
@@ -274,6 +292,14 @@ a power known (the game lists it again, to raise its own number); `PSI_CYCLE` (`
 EXIT ("YOU HAVE MORE", EXIT) leaves the count above none: `PSI_ASK` gives that many of
 `PSI_DEFAULTS`, in the game's order, less any known. A character dropped and added back from the
 roster keeps the powers it picked.
+
+Dark Sun Recompiled's wide creation board opens the same pop-up before DONE (its PSIONICS button,
+#819): it sets the header's +172 `BOARD_PSI` to 1 around each call of the pop-up (one pick a window)
+and +173 `BOARD_DISC` (0FFh a psionicist, else the member's discipline). `PSI_ON` (shared by both
+helpers) answers `PSI_MODE` or `BOARD_PSI`, so the count, `PSI_LIST` and `PSI_CYCLE` (and the sequel's
+click) act as for `PSI_ASK`'s picks: powers known left out, the discipline button a psionicist's three
+or the member's one. With neither set nothing changes. Recompiled's side: `runtime/wide_creation.c`,
+`power_tick`.
 
 **One window at a time** (the owner's, 2026-11-29). The game's windows leave their picture on the
 screen when they close, so the powers' pop-up was drawn over what was left of the weapon window.

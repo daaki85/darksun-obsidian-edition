@@ -15,7 +15,8 @@
 # program change it: cycles=N and core=normal|dynamic (a test's own speed), window_scale=3,
 # fullscreen=true, picture=scanlines, soundfont=FILE, midi_device=N, dice_log=false (the game as
 # it came), capture=DIR, extra=section|name=value. PT_SAVE=NAME loads saves/NAME as loadsave.sh
-# does. PT_NO_DICE=1 starts no dice log. PT_SDL_AUDIO names SDL's audio driver (default dummy).
+# does; PT_ROSTER=FILE puts that roster in the game's folder first, in place of the save's (or of the
+# folder's own). PT_NO_DICE=1 starts no dice log. PT_SDL_AUDIO names SDL's audio driver (default dummy).
 # For a game started by the Loader itself (its window, or `play`), see dbxadopt.sh.
 . "$(dirname "$0")/env.sh"
 DBX=$1; [ -x "$DBX" ] || { echo "usage: PT_DISPLAY=:59 PLAYTEST_WORK=DIR sh start_dosboxx.sh /path/to/dosbox-x [name=value ...]"; exit 1; }
@@ -32,6 +33,7 @@ if [ -n "$PT_SAVE" ]; then
   [ -d "$PT/saves/$PT_SAVE" ] || { echo "no save $PT/saves/$PT_SAVE"; exit 1; }
   cp "$PT/saves/$PT_SAVE"/SAVE01.SAV "$PT/saves/$PT_SAVE"/CHARSAVE.GFF "$PT/saves/$PT_SAVE"/DARKSAVE.GFF "$GAME/"
 fi
+if [ -n "$PT_ROSTER" ]; then cp "$PT_ROSTER" "$GAME/CHARSAVE.GFF"; fi   # (a test's own roster, as loadsave.sh's)
 cd "$REPO/obsidian-edition" || exit 1
 python3 -c "
 from dsloader import launch

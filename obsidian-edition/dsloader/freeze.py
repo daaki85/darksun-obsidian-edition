@@ -27,6 +27,8 @@ Recompiled's dsun.log and dsun-previous.log, DOSBox-X's, the headless Loader's p
 it has the player's name taken out of the paths it names (private).
 """
 
+import functools
+import json
 import os
 import re
 import struct
@@ -264,27 +266,93 @@ SAVES_KEPT = 5  # the newest save files in the zip (of every page: the quick sav
 GAME_FILES = ("DARKRUN.GFF", "DARKSAVE.GFF", "CHARSAVE.GFF")  # the running save, its start, the roster
 SAVE_FILE = re.compile(r"^SAV[A-Z]\d\d\.SAV$", re.IGNORECASE)  # (SAVE01.SAV, SAVB01, ... SAVQ10)
 LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the end is the freeze)
-_HOME = re.compile(r"(?i)\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n\"']+"
-                   r"|(/(?:home|Users)/)[^/\r\n\"']+")
+# The player's name in a path runs to the next folder, a double quote (no Windows name has one, and it
+# closes a string of settings.json) or the line's end. An apostrophe is one of its letters, whatever
+# follows it (O'Brien, D' Angelo: left as <you>'Brien and <you>' Angelo), but for a path that itself
+# opens with an apostrophe ('C:\Users\Pat' is not a folder): there the next one closes the path, unless it
+# has a letter on each side (_INNER) or the path goes on after it (_GOES_ON: 'C:/Users/D' Angelo/Games/x',
+# a folder straight after the name's rest, and the apostrophe that closes the path later in the line;
+# a drive's colon, a blank before the slash or another apostrophe first, and the path ended at the name).
+# What no rule can tell apart is left as the path's end: 'C:/Users/D' Angelo' loses "D" alone, unless the
+# name is the player's own, which needs no rule (_own).
+_INNER = r"(?<=\w)'(?=\w|\\u[0-9a-f]{4})"
+
+
+def _goes_on(sep: str) -> str:
+    rest = r"[^" + sep + r"\r\n\"':]"
+    return r"'(?=(?:" + rest + r"*" + rest[:-1] + r"\s])?[" + sep + r"][^\r\n\"']*')"
+
+
+def _home(letter: str, posix: str) -> str:
+    """A home folder's path with the name after it: settings.json's way (doubled backslashes, a letter
+    outside ASCII \\uXXXX), plain text's, and /home or /Users (where a backslash is a letter: POSIX)."""
+    return (r"\b([a-z]:(?:\\\\|/)+(?:users|documents and settings)(?:\\\\|/)+)(?:\\u[0-9a-f]{4}|" + letter + r")+"
+            r"|\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)" + letter + r"+"
+            r"|(/(?:home|Users)/)" + posix + r"+")
+
+
+_HOME = re.compile(r"(?i)(?<=')(?:" + _home(r"(?:[^\\/\r\n\"']|" + _INNER + r"|" + _goes_on(r"\\/") + r")",
+                                             r"(?:[^/\r\n\"']|" + _INNER + r"|" + _goes_on(r"/") + r")")
+                   + r")|(?<!')(?:" + _home(r"[^\\/\r\n\"]", r"[^/\r\n\"]") + r")")
+
+
+def _letter(c: str) -> str:
+    """One letter of the player's own home folder as a text can have it: itself; as settings.json
+    writes it (the JSON encoder's own word for it: a backslash doubled, a double quote \\", a control
+    character \\t or \\u0007, a letter outside ASCII \\uXXXX, two of them for a letter past FFFFh); an
+    apostrophe with a backslash before it too (Python's repr)."""
+    forms = {c, json.dumps(c)[1:-1]}
+    if c == "'":
+        forms.add("\\'")
+    return "(?:" + "|".join(map(re.escape, sorted(forms, key=len, reverse=True))) + ")"
+
+
+@functools.lru_cache(maxsize=4)
+def _own(home: str) -> Optional["re.Pattern[str]"]:
+    """HOME, the player's own home folder (C:\\Users\\NAME, /home/NAME, or wherever the machine keeps it),
+    as a text can name it: one slash or more of either kind between its folders (Windows; a JSON file
+    doubles the backslash), capitals or not, each letter as _letter has it. The name ends at a folder's
+    slash, a double quote, the line's end, or an apostrophe with no letter after it. None for a home
+    with no name in it (/root, C:\\) or one that is no whole path."""
+    windows = re.match(r"[A-Za-z]:[\\/]|\\\\", home) is not None
+    if not windows and not home.startswith("/"):
+        return None
+    parts = [part for part in re.split(r"[\\/]+" if windows else r"/+", home) if part]
+    if len(parts) < 2:
+        return None
+    sep = r"[\\/]+" if windows else r"/+"
+    lead = sep if home[0] in "\\/" else r"\b"  # (a drive's letter starts a word; a root is its slash)
+    folders = sep.join("".join(map(_letter, part)) for part in parts[:-1])
+    return re.compile("(?i)(" + lead + folders + sep + ")" + "".join(map(_letter, parts[-1]))
+                      + r"""(?=[\\/"\r\n]|$|'(?!\w))""")
 
 
 def private(text: str) -> str:
     """TEXT with the player's name taken out of the paths it names (C:\\Users\\NAME\\..., /home/NAME/...:
-    NAME made <you>; a JSON file's doubled backslashes too)."""
-    return _HOME.sub(lambda m: (m.group(1) or m.group(2)) + "<you>", text)
+    NAME made <you>; a JSON file's doubled backslashes too, where a letter outside ASCII is \\uXXXX,
+    _home's first form: after one backslash it is a folder's name). The player's own home folder goes
+    first, by its name as this machine has it (_own): no rule has to find where that name ends, and it
+    need not be under Users or /home. Then every other home folder a path names, by the rules above."""
+    own = _own(os.path.expanduser("~"))
+    if own is not None:
+        text = own.sub(lambda m: m.group(1) + "<you>", text)
+    return _HOME.sub(lambda m: m.group(m.lastindex) + "<you>", text)
 
 
 def _stamp(when: float) -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(when))
 
 
-def _read(path: str, limit: Optional[int] = None) -> Optional[bytes]:
+def _read(path: str, limit: Optional[int] = None) -> Optional[Tuple[bytes, bytes]]:
+    """PATH's bytes (its last LIMIT) and the byte before them (b"" when they start the file: asked of
+    the read itself, not of the file's size after it, since a log is written on meanwhile); None if it
+    can't be read."""
     try:
         with open(path, "rb") as f:
-            if limit is not None:
-                f.seek(0, os.SEEK_END)
-                f.seek(max(0, f.tell() - limit))
-            return f.read()
+            start = 0 if limit is None else max(0, f.seek(0, os.SEEK_END) - limit)
+            f.seek(max(0, start - 1))
+            data = f.read()
+            return (data[1:], data[:1]) if start else (data, b"")
     except OSError:
         return None
 
@@ -317,10 +385,12 @@ def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Itera
         newest = sorted(found.values(), key=when, reverse=True)[:SAVES_KEPT]
         wanted = [namedsaves.visible_save(game_dir, name, wotr, overlay) for name in GAME_FILES]
         for path in [p for p in wanted if p] + newest:
-            data = _read(path)
-            if data is None:
-                continue
+            got = _read(path)
             name = os.path.basename(path).upper()
+            if got is None:  # (there, as it was just found, and held by another program, say)
+                lines.append(f"  (saves/{name} is there but could not be read, so it is not in this zip.)")
+                continue
+            data = got[0]
             files.append((f"saves/{name}", data))
             typed = namedsaves.save_name(data, wotr) if SAVE_FILE.match(name) else None
             lines.append(f"  saves/{name}, written {_stamp(when(path))}" + (f": \"{typed}\"" if typed else ""))
@@ -330,18 +400,15 @@ def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Itera
     else:
         lines.append("  (The game's folder isn't known, so no saves are in it.)")
     for path in logs:
-        data = _read(path, LOG_BYTES)
-        if data is None:
+        got = _read(path, LOG_BYTES)
+        if got is None:
             continue
+        data, before = got
         name = os.path.basename(path)
-        try:
-            cut = os.path.getsize(path) > len(data)
-        except OSError:
-            cut = False
-        if cut:  # (from its first whole line)
+        if before not in (b"", b"\n"):  # (cut inside a line: from its first whole line)
             data = data[data.find(b"\n") + 1:]
         files.append((f"logs/{name}", private(data.decode("utf-8", errors="replace")).encode("utf-8")))
-        lines.append(f"  logs/{name}" + (" (its end)" if cut else ""))
+        lines.append(f"  logs/{name}" + (" (its end)" if before else ""))
     return files, lines
 
 
@@ -420,8 +487,8 @@ def loader_report(read: Callable[[int, int], bytes], log, dice: str, dialogue: s
                   heading: str = "") -> str:
     """freeze_report as the Loader writes it, from its window or headless: LOG the dice log (its
     header and data segment while attached, else found again), the switches as they are, the
-    Loader's crash folder and Dark Sun Recompiled's dsun.log since STARTED; with the saves and logs
-    of loader_bundle."""
+    Loader's crash folder and Dark Sun Recompiled's dsun.log since STARTED (_program_log); with the
+    saves and logs of loader_bundle."""
     from . import __version__, launch  # (launch imports much: only when a report is written)
     attached = log is not None and log.attached
     hdr = log.tsr_hdr if attached else None
@@ -429,8 +496,42 @@ def loader_report(read: Callable[[int, int], bytes], log, dice: str, dialogue: s
     settings = launch.load_settings()
     return freeze_report(read, hdr, ds, __version__, launch.effective_switches(settings),
                          dice, dialogue, launch.CRASH_DIR,
-                         lambda: launch.recompiled_log_tail(launch.STARTED, started) if launch.STARTED else None,
+                         lambda: _program_log(_program(settings, is_recompiled(read)), started),
                          heading, lambda sequel: loader_bundle(settings, sequel, is_recompiled(read)))
+
+
+def _program(settings: dict, recompiled: bool) -> Optional[str]:
+    """Dark Sun Recompiled's program whose dsun.log the report's text shows and its zip carries: the
+    one launch() started; else, for a game the Loader attached to (RECOMPILED: its memory says it is
+    that program's), the one the Loader would start. One answer for both, so they can't differ."""
+    from . import launch
+    return launch.STARTED or (launch.recompiled_program(settings) if recompiled else None)
+
+
+def _program_log(program: Optional[str], since: float) -> Optional[str]:
+    """What the report's text says of PROGRAM's dsun.log (None: no program known): its last lines if
+    it was written since SINCE (launch.recompiled_log_tail: an older run's log is not shown as this
+    run's). With no line to show, why, so the text and the zip (loader_bundle, which carries any log
+    that can be read) agree: one that can't be read; an older one, when it was written; this run's,
+    that it is empty or its end is all the lines the tail leaves out. None if there is no log."""
+    from . import launch
+    if not program:
+        return None
+    tail = launch.recompiled_log_tail(program, since)
+    if tail is not None:
+        return tail
+    path = os.path.join(os.path.dirname(os.path.abspath(program)), launch.RECOMPILED_LOG)
+    try:
+        written = os.path.getmtime(path)
+    except OSError:
+        return None
+    if _read(path, 1) is None:
+        return f"(there, last written {_stamp(written)}, but it could not be read: not in the zip either)"
+    if written < since - 1:
+        return f"(last written {_stamp(written)}: taken for an older run's, not shown)"
+    left_out = ", ".join(word for word in launch.RECOMPILED_LOG_NOISE if word.startswith("["))
+    return (f"(nothing to show: it is empty, or its end holds only lines left out here ({left_out} and their "
+            f"repeats); the zip has it as logs/{launch.RECOMPILED_LOG})")
 
 
 def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
@@ -438,7 +539,7 @@ def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
     """bundle_files for the game this Loader runs: the folder launch() started (else the one the
     Options tab names; the sequel's found from it, SEQUEL telling which game when the helper was
     found), the Loader's settings.json, Dark Sun Recompiled's logs (the program started, else the one
-    the Loader would start), DOSBox-X's log and the headless Loader's play.log."""
+    the Loader would start: _program), DOSBox-X's log and the headless Loader's play.log."""
     from . import launch, ravager
     game_dir = launch.STARTED_DIR
     if game_dir is None or (sequel is not None and sequel != ravager.is_wotr_dir(game_dir)):
@@ -446,7 +547,7 @@ def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
         game_dir = ravager.find_dir(chosen) if sequel else chosen
     wotr = bool(game_dir) and ravager.is_wotr_dir(game_dir)
     logs = [launch.SETTINGS]
-    program = launch.STARTED or (launch.recompiled_program(settings) if recompiled else None)
+    program = _program(settings, recompiled)
     if program:
         here = os.path.dirname(os.path.abspath(program))
         logs += [os.path.join(here, launch.RECOMPILED_LOG), os.path.join(here, "dsun-previous.log")]

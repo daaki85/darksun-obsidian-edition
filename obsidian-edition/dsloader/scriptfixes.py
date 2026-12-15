@@ -517,6 +517,9 @@ def repaired(script: int, code: bytes, repairs=None, longest: int = 0) -> bytes:
     than LONGEST (else the game's: SCRIPT_BUFFER less a margin): a longer one run from after the
     script's end (after an exit, so a script that ran off its end still stops there), its bytes at AT
     a jump there and exits, and it a jump back."""
+    limit = longest or _longest()
+    if len(code) > limit:  # (too long already: left as it is, before a jump's 2 bytes could overflow)
+        return code
     out, added = bytearray(code), bytearray()
     for r in (REPAIRS if repairs is None else repairs):
         if r.script != script or out[r.at:r.at + len(r.was)] != r.was or len(r.now) < len(r.was):
@@ -529,12 +532,14 @@ def repaired(script: int, code: bytes, repairs=None, longest: int = 0) -> bytes:
         if not added:
             added.append(EXIT)
         start = len(code) + len(added)
+        if start > limit:  # (past the limit: the check below gives the script back unchanged)
+            return code
         detour = bytearray(r.now) + bytes((JUMP,)) + (r.at + len(r.was)).to_bytes(2, "big")
         for i in r.relocate:
             detour[i:i + 2] = (int.from_bytes(detour[i:i + 2], "big") + start).to_bytes(2, "big")
         added += detour
         out[r.at:r.at + len(r.was)] = (bytes((JUMP,)) + start.to_bytes(2, "big")).ljust(len(r.was), bytes((EXIT,)))
-    if len(out) + len(added) > (longest or _longest()):
+    if len(out) + len(added) > limit:
         return code
     return bytes(out + added)
 

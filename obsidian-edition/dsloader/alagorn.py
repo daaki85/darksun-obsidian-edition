@@ -270,7 +270,7 @@ MAGIC = {
                "tunnels; much good it did him."),
               ("Ashen Robe",
                "An Ashen Robe! A preserver of the Veiled Alliance wore this once, woven to turn "
-               "a blade and a spell alike. The defiler Kalzith took it from her, and the ash of "
+               "a blade and a spell alike. The defiler of the slave pens took it from her, and the ash of "
                "all he drained has greyed it since. It is a preserver's robe still: wear it with "
                "a clearer conscience than he did."),
               ("Veiled Robe",
@@ -565,8 +565,9 @@ def script_chunks(chunks, field_types: bytes, arms: bool = True, magic: bool = T
                 if ("GPL ", target) in chunks:
                     left_out(chosen, f"script {target} is the game's")
                     continue
-                if ("GPL ", TALK) not in chunks:
-                    continue  # (no talk to call it: nothing to tell from)
+                if ("GPL ", TALK) not in chunks:  # (no talk to call it: told, #851)
+                    left_out(chosen, f"his talk ({TALK}) is missing")
+                    continue
                 talk = out.get(("GPL ", TALK), chunks[("GPL ", TALK)])
                 for kind in chosen:
                     entry = _entry(chunks[key], field_types, kind)

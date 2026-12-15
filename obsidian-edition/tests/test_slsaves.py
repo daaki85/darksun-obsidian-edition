@@ -163,15 +163,19 @@ class SaveBaseTests(unittest.TestCase):
                     self.assertEqual(self.save(0, group, level, save), base - min((level - 1) * rate // 100, last))
 
     def test_race_bonus(self):
-        """A dwarf's or halfling's CON bonus, in the game's [BP-2], still comes off the Handbook's."""
-        self.assertEqual(self.save(TABLES, 1, 12, 0, race_bonus=5), tables.rav_saves(1, 12)[0] - 5)
+        """A dwarf's or halfling's CON bonus, in the game's [BP-2], no longer comes off the Handbook's: the
+        game's bonus by class group (the warriors' alone) where Dark Sun's is by save (found by the Preserver
+        Engine's team); since 2026-12-15 it is RACE_SAVE's, at the roll. The rule off, the game's own."""
+        self.assertEqual(self.save(TABLES, 1, 12, 0, race_bonus=5), tables.rav_saves(1, 12)[0])
+        self.assertEqual(self.save(0, 1, 12, 0, race_bonus=5), 11 - 5)
 
     def test_least(self):
-        """No save under 2 (SAVE_LEAST): a dwarf fighter's with CON 18 (5 off) at 13th and 17th, whose
-        sum was 0 and -2 (a byte of 254, a save never made: 2026-11-28); the rule off, the game's own."""
-        self.assertEqual([self.save(TABLES, 1, 13, s, race_bonus=5) for s in range(5)], [2, 2, 2, 2, 3])
-        self.assertEqual([self.save(TABLES, 1, 17, s, race_bonus=5) for s in range(5)], [2, 2, 2, 2, 2])
-        self.assertEqual([self.save(TABLES, 1, 11, s, race_bonus=5) for s in range(5)], [2, 4, 3, 3, 5])
+        """No save under 2 (SAVE_LEAST; a dwarf fighter's sum was once a byte of 254, a save never made:
+        2026-11-28): a dwarf fighter with CON 18 keeps the Handbook's at 13th, 17th and 30th (the racial
+        bonus not stored since 2026-12-15); the rule off, the game's own, the bonus taken off."""
+        self.assertEqual([self.save(TABLES, 1, 13, s, race_bonus=5) for s in range(5)], [5, 7, 6, 5, 8])
+        self.assertEqual([self.save(TABLES, 1, 17, s, race_bonus=5) for s in range(5)], [3, 5, 4, 4, 6])
+        self.assertEqual([self.save(TABLES, 1, 30, s, race_bonus=5) for s in range(5)], [3, 5, 4, 4, 6])
         self.assertEqual(self.save(0, 1, 20, 0, race_bonus=5), 11 - 5)
 
     def test_multiclass_best(self):

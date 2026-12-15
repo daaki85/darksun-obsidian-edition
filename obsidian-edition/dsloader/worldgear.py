@@ -61,11 +61,14 @@ and one Magera have an object of their own for theirs (a copy of their kind's, a
 pointing to it, in the Loader's copy of that region's file).
 """
 
+import logging
 import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import dataitems, game, gff, lightart, npcitems, specialize, torchfuel, weaponchoice
 from .game import table_pointer
+
+_log = logging.getLogger(__name__)
 
 # the bone long sword the game's merchants sell (SEGOBJEX's), which the weapons are made from
 TEMPLATE = npcitems._item("0cfc000000002d000000510000000000" "04ff1c0000")
@@ -727,6 +730,11 @@ def object_chunks(chunks, gifts: Sequence[Gift], extra: Sequence[Tuple[int, Sequ
             if gift.clone:
                 new = gift.clone[1]
                 if ("OJFF", obj) not in chunks or ("RDFF", obj) not in chunks:
+                    continue
+                if ("OJFF", new) in chunks or ("RDFF", new) in chunks:
+                    # (the number taken already, in a changed SEGOBJEX: that object kept, no clone, #859)
+                    _log.warning("world gear: object %d is in the game's file already; no clone of %d made there",
+                                 new, obj)
                     continue
                 out[("OJFF", new)] = chunks[("OJFF", obj)]
                 base = out.get(("RDFF", new), dataitems.renumbered(chunks[("RDFF", obj)], new))

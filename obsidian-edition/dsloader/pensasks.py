@@ -51,8 +51,15 @@ def _all(*parts: list) -> tuple:
 # Who is known, alive or dead. Kalzith: once the Loader has found him in the pens (STOCKED),
 # dead by its flag (kalzith.DIED: the game's 80h can't see him). Semyon: once he has been in his
 # pen (PLACED), alive while there and not marked dead, dead by the Loader's flag (semyon.DIED).
-KALZITH_ALIVE = _all(_is(kalzith.STOCKED), _is(kalzith.DIED, 0))
-KALZITH_DEAD = _all(_is(kalzith.STOCKED), _is(kalzith.DIED))
+# The pens' defiler is Celgor once he won the arena's opening show (celgor.py: the game's number
+# RESULT at GONE): then the questions name him, and Kalzith's aren't asked.
+_WON = ["(", ("var", 0x87, 138), "==", ("n", 5), ")"]  # (celgor.RESULT, celgor.GONE)
+_NOT_WON = ["(", ("var", 0x87, 138), "!=", ("n", 5), ")"]
+KALZITH_ALIVE = _all(_is(kalzith.STOCKED), _is(kalzith.DIED, 0), _NOT_WON)
+KALZITH_DEAD = _all(_is(kalzith.STOCKED), _is(kalzith.DIED), _NOT_WON)
+CELGOR_KNOWN = _all(_is(kalzith.STOCKED), _WON)
+CELGOR_ALIVE = _all(_is(kalzith.STOCKED), _is(kalzith.DIED, 0), _WON)
+CELGOR_DEAD = _all(_is(kalzith.STOCKED), _is(kalzith.DIED), _WON)
 SEMYON_ALIVE = _all(_is(semyon.PLACED), _is(semyon.DIED, 0), _here(semyon.SEMYON))
 SEMYON_DEAD = _all(_is(semyon.PLACED), _is(semyon.DIED))
 
@@ -107,6 +114,13 @@ DINOS_ASKS = (
         KALZITH_DEAD,
         "You know what happened to him better than I do. He was polite enough to me, defiler or "
         "not."),
+    Ask("  What do you know about Celgor?", None, (CELGOR_KNOWN,),
+        "The defiler who killed the rampager? The whole arena's still talking about it. They put "
+        "him back in the middle pens. He's polite enough to me, and grateful for the scraps I "
+        "save him. Don't let the guards hear you asking about him.",
+        CELGOR_DEAD,
+        "You know what happened to him better than I do. He beat a rampager, and it still came to "
+        "that. He was polite enough to me, defiler or not."),
     Ask("  What do you know about Semyon?", 767, (SEMYON_ALIVE, SEMYON_DEAD),
         "Semyon? The templars had him tied out in the arena for a while. Word is he was asking too "
         "many questions about the Veiled Alliance. He's back in his pen now and keeps his head "
@@ -123,6 +137,11 @@ TRUSTEE_ASKS = (
     Ask("  What was Kalzith like?", 773, (KALZITH_DEAD,),
         "Quiet, for a defiler. Never gave me any trouble. The templars won't miss him; the crowd "
         "might."),
+    Ask("  What can you tell me about Celgor?", None, (CELGOR_ALIVE,),
+        "Keep clear of that one. A defiler, and he killed a rampager. Mind you, he never gave me "
+        "any trouble."),
+    Ask("  What was Celgor like?", None, (CELGOR_DEAD,),
+        "He beat a rampager and died anyway."),
     Ask("  What can you tell me about Semyon?", 769, (SEMYON_ALIVE,),
         "Semyon? The templars tied him out in the arena for asking after the Veiled Alliance. "
         "He's back in his pen now. Mouthy. If he talks to you about rebels, you didn't hear it "

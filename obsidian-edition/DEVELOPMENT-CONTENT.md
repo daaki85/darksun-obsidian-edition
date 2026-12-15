@@ -19,6 +19,7 @@
   - [Robes](#robes)
   - [Girdles and the amulet](#girdles-and-the-amulet)
   - [Kalzith](#kalzith)
+  - [Celgor in the arena's opening show](#celgor-in-the-arenas-opening-show)
   - [Semyon](#semyon)
   - [What Dinos and the Trustee say about them](#what-dinos-and-the-trustee-say-about-them)
   - [The game's people's gear](#the-games-peoples-gear)
@@ -74,6 +75,18 @@ after the `ns_list_` patches):
   the damage routine too (the attack routine's one damage call, 5B8:20h at
   58B1Fh, with spell FFFFh), so DSCLOG needs no site for blows. Seen in the
   arena: a hit takes Armor from 9 charges to 8.
+- **One charge a blow** (both games, #848; [in the bugs fixed](GAME-BUGS.md#effects-that-did-the-wrong-thing)): the game spends a
+  charge of Stoneskin, Ironskin or Armor on each damage a creature takes (74DC0h, 74601h), so a power
+  riding a blow (the Rampager's acid on its claw) spent a second charge for the same attack.
+  `NS_BLOW` (DSCLOG2's `IMAGE_BLOW`) notes the creature a blow hit and the turn (`SKIN_WHO`,
+  `SKIN_TURN`, from `WHOSE_TURN`), and `ACID_USE` (76808h, the sequel's 7FD99h, at the start of the charge spender)
+  returns at once for an effect's second charge on that creature in that turn (`SKIN_USED`, up to
+  `SKIN_MOST` 4 effects). `ACID_ROUND` forgets the blow at each round's start, so a later attack or
+  spell by the same attacker is its own. Mirror Image likewise: a power riding a blow that got past
+  the images (`SKIN_WHO`, the same turn) gets past them too (`NS_IMAGE`'s `.ride`), rather than
+  striking an image of its own. The dice log says a blow Stoneskin stopped ("the blow stopped, one
+  charge used": `DiceLog._stoneskin_stopped`, `game.EFFECT_STONESKIN`, the sequel's 96), and takes
+  its roll off the hits still to be seen. Played: [log](../playtest/logs/2026-12-14-celgor-show-spells.md).
 - **Charges on the Effects screen**: `EF_CHARGES` (in `NS_ENTRY`, for the line
   under the pointer, 7ED37h, the way back's third byte on "mov bx,ax") points
   the effect's entry at `REFLECT_ENTRY` with its name and the charges left (+8
@@ -634,7 +647,17 @@ like, Strength (23), Enlarge (5) and Charm Person (2), with its own effect
 number and, for Fogbolt, its own duration (2d4 rounds) and save, and each
 one's sounds and Fogbolt's bolt (below); writes their rows in the spell rows
 (level, mask, name, `3FB9:19Ch`, 7 bytes each); and gives the effects' table
-(6 bytes each, from 3F8Dh) their names and icons.
+(6 bytes each, from 3F8Dh) their names and icons. It runs before each of
+DSCLOG's answers about a new spell (`NS_CMP`, `NS_KNOWN`, `NS_ENTRY`, a pick's
+`PICK_INT_ANY`) and empties the rows and records again when the rule goes off,
+so the Options tab's box works at once here, ticked or unticked in play: the
+records are made in the game's memory, and the copy of RESOURCE.GFF holds the
+icons and descriptions whatever the box says (played 2026-12-14:
+[log](../playtest/logs/2026-12-14-new-spells-mid-game.md); `tests/test_dsclog.py`'s
+`test_rule_set_in_play`, `tests/test_audit_prepare.py`'s
+`test_the_new_spells_box_changes_no_copy`). The sequel's records are its
+files', and its rule waits for a copy that has them (In Wake of the Ravager,
+below).
 
 **Known.** The game keeps a party member's known spells in a table of its own
 (8Ah bytes each), with no room for more. A new spell's is a bit in the sheet's
@@ -671,7 +694,8 @@ repository: the folder chosen on the Options tab (`wotr_dir` in the settings),
 else any folder beside Shattered Lands' (those named Ravager, Wake or Dark Sun
 first: GOG Galaxy's are `Dark Sun` and `Dark Sun 2`), else GOG's usual folders
 on any drive, each or a folder inside it holding a RESOURCE.GFF whose Heal
-description is Wake of the Ravager's (`find_resources`; its answer kept for the
+description is Wake of the Ravager's (`find_resources`; the chosen folder looked
+at each time, as a drive can come back, #811, and the search's answer kept for the
 run, as the Options tab asks each time it is built, and the drives looked at one at
 a time from C:, as `launch.drives` does for Shattered Lands' own folder:
 `find_game_dir` tries the folder given and the one saved first, and searches the
@@ -906,6 +930,35 @@ compares as priest spells (`NS_PRIEST_AS`) and its sphere test at `PRIEST_SPHERE
 Whirlwind the air's, Restore Youth the druids' and, by `COSMOS_MORE`, a Healer's). Tests:
 `tests/test_ravspells.py`.
 
+**The sequel's rule waits for a copy with the records.** The records are the copy's, made at the
+game's start and only with the New spells box ticked, and DSCLOG2 lists a new spell for whoever knows
+it whenever its rule is on. The game's record reader answers a null pointer for a record its file
+lacks, so with the box ticked in play, in a game started with it unticked, the USE screen listed slots
+with no icon (five before a 1st-level wizard's own spells, Whirlwind's on an air cleric's 6th-level
+page), a stray character for a name (the bytes at 0000:0020h, the interrupt table's), a scroll saying
+UNKNOWN and an aim that answered OUT OF RANGE, NO TARGET or YOU WERE HIT; nothing was cast and nothing
+crashed in the playtest's DOSBox, but the numbers read depend on where the program is loaded (played
+2026-12-14: [log](../playtest/logs/2026-12-14-new-spells-mid-game.md)). So the sequel's dice log asks the file
+the game runs on before it tells DSCLOG2 the rule (`RavDiceLog.set_rules`: `ravlog.rules_over_copy`,
+`new_spells_in_copy`, `ravspells.in_copy`, which wants DATA 320-336 in the index of the Loader's
+RESOURC2.GFF, or of the game's own file with no copy), and holds the bit back while they are missing: a
+box ticked in play takes effect from the next start, whose copy is made with them, and a copy the
+records could not be made for (a file their maker cannot read) never lists them. Unticked in play, the
+rule goes off at once, as before. The file is asked at each `set_rules` (the attach, each change of the
+Options tab: its index alone, a few milliseconds), not remembered: `RavDiceLog.rules` keeps what was
+asked for, so the attach after a restart asks the new copy, and `rules_held` is the bit held back,
+which the window's own records of the game leave out too (`viewer._game_data`: the Spells tab's list).
+With no file to ask, the rule is as asked. Tests: `tests/test_new_spells_copy.py`.
+
+**Sunstroke goes in whatever the box says.** The sequel's own Sunstroke (spell 213) held its target for
+good (a bug of the game's: [GAME-BUGS](GAME-BUGS.md#the-sequels-own-bugs)). Its fix is a record of 2 rounds a
+level with its text (`ravspells.sunstroke`, the `SUNSTROKE_SKIP` part of the RESOURCE.GFF copy) and two
+program patches that hold the target for the record's time (`sunstroke_saved` at 65B69h, `sunstroke_held` at
+82321h, `ravspells.SUNSTROKE_PATCHES`). Until #815 the record and text went out with the New spells box
+unticked while the patches stayed, holding the target for the game's own -9999; now the three go in
+together, ticked or not, and a copy that can't take the record (a RESOURCE.GFF not as GOG's) leaves the
+patches out too (`ravager.prepare`), the game's own spell whole. Tests: `tests/test_ravager.py`.
+
 **The nine 8th and 9th-level wizard spells** (`dsloader/ravhigh.py`, DSCLOG2's HIGH SPELLS: the sequel
 alone, Shattered Lands' wizards stopping below 8th) are 328-336, NEW SPELLS' tables grown to 17
 (`NS_COUNT`): known bits the sheet's +47h top four, then the known list's free 115-119 (`NS_IN_LIST`,
@@ -968,6 +1021,9 @@ every clone of a person; not the rack, the skeleton or the chest), its items, ma
 object, staying with it. Scar's third henchman has the same gear as the others, so no object of
 his own (a clone left out of his kind would be missing from Scar's bout); object 2611, his once,
 is kept for a saved game's, which `mend_kin` makes 229.
+A clone whose number the game's SEGOBJEX already holds (an `OJFF` or `RDFF` of that number, in a
+changed copy of the game) is left out with a warning, and the object there is kept
+(`worldgear.object_chunks`; Codex's #859, `tests/test_worldgear.py`).
 (People of a kind share an object, so every Tari, Renegade and Wild Mul carries
 theirs; the caravan's buried chest is an object the dig's script makes, and has
 the Boots of Elvenkind in it.) The Elven Leader's script (46, in the scripts'
@@ -1294,7 +1350,8 @@ His state is in the game's own flags (760 to 763: met, friendly, cold, his
 scrolls given; the game uses flags up to 755), so a save keeps it. The first
 time the party is in the pens, the Loader puts his six scrolls among his
 things (from the game's free list, as for
-[the arena's ring](FEATURES.md#new-items)), once a game. If he is killed, the
+[the arena's ring](FEATURES.md#new-items)), once a game. All of it waits until the free lists have room for
+everything past the game's reserve (`ring.RESERVE`), so that he is never left with part of it (Codex's #849). If he is killed, the
 Loader marks it (flag 772) and the others speak of him as dead (see
 [Dinos and the Trustee](PEOPLE.md#what-dinos-and-the-trustee-say-about-them));
 after the party's escape he is gone from the pens with everyone else.
@@ -1321,6 +1378,96 @@ dead person carried in the body; the Loader takes the other scrolls out of it
 
 He is a slave of the pens like the game's own (his record is Dinos's): attacked,
 he turns on the party as they do, and only the guards near him join the fight.
+
+## Celgor in the arena's opening show
+
+([In the features page](FEATURES.md#celgor-in-the-arenas-opening-show).) Daaki's, 2026-12-14; `celgor.py`.
+With Kalzith's switch, Shattered Lands only (the sequel has no such show).
+
+**The game's show.** As a new game starts, the party watches from the arena's gate while Celgor (the
+arena's Defiler, object 296: a 9th-level defiler with 18 hit points, THAC0 18 and a Bone Dagger)
+fights a Rampager (72 hit points, AC -4, 25% magic resistance, a flat 20 acid on a hit). The first
+claw that lands kills him, and he won 1 show in 13 played. Nothing in the game's scripts asks who
+won: the arena's script 2 at 2524h, run again and again while flag 16 is clear, says its lines and
+starts the bout (22h, action 14) the first time, and once the fight is over (var 137,32 at 0)
+"Gladiators: Step forward" and flag 16, either way. A living Celgor is taken off the map as the
+fight ends.
+
+**The stronger Celgor** (the dice log's `Show` watch, only in the arena with the party's leader on
+no side, rings.SIDE_NEUTRAL: the show's spectators; object 296 is also the Defilers of the arena's
+waves and of the war). The game makes the show's fighters afresh as the fight begins, so the change
+is made as he is first seen in it:
+
+- his sheet: a 7th-level fighter dual-classed to a 10th-level defiler (classes 18, 9; levels 10,
+  7: a 9th-level defiler casting as an Arcanist's 10th, the kit's level being the helpers' for
+  party members only), STR 18, 3 attacks in 2 rounds, 45 hit points, saves 10/9/11/12/10 (each the
+  better of a 7th-level fighter's and a 10th-level wizard's, the Player's Handbook's for a human
+  dual-classed past his old class's level: `tables.class_saves`, the defiler counted a wizard), an
+  XP value of 2,000 (the game's own people's ladder: 120 for 3rd-5th level, 650 for 7th-level
+  fighters, 1,400 for the 8th-level templar); given back as it was once the fight is over (the
+  game hands a sheet on to the next creature of the object);
+- his creature: 45 hit points, STR 18, THAC0 14 (the creature's own byte, +1Fh, is what the game
+  uses);
+- his Bone Dagger taken (back to the game's free items) and the Ashen Robe put on (in his first
+  item list, as `npcitems.add_to` puts anything worn by someone not of the party: the list the
+  game's AC routine reads; +1 AC);
+- base AC 10, a human's (Daaki's, 2026-12-14; the record's is -3, which with DEX 25 and the robe made
+  -10): AC 3 with DEX 25's -6 and the robe;
+- Erdlu Claw (effect 6, spell 197) in the table of active effects, as foeset.py adds it, every pass;
+  once a fight what he cast before it (`SHOW_SPELLS`, Daaki's): Spirit Armor (effect 56, spell 38:
+  armour 4 from every side, AC -3, and +3 on saves but PPD), Stoneskin (effect 48, spell 52, 1d4+5
+  blows stopped whole) and Mirror Image (Mirror Images, effect 25, spell 19, 1d4+3 images: each blow
+  that lands strikes an image on a d100 of 75 or less, DSCLOG's `NS_BLOW`) and Blur (effect 55, spell
+  12: -2 to hit him, and with the spells as the manual has them +1 on every save, the Fear's and the
+  acid's among them, DSCLOG's `BLUR_SITE`), the charges a 10th-level
+  caster's at +8 of the entry, as the game's spell records count them; one ended is not put on again.
+  Each charge used floats over him ("Stoneskin: 5 left", *Names over figures*).
+
+Played: the game's Celgor won 1 of 13 new games' shows (untouched), this one 16 of 20 (base AC 10 with
+Spirit Armor, Stoneskin, Mirror Image and Blur; without Blur 9 of 20; with Shield and Mirror Image alone 10 of 20; before them,
+base -3 and Cloak of Bravery, a memory prototype won 10 of 20).
+
+**The outcome** goes in the game's number 138 (`RESULT`): 1 once the Rampager lies dead with Celgor
+standing, 2 once he is down (told by his creature's number: a dead creature's object is 0 at
+once), or by his record as the fight ends if a pass missed it. An outcome is written only while 138 is still 0,
+and only at the numbers' table found (read, the pointer looked at again, then written); with no table, or one
+that moved, `Show` keeps the outcome and tries again next pass (`Show.outcome`, Codex's #892,
+`test_celgor`'s `OutcomeKeptTests`). The arena's script waits for it: its
+test at 25F0h becomes a jump to a part of the Loader's (`with_show`), which counts its runs in number
+139 and goes on to the game's lines once 138 is told (or after 2,000 runs, a few seconds, for a game
+without the dice log). Won: the Announcer says "The rampager falls! The defiler Celgor lives to burn
+another day. Guards, take him back to his pen!", Celgor is put back on the map (25h, in view below
+the gate at 27, 18: a thing far from the party doesn't walk), made neutral (field 74) and walking
+(field 75 at 8, as script 2 sets Semyon's before his walk out: without it 3Ch does nothing), walks
+to the party at the gate (3Ch to 30, 12) and, as he gets there (6Fh, to the Loader's part), has a
+word for them with his own portrait (121, `celgor.FACE`) and goes through the gate to the pens: taken
+off the map there (5Eh to region 255), as the game's own Semyon is (the party fills the gate: a walk
+on ends where it starts). 138 is then 5. One held up on his way is taken off after 30,000 runs.
+Then the party's turn, as in the game.
+
+**The pens.** Kalzith is the pens' defiler in every game the Loader made. With 138 at 5 the dice log
+names that creature Celgor in the pens (`rename`, its object 1000) and gives him the arena's
+strength (his own sheet made the stronger one, 45 hit points once, STR 18, DEX 25, THAC0 14,
+base AC 10: AC 1 with the robe and Bracers of Defense AC 8 he wears there, and none of the show's
+spells), his talk (script 218) tells
+Celgor's story and has "How did you beat a rampager?" (a trained gladiator and an Arcanist;
+Daaki's words), and Dinos's and the Trustee's questions name him
+(`pensasks.CELGOR_*`, shown by their own tests: the Loader's flags are all used). With 138 at 2 the
+pens' master script (MAS 41) takes him off their map as the party first comes and sets 138 to 6: no
+defiler, no scroll shop; the dice log doesn't stock him then. A game from before (138 at 0) keeps
+Kalzith. The code finds him by either name (`kalzith.NAMES`).
+
+**His own figure and face** (Codex's pictures, `art/celgor/`, in `celgorart.py`): pictures 3150
+(walking, 15 frames in the order of the arena Defiler's 2123) and 3151 (fighting, 12 frames as 2124),
+put in the Loader's SEGOBJEX copy (`celgor.figure_chunks`, none where a copy of the game has either
+number), and portrait 121 in its GPLDATA (`celgor.face_chunk`; `speakers.py` names it). Object 296 is
+also the waves' and the war's Defilers, and object 1000 is Kalzith, so the objects keep 2123 and the dice
+log changes Celgor's map thing instead (`celgor.own_figure`, run from the `Show` watch once the copy holds
+3150): a thing of object 296 drawn as 2123 in the arena while the leader is on no side or 138 is 1 or 3
+(his walk to the gate, when the party may be on its side again), or of object 1000 in the pens with 138
+at 5, gets +18h = 3150 and +0Fh (its picture cache slot) = FFFFh; the view is drawn again (DSCLOG's
+redraw word) and the game loads 3150, and 3151 in a fight, as for any picture. The show's line at the
+gate and the pens' talk (`kalzith.conversation`: 121 with 138 at 5, 101 else) show portrait 121.
 
 ## Semyon
 

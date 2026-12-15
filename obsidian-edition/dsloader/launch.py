@@ -6,13 +6,16 @@ small menu). We keep the first and replace the second with our own
 [autoexec], which also mounts the Loader's dos folder as D:, loads
 DSCLOG.EXE into upper memory, and runs DSUNLOG.EXE: a patched copy of the
 game (see gamepatch.py) that the Loader keeps in the dos folder. Nothing in
-the game folder is changed.
+the game folder is changed but the roster's volumes (sfxvolume: the sound
+effects' for the engine, and a music volume above the game's 100 set back to
+it), set once the copies are made.
 
 With DOSBox-X chosen as the engine (the Options tab; dosboxx.py) the Loader starts the player's
 own DOSBox-X instead, with a configuration of its own written whole (nothing of GOG's is read),
 and follows the game through DOSBox-X's memory file.
 """
 
+import glob
 import json
 import os
 import string
@@ -405,6 +408,7 @@ def load_settings(strict: bool = False, tries: int = SETTINGS_TRIES) -> dict:
             _keep_aside(strict)
             return {}
         _drop_misshapen(settings)
+        plain_switches(settings)
         from . import game
         game.drop_always_on(settings)  # (a switch now always on: an older file's False passed over)
         if upgrade_settings(settings):
@@ -564,7 +568,7 @@ def speaker_names() -> Dict[int, str]:
 
 def set_speaker_name(portrait: int, name: str) -> None:
     """Remember a name for a portrait (an empty name forgets it)."""
-    with SETTINGS_LOCK:
+    with SETTINGS_LOCK, _settings_file_lock():  # (against another Loader's save too, as update_settings, #837)
         _set_speaker_name(portrait, name)
 
 
@@ -596,7 +600,7 @@ def set_pickpocketed(entries: List[str]) -> None:
 
 
 def add_learned_speakers(learned: Dict[int, str]) -> None:
-    with SETTINGS_LOCK:
+    with SETTINGS_LOCK, _settings_file_lock():  # (#837, as set_speaker_name)
         settings = load_settings(strict=True)
         _dict_in(settings, "speakers_learned").update({str(k): v for k, v in learned.items()})
         save_settings(settings)
@@ -877,7 +881,10 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     the plain icons) and Kalzith's object, RESOURCE.GFF with Cat's Grace's icon, GPLDATA.GFF and
     RGN29.GFF with Kalzith (kalzith.py), each addition only if switched on in SETTINGS (CONTENT;
     the saved settings if none given). Returns why the EXE can't be patched, or None. LEFT_OUT
-    lists any additions that were skipped. Raises LaunchError if an unusable override remains."""
+    lists any additions that were skipped. Raises LaunchError if an unusable override remains.
+    The one thing written in the game's own folder is the roster's volumes (sfxvolume: the sound
+    effects' for the engine, and a music volume or its bar's top above the game's 100 set back to it),
+    last: a call that returns a reason or raises leaves that folder as it was."""
     del LEFT_OUT[:]
     from . import alagorn, ravlog
     # (Shattered Lands' layout back first: a sequel's game played from this Loader leaves game.py's
@@ -892,11 +899,14 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # 2.18, game.ALWAYS_ON)
     skip = frozenset() if on["steady_pace"] else frozenset(gamepatch.STEADY_PACE)
     # the sound effects' starting volume (sfxvolume): in DOSBox-X a notch up, as loud as GOG's DOSBox
-    # plays the game's; a loaded game's from the roster, set to match
-    dosbox_x = dosboxx.engine(chosen) == dosboxx.DOSBOX_X
+    # plays the game's; a loaded game's from the roster, set to match once the copies are made (the
+    # last step below). DOSBox-X's alone: the recompiled program, which this start runs when there is
+    # one (recompiled_now), plays the Sound Blaster's mixer by the rule of GOG's DOSBox (its pull
+    # request 195; before it the program applied no mixer and the notch changed no sound there), so
+    # it keeps the game's own, as GOG's DOSBox does
+    dosbox_x = recompiled_now(chosen) is None and dosboxx.engine(chosen) == dosboxx.DOSBOX_X
     if not dosbox_x:
         skip |= frozenset(gamepatch.SFX_VOLUME_DBX)
-    sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
     source = find_file(game_dir, "DSUN.EXE")
     if source is None:  # (gone since the folder was picked: said, not a TypeError)
         return f"{game_dir} has no DSUN.EXE"
@@ -1019,6 +1029,11 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
                                       find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
         _remove_override(pointer)
+    # the roster's sound effect volume for this engine, as the patched program starts a new game's,
+    # and its music volume held to the game's 100: last (as the sequel's, _prepare_wotr), so a start
+    # that fails (no program, one that can't be patched, a copy that can't be taken away) leaves the
+    # game's folder as it was
+    sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
     return None
 
 
@@ -1483,12 +1498,81 @@ def recompiled_log_tail(program: str, since: float) -> Optional[str]:
             return None
         with open(path, "rb") as f:
             f.seek(0, os.SEEK_END)
-            f.seek(max(0, f.tell() - 4_000_000))  # (its end is enough: it can grow to tens of MB)
-            text = f.read().decode("utf-8", errors="replace")
+            start = max(0, f.tell() - 4_000_000)  # (its end is enough: it can grow to tens of MB)
+            f.seek(max(0, start - 1))
+            before = f.read(1) if start else b""
+            data = f.read()
+        if before not in (b"", b"\n"):  # (cut inside a line: from its first whole line, so a path's front isn't
+            data = data[data.find(b"\n") + 1:] if b"\n" in data else b""  # lost and its rest kept unredacted, #873)
+        text = data.decode("utf-8", errors="replace")
     except OSError:
         return None
     kept = [line for line in text.splitlines() if not any(word in line for word in RECOMPILED_LOG_NOISE)]
     return "\n".join(kept[-RECOMPILED_LOG_LINES:]).rstrip() or None
+
+
+def _text_end(text: str, most: int = 20000) -> str:
+    """TEXT's last MOST characters, from its first whole line when that cuts one: a home folder's path cut at its
+    front would keep the rest of it where the freeze report's redaction no longer knows it (#873)."""
+    if len(text) > most:
+        cut = text[-most:]
+        text = cut if text[-most - 1] == "\n" else cut[cut.find("\n") + 1:] if "\n" in cut else ""
+    return text.rstrip()
+
+
+# how long a build's progress.json may go unwritten and still be taken as a build running (the builder
+# writes it every two seconds; a builder that was closed leaves "running" in it)
+BUILD_PROGRESS_FRESH = 20.0
+
+
+def recompiled_build_line(program: Optional[str], since: float = 0.0, now: Optional[float] = None) -> Optional[str]:
+    """What Dark Sun Recompiled's first-start build is doing, for the Loader's status line while the
+    game can't be connected to yet (Daaki 2026-12-15: a red "can't find DOSBox guest RAM" all through a
+    build looked like a fault); None when no build is running. The builder (darksun-recompiled's
+    tools/build_game.py) writes build/<tag>/progress.json beside the program every two seconds."""
+    if not program:
+        return None
+    now = time.time() if now is None else now
+    # (the folder escaped: only the tag is a pattern; "Dark Sun [GOG]" is a folder, not a character class)
+    root = glob.escape(os.path.join(os.path.dirname(os.path.abspath(program)), "build"))
+    newest = None
+    for path in (os.path.join(root, "*", "progress.json"), os.path.join(root, "previous", "*", "progress.json")):
+        for name in glob.glob(path):
+            try:
+                with open(name, encoding="utf-8") as f:
+                    info = json.load(f)
+                updated = float(info.get("updated", 0))
+            except (OSError, ValueError, TypeError, AttributeError):
+                continue  # (being written just then: the next look reads it)
+            if updated >= since - 1 and (newest is None or updated > newest[0]):
+                newest = (updated, info)
+    if newest is None:
+        return None
+    updated, info = newest
+    game = str(info.get("game") or "the game")
+    state = info.get("state")
+    if state == "failed":
+        if now - updated > 600:
+            return None
+        return f"Dark Sun Recompiled's build of {game} stopped: its window says why."
+    if state == "done":
+        return f"Dark Sun Recompiled has built {game}; the game is starting." if now - updated < 60 else None
+    if now - updated > BUILD_PROGRESS_FRESH:
+        return None
+
+    def clock(seconds) -> str:
+        seconds = int(max(0, seconds or 0))
+        return f"{seconds // 3600}:{seconds // 60 % 60:02}:{seconds % 60:02}" if seconds >= 3600 else f"{seconds // 60}:{seconds % 60:02}"
+    bits = [f"{int(info.get('percent', 0))}%"]
+    if info.get("step") and info.get("steps"):
+        bits.append(f"step {info['step']} of {info['steps']}" + (f" ({info['step_name']})" if info.get("step_name") else ""))
+    if info.get("detail"):
+        bits.append(str(info["detail"]))
+    bits.append(f"{clock(info.get('elapsed'))} so far")
+    left = info.get("left")
+    if isinstance(left, (int, float)):
+        bits.append("under a minute left" if left < 50 else f"about {max(1, round(left / 60))} min left")
+    return f"Building {game} for Dark Sun Recompiled (first start only): " + ", ".join(bits) + "."
 
 
 def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
@@ -1505,7 +1589,7 @@ def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
         try:
             if os.path.getmtime(DBX_LOG) >= since - 1:
                 with open(DBX_LOG, encoding="utf-8", errors="replace") as f:
-                    out["output (dosbox-x.log)"] = f.read()[-20000:].rstrip()
+                    out["output (dosbox-x.log)"] = _text_end(f.read())
         except OSError:
             pass
         return out
@@ -1515,7 +1599,7 @@ def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
         try:
             if path and os.path.getmtime(path) >= since:
                 with open(path, encoding="utf-8", errors="replace") as f:
-                    out[name] = f.read()[-20000:].rstrip()
+                    out[name] = _text_end(f.read())
         except OSError:
             pass
     return out
@@ -1523,7 +1607,7 @@ def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
 
 # The Options tab's switches and their defaults (what a key missing from settings.json means)
 SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear": True, "rings": "chosen",
-                   "hit_chance": True, "hit_hover": True, "squares": True, "move_back": True, "show_usable": True, "quick_save": True, "autosave": True,
+                   "hit_chance": True, "hit_hover": True, "squares": True, "night_tint": True, "move_back": True, "show_usable": True, "quick_save": True, "autosave": True,
                    "cycles": DEFAULT_SPEED, "picture": DEFAULT_PICTURE, midiout.SETTING: midiout.DEFAULT,
                    dosboxx.SETTING: None,  # (none chosen: DOSBox-X when one is found, else GOG's: dosboxx.engine)
                    "combat_log_level": "short", "defiler_scrolls": True, NEW_ITEMS: True,  # (combat_log_level: combatlog.SHORT, the panel's level unless chosen)
@@ -1531,6 +1615,33 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
                    WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, ZOOM_SETTING: "", RIM_SETTING: "",
                    FULL_LOG_SETTING: False}
+
+
+def _switch_keys() -> frozenset:
+    from . import game
+    return frozenset([key for key, default in SWITCH_DEFAULTS.items() if isinstance(default, bool)]
+                     + list(CONTENT) + [NEW_ITEMS, "journal"] + [key for key, _ in game.RULE_SETTINGS]
+                     + list(game.OLD_SETTING_NAMES.values()))
+
+
+# every on-or-off switch with a box (the Options tab's, the new content's, the rule changes' and the Journal
+# tab's) and an older name of one: what plain_switches reads alike for all of them
+SWITCH_KEYS = _switch_keys()
+
+
+def plain_switches(settings: dict) -> None:
+    """SETTINGS' switches as the Loader writes them, for a file edited by hand: a null is dropped (the
+    switch's default, as a missing key), a 0 or 1 is false or true. Each switch had readers that took a
+    null or 0 as off (bool) and others as on (on unless false); each switch's own readers agreed, but a 0
+    typed to switch off What hurts a monster worked and one for the chance to hit did not."""
+    for key in SWITCH_KEYS:
+        if key not in settings:
+            continue
+        value = settings[key]
+        if value is None:
+            del settings[key]
+        elif isinstance(value, int) and not isinstance(value, bool):
+            settings[key] = value != 0
 
 
 def effective_switches(settings: dict) -> Dict[str, object]:

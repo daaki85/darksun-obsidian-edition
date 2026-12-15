@@ -219,7 +219,13 @@ stats_req  dw 0                 ; +166 counted up when a screen is about to show
 stats_reply dw 0                ; +168 ... and set to it by the Loader once STATS are up to date
 rules      dw 0                 ; +170 the rule changes the Loader turns on, as DSCLOG's (RULE_HP_BEST, ...;
                                 ;      the Loader writes only the ported ones: ravager.RULES_PORTED)
-        times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +172 to +195: none of them here yet, zero)
+board_psi  db 0                 ; +172 Dark Sun Recompiled's wide creation board sets 1 while it has the
+                                ;      psionicists' pop-up up for a new member before DONE (its PSIONICS
+                                ;      button): one pick, powers known left out, the discipline button as
+                                ;      BOARD_DISC says (PSI_ON; DSCLOG's +172) ...
+board_disc db 0                 ; +173 ... 0FFh a psionicist (all three disciplines), else its discipline
+board_off  dw board_weapons     ; +174 offset of BOARD_WEAPONS (DSCLOG's): Recompiled's board's WEAPONS
+        times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +176 to +195: none of them here yet, zero)
 names_off  dw item_names        ; +196 offset of ITEM_NAMES in the tail (+1834's): the item names past the
 names_count dw NAME_STORAGE_ROWS       ; +198   game's 256 (as DSCLOG's EXTRA_NAMES), NAME_KEPT bytes each,
                                 ;        written by the Loader (dsloader/ravager.item_names)
@@ -1446,7 +1452,8 @@ npp_count dw 0                          ; times it was asked (for the tests)
 ; area spells, its 680h:20h test).
 ; IMAGE_SPELL: "cmp ax,4Bh" (84BF8h; 3 bytes) where a spell lands on thing SI ([BP+8] the caster, AX
 ; the d100): with caster and target on one side (party members, below 4, or not) the chance is 0, as
-; if the d100 were over; else 75. Its flags into the INT's frame.
+; if the d100 were over; else 75; 0 too for a power riding a blow that got past the images (SKIN_WHO,
+; in the same turn: DSCLOG's NS_IMAGE). Its flags into the INT's frame.
 ; IMAGE_BLOW: "cmp word [bp+1Ah],0" (5D09Fh; 4 bytes) where an attack (its d20 rolled) hits combatant
 ; [TARGET]: with Mirror Images on it, a d100 with the game's rand (rand() at the load segment's 822h)
 ; of 75 or less strikes an image instead: one used up through the charge spender (stub 608h:57h, as
@@ -1475,8 +1482,14 @@ image_spell:
         cmp si, IMAGE_PARTY
         setb bh
         cmp bl, bh
-        jne .cmp
-        xor dx, dx
+        jne .ride
+.none:  xor dx, dx
+        jmp short .cmp
+.ride:  cmp si, [cs:skin_who]           ; (a power riding a blow that got past the images, in the
+        jne .cmp                        ;   same turn: DSCLOG's NS_IMAGE)
+        mov cx, [WHOSE_TURN]
+        cmp cx, [cs:skin_turn]
+        je .none
 .cmp:   cmp ax, dx
         pushf
         jg .flags
@@ -1576,6 +1589,10 @@ image_blow:
         and word [ss:di + 38], ~FLAGS_MASK
         or [ss:di + 38], ax
         mov ax, [TARGET]
+        mov [cs:skin_who], ax           ; (a blow on it: Stoneskin's charge for it to come, ACID_USE)
+        mov cx, [WHOSE_TURN]
+        mov [cs:skin_turn], cx
+        mov dword [cs:skin_used], 0FFFFFFFFh
         mov cl, MIRROR_EFFECT
         call has_effect
         jnz .out
@@ -1741,13 +1758,46 @@ acid_once:
 
 ; ACID_USE: "mov di,[bp+6]" (7FD99h; 3 bytes) at the start of the routine spending creature [BP+6]'s
 ; charges of effect [BP+8] (7FD94h): Acid's spent only from ACID_ROUND (ACID_MINE), any other call
-; returning at once (its "pop di / pop si / pop bp / retf"); else the move made.
+; returning at once (its "pop di / pop si / pop bp / retf"). Any other effect's once a blow (the
+; game's bug, as Shattered Lands': Stoneskin's check, 7F31Ah, and the rest spend a charge on each
+; damage, so a power riding a blow spent a second for the same attack; DSCLOG's ACID_USE): an effect's
+; second on the creature IMAGE_BLOW last saw hit, in the same turn, returns at once; else the move made.
+SKIN_MOST equ 4                 ; (effects whose charges one blow may spend)
+skin_who  dw 0FFFFh             ; (IMAGE_BLOW's: the creature a blow hit, the turn, and the effects that
+skin_turn dw 0                  ;   spent a charge on it since, SKIN_MOST at most, FFh none)
+skin_used times SKIN_MOST db 0FFh
 acid_use:
         cmp byte [bp + 8], ACID_EFFECT
-        jne .go
+        je .acid
+        push ax
+        push bx
+        mov ax, [bp + 6]
+        cmp ax, [cs:skin_who]
+        jne .spend
+        mov ax, [WHOSE_TURN]
+        cmp ax, [cs:skin_turn]
+        jne .spend
+        mov al, [bp + 8]
+        xor bx, bx
+.find:  cmp [cs:skin_used + bx], al
+        je .twice
+        cmp byte [cs:skin_used + bx], 0FFh
+        je .note
+        inc bx
+        cmp bx, SKIN_MOST
+        jb .find
+        jmp short .spend
+.note:  mov [cs:skin_used + bx], al
+.spend: pop bx
+        pop ax
+        jmp short .go
+.twice: pop bx
+        pop ax
+        jmp short .none
+.acid:
         cmp byte [cs:acid_mine], 0
         jne .go
-        push bx
+.none:  push bx
         mov bx, sp
         add word [ss:bx + 2], USE_OUT   ; (none spent: return at once)
         pop bx
@@ -1761,6 +1811,8 @@ acid_use:
 ; that code over the caller's), the creatures in turn by their number (the table changes as entries
 ; go); then the compare made, its flags returned. DS the game's; all registers kept.
 acid_round:
+        mov word [cs:skin_who], 0FFFFh  ; (no blow carried into a new round: a combatant's next turn,
+                                        ;   or another fight, is an attack of its own: ACID_USE, IMAGE_BLOW)
         pushad
         push es
         sti
@@ -6073,8 +6125,8 @@ bit_known:
         pop bx
         pop ax
         ret
-; SPELLS AS THE MANUAL HAS THEM (SL's spells_manual; gamepatch.SPELLS_MANUAL, the Loader's copy without them
-; with the option off). In the sequel's save modifiers (83606h, SL's 79D46h; DI the modifier, [BP+0Ah]
+; SPELLS AS THE MANUAL HAS THEM (SL's spells_manual, always on since its switch went: game.ALWAYS_ON;
+; gamepatch.SPELLS_MANUAL). In the sequel's save modifiers (83606h, SL's 79D46h; DI the modifier, [BP+0Ah]
 ; the target's effects' bits, far: bit n effect n, the sequel's numbers; [BP-4] the spell's flags, 2
 ; fire, 4 cold):
 ; - BLUR_SAVE replaces Barkskin's "les bx,[bp+0Ah] / test byte [es:bx],40h / jz / inc di" (8373Ah; 10
@@ -6660,9 +6712,9 @@ site_table:
         dw fli_key                          ; 173 SITE_FLI_KEY (8335Ch: a FLI's frame shown, Shift tested: the pointer, a click as Shift)
         dw fli_end                          ; 174 SITE_FLI_END (8324Dh: the FLI played or ended: the pointer wiped)
         dw hs_limit                         ; 175 SITE_HS_LIMIT (80593h: the cast's "cmp dx,148h", the game's last spell: the nine's 151h, an iron body's wizard spell none)
-        dw site_none                        ; 176 (none here)
-        dw site_none                        ; 177 (none here)
-        dw site_none                        ; 178 (none here)
+        dw pk_icon                          ; 176 SITE_PK_ICON (34389h: compact weapon grid)
+        dw race_save                        ; 177 SITE_RACE_SAVE (83A56h: the save modifiers' racial bonus: Dark Sun's dwarves and halflings)
+        dw race_poison                      ; 178 SITE_RACE_POISON (8E067h: ... the poison check's)
         dw site_none                        ; 179 (none here)
         dw pp_show                          ; 180 SITE_PP_SHOW (97AF4h: the USE screen's Turn Undead button shown: a thief's purse)
         dw pp_click                         ; 181 SITE_PP_CLICK (97623h: ... let go of: the thief's as pressed)
@@ -14204,9 +14256,9 @@ section image
 ;   every 10 minutes at 25), at most 1000; a clock gone back (a game loaded) none.
 ; - CON_SAVE (site 36, "con_save"): "mov bx,ax / mov al,[bx+880h]" (1D36Bh; 6 bytes, SL's 5EAA1h) in
 ;   CON's save adjustment (1D35Bh, DS:880h by CON: +1 at 19 to +4 at 25), which the save modifiers
-;   (83A81h) and the poison check (8E092h) add to a dwarf's or halfling's CON x 2 / 7. With the rule
-;   0 for a dwarf or a halfling (the sheet's race +12h 2 or 6: the racial bonus alone); else the
-;   table's. [BP+6] the thing (a combatant).
+;   (83A81h) and the poison check (8E092h) add to the paralysis/poison/death save: none where RACE_SAVE
+;   or RACE_POISON (below) has just given a dwarf or a halfling its racial bonus (AD&D's gives it in
+;   place of CON's adjustment); else the table's.
 RULE_HI_CON equ 1024
 regen_secs dd 0, 0, 0, 0
 regen_count dw 0                        ; (hit points so given, for a look in play)
@@ -14254,34 +14306,141 @@ con_save_count dw 0                     ; (dwarves' and halflings' adjustments t
 con_save:
         mov bx, ax
         mov al, [bx + 0x880]
-        test word [cs:rules_hi], RULE_HI_CON
-        jz .out
-        push ax
-        mov ax, [bp + 6]
-        call fighter_creature
-        jc .keep
-        push es
-        les bx, [CREATURES_PTR]         ; (its sheet: the creature's +4)
-        imul ax, ax, CREATURE_SIZE
-        add bx, ax
-        mov ax, [es:bx + 4]
-        imul ax, ax, SHEET_SIZE
-        les bx, [SHEETS_PTR]
-        add bx, ax
-        mov bl, [es:bx + 0x12]          ; (the race)
-        pop es
-        pop ax
-        cmp bl, DWARF_RACE
-        je .none
-        cmp bl, HALFLING_RACE
-        jne .out
-.none:  or al, al
-        jz .out
+        cmp byte [cs:race_given], 0
+        je .out
+        mov byte [cs:race_given], 0
         xor al, al
         inc word [cs:con_save_count]
-        jmp .out
-.keep:  pop ax
 .out:   iret
+; DWARVES' AND HALFLINGS' SAVES (RULE_HI_CON), as Dark Sun's rules have them: DSCLOG's RACE_SAVE, the
+; sequel's two routines adding the racial bonus SL's (found by the Preserver Engine):
+; - RACE_SAVE (site 177, "race_save"): the save modifiers' "cmp word [bp+12h],1 / jnz" and the race's
+;   CON x 2 / 7 (83A56h, 42 bytes up to the CON adjustment's "push si", SL's 79F3Dh): [BP+12h] the
+;   save, [BP+14h] the spell, [BP-4] its kinds (bit 0 poison), [BP-0Eh] the sheet (far; the race
+;   +12h), [BP-0Ah] the creature (far; CON +1Bh), DI the modifier so far. With the rule Dark Sun's
+;   bonus (RACE_BONUS) against rod, staff and wand (save 2), a wizard spell (0-72h, the new 320-325 and
+;   328-336) or a poison, RACE_GIVEN set for CON_SAVE; the rule off, the game's CON x 2 / 7 on the
+;   paralysis/poison/death save. Then on to the CON adjustment (83A80h) for that save, else past it
+;   (83A89h).
+; - RACE_POISON (site 178, "race_poison"): the same in the poison check (8E067h, 42 bytes up to its
+;   "push di"; SL has none), a save with no spell: [BP+0Ch] the save, [BP-8] the sheet, [BP-4] the
+;   creature, SI the modifier. Its paralysis/poison/death save taken as against poison, and a save of
+;   rod, staff and wand, get the bonus; then to 8E091h, or past it (8E09Ah).
+RACE_SAVE_PPD equ 0x83A80 - (0x83A56 + 3)
+RACE_SAVE_ON equ 0x83A89 - (0x83A56 + 3)
+RACE_POISON_PPD equ 0x8E091 - (0x8E067 + 3)
+RACE_POISON_ON equ 0x8E09A - (0x8E067 + 3)
+RACE_WIZARD_LAST equ 0x72
+RACE_NEW_FIRST equ 320
+RACE_NEW_LAST equ 336
+RACE_NEW_PRIESTS equ 326                ; (326 and 327, Whirlwind and Restore Youth: a priest's)
+race_given db 0
+race_save_count dw 0                    ; (racial bonuses so given, for a look in play)
+race_save:
+        push ax
+        push bx
+        push dx
+        push es
+        mov byte [cs:race_given], 0
+        les bx, [bp - 0x0E]
+        mov dl, [es:bx + 0x12]          ; (the race)
+        les bx, [bp - 0x0A]
+        mov al, [es:bx + 0x1B]          ; (CON)
+        call race_small
+        jc .back
+        test word [cs:rules_hi], RULE_HI_CON
+        jnz .rule
+        cmp word [bp + 0x12], 1         ; the game's: CON x 2 / 7, paralysis/poison/death alone
+        jne .back
+        call race_game
+        add di, ax
+        jmp .back
+.rule:  cmp word [bp + 0x12], 2         ; rod, staff and wand
+        je .give
+        test byte [bp - 4], 1           ; a poison
+        jnz .give
+        mov bx, [bp + 0x14]
+        cmp bx, RACE_WIZARD_LAST        ; a wizard spell
+        jbe .give
+        cmp bx, RACE_NEW_FIRST
+        jb .back
+        cmp bx, RACE_NEW_LAST
+        ja .back
+        cmp bx, RACE_NEW_PRIESTS
+        je .back
+        cmp bx, RACE_NEW_PRIESTS + 1
+        je .back
+.give:  call race_give
+        add di, ax
+.back:  mov ax, RACE_SAVE_ON
+        cmp word [bp + 0x12], 1
+        jne race_back
+        mov ax, RACE_SAVE_PPD
+        jmp race_back
+race_poison:
+        push ax
+        push bx
+        push dx
+        push es
+        mov byte [cs:race_given], 0
+        les bx, [bp - 8]
+        mov dl, [es:bx + 0x12]          ; (the race)
+        les bx, [bp - 4]
+        mov al, [es:bx + 0x1B]          ; (CON)
+        call race_small
+        jc .back
+        test word [cs:rules_hi], RULE_HI_CON
+        jnz .rule
+        cmp word [bp + 0x0C], 1         ; the game's
+        jne .back
+        call race_game
+        add si, ax
+        jmp .back
+.rule:  cmp word [bp + 0x0C], 2
+        ja .back
+        call race_give                  ; (1, taken as poison, or 2)
+        add si, ax
+.back:  mov ax, RACE_POISON_ON
+        cmp word [bp + 0x0C], 1
+        jne race_back
+        mov ax, RACE_POISON_PPD
+race_back:
+        push bp
+        mov bp, sp
+        add [bp + 10], ax               ; (the INT's return address)
+        pop bp
+        pop es
+        pop dx
+        pop bx
+        pop ax
+        iret
+; RACE_SMALL: carry clear for a dwarf or a halfling (DL the race). RACE_GAME: AX the game's CON x 2 /
+; 7 (AL the CON). RACE_GIVE: AX Dark Sun's (RACE_BONUS), RACE_GIVEN set. BX lost.
+race_small:
+        cmp dl, DWARF_RACE
+        je .yes
+        cmp dl, HALFLING_RACE
+        je .yes
+        stc
+        ret
+.yes:   clc
+        ret
+race_game:
+        mov ah, 0
+        shl ax, 1
+        mov bl, 7
+        div bl
+        mov ah, 0
+        ret
+race_give:
+        call race_bonus
+        mov ah, 0
+        mov byte [cs:race_given], 1
+        inc word [cs:race_save_count]
+        ret
+; RACE_BONUS: AL the racial bonus of a CON of AL, DL the race (Dark Sun's Tables 9 and 11: 1 at 4-6,
+; 2 at 7-10, 3 at 11-14, 4 at 15-18, 5 at 19-21, a dwarf's 6 at 22 and up, a halfling's 5 at 19 and up).
+        SHARED_race_bonus
 ; DUAL-CLASSING AS THE MANUAL HAS IT: DSCLOG's DUAL_LEVEL and DUAL_PRIMES (RULE_HI_DUAL, the second
 ; rules word's 2048), the sequel's code SL's with its records and unsigned jumps:
 ; - DUAL_LEVEL (site 37, "dual_level_menu", "dual_level_view", "dual_level_window"): the two portrait
@@ -28168,6 +28327,9 @@ psi_count:
         jne .shown
         mov al, [cs:psi_due]
         cmp byte [cs:psi_mode], 0
+        jne .shown
+        mov al, 1                       ; (the board's: one pick)
+        cmp byte [cs:board_psi], 0
         je .pop
 .shown: mov [PICK_SHOWN], al
         pop ax
@@ -28188,8 +28350,8 @@ psi_list:
         mov bp, sp
         or ax, ax
         jz .list
-        cmp byte [cs:psi_mode], 0
-        je .out
+        call psi_on
+        jz .out
         add word [bp + 2], 0x93E4A - 0x93E1E
         jmp .out
 .list:  add word [bp + 2], 0x93E41 - 0x93E1E
@@ -28199,12 +28361,17 @@ psi_list:
 ; PSI_CYCLE (site 97): "inc byte [bx-6285h]" (93FF1h; the discipline button): the next discipline, but in
 ; PSI_MODE for one not a psionicist (its own only).
 psi_cycle:
-        cmp byte [cs:psi_mode], 0
-        je .inc
+        call psi_on
+        jz .inc
+        cmp byte [cs:board_psi], 0
+        jne .board
         cmp byte [cs:psi_isp], 0
         je .out
 .inc:   inc byte [bx + PSI_SHOWN - 0x10000]
 .out:   iret
+.board: cmp byte [cs:board_disc], 0xFF
+        je .inc
+        iret
 
 ; PSI_CLICK (site 98): "or al,al / jz" (94245h; 4 bytes) where a power's button is clicked (AL 1 when the
 ; member has it: the game raises its number): in PSI_MODE a known one does nothing.
@@ -28213,13 +28380,18 @@ psi_click:
         mov bp, sp
         or al, al
         jz .give
-        cmp byte [cs:psi_mode], 0
-        je .out
+        call psi_on
+        jz .out
         add word [bp + 2], 0x94389 - 0x94248
         jmp .out
 .give:  add word [bp + 2], 0x94269 - 0x94248
 .out:   pop bp
         iret
+
+; PSI_ON: ZF clear when the psionicists' pop-up is up for creation's picks: PSI_ASK's after DONE
+; (PSI_MODE), or the wide creation board's before it (BOARD_PSI, the header's, Dark Sun Recompiled's).
+; All registers kept.
+        SHARED_psi_on
 
 ; PICK_TOP (site 99): "cmp ax,[bp-2]" (93831h; 3 bytes) where CHOOSE A SPELL's level button goes on a page
 ; (AX the next, [BP-2] the highest the reader casts): no higher than PICK_MOST. Its flags back.
@@ -28800,6 +28972,7 @@ cr_weapons:
         mov byte [cs:psi_keep], 0 ; character made closed the game, 2026-11-28)
         call scr_back
         push si
+        call board_put          ; (those picked on Recompiled's board first: BOARD_PUT)
         mov byte [cs:wp_fills], 1       ; (EXIT's picks left: the defaults, at creation only)
         call wp_ask             ; (SI the member, as the game has it)
         mov byte [cs:wp_fills], 0
@@ -28883,6 +29056,118 @@ lv_weapons:
 lv_weapon_calls dw 0            ; (for a look in play)
 wp_fills   db 0                 ; (1 while CR_WEAPONS asks: EXIT's picks left get the defaults, WP_FILL)
 
+; BOARD_WEAPONS (far; its offset the header's +174): DSCLOG's, for the sequel: Dark Sun Recompiled's wide
+; creation board, before DONE, has the new member [SP+4] (DS the game's) pick its weapon specs on the weapon
+; window as DONE's CR_WEAPONS would (WP_ASK; EXIT leaves the rest unpicked, no defaults), its WEAPONS button.
+; The kinds it picks are kept in BOARD_SPECS (kind + 1 each, 0 none), BOARD_WHO the member + 1 (0 none), and
+; the sheet's specs (+42h to +47h) put back as they were: at DONE, BOARD_PUT puts the picks in before WP_ASK,
+; which asks only for any left. A call again starts them over. All registers kept.
+board_weapons:
+        jmp short board_go
+board_who   db 0
+board_specs times SPEC_ALL db 0
+board_was   times SPEC_ALL db 0
+board_go: push bp
+        mov bp, sp
+        pushad
+        push es
+        mov si, [bp + 6]
+        mov byte [cs:board_who], 0
+        cmp si, 4
+        jae .out
+        call board_sheet
+        push dword [es:bx + SPEC_SLOTS]
+        push word [es:bx + SPEC_SLOTS + 4]
+        mov di, board_was
+        call board_read
+        push si
+        call wp_ask
+        pop si
+        call board_sheet
+        mov di, board_specs
+        call board_read
+        xor di, di              ; (those new: the picks)
+.each:  mov al, [cs:di + board_specs]
+        push di
+        mov di, SPEC_ALL - 1
+.was:   cmp al, [cs:di + board_was]
+        je .old
+        dec di
+        jns .was
+        jmp .keep
+.old:   mov al, 0
+.keep:  pop di
+        mov [cs:di + board_specs], al
+        inc di
+        cmp di, SPEC_ALL
+        jb .each
+        pop word [es:bx + SPEC_SLOTS + 4]
+        pop dword [es:bx + SPEC_SLOTS]
+        inc si
+        mov ax, si
+        mov [cs:board_who], al
+.out:   pop es
+        popad
+        pop bp
+        retf
+
+; BOARD_SHEET: ES:BX member SI's sheet. BOARD_READ: its specs (SPEC_ALL) at CS:DI. Others kept.
+board_sheet:
+        push ax
+        les bx, [SHEETS_PTR]
+        imul ax, si, SHEET_SIZE
+        add bx, ax
+        pop ax
+        ret
+board_read:
+        pusha
+        xor si, si
+.each:  call spec_get
+        mov [cs:di], al
+        inc di
+        inc si
+        cmp si, SPEC_ALL
+        jb .each
+        popa
+        ret
+
+; BOARD_PUT: member SI (DS the game's), just made at DONE (CR_WEAPONS): the weapon specs picked on
+; Recompiled's board (BOARD_WEAPONS) put in, if they are this member's, each in the first slot empty;
+; BOARD_WHO cleared. All kept.
+board_put:
+        pusha
+        push es
+        mov al, [cs:board_who]
+        mov byte [cs:board_who], 0
+        dec al
+        cbw
+        cmp ax, si
+        jne .out
+        call board_sheet
+        xor di, di
+.each:  mov al, [cs:di + board_specs]
+        or al, al
+        jz .next
+        call spec_find
+        je .next                ; (not twice)
+        xor si, si
+.slot:  push ax
+        call spec_get
+        or ax, ax
+        pop ax
+        jz .put
+        inc si
+        cmp si, SPEC_COUNT
+        jb .slot
+        jmp .out
+.put:   call spec_set
+.next:  inc di
+        cmp di, SPEC_ALL
+        jb .each
+.out:   pop es
+        popa
+        ret
+
 ; WP_ASK: member SI (DS the game's) asked for the weapon specs it is due (LV_DUE) and hasn't, from those its
 ; classes and kit allow (WP_KINDS), on the pop-up in weapon mode; on EXIT the rest from WP_FILL; a
 ; Myrmidon's polearm. Registers changed.
@@ -28895,7 +29180,8 @@ wp_ask:
         imul ax, si, SHEET_SIZE
         add bx, ax
         call lv_due
-        jcxz .ret
+        test cx, cx
+        jz .ret
         call spec_count         ; (DX those it has)
         cmp dx, cx
         jae .ret
@@ -28914,6 +29200,7 @@ wp_ask:
         inc word [cs:wp_asks]
         push dword [PK_CREATION]        ; (the pop-up sets the sheet being made and its creature: put back)
         push dword [PK_CREATION + 4]
+        mov word [cs:pk_count], 0
         mov byte [cs:lv_mode], 1
         mov ax, ds
         add ax, WP_STUB_CALL
@@ -29388,10 +29675,10 @@ pk_fill:
         add word [bp + 2], PK_FILL_DONE
         pop bp
         mov byte [cs:lv_hovered], PK_UNDRAWN ; (no title yet: PK_HOVER draws it, at once)
-        call pk_ops
+        call pk_init
 .out:   iret
 
-; PK_OPS: every slot in use if its kind is in LV_AVAIL, out of use if not (DS the game's).
+; Pack available choices in kind order, then disable the remaining buttons.
         SHARED_pk_ops
 
 ; PK_CLICK (site 124): the button clicked ([BP+8] of the handler's frame, into AX): in weapon mode a slot it
@@ -29407,8 +29694,10 @@ pk_click:
         sub ax, PICK_FIRST
         cmp ax, KIND_COUNT
         jae .back
-        bt [cs:lv_avail], ax
-        jnc .back
+        cmp ax, [cs:pk_count]
+        jae .back
+        mov bx, ax
+        movzx ax, byte [cs:pk_order + bx]
         btr [cs:lv_avail], ax
         call wp_take
         dec byte [cs:lv_left]
@@ -29434,13 +29723,7 @@ wp_take:
         mov ax, dx
         call wp_put
         inc word [cs:wp_picked]
-        push word 1
-        push word 0
-        add dx, PICK_FIRST
-        push dx
-        push dword [PK_WINDOW]
-        call far [cs:lv_op_call]
-        add sp, 10
+        call pk_ops
         mov al, [cs:lv_left]
         dec al
         mov [PICK_SHOWN], al
@@ -29496,8 +29779,11 @@ pk_hover:
         mov ah, 6
         mul ah
         add al, ch
-        cmp ax, KIND_COUNT
-        jb .got
+        cmp ax, [cs:pk_count]
+        jae .none
+        mov bx, ax
+        mov al, [cs:pk_order + bx]
+        jmp .got
 .none:  mov al, 0xFF
 .got:   cmp al, [cs:lv_hovered]
         je .out

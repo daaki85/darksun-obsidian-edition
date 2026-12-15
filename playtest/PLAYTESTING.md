@@ -457,10 +457,21 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   (no Ctrl+F10), and it connects by itself ("Connected to the game (process N)"). `import -window
   root` on that display for a picture; `xdotool mousemove X Y click 1` for its tabs (Journal at
   828,132; the Show box at 775,200, its Quests row 99 below). The window tests' display can be
-  the same one. A DOSBox killed under a window that attached by itself shows
+  the same one. **A switch changed in play, as a player changes it**
+  (logs/2026-12-14-new-spells-mid-game.md): `view --pid $(cat $WORK/dsun.pid)` (the sequel: `rav.pid`) attaches
+  to that DOSBox, after `python3 session.py stop $WORK/dice.pid` for start.sh's text dice log. On the
+  1280x1024 display the tabs are Dice log 655,132, Spells 907,132 and Options 1117,132; with `"options_open":
+  ["new_content"]` in `settings.json` only the Options tab's New content section is open, and its New spells
+  box is at 633,452 (the sequel's window: 633,454). A click there saves `settings.json` and gives the running
+  game the rule by the window's own code, which a word written into the helper does not test; read it back
+  with `helpervars.py --sl rules` (the sequel: `helpervars.py rules`). The window copies the loaded save into
+  the Loader's `Named saves` (ignored by git). Stop the window by its pid when done: it needs a second or two
+  to go. A DOSBox killed under a window that attached by itself shows
   "Disconnected (Read at ... failed: [Errno 5] Input/output error). Waiting for the game..." (the
   Reconnect path says "process N has ended"); either way no party table error. **`start.sh` starts no Xvfb when any Xvfb is running** (`pgrep -x Xvfb`): with
-  `:77` up, start `:55` by hand first. Look at the Characters tab once: an error there shows as
+  `:77` up, start `:55` by hand first. The same when a display's socket is left in `/tmp/.X11-unix` by an Xvfb
+  that has gone (2026-12-14: env.sh takes the socket for a display that is up, and DOSBox then finds none):
+  `pgrep -x Xvfb` first, and start the missing one by hand. Look at the Characters tab once: an error there shows as
   a line in the dice log's pane ("Loader error in the party table") and only with a game attached.
 - **The Loader window's Help**: in this container `gio` takes the URL and finds no browser, so
   nothing opens; the status line names the guide either way.
@@ -842,12 +853,13 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   the psionic powers' window. LEVEL 1 turns LEVEL 2 for a 3rd-level preserver's 2nd-level picks.
 - **The weapon window** (after CHOOSE A SPELL and the psionic powers, at DONE; PICK A WEAPON SPECIALTY, OF EXPERTISE for
   a ranger, Battle Mage, Crusader or Mind Warrior, OF CHOICE for a Swashbuckler, its slots WEAPON OF
-  CHOICE under the pointer; at a level up too): icons 33 apart, **four rows
-  of six since Wake of the Ravager's kinds** (logs/2026-11-23-ravager-weapons.md), the window taller
-  and the rows higher: row four is y 134 (the double spear 75,134, the trikal 109,134), so row one
-  about 35 (the long sword about 72,35). The title is under row four. A click closes it and the dice log gives the start weapon ("starts with a plain
-  obsidian cahulaks ... in place of the bone long sword"). A Battle Dancer's has only the long
-  sword (72,46) and the bow in use, a Spellarcher's the bow alone.
+  CHOICE under the pointer, at a level up too). The first tile is centred at (75,32).
+  Count only available choices in weapon order, six per row, 34 pixels apart both ways.
+  After each pick the remaining tiles close up like CHOOSE A SPELL. A Battle Dancer has
+  long sword and bow at (75,32) and (109,32), a Spellarcher just bow at (75,32).
+  The last pick closes the window. The dice log gives the starting weapon.
+  For the [art comparison](logs/2026-12-13-weapon-art.md), a male elf fighter with Air cleric, NO KIT and P-Kinesis had eight choices. Hover (178,33) to show BOW while leaving the crossed swords visible.
+  In [Wake of the Ravager](logs/2026-12-13-ravager-weapon-art.md), use a human gladiator with NO KIT to test multiple picks. Click (75,32) once and leave the pointer there. LONG SWORD changes to CLUB and the pick count falls from three to two. Check with ravspecs.py 0.
 - **Psionic powers at creation** (logs/2026-11-11-psionic-picks.md): before the weapon window PICK A
   PSIONIC POWER opens: icons from (123,62), 17 apart, five to a row (the list closes up after each
   pick: clicking (123,62) again takes the next); the discipline button (117,140); the count beside
@@ -1173,6 +1185,13 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ### Foes in a test fight
 
+- **The arena's opening show, either way** (logs/2026-12-14-celgor-replaces-kalzith.md): edits before Round 1 are
+  lost (the bout makes its fighters afresh); a loop by name from "Watch and enjoy" on holds one fighter's HP (the
+  Rampager at 1 for Celgor's win; the Defiler at 1, side 1 only, after the Loader's 45, for his death). A dead
+  creature's object reads 0 at once: tell a fighter by its creature number after. The show's end (GPL 2, run several
+  hundred times a second while the party stands) counts in number 139 and the outcome is number 138
+  (`gameflags.py n138 n139`). A script's walk (3Ch) needs the creature near the party (one put back 18 squares
+  off never moved, its 6Fh "arrived" ran at once) and its field 75 set to 8 first, as script 2 does Semyon's.
 - **A thrown weapon's power in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
 - **The tools count AC with the Options' rules** (`live.py` reads `settings.json`: *Helms give AC 1* and the
   like, on by default; logs/2026-12-08-chitinward-spread.md).
@@ -1283,6 +1302,16 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   **A band's light** (`npclights.SL_BANDS`/`RAV_BANDS`: one in three of a kind's people): the Tyr ambush's three
   Draxans (object 204) give one torch; the warrens' six thugs (`warren-gate`, object 64) two. A bearer gets its
   profile byte only while on the draw list, so walk up to it before reading (logs/2026-12-09-night-visibility.md).
+  **The opening show's Defiler** (`npclights.SL_SHOW`, logs/2026-12-13-opening-defiler-torch.md): creature 6,
+  object 296, side 1, while the party's leader stands on side 4 (`rings.SIDE_NEUTRAL`) for the whole show; in the
+  arena's own bouts the party is on side 1. If he dies, `bodyitems.py` straight after the show lists his body's
+  Bone Dagger and Torch (thing 306), which the party loots after the waves.
+
+- **Where a creature not of the party keeps its things**: as the party, worn things in its first item
+  list (+08h, the one the AC routine counts), weapons in the second (+0Ah, the ones it fights with). A
+  survey (each creature's three lists, each item's slot and type, against `pickpocket.list_for`) shows
+  any out of place: Kalzith's robe, cloak and quarterstaff were, 2026-12-14. The game caps no AC (a Look
+  box read -11).
 
 ### An archer's shots
 
@@ -1427,6 +1456,11 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   the screen up and wait for a **portrait** (66,62 / 112,62 / 66,108 / 112,108): their icon
   "does nothing" until one is clicked, and through a portrait even Blood Flow lands on the party.
   Self spells (Minor Spell Turning) cast at the icon's click.
+- **A cast that leaves the aiming pointer up holds the turn** (logs/2026-12-15-dwarf-halfling-saves.md): after a
+  cast, G on that member said "Ester GUARDS" again and again and the turn stayed; `pointer.py walk` first, then G.
+  **A foe's race for a saving-throw test**: `foeset.py C race=2 con=17` (the sheet's race is shared by its kind);
+  DSCLOG's `race_save_count` counts each racial bonus given. A touch spell's miss ("touch attack ... MISS")
+  spends the slot: cast again next turn.
 - **Touch spells: adjacent only** ("too far away" from two squares, diagonally too): click a floor
   square beside the target with the walk arrow on the caster's turn, then cast in the same turn (it
   worked with Move left) or the next. Moving a combatant in memory (DS:669Dh + 32n) moves neither
@@ -1528,9 +1562,16 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   wooden arrows in the quiver the new stack goes to the pack: swap them in the inventory (quiver
   66,26, a backpack cell). **In the sequel** the same buttons and places ([spell arrows made in
   the sequel](RESEARCH-RAVAGER-RECORDS.md): the party to ADD again at every start, the way out to a fight, the quiver).
-- **A spell's description box**: U, a member's portrait (Cermak 66,108), then right-click a spell's
-  icon (from 177,59, about 14 apart); in a fight the same on the USE screen (Fire Shield's and Cat's
-  Grace's, logs/img/2026-11-09-group-3-*.png); a known bit or `spellsetup.py 0=10 44` first. Seven
+- **A spell's description box**: U, a member's portrait (Cermak 66,108; the four are at 66,45, 110,45,
+  66,108 and 110,108), then right-click a spell's icon (five a row, 19 apart: x 176, 195, 214, 233, 252, y 59,
+  the second row y 78; measured 2026-12-14, logs/2026-12-14-new-spells-mid-game.md) and left-click the box to
+  close it; the pointer on an icon shows the spell's name in the bar at the bottom. In a fight the same on the
+  USE screen (Fire Shield's and Cat's Grace's, logs/img/2026-11-09-group-3-*.png); a known bit or
+  `spellsetup.py 0=10 44` first. **All six new wizard spells known**: `sheetbyte.py M 0x45 or0xF8` and
+  `sheetbyte.py M 0x43 or0x80` (Friends' bit is the kit byte's); **a new 6th-level priest page**:
+  `spellsetup.py M=12 200` for a cleric or druid, then LEVEL (197,171) five times. Friends, which works on
+  its caster, was cast by the left-click on its icon alone ("FRIENDS" under the portrait at once; the SPELLS
+  LEFT line caught up at the next click on the portrait). Seven
   lines fill the box: an eighth spills over its edge, so check a lengthened text in the game (the
   box's limits are in [new
   spells](../obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)). Doc
@@ -1604,6 +1645,8 @@ the Loader's window in the container, video for a trailer) is in
   that grab with `import -window`, not `shot.sh`, while a Ctrl+F5 loop runs (shot.sh moves the loop's captures).
   `toturn.sh` and `passto.sh` stall on a turn that stays up after Tab + Return (nothing in reach).
 - **Wake of the Ravager's screen in its own pixels and colours**: [its recipe](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures).
+- **A Loader window attaches to any running DOSBox**, whatever its display (2026-12-15): stop the kit's game (by
+  pid) before a picture of the Loader alone, or it says "Connected to the game" and runs a second Loader against it.
 - **The Loader window under Xvfb** (logs/2026-11-27-loader-pictures.md): a click on a tab or button
   reaches Tk only after `xdotool windowfocus --sync $W`, and `xdotool type --window` types nothing
   (focus, then a plain `type`); a Tk message box grabs black with `import -window`, so crop from

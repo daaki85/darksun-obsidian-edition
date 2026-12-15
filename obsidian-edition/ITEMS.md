@@ -204,8 +204,8 @@ Worn in a hand, in this game.
 
 | Icon | Slot | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | AC for those wearing no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Wyrmias** (AC 5), **Balkazar** (AC 4), **Dagolar** (AC 2, the one carrying Dag's Dagger); worn by **Kalzith**, who sells them (AC 8) |
-| ![](docs/items/ashen-robe.png) | Chest | ***Ashen Robe*** | +1 AC; +1 on saves against spells | worn by **Kalzith**, who sells it with his scrolls, and left with his body if he's killed ([Robes](#robes)) |
+| ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | AC for those wearing no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Wyrmias** (AC 5), **Balkazar** (AC 4), **Dagolar** (AC 2, the one carrying Dag's Dagger); worn by **Kalzith** (or [Celgor](PEOPLE.md#celgor)), who sells them (AC 8) |
+| ![](docs/items/ashen-robe.png) | Chest | ***Ashen Robe*** | +1 AC; +1 on saves against spells | worn by **Kalzith** (or [Celgor](PEOPLE.md#celgor)), who sells it with his scrolls, and left with his body if he's killed ([Robes](#robes)) |
 | ![](docs/items/veiled-robe.png) | Chest | ***Veiled Robe*** | +2 AC; +1 on every save; a wizard slot more at spell levels 1-3 | sold by **Kel** ([Robes](#robes)) |
 | ![](docs/items/belt-of-might.png) | Waist | Belt of Might | STR at least 24 | on the ground in the Wyrm School |
 | ![](docs/items/girdle-of-back-defense.png) | Waist | ***Girdle of Back Defense*** | no enemy gets the +2 to hit for attacking its wearer from behind, nor a thief's backstab | carried by the **Troop Leader**, with Linebreaker |
@@ -241,7 +241,7 @@ Worn in a hand, in this game.
 | ![](docs/items/wand-of-metal-detection.png) | Wand of Metal Detection ("Metal Detection" in the game) | detects metal (25 charges) | the sage's gift in the Red Sands Plateau, after he identifies the party's magic items (with an obelisk gem) |
 | ![](docs/items/llods-rod.png) | Llod's Rod | travel between the obelisks | the Visionary |
 | ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | read as a scroll is (right-click it in the inventory, click its icon): the one whose pack it is in gains a point of WIS for good (at most 25), and the tome is gone. Not in a fight, as no scroll can be read in one | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
-| ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/kalzith-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Kalzith's six scrolls*** | used once | many places; Kalzith's in [his shop](FEATURES.md#kalzith), spells the game has no scroll of; and a scroll of any preserver spell on a defiler's body ([defilers' scrolls](FEATURES.md#defilers-scrolls)) |
+| ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/kalzith-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Kalzith's six scrolls*** | used once | many places; Kalzith's in [his shop](FEATURES.md#kalzith) (Celgor's, once [Celgor](PEOPLE.md#celgor) is the pens' defiler), spells the game has no scroll of; and a scroll of any preserver spell on a defiler's body ([defilers' scrolls](FEATURES.md#defilers-scrolls)) |
 
 ## Every mundane weapon
 
@@ -372,7 +372,7 @@ fight has a 1 in 20 chance of carrying a scroll of a random preserver spell (the
 new ones with the new spells on), found on its body when it dies. The defilers are those the game
 makes defilers, on either side: Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler, the
 Dark Spiders and the Spider Mother, the Hermit, and the thri-kreen Click-tunk!, Churr-te-tunk! and
-Cheee-smak-tunk!. Kalzith keeps his own. It is the game's own kind of scroll (3,000 a spell level to
+Cheee-smak-tunk!. Kalzith (or Celgor in the pens) keeps his own. It is the game's own kind of scroll (3,000 a spell level to
 sell). Each defiler is rolled for once a fight, the arena's later ones too. A fight played again from
 a save is a new chance, and a game saved mid-fight keeps the scroll given. The dice log doesn't show
 the roll.
@@ -386,8 +386,8 @@ the roll.
 | ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)), 500 base coins | the crate in the deepest mine, 500 base coins |
 
 People carry them too: about one in three of a band of raiders, slavers, guards or Draxans at night,
-random encounters' bands included. A foe's falls with it as a real torch or lantern (a torch with an hour of
-fuel); a friend's is only seen.
+random encounters' bands included, and Celgor, the Defiler of the arena's opening show. A foe's falls with it as a
+real torch or lantern (a torch with an hour of fuel); a friend's is only seen.
 
 Prices are before [the leader's CHA](PLAYING-WITH-THE-MOD.md#shops). How far each lights (the widest worn
 counts): [day and night](PLAYING-WITH-THE-MOD.md#day-and-night).
@@ -502,7 +502,7 @@ their price: [Prices](#prices).
 They are the same item in Wake of the Ravager, where the sequel's own bracers become AC 9, AC 4 and AC 2 pairs
 ([the sequel's items](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel)).
 
-| AC 8 · Kalzith | AC 6 · Arena defiler | AC 5 · Wyrmias | AC 4 · Balkazar | AC 2 · Dagolar |
+| AC 8 · Kalzith (or Celgor) | AC 6 · Arena defiler | AC 5 · Wyrmias | AC 4 · Balkazar | AC 2 · Dagolar |
 |---|---|---|---|---|
 | ![Laced leather cuffs](docs/items/bracers-of-defense-ac-8.png) | ![Short rolled cuffs](docs/items/bracers-of-defense.png) | ![Flared, double-banded cuffs](docs/items/bracers-of-defense-ac-5.png) | ![Overlapping steel plates](docs/items/bracers-of-defense-ac-4.png) | ![Pointed cuffs with a gold spine](docs/items/bracers-of-defense-ac-2.png) |
 
@@ -533,7 +533,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 The [item tables](#every-magic-item) show each magic item's inventory icon. Many adapt the
 plain item's picture. The named weapons, shields and each tier of Bracers of Defense are
-drawn pixel by pixel. Each shimmers in its story colour as the game cycles its palette. No glow
+drawn pixel by pixel (Codex drew the named weapons, the worn items and the bracers). Each shimmers in its story colour as the game cycles its palette. No glow
 covers more than 15% of an icon: where a whole blade or head would glow, sparks run along it.
 
 Bloodwrath is the original game's fire example. In the mod, the Searing Blade, Emberlash,

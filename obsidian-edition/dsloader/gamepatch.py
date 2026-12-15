@@ -299,6 +299,7 @@ def ac_limit_fixed(original: bytes) -> bytes:
     return out + b"\x90" * (52 - len(out))
 PSI_DEF_SITE = NS_IMAGE + 148  # (a psionic defence: a party member's defence modes, DSCLOG's PSI_DEFEND)
 LINE_SITE = NS_IMAGE + 149  # (the line test's clear line: no shot at an unseen target in starlight, DSCLOG's UNSEEN)
+RACE_SAVE_SITE = NS_IMAGE + 151  # (the save modifiers' racial bonus: Dark Sun's dwarves and halflings, DSCLOG's RACE_SAVE)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
 # table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
 # and on) never take one: they were 199-210 until PSI_DEF_SITE took 199, and the inventory's opening
@@ -798,6 +799,15 @@ PATCHES = (
     # creature but the region's first got another's level or a byte past the list. The SHL made two
     # NOPs: the creature's own level (found by CalvinRodo's yuan-ti, checked in DSUN.EXE)
     Patch("fight_music", 0x62FC0, bytes.fromhex("d1e3b848038ec0"), bytes.fromhex("9090b848038ec0")),
+    # ... and the music's volume after a fight: a fight's start (571B1h) sets the music driver's volume
+    # (35D1:0Ah, which keeps it within 0-100) to its own volume + 15 and the fight's end (57298h) to its
+    # volume - 15, so with the music at or near the top (100, the game's default) the +15 was cut at 100
+    # and every fight left the music 15 quieter than the setting, until a load or the music switched off
+    # and on (seen in DOSBox: 100, 85 after each fight). The end's "mov al,es:[2AEh] / mov ah,0 / add
+    # ax,-15" made "mov al,[232Eh] / mov ah,0" (the game menu's MUSIC volume, which a load and the menu
+    # give the driver): the music is back at its setting. The segment word before it (a fixup) stays put
+    # (found by the Preserver Engine)
+    Patch("fight_music_volume", 0x5729D, bytes.fromhex("26a0ae02b40005f1ff"), bytes.fromhex("a02e23b400909090" "90")),
     # Scare's save (the save modifiers' routine, 80F5:119Ch: spell 15h): a target of 6th level or
     # more always saves, and one below may save as usual only if a priest whose race is elf (3)
     # and half-elf (4) at once ("cmp race,3 / jne fail", then "cmp race,4 / je save"), so no one
@@ -1214,9 +1224,17 @@ PATCHES = (
                                                  "66f7fb8bf0"), _site(ENL_SITE, 32)),
     # a party member with CON 20 or more regenerating (227E5h), after its "div ebx" by 300 seconds:
     # AD&D's rate by CON with RULE_CON (DSCLOG's REGEN_SITE); and CON's adjustment to the
-    # paralysis/poison/death save (5EA91h), none for a dwarf or a halfling with it (CON_SAVE)
+    # paralysis/poison/death save (5EA91h), none where RACE_SAVE has just given a dwarf or a halfling
+    # its racial bonus (CON_SAVE)
     Patch("regen_rate", 0x228BF, bytes.fromhex("8bd16bd23a"), _site(REGEN_SITE, 5)),
     Patch("con_save", 0x5EAA1, bytes.fromhex("8bd88a871008"), _site(CON_SITE, 6)),
+    # A dwarf's or halfling's racial bonus on a save as Dark Sun's rules have it (Tables 9 and 11: by CON,
+    # against rods, staves and wands, wizard spells and poison), where the game's save modifiers gave CON
+    # x 2 / 7 on the paralysis/poison/death save alone: its "cmp word [bp+12h],1 / jnz" and the race's sum
+    # (79F3Dh, up to the CON adjustment's "push di"; DSCLOG's RACE_SAVE, which goes on to it or past it).
+    # Found by the Preserver Engine (its DwarfSaveBonusByGroup)
+    Patch("race_save", 0x79F3D, bytes.fromhex("837e1201752cc45ef226807f1802740726807f18067512c45ef6268a4724"
+                                             "98d1e0bb070099f7fb03f0"), _site(RACE_SAVE_SITE, 41)),
     *(Patch(f"area_table_{n}", offset, bytes.fromhex("b8813c8ec0268a870200"),
             bytes.fromhex("3d813c") + _site(AREA_SITE, 7))
       for n, offset in enumerate((0x23D32, 0x23D65, 0x23EBD, 0x23EF0, 0x28092, 0x280C6))),
@@ -1431,6 +1449,7 @@ PATCHES = (
     Patch("pk_click", 0x862D4, bytes.fromhex("8b4608"), _interrupt(VEC_PK_CLICK, 3)),
     # the pop-up's event loop, each time round: the weapon window's slot the pointer is on named
     # in its lines
+    Patch("pk_icon", 0x2FB74, bytes.fromhex("66268b4768"), _site(NS_IMAGE + 150, 5)),
     Patch("pk_hover", 0x85F44, bytes.fromhex("0bc07515"), bytes((0xCD, VEC_CR_SPELLS, PK_HOVER, 0x90))),
     # the weapon kinds under the selected character's effects on the Effects screen
     Patch("ef_rows", 0x7F13E, bytes.fromhex("5f5e"), _interrupt(VEC_EF_ROWS, 2)),
@@ -1745,10 +1764,11 @@ PATCHES = (
                         "eb14")),  # jmp to mov byte [si],0
     *(new_as_okay(offset, jump) for offset, jump in NEW_AS_OKAY
       if offset not in {o for o, _ in AMMO_OK_SITES}),  # (those three: ammo_okay_*)
-    # The game menu's SOUND EFFECT VOLUME (DS:232Eh the slider, DS:232Fh the driver's volume) starting
-    # at 79 of 127 in DOSBox-X alone, not the game's 63, which plays the effects 8 dB quieter there than
-    # in GOG's DOSBox (SFX_VOLUME_DBX; sfxvolume: a loaded game's in the roster)
-    Patch("sfx_volume_dosbox_x", 0x4AC8E, bytes.fromhex("643f"), bytes.fromhex("9f4f")),
+    # The game menu's SOUND EFFECT VOLUME (DS:232Fh; DS:232Eh before it is the MUSIC volume, which stays the
+    # game's 100) starting at 79 of 127 in DOSBox-X alone, not the game's 63, which plays the effects 8 dB
+    # quieter there than in GOG's DOSBox (SFX_VOLUME_DBX; sfxvolume: a loaded game's in the roster, and why
+    # the first byte is no longer written as 159)
+    Patch("sfx_volume_dosbox_x", 0x4AC8E, bytes.fromhex("643f"), bytes.fromhex("644f")),
     # Energy Containment shut out every spell with no kind of damage (a heal, Bless, Haste) as well as fire,
     # cold, electricity and magic: the damage routine's percentage (7B492h) is 0 under the power (+4 20h)
     # whenever the spell's kinds (its record's +1Ah) are none but those four, "test [bp+0Ch],0FD79h / jnz",
@@ -1821,7 +1841,8 @@ def relocated(data: bytes) -> set:
 
 def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZE) -> bytes:
     """DSUN.EXE's bytes with the dice log patches applied (but those named in SKIP). A patch
-    must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh").
+    must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh")
+    and put as many bytes as it takes out (a longer or shorter one would move the program after it).
     PATCHES and SIZE: another game's table and GOG size (Wake of the Ravager's: ravager.py);
     Shattered Lands' by default."""
     patches = PATCHES if patches is None else patches
@@ -1830,6 +1851,8 @@ def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZ
                          f"({size} bytes) only")
     data = bytearray(original)
     for p in patches:
+        if len(p.replacement) != len(p.original):  # (the table's slip, not the game's file: switched off or not)
+            raise PatchError(f"the patch {p.name} puts {len(p.replacement)} bytes in place of {len(p.original)}")
         if data[p.offset:p.offset + len(p.original)] != p.original:
             raise PatchError(f"DSUN.EXE is not the version the dice log knows ({p.name} differs)")
         if p.name not in skip:

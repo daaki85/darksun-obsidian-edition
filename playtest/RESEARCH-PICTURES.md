@@ -29,9 +29,60 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
   only be made denser (make.py's soft-limiter drive): hide now -27.5, pick -30.5 dBFS.
 - **Recording DOSBox-X's sound**: `SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE=FILE` works for it too (SDL2), but
   the raw file is 48,000 Hz (DOSBox-X's default `rate`), not 0.74's 44,100 (logs/2026-11-28-ravager-voice-volume.md).
-  **The game menu's SOUND EFFECT VOLUME sets the ceiling** through the card's mixer: at the game's 63 of 127 a
-  full-scale clip comes out at about -16 dB in 0.74 and -24 dB in DOSBox-X; at 127 at full scale. The Loader
-  starts Shattered Lands at 79 in DOSBox-X (as loud as 0.74 at 63) and the sequel at 127 (`sfxvolume`).
+  **The game menu's SOUND EFFECT VOLUME sets the ceiling** through the card's mixer: the driver writes the
+  mixer's voice register (04h) for a sound it starts, both nibbles (127 x volume) >> 10. At the game's 63 of 127
+  that is 77h: a full-scale clip comes out 20.8 dB down in 0.74 (its loudest sample 2,964). A sound the game
+  plays at 80 (the sequel's narration, its sounds 1 to 3) gets 99h: 15.6 dB down in 0.74, 24 dB in DOSBox-X.
+  At 127, FFh, full scale. The Loader starts Shattered Lands at 79 in DOSBox-X (as loud as 0.74 at 63) and the
+  sequel at 127 (`sfxvolume`). **The rule and every step's number**: [sound/README.md](sound/README.md).
+- **The music volume, its bar and the preferences window** (2026-12-14, logs/2026-12-14-music-volume-notch.md):
+  Shattered Lands keeps three bytes together, DS:232Eh the music volume, 232Fh the sound effect volume (0 to
+  127) and 2330h the top of the music bar (file 4AC8Eh: 100, 63, 100). A save writes them into the roster's
+  PREF 100 (+2, +3, +4) and a load takes them from it; **`volbytes.py`** prints them from the running game, or
+  from the rosters named (`--sequel`: Wake of the Ravager's DS:26B4h to 26B6h). The music driver takes 0 to 100
+  and cuts a higher volume down (3B11Ah), and after each hand-over (a load, the music switched on, an arrow)
+  the game makes the bar's top whatever volume the driver cut. **The window**: I, GAME MENU (267,187), the
+  sliders (160,99). The music note (112,72) switches the music as F4 does on the map; its bar's arrows are
+  at 124,72 and 218,72, six a press. The speaker's bar is under it (arrows at y 91, seven a press, top 127),
+  then the difficulty; Escape closes it. Opened with the music playing, the window reads the driver's own
+  volume back into DS:232Eh. **A start over a roster of the test's own**: `PT_ROSTER=FILE sh loadsave.sh NAME`,
+  and the same variable for `start_dosboxx.sh` (the Loader's start sets the roster's volumes for the engine,
+  `dsloader/sfxvolume.py`; with no engine chosen in `settings.json` and no DOSBox-X found, `start.sh` is GOG's
+  DOSBox's side of it). **The sequel's window**
+  (Tab, then the sliders, 158,100) has no music volume bar: the bar beside its music note is MESSAGE DELAY
+  (the word at DS:26B7h, 20 to 100, eight a press; arrows at 123,73 and 218,73), then SOUND EFFECT VOLUME and
+  GAME DIFFICULTY, and the line under them names the bar whose arrow the pointer is on. Its note (112,73)
+  switches the music, and switching it on draws the first bar from the two music bytes (full, 255 of 255)
+  until an arrow draws the delay again: the game's own, the same with GOG's roster by its code.
+- **One step for a loudness comparison: `soundlevels.py [--sequel] [--pid PID] [--rate HZ] [--gap S] N...`**
+  (2026-12-13, logs/2026-12-13-recompiled-sound-levels.md): it asks for each sound, waits, and prints the
+  loudest sample and the loudest 400 ms RMS of its stretch of `PT_AUDIO`'s recording. The same list on two
+  engines gives a table to lay side by side: DOSBox 0.74 and the recompiled program agree within 0.02 dB RMS on
+  every sound tried (the loudest samples differ by up to 0.3 dB: the two record at different rates).
+- **The recompiled program's sound into a file**: `PT_AUDIO=FILE` before `start_recomp.sh` (`loadsave.sh` with
+  `PT_TARGET=recomp`) or `ravload_recomp.sh`, as for DOSBox, through SDL's disk driver: raw 16-bit stereo at the
+  program's own **49,716 Hz** (`soundlevels.py --rate 49716`; in the sequel `--pid $(cat $WORK/dsun.pid)` too).
+  The program's own `--wav FILE` writes an empty file while a sound device is open. **Its music is in the
+  recording**: Shattered Lands' FM music (silence it with `DS_MT32_PORT=1`, which sends the music to an MT-32
+  that is not there, as GOG's copy does in DOSBox here), the sequel's CD music (`RAV_NO_MUSIC=1` before
+  `ravload_recomp.sh` takes the folder's `MUSIC` link away; DOSBox with the kit's cue has none).
+  `DS_TRACE_OPL=1` puts every mixer write in `dsun.log` with the driver's call (`ADV 8 +0CAD (0000 0050 ...) ->
+  0225:0099`: the set-volume call, volume 80).
+- **The sequel's sounds for a level**: `RAV_FULL_VOLUME=1` before `ravload.sh` or `ravload_recomp.sh` writes the
+  roster's volume full, as the Loader's launch does (the kit's own start does not: a loaded save plays at its
+  own 63). `RAV_CD_MUSIC=1` before `ravstart.sh` mounts the CD with its music tracks (GOG's `game.ins`, its
+  `music\TrackNN.ogg` made `MUSIC/TrackNN.ogg`: apt's DOSBox 0.74-3 plays them), and `RAV_MENU=1` stops either
+  engine at the title menu, where track 2 plays. **Sounds 1 to 3 are loops, played at volume 80**
+  (`SOUND003.VOC` goes on past five seconds): a sound asked for while one plays may stop the loop, may not play,
+  and may come out at the loop's 99h, 5.2 dB up, in either engine. For a level, ask from silence or after a
+  plain sound (40, 50, 100), never after 1 to 3.
+- **Shattered Lands' FM music in DOSBox**: GOG's copy plays an MT-32 by MIDI (unheard here). For the Sound
+  Blaster's FM music, which the recompiled program plays, put the sequel's `SOUND.CFG` in the game folder
+  (`cp $WORK/rav/SOUND.CFG $WORK/inst/SOUND.CFG`: `sbp2fm.adv`, ADV 11; keep GOG's and put it back after) and
+  start with `PT_NO_LOADER=1 sh start.sh`: the opening's music is in the recording.
+- **Two recordings of the same music, lined up**: logs/files/2026-12-13-sound-levels-cdmatch.py (a CD track:
+  sample against sample, r 0.996 between DOSBox and the program) and -fmmatch.py (FM music by its loudness
+  curve: two emulations of the chip don't match sample for sample).
 - **The game's table of sounds**: at load segment + 3A98h, offset 08A2h, 6 bytes each: +1 the kind
   (5 a digital clip), +2 a far pointer to a 12-byte descriptor (+7 its BVOC). 0-130 are digital,
   131-180 another kind (4), past 180 other data: a BVOC numbered past 130 isn't played by its number
@@ -134,6 +185,15 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
 - **The inventory and the picture cache**: opening it puts every picture out of memory, and its
   icons are loaded through the same cache and let go once drawn, so at 300 slots they are free for
   reuse. PIC_REUSE searches round from after the last slot it reused ([why](HISTORY.md#slot-reuse-and-the-inventorys-icons)).
+- **One map thing drawn with another picture** (logs/2026-12-14-celgor-own-figure.md): a thing's +18h
+  is its picture, +0Fh the cache slot holding it (FFFFh none; the slot table is 300 entries of 16 bytes
+  at (load_seg + 3E60h) * 16, +0 the picture held). Write the new picture to +18h and FFFFh to +0Fh,
+  then have the view drawn again (DSCLOG's redraw word, `shadows.redraw`): the game loads it at the next
+  drawing, and picture + 1 in a fight, as for any thing. Without a redraw nothing changes on screen
+  until the game draws the view for its own reasons (the inventory opened and closed does). The object
+  keeps its own picture, so a thing made afresh (an area change, a script's 25h) comes back with it:
+  `celgor.own_figure` writes again each pass. `/tmp`-style checks: list the things of a picture and
+  their slots, and the slot table's entries for the pictures (both with `live.py`).
 
 ## Frame rate and cycles (framerate.py)
 
@@ -347,8 +407,9 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     was at (1116,132) on 2026-11-27; a section's header toggles it, or settings.json's `options_open`
     (a list of the sections' keys: `in_game`, `rules`, `custom`, `new_content`, `engine`, `speed`,
     `picture`, `ravager`, `saves`, `recompiled`: name all ten) opens them as the window starts. The picture is
-    x 608-1314 from y 116 to under Restore defaults (706x3282 on 2026-12-07), saved as a 256-colour
-    PNG. Earlier sizes and set-ups: [HISTORY.md](HISTORY.md#pictures-for-the-docs).
+    x 608-1314 from y 116 to 10 rows under Restore defaults (706x3282 on 2026-12-07, 706x3336 on 2026-12-15: longer
+    labels wrap), saved as a 256-colour PNG. **Stop any game first**: the window attaches to a DOSBox running on
+    another display too (2026-12-15: "Connected to the game", a second Loader beside start.sh's dice log). Earlier sizes and set-ups: [HISTORY.md](HISTORY.md#pictures-for-the-docs).
 - **`docs/dicelog-readable.png`** (logs/2026-11-29-docs-pictures-bracers.md): the Loader's window
   attached to a game the kit started, so the kit's loops still run. The game on `:55` at 320x240
   (`loadsave.sh`), the window on a second display (Xvfb `:56` 1700x900), so no window move, no
@@ -495,6 +556,23 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     house's door top right, the shop below). `ravclock.py 12` and `23`; the torch is faint on Tyr's cobbles, so
     `lightprobe.py 3 0 0 0` (the Eternal Light Coin on the leader, memory only); the two 1920x1080 grabs side by
     side (3840x1080). Park the pointer on the street (330,760): at the window's bottom it scrolls the map.
+- **The retake for Celgor's figure and face, the weapon window's art and the Options tab's labels**
+  (logs/2026-12-15-docs-retakes.md; #861, #797):
+  - `celgor-wins.png`: no edit needed (he wins about four shows in five): `start.sh`, then a loop from the title (two
+    clicks, S) that takes a `shot.sh` of every box with the dice log's last line and clicks it away until "Step
+    forward"; the Announcer's "The rampager falls!" box and Celgor's line at the gate (his face, his figure walking up
+    to the party) are two of them. A script outside `playtest/` that sources `env.sh` sets `PT` and `REPO` after it.
+  - `celgor-pens.png`: `selling-junk-user`, `gameflags.py n138=5 760=0 761=0 762=0` (memory only, never save), a few
+    seconds for his figure, `panel.sh hide`, the eye on creature "Celgor" (openshop.sh's way of finding Kalzith), Talk
+    (163,86), the pointer parked at (300,120); a shot, key 4, a shot.
+  - `weapon-of-choice.png`: NEW starts with nothing chosen, so from `kitbegin.sh`: NEW in slot 2, thief (250,69),
+    P-KINESIS (250,106), KITS (232,138), SWASHBUCK (240,114), DONE; the powers one click at a time at (122,62) with a
+    shot after each (four this time) until the weapon window; `click.py 72 35 none`. The window is x 53-266, y 9-190:
+    crop `216x184+52+8`, 200%.
+  - `creation-weapons.png`: GLADIATOR (250,37), P-KINESIS, KITS, NO KIT, VIEW PSIONICS (240,138: the discipline list
+    back, as the picture has it), DONE, the powers as above (four clicks), the pointer to (298,190) off the tiles
+    (on a tile the line says SPECIALIZE IN, not PICK A WEAPON SPECIALTY).
+
 ## Research with pictures, not for the docs
 
 Recipes that use pictures to look into the game rather than to make a docs picture (those are

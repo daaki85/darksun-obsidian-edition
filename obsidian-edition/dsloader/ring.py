@@ -17,7 +17,7 @@ sound of a quest done, as the cooked vulture's meal (vulture.py).
 import struct
 import time
 from collections import deque
-from typing import Deque, List, Optional, Tuple
+from typing import Deque, List, Optional, Set, Tuple
 
 from . import game, itemgate
 from .game import GameData
@@ -129,23 +129,34 @@ class Items:
     def word(self, offset: int) -> int:
         return struct.unpack("<H", self.guest.read(self.gd.ds * 16 + offset, 2))[0]
 
-    def spare_things(self) -> bool:
-        """More than RESERVE things on the game's free list (its count out, DS:4C48h, of the 200)."""
-        return DYNAMIC_THINGS - self.word(THINGS_USED) > RESERVE
+    def spare_things(self, more: int = 0) -> bool:
+        """More than RESERVE (and MORE beside: a batch's) things on the game's free list (its count
+        out, DS:4C48h, of the 200)."""
+        return DYNAMIC_THINGS - self.word(THINGS_USED) > RESERVE + more
 
-    def spare_items(self) -> bool:
-        """More than RESERVE item records on the game's free list (walked that far, no further)."""
-        at, seen = self.word(FREE_ITEMS), 0
-        while at < game.NO_ITEM and seen <= RESERVE:
-            seen += 1
+    def spare_items(self, more: int = 0) -> bool:
+        """More than RESERVE (and MORE beside: a batch's) item records on the game's free list
+        (walked to its end, past the item table's records: a list that comes back to a record it
+        passed is damaged, and none is taken from it, since the record handed out would stay on the
+        free list for the game to hand out again, #897)."""
+        at, seen = self.word(FREE_ITEMS), set()
+        while 0 <= at < ITEM_RECORDS:
+            if at in seen:
+                return False
+            seen.add(at)
             at = struct.unpack_from("<H", self.item(at), game.ITEM_NEXT)[0]
-        return seen > RESERVE
+        return len(seen) > RESERVE + more
 
-    def chain(self, thing: int, inside: bool = True):
+    def chain(self, thing: int, inside: bool = True, _walked: Optional[Set[int]] = None):
         """The item numbers and records in the list starting at object `thing`, and (`inside`)
-        in any containers in it."""
+        in any containers in it: each object's list once, so a container whose contents lead back to
+        itself or to one walked already (a damaged list) is not walked again and again (#842)."""
         if not 0 <= thing < THING_COUNT:
             return
+        walked = set() if _walked is None else _walked
+        if thing in walked:
+            return
+        walked.add(thing)
         kind, index = self.thing(thing)
         if kind != game.THING_ITEM:
             return
@@ -156,7 +167,7 @@ class Items:
             yield index, rec
             contents, = struct.unpack_from("<H", rec, ITEM_CONTENTS)
             if inside and contents < THING_COUNT:
-                yield from self.chain(contents)
+                yield from self.chain(contents, _walked=walked)
             index, = struct.unpack_from("<h", rec, game.ITEM_NEXT)
 
 

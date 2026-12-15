@@ -1001,9 +1001,12 @@ def table_pointer(guest: GuestMemory, ds: int, offset: int) -> int:
 
 
 def party_records(guest: GuestMemory, ds: int) -> List[Tuple[Optional[int], Optional[int]]]:
-    """(creature record, character sheet) addresses for each party slot."""
+    """(creature record, character sheet) addresses for each party slot; with a table's pointer null (the
+    game between screens), no address from it: the low memory under a null pointer read as party (#839)."""
     creatures = far_pointer(guest, ds, CREATURES_PTR)
     sheets = far_pointer(guest, ds, SHEETS_PTR)
+    if not creatures:
+        return [(None, None)] * PARTY_SIZE
     result = []
     for slot in range(PARTY_SIZE):
         creature = creatures + slot * CREATURE_SIZE
@@ -1012,7 +1015,7 @@ def party_records(guest: GuestMemory, ds: int) -> List[Tuple[Optional[int], Opti
             result.append((None, None))
             continue
         sheet_index = struct.unpack_from("<H", record, CREATURE_SHEET_INDEX)[0]
-        result.append((creature, sheets + sheet_index * SHEET_SIZE))
+        result.append((creature, sheets + sheet_index * SHEET_SIZE if sheets else None))
     return result
 
 
@@ -1034,6 +1037,35 @@ SAVE_WIS_CATEGORY = 0x1E  # spells WIS counts against: mind-affecting, charms an
 SAVE_PSIONICIST_CATEGORY = 0x06  # ... and psionicists' +2: mind-affecting, charms and holds
 DRUID_CLASSES, PSIONICIST = range(5, 9), 12
 DWARF, ELF, HALFLING, UNDEAD = 2, 3, 6, 9
+# A dwarf's or halfling's racial bonus on a save, as Dark Sun's rules have it (the Campaign Setting's
+# Tables 9 and 11; DSCLOG's RACE_SAVE, DSCLOG2's RACE_SAVE and RACE_POISON, with RULE_CON): by CON, 1 at
+# 4-6, 2 at 7-10, 3 at 11-14, 4 at 15-18, 5 at 19-21, a dwarf's 6 at 22 and up (a halfling's 5 at 19 and
+# up), against rods, staves and wands (RSW_SAVE), wizard spells and poison (a record's kinds bit 0), in
+# place of CON's adjustment there. The game's: CON x 2 / 7 on the paralysis/poison/death save alone, and
+# off all five saves of a warrior at a level up (savemend). Found by the Preserver Engine.
+RSW_SAVE = 2
+POISON_KIND = 0x01
+RACE_WIZARD_LAST, RACE_NEW_WIZARD = 68, range(196, 202)  # (SL's wizard spells: DSCLOG's RACE_WIZARD_LAST, NEW_SPELLS)
+
+
+def race_bonus(race: int, con: int) -> int:
+    """Dark Sun's racial save bonus of a dwarf or halfling of CON (0 for another race)."""
+    if race not in (DWARF, HALFLING):
+        return 0
+    bonus = sum(con >= at for at in (4, 7, 11, 15, 19))
+    return bonus + (race == DWARF and con >= 22)
+
+
+def race_save_counts(save: int, spell: Optional[int], kinds: int, wizard: bool) -> bool:
+    """Whether Dark Sun's racial bonus counts on SAVE (1-5) against SPELL (None: a save with no spell,
+    the sequel's poison check, its paralysis/poison/death save taken as against poison)."""
+    if save == RSW_SAVE:
+        return True
+    if spell is None:
+        return save == PPD_SAVE
+    return bool(kinds & POISON_KIND) or wizard
+
+
 EFFECT_BLESSED, EFFECT_BLIND, EFFECT_DETECT_INVIS, EFFECT_INVISIBLE, EFFECT_INVIS_UNDEAD = 7, 8, 15, 23, 24
 EFFECT_PROT_EVIL, EFFECT_PROT_COLD, EFFECT_PROT_FIRE, EFFECT_PROT_LIGHTNING = 38, 36, 40, 41
 EFFECT_FIRE_SHIELD = 20
@@ -1044,6 +1076,7 @@ EFFECT_FIRE_SHIELD = 20
 HALVING_EFFECTS = ((EFFECT_PROT_FIRE, 0x02), (EFFECT_PROT_COLD, 0x04), (EFFECT_PROT_LIGHTNING, 0x80),
                    (EFFECT_FIRE_SHIELD, 0x06))
 EFFECT_SAVE_PENALTY, EFFECT_SPIRIT_ARMOR, EFFECT_BARKSKIN, EFFECT_PRAYER = 45, 56, 57, 73
+EFFECT_STONESKIN = 48  # (a charge a blow it stops: the dice log's "the blow stopped")
 EFFECT_FLESH_ARMOR, EFFECT_VESTMENTS = 59, 60
 # the others the game's AC routine counts (7C557h: GameData.attack_ac)
 EFFECT_IMPROVED_AC, EFFECT_BIOFEEDBACK, EFFECT_SHIELDED, EFFECT_DISPEL_EVIL, EFFECT_DISPLACEMENT = 2, 4, 46, 52, 58
@@ -2063,16 +2096,37 @@ class GameData:
             adjust = -struct.unpack("b", self.guest.read(self.ds * 16 + DEX_AC + dex, 1))[0] if dex < 26 else 0
             if adjust:
                 out.append((adjust, f"DEX {dex} dodging"))
+        given = self._race_part(out, sheet[SHEET_RACE], abilities[2], save, spell, kinds)
         if save == PPD_SAVE:
             con = abilities[2]
-            if sheet[SHEET_RACE] in (DWARF, HALFLING):
-                out.append((con * 2 // 7, f"{'dwarf' if sheet[SHEET_RACE] == DWARF else 'halfling'} CON {con}"))
             adjust = struct.unpack("b", self.guest.read(self.ds * 16 + SAVE_CON + con, 1))[0] if con < 26 else 0
-            if sheet[SHEET_RACE] in (DWARF, HALFLING) and self.rules & RULE_CON:
-                adjust = 0  # (only the racial bonus: DSCLOG's CON_SAVE)
+            if given:
+                adjust = 0  # (the racial bonus in its place: DSCLOG's CON_SAVE)
             if adjust:
                 out.append((adjust, f"CON {con}"))
         return [(amount, why) for amount, why in out if amount]
+
+    def race_wizard(self, spell: int) -> bool:
+        """Whether SPELL is a wizard spell, for a dwarf's or halfling's racial save bonus (RACE_SAVE)."""
+        return 0 <= spell <= RACE_WIZARD_LAST or spell in RACE_NEW_WIZARD
+
+    def _race_part(self, out: List[Tuple[int, str]], race: int, con: int, save: int, spell: Optional[int],
+                   kinds: int) -> bool:
+        """A dwarf's or halfling's racial bonus added to OUT as the patched game adds it (RACE_SAVE: Dark
+        Sun's with RULE_CON, else the game's CON x 2 / 7 on the paralysis/poison/death save); True when
+        Dark Sun's was given (CON's adjustment then none)."""
+        if race not in (DWARF, HALFLING):
+            return False
+        who = f"{'dwarf' if race == DWARF else 'halfling'} CON {con}"
+        if not self.rules & RULE_CON:
+            if save == PPD_SAVE:
+                out.append((con * 2 // 7, who))
+            return False
+        wizard = spell is not None and self.race_wizard(spell)
+        if not race_save_counts(save, spell, kinds, wizard):
+            return False
+        out.append((race_bonus(race, con), who))
+        return True
 
     def magic_resistance(self, combatant: int) -> Optional[int]:
         """The base magic resistance (percent) on a creature's character sheet."""
@@ -2592,11 +2646,13 @@ class GameData:
                 parts.append((1, EFFECT_NAMES[EFFECT_BLESSED]))
             if prayer is not None:
                 parts.append((prayer, "Prayer"))
+            given = False
+            if save in (PPD_SAVE, RSW_SAVE):  # (Dark Sun's racial bonus whatever the spell: rod, staff
+                # and wand alone; against poison and wizard spells it is save_modifiers')
+                given = self._race_part(parts, sheet[SHEET_RACE], con, save, -1, 0)
             if save == PPD_SAVE:
-                if sheet[SHEET_RACE] in (DWARF, HALFLING):
-                    parts.append((con * 2 // 7, f"{'dwarf' if sheet[SHEET_RACE] == DWARF else 'halfling'} CON {con}"))
                 adjust = struct.unpack("b", self.guest.read(self.ds * 16 + SAVE_CON + con, 1))[0] if con < 26 else 0
-                if sheet[SHEET_RACE] in (DWARF, HALFLING) and self.rules & RULE_CON:
+                if given:
                     adjust = 0
                 if adjust:
                     parts.append((adjust, f"CON {con}"))
@@ -3153,6 +3209,11 @@ class GameData:
         sheet = far_pointer(self.guest, self.ds, CREATION_SHEET_PTR)
         return sheet != 0 and far_pointer(self.guest, self.ds, CREATION_CREATURE_PTR) == sheet + SHEET_SIZE
 
+    def creation_sheet_at(self) -> int:
+        """Where the creation screen's sheet is while the screen is up (creating: its creature straight after it);
+        0 once it is left, the pointers then on the party's first sheet and creature, or null (#840)."""
+        return far_pointer(self.guest, self.ds, CREATION_SHEET_PTR) if self.creating() else 0
+
     def creation_sheet(self) -> bytes:
         """The character being made on the creation screen."""
         return self.guest.read(far_pointer(self.guest, self.ds, CREATION_SHEET_PTR), SHEET_SIZE)
@@ -3202,7 +3263,7 @@ class GameData:
                               ITEM_TYPE_SIZE)
         if len(rec) < ITEM_SIZE or len(typ) < ITEM_TYPE_SIZE:
             return False
-        return not typ[0x08] & 0x80 and rec[ITEM_PLUS] == 0 and rec[ITEM_POWER] == 0 and typ[0x08] & 0x0F <= 3
+        return not typ[0x08] & 0x80 and rec[ITEM_PLUS] == 0 and item_power(rec) == 0 and typ[0x08] & 0x0F <= 3
 
     def weapon(self, item: int, item_type: int) -> Optional[Weapon]:
         if item < 0 or item_type < 0:

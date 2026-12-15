@@ -5,6 +5,8 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 
 ## Reviews and audits, newest first (each round's open items are taken up by the next; the newest is the live one)
 
+- [audit-2026-12-13-round-two.md](audit-2026-12-13-round-two.md): The audit's open leads, second round, 13 December 2026 (nine workers; the sound effect level on Recompiled measured)
+- [audit-2026-12-13.md](audit-2026-12-13.md): Bug hunt, cleanup and feature review, 13 December 2026 (ten workers; the areas no audit had taken)
 - [docs-review-2026-12-13.md](docs-review-2026-12-13.md): Docs review, 2026-12-13 (#691-#774: the Loader fixes, ceramics, speaker names)
 - [audit-2026-12-12.md](audit-2026-12-12.md): Code audit and docs review, 12 December 2026
 - [docs-review-2026-12-08-evening.md](docs-review-2026-12-08-evening.md): Docs review, 2026-12-08 evening (after the lights; the split pages checked)

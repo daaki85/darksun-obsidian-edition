@@ -531,6 +531,8 @@ the `DEVELOPMENT-*.md` pages.
 | `pehtuclchest.py` | Pehtucl's chest, locked and trapped | [CONTENT: Pehtucl's chest](DEVELOPMENT-CONTENT.md#pehtucls-chest) |
 | `kalzith.py` | Kalzith, the defiler in the slave pens | [CONTENT: Kalzith](DEVELOPMENT-CONTENT.md#kalzith) |
 | `kalzithface.py` | Kalzith's portrait | [CONTENT: Kalzith](DEVELOPMENT-CONTENT.md#kalzith) |
+| `celgor.py` | Celgor in the arena's opening show (stronger, his win told, his walk to the pens) and in the pens in Kalzith's place | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
+| `celgorart.py` | Celgor's own map figure (pictures 3150, 3151) and talk portrait (121), Codex's pictures | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `semyon.py` | Semyon in the slave pens after his fight | [CONTENT: Semyon](DEVELOPMENT-CONTENT.md#semyon) |
 | `pensasks.py` | Dinos and the Trustee asked about Kalzith and Semyon; the Trustee's script fixes | [CONTENT: Dinos and the Trustee](DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them) |
 | `champions.py` | the champions' bout after Scar | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
@@ -577,7 +579,7 @@ the `DEVELOPMENT-*.md` pages.
 | `art.py` | the game's portraits and font, read from the installed game | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#what-the-game-allows) |
 | `spellgrid.py` | CHOOSE A SPELL's icons in a centred grid | [SCREENS: CHOOSE A SPELL](DEVELOPMENT-SCREENS.md#choose-a-spells-grid) |
 | `scenepointer.py` | the game's own pointer in the scenes | [SCREENS: the pointer](DEVELOPMENT-SCREENS.md#the-pointer-in-scenes-and-where-it-starts) |
-| `sfxvolume.py` | the game menu's SOUND EFFECT VOLUME where both games start it, loud enough under the emulators | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
+| `sfxvolume.py` | the game menu's SOUND EFFECT VOLUME where both games start it, loud enough under the emulators; Shattered Lands' music volume and its bar's top kept at the game's 100 in the roster | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 
 **UI: controls and the Loader's window**
 
@@ -778,6 +780,11 @@ What these pages owe to others:
   alone](DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone). [The
   report](../reports/enhanced-kept-bugs-2026-11-29.md) has every entry of the list and what was done
   with it.
+- **The Preserver Engine**, a new engine for the game written from scratch in C# (not yet public; its
+  author shared a test build with daaki85, 2026-12-14): the list of the original's quirks it reproduces on
+  purpose gave the lead for [dwarves' and halflings' saves](GAME-BUGS.md#saving-throws) (its
+  `DwarfSaveBonusByGroup`; read again in both games' code, none of its code used), and it found the shop's
+  stack price bug ([OpenDS issue #33](https://github.com/VirInvictus/opends/issues/33)).
 - **SSI's note 2712** for Wake of the Ravager (the same engine): [graphics disappearing in a busy
   area](DEVELOPMENT-CONTENT.md#graphics-disappearing-in-a-busy-area).
 - **[dsun_music](https://github.com/JohnGlassmyer/dsun_music)**, John Glassmyer's tools for the games' files
@@ -786,5 +793,11 @@ What these pages owe to others:
 - **The X11 misc-fixed 5x7 font** (public domain): the combat log panel's lines (`smallfont.py`).
 - **DOSBox 0.74's source**, which comes with the game: [where DOSBox's memory
   is](DEVELOPMENT-INTERNALS.md#where-dosboxs-memory-is).
+- **Codex**, the coding agent daaki85 runs beside Claude: most of the redrawn art (the class outfits,
+  the inventory paintings, the sequel's figures redrawn in Shattered Lands' style and its talk faces,
+  the named items', bracers', Chitinward's and lights' icons, the weapon window's crossed swords,
+  Celgor's figure and face: [OUTFITS: the pictures](OUTFITS.md#the-pictures-on-this-page)),
+  and many of the issues, reviews and tests that found the Loader's and the helpers' bugs (the pages and
+  the changelog mark each "Codex's #N").
 - **The user**, daaki85: the designs credited "the user's" on these pages (Legcrusher at the
   fountain, the grate's weapon search, looting and selling, the sounds chosen).

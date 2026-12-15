@@ -114,6 +114,14 @@ class FileMemoryTests(unittest.TestCase):
         with self.assertRaises(ProcessError):
             self.memory().read(SIZE - 2, 8)
 
+    def test_a_read_below_zero_is_a_process_error(self):
+        """(an address from a wrong segment: never the bytes that far from the file's end, a mapping's slice)"""
+        with open(self.path, "r+b") as f:
+            f.seek(SIZE - 16)
+            f.write(b"THE-FILE'S-END!!")
+        with self.assertRaises(ProcessError):
+            self.memory().read(-16, 8)
+
     def test_no_file_is_a_process_error_that_says_why(self):
         with self.assertRaises(ProcessError) as raised:
             FileMemory(os.path.join(self.dir.name, "none.mem"), mapped=self.mapped)
@@ -144,6 +152,23 @@ class FileMemoryTests(unittest.TestCase):
         for _ in range(50):
             proc.read(0, 4)
         self.assertEqual(asked, [os.getpid()])
+
+    def test_a_retry_after_closed_is_refused_too(self):
+        """Codex's #827: an ended process not yet collected (its pid still there) was asked about
+        once, and the next reads within ALIVE_EVERY read and wrote the file left behind."""
+        saved = process.process_running
+        self.addCleanup(lambda: setattr(process, "process_running", saved))
+        process.process_running = lambda pid: False
+        proc = self.memory(os.getpid())  # (a pid that is there: the quick signal check passes)
+        with open(self.path, "rb") as f:
+            before = f.read(8)
+        for _ in range(3):
+            with self.assertRaises(ProcessError):
+                proc.read(0, 1)
+            with self.assertRaises(ProcessError):
+                proc.write(1, b"!")
+        with open(self.path, "rb") as f:
+            self.assertEqual(f.read(8), before)
 
     @unittest.skipIf(sys.platform == "win32", "a signal: not Windows")
     def test_a_collected_process_is_seen_at_the_very_next_read(self):

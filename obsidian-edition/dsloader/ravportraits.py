@@ -327,7 +327,9 @@ def shop_window(window: bytes) -> Optional[bytes]:
 def resource_chunks(resource: gff.Chunks, scripts: Optional[gff.Chunks], inside: Optional[Rows] = None) -> gff.Chunks:
     """RESOURCE.GFF's chunks: the talk window (`talk_window`), the empty frame (`empty_frame`, its frame
     from SCRIPTS, the game's GPLDATA.GFF, round INSIDE if given) and the shop's window (`shop_window`, if it
-    is the sequel's); none if the first two can't be made."""
+    is the sequel's); none if the first two can't be made, and none if SCRIPTS' faces can't (`script_chunks`:
+    the scripts' copy then keeps the sequel's 72 by 72 faces, which the small window has no room for; with
+    none here ravager.prepare leaves the program's patches out too, so all of it goes in or stays out)."""
     key = ("WIND", TALK_WINDOW)
     if key not in resource or not scripts or EMPTY_FRAME not in resource:
         return {}
@@ -338,6 +340,8 @@ def resource_chunks(resource: gff.Chunks, scripts: Optional[gff.Chunks], inside:
     window = resource[key]
     if struct.unpack_from("<H", window, WIND_HEIGHT)[0] != 72:
         return {}  # (not the GOG release's window)
+    if not script_chunks(scripts, palette):
+        return {}  # (a portrait that is no 72 by 72 picture: no small faces to show in it)
     out = {key: talk_window(window), EMPTY_FRAME: empty}
     shop = resource.get(("WIND", SHOP_WINDOW))
     shop = shop and shop_window(shop)

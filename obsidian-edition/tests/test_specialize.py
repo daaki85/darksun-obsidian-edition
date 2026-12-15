@@ -449,6 +449,43 @@ class FinishNewTests(unittest.TestCase):
         self.assertEqual(self.item(1), (36, 30))  # (into a backpack cell)
         self.assertIn("goes into the backpack", out[0])
 
+    def test_shield_that_cant_move_keeps_the_long_sword(self):
+        """The shield can't go into the backpack (no list to be had past the game's reserve): the
+        long sword stays, nothing told, and a later pass makes the weapon once it can (#852)."""
+        from dsloader import weaponchoice
+        right, left = self.setup_character("great axe")
+        moves = []
+        self.place = lambda gd, member, item, slot: moves.append(slot) and False
+        from unittest import mock
+        with mock.patch("dsloader.pickpocket.place", lambda *a: self.place(*a)):
+            self.assertEqual(weaponchoice.finish_new(self.gd), [])
+            self.assertEqual(moves, [30])
+            self.assertEqual(self.item(0), (weaponchoice.START_TYPE, right))
+            self.assertEqual(self.item(1), (36, left))
+            self.place = FinishNewTests.place.__get__(self)
+            out = weaponchoice.finish_new(self.gd)
+        self.assertEqual(self.item(0), (weaponchoice.PLAIN[specialize.KINDS.index("great axe")][0], right))
+        self.assertEqual(self.item(1), (36, 30))
+        self.assertIn("goes into the backpack", out[0])
+
+    def test_the_weapons_link_kept_after_the_shield_moves(self):
+        """The shield taken out of the list the long sword shares changes the sword's link: the weapon is made
+        from the record as it is then, not as read before (Codex's review of #857)."""
+        from dsloader import weaponchoice
+        right, left = self.setup_character("great axe")
+        next_at = self.ITEMS + game.ITEM_NEXT
+        struct.pack_into("<h", self.mem, next_at, 1)
+
+        def place(gd, member, item, slot):
+            self.mem[self.ITEMS + item * game.ITEM_SIZE + game.ITEM_SLOT] = slot
+            struct.pack_into("<h", self.mem, next_at, -1)
+            return True
+        from unittest import mock
+        with mock.patch("dsloader.pickpocket.place", place):
+            weaponchoice.finish_new(self.gd)
+        self.assertEqual(self.item(0), (weaponchoice.PLAIN[specialize.KINDS.index("great axe")][0], right))
+        self.assertEqual(struct.unpack_from("<h", self.mem, next_at)[0], -1)
+
     def test_one_hand_keeps_the_shield(self):
         from dsloader import weaponchoice
         right, left = self.setup_character("axe")

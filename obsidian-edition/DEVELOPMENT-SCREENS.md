@@ -89,7 +89,8 @@ other's faces. Two sequel faces have no line under them, 123 (GPL 53) and 155
 (GPL 59), and no name. `tests/test_speakers.py` reads both games' scripts
 (`DSUN_SL`, `DSUN_WOTR`) and fails on any face a script shows with no name
 (but 123 and 155, which must still have no line: given one, they fail too),
-or a name for a face no script shows: after a script change that adds a face,
+or a name for a face no script shows (but the Loader's own faces that no stock script shows,
+`LOADER_FACES`: Celgor's 121, `celgor.FACE`): after a script change that adds a face,
 name it there. The Journal and Dialogue tabs show `DiceLog.speaker` as
 it stands, so an older entry takes the new name too.
 
@@ -478,7 +479,10 @@ dice log running:
   **Latest** chip; the mouse wheel comes from a Windows low-level mouse hook
   (`wheel.py`, its own thread), counted only with DOSBox's window in front
   and the pointer over the panel. Scrolled back, the top row stays put
-  (`Panel.first`; `None` follows the newest).
+  (`Panel.first`; `None` follows the newest). Once the log holds 200 lines each new
+  one pushes the oldest out: `combatlog.Log` keeps those lines and their count
+  (`evicted`, `dropped`), and the panel takes their rows off `first` and the
+  Latest chip's count, so the same line stays in view (#870, `test_combatlog.py`).
 - **Drawn again.** Besides the floor and the redrawn rectangles, the game
   draws parts of the view in a fight as the pointer moves over it (what it is
   over), through routines not hooked: `PANEL_TICK` puts the panel again when
@@ -1035,7 +1039,11 @@ Tests: `tests/test_hitchance.py`. Verified: [log](../playtest/logs/2026-11-17-hi
 ### Under the pointer
 
 `dsloader/hover.py`, the Loader's alone again: a label's slot is all it writes. Setting `hit_hover`
-(`DiceLog.hit_hover`), its own: it works with `hit_chance` and "Names over figures" off.
+(`DiceLog.hit_hover`), its own: it works with `hit_chance` and "Names over figures" off. The count of
+attacks of opportunity over the member whose turn it is (`aoo.Count`, "2 attacks of opportunity" with
+the walk arrow on a square) is drawn in the same pass and is under the same setting: with `hit_hover`
+off neither shows, which the switch's label and the guide say (the owner's choice, 2026-12-13: no
+switch of its own).
 
 - **Which enemy: the game's own answer.** Every pass of the map's loop the game lights up the
   thing under the pointer (`DSUN.EXE` 1E126h, called with 270Fh for "the pointer's": it colours a

@@ -226,11 +226,11 @@ else:
                     "You may need root, or kernel.yama.ptrace_scope=0.") from e
 
         def regions(self) -> Iterator[Region]:
-            with open(f"/proc/{self.pid}/maps") as f:
-                for line in f:
+            with open(f"/proc/{self.pid}/maps", "rb") as f:  # (bytes: a mapped file's name outside the
+                for line in f:                                # locale's letters stopped the whole list, #829)
                     addrs, perms = line.split()[:2]
-                    if perms.startswith("rw"):
-                        start, end = (int(x, 16) for x in addrs.split("-"))
+                    if perms.startswith(b"rw"):
+                        start, end = (int(x, 16) for x in addrs.split(b"-"))
                         yield Region(start, end - start)
 
         def read(self, addr: int, size: int) -> bytes:
@@ -262,11 +262,8 @@ else:
 
         def is_alive(self) -> bool:
             """Running still: not gone, and not a zombie (ended, not yet reaped by its parent)."""
-            try:
-                with open(f"/proc/{self.pid}/stat") as f:
-                    return f.read().rsplit(")", 1)[1].split()[0] not in ("Z", "X")
-            except (OSError, IndexError):
-                return False
+            state = proc_state(f"/proc/{self.pid}/stat")
+            return state is not None and state not in (b"Z", b"X")
 
         def close(self) -> None:
             self._mem.close()
@@ -279,15 +276,34 @@ def stop_process(pid: int) -> bool:
         os.kill(pid, signal.SIGSTOP)
     except OSError:
         return False
-    for _ in range(STOP_TRIES):
-        if process_stopped(pid):
-            return True
-        time.sleep(STOP_STEP)
+    try:
+        for _ in range(STOP_TRIES):
+            if process_stopped(pid):
+                return True
+            time.sleep(STOP_STEP)
+    except BaseException:  # (never left stopped behind a failed look: #795)
+        _let_go_of(pid)
+        raise
+    _let_go_of(pid)
+    return False
+
+
+def _let_go_of(pid: int) -> None:
     try:
         os.kill(pid, signal.SIGCONT)
     except OSError:
         pass
-    return False
+
+
+def proc_state(path: str) -> Optional[bytes]:
+    """The state letter of a /proc stat record (b"R", b"S", b"T", b"Z" ...), or None when it can't be
+    read. Read as bytes: the name in brackets before it is cut at 15 bytes by Linux, which can split a
+    letter of more than one byte, so the record is not always text (#795)."""
+    try:
+        with open(path, "rb") as f:
+            return f.read().rsplit(b")", 1)[1].split()[0]
+    except (OSError, IndexError):
+        return None
 
 
 def process_stopped(pid: int) -> bool:
@@ -297,9 +313,8 @@ def process_stopped(pid: int) -> bool:
         return True
     try:
         for task in os.listdir(f"/proc/{pid}/task"):
-            with open(f"/proc/{pid}/task/{task}/stat") as f:
-                if f.read().rsplit(")", 1)[1].split()[0] not in ("T", "t"):
-                    return False
+            if proc_state(f"/proc/{pid}/task/{task}/stat") not in (b"T", b"t"):
+                return False
         return True
     except OSError:
         return False
@@ -325,11 +340,8 @@ def process_running(pid: int) -> bool:
         return False
     except OSError:
         return True  # (someone else's: there)
-    try:
-        with open(f"/proc/{pid}/stat") as f:
-            return f.read().rsplit(")", 1)[1].split()[0] != "Z"
-    except (OSError, IndexError):
-        return True  # (no /proc: the signal's answer stands)
+    state = proc_state(f"/proc/{pid}/stat")
+    return state != b"Z"  # (None, no /proc: the signal's answer stands)
 
 
 # DOSBox-X's memory file. DOSBox-X (2025.01.01 and later) can keep the emulated PC's RAM in a file
@@ -439,12 +451,14 @@ class FileMemory:
         now = time.monotonic()
         if now - self._checked < ALIVE_EVERY:
             return
-        self._checked = now
         if not process_running(self.pid):  # (ended and not yet collected by its parent, too; Windows' whole check)
             raise ProcessError(f"DOSBox-X (process {self.pid}) has closed")
+        self._checked = now  # (only once seen running: a retry after "closed" asks again, Codex's #827)
 
     def read(self, addr: int, size: int) -> bytes:
         self._check_alive()
+        if addr < 0:  # (a mapping's slice would count it back from the file's end, and give those bytes)
+            raise ProcessError(f"Read at {addr:#x} is before the memory file's start")
         try:
             if self._map is not None:
                 data = self._map[addr:addr + size]

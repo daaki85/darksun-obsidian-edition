@@ -13,7 +13,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import launch  # noqa: E402
+from dsloader import game, launch  # noqa: E402
 
 try:
     import tkinter as tk
@@ -50,6 +50,11 @@ class ViewerSettingsTests(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.addCleanup(launch.release_game)
+        # (a dice log the window attaches sets the rules in force for the whole process, DiceLog.set_rules: put
+        # back, or a test after this one in the same process counts with the window's rules, as test_dicelog's
+        # test_level_up_hit_points did, its line waiting for the best-of-two rule's second roll, 2026-12-14)
+        for name in ("RULES_IN_FORCE", "BELT_IN_FORCE"):
+            self.addCleanup(setattr, game, name, getattr(game, name))
 
     def test_the_tabs_names_show_whole(self):
         """Six tabs, each with its Alt letter, and the divider placed so the right-hand pane is at
@@ -144,7 +149,10 @@ class ViewerSettingsTests(unittest.TestCase):
             proc = ProcessMemory(child.pid)
         except ProcessError as e:
             self.skipTest(f"can't open another process's memory here: {e}")
-        region = next(proc.regions())
+        # (its biggest region, the stack: the first one is 8 KB while the child still starts and 4 KB once it
+        # has, less than the party table's pointers' place, so a slow test read nothing at all from the
+        # process and saw an empty read, not its end: this test failed about one run in three on a busy machine)
+        region = max(proc.regions(), key=lambda r: r.size)
         proc.close()
         v = self.window(connect=lambda: GuestMemory(ProcessMemory(child.pid), region.start, region.size))
         v.reconnect()

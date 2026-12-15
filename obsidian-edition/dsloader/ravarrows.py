@@ -267,17 +267,17 @@ def chunks(sequel_objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stabl
 
 def from_files(sequel_objects: gff.Chunks, sl_dir: str, sequel_dir: str) -> gff.Chunks:
     """chunks() from the Shattered Lands in SL_DIR and the sequel in SEQUEL_DIR (its palettes, as ravgear's)."""
-    import os
     from . import art, icons, ravager, ravitems
+    from .ravtransfer import game_file as _gf  # (each file's name in any case, as ravgear's: Codex's #886)
 
     def read(path):
         with open(path, "rb") as f:
             return gff.read_gff(f.read())
-    sl_objects = read(os.path.join(sl_dir, icons.OBJECTS_FILE))
+    sl_objects = read(_gf(sl_dir, icons.OBJECTS_FILE))
     sl_objects.update(icons.new_chunks(sl_objects))
-    gpl = read(os.path.join(sl_dir, "GPLDATA.GFF"))
+    gpl = read(_gf(sl_dir, "GPLDATA.GFF"))
     sl_palette = next(art.palette_colours(v) for k, v in sorted(gpl.items()) if k[0] == "PAL " and len(v) >= 768)
-    resources = read(os.path.join(sequel_dir, ravager.RESOURCE_FILE))
+    resources = read(_gf(sequel_dir, ravager.RESOURCE_FILE))
     regions = ravitems.region_palettes(sequel_dir)
     return chunks(sequel_objects, sl_objects, sl_palette, ravitems.stable_colours(resources, regions),
                   sequel_objects[ravager.TYPES_CHUNK])
@@ -285,7 +285,14 @@ def from_files(sequel_objects: gff.Chunks, sl_dir: str, sequel_dir: str) -> gff.
 
 def resource_chunks(resource: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int], bytes]:
     """The arrows buttons' icons (ICON ICON_FIRST + the row) for the copy of the sequel's RESOURCE.GFF: Shattered
-    Lands' (icons.ARROW_BUTTONS, from SL_DIR's RESOURCE.GFF) in the sequel's palette, else its touch spells' own."""
+    Lands' (icons.ARROW_BUTTONS, from SL_DIR's RESOURCE.GFF) in the sequel's palette, else its touch spells' own;
+    none unless every button has one (as objects_ready: ravager.prepare then leaves the arrows' objects out, so no
+    button of no icon is shown)."""
+    out = _button_icons(resource, sl_dir)
+    return out if len(out) == len(ARROWS) else {}
+
+
+def _button_icons(resource: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int], bytes]:
     from . import art, icons, ravspells
     out = {("ICON", ICON_FIRST + a.row): resource[("ICON", SEQUEL_SPELL_ICON + a.spell)] for a in ARROWS
            if ("ICON", SEQUEL_SPELL_ICON + a.spell) in resource}

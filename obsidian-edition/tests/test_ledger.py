@@ -145,6 +145,35 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(text(ops[6]), "  Arena Guard is killed")
         self.assertEqual(ops[7].kind, ledger.PLAIN)
 
+    def test_dispel_magic_by_whose_effect_went(self):
+        """Dispel Magic's "dispelled" by the party's side of it, not as a monster's success whoever lost
+        what: an effect a foe had going is good news, one a party member had bad; an effect one side gave
+        the other (the log's "gives" line before it) the other way round, a member freed of a foe's hold
+        good news and the party's hold on a foe lost bad. One that stays: as it was, neither."""
+        dispel = "    Dispel Magic on {}: d100 = 20, needs 95 or less (50 + 5 x 9) -> {}"
+
+        def role(owned, before=(), result="dispelled", party=PARTY):
+            lg = ledger.Ledger(party.__contains__)
+            ops = [op for line in list(before) + [dispel.format(owned, result)] for op in lg.feed(line)]
+            self.assertEqual(text(ops[-2]), f"    Dispel Magic on {owned} — {result}\t\td100 20 vs 95 or less")
+            return roles(ops[-2])[result]
+        self.assertEqual(role("Slig's Blessed"), ledger.GOOD)
+        self.assertEqual(role("Seneca's Blessed"), ledger.BAD)
+        self.assertEqual(role("Seneca's Paralyzed", ["Templar gives Paralyzed to Lex, Seneca: can't move or act"]),
+                         ledger.GOOD)
+        self.assertEqual(role("Templar's Paralyzed", ["Lex gives Paralyzed to Templar, Templar"]), ledger.BAD)
+        self.assertEqual(role("Templar's Blessed", ["Defiler gives Blessed to Templar"]), ledger.GOOD)
+        # (the effect ended and come again with no giver named: its owner's own once more)
+        self.assertEqual(role("Seneca's Blessed", ["Templar gives Blessed to Seneca", "Blessed ends on Lex, Seneca",
+                                                   "Blessed on Seneca: +1 to hit"]), ledger.BAD)
+        # (names and effects with an apostrophe of their own)
+        self.assertEqual(role("T'Jun's Cat's Grace", party={"T'Jun"}), ledger.BAD)
+        self.assertEqual(role("Slig's Cat's Grace", party={"T'Jun"}), ledger.GOOD)
+        self.assertEqual(role("Slig's Cat's Grace", ["T'Jun gives Cat's Grace to Slig"], party={"T'Jun"}), ledger.BAD)
+        self.assertEqual(role("Slig's Invis to Undead", ["Jenna gives Invis to Undead to Slig"]), ledger.BAD)
+        for owned in ("Slig's Blessed", "Seneca's Blessed"):
+            self.assertEqual(role(owned, result="stays"), ledger.BODY)
+
     def test_unmatched_lines_as_they_are(self):
         """A damage or HP line with no row waiting for it, and anything else, shown as written."""
         ops = run(["  Seneca hits Slig for 3: 1d4 = [3]", "  Slig now 5/8 HP (-3)", "Message: hello"])

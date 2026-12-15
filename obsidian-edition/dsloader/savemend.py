@@ -12,10 +12,15 @@ The routine, as both games have it: each save starts at 99; for each class group
 2 wizard, 3 rogue: tables.CLASS_GROUPS) at the best level of the character's classes in it (a human's
 dual-class old class too: the routine asks for every class), the Handbook's save for that level (the
 rogues: the better of a thief's at its thief level and a psionicist's, Dark Sun's table, at its
-psionicist level: SAVE_BASE), less, for the warriors, a dwarf's or halfling's CON x 2 / 7 (2 at least:
-SAVE_BASE's SAVE_LEAST; before 2026-11-28 a byte under 0, 254 for a dwarf fighter at 17th); the sheet
-keeps the lowest, compared as the game does (the sheet's byte unsigned against the new number signed,
-the new number put as a byte)."""
+psionicist level: SAVE_BASE), 2 at least (SAVE_BASE's SAVE_LEAST); the sheet keeps the lowest, compared as the game does (the sheet's byte unsigned against the new number signed,
+the new number put as a byte).
+
+The game's routine also took a dwarf's or halfling's CON x 2 / 7 off all five saves of the warriors'
+group (and not of the others), a bonus by class where the rule's is by save (found by the Preserver
+Engine's team, their DwarfSaveBonusByGroup). Since 2026-12-15 SAVE_BASE gives that amount back, so the
+sheet keeps the Handbook's save and the racial bonus is DSCLOG's and DSCLOG2's RACE_SAVE, at the roll,
+against rods, staves, wands, wizard spells and poison (Dark Sun's rule); a save made before keeps the
+old lower numbers until this mends them at the next load."""
 
 from typing import List, Optional, Sequence, Tuple
 
@@ -23,8 +28,7 @@ from . import game, tables
 
 SAVE_NAMES = ("PPD", "RSW", "PP", "BW", "SP")
 START = 99  # (the routine's first value of each save: 63h)
-LEAST = 2  # (SAVE_BASE's SAVE_LEAST: no save under it, a dwarf's or halfling's CON bonus taken off)
-WARRIORS = 1
+LEAST = 2  # (SAVE_BASE's SAVE_LEAST: no save under it)
 
 
 def group_levels(classes: Sequence[int], levels: Sequence[int]) -> List[int]:
@@ -51,7 +55,7 @@ def rogue_saves(classes: Sequence[int], levels: Sequence[int], group_level: int)
 
 def routine_saves(sheet: bytes, con: int) -> Optional[bytes]:
     """The five saves the game's routine puts in SHEET (with SAVE_BASE's Handbook tables), CON the
-    creature's; None for one with no class."""
+    creature's (no longer counted: the racial bonus is at the roll); None for one with no class."""
     classes = sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
     levels = sheet[game.SHEET_LEVELS:game.SHEET_LEVELS + 3]
     groups = group_levels(classes, levels)
@@ -62,9 +66,8 @@ def routine_saves(sheet: bytes, con: int) -> Optional[bytes]:
         if not 0 < level < 0x80:  # (the routine's "cmp byte [bx],0 / jg": a signed byte)
             continue
         row = rogue_saves(classes, levels, level) if group == 3 else tables.rav_saves(group, level)
-        bonus = con * 2 // 7 if group == WARRIORS and sheet[game.SHEET_RACE] in (game.DWARF, game.HALFLING) else 0
         for k in range(5):
-            value = max(row[k] - bonus, LEAST)
+            value = max(row[k], LEAST)
             if out[k] > value:  # (the sheet's byte, unsigned, against the word: "jle" keeps the lower)
                 out[k] = value & 0xFF
     return bytes(out)

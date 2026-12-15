@@ -35,6 +35,14 @@ OBJECT = 1000  # (no object of the game's has it. Past the game's object table, 
 # shop command takes a number below that as an object there, so 297 opened someone's item list)
 SCRIPTS_FILE, REGION_FILE = "GPLDATA.GFF", "RGN29.GFF"  # (DSCLOG opens the copies for the game's)
 NAME = "Kalzith"
+CELGOR = "Celgor"  # his name once Celgor won the arena's opening show (celgor.py): Celgor is the pens' defiler then
+NAMES = (NAME, CELGOR)
+
+
+def named(rec: bytes) -> bool:
+    """Whether a creature record is his, by either name."""
+    name = rec[game.CREATURE_NAME:game.CREATURE_NAME + 16].split(b"\0", 1)[0]
+    return name in (n.encode("ascii") for n in NAMES)
 DINOS, DEFILER = 183, 296  # whose records his are made from
 REGION, ETAB_ID, MASTER = 0x29, 41, 41  # the slave pens, its entity table and master script
 SCRIPT = 218  # his conversation (the game's run to 217)
@@ -379,7 +387,10 @@ def _is(var, value) -> tuple:
 
 
 def conversation() -> bytes:
-    """Kalzith's conversation (script SCRIPT)."""
+    """Kalzith's conversation (script SCRIPT); Celgor's, by the same script, once Celgor won the
+    arena's opening show (celgor.py: the game's number celgor.RESULT at GONE): his own name and
+    story, and how he beat the rampager (a human's dual class and the Arcanist's kit)."""
+    from . import celgor
     s = _Script()
     friendly, cold_, met, sold_out = (("var", 0x8D, f) for f in (FRIENDLY, COLD, MET, SOLD_OUT))
 
@@ -399,9 +410,31 @@ def conversation() -> bytes:
         s.menu([("We mean no harm. We're slaves too.", then_leave(lambda: s.call("respect")), ALWAYS),
                 ("You're a defiler. You kill the land.", then_leave(lambda: s.call("accused")), ALWAYS),
                 ("Who are you?", who, ALWAYS),
+                ("How did you beat a rampager?", how, won),
                 ("Farewell.", then_leave(go), ALWAYS)])
 
+    won = ("expr", [("var", 0x87, celgor.RESULT), "==", ("n", celgor.GONE)])  # (Celgor: he won the show)
+
     def who():
+        s.when(won, celgor_who, kalzith_who)
+
+    def celgor_who():
+        # (Daaki's words, 2026-12-14)
+        s.say("The name is Celgor. I've been a gladiator in Draj for almost 10 years now. With age "
+              "catching up to me, I needed to find new ways to survive.")
+        s.page()
+        s.say("I had no choice but to engage in the Arcane arts. When the templars found out, they "
+              "accused me of defiling.")
+        s.page()
+        s.say("Now I'm Pehtucl's property again. They'll throw me to something bigger next time. "
+              "Until then they keep me in here, where the ground's already dead.")
+
+    def how():
+        # (Daaki's words, 2026-12-14: a fighter dual-classed to defiler, and an Arcanist)
+        s.say("Luck, mostly. I'm both a trained gladiator and an Arcanist. My magicks empower my "
+              "strikes, and my powers are stronger than most.")
+
+    def kalzith_who():
         # (a slave scribe of a Draji merchant house, taught in secret by a defiler hiding among its
         # caravan hands: wizardry is a crime on Athas, kept from all but the sorcerer-kings, so no one
         # is openly apprenticed to a wizard; the user's note, 2026-11-11)
@@ -432,6 +465,7 @@ def conversation() -> bytes:
                 ("Anything left to sell?", nothing_left, _is(sold_out, 1)),
                 ("Why would a defiler help a preserver?", why, ALWAYS),
                 ("Isn't this dangerous for you?", danger, ALWAYS),
+                ("How did you beat a rampager?", how, won),
                 ("Farewell.", then_leave(see_you), ALWAYS)])
 
     def shop():
@@ -499,8 +533,12 @@ def conversation() -> bytes:
         s.sub(name, body)
 
     def meeting():
-        s.say("New faces in the pens. Mind the dust: nothing has grown in here since they put me in. "
-              "What do you want?")
+        s.when(won,
+               lambda: s.say("So you survived the arena as well. I saw you watching as I felled the "
+                             "rampager. Guess we've both disappointed the templars now. Do mind the "
+                             "dead straw around me. There's little life left for me to drain from it."),
+               lambda: s.say("New faces in the pens. Mind the dust: nothing has grown in here since "
+                             "they put me in. What do you want?"))
         s.flag(MET, 1)
 
     def greeting():
@@ -519,7 +557,7 @@ def conversation() -> bytes:
         s.page()
 
     s.op(BEGIN)  # (every script of the game's opens so; its talk commands start after it)
-    s.op(0x54, ("n", PORTRAIT))
+    s.when(won, lambda: s.op(0x54, ("n", celgor.FACE)), lambda: s.op(0x54, ("n", PORTRAIT)))  # (his own face)
     s.when(_is(("var", 0x8D, ALARM), 1), alarm, greeting)
     return s.bytes()
 
@@ -599,6 +637,9 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
         face = portrait_chunk(chunks)
         if face and ("PORT", PORTRAIT) not in chunks:
             out[("PORT", PORTRAIT)] = face
+        from . import celgor
+        if ("PORT", celgor.FACE) not in chunks:  # (Celgor's own face, once he won the arena's show)
+            out[("PORT", celgor.FACE)] = celgor.face_chunk()
     if semyon:  # Semyon, in the pens as he promises (semyon.py): his part after Kalzith's
         out[("MAS ", MASTER)] = sm.with_semyon(out.get(("MAS ", MASTER), chunks[("MAS ", MASTER)]), field_types)
         arena = ("GPL ", sm.ARENA_TALK)
@@ -638,6 +679,9 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     if champions:  # the champions' bout after Scar's death (champions.py; their objects in the objects' copy)
         from . import champions as ch
         out.update(ch.script_chunks(chunks, field_types, out))
+    if kalzith:  # Celgor's win in the arena's opening show told, and his walk out (celgor.py)
+        from . import celgor
+        out.update(celgor.script_chunks(chunks, field_types, out))
     if pens:  # Pehtucl's chest, locked and trapped (pehtuclchest.py; the cloak in it, npcitems.py)
         out.update(pehtuclchest.script_chunks(chunks, field_types, out))
     if ring:  # the XP for finding the arena's ring (ring.py), in the same script as Semyon's exit
@@ -688,7 +732,7 @@ def dead(gd, name: str, seen: int = CREATURES_SEEN) -> bool:
 
 def watch(gd) -> bool:
     """DIED set once Kalzith is seen dead. True when it was set now."""
-    if gd.flag(DIED) or not dead(gd, NAME):
+    if gd.flag(DIED) or not any(dead(gd, name) for name in NAMES):
         return False
     gd.set_flag(DIED)
     return True
@@ -713,11 +757,10 @@ QUARTERSTAFF_TEMPLATE = "05fc0000000001000000030000000000" "04ff040000"  # the g
 def _index(gd) -> Optional[int]:
     """His creature record (among the first CREATURES_SEEN), if he is alive."""
     table = gd.creatures(CREATURES_SEEN)
-    want = NAME.encode("ascii") + b"\0"
     size = game.CREATURE_SIZE
     for index in range(game.PARTY_SIZE, len(table) // size):
         rec = table[index * size:(index + 1) * size]
-        if rec[game.CREATURE_NAME:game.CREATURE_NAME + len(want)] == want:
+        if named(rec):
             alive = struct.unpack_from("<h", rec, 0)[0] > 0 and rec[game.CREATURE_STATUS] not in DEAD_STATUS
             return index if alive else None
     return None
@@ -743,7 +786,7 @@ def sold_out(gd, quiet: bool) -> List[str]:
         if gd.flag(SOLD_OUT) and quiet:
             gd.set_flag(SOLD_OUT, False)  # (marked by mistake: his shop back)
         return []
-    talking = getattr(gd, "talk_target", lambda: None)() == NAME  # (the last one just bought)
+    talking = getattr(gd, "talk_target", lambda: None)() in NAMES  # (the last one just bought)
     if (quiet or talking) and not gd.flag(SOLD_OUT):
         gd.set_flag(SOLD_OUT)
     return []
@@ -806,21 +849,30 @@ def stock(gd, new_spells: bool) -> List[str]:
     """In the pens, once a game, Kalzith gets his scrolls (Cat's Grace only with the new spells on) and
     his gear, worn (DRESSED); the game's flag STOCKED marks it done (a save keeps it, a new game
     starts without it). What was given, by name."""
-    from . import npcitems
+    from . import npcitems, celgor, ring
     if gd.region() != REGION or not gd.flags_ready() or gd.flag(STOCKED):
         return []  # (STOCKED reads clear while the flags have no place: not given again then)
+    if celgor.result(gd) in celgor.DIED_IN_SHOW:
+        return []  # (Celgor died in the arena's show: no defiler in the pens, celgor.py)
     # (found by name among the region's creatures: not among the first 256 objects, where he
     # is not - the pens' last, past the 256th)
     table = gd.creatures(CREATURES_SEEN)
-    name = NAME.encode("ascii") + b"\0"
     for index in range(game.PARTY_SIZE, len(table) // game.CREATURE_SIZE):
         at = index * game.CREATURE_SIZE
-        if table[at + game.CREATURE_NAME:at + game.CREATURE_NAME + len(name)] != name:
+        if not named(table[at:at + game.CREATURE_SIZE]):
             continue
-        out = [name_ for rec, slot, name_ in gear() if npcitems.add_to(gd, index, rec, slot)]
-        out += [name_ for k, (spell, name_, price) in enumerate(SCROLLS)
-                if (new_spells or spell not in game.NEW_SPELLS)
-                and npcitems.add_to(gd, index, scroll(spell, price, k))]
+        worn = gear()
+        scrolls = [(k, spell, name_, price) for k, (spell, name_, price) in enumerate(SCROLLS)
+                   if new_spells or spell not in game.NEW_SPELLS]
+        # (room for all of it first, past the game's reserve: else nothing given and STOCKED left
+        # clear, tried again in a later pass, not a part given and the rest never, #849)
+        it = ring.held(gd)
+        if not it.spare_items(len(worn) + len(scrolls) - 1) \
+                or not it.spare_things(len(game.CREATURE_ITEM_LISTS) - 1):
+            return []
+        out = [name_ for rec, slot, name_ in worn if npcitems.add_to(gd, index, rec, slot)]
+        out += [name_ for k, spell, name_, price in scrolls
+                if npcitems.add_to(gd, index, scroll(spell, price, k))]
         gd.set_flag(DRESSED)
         gd.set_flag(STOCKED)
         return out
