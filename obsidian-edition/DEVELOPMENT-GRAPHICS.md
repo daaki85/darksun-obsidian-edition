@@ -567,7 +567,7 @@ script-made ones too, keyed `(BAND, map thing)`: the lowest creature numbers fir
 is left (a dead bearer stays dark); a band with none of the old left is a new one. Not where the object has a
 placement. `SL_SHOW` lights the arena's opening show's Defiler (area 2Ah, object 296) with a torch, keyed as a band,
 only while the party's leader stands on the neutral side (the show's spectators): 296 is also the champions'
-Defiler's and Kalzith's object, fought with the party on its side.
+Defiler's and the pens' defiler's object, fought with the party on its side.
 
 Tests: `tests/test_nighttint.py`, `test_daynight.py`, `test_lightart.py`, `test_npc_lights.py`,
 `test_torch_rest.py`, `test_stealth.py` (the switch reaching the clock).

@@ -387,7 +387,7 @@ def _is(var, value) -> tuple:
 
 
 def conversation() -> bytes:
-    """Kalzith's conversation (script SCRIPT); Celgor's, by the same script, once Celgor won the
+    """The pens' defiler's conversation (script SCRIPT): Celgor's, who is in the pens only once he won the
     arena's opening show (celgor.py: the game's number celgor.RESULT at GONE): his own name and
     story, and how he beat the rampager (a human's dual class and the Arcanist's kit)."""
     from . import celgor
@@ -415,8 +415,8 @@ def conversation() -> bytes:
 
     won = ("expr", [("var", 0x87, celgor.RESULT), "==", ("n", celgor.GONE)])  # (Celgor: he won the show)
 
-    def who():
-        s.when(won, celgor_who, kalzith_who)
+    def who():  # (Celgor's story: the defiler before him, Kalzith, is never in the pens now, Daaki's 2026-12-15)
+        celgor_who()
 
     def celgor_who():
         # (Daaki's words, 2026-12-14)
@@ -433,18 +433,6 @@ def conversation() -> bytes:
         # (Daaki's words, 2026-12-14: a fighter dual-classed to defiler, and an Arcanist)
         s.say("Luck, mostly. I'm both a trained gladiator and an Arcanist. My magicks empower my "
               "strikes, and my powers are stronger than most.")
-
-    def kalzith_who():
-        # (a slave scribe of a Draji merchant house, taught in secret by a defiler hiding among its
-        # caravan hands: wizardry is a crime on Athas, kept from all but the sorcerer-kings, so no one
-        # is openly apprenticed to a wizard; the user's note, 2026-11-11)
-        s.say("Kalzith. I kept the tallies for a merchant house in Draj. A defiler hid among its "
-              "caravan hands, and he taught me what no slave should know. The templars caught me "
-              "drawing life from a noble's garden.")
-        s.page()
-        s.say("Now I'm Pehtucl's property. The templars put a defiler in the arena now and then: the "
-              "crowd loves to watch one burn. The rest of the time they put me in here, where the "
-              "ground's already dead.")
 
     def respect():
         s.clear()
@@ -852,8 +840,9 @@ def stock(gd, new_spells: bool) -> List[str]:
     from . import npcitems, celgor, ring
     if gd.region() != REGION or not gd.flags_ready() or gd.flag(STOCKED):
         return []  # (STOCKED reads clear while the flags have no place: not given again then)
-    if celgor.result(gd) in celgor.DIED_IN_SHOW:
-        return []  # (Celgor died in the arena's show: no defiler in the pens, celgor.py)
+    if celgor.result(gd) != celgor.GONE:
+        return []  # (only Celgor, back from his win in the arena's show, is stocked: when he died there, or in a
+        # game from before (OLD_GONE), the pens' master script takes their defiler off the map, celgor.py)
     # (found by name among the region's creatures: not among the first 256 objects, where he
     # is not - the pens' last, past the 256th)
     table = gd.creatures(CREATURES_SEEN)

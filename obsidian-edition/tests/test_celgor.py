@@ -95,6 +95,18 @@ class PensTests(unittest.TestCase):
                       [(o.code, o.args) for o in ops])
         self.assertIn((0x16, [("n", celgor.LOST_GONE), ("var", 7, celgor.RESULT)]), [(o.code, o.args) for o in ops])
         self.assertEqual(celgor.with_pens(out), out)
+
+    def test_game_from_before(self):
+        """A game whose show was the game's own (RESULT UNDECIDED) has no defiler in the pens either
+        (Daaki's, 2026-12-15): taken off the map, RESULT then OLD_GONE."""
+        master = gpl.encode_op((0x16, [("n", 0), ("var", 7, 13)])) + gpl.encode_op((kalzith.END, []))
+        ops = gpl.decode(celgor.with_pens(master), b"")
+        tests = [o.args for o in ops if o.args and o.args[0][0] == "expr"]
+        self.assertIn([("expr", ["(", ("var", 0x87, celgor.RESULT), "==", ("n", celgor.UNDECIDED), ")"])], tests)
+        self.assertIn((0x16, [("n", celgor.OLD_GONE), ("var", 7, celgor.RESULT)]), [(o.code, o.args) for o in ops])
+        self.assertEqual(sum(o.code == 0x5E for o in ops), 2)
+        self.assertNotIn(celgor.OLD_GONE, (celgor.UNDECIDED, celgor.WON, celgor.LOST, celgor.WALKING, celgor.GONE,
+                                           celgor.LOST_GONE))
         self.assertEqual(celgor.KALZITH_OBJECT, kalzith.OBJECT)
 
 
@@ -207,11 +219,11 @@ class NamesTests(unittest.TestCase):
         self.assertFalse(kalzith.named(_rec(kalzith.OBJECT, b"Celgorr")))
 
     def test_conversation(self):
-        """His talk tells Celgor's story when RESULT is GONE, Kalzith's otherwise."""
+        """His talk tells Celgor's story; Kalzith's is gone (Daaki's, 2026-12-15: never in the pens now)."""
         texts = " ".join(gpl.strings(gpl.decode(kalzith.conversation(), b"")))
         self.assertIn("The name is Celgor. I've been a gladiator in Draj", texts)
         self.assertIn("So you survived the arena as well.", texts)
-        self.assertIn("Kalzith. I kept the tallies", texts)
+        self.assertNotIn("Kalzith", texts)
         self.assertIn("How did you beat a rampager?", texts)
         self.assertIn("Luck, mostly. I'm both a trained gladiator and an Arcanist.", texts)
 

@@ -279,4 +279,4 @@ powerstones, the spells' weapons and a Broken Weapon passing in silence as Shatt
 | `    Slig's saving throw vs paralysis/poison/death: d20 = 7, needs 13 with the game's adjustments` | The sequel's second saving-throw routine (it has two; Shattered Lands one): the d20 and the number on the sheet. Its adjustments come after the roll, so the result is said only where a natural 1 (`-> failed`) or 20 (`-> saved`) decides it. |
 | `    Power Word Stun: 2d4 = [3 + 3] = 6 rounds stunned (by its target's hit points: ...)` | How long Power Word Stun stuns: 4d4 rounds under 31 hit points, 2d4 under 61, 1d4 under 91. Other spell rolls of the sequel's own: `Heal: 1d4 = 3: healed to all but 3 of its hit points`, `Harm: 1d4 = 2: left with 2 hit points`, `Reincarnation: 1d8 = 6 picks the new race: halfling` and its 1d2 for the sex. |
 
-Shattered Lands' story lines (the arena, Kalzith, the cooked vulture, its quests) are that game's alone.
+Shattered Lands' story lines (the arena, Celgor, the cooked vulture, its quests) are that game's alone.

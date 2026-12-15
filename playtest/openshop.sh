@@ -1,5 +1,5 @@
 #!/bin/sh
-# openshop.sh: from the "selling junk" save (saves/selling-junk-user), Kalzith's shop: the eye on him
+# openshop.sh: from the "selling junk" save (saves/selling-junk-user), the pens' defiler's shop (Celgor's with n138=5, gameflags.py): the eye on him
 # (his figure's square found from memory: his feet less 16), Talk, 1, the box clicked through, 1, the box.
 cd "$(dirname "$0")"
 . ./env.sh
@@ -8,7 +8,7 @@ P=$(timeout 10 python3 -c "
 import os, struct; HERE = os.getcwd(); __file__ = os.path.join(HERE, 'live.py'); exec(open(__file__).read())
 cx, cy = struct.unpack('<HH', g.read(ds*16 + 0x1178, 4))
 for t, c in gd.combatants().items():
-    if gd.creature_name(c) == 'Kalzith':
+    if gd.creature_name(c) in ('Celgor', 'Kalzith'):  # (the pens' defiler: Celgor once 138 is 5)
         x, y = struct.unpack('<HH', g.read(ds*16 + 0x669D + t*32, 4)); print(x - cx, y - cy - 16)
 ")
 timeout 30 python3 pointer.py look >/dev/null
