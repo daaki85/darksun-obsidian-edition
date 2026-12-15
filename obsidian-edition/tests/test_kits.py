@@ -8,6 +8,20 @@ from dsloader import kits  # noqa: E402
 
 
 class KitEffectTests(unittest.TestCase):
+    def test_shinobi_weapon_list_in_both_guides(self):
+        """The kit's weapon list should include every allowed kind in both editions."""
+        from pathlib import Path
+        from dsloader import specialize
+
+        root = Path(__file__).resolve().parents[1]
+        for guide in (root / "KITS.md", root / "manual" / "kits.html"):
+            with self.subTest(guide=guide.name):
+                heading = 'id="shinobi"' if guide.suffix == ".html" else "#### Shinobi"
+                text = " ".join(guide.read_text(encoding="utf-8").split(heading, 1)[1].split())
+                weapons = text.split("Its weapons:", 1)[1].split(";", 1)[0]
+                listed = weapons.strip().removesuffix(" only").replace(" and ", ", ").split(", ")
+                self.assertCountEqual(listed, [specialize.KINDS[k] for k in kits.SHINOBI_KINDS])
+
     def test_ravager(self):
         self.assertEqual((kits.melee(kits.RAVAGER, False), kits.melee(kits.RAVAGER, True), kits.move(kits.RAVAGER)),
                          (1, 1, 0))
