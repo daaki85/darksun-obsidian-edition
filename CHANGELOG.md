@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #927 and #928** (branch `claude/codex-927-928`), Wake of the Ravager:
+- #927: a party loaded with an earlier Loader's 365-day-year birthday in its age (day 370), watched past day 375,
+  then moved on more than two days at once, lost that birthday's credit: the watch began again where the old and
+  new years agree (day 378), so Restore Youth took a lived year back as magic's, with a system shock roll. The same
+  party with the clock moved on now keeps the credit it had (`aging.old_year_credit`); another party, or the clock
+  set back, starts again. Shattered Lands keeps its own count of years and never had this.
+- #928: Mystic Shield kept Minor Globe's 1d1 duration die and lasted a round more than its "1 round per level";
+  its record now takes Iron Body's time (1 round a level, no dice).
+New `tests/test_codex_927_928.py`.
+
 **Fixed: Codex's #924** (branch `claude/outfit-refresh-retry`), both games: in Wake of the Ravager, when a short read of the
 game's memory stopped the Loader halfway through making the game load a party member's new outfit picture (its
 cache entry made stale, the map figure's slot emptied), the picture was already counted as shown and never
