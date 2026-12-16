@@ -65,6 +65,13 @@ quick saves from GOG's cloud_saves, which Recompiled doesn't use: F5 wrote over 
 empty in the game folder, and F9 chose that empty slot. The quick save keys now go by the engine the Loader is
 attached to (tests/test_codex_946.py).
 
+**Changed: picking pockets takes lights by day only** (branch `claude/pickpocket-lights-by-day`), both games, the
+user's rule: a hooded lantern can now be lifted, though it weighs 20, and a torch or a lantern only by day; at night
+its owner has it in use, so the thief leaves it (`pickpocket._light`, by the item's picture); with nothing else to
+lift, the thief takes no coins, so the person can be tried again by day. In play that is a
+seller's stock (Melkor, the Bowyer, the Armor Merchant; Notaku and the sequel's stalls). New test in
+`tests/test_pickpocket.py`.
+
 **Fixed: helm bands in both games** (#939)
 - Half-giants and halflings keep their helm band across the brow when they
   raise a bow, with or without a class outfit.

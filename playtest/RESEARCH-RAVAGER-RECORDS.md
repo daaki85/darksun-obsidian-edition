@@ -689,6 +689,10 @@ emulator tests: `tests/test_far_init.py` (XMS and DOS played by the test). A sec
   words from +2000 (on, seq, reply, who, thief, taken, text offset, shown, armed, late): late counts picks the Loader
   didn't answer in time (0 in the play). The purse is ICON 3048 in the Loader's RESOURCE copy (`RAV_SKIP=pick_icon`
   leaves it out).
+- **The Caravan Master from the street** (2026-12-16): the sequel now answers `NO LINE OF SIGHT` (he is inside the
+  stall; the pick pointer shows the ringed face). Notaku is the person to try: `ravgo.py y 1224 x 296 y 936` from
+  `ravager-after-ambush`, then U, Ar'Anda's portrait 67,56, the purse 156,145, Notaku at game 159,17; he carries the
+  Loader's torch and lantern after its top-up (logs/2026-12-16-pickpocket-lights.md).
 
 **Spell arrows made in the sequel** (2026-11-27, logs/2026-11-27-ravager-spell-arrows-made.md): DSCLOG2's SPELL
 ARROWS puts SL's arrows buttons on the sequel's USE screen through PICK POCKETS' sites (180-185) and site 240. What
