@@ -98,6 +98,12 @@ def _alive(rec: bytes) -> bool:
             and rec[game.CREATURE_STATUS] not in BEATEN)
 
 
+def _whole(rec: bytes) -> bool:
+    """A whole creature record: a short read (a live process's memory read in part) tells nothing of who is
+    down, so neither fighter is taken as beaten on it (Codex's #936)."""
+    return len(rec) >= game.CREATURE_SIZE
+
+
 def result(gd) -> Optional[int]:
     """RESULT now (None while the numbers have no place in memory)."""
     number = getattr(gd, "number", None)
@@ -194,8 +200,9 @@ class Show:
         if not gd.in_combat():
             if self.fighters is not None:  # (the fight over: told by his record, which stays in its place)
                 rec = gd.creature(self.fighters[0])
-                self.outcome = WON if _alive(rec) else LOST  # (told now, while the record is his)
-                self.fighters = None
+                if _whole(rec):  # (a short read: the fighters kept, told at the next whole one)
+                    self.outcome = WON if _alive(rec) else LOST  # (told now, while the record is his)
+                    self.fighters = None
             if self.outcome is not None and self._result(gd, self.outcome):
                 self.outcome = None
             self._give_back(gd)
@@ -208,11 +215,13 @@ class Show:
                 return []
             self.fighters = (celgor, rampager)
         celgor, rampager = self.fighters
-        rec = gd.creature(celgor)
+        rec, rec_r = gd.creature(celgor), gd.creature(rampager)
+        if not (_whole(rec) and _whole(rec_r)):
+            return []  # (a short read: nothing decided on it, the next pass looks again)
         if not _alive(rec):  # (a dead creature's object is 0 at once: he is told by his number)
             self._result(gd, LOST)
             return []
-        if not _alive(gd.creature(rampager)):
+        if not _alive(rec_r):
             self._result(gd, WON)
             return []
         self._strengthen(gd, celgor, rec)

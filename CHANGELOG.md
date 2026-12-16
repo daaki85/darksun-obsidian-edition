@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #936 and #937** (branch `claude/codex-936-937`), Shattered Lands:
+- #936: Celgor's opening show took a short read of a fighter's record (memory read only in part) as that fighter
+  beaten, so the arena could be told the wrong winner and the pens show the wrong people. Nothing is decided on a
+  short record now (`celgor._whole`); after the fight the fighters are kept until a whole record tells the end.
+- #937: a damaged RESOURCE.GFF whose title font (FONT 100) had a glyph past its end stopped the Loader's window
+  from opening. A font with any glyph outside its chunk is now treated as missing (`art.Font.whole`): the Loader's
+  own letters, the rest of the game's pictures kept. The games' own fonts are whole.
+New `tests/test_codex_936_937.py`.
+
 **Fixed: Codex's #934** (branch `claude/freeze-running-engine`), Shattered Lands: a Loader attached by Reconnect
 to a running game it didn't start chose the freeze report's saves by the Options tab's engine for the next start:
 on Dark Sun Recompiled (which uses the game folder) with DOSBox chosen for next time, the zip carried
