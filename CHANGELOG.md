@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: room in Wake of the Ravager's helper** (branch `claude/ravager-helper-room`): DSCLOG2's segment was 128
+bytes past its 2 KB margin. `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` now run from its tail behind segment stubs
+(as `CHA_PRICE` does), freeing 1,040 bytes: 1,168 past the margin, upper memory 3 paragraphs more. No change in
+play; Dark Sun Recompiled has entry lists for the new helper.
+
 **New: the Calendar of Tyr screen** (branch `claude/playable-calendar`), both games. Click the date in the
 combat log to pause and browse the year. Recompiled shows the calendar in its own window, with all three
 festival ranges beside the month in wide view. DOSBox uses the Loader’s full-screen calendar.
