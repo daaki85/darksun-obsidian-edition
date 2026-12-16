@@ -563,7 +563,7 @@ schedules and diffs a log made or used.
 | [2026-12-16](2026-12-16-calendar-screen.md) | Calendar date clicks and paused clocks in both games |
 | [2026-12-16](2026-12-16-calendar-festivals.md) | Calendar festivals, pause and mouse return in DOSBox and both Recompiled layouts |
 | [2026-12-16](2026-12-16-loader-borders.md) | Live Loader cards in both games at 1× and 2×, with process status and connection light |
-| [2026-12-16](2026-12-16-loader-ember.md) | Shared stone header, expandable party cards and spell lists for both parties at two sizes |
+| [2026-12-16](2026-12-16-loader-ember.md) | Slim game-font header, party summaries and Memory tools at minimum size for both parties at two sizes |
 | [2026-12-16](2026-12-16-ravager-helper-room.md) | Room in Wake of the Ravager's helper: three routines to its tail, old and new alike in play and in an emulated CPU |
 
 ## files/

@@ -18,3 +18,11 @@ Stopped the private watchdog and both copies of DOSBox. The repeated theme, View
 ## Shared stone header and party summaries
 
 Repeated the two saves on fresh copies. Gerakis's party connected to process 18787 and Ar'anda's to 19068. Both showed four names and the attached dice log. Captured the default and Spells tabs at 1× and 2×. Opened the first two cards with their Show details buttons and repeated the capture at each scale. Both sheets stayed open during refresh. Stopped the watchdog and both private DOSBox sessions. Theme, Viewer, party, calendar and real-file startup checks passed with 73 tests and 60 subtests.
+
+## Minimum window and installed title
+
+Loaded pens-after-arena and ravager-after-ambush from fresh installation copies. Both games connected with four party names and the installed title font. The 1320 × 780 Spells views show the expanded summaries. Switching to Memory tools and resizing to 1080 × 640 left a 50-pixel rail, 551 pixels for the right notebook and 117 pixels of live record bytes in each run. The tools requested 541 pixels. Opened the first card and let the game refresh. Captured the default tab and repeated the check with enlarged text. Stopped both private DOSBox processes and the watchdog.
+
+The first trial exposed an unstable wrap width on the Shattered Lands cards and a narrow divider after resizing. Measuring the available column independently from the label's preferred width and rechecking the sash after Tk lays out the panes fixed both in the repeated runs.
+
+The final Linux game-files run used xvfb-run and unittest discovery with NASM 2.16.01 and both installations. All 4,417 tests passed, including the two real-file startup tests. The three minimum-width checks also passed under Xvfb at 120 DPI. Tk logged stale timer callbacks from teardown between test windows.

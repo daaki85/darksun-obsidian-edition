@@ -66,31 +66,41 @@ class Card(ttk.Frame):
         self._label("status", 3, 1, "CardStatus.TLabel", wrap=True)
 
         self._label("defence", 4, 1, "CardStat.TLabel")
+        summary = ttk.Frame(self, style="CardBody.TFrame")
+        summary.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(4, 0))
         self.detail_button = ttk.Button(self, text="Show details", command=self.toggle_details)
-        self.detail_button.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(6, 0))
-        self.sheet = sheet = ttk.Frame(self, style="CardBody.TFrame")
-        sheet.grid(row=6, column=0, columnspan=2, sticky="we", pady=(8, 0))
-        sheet.grid_remove()
+        self.detail_button.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        self.sheet = ttk.Frame(self, style="CardBody.TFrame")
+        self.sheet.grid(row=7, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+        self.sheet.grid_remove()
+        scores = ttk.Frame(summary, style="CardBody.TFrame")
+        scores.grid(row=0, column=0, rowspan=6, sticky="nw")
         for i, score in enumerate(SCORES):
-            ttk.Label(sheet, text=f"{score}:", style="Card.TLabel").grid(row=i, column=0, sticky="w")
+            ttk.Label(scores, text=f"{score}:", style="Card.TLabel").grid(row=i, column=0, sticky="w")
             var = self.vars[score] = tk.StringVar()
-            ttk.Label(sheet, textvariable=var, style="CardStat.TLabel").grid(row=i, column=1, sticky="w",
-                                                                           padx=(4, 16))
-        right = ("who", "alignment", "age", "classes", "kit", "xp", "ac", "thac0", "saves", "move", "attacks", "weapons",
-                 "equipment", "slots", "thief")
+            ttk.Label(scores, textvariable=var, style="CardStat.TLabel").grid(row=i, column=1, sticky="w",
+                                                                           padx=(4, 9))
+        self.rows: Dict[str, ttk.Label] = {}
+        self._fields(summary, 1, ("who", "alignment", "age", "classes", "move", "armour"))
+        self._fields(self.sheet, 0, ("kit", "xp", "ac", "thac0", "saves", "attacks",
+                                     "weapons", "equipment", "slots", "thief"))
+        self.columnconfigure(1, weight=1)
+
+    def _fields(self, panel, column, keys):
         labels = []
-        self.rows: Dict[str, ttk.Label] = {}  # (an empty one is hidden, leaving no blank line)
-        for row, key in enumerate(right):
+        for row, key in enumerate(keys):
             var = self.vars[key] = tk.StringVar()
-            label = ttk.Label(sheet, textvariable=var, style="Card.TLabel")
-            label.grid(row=row, column=2, sticky="nw")
+            label = ttk.Label(panel, textvariable=var, style="Card.TLabel", width=1, anchor="w", wraplength=140)
+            label.grid(row=row, column=column, sticky="new")
             labels.append(label)
             self.rows[key] = label
-        # long lines (three classes) wrap at the card's edge rather than being cut off
-        sheet.bind("<Configure>", lambda e: [l.configure(wraplength=max(e.width - l.winfo_x() - 6, 80))
-                                             for l in labels])
-        sheet.columnconfigure(2, weight=1)
-        self.columnconfigure(1, weight=1)
+        panel.columnconfigure(column, weight=1)
+
+        def wrap(event):
+            available = event.width - panel.grid_bbox(column, 0)[0]
+            for label in labels:
+                label.configure(wraplength=max(48, available - 4))
+        panel.bind("<Configure>", wrap)
 
     def toggle_details(self) -> None:
         # Keep the sheet alive so a live refresh never resets the disclosure.
@@ -104,14 +114,14 @@ class Card(ttk.Frame):
     def _label(self, key: str, row: int, column: int, style: str, wrap: bool = False) -> None:
         var = self.vars[key] = tk.StringVar()
         label = ttk.Label(self, textvariable=var, style=style)
-        label.grid(row=row, column=column, sticky="nw")
+        label.grid(row=row, column=column, sticky="new")
         if wrap:
             label.bind("<Configure>", lambda e: label.configure(wraplength=max(e.width, 120)))
 
     def show(self, name: str, fields: Dict[str, str], status: str, current_ac: Optional[int],
              game_art: Optional["art.GameArt"], slots=(), thief=(), equipment=(), hits=(), saves=(), skills_label: str = "Thief skills now",
              weapons=(), no_spells: bool = False, kit: Optional[str] = None, kit_move: int = 0,
-             move_why: str = "", age: Optional[str] = None) -> None:
+             move_why: str = "", age: Optional[str] = None, armour=None) -> None:
         """`slots`: [(kind, [(spell level, left, most), ...]), ...], as GameData.spell_slots gives;
         `thief`: [(skill, percent), ...], as GameData.thief_skills gives; `hits` and `saves`,
         THAC0 with each weapon and the saves as they stand now (GameData.weapon_hits, saves_now);
@@ -152,6 +162,7 @@ class Card(ttk.Frame):
         self.vars["attacks"].set(attacks_text(get("Attacks/round (base)", ""), hits))
         self.vars["weapons"].set(("Weapons: " + ", ".join(f"{kind} ({skill})" for kind, skill in weapons))
                                  if weapons else "")
+        self.vars["armour"].set("Armour: " + (", ".join(armour) or "None") if armour is not None else "")
         self.vars["equipment"].set("\n".join(f"{slot.capitalize() if slot else 'Carried'}: {item}"
                                               for slot, item in equipment))
         self.vars["thief"].set((f"{skills_label}: " + ", ".join(f"{name} {n}%" for name, n in thief))

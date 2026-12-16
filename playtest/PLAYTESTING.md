@@ -478,7 +478,7 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   captures. Open one Viewer at a time, capture at 1320×780, then set the window to 2640×1560,
   let Tk finish laying out the panes and call `Viewer.zoom(2.0)` once from the default scale.
   The green light follows the connection even while the status line reports a named save.
-  With the [lettered banner](logs/2026-12-16-loader-ember.md) the tab row sits lower.
+  The [slim banner](logs/2026-12-16-loader-ember.md) holds the status at the right. At 1080×640 check Record bytes and all six tab names.
   Check the gold end caps at both text sizes. Wrapped names should clear the turquoise studs.
   For full sheets invoke the desired cards’ Show details buttons after the party connects.
   In a Viewer test select Spells by its tab text after attachment, then capture both sizes.

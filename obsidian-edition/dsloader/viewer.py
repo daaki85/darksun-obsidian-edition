@@ -165,15 +165,9 @@ class Viewer:
         top.grid(row=0, column=1, sticky="e")
         self.top_row = (row, starts, top)
         row.bind("<Configure>", lambda _e: self._wrap_top(), add="+")
-        self.status = tk.StringVar(value="Not connected")
-        # on a line of its own, below the buttons, so it never pushes them off at larger text sizes
-        status_row = ttk.Frame(self.root, padding=(8, 2))
-        status_row.pack(fill="x")
-        self.connection_light = theme.ConnectionLight(status_row)
-        self.connection_light.pack(side="left", padx=(0, 6))
-        message = ttk.Label(status_row, textvariable=self.status, style="Status.TLabel")
-        message.pack(side="left", fill="x", expand=True)
-        status_row.bind("<Configure>", lambda e: message.configure(wraplength=max(80, e.width - 44)))
+        self.status = self.banner.status
+        self.connection_light = self.banner.light
+        self.banner.use_game_font(self.art.font)
         # the manual (manual/index.html, beside the Loader) in the browser
         ttk.Button(top, text="Help", command=self.open_guide).pack(side="right", padx=(4, 0))
         ttk.Button(top, text="Reconnect", command=self.reconnect).pack(side="right")
@@ -208,6 +202,9 @@ class Viewer:
         panes.pack(fill="both", expand=True, padx=6, pady=(0, 6))
         # room for all four characters' columns before the logs take the rest
         self.root.after(200, self._fit_party)
+        # Tk redistributes pane widths on resize. Recheck the tool minimum once
+        # that layout has settled, without resetting a wider user-set divider.
+        panes.bind("<Configure>", lambda _: panes.after_idle(self._keep_tools_visible))
 
         party_tabs = ttk.Notebook(panes)
         party_tabs.enable_traversal()
@@ -1146,6 +1143,10 @@ class Viewer:
         if int(top.grid_info().get("row", 0)) != place["row"]:
             top.grid(**place)
 
+    def _keep_tools_visible(self) -> None:
+        if self.tabs.winfo_width() < max(self.tools_tab.winfo_reqwidth(), tabs_width(self.tabs)):
+            self._fit_party()
+
     def _fit_party(self, divider: bool = True) -> None:
         """Columns wide enough for the text size and the longest label and value, and (DIVIDER)
         the divider moved to fit them, short of squeezing the right-hand tabs' buttons."""
@@ -1166,7 +1167,8 @@ class Viewer:
         # (the widest rows of buttons, the memory tools', and every tab's name whole: a notebook
         # narrower than its tabs cuts each name short, "Dice lo", "Journa")
         right = max(self.tools_tab.winfo_reqwidth() + 16, tabs_width(self.tabs))
-        place = min(wanted, int(width * 0.55), max(width - right, width // 3))
+        # Reserve the measured tool width even when it exceeds two thirds.
+        place = min(wanted, int(width * 0.55), max(width - right, 240))
         if self.panes.sashpos(0, place) < place // 2:  # the panes weren't ready after all: again soon
             self.root.after(200, self._fit_party)
 
@@ -1298,6 +1300,7 @@ class Viewer:
                 return
             self._save_settings({"game_dir": game_dir})
             self.art = art.GameArt.of(game_dir)
+            self.banner.use_game_font(self.art.font)
         self._start(game_dir, "Play Shattered Lands")
 
     def start_ravager(self) -> None:
@@ -1324,6 +1327,7 @@ class Viewer:
         try:
             self._game_dir, self._started = game_dir, time.time()
             self.dosbox, problem = launch.launch(game_dir, "the Loader's window")
+            self.banner.use_game_font(art.GameArt.of(game_dir).font or self.art.font)
         except (launch.LaunchError, OSError) as e:  # (GameBusy among them: another Loader has the game)
             messagebox.showerror(title, str(e), parent=self.root)
             return
@@ -2702,7 +2706,8 @@ class Viewer:
                     age = None
             card.show(name, dict(fields), status, ac, self.art, member_slots, thief, equipment, hits, saves,
                       skills_label=label, weapons=weapons, no_spells=no_spells, kit=kit, kit_move=kit_move,
-                      move_why=", ".join(move_why), age=age)
+                      move_why=", ".join(move_why), age=age,
+                      armour=gd.worn_armour_names(index) if items_ok else None)
 
     def _hex_base(self) -> Optional[int]:
         record = self.layout.records.get(self.hex_record.get())

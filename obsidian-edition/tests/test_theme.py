@@ -64,8 +64,10 @@ class SectionTests(unittest.TestCase):
         self.root.geometry("1320x320")
         self.root.deiconify()
         self.root.update()
-        self.assertGreater(banner._title_image.width(), 600)
-        self.assertLess(banner._title_image.width(), banner.winfo_width())
+        self.assertIsNone(banner._title_image)
+        self.assertEqual(banner.winfo_height(), 50)
+        self.assertIn(palette.NAME.upper(), [banner.itemcget(i, "text") for i in banner.find_all()
+                                             if banner.type(i) == "text"])
         for widget, element in (("TButton", "Carved.button"), ("TNotebook.Tab", "Carved.tab")):
             name, layout = theme.ttk.Style(self.root).layout(widget)[0]
             self.assertEqual(name, element)
@@ -77,7 +79,11 @@ class SectionTests(unittest.TestCase):
         from dsloader.partyview import Card
         card = Card(self.root, 0)
         fields = {"HP": "8", "Max HP": "15", "Base AC": "7", "XP": "1200"}
-        card.show("Kara", fields, "Okay", None, None)
+        card.show("Kara", fields, "Okay", None, None, equipment=[("chest", "Leather"), ("finger", "Ring")], armour=["Leather"])
+        self.assertEqual(card.vars["armour"].get(), "Armour: Leather")
+        self.assertIn("Ring", card.vars["equipment"].get())
+        for key in ("who", "alignment", "age", "classes", "move", "armour"):
+            self.assertIsNot(card.rows[key].master, card.sheet)
         self.assertFalse(card.sheet.winfo_manager())
         self.assertEqual(card.vars["defence"].get(), "Base AC: 7")
         card.detail_button.invoke()

@@ -891,4 +891,4 @@ Strategic Simulations, Inc., under licence from TSR, Inc.; the Dark Sun setting 
 Denning and Timothy B. Brown. The research, rules and tools the mod draws on are credited in full on
 [the project's page](https://github.com/daaki85/darksun-obsidian-edition#credits).
 
-The stone header in `dsloader/lintel.png` is original artwork under GPL v3.0. It was rendered with the same procedural drawing code as the Recompiled launcher.
+The slim stone rail and jewel are original GPL v3.0 artwork. The title uses the installed game’s font when available and a system font otherwise.

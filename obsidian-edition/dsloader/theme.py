@@ -7,7 +7,6 @@ Accessibility (AODA, whose standard is WCAG 2.0 level AA): text colours meet
 all text can be enlarged (Ctrl + / Ctrl -).
 """
 
-from pathlib import Path
 import random
 import tkinter as tk
 from tkinter import font as tkfont
@@ -20,15 +19,14 @@ from .palette import (LEDGER_COLOURS, AMBER, BUTTON, BUTTON_LIT, DARK, DEEP, EDG
 
 # Named fonts, so Ctrl + / Ctrl - can enlarge all text at once
 BASE_SIZES = {"TkDefaultFont": 10, "TkTextFont": 10, "TkFixedFont": 10, "TkHeadingFont": 10,
-              "TkMenuFont": 10, "LedgerHeading": 11, "LedgerTitle": 20, "LedgerSmall": 9, "LedgerFixedBold": 10,
+              "TkMenuFont": 10, "LedgerHeading": 10, "LedgerTitle": 20, "LedgerSmall": 9, "LedgerFixedBold": 10,
               "LedgerFixedSmall": 9}
 _scale = 1.0
-_fonts = {}  # tkinter deletes a named font when its Font object goes, so keep them
 
 
 # A tab's padding (left and right, top and bottom), and what its border adds to its width: the
 # Loader's window keeps its right-hand pane wide enough for all its tabs' names (viewer.tabs_width)
-TAB_PADDING = (8, 4)
+TAB_PADDING = (6, 3)
 TAB_EDGES = 12
 
 def _family(*preferred: str) -> str:
@@ -37,16 +35,19 @@ def _family(*preferred: str) -> str:
 
 
 def make_fonts(root: tk.Misc) -> None:
+    # Named fonts belong to a Tcl interpreter. All its Toplevels share them.
+    if not hasattr(root, "ledger_fonts"):
+        root.ledger_fonts = {}
     serif = _family("Georgia", "Times New Roman", "DejaVu Serif", "Liberation Serif", "Times")
     for name, family, weight, slant in (("LedgerHeading", serif, "bold", "roman"),
                                         ("LedgerTitle", serif, "bold", "roman"),
                                         ("LedgerSmall", "TkDefaultFont", "normal", "italic"),
                                         ("LedgerFixedBold", "TkFixedFont", "bold", "roman"),  # the log's names
                                         ("LedgerFixedSmall", "TkFixedFont", "normal", "roman")):  # its working
-        if name not in _fonts:
+        if name not in root.ledger_fonts:
             if family in ("TkDefaultFont", "TkFixedFont"):
-                family = tkfont.nametofont(family).actual("family")
-            _fonts[name] = tkfont.Font(root, name=name, family=family, weight=weight, slant=slant,
+                family = tkfont.nametofont(family, root=root).actual("family")
+            root.ledger_fonts[name] = tkfont.Font(root, name=name, family=family, weight=weight, slant=slant,
                                        size=BASE_SIZES[name])
     set_scale(root, _scale)
 
@@ -57,7 +58,7 @@ def set_scale(root: tk.Misc, scale: float) -> float:
     _scale = min(max(scale, 0.8), 2.5)
     for name, size in BASE_SIZES.items():
         try:
-            tkfont.nametofont(name).configure(size=round(size * _scale))
+            tkfont.nametofont(name, root=root).configure(size=round(size * _scale))
         except tk.TclError:
             pass
     style = ttk.Style(root)
@@ -159,7 +160,7 @@ class ConnectionLight(tk.Canvas):
 def apply(root: tk.Tk) -> None:
     """Style the ttk widgets like the game's stone panels and buttons."""
     root.configure(background=DARK)
-    make_fonts(root)
+    make_fonts(root._root())
     style = ttk.Style(root)
     style.theme_use("clam")  # the theme whose bevels can be coloured
     _, heading, _ = fonts()
@@ -174,7 +175,7 @@ def apply(root: tk.Tk) -> None:
     style.configure("Panel.TFrame", background=PANEL)
     style.configure("TLabel", background=DARK, foreground=PALE)
     style.configure("Status.TLabel", background=DARK, foreground=YELLOW)
-    style.configure("TButton", padding=(7, 2), font=heading, **bevel)
+    style.configure("TButton", padding=(5, 2), width=-1, font="TkDefaultFont", **bevel)
     style.configure("Play.TButton", font=heading, padding=(10, 4), foreground="#FFF2CD")
     style.map("TButton", background=[("pressed", DEEP), ("active", STONE)],
               foreground=[("pressed", YELLOW), ("active", YELLOW)],
@@ -207,7 +208,7 @@ def apply(root: tk.Tk) -> None:
               foreground=[("selected", AMBER), ("active", YELLOW)],
               lightcolor=[("selected", EDGE_LIT)])
     # the character cards: the character screen's dark stats panel
-    _card_styles(root, style)
+    _card_styles(root._root(), style)
     style.configure("Card.TFrame", background=DEEP)
     style.configure("CardBody.TFrame", background=DEEP)
     style.configure("Card.TLabel", background=DEEP, foreground=PALE)
@@ -325,97 +326,60 @@ class Section(ttk.Frame):
             self.on_toggle(self.is_open)
 
 
-# Seven-column pixel capitals, shared design with the Recompiled start-up windows.
-_CAPITALS = {
-    "A": (28, 28, 54, 54, 54, 62, 99, 99, 119),
-    "B": (126, 51, 51, 51, 62, 51, 51, 51, 126),
-    "C": (31, 51, 99, 96, 96, 96, 99, 51, 30),
-    "D": (124, 54, 51, 51, 51, 51, 51, 54, 124),
-    "E": (127, 51, 48, 52, 60, 52, 48, 51, 127),
-    "F": (127, 51, 48, 52, 60, 52, 48, 48, 120),
-    "G": (31, 51, 99, 96, 111, 99, 99, 51, 31),
-    "H": (119, 99, 99, 99, 127, 99, 99, 99, 119),
-    "I": (62, 12, 12, 12, 12, 12, 12, 12, 62),
-    "J": (31, 6, 6, 6, 6, 6, 102, 102, 60),
-    "K": (119, 99, 102, 108, 120, 108, 102, 99, 119),
-    "L": (120, 48, 48, 48, 48, 48, 49, 51, 127),
-    "M": (99, 119, 127, 107, 107, 99, 99, 99, 119),
-    "N": (119, 115, 115, 123, 107, 111, 103, 103, 115),
-    "O": (62, 99, 99, 99, 99, 99, 99, 99, 62),
-    "P": (126, 51, 51, 51, 62, 48, 48, 48, 120),
-    "Q": (62, 99, 99, 99, 99, 107, 103, 62, 7),
-    "R": (126, 51, 51, 51, 62, 54, 51, 51, 115),
-    "S": (63, 99, 99, 112, 62, 7, 99, 99, 126),
-    "T": (127, 107, 73, 8, 28, 28, 28, 28, 62),
-    "U": (119, 99, 99, 99, 99, 99, 99, 99, 62),
-    "V": (119, 99, 99, 99, 54, 54, 54, 28, 8),
-    "W": (119, 99, 99, 99, 107, 107, 127, 119, 99),
-    "X": (119, 99, 54, 28, 8, 28, 54, 99, 119),
-    "Y": (119, 99, 99, 54, 28, 12, 12, 12, 30),
-    "Z": (127, 99, 6, 12, 24, 48, 96, 99, 127),
-}
-
-
-def _title(parent: tk.Misc) -> tk.PhotoImage:
-    image = tk.PhotoImage(master=parent, width=8 * len(NAME), height=10)
-    for n, letter in enumerate(NAME.upper()):
-        if letter == " ":
-            continue
-        for y, row in enumerate(_CAPITALS[letter]):
-            for x in range(7):
-                if row & (64 >> x):
-                    image.put("#070511", (8*n+x+1, y+1))
-                    image.put(EMBER[y], (8*n+x, y))
-    return image
-
-
 class Banner(tk.Canvas):
-    """The Loader's own lettered lintel, independent of installed game resources."""
+    """A narrow stone rail. Only the local installation supplies game glyphs."""
 
     def __init__(self, parent):
-        super().__init__(parent, height=60, highlightthickness=0, background=LINTEL)
-        self.letters = _title(self)
-        try:
-            self.stone = tk.PhotoImage(master=self, file=str(Path(__file__).with_name("lintel.png")))
-        except tk.TclError:
-            self.stone = None  # a source-only installation still has the live title
-        self._scale = 0
+        super().__init__(parent, height=50, highlightthickness=0, background=DARK)
+        self.game_font = None
+        self._title_image = None
+        self.status = tk.StringVar(value="Not connected")
+        self.light = ConnectionLight(self)
+        self.status.trace_add("write", lambda *_: self.redraw())
         self.bind("<Configure>", lambda _e: self.redraw())
 
-    def _frame(self, width: int, height: int) -> None:
-        """Preserve the corners, horizon and inset when resizing the shared stone art."""
-        if not self.stone or width < 160:
-            return
-        face = self._face = tk.PhotoImage(master=self, width=width, height=height)
-        half = min(300, width // 2 - 72)
-        mid = width // 2
-        strips = ((0, 72, 0, 72), (72, mid-half, 168, 500),
-                  (mid-half, mid+half, 800-half, 800+half),
-                  (mid+half, width-72, 1100, 1432), (width-72, width, 1528, 1600))
-        for x, end, a, b in strips:
-            if end <= x:
-                continue
-            for y, bottom, top, base in ((0, 85, 0, 85), (85, height-40, 85, 146),
-                                         (height-40, height, 146, 186)):
-                self.tk.call(str(face), "copy", str(self.stone), "-from", a, top, b, base,
-                             "-to", x, y, end, bottom)
-        self.tag_lower(self.create_image(0, 0, anchor="nw", image=face))
+    def use_game_font(self, font) -> None:
+        self.game_font = font
+        self.redraw()
 
     def redraw(self) -> None:
-        width = max(1, self.winfo_width())
-        zoom = max(1, min(round(3 * _scale), (width - 100) // self.letters.width()))
-        if zoom != self._scale:
-            self._title_image = self.letters.zoom(zoom)
-            self._scale = zoom
+        from . import art
+        width = max(160, self.winfo_width())
+        height = round(50 * _scale)
         self.delete("all")
-        middle = width // 2
-        title_y = 87 if self.stone else 9
-        self.create_image(middle, title_y, anchor="n", image=self._title_image)
-        caption = self.create_text(middle, self._title_image.height() + title_y + 4, text=SUBTITLE,
-                                   anchor="n", fill=SAND, font="LedgerSmall", justify="center",
-                                   width=max(80, width - 110))
-        bottom = self.bbox(caption)[3]
-        height = max(186, bottom + 47) if self.stone else bottom + 9
+        # Leave room for the connection and wrap lengthy build reports.
+        limit = max(1, int(width * .66) - 46)
+        title = NAME.upper()
+        if self.game_font is not None:
+            ink = _rgb(AMBER)
+            pixels = self.game_font.render(title, ink, _rgb("#070511"))
+            rows = [i for i, row in enumerate(pixels) if ink in row]
+            if rows:
+                for i in rows:
+                    tone = _rgb(EMBER[(i-rows[0])*(len(EMBER)-1)//max(1, rows[-1]-rows[0])])
+                    pixels[i] = [tone if pixel == ink else pixel for pixel in pixels[i]]
+            zoom = max(1, min(round(3*_scale), limit // max(1, len(pixels[0])),
+                              (height-12) // max(1, len(pixels))))
+            self._title_image = art.photo(self, pixels, zoom)
+            item = self.create_image(40, 0, image=self._title_image, anchor="w")
+        else:
+            self._title_image = None
+            font = "LedgerTitle" if tkfont.nametofont("LedgerTitle", root=self).measure(title) <= limit else "LedgerHeading"
+            item = self.create_text(40, 0, text=title, anchor="w", font=font, fill=AMBER, width=limit)
+        box = self.bbox(item)
+        report = self.create_text(width-18, 0, text=self.status.get(), anchor="e", justify="right",
+                                  width=max(80, width-box[2]-64), fill=YELLOW, font="TkDefaultFont")
+        bounds = self.bbox(report)
+        height = max(height, box[3]-box[1]+14, bounds[3]-bounds[1]+16)
         if int(self.cget("height")) != height:
             self.configure(height=height)
-        self._frame(width, height)
+        mid = height // 2
+        self.move(item, 0, mid)
+        self.move(report, 0, mid)
+        self.create_window(bounds[0]-13, mid, window=self.light)
+        for y, step in ((0, 1), (height-1, -1)):
+            for i, colour in enumerate((SHADOW, EDGE_LIT, BUTTON, STONE, SHADOW)):
+                self.create_line(0, y+i*step, width, y+i*step, fill=colour)
+        for r, colour in ((14, SHADOW), (12, EDGE_LIT), (10, STONE), (8, "#103A52"), (6, "#22BDB3")):
+            self.create_polygon(21-r, mid, 21, mid-r, 21+r, mid, 21, mid+r, fill=colour)
+        self.create_rectangle(18, mid-4, 21, mid-1, fill="#C0FFFF", outline="")
