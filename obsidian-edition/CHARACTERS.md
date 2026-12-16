@@ -209,7 +209,7 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
 - **The starting age** is rolled on the creation screen with each roll of the
   die and each choice of race, sex or class, and kept at DONE; the game's own
   party, or a character made before ages, gets its roll the first time the
-  Loader sees it (the dice log says so: `Cermak is 22 (a human: 15 + 1d8 = [7]);
+  Loader sees it (the dice log shows the roll: `Cermak is 22 (a human: 15 + 1d8 = [7]);
   middle-aged at 40.`), the same roll each time until a save keeps it (the dice go by the
   character's name, race and scores), so loading that save again doesn't change it.
 - **Each character has a birthday** on the Calendar of Tyr (Athas's year of 375 days: twelve months of 30
@@ -387,7 +387,7 @@ its own order. The character is already saved, so EXIT can't take you back.
 **START GAME** with no party made plays the game's own four, made before these choices existed. In
 the first moments of a new game the Loader fits them to weapon specialization and class
 restrictions (always on), and to kits and fuller starting gear when those are on. The dice log
-says so ([its lines](DICE-LOG.md#everything-else)).
+notes each change ([its lines](DICE-LOG.md#everything-else)).
 
 | Character | Weapon specialization | Class restrictions | With kits |
 |---|---|---|---|
@@ -493,7 +493,7 @@ them, the mod's limits below apply to every class, the strictest winning:
   the game's own lists leave thieves out of the wooden shield, and the mod's
   metal one.
 - A new character starts without the weapons, armour and shields its classes
-  can't use: the Loader leaves them behind and says so in the dice log
+  can't use: the Loader leaves them behind and names them in the dice log
   (`Yilballa's Chest Armor is left behind: their classes can't use it`), and
   one left without a weapon gets one with fuller starting gear.
 

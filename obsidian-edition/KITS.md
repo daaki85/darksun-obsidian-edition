@@ -513,7 +513,7 @@ against Shocking Grasp or Vampiric Touch. Shot from a bow, its spell arrows are
 **+1 from its 5th preserver level, +2 from its 9th and +3 from its 13th**, so they hurt what only
 magic weapons hurt; its other arrows are as they are. Only a Spellarcher carries
 spell arrows (another party member can't ready them, and any it is given go back
-to the Spellarcher); their item box's INFO says so, its list headed SPELLARCHERS: in place
+to the Spellarcher); their item box's INFO shows this, its list headed SPELLARCHERS: in place
 of USEABLE BY:; with none in the party, any found readied go back in the pack. Outside the party, anyone who shoots them is their archer too
 (the arena's elf champion): they cast their spell on a hit, with its highest level
 in the preserver level's place. How: [Spell
@@ -815,7 +815,7 @@ Ravager can't take up a shield or a bow, a Battle Mage holds the weapon of its w
 leather), its AC, to hit, damage, weapon skills, saves, thief skills, movement and initiative, and its
 spells, slots, casting levels, PSP and hit dice. One kit needs more: a Spellarcher's spell arrows need
 the Loader to find Shattered Lands too ([the kit's entry](#spellarcher-in-wake-of-the-ravager)). Where
-the sequel differs, the kit's section says so (the Healer's wider sphere of the cosmos, the Shinobi's
+the sequel differs, the kit's section describes the difference (the Healer's wider sphere of the cosmos, the Shinobi's
 MAGE list in [Kits' spell slots](#kits-spell-slots)); its higher levels are in [Past 13th
 level](#past-13th-level).
 
@@ -847,7 +847,7 @@ A kit belongs to the class it was chosen with. A human who changes class
 level or more, as [the manual has it](FEATURES.md#dual-classing-as-the-manual-has-it)) keeps it, but it sleeps as that class does: gifts and costs
 alike count again once the new class's level passes the old one's. The Effects
 screen shows `KIT: BATTLMAGE (ASLEEP)` until then, and the Loader's Characters
-tab says so too. Once
+tab shows it too. Once
 awake, the kit goes by its own class's level (a Ravager's AC, a Seeker's
 slots, a Battle Mage's expertise from 7th preserver level), its hit die only
 ever counts for its own class (the new class rolls its own), and a Mind
