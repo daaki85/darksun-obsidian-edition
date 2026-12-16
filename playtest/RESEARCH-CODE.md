@@ -453,6 +453,18 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   with four busy loops running, so a unit test in `tests/wide_pointer.c` stands in for it. A lit icon's pale
   pixels count as an arrow too: look at any frame the count flags before believing it.
 
+### The picker and its party transfer
+
+**The picker alone** (2026-12-16, logs/2026-12-16-mod-party-transfer.md) needs no game built: build only the
+transfer utility (`build/ct`, docs/BUILDING.md's three CHARTRAN lines plus `entries.sh seed`, `find_funcs.py`,
+`lift.py`, `lift_drivers.py`) and `cmake -DGAME_BUILDS=$PWD/build/ct`, with `game/ds1` and `game/ds2` linked to
+`$WORK/inst` and `$WORK/rav`. Run `./build/cmake/dsun` from `darksun-recompiled/`, so it finds the mod beside it,
+with `PYTHON=python3.12` (the Loader's window needs tkinter, which the container's python3 lacks). In a 1024x768
+Xvfb its window is 600 wide at (212,146), the buttons 62 apart from y 240 (button 5's middle at 530,512). The
+Loader's Tk windows take typed text only after `xdotool windowfocus --sync W` and `xdotool type --window W`. **A
+key left down in Xvfb** (by an xdotool run) makes the picker choose its lit button as it opens (a KEYDOWN among
+its first events, a print of them showed): `xdotool keyup Return` before starting it again.
+
 ### Wake of the Ravager on the recompiled program, beside DOSBox
 
 (2026-11-28, logs/2026-11-28-ravager-recompiled.md; the program's `build/ds2o`, the mod's sequel with DSCLOG2.)
