@@ -192,7 +192,7 @@ class GameFileTests(unittest.TestCase):
                         self.assertEqual(struct.unpack_from("<H", chunks["BMP ", whirlart.OBJECT], 4)[0], 4)
 
     def test_program(self):
-        """The patches' bytes are the sequel's DSUN.EXE's, its effect records 113-116 empty, and
+        """The patches' bytes are the sequel's DSUN.EXE's, its effect records 113-118 empty, and
         dos/ns_cmp_table.inc NS_CMP's table from the patched program."""
         import tempfile
         with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
