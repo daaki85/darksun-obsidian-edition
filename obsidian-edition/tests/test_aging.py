@@ -101,6 +101,28 @@ class PartyTests(unittest.TestCase):
         self.assertIn(f"Dag is {age} (a human: 15 + 1d8 = [{age - 15}]); middle-aged at 40.", lines)
         self.assertEqual(aging.give_ages(self.g), [])
 
+    def test_the_same_age_at_every_load(self):
+        """With no dice given, the roll is seeded by the member's name, race and scores
+        (starting_rng): the save loaded again without a save between (the age not kept) gives the
+        same age, where it was another at each load (Wake of the Ravager's ravager-after-ambush:
+        Ar'Anda 24, 22, 20); other scores, as another party's like-named member, may give another."""
+        slots = slice(SHEETS + game.SPEC_SLOTS, SHEETS + game.SPEC_SLOTS + 4)
+        blank = bytes(self.m[slots])
+        first = aging.give_ages(self.g)
+        age = aging.age_of(self.g.sheet(0))
+        self.assertEqual(len(first), 1)
+        for _ in range(3):
+            self.m[slots] = blank  # (loaded again: no age)
+            self.assertEqual(aging.give_ages(self.g), first)
+            self.assertEqual(aging.age_of(self.g.sheet(0)), age)
+        ages = set()
+        for scores in range(3, 19):
+            self.m[slots] = blank
+            self.m[SHEETS + game.SHEET_ABILITIES] = scores
+            aging.give_ages(self.g)
+            ages.add(aging.age_of(self.g.sheet(0)))
+        self.assertGreater(len(ages), 1)
+
     def test_no_age_given_on_the_creation_screen(self):
         """The creation screen up (its sheet with the creature record after it): the party's first
         slot is its stand-in for the character being made, whose age is DSCLOG's (AGE, put in at

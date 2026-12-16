@@ -692,7 +692,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 (Shattered Lands' side, in the guide: [The creation screen](PLAYTESTING.md#the-creation-screen).)
 
 - **The sequel's creation screen with the Loader's rules**: `ravstart.sh` alone leaves DSCLOG2's rules 0 (no kits);
-  attach the dice log (`ravdice.py`) for the kits' panel and pages, as a player has them. EDIT then a portrait
+  attach the dice log (`ravdice.py`) for the kits' panel and pages, as a player has them, and for the AGE line under
+  THAC0 (DSCLOG2's aging rule: a screen opened before the attach shows no AGE until the next roll; logs/2026-12-16-steady-starting-ages.md). EDIT then a portrait
   click must not quit either game ([the fault and its steps](HISTORY.md#from-the-guide-the-creation-screen));
   `start.sh`'s dice log gives SL the kits.
 - **Classes and combinations by race in Wake of the Ravager** (logs/2026-11-29-ravager-multiclass.md):
