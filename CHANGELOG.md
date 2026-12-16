@@ -63,6 +63,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: Codex's #934** (branch `claude/freeze-running-engine`), Shattered Lands: a Loader attached by Reconnect
+to a running game it didn't start chose the freeze report's saves by the Options tab's engine for the next start:
+on Dark Sun Recompiled (which uses the game folder) with DOSBox chosen for next time, the zip carried
+`cloud_saves`' copies, and the other way round. A game seen in memory now decides by the engine it runs on
+(`freeze.loader_bundle`); with no game seen, the lock file's game or the Options tab's choice, as before. Wake of
+the Ravager mounts no overlay and was right. New `tests/test_codex_934.py`.
+
 **Fixed: Codex's #929 and #931** (branch `claude/freeze-zip-slots`), both games: a freeze report's five newest
 saves. #929: with `SAVE01.SAV` and `save01.sav` side by side (Linux), the zip took whichever spelling the folder
 listed first under the slot's name, not the file the game loads; it now takes `namedsaves.visible_save`'s. #931:
