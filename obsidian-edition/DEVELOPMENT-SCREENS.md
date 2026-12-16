@@ -133,7 +133,9 @@ save in `playtest/saves`. Every quarter second, not while a game is loading
   a moment): a game was loaded or begun, and its chain is shown (`_follow`,
   `changed` counted so the tab draws it again). An id no entry has (the file
   lost) gives an empty journal whose new ids start past it, so an id a save
-  holds is never given to another entry;
+  holds is never given to another entry (the file keeps that floor as a
+  `{"next": N}` line, which no reader takes for an entry, so a Loader started
+  later keeps it too: #963);
 - none (the pointer null): nothing,
   and entries added meanwhile have ids the game doesn't hold yet. A save made
   then holds the older id; when it is loaded, and that id is on the chain shown

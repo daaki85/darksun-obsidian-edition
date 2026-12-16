@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fix: a save from a lost journal never shows another campaign's dialogue** (branch `claude/journal-next-id`),
+Codex's #963, both games: the id of a save's head that the journal file lacked was kept past only in memory, so
+after a Loader restart a new campaign's entry took it and that save showed the new campaign's dialogue. The file now
+keeps the id as a `{"next": N}` line (skipped as no entry by older Loaders), read back before ids are given out.
+
 **Fix: quick keys use the running Recompiled game's own folder** (branch `claude/quick-save-game-folder`), Codex's
 #955, Shattered Lands: attached to a game running as Dark Sun Recompiled with DOSBox chosen for the next start,
 the Loader refused the game folder when it had no bundled DOSBox, so F5 and F9 chose their slot from another
