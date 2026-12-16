@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #939** (branch `claude/bow-pose-helm-band`), both games: half-giant and halfling Fighters' helm
+band in the two bow poses (combat frames 10 and 11). The raised bow was found as the head, so the band drew at the
+bow's tip, above the figure, or not at all. Those frames now take the heads already placed by hand for them
+(`greyhair.HEADS`, `spritegear.BOW_HEAD_MODELS`): the band sits on the head as in the other poses. New
+`tests/test_codex_939.py` (with the games' files).
+
 **Fixed: Codex's #936 and #937** (branch `claude/codex-936-937`), Shattered Lands:
 - #936: Celgor's opening show took a short read of a fighter's record (memory read only in part) as that fighter
   beaten, so the arena could be told the wrong winner and the pens show the wrong people. Nothing is decided on a

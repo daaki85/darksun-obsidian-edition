@@ -1482,6 +1482,9 @@ class _EquipmentFrame(NamedTuple):
     registered: bool
 
 
+BOW_HEAD_MODELS = frozenset((2068, 2070, 2072, 2074))  # (the halflings and half-giants: #939)
+
+
 def _frame_parts(rows, model, frame, combat, own, costume):
     """Locate equipment on the original or registered costume frame."""
     parts = own.parts if own is not None else sp.parts(rows, model, frame, combat)
@@ -1496,6 +1499,15 @@ def _frame_parts(rows, model, frame, combat, own, costume):
         if temples:
             facing = sp.FRONT if combat and frame == 11 else parts.facing
             parts = parts._replace(head=sp.Head(top, min(temples), max(temples), brow), facing=facing)
+    if combat and model in BOW_HEAD_MODELS and parts.facing is not None:
+        # The raised bow is the highest thing drawn in frames 10 and 11, and the head was found at its
+        # tip: the helm drew above the figure or nowhere. greyhair's hand-placed heads for those frames
+        # seat it on the crown (Codex's #939).
+        from . import greyhair
+        placed = greyhair.HEADS.get((model, True, frame))
+        if placed:
+            top, left, right, neck = placed
+            parts = parts._replace(head=sp.Head(top, left, right, top + max(1, (neck - top) * 2 // 5)))
     if costume and (model, combat, frame) in PART_FIXES:
         parts = parts._replace(**PART_FIXES[model, combat, frame])
     if costume and model == 2095 and parts.facing is not None and costume.cloak:
