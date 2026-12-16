@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: `dsloader transfer`, the party transfer for Dark Sun Recompiled's picker** (branch `claude/mod-party-transfer`),
+both games: the Options tab's **Take the party to Wake of the Ravager...** as a command of its own, with no Loader
+window (`viewer.take_party_window`, `take_party_alone`; `--game-dir` and `--ravager` name the folders, else the
+Loader's own). Recompiled's picker hands its **Transfer a party** to it when the mod is there, where it ran SSI's
+CHARTRAN, which turns the mod's items into money bags (Daaki: "a pretty big issue"; darksun-recompiled's
+`claude/mod-party-transfer`). Played: the picker, the Loader's save choice and report, and the party's Shocking
+Arrows, Ring of Protection and short sword in the sequel where CHARTRAN gave money bags.
+
 **Fix: the Ravager portrait import takes .PNG and .Png from a folder** (branch `claude/portrait-import-case`),
 Codex's #967 (a maintainer tool): on Linux a folder's pictures were taken by a case-sensitive `*.png`, so 13.PNG
 and 14.Png were left out without a word (a zip's were taken). Now any case of `.png` is taken, regular files only.

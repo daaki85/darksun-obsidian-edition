@@ -54,6 +54,10 @@ Lands save into the sequel's roster, for a game that goes on with the same chara
 save; the save itself is not changed. Then start Wake of the Ravager from the Loader and **ADD** them
 on its CREATE CHARACTERS screen. A window lists what came across.
 
+On Dark Sun Recompiled the picker's **Transfer a party** marked OBSIDIAN EDITION is this same transfer
+(the Loader's save choice, then its report); its other **Transfer a party** is SSI's own program
+(CHARTRAN), which knows only the original game's items and turns the mod's into money bags.
+
 - **XP comes across up to Shattered Lands' cap.** A member arrives with no more than its share of
   749,999 XP (the whole for one class, an equal share for several, a human's the cap less its old
   classes' levels' XP), so XP banked past the cap in an older save stays behind; the report after the

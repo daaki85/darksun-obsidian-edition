@@ -408,6 +408,7 @@ python -m dsloader play --ravager [FOLDER]       # Wake of the Ravager so, no wi
 python -m dsloader dicelog                       # the dice log in the command prompt
 python -m dsloader checks                        # the scripts' thief skill and ability checks (spoilers)
 python -m dsloader save C:\path\to\SAVE01.SAV   # the party stored in a save
+python -m dsloader transfer                      # Take the party to Wake of the Ravager..., no Loader window
 python -m dsloader processes                     # is DOSBox found?
 ```
 
