@@ -1,7 +1,6 @@
 """The look of the Loader: widgets styled like Shattered Lands' own screens.
 
-The colours are in palette.py. No artwork of the game's is copied; the
-banner's rock is drawn from those colours at start-up.
+The trim is drawn locally. Titles use the installed bitmap font when available.
 
 Accessibility (AODA, whose standard is WCAG 2.0 level AA): text colours meet
 4.5:1 contrast (see palette.py), keyboard focus is drawn in bright yellow, and
@@ -16,20 +15,19 @@ from typing import Tuple
 
 from .palette import (LEDGER_COLOURS, AMBER, BUTTON, BUTTON_LIT, DARK, DEEP, EDGE_LIT, FOCUS, GREEN, LOG_COLOURS,  # noqa: F401
                       MONSTER_COLOUR, NAME, PALE, PARTY_COLOURS, PANEL, PSI_BLUE, ROCK, SAND, SHADOW, STONE,
-                      SUBTITLE, YELLOW)  # (GREEN and the colours for the logs: the viewer's, from here)
+                      SLATE, SILVER_INSET, SUNLIGHT, CARD_PSI, CARD_STATUS, YELLOW, EMBER)  # (GREEN and the colours for the logs: the viewer's, from here)
 
 # Named fonts, so Ctrl + / Ctrl - can enlarge all text at once
 BASE_SIZES = {"TkDefaultFont": 10, "TkTextFont": 10, "TkFixedFont": 10, "TkHeadingFont": 10,
               "TkMenuFont": 10, "LedgerHeading": 10, "LedgerTitle": 20, "LedgerSmall": 9, "LedgerFixedBold": 10,
               "LedgerFixedSmall": 9}
 _scale = 1.0
-_fonts = {}  # tkinter deletes a named font when its Font object goes, so keep them
 
 
 # A tab's padding (left and right, top and bottom), and what its border adds to its width: the
 # Loader's window keeps its right-hand pane wide enough for all its tabs' names (viewer.tabs_width)
-TAB_PADDING = (10, 4)
-TAB_EDGES = 8
+TAB_PADDING = (6, 3)
+TAB_EDGES = 12
 
 def _family(*preferred: str) -> str:
     available = set(tkfont.families())
@@ -37,16 +35,19 @@ def _family(*preferred: str) -> str:
 
 
 def make_fonts(root: tk.Misc) -> None:
+    # Named fonts belong to a Tcl interpreter. All its Toplevels share them.
+    if not hasattr(root, "ledger_fonts"):
+        root.ledger_fonts = {}
     serif = _family("Georgia", "Times New Roman", "DejaVu Serif", "Liberation Serif", "Times")
     for name, family, weight, slant in (("LedgerHeading", serif, "bold", "roman"),
                                         ("LedgerTitle", serif, "bold", "roman"),
                                         ("LedgerSmall", "TkDefaultFont", "normal", "italic"),
                                         ("LedgerFixedBold", "TkFixedFont", "bold", "roman"),  # the log's names
                                         ("LedgerFixedSmall", "TkFixedFont", "normal", "roman")):  # its working
-        if name not in _fonts:
+        if name not in root.ledger_fonts:
             if family in ("TkDefaultFont", "TkFixedFont"):
-                family = tkfont.nametofont(family).actual("family")
-            _fonts[name] = tkfont.Font(root, name=name, family=family, weight=weight, slant=slant,
+                family = tkfont.nametofont(family, root=root).actual("family")
+            root.ledger_fonts[name] = tkfont.Font(root, name=name, family=family, weight=weight, slant=slant,
                                        size=BASE_SIZES[name])
     set_scale(root, _scale)
 
@@ -57,7 +58,7 @@ def set_scale(root: tk.Misc, scale: float) -> float:
     _scale = min(max(scale, 0.8), 2.5)
     for name, size in BASE_SIZES.items():
         try:
-            tkfont.nametofont(name).configure(size=round(size * _scale))
+            tkfont.nametofont(name, root=root).configure(size=round(size * _scale))
         except tk.TclError:
             pass
     style = ttk.Style(root)
@@ -74,27 +75,46 @@ def fonts() -> Tuple[str, str, str]:
     return "LedgerTitle", "LedgerHeading", "TkFixedFont"
 
 
-def _rim(root: tk.Misc, gold: bool) -> tk.PhotoImage:
-    """Original five-pixel bevel. Only the edges have grain, even when tiled by ttk."""
-    size = 23
+# These faces stay flat under live text. Only the stone rails and metal get grain.
+def _rim(root: tk.Misc, plate: bool = False, face: str = SLATE, raised: bool = False, frame: bool = False) -> tk.PhotoImage:
+    """Nine-slice silver name rail or chipped blue stone, lit from the upper left."""
+    size = 53 if frame else 33
     image = tk.PhotoImage(master=root, width=size, height=size)
-    light, mid, dark = (("#FFE397", "#D2973C", "#815329") if gold else
-                        (EDGE_LIT, BUTTON_LIT, DARK))
-    rnd = random.Random(17 if gold else 23)
+    rng = random.Random(83 if plate else 17)
     rows = []
     for y in range(size):
         row = []
         for x in range(size):
-            near, far = min(x, y), size - 1 - max(x, y)
-            depth = min(near, far)
-            if depth >= 5:
-                colour = DEEP
-            elif depth in (0, 4):
-                colour = SHADOW
-            elif depth == 2:
-                colour = rnd.choice((mid, mid, mid, dark, light))
+            dx, dy = min(x, size-1-x), min(y, size-1-y)
+            if frame:
+                # Pale quartz seam and pitted basalt, with a reversed inner bevel.
+                d = min(dx, dy, (dx + dy + 5)//2)
+                bright = (13, 184, 145, 114, 90, 98, 100, 83, 48, 22)
+                dim = (13, 30, 54, 71, 85, 81, 87, 102, 138, 29)
+            elif plate:
+                # Stepped shoulders lead into the dark recess behind the name.
+                d = min(dx, dy, (dx+dy-6)//2)
+                bright = (22, 153, 208, 140, 89, 32)
+                dim = (14, 53, 82, 139, 181, 39)
             else:
-                colour = light if (near < far) == (depth == 1) else dark
+                d = min(dx, dy)
+                bright = (15, 170, 127, 112, 72)
+                dim = (13, 36, 61, 82, 46)
+            if d < 0:
+                colour = SLATE
+            elif d >= len(bright):
+                colour = face
+            else:
+                top = min(x, y) < min(size-1-x, size-1-y)
+                band = bright if top == (raised or plate) else dim
+                vein = (x + 2*y) % 17
+                grain = rng.randint(-13, 13) + (-26 if vein == 0 else 15 if vein == 1 else 0)
+                if frame and 2 <= d <= 7:
+                    grain += rng.randint(-19, 19)
+                    seam = (x + 2*y + (x//4)%3) % 29
+                    grain += -50 if seam == 0 else 33 if seam == 1 else 0
+                v = max(8, band[d] + (grain if d else 0))
+                colour = "#%02x%02x%02x" % (v, v, v + (14 if plate else 24))
             row.append(colour)
         rows.append("{" + " ".join(row) + "}")
     image.put(" ".join(rows))
@@ -102,14 +122,28 @@ def _rim(root: tk.Misc, gold: bool) -> tk.PhotoImage:
 
 
 def _card_styles(root: tk.Tk, style: ttk.Style) -> None:
-    # The Tcl elements outlive any one card. Keep the images for this interpreter.
+    # The Tcl elements outlive any one card. Keep one set per interpreter.
     if "Party.stone" not in style.element_names():
-        root.party_rims = (_rim(root, False), _rim(root, True))
-        for name, image in zip(("Party.stone", "Party.gold"), root.party_rims):
-            style.element_create(name, "image", image, border=5, sticky="nsew")
+        stone, silver = _rim(root, frame=True), _rim(root, True, SILVER_INSET)
+        pressed = _rim(root, face=DEEP)
+        raised, hover = _rim(root, False, DARK, True), _rim(root, False, PANEL, True)
+        root.party_rims = (stone, silver)
+        root.control_rims = (raised, hover, pressed)
+        style.element_create("Party.stone", "image", stone, border=10, sticky="nsew")
+        style.element_create("Party.silver", "image", silver, border=(12, 10), padding=(12, 6), sticky="nsew")
+        style.element_create("Carved.button", "image", raised, ("pressed", pressed),
+                             ("active", hover), border=5, sticky="nsew")
+        style.element_create("Carved.tab", "image", raised, ("selected", pressed),
+                             ("active", hover), border=5, sticky="nsew")
+        # Retain clam's nested focus, padding and label elements for keyboard traversal.
+        for widget, element in (("TButton", "Carved.button"), ("TNotebook.Tab", "Carved.tab")):
+            layout = style.layout(widget)[0][1]
+            # clam's border is drawn last. Paint the opaque stone before its label.
+            layout.pop("border", None)
+            style.layout(widget, [(element, layout)])
     style.layout("Card.TFrame", [("Party.stone", {"sticky": "nsew", "children": [
         ("Frame.padding", {"sticky": "nsew"})]})])
-    style.layout("CardName.TLabel", [("Party.gold", {"sticky": "nsew", "children": [
+    style.layout("CardName.TLabel", [("Party.silver", {"sticky": "nsew", "children": [
         ("Label.padding", {"sticky": "nsew", "children": [
             ("Label.label", {"sticky": "nsew"})]})]})])
 
@@ -118,7 +152,7 @@ class ConnectionLight(tk.Canvas):
     """A hollow socket when offline, amber during a build, green when attached."""
 
     def __init__(self, parent):
-        super().__init__(parent, width=16, height=16, background=STONE, highlightthickness=0,
+        super().__init__(parent, width=16, height=16, background=DARK, highlightthickness=0,
                          borderwidth=0, takefocus=False)
         self.create_oval(0, 0, 15, 15, fill=SHADOW, outline=EDGE_LIT)
         self.lens = self.create_oval(3, 3, 12, 12, fill=DEEP, outline=SHADOW)
@@ -131,8 +165,8 @@ class ConnectionLight(tk.Canvas):
 
 def apply(root: tk.Tk) -> None:
     """Style the ttk widgets like the game's stone panels and buttons."""
-    root.configure(background=STONE)
-    make_fonts(root)
+    root.configure(background=DARK)
+    make_fonts(root._root())
     style = ttk.Style(root)
     style.theme_use("clam")  # the theme whose bevels can be coloured
     _, heading, _ = fonts()
@@ -143,16 +177,17 @@ def apply(root: tk.Tk) -> None:
     style.configure(".", background=STONE, foreground=PALE, fieldbackground=DEEP, troughcolor=SHADOW,
                     selectbackground=PANEL, selectforeground=YELLOW, insertcolor=PALE, focuscolor=FOCUS,
                     lightcolor=STONE, darkcolor=STONE, bordercolor=SHADOW, arrowcolor=PALE)
-    style.configure("TFrame", background=STONE)
+    style.configure("TFrame", background=DARK)
     style.configure("Panel.TFrame", background=PANEL)
-    style.configure("TLabel", background=STONE, foreground=PALE)
-    style.configure("Status.TLabel", background=STONE, foreground=YELLOW)
-    style.configure("TButton", padding=(10, 3), **bevel)
+    style.configure("TLabel", background=DARK, foreground=PALE)
+    style.configure("Status.TLabel", background=DARK, foreground=YELLOW)
+    style.configure("TButton", padding=(5, 2), width=-1, font="TkDefaultFont", **bevel)
+    style.configure("Play.TButton", font=heading, padding=(10, 4), foreground="#FFF2CD")
     style.map("TButton", background=[("pressed", DEEP), ("active", STONE)],
               foreground=[("pressed", YELLOW), ("active", YELLOW)],
               lightcolor=[("pressed", SHADOW)], darkcolor=[("pressed", EDGE_LIT)])
     for kind in ("TCheckbutton", "TRadiobutton"):
-        style.configure(kind, background=STONE, foreground=PALE, indicatorbackground=DEEP,
+        style.configure(kind, background=DARK, foreground=PALE, indicatorbackground=DEEP,
                         indicatorforeground=YELLOW, focuscolor=FOCUS)
         style.map(kind, background=[("active", STONE)], foreground=[("active", YELLOW)],
                   indicatorbackground=[("active", DARK)])
@@ -172,21 +207,23 @@ def apply(root: tk.Tk) -> None:
     style.map("Section.TButton", background=[("pressed", DEEP), ("active", STONE)],
               lightcolor=[("pressed", SHADOW)], darkcolor=[("pressed", EDGE_LIT)])
     style.configure("SectionBody.TFrame", background=STONE, relief="groove", borderwidth=2)
-    style.configure("TNotebook", background=STONE, bordercolor=SHADOW, tabmargins=(2, 4, 2, 0))
+    style.configure("TNotebook", background=SHADOW, bordercolor=SHADOW, tabmargins=(2, 4, 2, 0))
     style.configure("TNotebook.Tab", padding=TAB_PADDING, font=heading, **bevel)
     # the open tab sinks into the dark panel below it, its name in the game's amber
     style.map("TNotebook.Tab", background=[("selected", DEEP), ("active", STONE)],
               foreground=[("selected", AMBER), ("active", YELLOW)],
               lightcolor=[("selected", EDGE_LIT)])
     # the character cards: the character screen's dark stats panel
-    _card_styles(root, style)
-    style.configure("Card.TFrame", background=DEEP)
-    style.configure("CardBody.TFrame", background=DEEP)
-    style.configure("Card.TLabel", background=DEEP, foreground=PALE)
-    style.configure("CardName.TLabel", background=DEEP, padding=(6, 2), foreground=YELLOW, font=heading)
-    style.configure("CardStat.TLabel", background=DEEP, foreground=YELLOW)
-    style.configure("CardPsp.TLabel", background=DEEP, foreground=PSI_BLUE)  # PSP in blue, as in the game
-    style.configure("CardStatus.TLabel", background=DEEP, foreground=AMBER)
+    _card_styles(root._root(), style)
+    style.configure("Card.TFrame", background=SLATE)
+    style.configure("CardBody.TFrame", background=SLATE)
+    style.configure("Card.TLabel", background=SLATE, foreground=PALE)
+    style.configure("CardName.TLabel", background=SILVER_INSET, padding=(3, 1),
+                    foreground=SUNLIGHT, font=heading)
+    style.configure("CardStat.TLabel", font=heading, background=SLATE, foreground=SUNLIGHT)
+    style.configure("CardPsp.TLabel", font=heading, background=SLATE, foreground=CARD_PSI)
+    style.configure("CardStatus.TLabel", background=SLATE, foreground=CARD_STATUS)
+    style.configure("Sheet.TButton", foreground=SUNLIGHT, font=heading)
     style.configure("TPanedwindow", background=SHADOW)
     style.configure("Sash", sashthickness=6, background=DARK, lightcolor=EDGE_LIT, bordercolor=SHADOW)
     style.configure("TScrollbar", background=BUTTON, troughcolor=SHADOW, lightcolor=EDGE_LIT,
@@ -212,29 +249,6 @@ def style_text(widget: tk.Text) -> None:
 
 def _rgb(colour: str) -> Tuple[int, int, int]:
     return int(colour[1:3], 16), int(colour[3:5], 16), int(colour[5:7], 16)
-
-
-def _rock(width: int, height: int, seed: int = 7) -> tk.PhotoImage:
-    """A tile of mottled dark red rock, like the arena's walls."""
-    rnd = random.Random(seed)
-    # a coarse random field, smoothed, so the rock has blotches rather than static
-    cw, ch = width // 4 + 2, height // 4 + 2
-    coarse = [[rnd.random() for _ in range(cw)] for _ in range(ch)]
-    rows = []
-    for y in range(height):
-        row = []
-        for x in range(width):
-            fx, fy = x / 4, y / 4
-            ix, iy = int(fx), int(fy)
-            tx, ty = fx - ix, fy - iy
-            v = (coarse[iy][ix] * (1 - tx) * (1 - ty) + coarse[iy][ix + 1] * tx * (1 - ty)
-                 + coarse[iy + 1][ix] * (1 - tx) * ty + coarse[iy + 1][ix + 1] * tx * ty)
-            v = min(max(v + rnd.uniform(-0.12, 0.12), 0), 0.999)
-            row.append(ROCK[int(v * len(ROCK))])
-        rows.append("{" + " ".join(row) + "}")
-    image = tk.PhotoImage(width=width, height=height)
-    image.put(" ".join(rows))
-    return image
 
 
 class ScrollArea(ttk.Frame):
@@ -321,47 +335,59 @@ class Section(ttk.Frame):
 
 
 class Banner(tk.Canvas):
-    """The title strip: the name in amber over arena rock."""
-
-    HEIGHT = 50
+    """A narrow stone rail. Only the local installation supplies game glyphs."""
 
     def __init__(self, parent):
-        super().__init__(parent, height=self.HEIGHT, highlightthickness=0, background=ROCK[0])
-        self.tile = _rock(96, self.HEIGHT)
-        title, _, _ = fonts()
-        self.title_font = title
-        self.game_font = None  # the game's own font (art.Font), when the game is installed
+        super().__init__(parent, height=50, highlightthickness=0, background=DARK)
+        self.game_font = None
         self._title_image = None
+        self.status = tk.StringVar(value="Not connected")
+        self.light = ConnectionLight(self)
+        self.status.trace_add("write", lambda *_: self.redraw())
         self.bind("<Configure>", lambda _e: self.redraw())
 
     def use_game_font(self, font) -> None:
-        """Draw the title in the game's font (whole-pixel zoom keeps it sharp)."""
         self.game_font = font
         self.redraw()
 
     def redraw(self) -> None:
-        """Draw at the current text size (the strip grows with the title)."""
-        height = round(self.HEIGHT * _scale)
-        if int(self.cget("height")) != height:
-            self.configure(height=height)  # the <Configure> this causes draws again
+        from . import art
+        width = max(160, self.winfo_width())
+        height = round(50 * _scale)
         self.delete("all")
-        width = max(self.winfo_width(), 1)
-        for y in range(0, height, self.tile.height()):
-            for x in range(0, width, self.tile.width()):
-                self.create_image(x, y, image=self.tile, anchor="nw")
-        self.create_line(0, height - 2, width, height - 2, fill=SHADOW, width=3)
-        middle = height // 2
+        # Leave room for the connection and wrap lengthy build reports.
+        limit = max(1, int(width * .66) - 46)
+        title = NAME.upper()
         if self.game_font is not None:
-            from . import art
-            zoom = max(2, round(3 * _scale))
-            pixels = self.game_font.render(NAME.upper(), _rgb(AMBER), _rgb(SHADOW))
+            ink = _rgb(AMBER)
+            pixels = self.game_font.render(title, ink, _rgb("#070511"))
+            rows = [i for i, row in enumerate(pixels) if ink in row]
+            if rows:
+                for i in rows:
+                    tone = _rgb(EMBER[(i-rows[0])*(len(EMBER)-1)//max(1, rows[-1]-rows[0])])
+                    pixels[i] = [tone if pixel == ink else pixel for pixel in pixels[i]]
+            zoom = max(1, min(round(3*_scale), limit // max(1, len(pixels[0])),
+                              (height-12) // max(1, len(pixels))))
             self._title_image = art.photo(self, pixels, zoom)
-            self.create_image(14, middle, image=self._title_image, anchor="w")
-            right = 14 + self._title_image.width() + 14
+            item = self.create_image(40, 0, image=self._title_image, anchor="w")
         else:
-            for dx, dy, colour in ((2, 2, SHADOW), (0, 0, AMBER)):
-                self.create_text(14 + dx, middle + dy, text=NAME.upper(), anchor="w", fill=colour,
-                                 font=self.title_font)
-            right = 14 + tkfont.nametofont(self.title_font).measure(NAME.upper()) + 14
-        self.create_text(right, middle + round(4 * _scale), text=SUBTITLE, anchor="w", fill=SAND,
-                         font="LedgerSmall")
+            self._title_image = None
+            font = "LedgerTitle" if tkfont.nametofont("LedgerTitle", root=self).measure(title) <= limit else "LedgerHeading"
+            item = self.create_text(40, 0, text=title, anchor="w", font=font, fill=AMBER, width=limit)
+        box = self.bbox(item)
+        report = self.create_text(width-18, 0, text=self.status.get(), anchor="e", justify="right",
+                                  width=max(80, width-box[2]-64), fill=YELLOW, font="TkDefaultFont")
+        bounds = self.bbox(report)
+        height = max(height, box[3]-box[1]+14, bounds[3]-bounds[1]+16)
+        if int(self.cget("height")) != height:
+            self.configure(height=height)
+        mid = height // 2
+        self.move(item, 0, mid)
+        self.move(report, 0, mid)
+        self.create_window(bounds[0]-13, mid, window=self.light)
+        for y, step in ((0, 1), (height-1, -1)):
+            for i, colour in enumerate((SHADOW, EDGE_LIT, BUTTON, STONE, SHADOW)):
+                self.create_line(0, y+i*step, width, y+i*step, fill=colour)
+        for r, colour in ((14, SHADOW), (12, EDGE_LIT), (10, STONE), (8, "#103A52"), (6, "#22BDB3")):
+            self.create_polygon(21-r, mid, 21, mid-r, 21+r, mid, 21, mid+r, fill=colour)
+        self.create_rectangle(18, mid-4, 21, mid-1, fill="#C0FFFF", outline="")

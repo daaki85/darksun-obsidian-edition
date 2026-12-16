@@ -874,7 +874,7 @@ from just before it happened helps most of all.
 (`Dark-Sun-Shattered-Lands-Obsidian-Edition-<version>`). What each version changed is in its
 release notes, on [the Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases).
 
-The Loader’s stone borders, gold name plates and connection light are original artwork under GPL v3.0.
+The Loader’s carved controls, weathered stone borders, silver name plates, portrait backdrops and connection light are original artwork under GPL v3.0.
 
 **Licence:** Obsidian Edition's own code and documentation are free software under the GNU General
 Public License v3.0 (`LICENSE`, in this folder). That doesn't extend to the game's own art shown in
@@ -890,3 +890,5 @@ bugs. The games are Dark Sun: Shattered Lands (1993) and Dark Sun: Wake of the R
 Strategic Simulations, Inc., under licence from TSR, Inc.; the Dark Sun setting was created by Troy
 Denning and Timothy B. Brown. The research, rules and tools the mod draws on are credited in full on
 [the project's page](https://github.com/daaki85/darksun-obsidian-edition#credits).
+
+The slim stone rail and jewel are original GPL v3.0 artwork. The title uses the installed game’s font when available and a system font otherwise.
