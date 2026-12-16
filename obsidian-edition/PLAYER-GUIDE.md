@@ -488,7 +488,9 @@ and the same race and DEX adjustments.
     a purse's jingle: something of 1 lb or less (a bag or arrows weigh 1 lb, a
     helm 1.5, a long sword 3) that isn't worn on the body (armour, a belt,
     boots, a helm, a cloak), wherever its owner keeps it: a dagger, a ring, an
-    amulet, a gem, food. Keys stay, as scripts may look for them;
+    amulet, a gem, food. Keys stay, as scripts may look for them. A torch or
+    a hooded lantern can be lifted by day only, the lantern though it weighs
+    2 lb: at night its owner has it in use;
   - **failure:** the thief rolls **move silently** to slip away. Made, they can
     try again at once; missed, they are caught, and that person keeps a hand on
     their pockets until that thief has gained a level (another thief may try at

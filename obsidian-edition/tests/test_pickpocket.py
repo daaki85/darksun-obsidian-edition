@@ -188,6 +188,25 @@ class PickTests(unittest.TestCase):
         result = self.attempt(41, 34)  # pick pockets 40 + 10, move silently 33 + 10
         self.assertIn("d100 = 41, needs 50 or less (+10, drowsy at night) -> success", result.log[0])
 
+    def test_lights_by_day_only(self):
+        """A torch, and a hooded lantern though it weighs 20, are lifted by day only: at night their owner
+        has them in use (the user's rule, 2026-12-16)."""
+        from dsloader import lightart
+        from test_dicelog import set_clock
+        for picture in (lightart.LANTERN, lightart.TORCH):
+            with self.subTest(picture=picture):
+                self.setUp()
+                m = self.m
+                for item in (CLUB, KEY, BOOTS):  # (all too heavy now, as the sword)
+                    struct.pack_into("<H", m, ITEMS + item * game.ITEM_SIZE + game.ITEM_TYPE, 45)
+                struct.pack_into("<h", m, ITEMS + CLUB * game.ITEM_SIZE, -picture)  # (the bag drawn as the light)
+                set_clock(self.log, 16 * 3600)  # (00:00, night: the clock's 0 is 08:00)
+                self.assertEqual(pickpocket._carried(self.log.game, ring.Items(self.log.game), GUARD), [])
+                set_clock(self.log, 4 * 3600)  # (12:00, day)
+                result = self.attempt(11)
+                self.assertTrue(result.text.startswith("Dag lifts ") and "Bag from Guard" in result.text, result.text)
+                self.assertEqual(self.dag_items()[0], (CLUB, 14))
+
     def test_caught(self):
         """Caught: the game's rules (the rules' bits clear) gate another try by the thief's level all
         the same (Thieves as in AD&D, always on)."""

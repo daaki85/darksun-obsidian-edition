@@ -7,7 +7,8 @@ Turn Undead). Pressed, the screen closes and the pointer is the one for talking;
 person it is clicked on (DSCLOG's PP_HAND, instead of the conversation) has the Loader roll that
 thief's pick pockets chance as it stands now (thief_skills_now). On a success the
 thief lifts one small thing (weight 10 or less, and nothing worn on the body) from the
-person into the backpack. On a failure, a move silently roll decides whether they got away
+person into the backpack; a torch or a hooded lantern only by day, whatever its weight (_light: the
+user's rule, 2026-12-16: at night its owner has it in use). On a failure, a move silently roll decides whether they got away
 unnoticed. With nothing else on them, the thief takes coins (party money: 2 to 5 for each thief level), and that is
 the last try on them. A thief can go on trying the same person until caught (both rolls
 failed) or until they take the coins; after that, their pockets are out of reach. With Thieves as
@@ -132,11 +133,22 @@ def pocket_sized(typ: bytes) -> bool:
     return struct.unpack_from("<H", typ, TYPE_WEIGHT)[0] <= MAX_WEIGHT
 
 
+def _light(data: bytes) -> bool:
+    """Whether item record DATA is a torch or a hooded lantern (by its picture, lightart's: the sequel's past
+    stealth.LIGHT_OFFSET, as ravlog sets it)."""
+    from . import lightart, stealth
+    return -struct.unpack_from("<h", data, 0)[0] - stealth.LIGHT_OFFSET in (lightart.TORCH, lightart.LANTERN)
+
+
 def _carried(gd: GameData, it: ring.Items, creature: int) -> List[Tuple[int, int, int]]:
     """What a thief can lift from a creature: (list, item, the item before it or -1), from any of
     its lists (people outside the party carry their gear in the backpack's, worn and held once
     put on: people.py), so it goes by the item's type: pocket_sized, nothing worn ON_THE_BODY, no keys (scripts
-    may need them) and no scenery."""
+    may need them) and no scenery. A torch or a hooded lantern (_light) goes by the hour instead: only by day
+    (stealth.night: at night its owner has it in use; the user's rule, 2026-12-16), a lantern too, though it
+    weighs 20."""
+    from . import stealth
+    by_day = not stealth.night(gd)
     rec = gd.creature(creature)
     out = []
     for list_no, offset in enumerate(game.CREATURE_ITEM_LISTS):
@@ -146,7 +158,10 @@ def _carried(gd: GameData, it: ring.Items, creature: int) -> List[Tuple[int, int
             typ = gd.item_type_record(data)
             name = gd.item_name(struct.unpack_from("<H", data, game.ITEM_NAME)[0])
             liftable = _seen(data) is not None
-            if len(typ) == game.ITEM_TYPE_SIZE and typ[TYPE_WORN] not in ON_THE_BODY \
+            if _light(data):
+                if by_day:
+                    out.append((list_no, item, before))
+            elif len(typ) == game.ITEM_TYPE_SIZE and typ[TYPE_WORN] not in ON_THE_BODY \
                     and (pocket_sized(typ) or liftable) \
                     and typ[0x08] & SCENERY != SCENERY and "key" not in name.lower():
                 out.append((list_no, item, before))
