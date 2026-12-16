@@ -1138,6 +1138,13 @@ tools, and where each is described:
 - **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
   with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
   makes the second sure to run.
+- **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-user`, `kalprobe.py
+  5e7ffe000b003e00258f00` and Kalzith's Talk move the party to region 0Bh before the council hall; flags 135=1
+  and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
+  starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
+  the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
+  holds it (mode 3) and a slot in the inventory takes it.
 - **The sequel's script numbers** (the festival's 165) are set only by a writable dice log: `ravdice.py` is read
   only. For greetings or anything scripts test, attach `python3 -m dsloader dicelog --pid RAVPID` (from
   `obsidian-edition/`); `RAV_LOADER=1` on `ravload.sh`, or the game is the stock one.

@@ -393,7 +393,7 @@ The mod dates the game's days on Athas's calendar. Both games, always on.
 - **Birthdays:** each character has one and is a year older on it
   ([ages](CHARACTERS.md#ages)).
 - **Festival days** (the three festivals, Highest Sun and Lowest Sun) make shops cheaper and bring
-  prizes to the arena ([festivals](FEATURES.md#festivals)).
+  prizes to the arena or to the party's hut in Teaquetzl ([festivals](FEATURES.md#festivals)).
 
 The calendar as it opens from the combat log's date, on the first day of a festival in each game:
 

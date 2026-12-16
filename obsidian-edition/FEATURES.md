@@ -560,7 +560,11 @@ festival day (with the leader's CHA, 40% less the most), and a few merchants wis
 festival: Jark and Kel, merchants of the caravan, and Melkor of Gedron in Shattered Lands; a shop, the Harbinger's
 Roost and Zhur's Tavern in Tyr in Wake of the Ravager. In Shattered Lands' arena
 the Announcer opens a festival day's visit with the festival, and the crowd throws down twice the purses.
-On each festival of the game's first year the arena's first visit gives the gladiators two prizes:
+On each festival of the game's first year the arena's first visit gives the gladiators two prizes. Once
+the party has a hut in Teaquetzl, Chahl names the festival when the party talks to him on a festival day,
+and if no arena visit gave that festival's prizes yet, the village leaves them in the hut, in front of the
+large chests where the council's alliance rewards are found. Each festival's two prizes come once a game,
+from the arena or the hut:
 
 | Festival | Prizes |
 |---|---|
@@ -571,8 +575,8 @@ On each festival of the game's first year the arena's first visit gives the glad
 | Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
 
 King Tectuktitlay's gifts for the thousandth fight (El's Drinker +2 and the Bone Gythka +3) come at the
-first festival after it. How it works: `dsloader/festivals.py`. **Both games** (the arena: **Shattered
-Lands only**, the sequel has none).
+first festival after it. How it works: `dsloader/festivals.py`. **Both games** (the arena and the prizes:
+**Shattered Lands only**, the sequel has neither).
 
 ## The engine: GOG's DOSBox or DOSBox-X
 
