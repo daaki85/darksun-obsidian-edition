@@ -1970,12 +1970,15 @@ class DiceLog:
         floating over the leader when a save is made."""
         from . import freeze, launch
         if self._quick_dir is None:
-            self._quick_dir = launch.find_game_dir(self.game_dir) or ""
             # (by the engine this log is attached to: Dark Sun Recompiled has no cloud_saves over the game
             # folder, whatever the next start is set to and whoever started it, #946; a DOSBox by the
-            # lock file's game or that choice, as before)
-            recompiled = freeze.is_recompiled(self.guest.read)
-            self.quicksave.overlay = False if recompiled else launch.saves_overlay()
+            # lock file's game or that choice, as before. A short read of the mark decides nothing: the
+            # keys wait for a later pass)
+            mark = self.guest.read(freeze.RECOMPILED_MARK_AT, len(freeze.RECOMPILED_MARK))
+            if len(mark) < len(freeze.RECOMPILED_MARK):
+                return []
+            self.quicksave.overlay = False if mark == freeze.RECOMPILED_MARK else launch.saves_overlay()
+            self._quick_dir = launch.find_game_dir(self.game_dir) or ""
         out = self.quicksave.tick(self.game, self.tsr_hdr, self._quick_dir, loading, now)
         word, self.quicksave.label = self.quicksave.label, None
         if word:
