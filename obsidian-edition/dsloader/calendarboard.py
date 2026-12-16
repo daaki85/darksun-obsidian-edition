@@ -15,6 +15,15 @@ WAX, SHADE, LIGHT = (223, 0, 0), (182, 4, 0), (255, 32, 12)
 EDGE, SHADOW = (203, 125, 89), (235, 170, 130)
 MONTHS = tuple(m for m in cal.MONTHS if m[0] not in cal.FESTIVALS)
 FEASTS = tuple(m for m in cal.MONTHS if m[0] in cal.FESTIVALS)
+# The year's two one-day festivals, highest and lowest sun (the year's first day and its middle), kept as the
+# five-day ones are (festivals.py: the logs tell them, the arena keeps them)
+SUN_DAYS = (("Highest Sun", getattr(cal, "HIGHEST_SUN", 1), 1), ("Lowest Sun", getattr(cal, "LOWEST_SUN", 188), 1))
+FESTIVAL_LIST = tuple(sorted(FEASTS + SUN_DAYS, key=lambda f: f[1]))  # (the wide board's list, in the year's order)
+
+
+def today_name(day):
+    """The day's name as the logs give it: highest and lowest sun by name, any other its day and month."""
+    return next((name for name, first, _ in SUN_DAYS if first == day), None) or cal.day_name(day)
 SIZES = ((320, 200), (480, 270))
 
 
@@ -81,17 +90,17 @@ class Board:
         x, y = (396, 74) if wide else (248, 90)
         self.seal(x, y - (29 if wide else 24))
         self.text(x, y, "TODAY")
-        self.text(x, y + 12, cal.day_name(self.day), SHADE)
+        self.text(x, y + 12, today_name(self.day), SHADE)
         self.text(x, y + 25, f"Day {self.day} of {cal.YEAR_DAYS}", INK)
         seconds = (clock + game.CLOCK_START) % game.DAY
         self.text(x, y + 37, f"{seconds // 3600:02d}:{seconds // 60 % 60:02d}")
         if wide:
             self.rule(341, 451, 131)
             self.text(x, 139, "FESTIVALS")
-            for k, (name, first, count) in enumerate(FEASTS):
+            for k, (name, first, count) in enumerate(FESTIVAL_LIST):
                 color = SHADE if first <= self.day < first + count else DARK
-                self.text(368, 160 + k*20, name, color)
-                self.text(427, 160 + k*20, f"{first}-{first + count - 1}", INK)
+                self.text(368, 152 + k*15, name, color)
+                self.text(427, 152 + k*15, f"{first}-{first + count - 1}" if count > 1 else str(first), INK)
         else:
             for y in range(45, 134):
                 self.rows[y][191] = EDGE
@@ -171,6 +180,8 @@ class Board:
         self.text((l + r)//2, y + 4, label, (206, 206, 231), (24, 24, 41))
 
     def number(self, x, y, n, day, normal):
+        if any(first == day for _, first, _ in SUN_DAYS):
+            normal = GOLD, DARK  # (highest and lowest sun: a festival's day on its month's page)
         if day == self.day:
             for i in range(-3, 12):
                 r = 10 - max(0, abs(i - 4) - 4)
