@@ -466,7 +466,8 @@ no cap on the years magic adds). Verified in play (no log kept).
 
 ### Natural aging
 
-A year each time the game's clock passes another 365 days (`natural_years`:
+A year each time the game's clock passes another 375 days, Athas's year by the
+Calendar of Tyr (`natural_years`:
 the game time in seconds over `YEAR`), put in the stored age as it happens, so
 a save holds the age and the scores' changes together. The years counted so
 far are in the game's own flags, so a save keeps them too (`counted_years`,
@@ -487,11 +488,24 @@ lost: a load brings its own count, and a year that passed in a long jump, in
 the arena, or while the game ran without the Loader is counted at the next
 steady look. A game whose count hasn't begun (a new one; one saved before
 2.13.1) begins it at the clock's years, aging no one for those before. Restore Youth's floor, the true age, is `start_age` plus
-the clock's years (one who joined late gets fewer years back, never more).
+`natural_years` (one who joined late gets fewer years back, never more).
+The year was 365 days up to 2.21.5 (`OLD_YEAR`): a save counted on it may hold
+more years than its clock now gives. Its count is kept, never lowered (no one
+ages till the clock passes it, so no year is given twice), and `natural_years`
+is the count where that is more, so Restore Youth never takes an old year back
+as magic's (Codex's review of #922). Wake of the Ravager keeps no count
+(`keeps_year_count` False: flags 798-806 are the sequel's own), so there
+`natural_years` adds the years an earlier Loader may have given on the old year
+before the log's watch began (`old_year_clock`, the clock at its last load or
+jump): none for a game watched from the start, so a Haste year on days 365-374
+is still magic's to take back (Codex's second review). Its log ages on the
+clock's crossings, so an old save past day 365 may get its next year early, once.
 Verified in play (no log kept).
 Tests: `test_natural_years`, `test_restore_counts_the_games_years`,
 `test_the_log_counts_each_year_once`, `test_a_long_jump_waits_and_loses_nothing`,
-`test_a_save_is_as_old_as_its_count`, `test_a_load_caught_halfway_ages_no_one`.
+`test_a_save_is_as_old_as_its_count`, `test_a_load_caught_halfway_ages_no_one`,
+`test_athas_year_is_375_days`, `test_old_years_stay_lived`, `test_ravager_keeps_old_years_lived`,
+`test_watched_years_are_the_new_years` (test_ravlog).
 
 ### The age on the creation screen
 
