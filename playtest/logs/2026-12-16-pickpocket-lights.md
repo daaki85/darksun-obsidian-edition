@@ -72,3 +72,19 @@ Ar'Anda picks Notaku's pocket: d100 = 27, needs 90 or less -> success
 ```
 
 ![day](img/2026-12-16-pocket-ravager-day-lantern-lifted.png)
+
+## The night line reworded (branch `claude/pickpocket-night-wording`)
+
+Daaki found "finds nothing to lift but the Hooded Lantern Kurzak has in use at night" awkward: the reason is that the
+lantern is lit and its owner would see the light go. Replayed in Shattered Lands as above (`pens-after-scar`, Kurzak
+given a lantern, 05:00). A fresh load's USE screen opens on Cilla's mage page; the purse is at game 157,145 there all
+the same (a slow press closes the screen and arms the pick):
+
+```
+Cilla picks Kurzak's pocket: d100 = 21, needs 80 or less (+10, drowsy at night) -> success
+  Cilla lifts Metal Shadowseeker +1 from Kurzak unnoticed.
+Cilla picks Kurzak's pocket: d100 = 31, needs 80 or less (+10, drowsy at night) -> success
+  Kurzak's Hooded Lantern is lit, and Kurzak would see the light go: Cilla can't take it unseen. Try again by day.
+```
+
+Three lines in the narration box: ![night](img/2026-12-16-pocket-sl-night-lit-wording.png)

@@ -61,7 +61,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Changed: picking pockets takes lights by day only** (branch `claude/pickpocket-lights-by-day`), both games, the
 user's rule: a hooded lantern can now be lifted, though it weighs 20, and a torch or a lantern only by day; at night
-its owner has it in use, so the thief leaves it (`pickpocket._light`, by the item's picture); with nothing else to
+it is lit and its owner would see the light go, so the thief leaves it (`pickpocket._light`, by the item's picture); with nothing else to
 lift, the thief takes no coins, so the person can be tried again by day. In play that is a
 seller's stock (Melkor, the Bowyer, the Armor Merchant; Notaku and the sequel's stalls). New test in
 `tests/test_pickpocket.py`.
