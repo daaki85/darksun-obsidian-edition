@@ -38,7 +38,7 @@ left it.
   Loader's: 7 lines where the game's own font fits 6.
 - **Its top line.** In a fight, the round and who is still to act (`Round 2: Gerakis, then Cermak,
   Cilla`). Out of one, the day on the Calendar of Tyr and the hour on the game's own clock (`16 Fortuary,
-  14:20`; it starts at 08:00 on 1 Dominary, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
+  14:20`; it starts at 08:00 on each game's [first day](#the-calendar-of-tyr), [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
   fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
   escaped Draj.
 - **Out of fights** the lines with a roll go in too: a thief's skills, a scroll learnt, a new
@@ -386,7 +386,7 @@ names come from the Dark Sun boxed set (TSR, 1991).
 
 ## Day and night
 
-The game's clock starts a new game at **08:00 on 1 Dominary** ([the Calendar of Tyr](#the-calendar-of-tyr)),
+The game's clock starts a new game at **08:00**, on each game's own first day ([the Calendar of Tyr](#the-calendar-of-tyr)),
 and the light follows it. With **Day and night** on
 (the Options tab's **In the game** section, on by default; it takes effect at once):
 
