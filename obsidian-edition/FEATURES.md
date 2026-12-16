@@ -199,8 +199,8 @@ throws](PLAYER-GUIDE.md#saving-throws). How it works: [DEVELOPMENT-RULES.md](htt
 
 #### Ages and magical aging
 
-Each party member has an age from the Dark Sun rules' tables and grows a year older each 365 days of
-game time; middle, old and venerable age change the scores, the hair greys, and old age kills.
+Each party member has an age from the Dark Sun rules' tables and grows a year older each 375 days of
+game time (Athas's year); middle, old and venerable age change the scores, the hair greys, and old age kills.
 **Haste** ages a year, after a system shock roll. The age shows on the creation screen, the inventory
 panel and the Characters tab. The game keeps no ages.
 

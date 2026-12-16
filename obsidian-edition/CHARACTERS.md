@@ -208,7 +208,7 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
   party, or a character made before ages, gets its roll the first time the
   Loader sees it (the dice log says so: `Cermak is 22 (a human: 15 + 1d8 = [7]);
   middle-aged at 40.`).
-- **A year passes each 365 days** of the game's own clock, from the start of
+- **A year passes each 375 days** (Athas's year, by the Calendar of Tyr) of the game's own clock, from the start of
   the game (`A year has passed: Cermak is 23.`): a party that rests 5000 times
   is only 5 to 9 years older. The years counted are kept in the save, so a
   loaded game shows the ages as they were, and none is counted twice or missed

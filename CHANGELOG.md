@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed** (branch `claude/athasian-year-375`): with *Ages and magical aging* on, a year passes each 375 days
+of game time, Athas's year by the Calendar of Tyr (the Dark Sun boxed set), not 365, both games (`aging.YEAR`).
+A save counted on the old year may hold more years than its clock now gives: they stay lived (Shattered Lands
+keeps its count; no one ages till the clock passes it), and Restore Youth never takes them back as magic's
+(Codex's review). CHARACTERS.md, FEATURES.md, DICE-LOG.md and
+DEVELOPMENT-RULES.md say so.
+
 **Fixed: Codex's #921** (branch `claude/effect-records-113-118`): the descriptions of Wake of the Ravager's
 "ns_effects" patch (`ravspells.effect_patch`, its comment in `ravager.py`, `test_ravspells`) said it writes the
 effect records 113-116; it writes 113-118, Iron Body's 117 and Immunity to Undeath's 118 too. Words only; the
