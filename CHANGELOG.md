@@ -69,6 +69,22 @@ Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
 **Dev** (#925, Codex's tests; #976): a test that Restore Youth keeps a 365-day save's natural birthdays, with Codex's tests for interrupted equips, Tari stat updates and birthday writes; design proposals for Recompiled's launcher and the Loader in `reports/launcher-loader/`.
 
+**Docs: a Calendar of Tyr section** (branch `claude/calendar-docs`, #968): PLAYING-WITH-THE-MOD's section with Codex's
+picture of the year (`docs/calendar-of-tyr.png`), a FEATURES entry, a RAVAGER row, and the start dates as 15 Macro / 15
+Octavus.
+
+**New: festivals of the Calendar of Tyr** (branch `claude/tyrian-festivals`, #971, Daaki's), both games: the three
+five-day festivals, Highest Sun and Lowest Sun told in the dice log and combat log; shops 10% less on a festival day
+(40% the most; DSCLOG's FIRE_SUNS bit 7 = FESTIVAL_DAY, DSCLOG2's header word at +2140: both helpers changed); three
+merchants' greetings in each game; Shattered Lands' arena: the Announcer's festival opening, double purses (the awed
+crowd's too), two prizes on each festival of the first year, the king's thousandth-fight gifts at the next festival
+(`dsloader/festivals.py`, game numbers 140-146 / 165). The games now open on 15 Macro and 15 Octavus
+(`tyrcalendar.START_DAY`). Played in both games (`playtest/logs/2026-12-16-festivals.md`).
+
+**New: the Calendar of Tyr screen** (branch `claude/playable-calendar`), both games. Click the date in the
+combat log to pause and browse the year. Recompiled shows the calendar in its own window, with all three
+festival ranges beside the month in wide view. DOSBox uses the Loader’s full-screen calendar.
+
 **Fix: a surviving NPC's staged light taken back after a short read** (branch `claude/staged-light-short-read`),
 Codex's #972, both games: the light put in a hostile NPC's pack for the death pass stayed there for good when the
 first look at the survivor after the fight read its record short (the short record failed the alive test and the

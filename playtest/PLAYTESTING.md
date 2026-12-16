@@ -581,6 +581,20 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 - **A turn with nothing in reach stalls `toturn.sh`** (logs/2026-11-26-sl-saves-scout.md): its E for a
   turn that stays up opened Ester's Effects screen in the slave pens' ambush and the turns stopped there;
   close the screen (Escape, a screen being up) and end the turn by hand.
+- **Calendar of Tyr.** On the map with the docked log showing a date, use
+  `python3 click.py 154 126` (Ravager uses `ravclick.py`). The Loader gives the calendar
+  focus before pausing DOSBox so the pointer can leave the game window. Grab the whole
+  display for a picture. Left, Right, Home and Escape browse, return to today and close.
+  A still watchdog picture is expected until the calendar closes. Hold the date press for
+  0.3 seconds and release it. After Done, click the same date again without moving the
+  mouse or clicking to recapture first. The second press must open the board too.
+  Use sewers-worshipper for jumps across festival midnights so the arena call cannot
+  interrupt. For day D use `(D - START_DAY[sequel]) * DAY - game.CLOCK_START` plus
+  `YEAR` for the next year. With clockset.py write 60 seconds before, wait two seconds,
+  then write 60 seconds after. For the opening at 08:00 use zero.
+  In Recompiled at 960×540, click the date at (560,361) in either game. Check
+  that the game clock and timer ticks stay fixed through Next and Today while
+  the window clock advances. Done should return to the map and resume both.
 - **The combat log panel covers the bottom right** (x 135+, y 120+): a click there lands on the
   panel, not the map, and a party member's figure under it can't be clicked (its END menu). Hide it
   before walking near it (the party's first step into the arena, for one, is right above it) with
@@ -1111,6 +1125,22 @@ tools, and where each is described:
 | [Walking square by square and F10](RESEARCH-MEMORY.md#walking-square-by-square-and-f10) | `movestate.py`, `squarewalk.py`, `squaresweep.py`, `squarecost.py`, `f10watch.py`, `addeffect.py` |
 | [Spells and powers](RESEARCH-MEMORY.md#spells-and-powers-in-memory) | `spellsetup.py`, `turnsetup.py`, `powers.py`, `setmem.py power=` |
 | [Creation and levels](RESEARCH-MEMORY.md#creation-and-levels) | `creationscores.py`, `sheetscore.py`, `sheetinfo.py`, `gearpoll.py`, `foeset.py C int=` |
+
+**The clock, festivals and the calendar** ([logs/2026-12-16-festivals.md](logs/2026-12-16-festivals.md)):
+- `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
+  (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
+  then a minute after: the dice log gives the festival line.
+- In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
+  few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
+  the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
+  `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.
+- **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
+  with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
+  makes the second sure to run.
+- **The sequel's script numbers** (the festival's 165) are set only by a writable dice log: `ravdice.py` is read
+  only. For greetings or anything scripts test, attach `python3 -m dsloader dicelog --pid RAVPID` (from
+  `obsidian-edition/`); `RAV_LOADER=1` on `ravload.sh`, or the game is the stock one.
 
 ## Pictures for the docs
 

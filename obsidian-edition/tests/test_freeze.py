@@ -230,6 +230,16 @@ class RecompiledTests(unittest.TestCase):
         self.assertIsNone(watch.look(read, 20.0))  # (moving again: looks afresh)
         self.assertFalse(watch.told)
 
+    def test_calendar_is_a_pause_but_the_window_must_still_answer(self):
+        mem = recompiled(bytearray(game.CONVENTIONAL_AND_UPPER))
+        read = lambda a, n: bytes(mem[a:a + n])
+        watch = freeze.Watch()
+        for t in range(30):
+            recompiled(mem, clock=1000 + t)
+            mem[freeze.RECOMPILED_STATUS + 39] = 1
+            self.assertIsNone(watch.look(read, float(t)))
+        self.assertIn("window has stopped answering", watch.look(read, 39.0))
+
     def test_watch_code_still(self):
         mem = recompiled(bytearray(game.CONVENTIONAL_AND_UPPER))
         read = lambda a, n: bytes(mem[a:a + n])

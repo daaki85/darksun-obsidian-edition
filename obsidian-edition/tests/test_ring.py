@@ -310,11 +310,12 @@ class FlagsTests(unittest.TestCase):
         class Panel:
             open, first, level, font = True, None, None, None
 
-            def update(self, *args):
-                seen.append(args[-2:])
+            def update(self, *args, dated):
+                seen.append(args[-2:] + (dated,))
 
         log._panel, log._font_tried = Panel(), True
         log._map_up = lambda: True
+        log.game.game_time = lambda: 3600  # a visible date until the arena count is known
         log.tsr_hdr = log.tsr_hdr or 0x100
         struct.pack_into("<I", m, (log.game.load_seg + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS, 0)
         log._update_panel(0.0)
@@ -323,7 +324,7 @@ class FlagsTests(unittest.TestCase):
         log._update_panel(0.0)
         struct.pack_into("<I", m, (log.game.load_seg + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS, 0)
         log._update_panel(0.0)
-        self.assertEqual(seen, [(None, False), (3, True), (3, True)])
+        self.assertEqual(seen, [(None, False, True), (3, True, False), (3, True, False)])
 
     def test_search_kept_when_giving_fails(self):
         """An error while the ring is given (memory half made): the search stays to answer at a

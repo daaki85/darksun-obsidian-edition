@@ -136,20 +136,20 @@ def newest_slot(game_dir: str, wotr: bool = False, overlay: bool = True) -> Opti
     return max(times)[1] if times else None
 
 
-def quick_name(clock: Optional[int]) -> str:
-    """ "Quick - 16 Fortuary, 14:20" """
-    return " - ".join(part for part in (QUICK, journal.time_of(clock)) if part)[:NAME_MOST]
+def quick_name(clock: Optional[int], sequel: bool = False) -> str:
+    """ "Quick - 16 Fortuary, 14:20" (SEQUEL: Wake of the Ravager's calendar day, journal.time_of)"""
+    return " - ".join(part for part in (QUICK, journal.time_of(clock, sequel)) if part)[:NAME_MOST]
 
 
 ROOM_LEAST = 8  # (auto_name: an area cut to fewer letters than this drops the time of day instead)
 
 
-def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, join: str = " - ") -> str:
+def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, join: str = " - ", sequel: bool = False) -> str:
     """ "Auto - 16 Fortuary, 14:20 - The slave pens": the time first (a row of the window shows about 32
     letters, so it is the place that is cut off there), WHAT cut short if the name would be longer
     than MOST (the game's 42; the sequel's row and name field show about 29: Layout.name_most), the
-    parts joined by JOIN."""
-    when = journal.time_of(clock)
+    parts joined by JOIN; SEQUEL: Wake of the Ravager's calendar day (journal.time_of)."""
+    when = journal.time_of(clock, sequel)
     room = most - len(AUTO) - len(join) - (len(when) + len(join) if when else 0)
     if when and len(what) > room and room < ROOM_LEAST:  # (the sequel's narrow names: the day alone, so the area fits)
         when = when.split(",")[0]
@@ -371,11 +371,12 @@ class QuickSave:
             elif self._disk_ok(game_dir, out, True):
                 slot = next_slot(game_dir, QUICK_SLOTS, self.wotr, self.overlay)
                 line = (UNREAD_DATE.format("Quick save") if slot == UNKNOWN_AGE else
-                        self._ask_save(gd, QUICK, slot, quick_name(gd.game_time()), now))
+                        self._ask_save(gd, QUICK, slot, quick_name(gd.game_time(), self.wotr), now))
         elif self.keys and pressed[1]:
             line = self._ask_load(gd, game_dir, now)
         elif due is not None and self._disk_ok(game_dir, out, False):
-            name = auto_name(due, gd.game_time(), self.layout.name_most, self.layout.name_join)
+            name = auto_name(due, gd.game_time(), self.layout.name_most, self.layout.name_join,
+                              self.wotr)
             slot = next_slot(game_dir, AUTO_SLOTS, self.wotr, self.overlay)
             line = UNREAD_DATE.format("Autosave") if slot == UNKNOWN_AGE else self._ask_save(gd, AUTO, slot, name, now)
         if line:

@@ -61,19 +61,21 @@ def region_name(region: Optional[int], game: Optional[str] = None) -> str:
 
 
 def day_of(clock: Optional[int]) -> Optional[int]:
-    """The day of the game's clock, counted from day 1, whose 0 is 08:00 (game.CLOCK_START)."""
+    """The day of the game's clock, counted from the opening day (1), whose 0 is 08:00 (game.CLOCK_START)."""
     return None if clock is None else (max(0, clock) + game.CLOCK_START) // game.DAY + 1
 
 
-def time_of(clock: Optional[int]) -> str:
-    """ "3 Dominary, 14:20": the day on the Calendar of Tyr (tyrcalendar, the year left out: the same in both
-    games) and the time of day the light shows (game.CLOCK_START: the clock's 0 is 08:00 of day 1), as the
-    combat log's header (combatlog.clock_line) and the save names, or "" with no clock."""
+def time_of(clock: Optional[int], sequel: bool = False) -> str:
+    """ "3 Dominary, 14:20": the day on the Calendar of Tyr (tyrcalendar.today_name, the year left out; SEQUEL
+    for Wake of the Ravager's, which opens on another day) and the time of day the light shows
+    (game.CLOCK_START: the clock's 0 is 08:00 of the opening day), as the combat log's header
+    (combatlog.clock_line) and the save names, or "" with no clock."""
     if clock is None:
         return ""
     from . import tyrcalendar
     rest = (max(0, clock) + game.CLOCK_START) % game.DAY
-    return f"{tyrcalendar.day_name(tyrcalendar.date_of(clock)[1])}, {rest // 3600:02d}:{rest % 3600 // 60:02d}"
+    day = tyrcalendar.date_of(clock, sequel)[1]
+    return f"{tyrcalendar.today_name(day)}, {rest // 3600:02d}:{rest % 3600 // 60:02d}"
 
 
 def date_heading(clock: Optional[int], game_name: Optional[str] = None) -> str:

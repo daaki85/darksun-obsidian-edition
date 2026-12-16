@@ -22,7 +22,7 @@ it](README.md#running-it-windows), [the Loader's window](LOADER.md#the-loaders-w
   [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
   screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
-- [Day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
+- [The Calendar of Tyr](#the-calendar-of-tyr), [day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
   [no manual check](#no-manual-check)
 
 ## The combat log on the map
@@ -38,9 +38,17 @@ left it.
   Loader's: 7 lines where the game's own font fits 6.
 - **Its top line.** In a fight, the round and who is still to act (`Round 2: Gerakis, then Cermak,
   Cilla`). Out of one, the day on the Calendar of Tyr and the hour on the game's own clock (`16 Fortuary,
-  14:20`; it starts at 08:00 on 1 Dominary, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
+  14:20`; it starts at 08:00 on 15 Macro, Wake of the Ravager's on 15 Octavus, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
   fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
   escaped Draj.
+- **Click the date** to open the Calendar of Tyr. Game time stops until you choose **Done** or
+  press **Esc**. **Prev** and **Next** (left and right arrows) browse the twelve months of this
+  year. **Today** (Home) returns to the current date. The five days of Dessalia, Assalia and
+  Zenalia appear on the band below the preceding months. Highest Sun and Lowest Sun have gold
+  numbers in their months and appear on the band on the day itself. Recompiled's wide view lists
+  all five festivals beside the month. If the log is folded down to a message, click **+** to see
+  the date again. If the log asks you to click the game window after **Done**, click once to give
+  DOSBox the mouse again.
 - **Out of fights** the lines with a roll go in too: a thief's skills, a scroll learnt, a new
   level's hit points.
 - **How much it says** is the Options tab's choice (or the panel's level button):
@@ -332,7 +340,7 @@ are the same.
 - **Quick load: F9** opens the game's own LOAD window on those saves, the newest chosen: **Enter**
   (or LOAD) loads it.
 - **Autosave.** The game saves by itself a few seconds after the party comes into another area
-  (`Auto - 1 Dominary, 16:31 - The arena`) and after a fight ends (`Auto - 1 Dominary, 08:56 - after a
+  (`Auto - 15 Macro, 16:31 - The arena`) and after a fight ends (`Auto - 15 Macro, 08:56 - after a
   fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees
   a save loaded, it drops any autosave that was waiting.
@@ -363,10 +371,34 @@ are the same.
 
 ![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
 
+## The Calendar of Tyr
+
+The mod dates the game's days on Athas's calendar. Both games, always on.
+
+![The 375 days of the Calendar of Tyr on torn parchment. Each row shows four 30-day months above a band of five festival days. Dominary, Sedulous, Fortuary and Macro precede Dessalia (days 121–125). Fifthover, Hexameron, Morrow and Octavus precede Assalia (246–250). Thaumast, Anabasis, Hoard and Flagstaad precede Zenalia (371–375). Red marks the starts of Shattered Lands on 15 Macro (day 105) in the Year of Priest's Defiance and Wake of the Ravager on 15 Octavus (day 230) in Wind's Reverence.](docs/calendar-of-tyr.png)
+
+- **The year** has 375 days: twelve months of 30 days, with a festival of 5 days after every fourth month.
+  Dominary, Sedulous, Fortuary, Macro, *Dessalia*; Fifthover, Hexameron, Morrow, Octavus, *Assalia*;
+  Thaumast, Anabasis, Hoard, Flagstaad, *Zenalia*.
+- **Years have names, not numbers.** A king's age is 77 years, and each year joins two names, as in
+  Priest's Defiance or Wind's Reverence.
+- **Both games start at 08:00.** Shattered Lands begins on 15 Macro in the Year of Priest's Defiance
+  (the year Kalak died). Wake of the Ravager begins on 15 Octavus the following year, Wind's Reverence.
+- **Where you see it:** the combat log's header and the quick saves' and autosaves' names (`16 Fortuary,
+  14:20`), and the Journal's headings, which add the year (`16 Fortuary, Priest's Defiance`).
+- **Birthdays:** each character has one and is a year older on it
+  ([ages](CHARACTERS.md#ages)).
+- **Festival days** (the three festivals, Highest Sun and Lowest Sun) make shops cheaper and bring
+  prizes to the arena ([festivals](FEATURES.md#festivals)).
+
+The months and festivals are Nibenay's calendar from *The Ivory Triangle* (TSR, 1993), and the year
+names come from the Dark Sun boxed set (TSR, 1991).
+
 ## Day and night
 
-The game's clock starts a new game at **08:00 on 1 Dominary**, the first day of the Calendar of Tyr's year
-(Shattered Lands in the Year of Priest's Defiance, Wake of the Ravager a year on, in Wind's Reverence); the
+The game's clock starts a new game at **08:00 on 15 Macro** of [the Calendar of Tyr](#the-calendar-of-tyr)'s year in Shattered
+Lands (the Year of Priest's Defiance), and on **15 Octavus** a year on in Wake of the Ravager (Wind's
+Reverence): each midway through a season, a festival some sixteen days ahead (about 48 rests); the
 light, the combat log's header, the journal and the quick saves' and autosaves' names all count from there,
 by that calendar's days (`16 Fortuary, 14:20`; the journal's headings with the year). With **Day and night** on
 (the Options tab's **In the game** section, on by default; it takes effect at once):
