@@ -865,7 +865,7 @@ member under the sky or on such a map. The low four bits stay each member's open
   it does then (a party member under Computer Control walked up and struck). The pointer's chance over
   the foe (the mod's) still shows (Daaki's "starlight only, any distance", 2026-12-09).
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
-  cell, the record's HD word's high byte 1 so the dice log says so.
+  cell, the record's HD word's high byte 1 so the dice log reports the extra hit die.
 - A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in
   any of its three places casts
   priest spells 1 level higher (duration, damage), the mod's new priest spells too (SL's 202-211, Heal to

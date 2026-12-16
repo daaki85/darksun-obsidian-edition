@@ -16,7 +16,7 @@ figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice 
 **Play Wake of the Ravager**, beside **Play Shattered Lands** at the top of the window, or `Play Wake
 of the Ravager.bat`, starts it from its folder in the same engine as Shattered Lands ([the
 engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)), with the mod's fixes and rules ported to it
-(below) and the dice log of its fights. When the Loader hasn't found it, the button says so and points
+(below) and the dice log of its fights. When the Loader hasn't found it, the button tells you and points
 to **Choose its folder...** ([starting it](README.md#other-ways-to-start)). **It converts the sequel's
 roster and saves first** ([below](#your-sequel-saves-are-converted)). `Play Wake of the Ravager (in-game rolls).bat` starts it with
 the in-game additions and no Loader window, as `Play Dark Sun (in-game rolls).bat` does Shattered Lands (a
@@ -61,7 +61,7 @@ On Dark Sun Recompiled the picker's **Transfer a party** marked OBSIDIAN EDITION
 - **XP comes across up to Shattered Lands' cap.** A member arrives with no more than its share of
   749,999 XP (the whole for one class, an equal share for several, a human's the cap less its old
   classes' levels' XP), so XP banked past the cap in an older save stays behind; the report after the
-  transfer says so (`XP 749,999 (Shattered Lands' cap: 2,000,000 in the save)`).
+  transfer shows it (`XP 749,999 (Shattered Lands' cap: 2,000,000 in the save)`).
 - **Carried equipment and items come across, except weapons a spell made.** What the sequel has, it gets as the sequel's own item (as SSI's
   CHARTRAN does); the rest, which CHARTRAN turns into money bags, the Loader makes for the sequel,
   with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic
@@ -104,14 +104,14 @@ On Dark Sun Recompiled the picker's **Transfer a party** marked OBSIDIAN EDITION
 - **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). If the roster
   already has a character of a member's name, the Loader names it and its place and asks: **Yes**
   replaces it (the same character, taken across before), **No** keeps it and puts the whole party in
-  free places. With too few free, the Loader says so and changes nothing: delete characters in the
+  free places. With too few free, the Loader tells you and changes nothing: delete characters in the
   sequel first. A transfer that fails changes nothing in the roster, so it can be tried again.
 
 ## The sequel's own party
 
 The sequel's own four (a new game started with no party made) are fitted to the mod as [Shattered Lands' own
 party](FEATURES.md#the-games-own-party) is. The Loader does so once, when
-it finds them with no weapon specs and no kit (a game saved before, too), and says so in the dice log:
+it finds them with no weapon specs and no kit (a game saved before, too), and notes it in the dice log:
 
 | Character | Weapon specialization | With kits |
 |---|---|---|
