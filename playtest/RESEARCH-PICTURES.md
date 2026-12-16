@@ -426,7 +426,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   window as `python3.12 -m dsloader view --pid N` from a scratch wrapper that also appends
   `Viewer._append_dice`'s lines to `$WORK/dice.txt` (start.sh truncates that file at each start; the
   wrapper's appends carry on). Then Seneca's backstab round as in [foes in a test
-  fight](PLAYTESTING.md#foes-in-a-test-fight) (twice the loads, a hit on the second). **Take the target's hold off
+  fight](PLAYTESTING-FIGHTS.md#foes-in-a-test-fight) (twice the loads, a hit on the second). **Take the target's hold off
   before the first Tab** (`addeffect.py del C 34`): a Paralyzed target's Tab line says "hits whatever
   the roll", not the chances. For the picture: `xdotool windowsize` 1320x880, the panes' sash dragged
   from x 951 to 420 (mousedown, two moves, mouseup), the round cropped from the root window with
