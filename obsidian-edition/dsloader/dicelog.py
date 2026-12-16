@@ -3115,11 +3115,13 @@ class DiceLog:
     def _festival_pass(self) -> List[str]:
         """ "Today is 1 Dessalia, the first day of the festival.": once for each day of the Calendar of Tyr
         that keeps a festival (tyrcalendar.festival_line), the first look on it, the clock passing into it or
-        a game loaded on it; nothing on the creation screen (no clock)."""
-        from . import tyrcalendar
+        a game loaded on it; nothing on the creation screen (no clock). Each look keeps the game's number
+        festivals.NUMBER at the day's festival, for the scripts (festivals.mark)."""
+        from . import festivals, tyrcalendar
         clock = self.game.game_time() if self.game is not None else None
         if clock is None:
             return []
+        festivals.mark(self.game, clock)  # (the day's festival in the game's number, for the scripts)
         today = tyrcalendar.day_count(clock)
         if today == self._festival_day:
             return []
