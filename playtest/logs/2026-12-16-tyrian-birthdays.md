@@ -35,6 +35,15 @@ after on the right) in the project's files, `tyrian-date/before-after/`; none ar
   `setitem.py 15 17` (Cilla's sword to an obsidian dagger) and `setitem.py 18 18` (a club), moved to K'Ratchek's
   hands in the inventory; memory only, never saved.
 
+## The combat log and its header (Daaki's choice, the same day)
+
+- Out of fights the in-game log keeps only lines with a roll, so neither the old `A year has passed` line nor the
+  birthday line showed there; birthday lines are now kept too (`combatlog.BIRTHDAY`). Ravager: the line in the
+  panel under the starting ages after the clock writes. In Shattered Lands' pens the arena call's talk box comes up
+  once the clock moves and covers the panel, so the SL check there is the header only.
+- The header: `Day 258, 00:01` before, `8 Thaumast, 00:01` after (Ravager); SL `1 Dominary, 08:18`
+  (`pens-thornwall-rack`, whose panel is clear at load).
+
 ## Not done
 
 - The DOSBox (4:3) creation screen has no BORN line (the helpers' creation drawing); the birthday shows there in

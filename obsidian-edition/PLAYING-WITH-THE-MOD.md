@@ -37,8 +37,8 @@ left it.
   colours have that reads at 4.5:1 or better on the panel (WCAG AA). The font is a small one of the
   Loader's: 7 lines where the game's own font fits 6.
 - **Its top line.** In a fight, the round and who is still to act (`Round 2: Gerakis, then Cermak,
-  Cilla`). Out of one, the day and hour on the game's own clock (`Day 47, 14:20`; it starts at 08:00 on
-  Day 1, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
+  Cilla`). Out of one, the day on the Calendar of Tyr and the hour on the game's own clock (`16 Fortuary,
+  14:20`; it starts at 08:00 on 1 Dominary, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
   fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
   escaped Draj.
 - **Out of fights** the lines with a roll go in too: a thief's skills, a scroll learnt, a new
@@ -328,11 +328,11 @@ are the same.
   without the Loader doesn't see those. *Without the mod:* 10 saves.
 - **Quick save: F5.** On the map, **F5** saves the game at once: no window, no name to type. The
   game stands still for a third of a second, **Quick save** floats over the leader, and the dice log
-  says which (`Quick save: "Quick - Day 3, 14:20" (the QUICK page, slot 2)`).
+  says which (`Quick save: "Quick - 3 Dominary, 14:20" (the QUICK page, slot 2)`).
 - **Quick load: F9** opens the game's own LOAD window on those saves, the newest chosen: **Enter**
   (or LOAD) loads it.
 - **Autosave.** The game saves by itself a few seconds after the party comes into another area
-  (`Auto - Day 1, 16:31 - The arena`) and after a fight ends (`Auto - Day 1, 08:56 - after a
+  (`Auto - 1 Dominary, 16:31 - The arena`) and after a fight ends (`Auto - 1 Dominary, 08:56 - after a
   fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees
   a save loaded, it drops any autosave that was waiting.
@@ -365,8 +365,10 @@ are the same.
 
 ## Day and night
 
-The game's clock starts a new game at **08:00 on Day 1**; the light, the combat log's header, the
-journal and the quick saves' and autosaves' names all count from there. With **Day and night** on
+The game's clock starts a new game at **08:00 on 1 Dominary**, the first day of the Calendar of Tyr's year
+(Shattered Lands in the Year of Priest's Defiance, Wake of the Ravager a year on, in Wind's Reverence); the
+light, the combat log's header, the journal and the quick saves' and autosaves' names all count from there,
+by that calendar's days (`16 Fortuary, 14:20`; the journal's headings with the year). With **Day and night** on
 (the Options tab's **In the game** section, on by default; it takes effect at once):
 
 - **Outdoors**, streets and open ground follow the game clock. Dawn and dusk bring warmer colours,

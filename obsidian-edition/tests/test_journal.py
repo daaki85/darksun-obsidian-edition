@@ -257,10 +257,10 @@ class ShowTests(unittest.TestCase):
 
     def test_text(self):
         self.assertEqual(journal.text_of(self.entries()), "\n".join([
-            "Day 1 - The slave pens", "", "Kurzak", "Follow me.", "  (Answer Yes or No)", "  1. Yes", "  2. No",
-            "  You chose: Yes", "", "Day 2 - The slave pens", "", "The door is locked.", "",
-            "Day 2 - The arena", "", "Cilla receives 200 experience points!", "",
-            "Day 2 - Area 1Fh", "", "Narration", "The wind howls."]) + "\n")
+            "1 Dominary, Priest's Defiance - The slave pens", "", "Kurzak", "Follow me.", "  (Answer Yes or No)", "  1. Yes", "  2. No",
+            "  You chose: Yes", "", "2 Dominary, Priest's Defiance - The slave pens", "", "The door is locked.", "",
+            "2 Dominary, Priest's Defiance - The arena", "", "Cilla receives 200 experience points!", "",
+            "2 Dominary, Priest's Defiance - Area 1Fh", "", "Narration", "The wind howls."]) + "\n")
 
     def test_rows_go_on_from_a_place(self):
         entries = self.entries()
@@ -290,9 +290,9 @@ class ShowTests(unittest.TestCase):
             self.assertIsNone(journal.kind_of_message(notice))
 
     def test_times(self):
-        self.assertEqual(journal.time_of(86400 * 46 + 6 * 3600 + 20 * 60), "Day 47, 14:20")  # (the clock's 0 is 08:00)
-        self.assertEqual(journal.time_of(0), "Day 1, 08:00")
-        self.assertEqual(journal.time_of(16 * 3600), "Day 2, 00:00")
+        self.assertEqual(journal.time_of(86400 * 46 + 6 * 3600 + 20 * 60), "17 Sedulous, 14:20")  # (the clock's 0 is 08:00)
+        self.assertEqual(journal.time_of(0), "1 Dominary, 08:00")
+        self.assertEqual(journal.time_of(16 * 3600), "2 Dominary, 00:00")
         self.assertEqual(journal.day_of(16 * 3600 - 1), 1)
         self.assertEqual(journal.time_of(None), "")
 
@@ -446,7 +446,7 @@ class TabTests(unittest.TestCase):
         self.assertEqual((self.shown(), v.journal_count.get()), ("", "Nothing yet"))
         look(j, n)
         j.add(TALK, "Follow me.", 100, 0x29, 5, "Kurzak", ["Yes", "No"], "Answer Yes or No")
-        self.assertEqual(self.shown(), "Day 1 - The slave pens\n\nKurzak\nFollow me.\n  (Answer Yes or No)\n"
+        self.assertEqual(self.shown(), "1 Dominary, Priest's Defiance - The slave pens\n\nKurzak\nFollow me.\n  (Answer Yes or No)\n"
                                        "  1. Yes\n  2. No\n\n")
         j.add(CHOSEN, "Yes", 100, 0x29)
         look(j, n, 100, 1)
@@ -454,7 +454,7 @@ class TabTests(unittest.TestCase):
         j.add(REWARD, "Cilla receives 200 experience points!", 160, 0x29)
         text = self.shown()
         self.assertTrue(text.endswith("  2. No\n  You chose: Yes\n\nCilla receives 200 experience points!\n\n"), text)
-        self.assertEqual(text.count("Day 1"), 1)
+        self.assertEqual(text.count("1 Dominary"), 1)
         self.assertEqual(v.journal_count.get(), "2 entries")
         look(j, n, 160, 1)
         n.value = saved  # (the save from before the reward, loaded)
@@ -468,11 +468,11 @@ class TabTests(unittest.TestCase):
         j.add(TALK, "Follow me.", 100, 0x29, 5, "Kurzak")
         j.add(REWARD, "Cilla receives 200 experience points!", 160, 0x29)
         v.journal_kind.set("Rewards")
-        self.assertEqual(self.shown(), "Day 1 - The slave pens\n\nCilla receives 200 experience points!\n\n")
+        self.assertEqual(self.shown(), "1 Dominary, Priest's Defiance - The slave pens\n\nCilla receives 200 experience points!\n\n")
         self.assertEqual(v.journal_count.get(), "1 of 2")
         v.journal_kind.set("Everything")
         v.journal_wanted.set("kurz")
-        self.assertEqual(self.shown(), "Day 1 - The slave pens\n\nKurzak\nFollow me.\n\n")
+        self.assertEqual(self.shown(), "1 Dominary, Priest's Defiance - The slave pens\n\nKurzak\nFollow me.\n\n")
         j.add(TALK, "Kurzak is waiting.", 200, 0x29, 0, "")
         self.assertIn("Kurzak is waiting.", self.shown())
 
@@ -499,20 +499,21 @@ class JournalAreaTests(unittest.TestCase):
 
     def test_an_entry_keeps_its_games_area_names(self):  # #742
         cases = ((True, 0x32, "Tyr"), (True, 0x29, "Area 29h"), (False, 0x29, "The slave pens"))
+        year = {True: "Wind's Reverence", False: "Priest's Defiance"}  # (the entry's own game's year)
         for sequel, region, name in cases:
             with self.subTest(sequel=sequel, region=hex(region)), tempfile.TemporaryDirectory() as folder:
                 if sequel:
                     ravlog.apply_layout()
                 try:
                     self.write(folder, region)
-                    self.assertEqual(self.heading(folder), [f"Day 1 - {name}"])
+                    self.assertEqual(self.heading(folder), [f"1 Dominary, {year[sequel]} - {name}"])
                 finally:
                     if sequel:
                         ravlog.restore_layout()
-                self.assertEqual(self.heading(folder), [f"Day 1 - {name}"])  # read with SL's layout, or none
+                self.assertEqual(self.heading(folder), [f"1 Dominary, {year[sequel]} - {name}"])  # read with SL's layout, or none
                 ravlog.apply_layout()
                 try:
-                    self.assertEqual(self.heading(folder), [f"Day 1 - {name}"])  # and with the sequel's
+                    self.assertEqual(self.heading(folder), [f"1 Dominary, {year[sequel]} - {name}"])  # and with the sequel's
                 finally:
                     ravlog.restore_layout()
 

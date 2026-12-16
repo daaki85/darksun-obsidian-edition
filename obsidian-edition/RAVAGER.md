@@ -153,8 +153,8 @@ shown last.
 (started from the Loader), with the same switches, in its own save and load window: F9 opens its LOAD window
 on the QUICK page (`SAVQ01.SAV` to `SAVQ10.SAV` beside the game's `SAVE..`) with the newest chosen, and once it
 is shut the window is back on the page of 1 to 4 shown last (the sequel's own F1 and F2 windows never open on
-the QUICK page by themselves). Its autosaves have shorter names, to fit its narrower rows (`Auto Day 1, 09:05 Mines 1`, `Auto Day 1, 08:06
-fight`). Each quick save keeps its own part of the map's limits, which the sequel stores beside a save, so
+the QUICK page by themselves). Its autosaves have shorter names, to fit its narrower rows (`Auto 1 Dominary, 08:06
+fight`; where the area would be cut short the hour goes: `Auto 1 Dominary Mines 1`). Each quick save keeps its own part of the map's limits, which the sequel stores beside a save, so
 loading one never takes another save's. There is no camp in the sequel, so no camp autosave. While the
 switch is on and the Loader is there, F5 is the quick save, not the sequel's own F5 (the sound effects on
 and off: F4 and the game's menu still have the music, and the menu the sound effects); with the switch off
@@ -217,7 +217,7 @@ which bugs of its own are mended. First, what differs at more length.
   weapons SSI made oddly light weigh as Shattered Lands' copies of them do (the two-handed sword 15 lb,
   the lotulis 10). As in Shattered Lands, no load is too heavy and nothing slows a loaded character.
 - **The story's timers run on the game clock**, as every timer in Shattered Lands does (the clock the mod's
-  ages and the combat log's `Day 47, 14:20` read): the sequel counted the volcano's countdown, the escape after it
+  ages and the combat log's `16 Fortuary, 14:20` read): the sequel counted the volcano's countdown, the escape after it
   and the earth temple's hours in passes of its scripts, so they ran faster or slower with the computer's speed and
   stood still in the Look pointer and the menus. With more time too: the volcano's core 4 hours, 3, 2½ or 2 by
   difficulty, the escape 90, 75, 60 or 45 minutes, half an hour left on the way back through the temple; the
