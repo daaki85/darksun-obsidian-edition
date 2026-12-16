@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: helm bands in both games** (#939)
+- Half-giants and halflings keep their helm band across the brow when they
+  raise a bow, with or without a class outfit.
+
 **Fixed: Codex's #936 and #937** (branch `claude/codex-936-937`), Shattered Lands:
 - #936: Celgor's opening show took a short read of a fighter's record (memory read only in part) as that fighter
   beaten, so the arena could be told the wrong winner and the pens show the wrong people. Nothing is decided on a
