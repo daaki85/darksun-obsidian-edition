@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #914** (branch `claude/item-move-refused-write`): an item the Loader moves from one of a
+creature's lists to another (an arena champion's armour put on, `pickpocket.place`; a gift put in the list that
+counts it, `mend_npc_lists`) stays in its own list when one of the move's writes is refused, and the next pass
+moves it, both games. Before, it was taken out of its list and never put in the other: the mul's scale chest
+armour was lost. The moves run under `guestmem.undone_on_error`, as Pick Pockets' (#906). Codex's test (#915)
+is taken in.
+
 **Fixed: Codex's #908** (branch `claude/ravager-panel-load-clicks`): in Wake of the Ravager, a click while a
 saved game is loading (the dragon-and-orb picture up, the combat log's panel unseen) no longer reaches the
 panel: where + or − would be, it made the log bigger or smaller and kept that size in the settings. DSCLOG2
