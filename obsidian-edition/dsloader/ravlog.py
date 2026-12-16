@@ -2545,6 +2545,16 @@ class RavDiceLog(dicelog.DiceLog):
             self._arrows_objects = ravarrows.objects_ready()
         return self._arrows_objects
 
+    def _festival_mark(self, clock: int) -> None:
+        """festivals.mark with the festival's number writable (the guest drops other writes: in the play the
+        number stayed 0, and the greetings, which test it, never came)."""
+        from . import festivals
+        numbers = game.numbers_pointer(self.game)
+        if not numbers:
+            return
+        with self._writable([(numbers + festivals.NUMBER[True] * 2, 2)]):
+            festivals.mark(self.game, clock)
+
     def _festival_shops(self) -> None:
         """DSCLOG2's FESTIVAL_DAY (+2140): 1 on a festival day, the shops' discount; written only to a helper whose
         header holds it (header_holds), only when it changes."""

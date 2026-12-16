@@ -756,6 +756,20 @@ class AgingTests(unittest.TestCase):
                 log._festival_pass()
                 self.assertEqual(struct.unpack("<H", log.guest.read(hdr + ravlog.RAV_FESTIVAL_DAY, 2))[0], want)
 
+    def test_festival_number_written(self):
+        """The festival's number (festivals.NUMBER, 165) at the day's festival through the read-only guest: the play
+        found it left 0 (the guest dropped the write), so the sequel's greetings never came."""
+        from dsloader import festivals
+        g, log = self.make()
+        numbers = 0x40000
+        struct.pack_into("<HH", g.mem, (log.game.load_seg + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS, 0, numbers >> 4)
+        log.game.clock = (246 - 230) * tyrcalendar.DAY - game.CLOCK_START + 60  # (1 Assalia)
+        log._festival_pass()
+        at = numbers + festivals.NUMBER[True] * 2
+        self.assertEqual(struct.unpack_from("<h", g.mem, at)[0], festivals.value(log.game.clock, True))
+        self.assertNotEqual(struct.unpack_from("<h", g.mem, at)[0], 0)
+        self.assertEqual(log.guest.dropped, 0)
+
     def test_a_short_read_loses_no_birthday(self):
         """Codex's review of #945: Gerakis's sheet read short in the pass that crosses his birthday: that
         pass gives none and keeps the last clock, so the next whole pass gives it."""

@@ -3123,7 +3123,7 @@ class DiceLog:
         clock = self.game.game_time() if self.game is not None else None
         if clock is None:
             return []
-        festivals.mark(self.game, clock)  # (the day's festival in the game's number, for the scripts)
+        self._festival_mark(clock)  # (the day's festival in the game's number, for the scripts)
         self.festival_on = festivals.value(clock, getattr(self.game, "sequel", False)) != 0
         self._festival_shops()
         today = tyrcalendar.day_count(clock)
@@ -3132,6 +3132,11 @@ class DiceLog:
         self._festival_day = today
         line = tyrcalendar.festival_line(clock, getattr(self.game, "sequel", False))
         return [line] if line else []
+
+    def _festival_mark(self, clock: int) -> None:
+        """festivals.NUMBER at CLOCK's festival (festivals.mark; RavDiceLog: through its read-only guest)."""
+        from . import festivals
+        festivals.mark(self.game, clock)
 
     def _festival_shops(self) -> None:
         """The shops' festival discount (prices.FESTIVAL_STEPS): DSCLOG's FESTIVAL_DAY, FIRE_SUNS' bit 7, which
