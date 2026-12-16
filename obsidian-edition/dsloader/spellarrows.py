@@ -289,13 +289,14 @@ def return_strays(gd: GameData, names=None, screen_up=None) -> List[str]:
 def _to_archer(gd: GameData, to: int, index: int, rec: bytes, name: int, count: int) -> bool:
     """Item INDEX, spell arrows (REC), onto Spellarcher TO's stack of the spell, or into its pack:
     whether they went."""
-    stack = next(((i, item) for i, item, _ in gd._worn(to)
-                  if struct.unpack_from("<H", item, game.ITEM_NAME)[0] == name), None)
-    had = struct.unpack_from("<H", stack[1], weaponchoice.ITEM_COUNT)[0] if stack is not None else 0
-    if stack is not None and had + count <= STACK_MOST:
+    # (the first stack of the spell with room for them all: with two, the first may be full, issue #993)
+    stacks = [(i, struct.unpack_from("<H", item, weaponchoice.ITEM_COUNT)[0]) for i, item, _ in gd._worn(to)
+              if struct.unpack_from("<H", item, game.ITEM_NAME)[0] == name]
+    stack, had = next(((i, n) for i, n in stacks if n + count <= STACK_MOST), (None, 0))
+    if stack is not None:
         if not ring.unlink(gd, ring.Items(gd), index, "spell arrows back to the Spellarcher", empty=True):
             return False
-        gd.guest.write(item_address(gd, stack[0]) + weaponchoice.ITEM_COUNT, struct.pack("<H", had + count))
+        gd.guest.write(item_address(gd, stack) + weaponchoice.ITEM_COUNT, struct.pack("<H", had + count))
         return True
     copy = ring.held(gd).word(ring.FREE_ITEMS)  # (the record add_to takes: the free list's first)
     if npcitems.add_to(gd, to, bytes(rec)):
