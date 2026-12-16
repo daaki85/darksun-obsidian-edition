@@ -268,6 +268,12 @@ YEAR = 375 * 24 * 60 * 60
 OLD_YEAR = 365 * 24 * 60 * 60
 
 
+def old_year_credit(since: Optional[int]) -> int:
+    """The years an earlier Loader may have given on the 365-day year by game clock SINCE that the
+    375-day year doesn't give yet (natural_years' credit; 0 without a clock)."""
+    return max(0, since // OLD_YEAR - since // YEAR) if since and since > 0 else 0
+
+
 def natural_years(gd: "game.GameData") -> int:
     """The years the party has lived by the game's clock (0 without one): the clock's years, or the
     years Shattered Lands' flags have counted where more (a save counted on the 365-day year). Wake
@@ -282,7 +288,7 @@ def natural_years(gd: "game.GameData") -> int:
         return years if counted is None else max(years, counted)
     since = getattr(gd, "old_year_clock", None)
     since = seconds if since is None or seconds is None or since > seconds else since
-    return years + max(0, since // OLD_YEAR - since // YEAR) if since and since > 0 else years
+    return years + old_year_credit(since)
 
 
 def age_by(gd: "game.GameData", member: int, years: int, why: str) -> List[str]:
