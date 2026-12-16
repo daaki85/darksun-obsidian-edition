@@ -2129,7 +2129,7 @@ class Viewer:
         if state != self._journal_drawn:
             self._journal_drawn = state
             self.journal.take_added()
-            # (not kept: what was said since the Loader started, as the Dialogue tab showed it before #996)
+            # (not kept: what was said since the Loader started, as the Dialogue tab showed it before #1002)
             entries = self.journal.shown() if kept else list(self._session_talk)
             shown = journal.chosen(entries, kinds, wanted, self._journal_speaker)
             top = text.index("@0,0") if keep_place else None
