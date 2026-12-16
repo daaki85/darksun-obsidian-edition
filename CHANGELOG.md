@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fix: a surviving NPC's staged light taken back after a short read** (branch `claude/staged-light-short-read`),
+Codex's #972, both games: the light put in a hostile NPC's pack for the death pass stayed there for good when the
+first look at the survivor after the fight read its record short (the short record failed the alive test and the
+staging was forgotten). A short read now keeps it for the next whole look.
+
 **New: `dsloader transfer`, the party transfer for Dark Sun Recompiled's picker** (branch `claude/mod-party-transfer`),
 both games: the Options tab's **Take the party to Wake of the Ravager...** as a command of its own, with no Loader
 window (`viewer.take_party_window`, `take_party_alone`; `--game-dir` and `--ravager` name the folders, else the
