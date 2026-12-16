@@ -38,12 +38,6 @@ class ContrastTests(unittest.TestCase):
                 self.assertGreaterEqual(palette.contrast(text, background), 4.5,
                                         f"{use}: {text} on {background}")
 
-    def test_the_rock_behind_the_title_is_dark_enough_everywhere(self):
-        for rock in palette.ROCK:
-            self.assertGreaterEqual(palette.contrast(palette.AMBER, rock), 4.5, rock)
-            self.assertGreaterEqual(palette.contrast(palette.SAND, rock), 4.5, rock)
-
-
 class SectionTests(unittest.TestCase):
     """The Options tab's sections that open and close."""
 
@@ -61,6 +55,21 @@ class SectionTests(unittest.TestCase):
                 for y in range(5, image.height() - 5):
                     self.assertEqual(image.get(x, y), theme._rgb(palette.DEEP))
             self.assertNotEqual(image.get(1, 1), image.get(10, 10))
+
+    def test_title_and_controls_use_their_own_art_without_covering_labels(self):
+        banner = theme.Banner(self.root)
+        banner.pack(fill="x")
+        self.root.geometry("1320x320")
+        self.root.deiconify()
+        self.root.update()
+        self.assertGreater(banner._title_image.width(), 600)
+        self.assertLess(banner._title_image.width(), banner.winfo_width())
+        for widget, element in (("TButton", "Carved.button"), ("TNotebook.Tab", "Carved.tab")):
+            name, layout = theme.ttk.Style(self.root).layout(widget)[0]
+            self.assertEqual(name, element)
+            self.assertNotIn("border", layout)
+            self.assertIn(".focus", str(layout))
+            self.assertIn(".label", str(layout))
 
     def test_opens_and_closes(self):
         seen = []

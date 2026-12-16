@@ -560,6 +560,7 @@ schedules and diffs a log made or used.
 | [2026-12-16](2026-12-16-docs-retakes.md) | The dice log picture's acid lines and Recompiled's picker retaken; a lead: Celgor's reset shown as spell damage |
 | [2026-12-16](2026-12-16-mod-party-transfer.md) | Recompiled's picker hands its party transfer to the Loader: the mod's arrows, ring and sword in the sequel where SSI's gave money bags |
 | [2026-12-16](2026-12-16-loader-borders.md) | Live Loader cards in both games at 1× and 2×, with process status and connection light |
+| [2026-12-16](2026-12-16-loader-ember.md) | Live Loader title, carved controls and spell lists for both parties at two sizes |
 
 ## files/
 

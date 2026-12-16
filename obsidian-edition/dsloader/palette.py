@@ -1,6 +1,6 @@
 """The Loader's colours: sampled from Shattered Lands' own screens.
 
-Every colour was sampled from the game (GOG release, in DOSBox): the grey stone
+The original palette was sampled from the game (GOG release, in DOSBox): the grey stone
 of its panels and buttons, the amber of dialogue text, the yellow of the
 character screen's numbers, the dark red rock of the arena walls and the sand.
 
@@ -14,6 +14,11 @@ from typing import Dict, Tuple
 
 NAME = "Dark Sun Obsidian Edition Loader"
 SUBTITLE = "starts Shattered Lands or Wake of the Ravager with your options, and shows every roll"
+
+# The Loader's own ember lettering on a near-black strip.
+LINTEL = "#18162B"
+EMBER = ("#FFAB54", "#FE6243", "#FF711D", "#FF8016", "#FFAC20",
+         "#FFC635", "#FFDE5F", "#FFEF91", "#FFF7C4")
 
 # Stone, darkest to lightest (panels, buttons, frames)
 SHADOW = "#202038"  # outlines and text shadows
@@ -100,8 +105,8 @@ TEXT_PAIRS: Dict[str, Tuple[str, str]] = {
     "log, a found match": (SHADOW, SAND),
     "log, the found match shown": (SHADOW, AMBER),
     "hex, selected byte": (SHADOW, PSI_BLUE),
-    "title": (AMBER, ROCK[-1]),
-    "subtitle": (SAND, ROCK[-1]),
+    **{f"title {i}": (colour, LINTEL) for i, colour in enumerate(EMBER)},
+    "subtitle": (SAND, LINTEL),
 }
 
 

@@ -478,6 +478,9 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   captures. Open one Viewer at a time, capture at 1320×780, then set the window to 2640×1560,
   let Tk finish laying out the panes and call `Viewer.zoom(2.0)` once from the default scale.
   The green light follows the connection even while the status line reports a named save.
+  With the [lettered banner](logs/2026-12-16-loader-ember.md) the tab row sits lower.
+  In a Viewer test select Spells by its tab text after attachment, then capture both sizes.
+  Check the captions on Play and Refresh too. A custom ttk border drawn last can cover the text.
 - **The Loader window's Help**: in this container `gio` takes the URL and finds no browser, so
   nothing opens; the status line names the guide either way.
 - The kit drives the recompiled program as well (`PT_TARGET=recomp`, `start_recomp.sh`): [the

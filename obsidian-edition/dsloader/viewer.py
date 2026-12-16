@@ -154,8 +154,6 @@ class Viewer:
     def _build(self) -> None:
         self.banner = theme.Banner(self.root)
         self.banner.pack(fill="x")
-        if self.art.font:
-            self.banner.use_game_font(self.art.font)
         row = ttk.Frame(self.root, padding=(6, 6, 6, 0))
         row.pack(fill="x")
         # the start buttons on the left, the rest on the right; in a window too narrow for both, the
@@ -182,10 +180,10 @@ class Viewer:
         # the game stopped but DOSBox runs on: where it was, its memory and the logs, in a zip
         ttk.Button(top, text="Freeze report", command=self.freeze_report).pack(side="right", padx=(0, 4))
         # for when the Loader was opened on its own: start the game (with the dice log) from here
-        self.start_button = ttk.Button(starts, text="Play Shattered Lands", command=self.start_game)
+        self.start_button = ttk.Button(starts, style="Play.TButton", text="Play Shattered Lands", command=self.start_game)
         self.start_button.pack(side="left")
         # the sequel, from its folder (found, or chosen on Options' Wake of the Ravager section)
-        self.ravager_button = ttk.Button(starts, text="Play Wake of the Ravager", command=self.start_ravager)
+        self.ravager_button = ttk.Button(starts, style="Play.TButton", text="Play Wake of the Ravager", command=self.start_ravager)
         self.ravager_button.pack(side="left", padx=(4, 0))
         # text size, also Ctrl + / Ctrl - / Ctrl 0
         ttk.Button(top, text="A+", width=3, command=lambda: self.zoom(1.15)).pack(side="right", padx=(4, 12))

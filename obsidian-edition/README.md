@@ -869,7 +869,7 @@ from just before it happened helps most of all.
 (`Dark-Sun-Shattered-Lands-Obsidian-Edition-<version>`). What each version changed is in its
 release notes, on [the Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases).
 
-The Loader’s stone borders, gold name plates and connection light are original artwork under GPL v3.0.
+The Loader’s hand-lettered title, carved controls, stone borders, gold name plates and connection light are original artwork under GPL v3.0.
 
 **Licence:** Obsidian Edition's own code and documentation are free software under the GNU General
 Public License v3.0 (`LICENSE`, in this folder). That doesn't extend to the game's own art shown in
