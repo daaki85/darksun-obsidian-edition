@@ -397,10 +397,18 @@ def listing(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, 
     return [q for q, s in found if s == OPEN], [q for q, s in found if s == FINISHED]
 
 
-def matches(quest: Quest, wanted: str, finished: bool) -> bool:
-    """WANTED (any case) is in what is shown of the quest."""
+def progress_line(quest: Quest, state: Optional[State]) -> str:
+    """An open quest's progress as rows shows it ("Done so far: 2 of 3"), "" with none."""
+    steps = progress(quest, state)
+    return f"Done so far: {steps}" if steps else ""
+
+
+def matches(quest: Quest, wanted: str, finished: bool, shown: str = "") -> bool:
+    """WANTED (any case) is in what is shown of the quest: SHOWN, an open quest's progress line
+    (progress_line), with the rest (#916)."""
     wanted = wanted.casefold()
-    return any(wanted in part.casefold() for part in (quest.name, quest.area, quest.ended if finished else quest.told))
+    return any(wanted in part.casefold()
+               for part in (quest.name, quest.area, quest.ended if finished else quest.told, shown))
 
 
 def rows(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = (), wanted: str = "",
@@ -410,7 +418,7 @@ def rows(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, boo
     finished one's words), "gap"; and how many are open and finished (of those holding WANTED). GAME:
     whose table (table)."""
     open_, finished = listing(state, rewards, game)
-    open_ = [q for q in open_ if not wanted or matches(q, wanted, False)]
+    open_ = [q for q in open_ if not wanted or matches(q, wanted, False, progress_line(q, state))]
     finished = [q for q in finished if not wanted or matches(q, wanted, True)]
     out: List[Tuple[str, str]] = []
     if note:
@@ -420,9 +428,9 @@ def rows(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, boo
         for quest in open_:
             out.append(("speaker", f"{quest.name} - {quest.area}"))
             out.append(("text", quest.told))
-            steps = progress(quest, state)
-            if steps:
-                out.append(("reply", f"  Done so far: {steps}"))
+            line = progress_line(quest, state)
+            if line:
+                out.append(("reply", f"  {line}"))
             out.append(("gap", ""))
     if finished:
         out += [("day", f"Finished ({len(finished)})"), ("gap", "")]
