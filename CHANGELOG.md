@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 Codex's #967 (a maintainer tool): on Linux a folder's pictures were taken by a case-sensitive `*.png`, so 13.PNG
 and 14.Png were left out without a word (a zip's were taken). Now any case of `.png` is taken, regular files only.
 
+**Fix: a save from a lost journal never shows another campaign's dialogue** (branch `claude/journal-next-id`),
+Codex's #963, both games: the id of a save's head that the journal file lacked was kept past only in memory, so
+after a Loader restart a new campaign's entry took it and that save showed the new campaign's dialogue. The file now
+keeps the id as a `{"next": N}` line (skipped as no entry by older Loaders), read back before ids are given out.
+
 **Fix: a save slot that can't be checked is never taken for an empty one** (branch `claude/save-slot-unknown`),
 Codex's #957 and #962, both games. "Put a save in a slot" with a game folder that can't be listed (Linux: write
 and search, no read) found no save in an occupied slot, so it asked nothing, kept no "Replaced" copy and wrote over
