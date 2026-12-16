@@ -20,7 +20,7 @@ the helper's rules words stay 0, so the rule-gated code never runs; `ravlevel.py
 3. `CON_SHARE` runs only at a level up (DEVELOPMENT-RULES.md), so it, and the other two again, were run on both
    builds in an emulated CPU (`files/2026-12-16-ravager-helper-room-equiv.py`, unicorn): 60 random game memories for
    PROT_SCAN and CON_SHARE (48 of them took the multiclass way), 4 palettes for WS_BUILD; registers, the helper's
-   variables and every byte of game memory (the far block's DARK for WS_BUILD) the same in all 124.
+   variables and every byte of game memory (the far block's DARK for WS_BUILD) the same in all 124. After Codex's review of #981, three equipped cases too (a +3 cloak of protection chained to elven boots on creatures 0, 3 and 39): cloak 3, gear 16h, GS kept, old and new alike.
 
 **Learned**: a probe of a DSCLOG2 variable must take its offset from the build under test's map (the old and new
 builds' variables sit at other offsets). The game pointers in an emulated run must point away from the helper's

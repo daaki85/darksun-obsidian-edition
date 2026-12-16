@@ -13,7 +13,7 @@ SRC = open('/home/user/darksun-obsidian-edition/obsidian-edition/dos/dsclog2.asm
 PTRS = [int(re.search(r'^' + n + r'\s+equ\s+(0x[0-9A-Fa-f]+|\d+)', SRC, re.M).group(1), 0)
         for n in ('CREATURES_PTR', 'SHEETS_PTR', 'ITEMS_PTR', 'ITEM_TYPES_PTR')]
 print('pointers at DS:', [hex(x) for x in PTRS])
-def run(asm, name, seed, regs, rules):
+def run(asm, name, seed, regs, rules, equip=None):
     exe, sym = build(asm)
     image = exe[struct.unpack_from('<H', exe, 8)[0] * 16:]
     rnd = random.Random(seed)
@@ -25,6 +25,18 @@ def run(asm, name, seed, regs, rules):
     _, eq = build(asm, equs=True) if False else (None, None)
     for ptr in PTRS:
         struct.pack_into('<HH', mem, GDS*16 + ptr, rnd.getrandbits(16), rnd.randrange(0x2000, 0x8000))
+    if equip is not None:   # (Codex's control: a +3 cloak of protection chained to elven boots, creature EQUIP)
+        lin = lambda at: (lambda off, seg: seg * 16 + off)(*struct.unpack_from('<HH', mem, GDS*16 + at))
+        cr, items = lin(PTRS[0]) + equip * 0x31, lin(PTRS[2])
+        for k in (8, 10, 12):
+            struct.pack_into('<H', mem, cr + k, 5 if k == 8 else 9999)
+        fighters = (GDS + 0x3F49 - 0x47E0) * 16 + 0x0C33 + 5 * 3
+        struct.pack_into('<BH', mem, fighters, 1, 7)
+        for i, (typ, slot, plus, nxt) in ((7, (103, 12, 3, 8)), (8, (122, 13, 0, 9999))):
+            at = items + i * 0x17
+            struct.pack_into('<H', mem, at + 0x04, nxt); struct.pack_into('<H', mem, at + 0x0A, typ)
+            mem[at + 0x13] = slot; mem[at + 0x16] = plus; struct.pack_into('<H', mem, at + 0x10, 0)
+            struct.pack_into('<H', mem, at, 0)
     mu.mem_write(0, bytes(mem))
     for p in ('rules', 'rules_hi'):
         mu.mem_write(TSR*16 + sym[p], struct.pack('<H', rules))
@@ -55,6 +67,14 @@ def main():
     old, new = '/tmp/mp/old/dsclog2.asm', '/home/user/darksun-obsidian-edition/obsidian-edition/dos/dsclog2.asm'
     n = 0
     hit = {}
+    for creature in (0, 3, 39):   # (Codex's review of #981: one equipped case each, so a broken item walk shows)
+        regs = {'AX': 1, 'BX': 2, 'CX': 3, 'BP': 4, 'DI': 5, 'ES': 6, 'DX': creature, 'SI': 7}
+        a = run(old, 'prot_scan', 1000 + creature, regs, 0xFFFF, creature)
+        b = run(new, 'prot_scan', 1000 + creature, regs, 0xFFFF, creature)
+        ra, rb = dict(a[0]), dict(b[0]); ra.pop('GS'); rb.pop('GS')
+        assert ra == rb and a[1] == b[1], ('equipped', creature)
+        assert b[0]['p_cloak'] == b'\x03' and b[0]['p_gear'][0] & 0x16 == 0x16 and b[0]['GS'] == 0x1234, b[0]
+        print('equipped creature', creature, 'cloak', b[0]['p_cloak'][0], 'gear', hex(b[0]['p_gear'][0]), 'GS', hex(b[0]['GS']))
     for name, cases in (('prot_scan', 60), ('con_share', 60), ('ws_build', 4)):
         for seed in range(cases):
             rnd = random.Random(seed * 7 + 1)
