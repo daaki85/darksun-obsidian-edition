@@ -70,7 +70,7 @@ class ItemWatch:
         self._money: Optional[int] = None  # (the party's money at the last look)
         self._gains: List[Tuple[float, int]] = []  # (each rise in the party's money: when, by how much)
         self._broke_at: Dict[int, float] = {}  # (member: when a Broken Weapon last came to them)
-        self._arrived: Dict[Tuple[int, ...], float] = {}  # (an item new to the party: when)
+        self._arrived: Dict[Tuple[int, ...], List[float]] = {}  # (items new to the party, by kind: when each came)
         self._bulk: Optional[Tuple[Dict[int, ItemSeen], float]] = None  # (the items before most were renumbered, and when)
         self._bulk_last: Optional[frozenset] = None  # (the numbers at the last look meanwhile)
         self._started = False             # (a first look made since the last reset)
@@ -129,7 +129,7 @@ class ItemWatch:
             return []
         for i in current.values():
             if i.index not in self._seen:
-                self._arrived[_same(i.record)] = now
+                self._arrived.setdefault(_same(i.record), []).append(now)
                 if i.type in BROKEN:
                     self._broke_at[i.member] = now
         # (what happened as an item went: within the wait it took to count as gone)
@@ -137,7 +137,8 @@ class ItemWatch:
         self._gains = [(at, gain) for at, gain in self._gains if recent(at)]
         gains = {gain for _, gain in self._gains}
         broke = {m for m, at in self._broke_at.items() if recent(at)}
-        self._arrived = {k: at for k, at in self._arrived.items() if now - at <= ARRIVED_KEEP}
+        self._arrived = {k: kept for k, ats in self._arrived.items()
+                         if (kept := [at for at in ats if now - at <= ARRIVED_KEEP])}
         out: List[str] = []
         # (the items as last seen, and those still inside GONE_WAIT: by number, owner and kind,
         # so that a number another item has taken since doesn't hide the one that had it)
@@ -152,7 +153,7 @@ class ItemWatch:
             if now - since < GONE_WAIT:
                 continue
             del self._missing[key]
-            if self._arrived.get(_same(was.record), -1.0) >= since:
+            if self._handed_over(was, since):
                 continue              # (handed over: the same item with another member, a new number, come
                 # as or after this one went; its own pickup before it went is no hand-over, Codex's #883)
             if changed_in_place(was, current):
@@ -160,6 +161,16 @@ class ItemWatch:
             out += self._gone(data, was, current, now, settings, bool(gains & sale_prices(was.record)), was.member in broke)
         self._seen = current              # (what the next look compares with; the rest wait in _missing)
         return out
+
+    def _handed_over(self, was: ItemSeen, since: float) -> bool:
+        """An arrival of the same item, as or after WAS went (since), taken up by it: each arrival stands
+        for one hand-over, so two copies gone and one come back leave one reported (Codex's #956)."""
+        ats = self._arrived.get(_same(was.record), [])
+        here = [at for at in ats if at >= since]
+        if not here:
+            return False
+        ats.remove(min(here))
+        return True
 
     def _settle(self, data, current: Dict[int, ItemSeen], now: float, settings: Optional[dict]) -> List[str]:
         """While most of the items are under new numbers: once the new set holds still, the old

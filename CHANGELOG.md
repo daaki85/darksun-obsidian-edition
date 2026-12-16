@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fix: the item watch counts each hand-over once** (branch `claude/itemwatch-one-handover`), Codex's #956, both
+games: two copies of the same item gone and one come back under a new number (handed to another member) left
+no line and no report, as each copy took the one arrival for its own hand-over. Each arrival now stands for one
+hand-over (#883's check kept: an arrival before the item went is none), so the lost copy is reported.
+
 **New: Tyrian birthdays** (branch `claude/tyrian-birthdays`), both games: each character has a birthday on the
 Calendar of Tyr (375 days: twelve months, three festivals; the TSR boxed set's year names, the Ivory Triangle's
 months), worked out from the name and race (no save change; old saves get one too), and ages on it instead of at
