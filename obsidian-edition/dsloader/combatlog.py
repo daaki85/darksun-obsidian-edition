@@ -826,6 +826,7 @@ class Panel:
         self._dropped = 0  # the log's lines pushed out by HISTORY, as at the last drawing
         self.date_end = 0
         self.calendar_requested = False
+        self._date_held = False
         self._hits: Optional[int] = None  # DSCLOG's count of presses on the panel, as last seen
         self._keys: Optional[int] = None  # ... and of L
         self._grab: Optional[int] = None  # dragging the handle: the press's distance below its top
@@ -840,6 +841,7 @@ class Panel:
         self._on, self._palettes, self._ink, self._backgrounds, self._shown = None, 0, None, {}, None
         self.date_end = 0
         self.calendar_requested = False
+        self._date_held = False
         self._hits = self._keys = self._grab = None
         self.first, self._back_rows, self._rows = None, 0, 0
 
@@ -910,12 +912,18 @@ class Panel:
         if self._hits is None:
             self._hits = hits
         g = self.g
+        # The DOS helper must see the release before Tk takes focus, or it
+        # keeps panel_held set and eats the first click after Done.
+        if self._date_held and not held:
+            self._date_held = False
+            self.calendar_requested = bool(self.date_end)
         if hits != self._hits:  # a press
             self._hits = hits
             self._grab = None
             px, py = hx - g.x0, hy - g.top
             if HEADER_Y0 <= py <= HEADER_Y1 and HEADER_X <= px < self.date_end:
-                self.calendar_requested = True
+                self._date_held = bool(held)
+                self.calendar_requested = not held
                 return
             filters = filter_rects(self.font, g)
             if HEADER_Y0 <= py <= HEADER_Y1 and px >= g.minus_x0:  # - and +
@@ -982,6 +990,7 @@ class Panel:
         if not on:
             self._shown = None
             self.date_end = 0
+            self._date_held = False
             self.first, self._grab = None, None  # (the next fight: its newest lines)
         if on and self._ink is not None:
             arena = in_arena and self.size != COLLAPSED

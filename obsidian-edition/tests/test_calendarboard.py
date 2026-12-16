@@ -54,7 +54,7 @@ class CalendarTests(unittest.TestCase):
                     page.page(page.today)
                     labels = [c.args[2] for c in text.call_args_list]
                     self.assertIn(b.today_name(page.day), labels)
-                    self.assertEqual("Today" in labels, day < first + 5)
+                    self.assertEqual("Today" in labels, any(d <= page.day < d + n for _, d, n in b.FESTIVAL_LIST))
                     self.assertEqual(page.day, (day - 1) % cal.YEAR_DAYS + 1)
 
     def test_sun_days(self):
@@ -79,6 +79,64 @@ class CalendarTests(unittest.TestCase):
                     page.page(b.month_of(day))
                     marked = [c.args for c in text.call_args_list if c.args[2] == str(day - b.MONTHS[b.month_of(day)][1] + 1)]
                     self.assertTrue(any(args[3] == b.GOLD for args in marked), marked)
+
+    def test_openings_and_midnight(self):
+        for sequel in (False, True):
+            start = cal.date_of(0, sequel)[1]
+            for day in (start, *(f[1] for f in b.FESTIVAL_LIST)):
+                midnight = ((day - start) % cal.YEAR_DAYS) * cal.DAY - b.game.CLOCK_START
+                for clock in ([0] if day == start else [midnight - 60, midnight + 60]):
+                    with patch.object(b, "background", return_value=([[b.PAPER]*320 for _ in range(200)], None)), \
+                            patch.object(b.Board, "text") as text:
+                        page = b.Board("", False, clock, sequel)
+                        year, expected = cal.date_of(clock, sequel)
+                        self.assertEqual(page.day, expected)
+                        self.assertIn(b.today_name(expected), [c.args[2] for c in text.call_args_list])
+                        self.assertTrue(any(cal.year_name(year) in c.args[2] for c in text.call_args_list))
+                        page.page(page.today)
+                        if any(d <= expected < d + n for _, d, n in b.FESTIVAL_LIST):
+                            self.assertIn("Today", [c.args[2] for c in text.call_args_list])
+
+    def test_missing_tk_reaches_the_panel_without_pausing(self):
+        from dsloader import dicelog, launch
+        log = Mock()
+        log.game.sequel = False
+        log.game.in_combat.return_value = False
+        log._lines.return_value = []
+        log._panel.calendar_requested = True
+        with patch.dict(sys.modules, {"tkinter": None}), patch.object(screen.freeze, "is_recompiled", return_value=False), \
+                patch.object(launch, "find_game_dir", return_value="game"):
+            self.assertEqual(dicelog.DiceLog.lines(log), ["The calendar needs Tk"])
+        log._panel.log.add.assert_called_once_with(["The calendar needs Tk"])
+        log.guest.guest.proc.suspend.assert_not_called()
+
+    def test_return_focus_or_give_a_hint(self):
+        from dsloader import launch
+        log = Mock()
+        log.game.sequel = False
+        log.game.game_time.return_value = 0
+        proc = log.guest.guest.proc
+        for captured in (True, False):
+            restore = Mock(return_value=captured)
+            with patch.dict(sys.modules, {"tkinter": Mock()}), patch.object(screen.freeze, "is_recompiled", return_value=False), \
+                    patch.object(launch, "find_game_dir", return_value="game"), patch.object(b, "background"), \
+                    patch.object(b, "Board"), patch.object(screen, "display"), patch.object(screen, "_game_window", return_value=restore):
+                notice = screen.show(log)
+            restore.assert_called_once()
+            self.assertEqual(notice, None if captured else "Click the game to recapture the mouse.")
+        self.assertEqual(proc.resume.call_count, 2)
+
+    def test_mouse_restore_checks_window_and_grab(self):
+        with patch.object(screen.sys, "platform", "linux"), patch.object(screen, "_xdo") as xdo, \
+                patch.object(screen, "_grabbed", side_effect=[True, False, True]):
+            xdo.side_effect = ["42", "123", "X=3\nY=4", "123", "", "", "42", ""]
+            restore = screen._game_window(123, True)
+            self.assertTrue(restore())
+            xdo.assert_any_call("windowfocus", "42")
+            xdo.assert_any_call("mousemove", "--", "3", "4")
+            xdo.assert_called_with("key", "--window", "42", "ctrl+F10")
+            xdo.side_effect = ["42", "321"]
+            self.assertIsNone(screen._game_window(123, True))
 
     def test_installed_boards(self):
         for sequel, var in enumerate(("DSUN_SL", "DSUN_WOTR")):

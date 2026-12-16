@@ -513,6 +513,14 @@ class StatesTests(unittest.TestCase):
             end = c.HEADER_X + len("15 Macro") * 5
             self.press(end, 5)
             self.assertFalse(p.calendar_requested)
+            # A slow press must release inside DOSBox before the overlay opens.
+            x, y = p.g.x0 + c.HEADER_X, p.g.top + 5
+            hits = c.struct.unpack_from("<H", g.mem, HDR + c.TSR_MOUSE + 6)[0] + 1
+            for held in (1, 1, 0):
+                c.struct.pack_into("<hhHHhh", g.mem, HDR + c.TSR_MOUSE, x, y, held, hits, x, y)
+                p.mouse(self.game, HDR)
+                self.assertEqual(p.calendar_requested, not held)
+            p.calendar_requested = False
             self.press(end - 1, 5)
             self.assertTrue(p.calendar_requested)
             p.calendar_requested = False

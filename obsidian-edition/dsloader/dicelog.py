@@ -1747,7 +1747,12 @@ class DiceLog:
             if self._map_up() and not self.game.in_combat():
                 from . import calendarscreen
                 try:
-                    calendarscreen.show(self)
+                    notice = calendarscreen.show(self)
+                    if notice:
+                        # Outside combat the rolls filter would hide this.
+                        self._panel.first = None
+                        self._panel.log.add([notice])
+                        lines.append(notice)
                 except Exception as e:
                     lines += self._error_once(e)
         return lines

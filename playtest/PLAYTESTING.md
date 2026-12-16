@@ -581,7 +581,13 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   `python3 click.py 154 126` (Ravager uses `ravclick.py`). The Loader gives the calendar
   focus before pausing DOSBox so the pointer can leave the game window. Grab the whole
   display for a picture. Left, Right, Home and Escape browse, return to today and close.
-  A still watchdog picture is expected until the calendar closes.
+  A still watchdog picture is expected until the calendar closes. Hold the date press for
+  0.3 seconds and release it. After Done, click the same date again without moving the
+  mouse or clicking to recapture first. The second press must open the board too.
+  Use sewers-worshipper for jumps across festival midnights so the arena call cannot
+  interrupt. For day D use `(D - START_DAY[sequel]) * DAY - game.CLOCK_START` plus
+  `YEAR` for the next year. With clockset.py write 60 seconds before, wait two seconds,
+  then write 60 seconds after. For the opening at 08:00 use zero.
   In Recompiled at 960×540, click the date at (560,361) in either game. Check
   that the game clock and timer ticks stay fixed through Next and Today while
   the window clock advances. Done should return to the map and resume both.

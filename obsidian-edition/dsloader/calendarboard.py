@@ -15,15 +15,20 @@ WAX, SHADE, LIGHT = (223, 0, 0), (182, 4, 0), (255, 32, 12)
 EDGE, SHADOW = (203, 125, 89), (235, 170, 130)
 MONTHS = tuple(m for m in cal.MONTHS if m[0] not in cal.FESTIVALS)
 FEASTS = tuple(m for m in cal.MONTHS if m[0] in cal.FESTIVALS)
-# The year's two one-day festivals, highest and lowest sun (the year's first day and its middle), kept as the
-# five-day ones are (festivals.py: the logs tell them, the arena keeps them)
-SUN_DAYS = (("Highest Sun", getattr(cal, "HIGHEST_SUN", 1), 1), ("Lowest Sun", getattr(cal, "LOWEST_SUN", 188), 1))
-FESTIVAL_LIST = tuple(sorted(FEASTS + SUN_DAYS, key=lambda f: f[1]))  # (the wide board's list, in the year's order)
+# Before the festivals update, tyrcalendar exposes only the month table
+# and year length. Use its named sun days when available.
+if hasattr(cal, "today_name"):
+    today_name = cal.today_name
+    SUN_DAYS = tuple((today_name(day), day, 1) for day in (cal.HIGHEST_SUN, cal.LOWEST_SUN))
+else:
+    first = MONTHS[0][1]
+    SUN_DAYS = (("Highest Sun", first, 1), ("Lowest Sun", first + cal.YEAR_DAYS // 2, 1))
+
+    def today_name(day):
+        return next((name for name, date, _ in SUN_DAYS if date == day), None) or cal.day_name(day)
 
 
-def today_name(day):
-    """The day's name as the logs give it: highest and lowest sun by name, any other its day and month."""
-    return next((name for name, first, _ in SUN_DAYS if first == day), None) or cal.day_name(day)
+FESTIVAL_LIST = tuple(sorted(FEASTS + SUN_DAYS, key=lambda f: f[1]))
 SIZES = ((320, 200), (480, 270))
 
 
@@ -202,7 +207,10 @@ class Board:
             x = mid + (2*(i % 6) - 5)*(21 if self.wide else 13)
             y = 84 + i//6*22 if self.wide else 60 + i//6*15
             self.number(x, y, i + 1, start + i, (INK, SHADOW))
-        name, first, count = next(f for f in FEASTS if f[1] > start)
+        # Sun days belong to their month. On the day itself give them the
+        # festival strip too, without replacing the month's numbered day.
+        feast = next(f for f in FEASTS if f[1] > start)
+        name, first, count = next((f for f in SUN_DAYS if index == self.today and f[1] == self.day), feast)
         y = 202 if self.wide else 149
         rng = random.Random(2)
         for i in range(-9, 10):
