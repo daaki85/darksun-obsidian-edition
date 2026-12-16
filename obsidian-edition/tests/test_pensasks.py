@@ -89,7 +89,7 @@ class PensAsksTests(unittest.TestCase):
         self.assertEqual(back.args, [("n", nxt.at)])
         part = ops[:ops.index(back)]
         self.assertTrue(_ifs_closed(part))
-        for ask in (a for a in pensasks.DINOS_ASKS if a.flag is not None):  # (Celgor's: by its own test)
+        for ask in (a for a in pensasks.DINOS_ASKS if a.flag is not None):
             self.assertIn((0x16, [("n", 0), ("var", 13, ask.flag)]), [(o.code, o.args) for o in part])
             self.assertIn((0x16, [("n", 1), ("var", 13, ask.flag)]), [(o.code, o.args) for o in part])
         tests = " ".join(str(o.args) for o in part if o.code == 0x18)
@@ -137,7 +137,7 @@ class PensAsksTests(unittest.TestCase):
         self.assertEqual(trustee["What can you tell me about Celgor?"].shown, (pensasks.CELGOR_ALIVE,))
         self.assertEqual(trustee["What was Celgor like?"].shown, (pensasks.CELGOR_DEAD,))
         for ask in pensasks.DINOS_ASKS:
-            if ask.flag is None:  # (Celgor's: one test for alive or dead, shown as the menu is)
+            if "Celgor" in ask.text:  # (one test for alive or dead)
                 self.assertEqual(ask.shown, (pensasks.CELGOR_KNOWN,))
                 self.assertIs(ask.dead, pensasks.CELGOR_DEAD)
             else:
