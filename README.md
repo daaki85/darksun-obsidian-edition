@@ -52,39 +52,14 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 **Obsidian Edition 2.21.6** is out: no Kalzith anywhere, Celgor is the slave pens' only defiler, old games included;
 characters age on Athas's 375-day year;
-thirteen fixes from Codex's review so that no item, year of age or creature's numbers are lost half way; the manual shows
+fourteen fixes from Codex's review so that no item, year of age or creature's numbers are lost half way; the manual shows
 Dark Sun Recompiled's wide view ([release notes](release-notes/v2.21.6.md)).
 **2.21.5** brought weapon specialties a window of their own; Celgor, the opening show's Defiler,
 able to win and become the slave pens' defiler; Wake of the Ravager's dice log reading ability checks, Dispel Magic, Abjure and Turn Undead right;
 with Dark Sun Recompiled 0.2.5, the sound as loud as in DOSBox ([its notes](release-notes/v2.21.5.md)).
-**2.21.4** brought the Loader naming every face in a talk; your ceramic pieces going on into Wake of the
-Ravager; new Thief hoods and the women Fighters' shoulder caps; the non-human inventory paintings repaired; the Journal
-and the quests working from the start of a new game ([its notes](release-notes/v2.21.4.md)). **2.21.3** brought
-*Combat & Tactics*' moonlight and starlight at night (an attacker without
-infravision is 1 or 3 worse to hit an unlit foe, and can't shoot at one by starlight); Guard strikes again; one in three of a band
-of people carries a torch or lantern, and more shops sell them; RESTART is back in Wake of the Ravager's game menu
-([its notes](release-notes/v2.21.3.md)). **2.21.2** brought brighter, wider lights at night, no -2 to shoot
-at a target standing in a light, and the dice log saying why a spell does nothing to an immune target
-([its notes](release-notes/v2.21.2.md)). **2.21.1** brought Scar's three henchmen
-back to his bout, and the dice log saying why Hold Person or Charm Person does nothing to a thri-kreen
-([its notes](release-notes/v2.21.1.md)). **2.21.0** brought day and night on the map, with torches, a hooded lantern and the
-Eternal Light Coin to carry and fires and people that light the dark; hiding and fights that change with the
-hour; psionic defence modes as the manuals have them; elves 1 better to hit with bows and long and short swords;
-the main hand swinging first; S in a shop asks first; the combat log shown from the first start; and the Loader's 16:9 window sizes for Dark
-Sun Recompiled's wide view ([its notes](release-notes/v2.21.0.md)). **2.20.4** brought a creature's AC in a
-fight right again and four dice-log fixes ([its notes](release-notes/v2.20.4.md)).
-**2.20.3** brought a stack sold in a shop offered at its whole price, Reflected Image's chance and the
-sequel's saves shown as the game rolls them, the sequel's powers past 255 named by their damage, and saves
-kept by the engine that runs the game ([its notes](release-notes/v2.20.3.md)). **2.20.2** brought the party through doors behind its leader again, no pointer pictures left on the map,
-a purse on the pointer while a pick is ready, O no longer opening the map and safer save restores,
-party transfers and backups ([its notes](release-notes/v2.20.2.md)). **2.20.1** brought two fixes to attacks of opportunity, the human inventory paintings repainted, new
-pictures for the Chitinward, a dwarf champion in the arena, Cilla redrawn and the sequel's talk faces
-touched up ([its notes](release-notes/v2.20.1.md)). **2.20.0** brought Wake of the
-Ravager played from the Loader with Shattered Lands' rules, spells, screens and controls, and your
-party carried across; class outfits, worn gear and a painted inventory picture for every class in
-both games; the sequel's six weapons in Shattered Lands; attacks of opportunity; DOSBox-X as the
-engine, bundled on Windows; and both games on Dark Sun Recompiled ([its notes](release-notes/v2.20.0.md); earlier releases' in
-[`release-notes`](release-notes)).
+Every earlier release has its notes in [`release-notes`](release-notes) and on the
+[Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases). Before you update, read
+[Updating](obsidian-edition/README.md#updating): it lists the files to keep.
 
 ## About
 
