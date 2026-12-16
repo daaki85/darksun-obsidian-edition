@@ -49,6 +49,8 @@ The **All fields** and **Memory tools** tabs are for mapping the game's memory
 
 ### The Characters tab
 
+Widening the Characters pane gives each portrait more room. On a wide screen the portrait doubles in size and the six scores sit alongside it. Drag the divider or use **Text size** to adjust the layout. Names and short readings use the installed game font when they fit.
+
 Each card starts with a summary showing the portrait, name, HP, PSP, condition, AC, six ability scores, sex, race, alignment, age, classes, Move and worn armour. Before the first fight it shows base AC. Choose **Show details** for the full sheet or **Hide details** to return to the summary. The sheet stays open as the game updates.
 
 A card holds, from the top (scroll with the mouse wheel, or Tab to the cards

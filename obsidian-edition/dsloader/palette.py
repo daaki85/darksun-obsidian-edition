@@ -41,6 +41,12 @@ DETAIL = "#C8C8D8"
 ROCK = ("#380C00", "#450C00", "#510C00", "#5D0C00", "#690400", "#750400", "#820000")
 SAND = "#D3A28A"
 SAND_DARK = "#B26D55"
+SLATE = "#34344C"
+SILVER_INSET = "#25253B"
+SUNLIGHT = "#FFEB68"
+CARD_PSI = "#ACC7FF"
+CARD_STATUS = "#FFC46D"
+
 FOCUS = YELLOW  # keyboard focus
 
 # Dice log line kinds -> colour on the dark stone. The words carry the meaning too
@@ -96,10 +102,11 @@ TEXT_PAIRS: Dict[str, Tuple[str, str]] = {
     "table, selected row": (AMBER, DARK),
     "table heading": (PALE, DARK),
     "entry": (YELLOW, DEEP),
-    "character card text": (PALE, DEEP),
-    "character card name and numbers": (YELLOW, DEEP),
-    "character card PSP": (PSI_BLUE, DEEP),
-    "character card condition": (AMBER, DEEP),
+    "character card text": (PALE, SLATE),
+    "character card name": (SUNLIGHT, SILVER_INSET),
+    "character card numbers": (SUNLIGHT, SLATE),
+    "character card PSP": (CARD_PSI, SLATE),
+    "character card condition": (CARD_STATUS, SLATE),
     "selected text": (YELLOW, PANEL),
     "hex, changed byte": (SHADOW, AMBER),
     "log, a found match": (SHADOW, SAND),

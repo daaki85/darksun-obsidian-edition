@@ -1,5 +1,7 @@
 # Loader review
 
+[Latest character screen and widescreen comparisons](../loader-character/README.md) supersede the party cards shown here.
+
 [Concepts and running programs (PDF)](Dark-Sun-refined.pdf) · [Playtest log](../../playtest/logs/2026-12-16-loader-ember.md)
 
 The title now uses the installed font with a fire gradient. Without a game font it uses system text. The jewel, rail, connection light and status share a 50-pixel strip at the default size. A long build message can wrap. The title and controls remain live Tk elements.

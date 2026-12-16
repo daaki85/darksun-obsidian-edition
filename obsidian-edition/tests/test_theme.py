@@ -50,12 +50,11 @@ class SectionTests(unittest.TestCase):
 
     def test_rims_have_flat_centres_and_survive_reapplying_the_theme(self):
         theme.apply(self.root)
-        stone, gold = self.root.party_rims
-        self.assertEqual(gold.get(8, 7), (98, 235, 212))
-        for image, inset in ((stone, 5), (gold, 15)):
+        stone, silver = self.root.party_rims
+        for image, inset, top, face in ((stone, 10, 10, theme.SLATE), (silver, 12, 6, theme.SILVER_INSET)):
             for x in range(inset, image.width() - inset):
-                for y in range(5, image.height() - 5):
-                    self.assertEqual(image.get(x, y), theme._rgb(palette.DEEP))
+                for y in range(top, image.height() - top):
+                    self.assertEqual(image.get(x, y), theme._rgb(face))
             self.assertNotEqual(image.get(1, 1), image.get(10, 10))
 
     def test_title_and_controls_use_their_own_art_without_covering_labels(self):
@@ -74,6 +73,19 @@ class SectionTests(unittest.TestCase):
             self.assertNotIn("border", layout)
             self.assertIn(".focus", str(layout))
             self.assertIn(".label", str(layout))
+
+    def test_wide_cards_return_to_compact_layout_with_details_open(self):
+        from dsloader.partyview import Card
+        card = Card(self.root, 0)
+        card.detail_button.invoke()
+        card.show("Kara", {"HP": "18", "Max HP": "20"}, "Okay", 3, None)
+        for width, column, side in ((260, 0, 0), (490, 1, 1), (350, 1, 0), (240, 0, 0)):
+            card._arrange(width)
+            self.assertEqual(card.scores.grid_info()["column"], column)
+            self.assertEqual(card.identity.grid_info()["column"], side)
+            self.assertEqual(card.sheet.winfo_manager(), "grid")
+            self.assertEqual(card.vars["hp"].get(), "HP: 18/20")
+            self.assertIsNone(card.name.lettering)
 
     def test_party_details_survive_refresh_and_return_to_summary(self):
         from dsloader.partyview import Card

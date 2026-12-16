@@ -1144,7 +1144,11 @@ class Viewer:
             top.grid(**place)
 
     def _keep_tools_visible(self) -> None:
-        if self.tabs.winfo_width() < max(self.tools_tab.winfo_reqwidth(), tabs_width(self.tabs)):
+        width = self.panes.winfo_width()
+        logs = self.tabs.winfo_width()
+        # Keep the two cards readable when the window grows or shrinks. Only
+        # the panes' outer resize triggers this, so dragging the sash stays free.
+        if logs > width * .60 or logs < max(self.tools_tab.winfo_reqwidth(), tabs_width(self.tabs)):
             self._fit_party()
 
     def _fit_party(self, divider: bool = True) -> None:
@@ -1168,6 +1172,8 @@ class Viewer:
         # narrower than its tabs cuts each name short, "Dice lo", "Journa")
         right = max(self.tools_tab.winfo_reqwidth() + 16, tabs_width(self.tabs))
         # Reserve the measured tool width even when it exceeds two thirds.
+        if width >= 1600 * theme.scale():
+            wanted = max(wanted, int(width * .54))
         place = min(wanted, int(width * 0.55), max(width - right, 240))
         if self.panes.sashpos(0, place) < place // 2:  # the panes weren't ready after all: again soon
             self.root.after(200, self._fit_party)

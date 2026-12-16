@@ -4,10 +4,11 @@ Each card has the character's figure (the inventory's picture for their race,
 sex and classes: the mod's own, over the installed game's figure), name, HP and PSP as "54/54" (PSP in
 blue, as in the game), their condition, and then the character sheet: scores,
 race, sex and alignment, classes and levels, experience, AC, THAC0, movement
-and attacks. All of it is ordinary text in the window's fonts, so it grows with
-the text size.
+and attacks. The name uses the local bitmap font when it fits. Statistics remain
+ordinary text and follow the text size.
 """
 
+import random
 import re
 import tkinter as tk
 from tkinter import ttk
@@ -45,61 +46,148 @@ def classes_text(fields: Dict[str, str]) -> str:
     return " / ".join(parts)
 
 
+def _portrait(pixels):
+    """Set the local figure on a worn inset with a raised stone lip."""
+    w = max(94, max(map(len, pixels)) + 8)
+    h = max(104, len(pixels) + 8)
+    rng = random.Random(12)
+    rows = []
+    for y in range(h):
+        row = []
+        for x in range(w):
+            a, b = min(x, y), min(w-1-x, h-1-y)
+            edge = min(a, b)
+            if edge < 4:
+                v = ((15, 39, 67, 23) if a < b else (15, 153, 114, 23))[edge]
+                colour = (v, v, v+21)
+            else:
+                # Irregular dark perimeter, warm sand in the centre.
+                d = edge - rng.randrange(4)
+                shade = min(0, d-11)*8 + rng.randint(-15, 15)
+                colour = (235+shade, 176+shade, 117+shade)
+            row.append(colour)
+        rows.append(row)
+    for y, line in enumerate(pixels):
+        for x, colour in enumerate(line):
+            if colour is not None:
+                rows[y+(h-len(pixels))//2][x+(w-len(line))//2] = colour
+    return rows
+
+
 class Card(ttk.Frame):
     """One character, laid out like the game's View Character screen."""
 
     def __init__(self, parent, index: int):
-        super().__init__(parent, style="Card.TFrame", padding=9)
+        super().__init__(parent, style="Card.TFrame", padding=12)
         self.index = index
         self.figure_key: Optional[tuple] = None
         self.image: Optional[tk.PhotoImage] = None
         self.vars: Dict[str, tk.StringVar] = {}
 
+        self._pixels = self._font = None
+        self._layout = None
+        self._marks = {}
+        self._score_labels = {}
+        self._zoom = 0
         self.figure = ttk.Label(self, style="Card.TLabel", anchor="center")
         self.figure.grid(row=1, column=0, rowspan=4, sticky="nsew", padx=(0, 10))
         self.vars["name"] = tk.StringVar()
-        name = ttk.Label(self, textvariable=self.vars["name"], style="CardName.TLabel", anchor="center")
+        self.name = name = ttk.Label(self, textvariable=self.vars["name"], style="CardName.TLabel", anchor="center")
         name.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 5))
-        name.bind("<Configure>", lambda e: name.configure(wraplength=max(40, e.width - 44)))
+        self.bind("<Configure>", lambda e: self._arrange(e.width))
         self._label("hp", 1, 1, "CardStat.TLabel")
         self._label("psp", 2, 1, "CardPsp.TLabel")
         self._label("status", 3, 1, "CardStatus.TLabel", wrap=True)
 
         self._label("defence", 4, 1, "CardStat.TLabel")
+        self.identity = ttk.Frame(self, style="CardBody.TFrame")
+        self.identity.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(4, 0))
         summary = ttk.Frame(self, style="CardBody.TFrame")
-        summary.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(4, 0))
-        self.detail_button = ttk.Button(self, text="Show details", command=self.toggle_details)
-        self.detail_button.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        summary.grid(row=7, column=0, columnspan=2, sticky="ew")
+        self.detail_button = ttk.Button(self, text="Show details", style="Sheet.TButton", command=self.toggle_details)
+        self.detail_button.grid(row=8, column=0, columnspan=2, sticky="ew", pady=(6, 0))
         self.sheet = ttk.Frame(self, style="CardBody.TFrame")
-        self.sheet.grid(row=7, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+        self.sheet.grid(row=9, column=0, columnspan=2, sticky="ew", pady=(8, 0))
         self.sheet.grid_remove()
-        scores = ttk.Frame(summary, style="CardBody.TFrame")
-        scores.grid(row=0, column=0, rowspan=6, sticky="nw")
+        self.scores = ttk.Frame(self, style="CardBody.TFrame")
         for i, score in enumerate(SCORES):
-            ttk.Label(scores, text=f"{score}:", style="Card.TLabel").grid(row=i, column=0, sticky="w")
+            cell = ttk.Frame(self.scores, style="CardBody.TFrame")
+            cell.grid(row=i//3, column=i%3, sticky="w")
+            caption = ttk.Label(cell, text=score, style="CardStat.TLabel")
+            caption.pack(side="left")
+            self._score_labels[score] = caption
             var = self.vars[score] = tk.StringVar()
-            ttk.Label(scores, textvariable=var, style="CardStat.TLabel").grid(row=i, column=1, sticky="w",
-                                                                           padx=(4, 9))
+            ttk.Label(cell, textvariable=var, style="Card.TLabel").pack(side="left", padx=(4, 0))
+        self.scores.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(5, 0))
         self.rows: Dict[str, ttk.Label] = {}
-        self._fields(summary, 1, ("who", "alignment", "age", "classes", "move", "armour"))
-        self._fields(self.sheet, 0, ("kit", "xp", "ac", "thac0", "saves", "attacks",
+        self._fields(self.identity, ("who", "alignment"))
+        self._fields(summary, ("age", "classes", "move", "armour"))
+        self._fields(self.sheet, ("kit", "xp", "ac", "thac0", "saves", "attacks",
                                      "weapons", "equipment", "slots", "thief"))
         self.columnconfigure(1, weight=1)
 
-    def _fields(self, panel, column, keys):
+    def _arrange(self, width):
+        scale = theme.scale()
+        # Widescreen puts the identity and scores next to a double-size
+        # portrait. A medium card has room for just the scores at its side.
+        wide = width >= 450 * max(1, scale)
+        beside = wide or (scale < 1.6 and width >= 335 * max(1, scale))
+        zoom = 2 if wide or (scale >= 1.6 and width >= 380) else 1
+        score_space = width - (94*zoom+10 if beside else 0) - 30
+        columns = max(1, min(3, int(score_space / (67 * scale))))
+        layout = (wide, beside, columns)
+        if layout != self._layout:
+            self._layout = layout
+            self.figure.grid_configure(rowspan=4 + int(beside) + int(wide))
+            for group, side in ((self.scores, beside), (self.identity, wide)):
+                group.grid_configure(column=int(side), columnspan=1 if side else 2)
+            for i, label in enumerate(self._score_labels.values()):
+                label.master.grid_configure(row=i//columns, column=i%columns)
+            for i in range(3):
+                self.scores.columnconfigure(i, weight=int(i<columns), uniform="score" if i<columns else "")
+        if zoom != self._zoom:
+            self._zoom = zoom
+            self.columnconfigure(0, minsize=94*zoom+10 if self._pixels else 0)
+            self.image = art.photo(self, self._pixels, zoom) if self._pixels else None
+            self.figure.configure(image=self.image or "")
+        # Use the installed glyphs for the short readings. Keep a wrapping text
+        # label for longer values, non-Latin names and installs without a font.
+        room = width - 26 - (94*zoom+10 if self._pixels else 0)
+        for field, label in self._marks.items():
+            self._inscribe(label, self.vars[field].get(), room,
+                           theme.CARD_PSI if field == "psp" else theme.SUNLIGHT)
+        score_width = score_space//columns - round(28*scale)
+        for score, label in self._score_labels.items():
+            self._inscribe(label, score, score_width, theme.SUNLIGHT)
+        self._inscribe(self.name, self.vars["name"].get(), width-62, theme.SUNLIGHT)
+
+    def _inscribe(self, label, name, room, colour):
+        available = max(24, room)
+        scale = theme.scale()
+        key = (name, self._font, scale, available)
+        if getattr(label, "inscription", None) != key:
+            label.inscription = key
+            label.lettering = None
+            if name and self._font and all(ord(c) < 256 for c in name):
+                ink = self._font.render(name.upper(), theme._rgb(colour), theme._rgb(theme.SHADOW))
+                factor = max(1, round(2*scale))
+                if ink and ink[0] and len(ink[0])*factor <= available:
+                    label.lettering = art.photo(self, ink, factor)
+            label.configure(image=label.lettering or "", wraplength=available)
+
+    def _fields(self, panel, keys):
         labels = []
         for row, key in enumerate(keys):
             var = self.vars[key] = tk.StringVar()
             label = ttk.Label(panel, textvariable=var, style="Card.TLabel", width=1, anchor="w", wraplength=140)
-            label.grid(row=row, column=column, sticky="new")
+            label.grid(row=row, column=0, sticky="new")
             labels.append(label)
             self.rows[key] = label
-        panel.columnconfigure(column, weight=1)
+        panel.columnconfigure(0, weight=1)
 
         def wrap(event):
-            available = event.width - panel.grid_bbox(column, 0)[0]
             for label in labels:
-                label.configure(wraplength=max(48, available - 4))
+                label.configure(wraplength=max(48, event.width - 4))
         panel.bind("<Configure>", wrap)
 
     def toggle_details(self) -> None:
@@ -116,7 +204,10 @@ class Card(ttk.Frame):
         label = ttk.Label(self, textvariable=var, style=style)
         label.grid(row=row, column=column, sticky="new")
         if wrap:
-            label.bind("<Configure>", lambda e: label.configure(wraplength=max(e.width, 120)))
+            label.configure(width=1)
+            label.bind("<Configure>", lambda e: label.configure(wraplength=max(e.width-3, 48)))
+        else:
+            self._marks[key] = label
 
     def show(self, name: str, fields: Dict[str, str], status: str, current_ac: Optional[int],
              game_art: Optional["art.GameArt"], slots=(), thief=(), equipment=(), hits=(), saves=(), skills_label: str = "Thief skills now",
@@ -174,13 +265,13 @@ class Card(ttk.Frame):
         race = number(get("Race", "")) or 0
         codes = [number(get(f"Class {i}", "")) or 0 for i in (1, 2, 3)]
         key = (race, number(get("Gender", "")) or 0, inventoryart.sheet_classes(codes, race == 1))
-        zoom = 2 if theme.scale() >= 1.6 else 1
-        if game_art and (key, zoom) != self.figure_key:
-            self.columnconfigure(0, minsize=96 * zoom)
-            self.figure_key = (key, zoom)
-            pixels = game_art.figure(*key)
-            self.image = art.photo(self, pixels, zoom, background=theme.DEEP) if pixels else None
-            self.figure.configure(image=self.image or "")
+        self._font = getattr(game_art, "font", None)
+        if (game_art, key) != self.figure_key:
+            self.figure_key = (game_art, key)
+            pixels = game_art.figure(*key) if game_art else None
+            self._pixels = _portrait(pixels) if pixels else None
+            self._zoom = 0
+        self._arrange(self.winfo_width())
 
 
 def halves_text(halves: int) -> str:

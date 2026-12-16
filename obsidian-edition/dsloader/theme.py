@@ -1,6 +1,6 @@
 """The look of the Loader: widgets styled like Shattered Lands' own screens.
 
-The borders and hand-lettered title are drawn at startup without game data.
+The trim is drawn locally. Titles use the installed bitmap font when available.
 
 Accessibility (AODA, whose standard is WCAG 2.0 level AA): text colours meet
 4.5:1 contrast (see palette.py), keyboard focus is drawn in bright yellow, and
@@ -15,7 +15,7 @@ from typing import Tuple
 
 from .palette import (LEDGER_COLOURS, AMBER, BUTTON, BUTTON_LIT, DARK, DEEP, EDGE_LIT, FOCUS, GREEN, LOG_COLOURS,  # noqa: F401
                       MONSTER_COLOUR, NAME, PALE, PARTY_COLOURS, PANEL, PSI_BLUE, ROCK, SAND, SHADOW, STONE,
-                      SUBTITLE, YELLOW, EMBER, LINTEL)  # (GREEN and the colours for the logs: the viewer's, from here)
+                      SLATE, SILVER_INSET, SUNLIGHT, CARD_PSI, CARD_STATUS, YELLOW, EMBER)  # (GREEN and the colours for the logs: the viewer's, from here)
 
 # Named fonts, so Ctrl + / Ctrl - can enlarge all text at once
 BASE_SIZES = {"TkDefaultFont": 10, "TkTextFont": 10, "TkFixedFont": 10, "TkHeadingFont": 10,
@@ -75,41 +75,46 @@ def fonts() -> Tuple[str, str, str]:
     return "LedgerTitle", "LedgerHeading", "TkFixedFont"
 
 
-def _rim(root: tk.Misc, gold: bool, face: str = DEEP, raised: bool = False) -> tk.PhotoImage:
-    """Keep the face flat. The fixed corners hold the plate's paired rivets."""
-    size = 33
+# These faces stay flat under live text. Only the stone rails and metal get grain.
+def _rim(root: tk.Misc, plate: bool = False, face: str = SLATE, raised: bool = False, frame: bool = False) -> tk.PhotoImage:
+    """Nine-slice silver name rail or chipped blue stone, lit from the upper left."""
+    size = 53 if frame else 33
     image = tk.PhotoImage(master=root, width=size, height=size)
-    if gold:
-        light, mid, dark = "#FFF2A6", "#DB963B", "#763A1D"
-    else:
-        light, mid, dark = "#C0BBD7", "#797699", "#403C5A"
-    # The lower lip of a recessed panel catches the light from above.
-    bright = ("#100E21", light, mid, dark, SHADOW)
-    dim = ("#100E21", dark, mid, light, SHADOW)
-    rnd = random.Random(17 if gold else 23)
+    rng = random.Random(83 if plate else 17)
     rows = []
     for y in range(size):
         row = []
         for x in range(size):
-            near, far = min(x, y), size - 1 - max(x, y)
-            depth = min(near, far)
-            edge = bright if (near < far) == (raised or gold) else dim
-            colour = face
-            if depth < 5:
-                colour = edge[depth]
-                if depth in (1, 2, 3) and rnd.randrange(16) == 0:
-                    colour = edge[depth + rnd.choice((-1, 1))]
-            if gold:
-                side = min(x, size - 1 - x)
-                if side < 15 and depth >= 3:
-                    colour = (dark, mid, mid, light)[min(3, side - 3)]
-                    if side > 6:
-                        colour = mid if side < 13 else dark if side == 13 else SHADOW
-                # Each end cap gets a top and bottom stud, even when the label wraps.
-                dx, dy = side - 8, min(y, size - 1 - y) - 8
-                d = abs(dx) + abs(dy)
-                if d <= 4:
-                    colour = (light, "#62EBD4", "#19747B", SHADOW, dark)[d]
+            dx, dy = min(x, size-1-x), min(y, size-1-y)
+            if frame:
+                # Pale quartz seam and pitted basalt, with a reversed inner bevel.
+                d = min(dx, dy, (dx + dy + 5)//2)
+                bright = (13, 184, 145, 114, 90, 98, 100, 83, 48, 22)
+                dim = (13, 30, 54, 71, 85, 81, 87, 102, 138, 29)
+            elif plate:
+                # Stepped shoulders lead into the dark recess behind the name.
+                d = min(dx, dy, (dx+dy-6)//2)
+                bright = (22, 153, 208, 140, 89, 32)
+                dim = (14, 53, 82, 139, 181, 39)
+            else:
+                d = min(dx, dy)
+                bright = (15, 170, 127, 112, 72)
+                dim = (13, 36, 61, 82, 46)
+            if d < 0:
+                colour = SLATE
+            elif d >= len(bright):
+                colour = face
+            else:
+                top = min(x, y) < min(size-1-x, size-1-y)
+                band = bright if top == (raised or plate) else dim
+                vein = (x + 2*y) % 17
+                grain = rng.randint(-13, 13) + (-26 if vein == 0 else 15 if vein == 1 else 0)
+                if frame and 2 <= d <= 7:
+                    grain += rng.randint(-19, 19)
+                    seam = (x + 2*y + (x//4)%3) % 29
+                    grain += -50 if seam == 0 else 33 if seam == 1 else 0
+                v = max(8, band[d] + (grain if d else 0))
+                colour = "#%02x%02x%02x" % (v, v, v + (14 if plate else 24))
             row.append(colour)
         rows.append("{" + " ".join(row) + "}")
     image.put(" ".join(rows))
@@ -119,15 +124,16 @@ def _rim(root: tk.Misc, gold: bool, face: str = DEEP, raised: bool = False) -> t
 def _card_styles(root: tk.Tk, style: ttk.Style) -> None:
     # The Tcl elements outlive any one card. Keep one set per interpreter.
     if "Party.stone" not in style.element_names():
-        stone, gold = _rim(root, False), _rim(root, True)
+        stone, silver = _rim(root, frame=True), _rim(root, True, SILVER_INSET)
+        pressed = _rim(root, face=DEEP)
         raised, hover = _rim(root, False, DARK, True), _rim(root, False, PANEL, True)
-        root.party_rims = (stone, gold)
-        root.control_rims = (raised, hover)
-        style.element_create("Party.stone", "image", stone, border=5, sticky="nsew")
-        style.element_create("Party.gold", "image", gold, border=(15, 13), padding=(15, 5), sticky="nsew")
-        style.element_create("Carved.button", "image", raised, ("pressed", stone),
+        root.party_rims = (stone, silver)
+        root.control_rims = (raised, hover, pressed)
+        style.element_create("Party.stone", "image", stone, border=10, sticky="nsew")
+        style.element_create("Party.silver", "image", silver, border=(12, 10), padding=(12, 6), sticky="nsew")
+        style.element_create("Carved.button", "image", raised, ("pressed", pressed),
                              ("active", hover), border=5, sticky="nsew")
-        style.element_create("Carved.tab", "image", raised, ("selected", stone),
+        style.element_create("Carved.tab", "image", raised, ("selected", pressed),
                              ("active", hover), border=5, sticky="nsew")
         # Retain clam's nested focus, padding and label elements for keyboard traversal.
         for widget, element in (("TButton", "Carved.button"), ("TNotebook.Tab", "Carved.tab")):
@@ -137,7 +143,7 @@ def _card_styles(root: tk.Tk, style: ttk.Style) -> None:
             style.layout(widget, [(element, layout)])
     style.layout("Card.TFrame", [("Party.stone", {"sticky": "nsew", "children": [
         ("Frame.padding", {"sticky": "nsew"})]})])
-    style.layout("CardName.TLabel", [("Party.gold", {"sticky": "nsew", "children": [
+    style.layout("CardName.TLabel", [("Party.silver", {"sticky": "nsew", "children": [
         ("Label.padding", {"sticky": "nsew", "children": [
             ("Label.label", {"sticky": "nsew"})]})]})])
 
@@ -209,13 +215,15 @@ def apply(root: tk.Tk) -> None:
               lightcolor=[("selected", EDGE_LIT)])
     # the character cards: the character screen's dark stats panel
     _card_styles(root._root(), style)
-    style.configure("Card.TFrame", background=DEEP)
-    style.configure("CardBody.TFrame", background=DEEP)
-    style.configure("Card.TLabel", background=DEEP, foreground=PALE)
-    style.configure("CardName.TLabel", background=DEEP, padding=(6, 2), foreground="#FFD268", font=heading)
-    style.configure("CardStat.TLabel", font=heading, background=DEEP, foreground=YELLOW)
-    style.configure("CardPsp.TLabel", font=heading, background=DEEP, foreground=PSI_BLUE)  # PSP in blue, as in the game
-    style.configure("CardStatus.TLabel", background=DEEP, foreground=AMBER)
+    style.configure("Card.TFrame", background=SLATE)
+    style.configure("CardBody.TFrame", background=SLATE)
+    style.configure("Card.TLabel", background=SLATE, foreground=PALE)
+    style.configure("CardName.TLabel", background=SILVER_INSET, padding=(3, 1),
+                    foreground=SUNLIGHT, font=heading)
+    style.configure("CardStat.TLabel", font=heading, background=SLATE, foreground=SUNLIGHT)
+    style.configure("CardPsp.TLabel", font=heading, background=SLATE, foreground=CARD_PSI)
+    style.configure("CardStatus.TLabel", background=SLATE, foreground=CARD_STATUS)
+    style.configure("Sheet.TButton", foreground=SUNLIGHT, font=heading)
     style.configure("TPanedwindow", background=SHADOW)
     style.configure("Sash", sashthickness=6, background=DARK, lightcolor=EDGE_LIT, bordercolor=SHADOW)
     style.configure("TScrollbar", background=BUTTON, troughcolor=SHADOW, lightcolor=EDGE_LIT,
