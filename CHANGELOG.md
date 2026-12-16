@@ -63,6 +63,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fix: Options stays shown when a tall section closes at the bottom; the dice log names a fight slot's new creature** (branch `claude/codex-options-dicelog-name`, #983), Codex's #979 and #980, both games. Closing a section scrolled to the bottom shrank the Options frame wholly above the view, which sends no resize, so the tab went blank: the scroll area now fits again when the frame is unmapped. The tracker kept a combatant slot's cached name while another creature took the slot, so a Defiler's death was logged as the Mountain Stalker's: the name is kept only while the slot holds the same creature.
+
+**Changed: the Loader's character cards framed** (branch `claude/loader-stone-edges`, #982, Codex), both games: stone borders round the party cards, gold name plates, and a connection light by the status line (hollow when not attached, amber during a reported Recompiled build, green when attached). Original GPL v3 artwork (README and manual credit line); before and after pictures in `reports/loader-borders/`.
+
+**Dev** (#925, Codex's tests; #976): a test that Restore Youth keeps a 365-day save's natural birthdays, with Codex's tests for interrupted equips, Tari stat updates and birthday writes; design proposals for Recompiled's launcher and the Loader in `reports/launcher-loader/`.
+
 **Fix: a surviving NPC's staged light taken back after a short read** (branch `claude/staged-light-short-read`),
 Codex's #972, both games: the light put in a hostile NPC's pack for the death pass stayed there for good when the
 first look at the survivor after the fight read its record short (the short record failed the alive test and the
