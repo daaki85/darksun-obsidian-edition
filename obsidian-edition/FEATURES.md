@@ -607,7 +607,7 @@ lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How
 
 The game's days are dated on Athas's calendar: a year of 375 days (twelve months and three festivals),
 years named rather than numbered, and a birthday for each character. The date shows in the combat log's
-header, the save names and the Journal. Always on. More: [the Calendar of
+header, the save names and the Journal; click the date in the combat log to pause and see the whole year. Always on. More: [the Calendar of
 Tyr](PLAYING-WITH-THE-MOD.md#the-calendar-of-tyr), [ages](CHARACTERS.md#ages), [festivals](#festivals). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#natural-aging). **Both games.**
 

@@ -81,6 +81,14 @@ crowd's too), two prizes on each festival of the first year, the king's thousand
 (`dsloader/festivals.py`, game numbers 140-146 / 165). The games now open on 15 Macro and 15 Octavus
 (`tyrcalendar.START_DAY`). Played in both games (`playtest/logs/2026-12-16-festivals.md`).
 
+**Dev: room in Wake of the Ravager's helper** (branch `claude/ravager-helper-room`): DSCLOG2's segment was 128
+bytes past its 2 KB margin. `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` now run from its tail behind segment stubs
+(as `CHA_PRICE` does), freeing 1,040 bytes: 1,168 past the margin, upper memory 3 paragraphs more. No change in
+play; Dark Sun Recompiled has entry lists for the new helper.
+
+**Docs: how to open the calendar** (branch `claude/calendar-open-in-game`, #986, Daaki's question): the Calendar of
+Tyr section and FEATURES say to click the combat log's date to pause and see the year.
+
 **New: the Calendar of Tyr screen** (branch `claude/playable-calendar`), both games. Click the date in the
 combat log to pause and browse the year. Recompiled shows the calendar in its own window, with all three
 festival ranges beside the month in wide view. DOSBox uses the Loader’s full-screen calendar.
