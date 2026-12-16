@@ -559,7 +559,12 @@ def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
         here = os.path.dirname(os.path.abspath(program))
         logs += [os.path.join(here, launch.RECOMPILED_LOG), os.path.join(here, "dsun-previous.log")]
     logs += [launch.DBX_LOG, os.path.join(launch.HERE, "play.log")]
-    return bundle_files(game_dir, wotr, launch.saves_overlay(settings), logs)
+    # (the saves where the running game has them: a game seen in memory (SEQUEL known) by the engine its
+    # memory shows, Dark Sun Recompiled's C: the game folder alone, DOSBox's and DOSBox-X's cloud_saves over
+    # it; not the Options tab's engine for the next start, which a Loader attached by Reconnect may differ
+    # from, #934. No game seen: saves_overlay, the lock file's game or that choice)
+    overlay = not recompiled if sequel is not None else launch.saves_overlay(settings)
+    return bundle_files(game_dir, wotr, overlay, logs)
 
 
 class Watch:
