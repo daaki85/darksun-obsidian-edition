@@ -730,6 +730,17 @@ def set_palette(colours: List[Tuple[int, int, int]]) -> None:
 CIRCLET_HALF = {2072: 4, 2074: 4}  # (3 for the rest)
 
 
+# The raised bow hides the crown from the finder. Fit the band to the temples,
+# excluding trailing hair. In 11 the face turns toward us even though the body
+# uses the side pose. Keep these landmarks local to the helm (#939).
+BOW_HELM_HEADS = {
+    (2068, 10): sp.Head(3, 2, 8, 5), (2068, 11): sp.Head(3, 5, 11, 4),
+    (2070, 10): sp.Head(3, 4, 10, 5), (2070, 11): sp.Head(2, 6, 12, 4),
+    (2072, 10): sp.Head(4, 7, 15, 7), (2072, 11): sp.Head(4, 9, 17, 7),
+    (2074, 10): sp.Head(4, 7, 15, 7), (2074, 11): sp.Head(3, 11, 19, 6),
+}
+
+
 def draw_helm(rows: Rows, parts: sp.Parts, item_type: int, pad: int, model: int = 0) -> None:
     """A circlet on the (padded) picture ROWS: a band round the head at the brow, as wide as the
     head itself, its ends curving round the temples (from the side, toward the back of the head),
@@ -1745,7 +1756,9 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak):
             sparkle_cells(out, visible, _glow(item), spacing=11, sparse=True)
     if "helm" in weapons and parts.facing is not None and model != sp.KREEN:
         before = [list(r) for r in out]
-        draw_helm(out, parts, weapons["helm"][0], pad, model)
+        head = BOW_HELM_HEADS.get((model, frame)) if combat else None
+        helm_parts = parts._replace(head=head, facing=sp.FRONT if frame == 11 else sp.BACK) if head else parts
+        draw_helm(out, helm_parts, weapons["helm"][0], pad, model)
         if costume:
             for x, y in costume.regions.get(classoutfits.FOREARM, ()):
                 out[y + pad][x + pad] = before[y + pad][x + pad]

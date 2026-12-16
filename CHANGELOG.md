@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: helm bands in both games** (#939)
+- Half-giants and halflings keep their helm band across the brow when they
+  raise a bow, with or without a class outfit.
+
 **Fixed: Codex's #943** (branch `claude/semyon-refused-write`), Shattered Lands: with New items on, a write refused
 while Thornwall went onto the pens' weapon rack (the game busy with its items) left the item record it took in no list,
 one spare record fewer each time, and with the game's spare records near the reserve the shipment never came: Semyon's
