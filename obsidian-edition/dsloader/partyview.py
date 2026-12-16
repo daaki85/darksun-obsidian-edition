@@ -55,8 +55,8 @@ class Card(ttk.Frame):
         self.image: Optional[tk.PhotoImage] = None
         self.vars: Dict[str, tk.StringVar] = {}
 
-        self.figure = ttk.Label(self, style="Card.TLabel", anchor="n")
-        self.figure.grid(row=1, column=0, rowspan=3, sticky="n", padx=(0, 10))
+        self.figure = ttk.Label(self, style="Card.TLabel", anchor="center")
+        self.figure.grid(row=1, column=0, rowspan=4, sticky="nsew", padx=(0, 10))
         self.vars["name"] = tk.StringVar()
         name = ttk.Label(self, textvariable=self.vars["name"], style="CardName.TLabel", anchor="center")
         name.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 5))
@@ -65,8 +65,12 @@ class Card(ttk.Frame):
         self._label("psp", 2, 1, "CardPsp.TLabel")
         self._label("status", 3, 1, "CardStatus.TLabel", wrap=True)
 
-        sheet = ttk.Frame(self, style="CardBody.TFrame")
-        sheet.grid(row=4, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        self._label("defence", 4, 1, "CardStat.TLabel")
+        self.detail_button = ttk.Button(self, text="Show details", command=self.toggle_details)
+        self.detail_button.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        self.sheet = sheet = ttk.Frame(self, style="CardBody.TFrame")
+        sheet.grid(row=6, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        sheet.grid_remove()
         for i, score in enumerate(SCORES):
             ttk.Label(sheet, text=f"{score}:", style="Card.TLabel").grid(row=i, column=0, sticky="w")
             var = self.vars[score] = tk.StringVar()
@@ -87,6 +91,15 @@ class Card(ttk.Frame):
                                              for l in labels])
         sheet.columnconfigure(2, weight=1)
         self.columnconfigure(1, weight=1)
+
+    def toggle_details(self) -> None:
+        # Keep the sheet alive so a live refresh never resets the disclosure.
+        if self.sheet.winfo_manager():
+            self.sheet.grid_remove()
+            self.detail_button.configure(text="Show details")
+        else:
+            self.sheet.grid()
+            self.detail_button.configure(text="Hide details")
 
     def _label(self, key: str, row: int, column: int, style: str, wrap: bool = False) -> None:
         var = self.vars[key] = tk.StringVar()
@@ -121,6 +134,7 @@ class Card(ttk.Frame):
         self.vars["kit"].set(f"{kit_label(kit)}: {kit}" if kit else "")
         self.vars["xp"].set(f"EXP: {get('XP', '')}")
         base = get("Base AC", "")
+        self.vars["defence"].set(f"AC: {current_ac}" if current_ac is not None else f"Base AC: {base}")
         self.vars["ac"].set(f"AC: {current_ac}" + (f" (base {base})" if base else "")
                             if current_ac is not None else f"AC: {base} (base; no fight yet)")
         base = get("THAC0", "")
@@ -151,6 +165,7 @@ class Card(ttk.Frame):
         key = (race, number(get("Gender", "")) or 0, inventoryart.sheet_classes(codes, race == 1))
         zoom = 2 if theme.scale() >= 1.6 else 1
         if game_art and (key, zoom) != self.figure_key:
+            self.columnconfigure(0, minsize=96 * zoom)
             self.figure_key = (key, zoom)
             pixels = game_art.figure(*key)
             self.image = art.photo(self, pixels, zoom, background=theme.DEEP) if pixels else None
@@ -193,7 +208,7 @@ class PartyCards(theme.ScrollArea):
         self.cards: List[Card] = []
         for i in range(count):
             card = Card(self.inner, i)
-            card.grid(row=i // 2, column=i % 2, sticky="nsew", padx=4, pady=4)
+            card.grid(row=i // 2, column=i % 2, sticky="new", padx=4, pady=4)
             self.cards.append(card)
         for c in (0, 1):
             self.inner.columnconfigure(c, weight=1, uniform="card")

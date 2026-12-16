@@ -21,15 +21,15 @@ EMBER = ("#FFAB54", "#FE6243", "#FF711D", "#FF8016", "#FFAC20",
          "#FFC635", "#FFDE5F", "#FFEF91", "#FFF7C4")
 
 # Stone, darkest to lightest (panels, buttons, frames)
-SHADOW = "#202038"  # outlines and text shadows
-DEEP = "#30304D"  # recessed panels: the character screen's stats box
-DARK = "#454561"
-PANEL = "#4D4D69"
-STONE = "#595971"
+SHADOW = "#100D1C"  # outlines and text shadows
+DEEP = "#201F36"  # recessed panels: the character screen's stats box
+DARK = "#302E48"
+PANEL = "#36344E"
+STONE = "#484661"
 BUTTON = "#71718A"
 BUTTON_LIT = "#7D7D96"
 EDGE_LIT = "#A6A6BE"
-PALE = "#D7D7E3"  # light text and bevel highlights
+PALE = "#FAF1DA"  # light text and bevel highlights
 # Text colours
 AMBER = "#FFA600"  # dialogue text
 YELLOW = "#E7EB18"  # the character screen's numbers

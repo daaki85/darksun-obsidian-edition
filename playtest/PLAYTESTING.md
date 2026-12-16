@@ -480,6 +480,7 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   The green light follows the connection even while the status line reports a named save.
   With the [lettered banner](logs/2026-12-16-loader-ember.md) the tab row sits lower.
   Check the gold end caps at both text sizes. Wrapped names should clear the turquoise studs.
+  For full sheets invoke the desired cards’ Show details buttons after the party connects.
   In a Viewer test select Spells by its tab text after attachment, then capture both sizes.
   Check the captions on Play and Refresh too. A custom ttk border drawn last can cover the text.
 - **The Loader window's Help**: in this container `gio` takes the URL and finds no browser, so

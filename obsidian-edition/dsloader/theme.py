@@ -7,6 +7,7 @@ Accessibility (AODA, whose standard is WCAG 2.0 level AA): text colours meet
 all text can be enlarged (Ctrl + / Ctrl -).
 """
 
+from pathlib import Path
 import random
 import tkinter as tk
 from tkinter import font as tkfont
@@ -19,7 +20,7 @@ from .palette import (LEDGER_COLOURS, AMBER, BUTTON, BUTTON_LIT, DARK, DEEP, EDG
 
 # Named fonts, so Ctrl + / Ctrl - can enlarge all text at once
 BASE_SIZES = {"TkDefaultFont": 10, "TkTextFont": 10, "TkFixedFont": 10, "TkHeadingFont": 10,
-              "TkMenuFont": 10, "LedgerHeading": 10, "LedgerTitle": 20, "LedgerSmall": 9, "LedgerFixedBold": 10,
+              "TkMenuFont": 10, "LedgerHeading": 11, "LedgerTitle": 20, "LedgerSmall": 9, "LedgerFixedBold": 10,
               "LedgerFixedSmall": 9}
 _scale = 1.0
 _fonts = {}  # tkinter deletes a named font when its Font object goes, so keep them
@@ -95,7 +96,7 @@ def _rim(root: tk.Misc, gold: bool, face: str = DEEP, raised: bool = False) -> t
             colour = face
             if depth < 5:
                 colour = edge[depth]
-                if depth in (1, 2, 3) and rnd.randrange(9) == 0:
+                if depth in (1, 2, 3) and rnd.randrange(16) == 0:
                     colour = edge[depth + rnd.choice((-1, 1))]
             if gold:
                 side = min(x, size - 1 - x)
@@ -173,7 +174,7 @@ def apply(root: tk.Tk) -> None:
     style.configure("Panel.TFrame", background=PANEL)
     style.configure("TLabel", background=DARK, foreground=PALE)
     style.configure("Status.TLabel", background=DARK, foreground=YELLOW)
-    style.configure("TButton", padding=(7, 2), **bevel)
+    style.configure("TButton", padding=(7, 2), font=heading, **bevel)
     style.configure("Play.TButton", font=heading, padding=(10, 4), foreground="#FFF2CD")
     style.map("TButton", background=[("pressed", DEEP), ("active", STONE)],
               foreground=[("pressed", YELLOW), ("active", YELLOW)],
@@ -210,9 +211,9 @@ def apply(root: tk.Tk) -> None:
     style.configure("Card.TFrame", background=DEEP)
     style.configure("CardBody.TFrame", background=DEEP)
     style.configure("Card.TLabel", background=DEEP, foreground=PALE)
-    style.configure("CardName.TLabel", background=DEEP, padding=(6, 2), foreground=YELLOW, font=heading)
-    style.configure("CardStat.TLabel", background=DEEP, foreground=YELLOW)
-    style.configure("CardPsp.TLabel", background=DEEP, foreground=PSI_BLUE)  # PSP in blue, as in the game
+    style.configure("CardName.TLabel", background=DEEP, padding=(6, 2), foreground="#FFD268", font=heading)
+    style.configure("CardStat.TLabel", font=heading, background=DEEP, foreground=YELLOW)
+    style.configure("CardPsp.TLabel", font=heading, background=DEEP, foreground=PSI_BLUE)  # PSP in blue, as in the game
     style.configure("CardStatus.TLabel", background=DEEP, foreground=AMBER)
     style.configure("TPanedwindow", background=SHADOW)
     style.configure("Sash", sashthickness=6, background=DARK, lightcolor=EDGE_LIT, bordercolor=SHADOW)
@@ -374,40 +375,47 @@ class Banner(tk.Canvas):
     def __init__(self, parent):
         super().__init__(parent, height=60, highlightthickness=0, background=LINTEL)
         self.letters = _title(self)
+        try:
+            self.stone = tk.PhotoImage(master=self, file=str(Path(__file__).with_name("lintel.png")))
+        except tk.TclError:
+            self.stone = None  # a source-only installation still has the live title
         self._scale = 0
         self.bind("<Configure>", lambda _e: self.redraw())
 
+    def _frame(self, width: int, height: int) -> None:
+        """Preserve the corners, horizon and inset when resizing the shared stone art."""
+        if not self.stone or width < 160:
+            return
+        face = self._face = tk.PhotoImage(master=self, width=width, height=height)
+        half = min(300, width // 2 - 72)
+        mid = width // 2
+        strips = ((0, 72, 0, 72), (72, mid-half, 168, 500),
+                  (mid-half, mid+half, 800-half, 800+half),
+                  (mid+half, width-72, 1100, 1432), (width-72, width, 1528, 1600))
+        for x, end, a, b in strips:
+            if end <= x:
+                continue
+            for y, bottom, top, base in ((0, 85, 0, 85), (85, height-40, 85, 146),
+                                         (height-40, height, 146, 186)):
+                self.tk.call(str(face), "copy", str(self.stone), "-from", a, top, b, base,
+                             "-to", x, y, end, bottom)
+        self.tag_lower(self.create_image(0, 0, anchor="nw", image=face))
+
     def redraw(self) -> None:
         width = max(1, self.winfo_width())
-        zoom = max(1, min(round(3 * _scale), (width - 44) // self.letters.width()))
+        zoom = max(1, min(round(3 * _scale), (width - 100) // self.letters.width()))
         if zoom != self._scale:
             self._title_image = self.letters.zoom(zoom)
             self._scale = zoom
         self.delete("all")
         middle = width // 2
-        self.create_image(middle, 9, anchor="n", image=self._title_image)
-        caption = self.create_text(middle, self._title_image.height() + 13, text=SUBTITLE,
+        title_y = 87 if self.stone else 9
+        self.create_image(middle, title_y, anchor="n", image=self._title_image)
+        caption = self.create_text(middle, self._title_image.height() + title_y + 4, text=SUBTITLE,
                                    anchor="n", fill=SAND, font="LedgerSmall", justify="center",
-                                   width=max(480, width - 40))
-        height = self.bbox(caption)[3] + 10
+                                   width=max(80, width - 110))
+        bottom = self.bbox(caption)[3]
+        height = max(186, bottom + 47) if self.stone else bottom + 9
         if int(self.cget("height")) != height:
             self.configure(height=height)
-        for y in (0, height - 5):
-            for k, colour in enumerate((SHADOW, EDGE_LIT, BUTTON, DARK, SHADOW)):
-                self.create_line(0, y+k, width, y+k, fill=colour)
-        span = self._title_image.width() // 2 + 26
-        y = 10 + self._title_image.height() // 2
-        for x, end in ((middle-span, 12), (middle+span, width-12)):
-            if not 12 < x < width-12:
-                continue
-            # Layer a rolled stone rail behind each jewel, tapering toward the title.
-            for offset, colour in enumerate((SHADOW, EDGE_LIT, BUTTON_LIT, BUTTON, DARK,
-                                             "#CC8E3B", DARK, SHADOW, SHADOW)):
-                inset = abs(offset - 4) * 3
-                start = end + inset if end < x else end - inset
-                self.create_line(start, y + offset - 4, x, y + offset - 4, fill=colour)
-            for radius, colour in ((16, SHADOW), (14, EDGE_LIT), (12, DARK),
-                                   (10, "#FFDD87"), (8, "#743E25"), (7, "#146374")):
-                self.create_polygon(x-radius, y, x, y-radius, x+radius, y, x, y+radius, fill=colour)
-            self.create_polygon(x-6, y, x, y-6, x+5, y, x, y+2, fill="#42CCC3")
-            self.create_rectangle(x-2, y-4, x, y-2, outline="", fill="#ECFFF9")
+        self._frame(width, height)

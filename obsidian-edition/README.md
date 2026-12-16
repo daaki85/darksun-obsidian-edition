@@ -890,3 +890,5 @@ bugs. The game is Dark Sun: Shattered Lands (1993), by
 Strategic Simulations, Inc., under licence from TSR, Inc.; the Dark Sun setting was created by Troy
 Denning and Timothy B. Brown. The research, rules and tools the mod draws on are credited in full on
 [the project's page](https://github.com/daaki85/darksun-obsidian-edition#credits).
+
+The stone header in `dsloader/lintel.png` is original artwork under GPL v3.0. It was rendered with the same procedural drawing code as the Recompiled launcher.

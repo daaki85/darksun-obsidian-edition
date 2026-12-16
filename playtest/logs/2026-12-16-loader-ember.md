@@ -14,3 +14,7 @@ Compare the actual Loader on the same two live parties before and after the artw
 Repeated both saves on fresh copies with the new studded plates. The connected status showed process 14467 for Gerakis's party and 14692 for Ar'anda's party. The Viewer reported all four names and a live dice log on both runs. Captured the default tab and Spells at 1320×780 and again at 2640×1560 with 2× text. The previous Spells captures are alongside the new ones for comparison.
 
 Stopped the private watchdog and both copies of DOSBox. The repeated theme, Viewer, party and real-file startup run passed 62 tests and 60 subtests.
+
+## Shared stone header and party summaries
+
+Repeated the two saves on fresh copies. Gerakis's party connected to process 18787 and Ar'anda's to 19068. Both showed four names and the attached dice log. Captured the default and Spells tabs at 1× and 2×. Opened the first two cards with their Show details buttons and repeated the capture at each scale. Both sheets stayed open during refresh. Stopped the watchdog and both private DOSBox sessions. Theme, Viewer, party, calendar and real-file startup checks passed with 73 tests and 60 subtests.

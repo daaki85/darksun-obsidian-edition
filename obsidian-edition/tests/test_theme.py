@@ -73,6 +73,22 @@ class SectionTests(unittest.TestCase):
             self.assertIn(".focus", str(layout))
             self.assertIn(".label", str(layout))
 
+    def test_party_details_survive_refresh_and_return_to_summary(self):
+        from dsloader.partyview import Card
+        card = Card(self.root, 0)
+        fields = {"HP": "8", "Max HP": "15", "Base AC": "7", "XP": "1200"}
+        card.show("Kara", fields, "Okay", None, None)
+        self.assertFalse(card.sheet.winfo_manager())
+        self.assertEqual(card.vars["defence"].get(), "Base AC: 7")
+        card.detail_button.invoke()
+        card.show("Kara", fields, "Okay", 4, None)
+        self.assertEqual(card.sheet.winfo_manager(), "grid")
+        self.assertEqual(card.vars["defence"].get(), "AC: 4")
+        self.assertEqual(card.vars["xp"].get(), "EXP: 1200")
+        card.detail_button.invoke()
+        self.assertFalse(card.sheet.winfo_manager())
+        self.assertEqual(card.vars["hp"].get(), "HP: 8/15")
+
     def test_opens_and_closes(self):
         seen = []
         part = theme.Section(self.root, "Rule changes", on_toggle=seen.append)
