@@ -489,7 +489,8 @@ member a year for each of their birthdays the clock passed since the last look (
 age on, a line (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`) and the categories reached (`_changed`, as
 `age_by`), death at the most the race lives. A load or a jump of more than 2 days gives none: a birthday passed
 there, or with the game run without the Loader, is not made up. The age is in the save, so a save never gives a
-birthday twice.
+birthday twice. A creature or sheet read short (memory read in part) raises `aging.ShortRead`: the pass's writes are put
+back and the last look's clock kept, so the next whole pass gives the birthday (Codex's review of #945).
 
 Shattered Lands still keeps the count of the clock's years in its flags (`counted_years`, `set_counted`: flag
 798 set once the count has begun, 799 to 806 the number; [The Loader's game
@@ -504,7 +505,7 @@ Wake of the Ravager keeps no count (`keeps_year_count` False: flags 798-806 are 
 Verified in play (2026-12-16, both games on Recompiled: the clock moved across Gerakis's 16 Fortuary in Shattered
 Lands and Thy'rokh's 8 Thaumast in the sequel, the dice log's line and the inventory's AGE one on, the birth year
 the same). Tests: `test_birthdays`, `test_restore_counts_the_games_years`, `test_the_log_counts_each_year_once`,
-`test_a_long_jump_is_not_a_birthday`, `test_a_save_is_as_old_as_its_count`, `test_a_load_caught_halfway_ages_no_one`,
+`test_a_long_jump_is_not_a_birthday`, `test_a_short_read_loses_no_birthday` (and test_ravlog's), `test_a_save_is_as_old_as_its_count`, `test_a_load_caught_halfway_ages_no_one`,
 `test_athas_year_is_375_days`, `test_old_years_stay_lived`, `test_ravager_keeps_old_years_lived`,
 `test_a_birthday` and `test_watched_years_are_the_new_years` (test_ravlog), test_tyrcalendar.py (the calendar,
 the birthday sum against Recompiled's, the wide sheet file's Born tail).

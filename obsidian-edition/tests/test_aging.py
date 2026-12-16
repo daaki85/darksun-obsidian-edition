@@ -258,6 +258,30 @@ class PartyTests(unittest.TestCase):
         self.assertEqual([self.log._natural_aging() for _ in range(3)], [[], [], []])
         self.assertEqual((aging.counted_years(self.g), aging.age_of(self.g.sheet(0))), (1, 21))
 
+    def test_a_short_read_loses_no_birthday(self):
+        """Codex's review of #945: a sheet read short on the pass that crosses Dag's birthday drops the pass
+        whole (aging.ShortRead), keeping the last look's clock: the next whole pass gives the birthday."""
+        self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 20))
+        self.flags()
+        birthday = tyrcalendar.birthday_clock(337)
+        clock = [birthday - 1]
+        self.g.game_time = lambda: clock[0]
+        for _ in range(3):
+            self.log._natural_aging()
+        clock[0] = birthday + 3600
+        sheet, short = self.g.sheet, [True]
+        def once_short(member):
+            whole = sheet(member)
+            if short[0]:
+                short[0] = False
+                return whole[:-1]
+            return whole
+        self.g.sheet = once_short
+        self.assertEqual(self.log._natural_aging(), [])
+        self.assertEqual(aging.age_of(sheet(0)), 20)
+        self.assertEqual(self.log._natural_aging(), ["27 Hoard is Dag's birthday: Dag is 21."])
+        self.assertEqual(aging.age_of(sheet(0)), 21)
+
     def test_a_long_jump_is_not_a_birthday(self):
         """The clock on by more than NATURAL_JUMP in one look (a game being loaded: a later save, whose
         ages are its own): no birthday for what it passed, then each one the clock passes after."""

@@ -720,6 +720,26 @@ class AgingTests(unittest.TestCase):
         self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
         self.assertEqual(log.guest.dropped, 0)
 
+    def test_a_short_read_loses_no_birthday(self):
+        """Codex's review of #945: Gerakis's sheet read short in the pass that crosses his birthday: that
+        pass gives none and keeps the last clock, so the next whole pass gives it."""
+        g, log = self.make()
+        log._aging_pass(), log._aging_pass()
+        before = g.mem[self.SHEETS + game.SHEET_AGE]
+        birthday = tyrcalendar.birthday_clock(tyrcalendar.birthday("Gerakis", 5))
+        log.game.clock = birthday - 10
+        log._aging_pass()
+        log.game.clock = birthday + 10
+        sheet = log.game.sheet
+        log.game.sheet = lambda member: sheet(member)[:-1]
+        self.assertFalse(any("birthday" in line for line in log._aging_pass()))
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before)
+        log.game.sheet = sheet
+        log.game.clock = birthday + 20
+        lines = log._aging_pass()
+        self.assertTrue(any(line.startswith("16 Fortuary is Gerakis's birthday") for line in lines), lines)
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
+
     def test_watched_years_are_the_new_years(self):
         """Codex's second review of #922: a new party watched from the start has lived the 375-day
         year's years alone (day 370: none, so a Haste year is magic's to take back); a game the

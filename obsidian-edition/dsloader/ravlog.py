@@ -3071,6 +3071,9 @@ class RavDiceLog(dicelog.DiceLog):
             try:
                 with undone_on_error(gd.guest):
                     out += aging.birthdays(gd, last[1], clock)
+            except aging.ShortRead:  # (a record read short: undone, tried again from the last clock)
+                self._aging_at, self._hastes = last, before
+                return out
             except Exception:
                 self._aging_at, self._hastes = last, before
                 raise

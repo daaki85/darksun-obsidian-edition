@@ -3076,6 +3076,9 @@ class DiceLog:
             with undone_on_error(self.game.guest):
                 out = aging.birthdays(self.game, last[1], clock)
                 aging.natural_years_due(self.game, clock // aging.YEAR)
+        except aging.ShortRead:  # (a record read short: the pass undone, tried again from the last clock)
+            self._aging_at = last
+            return []
         except Exception:
             self._aging_at = last
             raise

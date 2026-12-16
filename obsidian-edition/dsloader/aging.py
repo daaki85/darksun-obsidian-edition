@@ -359,20 +359,32 @@ def natural_years_due(gd: "game.GameData", years: int) -> List[str]:
     return []
 
 
+class ShortRead(ValueError):
+    """A party member's creature or sheet read short (memory read only in part): birthdays can't tell
+    whether the slot is empty, so the pass is dropped whole and tried again from the same clock."""
+
+
 def birthdays(gd: "game.GameData", before: Optional[int], after: Optional[int]) -> List[str]:
     """The game's clock on from BEFORE to AFTER (two steady looks'): each living party member with an
     age a year older for each of its birthdays between them (tyrcalendar.birthdays_passed), its
-    scores at the categories reached, its death at its maximum. Lines for the dice log."""
+    scores at the categories reached, its death at its maximum. Lines for the dice log. A record read
+    short raises ShortRead (Codex's review of #945): the callers put back what this pass wrote and keep
+    the last look's clock, so no birthday is lost to it."""
     if before is None or after is None or after <= before:
         return []
     from . import kalzith
     out = []
     for member in range(game.PARTY_SIZE):
-        sheet = gd.sheet(member)
         rec = gd.creature(member)
-        age = age_of(sheet) if len(sheet) >= game.SHEET_SIZE else None
-        if age is None or len(rec) < game.CREATURE_SIZE or rec[game.CREATURE_STATUS] in kalzith.DEAD_STATUS \
-                or not rec[game.CREATURE_NAME]:  # (an empty slot: its sheet index may be another's)
+        if len(rec) < game.CREATURE_SIZE:
+            raise ShortRead(f"creature {member}")
+        if rec[game.CREATURE_STATUS] in kalzith.DEAD_STATUS or not rec[game.CREATURE_NAME]:
+            continue  # (dead, or an empty slot: its sheet index may be another's)
+        sheet = gd.sheet(member)
+        if len(sheet) < game.SHEET_SIZE:
+            raise ShortRead(f"sheet {member}")
+        age = age_of(sheet)
+        if age is None:
             continue
         race = sheet[game.SHEET_RACE]
         name = gd.creature_name(member)
