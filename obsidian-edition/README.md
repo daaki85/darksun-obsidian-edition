@@ -127,6 +127,11 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
   install are Windows only. Without DOSBox-X the window can still show the party of a DOSBox you
   start yourself, given root or `kernel.yama.ptrace_scope=0`, but the dice log can't follow it.
   macOS: [not run yet](#what-has-been-tried).
+- **Calendar window**. DOSBox and older Recompiled builds use Tk. On Linux or macOS,
+  run `python3 -m tkinter` with the Python you use for the Loader to check that a test
+  window opens. On macOS the Python installer from python.org includes Tk. On Linux
+  with X11, `xdotool` lets the Loader return the mouse to DOSBox after **Done**.
+  Recompiled builds with the built-in calendar draw it in the game window without Tk.
 - **Wake of the Ravager** (optional; GOG sells it with Shattered Lands): the
   [6th-level priest spells](FEATURES.md#6th-level-priest-spells) take their icons, and Blade
   Barrier and Wall of Thorns their pictures on the map, from your copy as the game starts; so do the
