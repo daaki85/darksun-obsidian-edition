@@ -52,8 +52,9 @@ def _all(*parts: list) -> tuple:
 # (celgor.py: the game's number RESULT at GONE) and the Loader has found him in the pens (STOCKED),
 # dead by its flag (kalzith.DIED: the game's 80h can't see him). Semyon: once he has been in his
 # pen (PLACED), alive while there and not marked dead, dead by the Loader's flag (semyon.DIED).
-# (Kalzith, the pens' defiler before Celgor, is asked about no more: Daaki's, 2026-12-15; the flags
-# 766, 768 and 773 his questions had stay unused.)
+# (Kalzith, the pens' defiler before Celgor, is asked about no more: Daaki's, 2026-12-15. Celgor's
+# questions have the flags Kalzith's had, 766, 768 and 773: each shown only until it's answered in that
+# talk, as the game's own questions and Semyon's are, #950.)
 _WON = ["(", ("var", 0x87, 138), "==", ("n", 5), ")"]  # (celgor.RESULT, celgor.GONE)
 CELGOR_KNOWN = _all(_is(kalzith.STOCKED), _WON)
 CELGOR_ALIVE = _all(_is(kalzith.STOCKED), _is(kalzith.DIED, 0), _WON)
@@ -105,7 +106,7 @@ def _meal(s: _Script) -> None:
 # the question and answers otherwise.
 DINOS_SCRIPT, TRUSTEE_SCRIPT = 139, 146
 DINOS_ASKS = (
-    Ask("  What do you know about Celgor?", None, (CELGOR_KNOWN,),
+    Ask("  What do you know about Celgor?", 766, (CELGOR_KNOWN,),
         "The defiler who killed the rampager? The whole arena's still talking about it. They put "
         "him back in the middle pens. He's polite enough to me, and grateful for the scraps I "
         "save him. Don't let the guards hear you asking about him.",
@@ -122,10 +123,10 @@ DINOS_ASKS = (
 )
 VULTURE = Ask("  We cooked the vulture from the arena.", None, (CARRIED,), vulture.MEAL_TEXT, then=_meal)
 TRUSTEE_ASKS = (
-    Ask("  What can you tell me about Celgor?", None, (CELGOR_ALIVE,),
+    Ask("  What can you tell me about Celgor?", 768, (CELGOR_ALIVE,),
         "Keep clear of that one. A defiler, and he killed a rampager. Mind you, he never gave me "
         "any trouble."),
-    Ask("  What was Celgor like?", None, (CELGOR_DEAD,),
+    Ask("  What was Celgor like?", 773, (CELGOR_DEAD,),
         "He beat a rampager and died anyway."),
     Ask("  What can you tell me about Semyon?", 769, (SEMYON_ALIVE,),
         "Semyon? The templars tied him out in the arena for asking after the Veiled Alliance. "

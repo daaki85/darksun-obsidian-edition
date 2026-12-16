@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: Codex's #950** (branch `claude/celgor-asks-once`), Shattered Lands: Dinos's and the Trustee's questions
+about Celgor stayed in their menus after they were answered, where the game's own questions and Semyon's go until
+the next talk, as PEOPLE.md and the manual say. Celgor's questions now have flags of their own (766, 768 and 773,
+those Kalzith's questions had), cleared as each is answered (tests/test_codex_950.py, on the game's own scripts).
+
 **Fixed: Codex's #946** (branch `claude/quick-save-running-engine`), Shattered Lands: a Loader attached to a Dark
 Sun Recompiled game it hadn't started (no game in its lock file), with DOSBox chosen for the next start, took the
 quick saves from GOG's cloud_saves, which Recompiled doesn't use: F5 wrote over an old quick save although a slot was
@@ -71,7 +76,7 @@ attached to (tests/test_codex_946.py).
 
 **Changed: picking pockets takes lights by day only** (branch `claude/pickpocket-lights-by-day`), both games, the
 user's rule: a hooded lantern can now be lifted, though it weighs 20, and a torch or a lantern only by day; at night
-its owner has it in use, so the thief leaves it (`pickpocket._light`, by the item's picture); with nothing else to
+it is lit and its owner would see the light go, so the thief leaves it (`pickpocket._light`, by the item's picture); with nothing else to
 lift, the thief takes no coins, so the person can be tried again by day. In play that is a
 seller's stock (Melkor, the Bowyer, the Armor Merchant; Notaku and the sequel's stalls). New test in
 `tests/test_pickpocket.py`.
