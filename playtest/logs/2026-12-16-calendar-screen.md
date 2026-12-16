@@ -21,3 +21,10 @@ from the running game's clock and tyrcalendar.
   opened in the game window. Between window clock readings 73912 and 89123 ms
   the game clock was 1298 and the timer count 8380, including after Next.
   Done resumed the clock to 1303. The leader stayed at (1672,344).
+* Wake of the Ravager, Recompiled with the mod, ravager-roost. Clicked the
+  combat log date at (560,361) on the 960×540 map. The [wide calendar](img/2026-12-16-tyr-ravager-wide.png)
+  showed 1 Dominary, 08:41, in the Year of Wind's Reverence. Next showed
+  Sedulous and Today returned to Dominary. All 233 samples over 23.25 seconds
+  with the calendar open read 2487 game seconds and 95224 ticks. Done returned
+  to the map. The next sample read 95277 ticks and the clock reached 2501
+  seconds by the end of the run. The leader stayed at (1752,1384).

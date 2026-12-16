@@ -582,6 +582,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   focus before pausing DOSBox so the pointer can leave the game window. Grab the whole
   display for a picture. Left, Right, Home and Escape browse, return to today and close.
   A still watchdog picture is expected until the calendar closes.
+  In Recompiled at 960×540, click the date at (560,361) in either game. Check
+  that the game clock and timer ticks stay fixed through Next and Today while
+  the window clock advances. Done should return to the map and resume both.
 - **The combat log panel covers the bottom right** (x 135+, y 120+): a click there lands on the
   panel, not the map, and a party member's figure under it can't be clicked (its END menu). Hide it
   before walking near it (the party's first step into the arena, for one, is right above it) with
