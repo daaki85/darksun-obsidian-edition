@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the sources credited in full** (branch `claude/rules-sources-credits`): the project page's
+credits now name every book the mod's rules come from, the calendar's among them: the Dark Sun boxed set
+(the year and its names), *The Ivory Triangle* (the months and festivals), the *Dark Sun Campaign Setting*,
+*Spells & Magic*, the *Arms and Equipment Guide*, the *Encyclopedia Magica*, the Forgotten Realms books and
+athas.org's "Dark Sun Races". Wake of the Ravager is credited beside Shattered Lands, with both games'
+manuals and clue books.
+
 **Docs: the in-game Calendar of Tyr pictured** (branch `claude/calendar-screenshots`): the manual's
 calendar section showed only the drawn year, not the calendar the combat log's date opens. It now has two
 grabs of that screen, taken in play: Shattered Lands on 1 Dessalia and Wake of the Ravager on 1 Assalia.

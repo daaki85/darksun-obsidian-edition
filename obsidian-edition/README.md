@@ -886,7 +886,7 @@ theirs, and it includes none of the game's files: you need your own copy of the 
 Code, under the direction and testing of daaki85. Most of the mod's own art (the class outfits, the
 inventory paintings, the sequel's redrawn figures, the new item icons, Celgor's figure and face) was
 drawn by Codex, OpenAI's AI coding model, which also wrote some of the code and reviews the work for
-bugs. The game is Dark Sun: Shattered Lands (1993), by
+bugs. The games are Dark Sun: Shattered Lands (1993) and Dark Sun: Wake of the Ravager (1994), by
 Strategic Simulations, Inc., under licence from TSR, Inc.; the Dark Sun setting was created by Troy
 Denning and Timothy B. Brown. The research, rules and tools the mod draws on are credited in full on
 [the project's page](https://github.com/daaki85/darksun-obsidian-edition#credits).
