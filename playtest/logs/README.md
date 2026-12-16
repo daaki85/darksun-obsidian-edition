@@ -555,6 +555,7 @@ schedules and diffs a log made or used.
 | [2026-12-15](2026-12-15-no-kalzith.md) | No Kalzith anywhere: Celgor's shop and Dinos's questions retaken, an old game's pens without a defiler |
 | [2026-12-16](2026-12-16-def-line-align.md) | AC, DEF and PSI on one line and the THAC0 row spacing, both games |
 | [2026-12-16](2026-12-16-steady-starting-ages.md) | Starting ages the same at every load of a save with none, both games; Ravager's creation AGE line is there |
+| [2026-12-16](2026-12-16-pickpocket-lights.md) | Torches and lanterns picked from pockets by day only, both games (Kurzak given a lantern; Notaku's own stock) |
 
 ## files/
 
