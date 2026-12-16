@@ -27,7 +27,6 @@ class QuestReaderTests(unittest.TestCase):
         view.root = root
         view.journal_text = tk.Text(root, height=5)
         view.journal_text.pack()
-        view.talk_text = tk.Text(root)
         view.journal_kind = tk.StringVar(root, viewer.JOURNAL_QUESTS)
         view.journal_wanted = tk.StringVar(root)
         view.journal_count = tk.StringVar(root)

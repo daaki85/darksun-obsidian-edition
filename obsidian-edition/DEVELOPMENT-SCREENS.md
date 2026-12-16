@@ -4,7 +4,7 @@
 
 ## Contents
 
-- [The Dialogue tab](#the-dialogue-tab)
+- [Dialogue and speakers' names](#dialogue-and-speakers-names)
 - [The Journal tab](#the-journal-tab)
   - [The quests](#the-quests)
 - [The combat log in the game](#the-combat-log-in-the-game)
@@ -42,9 +42,9 @@
 - [Game speed](#game-speed)
 - [Picture and music](#picture-and-music)
 
-## The Dialogue tab
+## Dialogue and speakers' names
 
-([On the Loader's page](LOADER.md#the-dialogue-tab).)
+(The talk in the Loader's [Journal tab](LOADER.md#the-journal-tab), which took the place of the Dialogue tab.)
 
 The game keeps the clicked reply's row at DS:1F0A while it flashes it; the log
 reads the reply's text from the game's own list.
@@ -91,7 +91,7 @@ other's faces. Two sequel faces have no line under them, 123 (GPL 53) and 155
 (but 123 and 155, which must still have no line: given one, they fail too),
 or a name for a face no script shows (but the Loader's own faces that no stock script shows,
 `LOADER_FACES`: Celgor's 121, `celgor.FACE`): after a script change that adds a face,
-name it there. The Journal and Dialogue tabs show `DiceLog.speaker` as
+name it there. The Journal tab shows `DiceLog.speaker` as
 it stands, so an older entry takes the new name too.
 
 ## The Journal tab

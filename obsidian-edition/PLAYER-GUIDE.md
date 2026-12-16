@@ -354,8 +354,8 @@ the table's last row, so a warrior stayed at 11/11/11/13/11 from 10th level and
 no save went below 8; and a psionicist saved as a thief.
 
 - **Spells are saved against with the spell save**, except those marked for paralysis, poison and
-  death, as in AD&D: the poison clouds, Poison, Slay Living and the psionic attacks. The dice log and
-  the Loader's Spells tab name the save used.
+  death, as in AD&D: the poison clouds, Poison, Slay Living and the psionic attacks. The dice log
+  names the save used.
 - **Against fire, cold and electricity spells** (and nine monsters' attacks of the kind), **DEX
   helps you dodge**, its defensive adjustment added as AD&D does for what can be dodged: 35% to
   save a Fireball at DEX 12, where the game's doubled d20 gave 70%, and 60% at DEX 21 (`+5 DEX 21

@@ -31,7 +31,7 @@ Drive the meter from actual progress. Show the step, file count and percentage, 
 
 ![Two stacked party summaries beside the dialogue transcript](loader.png)
 
-Compare [View Character](../../obsidian-edition/docs/view-character.png) with the [current Loader](../../obsidian-edition/docs/dialogue.png). In `obsidian-edition/dsloader/`:
+Compare [View Character](../../obsidian-edition/docs/view-character.png) with the [current Loader](../../obsidian-edition/docs/journal.png). In `obsidian-edition/dsloader/`:
 
 - **palette.py and theme.py** — use the existing deep background (#30304D), amber speech (#FFA600), yellow values (#E7EB18) and blue PSP (#86ABFF). Keep the existing focus color and scalable named fonts. Limit texture to borders.
 - **viewer.py and partyview.py** — retain both panes, connection details and toolbar controls. Stack summaries when narrow and use columns when space permits. Keep equipment, saving throws and attacks accessible in expanded sheets.
