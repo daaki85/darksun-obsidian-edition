@@ -13377,7 +13377,18 @@ mc_uncon:
 ; own) becomes (total + bonus x dice) / classes less total / classes, the total as the game scales it
 ; for lost levels. Others kept.
 con_share:
-        test word [cs:rules], RULE_MULTI_HP
+        push word con_share_t
+        call tail_call
+        ret
+section tail
+con_share_t:                           ; (CON_SHARE, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        test word [gs:rules], RULE_MULTI_HP
         jz .ret
         push bx
         push cx
@@ -13392,11 +13403,12 @@ con_share:
         imul ax, si, CREATURE_SIZE
         add bx, ax
         mov al, [es:bx + 0x1B]  ; CON
-        mov [cs:mc_con_score], al
+        mov [gs:mc_con_score], al
         les bx, [SHEETS_PTR]
         imul ax, si, SHEET_SIZE
         add bx, ax
-        call mc_classes
+        push word mc_classes            ; (the segment's: SEG_CALL)
+        call seg_call
         cmp ax, 1
         jbe .game
         mov bp, ax              ; BP the classes
@@ -13420,7 +13432,7 @@ con_share:
         mul cx                  ; (as the game: unsigned, its low word)
         xor dx, dx
         div di
-.total: mov [cs:mc_total], ax
+.total: mov [gs:mc_total], ax
         xor cx, cx              ; CX the dice, DL 1 for a warrior's class
         xor dx, dx
         xor di, di
@@ -13446,7 +13458,7 @@ con_share:
         inc di
         cmp di, 3
         jb .class
-        movzx bx, byte [cs:mc_con_score]
+        movzx bx, byte [gs:mc_con_score]
         cmp bx, 25
         jbe .con
         mov bx, 25
@@ -13457,17 +13469,17 @@ con_share:
         jle .bonus
         mov ax, 2
 .bonus: imul cx                 ; (the bonus on every die)
-        add ax, [cs:mc_total]
+        add ax, [gs:mc_total]
         cwd
         idiv bp
         mov cx, ax
-        mov ax, [cs:mc_total]
+        mov ax, [gs:mc_total]
         xor dx, dx
         div bp
         sub cx, ax
         mov ax, cx
         add sp, 2
-        inc word [cs:mc_count]
+        inc word [gs:mc_count]
         jmp .out
 .game:  pop ax
 .out:   pop fs
@@ -13479,6 +13491,7 @@ con_share:
         pop cx
         pop bx
 .ret:   ret
+section image
 mc_total dw 0
 mc_count dw 0                           ; (the hit points shared so, for a look in play)
 mc_con_score db 0
@@ -18426,20 +18439,31 @@ prot_here:
 ; G_BOOTS on the feet, G_ELVEN_CLOAK and G_ELVEN_BOOTS the Cloak and Boots of Elvenkind so worn, G_RANGER_BOOTS
 ; the sequel's Boots on the feet, G_GLOVES its Gloves +3 in a hand). All kept.
 prot_scan:
+        push word prot_scan_t
+        call tail_call
+        ret
+section tail
+prot_scan_t:                           ; (PROT_SCAN, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         pusha
         push es
         xor ax, ax
-        mov [cs:p_flags], al
-        mov [cs:p_ring], ax             ; (and P_RING2)
-        mov [cs:p_cloak], ax            ; (and P_ROBE)
-        mov [cs:p_boots], al
-        mov [cs:p_girdle], ax           ; (and P_AMULET)
-        mov [cs:p_gear], al
+        mov [gs:p_flags], al
+        mov [gs:p_ring], ax             ; (and P_RING2)
+        mov [gs:p_cloak], ax            ; (and P_ROBE)
+        mov [gs:p_boots], al
+        mov [gs:p_girdle], ax           ; (and P_AMULET)
+        mov [gs:p_gear], al
         imul bx, dx, CREATURE_SIZE
-        mov [cs:p_creature], bx
+        mov [gs:p_creature], bx
         mov cx, 8
 .list:  les bx, [CREATURES_PTR]
-        add bx, [cs:p_creature]
+        add bx, [gs:p_creature]
         add bx, cx
         mov dx, [es:bx]
         cmp dx, NO_ITEM
@@ -18465,25 +18489,25 @@ prot_scan:
         mov di, [es:bx + ITEM_TYPE]
         cmp al, WAIST_SLOT              ; (THIEF GEAR: anything worn as a belt, a cloak, on the feet)
         jne .g_cloak
-        or byte [cs:p_gear], G_BELT
+        or byte [gs:p_gear], G_BELT
 .g_cloak:
         cmp al, CLOAK_SLOT
         jne .g_feet
-        or byte [cs:p_gear], G_CLOAK
+        or byte [gs:p_gear], G_CLOAK
         cmp di, ELVEN_CLOAK_TYPE
         jne .g_done
-        or byte [cs:p_gear], G_ELVEN_CLOAK
+        or byte [gs:p_gear], G_ELVEN_CLOAK
         jmp .g_done
 .g_feet:
         cmp al, FOOT_SLOT
         jne .g_hand
-        or byte [cs:p_gear], G_BOOTS
+        or byte [gs:p_gear], G_BOOTS
         cmp word [es:bx + ITEM_SPELL], RANGER_BOOTS_POWER
         jne .g_elf
-        or byte [cs:p_gear], G_RANGER_BOOTS
+        or byte [gs:p_gear], G_RANGER_BOOTS
 .g_elf: cmp di, ELVEN_BOOTS_TYPE
         jne .g_done
-        or byte [cs:p_gear], G_ELVEN_BOOTS
+        or byte [gs:p_gear], G_ELVEN_BOOTS
         jmp .g_done
 .g_hand:
         cmp di, GLOVES_TYPE
@@ -18493,7 +18517,7 @@ prot_scan:
         cmp al, LEFT_HAND
         jne .g_done
 .g_glove:
-        or byte [cs:p_gear], G_GLOVES
+        or byte [gs:p_gear], G_GLOVES
 .g_done:
         cmp di, PROT_RING
         jne .cloak
@@ -18501,29 +18525,29 @@ prot_scan:
         jle .item
         cmp al, FINGER_SLOT
         jne .ring2
-        mov [cs:p_ring], ah
+        mov [gs:p_ring], ah
         jmp .item
 .ring2: cmp al, FINGER2_SLOT
         jne .item
-        mov [cs:p_ring2], ah
+        mov [gs:p_ring2], ah
         jmp .item
 .cloak: cmp di, PROT_CLOAK
         jne .robe
         cmp al, CLOAK_SLOT
         jne .item
-        mov [cs:p_cloak], ah
+        mov [gs:p_cloak], ah
         jmp .item
 .robe:  cmp di, PROT_ROBE
         jne .boots
         cmp al, CHEST_SLOT
         jne .item
-        mov [cs:p_robe], ah
+        mov [gs:p_robe], ah
         jmp .item
 .boots: cmp di, PROT_BOOTS
         jne .girdle
         cmp al, FOOT_SLOT
         jne .item
-        mov byte [cs:p_boots], 1
+        mov byte [gs:p_boots], 1
         jmp .item
 .girdle:
         cmp di, BACK_GIRDLE
@@ -18534,14 +18558,14 @@ prot_scan:
         jne .item
         sub di, BACK_GIRDLE - 1         ; (1 back defense, 2 Urnst)
         mov ax, di
-        mov [cs:p_girdle], al
+        mov [gs:p_girdle], al
         jmp .item
 .amulet:
         cmp di, MR_AMULET
         jne .type
         cmp al, NECK_SLOT
         jne .item
-        mov byte [cs:p_amulet], 1
+        mov byte [gs:p_amulet], 1
         jmp .item
 .type:  cmp word [es:bx], BLOODLETTER   ; (the Sorrows' sword in a hand: CURSED_AC)
         jne .kind
@@ -18550,7 +18574,7 @@ prot_scan:
         cmp al, LEFT_HAND
         jne .item
 .cursed:
-        or byte [cs:p_flags], P_CURSED_AC
+        or byte [gs:p_flags], P_CURSED_AC
         jmp .item
 .kind:  imul di, di, CU_TYPE_SIZE
         les bx, [ITEM_TYPES_PTR]
@@ -18562,7 +18586,7 @@ prot_scan:
         cmp al, LEFT_HAND
         jne .item
 .shield:
-        or byte [cs:p_flags], P_SHIELD
+        or byte [gs:p_flags], P_SHIELD
         jmp .item
 .body:  cmp al, ARM_SLOT                ; armour: worn on the arms, legs, head or chest
         je .armour
@@ -18573,17 +18597,17 @@ prot_scan:
         cmp al, CHEST_SLOT
         jne .item
 .armour:
-        call armour_type
+        call armour_type_t
         jnc .item
-        or byte [cs:p_flags], P_ARMOUR
+        or byte [gs:p_flags], P_ARMOUR
         cmp ah, 0
         jle .metal
-        or byte [cs:p_flags], P_MAGIC_ARMOUR
+        or byte [gs:p_flags], P_MAGIC_ARMOUR
 .metal: mov al, [es:bx + CU_MATERIAL]   ; (no material: 40h with 0)
         and al, 0x4F
         cmp al, MATERIAL_METAL
         jne .item
-        or byte [cs:p_flags], P_METAL_ARMOUR
+        or byte [gs:p_flags], P_METAL_ARMOUR
         jmp .item
 .next:  add cx, 2
         cmp cx, 0x0E
@@ -18591,6 +18615,7 @@ prot_scan:
         pop es
         popa
         ret
+section image
 p_flags    db 0
 p_counts   db 0
 p_ring     db 0
@@ -25781,8 +25806,19 @@ dark_check:
 .ret:   ret
 
 ws_build:
+        push word ws_build_t
+        call tail_call
+        ret
+section tail
+ws_build_t:                            ; (WS_BUILD, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push ds
-        push cs
+        push gs                         ; (DS the segment: its WANT, DIFFS, BEST_D ...)
         pop ds
         xor bx, bx
 .colour:
@@ -25795,8 +25831,8 @@ ws_build:
         push bx
         mov bx, di
         shl bx, 1
-        imul ax, [cs:ws_gain + bx]
-        add ax, [cs:ws_offset + bx]
+        imul ax, [gs:ws_gain + bx]
+        add ax, [gs:ws_offset + bx]
         pop bx
         sar ax, 8
         jns .pos
@@ -25882,6 +25918,7 @@ ws_build:
         jb .colour
         pop ds
         ret
+section image
 
 ws_gain    dw 189, 189, 189          ; (lightness x 0.73, x 256: red, green, blue; SL's warm
 ws_offset  dw 0, 0, 0                 ;  tone was 187, 180, 188 and 1393, -469, -72)
