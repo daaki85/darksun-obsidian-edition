@@ -12,6 +12,8 @@ the scripts read, and Shattered Lands' arena on a festival day.
   visit from the 1,000th on gives them (KING_GIFTS; GIVEN_KING set).
 - The prizes (Daaki's list, 2026-12-16): on each festival of the game's first year the first arena visit
   gives the gladiators two items (PRIZES, told by PRIZE_WORDS), once a game (GIVEN, a number a festival).
+  In Teaquetzl (script 184, village_script) Chahl names a festival day, and its prizes, when an arena visit
+  hasn't given them, are left in the party's hut (Daaki's, 2026-12-16; the sequel has no prizes, his choice).
   Each is the game's or the Loader's own item, made as its own object (object_chunks: the Loader's copy
   of SEGOBJEX gets a record for those that had none, and the Leather Helm +1 an object of its own,
   HELM_OBJECT, the game's leather helm's picture).
@@ -194,7 +196,8 @@ def words_script() -> Tuple[bytes, Dict[str, int]]:
     (a call's return, as alagorn.told's), an exit after the last. Its parts: "opening" (the festival told,
     its prizes given in the first year, the king's gifts when due), "crowd" (the crowd's money, a festival's or the game's line),
     "thousand" (the 1,000th visit's speech, the gifts promised), "awed" (a festival's line after the game's
-    own "The crowd is awed..." words, before their purses)."""
+    own "The crowd is awed..." words, before their purses), "village" (Chahl's words in Teaquetzl on a festival
+    day, and of the prizes left in the party's hut when they are due)."""
     from .kalzith import _Script
     out, places = bytearray(gpl.encode_op((START, []))), {}
 
@@ -220,6 +223,15 @@ def words_script() -> Tuple[bytes, Dict[str, int]]:
                                    lambda: s.op(SAY, ("n", NARRATE), ("str", CROWD))))
     part("thousand", lambda s: s.say(THOUSAND, ANNOUNCER))
     part("awed", lambda s: s.when(_festival_day(), lambda: s.say(FESTIVAL_CROWD, NARRATE)))
+
+    def village(s) -> None:
+        for kind, words in VILLAGE_WORDS.items():
+            s.when(_is(kind), lambda words=words: s.say(words, CHAHL))
+        for kind, words in VILLAGE_GIFTS.items():
+            s.when(_prizes_due(kind), lambda words=words: s.say(words, CHAHL))
+        s.when(_festival_day(), s.page)
+
+    part("village", village)
     return bytes(out + gpl.encode_op((EXIT, []))), places
 
 
@@ -290,7 +302,88 @@ def script_chunks(chunks, field_types: bytes, out) -> Dict[Tuple[str, int], byte
     was = out.get(key, chunks[key])
     changed = arena_script(was, field_types, places)
     made = greeting_chunks(chunks, out, False, field_types)
-    return {**made, key: changed, ("GPL ", WORDS_SCRIPT): words} if changed != was else made
+    if changed == was:
+        return made
+    made.update({key: changed, ("GPL ", WORDS_SCRIPT): words})
+    village = ("GPL ", VILLAGE_SCRIPT)
+    if village in chunks:
+        was = out.get(village, chunks[village])
+        hut = village_script(was, field_types, places)
+        if hut != was:
+            made[village] = hut
+    return made
+
+
+# --- Teaquetzl (Shattered Lands' script 184, Chahl's talk once the party has taken up the alliance) ----------
+# Daaki's (2026-12-16): talking to Chahl on a festival day, the party hears of the festival, and in the game's
+# first year the festival's prizes (PRIZES), if no arena visit gave them yet, are left in the party's hut where
+# the council's alliance rewards go (25h on the tiles of the chest where Swiftbite lay, HUT_TILES, as the
+# script's routine at HUT_PLACE puts them). Not through that routine: when the tiles are full it moves things
+# off the map (the walkthrough's lost chest contents) and skips an object the party already has; a prize finding
+# no free tile is left at the leader's feet. GIVEN is set as the arena sets it: once a game.
+
+VILLAGE_SCRIPT = 184
+CHAHL = ANNOUNCER  # (the talk's window, as Chahl's own lines use)
+WELCOME_AT, WELCOME_NEXT = 0x109, 0x12B  # ("Welcome back, honorable heroes. ")
+WELCOME = "Welcome back, honorable heroes. "
+HUT_PLACE = 0x32A  # (the script's routine placing an alliance reward in the party's hut: checked, not used)
+HUT_TILES = ((107, 61), (108, 61), (109, 61))  # (the chest's tiles the routine tries; 25h gives 0 when it can't)
+VILLAGE_WORDS = {  # (Chahl's words on a festival day, by KINDS' value)
+    1: "Today is Highest Sun, the first day of the year, and all Teaquetzl keeps the festival. ",
+    2: "Today is Dessalia, and all Teaquetzl keeps the festival. ",
+    3: "Today is Lowest Sun, the middle of the year, and all Teaquetzl keeps the festival. ",
+    4: "Today is Assalia, and all Teaquetzl keeps the festival. ",
+    5: "Today is Zenalia, the year's last festival, and all Teaquetzl keeps it. ",
+}
+VILLAGE_GIFTS = {  # (and when the festival's prizes are due)
+    2: "The village has left you gifts for it in your hut: Dunesong, a fine bow, and a Leather Helm +1.",
+    3: "The village has left you gifts for it in your hut: a Double Spear +1 and a Cloak of Protection.",
+    4: "The village has left you gifts for it in your hut: a Cloak of Elvenkind and Boots of Elvenkind.",
+    5: "The village has left you gifts for it in your hut: a Mace +2 and El's Shield.",
+    1: "The village has left you gifts for it in your hut: a Great Sword +2 and Bracers of Defense.",
+}
+
+
+def village_script(script: bytes, field_types: bytes = b"", places: Optional[Dict[str, int]] = None) -> bytes:
+    """Script 184 with the festival in Chahl's welcome (the module's notes): after "Welcome back, honorable
+    heroes." a call to WORDS_SCRIPT's "village" part, then each festival's prizes, when due, placed on the
+    hut's chest (HUT_TILES) and GIVEN set. Unchanged if the welcome or the routine isn't what it should
+    be, or the script would be too long for the game's buffer."""
+    from .champions import _longest, _op_at, _put
+    from .kalzith import _Script
+    places = places if places is not None else words_script()[1]
+    try:
+        ops = gpl.decode(script, field_types)
+    except gpl.ScriptError:
+        return script
+    welcome, after = _op_at(ops, WELCOME_AT, SAY)
+    routine = next((o for o in ops if o.at == HUT_PLACE), None)
+    if (welcome is None or after is None or after.at != WELCOME_NEXT
+            or welcome.args != [("n", CHAHL), ("str", WELCOME)] or routine is None or routine.code != TEST):
+        return script
+    s = _Script()
+    s.op(welcome.code, *welcome.args)
+    s.op(CALL, ("n", places["village"]), ("n", WORDS_SCRIPT))
+    def place(obj: int, tiles) -> None:  # (the first free tile of TILES, else at the leader's feet)
+        if not tiles:
+            s.op(HERE, LEADER)
+            s.op(DROP, ("n", -obj), ("n", 1), AT_X, AT_Y, ("n", 6), ("n", 0))
+            return
+        x, y = tiles[0]
+        put = ("op", gpl.Op(0, DROP, [("n", -obj), ("n", 1), ("n", x), ("n", y), ("n", 6), ("n", 0)]))
+        s.when(("expr", ["(", put, ")", "==", ("n", 0)]), lambda: place(obj, tiles[1:]))
+
+    for kind, objects in PRIZES.items():
+        def give(objects=objects, kind=kind):
+            for obj in objects:
+                place(obj, HUT_TILES)
+            s.op(SET, ("n", 1), ("var", 7, GIVEN[kind]))
+        s.when(_prizes_due(kind), give)
+    s.op(GOTO, ("n", WELCOME_NEXT))
+    added = s.bytes(base=len(script), end=False)
+    out = bytearray(script) + added
+    _put(out, WELCOME_AT, WELCOME_NEXT - WELCOME_AT, (GOTO, [("n", len(script))]))
+    return bytes(out) if len(out) <= _longest() else script
 
 
 # --- The greetings: three merchants in each game, before their welcome (the scripts' own words kept) --------

@@ -57,3 +57,24 @@ set with `clockset.py` (memory edits; autosave and quick save were off, and noth
 - A dice log on a Python without Tk gave "ModuleNotFoundError: No module named 'tkinter'".
 - Codex fixed both on #977 (18015a7b: opens on release, returns DOSBox's input, a "The calendar
   needs Tk" line).
+
+## Teaquetzl's festival prizes (claude/teaquetzl-festival-gifts), 16 December 2026, evening
+
+- Save `selling-junk-user` (Kalzith's pen, so `kalprobe.py` works), flags 135=1 and 650=1 (the party took
+  up the alliance, told of the hut's gifts), the clock to 1 Dessalia (`clockset.py 1353540`, then `1353660`;
+  the dice log set n140=2). Kalzith's talk made the jump `5e7ffe000b003e00258f00` (5Eh: the party to region
+  0Bh, square (62, 37), before the council hall): the eye on Kalzith (144,46) and Talk (166,86).
+- Walking up to Chahl (`route.py 952 424`) brought his talk: "Welcome back, honorable heroes. Today is
+  Dessalia, and all Teaquetzl keeps the festival. The village has left you gifts for it in your hut:
+  Dunesong, a fine bow, and a Leather Helm +1." n142 became 1.
+  ![Chahl](img/2026-12-16-festivals-teaquetzl-chahl.png)
+- A second talk (630=0 again) gave the festival line alone: no second pair.
+  ![again](img/2026-12-16-festivals-teaquetzl-chahl-again.png)
+- `kincheck.py 2594 2756`: both at square (107, 61), on the floor in front of the hut's west large chest
+  (object 1326 at (107, 59) and (114, 59)), as the cluebook puts the council's rewards ("in the large chests
+  along the north wall"). Alt rings them with their names. The large chest's own window was empty: the
+  rewards lie in front of it, not in it.
+  ![the hut](img/2026-12-16-festivals-teaquetzl-hut.png)
+- Taken: the eye on the bow from the next square (pointer mode 3), into Gerakis's hand: "+1 Dunesong,
+  2x1D8+1". ![Dunesong](img/2026-12-16-festivals-teaquetzl-dunesong.png)
+- Not seen: the game's own alliance reward (n72 = 4 and 16 tried, flag 652 stayed 0). Nothing saved.

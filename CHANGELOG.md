@@ -86,6 +86,13 @@ crowd's too), two prizes on each festival of the first year, the king's thousand
 (`dsloader/festivals.py`, game numbers 140-146 / 165). The games now open on 15 Macro and 15 Octavus
 (`tyrcalendar.START_DAY`). Played in both games (`playtest/logs/2026-12-16-festivals.md`).
 
+**Festival prizes in Teaquetzl** (branch `claude/teaquetzl-festival-gifts`; Daaki's ask): the party leaves
+Draj's arena early, so its festival prizes could be missed. Now Chahl names a festival day when the party
+talks to him (script 184's welcome), and in the game's first year that festival's two prizes, if no arena
+visit gave them, lie in the party's hut where the council's alliance rewards go (the tiles 107-109, 61). The
+game's own reward routine isn't used: when those tiles are full it moves things off the map. Each pair still
+comes once a game. Shattered Lands only (the sequel gets no prizes, Daaki's choice).
+
 **Docs: the sources credited in full** (branch `claude/rules-sources-credits`): the project page's
 credits now name every book the mod's rules come from, the calendar's among them: the Dark Sun boxed set
 (the year and its names), *The Ivory Triangle* (the months and festivals), the *Dark Sun Campaign Setting*,
