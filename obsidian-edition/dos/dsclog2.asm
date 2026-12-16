@@ -1023,7 +1023,9 @@ ef_mod_lines dw 0               ; +2136 Effects screen lines named by Enlarge's 
                                 ;      Reflected Image's name (EF_CHARGES' EC_MOD and EC_REFLECT, counted; its
                                 ;      charges count in EF_CHARGE_LINES too)
 night_off  dw night_on          ; +2138 offset of NIGHT_ON in the tail (+1834's), NIGHT_TAB after it: the Loader's
-hdr_end:                        ; +2140 (HDR_LEN: the header's end; new words go above this line)
+festival_day dw 0               ; +2140 the Loader's: 1 on a festival day of the Calendar of Tyr (festivals.py):
+                                ;      CHA_PRICE's FESTIVAL_STEPS more off, 40% the most
+hdr_end:                        ; +2142 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -3635,10 +3637,12 @@ unlook_count dw 0               ; (descriptions shown, for a look in play)
 ;   holds (+13h: 14-25; the pack full, its own kept), where the shop lists it; the pointer's thing
 ;   emptied as the game leaves it (all 0) and 270Fh pushed. Anything else is pushed and freed as the
 ;   game does. All in the game's own call: no Loader (SL's needed one to move the item).
-; The leader is the member whose turn it is out of a fight (DS:426Dh), its CHA the creature's +1Eh.
+; The leader is the member whose turn it is out of a fight (DS:426Dh), its CHA the creature's +1Eh. On a
+; festival day (FESTIVAL_DAY, the Loader's) 10% more off, 40% the most.
 RULE_HI_CHA_PRICES equ 16
 CHA_PRICE_FIRST equ 18          ; (prices.CHA_FIRST: 5% off at CHA 18, 5% more a point ...)
-CHA_PRICE_STEPS equ 8           ; (... to 40% at CHA 25)
+CHA_PRICE_STEPS equ 8           ; (... to 40% at CHA 25; the most, with a festival's)
+FESTIVAL_STEPS equ 2            ; (prices.FESTIVAL_STEPS: 10% more off on a festival day, FESTIVAL_DAY)
 SELL_PERCENT equ 60
 CREATURE_CHA  equ 0x1E
 SHOP_MERCHANT equ 0x1A30        ; DS: the shop's merchant (a thing) ...
@@ -3682,7 +3686,13 @@ cha_price_t:                            ; (CHA_PRICE, the tail's: TAIL_CALL, GS 
         add bx, ax
         mov al, [es:bx + CREATURE_CHA]
         sub al, CHA_PRICE_FIRST - 1
-        jle .done
+        jg .fest
+        xor al, al
+.fest:  cmp byte [gs:festival_day], 0
+        je .cap
+        add al, FESTIVAL_STEPS
+.cap:   or al, al
+        jz .done
         cmp al, CHA_PRICE_STEPS
         jbe .pct
         mov al, CHA_PRICE_STEPS

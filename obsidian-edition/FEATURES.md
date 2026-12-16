@@ -30,7 +30,7 @@ can't be turned off, even by an older settings file that has it unticked.
 - [New content](#new-content)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
-- [Day and night](#day-and-night)
+- [Day and night](#day-and-night), [the Calendar of Tyr](#the-calendar-of-tyr)
 - [Picture and music](#picture-and-music)
 - [Dark Sun Recompiled](#dark-sun-recompiled)
 - [Wake of the Ravager](#wake-of-the-ravager)
@@ -550,6 +550,30 @@ a distant arena come to try the pens' new king. The bout: [People: the champions
 bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout). **Shattered Lands only.**
 
+### Festivals
+
+The Calendar of Tyr's festivals come round: the three five-day festivals (Dessalia, Assalia and Zenalia),
+Highest Sun (the year's first day) and Lowest Sun (its middle). Shattered Lands opens on 15 Macro, so
+Dessalia comes about 16 days in; Wake of the Ravager opens on 15 Octavus. The dice log and the combat log
+tell each festival day, and the date in the log and the save names shows it. Shops ask 10% less on a
+festival day (with the leader's CHA, 40% less the most), and a few merchants wish the party a happy
+festival: Jark and Kel, merchants of the caravan, and Melkor of Gedron in Shattered Lands; a shop, the Harbinger's
+Roost and Zhur's Tavern in Tyr in Wake of the Ravager. In Shattered Lands' arena
+the Announcer opens a festival day's visit with the festival, and the crowd throws down twice the purses.
+On each festival of the game's first year the arena's first visit gives the gladiators two prizes:
+
+| Festival | Prizes |
+|---|---|
+| Dessalia | Dunesong (a bow +1), Leather Helm +1 |
+| Lowest Sun | Double Spear +1, Cloak of Protection +1 |
+| Assalia | Cloak of Elvenkind, Boots of Elvenkind |
+| Zenalia | Mace +2, El's Shield |
+| Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
+
+King Tectuktitlay's gifts for the thousandth fight (El's Drinker +2 and the Bone Gythka +3) come at the
+first festival after it. How it works: `dsloader/festivals.py`. **Both games** (the arena: **Shattered
+Lands only**, the sequel has none).
+
 ## The engine: GOG's DOSBox or DOSBox-X
 
 The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Windows; elsewhere your
@@ -578,6 +602,14 @@ light; by starlight such an attacker can't shoot or throw at a creature in no li
 the game, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
 lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights). **Both games.**
+
+## The Calendar of Tyr
+
+The game's days are dated on Athas's calendar: a year of 375 days (twelve months and three festivals),
+years named rather than numbered, and a birthday for each character. The date shows in the combat log's
+header, the save names and the Journal. Always on. More: [the Calendar of
+Tyr](PLAYING-WITH-THE-MOD.md#the-calendar-of-tyr), [ages](CHARACTERS.md#ages), [festivals](#festivals). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#natural-aging). **Both games.**
 
 ## Picture and music
 
@@ -653,8 +685,8 @@ New things to do in play, **always on**.
 
 ### The leader's CHA at shops
 
-The party leader's CHA lowers what shops ask (5% at CHA 18 to 40% at 25), and shops pay **60%** of an
-item's price. **Always on.** Rules: [shops](PLAYING-WITH-THE-MOD.md#shops), [ability
+The party leader's CHA lowers what shops ask (5% at CHA 18 to 40% at 25; 10% more on a
+[festival](#festivals) day, 40% the most), and shops pay **60%** of an item's price. **Always on.** Rules: [shops](PLAYING-WITH-THE-MOD.md#shops), [ability
 scores](CHARACTERS.md#ability-scores). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops). **Both games.**
 
 ### Buying back magical items
