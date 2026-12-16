@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #929 and #931** (branch `claude/freeze-zip-slots`), both games: a freeze report's five newest
+saves. #929: with `SAVE01.SAV` and `save01.sav` side by side (Linux), the zip took whichever spelling the folder
+listed first under the slot's name, not the file the game loads; it now takes `namedsaves.visible_save`'s. #931:
+any `SAV<letter><two digits>.SAV` counted as a save, so newer files named like slots the game can't load
+(`SAVE00`, `SAVE11`, `SAVQ99`, `SAVX01`) could take all five places; only the save window's slots (SAVE, SAVB,
+SAVC, SAVD, SAVQ, 01 to 10) count now. New `tests/test_codex_929_931.py`.
+
 **Fixed: Codex's #924** (branch `claude/outfit-refresh-retry`), both games: in Wake of the Ravager, when a short read of the
 game's memory stopped the Loader halfway through making the game load a party member's new outfit picture (its
 cache entry made stale, the map figure's slot emptied), the picture was already counted as shown and never
