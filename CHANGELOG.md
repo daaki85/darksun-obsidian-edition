@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #924** (branch `claude/outfit-refresh-retry`), both games: in Wake of the Ravager, when a short read of the
+game's memory stopped the Loader halfway through making the game load a party member's new outfit picture (its
+cache entry made stale, the map figure's slot emptied), the picture was already counted as shown and never
+loaded: the old outfit could stay on screen though the copy had the new one. The reload is now tried again on
+the next pass until it finishes (`RavDresser._reloads`); a reconnect over an already dressed copy still loads
+nothing anew. Shattered Lands' Dresser had the same gap (a short read after the copy was written left the
+outfit unmarked, and the next pass's reconnect shortcut then loaded nothing): `Dresser._reloads` there too.
+New `tests/test_codex_924.py`, both games.
+
 **Changed** (branch `claude/athasian-year-375`): with *Ages and magical aging* on, a year passes each 375 days
 of game time, Athas's year by the Calendar of Tyr (the Dark Sun boxed set), not 365, both games (`aging.YEAR`).
 A save counted on the old year may hold more years than its clock now gives: they stay lived (Shattered Lands
