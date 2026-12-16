@@ -95,6 +95,9 @@ PATCHES: Tuple[Tuple[int, int, bytes], ...] = tuple(
     (VOLCANIC_CIRCLE, DAMAGE, damage(8, 10)),                       # 8d10 fire
     (VOLCANIC_CIRCLE, SAVE, bytes((NO_SAVE,))),                     # no save
     (MYSTIC_SHIELD, TARGET, bytes((TOUCH,))),                       # one creature, not the caster alone
+    (MYSTIC_SHIELD, TIME_DICE, bytes((ROUND_A_LEVEL[0],))),         # 1 round a level: Minor Globe's 1d1 dropped
+    (MYSTIC_SHIELD, PER_LEVEL, ROUND_A_LEVEL[1]),                   #  (it gave a round more, Codex's #928)
+    (MYSTIC_SHIELD, TIME_UNIT, ROUND_A_LEVEL[2]),
     (SUNBURST, TIME_DICE, bytes((0x42,))),                          # 2d4 rounds (the book's for infravision)
     (SUNBURST, PER_LEVEL, bytes(2)),
     (SUNBURST, TIME_UNIT, (60).to_bytes(2, "little")),

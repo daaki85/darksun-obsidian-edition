@@ -3050,8 +3050,16 @@ class RavDiceLog(dicelog.DiceLog):
                 or not 0 <= clock - last[1] <= dicelog.NATURAL_JUMP:
             self._hastes = None  # (what a loaded game has already is not news)
             # (where this watch begins: years before it may be the old 365-day year's, given by an
-            # earlier Loader; those after it are watched, the 375-day year's: aging.natural_years)
-            gd.old_year_clock = clock
+            # earlier Loader; those after it are watched, the 375-day year's: aging.natural_years).
+            # The same party with the clock moved on (a jump, or a later save of theirs) keeps the credit
+            # it had where that is more: at day 370 the old year gave one the new hasn't, at day 378 the
+            # two agree, and the age already holds it (Codex's #927). Another party, or the clock back,
+            # starts again from this clock.
+            kept = getattr(gd, "old_year_clock", None)
+            if not (kept is not None and clock is not None and last is not None and last[0] == party
+                    and last[1] is not None and kept <= last[1] <= clock
+                    and aging.old_year_credit(kept) > aging.old_year_credit(clock)):
+                gd.old_year_clock = clock
             return []
         self._aging_writable(range(game.PARTY_SIZE))
         out = aging.give_ages(gd)
