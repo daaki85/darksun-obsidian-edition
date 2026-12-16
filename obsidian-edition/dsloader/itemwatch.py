@@ -70,7 +70,7 @@ class ItemWatch:
         self._money: Optional[int] = None  # (the party's money at the last look)
         self._gains: List[Tuple[float, int]] = []  # (each rise in the party's money: when, by how much)
         self._broke_at: Dict[int, float] = {}  # (member: when a Broken Weapon last came to them)
-        self._arrived: Dict[Tuple[int, ...], float] = {}  # (an item new to the party: when)
+        self._arrived: Dict[Tuple[int, ...], List[float]] = {}  # (items new to the party, by kind: when each came)
         self._bulk: Optional[Tuple[Dict[int, ItemSeen], float]] = None  # (the items before most were renumbered, and when)
         self._bulk_last: Optional[frozenset] = None  # (the numbers at the last look meanwhile)
         self._started = False             # (a first look made since the last reset)
@@ -129,7 +129,7 @@ class ItemWatch:
             return []
         for i in current.values():
             if i.index not in self._seen:
-                self._arrived[_same(i.record)] = now
+                self._arrived.setdefault(_same(i.record), []).append(now)
                 if i.type in BROKEN:
                     self._broke_at[i.member] = now
         # (what happened as an item went: within the wait it took to count as gone)
@@ -137,7 +137,8 @@ class ItemWatch:
         self._gains = [(at, gain) for at, gain in self._gains if recent(at)]
         gains = {gain for _, gain in self._gains}
         broke = {m for m, at in self._broke_at.items() if recent(at)}
-        self._arrived = {k: at for k, at in self._arrived.items() if now - at <= ARRIVED_KEEP}
+        self._arrived = {k: kept for k, ats in self._arrived.items()
+                         if (kept := [at for at in ats if now - at <= ARRIVED_KEEP])}
         out: List[str] = []
         # (the items as last seen, and those still inside GONE_WAIT: by number, owner and kind,
         # so that a number another item has taken since doesn't hide the one that had it)
@@ -152,14 +153,31 @@ class ItemWatch:
             if now - since < GONE_WAIT:
                 continue
             del self._missing[key]
-            if self._arrived.get(_same(was.record), -1.0) >= since:
-                continue              # (handed over: the same item with another member, a new number, come
-                # as or after this one went; its own pickup before it went is no hand-over, Codex's #883)
             if changed_in_place(was, current):
                 continue              # (made another item where it was: the Loader's starting gear)
-            out += self._gone(data, was, current, now, settings, bool(gains & sale_prices(was.record)), was.member in broke)
+            try:
+                record = data.item_record(was.index)
+            except Exception:
+                record = b""
+            if outside(was, record):
+                continue              # (not lost: and it leaves any arrival for a copy that was, Codex's review of #959)
+            if self._handed_over(was, since):
+                continue              # (handed over: the same item with another member, a new number, come
+                # as or after this one went; its own pickup before it went is no hand-over, Codex's #883)
+            out += self._gone(data, was, current, now, settings, bool(gains & sale_prices(was.record)), was.member in broke,
+                              record)
         self._seen = current              # (what the next look compares with; the rest wait in _missing)
         return out
+
+    def _handed_over(self, was: ItemSeen, since: float) -> bool:
+        """An arrival of the same item, as or after WAS went (since), taken up by it: each arrival stands
+        for one hand-over, so two copies gone and one come back leave one reported (Codex's #956)."""
+        ats = self._arrived.get(_same(was.record), [])
+        here = [at for at in ats if at >= since]
+        if not here:
+            return False
+        ats.remove(min(here))
+        return True
 
     def _settle(self, data, current: Dict[int, ItemSeen], now: float, settings: Optional[dict]) -> List[str]:
         """While most of the items are under new numbers: once the new set holds still, the old
@@ -198,11 +216,13 @@ class ItemWatch:
         return [f"{was.label} is gone from {where}: {fate}. An item report is saved in {path}."]
 
     def _gone(self, data, was: ItemSeen, current: Dict[int, ItemSeen], now: float,
-              settings: Optional[dict], sold: bool = False, broke: bool = False) -> List[str]:
-        try:
-            record = data.item_record(was.index)
-        except Exception:
-            record = b""
+              settings: Optional[dict], sold: bool = False, broke: bool = False,
+              record: Optional[bytes] = None) -> List[str]:
+        if record is None:
+            try:
+                record = data.item_record(was.index)
+            except Exception:
+                record = b""
         if ordinary_loss(was, record, sold, broke):
             return []
         return self._report(data, was, record, describe_fate(was, record), current, now, settings)
@@ -294,13 +314,19 @@ def _read(get) -> Optional[int]:
         return None
 
 
+def outside(was: ItemSeen, record: bytes) -> bool:
+    """The item's record still the item, out of the party's hands (not freed, not another item)."""
+    if len(record) < game_mod.ITEM_SIZE or freed(was, record):
+        return False
+    typ, name = struct.unpack_from("<HH", record, game_mod.ITEM_TYPE)[0], \
+        struct.unpack_from("<H", record, game_mod.ITEM_NAME)[0]
+    return record == was.record or (typ == was.type and name == struct.unpack_from("<H", was.record, game_mod.ITEM_NAME)[0])
+
+
 def ordinary_loss(was: ItemSeen, record: bytes, sold: bool, broke: bool) -> Optional[str]:
     """Why the item's going is nothing to report, or None (a report is written)."""
-    if len(record) >= game_mod.ITEM_SIZE and not freed(was, record):
-        typ, name = struct.unpack_from("<HH", record, game_mod.ITEM_TYPE)[0], \
-            struct.unpack_from("<H", record, game_mod.ITEM_NAME)[0]
-        if record == was.record or (typ == was.type and name == struct.unpack_from("<H", was.record, game_mod.ITEM_NAME)[0]):
-            return "it is outside the party (dropped, put away, given or stolen)"
+    if outside(was, record):
+        return "it is outside the party (dropped, put away, given or stolen)"
     if was.type in USED_UP:
         return "used up (a wand's last charge too), or taken for a quest"
     if was.type in SPELL_MADE:
