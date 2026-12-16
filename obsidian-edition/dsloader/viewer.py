@@ -932,60 +932,14 @@ class Viewer:
         self.wotr_status.set(self._wotr_status() + " From the next start.")
 
     def take_party_to_wotr(self) -> None:
-        """A Shattered Lands save's party into Wake of the Ravager's roster (ravtransfer.transfer),
-        after asking, and the report in a window of its own."""
-        from . import ravager, ravtransfer, wotrart
-        title = "Take the party to Wake of the Ravager"
+        """A Shattered Lands save's party into Wake of the Ravager's roster (take_party_window)."""
+        from . import wotrart
         sl_dir = self._saves_game_dir()
         if sl_dir is None:
             return
         found = wotrart.find_resources(sl_dir)
-        wotr_dir = os.path.dirname(found) if found else None
-        if not ravager.is_wotr_dir(wotr_dir):
-            messagebox.showinfo(title, "The Loader hasn't found Wake of the Ravager (GOG's release): choose its "
-                                "folder above first.", parent=self.root)
-            return
-        start = namedsaves.NAMED if os.path.isdir(namedsaves.NAMED) else sl_dir
-        save = filedialog.askopenfilename(parent=self.root, title="Whose party? (a Shattered Lands save)",
-                                          initialdir=start, filetypes=[("Saves", "*.SAV *.sav"), ("All files", "*")])
-        if not save:
-            return
-        try:
-            same = ravtransfer.same_named_in(save, wotr_dir)
-        except (OSError, ravtransfer.GffError, struct.error) as e:
-            messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
-                                 parent=self.root)
-            return
-        ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({wotr_dir})? The save "
-               "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time).")
-        replace = False
-        if same:
-            listed = "\n".join(f"  {name}, place {place} of the roster" for name, place in same)
-            answer = messagebox.askyesnocancel(title, ask + "\n\nThe roster already has characters of these "
-                                               f"names:\n{listed}\n\nYes: replace them (they are this party, from "
-                                               "an earlier transfer). No: keep them, and put the whole party in "
-                                               "free places.", parent=self.root)
-            if answer is None:
-                return
-            replace = answer
-        elif not messagebox.askyesno(title, ask + " The party takes free places in it.", parent=self.root):
-            return
-        try:
-            text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace)
-        except (OSError, ravtransfer.GffError, StopIteration, KeyError, struct.error) as e:
-            messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
-                                 parent=self.root)
-            return
-        window = tk.Toplevel(self.root)
-        window.title(title)
-        box = tk.Text(window, wrap="word", height=24, width=90, font="TkTextFont")
-        bar = ttk.Scrollbar(window, command=box.yview)
-        box.configure(yscrollcommand=bar.set)
-        bar.pack(side="right", fill="y")
-        box.pack(side="left", fill="both", expand=True)
-        box.insert("1.0", text)
-        box.configure(state="disabled")
-        self.status.set("The party is in Wake of the Ravager's roster.")
+        if take_party_window(self.root, sl_dir, os.path.dirname(found) if found else None):
+            self.status.set("The party is in Wake of the Ravager's roster.")
 
     def _saves_game_dir(self) -> Optional[str]:
         """Shattered Lands' folder, for its saves (not Wake of the Ravager's: _wotr_saves_dir)."""
@@ -2783,6 +2737,95 @@ class Viewer:
             self.hex.tag_add("changed", f"{line}.{col}", f"{line}.{col + 2}")
         if selected:
             self.hex.tag_add("selected", *selected)
+
+
+
+TAKE_PARTY = "Take the party to Wake of the Ravager"
+
+
+def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional[tk.Toplevel]":
+    """A Shattered Lands save's party into Wake of the Ravager's roster (ravtransfer.transfer), after
+    asking which save and whether to, and the report in a window of its own (returned; None if nothing
+    was taken across). The Options tab's button, and `dsloader transfer`: Dark Sun Recompiled's
+    picker's party transfer with the Obsidian Edition (SSI's own, CHARTRAN, knows only the original
+    game's items, and makes the mod's money bags)."""
+    from . import ravager, ravtransfer
+    title = TAKE_PARTY
+    if not ravager.is_wotr_dir(wotr_dir):
+        messagebox.showinfo(title, "The Loader hasn't found Wake of the Ravager (GOG's release): choose its "
+                            "folder in the Loader's Options tab first.", parent=parent)
+        return None
+    start = namedsaves.NAMED if os.path.isdir(namedsaves.NAMED) else sl_dir
+    save = filedialog.askopenfilename(parent=parent, title="Whose party? (a Shattered Lands save)",
+                                      initialdir=start, filetypes=[("Saves", "*.SAV *.sav"), ("All files", "*")])
+    if not save:
+        return None
+    try:
+        same = ravtransfer.same_named_in(save, wotr_dir)
+    except (OSError, ravtransfer.GffError, struct.error) as e:
+        messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
+                             parent=parent)
+        return None
+    ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({wotr_dir})? The save "
+           "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time).")
+    replace = False
+    if same:
+        listed = "\n".join(f"  {name}, place {place} of the roster" for name, place in same)
+        answer = messagebox.askyesnocancel(title, ask + "\n\nThe roster already has characters of these "
+                                           f"names:\n{listed}\n\nYes: replace them (they are this party, from "
+                                           "an earlier transfer). No: keep them, and put the whole party in "
+                                           "free places.", parent=parent)
+        if answer is None:
+            return None
+        replace = answer
+    elif not messagebox.askyesno(title, ask + " The party takes free places in it.", parent=parent):
+        return None
+    try:
+        text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace)
+    except (OSError, ravtransfer.GffError, StopIteration, KeyError, struct.error) as e:
+        messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
+                             parent=parent)
+        return None
+    window = tk.Toplevel(parent)
+    window.title(title)
+    box = tk.Text(window, wrap="word", height=24, width=90, font="TkTextFont")
+    bar = ttk.Scrollbar(window, command=box.yview)
+    box.configure(yscrollcommand=bar.set)
+    bar.pack(side="right", fill="y")
+    box.pack(side="left", fill="both", expand=True)
+    box.insert("1.0", text)
+    box.configure(state="disabled")
+    return window
+
+
+def take_party_alone(sl_dir: Optional[str], wotr_dir: Optional[str]) -> bool:
+    """`dsloader transfer`: take_party_window with no Loader window of its own (Dark Sun Recompiled's
+    picker hands its party transfer here when the Obsidian Edition is beside it). SL_DIR, WOTR_DIR: the
+    games' folders, else the Loader's own (launch.find_game_dir, wotrart.find_resources). True when
+    the party was taken across, False when not (a choice not made, or said why)."""
+    from . import wotrart
+    root = tk.Tk()
+    root.withdraw()
+    root.title(TAKE_PARTY)
+    try:
+        sl_dir = sl_dir or launch.find_game_dir()
+        if not sl_dir:
+            messagebox.showinfo(TAKE_PARTY, "The Loader hasn't found Shattered Lands yet: start it once from the "
+                                "Loader.", parent=root)
+            return False
+        if not wotr_dir:
+            found = wotrart.find_resources(sl_dir)
+            wotr_dir = os.path.dirname(found) if found else None
+        window = take_party_window(root, sl_dir, wotr_dir)
+        if window is None:
+            return False
+        window.wait_window()  # (until the report is closed)
+        return True
+    finally:
+        try:
+            root.destroy()
+        except tk.TclError:
+            pass  # (closed with the report)
 
 
 def run(layout: Layout, connect: Callable[[], GuestMemory], dosbox=None, game_dir: Optional[str] = None,
