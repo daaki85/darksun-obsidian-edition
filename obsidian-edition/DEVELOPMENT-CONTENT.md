@@ -1459,7 +1459,8 @@ base AC 10: AC 1 with the robe and Bracers of Defense AC 8 he wears there, and n
 spells), his talk (script 218) tells
 Celgor's story and has "How did you beat a rampager?" (a trained gladiator and an Arcanist;
 Daaki's words), and Dinos's and the Trustee's questions name him
-(`pensasks.CELGOR_*`, shown by their own tests: the Loader's flags are all used). With 138 at 2 the
+(`pensasks.CELGOR_*`, each question with a flag of its own, 766, 768 and 773, the ones Kalzith's had: gone once
+answered in that talk, #950). With 138 at 2 the
 pens' master script (MAS 41) takes him off their map as the party first comes and sets 138 to 6: no
 defiler, no scroll shop; the dice log doesn't stock him then. A game from before (138 at 0, its show the
 game's own) loses him the same way, 138 then 7 (`celgor.OLD_GONE`; Daaki's, 2026-12-15: no Kalzith anywhere);

@@ -8,7 +8,7 @@ person it is clicked on (DSCLOG's PP_HAND, instead of the conversation) has the 
 thief's pick pockets chance as it stands now (thief_skills_now). On a success the
 thief lifts one small thing (weight 10 or less, and nothing worn on the body) from the
 person into the backpack; a torch or a hooded lantern only by day, whatever its weight (_light: the
-user's rule, 2026-12-16: at night its owner has it in use). On a failure, a move silently roll decides whether they got away
+user's rule, 2026-12-16: at night it is lit, and its owner would see the light go). On a failure, a move silently roll decides whether they got away
 unnoticed. With nothing else on them, the thief takes coins (party money: 2 to 5 for each thief level), and that is
 the last try on them. A thief can go on trying the same person until caught (both rolls
 failed) or until they take the coins; after that, their pockets are out of reach. With Thieves as
@@ -146,7 +146,7 @@ def _carried(gd: GameData, it: ring.Items, creature: int,
     its lists (people outside the party carry their gear in the backpack's, worn and held once
     put on: people.py), so it goes by the item's type: pocket_sized, nothing worn ON_THE_BODY, no keys (scripts
     may need them) and no scenery. A torch or a hooded lantern (_light) goes by the hour instead: only by day
-    (stealth.night: at night its owner has it in use; the user's rule, 2026-12-16), a lantern too, though it
+    (stealth.night: at night it is lit, and its owner would see the light go; the user's rule, 2026-12-16), a lantern too, though it
     weighs 20. The names of the lights left at night go in IN_USE, if given."""
     from . import stealth
     by_day = not stealth.night(gd)
@@ -455,8 +455,8 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     if d100 <= chance:
         in_use: List[str] = []
         loot = _carried(gd, it, who, in_use)
-        if not loot and in_use:  # (a light at night, nothing else: no coins, so the try isn't the last; by day it can go)
-            text = f"{thief} finds nothing to lift but the {in_use[0]} {npc} has in use at night."
+        if not loot and in_use:  # (a lit light at night, nothing else: its owner would see the light move; no coins, so the try isn't the last)
+            text = f"{npc}'s {in_use[0]} is lit, and {thief} is unable to take it unseen."  # (the user's words, 2026-12-16)
             lines.append("  " + text)
             return Attempt(text, lines)
         if not loot:  # nothing else: coins, 2 to 5 for each thief level, and that was the last try on them
