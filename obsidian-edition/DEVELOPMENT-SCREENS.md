@@ -510,11 +510,13 @@ dice log running:
   (`combatlog.key_rect`) with it shown hides it, in a fight or out of one (in
   the sequel too: DSCLOG2 has the whole view drawn again, `VIEW_AGAIN`, when the
   panel hides or shrinks, so it goes at once there as well, #373). Out
-  of fights the log takes the lines with a roll in them
-  (`Log.add(rolls_only=True)`). The level and size are saved in the settings
+  of fights the log takes the lines with a roll in them, and a birthday's
+  (`Log.add(rolls_only=True)`, `combatlog.BIRTHDAY`). The level and size are saved in the settings
   (`combat_log_level`, `combat_log_size`). Out of a fight the header says the
-  game's day and time of day (`clock_line`: `Day 47, 14:20` from `GameData.game_time`, the clock's 0 at 08:00 of
-  day 1, `game.CLOCK_START`, as the light has it; the journal and the save names use the same, `journal.time_of`), but in the arena (region 2Ah, `combatlog.ARENA_REGION`), once it has
+  game's day and time of day (`clock_line`: `16 Fortuary, 14:20` from `GameData.game_time`, the day of the Calendar of Tyr's year,
+  `tyrcalendar`, the clock's 0 at 08:00 of 1 Dominary, `game.CLOCK_START`, as the light has it; the save names use
+  the same, `journal.time_of`, an autosave's area that would keep fewer than `quicksave.ROOM_LEAST` letters dropping
+  the hour; the journal's headings add the year, `journal.date_heading`), but in the arena (region 2Ah, `combatlog.ARENA_REGION`), once it has
   been read, the arena's count of fights, read there and in the slave pens (29h, `ARENA_REGIONS`) (`arena_line`, docked or expanded; it once had a
   button, A, dropped as the game's A key turns animations on and off):
   the game's global number 12 (`GameData.number(ARENA_FIGHTS)`, a word at the

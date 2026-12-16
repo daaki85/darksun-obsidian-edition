@@ -567,7 +567,7 @@ class TabTests(unittest.TestCase):
         self.assertEqual(v.journal_count.get(), "0 open, 1 finished")
         v.journal_wanted.set("")
         v.journal_kind.set("Everything")  # (and back to the entries)
-        self.assertEqual(self.shown(), "Day 1 - The slave pens\n\nKurzak\nFollow me.\n\n")
+        self.assertEqual(self.shown(), "1 Dominary, Priest's Defiance - The slave pens\n\nKurzak\nFollow me.\n\n")
         self.assertEqual(v.journal_count.get(), "1 entry")
 
     def test_a_reward_in_the_journal_and_a_load(self):

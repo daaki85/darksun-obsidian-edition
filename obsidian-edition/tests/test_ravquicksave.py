@@ -50,7 +50,7 @@ class Guest:
 class Game:
     def __init__(self):
         self.guest, self.ds = Guest(), DS
-        self.area, self.fight, self.clock = 0x32, False, 3600 * 1 + 60 * 5  # (Day 1, 09:05: the clock's 0 is 08:00)
+        self.area, self.fight, self.clock = 0x32, False, 3600 * 1 + 60 * 5  # (1 Dominary, 09:05: the clock's 0 is 08:00)
         struct.pack_into("<H", self.guest.m, HDR + LAY.tail_seg, TAIL_SEG)
         struct.pack_into("<H", self.guest.m, HDR + LAY.save_off, SAVE_OFF)
         struct.pack_into("<HH", self.guest.m, HDR + LAY.keys, 0xFFFF, 0xFFFF)
@@ -111,10 +111,10 @@ class LoaderTests(unittest.TestCase):
         self.tick()
         text = self.gd.guest.read(TAIL_SEG * 16 + SAVE_OFF, q.SAVE_FILE + q.SAVE_NAME)
         self.assertEqual(text[:q.SAVE_FILE].split(b"\0")[0], b"SAVQ01.SAV")
-        self.assertEqual(text[q.SAVE_FILE:].split(b"\0")[0], b"Quick - Day 1, 09:05")
+        self.assertEqual(text[q.SAVE_FILE:].split(b"\0")[0], b"Quick - 1 Dominary, 09:05")
         self.assertEqual((self.gd.hdr(LAY.req), self.gd.hdr(LAY.greq)), (q.REQ_SAVE, q.GREQ_QUICK + 1))
         self.gd.hdr(LAY.req, q.DONE)
-        self.assertEqual(self.tick(), ['Quick save: "Quick - Day 1, 09:05" (the QUICK page, slot 1)'])
+        self.assertEqual(self.tick(), ['Quick save: "Quick - 1 Dominary, 09:05" (the QUICK page, slot 1)'])
 
     def test_quick_load_and_the_page_back(self):
         with open(os.path.join(self.tmp.name, "SAVQ07.SAV"), "wb") as f:
@@ -137,18 +137,18 @@ class LoaderTests(unittest.TestCase):
         for _ in range(6):
             self.tick()
         name = self.gd.guest.read(TAIL_SEG * 16 + SAVE_OFF + q.SAVE_FILE, q.SAVE_NAME).split(b"\0")[0]
-        self.assertEqual(name, b"Auto Day 1, 09:05 Mines 1")  # (the sequel's short names: its narrow rows)
+        self.assertEqual(name, b"Auto 1 Dominary Mines 1")  # (the sequel's short names: its narrow rows; no room for the hour)
         self.assertEqual(self.gd.hdr(LAY.greq), q.GREQ_QUICK + 6)
 
     def test_autosave_names_fit_the_sequels_rows(self):
         """Every area's autosave name, and the fight's, at most RAV_NAME_MOST letters (its LOAD window cut
-        "Auto - Day 1, 00:06 - after a fight" at 29), on the first day and the 147th."""
-        self.assertEqual(q.auto_name(LAY.after_fight, 366, LAY.name_most, LAY.name_join), "Auto Day 1, 08:06 fight")
+        "Auto - 1 Dominary, 00:06 - after a fight" at 29), on the first day and the 147th."""
+        self.assertEqual(q.auto_name(LAY.after_fight, 366, LAY.name_most, LAY.name_join), "Auto 1 Dominary, 08:06 fight")
         for clock in (366, 86400 * 146 + 86399):
             for region in list(ravlog.REGIONS) + [0x77]:
                 name = q.auto_name(LAY.region_name(region), clock, LAY.name_most, LAY.name_join)
                 self.assertLessEqual(len(name), ravlog.RAV_NAME_MOST, name)
-        self.assertEqual(q.auto_name("after a fight", 366), "Auto - Day 1, 08:06 - after a fight")  # (SL's)
+        self.assertEqual(q.auto_name("after a fight", 366), "Auto - 1 Dominary, 08:06 - after a fight")  # (SL's)
 
     def test_no_camp(self):
         """SL's camp byte reads 4 in the sequel's records (Game.creature): the keys stay the Loader's."""

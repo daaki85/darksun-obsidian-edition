@@ -211,6 +211,10 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 - Foes and effects written in memory (`foeset.py`, `addeffect.py`, `effects.py`, `kinds.py`, a
   foe's saves, level and class, Psionic Blast without a blaster, held targets on any roll):
   [fights and foes in memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
+- **A birthday in the dice log** (logs/2026-12-16-tyrian-birthdays.md): `tyrcalendar.birthday_clock(tyrcalendar.birthday(NAME,
+  RACE))` is the clock of the first one; `clockset.py` to it less 300 s (a long jump, no birthday), 2 s, then to it
+  plus 60 s (a steady look across it: the line). Either game (`--sequel` for Wake of the Ravager). A talk box or an
+  open screen stops the clock, so write twice rather than wait. A memory edit: never save after.
 - **A rule of the hour in a test fight** (logs/2026-12-06-day-night-rules.md): `gameclock.py HOUR` moves the
   game's clock (a memory edit, never saved) and prints the KIT_OUTDOORS byte the Loader writes a second later
   (10h night, 20h a map open to the sun, 40h dark, 80h starlight from 00:00 to 03:00): the slave pens at 23:00

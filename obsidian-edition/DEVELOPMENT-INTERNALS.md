@@ -1369,7 +1369,7 @@ Loader keeps its own state in the numbers past them, so a save keeps it too:
 | 784-794 | Alagorn's menus' overflow (794 at most: `test_pehtuclchest`) |
 | 795-796 | Pehtucl's chest: the needle gone, the lock open |
 | 797 | Legcrusher seen dead (Kurzak's lines) |
-| 798-806 | the years of natural aging counted (798 once begun, 799-806 the number) |
+| 798-806 | the clock's years counted, for Restore Youth's floor (798 once begun, 799-806 the number; ages go by birthdays since 2.21.6) |
 | 807 | the champions fought |
 
 A save keeps 808 flags (`game.FLAG_COUNT`: a bit each in `SAVE` chunk

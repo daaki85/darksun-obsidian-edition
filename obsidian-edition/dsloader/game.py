@@ -1427,6 +1427,7 @@ class GameData:
 
     psionic_first = PSIONIC_FIRST  # (the first psionic power's spell number: the sequel's view has its own)
     keeps_year_count = True  # (aging's year count in the game's flags 798-806: the sequel's view has none)
+    sequel = False  # (tyrcalendar's start year: Wake of the Ravager's view opens a year later)
 
     def __init__(self, guest: GuestMemory, ds: int, rules: Optional[int] = None):
         self.game_dir = None
