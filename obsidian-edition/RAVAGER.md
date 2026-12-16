@@ -157,8 +157,8 @@ shown last.
 (started from the Loader), with the same switches, in its own save and load window: F9 opens its LOAD window
 on the QUICK page (`SAVQ01.SAV` to `SAVQ10.SAV` beside the game's `SAVE..`) with the newest chosen, and once it
 is shut the window is back on the page of 1 to 4 shown last (the sequel's own F1 and F2 windows never open on
-the QUICK page by themselves). Its autosaves have shorter names, to fit its narrower rows (`Auto 1 Dominary, 08:06
-fight`; where the area would be cut short the hour goes: `Auto 1 Dominary Mines 1`). Each quick save keeps its own part of the map's limits, which the sequel stores beside a save, so
+the QUICK page by themselves). Its autosaves have shorter names, to fit its narrower rows (`Auto 15 Octavus, 08:06
+fight`; where the area would be cut short the hour goes: `Auto 15 Octavus Mines 1`). Each quick save keeps its own part of the map's limits, which the sequel stores beside a save, so
 loading one never takes another save's. There is no camp in the sequel, so no camp autosave. While the
 switch is on and the Loader is there, F5 is the quick save, not the sequel's own F5 (the sound effects on
 and off: F4 and the game's menu still have the music, and the menu the sound effects); with the switch off

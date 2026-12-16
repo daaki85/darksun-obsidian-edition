@@ -578,7 +578,8 @@ ENTRIES = ("GPLI", 1)
 # copies of 212 (alagorn.COPY_OF), Pehtucl's chest (pehtuclchest.SCRIPT), the weapons' stories Alagorn's
 # 222 calls (alagorn.TOLD_IN): one number each (test_scriptnumbers)
 LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "Alagorn: rings and others",
-                  222: "Alagorn: weapons", 223: "Pehtucl's chest", 224: "Alagorn: the weapons' stories"}
+                  222: "Alagorn: weapons", 223: "Pehtucl's chest", 224: "Alagorn: the weapons' stories",
+                  225: "Festivals: the arena's words"}
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)
 
 
@@ -667,6 +668,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     if champions:  # the champions' bout after Scar's death (champions.py; their objects in the objects' copy)
         from . import champions as ch
         out.update(ch.script_chunks(chunks, field_types, out))
+    from . import festivals  # the arena on a festival day (festivals.py): always
+    out.update(festivals.script_chunks(chunks, field_types, out))
     if kalzith:  # Celgor's win in the arena's opening show told, and his walk out (celgor.py)
         from . import celgor
         out.update(celgor.script_chunks(chunks, field_types, out))
