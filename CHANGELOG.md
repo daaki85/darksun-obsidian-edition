@@ -63,6 +63,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - Half-giants and halflings keep their helm band across the brow when they
   raise a bow, with or without a class outfit.
 
+**Fixed: Codex's #943** (branch `claude/semyon-refused-write`), Shattered Lands: with New items on, a write refused
+while Thornwall went onto the pens' weapon rack (the game busy with its items) left the item record it took in no list,
+one spare record fewer each time, and with the game's spare records near the reserve the shipment never came: Semyon's
+tip led to the plain polearm alone. A refused write now puts back everything written before it, and the next pass
+ships Thornwall (tests/test_codex_943.py).
+
 **Fixed: starting ages that changed at each load** (branch `claude/steady-starting-ages`), both games: a character with
 no age yet (Wake of the Ravager's own party, a save from before ages) got one rolled with fresh dice each time the
 Loader saw it, so loading such a save again without saving gave other ages (Ar'Anda 24, 22, 20 in three loads). The
