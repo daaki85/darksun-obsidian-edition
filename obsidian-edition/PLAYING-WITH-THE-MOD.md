@@ -367,15 +367,15 @@ are the same.
 
 The mod dates the game's days on Athas's calendar. Both games, always on.
 
-![The Calendar of Tyr: three rows of four months of 30 days each, every row ending in a festival of 5 days. Dominary, Sedulous, Fortuary, Macro, then Dessalia; Fifthover, Hexameron, Morrow, Octavus, then Assalia; Thaumast, Anabasis, Hoard, Flagstaad, then Zenalia. 1 Dominary, the year's first day and highest sun, is marked: a new game starts there at 08:00. Shattered Lands is the Year of Priest's Defiance, Wake of the Ravager a year later, Wind's Reverence](docs/calendar-of-tyr.png)
+![The 375 days of the Calendar of Tyr on torn parchment. Each row shows four 30-day months above a band of five festival days. Dominary, Sedulous, Fortuary and Macro precede Dessalia (days 121–125). Fifthover, Hexameron, Morrow and Octavus precede Assalia (246–250). Thaumast, Anabasis, Hoard and Flagstaad precede Zenalia (371–375). Red marks the starts of Shattered Lands on 15 Macro (day 105) in the Year of Priest's Defiance and Wake of the Ravager on 15 Octavus (day 230) in Wind's Reverence.](docs/calendar-of-tyr.png)
 
 - **The year** has 375 days: twelve months of 30 days, with a festival of 5 days after every fourth month.
   Dominary, Sedulous, Fortuary, Macro, *Dessalia*; Fifthover, Hexameron, Morrow, Octavus, *Assalia*;
   Thaumast, Anabasis, Hoard, Flagstaad, *Zenalia*.
 - **Years have names, not numbers.** A king's age is 77 years, and each year joins two names, as in
   Priest's Defiance or Wind's Reverence.
-- **The games start** at 08:00 on 1 Dominary: Shattered Lands in the Year of Priest's Defiance (the year
-  Kalak died), Wake of the Ravager a year later, in Wind's Reverence.
+- **Both games start at 08:00.** Shattered Lands begins on 15 Macro in the Year of Priest's Defiance
+  (the year Kalak died). Wake of the Ravager begins on 15 Octavus the following year, Wind's Reverence.
 - **Where you see it:** the combat log's header and the quick saves' and autosaves' names (`16 Fortuary,
   14:20`), and the Journal's headings, which add the year (`16 Fortuary, Priest's Defiance`).
 - **Birthdays:** each character has one and is a year older on it
