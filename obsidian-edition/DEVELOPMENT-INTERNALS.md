@@ -1392,10 +1392,13 @@ slave pens' main door (`scriptfixes.MIRLON_SENT`: Kurzak leads to Pehtucl only a
 me"), **138** for the outcome of the arena's opening show (`celgor.RESULT`: 1 Celgor won, 2 he died,
 3 walking to the party, 5 gone to the pens, 6 died and the pens' defiler taken off their map) and **139** for the
 show's end's waiting count (`celgor.WAITED`) ([Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show)).
-140-197 are free. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
+**140** holds the day's festival, which the dice log keeps (`festivals.NUMBER`: 1-5 in the game's first year, 11-15
+after it, 0 on an everyday day), **141-145** are 1 once a festival's arena prizes are given (`festivals.GIVEN`) and
+**146** once King Tectuktitlay's festival gifts are (`festivals.GIVEN_KING`).
+147-197 are free. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
-(`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`) and
-198-199 (the journal's place).
+(`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
+(the day's festival, `festivals.NUMBER`) and 198-199 (the journal's place).
 
 **Reading them for the quests.** The Journal tab's quest list reads the game's own flags
 (0-755) and numbers, and the Loader's flags above, without changing any

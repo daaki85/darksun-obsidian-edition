@@ -550,6 +550,27 @@ a distant arena come to try the pens' new king. The bout: [People: the champions
 bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout). **Shattered Lands only.**
 
+### Festivals
+
+The Calendar of Tyr's festivals come round: the three five-day festivals (Dessalia, Assalia and Zenalia),
+Highest Sun (the year's first day) and Lowest Sun (its middle). Shattered Lands opens on 15 Macro, so
+Dessalia comes about 16 days in; Wake of the Ravager opens on 15 Octavus. The dice log and the combat log
+tell each festival day, and the date in the log and the save names shows it. In Shattered Lands' arena
+the Announcer opens a festival day's visit with the festival, and the crowd throws down twice the purses.
+On each festival of the game's first year the arena's first visit gives the gladiators two prizes:
+
+| Festival | Prizes |
+|---|---|
+| Dessalia | Dunesong (a bow +1), Leather Helm +1 |
+| Lowest Sun | Double Spear +1, Cloak of Protection +1 |
+| Assalia | Cloak of Elvenkind, Boots of Elvenkind |
+| Zenalia | Mace +2, El's Shield |
+| Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
+
+King Tectuktitlay's gifts for the thousandth fight (El's Drinker +2 and the Bone Gythka +3) come at the
+first festival after it. How it works: `dsloader/festivals.py`. **Both games** (the arena: **Shattered
+Lands only**, the sequel has none).
+
 ## The engine: GOG's DOSBox or DOSBox-X
 
 The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Windows; elsewhere your

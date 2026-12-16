@@ -10,6 +10,11 @@ the scripts read, and Shattered Lands' arena on a festival day.
   (at least two) with a word of the festival (CROWD); the 1,000th visit's speech no longer gives King
   Tectuktitlay's gifts (El's Drinker and the Bone Gythka +3) but promises them, and the first festival
   visit from the 1,000th on gives them (KING_GIFTS; GIVEN_KING set).
+- The prizes (Daaki's list, 2026-12-16): on each festival of the game's first year the first arena visit
+  gives the gladiators two items (PRIZES, told by PRIZE_WORDS), once a game (GIVEN, a number a festival).
+  Each is the game's or the Loader's own item, made as its own object (object_chunks: the Loader's copy
+  of SEGOBJEX gets a record for those that had none, and the Leather Helm +1 an object of its own,
+  HELM_OBJECT, the game's leather helm's picture).
 """
 
 import struct
@@ -22,6 +27,7 @@ from . import game, gpl, tyrcalendar
 NUMBER = {False: 140, True: 165}  # (the day's festival: KINDS' value, LATER more after the first year)
 GIVEN_KING = 146  # (Shattered Lands: 1 once King Tectuktitlay's festival gifts are given)
 KINDS = {"Highest Sun": 1, "Dessalia": 2, "Lowest Sun": 3, "Assalia": 4, "Zenalia": 5}
+GIVEN = {kind: 140 + kind for kind in KINDS.values()}  # (Shattered Lands: 1 once that festival's prizes are given)
 LATER = 10  # (added after the game's first year: the first year's festivals alone give prizes)
 
 
@@ -107,14 +113,79 @@ def _gifts(s) -> None:
         s.op(DROP, ("n", obj), ("n", 1), AT_X, AT_Y, ("n", 6), ("n", 0))
 
 
+# The prizes: two objects a festival (the first year's), each made at the leader's feet as the king's gifts are.
+DUNESONG, CLOAK_OF_PROTECTION, DOUBLE_SPEAR_1, ELVEN_CLOAK, ELVEN_BOOTS = 2594, 2429, 2702, 2546, 2548
+MACE_2, ELS_SHIELD, GREAT_SWORD_2, BRACERS_AC5 = 2642, 30015, 2714, 2730
+HELM_OBJECT = 2756  # (the Leather Helm +1's own object: the game's leather helm, 1021, its picture)
+LEATHER_HELM = 1021
+PRIZES = {2: (DUNESONG, HELM_OBJECT), 3: (DOUBLE_SPEAR_1, CLOAK_OF_PROTECTION), 4: (ELVEN_CLOAK, ELVEN_BOOTS),
+          5: (MACE_2, ELS_SHIELD), 1: (GREAT_SWORD_2, BRACERS_AC5)}
+PRIZE_WORDS = {
+    2: "In honour of Dessalia, the merchant houses have sent our gladiators prizes: Dunesong, a fine bow, "
+       "and a Leather Helm +1!",
+    3: "In honour of Lowest Sun, the templars have sent our gladiators prizes: a Double Spear +1 and a "
+       "Cloak of Protection!",
+    4: "In honour of Assalia, a band of elves has paid for our gladiators' prizes: a Cloak of Elvenkind "
+       "and Boots of Elvenkind!",
+    5: "In honour of Zenalia, the nobles have sent our gladiators prizes: a Mace +2 and El's Shield!",
+    1: "In honour of Highest Sun, the king has sent our gladiators prizes: a Great Sword +2 and "
+       "Bracers of Defense!",
+}
+
+
+def _prizes_due(kind: int) -> Tuple:
+    """Festival KIND in the game's first year (KINDS' value, not LATER's), its prizes not given yet."""
+    return ("expr", ["(", FESTIVAL, "==", ("n", kind), ")", "and", "(", ("var", 0x87, GIVEN[kind]), "==", ("n", 0), ")"])
+
+
+def _drop(s, objects) -> None:
+    s.op(HERE, LEADER)
+    for obj in objects:
+        s.op(DROP, ("n", -obj), ("n", 1), AT_X, AT_Y, ("n", 6), ("n", 0))
+
+
+def _prize_items(chunks) -> Dict[int, bytes]:
+    """{object: its item record} of PRIZES' objects that are the Loader's (no record of their own yet)."""
+    from . import npcitems, worldgear
+    cloak = bytearray(npcitems.CLOAK_ITEM)
+    struct.pack_into("<h", cloak, 0, -CLOAK_OF_PROTECTION)
+    helm = bytearray(worldgear.LEATHER_HELM_ITEM)
+    struct.pack_into("<h", helm, 0, -HELM_OBJECT)
+    helm[game.ITEM_PLUS] = 1
+    struct.pack_into("<H", helm, 6, worldgear.PLUS_VALUE // 4)  # (its value: a quarter of a weapon's plus)
+    return {DUNESONG: worldgear.weapon(*worldgear.BOW_1), HELM_OBJECT: bytes(helm),
+            DOUBLE_SPEAR_1: worldgear.weapon(*worldgear.DOUBLE_SPEAR_1), CLOAK_OF_PROTECTION: bytes(cloak),
+            ELVEN_BOOTS: worldgear.ELVEN_BOOTS, GREAT_SWORD_2: worldgear.weapon(*worldgear.TWOHAND_SWORD_2),
+            BRACERS_AC5: worldgear.bracers(5)}
+
+
+def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
+    """For the Loader's copy of SEGOBJEX (CHUNKS: the game's with the Loader's other parts): a record for
+    each prize object that has none (its icon's object the Loader's: icons.ICONS), the helm's object and
+    picture (the game's leather helm's). Nothing for one whose number is taken, or whose object is missing."""
+    from . import dataitems, worldgear
+    out: Dict[Tuple[str, int], bytes] = {}
+    numbers = worldgear.header_numbers(chunks)
+    if ("OJFF", LEATHER_HELM) in chunks and not any(key[1] == HELM_OBJECT for key in chunks):
+        out[("OJFF", HELM_OBJECT)] = chunks[("OJFF", LEATHER_HELM)]
+        if ("BMP ", LEATHER_HELM) in chunks:
+            out[("BMP ", HELM_OBJECT)] = chunks[("BMP ", LEATHER_HELM)]
+    for obj, item in _prize_items(chunks).items():
+        if ("OJFF", obj) not in {**chunks, **out} or ("RDFF", obj) in chunks:
+            continue
+        kind, = struct.unpack_from("<H", item, game.ITEM_TYPE)
+        out[("RDFF", obj)] = dataitems.item_object(item, numbers.get(kind, 0))
+    return out
+
+
 WORDS_SCRIPT = 225  # (the Loader's own: the arena's festival words, called from script 2; kalzith.LOADER_SCRIPTS)
 CALL, START, EXIT = 0x14, 0x19, 0x31  # (a call into another script's part: place, script; a part's start and end)
 
 
 def words_script() -> Tuple[bytes, Dict[str, int]]:
     """Script WORDS_SCRIPT, and where each of its parts starts: a 19h, then each part and a 19h ending it
-    (a call's return, as alagorn.told's), an exit after the last. Its parts: "opening" (the festival told
-    and the king's gifts given when due), "crowd" (the crowd's money, a festival's or the game's line),
+    (a call's return, as alagorn.told's), an exit after the last. Its parts: "opening" (the festival told,
+    its prizes given in the first year, the king's gifts when due), "crowd" (the crowd's money, a festival's or the game's line),
     "thousand" (the 1,000th visit's speech, the gifts promised)."""
     from .kalzith import _Script
     out, places = bytearray(gpl.encode_op((START, []))), {}
@@ -129,6 +200,10 @@ def words_script() -> Tuple[bytes, Dict[str, int]]:
     def opening(s) -> None:
         for kind, words in OPENING.items():
             s.when(_is(kind), lambda words=words: (s.say(words, ANNOUNCER), s.page()))
+        for kind, objects in PRIZES.items():
+            s.when(_prizes_due(kind), lambda kind=kind, objects=objects: (
+                s.say(PRIZE_WORDS[kind], ANNOUNCER), _drop(s, objects),
+                s.op(SET, ("n", 1), ("var", 7, GIVEN[kind])), s.page()))
         s.when(_king_due(), lambda: (s.say(KING_GIFTS, ANNOUNCER), _gifts(s),
                                      s.op(SET, ("n", 1), ("var", 7, GIVEN_KING)), s.page()))
 

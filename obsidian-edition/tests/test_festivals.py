@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dsloader import festivals, game, gpl, pensasks, tyrcalendar  # noqa: E402
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
+OBJECTS = os.environ.get("DSUN_OBJECTS")
 DAY, START = tyrcalendar.DAY, game.CLOCK_START
 
 
@@ -84,7 +85,40 @@ class ValueTests(unittest.TestCase):
             self.assertIn(name, said)
         self.assertIn("twice the", said)
         made = [o.args[0] for o in ops if o.code == festivals.DROP]
-        self.assertEqual(made, [("n", -30001), ("n", -2271)])  # (the king's gifts, as the game's)
+        prizes = [("n", -obj) for kind in festivals.PRIZES for obj in festivals.PRIZES[kind]]
+        self.assertEqual(made, prizes + [("n", -30001), ("n", -2271)])  # (then the king's gifts, as the game's)
+        given = [o.args[1] for o in ops if o.code == festivals.SET and o.args[0] == ("n", 1)]
+        self.assertEqual(given, [("var", 7, festivals.GIVEN[k]) for k in festivals.PRIZES] + [("var", 7, festivals.GIVEN_KING)])
+
+    def test_prizes(self):
+        """Two a festival, ten items all different, their numbers free (the scripts' 0-136, the Loader's 137-139)."""
+        self.assertEqual(sorted(festivals.PRIZES), sorted(festivals.KINDS.values()))
+        objects = [o for pair in festivals.PRIZES.values() for o in pair]
+        self.assertEqual(len(set(objects)), 10)
+        self.assertTrue(all(len(pair) == 2 for pair in festivals.PRIZES.values()))
+        numbers = set(festivals.GIVEN.values()) | {festivals.GIVEN_KING, festivals.NUMBER[False]}
+        self.assertEqual(len(numbers), 7)
+        self.assertTrue(all(140 <= n <= 197 for n in numbers))
+        for kind, words in festivals.PRIZE_WORDS.items():
+            self.assertLessEqual(len(words), 200, kind)
+
+
+@unittest.skipUnless(OBJECTS and os.path.isfile(OBJECTS), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")
+class PrizeObjectTests(unittest.TestCase):
+    def test_every_prize_an_item_object(self):
+        import tempfile
+        from dsloader import gff, icons, worldgear
+        with tempfile.TemporaryDirectory() as tmp:
+            icons.write_objects(OBJECTS, os.path.join(tmp, icons.OBJECTS_FILE), {})
+            with open(os.path.join(tmp, icons.OBJECTS_FILE), "rb") as f:
+                chunks = gff.read_gff(f.read())
+        for kind, pair in festivals.PRIZES.items():
+            for obj in pair:
+                with self.subTest(kind=kind, obj=obj):
+                    item = worldgear.game_object_item(chunks, obj)
+                    self.assertIsNotNone(item)
+                    self.assertEqual(struct.unpack_from("<h", item)[0], -obj)  # (it is that object's own)
+                    self.assertIn(("OJFF", obj), chunks)
 
 
 @unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
