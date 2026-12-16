@@ -194,7 +194,7 @@ without the Loader's window (`Play Dark Sun (in-game rolls).bat`) keeps the jour
 
 ### The dice log
 
-![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party, each card with its class painting (Gerakis's Features: Wild Fighting and his age; K'ratchek's chatkcha 3 attacks a round and her open sky spells and psionics), and the dice log's last round: round 5's initiative, the Defiler's miss with a bone dagger, the Rampager's hit, with its outcome first, the d20 and the AC in columns and the working under it, the acid and the Defiler's failed save against it, the Defiler's death, the party's PSP back, the fight's summary and the autosave after it, "Auto - Day 1, 08:04 - after a fight"](docs/dicelog.png)
+![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party, each card with its class painting (Gerakis's Features: Wild Fighting and his age; K'ratchek's chatkcha 3 attacks a round and her open sky spells and psionics), and the dice log's round 7: the initiative, the Defiler's miss, the Rampager's hit with its outcome first, the d20 and the AC in columns and the working under it (Mirror Images, Stoneskin), the Defiler's failed save against the acid, his robe corroded, and "Defiler takes 20 from Acid"](docs/dicelog.png)
 
 Every roll the game makes appears here as it happens, with what it needed and where each bonus
 came from, and as a fight ends a summary of it. Three boxes above the log: **Readable layout** (on
