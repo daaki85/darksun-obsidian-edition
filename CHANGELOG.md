@@ -66,6 +66,14 @@ name for a new creature and its HP for the last seen, so the next whole read saw
 hit's HP slot open past "its record set anew" (#954), so the next wound filled that old row: the reset line now
 gives that target's slot up and shows as its own row.
 
+**Fix: a save slot that can't be checked is never taken for an empty one** (branch `claude/save-slot-unknown`),
+Codex's #957 and #962, both games. "Put a save in a slot" with a game folder that can't be listed (Linux: write
+and search, no read) found no save in an occupied slot, so it asked nothing, kept no "Replaced" copy and wrote over
+it: the slot's save is now found by its name, and a file whose metadata can't be read counts as a save
+(`namedsaves.existing_slot`). F5 and the autosave counted a save whose
+date couldn't be read as an empty slot and wrote over it with a slot free: now a free slot is only one with no save,
+and with none free and a date unread nothing is written (the dice log says why).
+
 **Fix: the item watch counts each hand-over once** (branch `claude/itemwatch-one-handover`), Codex's #956, both
 games: two copies of the same item gone and one come back under a new number (handed to another member) left
 no line and no report, as each copy took the one arrival for its own hand-over. Each arrival now stands for one
