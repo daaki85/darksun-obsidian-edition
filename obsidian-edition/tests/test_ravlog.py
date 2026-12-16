@@ -10,7 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import aging, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravhigh, ravlog, ravspells, tracker  # noqa: E402
+from dsloader import aging, tyrcalendar, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravhigh, ravlog, ravspells, tracker  # noqa: E402
 
 
 class FakeGuest:
@@ -700,18 +700,23 @@ class AgingTests(unittest.TestCase):
         self.assertEqual(log.guest.dropped, 0)
         self.assertEqual(log._aging_pass(), [])  # (given once)
 
-    def test_a_year_of_the_clock(self):
+    def test_a_birthday(self):
+        """Gerakis a year older on his birthday (16 Fortuary, tyrcalendar.birthday), as the clock passes
+        it on a steady look; a long jump past one (a load) gives none."""
         g, log = self.make()
         log._aging_pass(), log._aging_pass()
         before = g.mem[self.SHEETS + game.SHEET_AGE]
-        log.game.clock = aging.YEAR + 50  # (a long jump, as a load: waits for a steady look)
+        day = tyrcalendar.birthday("Gerakis", 5)
+        self.assertEqual(tyrcalendar.day_name(day), "16 Fortuary")
+        birthday = tyrcalendar.birthday_clock(day)
+        log.game.clock = birthday + aging.YEAR + 50  # (a long jump, as a load: waits for a steady look)
         self.assertEqual(log._aging_pass(), [])
         self.assertEqual(log._aging_pass(), [])
-        log.game.clock = 2 * aging.YEAR - 10
+        log.game.clock = birthday + 2 * aging.YEAR - 10
         log._aging_pass()
-        log.game.clock = 2 * aging.YEAR + 10
+        log.game.clock = birthday + 2 * aging.YEAR + 10
         lines = log._aging_pass()
-        self.assertTrue(lines[0].startswith("A year has passed: Gerakis is "), lines)
+        self.assertTrue(lines[0].startswith("16 Fortuary is Gerakis's birthday: Gerakis is "), lines)
         self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
         self.assertEqual(log.guest.dropped, 0)
 

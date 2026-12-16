@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: Tyrian birthdays** (branch `claude/tyrian-birthdays`), both games: each character has a birthday on the
+Calendar of Tyr (375 days: twelve months, three festivals; the TSR boxed set's year names, the Ivory Triangle's
+months), worked out from the name and race (no save change; old saves get one too), and ages on it instead of at
+each 375 days of the clock (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`). Shattered Lands begins in the Year
+of Priest's Defiance, Wake of the Ravager in Wind's Reverence. The day and the birth year go to Dark Sun Recompiled's
+wide inventory (`Born 16 Fortuary`, the year under it; with Dark Sun Recompiled 0.2.6) and the Characters tab.
+SL's year count stays, for Restore Youth's floor only. Played in both games on Recompiled: the birthday line, AGE one
+on, the birth year the same. New `dsloader/tyrcalendar.py`, `tests/test_tyrcalendar.py`.
+
 **Fixed: helm bands in both games** (#939)
 - Half-giants and halflings keep their helm band across the brow when they
   raise a bow, with or without a class outfit.

@@ -3056,20 +3056,31 @@ class DiceLog:
             pass
 
     def _natural_aging(self) -> List[str]:
-        """Each party member a year older for each year of the game's clock (aging.YEAR) not yet
-        counted in the game's own flags (aging.counted_years: a save keeps them, so a load is as
-        old as it was and nothing is counted twice or lost). Only on a steady look: the same
-        party as the last, the clock on by no more than NATURAL_JUMP, and the count and the
-        clock's years as the last look found them (a game being loaded may have its flags before
-        its clock, or its clock before its sheets, for a moment); any other waits for the next."""
+        """Each party member a year older on each of its birthdays the game's clock passes from one
+        look to the next (aging.birthdays), and the clock's years counted in the game's own flags
+        (aging.natural_years_due: Restore Youth's floor; a save keeps them). Only on a steady look:
+        the same party as the last, the clock on by no more than NATURAL_JUMP, and the count as the last
+        look left it (a game being loaded may have its flags before its clock, or its clock before
+        its sheets, for a moment); any other waits for the next."""
         clock = self.game.game_time()
         if clock is None or not self.game.flags_ready():
             return []
-        party, due = self.game.party_signature(), (aging.counted_years(self.game), clock // aging.YEAR)
-        last, self._aging_at = self._aging_at, (party, clock, due)
-        if last is None or last[0] != party or not 0 <= clock - last[1] <= NATURAL_JUMP or last[2] != due:
+        party, counted = self.game.party_signature(), aging.counted_years(self.game)
+        last, self._aging_at = self._aging_at, (party, clock, counted)
+        if last is None or last[0] != party or not 0 <= clock - last[1] <= NATURAL_JUMP or last[2] != counted:
             return []
-        return aging.natural_years_due(self.game, due[1])
+        # (the birthdays and the count a whole: a write refused part way puts back those made before it,
+        # and the next look, from the last one's clock again, finds them still due, #909)
+        from .guestmem import undone_on_error
+        try:
+            with undone_on_error(self.game.guest):
+                out = aging.birthdays(self.game, last[1], clock)
+                aging.natural_years_due(self.game, clock // aging.YEAR)
+        except Exception:
+            self._aging_at = last
+            raise
+        self._aging_at = (party, clock, aging.counted_years(self.game))  # (its own count: still steady)
+        return out
 
     def _mend_saves(self) -> List[str]:
         """Once a game is loaded (RULE_ADND_TABLES): the party's saves as the game's routine would put

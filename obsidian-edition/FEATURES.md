@@ -199,10 +199,12 @@ throws](PLAYER-GUIDE.md#saving-throws). How it works: [DEVELOPMENT-RULES.md](htt
 
 #### Ages and magical aging
 
-Each party member has an age from the Dark Sun rules' tables and grows a year older each 375 days of
-game time (Athas's year); middle, old and venerable age change the scores, the hair greys, and old age kills.
-**Haste** ages a year, after a system shock roll. The age shows on the creation screen, the inventory
-panel and the Characters tab. The game keeps no ages.
+Each party member has an age from the Dark Sun rules' tables and a birthday on the Calendar of Tyr
+(Athas's year of 375 days), and grows a year older on it; middle, old and venerable age change the
+scores, the hair greys, and old age kills. **Haste** ages a year, after a system shock roll. The age
+shows on the creation screen, the inventory panel and the Characters tab; the birthday and the year the
+character was born on Recompiled's wide inventory and creation screen and in the Characters tab. The
+game keeps no ages.
 
 **Always on** (no switch). Rules: [ages](CHARACTERS.md#ages) (the tables). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#ages-and-magical-aging). **Both games.**
 

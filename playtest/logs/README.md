@@ -555,6 +555,7 @@ schedules and diffs a log made or used.
 | [2026-12-15](2026-12-15-no-kalzith.md) | No Kalzith anywhere: Celgor's shop and Dinos's questions retaken, an old game's pens without a defiler |
 | [2026-12-16](2026-12-16-def-line-align.md) | AC, DEF and PSI on one line and the THAC0 row spacing, both games |
 | [2026-12-16](2026-12-16-steady-starting-ages.md) | Starting ages the same at every load of a save with none, both games; Ravager's creation AGE line is there |
+| [2026-12-16](2026-12-16-tyrian-birthdays.md) | Tyrian birthdays: Born lines on Recompiled's wide inventory and creation, a birthday in each game's dice log |
 
 ## files/
 
