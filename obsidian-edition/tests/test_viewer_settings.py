@@ -78,6 +78,24 @@ class ViewerSettingsTests(unittest.TestCase):
             self.assertGreaterEqual(width - placed[0], need, width)
             self.assertGreaterEqual(width - placed[0], v.tools_tab.winfo_reqwidth(), width)
 
+    def test_memory_tools_survive_resize(self):
+        v = self.window()
+        v.tabs.select(v.tools_tab)
+        self.root.deiconify()
+        self.root.update()
+        self.root.geometry("1080x640")
+        self.root.update()
+        self.assertGreaterEqual(v.tabs.winfo_width(), v.tools_tab.winfo_reqwidth())
+        self.assertGreater(v.hex.winfo_height(), 20)
+
+    def test_wide_memory_tools_at_minimum_width(self):
+        v = self.window()
+        with mock.patch.object(v.panes, "winfo_width", return_value=1080), \
+                mock.patch.object(v.tools_tab, "winfo_reqwidth", return_value=753), \
+                mock.patch.object(v.panes, "sashpos", return_value=300) as sash:
+            v._fit_party()
+        self.assertGreaterEqual(1080 - sash.call_args[0][1], 753)
+
     def window(self, **kwargs):
         def no_game():
             raise OSError("no game in a test")

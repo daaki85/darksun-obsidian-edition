@@ -63,6 +63,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Changed: the Loader's carved stone look and summary cards** (branch `claude/loader-carved-stone`, #984, Codex), both
+games: a 50 px title strip in the installed game's font (a system font otherwise) holding the status line and the
+connection light; carved tabs and buttons, weathered stone borders, silver name plates and portrait backdrops; each
+live party card opens as a summary (portrait, HP, PSP, condition, AC, scores, race, classes, age, Move, armour) with
+**Show details** / **Hide details** for the full sheet, and a wide pane doubles the portrait with the scores beside
+it (`partyview.py`, `theme.py`). Original GPL v3 artwork (README and manual credit lines); review pictures in
+`reports/loader-ember/` and `reports/loader-character/`.
+
+**Fix: one Ctrl+0 puts the party divider back** (branch `claude/zoom-reset-once`, #994), Codex's test #989, both games:
+`Viewer.zoom` measured the widgets before Tk's pending geometry work, so the divider was placed for the old font
+sizes and a second Ctrl+0 moved it again; it runs `update_idletasks` first (`tests/test_party_zoom_reset.py`).
+
 **Fix: one unreadable sequel spell icon no longer replaces all nine** (branch `claude/ravager-icon-one-fails`, #990), Codex's #988,
 Shattered Lands with Wake of the Ravager installed: `wotrart` dropped every picture it took from the sequel when one
 lookup or decode failed, so all nine fell back to tinted Shattered Lands stand-ins. Each icon now falls back alone;

@@ -1,6 +1,6 @@
 """The Loader's colours: sampled from Shattered Lands' own screens.
 
-Every colour was sampled from the game (GOG release, in DOSBox): the grey stone
+The original palette was sampled from the game (GOG release, in DOSBox): the grey stone
 of its panels and buttons, the amber of dialogue text, the yellow of the
 character screen's numbers, the dark red rock of the arena walls and the sand.
 
@@ -15,16 +15,21 @@ from typing import Dict, Tuple
 NAME = "Dark Sun Obsidian Edition Loader"
 SUBTITLE = "starts Shattered Lands or Wake of the Ravager with your options, and shows every roll"
 
+# The Loader's own ember lettering on a near-black strip.
+LINTEL = "#18162B"
+EMBER = ("#FFAB54", "#FE6243", "#FF711D", "#FF8016", "#FFAC20",
+         "#FFC635", "#FFDE5F", "#FFEF91", "#FFF7C4")
+
 # Stone, darkest to lightest (panels, buttons, frames)
-SHADOW = "#202038"  # outlines and text shadows
-DEEP = "#30304D"  # recessed panels: the character screen's stats box
-DARK = "#454561"
-PANEL = "#4D4D69"
-STONE = "#595971"
+SHADOW = "#100D1C"  # outlines and text shadows
+DEEP = "#201F36"  # recessed panels: the character screen's stats box
+DARK = "#302E48"
+PANEL = "#36344E"
+STONE = "#484661"
 BUTTON = "#71718A"
 BUTTON_LIT = "#7D7D96"
 EDGE_LIT = "#A6A6BE"
-PALE = "#D7D7E3"  # light text and bevel highlights
+PALE = "#FAF1DA"  # light text and bevel highlights
 # Text colours
 AMBER = "#FFA600"  # dialogue text
 YELLOW = "#E7EB18"  # the character screen's numbers
@@ -36,6 +41,12 @@ DETAIL = "#C8C8D8"
 ROCK = ("#380C00", "#450C00", "#510C00", "#5D0C00", "#690400", "#750400", "#820000")
 SAND = "#D3A28A"
 SAND_DARK = "#B26D55"
+SLATE = "#34344C"
+SILVER_INSET = "#25253B"
+SUNLIGHT = "#FFEB68"
+CARD_PSI = "#ACC7FF"
+CARD_STATUS = "#FFC46D"
+
 FOCUS = YELLOW  # keyboard focus
 
 # Dice log line kinds -> colour on the dark stone. The words carry the meaning too
@@ -91,17 +102,18 @@ TEXT_PAIRS: Dict[str, Tuple[str, str]] = {
     "table, selected row": (AMBER, DARK),
     "table heading": (PALE, DARK),
     "entry": (YELLOW, DEEP),
-    "character card text": (PALE, DEEP),
-    "character card name and numbers": (YELLOW, DEEP),
-    "character card PSP": (PSI_BLUE, DEEP),
-    "character card condition": (AMBER, DEEP),
+    "character card text": (PALE, SLATE),
+    "character card name": (SUNLIGHT, SILVER_INSET),
+    "character card numbers": (SUNLIGHT, SLATE),
+    "character card PSP": (CARD_PSI, SLATE),
+    "character card condition": (CARD_STATUS, SLATE),
     "selected text": (YELLOW, PANEL),
     "hex, changed byte": (SHADOW, AMBER),
     "log, a found match": (SHADOW, SAND),
     "log, the found match shown": (SHADOW, AMBER),
     "hex, selected byte": (SHADOW, PSI_BLUE),
-    "title": (AMBER, ROCK[-1]),
-    "subtitle": (SAND, ROCK[-1]),
+    **{f"title {i}": (colour, LINTEL) for i, colour in enumerate(EMBER)},
+    "subtitle": (SAND, LINTEL),
 }
 
 
