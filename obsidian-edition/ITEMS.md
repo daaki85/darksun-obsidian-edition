@@ -524,8 +524,7 @@ it.
 
 Where they are: [Every magic item](#every-magic-item); their prices: [Prices](#prices).
 
-The dice log and the Loader name a robe among a save's modifiers, and the
-Spells tab counts the Veiled Robe's slots. Alagorn tells both their stories.
+The dice log and the Loader name a robe among a save's modifiers. Alagorn tells both their stories.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#robes).
 

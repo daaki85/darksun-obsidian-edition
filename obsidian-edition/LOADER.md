@@ -10,8 +10,6 @@ engines, updating and troubleshooting are in the [README](README.md).
 
 - [The Loader's window](#the-loaders-window)
   - [The Characters tab](#the-characters-tab)
-  - [The Spells tab](#the-spells-tab)
-  - [The Dialogue tab](#the-dialogue-tab)
   - [The Journal tab](#the-journal-tab)
   - [The dice log](#the-dice-log)
   - [Named saves](#named-saves)
@@ -31,7 +29,7 @@ screen ([The Characters tab](#the-characters-tab)). While Dark Sun Recompiled bu
 (its percentage, step, files done and time left), then that the game is starting, or that the build
 stopped (its window says why).
 
-The other side has the **Dice log**, **Dialogue**, **Journal** and **Spells** tabs (below) and **Options**
+The other side has the **Dice log** and **Journal** tabs (below) and **Options**
 (Alt+O) with the Loader's switches, in sections that open and close: click a section's heading (or
 Tab to it and press Space or Enter) to open it, ▸ when closed and ▾ when open. Which sections are
 open is remembered. In a window too small to show the open sections, the tab scrolls (scrollbar,
@@ -39,13 +37,16 @@ mouse wheel, or arrow and page keys once it has the focus). [The Options tab at 
 glance](#the-options-tab-at-a-glance), below, lists every switch with its default and when it counts;
 **Restore defaults**, at the bottom of the tab, sets them all back (after asking).
 
-![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Dark Sun Recompiled, Wake of the Ravager and Saves (quick saves and autosaves)](docs/options.png)
+![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
 
 *An example. The paths, the DOSBox-X version and what the tab says it found are those of the PC it
 was taken on, and differ on yours. The defaults are in the table below.*
 
-The **All fields** and **Memory tools** tabs are for mapping the game's memory
-([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)).
+Two more tabs, **All fields** (beside Characters) and **Memory tools** (before Options), are for mapping the
+game's memory
+([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)),
+and are hidden unless **For developers** on the Options tab shows them. What each spell does is in
+[the manual's magic page](MAGIC.md#spells-and-psionics-as-the-manual-describes-them).
 
 ### The Characters tab
 
@@ -90,7 +91,7 @@ worked out as the game does it when it refills them, with the mod's tables
 spell levels the character's class levels reach are shown: how many each class
 has, [spell slots](MAGIC.md#spell-slots).
 
-**AC.** The AC shown (**Current AC** on All fields) is the one the game last
+**AC.** The AC shown (**Current AC** on All fields, a developer tab) is the one the game last
 used for each character in a fight (armour, DEX and spells included), and the
 rows under it say what it was made of: armour and shield (and spells that take
 their place, such as Spirit Armor and Magical Vestments), DEX (the game's table:
@@ -104,56 +105,33 @@ now and, in brackets, the character's own score when a spell (Strength, for
 one) has raised it. The character's own score already includes the racial
 adjustment: a half-giant's 20 + 4 shows as 24.
 
-### The Spells tab
+### The Journal tab
 
-What each wizard and priest spell and psionic power does, read from the running
-game's records: its damage dice and kinds (and that damage stops growing at
-caster level 10), its saving throw (which of the five, any modifier, whether the
-d20 counts double, and whether saving halves or stops the damage), the effect it
-gives and what that does, how long it lasts, and each party member's caster
-level for it. With the [new spells](FEATURES.md#new-content) on, the mod's
-spells are listed too; a 6th-level priest spell built on another spell's record
-(Harm on Cause Critical Wounds', say) has its lines written out, as the record
-would mislead. **Show** picks wizard, priest, psionic or all, and **Only spells the
-party has a caster level for** leaves out the rest. **Save...** writes it to a
-text file. It's filled when you open the tab (or press **Refresh**) while the
-game is running.
+Everything the game shows in its dialogue window, with the replies offered numbered underneath (and
+the list's title, such as "Answer Yes or No", above them) and then the one you picked (`You chose:
+No`), every reward ("Cilla receives 200 experience points!") and every other message the game
+showed, each under the game's day and the area it happened in. It is written to disk as you play
+(the `Journal` folder beside the Loader), so it is there the next time, for every game you play.
 
-### The Dialogue tab
-
-Everything the game shows in its dialogue window, one entry per window of
-text, with the replies offered numbered underneath (and the list's title,
-such as "Answer Yes or No", above them), and then the one you picked:
-`You chose: No`.
-
-![The Dialogue tab at the arena's opening show: the Announcer, with his portrait, introducing the Defiler's show and calling the gladiators into the arena; the Characters tab beside it with Gerakis's and K'ratchek's class paintings, ages and features](docs/dialogue.png)
+![The Journal tab after the arena's opening show: the heading 15 Macro, Priest's Defiance - The arena, then the Announcer with his portrait introducing Celgor's battle with a rampager and telling Gerakis to stand back, the Announcer again as the rampager falls, Celgor with his portrait still breathing, and the Announcer calling the gladiators into the arena; the Characters tab beside it with the party's cards](docs/journal.png)
 
 **Who's speaking.** The game's dialogue window has only a portrait, never a
-name. The Loader knows who each portrait is in both games, from a read of every
+name. Each talk in the journal shows the speaker's portrait, as the game's own dialogue window
+does, and their name. The Loader knows who each portrait is in both games, from a read of every
 line the game's scripts show with it: portrait 5 is `Kurzak`, 119 `The
 Announcer`, and a face the game gives several people shows the role or the two
 people it stands for (`Guard`, `Alhena / Lukyan`) until a conversation started
 on its speaker teaches the name. You can name any speaker yourself:
-right-click the name line in the Dialogue tab, or press **Name speaker...** (it
+right-click the name line, or press **Name speaker...** (it
 names the latest speaker). Your name wins and replaces the old one on every
-line, in the journal too; leave it empty to go back to the Loader's. Names are
+line; leave it empty to go back to the Loader's. Names are
 kept in `settings.json`, and the command-line log uses them too. Text shown
 without a face (the emblem instead) is `Narration`.
-([How names are learned](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-dialogue-tab).)
-
-Each entry shows the speaker's portrait, as the game's own dialogue window
-does. Portraits and the title's lettering are read from your installed game at
+([How names are learned](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names).)
+Portraits and the title's lettering are read from your installed game at
 run time (GPLDATA.GFF and RESOURCE.GFF in the install folder the Loader
 remembers); nothing from the game is copied into the Loader. Without the game
 installed the window uses its own lettering and no portraits.
-
-### The Journal tab
-
-The Dialogue tab shows what was said since the Loader was started. The **Journal** keeps it:
-everything said to the party, the replies offered and the one you chose, every reward ("Cilla
-receives 200 experience points!") and every other message the game showed, each under the game's
-day and the area it happened in. It is written to disk as you play (the `Journal` folder beside
-the Loader), so it is there the next time, for every game you play.
 
 **It follows your saves.** Load an older save and the journal shows what had happened up to that
 save, no more; play on another way and that game has a journal of its own from there, while the
@@ -168,7 +146,8 @@ the Loader, or before the journal, has none: its journal begins when it is loade
 - **Save...** writes what is shown to a text file. **Open the folder** opens the `Journal` folder,
   where `journal.jsonl` holds every game's entries.
 - **Keep a journal** (ticked unless you clear it) switches it off and on. Switched off, nothing is
-  written, to the file or to your saves; what the journal holds stays.
+  written, to the file or to your saves; what the journal holds stays, and the tab shows only what
+  was said since the Loader started.
 
 **Quests.** Choose **Quests** in the Show box and the tab lists the quests of the game you are
 playing: the **open** ones first, each with its name, where it belongs and what you were told when
@@ -198,7 +177,7 @@ without the Loader's window (`Play Dark Sun (in-game rolls).bat`) keeps the jour
 
 ### The dice log
 
-![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party, each card with its class painting (Gerakis's Features: Wild Fighting and his age; K'ratchek's chatkcha 3 attacks a round and her open sky spells and psionics), and the dice log's round 7: the initiative, the Defiler's miss, the Rampager's hit with its outcome first, the d20 and the AC in columns and the working under it (Mirror Images, Stoneskin), the Defiler's failed save against the acid, his robe corroded, and "Defiler takes 20 from Acid"](docs/dicelog.png)
+![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party, each card with its class painting, HP, PSP, base AC and scores, and the dice log's round 7: the initiative (Defiler 28, Rampager 21), the Rampager's magic resistance failing against the Acid Arrow, the Defiler's hit for 10 with the d20 and the AC in columns and the working under it (Erdlu Claw, STR), and the Rampager's miss](docs/dicelog.png)
 
 Every roll the game makes appears here as it happens, with what it needed and where each bonus
 came from, and as a fight ends a summary of it. Three boxes above the log: **Readable layout** (on
@@ -218,11 +197,11 @@ and the count beside it says which one of how many you're on. Enter or **Next**
 goes on to the next, Shift+Enter or **Previous** back, round the end either
 way; Escape clears it. Case doesn't matter, and hidden details aren't searched
 (tick **Show details** to include them). While you're looking at a match the
-log stays put as new lines come in. The Dialogue tab has the same box.
+log stays put as new lines come in. The Journal tab has the same box.
 
 The log keeps its newest line in view. Scroll up to read back and it stays
 where you are; scroll to the bottom again and it follows the new lines once
-more. The Dialogue tab does the same. Both keep their last 3,000 lines, and **Save...** writes
+more. The Journal tab does the same. The log keeps its last 3,000 lines, and **Save...** writes
 those same lines.
 
 ### Named saves
@@ -377,9 +356,9 @@ The Loader's other settings are outside the Options tab, and **Restore defaults*
 | **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](README.md#dosbox-x-or-gogs-dosbox)) | none | remembered (`settings.json`); **Restore defaults** takes the engine chosen away (then Dark Sun Recompiled when it is found and `--dosbox` hasn't set it aside, else DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
 | **The combat log's panel**: shown or hidden (**L**), and its size (**-** and **+**) | on the game's map ([the combat log](FEATURES.md#the-combat-log-in-the-game)) | shown, seven lines | remembered (`settings.json`) |
 | **The squares in reach**: shown or hidden (**R**), with their switch on | on the game's map, in a fight ([squares in reach](FEATURES.md#squares-in-reach)) | hidden | remembered (`settings.json`) |
-| **Speakers' names** | the Dialogue tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |
+| **Speakers' names** | the Journal tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |
 | **Which Options sections are open** | the Options tab (a section's header) | all closed | remembered (`settings.json`) |
-| **Show** and **Only spells the party has a caster level for** | the Spells tab | all, off | for this session |
+| **For developers**: the All fields and Memory tools tabs shown | the Options tab, its last section | hidden | remembered (`settings.json`) |
 | **Keep a journal** | the Journal tab | on | remembered (`settings.json`) |
 
 What each does: [the Loader's window](#the-loaders-window) and [the dice
@@ -403,9 +382,8 @@ level AA:
   The Options tab's longer lines wrap to the window rather than run out of it.
 - **Keyboard:** Tab and Shift+Tab move between controls, and the one with the
   keyboard focus is outlined in yellow. **Ctrl+Tab** switches tabs, as do
-  **Alt+L** (Dice log), **Alt+I** (Dialogue), **Alt+J** (Journal), **Alt+S** (Spells), **Alt+M**
-  (Memory tools) and **Alt+O** (Options), and on the party side **Alt+C**
-  (Characters) and **Alt+A** (All fields).
+  **Alt+L** (Dice log), **Alt+J** (Journal) and **Alt+O** (Options), and on the party side **Alt+C**
+  (Characters); with **For developers** on, **Alt+M** (Memory tools) and **Alt+A** (All fields).
 - **In the game,** Tab and Enter choose and attack an enemy in a fight with no
   aiming of the mouse (see
   [Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings)).

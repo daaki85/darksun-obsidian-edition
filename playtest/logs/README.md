@@ -566,6 +566,7 @@ schedules and diffs a log made or used.
 | [2026-12-16](2026-12-16-loader-ember.md) | Slim game-font header, party summaries and Memory tools at minimum size for both parties at two sizes |
 | [2026-12-16](2026-12-16-loader-character.md) | Character sheets against both wide inventory screens, from 1080×640 to 1920×1080 and enlarged text |
 | [2026-12-16](2026-12-16-ravager-helper-room.md) | Room in Wake of the Ravager's helper: three routines to its tail, old and new alike in play and in an emulated CPU |
+| [2026-12-16](2026-12-16-loader-tab-trim.md) | The Loader's tabs trimmed: Journal with portraits (the sequel's too), Name speaker, the developer switch, both games |
 
 ## files/
 
@@ -735,3 +736,9 @@ schedules and diffs a log made or used.
 | [2026-12-13-sl-weapon-reflow.png](files/2026-12-13-sl-weapon-reflow.png) | [The weapon grid after a pick](2026-12-13-sl-weapon-reflow.md): Shattered Lands' grid before and after the first pick |
 | [2026-12-16-ravager-helper-room-equiv.py](files/2026-12-16-ravager-helper-room-equiv.py) | [Room in Wake of the Ravager's helper](2026-12-16-ravager-helper-room.md): old and new DSCLOG2 run PROT_SCAN, CON_SHARE and WS_BUILD on the same random memory in unicorn |
 | [2026-12-16-ravager-helper-room-probe.py](files/2026-12-16-ravager-helper-room-probe.py) | [The same](2026-12-16-ravager-helper-room.md): DSCLOG2's PROT_SCAN results, counters and DARK table in the running sequel, offsets from a given source |
+| [2026-12-16-loader-tab-trim-sl-journal.png](files/2026-12-16-loader-tab-trim-sl-journal.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Shattered Lands' Journal tab with the Announcer's and Celgor's portraits |
+| [2026-12-16-loader-tab-trim-sl-renamed.png](files/2026-12-16-loader-tab-trim-sl-renamed.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): A speaker named by a right-click |
+| [2026-12-16-loader-tab-trim-sl-developer.png](files/2026-12-16-loader-tab-trim-sl-developer.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Options' For developers on: All fields and Memory tools |
+| [2026-12-16-loader-tab-trim-sl-journal-off.png](files/2026-12-16-loader-tab-trim-sl-journal-off.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): The Journal with Keep a journal off: this session's talk |
+| [2026-12-16-loader-tab-trim-rav-journal.png](files/2026-12-16-loader-tab-trim-rav-journal.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Wake of the Ravager's Journal: Uhubito's talk with his own portrait |
+| [2026-12-16-loader-tab-trim-rav-developer.png](files/2026-12-16-loader-tab-trim-rav-developer.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Memory tools on the sequel with the developer switch |

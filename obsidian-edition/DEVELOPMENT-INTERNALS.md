@@ -142,8 +142,8 @@ Limitations:
   with the dialogue: a face only one person speaks with has that name unless
   the player gives another,
   and a shared face shows a role or "A / B" until the log learns who it is (the
-  order: [Who each portrait is](DEVELOPMENT-SCREENS.md#the-dialogue-tab); for
-  players, [the Dialogue tab](LOADER.md#the-dialogue-tab)). On a shared face, a
+  order: [Who each portrait is](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names); for
+  players, [the Journal tab](LOADER.md#the-journal-tab)). On a shared face, a
   learned name is the creature the conversation was started on, so a scene in
   which that face speaks for someone else would get that someone's name.
 - Weapon breaking is read from the game's code, and the check's rolls are

@@ -457,7 +457,8 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   the game through DOSBox's process, so its window needs neither DOSBox's display nor its mouse
   (no Ctrl+F10), and it connects by itself ("Connected to the game (process N)"). `import -window
   root` on that display for a picture; `xdotool mousemove X Y click 1` for its tabs (Journal at
-  828,132; the Show box at 775,200, its Quests row 99 below). The window tests' display can be
+  843,116 since 2026-12-16; the Show box at 880,192, its Quests row 99 below). `PT_NO_LOADER=1 sh start.sh`
+  starts the game with no text dice log, so the window is the only Loader. The window tests' display can be
   the same one. **A switch changed in play, as a player changes it**
   (logs/2026-12-14-new-spells-mid-game.md): `view --pid $(cat $WORK/dsun.pid)` (the sequel: `rav.pid`) attaches
   to that DOSBox, after `python3 session.py stop $WORK/dice.pid` for start.sh's text dice log. On the
@@ -1188,11 +1189,15 @@ the Loader's window in the container, video for a trailer) is in
 - **The Loader window under Xvfb** (logs/2026-11-27-loader-pictures.md): a click on a tab or button
   reaches Tk only after `xdotool windowfocus --sync $W`, and `xdotool type --window` types nothing
   (focus, then a plain `type`); a Tk message box grabs black with `import -window`, so crop from
-  `import -window root`. A tab click leaves a focus ring on the pane's last button (the Dialogue tab's
-  Clear): click in the text before the grab. With the window at 0,0 the tabs are at y 132 (Memory
-  tools x 1017, All fields 157, Dialogue 744). The window's dice lines never hold "Step forward" (the
-  Dialogue tab has it): wait for "Fight over" when the window, not the text dice log, writes
-  `dice.txt`. A script that sources `env.sh` from outside `playtest/` sets `PT` first.
+  `import -window root`. A tab click leaves a focus ring on the pane's last button: click in the text
+  before the grab. **The tabs since 2026-12-16**: Characters | Dice log, Journal, Options; All fields and
+  Memory tools only with Options' **For developers** ticked (settings.json `developer_tabs`); no Dialogue
+  (its talk is in the Journal, with portraits) and no Spells tab. With the window at 0,0 and the divider
+  where it opens, the tabs are at y 116 (Dice log x 760, Journal 843, Options 925). The window's dice
+  lines never hold "Step forward" (the Journal has it): wait for "Fight over" when the window, not the
+  text dice log, writes `dice.txt`. In a Tk entry (Name speaker's box) Ctrl+A goes to the line's start:
+  Ctrl+/ selects all (logs/2026-12-16-loader-tab-trim.md). A script that sources `env.sh` from outside
+  `playtest/` sets `PT` first.
 - A spell's description box and the doc panels of spells: [casting
   spells](#casting-spells-for-a-test).
 - **The game's mouse after the Loader's window took the focus** (logs/2026-12-08-log-colours-retake.md): DOSBox
