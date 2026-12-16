@@ -59,13 +59,16 @@ class LaunchError(Exception):
     pass
 
 
-def is_game_dir(folder: str) -> bool:
+def is_game_dir(folder: str, recompiled_running: bool = False) -> bool:
     """The GOG install: DSUN.EXE and its DOSBox (just DSUN.EXE and the data files, when the game
     is to run as Dark Sun Recompiled instead of in DOSBox, or in the player's own DOSBox-X: the
-    Options tab's engine)."""
+    Options tab's engine; or RECOMPILED_RUNNING, a game already running as Dark Sun Recompiled
+    from it, whatever the next start is set to, #955)."""
     dosbox = find_file(folder, "DOSBOX")
     if not find_file(folder, "DSUN.EXE"):
         return False
+    if recompiled_running:
+        return True
     if dosbox and find_file(dosbox, "DOSBox.exe"):
         return True
     settings = load_settings()
@@ -606,12 +609,14 @@ def add_learned_speakers(learned: Dict[int, str]) -> None:
         save_settings(settings)
 
 
-def find_game_dir(given: Optional[str] = None) -> Optional[str]:
+def find_game_dir(given: Optional[str] = None, recompiled_running: bool = False) -> Optional[str]:
     """The game folder, as a full path (DOSBox runs in its DOSBOX folder, so a relative one would
     point elsewhere): `given`, the one remembered from last time, or a usual GOG location (the
-    drives searched once a run: _SEARCHED)."""
+    drives searched once a run: _SEARCHED). RECOMPILED_RUNNING: for a game running as Dark Sun
+    Recompiled, `given` or the remembered folder needs only DSUN.EXE (is_game_dir), so another
+    install found on the drives never stands in for it (#955)."""
     for folder in (given, load_settings().get("game_dir")):
-        if folder and is_game_dir(folder):
+        if folder and is_game_dir(folder, recompiled_running):
             return os.path.abspath(folder)
     if "found" not in _SEARCHED:
         _SEARCHED["found"] = next((os.path.abspath(f) for f in candidate_dirs() if is_game_dir(f)), None)

@@ -319,6 +319,11 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   the mouse, `autolock`), and its intro plays a second or so later than DOSBox's.
 - `framegrab.sh` grabs DOSBox's window only: for frames of the program loop `import -window` on its window
   (`xdotool search --pid $(cat $WORK/dsun.pid)`); `movestate.py` prints only its fight line there (2026-12-12).
+- **The quick keys on the program, a folder of its own** (2026-12-16, #955): `PLAYTEST_WORK`, `PT_DISPLAY` and `DS_GAME`
+  set to a copy of `inst` (a copy without `DOSBOX` for a player with no bundled DOSBox), the Loader's choices in
+  that checkout's `obsidian-edition/settings.json` (`"engine": "gog", "recompiled": false, "autosave": false`), then
+  `loadsave.sh` and `xdotool key --window W F5`: the dice log's `Quick save: ... (the QUICK page, slot N)` line and the
+  folder's SAVQ0N.SAV times show the slot written. A fresh `tools/build_all.sh MOD` (about 4 minutes) matches the helper first.
 - `shot.sh` grabs its window and scales it to 320x200 (there is no Ctrl+F5 capture). Its colours
   differ from DOSBox's by one (38 of 63 is 153, DOSBox says 154) and its picture is stretched to
   240 rows a row apart, so pixel checks go through `pixmatch.py` (within 3 a channel, a row up or
