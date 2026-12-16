@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import aging, game, kalzith  # noqa: E402
+from dsloader import aging, game, kalzith, tyrcalendar  # noqa: E402
 from test_dicelog import CREATURES, DS, SHEETS, set_effects  # noqa: E402
 
 FLAGS_AT = 0x58000  # (the fake game's flags: a place nothing else uses)
@@ -200,20 +200,23 @@ class PartyTests(unittest.TestCase):
         lines = aging.age_by(self.g, 0, -3, "Restore Youth")
         self.assertIn("no longer venerable: STR +1, DEX +1", lines[0])
 
-    def test_natural_years(self):
-        """A year of age for each 375 days of the game's clock, put in the stored age as it passes;
-        a year across middle age changes the scores as Haste's would; the dead don't age."""
+    def test_birthdays(self):
+        """A year of age on each birthday the clock passes (Dag the human's: 27 Hoard, the year's 337th
+        day, tyrcalendar.birthday), put in the stored age as it passes; a year across middle age changes
+        the scores as Haste's would; none before it; the dead don't age."""
         self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 39))
-        self.g.game_time = lambda: aging.YEAR * 2 - 1
-        self.assertEqual(aging.natural_years(self.g), 1)
+        first = tyrcalendar.birthday_clock(337)
+        self.assertEqual(aging.birthdays(self.g, 0, first - 1), [])
         before = self.scores()
-        lines = aging.natural_tick(self.g, 1)
-        self.assertEqual(lines, ["A year has passed: Dag is 40, middle-aged: STR -1, CON -1, INT +1, WIS +1."])
+        lines = aging.birthdays(self.g, first - 1, first)
+        self.assertEqual(lines, ["27 Hoard is Dag's birthday: Dag is 40, middle-aged: STR -1, CON -1, INT +1, WIS +1."])
         self.assertEqual(self.scores()[0][0], before[0][0] - 1)
         self.assertEqual(aging.age_of(self.g.sheet(0)), 40)  # (in the save with the scores)
+        self.assertEqual(aging.birthdays(self.g, first, first + aging.YEAR - 1), [])  # (the next a year on)
+        self.assertEqual(aging.birthdays(self.g, first, first + 2 * aging.YEAR), ["27 Hoard is Dag's birthday: Dag is 42."])
         self.m[CREATURES + game.CREATURE_STATUS] = kalzith.DEAD_STATUS[1]
-        self.assertEqual(aging.natural_tick(self.g, 1), [])
-        self.assertEqual(aging.age_of(self.g.sheet(0)), 40)
+        self.assertEqual(aging.birthdays(self.g, first, first + 5 * aging.YEAR), [])
+        self.assertEqual(aging.age_of(self.g.sheet(0)), 42)
 
     def test_restore_counts_the_games_years(self):
         """Restore Youth takes back magic's years only: the game's years are part of the true age;
@@ -235,11 +238,12 @@ class PartyTests(unittest.TestCase):
         return FLAGS_AT
 
     def test_the_log_counts_each_year_once(self):
-        """The dice log's look: a year passed, each a year older once, the count kept in the game's
-        flags; a game saved before the count begins it there; nothing while the flags have no place;
-        each step only once two looks agree on it."""
+        """The dice log's look: Dag's birthday passed, a year older once; the clock's year counted in the
+        game's flags; a game saved before the count begins it there; nothing while the flags have no
+        place; each step only once two looks agree on it."""
         self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 20))
-        clock = [aging.YEAR - 3600]
+        birthday = tyrcalendar.birthday_clock(337)
+        clock = [birthday - 3600]
         self.g.game_time = lambda: clock[0]
         self.assertEqual(self.log._natural_aging(), [])  # (no flags in memory: waits)
         self.flags()
@@ -247,25 +251,54 @@ class PartyTests(unittest.TestCase):
         self.assertIsNone(aging.counted_years(self.g))
         self.assertEqual(self.log._natural_aging(), [])  # (seen twice: the count begun, 0 years)
         self.assertEqual(aging.counted_years(self.g), 0)
-        clock[0] = aging.YEAR + 60
-        self.assertEqual([self.log._natural_aging() for _ in range(4)],
-                         [[], ["A year has passed: Dag is 21."], [], []])
-        self.assertEqual(aging.counted_years(self.g), 1)
+        clock[0] = birthday + 60
+        self.assertEqual([self.log._natural_aging() for _ in range(3)],
+                         [["27 Hoard is Dag's birthday: Dag is 21."], [], []])
+        clock[0] = aging.YEAR + 60  # (the clock's year: counted, no one older)
+        self.assertEqual([self.log._natural_aging() for _ in range(3)], [[], [], []])
+        self.assertEqual((aging.counted_years(self.g), aging.age_of(self.g.sheet(0))), (1, 21))
 
-    def test_a_long_jump_waits_and_loses_nothing(self):
-        """Two years passed in one jump of the clock (more than NATURAL_JUMP: maybe a game being
-        loaded): nothing on that look, both years on the next steady one."""
+    def test_a_short_read_loses_no_birthday(self):
+        """Codex's review of #945: a sheet read short on the pass that crosses Dag's birthday drops the pass
+        whole (aging.ShortRead), keeping the last look's clock: the next whole pass gives the birthday."""
         self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 20))
         self.flags()
-        clock = [aging.YEAR - 3600]
+        birthday = tyrcalendar.birthday_clock(337)
+        clock = [birthday - 1]
+        self.g.game_time = lambda: clock[0]
+        for _ in range(3):
+            self.log._natural_aging()
+        clock[0] = birthday + 3600
+        sheet, short = self.g.sheet, [True]
+        def once_short(member):
+            whole = sheet(member)
+            if short[0]:
+                short[0] = False
+                return whole[:-1]
+            return whole
+        self.g.sheet = once_short
+        self.assertEqual(self.log._natural_aging(), [])
+        self.assertEqual(aging.age_of(sheet(0)), 20)
+        self.assertEqual(self.log._natural_aging(), ["27 Hoard is Dag's birthday: Dag is 21."])
+        self.assertEqual(aging.age_of(sheet(0)), 21)
+
+    def test_a_long_jump_is_not_a_birthday(self):
+        """The clock on by more than NATURAL_JUMP in one look (a game being loaded: a later save, whose
+        ages are its own): no birthday for what it passed, then each one the clock passes after."""
+        self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 20))
+        self.flags()
+        birthday = tyrcalendar.birthday_clock(337)
+        clock = [birthday - 3600]
         self.g.game_time = lambda: clock[0]
         for _ in range(3):  # (the count begun)
             self.log._natural_aging()
-        clock[0] = aging.YEAR * 2 + 60
-        self.assertEqual(self.log._natural_aging(), [])
-        clock[0] += 60
-        self.assertEqual(self.log._natural_aging(), ["A year has passed: Dag is 22."])
-        self.assertEqual(aging.age_of(self.g.sheet(0)), 22)
+        clock[0] = birthday + aging.YEAR + 60
+        self.assertEqual([self.log._natural_aging() for _ in range(2)], [[], []])
+        self.assertEqual(aging.age_of(self.g.sheet(0)), 20)
+        clock[0] = birthday + 2 * aging.YEAR - 60
+        self.assertEqual([self.log._natural_aging() for _ in range(2)], [[], []])  # (a jump again)
+        clock[0] += 120
+        self.assertEqual(self.log._natural_aging(), ["27 Hoard is Dag's birthday: Dag is 21."])
 
     def test_a_load_caught_halfway_ages_no_one(self):
         """A save from a year before loaded, the look catching its flags (its lower count) with the
@@ -285,17 +318,17 @@ class PartyTests(unittest.TestCase):
         self.assertEqual((aging.counted_years(self.g), aging.age_of(self.g.sheet(0))), (1, 23))
 
     def test_a_save_is_as_old_as_its_count(self):
-        """A save loaded: its flags hold its own count, so its years are neither counted again nor
-        lost; one whose count is past its clock (counted on the old 365-day year) keeps it, aging no
-        one till the clock passes it."""
+        """A save loaded: its flags hold its own count, which is neither counted again nor lowered; one
+        whose count is past its clock (counted on the old 365-day year) keeps it. The count ages no one
+        (each on its birthday)."""
         self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 23))
         self.flags()
         aging.set_counted(self.g, 3)
         self.assertEqual(aging.natural_years_due(self.g, 3), [])
         self.assertEqual(aging.natural_years_due(self.g, 1), [])
         self.assertEqual(aging.counted_years(self.g), 3)
-        self.assertEqual(aging.age_of(self.g.sheet(0)), 23)
-        self.assertEqual(aging.natural_years_due(self.g, 4), ["A year has passed: Dag is 24."])
+        self.assertEqual(aging.natural_years_due(self.g, 4), [])
+        self.assertEqual((aging.counted_years(self.g), aging.age_of(self.g.sheet(0))), (4, 23))
 
     def test_athas_year_is_375_days(self):
         """Athas's year, the Calendar of Tyr's: 375 days, so day 370 is still the first year, and a
@@ -314,7 +347,8 @@ class PartyTests(unittest.TestCase):
     def test_old_years_stay_lived(self):
         """Codex's review of #922: a day-740 save counted on the 365-day year (Dag 16 + 2 = 18, no
         Haste): its 2 years are lived, so Restore Youth finds none to take back and rolls nothing,
-        before day 750 and after another save and load; the next year comes at day 1125, once."""
+        before day 750 and after another save and load; the next year comes on Dag's birthday (27 Hoard:
+        the third year's, day 1087), once."""
         start = aging.natural_start("Dag", HUMAN)[0]
         self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, start + 2))
         self.m[CREATURES + game.CREATURE_ABILITIES + 2] = 18
@@ -327,13 +361,14 @@ class PartyTests(unittest.TestCase):
         self.assertEqual(aging.natural_years(self.g), 2)
         self.assertIn("no magical years", aging.restore(self.g, 0, 12, Fixed(100))[0])
         self.log._aging_at = None  # (saved and loaded: the look begins again, the same flags)
-        for day in (749, 751, 1124):
+        for day in (749, 751, 1085):
             clock[0] = day * 86400
             self.assertEqual([self.log._natural_aging() for _ in range(3)], [[], [], []])
         self.assertIn("no magical years", aging.restore(self.g, 0, 12, Fixed(100))[0])
-        clock[0] = 1125 * 86400
-        self.assertEqual([self.log._natural_aging() for _ in range(3)], [[], [f"A year has passed: Dag is {start + 3}."], []])
-        self.assertEqual(aging.counted_years(self.g), 3)
+        clock[0] = 2 * aging.YEAR + tyrcalendar.birthday_clock(337) + 60
+        self.assertEqual([self.log._natural_aging() for _ in range(3)],
+                         [[f"27 Hoard is Dag's birthday: Dag is {start + 3}."], [], []])
+        self.assertEqual(aging.counted_years(self.g), 2)
         self.assertIn("no magical years", aging.restore(self.g, 0, 12, Fixed(100))[0])
 
     def test_ravager_keeps_old_years_lived(self):

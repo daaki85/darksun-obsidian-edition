@@ -66,12 +66,21 @@ def day_of(clock: Optional[int]) -> Optional[int]:
 
 
 def time_of(clock: Optional[int]) -> str:
-    """ "Day 3, 14:20", the time of day the light shows (game.CLOCK_START: the clock's 0 is 08:00 of day 1),
-    as the combat log's header (combatlog.clock_line), or "" with no clock."""
+    """ "3 Dominary, 14:20": the day on the Calendar of Tyr (tyrcalendar, the year left out: the same in both
+    games) and the time of day the light shows (game.CLOCK_START: the clock's 0 is 08:00 of day 1), as the
+    combat log's header (combatlog.clock_line) and the save names, or "" with no clock."""
     if clock is None:
         return ""
+    from . import tyrcalendar
     rest = (max(0, clock) + game.CLOCK_START) % game.DAY
-    return f"Day {day_of(clock)}, {rest // 3600:02d}:{rest % 3600 // 60:02d}"
+    return f"{tyrcalendar.day_name(tyrcalendar.date_of(clock)[1])}, {rest // 3600:02d}:{rest % 3600 // 60:02d}"
+
+
+def date_heading(clock: Optional[int], game_name: Optional[str] = None) -> str:
+    """ "3 Dominary, Priest's Defiance": a Journal heading's day on the Calendar of Tyr, the year the game's
+    (quests.WOTR a year on from Shattered Lands), or "" with no clock."""
+    from . import tyrcalendar
+    return tyrcalendar.date_text(clock, game_name == quests.WOTR)
 
 
 def kind_of_message(text: str) -> Optional[str]:
@@ -347,7 +356,8 @@ def rows(entries: Iterable[Entry], speaker: Callable[[Entry], str] = lambda e: e
         here = place(entry)
         if here != where and here != (None, None):
             where = here
-            parts = [f"Day {here[0]}" if here[0] is not None else "", region_name(here[1], entry.game)]
+            parts = [date_heading(entry.clock, entry.game) if here[0] is not None else "",
+                     region_name(here[1], entry.game)]
             out.append(("day", " - ".join(p for p in parts if p)))
             out.append(("gap", ""))
         if entry.kind == CHOSEN:

@@ -128,17 +128,23 @@ def newest_slot(game_dir: str, wotr: bool = False, overlay: bool = True) -> Opti
 
 
 def quick_name(clock: Optional[int]) -> str:
-    """ "Quick - Day 47, 14:20" """
+    """ "Quick - 16 Fortuary, 14:20" """
     return " - ".join(part for part in (QUICK, journal.time_of(clock)) if part)[:NAME_MOST]
 
 
+ROOM_LEAST = 8  # (auto_name: an area cut to fewer letters than this drops the time of day instead)
+
+
 def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, join: str = " - ") -> str:
-    """ "Auto - Day 47, 14:20 - The slave pens": the time first (a row of the window shows about 32
+    """ "Auto - 16 Fortuary, 14:20 - The slave pens": the time first (a row of the window shows about 32
     letters, so it is the place that is cut off there), WHAT cut short if the name would be longer
     than MOST (the game's 42; the sequel's row and name field show about 29: Layout.name_most), the
     parts joined by JOIN."""
     when = journal.time_of(clock)
     room = most - len(AUTO) - len(join) - (len(when) + len(join) if when else 0)
+    if when and len(what) > room and room < ROOM_LEAST:  # (the sequel's narrow names: the day alone, so the area fits)
+        when = when.split(",")[0]
+        room = most - len(AUTO) - len(join) - len(when) - len(join)
     return join.join(part for part in (AUTO, when, what[:max(0, room)].rstrip()) if part)
 
 

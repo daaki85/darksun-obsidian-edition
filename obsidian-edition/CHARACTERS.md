@@ -210,11 +210,16 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
   Loader sees it (the dice log says so: `Cermak is 22 (a human: 15 + 1d8 = [7]);
   middle-aged at 40.`), the same roll each time until a save keeps it (the dice go by the
   character's name, race and scores), so loading that save again doesn't change it.
-- **A year passes each 375 days** (Athas's year, by the Calendar of Tyr) of the game's own clock, from the start of
-  the game (`A year has passed: Cermak is 23.`): a party that rests 5000 times
-  is only 5 to 9 years older. The years counted are kept in the save, so a
-  loaded game shows the ages as they were, and none is counted twice or missed
-  (one that passes in the arena counts as the party leaves it).
+- **Each character has a birthday** on the Calendar of Tyr (Athas's year of 375 days: twelve months of 30
+  days and three festivals of 5), the same day every time for the same name and race, and is a year older
+  on it (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`): a party that rests 5000 times is only 5 to 9
+  years older. Shattered Lands begins on 1 Dominary in the Year of Priest's Defiance (the year Kalak died),
+  Wake of the Ravager a year later, in Wind's Reverence. The birthday and the year the character was born
+  show on Recompiled's wide inventory (`Born 16 Fortuary`, the year under it) and creation screen (`BORN:
+  16 FORTUARY`), and in the Characters tab; the birthday line shows in the combat log too. A birthday counts while the Loader watches the clock run; one
+  passed with the game run without the Loader, or inside a jump of the clock of more than 2 days, is
+  not made up. A save from before birthdays: each character's first birthday after the update may
+  come up to a year early or late.
 - **Haste** makes each creature it hastes roll **system shock** (85% at CON 13,
   88% at 14, 90% at 15, 95% at 16, 97% at 17, 99% at 18 to 24, 100% at 25) or
   die; a party member who survives is a year older, and **Restore Youth** gives
