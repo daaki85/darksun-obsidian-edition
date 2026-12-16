@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: a record set anew read as damage** (branch `claude/record-reset-not-damage`), both games: when the game
+set a creature from one record to another, its most HP changing with its HP, the dice log read the difference as a
+wound, or as the damage of a spell still in its window: as the arena's opening show ended, Celgor's change from 25/45 to
+his pens' record, 18/18, read "Defiler takes 7 from Magic Missile, now 18/18 HP". A change of the most HP now reads
+"now 18/18 HP (its record set anew: was 25/45)" (tests/test_record_reset.py).
+
 **Changed: picking pockets takes lights by day only** (branch `claude/pickpocket-lights-by-day`), both games, the
 user's rule: a hooded lantern can now be lifted, though it weighs 20, and a torch or a lantern only by day; at night
 its owner has it in use, so the thief leaves it (`pickpocket._light`, by the item's picture); with nothing else to

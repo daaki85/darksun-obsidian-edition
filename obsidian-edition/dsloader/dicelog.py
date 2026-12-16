@@ -2681,6 +2681,12 @@ class DiceLog:
             else:
                 current[index] = hp
                 seen_who[index] = (combatant, name)
+            sheet = g.sheet(index)
+            most = struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0] if len(sheet) >= game.SHEET_SIZE else None
+            mosts = self.__dict__.setdefault("_hp_most", {})
+            most_was = mosts.get(index, most)
+            if most is not None:
+                mosts[index] = most
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
             before = self._hp.get(index)
@@ -2694,9 +2700,13 @@ class DiceLog:
             if gone is not None and hp < before:  # (Turn Undead's 1000 damage, Cloudkill's: not a wound)
                 out.append(f"  {who} is {gone}")
                 continue
-            sheet = g.sheet(index)
-            most = struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0] if len(sheet) >= game.SHEET_SIZE else None
             left = f"now {hp}/{most} HP" if most and most > 0 else f"now {hp} HP"
+            if most is not None and most_was is not None and most != most_was:
+                # (the most HP changed with the HP: the record set anew, as the game does to Celgor
+                # from his pens' record as the opening show ends (25/45 then 18/18), not a wound or a
+                # spell's healing; a level gained the same)
+                out.append(f"  {who} {left} (its record set anew: was {before}/{most_was})")
+                continue
             poison = self._poison_taken(index, max(before - hp, 0), now)
             if poison:  # (a Poisoner's poison on a helpless target, alone or with hits after it)
                 hit, resisted, unhurt = self._hits_seen(index, before - hp - poison, hp) \
