@@ -35,7 +35,8 @@ choose **NEW**, then set race, classes, sphere and alignment, roll, and press
 the mod's **KIT** page among it (the **KITS** button). After DONE a preserver picks its spells, every
 character its psionic powers ([after DONE](#on-the-creation-screen)), and a warrior (and a
 Swashbuckler, Battle Mage, Crusader or Mind Warrior) its weapon specs
-([weapon specialization](#weapon-specialization-and-attacks)), in that order, one window at a time. A party has one to four characters, all good or neutral.
+([weapon specialization](#weapon-specialization-and-attacks)), in that order, one window at a time
+(on Dark Sun Recompiled's wide view, from the board before DONE too). A party has one to four characters, all good or neutral.
 
 ### Ability scores
 
@@ -350,6 +351,14 @@ A new character starts with **nothing chosen**: no class, no psionic discipline,
 kit is marked when the screen opens or the race changes, so nothing is picked for you. The die rolls
 all six scores with no class picked (the least of each score is 3 then). **DONE** does nothing until
 a class, a discipline and, for a cleric, druid or ranger, a sphere are chosen.
+
+**On Dark Sun Recompiled's wide view** with the mod, the picks can be made before DONE: under the
+board, **SPELLS**, **PSIONICS** and **WEAPONS** (those the character has picks of) open the same
+windows as below. A diamond over a button marks its picks all made, and pressing it again starts
+that group over. At DONE the board's picks go in by themselves, and any still to make come up as
+below. In the game's own 4:3 view, the picks come after DONE.
+
+![Making a Battle Mage in Shattered Lands, the game's own board beside the wide board with SPELLS and WEAPONS under it](docs/wide-creation-sl.png)
 
 **After DONE** come up to three windows, one at a time; each goes once its picks are made, so only
 one shows over the creation screen. *Without the mod:* a closed window's picture stayed on the

@@ -14,9 +14,12 @@ a small DOS program that stays in upper memory beside the game and answers the i
 patched game calls: it records the dice, draws the in-game additions and makes the rule changes
 count. The two talk through DSCLOG's header in the game's memory. The program and data patches go into copies. The Loader also updates roster sound preferences and converts the sequel's roster and saves in place after backing them up.
 
-DOSBox-X is the default engine whenever the Loader finds one (it comes with the Windows release;
-on Linux and macOS it is the player's own; `dosboxx.py`), and GOG's DOSBox 0.74 is used when none is
-found or when it is chosen. Under DOSBox-X the Loader writes it a configuration of its own and reads
+The engine is chosen in this order (`launch.recompiled_now`, `dosboxx.engine`): a Dark Sun Recompiled
+program named for this start (`--recompiled`, as its picker's OBSIDIAN EDITION buttons hand it over);
+else the emulator chosen on the Options tab; with none chosen, a Dark Sun Recompiled program
+remembered or found beside the mod (unless `--dosbox` set it aside), else DOSBox-X whenever the Loader
+finds a usable one (it comes with the Windows release; on Linux and macOS it is the player's own;
+`dosboxx.py`), else GOG's DOSBox 0.74 ([which engine starts](README.md#which-engine-starts)). Under DOSBox-X the Loader writes it a configuration of its own and reads
 and writes the game's memory through DOSBox-X's memory file, not its process; DSCLOG and the patched
 game are the same under both ([the engine](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 Where these pages say "DOSBox" alone they mean 0.74, the engine the mod was built and measured on.
@@ -43,6 +46,11 @@ DOSBox-X has been played with both games on Linux and Windows; on macOS it is un
 ## Architecture
 
 The steps are told in full in [How the dice log works](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works).
+The diagram is the path through GOG's DOSBox 0.74. Under DOSBox-X the Loader writes its own
+configuration and goes through its memory file, not its process ([the
+engine](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)); on Dark Sun Recompiled the
+patched game and the helper are built into the program ([its
+settings](DEVELOPMENT-INTERNALS.md#dark-sun-recompileds-settings)).
 Wake of the Ravager runs the same way with its own pair: DSUNLOG2.EXE (`ravager.PATCHES`) and
 DSCLOG2.EXE, the copies `RESOURC2.GFF`, `GPLDAT2.GFF` and `OBJEX2.GFF`, and `ravlog.RavDiceLog` reading
 them (`launch --ravager`).
@@ -404,8 +412,9 @@ python -m dsloader processes                     # is DOSBox found?
 ```
 
 After `launch` or `play`, `--window-scale 1` to `4`, `--fullscreen` or `--windowed` choose the
-game's window as **Game window** does, for either game (with `--ravager` too), and `--recompiled PROGRAM` runs Dark Sun Recompiled in place
-of DOSBox from then on (`--dosbox` goes back: [the README](README.md#dark-sun-recompiled)).
+game's window as **Game window** does, for either game (with `--ravager` too), and `--recompiled PROGRAM` runs Dark Sun Recompiled for that start whatever engine is chosen, and
+remembers it for later starts with no engine chosen on the Options tab (`--dosbox` sets it aside: [which
+engine starts](README.md#which-engine-starts)).
 `--game-dir` names the game's folder (for `launch`, `play` and `checks`; remembered by `launch` and
 `play`). A folder that isn't the game is refused with a message, never replaced by the remembered one. `dicelog --all` also shows the rolls the log can't label (as **Show unlabelled rolls**), and
 `dicelog --raw` records every `rand()` call, not just rolls. If more than one DOSBox is running,

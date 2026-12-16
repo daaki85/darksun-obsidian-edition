@@ -6,17 +6,19 @@
 each change in a line or two. The [player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md),
 [Magic](MAGIC.md) and [Playing with the mod](PLAYING-WITH-THE-MOD.md) hold the rules in full.*
 
-Everything the mod changes and adds in Shattered Lands, in the order of the Loader's **Options** tab
-and its sections, then what is **always on** and the game's bugs it mends. Each entry names its switch
-by the first words of its label on the tab (or says **Always on**), links to where it is told in full
-("Rules:" or "More:") and to how it is made ("How it works:", the developer pages on GitHub), and ends
-**Both games** or **Shattered Lands only**; what differs in [Wake of the Ravager](RAVAGER.md), entry
-by entry, is in [one table](RAVAGER.md#every-feature-in-the-sequel).
+Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
+Loader's **Options** tab and its sections (Day and night, a switch of its In the game section, is told
+beside game speed), then what is **always on** and the game's bugs it mends. Each entry names its
+switch by the first words of its label on the tab (or says **Always on**), links to where it is told in
+full ("Rules:" or "More:") and to how it is made ("How it works:", the developer pages on GitHub), and
+ends **Both games**, **Shattered Lands only** or **Wake of the Ravager only**; what differs in [Wake of
+the Ravager](RAVAGER.md), entry by entry, is in [one table](RAVAGER.md#every-feature-in-the-sequel).
 
-**Every switch is on by default** but Dark Sun Recompiled's Full log; untick one and the game's own way is back. Each one's label,
-default, choices and when it takes effect are in the Loader's page's [Options tab at a
-glance](LOADER.md#the-options-tab-at-a-glance). The switches count in games started from the Loader
-or its `.bat` files (**Play Dark Sun (in-game rolls)** uses the Options as last set). What is always on
+**Every switch is on by default** but Dark Sun Recompiled's Full log; untick one and the game's own way
+is back from then on, but what a saved game already has (people met, items given) stays in it. Each
+one's label, default, choices and when it takes effect are in the Loader's page's [Options tab at a
+glance](LOADER.md#the-options-tab-at-a-glance). The switches count in games started from the Loader or
+its `.bat` files (**Play Dark Sun (in-game rolls)** uses the Options as last set). What is always on
 can't be turned off, even by an older settings file that has it unticked.
 
 ## Contents
@@ -502,9 +504,9 @@ work](MAGIC.md#how-spells-work), [ages](CHARACTERS.md#ages) (Restore Youth). How
 Celgor, the defiler the party watches fight a rampager as a new game starts, is a fairer match for
 it: a gladiator who turned to defiling (a dual-classed fighter and defiler), with talons, the Ashen
 Robe, more hit points and four spells cast before the fight (Spirit Armor, Stoneskin, Mirror Image
-and Blur), so he wins about four shows in five. He has his own figure and face (pictures by Codex). If he wins, the Announcer says so and he
+and Blur), so he wins about four shows in five. He has his own figure and face. If he wins, the Announcer says so and he
 walks up to the party at the gate with a word for them, and he is the defiler in a pen of his own in
-the slave pens, who sells six scrolls the game has no scroll of; if he dies, the pens have no defiler
+the slave pens, who sells up to six scrolls the game has no scroll of (Cat's Grace only with the new spells); if he dies, the pens have no defiler
 and no scroll shop. **Switch:** *Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).
 How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show). **Shattered Lands only.**
@@ -559,9 +561,10 @@ DOSBox](README.md#dosbox-x-or-gogs-dosbox). How it works:
 
 ## Game speed
 
-Three speeds (7,000, 20,000 or 35,000 cycles), and **Steady pace**, which skips a picture rather than
+Three speeds for DOSBox (GOG's own, Faster and Fastest), and **Steady pace**, which skips a picture rather than
 slow the walking party. **Switches** (Game speed, from the next start): *GOG's own*, *Faster*,
 *Fastest* (the default), and *Steady pace*. More: [game speed](PLAYING-WITH-THE-MOD.md#game-speed),
+[the cycles in each engine](PLAYING-WITH-THE-MOD.md#speed-presets-by-engine),
 [suggested system requirements](README.md#suggested-system-requirements). How it works, with the
 measurements:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#game-speed). **Both games.**
@@ -590,7 +593,7 @@ The switches only [Dark Sun Recompiled](README.md#dark-sun-recompiled) reads. **
 Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom at the start*, *Wake of
 the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. In its wide view the creation
 board's **SPELLS**, **PSIONICS** and **WEAPONS** buttons open the game's own pick windows
-([the picks after DONE](CHARACTERS.md#on-the-creation-screen)) before DONE. More: [its
+before DONE ([on the creation screen](CHARACTERS.md#on-the-creation-screen)). More: [its
 switches](README.md#its-switches-on-the-options-tab). **Both games.**
 
 ## Wake of the Ravager
@@ -602,6 +605,13 @@ from the Loader, with most of the mod, its saves converted, and **Take the party
 Ravager...** carries a party across, its items and ceramic pieces too: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted), [taking the
 party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
+
+### Shattered Lands' screens and icons in the sequel
+
+The USE screen, the inventory, the menus and the spell and psionic icons in Shattered Lands'
+pictures, taken from your Shattered Lands folder. **Switch:** *Shattered Lands' screens and icons in
+Wake of the Ravager* (on, from the sequel's next start). More: [Shattered Lands' look in the
+sequel](RAVAGER.md#shattered-lands-look-in-the-sequel). **Wake of the Ravager only.**
 
 ## Saves
 
@@ -617,7 +627,8 @@ loading](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 ### Quick save, quick load and autosave
 
-**F5** saves at once and **F9** loads, on the QUICK page; the game saves by itself on coming into
+On the map, **F5** saves at once, on the QUICK page. **F9** opens QUICK with the newest save
+selected: press **Enter** or **LOAD** to load it. The game saves by itself on coming into
 another area and after a fight. **Switches** (at once): *Quick save and quick load* and *Autosave*.
 More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave). **Both games.**

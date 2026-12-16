@@ -364,7 +364,8 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   barred sword on him), `camera.py 1320 752`, `pointer.py attack 120 185` and a click at (262,126) (from (1496,840) it
   says NO PATH FROM HERE); then `walkto.py 1544 856`, `pointer.py look 120 185` and a slow press on the body at about
   (252,140) opens it (a scroll, the Quarterstaff, the Cloak, the Ashen Robe); `shot.sh`, 200%.
-- **The weapon window for a picture** (`docs/weapon-picker.png`): `kitbegin.sh`, NEW in slot 2, the race by its
+- **The weapon window for a picture** (now `docs/weapon-picker-options.png`, in WEAPON-SPECS; the older
+  `weapon-picker.png`, the grid with slots it couldn't take, is retired: 2026-12-16): `kitbegin.sh`, NEW in slot 2, the race by its
   portrait, the classes (kitspecs.CLASS_Y), DONE; move the pointer onto a slot without clicking (SPECIALIZE IN ...),
   then `shot.sh`.
 - **A magic item for a look at its box**: [items in memory](RESEARCH-MEMORY.md#items-in-memory).

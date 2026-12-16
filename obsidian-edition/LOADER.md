@@ -41,6 +41,9 @@ glance](#the-options-tab-at-a-glance), below, lists every switch with its defaul
 
 ![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Dark Sun Recompiled, Wake of the Ravager and Saves (quick saves and autosaves)](docs/options.png)
 
+*An example. The paths, the DOSBox-X version and what the tab says it found are those of the PC it
+was taken on, and differ on yours. The defaults are in the table below.*
+
 The **All fields** and **Memory tools** tabs are for mapping the game's memory
 ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)).
 
@@ -302,7 +305,7 @@ once; in Wake of the Ravager the new spells from its next start.")
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / GOG's DOSBox 0.74, which comes with the game | DOSBox-X when there is one, else GOG's DOSBox | next start | [Engine](README.md#dosbox-x-or-gogs-dosbox) |
+| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / GOG's DOSBox 0.74, which comes with the game | none chosen: DOSBox-X when there is one, else GOG's DOSBox; Dark Sun Recompiled goes first when it is found | next start | [Engine](README.md#dosbox-x-or-gogs-dosbox); [which engine starts](README.md#which-engine-starts) |
 | Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](README.md#dosbox-x-or-gogs-dosbox) |
 
 **Game speed (from the next start)**
@@ -328,9 +331,18 @@ once; in Wake of the Ravager the new spells from its next start.")
 | Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
 | Map zoom at the start | the last one used | next start | 2x to 5x: [Recompiled](README.md#its-switches-on-the-options-tab) |
 | Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](README.md#its-switches-on-the-options-tab) |
-| MT-32 ROMs | none (the program's own `dsun.ini` decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](README.md#its-switches-on-the-options-tab) |
-| GUS patches | none (the program's own `dsun.ini` decides: the FM music) | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](README.md#its-switches-on-the-options-tab) |
+| MT-32 ROMs | none (the program's own `dsun.ini`, `mt32roms=`, decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](README.md#its-switches-on-the-options-tab) |
+| GUS patches | none (the program's own `dsun.ini`, `guspatches=`, decides; with none there, the FM music) | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](README.md#its-switches-on-the-options-tab) |
 | Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
+
+A switch here left at its default passes the program nothing: Wide view, Smooth scrolling and the map
+edge then take the program's built-in defaults, the zoom the last one used, and the MT-32 ROMs, the GUS
+patches and the full log whatever the program's `dsun.ini` names. Shattered Lands' music comes from the
+first that works of the MT-32 ROMs, the GUS patches and the FM music; **No ROMs** and **No patches** take
+the Loader's choice away and leave the next in that order. On Windows `dsun.log` is beside `dsun.exe`
+(in the `TEMP` folder if that folder can't be written), and the run before is kept as
+`dsun-previous.log`. On Linux the program writes those lines to its standard error: the terminal the
+Loader was started from.
 
 **Wake of the Ravager (optional)** and **Saves**
 
@@ -358,7 +370,7 @@ The Loader's other settings are outside the Options tab, and **Restore defaults*
 | **Show unlabelled rolls** | above the dice log | off | for this session |
 | **The game folder** | asked for at the first **Play Shattered Lands** when it isn't in GOG's usual folders, or `--game-dir` ([troubleshooting](README.md#troubleshooting)) | found in GOG's usual folders | remembered (`settings.json`) |
 | **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](README.md#dark-sun-recompiled)) | Recompiled when it is found and no engine is chosen on the Options tab; else the Options tab's engine | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
-| **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](README.md#dosbox-x-or-gogs-dosbox)) | none | remembered (`settings.json`); **Restore defaults** sets the engine back to the default (DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
+| **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](README.md#dosbox-x-or-gogs-dosbox)) | none | remembered (`settings.json`); **Restore defaults** takes the engine chosen away (then Dark Sun Recompiled when it is found and `--dosbox` hasn't set it aside, else DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
 | **The combat log's panel**: shown or hidden (**L**), and its size (**-** and **+**) | on the game's map ([the combat log](FEATURES.md#the-combat-log-in-the-game)) | shown, seven lines | remembered (`settings.json`) |
 | **The squares in reach**: shown or hidden (**R**), with their switch on | on the game's map, in a fight ([squares in reach](FEATURES.md#squares-in-reach)) | hidden | remembered (`settings.json`) |
 | **Speakers' names** | the Dialogue tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |

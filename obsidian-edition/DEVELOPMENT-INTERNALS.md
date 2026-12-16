@@ -946,14 +946,19 @@ What the Loader hands [Dark Sun Recompiled](README.md#dark-sun-recompiled) when 
 Dark Sun Recompiled only. When it is there, `launch.recompiled_env` starts the program with it as
 `DS_GUS_PATCHES` (darksun-recompiled's `runtime/gus.c`: a stand-in for Gravis's UltraMID behind
 the game's own GUS music driver, playing from those patches); with none the program's own
-`dsun.ini` (`guspatches=`) decides. DOSBox and DOSBox-X are not given it.
+`dsun.ini` (`guspatches=`) decides. The program plays Shattered Lands' music from the first that works
+of the MT-32 ROMs, the GUS patches and the FM music (darksun-recompiled's `runtime/audio.c`). DOSBox and
+DOSBox-X are not given it.
 
 *The Dark Sun Recompiled section* (the Options tab, both games; `launch.recompiled_switches_env`, its settings
 `launch.WIDE_VIEW_SETTING` and the rest): the switches only the recompiled program reads, passed as its
 environment: Wide view off `DS_WIDE=0`, Smooth scrolling off `DS_WIDE_GLIDE=0`, Map zoom at the start
 `DS_WIDE_ZOOM` (2-5), Wake of the Ravager's map edge `DS_RAV_RIM_HZ` (20 or 15), MT-32 ROMs `DS_MT32_ROMS` (a
 folder that is there), Full log `DS_LOG=full`, and the GUS patches above. A switch left at its default passes
-nothing, so the program's `dsun.ini` (or a variable set by hand) decides. `recompiled_window_env` then sizes the
+nothing, and the program goes by a variable set by hand, else by its own settings. Only some of them are in
+its `dsun.ini`: `mt32roms=`, `guspatches=`, `log=full` and the last zoom (`zoom=`). The wide view, smooth
+scrolling and the map edge's rate have only built-in defaults (darksun-recompiled's `runtime/main.c` and
+`runtime/wide.c`). `recompiled_window_env` then sizes the
 window from the wide view's choice (off: the Game window's 4:3 sizes). Tests: `tests/test_launch.py`,
 `tests/test_viewer_options.py`.
 

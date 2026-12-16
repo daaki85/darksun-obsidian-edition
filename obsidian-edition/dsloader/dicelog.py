@@ -1968,10 +1968,17 @@ class DiceLog:
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """The quick save and quick load keys and the autosave (quicksave.py): its lines, and a word
         floating over the leader when a save is made."""
-        from . import launch
+        from . import freeze, launch
         if self._quick_dir is None:
+            # (by the engine this log is attached to: Dark Sun Recompiled has no cloud_saves over the game
+            # folder, whatever the next start is set to and whoever started it, #946; a DOSBox by the
+            # lock file's game or that choice, as before. A short read of the mark decides nothing: the
+            # keys wait for a later pass)
+            mark = self.guest.read(freeze.RECOMPILED_MARK_AT, len(freeze.RECOMPILED_MARK))
+            if len(mark) < len(freeze.RECOMPILED_MARK):
+                return []
+            self.quicksave.overlay = False if mark == freeze.RECOMPILED_MARK else launch.saves_overlay()
             self._quick_dir = launch.find_game_dir(self.game_dir) or ""
-            self.quicksave.overlay = launch.saves_overlay()
         out = self.quicksave.tick(self.game, self.tsr_hdr, self._quick_dir, loading, now)
         word, self.quicksave.label = self.quicksave.label, None
         if word:

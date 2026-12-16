@@ -70,6 +70,12 @@ log's header, the save names and the Journal (`16 Fortuary, 14:20`; the Journal'
 Ravager's narrow autosave names drop the hour where the area would be cut). SL's year count stays, for Restore
 Youth's floor only. Played in both games on Recompiled: the birthday line, AGE one on, the birth year the same. New `dsloader/tyrcalendar.py`, `tests/test_tyrcalendar.py`.
 
+**Fixed: Codex's #946** (branch `claude/quick-save-running-engine`), Shattered Lands: a Loader attached to a Dark
+Sun Recompiled game it hadn't started (no game in its lock file), with DOSBox chosen for the next start, took the
+quick saves from GOG's cloud_saves, which Recompiled doesn't use: F5 wrote over an old quick save although a slot was
+empty in the game folder, and F9 chose that empty slot. The quick save keys now go by the engine the Loader is
+attached to (tests/test_codex_946.py).
+
 **Changed: picking pockets takes lights by day only** (branch `claude/pickpocket-lights-by-day`), both games, the
 user's rule: a hooded lantern can now be lifted, though it weighs 20, and a torch or a lantern only by day; at night
 its owner has it in use, so the thief leaves it (`pickpocket._light`, by the item's picture); with nothing else to
