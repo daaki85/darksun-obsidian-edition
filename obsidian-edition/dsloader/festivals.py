@@ -7,7 +7,7 @@ the scripts read, and Shattered Lands' arena on a festival day.
   everyday day. A save keeps it; the Loader puts it right at the next look.
 - The arena (Shattered Lands' script 2, arena_script): on a festival day the Announcer opens the visit
   with the festival (OPENING) before his own speech; after a won wave the crowd throws twice the purses
-  (at least two) with a word of the festival (CROWD); the 1,000th visit's speech no longer gives King
+  (at least two) with a word of the festival (CROWD), and so does the awed crowd of a quick win (AWED_AT); the 1,000th visit's speech no longer gives King
   Tectuktitlay's gifts (El's Drinker and the Bone Gythka +3) but promises them, and the first festival
   visit from the 1,000th on gives them (KING_GIFTS; GIVEN_KING set).
 - The prizes (Daaki's list, 2026-12-16): on each festival of the game's first year the first arena visit
@@ -67,6 +67,7 @@ ANNOUNCER, NARRATE = 115, 98  # (the windows the Announcer's words and the narra
 OPENING_AT, OPENING_NEXT = 0x411, 0x414  # (a visit's start: the command before the switch on its count)
 PURSES_AT, PURSES_NEXT = 0x192, 0x199  # (the crowd's purses counted: local 1 = random(3))
 CROWD_AT, CROWD_NEXT = 0x1BC, 0x1E2  # ("The crowd throws money down to you. ")
+AWED_AT, AWED_NEXT = 0x139E, 0x13A7  # (after "The crowd is awed...": action 16 drops local 8 purses, 1 or 3)
 THOUSAND_AT, THOUSAND_END = 0x98E, 0xA55  # (the 1,000th visit's speech and gifts, to its last command)
 CROWD = "The crowd throws money down to you. "
 GIFTS_LINE = "King Tectuktitlay himself has sent gifts for these brave souls. "
@@ -74,6 +75,8 @@ VISITS = ("var", 0x87, 12)  # (the game's number 12: the arena's visits)
 FESTIVAL = ("var", 0x87, NUMBER[False])
 PURSES = ("var", 0x82, 1)  # (local 1, read)
 PURSES_SET = ("var", 2, 1)  # (local 1, set)
+AWED_PURSES, AWED_SET = ("var", 0x82, 8), ("var", 2, 8)  # (local 8, read and set: the awed crowd's purses)
+DO_ACTION, ACTION_PURSES = gpl.DO_ACTION, 16
 LEADER, AT_X, AT_Y = ("var", 137, 37), ("var", 137, 33), ("var", 137, 34)
 GIFTS = (-30001, -2271)  # (the game's own: El's Drinker +2 and the Bone Gythka +3, as its 1,000th visit makes them)
 
@@ -190,7 +193,8 @@ def words_script() -> Tuple[bytes, Dict[str, int]]:
     """Script WORDS_SCRIPT, and where each of its parts starts: a 19h, then each part and a 19h ending it
     (a call's return, as alagorn.told's), an exit after the last. Its parts: "opening" (the festival told,
     its prizes given in the first year, the king's gifts when due), "crowd" (the crowd's money, a festival's or the game's line),
-    "thousand" (the 1,000th visit's speech, the gifts promised)."""
+    "thousand" (the 1,000th visit's speech, the gifts promised), "awed" (a festival's line after the game's
+    own "The crowd is awed..." words, before their purses)."""
     from .kalzith import _Script
     out, places = bytearray(gpl.encode_op((START, []))), {}
 
@@ -215,6 +219,7 @@ def words_script() -> Tuple[bytes, Dict[str, int]]:
     part("crowd", lambda s: s.when(_festival_day(), lambda: s.say(FESTIVAL_CROWD, NARRATE),
                                    lambda: s.op(SAY, ("n", NARRATE), ("str", CROWD))))
     part("thousand", lambda s: s.say(THOUSAND, ANNOUNCER))
+    part("awed", lambda s: s.when(_festival_day(), lambda: s.say(FESTIVAL_CROWD, NARRATE)))
     return bytes(out + gpl.encode_op((EXIT, []))), places
 
 
@@ -235,13 +240,16 @@ def arena_script(script: bytes, field_types: bytes = b"", places: Optional[Dict[
     purses, after_purses = _op_at(ops, PURSES_AT, SET)
     crowd, after_crowd = _op_at(ops, CROWD_AT, SAY)
     thousand, _ = _op_at(ops, THOUSAND_AT, SAY)
+    awed, after_awed = _op_at(ops, AWED_AT, DO_ACTION)
     last = next((o for o in ops if o.at == THOUSAND_END), None)
     if (opening is None or after_opening is None or after_opening.at != OPENING_NEXT
             or purses is None or after_purses is None or after_purses.at != PURSES_NEXT
             or purses.args[1:] != [PURSES_SET]
             or crowd is None or after_crowd is None or after_crowd.at != CROWD_NEXT
             or crowd.args != [("n", NARRATE), ("str", CROWD)]
-            or thousand is None or last is None):
+            or thousand is None or last is None
+            or awed is None or after_awed is None or after_awed.at != AWED_NEXT
+            or awed.args[0] != ("n", ACTION_PURSES) or awed.args[2] != AWED_PURSES):
         return script
     words = lambda name: (CALL, [("n", places[name]), ("n", WORDS_SCRIPT)])
     s = _Script()
@@ -255,10 +263,16 @@ def arena_script(script: bytes, field_types: bytes = b"", places: Optional[Dict[
         s.op(SET, ("expr", [PURSES, "*", ("n", 2)]), PURSES_SET),
         s.when(("expr", [PURSES, "<", ("n", 2)]), lambda: s.op(SET, ("n", 2), PURSES_SET))))
     s.op(GOTO, ("n", PURSES_NEXT))
+    s.label("awed")  # (the awed crowd's purses, the game's other money: twice as many on a festival day too)
+    s.op(CALL, *words("awed")[1])
+    s.when(_festival_day(), lambda: s.op(SET, ("expr", [AWED_PURSES, "*", ("n", 2)]), AWED_SET))
+    s.op(awed.code, *awed.args)
+    s.op(GOTO, ("n", AWED_NEXT))
     added = s.bytes(base=len(script), end=False)
     out = bytearray(script) + added
     _put(out, OPENING_AT, OPENING_NEXT - OPENING_AT, (GOTO, [("n", s.at["opening"])]))
     _put(out, PURSES_AT, PURSES_NEXT - PURSES_AT, (GOTO, [("n", s.at["purses"])]))
+    _put(out, AWED_AT, AWED_NEXT - AWED_AT, (GOTO, [("n", s.at["awed"])]))
     in_place = lambda name, at, end: gpl.encode_op(words(name)) + gpl.encode_op((GOTO, [("n", end)]))
     for name, at, end in (("crowd", CROWD_AT, CROWD_NEXT), ("thousand", THOUSAND_AT, THOUSAND_END)):
         code = in_place(name, at, end)

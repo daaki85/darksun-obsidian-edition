@@ -77,10 +77,10 @@ class ValueTests(unittest.TestCase):
 
     def test_words_script(self):
         words, places = festivals.words_script()
-        self.assertEqual(sorted(places), ["crowd", "opening", "thousand"])
+        self.assertEqual(sorted(places), ["awed", "crowd", "opening", "thousand"])
         ops = gpl.decode(words, b"")
         starts = [o.at + 1 for o in ops if o.code == festivals.START]
-        self.assertEqual(sorted(places.values()), starts[:3])  # (each part right after a 19h)
+        self.assertEqual(sorted(places.values()), starts[:4])  # (each part right after a 19h)
         said = " ".join(a[1] for o in ops if o.code == festivals.SAY for a in o.args if a[0] == "str")
         for name in ("Highest Sun", "Dessalia", "Lowest Sun", "Assalia", "Zenalia"):
             self.assertIn(name, said)
@@ -161,6 +161,21 @@ class ArenaTests(unittest.TestCase):
         later = [o for at, o in sorted(ops.items()) if at > tail.at][:8]
         self.assertTrue(any(o.code == festivals.SET and o.args[0] == ("expr", [festivals.PURSES, "*", ("n", 2)])
                             for o in later))
+
+    def test_awed_purses(self):
+        """The game's other crowd money (a quick win's "The crowd is awed..."): doubled on a festival day too."""
+        script = self.all_on[("GPL ", 2)]
+        ops = {o.at: o for o in gpl.decode(script, self.ft)}
+        self.assertEqual(ops[festivals.AWED_AT].code, festivals.GOTO)
+        tail = [o for at, o in sorted(ops.items()) if at >= ops[festivals.AWED_AT].args[0][1]][:10]
+        places = festivals.words_script()[1]
+        self.assertEqual(tail[0].args, [("n", places["awed"]), ("n", festivals.WORDS_SCRIPT)])
+        self.assertTrue(any(o.code == festivals.SET and o.args == [
+            ("expr", [festivals.AWED_PURSES, "*", ("n", 2)]), festivals.AWED_SET] for o in tail))
+        drop = next(o for o in tail if o.code == festivals.DO_ACTION)
+        self.assertEqual(drop.args[0], ("n", festivals.ACTION_PURSES))
+        back = tail[tail.index(drop) + 1]
+        self.assertEqual((back.code, back.args), (festivals.GOTO, [("n", festivals.AWED_NEXT)]))
 
     def test_unchanged_when_not_the_games(self):
         self.assertEqual(festivals.arena_script(b"\x19\x31", self.ft), b"\x19\x31")
