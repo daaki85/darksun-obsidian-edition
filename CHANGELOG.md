@@ -68,6 +68,10 @@ Releases, newest first (2.20.0 and older in the archive):
   own letters, the rest of the game's pictures kept. The games' own fonts are whole.
 New `tests/test_codex_936_937.py`.
 
+**Fixed: DSCLOG** (branch `claude/def-line-align`), Shattered Lands: the inventory's "DEF" and its value sat one
+pixel below "AC" on the same line (the helper wrote them at row 72h, the game writes AC at 71h); now at 71h, as Wake of
+the Ravager's helper already had it. The wide inventory copies those glyphs, so its AC, DEF and PSI line is level too.
+
 **Fixed: Codex's #934** (branch `claude/freeze-running-engine`), Shattered Lands: a Loader attached by Reconnect
 to a running game it didn't start chose the freeze report's saves by the Options tab's engine for the next start:
 on Dark Sun Recompiled (which uses the game folder) with DOSBox chosen for next time, the zip carried
