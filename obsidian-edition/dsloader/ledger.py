@@ -65,6 +65,7 @@ TAKES = re.compile(r"  (?P<who>.+?) takes (?P<n>\d+) from (?P<what>.+?)(?: \(.*?
                    r"(?:, now (?P<hp>-?\d+)(?:/(?P<most>\d+))? HP)?$")
 WEAPON = re.compile(r"(?P<name>.+?)(?: \((?P<dice>[^()]*)\))?$")
 HIT_FOR = re.compile(r"  (?P<who>.+?) hits (?P<target>.+?) for (?P<n>\d+): (?P<rest>.*)$")
+RECORD_RESET = re.compile(r"  (?P<who>.+?) now (?P<left>-?\d+(?:/\d+)? HP) \(its record set anew: (?P<was>was -?\d+/-?\d+)\)$")
 NOW_HP = re.compile(r"  (?P<who>.+?) now (?P<hp>-?\d+)/(?P<most>\d+) HP \((?P<delta>[+-]\d+)(?::\s*(?P<why>.*))?\)$")
 SAVE = re.compile(r"(?P<who>.+?)'s saving throw vs (?P<what>.+?): d20 = (?P<d20>\d+)(?P<natural> \(natural \d+\))?"
                   r"(?P<mods>.*?), needs (?P<need>-?\d+)(?: \((?P<pct>\d+)% to save\))? -> (?P<result>.+)$")
@@ -218,6 +219,11 @@ class Ledger:
         m = HIT_FOR.match(line)
         if m:
             return self._damage(m, line)
+        m = RECORD_RESET.match(line)
+        if m:  # (dicelog.hp_changes: a record set anew is no wound; the HP slot an earlier hit left on that one is
+            self._take("hp", m.group("who"))  # given up, so the next wound isn't put on the old attack, #961)
+            return [Row(EVENT, (Piece(NO_PIP), Piece(f"{m.group('who')} now {m.group('left')}", BODY),
+                                Piece(f": its record set anew ({m.group('was')})", DIM)))]
         m = NOW_HP.match(line)
         if m:
             return self._hp(m, line)

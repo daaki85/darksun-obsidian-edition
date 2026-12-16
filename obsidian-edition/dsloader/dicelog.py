@@ -419,6 +419,7 @@ HITS_MATCHED = 8  # weapon hits waiting on one target at most, for matching an H
 HIT_WAIT = 3.0  # seconds after a weapon hit's damage roll with no HP lost: the target took none
 POLL_FAILS = 25  # passes in a row whose ring read wrong before still_patched has the log attach again
 DESTROYED_WAIT = 3.0  # seconds a creature destroyed outright may take to show its HP fall
+GONE_RETRIES = 3  # passes a creature gone from the fight's table is looked at again after a short read of it
 POISON_WAIT = 3.0  # seconds a Poisoner's poison on a helpless target may take to land (queued: about 0.5)
 FIGHT_GAP = 120  # game seconds without a new round after which the fight is over
 CHANCE_EVERY = 0.5  # seconds between the header's chance to hit being worked out afresh (hitchance.py)
@@ -2676,12 +2677,35 @@ class DiceLog:
         # still its own (the same name), is looked at once more, its fall said only if it is a death
         seen = {index for _, (index, _) in looks}
         seen_who = {}
-        gone = [(combatant, (index, rec)) for index, (combatant, name) in self._hp_who.items() if index not in seen
-                for rec in (g.creature(index),) if name.strip(b"\0") and _creature_name_bytes(rec) == name]
+        gone = []
+        retries = self.__dict__.setdefault("_gone_retries", {})
+        for index, (combatant, name) in self._hp_who.items():
+            if index in seen or not name.strip(b"\0"):
+                continue
+            rec = g.creature(index)
+            if len(rec) < game.CREATURE_SIZE:
+                # (its last look read short: tried again at the next passes, GONE_RETRIES, its HP and whose
+                # it was kept meanwhile; else a last blow read short was lost, Codex's review of #960)
+                tries = retries.get(index, 0) + 1
+                if tries <= GONE_RETRIES and index in self._hp:
+                    retries[index] = tries
+                    current[index], seen_who[index] = self._hp[index], (combatant, name)
+                else:
+                    retries.pop(index, None)
+                continue
+            retries.pop(index, None)
+            if _creature_name_bytes(rec) == name:
+                gone.append((combatant, (index, rec)))
         for combatant, (index, rec) in looks + gone:
             if rec is None:
                 rec = g.creature(index)
-            if len(rec) < 2:
+            if len(rec) < game.CREATURE_SIZE:
+                # (a short read of the record: this pass tells nothing, the HP and whose it was kept as last
+                # seen for the next pass to compare whole; else a wound read half was lost, Codex's #960)
+                if index in seen and index in self._hp:
+                    current[index] = self._hp[index]
+                    if index in self._hp_who:
+                        seen_who[index] = self._hp_who[index]
                 continue
             hp = struct.unpack_from("<h", rec, 0)[0]
             name = _creature_name_bytes(rec)

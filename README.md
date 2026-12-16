@@ -52,7 +52,7 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 **Obsidian Edition 2.21.6** is out: birthdays on the Calendar of Tyr, Athas's 375-day year, and the game's date told the Tyrian way;
 no Kalzith anywhere, Celgor is the slave pens' only defiler, old games included;
-fifteen fixes from Codex's review so that no item, year of age or creature's numbers are lost half way; the manual shows
+more than twenty fixes from Codex's review so that no item, year of age or creature's numbers are lost half way; the manual shows
 Dark Sun Recompiled's wide view ([release notes](release-notes/v2.21.6.md)).
 **2.21.5** brought weapon specialties a window of their own; Celgor, the opening show's Defiler,
 able to win and become the slave pens' defiler; Wake of the Ravager's dice log reading ability checks, Dispel Magic, Abjure and Turn Undead right;
