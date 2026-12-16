@@ -541,6 +541,9 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     `sys.path`; the sash dragged from 609 to 120 in a 1320x880 window (the dice pane 1192 wide); crop x 138-1288.
   - `dicelog.png`: the window 1320x780 at 0,0 (the picture is the whole window); the opening show's length varies
     (5 rounds this time, 9 before): the caption names the round and the autosave's time.
+  - `dicelog.png` again on 2026-12-16 (logs/2026-12-16-docs-retakes.md): Celgor wins most shows, so a show with
+    the acid lines can take a few runs; keys need `xdotool windowfocus --sync` on the window, and the dice pane
+    scrolls by its scrollbar's arrow, not the wheel.
   - `recompiled-wide-view.png` needs a Dark Sun Recompiled build (`start_recomp.sh`): none in a fresh container
     (retaken the same day with one: below).
 

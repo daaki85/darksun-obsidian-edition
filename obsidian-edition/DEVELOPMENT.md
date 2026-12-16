@@ -369,7 +369,7 @@ Before it:
    log](../playtest/logs/2026-11-29-release-pictures.md) is an example). Still to retake for the next
    release: `docs/bonescale.png` (the inventory without the lantern square below the waist,
    `lightslot.POSITION`, and the half-giant painting's holes that #733 filled);
-   `docs/default-party-gerakis.png` and `docs/dicelog.png`'s Characters cards (the paintings before #733);
+   `docs/default-party-gerakis.png`'s Characters cards (the paintings before #733; `docs/dicelog.png` was retaken 2026-12-16);
    `docs/backstab-see-through.gif` and the fountain fight's pictures (`combat-log.png`, `combat-log-live.gif`,
    `combat-log-expanded.png`, `hit-chance-hover.png`): the old Thief hoods, before #752.
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
