@@ -281,8 +281,10 @@ def place(gd: GameData, member: int, item: int, slot: int) -> bool:
                 if party_list(gd, it, member, slot, typ) is None:
                     return False
                 it = ring.Items(gd)  # (read again: the list may be new)
-                _take(gd, it, member, list_no, item, before)
-                return _link(gd, ring.Items(gd), member, item, slot)
+                # (a write refused part way: the item back in its own list, never in none, #914)
+                with guestmem.undone_on_error(gd.guest):
+                    _take(gd, it, member, list_no, item, before)
+                    return _link(gd, ring.Items(gd), member, item, slot)
             before = index
     return False
 
@@ -367,13 +369,14 @@ def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:
                 if list_at(gd, it, creature, want) is None:
                     return out
                 it = ring.Items(gd)
-                try:
-                    _take(gd, it, creature, list_no, item, before)
-                except ValueError:
-                    return out
-                it = ring.Items(gd)
-                to, = struct.unpack_from("<h", gd.creature(creature), want)
-                link_item(it, to, item, data[game.ITEM_SLOT], gd.guest.write)
+                with guestmem.undone_on_error(gd.guest):  # (as place's: never left in no list, #914)
+                    try:
+                        _take(gd, it, creature, list_no, item, before)
+                    except ValueError:
+                        return out
+                    it = ring.Items(gd)
+                    to, = struct.unpack_from("<h", gd.creature(creature), want)
+                    link_item(it, to, item, data[game.ITEM_SLOT], gd.guest.write)
                 name = gd.item_name(struct.unpack_from("<H", data, game.ITEM_NAME)[0])
                 out.append(f"{gd.creature_name(creature)}'s {name} is now "
                            + ("held, ready to fight with" if want == HOLD_LIST else "counted as worn"))
