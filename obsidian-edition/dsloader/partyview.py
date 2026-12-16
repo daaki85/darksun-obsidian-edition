@@ -60,7 +60,7 @@ class Card(ttk.Frame):
         self.vars["name"] = tk.StringVar()
         name = ttk.Label(self, textvariable=self.vars["name"], style="CardName.TLabel", anchor="center")
         name.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 5))
-        name.bind("<Configure>", lambda e: name.configure(wraplength=max(40, e.width - 24)))
+        name.bind("<Configure>", lambda e: name.configure(wraplength=max(40, e.width - 44)))
         self._label("hp", 1, 1, "CardStat.TLabel")
         self._label("psp", 2, 1, "CardPsp.TLabel")
         self._label("status", 3, 1, "CardStatus.TLabel", wrap=True)

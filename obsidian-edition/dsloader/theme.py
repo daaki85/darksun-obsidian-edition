@@ -74,11 +74,16 @@ def fonts() -> Tuple[str, str, str]:
 
 
 def _rim(root: tk.Misc, gold: bool, face: str = DEEP, raised: bool = False) -> tk.PhotoImage:
-    """A five-pixel chiseled edge. The centre repeats a flat colour behind live text."""
+    """Keep the face flat. The fixed corners hold the plate's paired rivets."""
     size = 33
     image = tk.PhotoImage(master=root, width=size, height=size)
-    light, mid, dark = (("#FFE397", "#D2973C", "#815329") if gold else
-                        ("#D2CEE8", "#8785AC", "#4E496B"))
+    if gold:
+        light, mid, dark = "#FFF2A6", "#DB963B", "#763A1D"
+    else:
+        light, mid, dark = "#C0BBD7", "#797699", "#403C5A"
+    # The lower lip of a recessed panel catches the light from above.
+    bright = ("#100E21", light, mid, dark, SHADOW)
+    dim = ("#100E21", dark, mid, light, SHADOW)
     rnd = random.Random(17 if gold else 23)
     rows = []
     for y in range(size):
@@ -86,19 +91,23 @@ def _rim(root: tk.Misc, gold: bool, face: str = DEEP, raised: bool = False) -> t
         for x in range(size):
             near, far = min(x, y), size - 1 - max(x, y)
             depth = min(near, far)
-            if depth >= 5:
-                colour = face
-            elif depth == 0:
-                colour = "#100E21"
-            elif depth == 4:
-                colour = SHADOW
-            elif depth == 2:
-                colour = rnd.choice((mid, mid, mid, dark, light))
-            else:
-                lit = (near < far) == raised
-                colour = light if lit == (depth == 1) else dark
-                if rnd.randrange(6) == 0:
-                    colour = mid
+            edge = bright if (near < far) == (raised or gold) else dim
+            colour = face
+            if depth < 5:
+                colour = edge[depth]
+                if depth in (1, 2, 3) and rnd.randrange(9) == 0:
+                    colour = edge[depth + rnd.choice((-1, 1))]
+            if gold:
+                side = min(x, size - 1 - x)
+                if side < 15 and depth >= 3:
+                    colour = (dark, mid, mid, light)[min(3, side - 3)]
+                    if side > 6:
+                        colour = mid if side < 13 else dark if side == 13 else SHADOW
+                # Each end cap gets a top and bottom stud, even when the label wraps.
+                dx, dy = side - 8, min(y, size - 1 - y) - 8
+                d = abs(dx) + abs(dy)
+                if d <= 4:
+                    colour = (light, "#62EBD4", "#19747B", SHADOW, dark)[d]
             row.append(colour)
         rows.append("{" + " ".join(row) + "}")
     image.put(" ".join(rows))
@@ -113,7 +122,7 @@ def _card_styles(root: tk.Tk, style: ttk.Style) -> None:
         root.party_rims = (stone, gold)
         root.control_rims = (raised, hover)
         style.element_create("Party.stone", "image", stone, border=5, sticky="nsew")
-        style.element_create("Party.gold", "image", gold, border=5, sticky="nsew")
+        style.element_create("Party.gold", "image", gold, border=(15, 13), padding=(15, 5), sticky="nsew")
         style.element_create("Carved.button", "image", raised, ("pressed", stone),
                              ("active", hover), border=5, sticky="nsew")
         style.element_create("Carved.tab", "image", raised, ("selected", stone),
@@ -165,7 +174,7 @@ def apply(root: tk.Tk) -> None:
     style.configure("TLabel", background=DARK, foreground=PALE)
     style.configure("Status.TLabel", background=DARK, foreground=YELLOW)
     style.configure("TButton", padding=(7, 2), **bevel)
-    style.configure("Play.TButton", font=heading, foreground="#FFF2CD")
+    style.configure("Play.TButton", font=heading, padding=(10, 4), foreground="#FFF2CD")
     style.map("TButton", background=[("pressed", DEEP), ("active", STONE)],
               foreground=[("pressed", YELLOW), ("active", YELLOW)],
               lightcolor=[("pressed", SHADOW)], darkcolor=[("pressed", EDGE_LIT)])
@@ -391,6 +400,14 @@ class Banner(tk.Canvas):
         for x, end in ((middle-span, 12), (middle+span, width-12)):
             if not 12 < x < width-12:
                 continue
-            self.create_line(end, y, x, y, fill=BUTTON_LIT, width=2)
-            for r, colour in ((10, SHADOW), (8, "#DBAD69"), (6, "#175F6D"), (3, "#7FF7DB")):
-                self.create_polygon(x-r, y, x, y-r, x+r, y, x, y+r, fill=colour)
+            # Layer a rolled stone rail behind each jewel, tapering toward the title.
+            for offset, colour in enumerate((SHADOW, EDGE_LIT, BUTTON_LIT, BUTTON, DARK,
+                                             "#CC8E3B", DARK, SHADOW, SHADOW)):
+                inset = abs(offset - 4) * 3
+                start = end + inset if end < x else end - inset
+                self.create_line(start, y + offset - 4, x, y + offset - 4, fill=colour)
+            for radius, colour in ((16, SHADOW), (14, EDGE_LIT), (12, DARK),
+                                   (10, "#FFDD87"), (8, "#743E25"), (7, "#146374")):
+                self.create_polygon(x-radius, y, x, y-radius, x+radius, y, x, y+radius, fill=colour)
+            self.create_polygon(x-6, y, x, y-6, x+5, y, x, y+2, fill="#42CCC3")
+            self.create_rectangle(x-2, y-4, x, y-2, outline="", fill="#ECFFF9")
