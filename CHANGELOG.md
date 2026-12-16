@@ -65,6 +65,12 @@ the Loader refused the game folder when it had no bundled DOSBox, so F5 and F9 c
 install found on the drives (F5 could write over slot 1 with slot 5 free) or did nothing. A running Recompiled
 game's folder now needs only DSUN.EXE (`launch.find_game_dir(..., recompiled_running=True)`).
 
+**Fixed: a record set anew read as damage** (branch `claude/record-reset-not-damage`), both games: when the game
+set a creature from one record to another, its most HP changing with its HP, the dice log read the difference as a
+wound, or as the damage of a spell still in its window: as the arena's opening show ended, Celgor's change from 25/45 to
+his pens' record, 18/18, read "Defiler takes 7 from Magic Missile, now 18/18 HP". A change of the most HP now reads
+"now 18/18 HP (its record set anew: was 25/45)" (tests/test_record_reset.py).
+
 **New: Tyrian birthdays** (branch `claude/tyrian-birthdays`), both games: each character has a birthday on the
 Calendar of Tyr (375 days: twelve months, three festivals; the TSR boxed set's year names, the Ivory Triangle's
 months), worked out from the name and race (no save change; old saves get one too), and ages on it instead of at

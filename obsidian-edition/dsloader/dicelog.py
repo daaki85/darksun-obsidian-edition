@@ -2691,6 +2691,23 @@ class DiceLog:
             else:
                 current[index] = hp
                 seen_who[index] = (combatant, name)
+            sheet = g.sheet(index)
+            most = struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0] if len(sheet) >= game.SHEET_SIZE else None
+            mosts = self.__dict__.setdefault("_hp_most", {})
+            if most is None and index in seen:
+                # (a short read of the sheet: this pass tells nothing of the HP either, the HP and its
+                # most kept together as last seen, for the next pass to compare whole; else a record set
+                # anew, read half, was a wound, and the next wound "its record set anew", #954's review)
+                if index in self._hp:
+                    current[index] = self._hp[index]
+                    if index in self._hp_who:  # (and whose they were: a new creature in the record isn't
+                        seen_who[index] = self._hp_who[index]  # charged the last one's HP)
+                else:
+                    del current[index], seen_who[index]
+                continue
+            most_was = mosts.get(index, most)
+            if most is not None:
+                mosts[index] = most
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
             before = self._hp.get(index)
@@ -2704,9 +2721,14 @@ class DiceLog:
             if gone is not None and hp < before:  # (Turn Undead's 1000 damage, Cloudkill's: not a wound)
                 out.append(f"  {who} is {gone}")
                 continue
-            sheet = g.sheet(index)
-            most = struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0] if len(sheet) >= game.SHEET_SIZE else None
             left = f"now {hp}/{most} HP" if most and most > 0 else f"now {hp} HP"
+            if most is not None and most_was is not None and most != most_was:
+                # (the most HP changed with the HP: the record set anew, as the game does to Celgor
+                # from his pens' record as the opening show ends (25/45 then 18/18), not a wound or a
+                # spell's healing; a level gained the same)
+                out.append(f"  {who} {left} (its record set anew: was {before}/{most_was})")
+                self._hits.pop(index, None)  # (hits waiting on the old record's HP: none of the new one's)
+                continue
             poison = self._poison_taken(index, max(before - hp, 0), now)
             if poison:  # (a Poisoner's poison on a helpless target, alone or with hits after it)
                 hit, resisted, unhurt = self._hits_seen(index, before - hp - poison, hp) \
