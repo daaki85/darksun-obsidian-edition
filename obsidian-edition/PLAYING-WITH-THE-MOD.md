@@ -386,6 +386,10 @@ The mod dates the game's days on Athas's calendar. Both games, always on.
   (the year Kalak died). Wake of the Ravager begins on 15 Octavus the following year, Wind's Reverence.
 - **Where you see it:** the combat log's header and the quick saves' and autosaves' names (`16 Fortuary,
   14:20`), and the Journal's headings, which add the year (`16 Fortuary, Priest's Defiance`).
+- **See the whole year in game:** click the date in the combat log's header. The game pauses and the
+  calendar opens on today: **Prev** and **Next** (or the arrow keys) go through the months, **Today**
+  (Home) comes back, and the festivals are marked. **Done** or **Esc** goes back to the game
+  ([the combat log](#the-combat-log-on-the-map)).
 - **Birthdays:** each character has one and is a year older on it
   ([ages](CHARACTERS.md#ages)).
 - **Festival days** (the three festivals, Highest Sun and Lowest Sun) make shops cheaper and bring
