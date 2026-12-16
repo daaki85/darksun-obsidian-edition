@@ -52,6 +52,25 @@ class RecordResetTests(unittest.TestCase):
         self.set(12, 18)
         self.assertEqual(self.log.hp_changes(2.0), ["  Mountain Stalker now 12/18 HP (-6)"])
 
+    def test_short_sheet_read(self):
+        """A short read of the sheet as the record is set anew decides nothing: the next whole pass sees the
+        reset, and a wound after it is a wound (#954's review: "-7", then "was 18/45")."""
+        real = self.log.game.sheet
+        with mock.patch.object(self.log.game, "sheet", lambda i: real(i)[:-1]):
+            self.set(18, 18)
+            self.assertEqual(self.log.hp_changes(1.1), [])
+        self.assertEqual(self.log.hp_changes(1.15), ["  Mountain Stalker now 18/18 HP (its record set anew: was 25/45)"])
+        self.set(12, 18)
+        self.assertEqual(self.log.hp_changes(1.2), ["  Mountain Stalker now 12/18 HP (-6)"])
+
+    def test_pending_hit_dropped(self):
+        """A hit waiting on the old record's HP isn't the next wound's (#954's review: "6 of the 7 rolled")."""
+        self.log._hit(STALKER, 7, 1.0)
+        self.set(18, 18)
+        self.assertEqual(self.log.hp_changes(1.1), ["  Mountain Stalker now 18/18 HP (its record set anew: was 25/45)"])
+        self.set(12, 18)
+        self.assertEqual(self.log.hp_changes(1.2), ["  Mountain Stalker now 12/18 HP (-6)"])
+
 
 if __name__ == "__main__":
     unittest.main()

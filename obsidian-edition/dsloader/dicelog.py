@@ -2691,6 +2691,13 @@ class DiceLog:
             sheet = g.sheet(index)
             most = struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0] if len(sheet) >= game.SHEET_SIZE else None
             mosts = self.__dict__.setdefault("_hp_most", {})
+            if most is None and index in seen:
+                # (a short read of the sheet: this pass tells nothing of the HP either, the HP and its
+                # most kept together as last seen, for the next pass to compare whole; else a record set
+                # anew, read half, was a wound, and the next wound "its record set anew", #954's review)
+                if index in self._hp:
+                    current[index] = self._hp[index]
+                continue
             most_was = mosts.get(index, most)
             if most is not None:
                 mosts[index] = most
@@ -2713,6 +2720,7 @@ class DiceLog:
                 # from his pens' record as the opening show ends (25/45 then 18/18), not a wound or a
                 # spell's healing; a level gained the same)
                 out.append(f"  {who} {left} (its record set anew: was {before}/{most_was})")
+                self._hits.pop(index, None)  # (hits waiting on the old record's HP: none of the new one's)
                 continue
             poison = self._poison_taken(index, max(before - hp, 0), now)
             if poison:  # (a Poisoner's poison on a helpless target, alone or with hits after it)
