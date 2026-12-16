@@ -309,8 +309,9 @@ def _recover_lights(gd, area, foes):
         # Only unlink the exact staged record while it still belongs to the
         # original, living creature. Native death moves it to a loot pile.
         record = gd.creature(owner)
-        alive = (len(record) >= game.CREATURE_SIZE and struct.unpack_from("<h", record)[0] > 0
-                 and record[game.CREATURE_STATUS] != rings.STATUS_DEAD)
+        if len(record) < game.CREATURE_SIZE:
+            continue  # (read short: nothing known of it yet; kept to look at again whole, Codex's #972)
+        alive = (struct.unpack_from("<h", record)[0] > 0 and record[game.CREATURE_STATUS] != rings.STATUS_DEAD)
         same_owner = record[game.CREATURE_NAME:game.CREATURE_NAME + 16] == name
         if alive and same_owner and any(
                 i == item and struct.unpack_from("<h", data)[0] == -picture
