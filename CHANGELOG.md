@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #908** (branch `claude/ravager-panel-load-clicks`): in Wake of the Ravager, a click while a
+saved game is loading (the dragon-and-orb picture up, the combat log's panel unseen) no longer reaches the
+panel: where + or − would be, it made the log bigger or smaller and kept that size in the settings. DSCLOG2
+counts a press on the panel only while the map's main loop has run in the last two BIOS ticks (`PANEL_HERE`,
+as L's `L_ON_MAP` already did); a game loading keeps the screen word the map's. Shattered Lands' DSCLOG checks
+the page on show and was not touched. DSCLOG2 now `2c28ef6a`.
+
 **Docs: a thief's skills in the manual's wide view** (branch `claude/manual-thief-skills`): the
 start page's wide inventory part names the SKILLS column a thief's page gets, with a picture of
 Cilla (Shattered Lands) and Ar'Anda (Wake of the Ravager), 4:3 beside wide (Daaki's ask).

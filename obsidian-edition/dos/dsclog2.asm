@@ -23794,13 +23794,26 @@ panel_event:
         and bx, ~1
 .ret:   ret
 
-; PANEL_HERE: ZF set if the panel is on screen over the map (PANEL_SHOWN, ON_MAP), for L and a press on it.
-; Not SL's PANEL_LIVE page test (the page on show the one the panel was last drawn into): with a window
-; ON_MAP is already clear, and on the map the test could only keep L and a click from a panel on screen
-; (the owner's report in DOSBox-X: L didn't hide it, clicks went to the game). Registers kept.
+; PANEL_HERE: ZF set if the panel is on screen over the map (PANEL_SHOWN, ON_MAP) and the map's main loop
+; has run in the last L_FRESH ticks (MAP_TICK, as L_ON_MAP's), for a press on it: a saved game loading keeps
+; SCREEN_IS the map's and PANEL_SHOWN set while its picture is up and the panel unseen, and a click there on
+; + or - changed the panel's size (issue #908). Not SL's PANEL_LIVE page test (the page on show the one the
+; panel was last drawn into): with a window ON_MAP is already clear, and on the map the test could only keep
+; L and a click from a panel on screen (the owner's report in DOSBox-X: L didn't hide it, clicks went to the
+; game). Registers kept.
 panel_here:
         cmp byte [cs:panel_shown], 0
         je .no
+        push ax
+        push es
+        xor ax, ax
+        mov es, ax
+        mov ax, [es:0x46C]
+        sub ax, [cs:map_tick]
+        pop es
+        cmp ax, L_FRESH
+        pop ax
+        ja .no
         jmp on_map
 .no:    cmp sp, 0                       ; (ZF clear)
         ret
