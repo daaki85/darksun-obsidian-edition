@@ -197,6 +197,9 @@ class ScrollArea(ttk.Frame):
         self.inner = ttk.Frame(self.canvas, padding=padding)
         window = self.canvas.create_window(0, 0, window=self.inner, anchor="nw")
         self.inner.bind("<Configure>", lambda _e: self._fit())
+        # a frame that shrinks wholly above the view is unmapped by the canvas, with no <Configure>: fit
+        # again once Tk is idle, or the view stays scrolled past an empty end (issue #979)
+        self.inner.bind("<Unmap>", lambda _e: self.after_idle(self._fit))
         self.canvas.bind("<Configure>", lambda e: (self.canvas.itemconfigure(window, width=e.width), self._fit()))
         for key, amount, what in (("<Up>", -1, "units"), ("<Down>", 1, "units"), ("<Prior>", -1, "pages"),
                                   ("<Next>", 1, "pages")):
