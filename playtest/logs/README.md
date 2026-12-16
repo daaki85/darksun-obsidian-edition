@@ -559,6 +559,7 @@ schedules and diffs a log made or used.
 | [2026-12-16](2026-12-16-pickpocket-lights.md) | Torches and lanterns picked from pockets by day only, both games (Kurzak given a lantern; Notaku's own stock) |
 | [2026-12-16](2026-12-16-docs-retakes.md) | The dice log picture's acid lines and Recompiled's picker retaken; a lead: Celgor's reset shown as spell damage |
 | [2026-12-16](2026-12-16-mod-party-transfer.md) | Recompiled's picker hands its party transfer to the Loader: the mod's arrows, ring and sword in the sequel where SSI's gave money bags |
+| [2026-12-16](2026-12-16-calendar-screen.md) | Calendar date clicks and paused clocks in both games |
 
 ## files/
 

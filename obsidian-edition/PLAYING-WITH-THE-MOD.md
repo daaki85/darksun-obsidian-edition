@@ -41,6 +41,11 @@ left it.
   14:20`; it starts at 08:00 on 1 Dominary, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
   fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
   escaped Draj.
+- **Click the date** to open the Calendar of Tyr. Game time stops until you choose **Done** or
+  press **Esc**. **Prev** and **Next** (left and right arrows) browse the twelve months of this
+  year. **Today** (Home) returns to the current date. The five festival days appear on the band
+  below the months that lead up to them. Recompiled's wide view lists all three festivals beside
+  the month. If the log is folded down to a message, click **+** to see the date again.
 - **Out of fights** the lines with a roll go in too: a thief's skills, a scroll learnt, a new
   level's hit points.
 - **How much it says** is the Options tab's choice (or the panel's level button):

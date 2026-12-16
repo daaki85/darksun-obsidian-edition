@@ -1737,10 +1737,20 @@ class DiceLog:
         if gate is not None:
             gate.begin()
         try:
-            return self._lines(show_all, now)
+            lines = self._lines(show_all, now)
         finally:
             if gate is not None:
                 gate.end()
+        # A modal pause must never overlap the item gate's short process hold.
+        if self._panel.calendar_requested:
+            self._panel.calendar_requested = False
+            if self._map_up() and not self.game.in_combat():
+                from . import calendarscreen
+                try:
+                    calendarscreen.show(self)
+                except Exception as e:
+                    lines += self._error_once(e)
+        return lines
 
     def _lines(self, show_all: bool, now: Optional[float]) -> List[str]:
         now = time.monotonic() if now is None else now
@@ -2407,6 +2417,7 @@ class DiceLog:
                     self._fight_monsters.add(name)
             top = combatlog.header(self.round_status(), self._chance_brief(now))
         names.update({m: "monster" for m in self._fight_monsters if m not in names})
+        clock = None
         in_arena = False  # (between fights in the arena: its count in the header; elsewhere the time)
         if on and not fighting:
             try:
@@ -2422,7 +2433,7 @@ class DiceLog:
             except (struct.error, IndexError, ValueError):
                 pass
         self._panel.update(self.game, self.tsr_hdr, on, self._shadows.palettes, top, names,
-                           self._arena_count, in_arena)
+                           self._arena_count, in_arena, dated=clock is not None)
 
     def _learn_lines(self) -> List[str]:
         """A preserver's tries at a scroll's spell since the last look (the rule for INT's chance:

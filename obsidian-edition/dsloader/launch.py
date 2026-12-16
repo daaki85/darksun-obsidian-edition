@@ -1823,9 +1823,11 @@ def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: b
     from game.gog), the Options tab's switches and Build both's offer in its environment."""
     global STARTED
     _clear_end_files()
+    from . import calendarscreen
+    env = build_both_env(recompiled_env(settings), program, game_dir, build_only)
     proc = subprocess.Popen(recompiled_command(program, game_dir, build_only), cwd=os.path.dirname(os.path.abspath(program)),
-                            env=widesheet.environment(build_both_env(recompiled_env(settings), program, game_dir,
-                                                                     build_only)))
+                            env=calendarscreen.environment(widesheet.environment(env)))
+    calendarscreen.started(proc.pid)
     widesheet.started(proc.pid)
     STARTED = program
     return proc, None
