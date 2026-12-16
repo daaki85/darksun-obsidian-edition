@@ -10,7 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import aging, tyrcalendar, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravhigh, ravlog, ravspells, tracker  # noqa: E402
+from dsloader import aging, combatlog, tyrcalendar, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravhigh, ravlog, ravspells, tracker  # noqa: E402
 
 
 class FakeGuest:
@@ -708,7 +708,7 @@ class AgingTests(unittest.TestCase):
         before = g.mem[self.SHEETS + game.SHEET_AGE]
         day = tyrcalendar.birthday("Gerakis", 5)
         self.assertEqual(tyrcalendar.day_name(day), "16 Fortuary")
-        birthday = tyrcalendar.birthday_clock(day)
+        birthday = tyrcalendar.birthday_clock(day, True)
         log.game.clock = birthday + aging.YEAR + 50  # (a long jump, as a load: waits for a steady look)
         self.assertEqual(log._aging_pass(), [])
         self.assertEqual(log._aging_pass(), [])
@@ -720,13 +720,35 @@ class AgingTests(unittest.TestCase):
         self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
         self.assertEqual(log.guest.dropped, 0)
 
+    def test_festival_days(self):
+        """A festival's day told once (dicelog._festival_pass, the sequel's): the clock passing into 1
+        Assalia (16 days after 15 Octavus), not again that day, the next day's, none on an everyday day;
+        and the in-game log keeps the line out of a fight."""
+        g, log = self.make()
+        assalia = (246 - 230) * tyrcalendar.DAY - game.CLOCK_START
+        log.game.clock = 0
+        self.assertEqual(log._festival_pass(), [])  # (15 Octavus: no festival)
+        log.game.clock = assalia + 60
+        self.assertEqual(log._festival_pass(), ["Today is 1 Assalia, the first day of the festival."])
+        log.game.clock = assalia + 8 * 3600
+        self.assertEqual(log._festival_pass(), [])  # (the same day: told once)
+        log.game.clock = assalia + tyrcalendar.DAY + 5
+        self.assertEqual(log._festival_pass(), ["Today is 2 Assalia, the second day of the festival."])
+        log.game.clock = None
+        self.assertEqual(log._festival_pass(), [])
+        panel = combatlog.Log()
+        panel.add(["Today is 2 Assalia, the second day of the festival.", "Gerakis walks."], rolls_only=True)
+        self.assertEqual([text for _kind, text in panel.lines], ["Today is 2 Assalia, the second day of the festival."])
+        self.assertIn("festival", [step.name for step in ravlog.RavDiceLog.PASS])
+        self.assertIn("festival", [step.name for step in dicelog.DiceLog.PASS])  # (Shattered Lands too)
+
     def test_a_short_read_loses_no_birthday(self):
         """Codex's review of #945: Gerakis's sheet read short in the pass that crosses his birthday: that
         pass gives none and keeps the last clock, so the next whole pass gives it."""
         g, log = self.make()
         log._aging_pass(), log._aging_pass()
         before = g.mem[self.SHEETS + game.SHEET_AGE]
-        birthday = tyrcalendar.birthday_clock(tyrcalendar.birthday("Gerakis", 5))
+        birthday = tyrcalendar.birthday_clock(tyrcalendar.birthday("Gerakis", 5), True)
         log.game.clock = birthday - 10
         log._aging_pass()
         log.game.clock = birthday + 10
