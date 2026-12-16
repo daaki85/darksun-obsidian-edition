@@ -276,7 +276,7 @@ raised before stopping.
 - **Held targets in memory**: the game's damage routine (79BF9h) takes the attack's damage x2 for
   a Paralyzed or Out Cold target; DSCLOG's HELD_DAMAGE hands it the damage as it is, always (no
   setting or memory edit turns it off since 2026-11-19; for the game's way, an older build; the
-  guide's [foes in a test fight](PLAYTESTING.md#foes-in-a-test-fight)). To see a held target hit on any
+  guide's [foes in a test fight](PLAYTESTING-FIGHTS.md#foes-in-a-test-fight)). To see a held target hit on any
   roll, write its sheet's base AC (+27h) -10 in memory: "only a 20 hits ... -> HIT".
 - **Seneca's poisoned weapons**: since 2.18 each weapon's first hit a fight is marked in the
   header's +1860, which `symread.py`-style reads show as 88h once both her hands have poisoned.

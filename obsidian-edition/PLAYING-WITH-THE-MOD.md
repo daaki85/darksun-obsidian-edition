@@ -405,11 +405,27 @@ With **Day and night** off, every hour is day. Both games.
 The Options tab's **Game speed** gives DOSBox more of the computer's time than GOG's settings, and
 runs it DOSBox's faster way, which costs the computer less. From the next start:
 
-| Choice | Cycles a millisecond | |
+| Choice | |
+|---|---|
+| GOG's own | walking can be choppy with shadows and dust |
+| Faster | for an older PC: fewer pictures a second with the whole party in view |
+| Fastest (the default) | the whole party walks at full speed, nearly every picture shown |
+
+### Speed presets by engine
+
+DOSBox-X does less with the same cycles than GOG's DOSBox 0.74, so the Loader gives it more, measured
+to walk as 0.74 does at each choice. The figures are DOSBox's cycles a millisecond:
+
+| Choice | GOG's DOSBox 0.74 | DOSBox-X |
 |---|---|---|
-| GOG's own | 7,000 | walking can be choppy with shadows and dust |
-| Faster | 20,000 | for an older PC: fewer pictures a second with the whole party in view |
-| Fastest (the default) | 35,000 | the whole party walks at full speed, nearly every picture shown |
+| GOG's own | GOG's own settings (7,000) | 8,000, normal core |
+| Faster | 20,000, dynamic core | 22,000, dynamic core |
+| Fastest (the default) | 35,000, dynamic core | 42,000, dynamic core |
+
+Dark Sun Recompiled runs the game natively and has no cycles: Game speed doesn't apply there, but
+Steady pace does. Both games.
+
+### Steady pace
 
 In the game everything on the map moves a step at each tick of its clock, 96 a second. A tick that
 passes while a picture is being drawn is a step lost: the more there is to draw (the whole party,
@@ -417,7 +433,7 @@ shadows and dust), the slower everyone walks ([how fast the party
 walks](HOW-THE-GAME-WORKS.md#how-fast-the-party-walks)). **Steady pace** (on by default) counts the
 steps lost on the map. While more are lost than the unmodded game's pictures lose, it leaves the
 next picture undrawn rather than the party slowed: a quick computer sees every picture, a busy
-screen fewer pictures. Fights draw every frame. At the default 35,000 cycles nearly every picture is
+screen fewer pictures. Fights draw every frame. At the default Fastest speed nearly every picture is
 drawn either way. What each speed asks of the computer: [suggested system
 requirements](README.md#suggested-system-requirements).
 
