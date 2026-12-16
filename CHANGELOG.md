@@ -81,6 +81,10 @@ crowd's too), two prizes on each festival of the first year, the king's thousand
 (`dsloader/festivals.py`, game numbers 140-146 / 165). The games now open on 15 Macro and 15 Octavus
 (`tyrcalendar.START_DAY`). Played in both games (`playtest/logs/2026-12-16-festivals.md`).
 
+**Docs: the in-game Calendar of Tyr pictured** (branch `claude/calendar-screenshots`): the manual's
+calendar section showed only the drawn year, not the calendar the combat log's date opens. It now has two
+grabs of that screen, taken in play: Shattered Lands on 1 Dessalia and Wake of the Ravager on 1 Assalia.
+
 **Dev: room in Wake of the Ravager's helper** (branch `claude/ravager-helper-room`): DSCLOG2's segment was 128
 bytes past its 2 KB margin. `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` now run from its tail behind segment stubs
 (as `CHA_PRICE` does), freeing 1,040 bytes: 1,168 past the margin, upper memory 3 paragraphs more. No change in

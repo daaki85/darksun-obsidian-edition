@@ -387,6 +387,12 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   memory ([a class in memory](RESEARCH-MEMORY.md#the-party-and-the-maps-people)); never save after.
 - **The Calendar of Tyr** (`docs/calendar-of-tyr.png`): drawn, not grabbed: `python3 calendarpic.py` from
   `dsloader.tyrcalendar`'s months, then `convert ... -dither None -colors 64 PNG8:` (run it again if the months change).
+- **The calendar in game** (`docs/calendar-in-game-sl.png`, `docs/calendar-in-game-ravager.png`, 2026-12-16):
+  `sewers-worshipper` (SL) and `ravager-roost` (`ravload.sh`), the dice log restarted under `/usr/bin/python3.12`
+  (Tk; for the sequel `-m dsloader dicelog --pid RAVPID`, writable), `clockset.py 1353540` then `1353660` (`--sequel
+  --pid` in Ravager) for 1 Dessalia / 1 Assalia, L shows the log if hidden, then a 0.3 s press on the date at game
+  (154,126) (`ravclick.py` in the sequel). Grab `import -window root` (the board fills 1024x768 at 3x: crop
+  32,84-992,684), shrink 3x nearest (exact) and scale to 640x400. Escape closes it.
 - **The Loader's own window for a screenshot** (`docs/dicelog.png`): the container's Python has no
   tkinter; `apt-get install -y python3-tk` gives it to `/usr/bin/python3.12`, which runs
   `python3.12 -m dsloader view` from `obsidian-edition/`. Stop start.sh's text dice log first (by
