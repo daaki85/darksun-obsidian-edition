@@ -70,6 +70,13 @@ log's header, the save names and the Journal (`16 Fortuary, 14:20`; the Journal'
 Ravager's narrow autosave names drop the hour where the area would be cut). SL's year count stays, for Restore
 Youth's floor only. Played in both games on Recompiled: the birthday line, AGE one on, the birth year the same. New `dsloader/tyrcalendar.py`, `tests/test_tyrcalendar.py`.
 
+**Changed: picking pockets takes lights by day only** (branch `claude/pickpocket-lights-by-day`), both games, the
+user's rule: a hooded lantern can now be lifted, though it weighs 20, and a torch or a lantern only by day; at night
+its owner has it in use, so the thief leaves it (`pickpocket._light`, by the item's picture); with nothing else to
+lift, the thief takes no coins, so the person can be tried again by day. In play that is a
+seller's stock (Melkor, the Bowyer, the Armor Merchant; Notaku and the sequel's stalls). New test in
+`tests/test_pickpocket.py`.
+
 **Fixed: helm bands in both games** (#939)
 - Half-giants and halflings keep their helm band across the brow when they
   raise a bow, with or without a class outfit.
