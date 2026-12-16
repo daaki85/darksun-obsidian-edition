@@ -560,6 +560,9 @@ class Dresser:
         self._redraw_at: Optional[float] = None  # (once pictures loaded anew are in)
         self.store = Store(gd)
         self._built: Dict[int, tuple] = {}  # object: (its outfit, its pictures built for it)
+        # object: its pictures written to the copy whose loading anew (_in_store, _unload, _point) hasn't
+        # finished (a short read stopped it): done again each pass until it does (Codex's #924)
+        self._reloads: Dict[int, Dict[int, bytes]] = {}
         self.reused = 0  # (pictures put in a cell of the store: for tests and the freeze report)
 
     @classmethod
@@ -586,7 +589,7 @@ class Dresser:
         if data is not None:
             # (the built pictures too: plain ones were chosen to fit the old copy's room, and a copy
             # with more room would hold them as they are: never dressed. Codex's #846)
-            self.shown, self._built = {}, {}
+            self.shown, self._built, self._reloads = {}, {}, {}
         return ok
 
     def _room(self, picture: int) -> int:
@@ -791,6 +794,7 @@ class Dresser:
         if not self._check_copy():
             return []
         changed = []
+        reloads = self.__dict__.setdefault("_reloads", {})
         for obj, (member, figure) in self.objects().items():
             if not pair_free(self.pics.chunks, obj):
                 continue  # (its numbers another's in this copy of the game: no pictures of ours there, #867)
@@ -833,10 +837,16 @@ class Dresser:
                     continue  # (no room to load it anew: left as it is, tried again: STORE_SIZE)
                 if not self._write(pictures):
                     continue
-                placed = self._in_store(pictures)
-                self._unload({p: c for p, c in pictures.items() if p not in placed})
+                # (shown before they are loaded anew: were it left out after a short read, the next
+                # pass's reconnect shortcut above would find the copy holding them and load nothing)
                 self.shown[obj] = key
+                reloads[obj] = pictures
+            pending = reloads.get(obj)
+            if pending is not None:
+                placed = self._in_store(pending)
+                self._unload({p: c for p, c in pending.items() if p not in placed})
                 self._redraw_at = now + REDRAW_AFTER
-            if self._point(member, figure, obj, reload=fresh) or fresh:
+            if self._point(member, figure, obj, reload=pending is not None) or pending is not None:
                 changed.append(obj)
+            reloads.pop(obj, None)
         return changed

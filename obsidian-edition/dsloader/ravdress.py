@@ -38,7 +38,7 @@ The small figures (the inventory's party column, the creation screen's) are made
 (inventoryart.picture_id's, from SMALL_BASE), which DSCLOG2's SMALL_FIG names for the creature's classes."""
 
 import struct
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from . import art, classoutfits, game, gff
 from .files import find_file
@@ -375,6 +375,8 @@ class RavDresser:
         self.copy_objects: gff.Chunks = {}  # (the copy's chunks: the gear's types and icons)
         self.types: Dict[int, Tuple[int, int]] = {}  # (gear_types)
         self.drawn: Dict[int, int] = {}  # party member: the picture they are drawn from (their figure's, or a spare)
+        self._reloads: Set[int] = set()  # pictures written to the copy whose _reload hasn't finished yet (a short
+        # read stopped it): tried again each pass until it does, so the game never keeps drawing the old picture
 
     def _check_copy(self) -> bool:
         """The copy's index read (again, if the Loader has written it anew since: then it shows the plain
@@ -392,7 +394,7 @@ class RavDresser:
                     if self.sources.sl_table else {}
             except (ValueError, IndexError, KeyError, struct.error):
                 self.types = {}
-            self.shown, self._built = {}, {}
+            self.shown, self._built, self._reloads = {}, {}, set()
         return ok
 
     def wanted(self) -> Dict[int, Tuple[int, Tuple[int, Optional[str], Tuple, Tuple[int, ...], int]]]:
@@ -470,6 +472,10 @@ class RavDresser:
         if not self._check_copy():
             return []
         changed = []
+        for picture in sorted(self._reloads):  # (a reload a short read stopped: the copy already has the picture)
+            self._reload(picture)
+            self._reloads.discard(picture)
+            changed.append(picture)
         wanted = self.wanted()
         self.drawn = {member: picture for picture, (member, _) in wanted.items()}
         for picture, (member, look) in wanted.items():
@@ -491,8 +497,11 @@ class RavDresser:
                 continue  #  anew, so a reconnect takes no new cache slots: Shattered Lands' _same_in_copy)
             if not self.copy.write(chunks):
                 continue
-            self.shown[picture] = look
+            self.shown[picture] = look  # (before the reload: were it left out, the next pass's reconnect
+            # shortcut above would find the copy holding it and take it for loaded)
+            self._reloads.add(picture)
             self._reload(picture)
+            self._reloads.discard(picture)
             changed.append(picture)
         self._point()
         return changed
