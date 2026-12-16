@@ -1693,7 +1693,7 @@ l_defence db 'DEF', 0
 c_react db 0
 c_defence db 0
 DEX_DEFENCE equ 0x07F6          ; DS: the DEX defensive adjustment (bytes, by score: on AC)
-DEF_Y   equ 0x72                ; the AC line's y
+DEF_Y   equ 0x71                ; the AC line's y (as AC's: 0x72 drew DEF a pixel low, Daaki 2026-12-16)
 AGE_INV_Y equ 0x2B              ; (the free row between the saves' last, SP's at 22h, and STR's at 35h)
 DEF_VALUE_X equ 0x12D           ; (under the thief skills' values, as REAC's)
 NO_REACT equ 0x80
