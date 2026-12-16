@@ -348,7 +348,7 @@ class PartyTests(unittest.TestCase):
         """Codex's review of #922: a day-740 save counted on the 365-day year (Dag 16 + 2 = 18, no
         Haste): its 2 years are lived, so Restore Youth finds none to take back and rolls nothing,
         before day 750 and after another save and load; the next year comes on Dag's birthday (27 Hoard:
-        the third year's, day 1087), once."""
+        the third year's, day 983 of the game: the year opens on 15 Macro), once."""
         start = aging.natural_start("Dag", HUMAN)[0]
         self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, start + 2))
         self.m[CREATURES + game.CREATURE_ABILITIES + 2] = 18
@@ -361,7 +361,7 @@ class PartyTests(unittest.TestCase):
         self.assertEqual(aging.natural_years(self.g), 2)
         self.assertIn("no magical years", aging.restore(self.g, 0, 12, Fixed(100))[0])
         self.log._aging_at = None  # (saved and loaded: the look begins again, the same flags)
-        for day in (749, 751, 1085):
+        for day in (749, 751, 981):
             clock[0] = day * 86400
             self.assertEqual([self.log._natural_aging() for _ in range(3)], [[], [], []])
         self.assertIn("no magical years", aging.restore(self.g, 0, 12, Fixed(100))[0])

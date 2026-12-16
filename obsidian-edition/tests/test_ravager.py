@@ -940,6 +940,8 @@ class GameFileTests(unittest.TestCase):
                 fixed[key] = scriptfixes.repaired(number, fixed.get(key, own[key]), [
                     r for r in ravscripts.SCRIPT_DETOURS if r.script == number] + ravscripts.text_repairs(number, own[key]),
                     ravscripts.SEQUEL_LONGEST)
+            from dsloader import festivals  # (three merchants' festival greetings)
+            fixed.update(festivals.greeting_chunks(own, fixed, True, longest=ravscripts.SEQUEL_LONGEST))
             faces = {k for k in own if k[0] == "PORT"}  # (made smaller: ravportraits)
             self.assertEqual(set(gpl), set(own))
             self.assertEqual({k for k in own if own[k] != gpl[k] and k[0] != "GFFI"}, set(fixed) | faces)

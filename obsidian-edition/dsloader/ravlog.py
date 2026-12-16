@@ -721,6 +721,7 @@ RAV_OUTDOORS = frozenset((0x01, 0x32, 0x3B, 0x41, 0x42, 0xFF))
 # +1890, +236), LIGHT made in the sequel's colours (RED_FIRST to RED_LAST: its 1-31 cycle).
 FK_VIEW_REDRAW, FK_SQUARES_ON, FK_LIGHT = 1922, 1924, 1926
 RAV_NIGHT_OFF, NIGHT_HDR_END = 2138, 2140  # DSCLOG2's NIGHT_OFF (NIGHT_ON's offset in the tail), its header's end then
+RAV_FESTIVAL_DAY, FESTIVAL_HDR_END = 2140, 2142  # DSCLOG2's FESTIVAL_DAY (the shops' festival discount), its header's end then
 # The night tint's open maps and roofed floors (nighttint.NightTint's OUTDOORS and INDOOR_TILES): Humbleton's map
 # (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
 # are the cave's alone (RGN001's MAP, 2026-12-01; Codex's review of #497). Tyr's shops' floors are its yards' dirt
@@ -2544,6 +2545,26 @@ class RavDiceLog(dicelog.DiceLog):
             self._arrows_objects = ravarrows.objects_ready()
         return self._arrows_objects
 
+    def _festival_mark(self, clock: int) -> None:
+        """festivals.mark with the festival's number writable (the guest drops other writes: in the play the
+        number stayed 0, and the greetings, which test it, never came)."""
+        from . import festivals
+        numbers = game.numbers_pointer(self.game)
+        if not numbers:
+            return
+        with self._writable([(numbers + festivals.NUMBER[True] * 2, 2)]):
+            festivals.mark(self.game, clock)
+
+    def _festival_shops(self) -> None:
+        """DSCLOG2's FESTIVAL_DAY (+2140): 1 on a festival day, the shops' discount; written only to a helper whose
+        header holds it (header_holds), only when it changes."""
+        if not self.header_holds(FESTIVAL_HDR_END):
+            return
+        want = struct.pack("<H", 1 if self.festival_on else 0)
+        if self.guest.read(self.tsr_hdr + RAV_FESTIVAL_DAY, 2) != want:
+            with self._writable([(self.tsr_hdr + RAV_FESTIVAL_DAY, 2)]):  # (the guest drops other writes)
+                self.guest.write(self.tsr_hdr + RAV_FESTIVAL_DAY, want)
+
     def header_holds(self, end: int) -> bool:
         """Whether DSCLOG2's header reaches END (its HDR_LEN, +30, at END or more): the words below END are the
         helper's header's, safe to write. An older helper's HDR_LEN is 0: nothing past +2012 is written to it."""
@@ -3219,6 +3240,7 @@ RavDiceLog.PASS = (
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
     _own("chitinward", lambda log, now, loading: log._mend_chitinward(), dicelog.LOADED, says=False),
     _take("mend_saves"),  # (a loaded party's saves as the game's routine puts them: savemend)
+    _take("festival"),  # (a festival's day: tyrcalendar.festival_line)
     _take("empty_lists"),  # (empty item lists an earlier Loader left: ring.mend_empty_lists)
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)

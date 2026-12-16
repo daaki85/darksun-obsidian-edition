@@ -1115,6 +1115,22 @@ tools, and where each is described:
 | [Spells and powers](RESEARCH-MEMORY.md#spells-and-powers-in-memory) | `spellsetup.py`, `turnsetup.py`, `powers.py`, `setmem.py power=` |
 | [Creation and levels](RESEARCH-MEMORY.md#creation-and-levels) | `creationscores.py`, `sheetscore.py`, `sheetinfo.py`, `gearpoll.py`, `foeset.py C int=` |
 
+**The clock, festivals and the calendar** ([logs/2026-12-16-festivals.md](logs/2026-12-16-festivals.md)):
+- `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
+  (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
+  then a minute after: the dice log gives the festival line.
+- In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
+  few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
+  the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
+  `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.
+- **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
+  with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
+  makes the second sure to run.
+- **The sequel's script numbers** (the festival's 165) are set only by a writable dice log: `ravdice.py` is read
+  only. For greetings or anything scripts test, attach `python3 -m dsloader dicelog --pid RAVPID` (from
+  `obsidian-edition/`); `RAV_LOADER=1` on `ravload.sh`, or the game is the stock one.
+
 ## Pictures for the docs
 
 The rules for any docs picture are below. Each picture's own set-up (the Effects pictures, Kalzith's

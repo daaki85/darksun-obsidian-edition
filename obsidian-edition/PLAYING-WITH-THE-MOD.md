@@ -38,7 +38,7 @@ left it.
   Loader's: 7 lines where the game's own font fits 6.
 - **Its top line.** In a fight, the round and who is still to act (`Round 2: Gerakis, then Cermak,
   Cilla`). Out of one, the day on the Calendar of Tyr and the hour on the game's own clock (`16 Fortuary,
-  14:20`; it starts at 08:00 on 1 Dominary, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
+  14:20`; it starts at 08:00 on 15 Macro, Wake of the Ravager's on 15 Octavus, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
   fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
   escaped Draj.
 - **Out of fights** the lines with a roll go in too: a thief's skills, a scroll learnt, a new
@@ -332,7 +332,7 @@ are the same.
 - **Quick load: F9** opens the game's own LOAD window on those saves, the newest chosen: **Enter**
   (or LOAD) loads it.
 - **Autosave.** The game saves by itself a few seconds after the party comes into another area
-  (`Auto - 1 Dominary, 16:31 - The arena`) and after a fight ends (`Auto - 1 Dominary, 08:56 - after a
+  (`Auto - 15 Macro, 16:31 - The arena`) and after a fight ends (`Auto - 15 Macro, 08:56 - after a
   fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees
   a save loaded, it drops any autosave that was waiting.
@@ -365,8 +365,9 @@ are the same.
 
 ## Day and night
 
-The game's clock starts a new game at **08:00 on 1 Dominary**, the first day of the Calendar of Tyr's year
-(Shattered Lands in the Year of Priest's Defiance, Wake of the Ravager a year on, in Wind's Reverence); the
+The game's clock starts a new game at **08:00 on 15 Macro** of the Calendar of Tyr's year in Shattered
+Lands (the Year of Priest's Defiance), and on **15 Octavus** a year on in Wake of the Ravager (Wind's
+Reverence): each midway through a season, a festival some sixteen days ahead (about 48 rests); the
 light, the combat log's header, the journal and the quick saves' and autosaves' names all count from there,
 by that calendar's days (`16 Fortuary, 14:20`; the journal's headings with the year). With **Day and night** on
 (the Options tab's **In the game** section, on by default; it takes effect at once):

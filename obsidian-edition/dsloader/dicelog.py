@@ -76,6 +76,7 @@ TSR_EF_WIDE = 307  # the Loader sets 1 while the game is shown wide: no READ LAN
 TSR_LEARN_SPELL_HI = None  # (the spell's high byte, where the helper has one: DSCLOG2's +2078, ravlog's layout)
 TSR_KIT_OUTDOORS = 350  # bit N: party member N under the open sky (the Loader's: _kit_tick)
 TSR_FIRE_SUNS = 1903  # bit N: party member N a fire priest with the sun on it (daynight.fire_bits: DSCLOG's FIRE_SUNS)
+FESTIVAL_DAY = 0x80  # (FIRE_SUNS' bit 7: a festival day, the shops' discount: DSCLOG's FESTIVAL_DAY, _festival_shops)
 TSR_RULES_HI = 270  # the rules' bits past 16 (game.RULE_KITS), shifted down
 TSR_LEARN = 272  # a preserver's try at a scroll's spell: count, who, spell, INT, chance, d100, result (intlearn.py)
 # character creation: each ability's 4d4 rolled (counted), and the last four of each, STR to CHA (DSCLOG's
@@ -783,6 +784,8 @@ class DiceLog:
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
         self._aging_at: Optional[Tuple[bytes, int, tuple]] = None  # (natural aging: the last look's party, clock, count and years)
+        self._festival_day: Optional[int] = None  # (the game's day last looked at for a festival: _festival_pass)
+        self.festival_on = False  # (the day a festival's: the shops' discount, _festival_shops)
         self._next_effect_check = 0.0
         self._initiative: List[InitiativePair] = []
         self._initiative_fight: Optional[int] = None  # the helper's fight identifier last shown
@@ -1664,7 +1667,7 @@ class DiceLog:
             self.day_night = bits
             self.guest.write(self.tsr_hdr + TSR_KIT_OUTDOORS, bytes((bits,)))
             if self.fire_suns_at is not None:  # (DSCLOG's: DSCLOG2 works it out itself)
-                fire = daynight.fire_bits(self.game, bits, game.PARTY_SIZE)
+                fire = daynight.fire_bits(self.game, bits, game.PARTY_SIZE) | (FESTIVAL_DAY if self.festival_on else 0)
                 self.guest.write(self.tsr_hdr + self.fire_suns_at, bytes((fire,)))
             if not self.game.rules & game.RULE_KITS:
                 return
@@ -2418,7 +2421,7 @@ class DiceLog:
                 in_arena = region == combatlog.ARENA_REGION and self._arena_count is not None
                 clock = None if in_arena else self.game.game_time()
                 if clock is not None:
-                    top = combatlog.clock_line(clock)
+                    top = combatlog.clock_line(clock, getattr(self.game, "sequel", False))
             except (struct.error, IndexError, ValueError):
                 pass
         self._panel.update(self.game, self.tsr_hdr, on, self._shadows.palettes, top, names,
@@ -3110,6 +3113,34 @@ class DiceLog:
                 self.game.set_flag(pehtuclchest.DISARMED)  # (clear while the needle springs: the script tells it)
         except (OSError, struct.error, IndexError, ValueError):
             pass
+
+    def _festival_pass(self) -> List[str]:
+        """ "Today is 1 Dessalia, the first day of the festival.": once for each day of the Calendar of Tyr
+        that keeps a festival (tyrcalendar.festival_line), the first look on it, the clock passing into it or
+        a game loaded on it; nothing on the creation screen (no clock). Each look keeps the game's number
+        festivals.NUMBER at the day's festival, for the scripts (festivals.mark)."""
+        from . import festivals, tyrcalendar
+        clock = self.game.game_time() if self.game is not None else None
+        if clock is None:
+            return []
+        self._festival_mark(clock)  # (the day's festival in the game's number, for the scripts)
+        self.festival_on = festivals.value(clock, getattr(self.game, "sequel", False)) != 0
+        self._festival_shops()
+        today = tyrcalendar.day_count(clock)
+        if today == self._festival_day:
+            return []
+        self._festival_day = today
+        line = tyrcalendar.festival_line(clock, getattr(self.game, "sequel", False))
+        return [line] if line else []
+
+    def _festival_mark(self, clock: int) -> None:
+        """festivals.NUMBER at CLOCK's festival (festivals.mark; RavDiceLog: through its read-only guest)."""
+        from . import festivals
+        festivals.mark(self.game, clock)
+
+    def _festival_shops(self) -> None:
+        """The shops' festival discount (prices.FESTIVAL_STEPS): DSCLOG's FESTIVAL_DAY, FIRE_SUNS' bit 7, which
+        _kit_tick writes with the fire priests' bits (RavDiceLog: DSCLOG2's FESTIVAL_DAY)."""
 
     def _natural_aging(self) -> List[str]:
         """Each party member a year older on each of its birthdays the game's clock passes from one
@@ -5658,6 +5689,7 @@ DiceLog.PASS = (
     PassStep("tracker", lambda log, now, loading: log.tracker.check(now), LOADED),
     PassStep("item_watches", lambda log, now, loading: log._item_watches(), LOADED),
     PassStep("mend_saves", lambda log, now, loading: log._mend_saves(), LOADED),  # (a loaded party's saves: savemend)
+    PassStep("festival", lambda log, now, loading: log._festival_pass(), LOADED),  # (a festival's day: tyrcalendar)
     PassStep("empty_lists", lambda log, now, loading: log._empty_lists(), LOADED, says=False),  # (empty item lists: ring)
     PassStep("arena_ring", lambda log, now, loading: log._arena_ring(now), LOADED),
     PassStep("drawn", lambda log, now, loading: log._drawn(now), LOADED),
