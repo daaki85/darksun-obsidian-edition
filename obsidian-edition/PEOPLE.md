@@ -42,7 +42,7 @@ draws him as the arena's other defilers, and a face of his own for his lines (pi
 
 ![Celgor's own figure: against the rampager in the opening show (left), and back in the slave pens (right)](docs/celgor-own-figure.png)
 
-If he wins, the Announcer says so ("The rampager falls! The defiler Celgor lives to burn another
+If he wins, the Announcer declares him the winner ("The rampager falls! The defiler Celgor lives to burn another
 day. Guards, take him back to his pen!"), and Celgor walks up to the party at the gate with a word
 for them on his way back to the pens:
 

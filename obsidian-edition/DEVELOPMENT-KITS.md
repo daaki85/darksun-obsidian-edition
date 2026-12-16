@@ -636,7 +636,7 @@ answers with no text and nothing is shown; refused (not known, no slot), its
 words (`PICK_TEXT`) are.
 
 **The Loader** (`SpellArrows.make`) takes a slot of the touch spell's level from
-the wizard slots left (`SLOTS_LEFT`; none left, it says so) for one arrow
+the wizard slots left (`SLOTS_LEFT`; with none left, it tells the player) for one arrow
 (`ARROWS_A_SLOT`, as the Spellarcher of *Dragon* #214's "The Complete Half-Elf" casts a spell onto
 an arrow). The Spellarcher keeps one stack of each spell, `STACK_MOST` (24) at
 most: the arrow joins that spell's stack wherever it is (its count up by one; a
@@ -677,7 +677,7 @@ Spellarcher ever has them readied. Seen refused in DOSBox (CANNOT USE THIS ITEM)
 a stack dragged to a non-Spellarcher's quiver, to another member's through its portrait, and part
 of one after SPLIT; the T loot (`loot.py`) puts what it takes in backpack cells only. The item box's
 INFO (8C1B8h: its heading, USEABLE BY:, then each member the game's can-use routine allows, so
-`ARROWS_FORBID` already leaves out all but a Spellarcher, else NO ONE) says so too: `INFO_HEAD`
+`ARROWS_FORBID` already leaves out all but a Spellarcher, else NO ONE) shows that too: `INFO_HEAD`
 (`NS_IMAGE+121`, over "push ds / push 3493h", 8C1E0h, the heading's far pointer) pushes DSCLOG's
 SPELLARCHERS: instead for the four names (the INT's frame moved 4 bytes down), so the list reads
 "SPELLARCHERS: / Cermak" or "SPELLARCHERS: / NO ONE", in the top row whatever the names below;

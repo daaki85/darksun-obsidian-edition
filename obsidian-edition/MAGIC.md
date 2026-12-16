@@ -333,7 +333,7 @@ spell: [How the game works](HOW-THE-GAME-WORKS.md#spells-and-effects).
 | Hold Undead | any undead | only undead of no more levels (hit dice) than the caster's level; the rest are immune |
 | Minute Meteors | one blast of 1d4 a caster level (at most 10d4) | five globes of 1d4, each aimed and landing on its own (with [Spells roll to hit](#how-spells-work), each rolls with +2) |
 | Flame Arrow | one blast of 5d6 for every five caster levels (10d6 at level 10) | a bolt of 1d6 + 4d6 fire (5d6) for every five caster levels, at least one, each aimed and landing on its own (AD&D's bolts; no attack roll, no save, as the manual) |
-| Fire Shield | the caster takes half damage from fire and cold spells, and a melee attacker takes damage back | and saves at +2 against them (its description says so) |
+| Fire Shield | the caster takes half damage from fire and cold spells, and a melee attacker takes damage back | and saves at +2 against them (its description includes this) |
 | Blur | attackers −2 to hit | and +1 on its creature's saves against spells |
 | Chill Touch | 1 STR off on a failed save, gone at once (the spell gives the effect no time); an undead takes the damage | 1 STR off (Weakened) for an hour; an undead takes no damage and is Afraid 1d4 rounds instead |
 | Cloudkill | 1d10 poison, a save at −2 halves it; creatures of 6th level or lower "can't save" (and so saved: [the game's saving throws](HOW-THE-GAME-WORKS.md#the-games-saving-throws)) | under 4 levels (hit dice): dies, no save; 4 or 5: a failed save kills; 6 and up: the damage, a save halving it |
@@ -454,7 +454,7 @@ a power the manual hasn't:
 | Styr | no breath; any weapon hurts it; HD 10, THAC0 11 | **breathes fire for 3d6** one turn in four (a save halves), **+1 weapons** to hurt it, HD 14, THAC0 7; MR 30%, AC 0, 4 attacks of 2d10 as before |
 | Djinn | a fighter | at its first turn of a fight it **turns invisible** (Improved Invisibility, 14 rounds) and makes **1d4+3 mirror images** of itself ("their ability to use illusions and become invisible") |
 
-The Look box and its description say so (`1 STR drained (Weakened, 2d4 turns;
+The Look box and its description show this (`1 STR drained (Weakened, 2d4 turns;
 no save)`, `Breathes fire for 3d6 one turn in four`), and the dice log names
 each: `Shadow drains 1 STR from Gerakis: Weakened for 2d4 = 5 turns (no save)`,
 `Tari's bite on Seneca: 1 in 10, and a d2 for the manual's 1 in 20: 2 -> no
