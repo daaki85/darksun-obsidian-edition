@@ -96,10 +96,12 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   reports (the changelog marks each "Codex's #N").
 - **Direction and testing:** daaki85, who asked for the features, chose
   between the options and played the game to find what was wrong.
-- **The game:** Dark Sun: Shattered Lands (1993), by Strategic Simulations,
-  Inc., under licence from TSR, Inc.; Dark Sun and Dungeons & Dragons are now
-  Wizards of the Coast's. The Dark Sun setting was created by Troy Denning and
-  Timothy B. Brown. GOG keeps the game on sale, and in DOSBox.
+- **The games:** Dark Sun: Shattered Lands (1993) and Dark Sun: Wake of the
+  Ravager (1994), by Strategic Simulations, Inc., under licence from TSR, Inc.;
+  Dark Sun and Dungeons & Dragons are now Wizards of the Coast's. The Dark Sun
+  setting was created by Troy Denning and Timothy B. Brown. The games' manuals
+  and clue books tell what the games mean to do, where their code doesn't. GOG
+  keeps both games on sale, and in DOSBox.
 - **Research:** the notes of [yuan-ti](https://github.com/CalvinRodo/yuan-ti),
   CalvinRodo's new engine for the game, which pointed to several of the
   original game's bugs fixed here (facts only, each checked in the game's own
@@ -120,18 +122,27 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   the original's quirks were checked against the mod's (two of them fixed
   here: the dwarves' and halflings' saving throws, and the music left 15
   quieter after each fight).
-- **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Demihuman Deities*,
-  *Player's Option: Combat & Tactics* and *Skills & Powers*, and the
-  *Complete* handbooks (*Ranger's*, *Fighter's*, *Thief's* and *Barbarian's*,
-  the *Book of Dwarves*), and *Dragon* #214's "The Complete Half-Elf" (the
-  half-elves' Spellarcher, Shadowblade, Military Scout, Wilderness Avenger and Rescuer),
-  where the mod's rule changes and its kits come from; the Dark Sun rules (the
-  races' ages and infravision), *Thri-Kreen of Athas* (the gythka's piercing
-  attack, the chatkcha's rate), *Defilers and Preservers* and the *Tome of
-  Magic* (new spells), the *Dungeon Master's Guide* and *Monstrous Manual*;
-  [a Dark Sun weapons guide](https://www.geocities.ws/danach.geo/guide_1.html),
-  for the sequel's weapons' traits and some weapons' dice; Baldur's Gate, for
-  keeping a creation roll (STORE and RECALL) and Charisma's shop prices.
+- **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Dungeon Master's Guide*
+  and *Monstrous Manual*, *Demihuman Deities*, *Player's Option: Combat &
+  Tactics* and *Skills & Powers*, and the *Complete* handbooks (*Ranger's*,
+  *Fighter's*, *Thief's* and *Barbarian's*, the *Book of Dwarves*), and
+  *Dragon* #214's "The Complete Half-Elf" (the half-elves' Spellarcher,
+  Shadowblade, Military Scout, Wilderness Avenger and Rescuer), where the mod's
+  rule changes and its kits come from; the *Arms and Equipment Guide* (the
+  staff sling's stinkpot) and the *Encyclopedia Magica* (the Boots of Speed's
+  price, and some items' descriptions); *Player's Option: Spells & Magic*, the
+  *Tome of Magic*, the Forgotten Realms books and *Defilers and Preservers*
+  (new spells). Dark Sun's own: the boxed set (TSR, 1991: the races' ages,
+  Athas's year of 375 days and the King's Ages' year names), the *Dark Sun
+  Campaign Setting* (TSR, 1995: the dwarves' and halflings' saves), *The
+  Ivory Triangle* (TSR, 1993: the Calendar of Nibenay's months and festivals,
+  for the mod's calendar), *Thri-Kreen of Athas* (the gythka's piercing
+  attack, the chatkcha's rate), and athas.org's "Dark Sun Races" (which races
+  have infravision); [a Dark Sun weapons
+  guide](https://www.geocities.ws/danach.geo/guide_1.html) and its
+  Bloodletter's Armoury, for the sequel's weapons' traits, some weapons' dice
+  and the weapons' and armour's descriptions; Baldur's Gate, for keeping a
+  creation roll (STORE and RECALL) and Charisma's shop prices.
 - **Tools:** [DOSBox](https://www.dosbox.com/) and [DOSBox-X](https://dosbox-x.com) (which comes with the mod on
   Windows, under the GNU GPL, version 2), [NASM](https://www.nasm.us/),
   [Python](https://www.python.org/) and
