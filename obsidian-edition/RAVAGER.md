@@ -58,7 +58,7 @@ on its CREATE CHARACTERS screen. A window lists what came across.
   749,999 XP (the whole for one class, an equal share for several, a human's the cap less its old
   classes' levels' XP), so XP banked past the cap in an older save stays behind; the report after the
   transfer says so (`XP 749,999 (Shattered Lands' cap: 2,000,000 in the save)`).
-- **Every item comes across.** What the sequel has, it gets as the sequel's own item (as SSI's
+- **Carried equipment and items come across, except weapons a spell made.** What the sequel has, it gets as the sequel's own item (as SSI's
   CHARTRAN does); the rest, which CHARTRAN turns into money bags, the Loader makes for the sequel,
   with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic
   items (worn as the sequel's own armour, shields, rings, necklaces and boots are), and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
@@ -330,7 +330,8 @@ there. "—" means it is as in Shattered Lands.
 | [Game speed](FEATURES.md#game-speed) | yes | the speeds and steady pace |
 | [Day and night](FEATURES.md#day-and-night) | yes | the tint, the carried and world lights and the night's rules; its own bands carry the lights (Draxans, mercenaries, Tyrian soldiers, warriors, guards and the Pyramid's defilers); the sequel has no roofless map open to the sun, as the slave pens are |
 | [Picture and music](FEATURES.md#picture-and-music) | the picture | the music device isn't needed: the sequel's music is its CD's audio |
-| [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | yes, all of them | the GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
+| [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | Wide view, Smooth scrolling, Map zoom at the start, the map edge and Full log | the MT-32 ROMs and GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
+| [Shattered Lands' screens and icons in the sequel](FEATURES.md#shattered-lands-screens-and-icons-in-the-sequel) | the sequel's alone | [Shattered Lands' look](#shattered-lands-look-in-the-sequel) |
 | [More saves](FEATURES.md#more-saves), [quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave), [saves under their names](FEATURES.md#saves-under-their-names) | yes | in the sequel's own save window, the named saves in a folder of their own ([saves in the sequel](#saves-in-the-sequel)) |
 | [More characters](FEATURES.md#more-characters) | not needed | the sequel's own roster holds 40 |
 | [The leader's CHA at shops](FEATURES.md#the-leaders-cha-at-shops) | yes | a shopkeeper's own discount (Tasarla's for the Veiled Alliance) comes on top |
@@ -466,8 +467,10 @@ right, slowed down so the rise can be seen:
 
 ![The Crypt in the game, the party by the stone portal: on the left the sequel's piles of bones rise into tall white skeletons with glowing yellow ribcages; on the right the same piles rise into the redraw, smaller grey skeletons with a sword and a round shield at Shattered Lands' size](docs/ravager-skeleton-rising.gif)
 
-The rise up close, at the game's size: the sequel's skeleton and the redraw in the Crypt, and the
-redraw beside a Shattered Lands creature (the Outcast) for scale:
+The rise up close, at the game's size, from the design study made before the redraw went in (its
+labels are from then: "Proposed" and "Approved 1753" are the redraw the game now has): the sequel's
+skeleton and the redraw in the Crypt, and the redraw beside a Shattered Lands creature (the Outcast)
+for scale:
 
 ![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt; in the middle the redraw in the same place; on the right the redraw alone beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
 
