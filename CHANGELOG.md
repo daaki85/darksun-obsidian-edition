@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fix: the Ravager portrait import takes .PNG and .Png from a folder** (branch `claude/portrait-import-case`),
+Codex's #967 (a maintainer tool): on Linux a folder's pictures were taken by a case-sensitive `*.png`, so 13.PNG
+and 14.Png were left out without a word (a zip's were taken). Now any case of `.png` is taken, regular files only.
+
 **Fix: no wound lost to a cut read, and none put on an attack from before a record reset** (branch
 `claude/dice-log-short-snapshot`), Codex's #960 and #961. Both games: one creature record read short took a half-read
 name for a new creature and its HP for the last seen, so the next whole read saw no fall and the wound went unlogged
