@@ -720,3 +720,4 @@ schedules and diffs a log made or used.
 | [2026-12-13-ravager-wide-before.png](files/2026-12-13-ravager-wide-before.png) | [The same](2026-12-13-ravager-weapon-art.md): Recompiled's wide view, a gladiator's 22 choices, Long Sword the first tile |
 | [2026-12-13-ravager-wide-after.png](files/2026-12-13-ravager-wide-after.png) | [The same](2026-12-13-ravager-weapon-art.md): after one pick, Club in that tile |
 | [2026-12-13-sl-weapon-reflow.png](files/2026-12-13-sl-weapon-reflow.png) | [The weapon grid after a pick](2026-12-13-sl-weapon-reflow.md): Shattered Lands' grid before and after the first pick |
+| [2026-12-16](2026-12-16-def-line-align.md) | AC, DEF and PSI on one line and the THAC0 row spacing, both games |
