@@ -75,6 +75,49 @@ class RestoreUnlistedTests(unittest.TestCase):
                 self.assertEqual(kept[0].read_bytes(), make("Keep"))
 
 
+def stat_fails(path):
+    """os.stat failing (an I/O error) for PATH alone, the folder listing it and its reads working."""
+    real = os.stat
+
+    def failing(p, *a, **k):
+        if os.path.abspath(p) == os.path.abspath(path):
+            raise OSError(5, "Input/output error", p)
+        return real(p, *a, **k)
+    return mock.patch.object(os, "stat", failing)
+
+
+@unittest.skipIf(viewer is None, "needs tkinter")
+class RestoreStatFailsTests(unittest.TestCase):
+    def test_listed_slot_asked_and_kept(self):
+        """Codex's review of #964: the slot listed, but its metadata unread: still a slot with a save in it."""
+        for make in (save, ravager_save):
+            for fails in (False, True):
+                with self.subTest(game=make.__name__, fails=fails), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    game, backups = root / "game", root / "backups"
+                    game.mkdir()
+                    src, slot = root / "incoming.SAV", game / "SAVB03.SAV"
+                    src.write_bytes(make("New"))
+                    old = make("Keep")
+                    slot.write_bytes(old)
+                    w = mock.Mock()
+                    w._saves_game_dir.return_value = w._wotr_saves_dir.return_value = str(game)
+                    with (stat_fails(slot) if fails else contextlib.nullcontext()), \
+                            mock.patch.multiple(namedsaves, NAMED=str(backups), NAMED_WOTR=str(backups)), \
+                            mock.patch.object(viewer.filedialog, "askopenfilename", return_value=str(src)), \
+                            mock.patch.object(viewer.simpledialog, "askstring", return_value="2-3"), \
+                            mock.patch.object(viewer.messagebox, "showerror"), \
+                            mock.patch.object(viewer.messagebox, "askyesno", return_value=False) as ask:
+                        viewer.Viewer.restore_save(w)
+                    self.assertEqual((ask.call_count, slot.read_bytes()), (1, old))
+
+    def test_missing_is_still_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(namedsaves.existing_slot(tmp, "SAVB03.SAV"))
+            with unlisted(tmp):
+                self.assertIsNone(namedsaves.existing_slot(tmp, "SAVB03.SAV"))
+
+
 class UnreadDateTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
