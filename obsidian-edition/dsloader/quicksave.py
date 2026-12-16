@@ -111,12 +111,21 @@ def _time(path: Optional[str]) -> Optional[float]:
         return None
 
 
+UNKNOWN_AGE = -1  # (next_slot: a slot's save there, its date unread)
+UNREAD_DATE = "{}: not made (a save's date in its slots couldn't be read, so the oldest isn't known; none written over)"
+
+
 def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False, overlay: bool = True) -> int:
-    """The slot of SLOTS to write: the first with no save, else the one saved longest ago."""
-    times = [(slot, _time(slot_path(game_dir, slot, wotr, overlay))) for slot in slots]
-    empty = [slot for slot, t in times if t is None]
+    """The slot of SLOTS to write: the first with no save, else the one saved longest ago; UNKNOWN_AGE when
+    no slot is free and a save's date couldn't be read (the oldest unknown: nothing written, Codex's #962).
+    A save whose date couldn't be read is never taken for an empty slot."""
+    paths = [(slot, slot_path(game_dir, slot, wotr, overlay)) for slot in slots]
+    empty = [slot for slot, path in paths if path is None]
     if empty:
         return empty[0]
+    times = [(slot, _time(path)) for slot, path in paths]
+    if any(t is None for _, t in times):
+        return UNKNOWN_AGE
     return min(times, key=lambda st: st[1])[0]
 
 
@@ -360,12 +369,15 @@ class QuickSave:
             if gd.fight_on():
                 line = "Quick save: not in a fight (the game saves none there)"
             elif self._disk_ok(game_dir, out, True):
-                line = self._ask_save(gd, QUICK, next_slot(game_dir, QUICK_SLOTS, self.wotr, self.overlay), quick_name(gd.game_time()), now)
+                slot = next_slot(game_dir, QUICK_SLOTS, self.wotr, self.overlay)
+                line = (UNREAD_DATE.format("Quick save") if slot == UNKNOWN_AGE else
+                        self._ask_save(gd, QUICK, slot, quick_name(gd.game_time()), now))
         elif self.keys and pressed[1]:
             line = self._ask_load(gd, game_dir, now)
         elif due is not None and self._disk_ok(game_dir, out, False):
             name = auto_name(due, gd.game_time(), self.layout.name_most, self.layout.name_join)
-            line = self._ask_save(gd, AUTO, next_slot(game_dir, AUTO_SLOTS, self.wotr, self.overlay), name, now)
+            slot = next_slot(game_dir, AUTO_SLOTS, self.wotr, self.overlay)
+            line = UNREAD_DATE.format("Autosave") if slot == UNKNOWN_AGE else self._ask_save(gd, AUTO, slot, name, now)
         if line:
             out.append(line)
         return out

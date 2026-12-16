@@ -63,6 +63,26 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fix: no wound lost to a cut read, and none put on an attack from before a record reset** (branch
+`claude/dice-log-short-snapshot`), Codex's #960 and #961. Both games: one creature record read short took a half-read
+name for a new creature and its HP for the last seen, so the next whole read saw no fall and the wound went unlogged
+(a two-byte read raised IndexError): a short record now tells that pass nothing. The readable log left an earlier
+hit's HP slot open past "its record set anew" (#954), so the next wound filled that old row: the reset line now
+gives that target's slot up and shows as its own row.
+
+**Fix: a save from a lost journal never shows another campaign's dialogue** (branch `claude/journal-next-id`),
+Codex's #963, both games: the id of a save's head that the journal file lacked was kept past only in memory, so
+after a Loader restart a new campaign's entry took it and that save showed the new campaign's dialogue. The file now
+keeps the id as a `{"next": N}` line (skipped as no entry by older Loaders), read back before ids are given out.
+
+**Fix: a save slot that can't be checked is never taken for an empty one** (branch `claude/save-slot-unknown`),
+Codex's #957 and #962, both games. "Put a save in a slot" with a game folder that can't be listed (Linux: write
+and search, no read) found no save in an occupied slot, so it asked nothing, kept no "Replaced" copy and wrote over
+it: the slot's save is now found by its name, and a file whose metadata can't be read counts as a save
+(`namedsaves.existing_slot`). F5 and the autosave counted a save whose
+date couldn't be read as an empty slot and wrote over it with a slot free: now a free slot is only one with no save,
+and with none free and a date unread nothing is written (the dice log says why).
+
 **Fix: the item watch counts each hand-over once** (branch `claude/itemwatch-one-handover`), Codex's #956, both
 games: two copies of the same item gone and one come back under a new number (handed to another member) left
 no line and no report, as each copy took the one arrival for its own hand-over. Each arrival now stands for one
