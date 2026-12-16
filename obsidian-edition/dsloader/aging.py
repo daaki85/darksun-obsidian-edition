@@ -166,9 +166,21 @@ def screen_roll(race: int, kept: int) -> Optional[int]:
     return roll if 0 <= roll <= count * (sides - 1) else None
 
 
+def starting_rng(name: str, sheet: bytes) -> random.Random:
+    """The dice for give_ages's roll of a character with no age: seeded with its name, race and
+    ability scores, so the same character gets the same age each time the Loader sees it without
+    one (a save from before ages loaded again without a save between, Wake of the Ravager's own
+    party in a new game: the age was another at each load), and two parties' like-named members
+    seldom the same."""
+    race = sheet[game.SHEET_RACE] if len(sheet) > game.SHEET_RACE else 0
+    scores = bytes(sheet[game.SHEET_ABILITIES:game.SHEET_ABILITIES + 6]).hex()
+    return random.Random(f"{name}|{race}|{scores}")
+
+
 def give_ages(gd: "game.GameData", rng: Optional[random.Random] = None) -> List[str]:
     """A starting age for each party member who has none, Table 7's dice rolled (the game's own
-    party; one from before ages): lines for the dice log. One with an age but no roll kept (made
+    party; one from before ages; RNG, else each member's starting_rng: the same age at every load
+    until a save keeps it): lines for the dice log. One with an age but no roll kept (made
     before 2.13.2) has its roll put in from natural_start, the start its age was given from.
     Nothing while the creation screen is up (gd.creating): the party's first slot is the screen's
     stand-in for the character being made, whose age is DSCLOG's (CR_AGE's roll, shown as AGE and
@@ -178,7 +190,6 @@ def give_ages(gd: "game.GameData", rng: Optional[random.Random] = None) -> List[
     out = made_age(gd)
     if _creating(gd):
         return out
-    rng = rng or random.Random()
     for member in range(game.PARTY_SIZE):
         rec, sheet = gd.creature(member), gd.sheet(member)
         if len(rec) < game.CREATURE_SIZE or len(sheet) < game.SHEET_SIZE or not rec[game.CREATURE_NAME]:
@@ -197,7 +208,7 @@ def give_ages(gd: "game.GameData", rng: Optional[random.Random] = None) -> List[
                 specs = game.packed_specs(game.spec_kinds(sheet), game.sheet_age(sheet), roll)
                 gd.guest.write(sheet_address(gd, member) + game.SPEC_SLOTS, specs[:3] if game.AGE_PLAIN else specs)
             continue
-        age, faces = roll_start(race, rng)
+        age, faces = roll_start(race, rng or starting_rng(gd.creature_name(member), sheet))
         specs = game.packed_specs(game.spec_kinds(sheet), stored(race, age), sum(faces) - count)
         if game.AGE_PLAIN:  # (the sequel: the age in a byte of its own, the specs and roll before it)
             gd.guest.write(sheet_address(gd, member) + game.SPEC_SLOTS, specs[:3])

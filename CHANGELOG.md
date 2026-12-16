@@ -63,6 +63,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - Half-giants and halflings keep their helm band across the brow when they
   raise a bow, with or without a class outfit.
 
+**Fixed: starting ages that changed at each load** (branch `claude/steady-starting-ages`), both games: a character with
+no age yet (Wake of the Ravager's own party, a save from before ages) got one rolled with fresh dice each time the
+Loader saw it, so loading such a save again without saving gave other ages (Ar'Anda 24, 22, 20 in three loads). The
+dice now go by the character's name, race and scores (`aging.starting_rng`): the same age at every load, and a save
+keeps it as before. Played in both games: Wake of the Ravager's `ravager-after-ambush` loaded twice gave the same
+four ages; a save after them kept them on reload. New test in `tests/test_aging.py`.
+
 **Fixed: Codex's #936 and #937** (branch `claude/codex-936-937`), Shattered Lands:
 - #936: Celgor's opening show took a short read of a fighter's record (memory read only in part) as that fighter
   beaten, so the arena could be told the wrong winner and the pens show the wrong people. Nothing is decided on a

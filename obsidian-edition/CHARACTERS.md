@@ -207,7 +207,8 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
   die and each choice of race, sex or class, and kept at DONE; the game's own
   party, or a character made before ages, gets its roll the first time the
   Loader sees it (the dice log says so: `Cermak is 22 (a human: 15 + 1d8 = [7]);
-  middle-aged at 40.`).
+  middle-aged at 40.`), the same roll each time until a save keeps it (the dice go by the
+  character's name, race and scores), so loading that save again doesn't change it.
 - **A year passes each 375 days** (Athas's year, by the Calendar of Tyr) of the game's own clock, from the start of
   the game (`A year has passed: Cermak is 23.`): a party that rests 5000 times
   is only 5 to 9 years older. The years counted are kept in the save, so a
