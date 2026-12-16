@@ -65,6 +65,12 @@ no line and no report, as each copy took the one arrival for its own hand-over. 
 hand-over (#883's check kept: an arrival before the item went is none), so the lost copy is reported; a copy
 still whole outside the party takes no arrival (Codex's review).
 
+**Fix: quick keys use the running Recompiled game's own folder** (branch `claude/quick-save-game-folder`), Codex's
+#955, Shattered Lands: attached to a game running as Dark Sun Recompiled with DOSBox chosen for the next start,
+the Loader refused the game folder when it had no bundled DOSBox, so F5 and F9 chose their slot from another
+install found on the drives (F5 could write over slot 1 with slot 5 free) or did nothing. A running Recompiled
+game's folder now needs only DSUN.EXE (`launch.find_game_dir(..., recompiled_running=True)`).
+
 **Fixed: a record set anew read as damage** (branch `claude/record-reset-not-damage`), both games: when the game
 set a creature from one record to another, its most HP changing with its HP, the dice log read the difference as a
 wound, or as the damage of a spell still in its window: as the arena's opening show ended, Celgor's change from 25/45 to
