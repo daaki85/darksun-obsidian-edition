@@ -30,7 +30,7 @@ can't be turned off, even by an older settings file that has it unticked.
 - [New content](#new-content)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
-- [Day and night](#day-and-night)
+- [Day and night](#day-and-night), [the Calendar of Tyr](#the-calendar-of-tyr)
 - [Picture and music](#picture-and-music)
 - [Dark Sun Recompiled](#dark-sun-recompiled)
 - [Wake of the Ravager](#wake-of-the-ravager)
@@ -602,6 +602,14 @@ light; by starlight such an attacker can't shoot or throw at a creature in no li
 the game, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
 lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights). **Both games.**
+
+## The Calendar of Tyr
+
+The game's days are dated on Athas's calendar: a year of 375 days (twelve months and three festivals),
+years named rather than numbered, and a birthday for each character. The date shows in the combat log's
+header, the save names and the Journal. Always on. More: [the Calendar of
+Tyr](PLAYING-WITH-THE-MOD.md#the-calendar-of-tyr), [ages](CHARACTERS.md#ages), [festivals](#festivals). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#natural-aging). **Both games.**
 
 ## Picture and music
 

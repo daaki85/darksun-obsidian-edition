@@ -22,7 +22,7 @@ it](README.md#running-it-windows), [the Loader's window](LOADER.md#the-loaders-w
   [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
   screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
-- [Day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
+- [The Calendar of Tyr](#the-calendar-of-tyr), [day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
   [no manual check](#no-manual-check)
 
 ## The combat log on the map
@@ -371,9 +371,32 @@ are the same.
 
 ![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
 
+## The Calendar of Tyr
+
+The mod dates the game's days on Athas's calendar. Both games, always on.
+
+![The 375 days of the Calendar of Tyr on torn parchment. Each row shows four 30-day months above a band of five festival days. Dominary, Sedulous, Fortuary and Macro precede Dessalia (days 121–125). Fifthover, Hexameron, Morrow and Octavus precede Assalia (246–250). Thaumast, Anabasis, Hoard and Flagstaad precede Zenalia (371–375). Red marks the starts of Shattered Lands on 15 Macro (day 105) in the Year of Priest's Defiance and Wake of the Ravager on 15 Octavus (day 230) in Wind's Reverence.](docs/calendar-of-tyr.png)
+
+- **The year** has 375 days: twelve months of 30 days, with a festival of 5 days after every fourth month.
+  Dominary, Sedulous, Fortuary, Macro, *Dessalia*; Fifthover, Hexameron, Morrow, Octavus, *Assalia*;
+  Thaumast, Anabasis, Hoard, Flagstaad, *Zenalia*.
+- **Years have names, not numbers.** A king's age is 77 years, and each year joins two names, as in
+  Priest's Defiance or Wind's Reverence.
+- **Both games start at 08:00.** Shattered Lands begins on 15 Macro in the Year of Priest's Defiance
+  (the year Kalak died). Wake of the Ravager begins on 15 Octavus the following year, Wind's Reverence.
+- **Where you see it:** the combat log's header and the quick saves' and autosaves' names (`16 Fortuary,
+  14:20`), and the Journal's headings, which add the year (`16 Fortuary, Priest's Defiance`).
+- **Birthdays:** each character has one and is a year older on it
+  ([ages](CHARACTERS.md#ages)).
+- **Festival days** (the three festivals, Highest Sun and Lowest Sun) make shops cheaper and bring
+  prizes to the arena ([festivals](FEATURES.md#festivals)).
+
+The months and festivals are Nibenay's calendar from *The Ivory Triangle* (TSR, 1993), and the year
+names come from the Dark Sun boxed set (TSR, 1991).
+
 ## Day and night
 
-The game's clock starts a new game at **08:00 on 15 Macro** of the Calendar of Tyr's year in Shattered
+The game's clock starts a new game at **08:00 on 15 Macro** of [the Calendar of Tyr](#the-calendar-of-tyr)'s year in Shattered
 Lands (the Year of Priest's Defiance), and on **15 Octavus** a year on in Wake of the Ravager (Wind's
 Reverence): each midway through a season, a festival some sixteen days ahead (about 48 rests); the
 light, the combat log's header, the journal and the quick saves' and autosaves' names all count from there,

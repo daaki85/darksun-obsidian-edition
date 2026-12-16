@@ -385,6 +385,8 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
 - **The inventory panel's picture**: I opens the inventory; the panel is `shot.sh`'s x 230-319, y
   0-199, scaled 2x (`convert -crop 90x200+230+0 +repage -scale 200%`). A class can be tried in
   memory ([a class in memory](RESEARCH-MEMORY.md#the-party-and-the-maps-people)); never save after.
+- **The Calendar of Tyr** (`docs/calendar-of-tyr.png`): drawn, not grabbed: `python3 calendarpic.py` from
+  `dsloader.tyrcalendar`'s months, then `convert ... -dither None -colors 64 PNG8:` (run it again if the months change).
 - **The Loader's own window for a screenshot** (`docs/dicelog.png`): the container's Python has no
   tkinter; `apt-get install -y python3-tk` gives it to `/usr/bin/python3.12`, which runs
   `python3.12 -m dsloader view` from `obsidian-edition/`. Stop start.sh's text dice log first (by
