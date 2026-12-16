@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import alagorn, gpl, kalzith, pehtuclchest, semyon
+from dsloader import alagorn, festivals, gpl, kalzith, pehtuclchest, semyon
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
 CALL = 0x14  # (place, script): a call into another script
@@ -23,7 +23,8 @@ class NumbersTests(unittest.TestCase):
         self.assertEqual(sorted(set(alagorn.COPY_OF.values())), [220, 221, 222])
         self.assertEqual(pehtuclchest.SCRIPT, 223)
         self.assertEqual(alagorn.TOLD_IN, {222: 224})  # (the weapons' stories, the copy calls)
-        self.assertEqual(sorted(kalzith.LOADER_SCRIPTS), list(range(218, 225)))
+        self.assertEqual(festivals.WORDS_SCRIPT, 225)  # (the arena's festival words)
+        self.assertEqual(sorted(kalzith.LOADER_SCRIPTS), list(range(218, 226)))
         self.assertTrue(set(kalzith.ENTRY_SCRIPTS) <= set(kalzith.LOADER_SCRIPTS))
 
 

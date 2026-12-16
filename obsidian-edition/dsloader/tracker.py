@@ -261,7 +261,10 @@ class PartyTracker:
             at = index * game.CREATURE_SIZE
             return struct.unpack_from("<h", table, at)[0] if at + 2 <= len(table) else None
 
-        seen = {c: (i, self.game.creature_name(i) if c not in self.monsters else self.monsters[c][1], hp(i))
+        # (a slot keeps its name only while it holds the same creature: one that now holds another, in the
+        # same area, is said by the new one's name, issue #980)
+        seen = {c: (i, self.monsters[c][1] if self.monsters.get(c, (None,))[0] == i else self.game.creature_name(i),
+                    hp(i))
                 for c, i in combatants.items() if hp(i) is not None}
         region, self.region = self.region, self.game.region()
         if region != self.region:  # a new area: its people, not deaths (but a death seen, waiting on its HP line)

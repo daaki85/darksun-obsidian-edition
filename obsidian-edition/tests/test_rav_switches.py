@@ -26,7 +26,7 @@ from dsloader import (combatlog, dicelog, game, heapcheck, hitchance, hover, ico
 DS = 0x5000                     # the game's data segment
 SEG, HDR = 0xC91B, 0x20         # DSCLOG2's segment, and its header's offset there
 BASE = SEG * 16 + HDR
-HDR_END = 2140                  # its header's length, as the helper's own (HDR_LEN, +30): every word below is in it
+HDR_END = 2142                  # its header's length, as the helper's own (HDR_LEN, +30): every word below is in it
 RING, RING_OFF, RING_ENTRIES = 0xC000, 0x100, 16  # its ring of the game's rolls, a segment of its own
 LOOK_TEXT = 0x1200              # in its segment: the Look box's text
 TAIL, LABELS, LOOK_FULL = 0xD4A0, 0x2000, 0x3000  # its tail: the label slots, the whole description

@@ -2,9 +2,7 @@
 
     DS_GAME=/tmp/playtest/inst python3 playtest/calendarpic.py [OUT]
 
-Until START_DAY lands, supply the festival branch's calendar module:
-    git show origin/claude/tyrian-festivals:obsidian-edition/dsloader/tyrcalendar.py > /tmp/tyrcalendar.py
-    python3 playtest/calendarpic.py --calendar /tmp/tyrcalendar.py
+--calendar FILE draws from another tyrcalendar.py (one with START_DAY).
 """
 import argparse
 import importlib.util

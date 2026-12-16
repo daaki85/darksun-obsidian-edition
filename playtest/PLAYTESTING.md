@@ -474,6 +474,10 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   that has gone (2026-12-14: env.sh takes the socket for a display that is up, and DOSBox then finds none):
   `pgrep -x Xvfb` first, and start the missing one by hand. Look at the Characters tab once: an error there shows as
   a line in the dice log's pane ("Loader error in the party table") and only with a game attached.
+  For [card comparisons](../reports/loader-borders/README.md), use the same running party for both
+  captures. Open one Viewer at a time, capture at 1320×780, then set the window to 2640×1560,
+  let Tk finish laying out the panes and call `Viewer.zoom(2.0)` once from the default scale.
+  The green light follows the connection even while the status line reports a named save.
 - **The Loader window's Help**: in this container `gio` takes the URL and finds no browser, so
   nothing opens; the status line names the guide either way.
 - The kit drives the recompiled program as well (`PT_TARGET=recomp`, `start_recomp.sh`): [the
@@ -1107,6 +1111,22 @@ tools, and where each is described:
 | [Walking square by square and F10](RESEARCH-MEMORY.md#walking-square-by-square-and-f10) | `movestate.py`, `squarewalk.py`, `squaresweep.py`, `squarecost.py`, `f10watch.py`, `addeffect.py` |
 | [Spells and powers](RESEARCH-MEMORY.md#spells-and-powers-in-memory) | `spellsetup.py`, `turnsetup.py`, `powers.py`, `setmem.py power=` |
 | [Creation and levels](RESEARCH-MEMORY.md#creation-and-levels) | `creationscores.py`, `sheetscore.py`, `sheetinfo.py`, `gearpoll.py`, `foeset.py C int=` |
+
+**The clock, festivals and the calendar** ([logs/2026-12-16-festivals.md](logs/2026-12-16-festivals.md)):
+- `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
+  (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
+  then a minute after: the dice log gives the festival line.
+- In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
+  few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
+  the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
+  `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.
+- **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
+  with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
+  makes the second sure to run.
+- **The sequel's script numbers** (the festival's 165) are set only by a writable dice log: `ravdice.py` is read
+  only. For greetings or anything scripts test, attach `python3 -m dsloader dicelog --pid RAVPID` (from
+  `obsidian-edition/`); `RAV_LOADER=1` on `ravload.sh`, or the game is the stock one.
 
 ## Pictures for the docs
 

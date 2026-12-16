@@ -59,6 +59,23 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fix: a surviving NPC's staged light taken back after a short read** (branch `claude/staged-light-short-read`),
+Codex's #972, both games: the light put in a hostile NPC's pack for the death pass stayed there for good when the
+first look at the survivor after the fight read its record short (the short record failed the alive test and the
+staging was forgotten). A short read now keeps it for the next whole look.
+
+**New: `dsloader transfer`, the party transfer for Dark Sun Recompiled's picker** (branch `claude/mod-party-transfer`),
+both games: the Options tab's **Take the party to Wake of the Ravager...** as a command of its own, with no Loader
+window (`viewer.take_party_window`, `take_party_alone`; `--game-dir` and `--ravager` name the folders, else the
+Loader's own). Recompiled's picker hands its **Transfer a party** to it when the mod is there, where it ran SSI's
+CHARTRAN, which turns the mod's items into money bags (Daaki: "a pretty big issue"; darksun-recompiled's
+`claude/mod-party-transfer`). Played: the picker, the Loader's save choice and report, and the party's Shocking
+Arrows, Ring of Protection and short sword in the sequel where CHARTRAN gave money bags.
+
+**Fix: the Ravager portrait import takes .PNG and .Png from a folder** (branch `claude/portrait-import-case`),
+Codex's #967 (a maintainer tool): on Linux a folder's pictures were taken by a case-sensitive `*.png`, so 13.PNG
+and 14.Png were left out without a word (a zip's were taken). Now any case of `.png` is taken, regular files only.
+
 **Fix: no wound lost to a cut read, and none put on an attack from before a record reset** (branch
 `claude/dice-log-short-snapshot`), Codex's #960 and #961. Both games: one creature record read short took a half-read
 name for a new creature and its HP for the last seen, so the next whole read saw no fall and the wound went unlogged

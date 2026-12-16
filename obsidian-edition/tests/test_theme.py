@@ -54,6 +54,14 @@ class SectionTests(unittest.TestCase):
         theme.apply(self.root)
         self.addCleanup(self.root.destroy)
 
+    def test_rims_have_flat_centres_and_survive_reapplying_the_theme(self):
+        theme.apply(self.root)
+        for image in self.root.party_rims:
+            for x in range(5, image.width() - 5):
+                for y in range(5, image.height() - 5):
+                    self.assertEqual(image.get(x, y), theme._rgb(palette.DEEP))
+            self.assertNotEqual(image.get(1, 1), image.get(10, 10))
+
     def test_opens_and_closes(self):
         seen = []
         part = theme.Section(self.root, "Rule changes", on_toggle=seen.append)
