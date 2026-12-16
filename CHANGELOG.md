@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: DSCLOG** (branch `claude/def-line-align`), Shattered Lands: the inventory's "DEF" and its value sat one
+pixel below "AC" on the same line (the helper wrote them at row 72h, the game writes AC at 71h); now at 71h, as Wake of
+the Ravager's helper already had it. The wide inventory copies those glyphs, so its AC, DEF and PSI line is level too.
+
 **Fixed: Codex's #924** (branch `claude/outfit-refresh-retry`), both games: in Wake of the Ravager, when a short read of the
 game's memory stopped the Loader halfway through making the game load a party member's new outfit picture (its
 cache entry made stale, the map figure's slot emptied), the picture was already counted as shown and never
