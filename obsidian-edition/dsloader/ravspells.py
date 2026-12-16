@@ -336,7 +336,8 @@ def cmp_patches() -> List[Patch]:
 
 
 def effect_patch() -> Patch:
-    """"ns_effects": the effect records 113-116 (EFFECTS), each its name and its spell's icon."""
+    """"ns_effects": the effect records 113-118 (EFFECTS: the new wizard spells' 113-116, then Iron Body's 117
+    and Immunity to Undeath's 118), each its name and its spell's icon."""
     data = b"".join(name.ljust(EFFECT_NAME, b"\0") + struct.pack("<H", ICON_BASE + spell)
                     for _, (name, spell) in sorted(EFFECTS.items()))
     return Patch("ns_effects", EFFECT_RECORDS_FILE + GRACE_EFFECT * EFFECT_RECORD, bytes(len(data)), data)
