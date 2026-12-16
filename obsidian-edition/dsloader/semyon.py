@@ -305,7 +305,7 @@ def ship(gd) -> bool:
     emptied first has no list of its contents (+08h 9999): one is made for it (_new_contents; the
     user's game, 2026-11-11, where Semyon's tip led to an empty rack)."""
     import struct
-    from . import game, icons, ring, worldgear
+    from . import game, guestmem, icons, ring, worldgear
     if gd.region() != PENS or not gd.flag(TOLD) or gd.flag(SHIPPED):
         return False
 
@@ -337,21 +337,24 @@ def ship(gd) -> bool:
     rack_item, rec = found
     contents, = struct.unpack_from("<H", rec, ring.ITEM_CONTENTS)
     item = it.word(ring.FREE_ITEMS)
-    if not 0 <= contents < ring.THING_COUNT:  # (emptied by the party: no list of contents left)
-        contents = _new_contents(gd, it, rack_item)
-        if contents is None:
+    # (a write refused part way puts back all written before it: the free list's head is moved on
+    # first, and a refusal after it left that record in no list, one spare fewer each time, #943)
+    with guestmem.undone_on_error(gd.guest):
+        if not 0 <= contents < ring.THING_COUNT:  # (emptied by the party: no list of contents left)
+            contents = _new_contents(gd, it, rack_item)
+            if contents is None:
+                return False
+            it = ring.Items(gd)  # (its table read again: the new list in it)
+        kind, first = it.thing(contents)
+        if kind != game.THING_ITEM:
             return False
-        it = ring.Items(gd)  # (its table read again: the new list in it)
-    kind, first = it.thing(contents)
-    if kind != game.THING_ITEM:
-        return False
-    new = bytearray(worldgear.weapon(*worldgear.BONE_POLEARM_1))
-    gd.guest.write(gd.ds * 16 + ring.FREE_ITEMS, it.item(item)[game.ITEM_NEXT:game.ITEM_NEXT + 2])
+        new = bytearray(worldgear.weapon(*worldgear.BONE_POLEARM_1))
+        gd.guest.write(gd.ds * 16 + ring.FREE_ITEMS, it.item(item)[game.ITEM_NEXT:game.ITEM_NEXT + 2])
+        struct.pack_into("<h", new, game.ITEM_NEXT, first)
+        new[game.ITEM_SLOT] = 0xFF
+        gd.guest.write(it.items + item * game.ITEM_SIZE, bytes(new))
+        gd.guest.write(it.things + contents * 3, struct.pack("<Bh", game.THING_ITEM, item))
+        icons.fit(gd, item)
+        gd.set_flag(SHIPPED)
     ring.took(item, "Thornwall, for the pens' weapon rack")
-    struct.pack_into("<h", new, game.ITEM_NEXT, first)
-    new[game.ITEM_SLOT] = 0xFF
-    gd.guest.write(it.items + item * game.ITEM_SIZE, bytes(new))
-    gd.guest.write(it.things + contents * 3, struct.pack("<Bh", game.THING_ITEM, item))
-    icons.fit(gd, item)
-    gd.set_flag(SHIPPED)
     return True
