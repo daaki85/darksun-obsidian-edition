@@ -347,10 +347,10 @@ are the same.
 - **The QUICK page.** Its first five rows are the quick saves and the last five the autosaves. Each
   kind fills its empty rows and then writes over its oldest, so the last five of each are kept. They
   are saves like any other, and load in the game started without the Loader's window too.
-- **When nothing is saved.** Never in a fight (the game itself saves none there: F5 says so in the
+- **When nothing is saved.** Never in a fight (the game itself saves none there: F5 tells you in the
   dice log), nor while a window, a talk, a screen or a menu is up; there F5 and F9 stay the game's
   keys. With less than 4 MB free on the disk no quick save or autosave is made, and the dice log
-  says so. The game's own F1 (its SAVE window) and F2 (LOAD) work as always.
+  tells you. The game's own F1 (its SAVE window) and F2 (LOAD) work as always.
 - **A save you want to keep** belongs on pages 1 to 4, where nothing is written over: load the
   quick save and save it there. For the same reason the QUICK page's saves are not copied to the
   Loader's [named saves](LOADER.md#named-saves).

@@ -215,7 +215,7 @@ of game time, Athas's year by the Calendar of Tyr (the Dark Sun boxed set), not 
 A save counted on the old year may hold more years than its clock now gives: they stay lived (Shattered Lands
 keeps its count; no one ages till the clock passes it), and Restore Youth never takes them back as magic's
 (Codex's review). CHARACTERS.md, FEATURES.md, DICE-LOG.md and
-DEVELOPMENT-RULES.md say so.
+DEVELOPMENT-RULES.md describe it.
 
 **Fixed: Codex's #921** (branch `claude/effect-records-113-118`): the descriptions of Wake of the Ravager's
 "ns_effects" patch (`ravspells.effect_patch`, its comment in `ravager.py`, `test_ravspells`) said it writes the
@@ -225,7 +225,7 @@ new `tests/test_codex_921.py` checks the span.
 **Fixed: Codex's #916** (branch `claude/quest-filter-progress`): the Journal's Quests view, filtered with
 "Only entries with", finds an open quest by the progress line it shows ("Done so far: 2 of 3"), both games.
 Before, typing "2 of 3" hid the quest it was drawn under. A finished quest, or one with no such line, is still
-not found by it; LOADER.md says so.
+not found by it, as LOADER.md now explains.
 
 **Fixed: Codex's #914** (branch `claude/item-move-refused-write`): an item the Loader moves from one of a
 creature's lists to another (an arena champion's armour put on, `pickpocket.place`; a gift put in the list that
@@ -481,7 +481,7 @@ in the pens if he wins** (branch `claude/celgor-wins-show`, Daaki's asks of 14 D
 Kalzith's switch: in the show only, Celgor is a 7th-level fighter dual-classed to a 10th-level defiler (STR 18,
 45 HP, THAC0 14), with Erdlu Claw for his bone dagger and the Ashen Robe; his base AC is a human's 10, and he comes
 in with Spirit Armor (AC -3), Stoneskin (1d4+5 blows), Mirror Image (1d4+3 images) and Blur (-2 to hit him, +1 on his saves, the rampager's Fear and acid among them) cast. He won 1 show in 13 before, 16 in 20 now. The outcome goes in the game's number 138, and the
-arena's script waits for it: if he wins, the Announcer says so and Celgor walks up to the party at the gate with a
+arena's script waits for it: if he wins, the Announcer declares him the winner and Celgor walks up to the party at the gate with a
 word for them. In the slave pens he then takes Kalzith's place, as strong as in the arena (the same sheet, AC 1 with the robe and Bracers of Defense, no spells on him,
 saves the better of a 7th-level fighter's and a 10th-level wizard's, worth 2,000 XP), with his name and story, a
 question on how he beat the rampager, and Dinos and the Trustee naming him; if he died there is no pen defiler and no scroll shop. A game from
@@ -531,7 +531,7 @@ the last party, so a member showed another's Max HP and a saved layout kept it; 
 again (a slot assigned by hand keeps its own), and the same after a new stride. **Record bytes**: a byte clicked
 right after switching slot or record was decoded against the new base in the old row, and the decode stayed over
 another byte after the refresh; a click now decodes the row shown, a switch clears the pick, and the value under a
-pick follows the bytes. **DOSBox-X closed**: after the first read said so, reads and writes within the next 100 ms
+pick follows the bytes. **DOSBox-X closed**: after the first read found it closed, reads and writes within the next 100 ms
 used the file left behind; the check is now only skipped after DOSBox-X was seen running. With tests that failed
 before (Codex's own for #822, from #826).
 
@@ -706,7 +706,7 @@ sequel, and what those rows are. The Options tab's *The chance to hit under the 
 also shows the attacks of opportunity a walk draws, over the member whose turn it is (one switch for both, by
 choice; unticking it hid the count without a word); the guide, the features page and the Loader page say the same.
 Guard keeps striking an enemy that begins its move already beside the guarding member, before its first step, as
-in the game: the guide and the developer page now say so. The fourth answer, Dark Sun Recompiled's sound levels
+in the game: the guide and the developer page now describe it. The fourth answer, Dark Sun Recompiled's sound levels
 made DOSBox's, is a change to Recompiled and comes in pull requests of its own.
 **Dev**: the lights' readers take a game's map thing layout from one place; the sequel's dead off paths for two
 switches gone from the tab are removed; new tests for six of the tab's switches on the sequel's path, Steady pace
@@ -797,7 +797,7 @@ audit workflow handed to Claude.
 
 **Fixed: edge cases found the way Codex reviews, the Loader's memory search and the party transfer** (branch
 `claude/loader-edge-cases`, issues #771, #772): a Memory tab or `find-text` search with a letter the game's code page
-lacks (`€`, `Ł`) says so and keeps the last result, where it searched for `?` and listed every question mark in the
+lacks (`€`, `Ł`) tells you it can't search for it and keeps the last result, where it searched for `?` and listed every question mark in the
 game's memory; `find-text`, `search` and `next` refuse a negative `--limit`, `--context` or `--range` (#771). The party
 transfer into Wake of the Ravager finds both games' files whatever the case of their names, as the rest of the Loader
 does, where a folder with `gpldata.gff` or `charsave.gff` stopped it (#772). Each with a test that failed before.
@@ -919,7 +919,7 @@ so the later characters' weapons stay under their names (#715). Each with a test
 **Fixed: Codex's third review findings, the Loader's command line** (branch `claude/codex-issues-710-712`, issues
 #710-#712): `find-text` shows the whole match and the context after it (#710); `dump` from below address 0
 labels the bytes with the addresses they were read from (#711); `launch` and `play` with `--game-dir` naming a
-folder that isn't the game say so, never starting the remembered Shattered Lands copy in its place (#712;
+folder that isn't the game report the wrong folder, never starting the remembered Shattered Lands copy in its place (#712;
 `--ravager FOLDER` already did). Each with a test that failed before.
 
 **Fixed: Codex's second review findings** (branch `claude/codex-issues-706-708`, issues #706-#708): a thri-kreen's
@@ -991,7 +991,7 @@ Daaki's pick): at night under the open sky every attack, melee or shot, by a rac
 target in no light is 1 worse to hit (moonlight), and 3 worse from midnight to 03:00 (starlight); it was a shot's
 −2. The Loader sets `DN_STARLIGHT` (80h) in KIT_OUTDOORS; DSCLOG's and DSCLOG2's `NIGHT_HIT` read it, with no
 growth in either helper. Only the to-hit, as Daaki chose: saves, AC and STR damage stay. The dice log names
-`-1 moonlight` or `-3 starlight`; the race notes, guides and patch notes say so.
+`-1 moonlight` or `-3 starlight`; the race notes, guides and patch notes give these penalties.
 By starlight such an attacker can't shoot or throw at a creature in no light at all (Daaki's "starlight only,
 any distance"): DSCLOG's new site `LINE_SITE` (`UNSEEN`) and DSCLOG2's `INT VEC_UNSEEN` (F6h) make the game's
 line test answer "a wall" for the attack pointer's click and the computer's choice of a target, so the click
@@ -1272,7 +1272,7 @@ window's own width. `docs/options.png` retaken (Day and night, GUS patches).
 
 **Fixed: Bestow Curse's description, and the docs** (branch `claude/bestow-curse-check`, played in DOSBox, 2026-12-06):
 the spell box said -4 to attacks and saves until dispelled or removed; in the game it was -1 to hit, wore off by the
-target's next turn, and only Dispel Magic ended it. The box, HOW-THE-GAME-WORKS and RAVAGER.md now say so. No rule
+target's next turn, and only Dispel Magic ended it. The box, HOW-THE-GAME-WORKS and RAVAGER.md now describe it that way. No rule
 changed.
 
 **Fixed: the Loader** (branch `claude/audit-2026-12-06`, the code audit of 2026-12-06): Wake of the Ravager's night
@@ -1589,7 +1589,7 @@ can't be read; a restore's `Replaced -` copy is never left part-written under a 
 **Fixed: the party transfer.** An unreadable `RAVITEMS.GFF` (the items of earlier transfers) stops the transfer
 instead of being written over with this party's items alone; the report's names are read before the roster is
 written, so an error always means nothing was taken across; a roster character of a member's name is named, with
-its place, and replaced only if the player says so (else the party takes free places).
+its place, and replaced only if the player agrees (else the party takes free places).
 
 **Fixed: the Journal's quests without the game** are read with the quests of the game they were read from (the
 reading now says which), so the sequel's open quests show after the Loader is opened again.

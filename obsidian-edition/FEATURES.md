@@ -504,7 +504,7 @@ work](MAGIC.md#how-spells-work), [ages](CHARACTERS.md#ages) (Restore Youth). How
 Celgor, the defiler the party watches fight a rampager as a new game starts, is a fairer match for
 it: a gladiator who turned to defiling (a dual-classed fighter and defiler), with talons, the Ashen
 Robe, more hit points and four spells cast before the fight (Spirit Armor, Stoneskin, Mirror Image
-and Blur), so he wins about four shows in five. He has his own figure and face. If he wins, the Announcer says so and he
+and Blur), so he wins about four shows in five. He has his own figure and face. If he wins, the Announcer declares him the winner and he
 walks up to the party at the gate with a word for them, and he is the defiler in a pen of his own in
 the slave pens, who sells up to six scrolls the game has no scroll of (Cat's Grace only with the new spells); if he dies, the pens have no defiler
 and no scroll shop. **Switch:** *Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).

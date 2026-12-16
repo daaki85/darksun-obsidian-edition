@@ -331,7 +331,7 @@ DSUN.EXE with yuan-ti's notes; Psionic Blast from yuan-ti's issue #129.) One DSC
   (with a NOP): it does it, and for target DI 0-3 (the party's combatants) adds the loss to the
   header's `BLAST_HP` (+1814, a word each). `psiblast.BlastWatch`, in the dice log's pass, gives
   each loss back once the fight flag has been down `FIGHT_OVER` (2 s), up to the member's most
-  and only to one still Okay (one Out Cold or dead was put there by something real), says so
+  and only to one still Okay (one Out Cold or dead was put there by something real), writes a line
   ("Cilla shakes off Psionic Blast's imagined wounds as the fight ends: +23 HP, now 30/38"), and
   clears the field; a game loaded (the clock gone back) clears it with nothing given.
   **Knocked out, not killed:** the damage routine kills a creature when the

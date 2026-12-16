@@ -221,7 +221,7 @@ class or kit asks for them again after DONE ([Choosing a kit](KITS.md#choosing-a
 ## Starting weapons
 
 A new character starts the game with a plain weapon of its first weapon spec in place of the bone
-long sword the game gives warriors, in a material it may use, and the log says so (`Grog starts
+long sword the game gives warriors, in a material it may use, and the log notes it (`Grog starts
 with a plain obsidian long sword for the weapon specialization chosen, in place of the bone long
 sword`). A kit with a weapon spec of its own starts with a plain weapon of it too
 ([Starting gear](KITS.md#starting-gear)).
