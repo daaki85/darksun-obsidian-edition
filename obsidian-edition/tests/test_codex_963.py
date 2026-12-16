@@ -56,6 +56,35 @@ class MissingHeadRestartTests(unittest.TestCase):
                         shutil.rmtree(os.path.dirname(self.path))
                     self.assertEqual(self.first_save_after(restart), [])
 
+    def test_last_id_keeps_no_floor(self):
+        """Codex's review: a save holding the last id (0xFFFFFFFF) keeps no floor past it, so a new campaign
+        after a restart has ids the game's words hold, read back after (no entry 4294967296)."""
+        j, odd = Journal(self.path), Numbers(journal.MAX_ID)
+        look(j, odd)
+        j.close()
+        j, n = Journal(self.path), Numbers(0)
+        look(j, n)
+        entry = j.add(TALK, "new", 10)
+        look(j, n, 10, 1)
+        self.assertEqual((entry.id, n.value), (1, 1))
+        self.assertEqual([e.text for e in Journal(self.path).shown()], ["new"])
+
+    def test_bad_floor_ignored_and_ids_exhausted(self):
+        os.makedirs(os.path.dirname(self.path))
+        with open(self.path, "w") as f:
+            f.write('{"next":4294967296}\n')
+        j, n = Journal(self.path), Numbers(0)
+        look(j, n)
+        self.assertEqual(j.add(TALK, "fine", 1).id, 1)  # (a floor past the last id: none)
+        with open(self.path, "a") as f:
+            f.write(journal.Entry(journal.MAX_ID, 0, TALK, text="last").line() + "\n")
+        j, n = Journal(self.path), Numbers(0)
+        look(j, n)
+        before = n.value
+        entry = j.add(TALK, "past the last", 2)
+        look(j, n, 2, 1)
+        self.assertEqual((entry.id, j.failed, n.value), (0, True, before))  # (no id the game can't hold)
+
     def test_next_line_skipped_as_no_entry(self):
         """The line is no entry to a reader (an older Loader's Entry.parse), and a bad one is no floor."""
         self.assertIsNone(journal.Entry.parse(json.dumps({"next": 5})))
