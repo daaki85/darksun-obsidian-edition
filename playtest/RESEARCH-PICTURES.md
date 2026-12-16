@@ -426,7 +426,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   window as `python3.12 -m dsloader view --pid N` from a scratch wrapper that also appends
   `Viewer._append_dice`'s lines to `$WORK/dice.txt` (start.sh truncates that file at each start; the
   wrapper's appends carry on). Then Seneca's backstab round as in [foes in a test
-  fight](PLAYTESTING.md#foes-in-a-test-fight) (twice the loads, a hit on the second). **Take the target's hold off
+  fight](PLAYTESTING-FIGHTS.md#foes-in-a-test-fight) (twice the loads, a hit on the second). **Take the target's hold off
   before the first Tab** (`addeffect.py del C 34`): a Paralyzed target's Tab line says "hits whatever
   the roll", not the chances. For the picture: `xdotool windowsize` 1320x880, the panes' sash dragged
   from x 951 to 420 (mousedown, two moves, mouseup), the round cropped from the root window with
@@ -541,6 +541,9 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     `sys.path`; the sash dragged from 609 to 120 in a 1320x880 window (the dice pane 1192 wide); crop x 138-1288.
   - `dicelog.png`: the window 1320x780 at 0,0 (the picture is the whole window); the opening show's length varies
     (5 rounds this time, 9 before): the caption names the round and the autosave's time.
+  - `dicelog.png` again on 2026-12-16 (logs/2026-12-16-docs-retakes.md): Celgor wins most shows, so a show with
+    the acid lines can take a few runs; keys need `xdotool windowfocus --sync` on the window, and the dice pane
+    scrolls by its scrollbar's arrow, not the wheel.
   - `recompiled-wide-view.png` needs a Dark Sun Recompiled build (`start_recomp.sh`): none in a fresh container
     (retaken the same day with one: below).
 
