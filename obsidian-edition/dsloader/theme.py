@@ -74,6 +74,61 @@ def fonts() -> Tuple[str, str, str]:
     return "LedgerTitle", "LedgerHeading", "TkFixedFont"
 
 
+def _rim(root: tk.Misc, gold: bool) -> tk.PhotoImage:
+    """Original five-pixel bevel. Only the edges have grain, even when tiled by ttk."""
+    size = 23
+    image = tk.PhotoImage(master=root, width=size, height=size)
+    light, mid, dark = (("#FFE397", "#D2973C", "#815329") if gold else
+                        (EDGE_LIT, BUTTON_LIT, DARK))
+    rnd = random.Random(17 if gold else 23)
+    rows = []
+    for y in range(size):
+        row = []
+        for x in range(size):
+            near, far = min(x, y), size - 1 - max(x, y)
+            depth = min(near, far)
+            if depth >= 5:
+                colour = DEEP
+            elif depth in (0, 4):
+                colour = SHADOW
+            elif depth == 2:
+                colour = rnd.choice((mid, mid, mid, dark, light))
+            else:
+                colour = light if (near < far) == (depth == 1) else dark
+            row.append(colour)
+        rows.append("{" + " ".join(row) + "}")
+    image.put(" ".join(rows))
+    return image
+
+
+def _card_styles(root: tk.Tk, style: ttk.Style) -> None:
+    # The Tcl elements outlive any one card. Keep the images for this interpreter.
+    if "Party.stone" not in style.element_names():
+        root.party_rims = (_rim(root, False), _rim(root, True))
+        for name, image in zip(("Party.stone", "Party.gold"), root.party_rims):
+            style.element_create(name, "image", image, border=5, sticky="nsew")
+    style.layout("Card.TFrame", [("Party.stone", {"sticky": "nsew", "children": [
+        ("Frame.padding", {"sticky": "nsew"})]})])
+    style.layout("CardName.TLabel", [("Party.gold", {"sticky": "nsew", "children": [
+        ("Label.padding", {"sticky": "nsew", "children": [
+            ("Label.label", {"sticky": "nsew"})]})]})])
+
+
+class ConnectionLight(tk.Canvas):
+    """A hollow socket when offline, amber during a build, green when attached."""
+
+    def __init__(self, parent):
+        super().__init__(parent, width=16, height=16, background=STONE, highlightthickness=0,
+                         borderwidth=0, takefocus=False)
+        self.create_oval(0, 0, 15, 15, fill=SHADOW, outline=EDGE_LIT)
+        self.lens = self.create_oval(3, 3, 12, 12, fill=DEEP, outline=SHADOW)
+        self.glint = self.create_rectangle(5, 5, 6, 6, outline="", fill=PALE, state="hidden")
+
+    def set(self, connected: bool, building: bool = False) -> None:
+        self.itemconfigure(self.lens, fill=GREEN if connected else AMBER if building else DEEP)
+        self.itemconfigure(self.glint, state="normal" if connected or building else "hidden")
+
+
 def apply(root: tk.Tk) -> None:
     """Style the ttk widgets like the game's stone panels and buttons."""
     root.configure(background=STONE)
@@ -124,10 +179,11 @@ def apply(root: tk.Tk) -> None:
               foreground=[("selected", AMBER), ("active", YELLOW)],
               lightcolor=[("selected", EDGE_LIT)])
     # the character cards: the character screen's dark stats panel
-    style.configure("Card.TFrame", background=DEEP, relief="groove", borderwidth=2)
+    _card_styles(root, style)
+    style.configure("Card.TFrame", background=DEEP)
     style.configure("CardBody.TFrame", background=DEEP)
     style.configure("Card.TLabel", background=DEEP, foreground=PALE)
-    style.configure("CardName.TLabel", background=DEEP, foreground=YELLOW, font=heading)
+    style.configure("CardName.TLabel", background=DEEP, padding=(6, 2), foreground=YELLOW, font=heading)
     style.configure("CardStat.TLabel", background=DEEP, foreground=YELLOW)
     style.configure("CardPsp.TLabel", background=DEEP, foreground=PSI_BLUE)  # PSP in blue, as in the game
     style.configure("CardStatus.TLabel", background=DEEP, foreground=AMBER)

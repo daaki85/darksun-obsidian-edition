@@ -49,15 +49,18 @@ class Card(ttk.Frame):
     """One character, laid out like the game's View Character screen."""
 
     def __init__(self, parent, index: int):
-        super().__init__(parent, style="Card.TFrame", padding=8)
+        super().__init__(parent, style="Card.TFrame", padding=9)
         self.index = index
         self.figure_key: Optional[tuple] = None
         self.image: Optional[tk.PhotoImage] = None
         self.vars: Dict[str, tk.StringVar] = {}
 
         self.figure = ttk.Label(self, style="Card.TLabel", anchor="n")
-        self.figure.grid(row=0, column=0, rowspan=4, sticky="n", padx=(0, 10))
-        self._label("name", 0, 1, "CardName.TLabel")
+        self.figure.grid(row=1, column=0, rowspan=3, sticky="n", padx=(0, 10))
+        self.vars["name"] = tk.StringVar()
+        name = ttk.Label(self, textvariable=self.vars["name"], style="CardName.TLabel", anchor="center")
+        name.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 5))
+        name.bind("<Configure>", lambda e: name.configure(wraplength=max(40, e.width - 24)))
         self._label("hp", 1, 1, "CardStat.TLabel")
         self._label("psp", 2, 1, "CardPsp.TLabel")
         self._label("status", 3, 1, "CardStatus.TLabel", wrap=True)
