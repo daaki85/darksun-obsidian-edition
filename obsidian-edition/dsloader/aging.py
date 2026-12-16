@@ -260,16 +260,25 @@ def _a(race: int) -> str:
 # Natural aging (flavour): a year of age each time the game's clock (game time, in seconds since
 # the game began) passes another 375 days, put in the stored age with its score changes as it
 # happens (natural_tick, from the dice log's look), so a save keeps both. Athas's year is 375 days
-# (the Calendar of Tyr, the Dark Sun boxed set's), not 365. A save counted on the old 365-day year
-# may hold more years than its clock now gives: natural_years_due mends the count down, aging no one,
-# and the next year comes when the clock reaches it.
+# (the Calendar of Tyr, the Dark Sun boxed set's), not 365 (OLD_YEAR, up to 2.21.5). A save counted on
+# the old year may hold more years than its clock now gives: Shattered Lands keeps its count (no year
+# counted twice, the next one when the clock passes it) and both count those years as lived
+# (natural_years, Restore Youth's floor), never as magic's.
 YEAR = 375 * 24 * 60 * 60
+OLD_YEAR = 365 * 24 * 60 * 60
 
 
 def natural_years(gd: "game.GameData") -> int:
-    """The years the game's clock has run (0 without one)."""
+    """The years the party has lived by the game's clock (0 without one): the clock's years, or the
+    years Shattered Lands' flags have counted where more (a save counted on the 365-day year). Wake
+    of the Ravager keeps no count, so there the old year's are taken too where more: a year its
+    log gave on the old year stays one lived, and Restore Youth never takes it back as magic's."""
     seconds = gd.game_time()
-    return max(0, seconds // YEAR) if seconds else 0
+    years = max(0, seconds // YEAR) if seconds else 0
+    if gd.keeps_year_count:
+        counted = counted_years(gd) if gd.flags_ready() else None
+        return years if counted is None else max(years, counted)
+    return max(years, seconds // OLD_YEAR) if seconds and seconds > 0 else years
 
 
 def age_by(gd: "game.GameData", member: int, years: int, why: str) -> List[str]:
@@ -317,14 +326,16 @@ def set_counted(gd: "game.GameData", years: int) -> None:
 def natural_years_due(gd: "game.GameData", years: int) -> List[str]:
     """The game's clock at YEARS years: each year not yet counted, counted (natural_tick). A game
     whose count hasn't begun (a new game; one saved before the count was kept) begins it at
-    YEARS, aging no one for the years before. Nothing while the flags have no place in memory."""
+    YEARS, aging no one for the years before. A count past the clock (a save counted on the old
+    365-day year) is kept, the years in it lived: no one ages till the clock passes it. Nothing
+    while the flags have no place in memory."""
     if not gd.flags_ready():
         return []
     counted = counted_years(gd)
-    if counted is None or years < counted:
-        set_counted(gd, years)  # (begun; or a count past its clock, from a save of the game's own: mended)
+    if counted is None:
+        set_counted(gd, years)  # (begun)
         return []
-    if years == counted:
+    if years <= counted:
         return []
     # (the count and the ages a whole: a write refused part way puts back those made before it, so the
     # next look finds the year still due, no one older and no score half changed, #909)
