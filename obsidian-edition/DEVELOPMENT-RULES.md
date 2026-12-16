@@ -466,7 +466,8 @@ no cap on the years magic adds). Verified in play (no log kept).
 
 ### Natural aging
 
-A year each time the game's clock passes another 365 days (`natural_years`:
+A year each time the game's clock passes another 375 days, Athas's year by the
+Calendar of Tyr (`natural_years`:
 the game time in seconds over `YEAR`), put in the stored age as it happens, so
 a save holds the age and the scores' changes together. The years counted so
 far are in the game's own flags, so a save keeps them too (`counted_years`,

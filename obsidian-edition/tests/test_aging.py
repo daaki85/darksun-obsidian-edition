@@ -179,7 +179,7 @@ class PartyTests(unittest.TestCase):
         self.assertIn("no longer venerable: STR +1, DEX +1", lines[0])
 
     def test_natural_years(self):
-        """A year of age for each 365 days of the game's clock, put in the stored age as it passes;
+        """A year of age for each 375 days of the game's clock, put in the stored age as it passes;
         a year across middle age changes the scores as Haste's would; the dead don't age."""
         self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 39))
         self.g.game_time = lambda: aging.YEAR * 2 - 1
@@ -272,6 +272,20 @@ class PartyTests(unittest.TestCase):
         self.assertEqual(aging.natural_years_due(self.g, 1), [])
         self.assertEqual(aging.counted_years(self.g), 1)
         self.assertEqual(aging.age_of(self.g.sheet(0)), 23)
+
+    def test_athas_year_is_375_days(self):
+        """Athas's year, the Calendar of Tyr's: 375 days, so day 366 is still the first year and a
+        save counted on the old 365-day year (2 years at 740 days) is mended to 1, aging no one."""
+        self.assertEqual(aging.YEAR, 375 * 86400)
+        self.g.game_time = lambda: 370 * 86400
+        self.assertEqual(aging.natural_years(self.g), 0)
+        self.g.game_time = lambda: 375 * 86400
+        self.assertEqual(aging.natural_years(self.g), 1)
+        self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 22))
+        self.flags()
+        aging.set_counted(self.g, 2)
+        self.assertEqual(aging.natural_years_due(self.g, 740 * 86400 // aging.YEAR), [])
+        self.assertEqual((aging.counted_years(self.g), aging.age_of(self.g.sheet(0))), (1, 22))
 
     def test_death_at_the_most(self):
         """Reaching the most its race lives, the member dies: no hit points, dead."""

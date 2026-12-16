@@ -2,7 +2,7 @@
 
 A character's starting age is its race's (Table 7: a base and dice), the dice rolled on the creation
 screen (DSCLOG's CR_AGE, each roll of the die; DONE puts it in the sheet), or the first time the
-Loader sees one without an age (the game's own party, one from before ages: give_ages). It grows a year each time the game's clock passes another 365 days, and magic changes it
+Loader sees one without an age (the game's own party, one from before ages: give_ages). It grows a year each time the game's clock passes another 375 days (Athas's year, the Calendar of Tyr's), and magic changes it
 (Haste: a year; Restore Youth: back). On reaching
 middle, old and venerable age (Table 8) its scores change, once and for good, the changes adding
 up; on reaching its race's maximum age (a base and dice, its own roll kept secret: the same each
@@ -258,9 +258,12 @@ def _a(race: int) -> str:
 
 
 # Natural aging (flavour): a year of age each time the game's clock (game time, in seconds since
-# the game began) passes another 365 days, put in the stored age with its score changes as it
-# happens (natural_tick, from the dice log's look), so a save keeps both
-YEAR = 365 * 24 * 60 * 60
+# the game began) passes another 375 days, put in the stored age with its score changes as it
+# happens (natural_tick, from the dice log's look), so a save keeps both. Athas's year is 375 days
+# (the Calendar of Tyr, the Dark Sun boxed set's), not 365. A save counted on the old 365-day year
+# may hold more years than its clock now gives: natural_years_due mends the count down, aging no one,
+# and the next year comes when the clock reaches it.
+YEAR = 375 * 24 * 60 * 60
 
 
 def natural_years(gd: "game.GameData") -> int:

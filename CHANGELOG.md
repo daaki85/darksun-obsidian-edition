@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed** (branch `claude/athasian-year-375`): with *Ages and magical aging* on, a year passes each 375 days
+of game time, Athas's year by the Calendar of Tyr (the Dark Sun boxed set), not 365, both games (`aging.YEAR`).
+A save counted on the old year may hold one year more than its clock now gives: the count is mended down, aging
+no one, and the next year comes when the clock reaches it. CHARACTERS.md, FEATURES.md, DICE-LOG.md and
+DEVELOPMENT-RULES.md say so.
+
 **Fixed: Codex's #916** (branch `claude/quest-filter-progress`): the Journal's Quests view, filtered with
 "Only entries with", finds an open quest by the progress line it shows ("Done so far: 2 of 3"), both games.
 Before, typing "2 of 3" hid the quest it was drawn under. A finished quest, or one with no such line, is still
