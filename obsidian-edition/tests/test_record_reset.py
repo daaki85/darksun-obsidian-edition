@@ -71,6 +71,18 @@ class RecordResetTests(unittest.TestCase):
         self.set(12, 18)
         self.assertEqual(self.log.hp_changes(1.2), ["  Mountain Stalker now 12/18 HP (-6)"])
 
+    def test_short_sheet_read_new_creature(self):
+        """A new creature in the record, its sheet read short the first time: the last one's HP isn't its
+        wound (#954's second review: "Newcomer now 18/45 HP (-7)")."""
+        m = self.log.guest.mem
+        name = self.rec + game.CREATURE_NAME
+        m[name:name + 9] = b"Newcomer\0"
+        struct.pack_into("<h", m, self.rec, 18)
+        real = self.log.game.sheet
+        with mock.patch.object(self.log.game, "sheet", lambda i: real(i)[:-1]):
+            self.assertEqual(self.log.hp_changes(1.1), [])
+        self.assertEqual(self.log.hp_changes(1.2), [])
+
 
 if __name__ == "__main__":
     unittest.main()

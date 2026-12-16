@@ -2697,6 +2697,10 @@ class DiceLog:
                 # anew, read half, was a wound, and the next wound "its record set anew", #954's review)
                 if index in self._hp:
                     current[index] = self._hp[index]
+                    if index in self._hp_who:  # (and whose they were: a new creature in the record isn't
+                        seen_who[index] = self._hp_who[index]  # charged the last one's HP)
+                else:
+                    del current[index], seen_who[index]
                 continue
             most_was = mosts.get(index, most)
             if most is not None:
