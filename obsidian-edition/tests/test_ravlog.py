@@ -715,6 +715,25 @@ class AgingTests(unittest.TestCase):
         self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
         self.assertEqual(log.guest.dropped, 0)
 
+    def test_watched_years_are_the_new_years(self):
+        """Codex's second review of #922: a new party watched from the start has lived the 375-day
+        year's years alone (day 370: none, so a Haste year is magic's to take back); a game the
+        watch began on at day 740 may hold an earlier Loader's year of the 365-day year (2 there,
+        3 once the log gives day 750's), so Restore Youth never takes that one back."""
+        g, log = self.make()
+        log._aging_pass(), log._aging_pass()
+        for day in range(1, 371):
+            log.game.clock = day * 86400
+            log._aging_pass()
+        self.assertEqual(aging.natural_years(log.game), 0)
+        log.game.clock = 740 * 86400  # (another save loaded: a long jump)
+        log._aging_pass(), log._aging_pass()
+        self.assertEqual(aging.natural_years(log.game), 2)
+        for day in range(741, 761):
+            log.game.clock = day * 86400
+            log._aging_pass()
+        self.assertEqual(aging.natural_years(log.game), 3)
+
     def test_hastes_age_a_year(self):
         g, log = self.make()
         log.game.hastes = [(1, 7)]  # (Ar'Anda's, there at the first look: not news)

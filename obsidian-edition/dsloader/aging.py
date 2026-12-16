@@ -2,7 +2,7 @@
 
 A character's starting age is its race's (Table 7: a base and dice), the dice rolled on the creation
 screen (DSCLOG's CR_AGE, each roll of the die; DONE puts it in the sheet), or the first time the
-Loader sees one without an age (the game's own party, one from before ages: give_ages). It grows a year each time the game's clock passes another 365 days, and magic changes it
+Loader sees one without an age (the game's own party, one from before ages: give_ages). It grows a year each time the game's clock passes another 375 days (Athas's year, the Calendar of Tyr's), and magic changes it
 (Haste: a year; Restore Youth: back). On reaching
 middle, old and venerable age (Table 8) its scores change, once and for good, the changes adding
 up; on reaching its race's maximum age (a base and dice, its own roll kept secret: the same each
@@ -258,15 +258,31 @@ def _a(race: int) -> str:
 
 
 # Natural aging (flavour): a year of age each time the game's clock (game time, in seconds since
-# the game began) passes another 365 days, put in the stored age with its score changes as it
-# happens (natural_tick, from the dice log's look), so a save keeps both
-YEAR = 365 * 24 * 60 * 60
+# the game began) passes another 375 days, put in the stored age with its score changes as it
+# happens (natural_tick, from the dice log's look), so a save keeps both. Athas's year is 375 days
+# (the Calendar of Tyr, the Dark Sun boxed set's), not 365 (OLD_YEAR, up to 2.21.5). A save counted on
+# the old year may hold more years than its clock now gives: Shattered Lands keeps its count (no year
+# counted twice, the next one when the clock passes it) and both count those years as lived
+# (natural_years, Restore Youth's floor), never as magic's.
+YEAR = 375 * 24 * 60 * 60
+OLD_YEAR = 365 * 24 * 60 * 60
 
 
 def natural_years(gd: "game.GameData") -> int:
-    """The years the game's clock has run (0 without one)."""
+    """The years the party has lived by the game's clock (0 without one): the clock's years, or the
+    years Shattered Lands' flags have counted where more (a save counted on the 365-day year). Wake
+    of the Ravager keeps no count, so there the years an earlier Loader may have given on the old
+    year before the log's watch began (old_year_clock: the clock then; unknown, the clock now) are
+    added: such a year stays one lived, and Restore Youth never takes it back as magic's. Years
+    the log watched pass are the 375-day year's alone (a new game's: none added)."""
     seconds = gd.game_time()
-    return max(0, seconds // YEAR) if seconds else 0
+    years = max(0, seconds // YEAR) if seconds else 0
+    if gd.keeps_year_count:
+        counted = counted_years(gd) if gd.flags_ready() else None
+        return years if counted is None else max(years, counted)
+    since = getattr(gd, "old_year_clock", None)
+    since = seconds if since is None or seconds is None or since > seconds else since
+    return years + max(0, since // OLD_YEAR - since // YEAR) if since and since > 0 else years
 
 
 def age_by(gd: "game.GameData", member: int, years: int, why: str) -> List[str]:
@@ -314,14 +330,16 @@ def set_counted(gd: "game.GameData", years: int) -> None:
 def natural_years_due(gd: "game.GameData", years: int) -> List[str]:
     """The game's clock at YEARS years: each year not yet counted, counted (natural_tick). A game
     whose count hasn't begun (a new game; one saved before the count was kept) begins it at
-    YEARS, aging no one for the years before. Nothing while the flags have no place in memory."""
+    YEARS, aging no one for the years before. A count past the clock (a save counted on the old
+    365-day year) is kept, the years in it lived: no one ages till the clock passes it. Nothing
+    while the flags have no place in memory."""
     if not gd.flags_ready():
         return []
     counted = counted_years(gd)
-    if counted is None or years < counted:
-        set_counted(gd, years)  # (begun; or a count past its clock, from a save of the game's own: mended)
+    if counted is None:
+        set_counted(gd, years)  # (begun)
         return []
-    if years == counted:
+    if years <= counted:
         return []
     # (the count and the ages a whole: a write refused part way puts back those made before it, so the
     # next look finds the year still due, no one older and no score half changed, #909)

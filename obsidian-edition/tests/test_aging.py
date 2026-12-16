@@ -179,7 +179,7 @@ class PartyTests(unittest.TestCase):
         self.assertIn("no longer venerable: STR +1, DEX +1", lines[0])
 
     def test_natural_years(self):
-        """A year of age for each 365 days of the game's clock, put in the stored age as it passes;
+        """A year of age for each 375 days of the game's clock, put in the stored age as it passes;
         a year across middle age changes the scores as Haste's would; the dead don't age."""
         self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 39))
         self.g.game_time = lambda: aging.YEAR * 2 - 1
@@ -264,14 +264,72 @@ class PartyTests(unittest.TestCase):
 
     def test_a_save_is_as_old_as_its_count(self):
         """A save loaded: its flags hold its own count, so its years are neither counted again nor
-        lost; one whose count is past its clock (an edited save) is mended, aging no one."""
+        lost; one whose count is past its clock (counted on the old 365-day year) keeps it, aging no
+        one till the clock passes it."""
         self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 23))
         self.flags()
         aging.set_counted(self.g, 3)
         self.assertEqual(aging.natural_years_due(self.g, 3), [])
         self.assertEqual(aging.natural_years_due(self.g, 1), [])
-        self.assertEqual(aging.counted_years(self.g), 1)
+        self.assertEqual(aging.counted_years(self.g), 3)
         self.assertEqual(aging.age_of(self.g.sheet(0)), 23)
+        self.assertEqual(aging.natural_years_due(self.g, 4), ["A year has passed: Dag is 24."])
+
+    def test_athas_year_is_375_days(self):
+        """Athas's year, the Calendar of Tyr's: 375 days, so day 370 is still the first year, and a
+        save counted on the old 365-day year (2 years at 740 days) keeps its 2, aging no one."""
+        self.assertEqual(aging.YEAR, 375 * 86400)
+        self.g.game_time = lambda: 370 * 86400
+        self.assertEqual(aging.natural_years(self.g), 0)
+        self.g.game_time = lambda: 375 * 86400
+        self.assertEqual(aging.natural_years(self.g), 1)
+        self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, 22))
+        self.flags()
+        aging.set_counted(self.g, 2)
+        self.assertEqual(aging.natural_years_due(self.g, 740 * 86400 // aging.YEAR), [])
+        self.assertEqual((aging.counted_years(self.g), aging.age_of(self.g.sheet(0))), (2, 22))
+
+    def test_old_years_stay_lived(self):
+        """Codex's review of #922: a day-740 save counted on the 365-day year (Dag 16 + 2 = 18, no
+        Haste): its 2 years are lived, so Restore Youth finds none to take back and rolls nothing,
+        before day 750 and after another save and load; the next year comes at day 1125, once."""
+        start = aging.natural_start("Dag", HUMAN)[0]
+        self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, start + 2))
+        self.m[CREATURES + game.CREATURE_ABILITIES + 2] = 18
+        self.flags()
+        aging.set_counted(self.g, 2)
+        clock = [740 * 86400]
+        self.g.game_time = lambda: clock[0]
+        for _ in range(3):
+            self.assertEqual(self.log._natural_aging(), [])
+        self.assertEqual(aging.natural_years(self.g), 2)
+        self.assertIn("no magical years", aging.restore(self.g, 0, 12, Fixed(100))[0])
+        self.log._aging_at = None  # (saved and loaded: the look begins again, the same flags)
+        for day in (749, 751, 1124):
+            clock[0] = day * 86400
+            self.assertEqual([self.log._natural_aging() for _ in range(3)], [[], [], []])
+        self.assertIn("no magical years", aging.restore(self.g, 0, 12, Fixed(100))[0])
+        clock[0] = 1125 * 86400
+        self.assertEqual([self.log._natural_aging() for _ in range(3)], [[], [f"A year has passed: Dag is {start + 3}."], []])
+        self.assertEqual(aging.counted_years(self.g), 3)
+        self.assertIn("no magical years", aging.restore(self.g, 0, 12, Fixed(100))[0])
+
+    def test_ravager_keeps_old_years_lived(self):
+        """Wake of the Ravager keeps no count (RavGameData.keeps_year_count): a year its log gave on
+        the old 365-day year stays one lived, so Restore Youth never takes it back as magic's."""
+        from dsloader import ravlog
+        self.assertFalse(ravlog.RavGameData.keeps_year_count)
+        self.g.keeps_year_count = False
+        start = aging.natural_start("Dag", HUMAN)[0]
+        self.m[SHEETS + game.SPEC_SLOTS:SHEETS + game.SPEC_SLOTS + 4] = game.packed_specs((), aging.stored(HUMAN, start + 2))
+        self.m[CREATURES + game.CREATURE_ABILITIES + 2] = 18
+        self.flags()
+        aging.set_counted(self.g, 9)  # (the sequel's own flags there: not read)
+        self.g.game_time = lambda: 740 * 86400
+        self.assertEqual(aging.natural_years(self.g), 2)
+        self.assertIn("no magical years", aging.restore(self.g, 0, 12, Fixed(100))[0])
+        self.g.game_time = lambda: 370 * 86400
+        self.assertEqual(aging.natural_years(self.g), 1)
 
     def test_death_at_the_most(self):
         """Reaching the most its race lives, the member dies: no hit points, dead."""
