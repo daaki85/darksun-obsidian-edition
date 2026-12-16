@@ -169,7 +169,13 @@ class Viewer:
         row.bind("<Configure>", lambda _e: self._wrap_top(), add="+")
         self.status = tk.StringVar(value="Not connected")
         # on a line of its own, below the buttons, so it never pushes them off at larger text sizes
-        ttk.Label(self.root, textvariable=self.status, style="Status.TLabel", padding=(8, 2)).pack(fill="x")
+        status_row = ttk.Frame(self.root, padding=(8, 2))
+        status_row.pack(fill="x")
+        self.connection_light = theme.ConnectionLight(status_row)
+        self.connection_light.pack(side="left", padx=(0, 6))
+        message = ttk.Label(status_row, textvariable=self.status, style="Status.TLabel")
+        message.pack(side="left", fill="x", expand=True)
+        status_row.bind("<Configure>", lambda e: message.configure(wraplength=max(80, e.width - 44)))
         # the manual (manual/index.html, beside the Loader) in the browser
         ttk.Button(top, text="Help", command=self.open_guide).pack(side="right", padx=(4, 0))
         ttk.Button(top, text="Reconnect", command=self.reconnect).pack(side="right")
@@ -1238,10 +1244,16 @@ class Viewer:
             except Exception:
                 pass
         self.guest = None
+        self._light()
         self.hits = []
         hit_list = getattr(self, "hit_list", None)
         if hit_list is not None:
             hit_list.delete(0, "end")
+
+    def _light(self, building: bool = False) -> None:
+        light = getattr(self, "connection_light", None)
+        if light is not None:
+            light.set(self.guest is not None, building)
 
     def reconnect(self, quiet: bool = False) -> None:
         self.ds = None
@@ -1257,6 +1269,7 @@ class Viewer:
             self.guest = None
             building = launch.recompiled_build_line(launch.STARTED, self._started)
             if building:  # (Dark Sun Recompiled building the game first: how far, not "Not connected")
+                self._light(building=True)
                 self.status.set(building)
                 self.next_try = time.monotonic() + RETRY_SECONDS
                 return
@@ -1265,6 +1278,7 @@ class Viewer:
                 self.status.set(f"Not connected: {e}")
             self.next_try = time.monotonic() + RETRY_SECONDS
             return
+        self._light()
         self.status.set(f"Connected to the game (DOSBox-X, process {self.guest.proc.pid}, through its memory "
                         f"file {self.guest.proc.path})" if getattr(self.guest.proc, "by_file", False)
                         else f"Connected to the game (process {self.guest.proc.pid})")

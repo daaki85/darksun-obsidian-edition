@@ -118,6 +118,29 @@ class ViewerSettingsTests(unittest.TestCase):
         settings = self.saved()
         self.assertEqual((settings["steady_pace"], settings["monster_info"]), (False, False))
 
+    def test_light_tracks_the_attachment_and_build_independently_of_the_status_text(self):
+        from dsloader import palette
+        v = self.window()
+        light = v.connection_light
+
+        def colour():
+            return light.itemcget(light.lens, "fill")
+
+        self.assertEqual(colour(), palette.DEEP)
+        progress = "43% | step 7 of 8: compiling | 8 of 65 files done, 4 compiling | 1:30 so far"
+        with mock.patch.object(launch, "recompiled_build_line", return_value=progress):
+            v.reconnect()
+        self.assertEqual(v.status.get(), progress)
+        self.assertEqual(colour(), palette.AMBER)
+        v.connect = lambda: mock.Mock(proc=mock.Mock(pid=123, by_file=False))
+        v.reconnect()
+        self.assertEqual(v.status.get(), "Connected to the game (process 123)")
+        self.assertEqual(colour(), palette.GREEN)
+        v.status.set("Save copied to Named saves")
+        self.assertEqual(colour(), palette.GREEN)
+        v._drop_guest()
+        self.assertEqual(colour(), palette.DEEP)
+
     def test_the_started_dosbox_attached_by_its_pid(self):
         asked = []
 

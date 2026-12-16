@@ -61,6 +61,7 @@ the `DEVELOPMENT-*.md` pages.
 | `tables.py` | AD&D's class tables: XP, priests' THAC0, spell slots | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
 | `aging.py` | ages and magical aging | [RULES: ages](DEVELOPMENT-RULES.md#ages-and-magical-aging) |
 | `tyrcalendar.py` | the Calendar of Tyr: year names, months, each character's birthday and birth year | [RULES: natural aging](DEVELOPMENT-RULES.md#natural-aging) |
+| `festivals.py` | the Calendar of Tyr's festivals: the day's festival in a game number, Shattered Lands' arena on a festival day (its words in the Loader's script 225, twice the purses, the first year's prizes, the king's gifts) | [INTERNALS: the Loader's game flags](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags) |
 | `greyhair.py` | grey hair on the map figures as they age | [RULES: grey hair](DEVELOPMENT-RULES.md#grey-hair-on-the-map) |
 | `cahulaks.py` | the cahulaks' tangle, and who is too big for it | [RULES: cahulaks](DEVELOPMENT-RULES.md#cahulaks) |
 | `intlearn.py` | a preserver's INT and the spells it learns | [RULES: preservers' INT](DEVELOPMENT-RULES.md#preservers-int) |

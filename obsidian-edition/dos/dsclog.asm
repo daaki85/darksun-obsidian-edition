@@ -791,7 +791,8 @@ night_off  dw night_on          ; +1901 offset of NIGHT in the tail: the Loader'
                                 ;      for the hour (NIGHT_PASS: NIGHT_ON, then NIGHT_TAB)
 fire_suns  db 0                 ; +1903 the Loader's (daynight.fire_bits): bit N while party member N is
                                 ;      a fire priest with the sun on it, its priest spells a level
-                                ;      higher (SKY_LEVEL; DAY AND NIGHT)
+                                ;      higher (SKY_LEVEL; DAY AND NIGHT); bit 7 (FESTIVAL_DAY) on a
+                                ;      festival day of the Calendar of Tyr (festivals.py: CHA_PRICE)
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -12175,13 +12176,16 @@ probe_adnd_slots:
 SLOT_LEVELS equ 12
 
 ; The leader's CHA and shop prices (RULE_HI_CHA_PRICES; prices.py):
-; buying costs 5% less at CHA 18 and 5% more for each point above, to 40% at 25. The leader
+; buying costs 5% less at CHA 18 and 5% more for each point above, to 40% at 25, and 10% more on a
+; festival day (FIRE_SUNS' bit FESTIVAL_DAY, the Loader's: festivals.py), 40% the most. The leader
 ; is the party member whose turn it is outside a fight (DS:4979h). Selling is as the game has it.
 ;
 ; CHA_PRICE: CX an item's price (the word at its +6), lowered for the leader's CHA (never below
 ; 1; the game's 9999, "not for sale", kept). DS the game's; others kept.
 CHA_PRICE_FIRST equ 18          ; (prices.CHA_FIRST)
-CHA_PRICE_STEPS equ 8           ; (to CHA 25)
+CHA_PRICE_STEPS equ 8           ; (to CHA 25; the most, with a festival's)
+FESTIVAL_DAY    equ 0x80        ; (FIRE_SUNS' bit: prices.FESTIVAL_STEPS steps more off)
+FESTIVAL_STEPS  equ 2
 cha_price:
         call tail_go
         dw cha_price_far
@@ -30518,7 +30522,13 @@ cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
         add bx, ax
         mov al, [es:bx + 0x27]          ; (the abilities from +22h: STR, DEX, CON, INT, WIS, CHA)
         sub al, CHA_PRICE_FIRST - 1
-        jle .done
+        jg .fest
+        xor al, al
+.fest:  test byte [gs:fire_suns], FESTIVAL_DAY
+        jz .cap
+        add al, FESTIVAL_STEPS
+.cap:   or al, al
+        jz .done
         cmp al, CHA_PRICE_STEPS
         jbe .pct
         mov al, CHA_PRICE_STEPS

@@ -504,7 +504,9 @@ def text_repairs(script: int, code: bytes) -> List[scriptfixes.Repair]:
 
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
-    return list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES]
+    from . import festivals
+    return list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
+        + festivals.greeting_names(True)
 
 
 def script_key(chunk) -> Tuple[str, int]:
@@ -552,6 +554,13 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
                 raise RavagerError(f"{SCRIPT_FILE}'s script {number} has no room for its fixes")
             added[key] = fixed
             done += [r.what for r in mine]
+    from . import festivals  # (three merchants' festival greetings: festivals.GREETINGS)
+    try:
+        greeted = festivals.greeting_chunks(gff.read_gff(bytes(out)), added, True, longest=SEQUEL_LONGEST, skip=skip)
+    except gff.GffError:
+        greeted = {}
+    added.update(greeted)
+    done += [festivals.greeting_name(key[1]) for key in sorted(greeted)]
     if ravportraits.SKIP not in skip:
         try:
             faces = ravportraits.script_chunks(gff.read_gff(bytes(out)), palette)
