@@ -428,7 +428,8 @@ party member's age in the sheet's +17h (`SHEET_AGE`: the age less the race's
 base starting age, plus 1; 0 none yet, a thri-kreen's 6 being its base), the
 byte the packed weapon specs leave free (Weapon specialization, below). A member
 with none gets its starting age (`give_ages`, Table 7's dice rolled: the game's own party, one
-from before ages; in the dice log's item pass, not
+from before ages; the dice seeded with its name, race and scores, `starting_rng`, so a save with
+none loaded again gives the same age, as it didn't up to 2.21.5; in the dice log's item pass, not
 while DSCLOG's weapon window is up: its trial puts the four bytes back as they
 were). `age_by` moves an age (Haste, Restore Youth): the categories reached or
 left change the sheet's scores and the creature's (`changes`, Table 8, the
