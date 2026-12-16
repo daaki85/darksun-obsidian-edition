@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fix: quick keys use the running Recompiled game's own folder** (branch `claude/quick-save-game-folder`), Codex's
+#955, Shattered Lands: attached to a game running as Dark Sun Recompiled with DOSBox chosen for the next start,
+the Loader refused the game folder when it had no bundled DOSBox, so F5 and F9 chose their slot from another
+install found on the drives (F5 could write over slot 1 with slot 5 free) or did nothing. A running Recompiled
+game's folder now needs only DSUN.EXE (`launch.find_game_dir(..., recompiled_running=True)`).
+
 **New: Tyrian birthdays** (branch `claude/tyrian-birthdays`), both games: each character has a birthday on the
 Calendar of Tyr (375 days: twelve months, three festivals; the TSR boxed set's year names, the Ivory Triangle's
 months), worked out from the name and race (no save change; old saves get one too), and ages on it instead of at

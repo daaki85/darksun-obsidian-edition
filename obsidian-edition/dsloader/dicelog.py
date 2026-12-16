@@ -1977,8 +1977,11 @@ class DiceLog:
             mark = self.guest.read(freeze.RECOMPILED_MARK_AT, len(freeze.RECOMPILED_MARK))
             if len(mark) < len(freeze.RECOMPILED_MARK):
                 return []
-            self.quicksave.overlay = False if mark == freeze.RECOMPILED_MARK else launch.saves_overlay()
-            self._quick_dir = launch.find_game_dir(self.game_dir) or ""
+            recompiled = mark == freeze.RECOMPILED_MARK
+            self.quicksave.overlay = False if recompiled else launch.saves_overlay()
+            # (the running game's folder: a Recompiled game's needs no DOSBOX folder, whatever the next
+            # start is set to, else another install's slots chose F5's slot, #955)
+            self._quick_dir = launch.find_game_dir(self.game_dir, recompiled) or ""
         out = self.quicksave.tick(self.game, self.tsr_hdr, self._quick_dir, loading, now)
         word, self.quicksave.label = self.quicksave.label, None
         if word:
