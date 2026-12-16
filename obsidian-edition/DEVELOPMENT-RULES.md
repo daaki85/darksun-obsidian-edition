@@ -495,13 +495,17 @@ ages till the clock passes it, so no year is given twice), and `natural_years`
 is the count where that is more, so Restore Youth never takes an old year back
 as magic's (Codex's review of #922). Wake of the Ravager keeps no count
 (`keeps_year_count` False: flags 798-806 are the sequel's own), so there
-`natural_years` takes the old year's count where more; its log ages on the
+`natural_years` adds the years an earlier Loader may have given on the old year
+before the log's watch began (`old_year_clock`, the clock at its last load or
+jump): none for a game watched from the start, so a Haste year on days 365-374
+is still magic's to take back (Codex's second review). Its log ages on the
 clock's crossings, so an old save past day 365 may get its next year early, once.
 Verified in play (no log kept).
 Tests: `test_natural_years`, `test_restore_counts_the_games_years`,
 `test_the_log_counts_each_year_once`, `test_a_long_jump_waits_and_loses_nothing`,
 `test_a_save_is_as_old_as_its_count`, `test_a_load_caught_halfway_ages_no_one`,
-`test_athas_year_is_375_days`, `test_old_years_stay_lived`, `test_ravager_keeps_old_years_lived`.
+`test_athas_year_is_375_days`, `test_old_years_stay_lived`, `test_ravager_keeps_old_years_lived`,
+`test_watched_years_are_the_new_years` (test_ravlog).
 
 ### The age on the creation screen
 

@@ -271,14 +271,18 @@ OLD_YEAR = 365 * 24 * 60 * 60
 def natural_years(gd: "game.GameData") -> int:
     """The years the party has lived by the game's clock (0 without one): the clock's years, or the
     years Shattered Lands' flags have counted where more (a save counted on the 365-day year). Wake
-    of the Ravager keeps no count, so there the old year's are taken too where more: a year its
-    log gave on the old year stays one lived, and Restore Youth never takes it back as magic's."""
+    of the Ravager keeps no count, so there the years an earlier Loader may have given on the old
+    year before the log's watch began (old_year_clock: the clock then; unknown, the clock now) are
+    added: such a year stays one lived, and Restore Youth never takes it back as magic's. Years
+    the log watched pass are the 375-day year's alone (a new game's: none added)."""
     seconds = gd.game_time()
     years = max(0, seconds // YEAR) if seconds else 0
     if gd.keeps_year_count:
         counted = counted_years(gd) if gd.flags_ready() else None
         return years if counted is None else max(years, counted)
-    return max(years, seconds // OLD_YEAR) if seconds and seconds > 0 else years
+    since = getattr(gd, "old_year_clock", None)
+    since = seconds if since is None or seconds is None or since > seconds else since
+    return years + max(0, since // OLD_YEAR - since // YEAR) if since and since > 0 else years
 
 
 def age_by(gd: "game.GameData", member: int, years: int, why: str) -> List[str]:

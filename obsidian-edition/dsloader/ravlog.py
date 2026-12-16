@@ -1070,6 +1070,7 @@ class RavGameData(game.GameData):
 
     formation_leader_segment = 0x3C13
     keeps_year_count = False  # (aging.natural_years: no flags of SL's year count here, the sequel's own)
+    old_year_clock: Optional[int] = None  # (the clock where the log's watch began: aging.natural_years)
     creation_sphere_mask = 0x42C2  # (SL's 4982h)
     formation_feet = RAV_POSITIONS
     formation_stride = RAV_POSITION_SIZE
@@ -3048,6 +3049,9 @@ class RavDiceLog(dicelog.DiceLog):
         if clock is None or last is None or last[0] != party or last[1] is None \
                 or not 0 <= clock - last[1] <= dicelog.NATURAL_JUMP:
             self._hastes = None  # (what a loaded game has already is not news)
+            # (where this watch begins: years before it may be the old 365-day year's, given by an
+            # earlier Loader; those after it are watched, the 375-day year's: aging.natural_years)
+            gd.old_year_clock = clock
             return []
         self._aging_writable(range(game.PARTY_SIZE))
         out = aging.give_ages(gd)
