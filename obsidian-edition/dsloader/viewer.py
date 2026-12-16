@@ -1135,6 +1135,9 @@ class Viewer:
         """Enlarge or shrink all text (None: back to the usual size)."""
         theme.set_scale(self.root, 1.0 if factor is None else theme.scale() * factor)
         self.banner.redraw()
+        # (the widgets' sizes in the new fonts first: measured before Tk's pending geometry work, the
+        # divider was placed for the old sizes and a second Ctrl+0 moved it again, Codex's #989)
+        self.root.update_idletasks()
         self._fit_party()
 
     def _wrap_top(self) -> None:
