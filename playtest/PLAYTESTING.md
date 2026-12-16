@@ -474,6 +474,10 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   that has gone (2026-12-14: env.sh takes the socket for a display that is up, and DOSBox then finds none):
   `pgrep -x Xvfb` first, and start the missing one by hand. Look at the Characters tab once: an error there shows as
   a line in the dice log's pane ("Loader error in the party table") and only with a game attached.
+  For [card comparisons](../reports/loader-borders/README.md), use the same running party for both
+  captures. Open one Viewer at a time, capture at 1320×780, then set the window to 2640×1560,
+  let Tk finish laying out the panes and call `Viewer.zoom(2.0)` once from the default scale.
+  The green light follows the connection even while the status line reports a named save.
 - **The Loader window's Help**: in this container `gio` takes the URL and finds no browser, so
   nothing opens; the status line names the guide either way.
 - The kit drives the recompiled program as well (`PT_TARGET=recomp`, `start_recomp.sh`): [the
