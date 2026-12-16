@@ -71,7 +71,7 @@ class NamedSavesTests(unittest.TestCase):
     def test_the_quick_page_is_not_copied(self):
         """SAVQnn.SAV, the quick saves and autosaves (quicksave.py), are written over in turn: no
         copy of them is kept, and none can be put back there."""
-        self.put(self.game, "SAVQ03.SAV", save("Quick - Day 3, 14:20"), 1000)
+        self.put(self.game, "SAVQ03.SAV", save("Quick - 3 Dominary, 14:20"), 1000)
         self.put(self.game, "SAVE02.SAV", save("Before Dinos"), 1000)
         self.assertEqual(namedsaves.sync(self.game, self.named), ["Page 1 slot 02 - Before Dinos.SAV"])
         self.assertEqual(os.listdir(self.named), ["Page 1 slot 02 - Before Dinos.SAV"])

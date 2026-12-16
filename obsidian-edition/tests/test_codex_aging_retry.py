@@ -1,4 +1,4 @@
-"""A refused birthday write must not consume the year or split the two ability records."""
+"""A refused birthday write must not consume the birthday or split the two ability records."""
 
 import os
 import sys
@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import test_aging as fixture
-from dsloader import aging, game
+from dsloader import aging, game, tyrcalendar
 from dsloader.guestmem import WriteRefused
 from test_dicelog import CREATURES, SHEETS
 
@@ -26,7 +26,8 @@ class BirthdayTests(unittest.TestCase):
                 start = SHEETS + game.SPEC_SLOTS
                 party.m[start:start + 4] = game.packed_specs((), aging.stored(fixture.HUMAN, 39))
                 aging.set_counted(party.g, 0)
-                party.g.game_time = lambda: aging.YEAR + 60
+                clock = [tyrcalendar.birthday_clock(337) - 60]  # (Dag's birthday, 27 Hoard)
+                party.g.game_time = lambda: clock[0]
                 log = party.log
                 write = log.guest.write
                 refused = []
@@ -38,11 +39,12 @@ class BirthdayTests(unittest.TestCase):
                     write(address, data)
 
                 log._step(log._natural_aging)  # first stable observation
+                clock[0] += 120
                 with mock.patch.object(log.guest, "write", side_effect=refuse_once):
                     log._step(log._natural_aging)
                 self.assertEqual(bool(refused), target is not None)
                 for _ in range(4):
                     log._step(log._natural_aging)
-                self.assertEqual(aging.counted_years(party.g), 1)
+                self.assertEqual(aging.counted_years(party.g), 0)
                 self.assertEqual(aging.age_of(party.g.sheet(0)), 40)
                 self.assertEqual(party.scores(), ([16, 15, 15, 13, 12, 10], [17, 15, 15, 13, 12, 10]))

@@ -2,7 +2,7 @@
 
 A character's starting age is its race's (Table 7: a base and dice), the dice rolled on the creation
 screen (DSCLOG's CR_AGE, each roll of the die; DONE puts it in the sheet), or the first time the
-Loader sees one without an age (the game's own party, one from before ages: give_ages). It grows a year each time the game's clock passes another 375 days (Athas's year, the Calendar of Tyr's), and magic changes it
+Loader sees one without an age (the game's own party, one from before ages: give_ages). It grows a year on each birthday the game's clock passes (tyrcalendar.birthday: a day of Athas's 375-day year, the Calendar of Tyr's, from its name and race), and magic changes it
 (Haste: a year; Restore Youth: back). On reaching
 middle, old and venerable age (Table 8) its scores change, once and for good, the changes adding
 up; on reaching its race's maximum age (a base and dice, its own roll kept secret: the same each
@@ -18,7 +18,7 @@ import random
 import struct
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
-from . import game
+from . import game, tyrcalendar
 
 
 class RaceAges(NamedTuple):
@@ -268,13 +268,14 @@ def _a(race: int) -> str:
     return f"{'an' if name[0] in 'aeiou' else 'a'} {name}"
 
 
-# Natural aging (flavour): a year of age each time the game's clock (game time, in seconds since
-# the game began) passes another 375 days, put in the stored age with its score changes as it
-# happens (natural_tick, from the dice log's look), so a save keeps both. Athas's year is 375 days
-# (the Calendar of Tyr, the Dark Sun boxed set's), not 365 (OLD_YEAR, up to 2.21.5). A save counted on
-# the old year may hold more years than its clock now gives: Shattered Lands keeps its count (no year
-# counted twice, the next one when the clock passes it) and both count those years as lived
-# (natural_years, Restore Youth's floor), never as magic's.
+# Natural aging (flavour): a year of age on each of a character's birthdays (tyrcalendar.birthday)
+# the game's clock (game time, in seconds since the game began) passes while the Loader watches
+# (birthdays: from one steady look to the next), put in the stored age with its score changes as it
+# happens, so a save keeps both. Up to 2.21.5 the whole party aged together each time the clock passed
+# another year (365 days to 2.21.5, OLD_YEAR; then 375, Athas's year: the Calendar of Tyr, the Dark Sun
+# boxed set's). Shattered Lands still counts the clock's years in its flags (natural_years_due), and both
+# count those years as lived (natural_years, Restore Youth's floor), never as magic's; a save counted on
+# the old year may hold more of them than its clock now gives (kept: no year counted twice).
 YEAR = 375 * 24 * 60 * 60
 OLD_YEAR = 365 * 24 * 60 * 60
 
@@ -345,45 +346,58 @@ def set_counted(gd: "game.GameData", years: int) -> None:
 
 
 def natural_years_due(gd: "game.GameData", years: int) -> List[str]:
-    """The game's clock at YEARS years: each year not yet counted, counted (natural_tick). A game
-    whose count hasn't begun (a new game; one saved before the count was kept) begins it at
-    YEARS, aging no one for the years before. A count past the clock (a save counted on the old
-    365-day year) is kept, the years in it lived: no one ages till the clock passes it. Nothing
-    while the flags have no place in memory."""
+    """The game's clock at YEARS years: its count in the flags (counted_years) brought up to them, for
+    Restore Youth's floor (natural_years). A game whose count hasn't begun (a new game; one saved
+    before the count was kept) begins it at YEARS. A count past the clock (a save counted on the old
+    365-day year) is kept, the years in it lived. No one ages here: each on its birthday (birthdays).
+    Nothing while the flags have no place in memory. Lines for the dice log: none."""
     if not gd.flags_ready():
         return []
     counted = counted_years(gd)
-    if counted is None:
-        set_counted(gd, years)  # (begun)
-        return []
-    if years <= counted:
-        return []
-    # (the count and the ages a whole: a write refused part way puts back those made before it, so the
-    # next look finds the year still due, no one older and no score half changed, #909)
-    from .guestmem import undone_on_error
-    with undone_on_error(gd.guest):
+    if counted is None or years > counted:
         set_counted(gd, years)
-        return natural_tick(gd, years - counted)
+    return []
 
 
-def natural_tick(gd: "game.GameData", years: int) -> List[str]:
-    """The game's clock past another year (YEARS of them): each living party member with an age
-    that much older (its scores at the categories reached, its death at its maximum)."""
+class ShortRead(ValueError):
+    """A party member's creature or sheet read short (memory read only in part): birthdays can't tell
+    whether the slot is empty, so the pass is dropped whole and tried again from the same clock."""
+
+
+def birthdays(gd: "game.GameData", before: Optional[int], after: Optional[int]) -> List[str]:
+    """The game's clock on from BEFORE to AFTER (two steady looks'): each living party member with an
+    age a year older for each of its birthdays between them (tyrcalendar.birthdays_passed), its
+    scores at the categories reached, its death at its maximum. Lines for the dice log. A record read
+    short raises ShortRead (Codex's review of #945): the callers put back what this pass wrote and keep
+    the last look's clock, so no birthday is lost to it."""
+    if before is None or after is None or after <= before:
+        return []
     from . import kalzith
     out = []
     for member in range(game.PARTY_SIZE):
-        sheet = gd.sheet(member)
         rec = gd.creature(member)
-        before = age_of(sheet) if len(sheet) >= game.SHEET_SIZE else None
-        if before is None or len(rec) < game.CREATURE_SIZE or rec[game.CREATURE_STATUS] in kalzith.DEAD_STATUS \
-                or not rec[game.CREATURE_NAME]:  # (an empty slot: its sheet index may be another's)
+        if len(rec) < game.CREATURE_SIZE:
+            raise ShortRead(f"creature {member}")
+        if rec[game.CREATURE_STATUS] in kalzith.DEAD_STATUS or not rec[game.CREATURE_NAME]:
+            continue  # (dead, or an empty slot: its sheet index may be another's)
+        sheet = gd.sheet(member)
+        if len(sheet) < game.SHEET_SIZE:
+            raise ShortRead(f"sheet {member}")
+        age = age_of(sheet)
+        if age is None:
             continue
         race = sheet[game.SHEET_RACE]
-        after = min(before + years, RACES[race].start + 254)
-        if after == before:
+        name = gd.creature_name(member)
+        day = tyrcalendar.birthday(name, race)
+        years = tyrcalendar.birthdays_passed(day, after) - tyrcalendar.birthdays_passed(day, before)
+        if years <= 0:
             continue
-        gd.guest.write(sheet_address(gd, member) + game.SHEET_AGE, bytes([stored(race, after)]))
-        out += _changed(gd, member, race, before, after, f"A year has passed: {gd.creature_name(member)} is {after}")
+        older = min(age + years, RACES[race].start + 254)
+        if older == age:
+            continue
+        gd.guest.write(sheet_address(gd, member) + game.SHEET_AGE, bytes([stored(race, older)]))
+        out += _changed(gd, member, race, age, older,
+                        f"{tyrcalendar.day_name(day)} is {name}'s birthday: {name} is {older}")
     return out
 
 
@@ -457,6 +471,16 @@ def hasted(gd: "game.GameData", creature: int, rng: Optional[random.Random] = No
     return out
 
 
+def born(gd: "game.GameData", member: int) -> Optional[Tuple[str, str]]:
+    """("16 Fortuary", "Friend's Defiance"): party member MEMBER's birthday and the year it was born
+    (tyrcalendar.born_text: from its age now and the game's clock), None without an age."""
+    sheet = gd.sheet(member)
+    if len(sheet) < game.SHEET_SIZE:
+        return None
+    return tyrcalendar.born_text(gd.creature_name(member), sheet[game.SHEET_RACE], age_of(sheet),
+                                 gd.game_time(), getattr(gd, "sequel", False))
+
+
 def describe(sheet: bytes) -> Optional[str]:
     """ "23, middle-aged; old at 53" for the Characters tab, None without an age."""
     age = age_of(sheet)
@@ -484,7 +508,9 @@ def restore(gd: "game.GameData", creature: int, level: int, rng: Optional[random
     name = gd.creature_name(creature)
     # (its true age: its starting age and the game's years, only magic's taken back; one who joined
     # late counts years it hasn't lived, so gets fewer back, never more)
-    true_age = (start_age(sheet, name) or 0) + natural_years(gd)
+    clock = gd.game_time()
+    lived = max(natural_years(gd), tyrcalendar.birthdays_passed(tyrcalendar.birthday(name, sheet[game.SHEET_RACE]), clock))
+    true_age = (start_age(sheet, name) or 0) + lived  # (the more of the clock's years and its birthdays)
     if age <= true_age:
         return [f"Restore Youth: {name} has no magical years to take back ({age}, {name}'s true age)."]
     con = rec[game.CREATURE_ABILITIES + 2]
