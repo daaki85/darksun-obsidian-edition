@@ -22,7 +22,7 @@ it](README.md#running-it-windows), [the Loader's window](LOADER.md#the-loaders-w
   [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
   screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
-- [Day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
+- [The Calendar of Tyr](#the-calendar-of-tyr), [day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
   [no manual check](#no-manual-check)
 
 ## The combat log on the map
@@ -363,12 +363,29 @@ are the same.
 
 ![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
 
+## The Calendar of Tyr
+
+The mod dates the game's days on Athas's calendar. Both games, always on.
+
+- **The year** has 375 days: twelve months of 30 days, with a festival of 5 days after every fourth month.
+  Dominary, Sedulous, Fortuary, Macro, *Dessalia*; Fifthover, Hexameron, Morrow, Octavus, *Assalia*;
+  Thaumast, Anabasis, Hoard, Flagstaad, *Zenalia*.
+- **Years have names, not numbers.** A king's age is 77 years, and each year joins two names, as in
+  Priest's Defiance or Wind's Reverence.
+- **The games start** at 08:00 on 1 Dominary: Shattered Lands in the Year of Priest's Defiance (the year
+  Kalak died), Wake of the Ravager a year later, in Wind's Reverence.
+- **Where you see it:** the combat log's header and the quick saves' and autosaves' names (`16 Fortuary,
+  14:20`), and the Journal's headings, which add the year (`16 Fortuary, Priest's Defiance`).
+- **Birthdays:** each character has one and is a year older on it
+  ([ages](CHARACTERS.md#ages)).
+
+The months and festivals are Nibenay's calendar from *The Ivory Triangle* (TSR, 1993), and the year
+names come from the Dark Sun boxed set (TSR, 1991).
+
 ## Day and night
 
-The game's clock starts a new game at **08:00 on 1 Dominary**, the first day of the Calendar of Tyr's year
-(Shattered Lands in the Year of Priest's Defiance, Wake of the Ravager a year on, in Wind's Reverence); the
-light, the combat log's header, the journal and the quick saves' and autosaves' names all count from there,
-by that calendar's days (`16 Fortuary, 14:20`; the journal's headings with the year). With **Day and night** on
+The game's clock starts a new game at **08:00 on 1 Dominary** ([the Calendar of Tyr](#the-calendar-of-tyr)),
+and the light follows it. With **Day and night** on
 (the Options tab's **In the game** section, on by default; it takes effect at once):
 
 - **Outdoors**, streets and open ground follow the game clock. Dawn and dusk bring warmer colours,
