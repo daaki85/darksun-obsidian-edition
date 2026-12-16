@@ -750,6 +750,46 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(calls, [])
         self.assertIn("hasn't found Wake of the Ravager", told[-1][1])
 
+    def test_take_the_party_across_alone(self):
+        """`dsloader transfer` (Dark Sun Recompiled's picker's party transfer with the mod): the same
+        questions and ravtransfer.transfer, with the folders given or the Loader's own, and no window of
+        the Loader's; True once the report is closed, False when nothing was taken across, and the
+        command's status 0 either way (Recompiled's picker takes another for a Loader that couldn't start)."""
+        from unittest import mock
+        from dsloader import __main__ as cli, ravager, ravtransfer, wotrart
+        mod = viewer
+        calls, told = [], []
+        patches = [mock.patch.object(launch, "find_game_dir", lambda: "/sl"),
+                   mock.patch.object(wotrart, "find_resources", lambda sl, given=None: "/wotr/RESOURCE.GFF"),
+                   mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder in ("/wotr", "/rav")),
+                   mock.patch.object(mod.filedialog, "askopenfilename", lambda **kw: "/sl/SAVE03.SAV"),
+                   mock.patch.object(mod.messagebox, "showinfo", lambda *a, **kw: told.append(a)),
+                   mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: True),
+                   mock.patch.object(ravtransfer, "same_named_in", lambda save, folder: []),
+                   mock.patch.object(ravtransfer, "transfer",
+                                     lambda *a, **kw: calls.append(a) or "Lex: place 4 of the roster\n")]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        real_tk = tk.Tk
+
+        def closing_tk():  # (the report closed as soon as it is up)
+            root = real_tk()
+            root.after(50, root.destroy)
+            return root
+        with mock.patch.object(mod.tk, "Tk", closing_tk):
+            self.assertEqual(cli.main(["transfer"]), 0)
+            self.assertEqual(calls[-1], ("/sl/SAVE03.SAV", "/wotr", "/sl", launch.DOS_DIR))
+            self.assertTrue(mod.take_party_alone("/sl2", "/rav"))
+            self.assertEqual(calls[-1], ("/sl/SAVE03.SAV", "/rav", "/sl2", launch.DOS_DIR))
+            with mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: False):
+                self.assertFalse(mod.take_party_alone(None, None))  # (said no)
+                self.assertEqual(cli.main(["transfer"]), 0)
+            self.assertEqual(len(calls), 2)  # (nothing taken across after a no)
+            with mock.patch.object(launch, "find_game_dir", lambda: None):
+                self.assertFalse(mod.take_party_alone(None, None))
+            self.assertIn("hasn't found Shattered Lands", told[-1][1])
+
 
 @unittest.skipIf(viewer is None, "needs tkinter")
 class RememberedTests(unittest.TestCase):
