@@ -264,7 +264,9 @@ KEEP_REPORTS = 20  # the freeze reports kept in crash-logs (about 1 MB each): th
 
 SAVES_KEPT = 5  # the newest save files in the zip (of every page: the quick saves and autosaves too)
 GAME_FILES = ("DARKRUN.GFF", "DARKSAVE.GFF", "CHARSAVE.GFF")  # the running save, its start, the roster
-SAVE_FILE = re.compile(r"^SAV[A-Z]\d\d\.SAV$", re.IGNORECASE)  # (SAVE01.SAV, SAVB01, ... SAVQ10)
+# (the save window's slots, both games: SAVE, SAVB, SAVC, SAVD and the quick saves' SAVQ, 01 to 10, as
+# savepages and ravager.sheet_files; a file named like one the game can't load never takes a place, #931)
+SAVE_FILE = re.compile(r"^SAV[EBCDQ](0[1-9]|10)\.SAV$", re.IGNORECASE)
 LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the end is the freeze)
 # The player's name in a path runs to the next folder, a double quote (no Windows name has one, and it
 # closes a string of settings.json) or the line's end. An apostrophe is one of its letters, whatever
@@ -375,8 +377,13 @@ def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Itera
             except OSError:
                 continue
             for name in names:
-                if SAVE_FILE.match(name) and name.upper() not in found and os.path.isfile(os.path.join(folder, name)):
-                    found[name.upper()] = os.path.join(folder, name)
+                slot = name.upper()
+                if SAVE_FILE.match(name) and slot not in found:
+                    # (the file the game sees for that slot, whatever order the folder lists its spellings
+                    # in: SAVE01.SAV over save01.sav beside it, #929)
+                    path = namedsaves.visible_save(game_dir, slot, wotr, overlay)
+                    if path:
+                        found[slot] = path
         def when(path: str) -> float:
             try:
                 return os.path.getmtime(path)
