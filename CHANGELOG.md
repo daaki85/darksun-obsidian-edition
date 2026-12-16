@@ -62,7 +62,8 @@ Releases, newest first (2.20.0 and older in the archive):
 **Fix: the item watch counts each hand-over once** (branch `claude/itemwatch-one-handover`), Codex's #956, both
 games: two copies of the same item gone and one come back under a new number (handed to another member) left
 no line and no report, as each copy took the one arrival for its own hand-over. Each arrival now stands for one
-hand-over (#883's check kept: an arrival before the item went is none), so the lost copy is reported.
+hand-over (#883's check kept: an arrival before the item went is none), so the lost copy is reported; a copy
+still whole outside the party takes no arrival (Codex's review).
 
 **Fixed: a record set anew read as damage** (branch `claude/record-reset-not-damage`), both games: when the game
 set a creature from one record to another, its most HP changing with its HP, the dice log read the difference as a

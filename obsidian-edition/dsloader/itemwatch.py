@@ -153,12 +153,19 @@ class ItemWatch:
             if now - since < GONE_WAIT:
                 continue
             del self._missing[key]
+            if changed_in_place(was, current):
+                continue              # (made another item where it was: the Loader's starting gear)
+            try:
+                record = data.item_record(was.index)
+            except Exception:
+                record = b""
+            if outside(was, record):
+                continue              # (not lost: and it leaves any arrival for a copy that was, Codex's review of #959)
             if self._handed_over(was, since):
                 continue              # (handed over: the same item with another member, a new number, come
                 # as or after this one went; its own pickup before it went is no hand-over, Codex's #883)
-            if changed_in_place(was, current):
-                continue              # (made another item where it was: the Loader's starting gear)
-            out += self._gone(data, was, current, now, settings, bool(gains & sale_prices(was.record)), was.member in broke)
+            out += self._gone(data, was, current, now, settings, bool(gains & sale_prices(was.record)), was.member in broke,
+                              record)
         self._seen = current              # (what the next look compares with; the rest wait in _missing)
         return out
 
@@ -209,11 +216,13 @@ class ItemWatch:
         return [f"{was.label} is gone from {where}: {fate}. An item report is saved in {path}."]
 
     def _gone(self, data, was: ItemSeen, current: Dict[int, ItemSeen], now: float,
-              settings: Optional[dict], sold: bool = False, broke: bool = False) -> List[str]:
-        try:
-            record = data.item_record(was.index)
-        except Exception:
-            record = b""
+              settings: Optional[dict], sold: bool = False, broke: bool = False,
+              record: Optional[bytes] = None) -> List[str]:
+        if record is None:
+            try:
+                record = data.item_record(was.index)
+            except Exception:
+                record = b""
         if ordinary_loss(was, record, sold, broke):
             return []
         return self._report(data, was, record, describe_fate(was, record), current, now, settings)
@@ -305,13 +314,19 @@ def _read(get) -> Optional[int]:
         return None
 
 
+def outside(was: ItemSeen, record: bytes) -> bool:
+    """The item's record still the item, out of the party's hands (not freed, not another item)."""
+    if len(record) < game_mod.ITEM_SIZE or freed(was, record):
+        return False
+    typ, name = struct.unpack_from("<HH", record, game_mod.ITEM_TYPE)[0], \
+        struct.unpack_from("<H", record, game_mod.ITEM_NAME)[0]
+    return record == was.record or (typ == was.type and name == struct.unpack_from("<H", was.record, game_mod.ITEM_NAME)[0])
+
+
 def ordinary_loss(was: ItemSeen, record: bytes, sold: bool, broke: bool) -> Optional[str]:
     """Why the item's going is nothing to report, or None (a report is written)."""
-    if len(record) >= game_mod.ITEM_SIZE and not freed(was, record):
-        typ, name = struct.unpack_from("<HH", record, game_mod.ITEM_TYPE)[0], \
-            struct.unpack_from("<H", record, game_mod.ITEM_NAME)[0]
-        if record == was.record or (typ == was.type and name == struct.unpack_from("<H", was.record, game_mod.ITEM_NAME)[0]):
-            return "it is outside the party (dropped, put away, given or stolen)"
+    if outside(was, record):
+        return "it is outside the party (dropped, put away, given or stolen)"
     if was.type in USED_UP:
         return "used up (a wand's last charge too), or taken for a quest"
     if was.type in SPELL_MADE:
