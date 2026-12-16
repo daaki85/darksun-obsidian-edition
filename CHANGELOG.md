@@ -66,6 +66,11 @@ keeps its count; no one ages till the clock passes it), and Restore Youth never 
 (Codex's review). CHARACTERS.md, FEATURES.md, DICE-LOG.md and
 DEVELOPMENT-RULES.md say so.
 
+**Fixed: Codex's #921** (branch `claude/effect-records-113-118`): the descriptions of Wake of the Ravager's
+"ns_effects" patch (`ravspells.effect_patch`, its comment in `ravager.py`, `test_ravspells`) said it writes the
+effect records 113-116; it writes 113-118, Iron Body's 117 and Immunity to Undeath's 118 too. Words only; the
+new `tests/test_codex_921.py` checks the span.
+
 **Fixed: Codex's #916** (branch `claude/quest-filter-progress`): the Journal's Quests view, filtered with
 "Only entries with", finds an open quest by the progress line it shows ("Done so far: 2 of 3"), both games.
 Before, typing "2 of 3" hid the quest it was drawn under. A finished quest, or one with no such line, is still
