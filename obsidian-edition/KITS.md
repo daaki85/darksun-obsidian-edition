@@ -657,8 +657,8 @@ Ravager](#in-wake-of-the-ravager)).
   (on the creation screen: [above](#choosing-a-kit)).
 - **The Scholar's −1** is in the THAC0 the game keeps for the character, worked
   out when the character is made and at each level up.
-- **Spell slots** are the game's own wherever it counts them (resting, the
-  spell lists, the Loader's Spells tab). WIS's bonus slots count for the
+- **Spell slots** are the game's own wherever it counts them (resting and the
+  spell lists). WIS's bonus slots count for the
   Crusader and Elementalist as for a cleric, not for the Seeker's and
   Justifier's own tables; a preserver has none from INT.
 - **Casting level.** A kit's casting level is the one a spell's duration and

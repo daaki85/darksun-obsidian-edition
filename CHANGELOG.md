@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Loader's tabs trimmed** (branch `claude/loader-tab-trim`; Daaki's choice): players see Characters | Dice log,
+Journal, Options. **Changed:** the Dialogue tab is folded into the Journal, each talk with its speaker's portrait (Wake of
+the Ravager's faces now too, from its own files), **Name speaker...** and the right-click on a name; with Keep a journal
+off the tab shows this session's talk. The Spells tab is gone (the manual's MAGIC.md has the spells). All fields and
+Memory tools are hidden unless the Options tab's new **For developers** switch shows them. **Docs:** LOADER.md, the
+patch notes, `docs/dicelog.png`, `docs/journal.png` (was `dialogue.png`) and `docs/options.png` retaken.
+
 **Festival prizes in Teaquetzl** (branch `claude/teaquetzl-festival-gifts`; Daaki's ask): the party leaves
 Draj's arena early, so its festival prizes could be missed. Now Chahl names a festival day when the party
 talks to him (script 184's welcome), and in the game's first year that festival's two prizes, if no arena
