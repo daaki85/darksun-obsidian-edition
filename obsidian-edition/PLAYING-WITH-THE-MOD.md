@@ -395,6 +395,12 @@ The mod dates the game's days on Athas's calendar. Both games, always on.
 - **Festival days** (the three festivals, Highest Sun and Lowest Sun) make shops cheaper and bring
   prizes to the arena ([festivals](FEATURES.md#festivals)).
 
+The calendar as it opens from the combat log's date, on the first day of a festival in each game:
+
+![The Calendar of Tyr open in Shattered Lands, on torn parchment over grey stone. The title reads Year of Priest's Defiance. Macro's 30 days fill the left side. On the right, a red sun seal stands over TODAY: 1 Dessalia, Day 121 of 375, 00:01. The Dessalia band below the month has day 1 marked in red and reads Today. Prev, Today, Next and Done buttons run along the bottom.](docs/calendar-in-game-sl.png)
+
+![The same calendar in Wake of the Ravager, a year later: Year of Wind's Reverence, Octavus's 30 days, and TODAY: 1 Assalia, Day 246 of 375, 00:01, with day 1 of the Assalia band marked in red.](docs/calendar-in-game-ravager.png)
+
 The months and festivals are Nibenay's calendar from *The Ivory Triangle* (TSR, 1993), and the year
 names come from the Dark Sun boxed set (TSR, 1991).
 
