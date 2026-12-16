@@ -88,3 +88,6 @@ Cilla picks Kurzak's pocket: d100 = 31, needs 80 or less (+10, drowsy at night) 
 ```
 
 Three lines in the narration box: ![night](img/2026-12-16-pocket-sl-night-lit-wording.png)
+
+Daaki's own words then (2026-12-16 09:32 UTC): "Kurzak's Hooded Lantern is lit, and Cilla is unable to take it unseen."
+That is the line now (shorter than the one pictured, so it fits the same box).

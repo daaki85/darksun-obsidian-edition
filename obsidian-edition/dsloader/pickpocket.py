@@ -456,7 +456,7 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
         in_use: List[str] = []
         loot = _carried(gd, it, who, in_use)
         if not loot and in_use:  # (a lit light at night, nothing else: its owner would see the light move; no coins, so the try isn't the last)
-            text = f"{npc}'s {in_use[0]} is lit, and {npc} would see the light go: {thief} can't take it unseen. Try again by day."
+            text = f"{npc}'s {in_use[0]} is lit, and {thief} is unable to take it unseen."  # (the user's words, 2026-12-16)
             lines.append("  " + text)
             return Attempt(text, lines)
         if not loot:  # nothing else: coins, 2 to 5 for each thief level, and that was the last try on them

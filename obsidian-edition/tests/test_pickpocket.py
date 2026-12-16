@@ -204,8 +204,7 @@ class PickTests(unittest.TestCase):
                 self.assertEqual(pickpocket._carried(self.log.game, ring.Items(self.log.game), GUARD), [])
                 result = self.attempt(11)  # (no coins for it: the try isn't the last, the light waits for the day)
                 self.assertTrue(result.text.startswith("Guard's ") and
-                                result.text.endswith(" is lit, and Guard would see the light go: Dag can't take it "
-                                                     "unseen. Try again by day."), result.text)
+                                result.text.endswith(" is lit, and Dag is unable to take it unseen."), result.text)
                 self.assertFalse(result.lifted)
                 self.assertIsNone(result.key)
                 set_clock(self.log, 4 * 3600)  # (12:00, day)
