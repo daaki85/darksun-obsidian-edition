@@ -181,10 +181,10 @@ class ArenaTests(unittest.TestCase):
         self.assertEqual(festivals.arena_script(b"\x19\x31", self.ft), b"\x19\x31")
 
 
-def _greeted(test, code, script, sequel, field_types):
-    """The greeting of SCRIPT (GREETINGS') in CODE: a jump at the welcome to a test of the festival's number, the
-    greeting in its IF, the welcome itself after the IF's end, a jump back after it."""
-    (_, at, welcome), words = next(g for g in festivals.GREETINGS[sequel] if g[0][0] == script)
+def _greeted(test, code, entry, sequel, field_types):
+    """The greeting of ENTRY (one of GREETINGS') in CODE: a jump at the welcome to a test of the festival's number,
+    the greeting in its IF, the welcome itself after the IF's end, a jump back after it."""
+    (_, at, welcome), words = entry
     ops = {o.at: o for o in gpl.decode(code, field_types)}
     jump = ops[at]
     test.assertEqual(jump.code, festivals.GOTO)
@@ -207,9 +207,9 @@ class GreetingTests(unittest.TestCase):
             data = f.read()
         ft = next((v for k, v in read_gff(data).items() if k[0] == "GPLX"), b"")[gpl.FIELD_TYPES_AT:]
         made = kalzith.script_chunks(data, champions=True, cloak=True, tome=True, hay=True)
-        for (script, _, _), _ in festivals.GREETINGS[False]:
-            with self.subTest(script=script):
-                _greeted(self, made[("GPL ", script)], script, False, ft)
+        for entry in festivals.GREETINGS[False]:
+            with self.subTest(entry=entry[0]):
+                _greeted(self, made[("GPL ", entry[0][0])], entry, False, ft)
 
     @unittest.skipUnless(WOTR and os.path.isfile(os.path.join(WOTR or "", "GPLDATA.GFF")), "needs the sequel's files (DSUN_WOTR)")
     def test_the_sequel(self):
@@ -218,9 +218,9 @@ class GreetingTests(unittest.TestCase):
         with open(os.path.join(WOTR, "GPLDATA.GFF"), "rb") as f:
             data = f.read()
         made = read_gff(ravscripts.script_fixed(data)[0])
-        for (script, _, _), _ in festivals.GREETINGS[True]:
-            with self.subTest(script=script):
-                _greeted(self, made[("GPL ", script)], script, True, b"")
+        for entry in festivals.GREETINGS[True]:
+            with self.subTest(entry=entry[0]):
+                _greeted(self, made[("GPL ", entry[0][0])], entry, True, b"")
 
     def test_left_alone_when_not_the_games(self):
         self.assertIsNone(festivals.greeting_repair(23, b"\x19\x31", 0x2D, "Welcome!", "x", False))

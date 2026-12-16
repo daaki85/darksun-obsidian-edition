@@ -17,7 +17,7 @@ the scripts read, and Shattered Lands' arena on a festival day.
   HELM_OBJECT, the game's leather helm's picture).
 - The shops (prices.py): 10% more off on a festival day, 40% the most (DSCLOG's FESTIVAL_DAY, a bit of its
   header's FIRE_SUNS; DSCLOG2's header word FESTIVAL_DAY), the dice log setting it (_festival_shops).
-- The greetings (GREETINGS): three merchants in each game wish the party a happy festival before their own
+- The greetings (GREETINGS): three merchants in each game (at each of their welcomes) wish the party a happy festival before their own
   welcome (greeting_chunks: a jump at the welcome to code after the script's end, scriptfixes.repaired).
 """
 
@@ -298,15 +298,21 @@ def script_chunks(chunks, field_types: bytes, out) -> Dict[Tuple[str, int], byte
 SHOP_WORDS = "A happy festival to you! For the festival every price of mine is a tenth lower today. "
 CITY_WORDS = "A happy festival to you! The whole city keeps it, and the shops sell a tenth cheaper today. "
 TAVERN_WORDS = "A happy festival to you! Drink to it with us. "
-# {sequel: ((script, the welcome's place, its words: the command checked before the jump), the greeting)}
+# {sequel: ((script, the welcome's place, its words: the command checked before the jump), the greeting)}; a
+# script with more than one welcome (a first talk's and a later one's) has an entry for each
 GREETINGS = {
     False: (((23, 0x2D, "Welcome! I am Jark, owner of this fine wagon. May I interest you "), SHOP_WORDS),  # (Jark)
             ((25, 0x22, "Welcome to my wagon"), SHOP_WORDS),  # (Kel, of the same caravan)
             ((71, 0x17B, "Welcome! Welcome! It is so nice to see so many people interested in my wares "),
              SHOP_WORDS)),  # (Melkor, merchant of Gedron)
     True: (((157, 0x77, "Welcome to my shop, "), SHOP_WORDS),  # (a shop in Tyr)
-           ((140, 0x2BC, "Welcome! Welcome to the Harbinger's Roost. "), CITY_WORDS),  # (Reyhan's inn in Tyr)
-           ((159, 0x64F, "Hello, "), TAVERN_WORDS)),  # (Zhur's Tavern)
+           ((157, 0x13E, "Hello. How can I help you?"), SHOP_WORDS),  # (... its other welcome)
+           ((140, 0x2BC, "Welcome! Welcome to the Harbinger's Roost. "), CITY_WORDS),  # (Reyhan's inn in Tyr: the first talk)
+           ((140, 0x126, "Hello, "), CITY_WORDS),  # (... a later talk: a guest of his,
+           ((140, 0x1B3, "Gracious, look at you! You'd think the templars could at least make the "), CITY_WORDS),  # hurt,
+           ((140, 0x281, "Good day, "), CITY_WORDS),  # or neither)
+           ((159, 0x64F, "Hello, "), TAVERN_WORDS),  # (Zhur's Tavern)
+           ((159, 0x98, "Good day, friends. Good day. How can I serve you?"), TAVERN_WORDS)),  # (... its other welcome)
 }
 
 
@@ -339,7 +345,7 @@ def greeting_name(script: int) -> str:
 
 
 def greeting_names(sequel: bool):
-    return [greeting_name(script) for (script, _, _), _ in GREETINGS[sequel]]
+    return list(dict.fromkeys(greeting_name(script) for (script, _, _), _ in GREETINGS[sequel]))
 
 
 def greeting_chunks(chunks, out, sequel: bool, field_types: bytes = b"", longest: int = 0,
@@ -348,15 +354,14 @@ def greeting_chunks(chunks, out, sequel: bool, field_types: bytes = b"", longest
     expected, that would grow too long, or whose name (greeting_name) is in SKIP left out."""
     from . import scriptfixes
     made: Dict[Tuple[str, int], bytes] = {}
-    for (script, at, welcome), words in GREETINGS[sequel]:
+    for script in dict.fromkeys(script for (script, _, _), _ in GREETINGS[sequel]):
         key = ("GPL ", script)
         if key not in chunks or greeting_name(script) in skip:
             continue
         code = out.get(key, chunks[key])
-        repair = greeting_repair(script, code, at, welcome, words, sequel, field_types)
-        if repair is None:
-            continue
-        fixed = scriptfixes.repaired(script, code, [repair], longest)
+        repairs = [greeting_repair(script, code, at, welcome, words, sequel, field_types)
+                   for (number, at, welcome), words in GREETINGS[sequel] if number == script]
+        fixed = scriptfixes.repaired(script, code, [r for r in repairs if r is not None], longest)
         if fixed != code:
             made[key] = fixed
     return made
