@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fix: no wound lost to a cut read, and none put on an attack from before a record reset** (branch
+`claude/dice-log-short-snapshot`), Codex's #960 and #961. Both games: one creature record read short took a half-read
+name for a new creature and its HP for the last seen, so the next whole read saw no fall and the wound went unlogged
+(a two-byte read raised IndexError): a short record now tells that pass nothing. The readable log left an earlier
+hit's HP slot open past "its record set anew" (#954), so the next wound filled that old row: the reset line now
+gives that target's slot up and shows as its own row.
+
 **Fix: a save from a lost journal never shows another campaign's dialogue** (branch `claude/journal-next-id`),
 Codex's #963, both games: the id of a save's head that the journal file lacked was kept past only in memory, so
 after a Loader restart a new campaign's entry took it and that save showed the new campaign's dialogue. The file now
