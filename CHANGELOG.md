@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fix: no wound lost to a cut read, and none put on an attack from before a record reset** (branch
+`claude/dice-log-short-snapshot`), Codex's #960 and #961. Both games: one creature record read short took a half-read
+name for a new creature and its HP for the last seen, so the next whole read saw no fall and the wound went unlogged
+(a two-byte read raised IndexError): a short record now tells that pass nothing. The readable log left an earlier
+hit's HP slot open past "its record set anew" (#954), so the next wound filled that old row: the reset line now
+gives that target's slot up and shows as its own row.
+
 **Fix: quick keys use the running Recompiled game's own folder** (branch `claude/quick-save-game-folder`), Codex's
 #955, Shattered Lands: attached to a game running as Dark Sun Recompiled with DOSBox chosen for the next start,
 the Loader refused the game folder when it had no bundled DOSBox, so F5 and F9 chose their slot from another

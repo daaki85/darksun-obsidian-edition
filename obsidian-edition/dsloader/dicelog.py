@@ -2681,7 +2681,13 @@ class DiceLog:
         for combatant, (index, rec) in looks + gone:
             if rec is None:
                 rec = g.creature(index)
-            if len(rec) < 2:
+            if len(rec) < game.CREATURE_SIZE:
+                # (a short read of the record: this pass tells nothing, the HP and whose it was kept as last
+                # seen for the next pass to compare whole; else a wound read half was lost, Codex's #960)
+                if index in seen and index in self._hp:
+                    current[index] = self._hp[index]
+                    if index in self._hp_who:
+                        seen_who[index] = self._hp_who[index]
                 continue
             hp = struct.unpack_from("<h", rec, 0)[0]
             name = _creature_name_bytes(rec)
