@@ -66,6 +66,12 @@ name for a new creature and its HP for the last seen, so the next whole read saw
 hit's HP slot open past "its record set anew" (#954), so the next wound filled that old row: the reset line now
 gives that target's slot up and shows as its own row.
 
+**Fix: the item watch counts each hand-over once** (branch `claude/itemwatch-one-handover`), Codex's #956, both
+games: two copies of the same item gone and one come back under a new number (handed to another member) left
+no line and no report, as each copy took the one arrival for its own hand-over. Each arrival now stands for one
+hand-over (#883's check kept: an arrival before the item went is none), so the lost copy is reported; a copy
+still whole outside the party takes no arrival (Codex's review).
+
 **Fix: quick keys use the running Recompiled game's own folder** (branch `claude/quick-save-game-folder`), Codex's
 #955, Shattered Lands: attached to a game running as Dark Sun Recompiled with DOSBox chosen for the next start,
 the Loader refused the game folder when it had no bundled DOSBox, so F5 and F9 chose their slot from another
