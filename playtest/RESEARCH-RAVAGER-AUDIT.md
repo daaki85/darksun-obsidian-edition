@@ -238,7 +238,9 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   itself and choose a reply. That talk's "talked to" (`ravtext.py`) was thing 16, and the Dialogue tab kept
   "Portrait 18" after CLOSE: no name learned (logs/2026-11-25-ravager-loot-tabs-join.md; the tabs log's talk,
   through the Look box, learned "Caravan Master"). The Loader's window there: `python3.12 -m dsloader view --pid`
-  on Xvfb `:56` 1440x900 (tabs at y 132: Dice log 660, Dialogue 752, Journal 841, Spells 911, Memory tools 1013). The sequel's
+  on Xvfb `:56` 1440x900 (tabs at y 132 then: Dice log 660, Dialogue 752, Journal 841, Spells 911, Memory tools 1013; since
+  2026-12-16 the talk is in the Journal with the sequel's own portraits, and Uhubito's route from the save's start is in
+  logs/2026-12-16-loader-tab-trim.md). The sequel's
   global numbers' pointer (SL's DS:1356h) is DS:15F6h (2026-11-28: the 200 words of SAVE chunk 31, SL's 30, found
   in memory after a load, and the one far pointer in DS to them; DS:15F2h points 70h bytes before them, as SL's
   flags' 1352h: it is the flags, the 101 bytes of SAVE chunk 30 byte for byte after a load, 2026-11-28,
