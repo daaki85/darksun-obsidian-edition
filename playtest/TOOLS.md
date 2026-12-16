@@ -19,7 +19,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `buildcheck.py [NAME...]` | checks the DSCLOG running in DOSBox is the build in obsidian-edition/dos. |
 | `buildcheck_syms.py` | read NASM symbol maps for the two DOS helpers (the tests' build_map, one reader for the tests and the playtest tools; |
 | `cachelist.py [all]` | the game's picture cache: the slots taken, the STALE ones, and with "all" every slot. |
-| `calendarpic.py [OUT]` | the manual's picture of the Calendar of Tyr (obsidian-edition/docs/calendar-of-tyr.png), drawn from dsloader.tyrcalendar's months and festivals, so a change there is redrawn by running this again |
+| `calendarpic.py [OUT]` | the manual's picture of the Calendar of Tyr (obsidian-edition/docs/calendar-of-tyr.png), in the look of the game's proclamation: its parchment colours and ink, the game's own font (RESOURCE.GFF FONT 100 of the game... |
 | `camera.py [X Y]` | read the camera (the view's top-left, DS:1178h), or set it to X, Y (map units) to look somewhere the view won't scroll to by itself (it does not follow the leader everywhere) |
 | `canuse.py MEMBER TYPE...` | whether the kit rules (restrict.kit_forbids) let party member MEMBER use each item type, and pick it as a weapon spec |
 | `carried.py NAME` | what the creature named NAME carries, list by list: item, name as the game shows it, type, slot, value, plus, name entry and the +02h word (2026-11-11: guavas named "Brgnd.Chst Armor"). |
