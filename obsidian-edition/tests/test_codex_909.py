@@ -23,7 +23,7 @@ class SequelYearTests(unittest.TestCase):
     def test_refused_then_whole(self):
         S = test_ravlog.AgingTests.SHEETS
         self.enterContext(mock.patch.object(tyrcalendar, "birthday", return_value=1))
-        B = tyrcalendar.birthday_clock(1)
+        B = tyrcalendar.birthday_clock(1, True)
         for member in (0, 1):
             with self.subTest(refused_at=member):
                 g, log = self.case.make()  # (the sequel's layout from here: its SHEET_AGE)

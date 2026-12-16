@@ -389,7 +389,8 @@ def birthdays(gd: "game.GameData", before: Optional[int], after: Optional[int]) 
         race = sheet[game.SHEET_RACE]
         name = gd.creature_name(member)
         day = tyrcalendar.birthday(name, race)
-        years = tyrcalendar.birthdays_passed(day, after) - tyrcalendar.birthdays_passed(day, before)
+        sequel = getattr(gd, "sequel", False)  # (Wake of the Ravager opens on another day: tyrcalendar.START_DAY)
+        years = tyrcalendar.birthdays_passed(day, after, sequel) - tyrcalendar.birthdays_passed(day, before, sequel)
         if years <= 0:
             continue
         older = min(age + years, RACES[race].start + 254)
@@ -509,7 +510,8 @@ def restore(gd: "game.GameData", creature: int, level: int, rng: Optional[random
     # (its true age: its starting age and the game's years, only magic's taken back; one who joined
     # late counts years it hasn't lived, so gets fewer back, never more)
     clock = gd.game_time()
-    lived = max(natural_years(gd), tyrcalendar.birthdays_passed(tyrcalendar.birthday(name, sheet[game.SHEET_RACE]), clock))
+    lived = max(natural_years(gd), tyrcalendar.birthdays_passed(tyrcalendar.birthday(name, sheet[game.SHEET_RACE]), clock,
+                                                                getattr(gd, "sequel", False)))
     true_age = (start_age(sheet, name) or 0) + lived  # (the more of the clock's years and its birthdays)
     if age <= true_age:
         return [f"Restore Youth: {name} has no magical years to take back ({age}, {name}'s true age)."]
