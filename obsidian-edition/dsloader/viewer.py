@@ -2729,6 +2729,9 @@ class Viewer:
                 from . import aging
                 try:
                     age = aging.describe(gd.sheet(index))
+                    birth = aging.born(gd, index) if age else None
+                    if birth:
+                        age += f"; born {birth[0]}, the Year of {birth[1]}"
                 except (struct.error, IndexError, ValueError):
                     age = None
             card.show(name, dict(fields), status, ac, self.art, member_slots, thief, equipment, hits, saves,

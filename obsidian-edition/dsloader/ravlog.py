@@ -1070,6 +1070,7 @@ class RavGameData(game.GameData):
 
     formation_leader_segment = 0x3C13
     keeps_year_count = False  # (aging.natural_years: no flags of SL's year count here, the sequel's own)
+    sequel = True  # (tyrcalendar.START_YEAR: a year after Shattered Lands)
     old_year_clock: Optional[int] = None  # (the clock where the log's watch began: aging.natural_years)
     creation_sphere_mask = 0x42C2  # (SL's 4982h)
     formation_feet = RAV_POSITIONS
@@ -3036,9 +3037,9 @@ class RavDiceLog(dicelog.DiceLog):
     def _aging_pass(self) -> List[str]:
         """Ages (RULE_AGING, aging.py), on a steady look only (the same party as the last, the clock
         on by no more than NATURAL_JUMP: not a game being loaded): a starting age for each member
-        without one (give_ages), a year for each year the clock passes from the last look
-        (natural_tick: the years it passes while the Loader watches; the sequel has no place for
-        Shattered Lands' count of them, natural_years_due's flags), and Haste's aging (hasted: a
+        without one (give_ages), a year for each member's birthday the clock passes from the last look
+        (aging.birthdays: those it passes while the Loader watches; the sequel has no place for
+        Shattered Lands' count of the clock's years, natural_years_due's flags), and Haste's aging (hasted: a
         system shock, a year) for each Hasted effect not there at the last look."""
         gd = self.game
         party, clock = gd.party_signature(), gd.game_time()
@@ -3063,13 +3064,16 @@ class RavDiceLog(dicelog.DiceLog):
             return []
         self._aging_writable(range(game.PARTY_SIZE))
         out = aging.give_ages(gd)
-        if clock // aging.YEAR > last[1] // aging.YEAR:
-            # (the year whole: a write refused part way puts back those made before it, and the next
-            # look, from this one's clock and Hasted effects again, finds the year still to pass, #909)
+        if clock > last[1]:
+            # (the birthdays whole: a write refused part way puts back those made before it, and the next
+            # look, from this one's clock and Hasted effects again, finds them still to pass, #909)
             from .guestmem import undone_on_error
             try:
                 with undone_on_error(gd.guest):
-                    out += aging.natural_tick(gd, clock // aging.YEAR - last[1] // aging.YEAR)
+                    out += aging.birthdays(gd, last[1], clock)
+            except aging.ShortRead:  # (a record read short: undone, tried again from the last clock)
+                self._aging_at, self._hastes = last, before
+                return out
             except Exception:
                 self._aging_at, self._hastes = last, before
                 raise
