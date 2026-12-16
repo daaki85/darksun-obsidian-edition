@@ -257,6 +257,13 @@ class Font:
         self.height = chunk[2]
         self.offsets = struct.unpack_from("<256H", chunk, 0x108)
 
+    def whole(self) -> bool:
+        """Every glyph's width and pixels inside the chunk (the game's own font: all 256 are): a font damaged
+        there is no font to draw with (GameArt: as one missing, Codex's #937)."""
+        size = len(self.chunk)
+        return all(offset < size and offset + 2 + self.chunk[offset] * self.height <= size
+                   for offset in self.offsets)
+
     def glyph(self, ch: str) -> Tuple[int, bytes]:
         code = ord(ch) if ord(ch) < 256 else ord("?")
         offset = self.offsets[code]
@@ -322,7 +329,8 @@ class GameArt:
     def _load_resource(self, chunks) -> None:
         chunk = chunks.get(("FONT", FONT_ID))
         if chunk and len(chunk) > 0x308:
-            self.font = Font(chunk)
+            font = Font(chunk)
+            self.font = font if font.whole() else None  # (a damaged one: the Loader's own letters instead)
         for n in range(FIGURE_FIRST, FIGURE_FIRST + 2 * FIGURE_RACES_WITH_SEXES + 2):
             if ("BMP ", n) in chunks:
                 self.figures[n] = chunks[("BMP ", n)]
