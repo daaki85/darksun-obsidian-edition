@@ -1,7 +1,7 @@
 # Room in Wake of the Ravager's helper (2026-12-16)
 
 **Under test**: DSCLOG2 with `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` moved from its segment to its tail (branch
-`claude/ravager-helper-room`; helper md5 `8d75e815` against the old `2c28ef6a`). The segment went from 128 bytes past
+`claude/ravager-helper-room`; helper md5 `8d75e815` against the old `2c28ef6a`; after the rebase onto the festivals PR #971, `176a5ab5` against `#971`'s, the emulated replay below run again on that pair, all the same). The segment went from 128 bytes past
 `test_dsclog2_room`'s 2 KB margin to 1,168. Nothing in play should change.
 
 **Build**: the branch's `dos/DSCLOG2.EXE`, assembled and checked with `ravtail.py` (segment CA1Bh, tail as built).
