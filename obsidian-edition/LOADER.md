@@ -175,8 +175,8 @@ back when you load an older one.
 - Many deeds have no one asking for them (a hidden door found, a prisoner given water): those
   appear under Finished once done. A quest with several parts says how far it has come ("Done so
   far: 2 of 3").
-- **Only entries with:** narrows the list to the quests whose name, place or words hold what you
-  type.
+- **Only entries with:** narrows the list to the quests whose name, place, words or progress ("2 of
+  3") hold what you type.
 - The list covers the quests the game rewards with experience that the mod could tell apart for
   certain (47 so far, the mod's own among them; 43 in Wake of the Ravager), not every errand in
   the game. A few leave no mark in the game but their reward's message: those are finished when

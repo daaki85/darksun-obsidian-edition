@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #916** (branch `claude/quest-filter-progress`): the Journal's Quests view, filtered with
+"Only entries with", finds an open quest by the progress line it shows ("Done so far: 2 of 3"), both games.
+Before, typing "2 of 3" hid the quest it was drawn under. A finished quest, or one with no such line, is still
+not found by it; LOADER.md says so.
+
 **Fixed: Codex's #914** (branch `claude/item-move-refused-write`): an item the Loader moves from one of a
 creature's lists to another (an arena champion's armour put on, `pickpocket.place`; a gift put in the list that
 counts it, `mend_npc_lists`) stays in its own list when one of the move's writes is refused, and the next pass
