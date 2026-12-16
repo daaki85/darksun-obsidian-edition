@@ -63,6 +63,46 @@ class ShortSnapshotTests(unittest.TestCase):
                 ravlog.restore_layout()
 
 
+def last_blow(sequel, short):
+    """25 HP, then the creature gone from the fight's table at 0 HP, its record read a byte short at the first
+    pass after (SHORT) and whole at the next: the lines of both passes."""
+    if sequel:
+        fixture = tr.ChangeLineTests()
+        guest, log = fixture.make()
+        index, addr = 0, fixture.CREATURES
+    else:
+        log = make_game()
+        guest = log.guest
+        index, addr = STALKER, CREATURES + STALKER * game.CREATURE_SIZE
+    table = {0: index}
+    log.game.combatants = lambda: dict(table)
+    struct.pack_into("<h", guest.mem, addr, 25)
+    log.hp_changes(1.0)
+    table.clear()
+    struct.pack_into("<h", guest.mem, addr, 0)
+    read = guest.read
+
+    def partial(at, size):
+        data = read(at, size)
+        return data[:-1] if short and at == addr and size == game.CREATURE_SIZE else data
+    with patch.object(guest, "read", partial):
+        first = log.hp_changes(1.1)
+    return first + log.hp_changes(1.2)
+
+
+class LastBlowShortTests(unittest.TestCase):
+    def test_last_blow_kept(self):
+        for sequel in (False, True):
+            try:
+                whole = last_blow(sequel, False)
+                self.assertEqual(len(whole), 1, whole)
+                self.assertIn("now 0", whole[0])
+                with self.subTest(sequel=sequel):
+                    self.assertEqual(last_blow(sequel, True), whole)
+            finally:
+                ravlog.restore_layout()
+
+
 class ResetSlotTests(unittest.TestCase):
     def ops_after(self, reset):
         """A hit on the Mountain Stalker (25/45) through the readable log, then (RESET) its record set anew at 18/18
