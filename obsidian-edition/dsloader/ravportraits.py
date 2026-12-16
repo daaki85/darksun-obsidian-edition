@@ -180,7 +180,9 @@ def import_faces(pictures: str) -> int:
     from PIL import Image
     from . import icons
     if Path(pictures).is_dir():
-        found = {p.stem: p.read_bytes() for p in Path(pictures).glob("*.png")}
+        # (any case of .png, as the zip's: a glob is case-sensitive on Linux, and skipped 13.PNG unsaid, Codex's #967)
+        found = {p.stem: p.read_bytes() for p in sorted(Path(pictures).iterdir())
+                 if p.suffix.lower() == ".png" and p.is_file()}
     else:
         with ZipFile(pictures) as source:
             found = {Path(n).stem: source.read(n) for n in source.namelist() if n.lower().endswith(".png")}

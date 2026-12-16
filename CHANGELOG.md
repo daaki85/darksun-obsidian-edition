@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fix: the Ravager portrait import takes .PNG and .Png from a folder** (branch `claude/portrait-import-case`),
+Codex's #967 (a maintainer tool): on Linux a folder's pictures were taken by a case-sensitive `*.png`, so 13.PNG
+and 14.Png were left out without a word (a zip's were taken). Now any case of `.png` is taken, regular files only.
+
 **Fix: a save slot that can't be checked is never taken for an empty one** (branch `claude/save-slot-unknown`),
 Codex's #957 and #962, both games. "Put a save in a slot" with a game folder that can't be listed (Linux: write
 and search, no read) found no save in an occupied slot, so it asked nothing, kept no "Replaced" copy and wrote over
