@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #929 and #931** (branch `claude/freeze-zip-slots`), both games: a freeze report's five newest
+saves. #929: with `SAVE01.SAV` and `save01.sav` side by side (Linux), the zip took whichever spelling the folder
+listed first under the slot's name, not the file the game loads; it now takes `namedsaves.visible_save`'s. #931:
+any `SAV<letter><two digits>.SAV` counted as a save, so newer files named like slots the game can't load
+(`SAVE00`, `SAVE11`, `SAVQ99`, `SAVX01`) could take all five places; only the save window's slots (SAVE, SAVB,
+SAVC, SAVD, SAVQ, 01 to 10) count now. New `tests/test_codex_929_931.py`.
+
 **Fixed: Codex's #927 and #928** (branch `claude/codex-927-928`), Wake of the Ravager:
 - #927: a party loaded with an earlier Loader's 365-day-year birthday in its age (day 370), watched past day 375,
   then moved on more than two days at once, lost that birthday's credit: the watch began again where the old and
