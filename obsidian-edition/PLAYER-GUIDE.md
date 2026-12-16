@@ -490,7 +490,8 @@ and the same race and DEX adjustments.
     boots, a helm, a cloak), wherever its owner keeps it: a dagger, a ring, an
     amulet, a gem, food. Keys stay, as scripts may look for them. A torch or
     a hooded lantern can be lifted by day only, the lantern though it weighs
-    2 lb: at night its owner has it in use;
+    2 lb: at night its owner has it in use, and with nothing else on them the
+    thief comes away empty-handed and may try again by day;
   - **failure:** the thief rolls **move silently** to slip away. Made, they can
     try again at once; missed, they are caught, and that person keeps a hand on
     their pockets until that thief has gained a level (another thief may try at

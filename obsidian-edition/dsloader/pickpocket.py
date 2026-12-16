@@ -140,13 +140,14 @@ def _light(data: bytes) -> bool:
     return -struct.unpack_from("<h", data, 0)[0] - stealth.LIGHT_OFFSET in (lightart.TORCH, lightart.LANTERN)
 
 
-def _carried(gd: GameData, it: ring.Items, creature: int) -> List[Tuple[int, int, int]]:
+def _carried(gd: GameData, it: ring.Items, creature: int,
+             in_use: Optional[List[str]] = None) -> List[Tuple[int, int, int]]:
     """What a thief can lift from a creature: (list, item, the item before it or -1), from any of
     its lists (people outside the party carry their gear in the backpack's, worn and held once
     put on: people.py), so it goes by the item's type: pocket_sized, nothing worn ON_THE_BODY, no keys (scripts
     may need them) and no scenery. A torch or a hooded lantern (_light) goes by the hour instead: only by day
     (stealth.night: at night its owner has it in use; the user's rule, 2026-12-16), a lantern too, though it
-    weighs 20."""
+    weighs 20. The names of the lights left at night go in IN_USE, if given."""
     from . import stealth
     by_day = not stealth.night(gd)
     rec = gd.creature(creature)
@@ -161,6 +162,8 @@ def _carried(gd: GameData, it: ring.Items, creature: int) -> List[Tuple[int, int
             if _light(data):
                 if by_day:
                     out.append((list_no, item, before))
+                elif in_use is not None:
+                    in_use.append(gd.item_label(data, typ))
             elif len(typ) == game.ITEM_TYPE_SIZE and typ[TYPE_WORN] not in ON_THE_BODY \
                     and (pocket_sized(typ) or liftable) \
                     and typ[0x08] & SCENERY != SCENERY and "key" not in name.lower():
@@ -450,7 +453,12 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     lines = [f"{thief} picks {npc}'s pocket: d100 = {d100}, needs {chance} or less{luck} -> "
              + ("success" if d100 <= chance else "failed")]
     if d100 <= chance:
-        loot = _carried(gd, it, who)
+        in_use: List[str] = []
+        loot = _carried(gd, it, who, in_use)
+        if not loot and in_use:  # (a light at night, nothing else: no coins, so the try isn't the last; by day it can go)
+            text = f"{thief} finds nothing to lift but the {in_use[0]} {npc} has in use at night."
+            lines.append("  " + text)
+            return Attempt(text, lines)
         if not loot:  # nothing else: coins, 2 to 5 for each thief level, and that was the last try on them
             rolls = [coin_roll() for _ in range(level)]
             coins = sum(rolls)

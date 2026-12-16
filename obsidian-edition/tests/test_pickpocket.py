@@ -202,6 +202,11 @@ class PickTests(unittest.TestCase):
                 struct.pack_into("<h", m, ITEMS + CLUB * game.ITEM_SIZE, -picture)  # (the bag drawn as the light)
                 set_clock(self.log, 16 * 3600)  # (00:00, night: the clock's 0 is 08:00)
                 self.assertEqual(pickpocket._carried(self.log.game, ring.Items(self.log.game), GUARD), [])
+                result = self.attempt(11)  # (no coins for it: the try isn't the last, the light waits for the day)
+                self.assertTrue(result.text.startswith("Dag finds nothing to lift but the ") and
+                                result.text.endswith(" Guard has in use at night."), result.text)
+                self.assertFalse(result.lifted)
+                self.assertIsNone(result.key)
                 set_clock(self.log, 4 * 3600)  # (12:00, day)
                 result = self.attempt(11)
                 self.assertTrue(result.text.startswith("Dag lifts ") and "Bag from Guard" in result.text, result.text)
