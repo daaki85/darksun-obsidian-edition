@@ -77,10 +77,10 @@ class ValueTests(unittest.TestCase):
 
     def test_words_script(self):
         words, places = festivals.words_script()
-        self.assertEqual(sorted(places), ["awed", "crowd", "opening", "thousand"])
+        self.assertEqual(sorted(places), ["awed", "crowd", "opening", "thousand", "village"])
         ops = gpl.decode(words, b"")
         starts = [o.at + 1 for o in ops if o.code == festivals.START]
-        self.assertEqual(sorted(places.values()), starts[:4])  # (each part right after a 19h)
+        self.assertEqual(sorted(places.values()), starts[:5])  # (each part right after a 19h)
         said = " ".join(a[1] for o in ops if o.code == festivals.SAY for a in o.args if a[0] == "str")
         for name in ("Highest Sun", "Dessalia", "Lowest Sun", "Assalia", "Zenalia"):
             self.assertIn(name, said)
@@ -179,6 +179,33 @@ class ArenaTests(unittest.TestCase):
 
     def test_unchanged_when_not_the_games(self):
         self.assertEqual(festivals.arena_script(b"\x19\x31", self.ft), b"\x19\x31")
+        self.assertEqual(festivals.village_script(b"\x19\x31", self.ft), b"\x19\x31")
+
+    def test_chahl_on_a_festival_day(self):
+        """Teaquetzl (script 184): Chahl's welcome calls the "village" words, then each festival's prizes, when
+        due, are put on the hut's chest tiles (the leader's feet if none is free) and GIVEN set; back after."""
+        script = self.all_on[("GPL ", festivals.VILLAGE_SCRIPT)]
+        self.assertLessEqual(len(script), pensasks.LONGEST)
+        ops = {o.at: o for o in gpl.decode(script, self.ft)}
+        jump = ops[festivals.WELCOME_AT]
+        self.assertEqual(jump.code, festivals.GOTO)
+        tail = [o for at, o in sorted(ops.items()) if at >= jump.args[0][1]]
+        self.assertEqual(tail[0].args, [("n", festivals.CHAHL), ("str", festivals.WELCOME)])
+        places = festivals.words_script()[1]
+        self.assertEqual(tail[1].args, [("n", places["village"]), ("n", festivals.WORDS_SCRIPT)])
+        end = next(i for i, o in enumerate(tail) if o.code == festivals.GOTO and o.args == [("n", festivals.WELCOME_NEXT)])
+        part = tail[:end]
+        placed = [a[1].args for o in part if o.code == festivals.TEST for a in o.args[0][1] if isinstance(a, tuple) and a[0] == "op"]
+        on_hut = [(args[0], (args[2][1], args[3][1])) for args in placed]
+        expected = [(("n", -obj), tile) for kind in festivals.PRIZES for obj in festivals.PRIZES[kind]
+                    for tile in festivals.HUT_TILES]
+        self.assertEqual(on_hut, expected)
+        feet = [o.args[0] for o in part if o.code == festivals.DROP]
+        self.assertEqual(feet, [("n", -obj) for kind in festivals.PRIZES for obj in festivals.PRIZES[kind]])
+        given = [o.args[1] for o in part if o.code == festivals.SET and o.args[0] == ("n", 1)]
+        self.assertEqual(given, [("var", 7, festivals.GIVEN[k]) for k in festivals.PRIZES])
+        # the game's own routine, which would move the chest's things off the map, is never called
+        self.assertFalse(any(o.code == 0x13 for o in part))
 
 
 def _greeted(test, code, entry, sequel, field_types):
