@@ -367,6 +367,8 @@ are the same.
 
 The mod dates the game's days on Athas's calendar. Both games, always on.
 
+![The Calendar of Tyr: three rows of four months of 30 days each, every row ending in a festival of 5 days. Dominary, Sedulous, Fortuary, Macro, then Dessalia; Fifthover, Hexameron, Morrow, Octavus, then Assalia; Thaumast, Anabasis, Hoard, Flagstaad, then Zenalia. 1 Dominary, the year's first day and highest sun, is marked: a new game starts there at 08:00. Shattered Lands is the Year of Priest's Defiance, Wake of the Ravager a year later, Wind's Reverence](docs/calendar-of-tyr.png)
+
 - **The year** has 375 days: twelve months of 30 days, with a festival of 5 days after every fourth month.
   Dominary, Sedulous, Fortuary, Macro, *Dessalia*; Fifthover, Hexameron, Morrow, Octavus, *Assalia*;
   Thaumast, Anabasis, Hoard, Flagstaad, *Zenalia*.
