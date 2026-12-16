@@ -1,0 +1,199 @@
+"""Festivals of the Calendar of Tyr in the game (Daaki's, 2026-12-16): the day's festival in a game number
+the scripts read, and Shattered Lands' arena on a festival day.
+
+- The day (tyrcalendar.festival): the three five-day festivals and highest and lowest sun. The dice log
+  tells each (tyrcalendar.festival_line) and keeps the game's number NUMBER at the day's KINDS value
+  (mark): 1-5 in the game's first year from its opening day, 11-15 after it (LATER added), 0 on an
+  everyday day. A save keeps it; the Loader puts it right at the next look.
+- The arena (Shattered Lands' script 2, arena_script): on a festival day the Announcer opens the visit
+  with the festival (OPENING) before his own speech; after a won wave the crowd throws twice the purses
+  (at least two) with a word of the festival (CROWD); the 1,000th visit's speech no longer gives King
+  Tectuktitlay's gifts (El's Drinker and the Bone Gythka +3) but promises them, and the first festival
+  visit from the 1,000th on gives them (KING_GIFTS; GIVEN_KING set).
+"""
+
+import struct
+from typing import Dict, List, Optional, Tuple
+
+from . import game, gpl, tyrcalendar
+
+# The game's numbers (DEVELOPMENT-INTERNALS.md's "The game's numbers": Shattered Lands' scripts use 0-136,
+# the sequel's 0-150)
+NUMBER = {False: 140, True: 165}  # (the day's festival: KINDS' value, LATER more after the first year)
+GIVEN_KING = 146  # (Shattered Lands: 1 once King Tectuktitlay's festival gifts are given)
+KINDS = {"Highest Sun": 1, "Dessalia": 2, "Lowest Sun": 3, "Assalia": 4, "Zenalia": 5}
+LATER = 10  # (added after the game's first year: the first year's festivals alone give prizes)
+
+
+def value(clock: Optional[int], sequel: bool = False) -> int:
+    """NUMBER's value at game clock CLOCK: the day's festival (KINDS), LATER more past the game's first
+    year from its opening day; 0 on an everyday day or with no clock."""
+    if clock is None:
+        return 0
+    kind = KINDS.get(tyrcalendar.festival(tyrcalendar.date_of(clock, sequel)[1]) or "", 0)
+    return kind + (LATER if kind and max(0, clock) >= tyrcalendar.YEAR else 0)
+
+
+def mark(gd, clock: Optional[int]) -> bool:
+    """NUMBER put at its value for CLOCK, if it isn't; False while the numbers have no place in memory."""
+    numbers = game.numbers_pointer(gd)
+    if not numbers or clock is None:
+        return False
+    at = numbers + NUMBER[getattr(gd, "sequel", False)] * 2
+    want = value(clock, getattr(gd, "sequel", False))
+    now, = struct.unpack("<h", gd.guest.read(at, 2))
+    if game.numbers_pointer(gd) != numbers:
+        return False  # (the table moved or went as it was read: tried again next pass)
+    if now != want:
+        gd.guest.write(at, struct.pack("<h", want))
+    return True
+
+
+# --- The arena (Shattered Lands' script 2) ---------------------------------------------------------------
+
+ARENA_SCRIPT = 2
+GOTO, SAY, SET, TEST, IF_NOT, END_IF, HERE, DROP = 0x64, 0x4F, 0x16, 0x18, 0x3E, 0x67, 0x09, 0x25
+ANNOUNCER, NARRATE = 115, 98  # (the windows the Announcer's words and the narration are in)
+OPENING_AT, OPENING_NEXT = 0x411, 0x414  # (a visit's start: the command before the switch on its count)
+PURSES_AT, PURSES_NEXT = 0x192, 0x199  # (the crowd's purses counted: local 1 = random(3))
+CROWD_AT, CROWD_NEXT = 0x1BC, 0x1E2  # ("The crowd throws money down to you. ")
+THOUSAND_AT, THOUSAND_END = 0x98E, 0xA55  # (the 1,000th visit's speech and gifts, to its last command)
+CROWD = "The crowd throws money down to you. "
+GIFTS_LINE = "King Tectuktitlay himself has sent gifts for these brave souls. "
+VISITS = ("var", 0x87, 12)  # (the game's number 12: the arena's visits)
+FESTIVAL = ("var", 0x87, NUMBER[False])
+PURSES = ("var", 0x82, 1)  # (local 1, read)
+PURSES_SET = ("var", 2, 1)  # (local 1, set)
+LEADER, AT_X, AT_Y = ("var", 137, 37), ("var", 137, 33), ("var", 137, 34)
+GIFTS = (-30001, -2271)  # (the game's own: El's Drinker +2 and the Bone Gythka +3, as its 1,000th visit makes them)
+
+OPENING = {  # (what the Announcer says first on a festival day, by KINDS' value)
+    1: "Citizens of Draj! Today is Highest Sun, the first day of the year, and the city keeps the "
+       "festival! Our gladiators fight to honour the sun at its height.",
+    2: "Citizens of Draj! Today is Dessalia, and the city keeps the festival! Feast your eyes on our "
+       "gladiators, and cheer them well.",
+    3: "Citizens of Draj! Today is Lowest Sun, the middle of the year, and the city keeps the festival! "
+       "Our gladiators fight to call the sun back.",
+    4: "Citizens of Draj! Today is Assalia, and the city keeps the festival! Feast your eyes on our "
+       "gladiators, and cheer them well.",
+    5: "Citizens of Draj! Today is Zenalia, the year's last festival, and the city keeps it with blood! "
+       "Feast your eyes on our gladiators.",
+}
+FESTIVAL_CROWD = "It is a festival day, and the crowd throws down twice the money it would. "
+THOUSAND = ("This day is very special. Let's have a round of applause for the one thousandth fight of our "
+            "gladiators. King Tectuktitlay himself will honour these brave souls at the city's next festival!")
+KING_GIFTS = ("And on this festival day, as he promised for their thousandth fight, King Tectuktitlay "
+              "himself has sent gifts for these brave souls.")
+
+
+def _is(kind: int) -> Tuple:
+    """The day is festival KIND (KINDS' value), in the first year or after it."""
+    return ("expr", ["(", FESTIVAL, "==", ("n", kind), ")", "or", "(", FESTIVAL, "==", ("n", kind + LATER), ")"])
+
+
+def _festival_day() -> Tuple:
+    return ("expr", [FESTIVAL, "!=", ("n", 0)])
+
+
+def _king_due() -> Tuple:
+    return ("expr", ["(", FESTIVAL, "!=", ("n", 0), ")", "and", "(", VISITS, ">=", ("n", 1000), ")", "and",
+                     "(", ("var", 0x87, GIVEN_KING), "==", ("n", 0), ")"])
+
+
+def _gifts(s) -> None:
+    """King Tectuktitlay's gifts at the leader's feet, as the game's 1,000th visit makes them."""
+    s.op(HERE, LEADER)
+    for obj in GIFTS:
+        s.op(DROP, ("n", obj), ("n", 1), AT_X, AT_Y, ("n", 6), ("n", 0))
+
+
+WORDS_SCRIPT = 225  # (the Loader's own: the arena's festival words, called from script 2; kalzith.LOADER_SCRIPTS)
+CALL, START, EXIT = 0x14, 0x19, 0x31  # (a call into another script's part: place, script; a part's start and end)
+
+
+def words_script() -> Tuple[bytes, Dict[str, int]]:
+    """Script WORDS_SCRIPT, and where each of its parts starts: a 19h, then each part and a 19h ending it
+    (a call's return, as alagorn.told's), an exit after the last. Its parts: "opening" (the festival told
+    and the king's gifts given when due), "crowd" (the crowd's money, a festival's or the game's line),
+    "thousand" (the 1,000th visit's speech, the gifts promised)."""
+    from .kalzith import _Script
+    out, places = bytearray(gpl.encode_op((START, []))), {}
+
+    def part(name: str, body) -> None:
+        nonlocal out
+        places[name] = len(out)
+        s = _Script()
+        body(s)
+        out += s.bytes(base=len(out), end=False) + gpl.encode_op((START, []))
+
+    def opening(s) -> None:
+        for kind, words in OPENING.items():
+            s.when(_is(kind), lambda words=words: (s.say(words, ANNOUNCER), s.page()))
+        s.when(_king_due(), lambda: (s.say(KING_GIFTS, ANNOUNCER), _gifts(s),
+                                     s.op(SET, ("n", 1), ("var", 7, GIVEN_KING)), s.page()))
+
+    part("opening", opening)
+    part("crowd", lambda s: s.when(_festival_day(), lambda: s.say(FESTIVAL_CROWD, NARRATE),
+                                   lambda: s.op(SAY, ("n", NARRATE), ("str", CROWD))))
+    part("thousand", lambda s: s.say(THOUSAND, ANNOUNCER))
+    return bytes(out + gpl.encode_op((EXIT, []))), places
+
+
+def arena_script(script: bytes, field_types: bytes = b"", places: Optional[Dict[str, int]] = None) -> bytes:
+    """The arena's script 2 with its festival days (the module's notes), its words in WORDS_SCRIPT (at
+    PLACES, words_script's): a visit's start calls "opening", the crowd's line "crowd", the 1,000th
+    visit's speech "thousand" (its gifts left out); the purses doubled here (they are the script's
+    locals). Unchanged if any place isn't what it should be, or the script would be too long for the
+    game's buffer."""
+    from .champions import _longest, _op_at, _put
+    from .kalzith import _Script
+    places = places if places is not None else words_script()[1]
+    try:
+        ops = gpl.decode(script, field_types)
+    except gpl.ScriptError:
+        return script
+    opening, after_opening = _op_at(ops, OPENING_AT, 0x5D)
+    purses, after_purses = _op_at(ops, PURSES_AT, SET)
+    crowd, after_crowd = _op_at(ops, CROWD_AT, SAY)
+    thousand, _ = _op_at(ops, THOUSAND_AT, SAY)
+    last = next((o for o in ops if o.at == THOUSAND_END), None)
+    if (opening is None or after_opening is None or after_opening.at != OPENING_NEXT
+            or purses is None or after_purses is None or after_purses.at != PURSES_NEXT
+            or purses.args[1:] != [PURSES_SET]
+            or crowd is None or after_crowd is None or after_crowd.at != CROWD_NEXT
+            or crowd.args != [("n", NARRATE), ("str", CROWD)]
+            or thousand is None or last is None):
+        return script
+    words = lambda name: (CALL, [("n", places[name]), ("n", WORDS_SCRIPT)])
+    s = _Script()
+    s.label("opening")  # (a visit's start: the festival told, the king's gifts when due)
+    s.op(opening.code, *opening.args)
+    s.op(CALL, *words("opening")[1])
+    s.op(GOTO, ("n", OPENING_NEXT))
+    s.label("purses")  # (the crowd's purses: twice as many on a festival day, at least two)
+    s.op(purses.code, *purses.args)
+    s.when(_festival_day(), lambda: (
+        s.op(SET, ("expr", [PURSES, "*", ("n", 2)]), PURSES_SET),
+        s.when(("expr", [PURSES, "<", ("n", 2)]), lambda: s.op(SET, ("n", 2), PURSES_SET))))
+    s.op(GOTO, ("n", PURSES_NEXT))
+    added = s.bytes(base=len(script), end=False)
+    out = bytearray(script) + added
+    _put(out, OPENING_AT, OPENING_NEXT - OPENING_AT, (GOTO, [("n", s.at["opening"])]))
+    _put(out, PURSES_AT, PURSES_NEXT - PURSES_AT, (GOTO, [("n", s.at["purses"])]))
+    in_place = lambda name, at, end: gpl.encode_op(words(name)) + gpl.encode_op((GOTO, [("n", end)]))
+    for name, at, end in (("crowd", CROWD_AT, CROWD_NEXT), ("thousand", THOUSAND_AT, THOUSAND_END)):
+        code = in_place(name, at, end)
+        out[at:end] = code + bytes((gpl.FILL,)) * (end - at - len(code))
+    return bytes(out) if len(out) <= _longest() else script
+
+
+def script_chunks(chunks, field_types: bytes, out) -> Dict[Tuple[str, int], bytes]:
+    """For the Loader's copy of GPLDATA: the arena's script with its festival days (on OUT's changes), and
+    WORDS_SCRIPT with their words (only with the arena's changed)."""
+    key = ("GPL ", ARENA_SCRIPT)
+    if key not in chunks or ("GPL ", WORDS_SCRIPT) in chunks:
+        return {}
+    words, places = words_script()
+    was = out.get(key, chunks[key])
+    changed = arena_script(was, field_types, places)
+    return {key: changed, ("GPL ", WORDS_SCRIPT): words} if changed != was else {}
