@@ -41,6 +41,14 @@ left it.
   14:20`; it starts at 08:00 on 15 Macro, Wake of the Ravager's on 15 Octavus, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
   fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
   escaped Draj.
+- **Click the date** to open the Calendar of Tyr. Game time stops until you choose **Done** or
+  press **Esc**. **Prev** and **Next** (left and right arrows) browse the twelve months of this
+  year. **Today** (Home) returns to the current date. The five days of Dessalia, Assalia and
+  Zenalia appear on the band below the preceding months. Highest Sun and Lowest Sun have gold
+  numbers in their months and appear on the band on the day itself. Recompiled's wide view lists
+  all five festivals beside the month. If the log is folded down to a message, click **+** to see
+  the date again. If the log asks you to click the game window after **Done**, click once to give
+  DOSBox the mouse again.
 - **Out of fights** the lines with a roll go in too: a thief's skills, a scroll learnt, a new
   level's hit points.
 - **How much it says** is the Options tab's choice (or the panel's level button):

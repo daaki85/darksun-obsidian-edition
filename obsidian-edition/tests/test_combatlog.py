@@ -500,6 +500,39 @@ class StatesTests(unittest.TestCase):
         self.assertFalse(hasattr(c, "arena_rect"))
         self.assertFalse(hasattr(self.panel, "arena"))
 
+    def test_calendar_only_on_visible_date(self):
+        p = self.panel
+        p.font = FakeFont()
+        g = self.game.guest
+        for offset, value in ((c.TSR_PANEL_SEG, 0x800), (c.TSR_HDR_OFF, 0),
+                              (c.TSR_DAC, 0x2000), (c.TSR_FAR_SEG, HDR // 16)):
+            c.struct.pack_into("<H", g.mem, HDR + offset, value)
+        for size in (c.DOCKED, c.EXPANDED):
+            p.resize(size)
+            p.update(self.game, HDR, True, 1, "15 Macro, 08:00", dated=True)
+            end = c.HEADER_X + len("15 Macro") * 5
+            self.press(end, 5)
+            self.assertFalse(p.calendar_requested)
+            # A slow press must release inside DOSBox before the overlay opens.
+            x, y = p.g.x0 + c.HEADER_X, p.g.top + 5
+            hits = c.struct.unpack_from("<H", g.mem, HDR + c.TSR_MOUSE + 6)[0] + 1
+            for held in (1, 1, 0):
+                c.struct.pack_into("<hhHHhh", g.mem, HDR + c.TSR_MOUSE, x, y, held, hits, x, y)
+                p.mouse(self.game, HDR)
+                self.assertEqual(p.calendar_requested, not held)
+            p.calendar_requested = False
+            self.press(end - 1, 5)
+            self.assertTrue(p.calendar_requested)
+            p.calendar_requested = False
+            p.update(self.game, HDR, True, 1, "Round 1")
+            self.press(c.HEADER_X, 5)
+            self.assertFalse(p.calendar_requested)
+        p.log.add(FIGHT)
+        p.resize(c.COLLAPSED)
+        p.update(self.game, HDR, True, 1, "15 Macro, 08:00", dated=True)
+        self.press(c.HEADER_X, 5)
+        self.assertFalse(p.calendar_requested)
+
     def test_arena_count_in_the_header(self):
         """Between fights in the arena, the header says the count, docked or
         expanded ('?' when not known yet); collapsed keeps the newest line, and outside them the
@@ -598,7 +631,7 @@ class OnlyOnTheMapTests(unittest.TestCase):
         g = log.game
         g.in_combat, g.region, g.number, g.game_time = (lambda: False), (lambda: 0x29), (lambda n: None), (lambda: 0)
         asked = []
-        log._panel.update = lambda gd, hdr, on, *rest: asked.append(bool(on))
+        log._panel.update = lambda gd, hdr, on, *rest, **kw: asked.append(bool(on))
         for screen, shown in ((1, True), (2, False), (3, False), (0, False), (1, True)):
             struct.pack_into("<H", log.guest.mem, DS * 16 + quicksave.SCREEN_IS, screen)
             log._update_panel(0.0)
@@ -622,7 +655,7 @@ class ArenaHeaderTests(unittest.TestCase):
         g.in_combat, g.region, g.number = (lambda: False), (lambda: region[0]), (lambda n: number[0])
         g.game_time = lambda: 3600
         seen = []
-        log._panel.update = lambda gd, hdr, on, palettes, top="", names=None, count=None, in_arena=False: \
+        log._panel.update = lambda gd, hdr, on, palettes, top="", names=None, count=None, in_arena=False, dated=False: \
             seen.append((top, count, in_arena))
         log._update_panel(0.0)
         self.assertEqual(seen[-1], ("15 Macro, 09:00", None, False))

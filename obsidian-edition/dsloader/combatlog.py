@@ -825,6 +825,9 @@ class Panel:
         self._back_rows = 0  # ... the rows there were then (the chip's "new")
         self._rows = 0  # the rows at the last drawing
         self._dropped = 0  # the log's lines pushed out by HISTORY, as at the last drawing
+        self.date_end = 0
+        self.calendar_requested = False
+        self._date_held = False
         self._hits: Optional[int] = None  # DSCLOG's count of presses on the panel, as last seen
         self._keys: Optional[int] = None  # ... and of L
         self._grab: Optional[int] = None  # dragging the handle: the press's distance below its top
@@ -837,6 +840,9 @@ class Panel:
         own start (a count from the old one read as L, hiding the panel). The lines, the level, the size, the
         filter and whether it is open stay the player's."""
         self._on, self._palettes, self._ink, self._backgrounds, self._shown = None, 0, None, {}, None
+        self.date_end = 0
+        self.calendar_requested = False
+        self._date_held = False
         self._hits = self._keys = self._grab = None
         self.first, self._back_rows, self._rows = None, 0, 0
 
@@ -907,10 +913,19 @@ class Panel:
         if self._hits is None:
             self._hits = hits
         g = self.g
+        # The DOS helper must see the release before Tk takes focus, or it
+        # keeps panel_held set and eats the first click after Done.
+        if self._date_held and not held:
+            self._date_held = False
+            self.calendar_requested = bool(self.date_end)
         if hits != self._hits:  # a press
             self._hits = hits
             self._grab = None
             px, py = hx - g.x0, hy - g.top
+            if HEADER_Y0 <= py <= HEADER_Y1 and HEADER_X <= px < self.date_end:
+                self._date_held = bool(held)
+                self.calendar_requested = not held
+                return
             filters = filter_rects(self.font, g)
             if HEADER_Y0 <= py <= HEADER_Y1 and px >= g.minus_x0:  # - and +
                 order = SIZE_ORDER.index(self.size)
@@ -956,7 +971,7 @@ class Panel:
 
     def update(self, gd, tsr_hdr: int, on: bool, palettes: int, top: str = "",
                names: Optional[Dict[str, str]] = None, arena_count: Optional[int] = None,
-               in_arena: bool = False) -> None:
+               in_arena: bool = False, dated: bool = False) -> None:
         """ON: the panel shown (once it is drawn in a palette DSCLOG has read: PALETTES counts the
         reads), with the header TOP and the log's lines, NAMES their colours' keys. IN_ARENA (between
         fights in the arena): the header the count of arena fights instead,
@@ -974,13 +989,16 @@ class Panel:
             self._palettes = palettes
             self._shown = None
         if not on:
+            self._shown = None
+            self.date_end = 0
+            self._date_held = False
             self.first, self._grab = None, None  # (the next fight: its newest lines)
         if on and self._ink is not None:
             arena = in_arena and self.size != COLLAPSED
             if arena:
                 top = arena_line(arena_count)
             now = (self._palettes, top, self.log.version, self.level, tuple(sorted(names.items())), self.first,
-                   self.size, self.filter, arena)
+                   self.size, self.filter, arena, dated)
             if now != self._shown:
                 g, size = self.g, now[6]
                 if size not in self._backgrounds:
@@ -995,6 +1013,11 @@ class Panel:
                     self.first = scroll_to(self.first, self._rows, g)
                 elif not arena:  # collapsed: the newest line in the header
                     top = lines[-1].text if lines else top
+                # Only the date actually painted, never a fight, arena count or newest line.
+                self.date_end = 0
+                if dated and self.font and not arena and (g.rows or not lines):
+                    date = top.partition(",")[0]
+                    self.date_end = min(HEADER_X + _width(self.font, date), key_rect(self.font, g)[0] - 2)
                 picture = draw(self._backgrounds[size], self.font, self._ink, top, lines, names, self.first,
                                max(0, self._rows - self._back_rows), g, self.level, self.filter)
                 off, = struct.unpack("<H", guest.read(tsr_hdr + TSR_PANEL_OFF, 2))

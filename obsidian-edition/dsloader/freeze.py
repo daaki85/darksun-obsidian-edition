@@ -72,6 +72,7 @@ class Status(NamedTuple):
     int_depth: int
     holder: str  # who held the map while the window waited
     last: List[int]  # the last functions entered (their addresses), oldest first
+    calendar: bool = False  # paused by Recompiled, status byte 39
 
 
 def is_recompiled(read: Callable[[int, int], bytes]) -> bool:
@@ -86,7 +87,7 @@ def recompiled_status(read: Callable[[int, int], bytes]) -> Optional[Status]:
     nums = struct.unpack_from("<7I", raw, 8)
     return Status(*nums, bool(raw[36]), bool(raw[37]), raw[38],
                   raw[40:64].split(b"\0")[0].decode("ascii", "replace"),
-                  [a for a in struct.unpack_from(f"<{STATUS_LAST}I", raw, 64)])
+                  [a for a in struct.unpack_from(f"<{STATUS_LAST}I", raw, 64)], bool(raw[39]))
 
 
 def recompiled_lines(first: Optional[Status], second: Optional[Status], seconds: float) -> List[str]:
@@ -594,7 +595,7 @@ class Watch:
             return None
         if status.clock_ms != last.clock_ms:
             self.since["window"] = now
-        if status.entered != last.entered:
+        if status.calendar or status.entered != last.entered:
             self.since["code"] = now
         window, code = now - self.since["window"], now - self.since["code"]
         if window < self.WINDOW_STILL and code < self.CODE_STILL:

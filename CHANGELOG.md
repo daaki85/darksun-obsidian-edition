@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: the Calendar of Tyr screen** (branch `claude/playable-calendar`), both games. Click the date in the
+combat log to pause and browse the year. Recompiled shows the calendar in its own window, with all three
+festival ranges beside the month in wide view. DOSBox uses the Loader’s full-screen calendar.
+
 **Fix: a surviving NPC's staged light taken back after a short read** (branch `claude/staged-light-short-read`),
 Codex's #972, both games: the light put in a hostile NPC's pack for the death pass stayed there for good when the
 first look at the survivor after the fight read its record short (the short record failed the alive test and the
