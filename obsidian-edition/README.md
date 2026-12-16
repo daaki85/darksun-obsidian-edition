@@ -81,54 +81,26 @@ with most of the mod, and your party can go on into it ([Wake of the Ravager](RA
 
 ## What it does
 
-Ten families of changes. Most are always on; the new content and a few others have a switch on the
-Loader's **Options** tab ([each switch, its default and when it counts](LOADER.md#the-options-tab-at-a-glance));
-[Features and rules](FEATURES.md) has every one in full.
+Ten families of changes, each one line here; [Features and rules](FEATURES.md) has every one in a
+short entry, and the Loader's **Options** tab has [a switch for some of
+them](LOADER.md#the-options-tab-at-a-glance). Most are always on.
 
-- **Shows what the game keeps hidden.** Every roll as it happens, with what it
-  needed and where each bonus came from ([the dice log](LOADER.md#the-dice-log)); a
-  journal of everything said and every reward, which follows your saves ([the
-  Journal tab](LOADER.md#the-journal-tab)); a
-  combat log over the map, names over figures and the Look box ([In the
-  game](FEATURES.md#in-the-game)); THAC0, saves, thief skills, spell slots and
-  charges on the game's own screens ([Always on](FEATURES.md#always-on)).
-- **Brings the rules closer to AD&D.** Over twenty rule changes for
-  characters, weapons and armour, and magic, from class restrictions and levels
-  past 9th to creature size and spell saves, all always on but three with a
-  switch (hit dice, half-giants' weapons, helms) ([Rule changes](FEATURES.md#rule-changes);
-  in play, [the player's guide](PLAYER-GUIDE.md)).
-- **More ways to build a character.** Weapon specialization, kits for every
-  class and for some multiclass characters, STORE and RECALL, fuller starting
-  gear ([More character customization](FEATURES.md#more-character-customization);
-  every kit in [Kits](KITS.md), and the weapon specs in [Weapon specs](WEAPON-SPECS.md)).
-- **Expanded play.** Thieves with AD&D's skills who hide in shadows and pick
-  pockets; the leader's CHA at shops and magical items to buy back ([Expanded
-  features](FEATURES.md#expanded-features)).
-- **More of Athas.** New wizard and 6th-level priest spells, new people, a
-  quest, a last arena bout and new items ([New
-  content](FEATURES.md#new-content), with spoilers; without them, the guide's
-  [spell lists](MAGIC.md#spell-lists) and [new
-  items](PLAYER-GUIDE.md#new-items); every item in [Items](ITEMS.md)).
-- **Graphics.** The party dressed for its classes ([outfits and portraits](OUTFITS.md)), its gear on its figures, shadows, dust, see-through
-  figures, elves and half-elves of their own look, magic items' icons
-  that shine ([Graphics](FEATURES.md#graphics)), and [day and night](FEATURES.md#day-and-night) with
-  lights to carry.
-- **A wide view.** On [Dark Sun Recompiled](#dark-sun-recompiled), both games in 16:9 with the map
-  zoomed by the mouse wheel, and an inventory and a character creation screen made for the wider
-  screen ([The wide view](#the-wide-view)).
-- **Quality of life.** Better [controls](FEATURES.md#controls), [quick saves and
-  autosaves](FEATURES.md#quick-save-quick-load-and-autosave), [more saves and
-  characters](FEATURES.md#saves), a [game
-  speed](FEATURES.md#game-speed) setting, a choice of [picture and music
-  device](FEATURES.md#picture-and-music), [crash, freeze and item
-  reports](#crash-freeze-and-item-reports) and [no manual
-  check](FEATURES.md#no-manual-check).
-- **Fixes the game's bugs.** Dozens of them, always on, from spells that never did
-  what they say to the scripts' broken checks, and the rules it got wrong
-  ([The game's bugs, fixed](GAME-BUGS.md)).
-- **Wake of the Ravager too.** The sequel starts from the Loader with most of the mod, and your
-  party can go on into it with its gear, kits and weapon specs ([Wake of the Ravager](RAVAGER.md);
-  what it lacks yet, [its list](RAVAGER.md#not-in-the-sequel-yet)).
+- **Shows what the game keeps hidden:** [the dice log](LOADER.md#the-dice-log), [the
+  journal](LOADER.md#the-journal-tab), a combat log and names on the map, THAC0 and saves on the game's screens.
+- **Brings the rules closer to AD&D:** over twenty [rule changes](FEATURES.md#rule-changes), most always on.
+- **More ways to build a character:** weapon specialization, [kits](KITS.md), STORE and RECALL, fuller
+  starting gear.
+- **Expanded play:** thieves' AD&D skills, the leader's CHA at shops, magical items to buy back.
+- **More of Athas:** new spells, people, a quest, a last arena bout and new items ([with
+  spoilers](FEATURES.md#new-content)).
+- **Graphics:** [class outfits](OUTFITS.md), gear on figures, shadows, dust, shining magic items, [day
+  and night](FEATURES.md#day-and-night) with lights.
+- **A wide view:** both games in 16:9 on [Dark Sun Recompiled](#the-wide-view).
+- **Quality of life:** [controls](FEATURES.md#controls), [quick saves](FEATURES.md#quick-save-quick-load-and-autosave),
+  more saves, [game speed](FEATURES.md#game-speed), [reports](#crash-freeze-and-item-reports).
+- **Fixes the game's bugs:** dozens, always on ([the list](GAME-BUGS.md)).
+- **Wake of the Ravager too:** the sequel with most of the mod, and your party taken across
+  ([Wake of the Ravager](RAVAGER.md)).
 
 **What it changes on your computer:** the Loader patches copies of the games' programs and data,
 never the originals. In the games' folders it sets the starting sound volumes in each roster,
