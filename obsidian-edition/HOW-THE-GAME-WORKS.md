@@ -15,7 +15,7 @@ the game, and checked here in the game's own code.
 
 **Wake of the Ravager** runs on the same engine, and the mod's rules were ported to it routine by
 routine, so much of this page holds there too; but its findings were made and checked in Shattered
-Lands. A section says so where the sequel was checked or differs ([the game's keys](#the-games-keys),
+Lands. A section notes it where the sequel was checked or differs ([the game's keys](#the-games-keys),
 [weight and carrying](#weight-and-carrying), [attacks from behind and
 backstabs](#attacks-from-behind-and-backstabs), [resting](#resting)); with no such word, take a
 section as Shattered Lands'. [Where the game rolls thief skills](#where-the-game-rolls-thief-skills),
@@ -212,7 +212,7 @@ the most its dice can do, which a helpless target takes instead.
 
 With [Held targets as in AD&D](FEATURES.md#held-targets) (always on) the mod has such a
 blow hit automatically for normal damage instead, as AD&D's 2nd edition does, and the dice log
-says so under the attack (`Paralyzed: hit automatically, for normal damage`).
+shows it under the attack (`Paralyzed: hit automatically, for normal damage`).
 
 ## The game's two weapons
 
@@ -572,7 +572,7 @@ What the game's records and code do with each cleric spell, next to the manual
 change](FEATURES.md#spells-saved-against-with-the-spell-save)); durations are in
 rounds (a turn is ten). The dice log shows each as it works: its dice (damage or healing), the save,
 and the effect it puts on or ends, every effect line saying what the effect does; where it shows
-more, the row says so ("the log: ...").
+more, the row describes it ("the log: ...").
 
 (The rows below are the game's own spells. Seven of them, Bestow Curse, Remove Curse, Blood Flow, Cause Fear,
 Quicksand's save, Ironskin and Free Action, are set as the manual has them by the rule change [Spells

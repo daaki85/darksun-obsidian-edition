@@ -146,7 +146,7 @@ walk is over.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
-  The dice log says so (`F10: Ester's move taken back (can walk again)`).
+  The dice log shows it (`F10: Ester's move taken back (can walk again)`).
   *Without the mod:* once the movement is all spent F10 puts the character
   back, and the name box shows its Move again, but no click walks it that turn. An attack is never
   taken back, and after one (one that kills can leave the member its turn) F10 gives no walk. A

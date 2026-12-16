@@ -245,7 +245,7 @@ started without it.
 when you close DOSBox. It uses the switches on the Loader's Options tab as you
 last set them (the combat log's level, the Look box, the few rules with a
 switch); the new items, the new people and the cooked vulture are there too.
-If anything goes wrong it says so in a message box and writes the details to
+If anything goes wrong it tells you in a message box and writes the details to
 `play.log`. Only one Loader (a window, or the in-game rolls) can start or follow the
 game at a time: a second one says which has it and leaves the game alone.
 
@@ -255,7 +255,7 @@ as above, or the folder chosen on the Options tab) in the same engine as Shatter
 (DOSBox-X, or its own GOG DOSBox), with the mod's fixes, rules, in-game additions
 and the Loader's tabs ported to it ([what comes
 across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)). Not found,
-the button says so and points to the Options tab's **Choose its folder...**. **Each start converts
+the button tells you and points to the Options tab's **Choose its folder...**. **Each start converts
 the sequel's roster and saves** in its folder for the mod (each file kept first as `NAME.42H`); after
 that they load only from the Loader until you convert them back ([your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted)).
@@ -392,7 +392,7 @@ its default MIDI device (the "Microsoft GS Wavetable Synth", unless you have set
   pick it. The Loader comes with none and doesn't change Windows' settings: it only tells DOSBox
   which of Windows' devices to use.
 - If the device you chose isn't there the next time (unplugged, or its program not running), the
-  list says so, and the game would play without music until you choose again: DOSBox doesn't fall
+  list shows it as missing, and the game would play without music until you choose again: DOSBox doesn't fall
   back by itself.
 - The game still sends its General MIDI score whatever the device. On an MT-32 that is the wrong
   set of instruments; the game's own MT-32 score is chosen in its sound setup, which the Loader
@@ -687,7 +687,7 @@ every fix and rule change from the moment it is loaded (what an old bug already 
 but kits, fuller starting gear and much of the new content come only with a new game, and new gear
 only in areas the save hasn't been to. A save made with a newer version may not load in an older
 one: one made with 2.18.0 or later doesn't load in 2.17 or earlier (each release that changed what
-a save holds says so in [its release
+a save holds explains this in [its release
 notes](https://github.com/daaki85/darksun-obsidian-edition/releases), with what follows an older save).
 
 Wake of the Ravager's saves are converted at each start from the Loader, and then load only from the
@@ -793,7 +793,7 @@ doing help (see [Reporting a problem](#reporting-a-problem)):
   back). Part of the game's code and its music buffer are kept in upper memory
   to leave more room (about 97 KB with the map up; the original game had 57 KB,
   and with the mod's first additions only 53 KB were left). The Loader watches
-  it, and if it gets low with the map up, the dice log says so: save and
+  it, and if it gets low with the map up, the dice log warns you: save and
   restart the game soon, as a fresh start has all of it back.
 - **DOSBox-X is untried on macOS** ([what has been tried](#what-has-been-tried)). If the game won't
   start or misbehaves under DOSBox-X, choose **GOG's DOSBox 0.74** in the Options tab's **Engine**
@@ -802,7 +802,7 @@ doing help (see [Reporting a problem](#reporting-a-problem)):
 ### Crash, freeze and item reports
 
 When something goes wrong, the Loader saves a report in the `crash-logs`
-folder (beside `Start Obsidian Edition.bat`), named for the time, and says so
+folder (beside `Start Obsidian Edition.bat`), named for the time, and tells you
 in the dice log (or, with `Play Dark Sun (in-game rolls).bat`, in a message
 box). Send it along with what you were doing just before (see
 [Reporting a problem](#reporting-a-problem)). Reports need the game started
