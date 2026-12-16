@@ -50,11 +50,14 @@ def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True) -> str:
 
 def existing_slot(folder: str, name: str) -> Optional[str]:
     """FOLDER's file NAME as spelt on disk (the exact spelling first where two differ only in case), or None.
-    (Not os.path.isfile on NAME: on Windows that is true for any case, and a write to it renames the file.)"""
+    (Not os.path.isfile on NAME: on Windows that is true for any case, and a write to it renames the file.)
+    A folder that can't be listed (on Linux, write and search without read) still holds NAME if it opens:
+    a slot that can't be checked is never taken for an empty one (Codex's #957)."""
     try:
         exact = name in os.listdir(folder)
     except OSError:
-        return None
+        path = os.path.join(folder, name)
+        return path if os.path.isfile(path) else None
     if exact and os.path.isfile(os.path.join(folder, name)):
         return os.path.join(folder, name)
     found = find_file(folder, name)

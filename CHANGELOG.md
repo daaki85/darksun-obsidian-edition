@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fix: a save slot that can't be checked is never taken for an empty one** (branch `claude/save-slot-unknown`),
+Codex's #957 and #962, both games. "Put a save in a slot" with a game folder that can't be listed (Linux: write
+and search, no read) found no save in an occupied slot, so it asked nothing, kept no "Replaced" copy and wrote over
+it: the slot's save is now found by its name (`namedsaves.existing_slot`). F5 and the autosave counted a save whose
+date couldn't be read as an empty slot and wrote over it with a slot free: now a free slot is only one with no save,
+and with none free and a date unread nothing is written (the dice log says why).
+
 **Fix: quick keys use the running Recompiled game's own folder** (branch `claude/quick-save-game-folder`), Codex's
 #955, Shattered Lands: attached to a game running as Dark Sun Recompiled with DOSBox chosen for the next start,
 the Loader refused the game folder when it had no bundled DOSBox, so F5 and F9 chose their slot from another
