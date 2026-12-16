@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's #946** (branch `claude/quick-save-running-engine`), Shattered Lands: a Loader attached to a Dark
+Sun Recompiled game it hadn't started (no game in its lock file), with DOSBox chosen for the next start, took the
+quick saves from GOG's cloud_saves, which Recompiled doesn't use: F5 wrote over an old quick save although a slot was
+empty in the game folder, and F9 chose that empty slot. The quick save keys now go by the engine the Loader is
+attached to (tests/test_codex_946.py).
+
 **Fixed: helm bands in both games** (#939)
 - Half-giants and halflings keep their helm band across the brow when they
   raise a bow, with or without a class outfit.
