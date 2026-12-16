@@ -764,9 +764,12 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     kept = ravager.read_added(dos_dir, strict=True)  # (an unreadable one stops the transfer: rewritten, it would lose
     #   the items of every earlier transfer)
     names_text = kept.get(ravitems.NAMES_CHUNK, b"")
+    # (an earlier transfer's object is used again only whole, its object, item record and picture: one
+    # with a chunk missing is made anew, or the item would become a money bag or lose its picture, #995;
+    # a stale one is made anew too)
     old_pairs = {sl: ravitems.own_object(sl) for sl, rec in need.items()
-                 if ("OJFF", ravitems.own_object(sl) or -1) in kept
-                 and not ravitems.stale(kept, ravitems.own_object(sl), rec, sl_table, table)}  # (a stale one made anew)
+                 if all((kind, ravitems.own_object(sl) or -1) in kept for kind in ravitems.OBJECT_KINDS)
+                 and not ravitems.stale(kept, ravitems.own_object(sl), rec, sl_table, table)}
     need = {sl: rec for sl, rec in need.items() if sl not in old_pairs}
     failed: List[Tuple[int, str]] = []
     pairs = dict(old_pairs)
