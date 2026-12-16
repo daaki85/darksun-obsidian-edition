@@ -60,6 +60,11 @@ class DayNightTests(unittest.TestCase):
         want = 2 | daynight.DN_NIGHT | daynight.DN_DARK
         self.assertEqual(self.m[0x8000 + dicelog.TSR_KIT_OUTDOORS], want)
         self.assertEqual(log.day_night, want)
+        self.assertEqual(self.m[0x8000 + dicelog.TSR_FIRE_SUNS], 0)
+        log.festival_on, log._kit_check = True, 0.0  # (a festival day: FIRE_SUNS' bit 7, the shops' discount)
+        with mock.patch.object(type(self.gd), "outdoors", lambda gd, m: m == 1):
+            dicelog.DiceLog._kit_tick(log, 6.0)
+        self.assertEqual(self.m[0x8000 + dicelog.TSR_FIRE_SUNS], dicelog.FESTIVAL_DAY)
 
     def test_fire_bits(self):
         """daynight.fire_bits, DSCLOG's FIRE_SUNS (SL's header +1903, written with KIT_OUTDOORS): a fire priest's

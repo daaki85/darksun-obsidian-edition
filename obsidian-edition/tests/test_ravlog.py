@@ -742,6 +742,20 @@ class AgingTests(unittest.TestCase):
         self.assertIn("festival", [step.name for step in ravlog.RavDiceLog.PASS])
         self.assertIn("festival", [step.name for step in dicelog.DiceLog.PASS])  # (Shattered Lands too)
 
+    def test_festival_shops(self):
+        """DSCLOG2's FESTIVAL_DAY (+2140, the shops' discount) 1 through a festival's days and 0 after, written only to
+        a helper whose header holds it (HDR_LEN 2142 or more)."""
+        g, log = self.make()
+        hdr = 0x9000
+        log.tsr_hdr = hdr
+        assalia = (246 - 230) * tyrcalendar.DAY - game.CLOCK_START
+        for hdr_len, clock, want in ((2140, assalia + 60, 0), (2142, assalia + 60, 1), (2142, assalia + 5 * tyrcalendar.DAY, 0)):
+            with self.subTest(hdr_len=hdr_len, clock=clock):
+                log.guest.guest.write(hdr + ravlog.HDR_LEN, struct.pack("<H", hdr_len))
+                log.game.clock = clock
+                log._festival_pass()
+                self.assertEqual(struct.unpack("<H", log.guest.read(hdr + ravlog.RAV_FESTIVAL_DAY, 2))[0], want)
+
     def test_a_short_read_loses_no_birthday(self):
         """Codex's review of #945: Gerakis's sheet read short in the pass that crosses his birthday: that
         pass gives none and keeps the last clock, so the next whole pass gives it."""

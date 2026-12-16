@@ -28,6 +28,14 @@ class PricesTests(unittest.TestCase):
         self.assertEqual(prices.price(1000, 25), 600)
         self.assertEqual(prices.price(1000, 12), 1000)
         self.assertEqual(prices.price(10, 20), 8)
+
+    def test_festival(self):
+        """A festival day: 10% more off at any CHA, the CHA's and the festival's 40% at the most."""
+        self.assertEqual([prices.discount(cha, True) for cha in (3, 17, 18, 20, 23, 24, 25)], [10, 10, 15, 25, 40, 40, 40])
+        self.assertEqual(prices.price(1000, 12, festival=True), 900)
+        self.assertEqual(prices.price(1000, 25, festival=True), prices.price(1000, 25))
+        for value in (1, 10, 999, 43500):
+            self.assertGreaterEqual(prices.price(value, 25, festival=True), prices.sell_price(value))
         self.assertEqual(prices.price(1, 25), 1)
         self.assertEqual(prices.price(prices.NOT_FOR_SALE, 25), prices.NOT_FOR_SALE)
         self.assertEqual(prices.price(0, 25), 0)

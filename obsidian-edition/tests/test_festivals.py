@@ -13,6 +13,7 @@ from dsloader import festivals, game, gpl, pensasks, tyrcalendar  # noqa: E402
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
 OBJECTS = os.environ.get("DSUN_OBJECTS")
+WOTR = os.environ.get("DSUN_WOTR")
 DAY, START = tyrcalendar.DAY, game.CLOCK_START
 
 
@@ -163,6 +164,51 @@ class ArenaTests(unittest.TestCase):
 
     def test_unchanged_when_not_the_games(self):
         self.assertEqual(festivals.arena_script(b"\x19\x31", self.ft), b"\x19\x31")
+
+
+def _greeted(test, code, script, sequel, field_types):
+    """The greeting of SCRIPT (GREETINGS') in CODE: a jump at the welcome to a test of the festival's number, the
+    greeting in its IF, the welcome itself after the IF's end, a jump back after it."""
+    (_, at, welcome), words = next(g for g in festivals.GREETINGS[sequel] if g[0][0] == script)
+    ops = {o.at: o for o in gpl.decode(code, field_types)}
+    jump = ops[at]
+    test.assertEqual(jump.code, festivals.GOTO)
+    start = jump.args[0][1]
+    first = ops[start]
+    test.assertEqual(first.args, [("expr", [("var", 0x87, festivals.NUMBER[sequel]), "!=", ("n", 0)])])
+    following = [o for a, o in sorted(ops.items()) if a > start][:4]
+    test.assertEqual([o.code for o in following], [festivals.IF_NOT, festivals.SAY, festivals.END_IF, festivals.SAY])
+    test.assertEqual(following[0].args, [("n", following[2].at)])
+    test.assertEqual(following[1].args[1], ("str", words))
+    test.assertEqual(following[3].args[1], ("str", welcome))
+
+
+@unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
+class GreetingTests(unittest.TestCase):
+    def test_shattered_lands(self):
+        from dsloader import kalzith
+        from dsloader.gff import read_gff
+        with open(GPLDATA, "rb") as f:
+            data = f.read()
+        ft = next((v for k, v in read_gff(data).items() if k[0] == "GPLX"), b"")[gpl.FIELD_TYPES_AT:]
+        made = kalzith.script_chunks(data, champions=True, cloak=True, tome=True, hay=True)
+        for (script, _, _), _ in festivals.GREETINGS[False]:
+            with self.subTest(script=script):
+                _greeted(self, made[("GPL ", script)], script, False, ft)
+
+    @unittest.skipUnless(WOTR and os.path.isfile(os.path.join(WOTR or "", "GPLDATA.GFF")), "needs the sequel's files (DSUN_WOTR)")
+    def test_the_sequel(self):
+        from dsloader import ravscripts
+        from dsloader.gff import read_gff
+        with open(os.path.join(WOTR, "GPLDATA.GFF"), "rb") as f:
+            data = f.read()
+        made = read_gff(ravscripts.script_fixed(data)[0])
+        for (script, _, _), _ in festivals.GREETINGS[True]:
+            with self.subTest(script=script):
+                _greeted(self, made[("GPL ", script)], script, True, b"")
+
+    def test_left_alone_when_not_the_games(self):
+        self.assertIsNone(festivals.greeting_repair(23, b"\x19\x31", 0x2D, "Welcome!", "x", False))
 
 
 if __name__ == "__main__":

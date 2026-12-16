@@ -555,7 +555,10 @@ bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
 The Calendar of Tyr's festivals come round: the three five-day festivals (Dessalia, Assalia and Zenalia),
 Highest Sun (the year's first day) and Lowest Sun (its middle). Shattered Lands opens on 15 Macro, so
 Dessalia comes about 16 days in; Wake of the Ravager opens on 15 Octavus. The dice log and the combat log
-tell each festival day, and the date in the log and the save names shows it. In Shattered Lands' arena
+tell each festival day, and the date in the log and the save names shows it. Shops ask 10% less on a
+festival day (with the leader's CHA, 40% less the most), and a few merchants wish the party a happy
+festival: Jark and Kel, merchants of the caravan, and Melkor of Gedron in Shattered Lands; a shop, the Harbinger's
+Roost and Zhur's Tavern in Tyr in Wake of the Ravager. In Shattered Lands' arena
 the Announcer opens a festival day's visit with the festival, and the crowd throws down twice the purses.
 On each festival of the game's first year the arena's first visit gives the gladiators two prizes:
 
@@ -674,8 +677,8 @@ New things to do in play, **always on**.
 
 ### The leader's CHA at shops
 
-The party leader's CHA lowers what shops ask (5% at CHA 18 to 40% at 25), and shops pay **60%** of an
-item's price. **Always on.** Rules: [shops](PLAYING-WITH-THE-MOD.md#shops), [ability
+The party leader's CHA lowers what shops ask (5% at CHA 18 to 40% at 25; 10% more on a
+[festival](#festivals) day, 40% the most), and shops pay **60%** of an item's price. **Always on.** Rules: [shops](PLAYING-WITH-THE-MOD.md#shops), [ability
 scores](CHARACTERS.md#ability-scores). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops). **Both games.**
 
 ### Buying back magical items

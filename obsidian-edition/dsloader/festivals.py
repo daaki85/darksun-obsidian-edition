@@ -15,6 +15,10 @@ the scripts read, and Shattered Lands' arena on a festival day.
   Each is the game's or the Loader's own item, made as its own object (object_chunks: the Loader's copy
   of SEGOBJEX gets a record for those that had none, and the Leather Helm +1 an object of its own,
   HELM_OBJECT, the game's leather helm's picture).
+- The shops (prices.py): 10% more off on a festival day, 40% the most (DSCLOG's FESTIVAL_DAY, a bit of its
+  header's FIRE_SUNS; DSCLOG2's header word FESTIVAL_DAY), the dice log setting it (_festival_shops).
+- The greetings (GREETINGS): three merchants in each game wish the party a happy festival before their own
+  welcome (greeting_chunks: a jump at the welcome to code after the script's end, scriptfixes.repaired).
 """
 
 import struct
@@ -271,4 +275,74 @@ def script_chunks(chunks, field_types: bytes, out) -> Dict[Tuple[str, int], byte
     words, places = words_script()
     was = out.get(key, chunks[key])
     changed = arena_script(was, field_types, places)
-    return {key: changed, ("GPL ", WORDS_SCRIPT): words} if changed != was else {}
+    made = greeting_chunks(chunks, out, False, field_types)
+    return {**made, key: changed, ("GPL ", WORDS_SCRIPT): words} if changed != was else made
+
+
+# --- The greetings: three merchants in each game, before their welcome (the scripts' own words kept) --------
+
+SHOP_WORDS = "A happy festival to you! For the festival every price of mine is a tenth lower today. "
+CITY_WORDS = "A happy festival to you! The whole city keeps it, and the shops sell a tenth cheaper today. "
+TAVERN_WORDS = "A happy festival to you! Drink to it with us. "
+# {sequel: ((script, the welcome's place, its words: the command checked before the jump), the greeting)}
+GREETINGS = {
+    False: (((23, 0x2D, "Welcome! I am Jark, owner of this fine wagon. May I interest you "), SHOP_WORDS),  # (Jark)
+            ((25, 0x22, "Welcome to my wagon"), SHOP_WORDS),  # (Kel, of the same caravan)
+            ((71, 0x17B, "Welcome! Welcome! It is so nice to see so many people interested in my wares "),
+             SHOP_WORDS)),  # (Melkor, merchant of Gedron)
+    True: (((157, 0x77, "Welcome to my shop, "), SHOP_WORDS),  # (a shop in Tyr)
+           ((140, 0x2BC, "Welcome! Welcome to the Harbinger's Roost. "), CITY_WORDS),  # (Reyhan's inn in Tyr)
+           ((159, 0x64F, "Hello, "), TAVERN_WORDS)),  # (Zhur's Tavern)
+}
+
+
+def greeting_repair(script: int, code: bytes, at: int, welcome: str, words: str, sequel: bool,
+                    field_types: bytes = b""):
+    """The scriptfixes.Repair putting WORDS (the speaker's window) before the welcome at AT, on a festival day
+    alone (NUMBER not 0); None if the command at AT isn't that welcome."""
+    from . import scriptfixes
+    try:
+        ops = gpl.decode(code, field_types)
+    except gpl.ScriptError:
+        return None
+    i = next((i for i, o in enumerate(ops) if o.at == at), None)
+    if i is None or i + 1 >= len(ops) or ops[i].code != SAY or len(ops[i].args) != 2 \
+            or ops[i].args[1] != ("str", welcome):
+        return None
+    was = code[at:ops[i + 1].at]
+    test = gpl.encode_op((TEST, [("expr", [("var", 0x87, NUMBER[sequel]), "!=", ("n", 0)])]))
+    say = gpl.encode_op((SAY, [ops[i].args[0], ("str", words)]))
+    now = bytearray(test) + bytes((IF_NOT, 0, 0)) + say
+    end = len(now)
+    now[len(test) + 1:len(test) + 3] = end.to_bytes(2, "big")  # (the IF's address its ENDIF's: relocated)
+    now += bytes((END_IF,)) + was
+    return scriptfixes.Repair(script, at, was, bytes(now), greeting_name(script), relocate=(len(test) + 1,))
+
+
+def greeting_name(script: int) -> str:
+    """A greeting's name, as a copy's SKIP takes it (Wake of the Ravager's script fixes: ravscripts.script_fix_names)."""
+    return f"festival_greeting_{script}"
+
+
+def greeting_names(sequel: bool):
+    return [greeting_name(script) for (script, _, _), _ in GREETINGS[sequel]]
+
+
+def greeting_chunks(chunks, out, sequel: bool, field_types: bytes = b"", longest: int = 0,
+                    skip=frozenset()) -> Dict[Tuple[str, int], bytes]:
+    """The greeting scripts (GREETINGS) with their festival words, on OUT's changes; one whose welcome isn't as
+    expected, that would grow too long, or whose name (greeting_name) is in SKIP left out."""
+    from . import scriptfixes
+    made: Dict[Tuple[str, int], bytes] = {}
+    for (script, at, welcome), words in GREETINGS[sequel]:
+        key = ("GPL ", script)
+        if key not in chunks or greeting_name(script) in skip:
+            continue
+        code = out.get(key, chunks[key])
+        repair = greeting_repair(script, code, at, welcome, words, sequel, field_types)
+        if repair is None:
+            continue
+        fixed = scriptfixes.repaired(script, code, [repair], longest)
+        if fixed != code:
+            made[key] = fixed
+    return made

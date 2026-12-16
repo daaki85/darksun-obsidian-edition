@@ -578,8 +578,9 @@ class ChaPriceTests(unittest.TestCase):
     """CHA_PRICE, in the tail since 2026-12-01 (TAIL_GO): a shop's price lowered 5% for the leader's CHA 18
     and 5% more a point to 40% at 25, never below 1; 9999 (not for sale) and 0 kept; DS given back."""
 
-    def price(self, cx, cha, whose=0):
+    def price(self, cx, cha, whose=0, festival=False):
         scene = Scene()
+        scene.mu.mem_write(TSR * 16 + scene.sym["fire_suns"], bytes((0x83 if festival else 0x03,)))  # (FESTIVAL_DAY)
         scene.ds(0x4979, struct.pack("<H", whose))  # (WHOSE_TURN)
         scene.ds(0x1665, struct.pack("<HH", 0x100, GAME_DS))  # (CREATURES: far, at GAME_DS:100h)
         scene.ds(0x100 + whose * 0x3A + 0x27, bytes((cha,)))
@@ -592,6 +593,17 @@ class ChaPriceTests(unittest.TestCase):
         self.assertEqual([self.price(100, cha) for cha in (17, 18, 20, 25, 30)], [100, 95, 85, 60, 60])
         self.assertEqual((self.price(9999, 25), self.price(0, 25), self.price(1, 25)), (9999, 0, 1))
         self.assertEqual(self.price(100, 25, whose=4), 100)  # (no leader known: as the game has it)
+
+    def test_festival(self):
+        """A festival day (FIRE_SUNS' bit 7, festivals.py): 10% more off, 40% the most, as prices.price; the fire
+        priests' bits (0-3) leave the price alone."""
+        from dsloader import prices
+        for cha in (3, 17, 18, 20, 23, 24, 25, 30):
+            for value in (1, 7, 100, 1000, 43500):
+                with self.subTest(cha=cha, value=value):
+                    self.assertEqual(self.price(value, cha, festival=True), prices.price(value, cha, festival=True))
+                    self.assertEqual(self.price(value, cha), prices.price(value, cha))
+        self.assertEqual(self.price(100, 25, whose=4, festival=True), 100)
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
