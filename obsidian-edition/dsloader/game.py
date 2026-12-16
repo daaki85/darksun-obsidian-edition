@@ -2823,6 +2823,11 @@ class GameData:
         from . import restrict
         return len(typ) > 0x0F and (restrict.is_armour(typ) or restrict.is_chitin(typ))
 
+    def worn_armour_names(self, creature: int) -> List[str]:
+        """Only pieces counted by armour_worn, excluding robes and jewellery."""
+        return [self.item_label(item, typ) for _, item, typ in self._worn(creature)
+                if item[ITEM_SLOT] in ARMOUR_SLOTS and self.armour_piece(typ)]
+
     def armour_worn(self, creature: int) -> bool:
         """Armour worn (DSCLOG's ARMOUR_WORN), a helm too: an armour piece (armour_piece: not a
         shield, nor bracers or a robe) on the arms, legs, head or chest."""

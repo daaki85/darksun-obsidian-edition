@@ -478,6 +478,11 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   captures. Open one Viewer at a time, capture at 1320×780, then set the window to 2640×1560,
   let Tk finish laying out the panes and call `Viewer.zoom(2.0)` once from the default scale.
   The green light follows the connection even while the status line reports a named save.
+  The [slim banner](logs/2026-12-16-loader-ember.md) holds the status at the right. At 1080×640 check Record bytes and all six tab names.
+  Check the silver name frames at both text sizes. At 1920×1080 check all four [party summaries](logs/2026-12-16-loader-character.md), then narrow the pane with a sheet open. The scores should move below the portrait and the sheet should stay open.
+  For full sheets invoke the desired cards’ Show details buttons after the party connects.
+  In a Viewer test select Spells by its tab text after attachment, then capture both sizes.
+  Check the captions on Play and Refresh too. A custom ttk border drawn last can cover the text.
 - **The Loader window's Help**: in this container `gio` takes the URL and finds no browser, so
   nothing opens; the status line names the guide either way.
 - The kit drives the recompiled program as well (`PT_TARGET=recomp`, `start_recomp.sh`): [the
