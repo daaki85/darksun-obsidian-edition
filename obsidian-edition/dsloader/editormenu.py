@@ -147,6 +147,60 @@ class Menu:
         box.bind("<Configure>", resize)
         return box
 
+    def dialog(self, root, title):
+        window = tk.Toplevel(root, bg=WELL)
+        window.title(title)
+        window.transient(root)
+        window.resizable(False, False)
+        panel = self.panel(window)
+        panel.pack(fill="both", expand=True)
+        self.label(panel, title, AMBER).pack(padx=14, pady=(10, 6))
+        window.bind("<Escape>", lambda e: window.destroy())
+        body = tk.Frame(panel, bg=NIGHT)
+        body.pack(padx=10, pady=(4, 10))
+        return window, body
+
+    @staticmethod
+    def show(window):
+        root = window.master
+        window.update_idletasks()
+        x = root.winfo_rootx() + (root.winfo_width() - window.winfo_reqwidth()) // 2
+        y = root.winfo_rooty() + (root.winfo_height() - window.winfo_reqheight()) // 2
+        window.geometry(f"+{max(0, x)}+{max(0, y)}")
+        window.grab_set()
+
+    def ask(self, root, title, prompt, initial, choices=None):
+        window, body = self.dialog(root, title)
+        self.label(body, prompt).pack(pady=6)
+        if choices:
+            for i in range(0, len(choices), 9):
+                self.label(body, "  ".join(map(str, choices[i:i+9])), GOLD).pack(pady=2)
+        entry = self.entry(body, 26)
+        entry.pack(padx=20, pady=12, ipady=3)
+        entry.insert(0, str(initial))
+        entry.selection_range(0, "end")
+        result = None
+
+        def accept():
+            nonlocal result
+            value = entry.get()
+            if choices:
+                if value.strip() not in map(str, choices):
+                    entry.selection_range(0, "end")
+                    window.bell()
+                    return
+                value = int(value)
+            result = value
+            window.destroy()
+
+        self.button(body, "Cancel", window.destroy).pack(side="left", padx=10)
+        self.button(body, "Apply", accept).pack(side="right", padx=10)
+        window.bind("<Return>", lambda e: accept())
+        self.show(window)
+        entry.focus_set()
+        root.wait_window(window)
+        return result
+
     def button(self, parent, text, command, width=0, active=False):
         """Use the USE button's ends and repeat its blank stone under the label."""
         normal = self.text(text, AMBER if active else INK)
@@ -163,7 +217,7 @@ class Menu:
             face = base.copy()
             face.alpha_composite(lettering, ((width-lettering.width)//2, 9))
             images.append(ImageTk.PhotoImage(face))
-        button = tk.Button(parent, image=images[0], command=command, bd=0, highlightthickness=1,
+        button = tk.Button(parent, text=text, image=images[0], command=command, bd=0, highlightthickness=1,
                            bg=NIGHT, activebackground=NIGHT, highlightcolor=GOLD,
                            highlightbackground=AMBER if active else NIGHT, relief="flat",
                            overrelief="flat", padx=0, pady=0, cursor="hand2")

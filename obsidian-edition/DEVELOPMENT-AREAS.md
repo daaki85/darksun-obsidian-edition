@@ -14,15 +14,23 @@ saved games out of your layout.
    Loader's Python and Tk, plus Pillow for pictures. If needed, the launcher shows the
    command to install Pillow. From a terminal in this folder you can also run
    `python -m dsloader.editor` and optionally give it a game folder.
-2. Pick the original folder with the game's `RGN` files. **Open area** edits a copy
+2. Pick the original folder with the game's `RGN` files. The editor opens
+   maximised with a plain folder chooser. Once you choose a game, its own
+   menu frames, buttons and font appear. **Open area** edits a copy
    under its existing number. **New from** copies the map, art references and placed
    objects to a free number. All numbers in the editor are decimal. For example,
    Wake of the Ravager's area 50 is `RGN032.GFF`.
 3. Use **Ground** to pick a tile and drag to paint. **Art from area** lets you
-   borrow a tile from another stock map. Right-click the map to sample. The new
-   picture uses the destination palette. Middle-drag to pan or use the scrollbars.
-   **Grid** numbers every eighth square. The bar below the map gives the exact
-   square and pixel under the pointer. The top left is (0, 0).
+   borrow a tile from another stock map. Imported tiles have amber labels.
+   For example, **3/12** means tile 12 from area 3. Imports appear after the
+   local tiles when you reopen a layout. Right-click the map to sample a tile.
+   The new picture uses the destination palette.
+
+   Use **1x**, **2x** or **3x** to zoom around the centre, or hold Ctrl and
+   turn the wheel to zoom at the pointer. With the pointer over the map, use
+   the arrow keys or hold Space and drag to pan. Middle-drag and the scrollbars
+   work too. **Grid** numbers every eighth square. The bar below the map gives
+   the square and pixel under the pointer at any zoom. The top left is (0, 0).
 4. **Blocking** edits one grid byte per square. Red marks walls (192 and up),
    yellow marks obstacles (64 to 95), blue marks edges and doorways (1 to 31).
    Type a value or right-click to sample one. In Shattered Lands the low five
@@ -30,9 +38,11 @@ saved games out of your layout.
    that picture number everywhere on this map. Wake of the Ravager uses placed
    scenery and has no separate wall pictures in its stock files.
 5. In **Objects**, choose a picture and click clear ground to add it. Enter an
-   object number and press **Find** to jump to its page. A dash means the object
-   has no map picture. Click a placed object to select it, drag to move it, or
-   use **Mirror**, **Delete** and **Edit**. Positions are pixels. Edit also
+   object number or part of a name and press **Find** or Enter to jump to a
+   match. Hover over a picture or a placement for its name and number.
+   The editor reads the game's creature and item names. Scenery often has
+   no name. A dash means the object has no map picture. Click a placed object
+   to select it, drag to move it, or use **Mirror**, **Delete** and **Edit**. Positions are pixels. Edit also
    lets you change height, flags and the signed object number. The editor shows
    initial placements. Story scripts can move or remove them in play. When
    editing an existing area, deleting an object shifts later object numbers
@@ -63,8 +73,15 @@ Pick open ground in both maps. Give the neighbour's number, then the left
 column, top row, width and height of the rectangle to walk into there. Enter
 the column and row where the party should appear here. Give the same details
 for the way back. Separate numbers with spaces. Keep each arrival clear of
-the trigger rectangle and of walls and objects. The green outline marks the
-return rectangle. A painted wall or a grid byte alone cannot move the party.
+the trigger rectangle and of walls and objects. A painted wall or a grid byte
+alone cannot move the party.
+
+**Locate** centres the cyan door and yellow arrival square. Drag either marker
+or its label to move it by whole squares. Hold Shift while painting underneath
+a marker. **View** followed by an area number shows the neighbour's stock map.
+You can drag the other end of the door and the return arrival square there.
+The rest of the neighbour is read-only. **Back** returns to the layout.
+**Undo** works on either side. Save once to keep both ends in the same file.
 
 Two optional [example layouts](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/playtest/areas) are in the source checkout.
 Copy just the JSON for your game into its active folder. They leave a patch of
