@@ -190,8 +190,8 @@ def fill_member(gd, member: int) -> List[str]:
         spare = next(((i, item) for i, item, _ in mine() if item[game.ITEM_SLOT] >= BACKPACK and melee(item)
                       and not both(_type(item))), None)
         if spare is not None:
-            pickpocket.place(gd, member, spare[0], hand)
-            out.append(f"{who} takes the {name(spare[1])} from the backpack in hand")
+            if pickpocket.place(gd, member, spare[0], hand):  # (refused when the item list is full: no line, #999)
+                out.append(f"{who} takes the {name(spare[1])} from the backpack in hand")
         else:
             cleric = any(c in restrict.CLERICS for c in classes)
             chosen = [k - 1 for k in game.spec_kinds(sheet)
