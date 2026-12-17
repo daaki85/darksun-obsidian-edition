@@ -1311,7 +1311,11 @@ Items are 21-byte records (`DS:0x165D`), item types 20-byte ones
 
 Free item records and free objects are kept in lists (`DS:0x4D76`, `DS:0x4D72`),
 which is how the Loader adds [the Ring +1](FEATURES.md#new-items) and the pens' defiler's
-scrolls as the game would.
+scrolls as the game would. Each free object is kind 0 with the next free object as its index, the
+last one's 9999, and the list holds as many as the count in use leaves (seen 2026-12-17 in both
+games: 138 objects from 457 down to 320 in the pens, 135 in Wake of the Ravager, its words at
+`DS:56EFh` and `DS:55C6h`). The Loader takes no object from a list that comes back to one it
+passed (`ring.Items.spare_things`, Codex's #1035), as it takes no record from such an item list (#897).
 
 Also seen: per-region `RGnn` chunks hold a combined creature record, sheet and
 inventory for each character. Region *nn* uses `SAVE` chunks *nn*×60+1 and up
