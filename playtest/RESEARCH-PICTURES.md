@@ -393,6 +393,11 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   --pid` in Ravager) for 1 Dessalia / 1 Assalia, L shows the log if hidden, then a 0.3 s press on the date at game
   (154,126) (`ravclick.py` in the sequel). Grab `import -window root` (the board fills 1024x768 at 3x: crop
   32,84-992,684), shrink 3x nearest (exact) and scale to 640x400. Escape closes it.
+  **After `ravload.sh` in a fresh container** the docked panel came up blank, with no header and no lines (2026-12-17):
+  the Loader takes the panel's font from `game_dir` in `obsidian-edition/settings.json`, which only start.sh writes.
+  Set it to `$PLAYTEST_WORK/inst` (`launch.load_settings`/`save_settings`, with `"autosave": false` and `"quick_save":
+  false` before a clock edit) and restart the dice log. The Characters tab for the birth years: `DISPLAY=:56
+  /usr/bin/python3.12 -m dsloader view --pid PID` on a Xvfb of its own at 1440x900, after the text dice log is stopped.
 - **The Loader's own window for a screenshot** (`docs/dicelog.png`): the container's Python has no
   tkinter; `apt-get install -y python3-tk` gives it to `/usr/bin/python3.12`, which runs
   `python3.12 -m dsloader view` from `obsidian-edition/`. Stop start.sh's text dice log first (by

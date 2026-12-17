@@ -568,6 +568,7 @@ schedules and diffs a log made or used.
 | [2026-12-16](2026-12-16-ravager-helper-room.md) | Room in Wake of the Ravager's helper: three routines to its tail, old and new alike in play and in an emulated CPU |
 | [2026-12-16](2026-12-16-loader-tab-trim.md) | The Loader's tabs trimmed: Journal with portraits (the sequel's too), Name speaker, the developer switch, both games |
 | [2026-12-17](2026-12-17-ravager-stock-high-spells.md) | Wake of the Ravager's own 8th to 10th-level wizard spells cast by a player: which work, Disjunction and Magical Plague out of range, Prismatic Sphere quits the game |
+| [2026-12-17](2026-12-17-wake-start-year.md) | Wake's start year tried as Friend's Agitation (put back: Wind's Reverence stays); the Ravager panel's font needs `game_dir` |
 
 ## files/
 
