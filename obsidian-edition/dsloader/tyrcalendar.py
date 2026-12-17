@@ -8,9 +8,10 @@ are the merchants' calendar of Nibenay (The Ivory Triangle, TSR 1993, the Nibena
 of Nibenay"): twelve months of 30 days, and three festivals of 5 days between the seasons.
 
 Shattered Lands opens on 15 Macro of the Year of Priest's Defiance (the 190th king's age, its 26th
-year: the year Kalak died, the Free Year 1), Wake of the Ravager on 15 Octavus a year later (Wind's
-Reverence): midway through a season each, a festival 16 days ahead (Daaki's pick, 2026-12-16; neither
-game names a date). The clock's 0 is 08:00 of that first day (game.CLOCK_START); a day begins at
+year: the year Kalak died, the Free Year 1), Wake of the Ravager on 15 Octavus of the Year of Friend's
+Agitation (the 35th year, the Free Year 10: the revised boxed set's Tyr, about a decade after Kalak's
+death; Daaki's, 2026-12-17): midway through a season each, a festival 16 days ahead (Daaki's pick,
+2026-12-16; neither game names a date). The clock's 0 is 08:00 of that first day (game.CLOCK_START); a day begins at
 midnight.
 
 The days kept (festival): the three festivals' five days each, and the boxed set's highest sun (the
@@ -40,7 +41,7 @@ MONTHS = (("Dominary", 1, 30), ("Sedulous", 31, 30), ("Fortuary", 61, 30), ("Mac
           ("Zenalia", 371, 5))
 FESTIVALS = ("Dessalia", "Assalia", "Zenalia")
 KING = 190  # (the king's age both games open in)
-START_YEAR = {False: 26, True: 27}  # (its year at the clock's 0: Shattered Lands, Wake of the Ravager)
+START_YEAR = {False: 26, True: 35}  # (its year at the clock's 0: Shattered Lands, Wake of the Ravager)
 START_DAY = {False: 105, True: 230}  # (the year's day at the clock's 0: 15 Macro, 15 Octavus)
 HIGHEST_SUN, LOWEST_SUN = 1, 188  # (the boxed set's: the year's first day, and its middle)
 # the birthday's hash (the helpers' CR_BORN: 16-bit arithmetic)

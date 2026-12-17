@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: Wake of the Ravager begins in the Year of Friend's Agitation** (branch `claude/wake-start-year`; Daaki's,
+2026-12-17): the sequel follows the revised boxed set, set about a decade after Kalak's death, so its clock's 0 is now
+year 35 of the 190th king's age (Free Year 10), not year 27 (Wind's Reverence). Every Ravager birth year, date heading
+and Highest Sun line moves nine years on; Shattered Lands stays in Priest's Defiance. `tyrcalendar.START_YEAR`;
+`tests/test_tyrcalendar.py`.
+
 **Fixed: a Battle Dancer's starting bow comes with its arrows** (branch `claude/battle-dancer-arrows`; Codex's #1039):
 with kits and Fuller starting gear on, the bow was given with one free item record past the game's reserve, the arrows
 were then refused, and every later pass found a missile weapon and gave nothing, so the Dancer had no arrows even once
@@ -295,7 +301,7 @@ his pens' record, 18/18, read "Defiler takes 7 from Magic Missile, now 18/18 HP"
 Calendar of Tyr (375 days: twelve months, three festivals; the TSR boxed set's year names, the Ivory Triangle's
 months), worked out from the name and race (no save change; old saves get one too), and ages on it instead of at
 each 375 days of the clock (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`). Shattered Lands begins in the Year
-of Priest's Defiance, Wake of the Ravager in Wind's Reverence. The day and the birth year go to Dark Sun Recompiled's
+of Priest's Defiance, Wake of the Ravager in Wind's Reverence (Friend's Agitation since `claude/wake-start-year`). The day and the birth year go to Dark Sun Recompiled's
 wide inventory (`Born 16 Fortuary`, the year under it; with Dark Sun Recompiled 0.2.6) and the Characters tab.
 The birthday line shows in the in-game combat log out of fights. The calendar's day replaces "Day N" in the combat
 log's header, the save names and the Journal (`16 Fortuary, 14:20`; the Journal's headings with the year; Wake of the

@@ -16,7 +16,8 @@ class CalendarTests(unittest.TestCase):
     def test_year_names(self):
         self.assertEqual(t.year_name(1), "Ral's Fury")
         self.assertEqual(t.year_name(26), "Priest's Defiance")  # (Shattered Lands' year: Kalak's death)
-        self.assertEqual(t.year_name(27), "Wind's Reverence")  # (Wake of the Ravager's)
+        self.assertEqual(t.year_name(27), "Wind's Reverence")  # (Shattered Lands' next)
+        self.assertEqual(t.year_name(35), "Friend's Agitation")  # (Wake of the Ravager's: the Free Year 10)
         self.assertEqual(t.year_name(77), "Guthay's Agitation")
         self.assertEqual(t.year_name(0), t.year_name(77))  # (the last king's age's last year)
         self.assertEqual(len({t.year_name(n) for n in range(1, 78)}), 77)
@@ -31,10 +32,12 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual(sum(days for _name, _first, days in t.MONTHS), t.YEAR_DAYS)  # (festivals included)
 
     def test_dates(self):
-        # (Shattered Lands opens on 15 Macro, Wake of the Ravager on 15 Octavus a year on: Daaki's, 2026-12-16)
+        # (Shattered Lands opens on 15 Macro, Wake of the Ravager on 15 Octavus of
+        # the Year of Friend's Agitation, the Free Year 10: Daaki's, 2026-12-16 and 2026-12-17)
         self.assertEqual(t.date_text(0), "15 Macro, Priest's Defiance")
-        self.assertEqual(t.date_text(0, True), "15 Octavus, Wind's Reverence")
-        self.assertEqual(t.date_of(0, True), (27, 230))
+        self.assertEqual(t.date_text(0, True), "15 Octavus, Friend's Agitation")
+        self.assertEqual(t.date_of(0, True), (35, 230))
+        self.assertEqual(t.date_text((376 - 230) * t.DAY - game.CLOCK_START, True), "Highest Sun, Desert's Fury")
         self.assertEqual(t.date_of(t.YEAR, False), (27, 105))
         self.assertEqual(t.date_of(16 * 3600, False), (26, 106))  # (midnight after the first day's 08:00 start)
         self.assertEqual(t.date_of(16 * 3600 - 1, False), (26, 105))
@@ -69,6 +72,10 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual(t.born_text("Gerakis", 5, 35, after, False), ("16 Fortuary", "Desert's Reverence"))
         self.assertEqual(t.born_text("Gerakis", 5, 34, after - 120, False), ("16 Fortuary", "Desert's Reverence"))
         self.assertIsNone(t.born_text("Gerakis", 5, None, 0, False))
+        # (the sequel opens in Friend's Agitation, year 35, after his birthday: born 34 years before, the
+        # king's age's first year; Dag's birthday, 337, still to come there: born a year earlier, the last age's last)
+        self.assertEqual(t.born_text("Gerakis", 5, 34, 0, True), ("16 Fortuary", "Ral's Fury"))
+        self.assertEqual(t.born_text("Dag", 1, 34, 0, True), ("27 Hoard", "Guthay's Agitation"))
 
     def test_festivals(self):
         self.assertEqual([t.festival(d) for d in (1, 2, 120, 121, 125, 126, 187, 188, 189)],

@@ -501,7 +501,7 @@ class JournalAreaTests(unittest.TestCase):
 
     def test_an_entry_keeps_its_games_area_names(self):  # #742
         cases = ((True, 0x32, "Tyr"), (True, 0x29, "Area 29h"), (False, 0x29, "The slave pens"))
-        year = {True: "Wind's Reverence", False: "Priest's Defiance"}  # (the entry's own game's year)
+        year = {True: "Friend's Agitation", False: "Priest's Defiance"}  # (the entry's own game's year)
         day = {True: "15 Octavus", False: "15 Macro"}  # (and its own opening day)
         for sequel, region, name in cases:
             with self.subTest(sequel=sequel, region=hex(region)), tempfile.TemporaryDirectory() as folder:

@@ -1071,7 +1071,7 @@ class RavGameData(game.GameData):
 
     formation_leader_segment = 0x3C13
     keeps_year_count = False  # (aging.natural_years: no flags of SL's year count here, the sequel's own)
-    sequel = True  # (tyrcalendar.START_YEAR: a year after Shattered Lands)
+    sequel = True  # (tyrcalendar.START_YEAR: Friend's Agitation, nine years after Shattered Lands)
     old_year_clock: Optional[int] = None  # (the clock where the log's watch began: aging.natural_years)
     creation_sphere_mask = 0x42C2  # (SL's 4982h)
     formation_feet = RAV_POSITIONS
