@@ -2357,8 +2357,10 @@ fl_go:  call fl_hold
         iret
 %endmacro
 
-; FL_SPACE: (OUR_KEY's) Space with the view moved in a foe's turn (FL_FREE) and a pass run within the
-; last BIOS tick or two (FL_SEEN): FL_SNAP and CF set; else CF clear. Registers kept.
+; FL_SPACE: (OUR_KEY's) Space with the view moved in a foe's turn (FL_FREE) and no window of the game's
+; up (its pointer, FL_WINDOW_GAP below the game's DS as the last pass had it, FL_DS): FL_SNAP and CF
+; set, the next pass moving the view; else CF clear. (Not "a pass just run": in a foe's blow or walk
+; the game reads keys between passes seconds apart, and Space was mostly lost.) Registers kept.
 %macro SHARED_fl_space 0
 fl_space:
         cmp ax, KEY_SPACE
@@ -2367,14 +2369,14 @@ fl_space:
         je .no
         push ax
         push es
-        xor ax, ax
+        mov ax, [cs:fl_ds]
+        sub ax, FL_WINDOW_GAP
         mov es, ax
-        mov ax, [es:0x46C]
-        sub ax, [cs:fl_seen]
+        mov ax, [es:0]
+        or ax, [es:2]
         pop es
-        cmp ax, L_FRESH
         pop ax
-        ja .no
+        jnz .no
         mov byte [cs:fl_snap], 1
         stc
         ret

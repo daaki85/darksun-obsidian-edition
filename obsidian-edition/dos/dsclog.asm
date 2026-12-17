@@ -25418,6 +25418,7 @@ FL_TURN_SEG equ 0x0AC0                ; (the segment of the routines centring th
                                         ;   is, DSUN.EXE 1B400h, 1B8BAh, 1CDFEh, 1DB8Bh: FL_THING holds theirs alone)
 FL_WINDOW_SEG equ 0x3F8C              ; (3F8C:0000, a far pointer: the game's window waited on in a foe's
                                         ;   turn, 0 with none; its wait at 2531:083Ch)
+FL_WINDOW_GAP equ DGROUP_SEG - FL_WINDOW_SEG ; (FL_SPACE's: DS less that window pointer's segment)
 KEY_SPACE   equ 0x3920
 fl_wait:
         call if_frame                   ; (interrupts as the caller had them)
@@ -25517,7 +25518,7 @@ fl_free db 0                    ; 1: the view moved by the player in a foe's tur
 fl_snap db 0                    ; 1: Space pressed then (OUR_KEY): the view back on whoever acts
 fl_own  db 0                    ; (DSCLOG's own move of the view under way)
 fl_tick dw 0                    ; (the BIOS tick of FREE_LOOK's last move)
-fl_seen dw 0                    ; (the BIOS tick FREE_LOOK last ran: a foe's turn's wait)
+fl_ds   dw 0                    ; (the game's DS, as FREE_LOOK last ran in a foe's turn)
 
 ; DUST (DUST_ON): a figure walking raises puffs of dust behind it, which spread, rise a little and
 ; fade away in about a second (DUST_LIFE ticks of the BIOS clock). Each is drawn on the floor as the
@@ -30553,7 +30554,7 @@ fl_plan_far:                            ; (FREE_LOOK's, through TAIL_GO; DS the 
         mov ax, [es:0]
         or ax, [es:2]
         jnz .out
-        mov [gs:fl_seen], bx
+        mov [gs:fl_ds], ds              ; (for FL_SPACE's look at the window)
         cmp byte [gs:fl_snap], 0
         je .drag
         mov byte [gs:fl_snap], 0

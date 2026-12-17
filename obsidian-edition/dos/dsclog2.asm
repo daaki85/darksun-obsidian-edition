@@ -26204,14 +26204,14 @@ fl_view:
         iret
         SHARED_fl_go
 
-; FL_SPACE: (OUR_KEY's) Space with the view moved in a foe's turn (FL_FREE) and the pass run within
-; the last BIOS tick or two (FL_SEEN: no window waiting on keys): FL_SNAP set and CF set (taken from
-; the game); else CF clear. Registers kept.
+; FL_SPACE: (OUR_KEY's) Space with the view moved in a foe's turn (FL_FREE) and no window of the
+; game's waiting on keys: FL_SNAP set (the next pass moves the view) and CF set (taken from the game);
+; else CF clear. Registers kept.
         SHARED_fl_space
 fl_free  db 0                   ; 1: the view moved by the player in a foe's turn (FREE_LOOK)
 fl_snap  db 0                   ; 1: Space pressed then (FL_SPACE): the view back on whoever acts
 fl_tick  dw 0                   ; (the BIOS tick of the last drag or edge step)
-fl_seen  dw 0                   ; (the BIOS tick of the last pass in a foe's turn)
+fl_ds    dw 0                   ; (the game's DS, as the last pass in a foe's turn had it)
 fl_cam_x dw 0                   ; (where the player left the view)
 fl_cam_y dw 0
 section tail
@@ -26240,7 +26240,7 @@ fl_look:                                ; (FL_WAIT's, the tail's: TAIL_CALL, GS 
         xor ax, ax
         mov es, ax
         mov bx, [es:0x46C]              ; (the BIOS tick)
-        mov [gs:fl_seen], bx
+        mov [gs:fl_ds], ds              ; (for FL_SPACE's look at the window)
         xor dx, dx                      ; (DL 1: Space's)
         cmp byte [gs:fl_snap], 0
         je .drag
