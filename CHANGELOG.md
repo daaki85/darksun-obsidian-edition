@@ -64,6 +64,13 @@ guide no longer tells a tester to kill a `<defunct>` DOSBox with -9 (it has alre
 apart from restarting a wedged Xvfb, and `questdraft.SEQUEL`'s comment no longer says 93 of Wake of the Ravager's
 350 scripts are left out: all 350 decode, as `test_ravquests` checks.
 
+**Fixed: the Sunking Crown stays gold as an elf ages** (branch `claude/crown-stays-gold`; Codex's #1018): the
+crown's gold shares colours with elven hair, and hair aging greyed the hair's places after the gear was drawn, so on
+an old elf or half-elf part of the crown turned grey. Now the pixels a helm (and its sparkle) is drawn on are left
+out of the hair greyed, also where the helm's colour matched the hair under it; the hair showing still greys. Both
+games (the sequel's party pictures are made the same way). Tests: `tests/test_greyhair_crown.py` (Codex's, from PR
+#1020, and one more).
+
 **Dev: the multiclass kit groups' comments** (branch `claude/kit-group-comments`; Codex's #1015): `kitpages.py`'s
 docstrings and DSCLOG's comments still gave the multiclass groups as 9-13 and pairs of classes; they are 9-19,
 one of them three classes (the thri-kreen Wasteland Seer). Comments only: DSCLOG assembles the same (4d90d285).
