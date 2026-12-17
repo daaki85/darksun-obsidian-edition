@@ -25485,7 +25485,7 @@ fl_hold:
 fl_thing:
         mov dx, [bp + 6]
         mov bx, dx
-        push word 0x027F
+        push word 0x027F - 0x0207       ; (191F:0207, after the site, on to 027F)
         push ax
         mov ax, ds
         sub ax, DGROUP_SEG - FL_TURN_SEG
@@ -25496,12 +25496,12 @@ fl_thing:
         iret
 fl_step:
         mov si, [bp + 6]
-        push word 0x0D39
+        push word 0x0D39 - 0x0BEE       ; (2191:0BEE, after the site, on to 0D39)
         jmp fl_go
 fl_view:                                ; (the game's test of a thing in the view: "in it" while held)
         mov dx, [bp + 6]
         mov bx, dx
-        push word 0xACC0
+        push word 0xACC0 - 0xAC82       ; (0AC0:AC82, after the site, on to ACC0)
         SHARED_fl_go
 
 fl_cam_x dw 0

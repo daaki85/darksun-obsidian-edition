@@ -2340,15 +2340,17 @@ race_bonus:
         ret
 %endmacro
 
-; FL_GO: (FREE_LOOK's sites) the routine's end pushed: held (FL_HOLD), the INT goes back there.
+; FL_GO: (FREE_LOOK's sites) how far on the routine's end lies from the INT's way back, pushed: held
+; (FL_HOLD), the INT goes back that much further on. (A step, not an address: Dark Sun Recompiled
+; numbers a routine's code from its own segment, so the INT's way back there is not the game's.)
 %macro SHARED_fl_go 0
 fl_go:  call fl_hold
         jnc .on
         push bp
         mov bp, sp
         push ax
-        mov ax, [bp + 2]                ; (the routine's end)
-        mov [bp + 4], ax                ; (the INT's way back)
+        mov ax, [bp + 2]                ; (the step on to the routine's end)
+        add [bp + 4], ax                ; (the INT's way back)
         pop ax
         pop bp
 .on:    add sp, 2

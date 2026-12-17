@@ -26187,7 +26187,7 @@ fl_view:
         mov bx, dx
         cmp word [bp + 2], 0x34E3       ; (its caller the turn's scroll, 18C9:34E3, after 21370h)
         jne .game
-        push word 0x0058
+        push word 0x0058 - 0x0012       ; (18C9:0012, after the site, on to 0058)
         jmp fl_go
 .game:  iret
         SHARED_fl_go
