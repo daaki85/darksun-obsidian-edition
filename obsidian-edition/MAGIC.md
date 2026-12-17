@@ -62,7 +62,9 @@ are the same as with it.
 Handbook's tables and to 30th by AD&D's high-level ones, as far as
 [the cap](CHARACTERS.md#in-wake-of-the-ravager) lets a class go (a druid's stop growing at 15th, a ranger's at
 16th). The 7th-level priest slots and the preserver's 6th to 9th are for the sequel's own spells
-([its lists](#spell-lists)):
+([its lists](#spell-lists)). From 20th, Dragon Kings' tables add a cleric's 8th to 10th levels and a
+preserver's 10th (a druid's stop at 7th): the sequel's own spells of those levels, but for Rift, which
+stays the monsters':
 
 | Level | Cleric | Druid | Preserver | Ranger |
 |---|---|---|---|---|
@@ -75,17 +77,17 @@ Handbook's tables and to 30th by AD&D's high-level ones, as far as
 | 17 | 7 7 7 7 5 3 2 | the same | 5 5 5 5 5 3 3 2 | the same |
 | 18 | 8 8 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 2 1 | the same |
 | 19 | 9 9 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 3 1 | the same |
-| 20 | 9 9 9 8 7 5 2 | the same | 5 5 5 5 5 4 3 3 2 | the same |
-| 21 | 9 9 9 9 8 6 2 | the same | 5 5 5 5 5 4 4 4 2 | the same |
-| 22 | 9 9 9 9 9 6 3 | the same | 5 5 5 5 5 5 4 4 3 | the same |
-| 23 | 9 9 9 9 9 7 3 | the same | 5 5 5 5 5 5 5 5 3 | the same |
-| 24 | 9 9 9 9 9 8 3 | the same | 5 5 5 5 5 5 5 5 4 | the same |
-| 25 | 9 9 9 9 9 8 4 | the same | 5 5 5 5 5 5 5 5 5 | the same |
-| 26 | 9 9 9 9 9 9 4 | the same | 6 6 6 6 5 5 5 5 5 | the same |
-| 27 | 9 9 9 9 9 9 5 | the same | 6 6 6 6 6 6 6 5 5 | the same |
-| 28 | 9 9 9 9 9 9 6 | the same | 6 6 6 6 6 6 6 6 6 | the same |
-| 29 | 9 9 9 9 9 9 7 | the same | 7 7 7 7 6 6 6 6 6 | the same |
-| 30 | 9 9 9 9 9 9 8 | the same | 7 7 7 7 7 7 7 6 6 | the same |
+| 20 | 9 9 9 8 7 5 2 1 | the same | 5 5 5 5 5 4 3 3 2 1 | the same |
+| 21 | 9 9 9 9 8 6 2 1 | the same | 5 5 5 5 5 4 4 4 2 1 | the same |
+| 22 | 9 9 9 9 9 6 3 2 | the same | 5 5 5 5 5 5 4 4 3 1 | the same |
+| 23 | 9 9 9 9 9 7 3 2 1 | the same | 5 5 5 5 5 5 5 5 3 2 | the same |
+| 24 | 9 9 9 9 9 8 3 2 2 | the same | 5 5 5 5 5 5 5 5 4 2 | the same |
+| 25 | 9 9 9 9 9 8 4 3 2 | the same | 5 5 5 5 5 5 5 5 5 2 | the same |
+| 26 | 9 9 9 9 9 9 4 3 2 1 | the same | 6 6 6 6 5 5 5 5 5 3 | the same |
+| 27 | 9 9 9 9 9 9 5 4 2 1 | the same | 6 6 6 6 6 6 6 5 5 3 | the same |
+| 28 | 9 9 9 9 9 9 6 4 3 1 | the same | 6 6 6 6 6 6 6 6 6 3 | the same |
+| 29 | 9 9 9 9 9 9 7 4 3 2 | the same | 7 7 7 7 6 6 6 6 6 4 | the same |
+| 30 | 9 9 9 9 9 9 8 4 3 3 | the same | 7 7 7 7 7 7 7 6 6 4 | the same |
 
 A ranger's are the Player's Handbook's there, cast at its level less 7, no higher than 9th.
 *Without the mod:* the game's own count gave a ranger more from 12th: 3 2 1 at 12th, 3 2 2 at 13th,

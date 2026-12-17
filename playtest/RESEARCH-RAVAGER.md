@@ -257,7 +257,12 @@ The psionicists' pop-up (688:61h; its picks 1, 2 at odd levels and at 4th, from 
 level, root code at 1D111h) lists known powers too: a pick adds 2 to the power's byte (bits 1-7 its
 number), so it never runs out. The slots left are set only by a rest (the Roost: `ravload.sh
 ravager-roost`, Reyhan "1 3 4", the corridor, the second doorway's steps at game (262,93), Up 6, the look
-pointer on the ring at (265,113); the pointer mode DS:1440h, 1 the arrow, 4 the sword, 2 the look). The
+pointer on the ring at (265,113); the pointer mode DS:1440h, 1 the arrow, 4 the sword, 2 the look). In that save
+Terrannus is dead (status 7), and a rest gives the dead no slots: make a living member the test caster. Attach
+the dice log only once the party stands by the ring (attached first, the talk's click missed and the route stuck),
+but before the look: without it the rules are off and the slots the game's own (2026-12-17,
+logs/2026-12-17-ravager-dk-slots.md, its `-rest.sh`; USE's SPELLS LEFT lines are the dice log's, spell levels 1
+to 10 in the sequel). The
 level up's hold (3 levels on) raises a class four levels an award at most. Without PICK_ANY the game's own CHOOSE A SPELL counts from the class level (a 22nd-level preserver's
 window opened on "LEVEL 11", the priest spells' empty page, and no pick closed it); with it the page is
 level / 2, now 9 at most (PICK_MOST). The THAC0 routine (9534Ch) runs PRIEST_THAC0's site for every

@@ -964,6 +964,11 @@ PATCHES: Tuple[Patch, ...] = (
     # 11/11/11/13/11 from 10th, and a psionicist saved as a thief; dos/save_bands.inc, SL's the same)
     Patch("save_table", 0x955DF, bytes.fromhex("268a876c00"), _site(116, 5)),
     Patch("adnd_slots", 0x62893, bytes.fromhex("900ee87801"), _site(34, 5)),
+    # Dragon Kings' 10th spell level (the owner's, 2026-12-17: a wizard's 10th, a cleric's 8th to 10th, from
+    # 20th; DSCLOG2's RAV_SLOTS): the rest's refill of each member's slots left (693A2h: wizard at DS:446Ah,
+    # priest at DS:4475h + the level - 1, 22h a member) runs to the 9th, "cmp word [bp-2],9" (693F3h): made
+    # the 10th's (the wizards' +9 and the priests' +14h, bytes no code reads else)
+    Patch("slots_tenth", 0x693F3, bytes.fromhex("837efe09"), bytes.fromhex("837efe0a")),
     # CON as in AD&D (SL's regen_rate, con_save; game.RULE_CON): regeneration's rate (26599h, "mov dx,cx /
     # imul dx,dx,31h" after its "div ebx", SL's 228BFh) and CON's save adjustment (1D36Bh, "mov bx,ax /
     # mov al,[bx+880h]", SL's 5EAA1h): DSCLOG2's REGEN_SITE and CON_SAVE

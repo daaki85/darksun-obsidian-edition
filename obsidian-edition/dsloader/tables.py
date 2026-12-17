@@ -127,8 +127,18 @@ RAV_WIZARD_SLOTS = WIZARD_SLOTS[:11] + (
     (5, 5, 5, 5, 5, 5, 5, 5, 4), (5, 5, 5, 5, 5, 5, 5, 5, 5), (6, 6, 6, 6, 5, 5, 5, 5, 5),
     (6, 6, 6, 6, 6, 6, 6, 5, 5), (6, 6, 6, 6, 6, 6, 6, 6, 6), (7, 7, 7, 7, 6, 6, 6, 6, 6),
     (7, 7, 7, 7, 7, 7, 7, 6, 6))
+# Past 20th, Dragon Kings' (the owner's, 2026-12-17): a wizard's 10th level and a cleric's 8th to 10th, by
+# class level 20-30 (its tables' 1st to 9th and 1st to 7th are the ones above)
+DK_WIZARD_TENTH = (1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4)
+DK_PRIEST_HIGH = ((1, 0, 0), (1, 0, 0), (2, 0, 0), (2, 1, 0), (2, 2, 0), (3, 2, 0), (3, 2, 1), (4, 2, 1),
+                  (4, 3, 1), (4, 3, 2), (4, 3, 3))
+RAV_WIZARD_SLOTS = RAV_WIZARD_SLOTS[:19] + tuple(row + (tenth,) for row, tenth in
+                                                 zip(RAV_WIZARD_SLOTS[19:], DK_WIZARD_TENTH))
+_RAV_PRIEST_TO_7 = RAV_PRIEST_SLOTS
+RAV_PRIEST_SLOTS = RAV_PRIEST_SLOTS[:19] + tuple(row + high for row, high in
+                                                 zip(RAV_PRIEST_SLOTS[19:], DK_PRIEST_HIGH))
 # a druid's: the cleric's to 15th, then 15th's (the owner's table, 2026-11-25: a druid's slots stop growing)
-RAV_DRUID_SLOTS = RAV_PRIEST_SLOTS[:15] + (RAV_PRIEST_SLOTS[14],) * 15
+RAV_DRUID_SLOTS = _RAV_PRIEST_TO_7[:15] + (_RAV_PRIEST_TO_7[14],) * 15
 # a ranger's priest spells (8th level on; the game's own formula gave 3 2 1 at 12th, 3 2 2 at 13th, 3 3 2
 # at 14th): the Player's Handbook's, as the owner's table has them
 RAV_RANGER_SLOTS = ((),) * 7 + ((1,), (2,), (2, 1), (2, 2), (2, 2, 1), (3, 2, 1), (3, 2, 2), (3, 3, 2)) \
@@ -138,7 +148,7 @@ DRUIDS, RANGERS = range(5, 9), range(13, 17)
 
 
 def rav_slots(cls: int, level: int, spell_level: int) -> Optional[int]:
-    """The sequel's: AD&D's slots for the class levels of sheet class CLS at SPELL_LEVEL (1-9), None
+    """The sequel's: AD&D's slots for the class levels of sheet class CLS at SPELL_LEVEL (1-10), None
     for a class whose slots stay the game's."""
     if cls == PRESERVER:
         table = RAV_WIZARD_SLOTS
