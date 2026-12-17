@@ -37,6 +37,41 @@ jobs:
           DSUN_REQUIRE_NASM: "1"
         run: python -m unittest discover -s tests
 
+      - name: Check for the private installers
+        id: windows-games
+        shell: bash
+        env: { TOKEN: "${{ secrets.INSTALL_FILES_TOKEN }}" }
+        run: |
+          if [ -n "$TOKEN" ]; then echo "have=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Windows editor test installers (private)
+        if: steps.windows-games.outputs.have
+        uses: actions/checkout@v4
+        with: { repository: daaki85/darksun-installation-files, token: "${{ secrets.INSTALL_FILES_TOKEN }}", path: install, persist-credentials: false }
+      - name: Unpack the games on Windows
+        if: steps.windows-games.outputs.have
+        shell: bash
+        run: |
+          set -e
+          temp=$(cygpath -u "$RUNNER_TEMP")
+          curl -fsSL --retry 3 https://github.com/dscharrer/innoextract/releases/download/1.9/innoextract-1.9-windows.zip -o "$temp/inno.zip"
+          echo "6989342c9b026a00a72a38f23b62a8e6a22cc5de69805cf47d68ac2fec993065  $temp/inno.zip" | sha256sum -c -
+          unzip -q "$temp/inno.zip" -d "$temp/inno"
+          export PATH="$temp/inno:$PATH"
+          sh ../.github/scripts/ci_games.sh ../install "$temp/games"
+      - name: Install Pillow for the interpreter the batch files select
+        if: steps.windows-games.outputs.have
+        shell: cmd
+        run: |
+          call dsloader\find-python.bat
+          %PY% -m pip install Pillow
+      - name: Open Area Editor.bat, save a free area and build it in each game
+        if: steps.windows-games.outputs.have
+        run: python ../.github/scripts/windows_editor.py "$env:RUNNER_TEMP\games"
+      - name: Remove the Windows test games
+        if: always() && steps.windows-games.outputs.have
+        shell: bash
+        run: rm -rf "$(cygpath -u "$RUNNER_TEMP")/games" ../install
+
   # The same tests with both games' files, so the ones that read them run too (test_start_files,
   # the Ravager tests, test_icons and the rest: DEVELOPMENT.md's list). The games are not in this
   # repository: the job checks out the owner's private repository of GOG installers
