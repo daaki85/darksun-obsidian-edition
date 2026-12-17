@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dsloader import game, pickpocket, restrict, ring, tools
 from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, SHEETS
 from test_now import ThiefTests
+from test_ring import free_objects
 
 THINGS = (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
 GUARD, GUARD_COMBATANT = 5, 43
@@ -50,6 +51,7 @@ class PickTests(unittest.TestCase):
         struct.pack_into("<h", m, (LOAD_SEG + game.TALK_SEG) * 16 + game.TALK_TARGET, GUARD_COMBATANT)
         struct.pack_into("<H", m, DS * 16 + game.WHOSE_TURN, 0)
         struct.pack_into("<H", m, DS * 16 + ring.FREE_THINGS, 505)
+        free_objects(m)
         self.tried = set()
 
     def attempt(self, *rolls):
@@ -366,7 +368,7 @@ class ListTests(unittest.TestCase):
         self.pick = PickTests()
         self.pick.setUp()
         self.gd, self.m = self.pick.log.game, self.pick.m
-        struct.pack_into("<Bh", self.m, THINGS + 505 * 3, 0, 506)  # (two free objects for new lists)
+        free_objects(self.m, (505, 506))  # (two free objects for new lists)
         # Dag's sword and bow weapons (their types' kinds), held as the game holds them: his
         # list as the held one (+0Ah)
         for item, kind in ((5, restrict.MELEE), (6, restrict.MISSILE)):
@@ -437,6 +439,7 @@ class ListTests(unittest.TestCase):
         struct.pack_into("<Bh", self.m, THINGS + held * 3, game.THING_ITEM, 5)
         struct.pack_into("<Bh", self.m, THINGS + 505 * 3, game.THING_ITEM, 6)
         struct.pack_into("<H", self.m, DS * 16 + ring.FREE_THINGS, 506)
+        free_objects(self.m, (506,))
         struct.pack_into("<h", self.m, CREATURES + pickpocket.WEAR_LIST, 505)
         out = pickpocket.mend_lists(self.gd)
         self.assertEqual(len(out), 2, out)
