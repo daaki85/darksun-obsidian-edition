@@ -467,6 +467,8 @@ RESTART_PATCHES: Tuple[Patch, ...] = (
                         "eb6e")),           # back to the pushes (68062h)
 )
 
+RIFT_CASE_AT = 0x65828  # (Rift's case in the spell switch: rift_* below)
+
 PATCHES: Tuple[Patch, ...] = (
     # rand(): INT VEC_RAND at its start, DSCLOG2's INT_RAND being it (the same function as SL's at
     # 5C22h, its seed at DS:384Ah): the dice log's every roll.
@@ -1658,6 +1660,18 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("sunstroke_saved", ravspells.SUNSTROKE_SAVED_AT, bytes.fromhex("807e10007503e9c00e6a0066"),
           bytes.fromhex("807e10007403e9c00ee9df09")),
     Patch("sunstroke_held", ravspells.SUNSTROKE_HELD_AT, bytes.fromhex("6a0066"), bytes.fromhex("e96a03")),
+    # Rift (wizard 113, priest 234) as its case meant (65828h, the switch's 1546h): an undead target (its sheet's +12h 9)
+    # gets Extra Hit Points (34) of 9 times its own hit points, as the book. The case took its creature from BX, which
+    # still held the switch table's place (a creature at random), and the hit points from the caster's sheet ([BP-6]):
+    # the target's creature record ([BP-0Eh], set at 656B3h) put in its place, the hit points then its sheet's (+8),
+    # and its time a fixed 6 turns (3600: the record's 6d1 turns, now 0 so its own Extra Hit Points, its way into the
+    # switch, lasts no time: RAV_SPELL_FIXES rift_*). The case's "mov ax,388h" (65828h + 3) is kept: the load
+    # relocates its selector, so NOPs over it came back as other bytes ("Illegal Op (gpl=53)" at the cast, played);
+    # a short jump after it on to the sheet's read (6583Eh).
+    Patch("rift_target", RIFT_CASE_AT, bytes.fromhex("6bdb03"), bytes.fromhex("c45ef2")),
+    Patch("rift_target_on", RIFT_CASE_AT + 6, bytes.fromhex("8ec0"), bytes.fromhex("eb0e")),
+    Patch("rift_target_hp", RIFT_CASE_AT + 0x2D, bytes.fromhex("c45efa"), b"\x90" * 3),
+    Patch("rift_time", RIFT_CASE_AT + 0x38, bytes.fromhex("660fbf46186650"), bytes.fromhex("6668100e000090")),
     # The talk portraits at Shattered Lands' size (ravportraits: its window, faces and frame in the copies):
     # the face or the empty frame drawn at (8, 6). RAV_SKIP=small_portraits leaves them out with the rest.
     *ravportraits.PATCHES,
@@ -1727,6 +1741,15 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # +9 Fireball's 80 and +0Bh 0 (Fireball's, Dispel Magic's) it took only the three Draxans round the spot (played).
     "plague_size": (112, 0x09, b"\x78", b"\x50"),
     "plague_reach": (112, 0x0B, b"\x78", b"\x00"),
+    # Rift (wizard 10th, 113; the priests' 234 the same): its case (1546h) gives an undead target (sheet +12h 9) Extra
+    # Hit Points (34) of 9 times its hit points, as the book, but the record cast it on the caster alone (target 7) with
+    # no effect, so it reached nobody (played: the "undead" Draxans beside her untouched). Aimed at Dispel Magic's range,
+    # with its own effect (Extra Hit Points, 34) for no time (0d0) to reach its case, as Dispel Magic's Can't Cast (the
+    # undead take no Can't Cast, so with it the case never came for them: played); the case's bugs are PATCHES' rift_*.
+    "rift_aimed": (113, 0x0C, b"\x07", b"\x01"),
+    "rift_range": (113, 0x01, b"\xff\xff\x00", b"\xc8\x00\x00"),
+    "rift_effect": (113, 0x19, b"\x00", b"\x22"),
+    "rift_time": (113, 0x04, b"\x16", b"\x00"),
     # Incendiary Cloud (93): a flat 1d4 a round at any level; the book's fire grows with its caster (1d2 a level in
     # its hottest round, half in the rounds either side: 2d2 a level in all). The game's cloud burns for all its
     # 5-10 rounds, and its damage counts the caster's level up to 10 (game.SPELL_LEVEL_CAP: the cloud's pass gave

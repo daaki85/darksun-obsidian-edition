@@ -101,7 +101,7 @@ Nothing new found reading every record beside its description again.
 | Time Stop | the caster acts while time stands | extra actions; worked | text |
 | Dome of Invulnerability (10th) | Dragon Kings | worked | from the book |
 | Magical Plague (10th) | Dragon Kings | **OUT OF RANGE** (range 0), and damage 1d0 as the prismatic two | FIXED (played): Dispel Magic's range and area, no damage, save vs spell or Can't Cast a round a level (the book's days made a fight's rounds) |
-| Rift (10th, wizard and priest) | Dragon Kings | nothing seen | from the book |
+| Rift (10th, wizard and priest) | Dragon Kings: undead round the caster gain 9 times their hit points for a night | nothing seen: its case read a random creature and the caster's hit points, and the record (caster only, no effect) never reached it | PATCHED (played rf5, wizard's): undead get Extra Hit Points for 6 turns; that effect adds no hit points in this game (Daaki's choice pending); priest's record in phase 2 |
 | Wall of Ash (10th) | Dragon Kings | 10d10 in the record, 23d4 on the dice line; the wall not seen | from the book |
 | Reverse Winds, Disruption, Insect Host (priest 8th-10th) | Dragon Kings | not cast yet | from the book |
 

@@ -125,6 +125,22 @@ ic2). ![The cloud](files/2026-12-17-ravager-summons-incendiary.png)
 ![Its text](files/2026-12-17-ravager-summons-incendiary-box.png)
 ![Mass Charm's text](files/2026-12-17-ravager-summons-mass-charm-box2.png)
 
+## Rift (runs rf1-rf5, preserver 20, `ravmem.py wslots=0:10:3`)
+
+Draxans 21 and 23 made undead for the test (their sheets' +12h 9; sheets are 48h bytes: a first try at 42h wrote
+the wrong bytes; 23, 26 and 27 share sheet 16). **rf1 (stock)**: cast on herself (target 7), "Rift lasts 60
+rounds", nothing on anyone. The switch's case (1546h, file 65828h) gives Extra Hit Points (34) of 9 times the hit
+points, but it took its creature from BX, still the switch table's place, and the hit points from the caster's
+sheet; and with no effect of its own the record never reached the case. **rf2**: aimed (range 200) with effect 34:
+Extra Hit Points of 0 on Terrannus and Draxan 23 alike. **rf3**: the case patched, NOPs over its `mov ax,388h`:
+"Illegal Op (gpl=53)" at the cast (the load relocates that selector). **rf4**: that kept, a short jump after it;
+effect Can't Cast for no time (Dispel Magic's way): the undead take no Can't Cast, so the case never came for them.
+**rf5**: its own Extra Hit Points for no time: Draxan 23 got Extra Hit Points for 6 turns (the case's), the living
+in the area theirs for no time (on and ended at once). But the effect's amount is a byte (630 kept as 118) and the
+game reads Extra Hit Points only as Soothe's mark (-2 to hit in melee, 85A55h): no hit points gained, none soaked.
+How to give them is Daaki's choice. ![Rift on the undead Draxans](files/2026-12-17-ravager-summons-rift.png)
+Wall of Ash (rf5): the first click shows the wall's line, a second click cast nothing seen; to look into.
+
 ## The descriptions seen
 
 The USE screen's right-click box on the 8th-level page: Bigby's Clenched Fist (the mod's text since #619), Mass Charm
