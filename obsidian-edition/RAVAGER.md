@@ -13,13 +13,13 @@ figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice 
 
 ## Starting the sequel
 
-**Play Wake of the Ravager**, beside **Play Shattered Lands** at the top of the window, or `Play Wake
-of the Ravager.bat`, starts it from its folder in the same engine as Shattered Lands ([the
+**Play Wake of the Ravager**, beside **Play Shattered Lands** at the top of the window, starts it
+from its folder in the same engine as Shattered Lands ([the
 engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)), with the mod's fixes and rules ported to it
 (below) and the dice log of its fights. When the Loader hasn't found it, the button tells you and points
 to **Choose its folder...** ([starting it](README.md#other-ways-to-start)). **It converts the sequel's
-roster and saves first** ([below](#your-sequel-saves-are-converted)). `Play Wake of the Ravager (in-game rolls).bat` starts it with
-the in-game additions and no Loader window, as `Play Dark Sun (in-game rolls).bat` does Shattered Lands (a
+roster and saves first** ([below](#your-sequel-saves-are-converted)). `Play Wake of the Ravager (no Loader window).bat` starts it with
+the in-game additions and no Loader window, as `Play Shattered Lands (no Loader window).bat` does Shattered Lands (a
 problem said in a message box and written to `play.log`).
 
 ### Your sequel saves are converted

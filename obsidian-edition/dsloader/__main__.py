@@ -445,11 +445,11 @@ def cmd_play(args) -> Optional[int]:
         except Exception:
             print(text)
 
-    title = "Dark Sun (in-game rolls)"
+    title = "Shattered Lands (no Loader window)"
     try:
         ravager_dir = _ravager_dir(args)
         if ravager_dir:
-            title = "Wake of the Ravager (in-game rolls)"
+            title = "Wake of the Ravager (no Loader window)"
         game_dir = ravager_dir or _game_dir(args)
         started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
         dosbox, problem = launch.launch(game_dir, "Play " + title)
