@@ -1732,9 +1732,12 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # (played 2026-12-17: playtest/logs/2026-12-17-ravager-summons.md)
     "fist_range": (92, 0x01, b"\x00\x00\x3c", b"\x68\x01\x00"),
     # Level Drain (wizard 9th) and Energy Drain (priest 7th) share a record and the game's own code (file 6586Ch: a
-    # target of 1st level or less dies, else Life Drained, effect 59, from the record): their time, 0d1 + 0 a level
-    # of unit -1, came to nothing, so Life Drained was given and taken off at once (played 2026-12-17). Made
-    # permanent (-9999, Mass Charm's unit), as the book's drain is.
+    # target of 1st level or less dies; one already Life Drained (effect 59) dies if its level is at most the levels
+    # drained + 1, the active effect's +8; else Life Drained from the record). The game keeps a drain's levels as the
+    # effect's charges (a time below 0, as Stoneskin's blows). The record's 0d1 + 0 a level of unit -1 gave none, so
+    # Life Drained was given and taken off at once (played 2026-12-17). Now 2d1 of unit -1 for Level Drain: 2 levels
+    # drained, the book's energy drain; 1d1 for the priest's Energy Drain, as its own description ("one life energy
+    # level"). (Permanent, -9999, was tried first: +8 then held F1h, 241 levels, and every target died.)
     # Prismatic Sphere: its area (3Dh) aimed quit the game; cast on the caster it struck her with Prismatic Spray's
     # colours (played 2026-12-17). Daaki's choice (2026-12-17): an aimed prismatic barrier. DSCLOG2's HS_AREAS gives
     # its place 3Dh Prismatic Wall's area (keyed to 109, so it stays this spell); the record keeps its range, effect
@@ -1742,8 +1745,8 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # deaths) and its kinds FFFFh pure magic (Sunstrike's 0200h).
     "sphere_damage": (109, 0x1C, b"\x00\x09\x00", b"\x00\x51\x08"),
     "sphere_kinds": (109, 0x1A, b"\xff\xff", b"\x00\x02"),
-    "level_drain_lasts": (104, 0x07, b"\xff\xff", b"\xf1\xd8"),
-    "energy_drain_lasts": (225, 0x07, b"\xff\xff", b"\xf1\xd8"),
+    "level_drain_levels": (104, 0x04, b"\x10", b"\x12"),
+    "energy_drain_levels": (225, 0x04, b"\x10", b"\x11"),
     # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's
     # choice of 2026-12-06: the record slips, and Ironskin and Bestow Curse as Shattered Lands'):
     # Lower Resistance 1 turn + 1 round a level (+4 1d1 -> 10, Shattered Lands' 1Ah)

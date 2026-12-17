@@ -58,12 +58,31 @@ Level Drain (104) and Energy Drain (225) share one case of the game's own spell 
 and dies; otherwise the switch's default applies the record's Life Drained (effect 59). The record's time, 0d1 + 0 a
 level of unit -1, is nothing: the effect ended as it was given (the 12-17 play). Made permanent (`level_drain_lasts`,
 `energy_drain_lasts`). Played on two Draxans (sheet level 8): **each died outright** ("Draxan now 0/70 HP (-400)",
-"Draxan is killed"), then "gives Life Drained ... ends" on the dead. So the kill test fires on an 8th-level target:
-the slot value it reads still to be found. Energy Drain not cast yet. **Likely**: the 12-17 play (the game's
-0-length drain) never killed a Draxan, so the kill test reads the target's Life Drained slot (370h:255h, slot x 10)
-and finds one only now that it lasts; its value is probably the caster's level (18), not levels drained, so any
-target of 19th level or less dies. To confirm: the overlay isn't resident between casts (its bytes weren't found in
-memory), so catch it at the cast, or read DSCLOG2's effect write.
+"Draxan is killed"). **Why** (found later the same day): the routine adding an effect keeps a time below 0 as
+charges in the active effect's +8 (as Stoneskin's blows), and the game keeps a drain's levels there (the dice log's
+own Life Drained: -2 a level to saves and to be hit, `ravlog.LIFE_DRAINED`). -9999 put F1h there, 241 levels
+drained, so the kill test (level at most drained + 1) took every target. The record's time is now 2d1 of unit -1:
+2 levels, the book's (`level_drain_levels`, `energy_drain_levels`; the permanent fixes taken out).
+
+**Run ld2** (Level Drain alone, preserver 18): "Level Drain has 2 charges (caster level 18: 2 from the dice; dice
+2d1)", "Ar'Anda#0 gives Life Drained to Draxan#23"; the Draxan lived, its active effect `3b 00 02` (59, 2 levels).
+A second cast at it wasn't made: the spell is touch and the panel hid the caster; by the code it finds the first
+drain (2), 8 > 3, so the Draxan is drained again, not killed. Energy Drain (same record bytes, same code) not cast.
+
+Energy Drain is now 1 level (its own description: "one life energy level"), Level Drain 2.
+
+**Run tx1**: the new descriptions of Level Drain and Prismatic Sphere on USE, each inside the box.
+![the two texts](files/2026-12-17-ravager-drain-sphere-texts.png)
+
+## Disjunction and Magical Plague (runs dj1, not kept)
+
+Tried as record fixes alone, then taken out:
+- **Disjunction with target 7** (its area 3Bh is one round the caster, `03 FD`, as Time Stop's 3Eh): it casts, but
+  gives only the caster its effect, Anti Magic Shell (4), which ends at once (time 0d1 of unit 0). Not a disjunction:
+  it needs Dispel Magic's code (case 26, handler 1D2Dh, file 6600Fh) for each creature round her.
+- **Magical Plague with range 200, a round a level and no dice** (its effect is Can't Cast, 68): at preserver 20
+  with 10th-level slots written (`ravmem.py wslots=0:10:3`) the cast spent a slot and nothing was logged: no save,
+  no Can't Cast on anyone. Why is still to be traced.
 
 ## The descriptions seen
 

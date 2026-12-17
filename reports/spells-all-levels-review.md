@@ -93,7 +93,7 @@ Nothing new found reading every record beside its description again.
 | Serten's Spell Immunity | immunity to chosen spells | worked | text |
 | Bigby's Crushing Hand | crushing damage each round | 1d10 + held; worked | (text done) |
 | Crystal Brittle | turns metal to brittle crystal | worked (2026-12-14) | text |
-| Level Drain (Energy Drain) | the target loses two levels | "Life Drained" given and ended at once; same record as the priest's Energy Drain | find the drain's code; play Energy Drain too |
+| Level Drain (Energy Drain) | the target loses two levels | "Life Drained" given and ended at once; same record as the priest's Energy Drain | FIXED (played): the game keeps the levels drained as the effect's charges; the record gave none. Now 2 (`level_drain_levels`, `energy_drain_levels`): Life Drained, 2 levels, -4 to saves and to be hit; a target already drained to 1 level more than its own dies |
 | Meteor Swarm | four spheres of fire, 10d4 each... | 10d4 in a burst; worked | text |
 | Mordenkainen's Disjunction | dispels all magic around the caster | **range 0 with an aimed area: OUT OF RANGE everywhere** | aim as Dispel Magic, or centred on the caster |
 | Power Word Kill | kills one creature of up to 60 HP | killed a 50 HP Draxan | text |
