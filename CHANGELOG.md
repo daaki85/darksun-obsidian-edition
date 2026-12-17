@@ -63,6 +63,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: no item list made from a damaged free object list** (#1037, branch `claude/free-object-cycle`; Codex's #1035): the
+Loader made a new item list for a creature (a backpack list in `npcitems`, a worn one in `pickpocket`; Kalzith's stock
+and Semyon's list use the same check) after checking only how many objects were free. A damaged free object list, an
+object naming itself or an earlier one as the next, handed out the same object again: two creatures got the same item
+list, and the list's head was left on an item. `ring.Items.spare_things` now walks the list, as `spare_items` walks
+the free item records (#897), and refuses one that loops. Both games' real lists end cleanly (read in memory: 138
+objects in the pens, 135 in Wake of the Ravager), so play is unchanged. `tests/test_codex_1035.py` (four kinds of
+damage, both ways a list is made, both games' layouts); the tests' fake games end their free object lists as the game
+does.
+
 **Fixed: two developer tools refuse what they can't use** (#1034, branch `claude/codex-import-layout-checks`; Codex's
 #1031, #1033, #1032): `python -m dsloader.inventoryart import` refuses a class outside 1-8 (or a figure outside
 its list) before reading or writing anything; class 0 or 9 used to rewrite the garment archive with a broken or

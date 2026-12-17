@@ -131,8 +131,19 @@ class Items:
 
     def spare_things(self, more: int = 0) -> bool:
         """More than RESERVE (and MORE beside: a batch's) things on the game's free list (its count
-        out, DS:4C48h, of the 200)."""
-        return DYNAMIC_THINGS - self.word(THINGS_USED) > RESERVE + more
+        out, DS:4C48h, of the 200), on a free list that never comes back to an object it passed: a
+        damaged one (an object naming itself, or one before it, as the next) hands out its first again
+        and again, the same object made two creatures' lists, and none is taken from it (as
+        spare_items, #897; Codex's #1035)."""
+        if DYNAMIC_THINGS - self.word(THINGS_USED) <= RESERVE + more:
+            return False
+        at, seen = self.word(FREE_THINGS), set()
+        while 0 <= at < THING_COUNT:
+            if at in seen:
+                return False
+            seen.add(at)
+            at = self.thing(at)[1]
+        return True
 
     def spare_items(self, more: int = 0) -> bool:
         """More than RESERVE (and MORE beside: a batch's) item records on the game's free list
