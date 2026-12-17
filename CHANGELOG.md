@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: a thri-kreen's chatkcha kept on a refused move** (branch `claude/keep-chatkcha-refused`; Codex's #1028): in
+Wake of the Ravager, a new warrior's first missile pick (a thri-kreen's sling) made the weapon in the missile slot
+the new +1 weapon when that weapon couldn't go into the backpack (no free cell, or the item list at its reserve),
+so the chatkcha +1 was lost. Now nothing changes then and a later pass moves it and gives the new weapon, as a
+shield that can't move (#855). Test: `tests/test_codex_1028.py`.
+
+**Dev: two notes put right** (branch `claude/playtest-zombie-quest-count`; Codex's #1021, #1024): the playtest
+guide no longer tells a tester to kill a `<defunct>` DOSBox with -9 (it has already exited; its parent reaps it)
+apart from restarting a wedged Xvfb, and `questdraft.SEQUEL`'s comment no longer says 93 of Wake of the Ravager's
+350 scripts are left out: all 350 decode, as `test_ravquests` checks.
+
 **Fixed: the Sunking Crown stays gold as an elf ages** (branch `claude/crown-stays-gold`; Codex's #1018): the
 crown's gold shares colours with elven hair, and hair aging greyed the hair's places after the gear was drawn, so on
 an old elf or half-elf part of the crown turned grey. Now the pixels a helm (and its sparkle) is drawn on are left
