@@ -1,46 +1,13 @@
 """Area editor menu. All bitmaps, lettering and textures come from the open game."""
-import struct
 import tkinter as tk
 from tkinter import ttk
 
 from PIL import Image, ImageTk
 
-from . import art, dataitems, game, gff, ravager, ravitems, regionmap
+from . import art, gff, regionmap
 
 INK, GOLD, AMBER = "#fff1d2", "#ffec61", "#ffb440"
 NIGHT, WELL, EDGE = "#1e1c38", "#13122a", "#646284"
-
-
-def object_names(stock, resources):
-    """Read just the root record. A chest's inventory is not its name."""
-    rav = stock.game == "wotr"
-    if rav:
-        names = [b""] + resources.get(("TEXT", 1000), b"").splitlines()
-    else:
-        raw = stock.scripts.get(("NAME", 1), b"")
-        size = game.ITEM_NAME_SIZE
-        names = [raw[i:i+size] for i in range(0, len(raw), size)]
-    creature = ravager.creature_field(game.CREATURE_NAME) if rav else game.CREATURE_NAME
-    item = ravitems.ITEM_NAME if rav else game.ITEM_NAME
-    result = {}
-    for (kind, obj), chunk in stock.objects.items():
-        if kind != "RDFF" or len(chunk) < dataitems.HEADER.size:
-            continue
-        _, _, tag, _, _, length = dataitems.HEADER.unpack_from(chunk)
-        data = chunk[dataitems.HEADER.size:][:length]
-        name = b""
-        if tag == 2:
-            name = data[creature:creature+16]
-        elif tag == dataitems.ITEM and len(data) >= item + 2:
-            index, = struct.unpack_from("<H", data, item)
-            if index < len(names):
-                name = names[index]
-        elif rav and tag == 5:
-            name = data[5:21]
-        text = name.split(b"\0", 1)[0].decode("cp437").strip()
-        if text and text.isprintable():
-            result[obj] = text
-    return result
 
 
 def stretch(image, width, height, x, y):
@@ -62,7 +29,7 @@ def stretch(image, width, height, x, y):
 class Menu:
     def __init__(self, stock):
         res = gff.read_gff(stock.files["RESOURCE.GFF"].read_bytes())
-        self.names = object_names(stock, res)
+        self.names = stock.names
         self.font = art.Font(res["FONT", 100])
         self.rav = stock.game == "wotr"
 

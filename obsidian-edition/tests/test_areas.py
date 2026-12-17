@@ -90,6 +90,88 @@ class AreaChecks:
                     areas.doorway(scripts, layout)
                     self.assertIn(("MAS ", dst), scripts)
 
+    def borrowed_layout(self):
+        folder = os.getenv("DSUN_" + self.stock.other_game.upper())
+        if not folder:
+            self.skipTest("Needs both games")
+        self.stock.other_folder = folder
+        return json.loads((EXAMPLES / "imports" / self.example).read_text())
+
+    def test_borrow_art(self):
+        from dsloader import areaart, dataitems
+        stock = self.stock
+        layout = self.borrowed_layout()
+        scenery = 9026 if self.game == "sl" else 9009
+        layout["objects"].append([None, [42, 56, 0, 0, dict(game=stock.other_game, object=scenery)]])
+        original = json.dumps(layout)
+        borrowed = areaart.Imports(stock)
+        region, extra = stock.build(layout, borrowed=borrowed)
+        self.assertEqual(json.dumps(layout), original)
+        x, y, ref = layout["tiles"][0]
+        t = region[stock.ground, self.dst][areas.square(x, y)]
+        self.assertGreater(t, 0)
+        tile = stock.other.region(ref["area"])["TILE", ref["tile"]]
+        self.assertEqual(region["TILE", t], areaart.picture(tile, stock.mapping(borrowed.palette, ref["area"])))
+        self.assertNotEqual(region["TILE", t], tile)
+        self.assertEqual(len(borrowed.refs), 4)
+        placements = list(areas.OBJECT.iter_unpack(region["ETAB", self.dst]))
+        for _, (x, y, z, flags, obj) in layout["objects"]:
+            n = borrowed.ids[obj["object"]]
+            self.assertEqual(borrowed.refs[n], obj)
+            self.assertIn((x, y, -n if self.game == "sl" else n), [(p[0], p[1], p[4]) for p in placements])
+            self.assertIn(("BMP ", n), borrowed.chunks)
+            self.assertIn(("OJFF", n), borrowed.chunks)
+            if obj["object"] != scenery:
+                record = dataitems.records(borrowed.chunks["RDFF", n])[0][0]
+                self.assertEqual(record.kind, 2 if obj == layout["objects"][0][1][-1] else 1)
+
+    def test_missing_other_game(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            folder = dos / self.game
+            folder.mkdir()
+            scripts = dos / (ravager.SCRIPT_COPY if self.game == "wotr" else "GPLDATA.GFF")
+            scripts.write_bytes(self.stock.files["GPLDATA.GFF"].read_bytes())
+            layout = json.loads((EXAMPLES / "imports" / self.example).read_text())
+            (folder / "a-import.json").write_text(json.dumps(layout))
+            slot = next(s for s in areas.slots(self.stock) if s.number == self.dst)
+            self.assertIn("needs both games", slot.state)
+            (folder / "b-local.json").write_text(json.dumps(self.layout))
+            self.assertIsNone(areas.install(self.stock.folder, dos, self.game, dos))
+            self.assertEqual(len(areas.LEFT_OUT), 1)
+            self.assertIn("a-import.json (Needs ", areas.LEFT_OUT[0])
+            self.assertTrue((dos / self.stock.filename(self.dst, True)).exists())
+
+    def test_editor_borrow_and_move(self):
+        from types import SimpleNamespace
+        self.borrowed_layout()
+        window = self.editor_window()
+        other = self.stock.other_game
+        window.art_source(other)
+        point = SimpleNamespace(x=4, y=4)
+        window.press(point)
+        window.release(point)
+        ref = window.layout["tiles"][-1][-1]
+        self.assertEqual(ref, dict(game=other, area=int(window.donor.get()), tile=int(window.brush.get())))
+        window.art_source(self.game)
+        window.pick(point)
+        self.assertTrue(window.borrowing)
+        window.switch("Objects")
+        n = 60 if other == "wotr" else 43
+        window.brush.set(str(n))
+        window.find()
+        window.press(point)
+        window.release(point)
+        window.mirror()
+        last = SimpleNamespace(x=41, y=5)
+        window.press(point)
+        window.release(last)
+        obj = window.layout["objects"][-1][1]
+        self.assertEqual(obj[:2], [41, 5])
+        self.assertEqual(obj[-1], dict(game=other, object=n))
+        self.assertEqual(set(ref), {"game", "area", "tile"})
+        self.assertEqual(self.stock.build(json.loads(json.dumps(window.layout)))[0], window.region)
+
     def test_install_and_remove(self):
         stock, src, dst = self.stock, self.src, self.dst
         with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):

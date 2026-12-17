@@ -21,7 +21,7 @@ saved games out of your layout.
    objects to a free number. All numbers in the editor are decimal. For example,
    Wake of the Ravager's area 50 is `RGN032.GFF`.
 3. Use **Ground** to pick a tile and drag to paint. **Art from area** lets you
-   borrow a tile from another stock map. Imported tiles have amber labels.
+   borrow a tile from another stock map. Same-game imports have amber labels.
    For example, **3/12** means tile 12 from area 3. Imports appear after the
    local tiles when you reopen a layout. Right-click the map to sample a tile.
    The new picture uses the destination palette.
@@ -91,6 +91,40 @@ different ground by the return door.
 | --- | --- | --- | --- |
 | `desert.json` | SL area 2 to 1 | columns 59–63, row 57 | (61, 60) |
 | `tyr.json` | WotR area 50 to 53 | columns 74–78, row 83 | (76, 86) |
+
+## Borrow pictures from the other game
+
+Choose **SL art** or **WotR art** in Ground or Objects. The editor looks in
+the same places as the Loader. If it asks for the second folder, choose the
+installed game. The editor remembers it in the Loader settings. The game
+you opened first still decides the map format and rules.
+
+Choose a donor in **Art from area** for ground, or use **Find** for a creature,
+item or piece of scenery. Blue labels mark the other game's art. Amber labels
+mark tiles from another area of the same game. Sample a square to return
+to its source. **Free areas** marks saved layouts that need both games.
+If either source is missing, the Loader names the affected layout under
+**Started without** and carries on with the rest.
+
+Try the two layouts in `playtest/areas/imports/` in place of the examples
+above. A borrowed tile entry looks like `[61,60,{"game":"wotr","area":50,"tile":2}]`.
+A placement can end with `{"game":"sl","object":43}` instead of a local
+number. These references stay in the JSON even after a move or a mirror.
+Each player supplies both games. The Loader assigns local picture and object
+numbers and maps colours to the new area's palette, including cycling colours.
+Objects use the donor game's default palette (SL 1 or Ravager 50).
+
+Ravager has no separate WALL pictures to lend to SL. Place its scenery
+in Objects, then paint the impassable squares in Blocking.
+
+A borrowed creature keeps its appearance, name and, for normal creatures,
+its starting hit points. It starts peaceful with a local humanoid's combat
+rules. A borrowed item uses the games' transfer table, then a local item
+with the same name. If neither exists it behaves like a plain gem with the
+borrowed picture. Inventory names follow the local item. Foreign spells,
+special abilities, contents, conversations, quests and game scripts do
+not travel with the picture. Keep the same layouts and their order when
+returning to an existing save.
 
 ## What the layout records
 

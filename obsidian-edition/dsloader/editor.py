@@ -9,10 +9,12 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areas, gff, regionmap as art
+from . import areaart, areas, gff, regionmap as art
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
 
+CROSS = "#78e7ff"
+SHORT = {"sl": "SL", "wotr": "WotR"}
 MODES = ("Ground", "Blocking", "Objects")
 ERRORS = (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error, gff.GffError)
 
@@ -253,6 +255,7 @@ class Editor:
         self.saved = copy.deepcopy(layout) if path or layout["area"] == layout["source"] else None
         self.history.clear()
         self.selected = None
+        self.borrowing = False
         self.donor.set(str(layout["source"]))
         self.mode.set(MODES[0])
         self.zoom = 1
@@ -266,9 +269,54 @@ class Editor:
             self.root.update_idletasks()
             self.locate()
 
-    def numbers(self):
-        return sorted(n for n in areas.SLOTS[self.stock.game] - areas.FREE[self.stock.game]
-                      if self.stock.filename(n) in self.stock.files)
+    def numbers(self, stock=None):
+        stock = stock or self.stock
+        return sorted(n for n in areas.SLOTS[stock.game] - areas.FREE[stock.game]
+                      if stock.filename(n) in stock.files)
+
+    def other_game(self):
+        from . import launch
+        try:
+            return self.stock.other
+        except (OSError, ValueError):
+            pass
+        game = self.stock.other_game
+        folder = filedialog.askdirectory(title=f"Choose the {areaart.TITLES[game]} folder")
+        if not folder:
+            return None
+        other = areas.Stock(folder, game)
+        if not self.numbers(other):
+            raise ValueError(f"Choose a {areaart.TITLES[game]} folder with the area files.")
+        other.objects
+        other.names
+        settings = launch.load_settings(strict=True)
+        settings["game_dir" if game == "sl" else "wotr_dir"] = folder
+        launch.save_settings(settings)
+        self.stock.other = other
+        return other
+
+    def art_source(self, game):
+        try:
+            foreign = game != self.stock.game
+            if foreign and not self.other_game():
+                return
+            self.borrowing = foreign
+            self.donor.set(str(self.numbers(self.stock.other)[0] if foreign else self.layout["source"]))
+            self.tools()
+        except ERRORS as e:
+            messagebox.showerror("Cannot open art", str(e))
+
+    def art_area(self):
+        n = int(self.donor.get())
+        return -n if self.borrowing and self.mode.get() == "Ground" else n
+
+    def sample(self, source):
+        self.borrowing = source < 0
+        self.donor.set(str(abs(source)))
+        self.tools()
+
+    def area_label(self, area):
+        return f"{SHORT[self.stock.other_game]} {abs(area)}" if area < 0 else str(area)
 
     def open_area(self, new=False):
         if not self.stock or not self.discard():
@@ -340,7 +388,10 @@ class Editor:
         path = path or filedialog.askopenfilename(filetypes=[("Area layout", "*.json")])
         if path:
             try:
-                self.start(self.stock, json.loads(Path(path).read_text(encoding="utf-8")), Path(path))
+                layout = json.loads(Path(path).read_text(encoding="utf-8"))
+                if areaart.needs_other(layout) and not self.other_game():
+                    return
+                self.start(self.stock, layout, Path(path))
             except ERRORS as e:
                 messagebox.showerror("Cannot open layout", str(e))
 
@@ -373,8 +424,9 @@ class Editor:
     def draw(self):
         if not self.layout:
             return
-        self.region, extra = self.stock.build(self.layout)
-        self.files = art.Files(chunks=[self.region, extra, self.stock.objects])
+        self.borrowed = areaart.Imports(self.stock)
+        self.region, extra = self.stock.build(self.layout, borrowed=self.borrowed)
+        self.files = art.Files(chunks=[self.region, extra, self.borrowed.chunks, self.stock.objects])
         n = self.layout["area"]
         self.pal = self.files.get("PAL ", n)
         self.placed = list(OBJECT.iter_unpack(self.region["ETAB", n]))
@@ -393,7 +445,7 @@ class Editor:
         self.menu.caption(self.heading, f"{label} {n}   {name}".rstrip(), GOLD)
         self.root.title(f"Dark Sun  -  {self.stock.filename(n)}   |   From area {self.layout['source']}")
         self.view_controls()
-        self.tile_refs = {(x, y): (a, t) for x, y, a, t in self.layout.get("tiles", [])}
+        self.tile_refs = {(x, y): (a, t) for x, y, a, t in self.stock.tiles(self.layout)}
 
     def refresh_map(self):
         self.map.delete("all")
@@ -599,13 +651,22 @@ class Editor:
             row.pack(fill="x", pady=2)
             for text, command in (("Rename", self.rename), ("Palette", self.colour)):
                 self.menu.button(row, text, command, width=152).pack(side="left", expand=True)
+        if mode == "Blocking":
+            self.borrowing = False
+        self.source = self.stock.other if self.borrowing else self.stock
+        if mode in ("Ground", "Objects"):
+            row = tk.Frame(self.controls, bg=NIGHT)
+            row.pack(fill="x", pady=2)
+            for game in SHORT:
+                self.menu.button(row, SHORT[game] + " art", lambda g=game: self.art_source(g),
+                                 width=152, active=self.source.game == game).pack(side="left", expand=True)
         if mode == "Ground" or mode == "Blocking" and self.stock.game == "sl":
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=5)
             self.menu.label(row, "Art from area").pack(side="left")
-            values = self.numbers() if mode == "Ground" else sorted(areas.SLOTS["sl"])
+            values = self.numbers(self.source) if mode == "Ground" else sorted(areas.SLOTS["sl"])
             if int(self.donor.get()) not in values:
-                self.donor.set(str(self.layout["source"]))
+                self.donor.set(str(values[0]))
             donor = ttk.Combobox(row, textvariable=self.donor, values=values, width=4, state="readonly",
                                  font=("Helvetica", -16))
             donor.pack(side="left", padx=10)
@@ -650,18 +711,23 @@ class Editor:
             index = self.ids.index(abs(int(query)))
         except ValueError:
             matches = [i for i, n in enumerate(self.ids)
-                       if query and query in self.menu.names.get(n, "").casefold()]
+                       if query and query in self.source.names.get(n, "").casefold()]
             if not matches:
                 return messagebox.showinfo("Objects", "No matching name or object number.")
-            index = next((i for i in matches if self.menu.names[self.ids[i]].casefold() == query), matches[0])
+            index = next((i for i in matches if self.source.names[self.ids[i]].casefold() == query), matches[0])
         self.page.set(index // 48 + 1)
         self.catalogue()
         self.highlight(index % 48)
         self.listing.yview_moveto((index % 48 // self.columns) / self.rows)
-        self.status.set(self.description(self.ids[index]))
+        self.status.set(self.description(self.ids[index], self.source))
 
-    def description(self, n):
-        return f"{self.menu.names.get(abs(n), 'Scenery')}   |   Object {n}"
+    def description(self, n, source=None):
+        if source is None:
+            ref = self.borrowed.refs.get(abs(n))
+            source = self.stock.other if ref else self.stock
+            if ref:
+                n = ref["object"]
+        return f"{source.names.get(abs(n), 'Scenery')}   |   {SHORT[source.game]} object {n}"
 
     def catalogue(self, step=0):
         self.listing.delete("all")
@@ -670,17 +736,20 @@ class Editor:
         self.items = []
         self.wall = None
         mode = self.mode.get()
-        donor = int(self.donor.get())
+        donor = self.art_area()
         imported = donor != self.layout["source"]
         if mode == "Objects":
-            self.ids = sorted(n for k, n in self.stock.objects if k == "OJFF")
+            self.ids = sorted(n for k, n in self.source.objects if k == "OJFF" and (
+                not self.borrowing or ("BMP ", struct.unpack_from("<H", self.source.objects[k, n], 12)[0])
+                in self.source.objects))
+            objects = art.Files(chunks=[self.source.objects])
             pages = (len(self.ids) + 47) // 48
             self.page.set(max(1, min(pages, self.page.get() + step)))
             self.menu.caption(self.paging, f"{self.page.get()} / {pages}", GOLD)
             start = (self.page.get() - 1) * 48
             self.items = self.ids[start:start + 48]
         elif mode == "Ground":
-            tiles = self.stock.region(donor)
+            tiles = self.source.region(abs(donor))
             self.items = sorted(n for k, n in tiles if k == "TILE")
             self.tile_sources = [donor] * len(self.items)
             # Imported pictures stay available after reopening the JSON.
@@ -694,7 +763,7 @@ class Editor:
             if not self.menu.rav:
                 self.items += [192 + w for w in range(1, 32) if ("WALL", donor*100+w-1) in self.stock.scripts]
         if mode == "Ground" or mode == "Blocking" and not self.menu.rav:
-            self.menu.caption(self.origin, "Import" if imported else "Local", AMBER if imported else GOLD)
+            self.menu.caption(self.origin, "Import" if imported else "Local", CROSS if donor < 0 else AMBER if imported else GOLD)
         self.columns = {"Ground": 4, "Blocking": 3, "Objects": 2}[mode]
         self.rows = (len(self.items)+self.columns-1)//self.columns
         self.width = width = 328 // self.columns
@@ -713,11 +782,13 @@ class Editor:
             frame = None
             if mode == "Objects":
                 try:
-                    frame = art.object_frame(self.files, n)[2]
+                    frame = art.object_frame(objects, n)[2]
+                    if self.borrowing:
+                        frame.pix = frame.pix.point(list(self.stock.mapping(self.pal).values()))
                 except KeyError:
                     pass  # Some OJFFs have no map picture.
             elif mode == "Ground":
-                frame = art.first_frame(self.stock.region(area)["TILE", n])
+                frame = art.first_frame(self.stock.tile(area, n, self.pal))
             elif n > 192:
                 frame = art.first_frame(self.stock.scripts["WALL", donor*100+n-193])
             mid = y + (height-24)//2
@@ -732,17 +803,17 @@ class Editor:
                 label = labels.get(n, "-") if mode == "Blocking" else "-"
                 picture(self.menu.text(label), x, mid)
             if mode == "Objects":
-                name = self.menu.names.get(n, "Scenery")
-                lettering = self.menu.text(name)
+                name = self.source.names.get(n, "Scenery")
+                lettering = self.menu.text(name, CROSS if self.borrowing else INK)
                 if lettering.width > width-10:
                     lettering = lettering.resize((width-10, lettering.height), Image.Resampling.LANCZOS)
                 picture(lettering, x, y+height-15)
-                self.listing.create_text(x-width//2+9, y+7, text=str(n), anchor="nw",
-                                         font=("Helvetica", -14, "bold"), fill=GOLD)
+                self.listing.create_text(x-width//2+9, y+7, text=(SHORT[self.source.game] + " " if self.borrowing else "") + str(n),
+                                         anchor="nw", font=("Helvetica", -14, "bold"), fill=CROSS if self.borrowing else GOLD)
             else:
                 foreign = mode == "Ground" and area != self.layout["source"]
-                label = f"{area}/{n}" if foreign else str(n)
-                picture(self.menu.text(label, AMBER if foreign else INK), x, y+height-15)
+                label = f"{abs(area)}/{n}" if foreign else str(n)
+                picture(self.menu.text(label, CROSS if area < 0 else AMBER if foreign else INK), x, y+height-15)
         self.listing.configure(scrollregion=(0, 0, width*self.columns, height*self.rows))
         if mode == "Ground":
             self.highlight(0)
@@ -760,23 +831,22 @@ class Editor:
             return
         n = self.items[index]
         if self.mode.get() == "Objects":
-            self.status.set(self.description(n))
+            self.status.set(self.description(n, self.source))
         elif self.mode.get() == "Ground":
-            self.status.set(f"Tile {n} from area {self.tile_sources[index]}")
+            self.status.set(f"Tile {n} from area {self.area_label(self.tile_sources[index])}")
         else:
             self.status.set(f"Grid byte {n}")
 
     def choose(self, event):
         index = self.item_index(event)
         if index is not None:
-            if self.mode.get() == "Ground" and self.tile_sources[index] != int(self.donor.get()):
+            if self.mode.get() == "Ground" and self.tile_sources[index] != self.art_area():
                 tile = self.items[index]
-                self.donor.set(str(self.tile_sources[index]))
-                self.catalogue()
+                self.sample(self.tile_sources[index])
                 index = self.items.index(tile)
                 self.listing.yview_moveto(index // self.columns / self.rows)
             self.highlight(index)
-            self.status.set(self.description(self.items[index]) if self.mode.get() == "Objects"
+            self.status.set(self.description(self.items[index], self.source) if self.mode.get() == "Objects"
                             else f"{self.mode.get()}   |   Brush {self.items[index]}")
 
     def highlight(self, index):
@@ -811,7 +881,7 @@ class Editor:
             elif not self.neighbour:
                 donor, t = self.tile_refs.get((x//SQ, y//SQ), (self.layout["source"], tile))
                 if donor != self.layout["source"]:
-                    info += f"     Imported from area {donor}, tile {t}"
+                    info += f"     Imported from area {self.area_label(donor)}, tile {t}"
             self.status.set(info)
 
     def nearest(self, x, y):
@@ -844,8 +914,7 @@ class Editor:
         if self.mode.get() == "Ground":
             source, tile = self.layout["source"], self.region[self.stock.ground, n][i]
             source, tile = self.tile_refs.get((col, row), (source, tile))
-            self.donor.set(str(source))
-            self.catalogue()
+            self.sample(source)
             if tile in self.items:
                 index = self.items.index(tile)
                 self.highlight(index)
@@ -861,11 +930,16 @@ class Editor:
         self.map.delete("selected")
         if index is not None:
             x, y, z, flags, obj = self.placed[index]
-            self.brush.set(str(abs(obj)))
+            ref = self.borrowed.refs.get(abs(obj))
+            if bool(ref) != self.borrowing:
+                self.art_source(self.stock.other_game if ref else self.stock.game)
+                self.selected = index
+            source_id = ref["object"] if ref else abs(obj)
+            self.brush.set(str(source_id))
             self.status.set(f"{self.description(obj)} at {x}, {y}     Height {z}     Flags {flags:#04x}")
             x, y, r = x*self.zoom, y*self.zoom, 7*self.zoom
             self.map.create_oval(x-r, y-r, x+r, y+r, outline="cyan", width=2, tags="selected")
-            name = self.menu.names.get(abs(obj))
+            name = self.source.names.get(source_id)
             if name:
                 label = self.map.create_text(x, y+r+14, text=name, font=("Helvetica", -14, "bold"),
                                              fill=INK, tags="selected")
@@ -904,7 +978,9 @@ class Editor:
                 n = abs(int(self.brush.get()))
                 if not n:
                     return
-                if self.stock.game == "sl":
+                if self.borrowing:
+                    n = {"game": self.source.game, "object": n}
+                elif self.stock.game == "sl":
                     n = -n
                 self.before()
                 self.layout.setdefault("objects", []).append([None, [x, y, 0, 0, n]])
@@ -942,13 +1018,14 @@ class Editor:
             self.pending = None
             self.undo()
             return messagebox.showerror("Brush", str(e))
-        donor = int(self.donor.get())
+        donor = self.art_area()
         x0, y0 = self.pending
         steps = max(abs(x-x0), abs(y-y0)) // 8 + 1
         for i in range(1, steps+1):
             a, b = (x0+(x-x0)*i//steps)//SQ, (y0+(y-y0)*i//steps)//SQ
             if self.mode.get() == "Ground":
-                change(self.layout.setdefault("tiles", []), [a, b], donor, value)
+                tile = ({"game": self.source.game, "area": -donor, "tile": value},) if donor < 0 else (donor, value)
+                change(self.layout.setdefault("tiles", []), [a, b], *tile)
             else:
                 change(self.layout.setdefault("grid", []), [a, b], value)
                 if self.wall == value:
@@ -984,6 +1061,8 @@ class Editor:
     def replace(self, record):
         """Resolve a preview row back to a stock index or an addition."""
         self.before()
+        if record and type(record[-1]) is int and abs(record[-1]) in self.borrowed.refs:
+            record[-1] = self.borrowed.refs[abs(record[-1])]
         edits = self.layout.setdefault("objects", [])
         src = self.layout["source"]
         items = {i: obj for i, obj in enumerate(OBJECT.iter_unpack(self.stock.region(src)["ETAB", src]))}
@@ -1020,11 +1099,15 @@ class Editor:
         if self.selected is None:
             return
         obj = self.placed[self.selected]
-        line = self.menu.ask(self.root, "Placement", "Pixel x, y, height, flags, signed object number",
-                             " ".join(map(str, obj)))
+        ref = self.borrowed.refs.get(abs(obj[-1]))
+        label = SHORT[ref["game"]] + " object" if ref else "signed object"
+        shown = (*obj[:4], ref["object"] if ref else obj[-1])
+        line = self.menu.ask(self.root, "Placement", f"Pixel x, y, height, flags, {label} number",
+                             " ".join(map(str, shown)))
         if line is not None:
             try:
-                self.replace(list(map(int, line.split())))
+                x, y, height, flags, n = map(int, line.split())
+                self.replace([x, y, height, flags, dict(ref, object=n) if ref else n])
             except ValueError:
                 messagebox.showerror("Placement", "Use five numbers separated by spaces.")
 

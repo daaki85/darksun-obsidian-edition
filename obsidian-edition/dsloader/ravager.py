@@ -2977,7 +2977,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:
         return str(e)
     from . import areas
-    areas.install(game_dir, dos_dir, "wotr")  # (what can't be built goes in areas.LEFT_OUT: the start goes on)
+    areas.install(game_dir, dos_dir, "wotr", sl_dir)  # (what can't be built goes in areas.LEFT_OUT: the start goes on)
     write_pointer(dos_dir, sl_dir)
     return None
 

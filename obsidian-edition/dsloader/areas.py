@@ -5,7 +5,7 @@ from functools import cached_property, lru_cache
 from typing import NamedTuple, Optional
 from pathlib import Path
 
-from . import gff, gpl, kalzith
+from . import areaart, dataitems, gff, gpl, kalzith
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 SLOTS = {"sl": set(range(1, 46)), "wotr": {1, *range(50, 70)}}
@@ -29,6 +29,7 @@ class Slot(NamedTuple):
     reason: str
     path: Optional[Path]
     name: str
+    both: bool = False
 
     @property
     def free(self):
@@ -39,7 +40,7 @@ class Slot(NamedTuple):
         if self.reason:
             return f"Not free in these files ({self.reason})"
         if self.path:
-            return f"Used by {self.path.name} ({self.name})"
+            return f"Used by {self.path.name} ({self.name})" + (" - needs both games" if self.both else "")
         return "Free"
 
 
@@ -78,7 +79,7 @@ def slots(stock, exclude=None):
         targets = dict.fromkeys(FREE[stock.game], "cannot check GPLDATA.GFF")
     used = {}
     for path, layout in saved_layouts(stock.game, exclude):
-        used.setdefault(layout["area"], (path, layout.get("name") or path.stem))
+        used.setdefault(layout["area"], (path, layout.get("name") or path.stem, areaart.needs_other(layout)))
     result = []
     for n in sorted(FREE[stock.game]):
         file = stock.filename(n)
@@ -100,7 +101,9 @@ def check_slot(stock, layout, path):
 
 
 class Stock:
-    def __init__(self, folder, game):
+    def __init__(self, folder, game, other_folder=None):
+        self.other_folder = other_folder
+        self.other_game = "sl" if game == "wotr" else "wotr"
         self.game = game
         self.folder = Path(folder)
         self.files = {p.name.upper(): p for p in Path(folder).iterdir()}
@@ -126,8 +129,49 @@ class Stock:
     def scripts(self):
         return gff.read_gff(self.files["GPLDATA.GFF"].read_bytes())
 
-    def build(self, layout, base=None):
-        """Return the region and its SL wall/palette overrides, keyed for the target."""
+    @cached_property
+    def other(self):
+        from . import launch, ravager
+        folder = self.other_folder
+        if folder is None:
+            folder = launch.find_game_dir() if self.game == "wotr" else ravager.find_dir(str(self.folder))
+        if folder and Path(folder).is_dir():
+            stock = Stock(folder, self.other_game)
+            if ("SEGOBJEX.GFF" if self.game == "wotr" else "OBJEX.GFF") in stock.files:
+                return stock
+        raise ValueError(f"Needs {areaart.TITLES[self.other_game]} as well")
+
+    @cached_property
+    def names(self):
+        return areaart.object_names(self, gff.read_gff(self.files["RESOURCE.GFF"].read_bytes()))
+
+    def mapping(self, palette, area=None):
+        if self.game == "sl":
+            n = area or 50
+            source = self.other.region(n)["PAL ", n]
+        else:
+            source = self.other.scripts["PAL ", area or 1]
+        return areaart.colours(source, palette, self.game == "sl")
+
+    def tiles(self, layout):
+        """Negative area keys distinguish foreign donors in memory only."""
+        for edit in layout.get("tiles", []):
+            if len(edit) == 3:
+                x, y, ref = edit
+                if ref["game"] != self.other_game or len(ref) != 3:
+                    raise ValueError("Expected a tile from the other game")
+                yield x, y, -number(ref["area"], 1, 255), ref["tile"]
+            else:
+                x, y, a, t = edit
+                yield x, y, number(a, 1, 255), t
+
+    def tile(self, a, t, palette):
+        source = self.other if a < 0 else self
+        chunk = source.region(abs(a))["TILE", number(t, 1 if source.game == "sl" else 0, 255)]
+        return areaart.picture(chunk, self.mapping(palette, -a)) if a < 0 else chunk
+
+    def build(self, layout, base=None, borrowed=None):
+        """Return the region and preview art. Pass Imports to collect object overrides separately."""
         if layout["game"] != self.game or layout["version"] != 1:
             raise ValueError("Wrong game or layout version")
         src = number(layout["source"], 1, 255)
@@ -159,23 +203,34 @@ class Stock:
                 palette[at:at+3] = bytes(number(v, 0, 63) for v in (r, g, b))
             region["PAL ", src] = bytes(palette)
 
+        palette = art["PAL ", dst] if self.game == "sl" else region["PAL ", src]
+        preview = borrowed is None
+        borrowed = borrowed or areaart.Imports(self)
+        borrowed.palette = palette
+        if areaart.needs_other(layout, "object"):
+            layout = borrowed.resolve(layout)
+        borrowed.layout = layout
+        if preview:
+            art.update(borrowed.chunks)
         ground = bytearray(region[self.ground, src])
         # Reserve every tile still needed before reusing an unused id on a full map.
-        edits = {square(x, y): (a, t) for x, y, a, t in layout.get("tiles", [])}
+        edits = {square(x, y): (a, t) for x, y, a, t in self.tiles(layout)}
         used = {t for i, t in enumerate(ground) if i not in edits}
         used.update(t for a, t in edits.values() if a == src)
         imports = {}
-        first = 1 if self.game == "sl" else 0
-        available = [i for i in range(first, 256) if i not in used]
+        # Ravager has TILE 0, but DSUN.EXE clears squares numbered zero.
+        available = [i for i in range(1, 256) if i not in used]
         for i, (a, t) in edits.items():
-            data = self.region(number(a, 1, 255))["TILE", number(t, first, 255)]
+            number(t, 0, 255)
             if a != src:
                 if (a, t) not in imports:
                     if not available:
                         raise ValueError("No tile numbers left in this area")
                     imports[a, t] = available.pop(0)
-                    region["TILE", imports[a, t]] = data
+                    region["TILE", imports[a, t]] = self.tile(a, t, palette)
                 t = imports[a, t]
+            else:
+                self.tile(a, t, palette)
             ground[i] = t
         region[self.ground, src] = bytes(ground)
         grid = bytearray(region["GMAP", src])
@@ -190,10 +245,15 @@ class Stock:
                 x, y, height, flags, obj = record
                 number(x, 0, COLS * SQ - 1)
                 number(y, 0, ROWS * SQ - 1)
-                if ("OJFF", abs(number(obj, -32767, 32767))) not in self.objects:
+                number(flags, 0, 255)
+                if number(obj, -32767, 32767) in borrowed.refs:
+                    if not flags & 0x7f and ("RDFF", obj) in borrowed.chunks:
+                        kind = dataitems.HEADER.unpack_from(borrowed.chunks["RDFF", obj])[2]
+                        flags |= (4 if self.game == "wotr" else 12) | (2 if kind == 2 else 0)
+                    record = [x, y, height, flags, -obj if self.game == "sl" else obj]
+                elif ("OJFF", abs(obj)) not in self.objects:
                     raise ValueError(f"Unknown object {obj}")
                 number(height, -128, 127)
-                number(flags, 0, 255)
             if index is None:
                 if record is None:
                     raise ValueError("An added placement needs an object")
@@ -265,28 +325,28 @@ def doorway(chunks, layout):
 LEFT_OUT = []
 
 
-def install(folder, dos, game):
+def install(folder, dos, game, other_folder=None):
     """Apply layouts after the normal copies. A layout that can't be built is left out (LEFT_OUT) and
     the others still go in; returns None, or why none could (the game then starts without them)."""
     del LEFT_OUT[:]
     try:
-        _install(folder, Path(dos), game)
+        _install(folder, Path(dos), game, other_folder)
     except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
-            gff.GffError, gpl.ScriptError) as e:
+            OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
         LEFT_OUT.append(f"the new areas ({e})")
         return f"Could not build {game} areas: {e}"
     return None
 
 
-def _install(folder, dos, game):
-    from . import prepcache, ravager, worldgear
+def _install(folder, dos, game, other_folder):
+    from . import icons, prepcache, ravager, worldgear
     paths = sorted((LAYOUTS / game).glob("*.json"))
     marker = dos / (game + "-areas.json")
     if not paths and not marker.exists():
         return
     if Path(folder).resolve() == dos.resolve():
         raise ValueError("The game folder must be separate from the Loader's dos folder")
-    stock = Stock(folder, game)
+    stock = Stock(folder, game, other_folder)
     # Normal overrides have already been refreshed or removed by the Loader.
     normal = (set(ravager.region_copies()) if game == "wotr" else
               {kalzith.REGION_FILE, *(worldgear.region_file(n) for n in worldgear.regions(
@@ -301,6 +361,9 @@ def _install(folder, dos, game):
     scripts = dos / (ravager.SCRIPT_COPY if game == "wotr" else kalzith.SCRIPTS_FILE)
     raw = scripts.read_bytes()
     chunks = gff.read_gff(raw)
+    object_path = dos / (ravager.OBJECTS_COPY if game == "wotr" else icons.OBJECTS_FILE)
+    objects = object_data = None
+    objects_changed = False
     built = {}
     for path in paths:
         # each layout on a copy of the scripts: one that fails leaves no half-made doorway behind
@@ -314,7 +377,13 @@ def _install(folder, dos, game):
             override = dos / stock.filename(src, True)
             original = override if src == dst and name in normal and override.exists() else stock.files[name]
             data = original.read_bytes()
-            region, art = stock.build(layout, gff.read_gff(data))
+            if areaart.needs_other(layout):
+                stock.other  # Fail this layout before touching either prepared file.
+                if objects is None and areaart.needs_other(layout, "object"):
+                    object_data = object_path.read_bytes()
+                    objects = gff.read_gff(object_data)
+            borrowed = areaart.Imports(stock, objects)
+            region, art = stock.build(layout, gff.read_gff(data), borrowed)
             made = gff.write_gff(data, region)
             if game == "sl" and src != dst:
                 for w in range(31):
@@ -322,14 +391,21 @@ def _install(folder, dos, game):
             trial.update(art)
             doorway(trial, layout)
         except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
-                gff.GffError, gpl.ScriptError) as e:
+                OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
             LEFT_OUT.append(f"the area in {path.name} ({e})")
             continue
+        if borrowed.chunks:
+            objects.update(borrowed.chunks)
+            objects_changed = True
         built[dst] = made
         chunks = trial
     if not built:
         return
     packed = gff.write_gff(raw, chunks)
+    if objects_changed:
+        packed_objects = gff.write_gff(object_data, objects)
+        prepcache.forget(str(object_path))
+        gff.write_atomic(str(object_path), packed_objects)
     gff.write_atomic(str(marker), json.dumps(list(built)).encode())
     for n, data in built.items():
         gff.write_atomic(str(dos / stock.filename(n, True)), data)
