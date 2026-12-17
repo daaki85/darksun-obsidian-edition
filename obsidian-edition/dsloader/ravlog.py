@@ -1647,6 +1647,9 @@ DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (it
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
 
+MASS_CHARM, MC_SUMMONS = 94, 4  # (Mass Charm's spell; the party's summons' side: DSCLOG2's MC_FRIEND)
+
+
 class SequelText:
     """DSCLOG2's text buffer (textlog.TextBuffer, its TEXT: the header's +126 to +138, DSCLOG's), each
     portrait's number made speakers.RAV_PORTRAITS + the game's (0, the emblem, kept: narration), so that
@@ -1679,6 +1682,20 @@ class RavDiceLog(dicelog.DiceLog):
     # The thri-kreen's dodge (8654Eh): dicelog's DODGE_RETURN, the sequel's code after its d20 (86599h)
     DODGE_RETURN = bytes.fromhex("83c4043d08007e04b001eb02b0005e")
     fire_suns_at = None  # (DSCLOG2's FIRE_SUN reads the sheet itself: no header byte for it)
+
+    def charm_friend(self, spell: int, caster, target) -> bool:
+        """DSCLOG2's MC_FRIEND: Mass Charm (MASS_CHARM) leaves a creature on its caster's side alone (a save of
+        101): the party's summons (side MC_SUMMONS) counted as the party's (0)."""
+        if spell != MASS_CHARM or caster is None or target is None:
+            return False
+        try:
+            sides = [self.game._side(c) for c in (caster, target)]
+        except (struct.error, IndexError, ValueError, OSError):
+            return False
+        if None in sides:
+            return False
+        mine, theirs = (0 if s == MC_SUMMONS else s for s in sides)
+        return mine == theirs
 
     def __init__(self, guest, *args, **kwargs):
         apply_layout()

@@ -82,8 +82,8 @@ Nothing new found reading every record beside its description again.
 | Spell | The book | The record / the play | Fix |
 |---|---|---|---|
 | Bigby's Clenched Fist | a fist of force that strikes for the caster | summons a **Magma Golem**: the summoning code has no case for it (it falls to its first value) though it gives it the caster's level as it does the Sword | a fist summons (the Sword's creature renamed, as Laeral's Blade) |
-| Incendiary Cloud | smoke, then fire for 3 rounds, damage by caster level | flat 1d4 a round; worked | damage by level |
-| Mass Charm | charms 2 HD a level in an area, save -2 | worked, but charms the caster's own party in the area too | spare the party; text |
+| Incendiary Cloud | smoke, then fire for 3 rounds, damage by caster level | flat 1d4 a round; worked | FIXED (played): 1d2 a round for every 2 caster levels; the game counts levels up to 10 for damage, so 5d2 a round for any caster of it (about the book's fire over the cloud's 5-10 rounds) |
+| Mass Charm | charms 2 HD a level in an area, save -2 | worked, but charms the caster's own party in the area too | FIXED (played): DSCLOG2's MC_FRIEND, a creature on the caster's side (the party with its summons) is unaffected; new text |
 | Mind Blank | shields the mind from charm, ESP, psionics; 1 day | "Mind Barred", lasts until removed; worked | text (the wizard's spell, not the psionic mode) |
 | Monster Summoning VI, VII | stronger monsters than V | **always a Magma Golem**: no case in the summoning code | their own roll tables |
 | Otiluke's Telekinetic Sphere | a sphere of force, weightless | as Resilient Sphere, 2 rounds a level; worked | text |

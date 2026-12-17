@@ -43,10 +43,10 @@ SHARED: Dict[int, int] = {
 # The item box shows 7 lines of about 26 letters (a text of 186 at most, fewer with long words) and prints no "%"
 # (played 2026-12-17: Mind Blank's "75%" showed as "75" and its last line fell off the box).
 OWN: Dict[int, str] = {
-    93: "INCENDIARY CLOUD:  Burning smoke fills a wide area for 5 to 10 rounds. Each creature in it takes 1 "
-        "to 4 pts of fire damage a round, half on a save.",
-    94: "MASS CHARM:  Every creature in the area that fails a saving throw at -2 changes its allegiance in "
-        "combat and fights on the caster's side.",
+    93: "INCENDIARY CLOUD:  Burning smoke fills a wide area for 5 to 10 rounds: each in it takes 1d2 fire "
+        "a round per 2 caster levels (5d2 at most), half on a save.",
+    94: "MASS CHARM:  Every creature in the area not on the caster's side that fails a saving throw at -2 "
+        "changes sides and fights for the caster.",
     95: "MIND BLANK:  The creature touched is Mind Barred: spells on the mind (charm, hold, fear) fail "
         "three times in four. Lasts until dispelled.",  # (no "%": the game's box drops it; 7 lines at most)
     97: "OTILUKE'S TELEKINETIC SPHERE:  Traps one creature in a globe of force: it can't move or attack. A "

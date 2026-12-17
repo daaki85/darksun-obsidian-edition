@@ -827,7 +827,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   y 140 is game y 58). One summons at a time: a second "goes unanswered", so one run a summons. The summons is
   creature 4 and not a party turn (`ravfight.py until 4` doesn't stop for it): read its "#4's turn" lines in the
   dice log, `ravfight.py state` for where it stands (object 4), `ravcreatures.py` for its name and HP. A hit on the
-  caster crosses out her icons for that turn. The USE box: 7 lines of about 25 letters, no "%".
+  caster crosses out her icons for that turn. The USE box: 7 lines of about 25 letters, no "%". The box opens on a
+  right-click on the icon itself (8th page's first icon game 175,58, the next 195,58: y 70 is below it and
+  opens nothing; right-click again to close it). A creature's side is its record's +15h (0 the party, 4 its
+  summons, 1 neutral, 7 a foe; Controlled makes it 0). A lasting cloud's damage counts its caster's level as 10 (the cap), whatever her level.
 - **Saves in the Tyr ambush** (logs/2026-12-15-dwarf-halfling-saves.md): the sequel's dice log writes no "X's
   turn" lines: follow `ravfight.py state`'s turn (0-3 the party) and press G once a party member's turn starts.
   Hold Person (the priest's, Terrannus's CLERIC LEVEL 2, 214,79) keeps its aiming pointer for more targets after

@@ -1727,6 +1727,13 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # +9 Fireball's 80 and +0Bh 0 (Fireball's, Dispel Magic's) it took only the three Draxans round the spot (played).
     "plague_size": (112, 0x09, b"\x78", b"\x50"),
     "plague_reach": (112, 0x0B, b"\x78", b"\x00"),
+    # Incendiary Cloud (93): a flat 1d4 a round at any level; the book's fire grows with its caster (1d2 a level in
+    # its hottest round, half in the rounds either side: 2d2 a level in all). The game's cloud burns for all its
+    # 5-10 rounds, and its damage counts the caster's level up to 10 (game.SPELL_LEVEL_CAP: the cloud's pass gave
+    # level 10 for an 18th-level caster, played), so 1d2 for every 2 caster levels a round (+1Ch's dice a level,
+    # +1Dh's levels a die, +1Eh's sides; no dice of its own): 5d2 for any caster of 8th-level spells, about the
+    # book's fire (3 a level in all, 48-60) spread over the cloud's 7 or 8 rounds.
+    "incendiary_by_level": (93, 0x1C, b"\x00\x08\x04", b"\x20\x02\x02"),
     # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's
     # choice of 2026-12-06: the record slips, and Ironskin and Bestow Curse as Shattered Lands'):
     # Lower Resistance 1 turn + 1 round a level (+4 1d1 -> 10, Shattered Lands' 1Ah)

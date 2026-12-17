@@ -20335,7 +20335,8 @@ size_dice:
 .done:  popa
 .ret:   ret
 size_spared:                        ; (PROBE_SAVE's) a save's total 101 for Hold or Charm Person on a
-        test word [cs:rules_hi], RULE_HI_SIZE   ;   large target ([BP+6]; the spell [BP+0Ah]). All kept.
+        call mc_friend                  ;   large target ([BP+6]; the spell [BP+0Ah]). All kept.
+        test word [cs:rules_hi], RULE_HI_SIZE   ; (MC_FRIEND first: Mass Charm's own side)
         jz .ret
         cmp word [bp + 0x0A], 2
         je .spell
@@ -20351,6 +20352,48 @@ size_spared:                        ; (PROBE_SAVE's) a save's total 101 for Hold
         mov byte [bp - 2], 101
         inc word [cs:spared_count]
 .ret:   ret
+; MC_FRIEND (in PROBE_SAVE, always on: a bug of the game's, reports/spells-all-levels-review.md): Mass Charm (94)
+; charmed every creature in its area that failed its save, the caster's own party and the caster too. A creature
+; on the caster's side (the creature's +15h: 0 the party, 4 its summons, counted as one) saves at 101, as
+; SIZE_SPARED's: unaffected (the dice log's line says why). All kept.
+MC_SPELL equ 94
+mc_friend:
+        push word mc_friend_t
+        call tail_call
+        ret
+section tail
+mc_friends dw 0                         ; (for a look in play: creatures Mass Charm left alone)
+mc_friend_t:
+        cmp word [bp + 0x0A], MC_SPELL
+        jne .ret
+        pusha
+        push es
+        mov ax, [bp + 8]
+        call .side
+        jc .out
+        mov dl, al
+        mov ax, [bp + 6]
+        call .side
+        jc .out
+        cmp al, dl
+        jne .out
+        mov byte [bp - 2], 101
+        inc word [cs:mc_friends]
+.out:   pop es
+        popa
+.ret:   ret
+.side:  call fighter_creature_t         ; (AX the combatant: AL its side, 4 made 0; CF if no creature)
+        jc .none
+        imul bx, ax, CREATURE_SIZE
+        les di, [CREATURES_PTR]
+        mov al, [es:di + bx + HS_SIDE]
+        cmp al, MC_SUMMONS
+        jne .one
+        mov al, 0
+.one:   clc
+.none:  ret
+MC_SUMMONS equ 4
+section image
 SZ_TEXT  equ 0x2E                   ; ([BP-2Eh]: the damage line, SIZE_PRE's)
 ; SZ_CHANGE: for item type SI, AL the count and AH the sides of its dice against a large target (0: its
 ; own) and DL its bonus's change (signed); CF if they are its own. As SIZE_DICE: the Spiritual Hammer 1 off

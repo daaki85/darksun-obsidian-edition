@@ -103,6 +103,28 @@ Tried as record fixes alone, then taken out:
 **Run tx3**: the two new descriptions on USE, each inside the box.
 ![Disjunction's and Plague's texts](files/2026-12-17-ravager-disjunction-plague-texts.png)
 
+## Mass Charm spares its caster's side (runs mc1, mc2)
+
+**mc1 (before the fix)**: aimed between Ar'Anda's party and the Draxans: every creature in the area saved, the
+caster herself and her whole party too (Draxan 26 failed: Controlled, its creature's side +15h 7 made 0). A party
+member who failed would have been charmed by his own wizard.
+**DSCLOG2's MC_FRIEND** (in PROBE_SAVE's SIZE_SPARED, always on): Mass Charm (94) on a creature on the caster's side
+(+15h; the party's summons, 4, counted as the party) saves at 101, unaffected; the dice log says "on Ar'Anda's side
+-> unaffected". **mc2**: once over the party alone, all four unaffected; then over the party and four Draxans: the
+party unaffected (Terrannus's own natural 20 came first), Draxans 21 and 23 failed and are Controlled (side 0),
+26 and 27 saved. ![The party unaffected](files/2026-12-17-ravager-summons-mass-charm-party.png)
+![A Draxan Controlled](files/2026-12-17-ravager-summons-mass-charm-draxans.png)
+
+## Incendiary Cloud by caster level (runs ic1, ic2)
+
+Its record gave a flat 1d4 a round. ic1, with 1d2 for every 3 levels: the cloud's damage counted the caster's
+level as 10 (the game's damage cap, game.SPELL_LEVEL_CAP) though she was 18th: 3d2. So 1d2 for every 2 levels
+(RAV_SPELL_FIXES incendiary_by_level), 5d2 for any caster of it. ic2: 5d2 to each in the cloud, half on a save,
+at the cast and again each round after (the party in it too, as the book). Both new texts inside the box (ic1,
+ic2). ![The cloud](files/2026-12-17-ravager-summons-incendiary.png)
+![Its text](files/2026-12-17-ravager-summons-incendiary-box.png)
+![Mass Charm's text](files/2026-12-17-ravager-summons-mass-charm-box2.png)
+
 ## The descriptions seen
 
 The USE screen's right-click box on the 8th-level page: Bigby's Clenched Fist (the mod's text since #619), Mass Charm
