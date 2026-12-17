@@ -1,4 +1,4 @@
-"""Reader for SSI's GFF container format (Dark Sun resource and save files).
+"""Reader and writer for SSI's GFF container format (Dark Sun resource and save files).
 
 Layout, as seen in both games' saves, rosters and resource files:
   header:  "GFFI", then six u32: version (30000h), data offset (28: the header's length; the
@@ -81,6 +81,80 @@ def read_gff(data: bytes) -> Chunks:
     except struct.error as e:
         raise GffError(f"Truncated GFF table of contents: {e}") from e
     return chunks
+
+
+def write_gff(template: bytes, chunks: Chunks) -> bytes:
+    """Repack a region or script file, including any new ids and resized chunks.
+
+    Keep the template's type order, physical order, header flags and choice of
+    direct or ranged indexes. Rebuild GFFI chunks and the TOC from scratch.
+    Unused space and the free list in resource files needn't survive packing.
+    """
+    if template[:4] != b"GFFI":
+        raise GffError("Missing GFFI signature")
+    start, toc = struct.unpack_from("<II", template, 8)
+    pos = toc + 10
+    kinds, ranged = [], {}
+    for _ in range(struct.unpack_from("<H", template, toc + 8)[0]):
+        tag, count = struct.unpack_from("<4sI", template, pos)
+        kind = tag.decode("latin1")
+        kinds.append(kind)
+        pos += 8
+        if count >> 31:
+            _, index, runs = struct.unpack_from("<III", template, pos)
+            ranged[kind] = index
+            pos += 12 + 8 * runs
+        else:
+            pos += 12 * count
+
+    ids = {kind: [] for kind in kinds}
+    for kind, n in chunks:
+        if kind not in ids:
+            raise GffError(f"No {kind!r} type in template")
+        if kind != "GFFI":
+            ids[kind].append(n)
+    if ranged:
+        ids["GFFI"] = list(ranged.values())
+    for numbers in ids.values():
+        numbers.sort()
+
+    out = bytearray(template[:start])
+    places = {}
+
+    def put(key, data):
+        places[key] = struct.pack("<II", len(out), len(data))
+        out.extend(data)
+
+    old = {(kind, n): offset for kind in kinds if kind != "GFFI"
+           for n, (_, offset, _) in index_places(template, kind).items()}
+    keys = (key for key in chunks if key[0] != "GFFI")
+    for key in sorted(keys, key=lambda k: old.get(k, len(template))):
+        put(key, chunks[key])
+    for kind, index in sorted(ranged.items(), key=lambda pair: pair[1]):
+        numbers = ids[kind]
+        put(("GFFI", index), struct.pack("<I", len(numbers)) +
+            b"".join(places[kind, n] for n in numbers))
+
+    table = bytearray(struct.pack("<H", len(kinds)))
+    for kind, numbers in ids.items():
+        count = len(numbers)
+        table += struct.pack("<4sI", kind.encode("latin1"), count | (int(kind in ranged) << 31))
+        if kind in ranged:
+            runs = []
+            for n in numbers:
+                if runs and runs[-1][0] + runs[-1][1] == n:
+                    runs[-1][1] += 1
+                else:
+                    runs.append([n, 1])
+            table += struct.pack("<III", count, ranged[kind], len(runs))
+            for first, length in runs:
+                table += struct.pack("<II", first, length)
+        else:
+            for n in numbers:
+                table += struct.pack("<I", n) + places[kind, n]
+    struct.pack_into("<II", out, 12, len(out), len(table) + 10)
+    out += struct.pack("<II", 8, len(table) + 8) + table + b"\0\0"
+    return bytes(out)
 
 
 def index_places(data: bytes, ctype: str) -> Dict[int, Tuple[int, int, int]]:

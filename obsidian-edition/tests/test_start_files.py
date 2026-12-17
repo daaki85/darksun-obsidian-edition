@@ -75,6 +75,12 @@ class ShatteredLandsStartTests(unittest.TestCase):
             self.assertIsNone(problem)
             self.assertIsNone(launch.left_out_line())
             self.assertTrue(os.path.isfile(os.path.join(dos, launch.PATCHED_EXE)))
+            copy = gff.read_gff(Path(dos, "RESOURCE.GFF").read_bytes())
+            gaze = icons.decode(copy["ICON", 21006])
+            turning = icons.decode(copy["ICON", 21048])
+            self.assertEqual([len(row) for row in gaze], [16] * 16)
+            self.assertNotEqual(gaze, turning)
+            self.assertTrue(set(sum(gaze, [])) <= set(range(30, 80)) | set(range(128, 223)))
 
     def test_occupied_lantern_form(self):
         check_lantern_fallback(self, SL, False)

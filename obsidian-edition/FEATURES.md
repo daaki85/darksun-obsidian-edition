@@ -24,7 +24,7 @@ developers** box starts off, and **Restore defaults** leaves it); untick one and
 is back from then on, but what a saved game already has (people met, items given) stays in it. Each
 one's label, default, choices and when it takes effect are in the Loader's page's [Options tab at a
 glance](LOADER.md#the-options-tab-at-a-glance). The switches count in games started from the Loader or
-its `.bat` files (**Play Dark Sun (in-game rolls)** uses the Options as last set). What is always on
+its `.bat` files (**Play Shattered Lands (no Loader window)** uses the Options as last set). What is always on
 can't be turned off, even by an older settings file that has it unticked.
 
 ## Contents

@@ -1,0 +1,610 @@
+"""Region packing and playable layouts, including the saved doorway references."""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dsloader import areas, gff, gpl, kalzith, ravager
+
+EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
+
+
+class QuestWordTests(unittest.TestCase):
+    def test_quest_words_exclude_loader_state(self):
+        from dsloader import areastory
+        for game, words in areastory.LOADER_WORDS.items():
+            with self.subTest(game=game):
+                self.assertTrue(areastory.POOLS[game])
+                self.assertFalse(words & areastory.POOLS[game])
+
+
+class AreaChecks:
+    def setUp(self):
+        folder = os.getenv("DSUN_" + self.game.upper())
+        if not folder:
+            self.skipTest("Needs the game's own folder")
+        self.stock = areas.Stock(folder, self.game)
+        self.layout = json.loads((EXAMPLES / self.example).read_text())
+        self.src = self.layout["source"]
+        self.dst = self.layout["area"]
+
+    def test_every_stock_script_round_trips(self):
+        scripts, fields = gpl.load_scripts(self.stock.files["GPLDATA.GFF"].read_bytes())
+        for key, data in scripts.items():
+            with self.subTest(script=key):
+                self.assertEqual(gpl.encode(gpl.decode(data, fields)), data)
+
+    def story(self):
+        return json.loads((EXAMPLES / "stories" / self.example).read_text())
+
+    def test_script_flag_scan(self):
+        from dsloader import areastory
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "GPLDATA.GFF")
+            raw = self.stock.files[path.name].read_bytes()
+            chunks = dict(self.stock.scripts)
+            first, second = areastory.pool(self.stock)[:2]
+            for tag, n, flag in (("MAS ", self.src, first), ("GPL ", 1, second)):
+                op = (0x16, [("n", 1), ("var", 7, flag)])
+                chunks[tag, n] = gpl.encode_op(op) + chunks[tag, n]
+            path.write_bytes(gff.write_gff(raw, chunks))
+            available = areastory.pool(areas.Stock(folder, self.game))
+            self.assertTrue(available)
+            self.assertFalse({first, second} & set(available))
+
+    def test_story_commands(self):
+        from dsloader import areastory, dataitems
+        story = self.story()
+        flags = story["flags"]
+        flag, = flags
+        self.assertIn(flags[flag], areastory.pool(self.stock))
+        with self.assertRaisesRegex(ValueError, "other.json"):
+            areastory.validate_flags(self.stock, flags, {flags[flag]: "other.json"})
+        actor, chest, guard, other = story["actors"]
+        item, = chest["loot"]
+        other["mood"] = "peaceful"
+        actor["talk"][0]["answers"][0].update(unless=flag)
+        actor["talk"][1].update(actions=[{"give": item}, {"take": item}, {"money": 3}, {"xp": 500},
+                                        {"fight": "self"}, {"leave": True}], **{"if": flag})
+        story["triggers"][0]["actions"].extend([{"fight": "Raiders"}, {"move": [self.src, 10, 20]}])
+        region, _ = self.stock.build(story)
+        chunks = dict(self.stock.scripts)
+        areas.doorway(chunks, story)
+        made = areastory.Story(self.stock, story, chunks).build(region, self.stock.objects)
+        obj, container, first, second = sorted(n for k, n in made if k == "RDFF")
+        recs = dataitems.records(made["RDFF", container])[0]
+        self.assertEqual([int.from_bytes(r.data[:2], "little", signed=True) for r in recs
+                          if r.kind == dataitems.ITEM and r.level == dataitems.FIRST], [-item])
+        for n in (obj, container, first, second):
+            self.assertIn(n, [abs(r[-1]) for r in areas.OBJECT.iter_unpack(region["ETAB", self.dst])])
+        entries = [e[1:] for e in kalzith.ENTRY.iter_unpack(chunks[kalzith.ENTRIES])]
+        mas = gpl.decode(chunks["MAS ", self.dst], b"")
+        talk = next(op for op in mas if op.code == 0x6e and op.args[-1] == ("n", -obj))
+        trigger = [op for op in mas if op.code == 0x6a][-1]
+        for hook, i, expected in ((talk, 0, {0x48, 0x4f, 0x16, 0x39, 0x5c, 0x0c, 0x21, 0x35, 0x5e}),
+                                  (trigger, 4, {0x18, 0x16, 0x4f, 0x22, 0x08, 0x35, 0x5e})):
+            at, script = (a[1] for a in hook.args[i:i+2])
+            self.assertNotIn(("GPL ", script), self.stock.scripts)
+            self.assertIn((at, script), entries)
+            ops = gpl.decode(chunks["GPL ", script], b"")
+            self.assertTrue(expected <= {op.code for op in ops})
+            self.assertIn((7, flags[flag]), areastory.variables(ops))
+        self.assertEqual([op.args[0][1] for op in ops if op.code == 8], [-first, -second])
+        self.assertEqual([op.args[2][1] for op in mas if op.code == 0x1b], [-first])
+
+    def cross_story(self):
+        layout = self.borrowed_layout()
+        (_, npc), (_, gift), (_, chest) = layout["objects"]
+        enemy = [128, 160, *npc[2:]]
+        layout["objects"].append([None, enemy])
+        layout["actors"] = [
+            {"at": [*npc[:2], npc[-1]], "mood": "talk",
+             "talk": [{"text": "Welcome.", "actions": [{"give": gift[-1]}, {"take": gift[-1]}]}]},
+            {"at": [*chest[:2], chest[-1]], "loot": [gift[-1]]},
+            {"at": [*enemy[:2], enemy[-1]], "mood": "hostile"},
+        ]
+        return layout
+
+    def test_imported_talk_fight_and_loot(self):
+        from dsloader import dataitems, icons
+        layout = self.cross_story()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            folder = dos / self.game
+            folder.mkdir()
+            (folder / self.example).write_text(json.dumps(layout))
+            rav = self.game == "wotr"
+            scripts = dos / (ravager.SCRIPT_COPY if rav else "GPLDATA.GFF")
+            objects = dos / (ravager.OBJECTS_COPY if rav else icons.OBJECTS_FILE)
+            scripts.write_bytes(self.stock.files["GPLDATA.GFF"].read_bytes())
+            objects.write_bytes(self.stock.files["OBJEX.GFF" if rav else icons.OBJECTS_FILE].read_bytes())
+            self.assertIsNone(areas.install(self.stock.folder, dos, self.game, self.stock.other_folder))
+            self.assertEqual(areas.LEFT_OUT, [])
+            made = gff.read_gff(objects.read_bytes())
+            chunks = gff.read_gff(scripts.read_bytes())
+            region = gff.read_gff((dos / self.stock.filename(self.dst, True)).read_bytes())
+            placed = {(x, y): abs(n) for x, y, z, f, n in areas.OBJECT.iter_unpack(region["ETAB", self.dst])}
+            speaker, gift, chest, enemy = (placed[x, y] for _, (x, y, *_) in layout["objects"])
+            self.assertEqual(made["OJFF", speaker], made["OJFF", enemy])
+            self.assertNotEqual(speaker, enemy)
+            items = dataitems.records(made["RDFF", chest])[0]
+            self.assertEqual([int.from_bytes(r.data[:2], "little", signed=True) for r in items
+                              if r.kind == dataitems.ITEM and r.level == dataitems.FIRST], [-gift])
+            mas = gpl.decode(chunks["MAS ", self.dst], b"")
+            self.assertTrue(any(op.code == 0x1b and op.args[2] == ("n", -enemy) for op in mas))
+            hook = next(op for op in mas if op.code == 0x6e and op.args[-1] == ("n", -speaker))
+            talk = gpl.decode(chunks["GPL ", hook.args[1][1]], b"")
+            self.assertEqual([op.args[1] for op in talk if op.code in (0x39, 0x5c)], [("n", -gift)] * 2)
+
+    def test_imported_story_editor(self):
+        from dsloader import areaeditstory as ui
+        self.layout = self.cross_story()
+        window = self.editor_window()
+        window.switch("Objects")
+        actor = self.layout["actors"][0]
+        self.assertEqual(ui.parse(ui.conversation(actor["talk"]), True), actor["talk"])
+        window.select(next(i for i, r in enumerate(window.placed) if list(r[:2]) == actor["at"][:2]))
+        page = ui.StoryDialog(window, (ValueError,))
+        _, ids = page.items(page.row())
+        self.assertIn(self.layout["actors"][1]["loot"][0], ids)
+        page.apply()
+        window.replace([100, 150, *window.placed[window.selected][2:]])
+        self.assertEqual(window.layout["actors"][0]["at"], [100, 150, actor["at"][2]])
+        self.assertIsInstance(window.layout["actors"][0]["at"][2], dict)
+
+    def test_bad_script_rolls_back(self):
+        from dsloader import areastory, icons
+        story = self.story()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            folder = dos / self.game
+            folder.mkdir()
+            (folder / self.example).write_text(json.dumps(story))
+            broken = dict(story, triggers=[{"rect": [1, 1, 1, 1], "actions": [{"set": "missing"}]}])
+            (folder / "0-bad.json").write_text(json.dumps(broken))
+            duplicate = dict(story, area=max(areas.FREE[self.game]))
+            (folder / "z.json").write_text(json.dumps(duplicate))
+            rav = self.game == "wotr"
+            scripts = dos / (ravager.SCRIPT_COPY if rav else "GPLDATA.GFF")
+            objects = dos / (ravager.OBJECTS_COPY if rav else icons.OBJECTS_FILE)
+            scripts.write_bytes(self.stock.files["GPLDATA.GFF"].read_bytes())
+            objects.write_bytes(self.stock.files["OBJEX.GFF" if rav else icons.OBJECTS_FILE].read_bytes())
+            self.assertIsNone(areas.install(self.stock.folder, dos, self.game))
+            self.assertEqual(len(areas.LEFT_OUT), 2, areas.LEFT_OUT)
+            self.assertIn("0-bad.json", areas.LEFT_OUT[0])
+            self.assertIn(self.example, areas.LEFT_OUT[1])
+            self.assertIn("z.json", areas.LEFT_OUT[1])
+            changed = gff.read_gff(scripts.read_bytes())
+            self.assertEqual(len(changed[kalzith.ENTRIES]) - len(self.stock.scripts[kalzith.ENTRIES]), 6*6)
+            self.assertEqual(len(set(gff.read_gff(objects.read_bytes())) - self.stock.objects.keys()), 8)
+            self.assertTrue((dos / self.stock.filename(self.dst, True)).exists())
+            self.assertFalse((dos / self.stock.filename(duplicate["area"], True)).exists())
+            self.assertIn("z.json", next(iter(areastory.reservations(self.game).values())))
+
+    def test_story_pages_and_drag(self):
+        from dsloader import areaeditstory as ui
+        from types import SimpleNamespace
+        self.layout = self.story()
+        window = self.editor_window()
+        window.switch("Objects")
+        npc = self.layout["actors"][0]
+        self.assertEqual(ui.parse(ui.conversation(npc["talk"]), True), npc["talk"])
+        window.select(window.placed.index(tuple(self.layout["objects"][0][1])))
+        page = ui.StoryDialog(window, (ValueError,))
+        for tab in (page.flags, page.triggers, page.read):
+            page.switch(tab)
+        page.window.destroy()
+        window.replace([100, 150, *self.layout["objects"][0][1][2:]])
+        self.assertEqual(npc["at"][:2], [100, 150])
+        window.set_zoom(2)
+        window.locate()
+        x, y, w, h = window.layout["triggers"][0]["rect"]
+        here = SimpleNamespace(x=x*32+8-window.map.canvasx(0), y=y*32+8-window.map.canvasy(0))
+        there = SimpleNamespace(x=here.x+32, y=here.y)
+        window.press(here)
+        window.drag(there)
+        window.release(there)
+        self.assertEqual(window.layout["triggers"][0]["rect"], [x+1, y, w, h])
+        window.undo()
+        self.assertEqual(window.layout["triggers"][0]["rect"], [x, y, w, h])
+
+    def test_all_regions_round_trip(self):
+        files = {name for name in self.stock.files if name.startswith("RGN") and name.endswith(".GFF")}
+        self.assertTrue({self.stock.filename(i) for i in areas.SLOTS[self.game] - areas.FREE[self.game]} <= files)
+        for name in sorted(files):
+            with self.subTest(name=name):
+                raw = self.stock.files[name].read_bytes()
+                self.assertEqual(gff.write_gff(raw, gff.read_gff(raw)), raw)
+
+    def test_edits(self):
+        stock, src, dst = self.stock, self.src, self.dst
+        donor = 3 if self.game == "sl" else 1
+        tile = 1 if self.game == "sl" else 0
+        chunk = stock.region(donor)["TILE", tile]
+        original = list(areas.OBJECT.iter_unpack(stock.region(src)["ETAB", src]))
+        obj = original[0][-1]
+        placed = [39, 40, -1, 128, obj]
+        layout = dict(self.layout, grid=[[127, 97, 192]], tiles=[[0, 0, donor, tile], [1, 0, donor, tile]],
+                      objects=[[0, None], [1, placed], [None, [52, 50, 2, 0, obj]]])
+        if self.game == "wotr":
+            layout["palette"] = [[42, 31, 0, 8]]
+        else:
+            layout["walls"] = [[2, 1, 1]]
+        region, art = stock.build(layout)
+        raw = stock.files[stock.filename(src)].read_bytes()
+        result = gff.read_gff(gff.write_gff(raw, region))
+        a, b = result[stock.ground, dst][:2]
+        self.assertEqual(a, b)
+        self.assertEqual(result["TILE", a], chunk)
+        self.assertEqual(result["GMAP", dst][-1], 192)
+        objects = list(areas.OBJECT.iter_unpack(result["ETAB", dst]))
+        self.assertEqual(objects, sorted(original[2:] + [tuple(placed), (52, 50, 2, 0, obj)], key=lambda o: o[1]))
+        if self.game == "wotr":
+            self.assertEqual(result["RNME", dst], b"Tyr Gardens\0")
+            self.assertEqual(result["PAL ", dst][126:129], bytes([31, 0, 8]))
+        else:
+            self.assertEqual(art["WALL", 101], stock.scripts["WALL", 100])
+            self.assertEqual(art["PAL ", dst], stock.scripts["PAL ", src])
+
+    def test_stock_placement_numbers_and_growing_table(self):
+        stock, src = self.stock, self.src
+        original = stock.region(src)["ETAB", src]
+        obj = next(areas.OBJECT.iter_unpack(original))[-1]
+        moved, added = [48, 1500, 0, 128, obj], [50, 10, 0, 0, obj]
+        layout = dict(version=1, game=self.game, source=src, area=src,
+                      objects=[[0, moved], [None, added]])
+        region, _ = stock.build(layout)
+        raw = stock.files[stock.filename(src)].read_bytes()
+        result = gff.read_gff(gff.write_gff(raw, region))
+        self.assertEqual(result["ETAB", src], areas.OBJECT.pack(*moved) + original[8:] + areas.OBJECT.pack(*added))
+
+    def test_all_templates_and_free_slots(self):
+        stock = self.stock
+        for src in areas.SLOTS[self.game] - areas.FREE[self.game]:
+            raw = stock.files[stock.filename(src)].read_bytes()
+            for dst in areas.FREE[self.game]:
+                with self.subTest(source=src, area=dst):
+                    door = {**self.layout["door"], "from": src}
+                    layout = dict(version=1, game=self.game, source=src, area=dst, door=door)
+                    region, _ = stock.build(layout)
+                    result = gff.read_gff(gff.write_gff(raw, region))
+                    for key, chunk in region.items():
+                        if key[0] != "GFFI":
+                            self.assertEqual(result[key], chunk)
+                    scripts = dict(stock.scripts)
+                    areas.doorway(scripts, layout)
+                    self.assertIn(("MAS ", dst), scripts)
+
+    def borrowed_layout(self):
+        folder = os.getenv("DSUN_" + self.stock.other_game.upper())
+        if not folder:
+            self.skipTest("Needs both games")
+        self.stock.other_folder = folder
+        return json.loads((EXAMPLES / "imports" / self.example).read_text())
+
+    def test_borrow_art(self):
+        from dsloader import areaart, dataitems
+        stock = self.stock
+        layout = self.borrowed_layout()
+        scenery = 9026 if self.game == "sl" else 9009
+        layout["objects"].append([None, [42, 56, 0, 0, dict(game=stock.other_game, object=scenery)]])
+        original = json.dumps(layout)
+        borrowed = areaart.Imports(stock)
+        region, extra = stock.build(layout, borrowed=borrowed)
+        self.assertEqual(json.dumps(layout), original)
+        x, y, ref = layout["tiles"][0]
+        t = region[stock.ground, self.dst][areas.square(x, y)]
+        self.assertGreater(t, 0)
+        tile = stock.other.region(ref["area"])["TILE", ref["tile"]]
+        self.assertEqual(region["TILE", t], areaart.picture(tile, stock.mapping(borrowed.palette, ref["area"])))
+        self.assertNotEqual(region["TILE", t], tile)
+        self.assertEqual(len(borrowed.refs), 4)
+        self.assertFalse(borrowed.chunks.keys() & stock.resources.keys())
+        placements = list(areas.OBJECT.iter_unpack(region["ETAB", self.dst]))
+        for _, (x, y, z, flags, obj) in layout["objects"]:
+            n = borrowed.ids[obj["object"]]
+            self.assertEqual(borrowed.refs[n], obj)
+            self.assertIn((x, y, -n if self.game == "sl" else n), [(p[0], p[1], p[4]) for p in placements])
+            self.assertIn(("BMP ", n), borrowed.chunks)
+            self.assertIn(("OJFF", n), borrowed.chunks)
+            if obj["object"] != scenery:
+                record = dataitems.records(borrowed.chunks["RDFF", n])[0][0]
+                self.assertEqual(record.kind, 2 if obj == layout["objects"][0][1][-1] else 1)
+
+    def test_missing_other_game(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            folder = dos / self.game
+            folder.mkdir()
+            scripts = dos / (ravager.SCRIPT_COPY if self.game == "wotr" else "GPLDATA.GFF")
+            scripts.write_bytes(self.stock.files["GPLDATA.GFF"].read_bytes())
+            layout = json.loads((EXAMPLES / "imports" / self.example).read_text())
+            (folder / "a-import.json").write_text(json.dumps(layout))
+            slot = next(s for s in areas.slots(self.stock) if s.number == self.dst)
+            self.assertIn("needs both games", slot.state)
+            (folder / "b-local.json").write_text(json.dumps(self.layout))
+            self.assertIsNone(areas.install(self.stock.folder, dos, self.game, dos))
+            self.assertEqual(len(areas.LEFT_OUT), 1)
+            self.assertIn("a-import.json (Needs ", areas.LEFT_OUT[0])
+            self.assertTrue((dos / self.stock.filename(self.dst, True)).exists())
+
+    def test_editor_borrow_and_move(self):
+        from types import SimpleNamespace
+        self.borrowed_layout()
+        window = self.editor_window()
+        other = self.stock.other_game
+        window.art_source(other)
+        point = SimpleNamespace(x=4, y=4)
+        window.press(point)
+        window.release(point)
+        ref = window.layout["tiles"][-1][-1]
+        self.assertEqual(ref, dict(game=other, area=int(window.donor.get()), tile=int(window.brush.get())))
+        window.art_source(self.game)
+        window.pick(point)
+        self.assertTrue(window.borrowing)
+        from dsloader import regionmap
+        n = 60 if other == "wotr" else 43
+        source = regionmap.Files(chunks=[self.stock.other.objects])
+        frame = regionmap.object_frame(source, n)[2]
+        pixels = frame.pix.tobytes()
+        window.switch("Objects")
+        window.brush.set(str(n))
+        window.find()
+        self.assertEqual(frame.pix.tobytes(), pixels)
+        window.press(point)
+        window.release(point)
+        window.mirror()
+        last = SimpleNamespace(x=41, y=5)
+        window.press(point)
+        window.release(last)
+        obj = window.layout["objects"][-1][1]
+        self.assertEqual(obj[:2], [41, 5])
+        self.assertEqual(obj[-1], dict(game=other, object=n))
+        self.assertEqual(set(ref), {"game", "area", "tile"})
+        self.assertEqual(self.stock.build(json.loads(json.dumps(window.layout)))[0], window.region)
+
+    def test_install_and_remove(self):
+        stock, src, dst = self.stock, self.src, self.dst
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            folder = dos / self.game
+            folder.mkdir()
+            path = folder / self.example
+            path.write_text(json.dumps(self.layout))
+            scripts = dos / (ravager.SCRIPT_COPY if self.game == "wotr" else "GPLDATA.GFF")
+            scripts.write_bytes(stock.files["GPLDATA.GFF"].read_bytes())
+            self.assertIsNone(areas.install(stock.files["GPLDATA.GFF"].parent, dos, self.game))
+            target = dos / stock.filename(dst, True)
+            result = gff.read_gff(target.read_bytes())
+            self.assertEqual(result["ETAB", dst], stock.region(src)["ETAB", src])
+            data = scripts.read_bytes()
+            chunks = gff.read_gff(data)
+            table = list(kalzith.ENTRY.iter_unpack(chunks[kalzith.ENTRIES]))
+            scripts_by_id, fields = gpl.load_scripts(data)
+            for area, target_id, side, arrival in [(src, dst, "outside", "enter"), (dst, src, "inside", "leave")]:
+                ops = gpl.decode(scripts_by_id["MAS ", area], fields)
+                trigger = [op for op in ops if op.code == 0x6A][-1]
+                x, y, w, h, at, script, flags = [a[1] for a in trigger.args]
+                self.assertEqual([x, y, w, h], self.layout["door"][side])
+                self.assertEqual(flags, 0)
+                self.assertIn((at, script), [e[1:] for e in table])
+                move = gpl.op_at(scripts_by_id["GPL ", script], at, fields)
+                self.assertEqual(move.code, 0x5E)
+                self.assertEqual([a[1] for a in move.args], [0x7FFE, target_id, *self.layout["door"][arrival], 0])
+            path.unlink()
+            self.assertIsNone(areas.install(stock.files["GPLDATA.GFF"].parent, dos, self.game))
+            self.assertFalse(target.exists())
+
+    def test_bad_layout_left_out(self):
+        """A layout that can't be built is named in LEFT_OUT and the others still go in: never a stopped start."""
+        stock, dst = self.stock, self.dst
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            folder = dos / self.game
+            folder.mkdir()
+            (folder / self.example).write_text(json.dumps(self.layout))
+            (folder / "0-broken.json").write_text(json.dumps(dict(self.layout, area=7777)))
+            scripts = dos / (ravager.SCRIPT_COPY if self.game == "wotr" else "GPLDATA.GFF")
+            scripts.write_bytes(stock.files["GPLDATA.GFF"].read_bytes())
+            self.assertIsNone(areas.install(stock.files["GPLDATA.GFF"].parent, dos, self.game))
+            self.assertEqual(len(areas.LEFT_OUT), 1)
+            self.assertIn("0-broken.json", areas.LEFT_OUT[0])
+            self.assertTrue((dos / stock.filename(dst, True)).exists())
+
+    def test_free_areas(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            rows = areas.slots(self.stock)
+            self.assertEqual([s.number for s in rows if s.free], sorted(areas.FREE[self.game]))
+            folder = Path(tmp, self.game)
+            folder.mkdir()
+            path = folder / self.example
+            path.write_text(json.dumps(self.layout))
+            used = [s for s in areas.slots(self.stock) if not s.free]
+            self.assertEqual([s.number for s in used], [self.dst])
+            self.assertIn(self.example, used[0].state)
+            self.assertEqual(used[0].path, path)
+            areas.check_slot(self.stock, self.layout, path)
+            with self.assertRaisesRegex(ValueError, self.example):
+                areas.check_slot(self.stock, self.layout, folder / "second.json")
+
+    def test_modified_game_folder(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            fake = Path(tmp)
+            raw = self.stock.files["GPLDATA.GFF"].read_bytes()
+            (fake / "GPLDATA.GFF").write_bytes(raw)
+            name = self.stock.filename(self.dst)
+            (fake / name.lower()).touch()
+            stock = areas.Stock(fake, self.game)
+            slot = next(s for s in areas.slots(stock) if s.number == self.dst)
+            self.assertFalse(slot.free)
+            self.assertIn(name, slot.reason)
+            (fake / name.lower()).unlink()
+            chunks = gff.read_gff(raw)
+            areas.doorway(chunks, self.layout)
+            (fake / "GPLDATA.GFF").write_bytes(gff.write_gff(raw, chunks))
+            slot = next(s for s in areas.slots(areas.Stock(fake, self.game)) if s.number == self.dst)
+            self.assertFalse(slot.free)
+            self.assertIn("moves here", slot.reason)
+
+    def test_save_as_rejects_a_duplicate(self):
+        from dsloader import editor
+        window = self.editor_window()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            folder = Path(tmp, self.game)
+            folder.mkdir()
+            window.path = folder / self.example
+            window.save()
+            other = folder / "duplicate.json"
+            with patch.object(editor.filedialog, "asksaveasfilename", return_value=str(other)), \
+                    patch.object(editor.messagebox, "showerror") as error:
+                window.save(True)
+            self.assertIn(self.example, error.call_args.args[1])
+            self.assertFalse(other.exists())
+
+    def editor_window(self):
+        import tkinter as tk
+        from dsloader import editor
+        try:
+            root = tk.Tk()
+        except tk.TclError as e:
+            self.skipTest(f"No Tk display: {e}")
+        self.addCleanup(root.destroy)
+        errors = patch.object(editor.messagebox, "showerror", side_effect=AssertionError)
+        errors.start()
+        self.addCleanup(errors.stop)
+        window = editor.Editor(root)
+        window.start(self.stock, self.layout)
+        root.update_idletasks()
+        return window
+
+    def test_zoom_pan_and_status(self):
+        from types import SimpleNamespace
+        window = self.editor_window()
+        self.assertIn("Ground", window.status.get())
+        window.set_zoom(2, 0, 0)
+        # A 32-pixel square. These points straddle the right edge of (2, 3).
+        point = SimpleNamespace(x=95, y=100)
+        window.press(point)
+        window.release(point)
+        self.assertEqual(window.layout["tiles"][-1][:2], [2, 3])
+        window.switch("Blocking")
+        self.assertIn("Blocking", window.status.get())
+        window.brush.set("64")
+        window.pan(1, 0)
+        window.press(SimpleNamespace(x=96, y=100))
+        window.drag(SimpleNamespace(x=129, y=100))
+        window.release(SimpleNamespace(x=129, y=100))
+        self.assertEqual(window.layout["grid"][-2:], [[6, 3, 64], [7, 3, 64]])
+        before = window.point(point)
+        window.map.event_generate("<Control-MouseWheel>", x=point.x, y=point.y, delta=120)
+        self.assertEqual(window.zoom, 3)
+        self.assertEqual(window.point(point), before)
+        if window.x11:
+            window.map.event_generate("<Control-Button-5>", x=point.x, y=point.y)
+            self.assertEqual(window.zoom, 2)
+            window.map.event_generate("<Control-Button-4>", x=point.x, y=point.y)
+            self.assertEqual(window.zoom, 3)
+        window.switch("Objects")
+        self.assertIn("Objects", window.status.get())
+        self.assertNotIn("paint", window.status.get())
+        window.space_key(True)
+        window.press(point)
+        window.drag(SimpleNamespace(x=47, y=100))
+        window.release(point)
+        window.space_key(False)
+        self.assertGreater(window.point(point)[0], before[0])
+        self.assertNotIn("objects", window.layout)
+
+    def test_names_and_imports(self):
+        window = self.editor_window()
+        creature, item = (("Wyvern Master", 5), 1011) if self.game == "sl" else (("Aravinda", 2), 615)
+        name, n = creature
+        window.switch("Objects")
+        window.brush.set(name.lower())
+        window.find()
+        self.assertEqual(window.brush.get(), str(n))
+        self.assertIn(name, window.status.get())
+        self.assertEqual(window.menu.names[item], "Gythka")
+        window.brush.set(str(item))
+        window.find()
+        self.assertIn("Gythka", window.status.get())
+        window.switch("Ground")
+        donor, tile = (3, 1) if self.game == "sl" else (1, 0)
+        window.layout["tiles"].append([1, 1, donor, tile])
+        window.draw()
+        window.catalogue()
+        self.assertIn((donor, tile), zip(window.tile_sources, window.items))
+
+    def test_drag_both_doorways(self):
+        from types import SimpleNamespace
+        window = self.editor_window()
+        window.set_zoom(2)
+        window.locate()
+        for side, keys in ((False, ("inside", "enter")), (True, ("outside", "leave"))):
+            self.assertEqual(window.neighbour, side)
+            for key in keys:
+                record = window.layout["door"][key]
+                x, y = record[:2]
+                here = SimpleNamespace(x=x*32+8-window.map.canvasx(0), y=y*32+8-window.map.canvasy(0))
+                there = SimpleNamespace(x=here.x+32, y=here.y)
+                window.press(here)
+                window.drag(there)
+                window.release(there)
+                self.assertEqual(window.layout["door"][key][:2], [x+1, y])
+                window.undo()
+                self.assertEqual(window.layout["door"][key][:2], [x, y])
+            window.flip()
+
+    def test_editor_paint_and_place(self):
+        from types import SimpleNamespace
+        window = self.editor_window()
+        with tempfile.TemporaryDirectory() as tmp:
+            first = SimpleNamespace(x=4, y=4)
+            last = SimpleNamespace(x=41, y=5)
+            window.choose(SimpleNamespace(x=25, y=30))
+            window.press(first)
+            window.drag(last)
+            window.release(last)
+            self.assertEqual(window.region[self.stock.ground, self.dst][:3], bytes([int(window.brush.get())])*3)
+            window.mode.set("Blocking")
+            window.tools()
+            window.brush.set("192")
+            window.press(first)
+            window.release(first)
+            self.assertEqual(window.region["GMAP", self.dst][0], 192)
+            window.mode.set("Objects")
+            window.tools()
+            window.choose(SimpleNamespace(x=34, y=40))
+            count = len(window.placed)
+            window.press(first)
+            window.release(first)
+            self.assertEqual(len(window.placed), count + 1)
+            window.press(first)
+            window.release(last)
+            window.mirror()
+            self.assertEqual(window.placed[window.selected][:4], (41, 5, 0, 128))
+            window.delete()
+            self.assertEqual(len(window.placed), count)
+            window.undo()
+            window.path = Path(tmp) / "layout.json"
+            window.save()
+            self.assertEqual(json.loads(window.path.read_text()), window.layout)
+            self.assertEqual(self.stock.build(window.layout)[0], window.region)
+
+    def test_reject_invalid_edits(self):
+        for edit in (dict(area=46), dict(grid=[[128, 0, 1]]), dict(grid=[[0, 0, 256]]),
+                     dict(objects=[[-1, None]]), dict(game="unknown")):
+            with self.assertRaises(ValueError):
+                self.stock.build(dict(self.layout, **edit))
+
+
+class SL(AreaChecks, unittest.TestCase):
+    game, example = "sl", "desert.json"
+
+
+class WotR(AreaChecks, unittest.TestCase):
+    game, example = "wotr", "tyr.json"

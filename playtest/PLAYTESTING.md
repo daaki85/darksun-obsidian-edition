@@ -638,6 +638,28 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Walking, the view and doors
 
+- **Testing an [area layout](../obsidian-edition/DEVELOPMENT-AREAS.md)**. Start from a save in a different area
+  and enter the neighbour first. Loading a save restores the current area's triggers from SAVE 37 (SL)
+  or 38 (Ravager), so it misses a newly added doorway. A rectangle's 13-byte record holds the GPLI number
+  on disk, the routine offset in memory. Check both. Save inside, reload and walk back through the door.
+  When testing [borrowed art](logs/2026-12-17-area-imports.md), walk off the imported
+  patch to see the whole surface. Use a nonzero tile number in Ravager and check new
+  BMP numbers against RESOURCE as well as the object file, including SL's combat picture.
+  For the [borrowed speakers](logs/2026-12-17-area-import-scripts.md), recheck the
+  camera after cycling to Look. In either game use the first button for conversation
+  and the third on the chest for its contents.
+  The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
+  then Up to the rectangle three rows north. The sequel's transition picture takes Space.
+
+- **Testing [area scripts](logs/2026-12-17-area-scripts.md)**. Start from a save made before the
+  first visit. Use the eye on the quest giver, then the first Look button. Choose 1. Save and
+  reload before touching the orange rectangle. Check word 147 in SAVE 30 for desert.json
+  or 151 in SAVE 31 for tyr.json. For the live value use the pointer at the money segment
+  plus 347h. Open the chest with the third Look button, close it and return to Walk.
+  Approach the rectangle a step at a time to keep from going through the nearby door.
+  Sight (1Bh) can give hunt orders (08h) at a chosen range. Check which creatures actually
+  turn hostile. In Recompiled use the executable built with the matching helper images.
+
 - **Walking**: `python3 walkto.py X Y` (map units). Screen = map - camera, 1 unit a pixel; the
   camera scrolls in steps and does NOT keep the leader centred, so work from the camera, never the
   screen centre. **The view can stop scrolling** with the leader at an edge, so nothing beyond it

@@ -6,6 +6,8 @@ the [contributor checklist](#contributor-checklist) what to do when adding to th
 code behind a part of the [README](README.md) or the [features page](FEATURES.md), follow [How each
 part works](#how-each-part-works); if you know the Python module, use the [module map](#module-map).
 
+To make a map for either game, see [Editing an area](DEVELOPMENT-AREAS.md).
+
 **The parts, in the classic case** (Shattered Lands in GOG's DOSBox 0.74). The game is a 16-bit
 real-mode Borland C++ program (`DSUN.EXE`). Obsidian Edition is two programs and a set of data files
 around it, and the two programs talk through DSCLOG's header in the game's memory:
@@ -152,7 +154,7 @@ them (`launch --ravager`).
 | `layouts/` | the game's memory layout (`shattered_lands.json`), for the Loader's window and Memory tools |
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
 | `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |
-| `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Start Game with Dice Log.bat` `launch`, `Play Dark Sun (in-game rolls).bat` `play` (no console), `Play Wake of the Ravager (in-game rolls).bat` `play --ravager`, `Play Wake of the Ravager.bat` `launch --ravager`, `Show Save.bat` `save` on the file dropped on it |
+| `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Play Shattered Lands (no Loader window).bat` `play` (no console), `Play Wake of the Ravager (no Loader window).bat` `play --ravager`, `Show Save.bat` `save` on the file dropped on it |
 | `README.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |

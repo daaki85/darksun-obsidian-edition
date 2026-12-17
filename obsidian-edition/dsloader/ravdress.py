@@ -108,7 +108,9 @@ class Colours:
     kept (nearer than weighted RGB: 10-20% less colour error over the outfits, hair and skin closer to SL's,
     2026-11-27's comparison in project files class-figures/outfit-colour-comparison/)."""
 
-    def __init__(self, sl_palette: Sequence[RGB], stable: Sequence[Tuple[int, RGB]]):
+    def __init__(self, sl_palette: Sequence[RGB], stable: Sequence[Tuple[int, RGB]], *, reverse=False):
+        from . import ravshine
+        self.cycle = ravshine.original_colour if reverse else ravshine.sequel_colour
         self.sl, self.stable = sl_palette, stable
         self._labs = [(n, _lab(c)) for n, c in stable]
         self.cache: Dict[int, int] = {}
@@ -117,8 +119,7 @@ class Colours:
         if not p:
             return p
         if p not in self.cache:
-            from . import ravshine
-            cycled = ravshine.sequel_colour(p)  # (a magic item's glint: the sequel's cycled run of its colour)
+            cycled = self.cycle(p)
             if cycled is not None:
                 self.cache[p] = cycled
                 return cycled

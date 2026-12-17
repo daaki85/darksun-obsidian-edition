@@ -28770,19 +28770,17 @@ copies:
         COPY 'RESOURCE.GFF', resources_on
         COPY 'GPLDATA.GFF', scripts_on
         COPY 'RGN29.GFF', region_on
-        COPY 'RGN1C.GFF', others_on   ; (a Castle Guard of its own: worldgear.py)
-        COPY 'RGN1E.GFF', others_on   ; (an Undermountain miner of its own)
-        COPY 'RGN08.GFF', others_on   ; (a Magera of their own, Drakejaw's)
-        COPY 'RGN28.GFF', others_on   ; (a skeleton of its own, Gutterward's)
-        COPY 'RGN06.GFF', others_on   ; (a thri-kreen of its own, Skycutter's)
-        COPY 'RGN26.GFF', others_on   ; (Wake of the Ravager's magic weapons, each on one of a group:
-        COPY 'RGN14.GFF', others_on   ;   worldgear.RAVAGER_MAGIC; the Fields, the Elven Slavers, the
-        COPY 'RGN23.GFF', others_on   ;   Hot Springs, the Silt Sea Ssurans, the Lower Castle, the
-        COPY 'RGN05.GFF', others_on   ;   Ssuran Ruins, the Captured Gladiators, the Wyrm School)
-        COPY 'RGN1D.GFF', others_on
-        COPY 'RGN0F.GFF', others_on
-        COPY 'RGN04.GFF', others_on
-        COPY 'RGN0D.GFF', others_on
+        ; Every playable region can have a layout. Keep the pens' own flag above.
+%assign area_id 1
+%rep 45
+%if area_id != 29h
+%substr high_digit '0123456789ABCDEF' (area_id >> 4) + 1
+%substr low_digit  '0123456789ABCDEF' (area_id & 15) + 1
+%strcat region_name 'RGN' high_digit low_digit '.GFF'
+        COPY region_name, others_on
+%endif
+%assign area_id area_id + 1
+%endrep
         db 0
 ; the kits' names (KIT_NAME_PTR, KIT_OF_SHEET, DK_ASK's rows), read through TAIL_SEG
 %include "kit_names_table.inc"
