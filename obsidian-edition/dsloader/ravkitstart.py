@@ -139,6 +139,12 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
         packed = slot >= BACKPACK and bool(typ[0] & restrict.MELEE) and at(right) is None  # (the game put it there)
         shield = bool(typ[0] & kits.SHIELD)  # (in a hand or the backpack: left behind if forbidden)
         armour = bool(typ[0x0F] & kits.ARMOUR) and not shield  # (armour or a helm)
+        if armour and slot >= BACKPACK:  # (leather made here on an earlier pass, still in the backpack: the move
+            # to the body refused then, the item list full, #998; tried again while that place is empty)
+            worn_at = next((s for s, rec_ in leather if _type(rec_) == type_), None)
+            if worn_at is not None and at(worn_at) is None:
+                pickpocket.place(gd, member, item_index, worn_at)
+                continue
         if slot not in (right, left, weaponchoice.MISSILE_SLOT) and not packed and not shield and not armour \
                 or not restrict.kit_forbids(sheet, type_, typ, off_hand=slot == left):
             continue
