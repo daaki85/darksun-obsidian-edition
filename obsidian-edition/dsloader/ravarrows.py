@@ -139,7 +139,9 @@ _objects_seen: Dict[Tuple[str, float], bool] = {}  # (objects_ready's answers, b
 
 def objects_ready(dos_dir: Optional[str] = None) -> bool:
     """Whether the Loader's copy of OBJEX.GFF (ravager.OBJECTS_COPY, in DOS_DIR: launch.DOS_DIR) has every one of
-    ARROWS' objects (chunks): without them a spell arrow would be an item of no object. Read once a copy."""
+    ARROWS' objects (chunks): without them a spell arrow would be an item of no object. Read once a copy; a copy
+    that couldn't be opened or read (OSError: locked for a moment, say) isn't remembered, so the next call reads
+    it again (#1004)."""
     import os
     from . import launch, ravager
     path = os.path.join(dos_dir or launch.DOS_DIR, ravager.OBJECTS_COPY)
@@ -152,7 +154,9 @@ def objects_ready(dos_dir: Optional[str] = None) -> bool:
             with open(path, "rb") as f:
                 chunks = gff.read_gff(f.read())
             _objects_seen[key] = all(("OJFF", own_object(a.row)) in chunks for a in ARROWS)
-        except (OSError, gff.GffError, struct.error):
+        except OSError:
+            return False
+        except (gff.GffError, struct.error):
             _objects_seen[key] = False
     return _objects_seen[key]
 
