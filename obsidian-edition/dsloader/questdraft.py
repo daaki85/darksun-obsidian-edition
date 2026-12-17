@@ -49,8 +49,9 @@ class Rules(NamedTuple):
 
 SHATTERED_LANDS = Rules(XP_SCRIPT, XP_PARTY, XP_ONE, XP_NUMBER, SCRATCH_AT)
 # Wake of the Ravager: script 27 has the same routines, at 112 and 148, the amount in number 3, and the
-# regions' scratch flags cleared at 228-353. Its GPLDATA.GFF has no GPLX (RESEARCH-RAVAGER-RECORDS.md),
-# and 93 of its 350 scripts don't decode with Shattered Lands' commands: they are left out (`undecoded`).
+# regions' scratch flags cleared at 228-353. Its GPLDATA.GFF has no GPLX (RESEARCH-RAVAGER-RECORDS.md), so the
+# decoder reads its scripts without it (DEVELOPMENT-SCREENS.md); all 350 decode (test_ravquests' check). A script
+# that ever doesn't is left out (`undecoded`), not read wrong.
 SEQUEL = Rules(27, 112, 148, 3, (228, 353))
 
 

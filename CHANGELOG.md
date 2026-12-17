@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: two notes put right** (branch `claude/playtest-zombie-quest-count`; Codex's #1021, #1024): the playtest
+guide no longer tells a tester to kill a `<defunct>` DOSBox with -9 (it has already exited; its parent reaps it)
+apart from restarting a wedged Xvfb, and `questdraft.SEQUEL`'s comment no longer says 93 of Wake of the Ravager's
+350 scripts are left out: all 350 decode, as `test_ravquests` checks.
+
 **Dev: the multiclass kit groups' comments** (branch `claude/kit-group-comments`; Codex's #1015): `kitpages.py`'s
 docstrings and DSCLOG's comments still gave the multiclass groups as 9-13 and pairs of classes; they are 9-19,
 one of them three classes (the thri-kreen Wasteland Seer). Comments only: DSCLOG assembles the same (4d90d285).
