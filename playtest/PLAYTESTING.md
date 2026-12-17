@@ -105,7 +105,7 @@ Run these in order, from `playtest/`, at the start of every test and again after
    the user), `pgrep -x dosbox` and `pgrep -x Xvfb` before the next step. A Xvfb gone isn't
    restarted by start.sh run in the background (every xdotool call: "Can't open display"): `setsid
    nohup Xvfb :55 -screen 0 1024x768x24 &` by hand. Don't leave a test half-done across a pause
-   expecting it to be there.
+   expecting it to be there. **A wedged Xvfb**: after a DOSBox killed by hand stays `<defunct>`, `xdotool search` can hang and ravstart.sh says "no DOSBox window" (2026-12-17): kill the defunct DOSBox with -9, then the Xvfb you started, start Xvfb again and rerun.
 2. **Start the game: `sh start.sh`.** Xvfb `:55`, the Loader's patched game
    (`prepare_patched_game`, so a rebuild is a restart), DOSBox, and the Loader's dice log
    (`$WORK/dice.txt`). **It does not assemble the helpers**: after a change to `dsclog.asm` or
