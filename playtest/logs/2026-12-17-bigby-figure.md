@@ -82,9 +82,75 @@ Bigby's Fist attacks Draxan#21: d20 = 17, needs 5+ (80%), hits AC -5, target AC 
   Draxan now 391/60 HP (-9)
 ```
 
+## View from above (run slope)
+
+Built on d37e9ff0. The party's shoulders and the Magma Golem's bent fists show
+a broad upper plane in the light. The new south drawing leads with the knuckles
+below that plane. The curled fingers sit in the shade underneath. North shows
+the tendons running away from the wrist. The side drawing leads with the
+knuckles on the right, mirrored by the game for west.
+
+Compared the Loader's OBJEX2 object 4000 with the previous figure. The SCMD
+is byte-for-byte unchanged. All 11 frames still measure 26×20 and share the
+same three rows of ground shadow. Compared with frames 0, 1 and 2, the hand in
+4 moves one pixel down, 7 one up and 9 one right. The shadow stays put.
+
+Ran the stock high spells script with `LIST="92 96"` at preserver 18. Ar'Anda
+cast from wizard level 8 at (192,52). On Gerakis's turn Thy'rokh stood at
+(176,32) and the fist at (208,48). The shadow was visible on the street.
+For comparison at the same spot I temporarily cycled the display frames
+and mirror flags, then restored them. The cast and combat shots use the
+game's own facings. No test edits were saved.
+
+The fist missed in round 2 and rolled a natural 20 in round 3. Its name and
+300/300 HP were visible above the fight. The burst and Detail log agreed.
+
+```
+Bigby's Fist attacks Draxan#21: d20 = 20 (natural 20), needs 5+ (80%), hits AC -8, target AC 7 -> HIT
+  Bigby's Fist hits Draxan#21 for 16: 5d4 = [3 + 3 + 4 + 2 + 4]
+  Draxan now 368/60 HP (-16)
+```
+
+## Knuckle and thumb contrast (run ridge)
+
+The drawings keep the slant from 14ffa8dd. Dark lines divide four light
+knuckle tops, and a separate band of light follows the thumb below them.
+A short dark wrist marks the trailing edge. The shadow spans 22 pixels
+across three rows with lighter, broken edges.
+
+Compared the Loader's OBJEX2 object 4000 against round 3. Its animation
+script is identical. All 11 frames retain the 26×20 canvas, (13,20) foot
+point and blue rays. The south, north and east strikes still shift the
+hand by one pixel while the shadow stays put.
+
+Ran the stock high spells script with `LIST="92 96"` at preserver 18. With
+Terrannus at (168,112), Ar'Anda aimed at (192,104) on Tyr's street. On
+Thy'rokh's turn the fist stood at (176,48) beside Terrannus at (144,48).
+Checked the street at 1× and 3×. For the four views at the same spot I
+temporarily cycled the live display frames and mirror flags and restored
+them. The cast and combat screenshots show the game's own directions.
+No test edits were saved.
+
+The fist missed twice, then hit in round 4. The burst and Detail log
+both showed 12.
+
+```
+Bigby's Fist attacks Draxan#23: d20 = 16, needs 11+ (50%), hits AC -4, target AC 1 -> HIT
+  Bigby's Fist hits Draxan#23 for 12: 5d4 = [2 + 4 + 2 + 3 + 1]
+  Draxan now 388/70 HP (-12)
+```
+
 ## Review play of the seated fist (Claude, run fy1, merged with PR #1022's later work)
 
 Aimed beside the party: the fist stood on its square next to Thy'rokh at ground height, its knuckles and thumb clear,
 nothing drawn over a neighbour's head. `Bigby's Fist hits Draxan#23 for 11: 5d4`, and Monster Summoning VI with it
 out gave "Your summoning goes unanswered".
 ![the seated fist beside the party](files/2026-12-17-bigby-fist-v2-review.png)
+
+## Round 4 played (run fz1, Claude)
+
+Codex's d21159a2 with this branch's guard and the spell fixes (claude/spells-all-levels-review) merged locally,
+start-up tests 5/5. Preserver 18, `LIST="92 96"`: the fist came up beside Thy'rokh and two Draxans, facing right,
+and floats over a wide dithered shadow; four knuckle rolls and the thumb curl read at game size. A Draxan's two
+blows missed it (AC -10); on its turn it struck Draxan 26 for 15 (5d4) and turned to face him (left). Pictures in
+project files spells-review/2026-12-17-fist-v4-*.png.

@@ -837,6 +837,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   This left the silver hand clear of the wall and above the combat panel in run `steel`.
   With `LIST="92 96"` in run `low`, aim at (192,108) with Gerakis at (168,104) for a side-by-side
   check. On the next cast the book stayed at level 8. The second icon (195,58) tested the summons guard.
+  In run `slope`, with Thy'rokh at (160,40), aim at (192,52) to check the gap under the fist beside him.
+  Start capturing before the cast. The next turn can scroll the fist off the edge.
+  In run `ridge`, with Terrannus at (168,112), aiming at (192,104) put the fist beside him. If the attacks
+  of opportunity tooltip covers Detail, move the pointer onto a party member to clear it.
   For the dice screenshot, switch Short to Detail and page back past the next round’s initiative.
 - **Saves in the Tyr ambush** (logs/2026-12-15-dwarf-halfling-saves.md): the sequel's dice log writes no "X's
   turn" lines: follow `ravfight.py state`'s turn (0-3 the party) and press G once a party member's turn starts.
