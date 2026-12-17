@@ -183,12 +183,20 @@ def doorway(chunks, layout):
         chunks["GPL ", script] = body + _command(0x5E, 0x7FFE, target, tx, ty, 0) + b"\x31"
 
 
+# what the last install left out, each "the area in FILE (why)": the Loader names them in its
+# "Started without" line and starts the game with the rest (a player's layout never stops a start)
+LEFT_OUT = []
+
+
 def install(folder, dos, game):
-    """Apply layouts after the normal copies. Report errors before the game starts."""
+    """Apply layouts after the normal copies. A layout that can't be built is left out (LEFT_OUT) and
+    the others still go in; returns None, or why none could (the game then starts without them)."""
+    del LEFT_OUT[:]
     try:
         _install(folder, Path(dos), game)
     except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
             gff.GffError, gpl.ScriptError) as e:
+        LEFT_OUT.append(f"the new areas ({e})")
         return f"Could not build {game} areas: {e}"
     return None
 
@@ -218,21 +226,32 @@ def _install(folder, dos, game):
     chunks = gff.read_gff(raw)
     built = {}
     for path in paths:
-        layout = json.loads(path.read_text(encoding="utf-8"))
-        src, dst = layout["source"], layout["area"]
-        if dst in built:
-            raise ValueError(f"{path.name} repeats area {dst}")
-        name = stock.filename(number(src, 1, 255))
-        override = dos / stock.filename(src, True)
-        original = override if src == dst and name in normal and override.exists() else stock.files[name]
-        data = original.read_bytes()
-        region, art = stock.build(layout, gff.read_gff(data))
-        built[dst] = gff.write_gff(data, region)
-        if game == "sl" and src != dst:
-            for w in range(31):
-                chunks.pop(("WALL", dst * 100 + w), None)
-        chunks.update(art)
-        doorway(chunks, layout)
+        # each layout on a copy of the scripts: one that fails leaves no half-made doorway behind
+        trial = dict(chunks)
+        try:
+            layout = json.loads(path.read_text(encoding="utf-8"))
+            src, dst = layout["source"], layout["area"]
+            if dst in built:
+                raise ValueError(f"it repeats area {dst}")
+            name = stock.filename(number(src, 1, 255))
+            override = dos / stock.filename(src, True)
+            original = override if src == dst and name in normal and override.exists() else stock.files[name]
+            data = original.read_bytes()
+            region, art = stock.build(layout, gff.read_gff(data))
+            made = gff.write_gff(data, region)
+            if game == "sl" and src != dst:
+                for w in range(31):
+                    trial.pop(("WALL", dst * 100 + w), None)
+            trial.update(art)
+            doorway(trial, layout)
+        except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
+                gff.GffError, gpl.ScriptError) as e:
+            LEFT_OUT.append(f"the area in {path.name} ({e})")
+            continue
+        built[dst] = made
+        chunks = trial
+    if not built:
+        return
     packed = gff.write_gff(raw, chunks)
     gff.write_atomic(str(marker), json.dumps(list(built)).encode())
     for n, data in built.items():

@@ -45,7 +45,9 @@ saved games out of your layout.
    to write the layout to `areas/sl/` or `areas/wotr/` beside the Loader. Use
    **Open JSON** to continue editing. Save elsewhere for a work in progress.
    Start the game through the Loader to build the area. With Recompiled use a
-   build made with the current DOS helpers.
+   build made with the current DOS helpers. A layout the Loader can't build is
+   left out: the game still starts, and the Loader's "Started without" line
+   names the file and why.
 
 The free areas are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in
 Shattered Lands and 53 and 64 in Wake of the Ravager. Leave the files in the

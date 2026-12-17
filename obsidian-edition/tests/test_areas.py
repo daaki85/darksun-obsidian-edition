@@ -122,6 +122,22 @@ class AreaChecks:
             self.assertIsNone(areas.install(stock.files["GPLDATA.GFF"].parent, dos, self.game))
             self.assertFalse(target.exists())
 
+    def test_bad_layout_left_out(self):
+        """A layout that can't be built is named in LEFT_OUT and the others still go in: never a stopped start."""
+        stock, dst = self.stock, self.dst
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            folder = dos / self.game
+            folder.mkdir()
+            (folder / self.example).write_text(json.dumps(self.layout))
+            (folder / "0-broken.json").write_text(json.dumps(dict(self.layout, area=7777)))
+            scripts = dos / (ravager.SCRIPT_COPY if self.game == "wotr" else "GPLDATA.GFF")
+            scripts.write_bytes(stock.files["GPLDATA.GFF"].read_bytes())
+            self.assertIsNone(areas.install(stock.files["GPLDATA.GFF"].parent, dos, self.game))
+            self.assertEqual(len(areas.LEFT_OUT), 1)
+            self.assertIn("0-broken.json", areas.LEFT_OUT[0])
+            self.assertTrue((dos / stock.filename(dst, True)).exists())
+
     def test_editor_paint_and_place(self):
         import tkinter as tk
         from types import SimpleNamespace
