@@ -81,3 +81,10 @@ Bigby's Fist attacks Draxan#21: d20 = 17, needs 5+ (80%), hits AC -5, target AC 
   Bigby's Fist hits Draxan#21 for 9: 5d4 = [1 + 3 + 2 + 2 + 1]
   Draxan now 391/60 HP (-9)
 ```
+
+## Review play of the seated fist (Claude, run fy1, merged with PR #1022's later work)
+
+Aimed beside the party: the fist stood on its square next to Thy'rokh at ground height, its knuckles and thumb clear,
+nothing drawn over a neighbour's head. `Bigby's Fist hits Draxan#23 for 11: 5d4`, and Monster Summoning VI with it
+out gave "Your summoning goes unanswered".
+![the seated fist beside the party](files/2026-12-17-bigby-fist-v2-review.png)
