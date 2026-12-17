@@ -17,6 +17,7 @@ from test_now import THINGS, dag
 
 FOE = 0x29  # the stalker's combatant
 SWORD, BOW = 9, 11  # Dag's weapons' types (test_now.dag: item 5 in his right hand, item 6 his missile weapon)
+LONG_SWORD, SHORT_SWORD, MACE = 45, 115, 46  # (real weapon types, specialize.KIND_OF_TYPE)
 FACING = (LOAD_SEG + game.INITIATIVE_SEG) * 16 + game.FACING_OFF + STALKER
 
 
@@ -199,7 +200,7 @@ class PredictTests(unittest.TestCase):
 
     def test_the_targets_part(self):
         """The target's Blur 2 worse, its Fogbolt 2 better, its Golden Girdle of Urnst 3 worse
-        for a sword in melee."""
+        for a long or short sword in melee, not a mace (#1054)."""
         log = fight()
         set_effects(log, [(FOE, FOE, hitchance.BLUR)])
         self.assertEqual(needs(log)[0][1], 9)
@@ -207,10 +208,17 @@ class PredictTests(unittest.TestCase):
         self.assertEqual(needs(log)[0][1], 5)
         set_effects(log, [])
         wear(log, STALKER, 60, 30, game.URNST_GIRDLE_TYPE, hitchance.WAIST_SLOT)
-        log.guest.mem[ITEM_TYPES + game.URNST_GIRDLE_TYPE * game.ITEM_TYPE_SIZE + 0x0F] = 0
-        from dsloader import specialize, worldgear
-        if specialize.kind_of(SWORD) in worldgear.SWORD_KINDS:
-            self.assertEqual(needs(log)[0][1], 10)
+        m = log.guest.mem
+        m[ITEM_TYPES + game.URNST_GIRDLE_TYPE * game.ITEM_TYPE_SIZE + 0x0F] = 0
+        # (the fixture's sword type, 9, is no weapon kind, so Dag's swing takes each real type in turn,
+        # its type record the fixture's: a long sword and a short sword 3 worse, a mace not; #1054)
+        sword = bytes(m[ITEM_TYPES + SWORD * game.ITEM_TYPE_SIZE:][:game.ITEM_TYPE_SIZE])
+        for item_type, need in ((LONG_SWORD, 10), (SHORT_SWORD, 10), (MACE, 7)):
+            at = ITEM_TYPES + item_type * game.ITEM_TYPE_SIZE
+            m[at:at + game.ITEM_TYPE_SIZE] = sword
+            struct.pack_into("<H", m, ITEMS + 5 * game.ITEM_SIZE + game.ITEM_TYPE, item_type)
+            with self.subTest(item_type=item_type):
+                self.assertEqual(needs(log)[0][1], need)
 
     def test_a_held_target(self):
         """AD&D's held target (always on): a Paralyzed one is hit whatever the roll."""
