@@ -655,11 +655,15 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   own way round walls. **After a drag, release every button** (scroll.py does): the game took no
   clicks at all until they were. **A message box blocks drags too**: drags made under one did
   nothing, and the view later jumped. Clear boxes first.
-- **No scrolling in the enemies' turns, in either game** (2026-12-17, logs/2026-12-17-enemy-turn-view.md): a
-  drag with the wheel held and the pointer at an edge both do nothing while a foe acts (camera DS:1178h
-  sampled every 30 ms in `fountain-user`'s fight, G on each party turn); a pointer left at the edge scrolls
-  as soon as a party member's turn starts. Arrow keys do nothing in a fight. Each foe's turn starts with
-  the view moved onto it.
+- **Scrolling in the enemies' turns** (2026-12-17, logs/2026-12-17-enemy-turn-view.md and
+  logs/2026-12-17-free-look.md): the game alone never scrolls while a foe acts (its main loop doesn't run);
+  the mod's free look (DSCLOG's `FREE_LOOK`, DSCLOG2's `FL_LOOK`) drags and edge-scrolls then, and holds the
+  game's turn-start centring and walk-following until Space or a party turn. A test that needs the game's
+  own view in a foe's turn moves no pointer to an edge and holds no wheel then. Foes' turns are short (half
+  a second to two in `fountain-user`): a probe acts on the turn's change at once (`/tmp`-style loops at 30 ms),
+  and `xdotool`'s drags take 50 ms a move. A long probe with G on every party turn loses the fight after
+  about a minute and a half ("YOUR PARTY HAS BEEN DEFEATED"): reload between runs. Arrow keys do nothing in
+  a fight.
 - **In the enemies' turns the view follows the one acting** (`ghostturn.py`): a test that needs a
   still view through an enemy turn (a figure redrawn or not) can't rely on it; the move redraws the
   whole view by itself. **In a fight the view barely drags** in one place: two drags of 150 moved

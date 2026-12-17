@@ -570,6 +570,7 @@ schedules and diffs a log made or used.
 | [2026-12-17](2026-12-17-ravager-stock-high-spells.md) | Wake of the Ravager's own 8th to 10th-level wizard spells cast by a player: which work, Disjunction and Magical Plague out of range, Prismatic Sphere quits the game |
 | [2026-12-17](2026-12-17-wake-start-year.md) | Wake's start year tried as Friend's Agitation (put back: Wind's Reverence stays); the Ravager panel's font needs `game_dir` |
 | [2026-12-17](2026-12-17-enemy-turn-view.md) | The view in the enemies' turns, both games: drags and the screen's edge do nothing while a foe acts, each foe's turn moves the view onto it |
+| [2026-12-17](2026-12-17-free-look.md) | Free look in the enemies' turns played in both games: edge, drag and Space; the faults found on the way |
 
 ## files/
 
