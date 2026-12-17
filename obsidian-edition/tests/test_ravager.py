@@ -1620,7 +1620,7 @@ class GameFileTests(unittest.TestCase):
         places = gff.index_places(fixed, "DATA")
         marked = {s for s in range(ravager.SPELL_COUNT) if s in places
                   and fixed[places[s][1] + ravager.SPELL_CATEGORY] & game.CATEGORY_DODGE}
-        self.assertEqual(len(marked), 32)
+        self.assertEqual(len(marked), 31)  # (Prismatic Sphere none: pure magic now, sphere_kinds)
         self.assertTrue({27, 58, 32, 1} <= marked)  # Fireball, Cone of Cold, Lightning Bolt, Burning Hands
         self.assertNotIn(30, marked)  # Hold Person
         self.assertEqual(ravager.spell_fixed(data, {ravager.DODGE_FIX})[0][places[27][1] + 0x11], 0)

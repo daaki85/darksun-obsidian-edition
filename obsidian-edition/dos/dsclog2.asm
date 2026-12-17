@@ -7344,7 +7344,8 @@ hs_areas:
         dw 0x3A * 18, 0x4E * 18, NS_FIRST + 11, 0x0202    ; Volcanic Circle: Meteor Swarm's, 2 squares every way
         dw 0x36 * 18, 0x4F * 18, NS_FIRST + 14, 0         ; Sunburst: Power Word, Blind's
         dw 0x20 * 18, 0x57 * 18, NS_FIRST + 16, 0         ; Immunity to Undeath: Prayer's
-hs_areas_end:
+        dw 0x37 * 18, 0x3D * 18, 109, 0                   ; Prismatic Sphere: Prismatic Wall's, in its own place
+hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
 ; DOS relocation words for 41F1h. The last word is the overlay selector.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF
         dw 0x21E0,0x8AB, 0x271D,0x671, 0x271D,0x65A, 0x271D,0x615
@@ -8392,11 +8393,11 @@ hs_summon:
         mov di, [bp + 6]
         mov byte [cs:hs_blade_now], 0
         cmp di, SM_FIST                 ; (the game's own spells, whatever the switch: SUMMONS FIXED below)
-        je .fist
+        je .own
         cmp di, SM_SIX
-        je .table
+        je .own
         cmp di, SM_SEVEN
-        je .table
+        je .own
         test byte [cs:rules], RULE_NEW_SPELLS
         jz .out
         cmp di, HS_LAERAL
@@ -8405,6 +8406,17 @@ hs_summon:
         mov byte [cs:hs_blade_now], 1
         inc word [cs:hs_blades]
 .out:   iret
+.own:   push es                         ; (the game's own guard first: a summons already out, 0388h:0C3Fh
+        push ax                         ;  not 0, and the game's code says "Your summoning goes unanswered")
+        mov ax, ds
+        add ax, SM_GUARD_SEG
+        mov es, ax
+        cmp byte [es:SM_GUARD_OFF], 0
+        pop ax
+        pop es
+        jne .out
+        cmp di, SM_FIST
+        jne .table
 .fist:  mov di, HS_SWORD                ; full caster level at 8690Bh
         mov si, SM_FIST_OBJECT
         mov byte [cs:hs_blade_now], 2
@@ -8438,14 +8450,18 @@ hs_summon:
 ; (CS:3568h) that has no Monster Summoning VI (96), VII (106) nor Bigby's Clenched Fist (92): all three summoned
 ; a Magma Golem. VI and VII roll a d12 on their own tables (SM_SIX, SM_SEVEN: the sequel's creatures with a record
 ; and a picture, VI's of about 10th to 18th level, VII's the drakes and Feyr, 16th to 25th) and go on past the
-; switch with it. The Clenched Fist skips the switch with its own object. DI 58h takes the Sword's level path
-; at 8690Bh. HS_BLADE_NOW 2 keeps the whole level and the name Bigby's Fist in HS_BLADE.
+; switch with it, unless the game's own guard (0388h:0C3Fh, a summons already out) is set: then back to the game,
+; which refuses the cast as for any summons (Codex's review of PR #1022; the Fist too, as it also skips the switch).
+; The Clenched Fist skips the switch with its own object. DI 58h takes the Sword's level path at 8690Bh.
+; HS_BLADE_NOW 2 keeps the whole level and the name Bigby's Fist in HS_BLADE.
 SM_FIST_OBJECT equ 4000                 ; ravager.FIST_OBJECT
 SM_FIST        equ 92
 SM_SIX         equ 96
 SM_SEVEN       equ 106
 SM_ROLLS       equ 12
 SM_PAST        equ 0x86887 - 0x86720
+SM_GUARD_SEG   equ 0x388 - 0x47E0     ; (the game's "a summons is out" byte, 86728h: segment 388h, less DS's)
+SM_GUARD_OFF   equ 0xC3F
 sm_six   dw 0x20A, 0x20A, 0x191, 0x227, 0x227, 0x21C, 0x21C, 0x19E, 0x19F, 0x1B0, 0x1B9, 0x209
 sm_seven dw 0x19F, 0x19F, 0x21D, 0x21D, 0x223, 0x223, 0x1EE, 0x1EE, 0x20A, 0x20A, 0x227, 0x221
 sm_fists dw 0                           ; (counts for a look in play)

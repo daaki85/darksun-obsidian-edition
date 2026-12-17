@@ -28,6 +28,21 @@ again but target kind 7 and range -1 (on the caster, as Globe of Invulnerability
 "Prismatic Sphere damage: 1d4 = [1]", "Petrified on Ar'Anda#0". So the area entry 3Dh (selector 3D0h's table:
 `6d 00 33 df 20 94 00 01 ff 55 01 10 58 02 a0 00 a0 00`) aimed is what quits. The temporary changes were taken out.
 
+Then (run gl1) as a globe on the caster (the record made target 7, range -1, effect 55, no damage; its own area
+3Dh kept): no quit, "Spell Invulnerability on Ar'Anda#0", her effect 55 from spell 6Dh (109), 311 left:
+![the globe](files/2026-12-17-ravager-prismatic-globe.png)
+
+**Daaki's choice: an aimed barrier** (run pb1): DSCLOG2's HS_AREAS puts Prismatic Wall's area in place 3Dh (keyed
+to 109), the record's dice 10d8 and kinds 0200h. Aimed beside the Draxans: no quit, a ring of colours, and the
+Draxans in it struck through the game's own prismatic layers: "Draxan#27's saving throw vs Prismatic Wall ...
+failed", "Petrified on Draxan#27", "takes 20 / 80 from Prismatic Wall", "Flesh to Stone ... takes 260", killed; no
+party member touched. The dice log names the layers "Prismatic Wall" (the area's template). (The globe above was
+the card's first pick, played before Daaki asked for the options again.)
+![the barrier](files/2026-12-17-ravager-prismatic-barrier.png)
+
+**Codex's review (the one-summons guard)**, run gd1: Bigby's Fist out, then Monster Summoning VI: "Your summoning
+goes unanswered", the Fist still creature 4 (HS_SUMMON's tables now wait for the game's guard, 0388h:0C3Fh).
+
 ## Level Drain (run ld1)
 
 Level Drain (104) and Energy Drain (225) share one case of the game's own spell code (the 81-case switch at file
@@ -37,7 +52,11 @@ and dies; otherwise the switch's default applies the record's Life Drained (effe
 level of unit -1, is nothing: the effect ended as it was given (the 12-17 play). Made permanent (`level_drain_lasts`,
 `energy_drain_lasts`). Played on two Draxans (sheet level 8): **each died outright** ("Draxan now 0/70 HP (-400)",
 "Draxan is killed"), then "gives Life Drained ... ends" on the dead. So the kill test fires on an 8th-level target:
-the slot value it reads still to be found. Energy Drain not cast yet.
+the slot value it reads still to be found. Energy Drain not cast yet. **Likely**: the 12-17 play (the game's
+0-length drain) never killed a Draxan, so the kill test reads the target's Life Drained slot (370h:255h, slot x 10)
+and finds one only now that it lasts; its value is probably the caster's level (18), not levels drained, so any
+target of 19th level or less dies. To confirm: the overlay isn't resident between casts (its bytes weren't found in
+memory), so catch it at the cast, or read DSCLOG2's effect write.
 
 ## The descriptions seen
 

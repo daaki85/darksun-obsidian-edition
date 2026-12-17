@@ -1735,6 +1735,13 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # target of 1st level or less dies, else Life Drained, effect 59, from the record): their time, 0d1 + 0 a level
     # of unit -1, came to nothing, so Life Drained was given and taken off at once (played 2026-12-17). Made
     # permanent (-9999, Mass Charm's unit), as the book's drain is.
+    # Prismatic Sphere: its area (3Dh) aimed quit the game; cast on the caster it struck her with Prismatic Spray's
+    # colours (played 2026-12-17). Daaki's choice (2026-12-17): an aimed prismatic barrier. DSCLOG2's HS_AREAS gives
+    # its place 3Dh Prismatic Wall's area (keyed to 109, so it stays this spell); the record keeps its range, effect
+    # (the colours, 70) and turns, and its dice 1d0 made 10d8 (the book's layers: 10 to 40 a colour, the others'
+    # deaths) and its kinds FFFFh pure magic (Sunstrike's 0200h).
+    "sphere_damage": (109, 0x1C, b"\x00\x09\x00", b"\x00\x51\x08"),
+    "sphere_kinds": (109, 0x1A, b"\xff\xff", b"\x00\x02"),
     "level_drain_lasts": (104, 0x07, b"\xff\xff", b"\xf1\xd8"),
     "energy_drain_lasts": (225, 0x07, b"\xff\xff", b"\xf1\xd8"),
     # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's
