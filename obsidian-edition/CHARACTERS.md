@@ -120,8 +120,8 @@ They may follow any calling.
 *Half-giant.* Ten to twelve feet tall, made long ago by magic from giants and humans. Slow of wit
 but eager to please, they take on the ways of those around them.
 
-*Halfling.* Small, quick folk of the jungles beyond the Ringing Mountains, with the faces of wise
-children. Close to their own kind and their land, and puzzled by outsiders' ways.
+*Halfling.* Small, quick folk of the Forest Ridge, the jungle beyond the Ringing Mountains, with the
+faces of wise children. Close to their own kind and their land, and puzzled by outsiders' ways.
 
 *Mul.* The tough, sterile children of a human and a dwarf, bred in the slave pits as gladiators
 and labourers. A mul can work for days without rest.
@@ -850,9 +850,9 @@ refused them).
 once and wield both powers. Divided worship comes slowly, and their spells lag
 a level behind.
 
-*Healer.* Water priests who serve the dying before the temples. They pray to the cosmos as well as
-to water, so they have access to the Greater Sphere of the Cosmos' curative magics. They keep a free
-hand for the work and won't fill it with a weapon.
+*Healer.* Water priests who tend the dying where the templars will not. They pray to the cosmos as
+well as to water, so they have access to the Greater Sphere of the Cosmos' curative magics. They
+keep a free hand for the work and won't fill it with a weapon.
 
 *Crusader.* Warrior priests who carry their element's anger into battle, as
 deadly with a weapon as any soldier. Their prayers are fewer for it.
@@ -1025,9 +1025,9 @@ spells it picked ([spell arrows](KITS.md#spellarcher)).
 *Titan Mind* (half-giant fighter/psionicist). Half-giants who turned the Way
 inward, to their own great bodies; other minds remain a puzzle to them.
 
-*Poisoner* (halfling fighter/thief). Halfling hunters whose blades carry the jungle's venoms: their
-blade's first wound in a fight can poison. They train with the dagger and the short sword alone, and
-travel light.
+*Poisoner* (halfling fighter/thief). Halfling hunters of the Forest Ridge whose blades carry its
+venoms: their blade's first wound in a fight can poison. They train with the dagger and the short
+sword alone, and travel light.
 
 *Spirit Caller* (halfling cleric/psionicist). Shamans of the halfling tribes,
 who speak to the spirits of sky and land. Under the open sky the spirits answer
