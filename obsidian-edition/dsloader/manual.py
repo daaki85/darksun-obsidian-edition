@@ -75,6 +75,14 @@ PAGES = (
     ("how-the-game-works.html", "obsidian-edition/HOW-THE-GAME-WORKS.md", "How the game works, and the manual's rules", ""),
     ("changes.html", "PATCH-NOTES.md", "Changes from the original game", ""),
 )
+# The bar's drop-down menus: every page in one, in PAGES' order within each (tests/test_manual.py)
+GROUPS = (
+    ("Getting started", ("index.html", "loader.html", "player-guide.html", "changes.html")),
+    ("Rules and play", ("characters.html", "magic.html", "playing-with-the-mod.html", "features.html", "outfits.html",
+                        "kits.html", "weapon-specs.html", "dice-log.html", "how-the-game-works.html")),
+    ("Wake of the Ravager", ("ravager.html", "items-ravager.html")),
+    ("Spoilers", ("items.html", "creatures.html", "people.html", "game-bugs.html")),
+)
 BY_SOURCE = {source: page for page, source, _, _ in PAGES}
 
 EXTRA_STYLE = """
@@ -97,8 +105,20 @@ blockquote p { margin: 8px 0; }
 nav.manual { max-width: 1080px; margin: 0 auto; padding-block: 14px 10px; border-bottom: 1px solid var(--line);
              display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 15px; }
 nav.manual .home { font-family: var(--font-display); font-size: 18px; color: var(--fg); text-decoration: none; margin-right: 6px; }
-nav.manual ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+nav.manual .menus { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+details.menu { position: relative; }
+details.menu summary { cursor: pointer; list-style: none; padding: 4px 12px; border: 1px solid var(--line); border-radius: 3px; }
+details.menu summary::-webkit-details-marker { display: none; }
+details.menu summary::after { content: " \\25BE"; color: var(--muted); }
+details.menu summary:hover, details.menu[open] summary { color: var(--sun); border-color: var(--sun); }
+details.menu.here summary { color: var(--sun); }
+details.menu ol { list-style: none; margin: 0; position: absolute; z-index: 20; top: calc(100% + 4px); left: 0;
+                  width: max-content; max-width: calc(100vw - 32px); display: grid; gap: 2px; padding: 6px;
+                  background: var(--panel); border: 1px solid var(--line); border-radius: 3px;
+                  box-shadow: 0 6px 18px rgb(0 0 0 / .25); }
+details.menu.flip ol { left: auto; right: 0; }
 nav.manual li { margin: 0; }
+details.menu li a { display: inline-block; padding: 4px 8px; }
 nav.manual a { color: var(--fg); text-decoration: none; }
 nav.manual a:hover { color: var(--sun); }
 nav.manual a[aria-current="page"] { color: var(--sun); text-decoration: underline; text-decoration-thickness: 2px; }
@@ -434,16 +454,24 @@ def style() -> str:
 
 
 def _bar(current: str) -> str:
-    links = []
-    for page, _, name, spoilers in PAGES:
-        mark = ' aria-current="page"' if page == current else ""
-        note = f' <span class="spoil">({spoilers})</span>' if spoilers else ""
-        links.append(f'<li><a href="{page}"{mark}>{html.escape(name)}</a>{note}</li>')
+    """The bar: the manual's name, the latest releases, the pages in their groups' drop-down menus (the
+    group of the page on show marked), and the search box."""
+    names = {page: (name, spoilers) for page, _, name, spoilers in PAGES}
+    menus = []
+    for group, pages in GROUPS:
+        links = []
+        for page in pages:
+            name, spoilers = names[page]
+            mark = ' aria-current="page"' if page == current else ""
+            note = f' <span class="spoil">({spoilers})</span>' if spoilers else ""
+            links.append(f'<li><a href="{page}"{mark}>{html.escape(name)}</a>{note}</li>')
+        here = ' class="menu here"' if current in pages else ' class="menu"'
+        menus.append(f'<details{here}><summary>{html.escape(group)}</summary><ol>{"".join(links)}</ol></details>')
     return ('<nav class="manual" aria-label="The manual\'s pages">\n'
             '  <a class="home" href="index.html">Obsidian Edition manual</a>\n'
             f'  <p class="get">Latest releases: <a href="{REPO}/releases/latest">Obsidian Edition</a> \u00b7 '
             f'<a href="{RECOMPILED}/releases/latest">Dark Sun Recompiled</a></p>\n'
-            f'  <ol>{"".join(links)}</ol>\n'
+            f'  <div class="menus">{"".join(menus)}</div>\n'
             '  <form class="search" role="search" hidden><input type="search" name="q" autocomplete="off" '
             'placeholder="Search the manual ( / )" aria-label="Search the manual"></form>\n</nav>')
 

@@ -1,9 +1,27 @@
-/* The manual's search (manualsearch.py puts the index, window.MANUAL_SEARCH, before this). Every
+/* The manual's search and the bar's menus (manualsearch.py puts the index, window.MANUAL_SEARCH, before this). Every
    word typed must be in a section, its headings or its page's name; the sections where the words
    stand in a heading, or together as typed, come first. A result opens its page at that section,
    with the words marked there. Keys: / to search, the arrows to pick, Enter to open, Escape to close. */
 (function () {
   "use strict";
+  // The bar's drop-down menus: one open at a time, closed by a click elsewhere or Escape.
+  var menus = document.querySelectorAll("details.menu");
+  menus.forEach(function (m) {
+    m.addEventListener("toggle", function () {
+      if (!m.open) return;
+      menus.forEach(function (o) { if (o !== m) o.open = false; });
+      var list = m.querySelector("ol");  // (kept inside the window: a menu near its right edge opens leftwards)
+      m.classList.remove("flip");
+      if (list.getBoundingClientRect().right > document.documentElement.clientWidth - 8) m.classList.add("flip");
+    });
+  });
+  document.addEventListener("click", function (ev) {
+    menus.forEach(function (m) { if (m.open && !m.contains(ev.target)) m.open = false; });
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") menus.forEach(function (m) { if (m.open) { m.open = false; m.querySelector("summary").focus(); } });
+  });
+
   var data = window.MANUAL_SEARCH, pages = data[0], entries = data[1], prepared = null, LIMIT = 40;
   var form = document.querySelector("form.search"), box = form && form.querySelector("input");
   if (!box) return;

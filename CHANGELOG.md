@@ -59,7 +59,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**New: search in the manual** (branch `claude/manual-search`; Daaki's ask): a search box under every page's bar (or
+**New: search in the manual, and its pages in menus** (branch `claude/manual-search`; Daaki's asks): the bar's nineteen
+page links are now four drop-down menus (Getting started, Rules and play, Wake of the Ravager, Spoilers; the page on
+show's menu marked; one open at a time, Escape or a click elsewhere closes it), and a search box under them (or
 **/**) finds words anywhere in the manual's nineteen pages as they are typed. Each result names its page and section
 with a line of its text, the words marked; Enter or a click opens the page at that section with the words marked
 there. It runs in the page from `manual/search.js` (`dsloader/manualsearch.py` reads the made pages back section by
