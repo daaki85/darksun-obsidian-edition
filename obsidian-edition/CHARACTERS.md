@@ -216,8 +216,8 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
   days and three festivals of 5), the same day every time for the same name and race, and is a year older
   on it (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`): a party that rests 5000 times (8 hours each) is only 4 or 5
   years older ([the Calendar of Tyr](PLAYING-WITH-THE-MOD.md#the-calendar-of-tyr): when each game begins). The birthday and the year the character was born
-  show on Recompiled's wide inventory (`Born 16 Fortuary`, the year under it) and creation screen (`BORN:
-  16 FORTUARY`), and in the Characters tab; the birthday line shows in the combat log too. A birthday counts while the Loader watches the clock run; one
+  show on Recompiled's wide inventory (`Born 16 Fortuary`, the year under it) and in the Characters
+  tab; the birthday line shows in the combat log too. A birthday counts while the Loader watches the clock run; one
   passed with the game run without the Loader, or inside a jump of the clock of more than 2 days, is
   not made up. A save from before birthdays: each character's first birthday after the update may
   come up to a year early or late.

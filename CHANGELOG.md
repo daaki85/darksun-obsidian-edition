@@ -361,6 +361,10 @@ engine choice reads **DOSBox 0.74, which comes with the game** and the first gam
 setting's values (`gog`) are unchanged, so saved settings keep their choice. LOADER, PLAYING-WITH-THE-MOD, FEATURES,
 README and DEVELOPMENT-INTERNALS name the speed the same way; `docs/options.png` retaken.
 
+**Docs: no BORN line on the creation screen** (Daaki, 2026-12-17): Dark Sun Recompiled 0.2.6 no longer writes the
+birthday on its wide creation board (it was drawn over the class line once a class was chosen); CHARACTERS says
+the birthday shows on the wide inventory and in the Characters tab. Neither helper ever drew it.
+
 ## Pull request #813 ([merged 2026-12-15](https://github.com/daaki85/darksun-obsidian-edition/pull/813))
 
 Obsidian Edition 2.21.5 ([release notes](release-notes/v2.21.5.md)).
