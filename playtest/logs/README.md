@@ -567,6 +567,7 @@ schedules and diffs a log made or used.
 | [2026-12-16](2026-12-16-loader-character.md) | Character sheets against both wide inventory screens, from 1080×640 to 1920×1080 and enlarged text |
 | [2026-12-16](2026-12-16-ravager-helper-room.md) | Room in Wake of the Ravager's helper: three routines to its tail, old and new alike in play and in an emulated CPU |
 | [2026-12-16](2026-12-16-loader-tab-trim.md) | The Loader's tabs trimmed: Journal with portraits (the sequel's too), Name speaker, the developer switch, both games |
+| [2026-12-17](2026-12-17-ravager-stock-high-spells.md) | Wake of the Ravager's own 8th to 10th-level wizard spells cast by a player: which work, Disjunction and Magical Plague out of range, Prismatic Sphere quits the game |
 
 ## files/
 
@@ -742,3 +743,4 @@ schedules and diffs a log made or used.
 | [2026-12-16-loader-tab-trim-sl-journal-off.png](files/2026-12-16-loader-tab-trim-sl-journal-off.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): The Journal with Keep a journal off: this session's talk |
 | [2026-12-16-loader-tab-trim-rav-journal.png](files/2026-12-16-loader-tab-trim-rav-journal.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Wake of the Ravager's Journal: Uhubito's talk with his own portrait |
 | [2026-12-16-loader-tab-trim-rav-developer.png](files/2026-12-16-loader-tab-trim-rav-developer.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Memory tools on the sequel with the developer switch |
+| [2026-12-17-ravager-stock-high-spells-run.sh](files/2026-12-17-ravager-stock-high-spells-run.sh) | [Wake of the Ravager's own high spells](2026-12-17-ravager-stock-high-spells.md): TAG (from playtest/): the 12-06 run for the game's own 8th- and 9th-level wizard spells (92-110; SEQ="92 114" for the 10th), preserver 18, HP 250, the Draxans' fight, her USE screen up |

@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Docs: the Healer's and the Poisoner's kit texts** (#1023, branch `claude/athas-kit-texts`): CHARACTERS names the
+Poisoner's Forest Ridge instead of a jungle, and the Healer walks the caravan roads and city gates tending the dying
+instead of serving before the temples (Daaki's pick); the halfling race line stays as it was. Dark Sun Recompiled's
+wide creation panel reads these words from CHARACTERS (`creationinfo.py`).
+
 **Dev: the multiclass kit groups' comments** (#1017, branch `claude/kit-group-comments`; Codex's #1015): `kitpages.py`'s
 docstrings and DSCLOG's comments still gave the multiclass groups as 9-13 and pairs of classes; they are 9-19,
 one of them three classes (the thri-kreen Wasteland Seer). Comments only: DSCLOG assembles the same (4d90d285).
