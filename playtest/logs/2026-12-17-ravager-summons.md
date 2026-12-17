@@ -190,3 +190,11 @@ to look at in play.
 - `ravfight.py until 4` doesn't wait for creature 4 (the summons isn't a party turn): use the dice log's
   "Bigby's Fist#4's turn" lines and screenshots taken in a loop with the log's line count beside each.
 - A hit on the caster crosses out her icons for the turn (MS VI's on sm6): end the turn and cast at the next.
+
+## Prismatic Wall walked into (run pw2, preserver 18)
+
+Cast across the street between the party and the Draxans (two clicks): a tall wall of seven colours stood there,
+Ar'Anda under it unharmed. Terrannus, walked at it, would not step in (his move kept, 9). In the Draxans' turns two
+of them came through it: each layer a save at 13 and a blow (10, 40, 80, 10: the record's 0-sided dice never
+reached, the layers' own), Draxan 23 and 27 petrified and killed. No crash in four rounds (the 0-sided dice in
+its record are not what the wall uses). ![Prismatic Wall](files/2026-12-17-ravager-prismatic-wall.png)
