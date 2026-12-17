@@ -181,3 +181,11 @@ Bigby's Fist attacks Draxan#26: d20 = 19, needs 11+ (50%), hits AC -7, target AC
   Bigby's Fist hits Draxan#26 for 13: 5d4 = [4 + 4 + 3 + 1 + 1]
   Draxan now 364/70 HP (-13)
 ```
+
+## Round 5 played (run f5, Claude)
+
+Codex's 05d2096a with this branch's guard and the spell fixes (claude/spells-all-levels-review, DSCLOG2 rebuilt)
+merged locally, start-up tests 5/5. Preserver 18, `LIST="92 96"`, aimed beside the party: the lighter, slimmer
+fist stood on its square beside Gerakis, four knuckles and the thumb clear at game size, a thin shadow under it.
+Three Draxan blows missed it (AC -10); in round 2 it moved in beside two Draxans and struck Draxan 21 for 12
+(5d4). Pictures in project files spells-review/2026-12-17-fist-v5-*.png.
