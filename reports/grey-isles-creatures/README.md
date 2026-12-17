@@ -2,13 +2,17 @@
 
 [Desert](proof/desert.png) · [Stone](proof/stone.png) · [Tyr](proof/ravager.png) · [Walk](proof/walk.gif) · [Attack](proof/attack.gif) · [Hit and death](proof/fall.gif) · [Change](proof/change.gif) · [Picture sizes](budget.md)
 
-The paired sheets show the stock figure on the left and the island figure on the right at one game pixel per image pixel. These are offline composites of the packed pictures. The floors use Shattered Lands RGN2B tiles 50–53 and RGN29 tile 28, and Wake of the Ravager RGN032 tile 2. The GIFs enlarge the pictures three times for review.
+The paired sheets show the stock figure on the left and the island figure on the right at one game pixel per image pixel. These are offline composites of the packed pictures. The floors use Shattered Lands RGN2B tiles 50–53 and RGN29 tile 28, and Wake of the Ravager RGN032 tile 2. The motion GIFs above are enlarged 3×.
 
-## Second pass
+## Third pass
 
-[First pass and revision in motion](proof/revision.gif) · [Giant comparison](proof/giants.png)
+[Previous and current walks and attacks at 4×](proof/revision.gif) · [Davin and the island giant](proof/giants.png)
 
-The doppelganger carries one forearm across the body and trails the other hand. The pose study used the supplied Baldur’s Gate screenshot. Each of the nine reveals ends on the revised stance. The island giant takes its stance, stride and punches from the [approved Ptar redraw](../ravager-figure-redraws/catalogue/approved/914-ptar.zip). Davin from the [village lineup](../ravager-figure-redraws/catalogue/giant-figures.md) was the reference for the head and shoulder light.
+The island giant adapts the head and torso of [Davin, figure 2469](../ravager-figure-redraws/catalogue/giant-figures.md), from the [approved Ravager redraws](../ravager-figure-redraws/catalogue/approved/four-giant-figures.zip). The front stance is 42 pixels tall. The head sits low between the shoulders, and the arms swing close to the body as the giant steps into a punch.
+
+The doppelganger follows the supplied Baldur’s Gate pose study. One pale forearm crosses the dark chest while the other hand hangs near the knee. The longer neck, narrow waist and staggered feet carry through the walk and lunge. All nine reveals end in the new stance.
+
+## Movement
 
 The druid’s hem lifts over the leading leg, and the agent shifts the crossbow between both hands. The tribe, household and guards shift weight over each step. The erdlu dips its neck, the kank’s packs follow the shell and the floater’s filaments trail its drift.
 
@@ -16,7 +20,7 @@ The druid’s hem lifts over the leading leg, and the agent shifts the crossbow 
 
 | Art | Model and details |
 |---|---|
-| [Doppelganger](sheets/doppelganger.png) | Original. A shadowed face, bent knees, hooked wrists and a long reach. The Shadow is a scale reference. |
+| [Doppelganger](sheets/doppelganger.png) | Original. A blank face, hunched shoulders, pale forearms and a long reach. The Shadow is a scale reference. |
 | [Dirssa](sheets/dirssa.png) | Ssurran 280 with a heavier build, facial scar, metal rings and the house's teal silk. |
 | [Warrior](sheets/warrior.png), [female](sheets/female.png), [chief](sheets/chief.png) | One 280 body with silt markings, bone spines, beaded ornaments and a chief's crown. |
 | [Patriarch](sheets/patriarch.png), [matriarch](sheets/matriarch.png), [daughter](sheets/daughter.png) | Human figures 354 and 154 in peacock blue and red with gold and stones. |
@@ -24,7 +28,7 @@ The druid’s hem lifts over the leading leg, and the agent shifts the crossbow 
 | [Druid](sheets/druid.png) | Druid of Waters 1448 with a grey mantle, white beard and forked bone staff. |
 | [Kivssan](sheets/kivssan.png) | The chief in cold light. Gaps in the indexed drawing let the ground show through, especially at the feet. |
 | [Floater](sheets/floater.png) | Original. A ribbed gas sac above trailing feeding filaments. The air elemental gives the scale. |
-| [Island giant](sheets/giant.png) | The approved Ravager Beasthead Giant 914 redraw with a shaven human head, bronze skin, bone torque and a red wrap. Compare the Shattered Lands half-giant 2072. |
+| [Island giant](sheets/giant.png) | Davin 2469 with a silver belt, metal bracers and a new stride and punch. Compare the Shattered Lands half-giant 2072. |
 | [Pack kank](sheets/kank.png) | Screamer Beetle 2079 with dark chitin, moving mandibles, panniers and a bedroll. |
 | [Erdlu](sheets/erdlu.png) | Vrock 772 breast and beak restyled for a red, long-legged ground bird. |
 
