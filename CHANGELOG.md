@@ -103,6 +103,14 @@ crowd's too), two prizes on each festival of the first year, the king's thousand
 (`dsloader/festivals.py`, game numbers 140-146 / 165). The games now open on 15 Macro and 15 Octavus
 (`tyrcalendar.START_DAY`). Played in both games (`playtest/logs/2026-12-16-festivals.md`).
 
+**Fixed: starting gear after a refused move** (branch `claude/kit-armour-retry`; Codex's #998 and #999): when
+the item list was full at its reserve, the game refused a move and the Loader didn't notice. In Wake of the
+Ravager, a kit's leather armour, made in place of packed ring armour, then stayed in the backpack for good,
+because later passes saw allowed leather and left it there. Now a later pass moves that leather onto the body
+while its place is empty. In both games, fuller starting gear logged "takes the ... from the backpack in hand"
+even when the weapon stayed in the backpack; now that line is written only when the move is made. Tests:
+`tests/test_kit_armour_retry.py` (Codex's, from PR #1001), `tests/test_codex_999.py`.
+
 **Fixed: a repeat transfer's items** (branch `claude/transfer-cache-chunks`; Codex's #995): a second party
 transfer used an earlier transfer's own object from `RAVITEMS.GFF` when only its object was there, so an
 item whose item record was lost became a money bag in Wake of the Ravager, and a lost picture was never
