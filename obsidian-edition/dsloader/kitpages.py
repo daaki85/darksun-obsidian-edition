@@ -2,9 +2,9 @@
 
 A character of one class may take one of its class's three kits, or none (the class as it is).
 The kit is the sheet's byte KIT_BYTE: 0 none, 1 to 3 the class's kits in KITS's order. A
-character of two classes at once (not a human) may take a kit of its race and pair of classes, if
-they have any (MULTI: a group numbered on from the classes, 9-19, its kits in KITS as a class's),
-in KIT_BYTE the same way. It is
+character of two classes at once (not a human; three for the thri-kreen druid/fighter/psionicist)
+may take a kit of its race and classes, if they have any (MULTI: a group numbered on from the
+classes, 9-19, its kits in KITS as a class's), in KIT_BYTE the same way. It is
 chosen on the creation panel, on a page of its own (a window for each class, its rows the
 NO KIT and the class's kits, its button VIEW PSIONICS back to the disciplines), which KITS opens:
 the button of the disciplines' window for a class with no sphere, of the spheres' for a
@@ -32,7 +32,7 @@ KITS = {1: ("Elementalist", "Healer", "Crusader"),
         9: ("Battle Dancer",), 10: ("Shadowblade", "Military Scout"), 11: ("Wilderness Avenger",),
         12: ("Rescuer",), 13: ("Ghetto Fighter", "Wayfinder"), 14: ("Spellarcher",), 15: ("Titan Mind",),
         16: ("Poisoner",), 17: ("Spirit Caller",), 18: ("Wasteland Seer",), 19: ("Wild Fury",)}
-# the multiclass kits' groups: (race, the pair of classes as the creation screen numbers them)
+# the multiclass kits' groups: (race, the classes as the creation screen numbers them: a pair, or three for 18)
 ELF, HALF_ELF, DWARF, HALF_GIANT, HALFLING, MUL, THRI_KREEN = 3, 4, 2, 5, 6, 7, 8
 MULTI = {9: (ELF, frozenset((1, 3))),  # elf cleric/fighter
          10: (HALF_ELF, frozenset((3, 8))),  # half-elf fighter/thief
@@ -97,7 +97,7 @@ def row_id(group: int, kit: int) -> int:
 
 
 def multi_group(race: int, classes: Sequence[int]) -> int:
-    """The multiclass group (9-13) of a character of RACE and two or three CLASSES at once, as the
+    """The multiclass group (9-19, MULTI) of a character of RACE and two or three CLASSES at once, as the
     creation screen numbers them (0 for none), or 0: none of that race and classes (DSCLOG's
     MULTI_GROUP)."""
     pair = frozenset(c for c in classes if c)
@@ -115,7 +115,7 @@ def sheet_group(sheet: bytes) -> int:
 
 def kit_place(sheet: bytes) -> Optional[int]:
     """The place (0-2) among the sheet's classes of its oldest class, as DSCLOG's KIT_PLACE: 0 for
-    one class, or for two classes at once with a multiclass group (sheet_group); for a human who
+    one class, or for two or three classes at once with a multiclass group (sheet_group); for a human who
     has changed class (the classes move down, the new one first) its first class, the last of its
     classes; None for more than one class otherwise (no kits)."""
     if len(sheet) <= KIT_BYTE:
@@ -201,8 +201,8 @@ def kit_byte(sheet: bytes, place: int, kit: int) -> int:
 
 def kit_class(classes: Sequence[int], rules: int, race: int = 0) -> int:
     """The creation class with kits to choose (CLASSES as the creation sheet has them, 0 for
-    none), or for two classes the multiclass group of RACE and them (multi_group), or 0: the rule
-    off, or more than one class without a group."""
+    none), or for two or three classes the multiclass group (9-19) of RACE and them (multi_group), or 0:
+    the rule off, or more than one class without a group."""
     if not rules & KITS_ON:
         return 0
     if any(classes[1:3]):
