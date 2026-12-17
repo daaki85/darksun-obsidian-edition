@@ -1816,6 +1816,11 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # Sunray blinds 1d3 rounds (not 2d6); Symbol of Persuasion 2d10 turns (the manual's 1-20: a nibble holds no d20)
     "sunray_blind_time": (227, 0x04, b"\x62", b"\x31"),
     "persuasion_time": (230, 0x04, b"\x41", b"\xa2"),
+    # Finger of Death: the manual's death on a failed save, its 2d8 + 1 a level halved on a saved one: the death kind
+    # (+1Bh 8, as Slay Living's and Wall of Ash's) and the save vs death (kind 1, not 5). Played 2026-12-17 (fd1,
+    # fd2): saved, half damage; failed, "Draxan takes 400 ... is killed".
+    "finger_of_death_kills": (84, 0x1B, b"\x02", b"\x0a"),
+    "finger_of_death_save": (84, 0x1F, b"\xa1", b"\x21"),
     # Ironskin one blow stopped a caster level, as Shattered Lands' (ironskin_charges), not 6d6
     "ironskin_level_charges": (200, 0x04, b"\x66\x00", b"\x10\x01"),
     # Bestow Curse until it is removed, as Shattered Lands' (bestow_curse_until_removed; Daaki's choice, 2026-12-06):

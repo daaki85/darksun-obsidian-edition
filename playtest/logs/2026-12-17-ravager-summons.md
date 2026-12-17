@@ -201,3 +201,12 @@ its record are not what the wall uses). ![Prismatic Wall](files/2026-12-17-ravag
 
 Prismatic Wall's text (100, ravtexts.OWN) in the USE box (run tx5): six lines, fits.
 ![Prismatic Wall's text](files/2026-12-17-ravager-prismatic-wall-box.png)
+
+## Finger of Death kills (runs fd1, fd2, preserver 18, `LIST="84"`)
+
+The record's 2d8 + 1 a level fire with a half on a save (save kind 5) killed nobody; given the death kind (+1Bh 8,
+as Slay Living's and Wall of Ash's) and the save vs death: **fd1** Draxan 27 "saved: half damage, 7 of 14". **fd2**
+(the save at -8 for the test only, put back after): Draxan 26 saved (half); Draxan 23 "failed: full damage, 18",
+then "Draxan takes 400 from Finger of Death, now 0/70 HP", "Draxan is killed".
+![Finger of Death's kill](files/2026-12-17-ravager-finger-of-death.png)
+

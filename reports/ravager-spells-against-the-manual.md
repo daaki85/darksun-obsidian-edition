@@ -83,7 +83,7 @@ The sequel's manual repeats most of Shattered Lands' text; where it words a shar
 | Spell | Manual | Game (record) | Resolution (size) |
 |---|---|---|---|
 | **Sand Spray** (priest 3rd) | save vs breath, else blinded 1-6 rounds **and 1-10 damage** | save vs spell; Blind with no time; **no damage** | record: 1d10 damage, the breath save, 1d6 rounds (small) |
-| **Finger of Death** (wizard 7th) | save or **die**, not raisable | 2d8 + 1 a level fire, half on a save; no death kind (Slay Living's 800h) | AD&D's: death on a failed save, the damage on a saved one (medium: Slay Living's way) |
+| **Finger of Death** (wizard 7th) | save or **die**, not raisable | 2d8 + 1 a level fire, half on a save; no death kind (Slay Living's 800h) | AD&D's: death on a failed save, the damage on a saved one (medium: Slay Living's way). **DONE 2026-12-17** (`finger_of_death_*`, played fd2: killed on a failed save) |
 | **Confusion** (priest 7th) | 1 round a level; a save | **1 turn** a level; **no save** (save byte `1Ch`) | record: rounds, the save bit (small) |
 | **Thorns of Binding** (priest 4th) | 1 turn + 1 turn a level; 1-4 damage + the AC | 2 rounds a level + 1; no damage dice | record: the time (small); the damage as the mod's Thorns (medium) |
 | **Symbol of Pain** (priest 7th) | -4 to hit, -2 DEX, 1 turn a level | **Blind** 2d10 turns | an effect of -4 to hit (medium); the time (small) |
