@@ -54,9 +54,10 @@ Lands save into the sequel's roster, for a game that goes on with the same chara
 save; the save itself is not changed. Then start Wake of the Ravager from the Loader and **ADD** them
 on its CREATE CHARACTERS screen. A window lists what came across.
 
-On Dark Sun Recompiled the picker's **Transfer a party** marked OBSIDIAN EDITION is this same transfer
-(the Loader's save choice, then its report); its other **Transfer a party** is SSI's own program
-(CHARTRAN), which knows only the original game's items and turns the mod's into money bags.
+On Dark Sun Recompiled, the picker's **Transfer a party** heading has two buttons. **Obsidian Loader**
+is this same transfer (the Loader's save choice, then its report), which keeps the mod's items.
+**SSI transfer** is SSI's own program (CHARTRAN), which knows only the original game's items and turns
+the mod's into money bags.
 
 - **XP comes across up to Shattered Lands' cap.** A member arrives with no more than its share of
   749,999 XP (the whole for one class, an equal share for several, a human's the cap less its old
@@ -151,7 +152,10 @@ same PAGE 1 to PAGE 4 and QUICK buttons under EXIT (the page shown greyed) and P
 an empty page shows with LOAD greyed (PgDn and PgUp pass it by), and the window opens on the page of 1 to 4
 shown last.
 
-![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
+![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves made before the calendar dates, named Quick - Day 1, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
+
+*Saves made before the Calendar of Tyr came in, so named by the game's day (`Quick - Day 1`); a quick save now
+reads like `Quick - 15 Octavus, 08:09`.*
 
 [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) work in the sequel too
 (started from the Loader), with the same switches, in its own save and load window: F9 opens its LOAD window
@@ -272,8 +276,8 @@ which bugs of its own are mended. First, what differs at more length.
 
 ### Every feature in the sequel
 
-Each entry of [Features and rules](FEATURES.md), in its order: whether the sequel has it, and what differs
-there. "—" means it is as in Shattered Lands.
+Each entry of [Features and rules](FEATURES.md), with related features grouped together: whether the sequel
+has it, and what differs there. "—" means it is as in Shattered Lands.
 
 | Feature | In the sequel | What differs |
 |---|---|---|

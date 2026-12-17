@@ -59,6 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: Codex's second documentation review** (branch `claude/docs-review-two`): each finding checked against the code. The README's antivirus advice no longer says to allow a detection (a SmartScreen notice isn't one; report a detection); updating names `dos/RAVITEMS.GFF` at the first step; the Loader's engine label is quoted as it reads; Restore defaults leaves For developers alone (LOADER table and heading); the GUS row's fallback (MT-32 before FM, the sequel's CD audio); festival prizes' Where cells and the CHA table's festival row; up to six Kalzith scrolls; transfer button names; the Characters card's birthday; `reports/README.md` lists the newer reports.
+
 **Fixed: Spellarcher buttons after a refused read** (branch `claude/arrows-retry-read`; Codex's #1004): in Wake of
 the Ravager, one refused open of the Loader's `OBJEX2.GFF` (locked for a moment, say) kept the spell arrow buttons
 off for the rest of the dice log, and for a new log in the same Loader too. Now a read error isn't remembered,

@@ -65,7 +65,7 @@ you beat a rampager?**, in which he tells that he is both a trained gladiator an
 
 Talk to him as to anyone (Look at him, then the Look box's Talk button). Spoken to with respect
 ("We mean no harm. We're slaves too."), he owns up to scribing spells on scraps of hide at night,
-to bribe a guard, and **Show us what you have** opens the game's shop screen with his six scrolls,
+to bribe a guard, and **Show us what you have** opens the game's shop screen with up to six scrolls,
 one of each: Shield and Burning Hands at 3,000 ceramic, Blur and Cat's Grace at 6,000, Lightning
 Bolt and Haste at 9,000 (the game's own price, 3,000 a spell level, less with [the leader's
 CHA](FEATURES.md#the-leaders-cha-at-shops)). None is a spell the game has a scroll of. Cat's Grace

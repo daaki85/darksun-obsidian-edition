@@ -3,8 +3,11 @@
 Research, reviews and audits, each a record of its day: the pages they changed hold the facts now. Finished
 research is in [archive/](archive/); a folder holds a report's pictures.
 
-## Reviews and audits, newest first (each round's open items are taken up by the next; the newest is the live one)
+## Reviews and audits, newest first (each round's open items are taken up by the next)
 
+- [docs-review-2026-12-17.md](docs-review-2026-12-17.md): Documentation review before 2.21.6 / 0.2.6 alpha (2026-12-17)
+- [docs-review-2026-12-15-evening.md](docs-review-2026-12-15-evening.md): Docs review before 2.21.5 (15 December, evening)
+- [docs-review-2026-12-15.md](docs-review-2026-12-15.md): Documentation review, 15 December 2026 (mod #777-#861, Recompiled #174-#208; five pictures retaken)
 - [audit-2026-12-13-round-two.md](audit-2026-12-13-round-two.md): The audit's open leads, second round, 13 December 2026 (nine workers; the sound effect level on Recompiled measured)
 - [audit-2026-12-13.md](audit-2026-12-13.md): Bug hunt, cleanup and feature review, 13 December 2026 (ten workers; the areas no audit had taken)
 - [docs-review-2026-12-13.md](docs-review-2026-12-13.md): Docs review, 2026-12-13 (#691-#774: the Loader fixes, ceramics, speaker names)
@@ -80,3 +83,7 @@ research is in [archive/](archive/); a folder holds a report's pictures.
   [ravager-item-icons/](ravager-item-icons/), [ravager-map-comparisons/](ravager-map-comparisons/): Wake of the Ravager's art
 - [community/](community/): notes exchanged with other projects (OpenDS and others)
 - [widescreen-pop-in/](widescreen-pop-in/): pictures for [2026-12-widescreen-pop-in.md](2026-12-widescreen-pop-in.md)
+- [launcher-loader/](launcher-loader/), [loader-borders/](loader-borders/), [loader-character/](loader-character/),
+  [loader-ember/](loader-ember/) (each with its own README): the Loader's and Dark Sun Recompiled's design reviews,
+  16 December 2026
+- [helm-939/](helm-939/): helm bands fitted to half-giant and halfling brows (#939)

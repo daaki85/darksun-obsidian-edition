@@ -91,9 +91,10 @@ What the scores do:
   | Leader's CHA | 17 or less | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 |
   |---|---|---|---|---|---|---|---|---|---|
   | Shops ask | full price | 5% less | 10% less | 15% less | 20% less | 25% less | 30% less | 35% less | 40% less |
+  | On a festival day | 10% less | 15% less | 20% less | 25% less | 30% less | 35% less | 40% less | 40% less | 40% less |
 
-  On a festival day of the Calendar of Tyr shops ask 10% less again, 40% less the most
-  ([festivals](PLAYING-WITH-THE-MOD.md#festivals)).
+  Each figure is off the item's own price: a festival day of the Calendar of Tyr
+  ([festivals](PLAYING-WITH-THE-MOD.md#festivals)) adds 10 to the percentage off, 40% the most.
   Shops pay 60% of an item's price when you sell, so nothing can be bought and sold back at a
   profit. A magical item you sell (a plus or a power, and the Eternal Light Coin) stays in the
   merchant's stock, offered at its price less the CHA discount, to buy back; anything else sold is
