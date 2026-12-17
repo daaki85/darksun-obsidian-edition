@@ -59,8 +59,8 @@ OWN: Dict[int, str] = {
          "spells. Lasts 1 round per level.",
     103: "CRYSTAL BRITTLE:  Turns the armor or weapon of the creature touched to brittle crystal: an item that "
          "fails its saving throw is destroyed.",
-    104: "LEVEL DRAIN:  The creature touched loses two levels: -4 to its saving throws and easier to hit. "
-         "One already drained that has no more than 3 levels left dies.",
+    104: "LEVEL DRAIN:  The creature touched loses two levels: -4 to saves, easier to hit. Kills one of 1st "
+         "level, or of no more levels than 1 + those drained before.",
     109: "PRISMATIC SPHERE:  A barrier of seven colours rises where aimed. A creature caught in it takes "
          "10d8, half on a save, and may be turned to stone or slain.",
     105: "METEOR SWARM:  Fiery meteors burst over a wide area: each creature in it takes 10 to 40 pts of fire "

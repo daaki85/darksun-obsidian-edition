@@ -73,6 +73,9 @@ Energy Drain is now 1 level (its own description: "one life energy level"), Leve
 
 **Run tx1**: the new descriptions of Level Drain and Prismatic Sphere on USE, each inside the box.
 ![the two texts](files/2026-12-17-ravager-drain-sphere-texts.png)
+Codex's review: the last line gave a fixed 3 levels, but the game kills a 1st-level target, or one of no more
+levels than 1 + those already drained (so 2 after Energy Drain's one). Reworded; run tx2: it fits.
+![Level Drain's text, reworded](files/2026-12-17-ravager-level-drain-text.png)
 
 ## Disjunction and Magical Plague (runs dj1, not kept)
 
