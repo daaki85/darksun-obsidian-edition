@@ -50,11 +50,10 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**Obsidian Edition 2.21.6** is out: birthdays on the Calendar of Tyr, Athas's 375-day year, and the game's date told the Tyrian way;
-festivals with cheaper shops and arena prizes, and the Calendar of Tyr a click on the date away;
-Kalzith gone, from old saves too (the pens' defiler is Celgor, only if he won the opening show);
-a new stone look for the Loader with fewer tabs; many fixes that keep items, ages and creatures' numbers safe when the game is busy; the manual shows
-Dark Sun Recompiled's wide view ([release notes](release-notes/v2.21.6.md)).
+**Obsidian Edition 2.21.6** is out. It brings the Calendar of Tyr to both games: your characters have birthdays,
+merchants greet you on festival days and shops lower their prices, and a click on the date in the combat log opens the year.
+Kalzith is gone, from old saves too (the pens' defiler is Celgor, only if he won the opening show),
+and the Loader has a new stone look with fewer tabs ([release notes](release-notes/v2.21.6.md)).
 **2.21.5** brought weapon specialties a window of their own; Celgor, the opening show's Defiler,
 able to win and become the slave pens' defiler; Wake of the Ravager's dice log reading ability checks, Dispel Magic, Abjure and Turn Undead right;
 with Dark Sun Recompiled 0.2.5, the sound as loud as in DOSBox ([its notes](release-notes/v2.21.5.md)).
