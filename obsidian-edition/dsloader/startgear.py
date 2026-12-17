@@ -32,7 +32,7 @@ force, its kit's) and has nothing of the kind already: so given once.
 import struct
 from typing import Callable, List, Optional, Tuple
 
-from . import game, kits, npcitems, restrict, specialize, weaponchoice
+from . import game, kits, npcitems, restrict, ring, specialize, weaponchoice
 
 KIND = specialize.KINDS.index
 SLOT = game.EQUIP_SLOTS.index
@@ -212,9 +212,21 @@ def fill_member(gd, member: int) -> List[str]:
         bow = _weapon(gd, sheet, KIND("bow"), read) if dancer else None
         sling = _weapon(gd, sheet, KIND("sling"), read)
         if bow is not None:
-            if give(bow[0], weaponchoice.MISSILE_SLOT):
-                give(weaponchoice.arrows(bow[0]), weaponchoice.AMMO_SLOT)
-                weaponchoice.bow_ahead(gd, member)
+            # (the bow and its arrows together or neither: room for both past the game's reserve first, and
+            # the bow taken back if the arrows are refused all the same (a list the game had no object for),
+            # so a later pass, finding no missile weapon, gives both; never a bow with nothing to shoot,
+            # the grant then passed by for good: Codex's #1039)
+            if ring.held(gd).spare_items(1):
+                had = {i for i, _, _ in mine()}
+                if give(bow[0], weaponchoice.MISSILE_SLOT):
+                    if give(weaponchoice.arrows(bow[0]), weaponchoice.AMMO_SLOT):
+                        weaponchoice.bow_ahead(gd, member)
+                    else:
+                        new_bow = next((i for i, item, _ in mine() if i not in had
+                                        and item[game.ITEM_SLOT] == weaponchoice.MISSILE_SLOT), None)
+                        if new_bow is not None and ring.unlink(gd, ring.Items(gd), new_bow, "starting gear",
+                                                               empty=True):
+                            given.pop()  # (its line: no bow kept)
         elif sling is not None:
             give(sling[0], weaponchoice.MISSILE_SLOT)
         elif not any(specialize.kind_of(_type(item)) == KIND("chatkcha") for _, item, _ in mine()):

@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: a Battle Dancer's starting bow comes with its arrows** (branch `claude/battle-dancer-arrows`; Codex's #1039):
+with kits and Fuller starting gear on, the bow was given with one free item record past the game's reserve, the arrows
+were then refused, and every later pass found a missile weapon and gave nothing, so the Dancer had no arrows even once
+room came back. Now the bow is given only with room for both, and taken back if its arrows are refused all the same,
+so a later pass gives the two together. Both games (`startgear.fill`). DEVELOPMENT-CHARACTERS.md names the Battle
+Dancer's bow and every missile kind that counts. `tests/test_codex_1039.py`.
+
 **Fixed: Put a save in a slot keeps every earlier backup** (branch `claude/replaced-backup-name`; Codex's #1036): the
 "Replaced - ..." copy of the save a restore replaces took the first name `os.path.exists` called free, and that is
 false on a disk error too, so an earlier backup whose details couldn't be read was written over. Now a name is free

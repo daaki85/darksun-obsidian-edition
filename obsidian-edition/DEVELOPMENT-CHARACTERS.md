@@ -537,8 +537,13 @@ lists (or `restrict.kit_allows`) and, with the class restrictions on,
   The game's own lists give an air cleric no melee weapon (its dagger types'
   class masks leave the air cleric's bit out), so it gets the chatkcha (type
   48, thrown);
-- no bow, sling or staff sling: a sling (type 64) to the missile slot, else
-  an obsidian chatkcha (48) to the backpack;
+- no missile weapon (a bow, sling, staff sling, javelin or darts:
+  `weaponchoice.MISSILE_KINDS`): a Battle Dancer, with kits on, a bow to the
+  missile slot and its arrows to the ammunition slot, the two together or
+  neither (given only with an item record free past `ring.RESERVE` for each, and
+  the bow taken back if its arrows are refused, so a later pass gives both:
+  Codex's #1039); anyone else a sling (type 64) to the missile slot, else an
+  obsidian chatkcha (48) to the backpack;
 - the chest, arm and leg slots, if free and the character has no item of the
   type: the game's leather chest, arm and leg armour (SEGOBJEX templates: types
   6, 7, 8; names 07h, 08h, 09h; pictures FC02h, FC01h, FBFEh), not for a
