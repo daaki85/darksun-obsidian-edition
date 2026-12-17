@@ -186,11 +186,14 @@ def fill_member(gd, member: int, new_items: bool = True) -> List[str]:
         return []  # (that already: a fighter's long sword +1, a thri-kreen's gythka)
     name = lambda item: gd.item_name(struct.unpack_from("<H", item, game.ITEM_NAME)[0])
     given = what if kind == weaponchoice.BOW else f"{what} +1"  # (no bow +1: +1 arrows with it)
-    if held is not None and kind in MISSILE_KINDS:  # (a ranger's bow, a thri-kreen's chatkcha: to the backpack)
+    if held is not None and kind in MISSILE_KINDS:  # (a ranger's bow, a thri-kreen's chatkcha: to the backpack.
+        # If it can't go (no free cell, or no backpack list past the game's reserve), nothing changes and a later
+        # pass tries again: made over, it would be lost, #1028, as the shield's case, #855)
         cell = pickpocket.free_cell(gd, ring.Items(gd), member)
-        if cell is not None and pickpocket.place(gd, member, held[0], cell):
-            out.append(f"    {who}'s {name(held[1])} goes into the backpack")
-            held = None
+        if cell is None or not pickpocket.place(gd, member, held[0], cell):
+            return []
+        out.append(f"    {who}'s {name(held[1])} goes into the backpack")
+        held = None
     # (a weapon taking both hands: the other hand's item into the backpack first. If it can't go (no free
     # cell, or no backpack list past the game's reserve), nothing changes and a later pass tries again, so
     # the shield is never left beside a two-handed weapon, #855)
