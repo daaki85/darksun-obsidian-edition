@@ -108,10 +108,11 @@
   function target(e, q) {
     return pages[e[0]][0] + "?q=" + encodeURIComponent(q) + (e[1] ? "#" + e[1] : "");
   }
-  var shown = [], current = -1;
+  var shown = [], current = -1, shownFor = null;  // (the query the results shown were made for)
   function show(all) {
     var q = box.value.trim(), r = search(q);
     current = -1;
+    shownFor = q;
     if (!r) { panel.hidden = true; panel.innerHTML = ""; shown = []; return; }
     var list = all ? r.found : r.found.slice(0, LIMIT);
     shown = list;
@@ -146,7 +147,10 @@
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     clearTimeout(timer);
-    if (!shown.length || panel.hidden) show(false);
+    // (the results made again if they are for another query: an edit and Enter within the input's 120 ms
+    // left the last query's links up, and Enter opened one of them, Codex's #1046; the same query keeps the
+    // result picked with the arrows)
+    if (!shown.length || panel.hidden || shownFor !== box.value.trim()) show(false);
     var links = panel.querySelectorAll("ol a");
     if (links.length) location.href = links[current >= 0 ? current : 0].href;
   });
