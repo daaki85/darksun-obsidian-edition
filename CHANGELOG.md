@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the manual's search opens what was typed** (branch `claude/manual-search-enter`; Codex's #1046): an edit and
+Enter within the box's 120 ms wait opened a result of the search shown before the edit (`gythka` up, `bracers of
+defense` typed: the gythka's section). Enter now makes the results again when they were made for another search, and
+keeps the one picked with the arrows when the search is the same. `tests/test_codex_1046.py` (Chromium with its clock
+held, `tests/manual_search_enter.js`; skipped without node and Playwright).
+
 **New: search in the manual, and its pages in menus** (branch `claude/manual-search`; Daaki's asks): the bar's nineteen
 page links are now four drop-down menus (Getting started, Rules and play, Wake of the Ravager, Spoilers; the page on
 show's menu marked; one open at a time, Escape or a click elsewhere closes it), and a search box under them (or
