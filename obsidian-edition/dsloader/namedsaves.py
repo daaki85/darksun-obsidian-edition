@@ -60,6 +60,17 @@ def _maybe_file(path: str) -> bool:
         return True
 
 
+def _taken(path: str) -> bool:
+    """PATH there (a file, a folder, a link even one going nowhere): a backup's name a restore can't write to.
+    Free only when it is known not to be there; any other error (a disk's EIO, a refused look) raised, for the
+    restore to stop and say so, never taken for a free name and an earlier backup written over (Codex's #1036)."""
+    try:
+        os.lstat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    return True
+
+
 def existing_slot(folder: str, name: str) -> Optional[str]:
     """FOLDER's file NAME as spelt on disk (the exact spelling first where two differ only in case), or None.
     (Not os.path.isfile on NAME: on Windows that is true for any case, and a write to it renames the file.)
@@ -231,7 +242,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
             os.makedirs(folder, exist_ok=True)
             kept = replaced_name(page, slot, save_name(before, wotr) or "no name")
             base, n = kept[:-len(".SAV")], 2
-            while os.path.exists(os.path.join(folder, kept)):
+            while _taken(os.path.join(folder, kept)):
                 kept, n = f"{base} ({n}).SAV", n + 1
             kept = os.path.join(folder, kept)  # (whole or not at all: a part-written copy under a backup's
             write_atomic(kept, before)  # name would be taken for one)
