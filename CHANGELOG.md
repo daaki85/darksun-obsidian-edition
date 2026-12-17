@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: two notes put right** (branch `claude/playtest-zombie-quest-count`; Codex's #1021, #1024): the playtest
+guide no longer tells a tester to kill a `<defunct>` DOSBox with -9 (it has already exited; its parent reaps it)
+apart from restarting a wedged Xvfb, and `questdraft.SEQUEL`'s comment no longer says 93 of Wake of the Ravager's
+350 scripts are left out: all 350 decode, as `test_ravquests` checks.
+
 **Fixed: the Sunking Crown stays gold as an elf ages** (branch `claude/crown-stays-gold`; Codex's #1018): the
 crown's gold shares colours with elven hair, and hair aging greyed the hair's places after the gear was drawn, so on
 an old elf or half-elf part of the crown turned grey. Now the pixels a helm (and its sparkle) is drawn on are left
