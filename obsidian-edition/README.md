@@ -19,6 +19,7 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
 - **To learn the rules:** [the player's guide](PLAYER-GUIDE.md), without
   spoilers, with a [glossary](PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and
   the rest.
+- [Make your own area](AREA-EDITOR.md) and connect it to a map in either game.
 - **The Loader's window:** [its own page](LOADER.md): the tabs, the dice log, named saves, every
   switch of the Options tab, and accessibility.
 - **If something goes wrong:** [When something goes

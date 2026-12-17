@@ -63,6 +63,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: the area editor and script writer** (#1041, with #1051; Codex's, for the Grey Isles expansion): `Area Editor.bat`
+(`dsloader/editor.py`, `editormenu.py`, `areaart.py`) edits a map from either game's own pictures (borrowing the other
+game's tiles and object pictures where a layout asks) and joins it to the world with two-way doors; the script writer
+adds talk, encounters, loot, quest flags and sight or rectangle triggers. Layouts are JSON; `dsloader/areas.py` builds
+each on a copy of the scripts at the Loader's start, and leaves out (naming it in "Started without") one that fails
+instead of stopping the start. Both helpers change for the new regions (COPY rows for every region; DSCLOG2 opens the
+`RGN0xx2` copies): DSCLOG `e04ea710`, DSCLOG2 `10e20c0f`, so Dark Sun Recompiled needs their entry lists. Docs:
+`AREA-EDITOR.md` (manual page *Make your own area*), `DEVELOPMENT-AREAS.md`.
+
 **Dev: a test for one summon at a time in Wake of the Ravager** (#1029, Codex's): `tests/test_rav_summon_guard.py`.
 Test only.
 
