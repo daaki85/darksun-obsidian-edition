@@ -38,23 +38,21 @@ class ReplacedCopyTests(unittest.TestCase):
         self.assertEqual(data, new)
 
     def test_a_copy_put_in_place_during_the_write_is_not_taken_for_the_written(self):
-        new = copy((10, 10, 10, 10), 5)
-        real_fstat = os.fstat
+        """Another file at the path once the write is done (renamed into place while the old one was open: POSIX
+        allows it, Windows refuses the rename, so the path's file number is made to differ here on both)."""
+        real_now = gff.CopyIndex._now
+        calls = []
 
-        def swapped(fd):  # (the new copy renamed into place while the old one is open for writing)
-            st = real_fstat(fd)
-            if not swapped.done:
-                swapped.done = True
-            else:
-                gff.write_atomic(self.path, new)
-            return st
-        swapped.done = False
-        with mock.patch("os.fstat", swapped):
+        def now(index):
+            calls.append(True)
+            mtime, size, number = real_now(index)
+            return mtime, size, number + 1  # (not the file written)
+        with mock.patch.object(gff.CopyIndex, "_now", now):
             self.assertFalse(self.index.write({("BMP ", 1): b"\xee" * 60}))
-        with open(self.path, "rb") as f:
-            self.assertEqual(f.read(), new)
+        self.assertEqual(len(calls), 1)  # (the look after the close)
         ok, data = self.index.refresh()
-        self.assertEqual(data, new)  # (not skipped as already read)
+        self.assertTrue(ok)
+        self.assertIsNotNone(data)  # (read again, not skipped as already read)
 
     def test_the_same_copy_is_still_written(self):
         self.assertTrue(self.index.write({("BMP ", 2): b"\xee" * 60}))
