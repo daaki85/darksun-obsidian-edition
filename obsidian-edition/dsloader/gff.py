@@ -1,13 +1,26 @@
 """Reader for SSI's GFF container format (Dark Sun resource and save files).
 
-Layout, as seen in Shattered Lands saves:
-  header:  "GFFI", version, data offset, TOC offset, TOC length, flags, ...  (u32 each)
-  TOC:     u32 x2 (offsets), u16 type count, then per type:
+Layout, as seen in both games' saves, rosters and resource files:
+  header:  "GFFI", then six u32: version (30000h), data offset (28: the header's length; the
+           first chunk starts there), TOC offset, TOC length, flags (0 in saves and SL's resource
+           files, 8 in rosters and the sequel's regions), and a number that changes from file to
+           file (1 or 3 in most of the install's files, 7 in SL's roster, 117 in the sequel's, 3 to
+           22 in turn across the sequel's regions, and in a save's CHARSAVE.GFF one more than in
+           the SAVEnn.SAV written with it: perhaps a count kept by the game's GFF writer; unread).
+  TOC:     u32 the type table's offset in the TOC (always 8), u32 the free list's offset in the
+           TOC, u16 type count, then per type:
              4-char type, u32 chunk count, then per chunk: u32 id, u32 offset, u32 length
            or, when the count has its top bit set (the game's resource files), the ids as
            ranges: u32 total, u32 id of the GFFI chunk that holds the chunks' offsets,
            u32 range count, then per range: u32 first id, u32 count. That GFFI chunk is
            u32 count, then per chunk: u32 offset, u32 length.
+           Then the free list: u16 count, then per hole u32 offset, u32 length. The TOC length
+           ends there. A hole is a chunk's old place, its old bytes still in it (the sequel's
+           roster has 7; a save one now and then).
+  The game rewrites a file in place without making it shorter: bytes can follow the TOC (4 to
+  864 in some of our saves). To give a file back byte for byte, keep every chunk's offset, the
+  holes' bytes and anything after the TOC. (The Preserver Engine's author worked
+  out the free list and the 28-byte header on our saves, 2026-12-17.)
 """
 
 import os
