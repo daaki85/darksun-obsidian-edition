@@ -19,12 +19,15 @@ def playwright_here() -> bool:
     if not node:
         return False
     try:
-        return subprocess.run([node, "-e", "require('playwright')"], capture_output=True, timeout=60).returncode == 0
+        # (a browser that starts, not only the module: Playwright without its bundled Chromium failed the test
+        # rather than skipping it, Codex's review)
+        return subprocess.run([node, "-e", "require('playwright').chromium.launch().then(b => b.close())"
+                               ".catch(() => process.exit(1))"], capture_output=True, timeout=90).returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
 
 
-@unittest.skipUnless(playwright_here(), "needs node and Playwright with Chromium")
+@unittest.skipUnless(playwright_here(), "needs node and Playwright with a Chromium that starts")
 class SearchEnterTests(unittest.TestCase):
     def test_enter_opens_the_query_typed(self):
         out = subprocess.run(["node", SCRIPT, MANUAL], capture_output=True, text=True, timeout=120, check=True).stdout
