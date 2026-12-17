@@ -8391,6 +8391,12 @@ hs_limit:
 hs_summon:
         mov di, [bp + 6]
         mov byte [cs:hs_blade_now], 0
+        cmp di, SM_FIST                 ; (the game's own spells, whatever the switch: SUMMONS FIXED below)
+        je .fist
+        cmp di, SM_SIX
+        je .table
+        cmp di, SM_SEVEN
+        je .table
         test byte [cs:rules], RULE_NEW_SPELLS
         jz .out
         cmp di, HS_LAERAL
@@ -8399,13 +8405,56 @@ hs_summon:
         mov byte [cs:hs_blade_now], 1
         inc word [cs:hs_blades]
 .out:   iret
+.fist:  mov di, HS_SWORD
+        mov byte [cs:hs_blade_now], 2
+        inc word [cs:sm_fists]
+        iret
+.table: push ax
+        push bx
+        push dx
+        call age_rand
+        xor dx, dx
+        mov bx, SM_ROLLS
+        div bx                          ; (DX 0-11: a d12 less 1)
+        mov bx, sm_six
+        cmp di, SM_SIX
+        je .pick
+        mov bx, sm_seven
+.pick:  shl dx, 1
+        add bx, dx
+        mov si, [cs:bx]
+        inc word [cs:sm_tables]
+        pop dx
+        pop bx
+        pop ax
+        push bp
+        mov bp, sp
+        add word [bp + 2], SM_PAST      ; (on past the game's "mov si,19Eh" and its switch, to 86887h)
+        pop bp
+        iret
+; SUMMONS FIXED (in HS_SUMMON, always on: a bug of the game's, reports/spells-all-levels-review.md): the summoning
+; routine (86715h) starts with the Magma Golem (SI 19Eh) and picks each spell's creature by a switch of 15 spells
+; (CS:3568h) that has no Monster Summoning VI (96), VII (106) nor Bigby's Clenched Fist (92): all three summoned
+; a Magma Golem. VI and VII roll a d12 on their own tables (SM_SIX, SM_SEVEN: the sequel's creatures with a record
+; and a picture, VI's of about 10th to 18th level, VII's the drakes and Feyr, 16th to 25th) and go on past the
+; switch with it; the Clenched Fist is Mordenkainen's Sword's summons at the caster's whole level, named Bigby's
+; Fist (HS_BLADE_NOW 2: HS_BLADE's name), as the routine's own test for 5Ch beside 58h (8690Bh) meant it to be.
+SM_FIST        equ 92
+SM_SIX         equ 96
+SM_SEVEN       equ 106
+SM_ROLLS       equ 12
+SM_PAST        equ 0x86887 - 0x86720
+sm_six   dw 0x20A, 0x20A, 0x191, 0x227, 0x227, 0x21C, 0x21C, 0x19E, 0x19F, 0x1B0, 0x1B9, 0x209
+sm_seven dw 0x19F, 0x19F, 0x21D, 0x21D, 0x223, 0x223, 0x1EE, 0x1EE, 0x20A, 0x20A, 0x227, 0x221
+sm_fists dw 0                           ; (counts for a look in play)
+sm_tables dw 0
 hs_blade:
         sub ax, dx
         cmp byte [cs:hs_blade_now], 0
         jne .whole
         sar ax, 1
         iret
-.whole: push ax                         ; (the blade's own name on its creature: the summons' slot, HS_SUMMONED)
+.whole: push ax                         ; (the blade's or fist's own name on its creature: the summons' slot, HS_SUMMONED)
         push cx
         push si
         push di
@@ -8413,7 +8462,10 @@ hs_blade:
         les di, [CREATURES_PTR]
         add di, HS_SUMMONED * CREATURE_SIZE + HS_NAME
         mov si, hs_blade_name
-        mov cx, HS_NAME_SIZE
+        cmp byte [cs:hs_blade_now], 1
+        je .named
+        mov si, sm_fist_name
+.named: mov cx, HS_NAME_SIZE
 .name:  mov al, [cs:si]
         stosb
         inc si
@@ -8428,6 +8480,7 @@ HS_SUMMONED    equ 4                    ; (a wizard's summons' creature: 866A1h'
 HS_NAME        equ 0x21                 ; (a creature's name, 16 bytes: ravager.creature_field)
 HS_NAME_SIZE   equ 16
 hs_blade_name  db "Laeral's Blade", 0, 0
+sm_fist_name   db "Bigby's Fist", 0, 0, 0, 0
 ; NS_SPOOK_SAVE (from PROT_SAVE: [BP+8] the caster, [BP+14h] the spell, DI the modifiers): against Spook
 ; 1 worse for each 2 levels of the caster's preserver or wizard class, or a Shinobi's casting level (SH_CAST:
 ; kits.spook_penalty), the more, at most NS_SPOOK_MOST. All kept.

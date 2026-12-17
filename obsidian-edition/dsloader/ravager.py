@@ -338,6 +338,11 @@ SHEET4_FIELDS = (
 )
 
 
+# (the summoning routine's dead rolls: name, the stub's "mov si" in DSUN.EXE, the game's creature, the new one)
+SUMMON_ROLLS = (("summon_four_6", 0x867ED, 0x228, 0x190), ("summon_five_1_3", 0x86782, 0x1A5, 0x21C),
+                ("summon_five_8", 0x86794, 0x1C4, 0x19E), ("summon_five_9", 0x8679A, 0x1C5, 0x209))
+
+
 def _sheet4(at: int, opcode: int, field: int, imm: bytes) -> Patch:
     def code(size: int) -> bytes:
         return bytes((0x26, opcode, 0x87)) + struct.pack("<H", SUMMON_SHEET * size + field) + imm
@@ -1499,6 +1504,13 @@ PATCHES: Tuple[Patch, ...] = (
     # sheet 4's +06h and +1Eh (found hunting the "Illegal Op (gpl=49)" quit in Tyr's ambush, though not
     # its cause, spell_hit_immune: playtest/logs/2026-11-25-ravager-illegal-op.md). Each 4 x 48h + field:
     *(_sheet4(at, opcode, field, imm) for at, opcode, field, imm in SHEET4_FIELDS),
+    # The summoning spells' creatures (the routine's "mov si,creature" for each roll, 86715h on): four rolls named
+    # creatures the game has no record of (no OJFF or RDFF in OBJEX.GFF), so summoned nothing: Monster Summoning
+    # IV's 6 (228h) a Giant Snake (190h, its 1), V's 1-3 (1A5h) an Obsidian Golem (21Ch, the routine's own for a
+    # roll past the table), its 8 (1C4h) a Magma Golem (19Eh) and its 9 (1C5h) an Aurumvorax (209h). VI, VII and
+    # Bigby's Clenched Fist, which the switch has no case for: DSCLOG2's SUMMONS FIXED (in HS_SUMMON, site 168)
+    *(Patch(name, at, bytes((0xBE,)) + old.to_bytes(2, "little"), bytes((0xBE,)) + new.to_bytes(2, "little"))
+      for name, at, old, new in SUMMON_ROLLS),
     # Thieves as in AD&D (SL's RULE_THIEF_TABLE, always on): a thief skill from AD&D's table and Dark Sun's
     # DEX adjustment, "mov ax,si / shl ax,2 / add dx,ax / mov si,dx" (8C716h, SL's thief_skill at 80307h,
     # the same bytes) made DSCLOG2's site 52 (THIEF_SKILL) and "jc" past the game's DEX formula to its
