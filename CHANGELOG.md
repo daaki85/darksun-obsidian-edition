@@ -238,7 +238,7 @@ empty in the game folder, and F9 chose that empty slot. The quick save keys now 
 attached to (tests/test_codex_946.py).
 
 **Changed: picking pockets takes lights by day only** (branch `claude/pickpocket-lights-by-day`), both games, the
-user's rule: a hooded lantern can now be lifted, though it weighs 20, and a torch or a lantern only by day; at night
+user's rule: a torch or a hooded lantern can now be lifted by day only, the lantern though it weighs 20 (2 lb); at night
 it is lit and its owner would see the light go, so the thief leaves it (`pickpocket._light`, by the item's picture); with nothing else to
 lift, the thief takes no coins, so the person can be tried again by day. In play that is a
 seller's stock (Melkor, the Bowyer, the Armor Merchant; Notaku and the sequel's stalls). New test in
@@ -307,7 +307,7 @@ nothing anew. Shattered Lands' Dresser had the same gap (a short read after the 
 outfit unmarked, and the next pass's reconnect shortcut then loaded nothing): `Dresser._reloads` there too.
 New `tests/test_codex_924.py`, both games.
 
-**Changed** (branch `claude/athasian-year-375`): with *Ages and magical aging* on, a year passes each 375 days
+**Changed** (branch `claude/athasian-year-375`): for *Ages and magical aging* (always on), a year passes each 375 days
 of game time, Athas's year by the Calendar of Tyr (the Dark Sun boxed set), not 365, both games (`aging.YEAR`).
 A save counted on the old year may hold more years than its clock now gives: they stay lived (Shattered Lands
 keeps its count; no one ages till the clock passes it), and Restore Youth never takes them back as magic's
@@ -380,6 +380,37 @@ Trustee's questions about Kalzith and his "Kalzith. I kept the tallies..." story
 pages, the patch notes) describes Celgor only; `docs/celgor-shop.png`, `pens-asks.png` and `pens-asks-dead.png`
 retaken in the game with Celgor, `kalzith-body.png` and the scroll icon renamed for him. The code keeps its
 names (`kalzith.py`). The sequel had no Kalzith. Log: `playtest/logs/2026-12-15-no-kalzith.md`.
+
+**Docs: plain words for "says so"** (branch `claude/plain-says-so`, #985, Daaki's ask): every "says so", "say so"
+and "said so" in the players' and developers' pages and this changelog now says what is shown or told ("the
+Announcer declares him the winner", "the dice log shows the roll"). Code comments, the archived changelog and
+published release notes are left as they are.
+
+**Docs: the reorganisations from Codex's documentation review** (#949, #953): the README's tour one line a family
+of changes, a table of which engine starts, where each engine reads Shattered Lands' saves, what the mod writes and
+how to recover, the speed table without cycles (they differ by engine: PLAYING-WITH-THE-MOD's table) and a shorter
+FEATURES catalogue; the module map moved to DEVELOPMENT-MODULES.md; the playtest guide's fight and spell recipes
+moved to PLAYTESTING-FIGHTS.md and PLAYTESTING-SPELLS.md; `docs/dicelog.png` retaken on an acid round (the old one
+showed a fixed attribution bug); the weapon picker's old picture removed.
+
+**Docs: the review before 2.21.6** (branch `claude/docs-review-before-2-21-6`): the festivals' full text and
+prize table moved from FEATURES (now a catalogue line, **Always on**) to PLAYING-WITH-THE-MOD's new Festivals
+section, and a Festivals row in RAVAGER's sequel table; the Loader's page without the removed Spells and Dialogue
+tabs, with the connection light and the game's font on the cards; PATCH-NOTES with the Calendar of Tyr, festivals,
+birthdays on the 375-day year and lights lifted by day only (the log's date was still `Day 47`); the rest-and-ageing
+sum corrected (5000 rests are 4 or 5 years); developer sections for the calendar screen, the festivals and the
+For developers switch, and the clock counted from each game's first day; credits for Codex's Loader art and calendar
+picture. Report: `reports/docs-review-2026-12-17.md`.
+
+**Changed: no "GOG" in the Loader's option labels** (branch `claude/docs-review-before-2-21-6`, Daaki's rule): the
+engine choice reads **DOSBox 0.74, which comes with the game** and the first game speed **As the game ships** (were
+"GOG's DOSBox 0.74, ..." and "GOG's own"), with the status line "Engine: DOSBox 0.74, from the next start."; the
+setting's values (`gog`) are unchanged, so saved settings keep their choice. LOADER, PLAYING-WITH-THE-MOD, FEATURES,
+README and DEVELOPMENT-INTERNALS name the speed the same way; `docs/options.png` retaken.
+
+**Docs: no BORN line on the creation screen** (Daaki, 2026-12-17): Dark Sun Recompiled 0.2.6 no longer writes the
+birthday on its wide creation board (it was drawn over the class line once a class was chosen); CHARACTERS says
+the birthday shows on the wide inventory and in the Characters tab. Neither helper ever drew it.
 
 ## Pull request #813 ([merged 2026-12-15](https://github.com/daaki85/darksun-obsidian-edition/pull/813))
 
@@ -745,7 +776,7 @@ for the program when a checkout has none, and has a DOS test tone for every step
 (`playtest/sound/`).
 
 **Fixed: Codex's review finding on the Options tab's music device** (branch `claude/music-device-save-error`, issue
-#801): a music device that couldn't be saved (settings.json held by a backup or a scan) keeps the line saying so and how
+#801): a music device that couldn't be saved (settings.json held by a backup or a scan) keeps the line that tells you it wasn't saved and how
 to retry, as the picture does, where "Music device: from the next start." went over it with the old device still on disk.
 With a test that failed before.
 

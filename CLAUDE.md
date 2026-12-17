@@ -108,7 +108,7 @@ Monitor, and every step gets a `timeout`. Share DOSBox between agents with
 `flock /tmp/playtest/dosbox.lock`; start Xvfb before taking the lock (what `start.sh` starts inside it
 keeps it), and end a session by killing its DOSBox and dice log by pid. Stop only what you
 started: never kill a process you can't prove is yours (an agent once killed the shared display
-to free the lock, 2026-11-17); if something else holds the lock, say so and wait. A session's own
+to free the lock, 2026-11-17); if something else holds the lock, tell the user and wait. A session's own
 `flock` waits on its own background lock holder: with the holder running, don't take the lock again
 in a step.
 

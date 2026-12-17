@@ -27,6 +27,7 @@
   - [The champions' bout](#the-champions-bout)
   - [The cooked vulture](#the-cooked-vulture)
   - [Defilers' scrolls](#defilers-scrolls)
+  - [Festivals](#festivals)
 
 ## Mirror Image
 
@@ -1758,3 +1759,31 @@ sequel teaches from a 310xx object by its power (a 313xx one is cast instead), t
 DSCLOG2's `NS_SCROLL`. Checked in play (`playtest/logs/2026-11-27-ravager-defiler-scrolls.md`): a Draxan in
 Tyr's ambush made a defiler by its object (a test edit) was given a Spellbook of Blink (9,000), which lay in its
 body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
+
+## Festivals
+
+([In the features page](FEATURES.md#festivals).) `festivals.py`; the days themselves are
+`tyrcalendar.festival` (the three five-day festivals, highest and lowest sun).
+
+- **The day, both games.** The dice log tells each festival day (`tyrcalendar.festival_line`) and keeps
+  the game's number `festivals.NUMBER` (140 in Shattered Lands, 165 in the sequel) at the day's `KINDS`
+  value: 1-5 in the game's first year from its opening day, 11-15 after it (`LATER`), 0 on an everyday
+  day (`festivals.mark`; the sequel's guest takes the write through `RavDiceLog._writable`). A save keeps
+  it, and the next look puts it right. The numbers' list: [INTERNALS: the Loader's game
+  flags](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags).
+- **The shops, both games.** 10% more off, 40% the most: [the leader's CHA at
+  shops](DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops).
+- **The merchants' greetings, both games** (`GREETINGS`, three merchants in each game): a jump at each
+  welcome to code after the script's end (`greeting_chunks`; the sequel's through `ravscripts`).
+- **The arena, Shattered Lands only** (script 2, `arena_script`, made in `kalzith`'s script pass): on a
+  festival day the Announcer opens the visit with the festival (`OPENING`), a won wave's crowd throws
+  twice the purses (`CROWD`, and the quick win's awed crowd, `AWED_AT`), and the 1,000th visit promises
+  King Tectuktitlay's gifts that the next festival visit gives (`KING_GIFTS`, number 146). The words are in
+  the Loader's own script 225 (`WORDS_SCRIPT`, called from script 2; `kalzith.LOADER_SCRIPTS`).
+- **The prizes, Shattered Lands only** (the sequel has none): the first arena visit on each festival of
+  the game's first year gives two items (`PRIZES`, `PRIZE_WORDS`; numbers 141-145, `GIVEN`); in Teaquetzl
+  (script 184, `village_script`) Chahl names a festival day, and prizes no visit gave are left in the
+  party's hut. Each prize is its own object (`object_chunks`, from `icons`: a record in the Loader's
+  SEGOBJEX for one that had none, and the Leather Helm +1 object 2756 with the game's leather helm's
+  object and picture, 1021).
+- Tests: `test_festivals.py`.
