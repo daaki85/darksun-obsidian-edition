@@ -576,6 +576,17 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     house's door top right, the shop below). `ravclock.py 12` and `23`; the torch is faint on Tyr's cobbles, so
     `lightprobe.py 3 0 0 0` (the Eternal Light Coin on the leader, memory only); the two 1920x1080 grabs side by
     side (3840x1080). Park the pointer on the street (330,760): at the window's bottom it scrolls the map.
+- **The manual's wide-view pictures** (`wide-map-*.png`, `wide-zoom.gif`, `wide-inventory-*.png`; retaken 2026-12-17 for
+  the Tyrian dates and the Born line): Xvfb :55 at 1920x1200, `PT_TARGET=recomp PT_WIDE_SHEETS=1 SDL_RENDER_DRIVER=software`;
+  the 4:3 half with `DS_WIDE=0` and the window 960x720, the wide half without it at 1920x1080 (each a start of its own).
+  SL `loadsave.sh pens-after-arena`; the sequel `ravload_recomp.sh ravager-after-ambush` and the dice log by hand through
+  `widedice.py` (the Born line needs the wide sheet files). I opens the inventory; `xdotool mousemove` + `click` (not
+  `--window`) reach Recompiled. Gerakis's gythka to his main hand: left-click it (718,450), the right hand (285,450),
+  the left hand again; never save. Right-click an item for its parchment; Cilla's portrait (135,750), Ar'Anda's (135,170)
+  wide, (85,80) at 4:3. Zoom: the pointer at (760,672), wheel 5 5 4 4 4 4 5 5 (3x 2.5x 2x 2.5x 3x 4x 5x 4x 3x), each grab
+  Box-scaled to 960x540 under a 34-row label. Rows: 1692x574, the 4:3 grab at 720x540 (0,33), the wide at 959x541 (733,33),
+  labels DejaVu Sans 19 in rgb(236,216,162) on rgb(33,26,20); the inventories two rows 12 apart; saved as PNG8. The
+  starting ages are steady now (#942), so the sequel's 4:3 halves had to be retaken with the wide ones (Ar'Anda 23).
 - **The retake for Celgor's figure and face, the weapon window's art and the Options tab's labels**
   (logs/2026-12-15-docs-retakes.md; #861, #797):
   - `celgor-wins.png`: no edit needed (he wins about four shows in five): `start.sh`, then a loop from the title (two
