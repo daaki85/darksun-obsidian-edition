@@ -139,6 +139,20 @@ effect Can't Cast for no time (Dispel Magic's way): the undead take no Can't Cas
 in the area theirs for no time (on and ended at once). But the effect's amount is a byte (630 kept as 118) and the
 game reads Extra Hit Points only as Soothe's mark (-2 to hit in melee, 85A55h): no hit points gained, none soaked.
 How to give them is Daaki's choice. ![Rift on the undead Draxans](files/2026-12-17-ravager-summons-rift.png)
+**rh2 (Daaki's choice, 17:04 UTC: hit points at once, and Rift a monsters' spell, not offered to players)**: the
+case now adds 9 times the sheet's hit points (+8) to the creature's own (+0) and ends (`rift_hp`): two undead
+Draxans in the area went 400 to 1,030 (+630, 9 x 70), the living untouched; still 1,030 after the round turned
+(1 to 2). The dice log prints the gain ("Draxan now 1030/70 HP (+630)").
+![Rift's hit points on two undead Draxans](files/2026-12-17-ravager-rift-hp.png)
+
+## The stock areas with New Spells off (run off1, Codex's review on #1022)
+
+`RAV_SETTINGS=1` with `new_spells`, `autosave` and `quick_save` false in settings.json (put back after): left out
+"new_spells, priest6_spheres, ww_draw, ww_gate" (WW_SETUP kept now). Disjunction (107) aimed at a Draxan dispelled
+everyone in Meteor Swarm's area as with the switch on; Prismatic Sphere (109) petrified and killed Draxan 23, no
+crash. ![Disjunction, switch off](files/2026-12-17-ravager-off-disjunction.png)
+![Prismatic Sphere, switch off](files/2026-12-17-ravager-off-sphere.png)
+
 Wall of Ash (rf5): the first click shows the wall's line, a second click cast nothing seen; to look into.
 
 ## The descriptions seen

@@ -642,7 +642,7 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **The copies as the Loader's switches make them** (logs/2026-12-14-new-spells-mid-game.md): the kit makes
   the sequel's copies with every switch on, whatever `settings.json` says. `RAV_SETTINGS=1` (with `RAV_LOADER=1`,
   which `ravload.sh` sets) gives `ravager.prepare` the Loader's saved settings, as the Loader's own start does,
-  and prints the parts they leave out ("new_spells, priest6_spheres, ww_draw, ww_gate, ww_setup" with New spells
+  and prints the parts they leave out ("new_spells, priest6_spheres, ww_draw, ww_gate" with New spells
   unticked): the way to test a switch that changes the copies. Set the switch in `obsidian-edition/settings.json`
   first (with `"autosave": false` and `"quick_save": false`), and use a copy of the game's folder
   (`cp -a $WORK/rav $WORK/ravNS`, the folder as `ravload.sh`'s second argument) so the shared one's roster and

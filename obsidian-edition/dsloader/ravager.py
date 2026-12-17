@@ -1661,17 +1661,19 @@ PATCHES: Tuple[Patch, ...] = (
           bytes.fromhex("807e10007403e9c00ee9df09")),
     Patch("sunstroke_held", ravspells.SUNSTROKE_HELD_AT, bytes.fromhex("6a0066"), bytes.fromhex("e96a03")),
     # Rift (wizard 113, priest 234) as its case meant (65828h, the switch's 1546h): an undead target (its sheet's +12h 9)
-    # gets Extra Hit Points (34) of 9 times its own hit points, as the book. The case took its creature from BX, which
+    # gave Extra Hit Points (34) of 9 times its own hit points, as the book. The case took its creature from BX, which
     # still held the switch table's place (a creature at random), and the hit points from the caster's sheet ([BP-6]):
-    # the target's creature record ([BP-0Eh], set at 656B3h) put in its place, the hit points then its sheet's (+8),
-    # and its time a fixed 6 turns (3600: the record's 6d1 turns, now 0 so its own Extra Hit Points, its way into the
-    # switch, lasts no time: RAV_SPELL_FIXES rift_*). The case's "mov ax,388h" (65828h + 3) is kept: the load
-    # relocates its selector, so NOPs over it came back as other bytes ("Illegal Op (gpl=53)" at the cast, played);
-    # a short jump after it on to the sheet's read (6583Eh).
+    # the target's creature record ([BP-0Eh], set at 656B3h) put in its place, the hit points then its sheet's (+8).
+    # The case's "mov ax,388h" (65828h + 3) is kept: the load relocates its selector, so NOPs over it came back as
+    # other bytes ("Illegal Op (gpl=53)" at the cast, played); a short jump after it on to the sheet's read (6583Eh).
+    # Extra Hit Points gives none in the sequel (only Soothe's mark, 85A55h) and its amount is a byte (630 became
+    # 118, played), so rift_hp adds the 9 times to the creature's hit points (+0) at once and ends the case
+    # (66A32h, its way for one not undead): Daaki's choice 2026-12-17, with Rift a monsters' spell alone.
+    # (The record's own Extra Hit Points, its way into the switch, lasts no time: RAV_SPELL_FIXES rift_*.)
     Patch("rift_target", RIFT_CASE_AT, bytes.fromhex("6bdb03"), bytes.fromhex("c45ef2")),
     Patch("rift_target_on", RIFT_CASE_AT + 6, bytes.fromhex("8ec0"), bytes.fromhex("eb0e")),
-    Patch("rift_target_hp", RIFT_CASE_AT + 0x2D, bytes.fromhex("c45efa"), b"\x90" * 3),
-    Patch("rift_time", RIFT_CASE_AT + 0x38, bytes.fromhex("660fbf46186650"), bytes.fromhex("6668100e000090")),
+    Patch("rift_hp", RIFT_CASE_AT + 0x2D, bytes.fromhex("c45efa268b47086bc00950660fbf461866506a22e95006"),
+          bytes.fromhex("268b47086bc009c45ef226010" "7e9cd11") + b"\x90" * 7),
     # The talk portraits at Shattered Lands' size (ravportraits: its window, faces and frame in the copies):
     # the face or the empty frame drawn at (8, 6). RAV_SKIP=small_portraits leaves them out with the rest.
     *ravportraits.PATCHES,

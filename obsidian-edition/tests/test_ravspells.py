@@ -153,8 +153,24 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(exe[at:at + 7], ravspells.SPHERES_WAS)
         now = dict(zip(range(208, 215), ravspells.SPHERES_NOW))
         self.assertEqual((now[208], now[213], now[214]), (ravager.AIR, ravager.FIRE, ravager.EARTH))
-        self.assertEqual(ravager.skipped({"new_spells": False}) >= {ravspells.SPHERES_SKIP, "ww_setup"}, True)
+        self.assertEqual(ravager.skipped({"new_spells": False}) >= {ravspells.SPHERES_SKIP, "ww_gate", "ww_draw"}, True)
         self.assertNotIn(ravspells.SPHERES_SKIP, ravager.skipped({"new_spells": True}))
+
+    def test_stock_areas_without_new_spells(self):
+        """WW_SETUP (the areas' copy with HS_AREAS, which mends the game's own Prismatic Sphere, Disjunction and
+        Magical Plague) is in the program with the new spells' switch off, as those spells' record fixes are."""
+        for enabled in (True, False):
+            with self.subTest(enabled=enabled):
+                skip = ravager.skipped({"new_spells": enabled})
+                self.assertNotIn("ww_setup", skip)
+                fixes = {name for name, (spell, *_rest) in ravager.RAV_SPELL_FIXES.items() if spell in (107, 109, 112)}
+                self.assertTrue(fixes)
+                self.assertFalse(skip & fixes)
+        helper = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
+                                   "dsclog2.asm")).read()
+        rows = helper.split("hs_areas:", 1)[1].split("hs_areas_end:", 1)[0]
+        for key in ("109", "DJ_SPELL", "112"):
+            self.assertIn(", " + key + ",", rows)
 
     def test_area_segment_relocations(self):
         """WW_SETUP's WW_REFS are every MZ relocation of selector 3D0h's segment (41F1h), and its selector."""
