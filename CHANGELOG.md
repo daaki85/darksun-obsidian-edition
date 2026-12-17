@@ -65,6 +65,7 @@ with a line of its text, the words marked; Enter or a click opens the page at th
 there. It runs in the page from `manual/search.js` (`dsloader/manualsearch.py` reads the made pages back section by
 section and puts them before `manualsearch.js`), so it works opened from the disk by the Loader's **Help** button as
 online, and sends nothing anywhere. `tests/test_manual_search.py`.
+
 **Fixed: a Battle Dancer's starting bow comes with its arrows** (branch `claude/battle-dancer-arrows`; Codex's #1039):
 with kits and Fuller starting gear on, the bow was given with one free item record past the game's reserve, the arrows
 were then refused, and every later pass found a missile weapon and gave nothing, so the Dancer had no arrows even once
