@@ -1711,6 +1711,11 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "sphere_kinds": (109, 0x1A, b"\xff\xff", b"\x00\x02"),
     "level_drain_levels": (104, 0x04, b"\x10", b"\x12"),
     "energy_drain_levels": (225, 0x04, b"\x10", b"\x11"),
+    # Mordenkainen's Disjunction (wizard 9th): aimed (target 1) with a range of 0: OUT OF RANGE everywhere; its effect
+    # Anti Magic Shell (4) for no time (played 2026-12-17). Dispel Magic's range (200) and its effect (Can't Cast, 68, for no time: without an effect the switch wasn't reached, played): DSCLOG2's
+    # DISJUNCTION gives its creatures Dispel Magic's case, in Meteor Swarm's area (its own, 3Bh, is one round the caster).
+    "disjunction_range": (107, 0x01, b"\x00\x00\x00", b"\xc8\x00\x00"),
+    "disjunction_effect": (107, 0x19, b"\x04", b"\x44"),
     # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's
     # choice of 2026-12-06: the record slips, and Ironskin and Bestow Curse as Shattered Lands'):
     # Lower Resistance 1 turn + 1 round a level (+4 1d1 -> 10, Shattered Lands' 1Ah)

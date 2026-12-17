@@ -7345,6 +7345,7 @@ hs_areas:
         dw 0x36 * 18, 0x4F * 18, NS_FIRST + 14, 0         ; Sunburst: Power Word, Blind's
         dw 0x20 * 18, 0x57 * 18, NS_FIRST + 16, 0         ; Immunity to Undeath: Prayer's
         dw 0x37 * 18, 0x3D * 18, 109, 0                   ; Prismatic Sphere: Prismatic Wall's, in its own place
+        dw 0x3A * 18, 0x3B * 18, DJ_SPELL, 0              ; Mordenkainen's Disjunction: Meteor Swarm's (its own, 3Bh, is round the caster)
 hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
 ; DOS relocation words for 41F1h. The last word is the overlay selector.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF
@@ -8040,8 +8041,17 @@ ns_cast:
 .str:   mov ax, STRENGTH_SPELL
 .count: inc word [cs:ns_casts]
 .set:   pop bx
-        mov [bp - 0x1E], ax
+        cmp ax, DJ_SPELL                ; (Mordenkainen's Disjunction: Dispel Magic's case, DISJUNCTION below)
+        jne .put
+        mov ax, DJ_AS
+.put:   mov [bp - 0x1E], ax
         iret
+; DISJUNCTION (in NS_CAST, always on: a bug of the game's, reports/spells-all-levels-review.md): Mordenkainen's
+; Disjunction (107) has no case in the spell handler's switch and its record gave a caster's Anti Magic Shell for no
+; time, aimed at a range of 0 (OUT OF RANGE everywhere). Its creatures go to Dispel Magic's case (26: each effect
+; on them may end, 50% + 5% a caster level), in Meteor Swarm's area (HS_AREAS), at Dispel Magic's range (the record).
+DJ_SPELL equ 107
+DJ_AS    equ 26
 ns_effect:
         push ax
         push bx

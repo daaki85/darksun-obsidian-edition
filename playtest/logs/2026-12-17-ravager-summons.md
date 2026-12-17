@@ -77,15 +77,22 @@ Codex's review: the last line gave a fixed 3 levels, but the game kills a 1st-le
 levels than 1 + those already drained (so 2 after Energy Drain's one). Reworded; run tx2: it fits.
 ![Level Drain's text, reworded](files/2026-12-17-ravager-level-drain-text.png)
 
-## Disjunction and Magical Plague (runs dj1, not kept)
+## Disjunction and Magical Plague (runs dj1-dj3, pl2)
 
 Tried as record fixes alone, then taken out:
 - **Disjunction with target 7** (its area 3Bh is one round the caster, `03 FD`, as Time Stop's 3Eh): it casts, but
   gives only the caster its effect, Anti Magic Shell (4), which ends at once (time 0d1 of unit 0). Not a disjunction:
   it needs Dispel Magic's code (case 26, handler 1D2Dh, file 6600Fh) for each creature round her.
-- **Magical Plague with range 200, a round a level and no dice** (its effect is Can't Cast, 68): at preserver 20
+- **Disjunction, kept (runs dj2, dj3):** DSCLOG2's NS_CAST (site 144, the switch's number) sends 107 to Dispel Magic's
+  case (26); HS_AREAS puts Meteor Swarm's area (3Ah) in its place 3Bh; the record has Dispel Magic's range (200).
+  With no effect of its own (dj2) the cast spent the slot and reached nobody: given Dispel Magic's (Can't Cast, 68,
+  for no time) in dj3, aimed at the party's edge it reached Terrannus, Gerakis, Thy'rokh, Ar'Anda and Draxans 21 and
+  26 (Dispel Magic's own cast, beside it in dj2, reached the four round its spot), and "Detect Invisible ends on
+  Ar'Anda#0". Like Dispel Magic it leaves Cannot Move (66) alone (both tried on Draxans given it as a test edit).
+  ![Disjunction cast](files/2026-12-17-ravager-disjunction.png)
+- **Magical Plague with range 200, a round a level and no dice** (its effect is Can't Cast, 68; not kept): at preserver 20
   with 10th-level slots written (`ravmem.py wslots=0:10:3`) the cast spent a slot and nothing was logged: no save,
-  no Can't Cast on anyone. Why is still to be traced.
+  no Can't Cast on anyone; again with its kinds 0 (pl2). Why is still to be traced.
 
 ## The descriptions seen
 
