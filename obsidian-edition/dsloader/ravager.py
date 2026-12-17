@@ -1685,7 +1685,7 @@ PATCHES: Tuple[Patch, ...] = (
     # The spell handler takes Cat's Grace and Friends to Strength's case (656D0h: NS_CAST), which gives them
     # their effects (6623Bh: NS_EFFECT; Friends 2d4); the abilities routine raises DEX and CHA by them
     # (85351h: NS_ABILITY); a natural attack's dice are Erdlu Claw's (86A45h: NS_CLAW); "ns_effects" names
-    # the effects 113-118 (the new wizard spells' 113-116, Iron Body's 117 and Immunity to Undeath's 118).
+    # the effects 113-119 (the new wizard spells' 113-116, Iron Body's 117, Immunity to Undeath's 118, Symbol of Pain's In Pain 119).
     *ravspells.program_patches(),
     # Sunstroke as in Shattered Lands: paralysed for the spell's time (2 rounds a level: its record, ravspells.sunstroke)
     # unless it saves, and nothing on a save. The sequel's spell switch (Sunstroke's case, 65B69h) gave a target that
