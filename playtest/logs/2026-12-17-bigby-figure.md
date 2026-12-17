@@ -81,3 +81,32 @@ Bigby's Fist attacks Draxan#21: d20 = 17, needs 5+ (80%), hits AC -5, target AC 
   Bigby's Fist hits Draxan#21 for 9: 5d4 = [1 + 3 + 2 + 2 + 1]
   Draxan now 391/60 HP (-9)
 ```
+
+## View from above (run slope)
+
+Built on d37e9ff0. The party's shoulders and the Magma Golem's bent fists show
+a broad upper plane in the light. The new south drawing leads with the knuckles
+below that plane. The curled fingers sit in the shade underneath. North shows
+the tendons running away from the wrist. The side drawing leads with the
+knuckles on the right, mirrored by the game for west.
+
+Compared the Loader's OBJEX2 object 4000 with the previous figure. The SCMD
+is byte-for-byte unchanged. All 11 frames still measure 26×20 and share the
+same three rows of ground shadow. Compared with frames 0, 1 and 2, the hand in
+4 moves one pixel down, 7 one up and 9 one right. The shadow stays put.
+
+Ran the stock high spells script with `LIST="92 96"` at preserver 18. Ar'Anda
+cast from wizard level 8 at (192,52). On Gerakis's turn Thy'rokh stood at
+(176,32) and the fist at (208,48). The shadow was visible on the street.
+For comparison at the same spot I temporarily cycled the display frames
+and mirror flags, then restored them. The cast and combat shots use the
+game's own facings. No test edits were saved.
+
+The fist missed in round 2 and rolled a natural 20 in round 3. Its name and
+300/300 HP were visible above the fight. The burst and Detail log agreed.
+
+```
+Bigby's Fist attacks Draxan#21: d20 = 20 (natural 20), needs 5+ (80%), hits AC -8, target AC 7 -> HIT
+  Bigby's Fist hits Draxan#21 for 16: 5d4 = [3 + 3 + 4 + 2 + 4]
+  Draxan now 368/60 HP (-16)
+```
