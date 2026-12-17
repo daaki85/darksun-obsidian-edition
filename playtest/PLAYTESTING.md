@@ -648,6 +648,15 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
   then Up to the rectangle three rows north. The sequel's transition picture takes Space.
 
+- **Testing [area scripts](logs/2026-12-17-area-scripts.md)**. Start from a save made before the
+  first visit. Use the eye on the quest giver, then the first Look button. Choose 1. Save and
+  reload before touching the orange rectangle. Check word 147 in SAVE 30 for desert.json
+  or 151 in SAVE 31 for tyr.json. For the live value use the pointer at the money segment
+  plus 347h. Open the chest with the third Look button, close it and return to Walk.
+  Approach the rectangle a step at a time to keep from going through the nearby door.
+  Sight (1Bh) can give hunt orders (08h) at a chosen range. Check which creatures actually
+  turn hostile. In Recompiled use the executable built with the matching helper images.
+
 - **Walking**: `python3 walkto.py X Y` (map units). Screen = map - camera, 1 unit a pixel; the
   camera scrolls in steps and does NOT keep the leader centred, so work from the camera, never the
   screen centre. **The view can stop scrolling** with the leader at an edge, so nothing beyond it
