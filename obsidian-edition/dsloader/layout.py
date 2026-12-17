@@ -158,6 +158,15 @@ class Layout:
         for f in [self.name] + self.fields:
             if f.record not in self.records:
                 raise ValueError(f"Field {f.label!r} refers to unknown record {f.record!r}")
+        for rec in self.records.values():  # (a link Assign can use: else the working layout is kept, #1033)
+            if rec.link is None:
+                continue
+            if rec.link.to not in self.records:
+                raise ValueError(f"Record {rec.name!r} links to unknown record {rec.link.to!r}")
+            if not rec.link.match or any(len(m) != 3 or any(type(x) is not int for x in m) or m[2] < 1
+                                         for m in rec.link.match):
+                raise ValueError(f"Record {rec.name!r}'s link match must be one or more [own offset, "
+                                 f"other offset, length] with a length of 1 or more, not {rec.link.match!r}")
 
     @classmethod
     def load(cls, path: str) -> "Layout":
