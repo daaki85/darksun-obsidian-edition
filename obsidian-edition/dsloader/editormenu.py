@@ -123,6 +123,29 @@ class Menu:
         self.caption(widget, text, colour)
         return widget
 
+    def wrapped(self, parent, text, colour, width):
+        """Wrap the game's proportional font, even inside a long filename."""
+        lines = []
+        while text:
+            pixels = 0
+            for i, ch in enumerate(text):
+                pixels += 2 * self.font.glyph(ch)[0]
+                if pixels > width:
+                    cut = text.rfind(" ", 0, i+1)
+                    if cut <= 0:
+                        cut = max(1, i)
+                    break
+            else:
+                cut = len(text)
+            lines.append(text[:cut])
+            text = text[cut:].lstrip()
+        if len(lines) == 1:
+            return self.label(parent, lines[0], colour)
+        box = tk.Frame(parent, bg=NIGHT)
+        for line in lines:
+            self.label(box, line, colour).pack(anchor="w", pady=1)
+        return box
+
     def caption(self, widget, text, colour=INK):
         widget.picture = ImageTk.PhotoImage(self.text(text, colour))
         widget.configure(image=widget.picture)

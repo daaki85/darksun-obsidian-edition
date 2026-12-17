@@ -310,9 +310,8 @@ class Editor:
             colour = "#a19ab0" if choosing and not slot.free else INK
             label = self.menu.label(panel, str(slot.number), GOLD if slot.free else colour)
             label.grid(row=i, column=0, padx=14, pady=4)
-            state = tk.Label(panel, text=slot.state, bg=NIGHT, fg=colour, anchor="w",
-                             font=("Helvetica", -16), wraplength=620)
-            state.grid(row=i, column=1, sticky="ew", padx=8)
+            state = self.menu.wrapped(panel, slot.state, colour, min(850, window.winfo_screenwidth()-235))
+            state.grid(row=i, column=1, sticky="w", padx=8)
             if slot.free and choosing:
                 for widget in (label, state):
                     widget.configure(cursor="hand2")
