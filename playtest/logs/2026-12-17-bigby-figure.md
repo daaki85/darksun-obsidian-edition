@@ -189,3 +189,10 @@ merged locally, start-up tests 5/5. Preserver 18, `LIST="92 96"`, aimed beside t
 fist stood on its square beside Gerakis, four knuckles and the thumb clear at game size, a thin shadow under it.
 Three Draxan blows missed it (AC -10); in round 2 it moved in beside two Draxans and struck Draxan 21 for 12
 (5d4). Pictures in project files spells-review/2026-12-17-fist-v5-*.png.
+
+## Round 6 played (run f6, Claude)
+
+Codex's 098c7c83 (thumb folded over the fingers, softer ground shadow) with this branch and the spell fixes merged
+locally (DSCLOG2 rebuilt), start-up tests 5/5. Preserver 18, `LIST="92 96"`, aimed beside the party: the shadow is
+now a soft oval right under the hand, no longer a separate stroke; the hand as round 5. Pictures in project files
+spells-review/2026-12-17-fist-v6-*.png.
