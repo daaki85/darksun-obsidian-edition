@@ -8455,7 +8455,7 @@ SM_SIX         equ 96
 SM_SEVEN       equ 106
 SM_ROLLS       equ 12
 SM_PAST        equ 0x86887 - 0x86720
-SM_GUARD_SEG   equ 0x388 - 0x47E0     ; (the game's "a summons is out" byte, 86728h: segment 388h, less DS's)
+SM_GUARD_SEG   equ FIGHTERS_SEG       ; (the game's "a summons is out" byte, 86728h: selector 388h, the combatants' segment, load + 3F49h)
 SM_GUARD_OFF   equ 0xC3F
 sm_six   dw 0x20A, 0x20A, 0x191, 0x227, 0x227, 0x21C, 0x21C, 0x19E, 0x19F, 0x1B0, 0x1B9, 0x209
 sm_seven dw 0x19F, 0x19F, 0x21D, 0x21D, 0x223, 0x223, 0x1EE, 0x1EE, 0x20A, 0x20A, 0x227, 0x221

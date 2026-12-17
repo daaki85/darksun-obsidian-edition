@@ -43,6 +43,13 @@ the card's first pick, played before Daaki asked for the options again.)
 **Codex's review (the one-summons guard)**, run gd1: Bigby's Fist out, then Monster Summoning VI: "Your summoning
 goes unanswered", the Fist still creature 4 (HS_SUMMON's tables now wait for the game's guard, 0388h:0C3Fh).
 
+**That guard was misread (found reviewing Codex's fist figure, PR #1027):** HS_SUMMON read 0388h as a segment (DS +
+388h - 47E0h), but 388h is the combatants' selector, load + 3F49h (FIGHTERS_SEG, as the combatants at 388h:0C33h). The
+byte it read was never 0, so Monster Summoning VI and VII always fell back to the game's Magma Golem, and gd1's refusal
+was the game's own check on that path. SM_GUARD_SEG is now FIGHTERS_SEG. Run fx2: Monster Summoning VI with nothing
+out brought a Great Feyr (its table); cast again with the Feyr out: "Your summoning goes unanswered".
+![refused with the Feyr out](files/2026-12-17-ravager-summons-guard-refused.png)
+
 ## Level Drain (run ld1)
 
 Level Drain (104) and Energy Drain (225) share one case of the game's own spell code (the 81-case switch at file
