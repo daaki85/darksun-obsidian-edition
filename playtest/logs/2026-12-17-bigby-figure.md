@@ -110,3 +110,32 @@ Bigby's Fist attacks Draxan#21: d20 = 20 (natural 20), needs 5+ (80%), hits AC -
   Bigby's Fist hits Draxan#21 for 16: 5d4 = [3 + 3 + 4 + 2 + 4]
   Draxan now 368/60 HP (-16)
 ```
+
+## Knuckle and thumb contrast (run ridge)
+
+The drawings keep the slant from 14ffa8dd. Dark lines divide four light
+knuckle tops, and a separate band of light follows the thumb below them.
+A short dark wrist marks the trailing edge. The shadow spans 22 pixels
+across three rows with lighter, broken edges.
+
+Compared the Loader's OBJEX2 object 4000 against round 3. Its animation
+script is identical. All 11 frames retain the 26×20 canvas, (13,20) foot
+point and blue rays. The south, north and east strikes still shift the
+hand by one pixel while the shadow stays put.
+
+Ran the stock high spells script with `LIST="92 96"` at preserver 18. With
+Terrannus at (168,112), Ar'Anda aimed at (192,104) on Tyr's street. On
+Thy'rokh's turn the fist stood at (176,48) beside Terrannus at (144,48).
+Checked the street at 1× and 3×. For the four views at the same spot I
+temporarily cycled the live display frames and mirror flags and restored
+them. The cast and combat screenshots show the game's own directions.
+No test edits were saved.
+
+The fist missed twice, then hit in round 4. The burst and Detail log
+both showed 12.
+
+```
+Bigby's Fist attacks Draxan#23: d20 = 16, needs 11+ (50%), hits AC -4, target AC 1 -> HIT
+  Bigby's Fist hits Draxan#23 for 12: 5d4 = [2 + 4 + 2 + 3 + 1]
+  Draxan now 388/70 HP (-12)
+```
