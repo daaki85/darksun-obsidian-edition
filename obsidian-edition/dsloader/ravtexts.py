@@ -13,8 +13,9 @@ spell review's (reports/spells-all-levels-review.md, 2026-12-17):
 - FIXED: the sequel's own texts' slips (a misspelt name, "invisable", the priest's Conjure Greater Elementals
   calling the caster "the wizard").
 
-Every one of the sequel's 8th- to 10th-level wizard spells has its text here, as it works since the review's fixes;
-the priests' 8th- to 10th-level ones get theirs with their slots (the plan's phase 2)."""
+Every one of the sequel's 8th- to 10th-level wizard spells has its text here, as it works since the review's fixes,
+and the priests' 8th- to 10th-level ones the players can learn (Reverse Winds, Disruption, Insect Host: phase 2's
+slots; Rift is the monsters' alone)."""
 
 from typing import Dict, Tuple
 
@@ -83,6 +84,13 @@ OWN: Dict[int, str] = {
          "hit points.",
     114: "WALL OF ASH:  A long wall of grey ash rises where aimed. A creature in it or crossing it saves against "
          "death at +6 or dies; one that saves is unharmed.",
+    # The priests' 8th to 10th (Dragon Kings' slots, the plan's phase 2; played 2026-12-17)
+    231: "REVERSE WINDS:  Wild, shifting winds swirl over the area for 1 round a level: every missile shot into, "
+         "out of or within them is at -5 to hit.",
+    232: "DISRUPTION:  A wave of magic sweeps the area: every foe it reaches can't cast spells for the rest of the "
+         "fight. No save. The caster's side is spared.",
+    233: "INSECT HOST:  A swarm of stinging insects fills the area: each creature in it takes 5 pts of damage a "
+         "round and cannot cast spells that round.",
 }
 
 

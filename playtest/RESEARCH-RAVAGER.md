@@ -330,7 +330,9 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   one right click on bare floor from the arrow) on a foe more than a square off shoots it, even with a
   hand weapon held. It stays barred on bare floor, on a party member, on a foe out of the weapon's range
   and for a weapon the class may not use (a cleric's staff sling). In a clump the figures hide each other
-  from the pointer: **Tab** (the nearest enemy, then the next) **and Enter** shoot a far foe as well, and
+  from the pointer: **Tab** (the nearest enemy, then the next) **and Enter** shoot a far foe as well (but with any foe
+  beside the shooter both walk up and strike with the hand weapon instead: step away first, the arrow keys moving the
+  member whose turn it is a square a press in a fight; logs/2026-12-17-ravager-summons.md, runs w2-w3), and
   Tab's log line gives the bow's chance beside the hand weapon's. To arm a member for it:
   `ravsetitem.py ITEM OBJ[:PLUS[:SLOT[:COUNT]]]` (`14 700::2 13 701::1:24`: a bow in the bow's place, 24
   arrows in the quiver) before the fight, or the weapon already in the bow's place made another in place on

@@ -355,9 +355,9 @@ def effect_patch() -> Patch:
 SPHERES_FILE = 0x5200 + 0x41F1 * 16 + 0x7D3  # (the table in DSUN.EXE: the header's 5200h, the segment's)
 BLADE_BARRIER, SPHERES_SKIP = 208, "priest6_spheres"
 SPHERES_WAS, SPHERES_NOW = bytes.fromhex("20042020 0a0520".replace(" ", "")), bytes.fromhex("01042020 0a0402".replace(" ", ""))
-# Whirlwind's gate and the spheres table follow New Spells. WW_SETUP also fixes the game's own
+# The spheres table follows New Spells; Whirlwind's gate stays (Reverse Winds' marks are WW_GATE's). WW_SETUP also fixes the game's own
 # areas (HS_AREAS), and WW_DRAW animates Wall of Ash. Both stay installed with the switch off.
-SWITCHED_PATCHES = ("ww_gate", SPHERES_SKIP)
+SWITCHED_PATCHES = (SPHERES_SKIP,)  # (ww_gate always: Reverse Winds, the game's own, needs it too)
 
 
 def program_patches() -> List[Patch]:

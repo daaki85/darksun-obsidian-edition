@@ -242,3 +242,32 @@ STINK_SWING added In Pain's 4 on every swing, and [BP+0Ah] keeps the first swing
 Cloud's Nauseated 2 the same, since it was written). Now both only on the call's first swing (NS_SWING's check).
 **sp3**: both swings "-4 In Pain = 16", needs 14+ each; Nauseated given instead: both swings "-2 Nauseated = 14",
 needs 12+ each.
+
+## The priests' 8th to 10th: Reverse Winds and Disruption made to work (runs w2-w4)
+
+Played in a worktree of this branch with the slots branch (#1053) merged in: Thy'rokh made a 30th-level air cleric with
+three slots at 8th-10th, the party at 250 HP, the Draxans at 400 (test edits, never saved;
+[script](files/2026-12-17-ravager-priest-fight.sh)). Daaki's choices (2026-12-17): Reverse Winds gives -5 to hit to
+every missile shot into, out of or within its swirl; Disruption stops every foe casting for the rest of the fight, no
+save, the caster's side spared.
+- **Reverse Winds** (231): before, a pink swirl and nothing else. Now its swirl stays a round a level in Insect Host's
+  lasting area; DSCLOG2's WW_GATE marks each creature in it every round
+  ([marks](files/2026-12-17-ravager-winds-marks.py): "now [1, 2, 23, 26, 27]"), and a missile from or at a marked
+  one is 5 worse. With the area at 80 the swirl covered the whole street and hid every figure, so the record's size
+  is 32 now (w2: the Draxans round the spot). Ar'Anda's sling at a Draxan in the swirl: "Leather Sling (1d4): d20 = 19,
+  needs 17+ (20%) ... THAC0 17, +4 DEX, -5 Reverse Winds = 18" (12+ before the cast); her blade beside it untouched.
+  Tab's line counts it too (w3): "Metal Shadowseeker +1 needs 12+ (45%) ... Leather Sling needs 17+ (20%)", and the
+  shot after it needed 17+.
+  ![A sling shot into the swirl](files/2026-12-17-ravager-reverse-winds-shot.png)
+- **Disruption** (232): before, OUT OF RANGE everywhere. Now Dispel Magic's range and area, the whole map's reach
+  (120 and 120), Can't Cast for good, a save the foes always fail and the caster's side always makes (MC_FRIEND).
+  Aimed at the fight (w2): all four Draxans failed and have Can't Cast; Terrannus, Gerakis, Ar'Anda and Thy'rokh
+  "saves automatically"; a pedestrian far up the street got it too (harmless: he casts nothing). **Its reach follows
+  the aim**: cast first at the Draxan farthest off, it reached only him and that pedestrian. Aim it at the fight.
+  ![Disruption on the four Draxans](files/2026-12-17-ravager-disruption.png)
+- **Their texts** (w4), each inside the box:
+  ![Reverse Winds, Disruption and Insect Host](files/2026-12-17-ravager-priest-8-10-texts.png)
+
+**Shooting in this fight** ([script](files/2026-12-17-ravager-shoot.py)): Tab and Enter, and the sword pointer on a
+foe, walk Ar'Anda up and strike with her blade while any foe stands beside her; the arrow keys step the member whose
+turn it is a square (an attack of opportunity from a foe beside), and from two squares off the sword pointer shoots.

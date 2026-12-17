@@ -1025,7 +1025,9 @@ ef_mod_lines dw 0               ; +2136 Effects screen lines named by Enlarge's 
 night_off  dw night_on          ; +2138 offset of NIGHT_ON in the tail (+1834's), NIGHT_TAB after it: the Loader's
 festival_day dw 0               ; +2140 the Loader's: 1 on a festival day of the Calendar of Tyr (festivals.py):
                                 ;      CHA_PRICE's FESTIVAL_STEPS more off, 40% the most
-hdr_end:                        ; +2142 (HDR_LEN: the header's end; new words go above this line)
+rw_off     dw rw_now            ; +2142 offset of RW_NOW in the tail, RW_LAST after it (Reverse Winds' creatures:
+                                ;      RavDiceLog's "Reverse Winds" -5 on a missile's swing, RW_SWING's)
+hdr_end:                        ; +2144 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -6973,6 +6975,7 @@ priest_sphere:
 section tail
 ; WW_START (ACID_ROUND's, TAIL_CALL, BX its frame): the funnels' places worked out again and Whirlwind's damage done.
 ww_start:
+        call rw_round                   ; (Reverse Winds: last round's marks kept a round, this round's anew)
         push gs
         call seg_gs
         call whirl_clear
@@ -7315,6 +7318,7 @@ ww_setup:
         cmp bx, hs_areas_end
         jb .hs
         mov word [es:WA_AREA * 18 + 3], WA_PICTURE ; (Wall of Ash: its own ridge in place of Wall of Fire's flames)
+        mov word [es:RW_AREA * 18 + 3], RW_PICTURE ; (Reverse Winds: its own swirl, not Insect Host's swarm)
         push cs
         pop ds
         mov si, ww_refs
@@ -7340,6 +7344,9 @@ ww_setup:
 ; never use: Return to Earth's, Soothe's, Thorns of Binding's, Summon Insects' and Creeping Doom's, none of whose
 ; records name it), the new spell, and its width and height (0: the template's).
 WA_AREA equ 0x42
+RW_AREA equ 0x5F
+RW_PICTURE equ 0x20DA                   ; (its own area's +3, the pink swirl)
+DS_SPELL equ 232
 WA_PICTURE equ 8434                     ; (ashart.OBJECT)
 hs_areas:
         dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
@@ -7351,6 +7358,9 @@ hs_areas:
         dw 0x3A * 18, 0x3B * 18, DJ_SPELL, 0              ; Mordenkainen's Disjunction: Meteor Swarm's (its own, 3Bh, is round the caster)
         dw 0x0A * 18, 0x40 * 18, 112, 0                   ; Magical Plague: Dispel Magic's (its own, 40h, a lasting cloud, gave nothing)
         dw 0x16 * 18, WA_AREA * 18, 114, 0                ; Wall of Ash: Wall of Fire's (its own, 42h, drew nothing)
+        dw 0x61 * 18, RW_AREA * 18, RW_SPELL, 0           ; Reverse Winds: Insect Host's lasting cloud (its own, 5Fh,
+                                                          ;   touched nobody), its own swirl kept (RW_PICTURE)
+        dw 0x0A * 18, 0x60 * 18, DS_SPELL, 0              ; Disruption: Dispel Magic's (its own, 60h: OUT OF RANGE)
 hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
 ; DOS relocation words for 41F1h. The last word is the overlay selector.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF
@@ -7362,6 +7372,8 @@ ww_refs_end:
 ; Keep a single damage roll for that target until the next round starts.
 ww_gate:
         mov si, [bp + 6]                ; displaced target read
+        cmp word [bp + 8], RW_SPELL
+        je .winds
         cmp word [bp + 8], NS_WHIRL
         jne .out
         cmp si, TANGLE_MOST
@@ -7378,11 +7390,77 @@ ww_gate:
 .already:
         pop si
         pop ax
-        push bp
+.skip:  push bp
         mov bp, sp
         add word [bp + 2], 0x7F77A - 0x7F6E7
         pop bp
         iret
+.winds: cmp si, TANGLE_MOST             ; (Reverse Winds: the creature marked in the winds this round, and
+        jae .skip                       ;   nothing else done to it: RW_SWING's -5 is all the winds do)
+        push ax
+        push si
+        call ww_bit
+        or [cs:rw_now + si], al
+        pop si
+        pop ax
+        inc word [cs:rw_marks]
+        jmp .skip
+; REVERSE WINDS (the priests' 8th, 231; Daaki's choice 2026-12-17, the Priest's Spell Compendium's erratic winds):
+; a lasting area (HS_AREAS: Insect Host's cloud, its own picture) whose creatures WW_GATE marks each round in
+; RW_NOW (a bit a combatant, as WW_HIT); WW_START moves RW_NOW to RW_LAST at each round's start, so a creature
+; counts in the winds for the round it was touched and the next. RW_SWING: a missile's swing ([BP+16h] above 1)
+; from or at a creature in the winds is 5 worse ([BP+0Ah]), as the book's -5 to missile fire in the winds.
+RW_SPELL   equ 231
+RW_TO_HIT  equ 5
+rw_now  times 512 / 8 db 0
+rw_last times 512 / 8 db 0
+rw_marks  dw 0                          ; (for a look in play: creatures the winds touched)
+rw_swings dw 0                          ; (missile swings made worse)
+rw_round:
+        pusha
+        push ds
+        push es
+        push cs
+        pop ds
+        push cs
+        pop es
+        mov si, rw_now
+        mov di, rw_last
+        mov cx, (512 / 8) / 2
+        cld
+        rep movsw
+        mov di, rw_now
+        xor ax, ax
+        mov cx, (512 / 8) / 2
+        rep stosw
+        pop es
+        pop ds
+        popa
+        ret
+; RW_SWING_T (STINK_SWING's, TAIL_CALL): ZF set if combatant AX is in the winds (RW_NOW or RW_LAST). All kept.
+rw_in_t:
+        push ax
+        push si
+        cmp ax, TANGLE_MOST
+        jae .no
+        mov si, ax
+        call ww_bit
+        push cx
+        mov cl, [cs:rw_now + si]
+        or cl, [cs:rw_last + si]
+        test cl, al
+        pop cx
+        jz .no
+        cmp ax, ax                      ; (ZF set)
+        jmp .out
+.no:    or si, 1                        ; (ZF clear: SI kept nonzero or not, popped after)
+        or sp, sp
+.out:   pop si
+        pop ax
+        ret
+rw_count_t:
+        inc word [cs:rw_swings]
+        ret
 WD_SKIP      equ 0x26FE7 - (0x26FA8 + 3)
 WT_MAX       equ 4              ; (Whirlwinds kept track of at once; a fifth takes an entry in turn)
 WT_SIZE      equ 10             ; (an entry: its thing, FFFFh none; the middle of its copies, x, y;
@@ -19864,8 +19942,20 @@ stink_swing:
         inc word [cs:nausea_swings]
 .dice:  mov cl, SP_PAIN_EFFECT          ; (Symbol of Pain's In Pain: 4 worse, the manual's)
         call has_effect
-        jne .pained
+        jne .winds
         add word [bp + 0x0A], SP_TO_HIT
+.winds: cmp word [bp + 0x16], 1         ; (Reverse Winds: a missile from or at a creature in the winds, RW_IN_T)
+        jle .pained
+        push word rw_in_t
+        call tail_call
+        je .gusty
+        mov ax, [TARGET]
+        push word rw_in_t
+        call tail_call
+        jne .pained
+.gusty: add word [bp + 0x0A], RW_TO_HIT
+        push word rw_count_t
+        call tail_call
 .pained:pop cx
         pop ax
         call ns_swing                   ; (the new spells' Fogbolt and Erdlu Claw)
@@ -20433,6 +20523,8 @@ mc_friend:
 section tail
 mc_friends dw 0                         ; (for a look in play: creatures Mass Charm left alone)
 mc_friend_t:
+        cmp word [bp + 0x0A], DS_SPELL
+        je .disrupt
         cmp word [bp + 0x0A], MC_SPELL
         jne .ret
         pusha
@@ -20461,6 +20553,27 @@ mc_friend_t:
         mov al, 0
 .one:   clc
 .none:  ret
+; ... and Disruption (the priests' 9th, 232; Daaki's choice 2026-12-17): its area takes every creature on the map
+; (the record's size and reach), Can't Cast for good; one on the caster's side saves at 101 (unaffected), any
+; other fails (0: the book's spell has no save).
+.disrupt:
+        pusha
+        push es
+        mov byte [bp - 2], 0
+        mov ax, [bp + 8]
+        call .side
+        jc .dout
+        mov dl, al
+        mov ax, [bp + 6]
+        call .side
+        jc .dout
+        cmp al, dl
+        jne .dout
+        mov byte [bp - 2], 101
+        inc word [cs:mc_friends]
+.dout:  pop es
+        popa
+        ret
 MC_SUMMONS equ 4
 section image
 SZ_TEXT  equ 0x2E                   ; ([BP-2Eh]: the damage line, SIZE_PRE's)

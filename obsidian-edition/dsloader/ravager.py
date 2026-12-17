@@ -1838,6 +1838,20 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # no time a level and the unit -9999, not 1 turn a level; Remove Curse ends it (remove_curse_ends_curse_rav) and
     # Dispel Magic
     "bestow_curse_lasting": (158, 0x05, b"\x01\x00\x58\x02", b"\x00\x00\xf1\xd8"),
+    # Reverse Winds (priest 8th; Daaki's choice 2026-12-17, the book's erratic winds): its swirl stays a round a level
+    # (no time: gone at once) over 32 (not 7200; at Fireball's 80 the swirl hid the whole street, played), in Insect
+    # Host's lasting area (DSCLOG2's HS_AREAS: its own, 5Fh, touched nobody), whose creatures DSCLOG2's WW_GATE marks;
+    # RW_SWING makes a missile from or at one 5 worse (played: "-5 Reverse Winds", the Tab line's chance with it)
+    "reverse_winds_rounds": (231, 0x05, b"\x00\x00\x00\x00", b"\x01\x00\x3c\x00"),
+    "reverse_winds_size": (231, 0x09, b"\x20\x1c", b"\x20\x00"),
+    # Disruption (priest 9th; Daaki's choice 2026-12-17): OUT OF RANGE everywhere (range -2, aimed, its own area 60h).
+    # Played: aimed at the fight every Draxan got Can't Cast and the party was spared; its reach follows the aim.
+    # Dispel Magic's range (200) in Dispel's area (HS_AREAS), the reach of the whole map (120 and 120, as Magical
+    # Plague's took everyone, played), Can't Cast for good; a save (A1h) so DSCLOG2's MC_FRIEND can spare the caster's
+    # side (101) and fail every other (0: no save in the book)
+    "disruption_range": (232, 0x01, b"\xfe\xff\x00", b"\xc8\x00\x00"),
+    "disruption_reach": (232, 0x09, b"\xb0\x04\x00", b"\x78\x00\x78"),
+    "disruption_save": (232, 0x1F, b"\xa0", b"\xa1"),
 }
 SPELL_COUNT = 320  # (DATA 0-319)
 SPELL_SIZE = 73
