@@ -10,12 +10,13 @@ creature that fails a save against petrification, and it loses its next turn). T
 in towns are here too: any of them can be fought. The mod's own people (Shattered Lands' slave pens' and
 arena's, and the champions) are on [their own page](PEOPLE.md).
 
-**Size** is AD&D's (T tiny, S small, M man-sized, L large, H huge, G gargantuan), which neither game
-keeps: the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
-from AD&D's and Dark Sun's monster books; a **?** marks the mod's guess, for the games' own creatures no
-book describes. [Creature size](PLAYER-GUIDE.md#size) goes by it: a large one (or bigger) takes AD&D's
-large weapon dice and isn't held or charmed by Hold Person or Charm Person (nor, in Shattered Lands, by
-Charm Person or Mammal on a person).
+**Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
+one, so the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
+from AD&D's and Dark Sun's monster books. A **?** marks the mod's estimate, for the games' own creatures
+no book describes. [Creature size](PLAYER-GUIDE.md#size) matters in a fight: a large creature (or
+bigger) takes AD&D's large weapon dice, and Hold Person and Charm Person don't hold or charm it (nor, in
+Shattered Lands, does Charm Person or Mammal cast on a person). Check the Size column before you try
+Hold Person on a big foe.
 
 ## Shattered Lands
 

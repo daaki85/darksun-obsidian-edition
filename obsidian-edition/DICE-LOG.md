@@ -4,17 +4,20 @@
 the Loader's dice log, and every kind of line it writes, with what it means. Finding a line and the
 log's boxes are on the Loader's page.*
 
-**The readable layout** (**Readable layout**, above the log, ticked: the default) puts each event on
-a line of its own with what came of it first, `● Seneca hits Arena Guard for 11 — backstab, Bone
-Hayneedle +1`, then in columns at the right the HP it left (`19/30 (−11)`, marked `!` and coral when
-a party member is down to a third) and the roll (`d20 15 vs 4+ (85%) · AC 8`). Under it, smaller
-and dim, the working: the to-hit sum against the target's AC with the lowest AC the roll would have
-hit, the damage dice, a save's line in full, each initiative score. A party member's line has a
-filled pip, a monster's a hollow one; a round starts with a rule and its order, a turn with `▸` and
-the name. The outcome's colour is the party's view of it: sky blue for good (the party hits, a
-monster fails its save), coral for bad (a monster hits, a party member fails), dim for a miss or a
-monster's save, gold for a kill. **Show details** hides the working. A fight's summary is shown as
-the fight's close, every member's line shown.
+**The readable layout** (**Readable layout**, above the log, ticked: the default) gives each event a
+line of its own, with the outcome first: `● Seneca hits Arena Guard for 11 — backstab, Bone Hayneedle
++1`. Read across the row to the columns at the right: the HP the target has left (`19/30 (−11)`,
+marked `!` and coral when a party member is down to a third) and the roll (`d20 15 vs 4+ (85%) · AC
+8`: Seneca rolled 15 and needed 4 or more). Under the line, smaller and dim, is the working: the
+to-hit sum against the target's AC with the lowest AC the roll would have hit, the damage dice, a
+save's line in full, each initiative score. **Untick Show details**, above the log, to hide the
+working, and tick it again to bring it back.
+
+A party member's line has a filled pip, a monster's a hollow one. A round starts with a rule and its
+order, a turn with `▸` and the name. The outcome's colour is the party's view of it: sky blue for
+good (the party hits, a monster fails its save), coral for bad (a monster hits, a party member
+fails), dim for a miss or a monster's save, gold for a kill. A fight's summary closes the fight, with
+every member's line shown.
 
 **Reading the lines as written.** The lines below are the log as it is written: what **Save...**
 writes, what the crash and freeze reports hold, and what the window shows with **Readable layout**

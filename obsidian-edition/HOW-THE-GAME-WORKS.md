@@ -243,12 +243,13 @@ sword 30 or 40, a mace 100). It counts in three places:
 - **A backstab** needs a weapon of 40 or less (below).
 - The game equips a monster or a townsman with no two heavy weapons.
 
-**No load is too heavy.** Each time an item is put on a character the game compares what the
-character carries with the **maximum press** of AD&D's STR table (by STR: 3, 10 lb; 4-5, 25; 6-7,
-55; 8-9, 90; 10-11, 115; 12-13, 140; 14-15, 170; 16, 195; 17, 220; 18, 330; 19, 640; 20, 700; and
-on up to 25), with "Too heavy a load to carry" ready, but the total it adds up isn't the items'
-weight and comes to nothing: Cilla at STR 1 (3 lb) took Gerakis's long sword in Shattered Lands, and
-in Wake of the Ravager a STR 1 character took 45 lb (both by a test edit).
+**No load is too heavy.** The game has a warning ready, "Too heavy a load to carry", but it never
+appears: the total the game adds up isn't the items' weight, and comes to nothing. A test edit set a
+character's STR to 1, which allows 3 lb: in Shattered Lands Cilla took Gerakis's long sword,
+and in Wake of the Ravager a STR 1 character took 45 lb. Each time an item is put on a character, the
+game compares that total with the **maximum press** of AD&D's STR table (by STR: 3, 10 lb; 4-5, 25;
+6-7, 55; 8-9, 90; 10-11, 115; 12-13, 140; 14-15, 170; 16, 195; 17, 220; 18, 330; 19, 640; 20, 700; and
+on up to 25).
 
 **Nothing slows a loaded character** either. The manual says STR "determines how much a character can carry
 without becoming encumbered and slowed in combat", and Shattered Lands' program has a routine that
