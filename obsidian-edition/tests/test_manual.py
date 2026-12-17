@@ -80,6 +80,19 @@ class ManualPagesTests(unittest.TestCase):
             intro = self.pages[page].split('<div class="intro">', 1)[1].split("</header>", 1)[0]
             self.assertIn("Spoilers:", intro)
 
+    def test_menus_hold_every_page_once(self):
+        """The bar's drop-down menus hold every page once, each menu in PAGES' order, and the menu of
+        the page on show is marked."""
+        order = [p for p, _, _, _ in manual.PAGES]
+        grouped = [p for _, pages in manual.GROUPS for p in pages]
+        self.assertEqual(sorted(grouped), sorted(order))
+        for group, pages in manual.GROUPS:
+            self.assertEqual(list(pages), sorted(pages, key=order.index), group)
+        for page, page_html in self.pages.items():
+            with self.subTest(page=page):
+                here = re.findall(r'<details class="menu here"><summary>([^<]+)</summary>', page_html)
+                self.assertEqual(here, [next(g for g, ps in manual.GROUPS if page in ps).replace("'", "&#x27;")])
+
     def test_links_land(self):
         """Every relative link and picture is a file of the release zip (inside obsidian-edition), a
         page's anchor is one that page has, no link is to a Markdown file of its own, and no page has

@@ -570,6 +570,7 @@ schedules and diffs a log made or used.
 | [2026-12-17](2026-12-17-ravager-stock-high-spells.md) | Wake of the Ravager's own 8th to 10th-level wizard spells cast by a player: which work, Disjunction and Magical Plague out of range, Prismatic Sphere quits the game |
 | [2026-12-17](2026-12-17-bigby-figure.md) | Bigby's Clenched Fist in Tyr with its own figure, one swing for 5d4 |
 | [2026-12-17](2026-12-17-ravager-ash.md) | Wall of Ash beside the party and across the street in Tyr at 1× and 3× |
+| [2026-12-17](2026-12-17-wake-start-year.md) | Wake's start year tried as Friend's Agitation (put back: Wind's Reverence stays); the Ravager panel's font needs `game_dir` |
 
 ## files/
 

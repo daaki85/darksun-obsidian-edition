@@ -25,7 +25,8 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
   wrong](#when-something-goes-wrong).
 - **As web pages:** these pages are also the manual, web pages that link to each other, in the
   `manual` folder (open `manual/index.html`, or press the Loader's **Help** button) and
-  [online](https://daaki85.github.io/darksun-obsidian-edition/).
+  [online](https://daaki85.github.io/darksun-obsidian-edition/). The bar at the top of every page has
+  the pages in four menus, and a search box (or **/**) that finds a word anywhere in the manual, on the disk as online.
 - **Everything in detail:** the contents below, and
   - the player's guide's other pages, also without spoilers: [characters](CHARACTERS.md) (making a party,
     the classes, kits and levels), [magic](MAGIC.md) (spell slots, spells, status effects and resting) and

@@ -59,6 +59,28 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the manual's search opens what was typed** (branch `claude/manual-search-enter`; Codex's #1046): an edit and
+Enter within the box's 120 ms wait opened a result of the search shown before the edit (`gythka` up, `bracers of
+defense` typed: the gythka's section). Enter now makes the results again when they were made for another search, and
+keeps the one picked with the arrows when the search is the same. `tests/test_codex_1046.py` (Chromium with its clock
+held, `tests/manual_search_enter.js`; skipped without node and Playwright).
+
+**New: search in the manual, and its pages in menus** (branch `claude/manual-search`; Daaki's asks): the bar's nineteen
+page links are now four drop-down menus (Getting started, Rules and play, Wake of the Ravager, Spoilers; the page on
+show's menu marked; one open at a time, Escape or a click elsewhere closes it), and a search box under them (or
+**/**) finds words anywhere in the manual's nineteen pages as they are typed. Each result names its page and section
+with a line of its text, the words marked; Enter or a click opens the page at that section with the words marked
+there. It runs in the page from `manual/search.js` (`dsloader/manualsearch.py` reads the made pages back section by
+section and puts them before `manualsearch.js`), so it works opened from the disk by the Loader's **Help** button as
+online, and sends nothing anywhere. `tests/test_manual_search.py`.
+
+**Fixed: a Battle Dancer's starting bow comes with its arrows** (branch `claude/battle-dancer-arrows`; Codex's #1039):
+with kits and Fuller starting gear on, the bow was given with one free item record past the game's reserve, the arrows
+were then refused, and every later pass found a missile weapon and gave nothing, so the Dancer had no arrows even once
+room came back. Now the bow is given only with room for both, and taken back if its arrows are refused all the same,
+so a later pass gives the two together. Both games (`startgear.fill`). DEVELOPMENT-CHARACTERS.md names the Battle
+Dancer's bow and every missile kind that counts. `tests/test_codex_1039.py`.
+
 **Fixed: Put a save in a slot keeps every earlier backup** (branch `claude/replaced-backup-name`; Codex's #1036): the
 "Replaced - ..." copy of the save a restore replaces took the first name `os.path.exists` called free, and that is
 false on a disk error too, so an earlier backup whose details couldn't be read was written over. Now a name is free

@@ -1184,8 +1184,10 @@ dosbox FAKEPTY.COM
 
 ## What's known of the save and records
 
-A save file (`SAVEnn.SAV`) is an SSI **GFF** archive. Two of its chunks hold
-the party:
+A save file (`SAVEnn.SAV`) is an SSI **GFF** archive: a 28-byte header, the chunks, then a
+table of contents that ends with a free list of holes (old places of chunks, their old bytes left
+in them), and sometimes old bytes after it. The game rewrites a file in place. `dsloader/gff.py`
+gives the whole layout. Two of its chunks hold the party:
 
 - **`SAVE` chunk 5, creature table.** 58-byte records (`0x3a`) for everyone in
   the current region, party first.
