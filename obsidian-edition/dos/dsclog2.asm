@@ -7314,7 +7314,7 @@ ww_setup:
 .same:  add bx, 8
         cmp bx, hs_areas_end
         jb .hs
-        mov word [es:WA_AREA * 18 + 3], WA_PICTURE ; (Wall of Ash: grey dust in place of Wall of Fire's flames)
+        mov word [es:WA_AREA * 18 + 3], WA_PICTURE ; (Wall of Ash: its own ridge in place of Wall of Fire's flames)
         push cs
         pop ds
         mov si, ww_refs
@@ -7340,7 +7340,7 @@ ww_setup:
 ; never use: Return to Earth's, Soothe's, Thorns of Binding's, Summon Insects' and Creeping Doom's, none of whose
 ; records name it), the new spell, and its width and height (0: the template's).
 WA_AREA equ 0x42
-WA_PICTURE equ 0x20D3                   ; (Dust Cloud's picture)
+WA_PICTURE equ 8434                     ; (ashart.OBJECT)
 hs_areas:
         dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
         dw 0x3A * 18, 0x4D * 18, NS_FIRST + 10, 0         ; Tempest: Meteor Swarm's (3 squares every way)
@@ -7393,7 +7393,20 @@ wt_x     dw 0                   ; (WHIRL_PICK's answer, for DRAW_SITE: the entry
 wt_y     dw 0
 wt_kx    dw 0
 wt_ky    dw 0
+; Mark the wall visible for WA_TICK. Each copy shares
+; the thing's frame byte, read immediately after this site. Vary it by position.
 ww_draw:
+        cmp word [bx + 0x1B], WA_PICTURE
+        jne .wind
+        mov ax, [es:di]
+        shr ax, 2
+        xor ax, [es:di + 2]
+        add al, [cs:wa_frame]
+        and al, 7                       ; ashart.FRAMES - 1
+        mov [bx + 0x12], al
+        mov byte [cs:wa_visible], 1
+        jmp .plain
+.wind:
         cmp word [bx + 0x1B], WW_OBJECT
         jne .plain
         test byte [es:di + 5], 0x20
@@ -7548,6 +7561,7 @@ whirl_pick:
 ; Refresh only the moving funnel's screen rectangle, at six frames per second.
 ww_time dw 0
 ww_tick:
+        call wa_tick
         mov di, wt_table
 .find:  cmp word [cs:di], 0xFFFF
         jne .active
@@ -7595,6 +7609,30 @@ ww_tick:
 .next:  add di, WT_SIZE
         cmp di, wt_table + WT_SIZE * WT_MAX
         jb .each
+.out:   ret
+
+; Use the map refresh shared with rings. REDRAW_RECT can leave most tiles
+; still when two walls span the view. Only another draw requests the next tick.
+wa_visible db 0
+wa_time dw 0
+wa_frame db 0
+wa_tick:
+        cmp byte [cs:wa_visible], 0
+        je .out
+        xor ax, ax
+        mov es, ax
+        mov ax, [es:0x46C]
+        mov dx, ax
+        sub dx, [cs:wa_time]
+        cmp dx, 4                       ; about four frames per second
+        jb .out
+        mov [cs:wa_time], ax
+        mov byte [cs:wa_visible], 0
+        inc byte [cs:wa_frame]
+        push gs
+        call seg_gs
+        mov word [gs:view_redraw], 1
+        pop gs
 .out:   ret
 
 ww_clear_hits:

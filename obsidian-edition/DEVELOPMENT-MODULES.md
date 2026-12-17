@@ -148,6 +148,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `namedicons.py` | inventory pictures drawn pixel by pixel in the source | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 | `wotrart.py` | Wake of the Ravager's spell icons, from the player's copy | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `sequelicons.py` | Wake of the Ravager's weapon and great axe icons, from the player's copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
+| `ashart.py` | Wall of Ash in Wake of the Ravager | [CONTENT: spell areas](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `whirlart.py` | Whirlwind's picture on the ground | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `sprites.py` | the party's map figures with what each wears | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `spriteparts.py` | where each part of a figure is, frame by frame | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |

@@ -153,7 +153,7 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(exe[at:at + 7], ravspells.SPHERES_WAS)
         now = dict(zip(range(208, 215), ravspells.SPHERES_NOW))
         self.assertEqual((now[208], now[213], now[214]), (ravager.AIR, ravager.FIRE, ravager.EARTH))
-        self.assertEqual(ravager.skipped({"new_spells": False}) >= {ravspells.SPHERES_SKIP, "ww_gate", "ww_draw"}, True)
+        self.assertTrue({ravspells.SPHERES_SKIP, "ww_gate"} <= ravager.skipped({"new_spells": False}))
         self.assertNotIn(ravspells.SPHERES_SKIP, ravager.skipped({"new_spells": True}))
 
     def test_stock_areas_without_new_spells(self):
@@ -163,13 +163,16 @@ class GameFileTests(unittest.TestCase):
             with self.subTest(enabled=enabled):
                 skip = ravager.skipped({"new_spells": enabled})
                 self.assertNotIn("ww_setup", skip)
+                self.assertNotIn("ww_draw", skip)
                 fixes = {name for name, (spell, *_rest) in ravager.RAV_SPELL_FIXES.items() if spell in (107, 109, 112)}
                 self.assertTrue(fixes)
                 self.assertFalse(skip & fixes)
         helper = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
                                    "dsclog2.asm")).read()
         rows = helper.split("hs_areas:", 1)[1].split("hs_areas_end:", 1)[0]
-        for key in ("109", "DJ_SPELL", "112"):
+        from dsloader import ashart
+        self.assertRegex(helper, rf"WA_PICTURE\s+equ\s+{ashart.OBJECT}\b")
+        for key in ("109", "DJ_SPELL", "112", "114"):
             self.assertIn(", " + key + ",", rows)
 
     def test_area_segment_relocations(self):
@@ -191,11 +194,11 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(set(zip(values[::2], values[1::2])), fixups)
         self.assertEqual(tuple(values[-2:]), (0x45E8, 0x3D0))
 
-    def test_funnel(self):
+    def test_ground_art(self):
         """Whirlwind's funnel (whirlart's, four frames) in the objects' copy with the new spells' rule, and none
-        without it."""
+        without it. Wall of Ash keeps all its frames either way."""
         import tempfile
-        from dsloader import whirlart
+        from dsloader import art, ashart, icons, whirlart
         with tempfile.TemporaryDirectory() as temp:
             copy = os.path.join(temp, "OBJEX2.GFF")
             for enabled in (True, False):
@@ -203,6 +206,18 @@ class GameFileTests(unittest.TestCase):
                     skip = ravager.skipped({"new_spells": enabled, "new_items": False})
                     ravager.write_objects(WOTR, copy, skip)
                     chunks = gff.read_gff(open(copy, "rb").read())
+                    fire = bytearray(chunks["OJFF", ashart.FIRE])
+                    source, = struct.unpack_from("<H", fire, icons.OJFF_ICON)
+                    size = art.decode_frame(chunks["BMP ", source])[:2]
+                    struct.pack_into("<H", fire, icons.OJFF_ICON, ashart.OBJECT)
+                    self.assertEqual(chunks["OJFF", ashart.OBJECT], fire)
+                    picture = chunks["BMP ", ashart.OBJECT]
+                    self.assertEqual(struct.unpack_from("<H", picture, 4)[0], 8)
+                    frames = [art.decode_frame(picture, i) for i in range(8)]
+                    self.assertTrue(all(f[:2] == size for f in frames))
+                    for i, (_, _, rows) in enumerate(frames):
+                        self.assertNotEqual(rows, frames[i - 1][2])
+                        self.assertEqual(rows[25:], frames[0][2][25:])
                     self.assertEqual(("OJFF", whirlart.OBJECT) in chunks, enabled)
                     self.assertEqual(("BMP ", whirlart.OBJECT) in chunks, enabled)
                     if enabled:

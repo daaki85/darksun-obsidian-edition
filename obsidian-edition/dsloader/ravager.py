@@ -2691,8 +2691,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     made to match Shattered Lands' (PICTURES(the sequel's chunks): ravicons', its redraws alone without it)
     unless ravicons.SKIP is; and the magic items glowing as Shattered Lands' (GLOWS(the copy's chunks so far):
     ravglow's) unless ravglow.SKIP is; and always the item box's small copies of the tall weapon pictures
-    (box_copies; BOX_DONE in DONE)."""
-    from . import icons, ravitems
+    (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
+    from . import ashart, icons, ravitems
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -2804,6 +2804,9 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(ravdress.SKIP)
+    if ("OJFF", ashart.FIRE) in chunks:
+        new.update(ashart.chunks(chunks))
+        done.append("wall_of_ash_art")
     if funnel and ravspells.SKIP not in skip:
         new.update(funnel(chunks))
         done.append("whirlwind_art")

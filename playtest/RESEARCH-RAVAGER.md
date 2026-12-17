@@ -866,6 +866,7 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (`ravkeys.py effect C 69` for each Draxan, 21 23 26 27 in the ambush) or a blow before her turn crosses out her icons;
   a lasting cloud on her (Incendiary Cloud) does it too. `ravmem.py` lists only the party's effects: the effects list
   (10 bytes each at (DS-96F0h)+24Dh, the count DS:2100h) holds every creature's, the owner's combatant number first.
+  For [Wall of Ash alone](logs/2026-12-17-ravager-ash.md), use `LIST=114` and change 18,6,7 to 20,6,7 in the run script. LEVEL three times reaches 10. Two clicks set the wall. In Tyr with the street centred, (106,90) then (226,74) spans it.
   **OUT OF RANGE** is the aim's range test (92082h: (record +1 word + +3 byte x level) x 4); touch spells (Otto's, Level
   Drain) want the caster beside the target (walk first, same turn). **One summons at a time**: a second summons spell
   says "Your summoning goes unanswered" and spends the slot. **Time Stop** gives the caster more actions at once. The

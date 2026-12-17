@@ -974,7 +974,10 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
 - **The area's key.** An area entry (selector 3D0h, 18 bytes, +0 the key spell) acts as its key spell,
   not the caster's: an area spell copying another's area casts the template. `WW_SETUP` copies each
   template entry (`HS_AREAS`) into an unused slot (4Ch-4Fh, 57h) with its key the new spell (and Volcanic
-  Circle's size 2 by 2), as for Whirlwind; the record's +17h names the slot (`ravhigh.AREAS`). The same rows mend the game's own broken areas in their own places, whatever the new spells' switch: Prismatic Sphere's (3Dh), Disjunction's (3Bh), Magical Plague's (40h) and Wall of Ash's (42h, Wall of Fire's entry with Dust Cloud's picture).
+  Circle's size 2 by 2), as for Whirlwind; the record's +17h names the slot (`ravhigh.AREAS`). The same rows mend the game's own broken areas in their own places, whatever the new spells' switch: Prismatic Sphere's (3Dh), Disjunction's (3Bh), Magical Plague's (40h) and Wall of Ash's (42h).
+  Wall of Ash uses Wall of Fire's placement with object 8434, a charcoal ridge with eight frames of drifting
+  ash from `ashart.py`. `WW_DRAW` selects a frame per tile. While the wall is visible, `WA_TICK` requests
+  a map refresh every four BIOS ticks.
 - **Own rules.** Iron Body (effect 117, `HS_IRON_*`): `DV_HIT` (in the tail, so by `SEG_CALL`) takes a
   blow below +3 or lightning to 0 and fire to half; `NS_ABILITY` STR 20. Immunity to Undeath (effect 118,
   Prayer's area, so a foe in it gets the effect too): `PROT_SAVE`'s `HS_WARD_SAVE` +20 for one not a foe

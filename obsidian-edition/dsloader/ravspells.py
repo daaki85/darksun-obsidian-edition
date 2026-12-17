@@ -354,12 +354,9 @@ def effect_patch() -> Patch:
 SPHERES_FILE = 0x5200 + 0x41F1 * 16 + 0x7D3  # (the table in DSUN.EXE: the header's 5200h, the segment's)
 BLADE_BARRIER, SPHERES_SKIP = 208, "priest6_spheres"
 SPHERES_WAS, SPHERES_NOW = bytes.fromhex("20042020 0a0520".replace(" ", "")), bytes.fromhex("01042020 0a0402".replace(" ", ""))
-# The program's patches left out with the new spells' switch (ravager.skipped), as SKIP's data is: Whirlwind's
-# sites and the spheres' table. Not WW_SETUP ("ww_setup"): its copy of the areas' table also mends the game's own
-# 8th- and 9th-level spells' areas (HS_AREAS: Prismatic Sphere's, Disjunction's and Magical Plague's), whose
-# records' fixes (ravager.RAV_SPELL_FIXES) stay with the switch off. Its new spells' and Whirlwind's areas are
-# then in slots no record of the game's names, so they do nothing.
-SWITCHED_PATCHES = ("ww_gate", "ww_draw", SPHERES_SKIP)
+# Whirlwind's gate and the spheres table follow New Spells. WW_SETUP also fixes the game's own
+# areas (HS_AREAS), and WW_DRAW animates Wall of Ash. Both stay installed with the switch off.
+SWITCHED_PATCHES = ("ww_gate", SPHERES_SKIP)
 
 
 def program_patches() -> List[Patch]:
