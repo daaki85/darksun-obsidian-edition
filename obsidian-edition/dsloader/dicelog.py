@@ -879,6 +879,12 @@ class DiceLog:
         self._poll_fails = 0
         self._dust = dust.Dust()
         self._rings = rings.Rings()
+        # (the shadows and the see-through figures too: each writes only what differs from what it last wrote,
+        # and that was the last DSCLOG's, so a new one's switches, left 0, were never set: no shadows and an
+        # invisible member drawn solid after a restart in the same DOSBox, Codex's #1049. The sequel's ghosts
+        # are made again in its own attach)
+        self._shadows = shadows.Shadows()
+        self._ghosts = ghost.Ghosts()
         self._panel.reattached()  # (the combat log's: what it last wrote was the last DSCLOG's)
         self._squares = squares.Squares()
         self._night = nighttint.NightTint(floor_map=self._region_map)
