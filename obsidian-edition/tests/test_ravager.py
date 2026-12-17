@@ -815,10 +815,22 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(script[:72], own["SCMD", 3238][:72])
         bmp = objs["BMP ", fist]
         self.assertEqual(bmp[4:6], own["BMP ", 3238][4:6])
+        # The OJFF and all the walking, standing and attack commands use the
+        # same foot point. Check the actual wrist, ignoring the blue sparks.
+        anchor = struct.unpack_from("<hh", objs["OJFF", fist], 2)
+        for at in range(72, len(script), 8):
+            self.assertEqual(script[at:at + 5], own["SCMD", 3238][at:at + 5])
+            self.assertEqual(tuple(script[at + 5:at + 7]), anchor)
         for i in range(11):
             w, h, rows = art.decode_frame(bmp, i)
-            self.assertTrue(32 <= w <= 48 and 24 <= h <= 44)
-            self.assertIn(240, {pixel for row in rows for pixel in row})
+            self.assertEqual((w // 2, h), anchor)
+            body = [(x, y) for y, row in enumerate(rows) for x, pixel in enumerate(row)
+                    if pixel is not None and pixel not in (28, 129, 240)]
+            xs, ys = zip(*body)
+            self.assertLessEqual(max(xs) - min(xs) + 1, 24)
+            self.assertLessEqual(abs(min(xs) + max(xs) + 1 - 2 * anchor[0]), 2)
+            self.assertIn(anchor[1] - max(ys) - 1, (0, 1, 2))
+            self.assertEqual(sum(row.count(129) for row in rows), 4)  # two blue rays per spark
 
     def test_sunstroke_record_with_new_spells_unticked(self):
         """On the game's files, the New spells box unticked: the copy's Sunstroke lasts 2 rounds a level, as the

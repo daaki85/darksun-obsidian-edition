@@ -399,7 +399,7 @@ def fist_chunks(chunks: gff.Chunks) -> gff.Chunks:
     data[-16:] = b"Bigby's Fist".ljust(16, b"\0")
     records[records.index(creature)] = creature._replace(data=bytes(data))
     ojff = bytearray(obj)
-    struct.pack_into("<hh", ojff, 2, 18, 40)
+    struct.pack_into("<hh", ojff, 2, *ravfist.ANCHOR)
     struct.pack_into("<H", ojff, 12, FIST_OBJECT)
     return {("OJFF", FIST_OBJECT): bytes(ojff), ("RDFF", FIST_OBJECT): dataitems.chunk(records, end),
             ("BMP ", FIST_OBJECT): bmp, ("SCMD", FIST_OBJECT): commands}

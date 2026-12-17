@@ -835,6 +835,9 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   hit line as the figure finishes the swing. The Sword's OJFF at 22Fh points to BMP and SCMD 3238.
   For a contrast check against Tyr's paving, aim at (146,103) with Ar'Anda at (168,156).
   This left the silver hand clear of the wall and above the combat panel in run `steel`.
+  With `LIST="92 96"` in run `low`, aim at (192,108) with Gerakis at (168,104) for a side-by-side
+  check. On the next cast the book stayed at level 8. The second icon (195,58) tested the summons guard.
+  For the dice screenshot, switch Short to Detail and page back past the next round’s initiative.
 - **Saves in the Tyr ambush** (logs/2026-12-15-dwarf-halfling-saves.md): the sequel's dice log writes no "X's
   turn" lines: follow `ravfight.py state`'s turn (0-3 the party) and press G once a party member's turn starts.
   Hold Person (the priest's, Terrannus's CLERIC LEVEL 2, 214,79) keeps its aiming pointer for more targets after
