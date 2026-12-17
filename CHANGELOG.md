@@ -82,7 +82,7 @@ games (the sequel's party pictures are made the same way). Tests: `tests/test_gr
 #1020, and one more).
 
 **Docs: the Healer's and the Poisoner's kit texts** (#1023, branch `claude/athas-kit-texts`): CHARACTERS names the
-Poisoner's Forest Ridge instead of a jungle, and the Healer walks the caravan roads and city gates tending the dying
+Poisoner's Forest Ridge (the jungle beyond the Ringing Mountains, named at last), and the Healer walks the caravan roads and city gates tending the dying
 instead of serving before the temples (Daaki's pick); the halfling race line stays as it was. Dark Sun Recompiled's
 wide creation panel reads these words from CHARACTERS (`creationinfo.py`).
 
