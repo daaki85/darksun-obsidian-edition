@@ -74,7 +74,7 @@ class TablesTests(unittest.TestCase):
                          {"cleric": (2925000, 4950000), "druid": (6000000, 10500000), "fighter": (3250000, 5500000),
                           "gladiator": (3900000, 6600000), "preserver": (4125000, 7500000),
                           "psionicist": (3300000, 7000000), "ranger": (3900000, 6600000),
-                          "thief": (2420000, 4400000)})
+                          "thief": (2500000, 6200000)})
         asm = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
                                 "dsclog2.asm")).read()
         fixes = re.findall(r"^\s+XP_FIX (\d+), (\d+), (\d+)", asm, re.M)

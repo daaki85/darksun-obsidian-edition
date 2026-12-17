@@ -90,7 +90,8 @@ def priest_thac0(level: int) -> int:
 # and 1,700,000 for 2,400,000 and 2,700,000). AD&D's past 14th: each level the same step more (the
 # druid's Dark Sun's, 500,000 from 16th). Levels 21-30 (DSCLOG2's RAV_XP, past the game's table): the
 # owner's AD&D tables (2026-11-25), each the same step more again; the druid's the hierophant's count
-# on top of 20th's 3,500,000 (6,000,000 at 21st), the gladiator's the ranger's, the psionicist's its own.
+# on top of 20th's 3,500,000 (6,000,000 at 21st), the gladiator's the ranger's, the psionicist's and the thief's
+# their own (the thief's Dragon Kings', 2026-12-17: 2,500,000 at 21st to 6,200,000 at 30th).
 def _steps(last: int, step: int, n: int = 6) -> tuple:
     return tuple(last + step * k for k in range(1, n + 1))
 
@@ -104,7 +105,8 @@ RAV_XP = {
     "psionicist": XP["psionicist"] + _steps(1200000, 300000) + (
         3300000, 3600000, 4000000, 4400000, 4800000, 5200000, 5600000, 6000000, 6500000, 7000000),
     "ranger": XP["ranger"] + _steps(1800000, 300000, 16),
-    "thief": XP["thief"] + _steps(880000, 220000, 16),
+    "thief": XP["thief"] + _steps(880000, 220000, 6) + (
+        2500000, 2800000, 3150000, 3500000, 3900000, 4300000, 4750000, 5200000, 5700000, 6200000),
 }
 RAV_XP_LEVELS = 30  # (DSCLOG2's RAV_LEVELS: entries 0-29, the XP a level 1-30 needs)
 # the sequel's spell slots by class level 1-30 (more is 30th's), spell levels 1-9 (a priest's 1-7):

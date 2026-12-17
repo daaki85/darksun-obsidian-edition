@@ -34,7 +34,7 @@ FIGHTER, PRESERVER, PSIONICIST, THIEF, CLERIC = 9, 11, 12, 17, 1
 def expected_levels():
     """The owner's (2026-11-25): the highest level of each class alone, of two and of three."""
     return {"cleric": (30, 20, 16), "druid": (20, 14, 14), "fighter": (30, 19, 15), "gladiator": (26, 17, 14),
-            "preserver": (25, 17, 15), "psionicist": (27, 19, 16), "ranger": (26, 17, 14), "thief": (30, 22, 18)}
+            "preserver": (25, 17, 15), "psionicist": (27, 19, 16), "ranger": (26, 17, 14), "thief": (28, 22, 18)}
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
@@ -125,9 +125,9 @@ class LevelCapTests(unittest.TestCase):
                                          ravager.level_room(classes, levels, False, slot))
 
     def test_single_past_twenty(self):
-        """One class goes on to its highest (the owner's, 2026-11-25: no stop at 20th; 30th at most); three
+        """One class goes on to its highest (the owner's, 2026-11-25: no stop at 20th; 30th at most), a thief 28th on Dragon Kings' XP; three
         stop at the owner's levels."""
-        for cls, row, most in ((FIGHTER, "fighter", 30), (THIEF, "thief", 30), (11, "preserver", 25),
+        for cls, row, most in ((FIGHTER, "fighter", 30), (THIEF, "thief", 28), (11, "preserver", 25),
                                (5, "druid", 20), (12, "psionicist", 27), (13, "ranger", 26)):
             for level in range(15, most):
                 self.assertTrue(self.level_up(ELF, (cls, 0, 0), (level, 0, 0), 0), (row, level))

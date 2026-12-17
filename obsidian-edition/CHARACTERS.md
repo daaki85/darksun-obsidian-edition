@@ -1191,10 +1191,12 @@ reach 15th; one or two classes go higher:
 | Preserver | 25 | 17 | 15 | 3,750,000 | 4,125,000 | +375,000 | 7,500,000 |
 | Psionicist | 27 | 19 | 16 | 3,000,000 | 3,300,000 | see below | 7,000,000 |
 | Ranger | 26 | 17 | 14 | 3,600,000 | 3,900,000 | +300,000 | 6,600,000 |
-| Thief | 30 | 22 | 18 | 2,200,000 | 2,420,000 | +220,000 | 4,400,000 |
+| Thief | 28 | 22 | 18 | 2,200,000 | 2,500,000 | see below | 6,200,000 |
 
 A psionicist needs 3,300,000, 3,600,000, 4,000,000, 4,400,000, 4,800,000,
-5,200,000, 5,600,000, 6,000,000, 6,500,000 and 7,000,000 for 21st to 30th. A
+5,200,000, 5,600,000, 6,000,000, 6,500,000 and 7,000,000 for 21st to 30th, and a
+thief, by Dragon Kings, 2,500,000, 2,800,000, 3,150,000, 3,500,000, 3,900,000,
+4,300,000, 4,750,000, 5,200,000, 5,700,000 and 6,200,000. A
 druid's 21st is a hierophant's count on top of 20th (6,000,000), past the cap.
 
 **XP stops at the cap there**: unlike Shattered Lands, nothing is left over. At
