@@ -103,6 +103,12 @@ crowd's too), two prizes on each festival of the first year, the king's thousand
 (`dsloader/festivals.py`, game numbers 140-146 / 165). The games now open on 15 Macro and 15 Octavus
 (`tyrcalendar.START_DAY`). Played in both games (`playtest/logs/2026-12-16-festivals.md`).
 
+**Fixed: roofed squares after a refused map read** (branch `claude/roof-map-retry`; Codex's #1007): with Day and
+night on, one refused read of a region's map file kept that region open ground for the rest of the session, so
+a roofed square (a Shattered Lands town's house, Wake of the Ravager's Ptar's cave) was drawn in the blue
+outdoor night. Now a map that couldn't be read is read again when the party comes back to the region, or five
+seconds on; a map read is kept. Both games. Test: `tests/test_codex_1007.py`.
+
 **Fixed: Spellarcher buttons after a refused read** (branch `claude/arrows-retry-read`; Codex's #1004): in Wake of
 the Ravager, one refused open of the Loader's `OBJEX2.GFF` (locked for a moment, say) kept the spell arrow buttons
 off for the rest of the dice log, and for a new log in the same Loader too. Now a read error isn't remembered,
