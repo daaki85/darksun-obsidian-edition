@@ -267,8 +267,7 @@ which bugs of its own are mended. First, what differs at more length.
   scripts (the Elder Brain, Helmine in the drakes' nest, Fayina's debt, the halflings of the tunnels and the
   rest), each listed once the game has marked it or its reward's message
   is in the journal. As in Shattered Lands, most show only once finished: six can appear while still in
-  progress, and the rest are finds and fights no one asks for. The Spells
-  and Memory tools tabs read the sequel's spells and records. The **Freeze report** reads the sequel too:
+  progress, and the rest are finds and fights no one asks for. The Memory tools tab (a developer tab) reads the sequel's records. The **Freeze report** reads the sequel too:
   the mod's helper in the game notes where the game was as its timer strikes.
 
 ### Every feature in the sequel

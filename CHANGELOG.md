@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fix: spell arrows go back to a Spellarcher's stack with room** (branch `claude/arrows-split-stack`, #997), Codex's
+#993, both games: the return pass tried only the archer's first stack of that spell, so with it full and the pack full
+the arrows stayed with a member who can't ready them though a second stack had room; `spellarrows._to_archer` takes the
+first stack with room for them all (Codex's `tests/test_stray_stacks.py`, from #996).
+
 **Changed: the Loader's carved stone look and summary cards** (branch `claude/loader-carved-stone`, #984, Codex), both
 games: a 50 px title strip in the installed game's font (a system font otherwise) holding the status line and the
 connection light; carved tabs and buttons, weathered stone borders, silver name plates and portrait backdrops; each
@@ -97,6 +102,13 @@ merchants' greetings in each game; Shattered Lands' arena: the Announcer's festi
 crowd's too), two prizes on each festival of the first year, the king's thousandth-fight gifts at the next festival
 (`dsloader/festivals.py`, game numbers 140-146 / 165). The games now open on 15 Macro and 15 Octavus
 (`tyrcalendar.START_DAY`). Played in both games (`playtest/logs/2026-12-16-festivals.md`).
+
+**The Loader's tabs trimmed** (branch `claude/loader-tab-trim`; Daaki's choice): players see Characters | Dice log,
+Journal, Options. **Changed:** the Dialogue tab is folded into the Journal, each talk with its speaker's portrait (Wake of
+the Ravager's faces now too, from its own files), **Name speaker...** and the right-click on a name; with Keep a journal
+off the tab shows this session's talk. The Spells tab is gone (the manual's MAGIC.md has the spells). All fields and
+Memory tools are hidden unless the Options tab's new **For developers** switch shows them. **Docs:** LOADER.md, the
+patch notes, `docs/dicelog.png`, `docs/journal.png` (was `dialogue.png`) and `docs/options.png` retaken.
 
 **Festival prizes in Teaquetzl** (branch `claude/teaquetzl-festival-gifts`; Daaki's ask): the party leaves
 Draj's arena early, so its festival prizes could be missed. Now Chahl names a festival day when the party

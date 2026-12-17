@@ -505,7 +505,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   priest spell comes with the caster's sphere.
 - **The retake for Cilla's outfit, the human paintings, the cards' paintings and the 08:00 clock**
   (logs/2026-12-08-docs-pictures-retake.md; #503, #495, #664, #663): what changed from the recipes above.
-  - `dicelog.png`, `dialogue.png`: the window started beside start.sh's game (its text dice log stopped by pid) on
+  - `dicelog.png`, `dialogue.png` (`journal.png` since 2026-12-16: logs/2026-12-16-loader-tab-trim.md has its retake and `options.png`'s): the window started beside start.sh's game (its text dice log stopped by pid) on
     Xvfb 1440x900, DOSBox moved to (1110,650) for the opening (S, the seal, boxclick.sh) and then off the window's
     area (x 1325) before `import -window` (an overlapping window shows in the grab). **The autosave line waits for the
     Announcer's last box** ("Step forward"): click it away, then `Auto - Day 1, 08:09`. The Dialogue tab's text keeps

@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, combatlog, dicelog, dosboxx, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, partyview, quests, rings, spellbook, theme, values
+from . import __version__, art, combatlog, dicelog, dosboxx, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, partyview, quests, rings, speakers, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, text_bytes
 from .layout import Layout
@@ -51,6 +51,11 @@ RECOMPILED_ENGINE_NOTE = ("This window was opened from Dark Sun Recompiled, so t
                           "and Wake of the Ravager, start on Dark Sun Recompiled. To play in DOSBox-X or GOG's DOSBox, "
                           "start the Loader on its own.")
 RAVAGER_MUSIC = " Shattered Lands only: Wake of the Ravager's music is its CD's audio, not MIDI."
+# settings.json's key for the Options tab's developer switch (All fields and Memory tools shown)
+DEVELOPER_TABS = "developer_tabs"
+# the Journal tab with the journal switched off: this session's talk only
+JOURNAL_NOT_KEPT = ("The journal isn't kept (Keep a journal, above), so this is only what was said since the Loader "
+                    "started.")
 # the Journal tab's Show box: its choices and the kinds of entry each shows (None: all)
 JOURNAL_SHOWS = (("Everything", None), ("Talk", (journal.TALK,)),
                  ("Rewards", (journal.REWARD,)), ("Rewards and messages", (journal.REWARD, journal.MESSAGE)))
@@ -206,14 +211,15 @@ class Viewer:
         # that layout has settled, without resetting a wider user-set divider.
         panes.bind("<Configure>", lambda _: panes.after_idle(self._keep_tools_visible))
 
-        party_tabs = ttk.Notebook(panes)
+        self.party_tabs = party_tabs = ttk.Notebook(panes)
         party_tabs.enable_traversal()
         panes.add(party_tabs, weight=1)
         # the party as the game's View Character screen shows it
         self.cards = partyview.PartyCards(party_tabs, self.layout.count)
         party_tabs.add(self.cards, text="Characters", underline=0)
-        # every field the layout maps, in a table
-        party = ttk.Frame(party_tabs)
+        # every field the layout maps, in a table (for mapping the game's memory: shown with the Options
+        # tab's developer switch, _show_developer_tabs)
+        self.fields_tab = party = ttk.Frame(party_tabs)
         party_tabs.add(party, text="All fields", underline=0)
         self.table = ttk.Treeview(party, show="headings")
         across = ttk.Scrollbar(party, orient="horizontal", command=self.table.xview)
@@ -292,70 +298,17 @@ class Viewer:
         self._finds: Dict[ttk.Frame, ttk.Entry] = {}  # each tab's find box, for Ctrl+F
         self._find_bar(dice_find, self.dice_text, dice)
 
-        talk = ttk.Frame(tabs, padding=6)
-        tabs.add(talk, text="Dialogue", underline=1)
-        row = ttk.Frame(talk)
-        row.pack(fill="x")
-        ttk.Button(row, text="Clear", command=self.clear_dialogue).pack(side="right")
-        ttk.Button(row, text="Save...", command=lambda: self.save_text(self.talk_text, "dialogue")).pack(
-            side="right", padx=4)
-        # the game shows only a face; the player can name it (right-click a name, or this button
-        # for the latest speaker), and the name sticks for every line from that portrait
-        ttk.Button(row, text="Name speaker...", command=lambda: self.name_speaker(self._last_portrait)).pack(
-            side="right")
-        talk_find = ttk.Frame(talk)
-        talk_find.pack(fill="x", pady=(4, 0))
-        box = ttk.Frame(talk)
-        box.pack(fill="both", expand=True, pady=(6, 0))
-        self.talk_text = tk.Text(box, wrap="word", height=20, font="TkTextFont")
-        theme.style_text(self.talk_text)
-        self.talk_text.configure(foreground=theme.AMBER)  # the game's dialogue text
-        scroll = ttk.Scrollbar(box, command=self.talk_text.yview)
-        self.talk_text.configure(yscrollcommand=scroll.set)
-        scroll.pack(side="right", fill="y")
-        self.talk_text.pack(side="left", fill="both", expand=True)
-        self._follow_end(self.talk_text, scroll)
-        self.talk_text.tag_configure("speaker", font=theme.fonts()[1], foreground=theme.YELLOW)
-        self.talk_text.tag_configure("reply", foreground=theme.PALE)
-        self.talk_text.tag_configure("chosen", foreground=theme.GREEN)
+        # what was said since the Loader started (DialogueEntry, as journal.Entry), for the freeze and crash
+        # reports and for the Journal tab while the journal isn't kept
+        self._session_talk: "deque[journal.Entry]" = deque(maxlen=MAX_LOG_LINES)
+        self._session_said = 0  # (entries ever added to it: the deque's length stops growing at its end)
         self._last_portrait: Optional[int] = None
-        self.talk_text.tag_bind("speaker", "<Button-3>", self._speaker_clicked)
-        self._find_bar(talk_find, self.talk_text, talk)
         self._build_journal(tabs, launch.load_settings())
         # Ctrl+F: the find box of the log tab shown
         self.root.bind_all("<Control-f>", lambda _e: self._focus_find(tabs))
         self.root.bind_all("<Control-F>", lambda _e: self._focus_find(tabs))
 
-        # what each spell and psionic power really does, from the game's records
-        spells = ttk.Frame(tabs, padding=6)
-        tabs.add(spells, text="Spells", underline=0)
-        row = ttk.Frame(spells)
-        row.pack(fill="x")
-        ttk.Label(row, text="Show").pack(side="left")
-        self.spell_kind = tk.StringVar(value="All")
-        kind = ttk.Combobox(row, textvariable=self.spell_kind, state="readonly", width=10,
-                            values=("All", "Wizard", "Priest", "Psionic"))
-        kind.pack(side="left", padx=4)
-        kind.bind("<<ComboboxSelected>>", lambda _e: self.show_spells())
-        ttk.Button(row, text="Save...", command=lambda: self.save_text(self.spell_text, "spells")).pack(side="right")
-        ttk.Button(row, text="Refresh", command=self.show_spells).pack(side="right", padx=4)
-        self.spells_party = tk.BooleanVar(value=False)
-        ttk.Checkbutton(spells, text="Only spells the party has a caster level for", variable=self.spells_party,
-                        command=self.show_spells).pack(anchor="w", pady=(4, 0))
-        box = ttk.Frame(spells)
-        box.pack(fill="both", expand=True, pady=(6, 0))
-        self.spell_text = tk.Text(box, wrap="word", height=20, font="TkTextFont")
-        theme.style_text(self.spell_text)
-        scroll = ttk.Scrollbar(box, command=self.spell_text.yview)
-        self.spell_text.configure(yscrollcommand=scroll.set)
-        scroll.pack(side="right", fill="y")
-        self.spell_text.pack(side="left", fill="both", expand=True)
-        self.spell_text.tag_configure("name", font=theme.fonts()[1], foreground=theme.YELLOW)
-        self.spell_text.insert("end", "Connect to the game to read its spells.")
-        tabs.bind("<<NotebookTabChanged>>", lambda _e: self.show_spells()
-                  if tabs.select() == str(spells) and not self._spells_shown else None)
-        self._spells_shown = False
-
+        # (for mapping the game's memory: shown with the Options tab's developer switch, _show_developer_tabs)
         self.tools_tab = tools = ttk.Frame(tabs, padding=6)
         tabs.add(tools, text="Memory tools", underline=0)
 
@@ -413,6 +366,7 @@ class Viewer:
         self.hex.bind("<Button-1>", self.on_hex_click)
 
         self._build_options(tabs)
+        self._show_developer_tabs(self.developer_tabs.get())
         self._apply_layout()
 
     def _build_options(self, tabs: ttk.Notebook) -> None:
@@ -773,6 +727,12 @@ class Viewer:
         ttk.Button(buttons, text="Wake of the Ravager's", command=lambda: self.open_named_saves(wotr=True)).pack(
             side="left", padx=(8, 0))
         ttk.Button(buttons, text="Put a save in a slot...", command=self.restore_save).pack(side="left", padx=(8, 0))
+        # the tabs for mapping the game's memory, which players don't need (DEVELOPMENT-INTERNALS.md#mapping-memory);
+        # not an option of the game's, so Restore defaults leaves it
+        dev = section("developer", "For developers")
+        self.developer_tabs = tk.BooleanVar(value=settings.get(DEVELOPER_TABS) is True)
+        ttk.Checkbutton(dev, text="Show the tabs for mapping the game's memory (All fields and Memory tools)",
+                        variable=self.developer_tabs, command=self._developer_switched).pack(anchor="w")
         ttk.Button(options, text="Restore defaults", command=self.restore_defaults).pack(anchor="w", pady=(12, 0))
         self._options_shown = self._option_values()  # (as read: only what changes from it is saved)
 
@@ -1151,8 +1111,31 @@ class Viewer:
         logs = self.tabs.winfo_width()
         # Keep the two cards readable when the window grows or shrinks. Only
         # the panes' outer resize triggers this, so dragging the sash stays free.
-        if logs > width * .60 or logs < max(self.tools_tab.winfo_reqwidth(), tabs_width(self.tabs)):
+        if logs > width * .60 or logs < max(self._tools_width(), tabs_width(self.tabs)):
             self._fit_party()
+
+    def _tools_width(self) -> int:
+        """The Memory tools' rows of buttons' width, which the logs side keeps room for while the tab is shown
+        (the developer switch); 0 while it is hidden."""
+        return 0 if self.tabs.tab(self.tools_tab, "state") == "hidden" else self.tools_tab.winfo_reqwidth()
+
+    def _show_developer_tabs(self, on: bool) -> None:
+        """All fields and Memory tools, for mapping the game's memory, shown or hidden (Options, For
+        developers). A hidden tab keeps working (the table is still filled), it just isn't in the row."""
+        for book, tab in ((self.party_tabs, self.fields_tab), (self.tabs, self.tools_tab)):
+            if on:
+                book.add(tab)  # (a hidden tab shown again where it was)
+            else:
+                if book.select() == str(tab):
+                    book.select(0)
+                book.hide(tab)
+        if self.panes.winfo_width() >= 200:
+            self._fit_party()
+
+    def _developer_switched(self) -> None:
+        on = self.developer_tabs.get()
+        self._show_developer_tabs(on)
+        self._save_settings({DEVELOPER_TABS: on})
 
     def _fit_party(self, divider: bool = True) -> None:
         """Columns wide enough for the text size and the longest label and value, and (DIVIDER)
@@ -1173,7 +1156,7 @@ class Viewer:
             return
         # (the widest rows of buttons, the memory tools', and every tab's name whole: a notebook
         # narrower than its tabs cuts each name short, "Dice lo", "Journa")
-        right = max(self.tools_tab.winfo_reqwidth() + 16, tabs_width(self.tabs))
+        right = max(self._tools_width() + 16, tabs_width(self.tabs))
         # Reserve the measured tool width even when it exceeds two thirds.
         if width >= 1600 * theme.scale():
             wanted = max(wanted, int(width * .54))
@@ -1213,7 +1196,7 @@ class Viewer:
         self.root.update_idletasks()
         try:
             path = freeze.loader_report(self.guest.read, self.dice, "\n".join(self._raw_dice),
-                                        self.talk_text.get("1.0", "end-1c"),
+                                        self._dialogue_text(),
                                         self._started or time.time() - 86400, why)
         except Exception as e:  # (DOSBox gone, say): said, not raised
             self.status.set(f"No freeze report: {e}")
@@ -1407,7 +1390,7 @@ class Viewer:
         now = time.time()
         refused = list(self.guest.refused) if self.guest is not None else self._refused
         text = launch.crash_report(code, note, launch.load_settings(), "\n".join(self._raw_dice) + "\n",
-                                   self.talk_text.get("1.0", "end"), refused,
+                                   self._dialogue_text(), refused,
                                    launch.dosbox_output(self._game_dir, self._started), self._started, now)
         try:
             path = launch.write_crash_report(text, now)
@@ -1989,30 +1972,8 @@ class Viewer:
     def _rules(self) -> int:
         return game.rules_from_settings({key: var.get() for key, var in self.rule_vars.items()})
 
-    def show_spells(self) -> None:
-        """Fill the Spells tab from the running game's records."""
-        self.spell_text.delete("1.0", "end")
-        if not self.guest or self.ds is None:
-            self.spell_text.insert("end", "Connect to the game to read its spells.")
-            return
-        try:
-            spells = spellbook.all_spells(self._game_data())
-        except (struct.error, IndexError, ValueError, OSError) as e:
-            self.spell_text.insert("end", f"Couldn't read the spells: {e}")
-            return
-        kind = self.spell_kind.get()
-        shown = [s for s in spells if (kind == "All" or s.magic == kind)
-                 and (not self.spells_party.get() or s.casters)]
-        for info in shown:
-            first, *rest = info.lines()
-            self.spell_text.insert("end", first + "\n", "name")
-            self.spell_text.insert("end", "".join(line + "\n" for line in rest) + "\n")
-        if not shown:
-            self.spell_text.insert("end", "No spells to show.")
-        self._spells_shown = True
-
     def _speaker_clicked(self, event) -> None:
-        tags = self.talk_text.tag_names(f"@{event.x},{event.y}")
+        tags = self.journal_text.tag_names(f"@{event.x},{event.y}")
         portrait = next((int(t.split()[1]) for t in tags if t.startswith("portrait ")), None)
         self.name_speaker(portrait)
 
@@ -2068,6 +2029,10 @@ class Viewer:
                         command=self._journal_switched).pack(side="left")
         ttk.Button(row, text="Save...", command=lambda: self.save_text(self.journal_text, "journal")).pack(side="right")
         ttk.Button(row, text="Open the folder", command=self._open_journal_folder).pack(side="right", padx=4)
+        # the game shows only a face; the player can name it (right-click a name, or this button
+        # for the latest speaker), and the name sticks for every line from that portrait
+        ttk.Button(row, text="Name speaker...", command=lambda: self.name_speaker(self._last_portrait)).pack(
+            side="right")
         pick = ttk.Frame(page)
         pick.pack(fill="x", pady=(4, 0))
         ttk.Label(pick, text="Show:").pack(side="left")
@@ -2101,6 +2066,7 @@ class Viewer:
         self.journal_text.tag_configure("reward", foreground=theme.GREEN)
         self.journal_text.tag_configure("message", foreground=theme.PALE)
         self.journal_text.tag_configure("note", foreground=theme.PALE)
+        self.journal_text.tag_bind("speaker", "<Button-3>", self._speaker_clicked)
         self._find_bar(find, self.journal_text, page)
         self._journal_tick()
 
@@ -2158,15 +2124,19 @@ class Viewer:
                 else:
                     text.see("1.0")
             return
-        state = (self.journal.changed, self.journal_kind.get(), wanted)
+        kept = getattr(self, "keep_journal", None) is None or self.keep_journal.get()  # (no switch: a bare test window)
+        state = (self.journal.changed if kept else ("session", self._session_said), self.journal_kind.get(), wanted)
         if state != self._journal_drawn:
             self._journal_drawn = state
             self.journal.take_added()
-            entries = self.journal.shown()
+            # (not kept: what was said since the Loader started, as the Dialogue tab showed it before #1002)
+            entries = self.journal.shown() if kept else list(self._session_talk)
             shown = journal.chosen(entries, kinds, wanted, self._journal_speaker)
             top = text.index("@0,0") if keep_place else None
             text.delete("1.0", "end")
             self._journal_place = (None, None)
+            if not kept:
+                text.insert("end", JOURNAL_NOT_KEPT + "\n\n", "note")
             self._journal_insert(shown)
             total = sum(1 for e in entries if e.kind != journal.CHOSEN)
             some = sum(1 for e in shown if e.kind != journal.CHOSEN)
@@ -2178,7 +2148,7 @@ class Viewer:
                 text.see("end")
             return
         added = self.journal.take_added()
-        if not added:
+        if not added or not kept:
             return
         if kinds is not None or wanted:  # (a choice of entries: looked at whole, a reply with its talk)
             self._journal_drawn = (-1, None, None)
@@ -2236,59 +2206,71 @@ class Viewer:
             self._quests_kept = (here, live, clock)  # (the game too: the same flags mean other quests in the other, #741)
 
     def _journal_insert(self, entries) -> None:
+        """ENTRIES added at the Journal tab's end, each talk with its speaker's portrait as the game's
+        dialogue window shows it, and the name tagged with the portrait (right-click to name it)."""
         text = self.journal_text
-        made = journal.rows(entries, self._journal_speaker, self._journal_place)
-        if made and made[0][0] == "chosen" and text.get("end-2c", "end-1c") == "\n" and text.index("end-1c") != "1.0":
-            text.delete("end-2c")  # (an answer to the replies above: into the gap under them)
-        for kind, line in made:
-            text.insert("end", line + "\n", () if kind in ("gap", "text") else (kind,))
         for entry in entries:
+            made = journal.rows([entry], self._journal_speaker, self._journal_place)
             if journal.place(entry) != (None, None):
                 self._journal_place = journal.place(entry)
+            if made and made[0][0] == "chosen" and text.get("end-2c", "end-1c") == "\n" and text.index("end-1c") != "1.0":
+                text.delete("end-2c")  # (an answer to the replies above: into the gap under them)
+            for kind, line in made:
+                if kind == "speaker" and entry.portrait:
+                    image = self._portrait_image(entry.portrait)
+                    if image is not None:
+                        text.image_create("end", image=image, padx=2, pady=4, align="center")
+                        text.insert("end", " ")
+                    text.insert("end", line + "\n", ("speaker", f"portrait {entry.portrait}"))
+                    continue
+                text.insert("end", line + "\n", () if kind in ("gap", "text") else (kind,))
+
+    def _portrait_image(self, portrait: int) -> Optional[tk.PhotoImage]:
+        """The game's portrait, twice its size (more at larger text sizes), or None without the game's art."""
+        game_art = getattr(self, "art", None)  # (none in a bare test window)
+        if game_art is None:
+            return None
+        sequel = portrait >= speakers.RAV_PORTRAITS  # (the sequel's faces, 72 by 72 framed: SL's are 32 by 32)
+        size = max(1, round(theme.scale())) if sequel else max(2, round(2 * theme.scale()))
+        image = self._images.get((portrait, size))
+        if image is None:
+            if sequel:
+                from . import wotrart
+                face = art.sequel_portrait(wotrart.find_resources(launch.find_game_dir()),
+                                           portrait - speakers.RAV_PORTRAITS)
+            else:
+                face = game_art.portrait(portrait)
+            if not face:
+                return None
+            image = self._images[(portrait, size)] = art.photo(self.root, face, size, background=theme.DEEP)
+        return image
 
     def _rename_portrait(self, portrait: int) -> None:
-        """Show a portrait's current name on every line already shown from it."""
-        tag = f"portrait {portrait}"
-        ranges = self.talk_text.tag_ranges(tag)
+        """Show a portrait's current name on every line of the Journal tab already shown from it."""
+        text, tag = self.journal_text, f"portrait {portrait}"
+        ranges = text.tag_ranges(tag)
         for start, end in reversed(list(zip(ranges[0::2], ranges[1::2]))):
-            self.talk_text.delete(start, end)
-            self.talk_text.insert(start, self.dice.speaker(portrait), ("speaker", tag))
-
-    def clear_dialogue(self) -> None:
-        self.talk_text.delete("1.0", "end")
-        self._images.clear()
+            text.delete(start, end)
+            text.insert(start, self.dice.speaker(portrait) + "\n", ("speaker", tag))
 
     def _append_dialogue(self, entries) -> None:
+        """What the game just said (DialogueEntry), kept for this session: the reports' dialogue, Name
+        speaker's latest portrait, and the Journal tab while the journal isn't kept."""
+        self._session_said += len(entries)
         for entry in entries:
-            if entry.chosen:  # the player's answer to the replies above
-                self.talk_text.delete("end-2c")  # into the gap under the replies
-                self.talk_text.insert("end", f"  You chose: {entry.chosen}\n\n", "chosen")
+            if entry.chosen:
+                self._session_talk.append(journal.Entry(kind=journal.CHOSEN, text=entry.chosen, game=quests.GAME))
                 continue
-            face = self.art.portrait(entry.portrait) if entry.portrait else None
-            if face:  # the game's portrait, twice its size (more at larger text sizes)
-                size = max(2, round(2 * theme.scale()))
-                image = self._images.get((entry.portrait, size))
-                if image is None:
-                    image = self._images[(entry.portrait, size)] = art.photo(self.root, face, size, background=theme.DEEP)
-                self.talk_text.image_create("end", image=image, padx=2, pady=4, align="center")
-                self.talk_text.insert("end", " ")
-            tags = ("speaker", f"portrait {entry.portrait}") if entry.portrait else ("speaker",)
-            self.talk_text.insert("end", self.dice.speaker(entry.portrait), tags)
-            self.talk_text.insert("end", "\n")
             if entry.portrait:
                 self._last_portrait = entry.portrait
-            if entry.text:
-                self.talk_text.insert("end", entry.text + "\n")
-            if entry.title:
-                self.talk_text.insert("end", f"  ({entry.title})\n", "reply")
-            for n, reply in enumerate(entry.replies, 1):
-                self.talk_text.insert("end", f"  {n}. {reply}\n", "reply")
-            self.talk_text.insert("end", "\n")
-        excess = _rows(self.talk_text) - MAX_LOG_LINES
-        if excess > 0:  # (kept to the last MAX_LOG_LINES lines, as the dice log)
-            self.talk_text.delete("1.0", f"{excess + 1}.0")
-        if self._following.get(self.talk_text, True):
-            self.talk_text.see("end")
+            self._session_talk.append(journal.Entry(
+                kind=journal.TALK, portrait=entry.portrait, text=entry.text, replies=entry.replies,
+                title=entry.title, game=quests.GAME,
+                speaker=self.dice.speaker(entry.portrait) if entry.portrait is not None else ""))
+
+    def _dialogue_text(self) -> str:
+        """What was said since the Loader started, as text, for the freeze and crash reports."""
+        return journal.text_of(self._session_talk, self._journal_speaker) if self._session_talk else ""
 
     def _find_bar(self, row: ttk.Frame, text: tk.Text, tab: ttk.Frame) -> None:
         """A find box over a log: every match (any case) marked, Enter or Next to the next one,

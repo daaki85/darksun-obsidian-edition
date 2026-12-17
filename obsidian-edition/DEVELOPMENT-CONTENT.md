@@ -161,7 +161,7 @@ after the `ns_list_` patches):
   at most 10, + the adjustment, +1Eh >> 4) / the levels a step (+1Dh & 7), at
   least 1. `cause_serious` and `cause_critical` make them 2d8 and 3d8 with a
   step of +1 and +3 a 7 levels: one step at any level. `SpellDamage.flat` lets
-  the dice log and the Spells tab show it as 2d8+1, not "+1 for each 7 caster
+  the dice log shows it as 2d8+1, not "+1 for each 7 caster
   levels".
 - **Absorb Disease** (power 147): its case in the effect handlers (80F5:089Eh,
   7943Eh) ran on into Strength's (79470h: 1d6 STR, effect 43h, the psionicist
@@ -947,7 +947,7 @@ records could not be made for (a file their maker cannot read) never lists them.
 rule goes off at once, as before. The file is asked at each `set_rules` (the attach, each change of the
 Options tab: its index alone, a few milliseconds), not remembered: `RavDiceLog.rules` keeps what was
 asked for, so the attach after a restart asks the new copy, and `rules_held` is the bit held back,
-which the window's own records of the game leave out too (`viewer._game_data`: the Spells tab's list).
+which the window's own records of the game leave out too (`viewer._game_data`).
 With no file to ask, the rule is as asked. Tests: `tests/test_new_spells_copy.py`.
 
 **Sunstroke goes in whatever the box says.** The sequel's own Sunstroke (spell 213) held its target for
