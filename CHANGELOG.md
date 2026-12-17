@@ -63,6 +63,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: outfit pictures written into a new copy** (#1014, branch `claude/outfit-copy-stamp`; Codex's #1011): an
+outfit update wrote its pictures at the places it had read, even when the Loader had since put a new copy of
+the objects file there with another layout, so other pictures were overwritten and the update counted as done.
+Now the file opened must be the one those places came from (its time, size and file number); else nothing is
+written and the next update reads the new copy. Both games (Shattered Lands' SEGOBJEX copy, Wake of the
+Ravager's OBJEX2.GFF). Test: `tests/test_codex_1011.py`.
+
 **Docs: an editorial pass for clearer player pages** (#1013, branch `claude/editorial-review-pass`; Daaki's editorial review): the README and patch notes open with what the mod does; the Loader page names who does what, what named saves keep, and when the AC breakdown shows dashes; the dice log says to untick Show details to hide the working; Ravager's save conversion gives the `.42H` copy's lifetime and the cost of converting back before the command; night fighting, EXIT at creation and at a level up, the Seeker's slots (now a table), spell immunities, festival prizes and Celgor's page put the condition first. Contributor and playtest pages open with their routes.
 
 **Docs: Codex's second documentation review** (branch `claude/docs-review-two`): each finding checked against the code. The README's antivirus advice no longer says to allow a detection (a SmartScreen notice isn't one; report a detection); updating names `dos/RAVITEMS.GFF` at the first step; the Loader's engine label is quoted as it reads; Restore defaults leaves For developers alone (LOADER table and heading); the GUS row's fallback (MT-32 before FM, the sequel's CD audio); festival prizes' Where cells and the CHA table's festival row; up to six Kalzith scrolls; transfer button names; the Characters card's birthday; `reports/README.md` lists the newer reports.
