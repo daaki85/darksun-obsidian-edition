@@ -63,6 +63,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Dev: a test for one summon at a time in Wake of the Ravager** (#1029, Codex's): `tests/test_rav_summon_guard.py`.
+Test only.
+
 **Changed: fewer `.bat` files** (#1057, branch `claude/trim-bat-files`; Daaki's review of the `.bat` files):
 `Start Game with Dice Log.bat` and `Play Wake of the Ravager.bat` are gone, as they only did what the Loader's
 **Play Shattered Lands** and **Play Wake of the Ravager** buttons do. The two that start a game with no Loader window
