@@ -2,15 +2,23 @@
 
 [Desert](proof/desert.png) · [Stone](proof/stone.png) · [Tyr](proof/ravager.png) · [Walk](proof/walk.gif) · [Attack](proof/attack.gif) · [Hit and death](proof/fall.gif) · [Change](proof/change.gif) · [Picture sizes](budget.md)
 
-The paired sheets show the stock figure on the left and the island figure on the right at one game pixel per image pixel. These are offline composites of the packed pictures. The floors use Shattered Lands RGN2B tiles 50–53 and RGN29 tile 28, and Wake of the Ravager RGN032 tile 2. The motion GIFs above are enlarged 3×.
+The floor sheets show one game pixel per image pixel. For each facing the top six rows show the stock figure, the reviewed art from `8f8e7695` and the current art. Kivssan appears twice to show the unchanged spirit tint. The remaining rows pair the stock and island figures. The tiles come from Shattered Lands RGN2B 50–53, RGN29 28 and Wake of the Ravager RGN032 2. The motion GIFs above are enlarged 3×.
 
-## Third pass
+## Colour review
 
-[Previous and current walks and attacks at 4×](proof/revision.gif) · [Davin and the island giant](proof/giants.png)
+![Doppelgangers in the slave pens before and after the colour pass](proof/in-game.png)
+
+The [Shattered Lands test](../../playtest/logs/2026-12-17-grey-isles-colours.md) used the same save twice. The upper panels show native DOSBox captures and the lower panels show the same scene at 3×. The torso already read dark on stone. Softer highlights on the crown and long forearms and a warmer middle grey keep the fingers visible against the body.
+
+Dirssa and the three living tribe variants use charcoal shadows, grey scales and small sage highlights beside ssurran 280. The ornaments, cloth and face portraits retain their colours. The [nine changes](proof/change.gif) pair the reviewed palette on the left with the new one on the right. All poses, frame counts and anchors are unchanged.
+
+## Earlier figure studies
+
+[Walk and attack study before the colour pass](proof/revision.gif) · [Davin and the island giant](proof/giants.png)
 
 The island giant adapts the head and torso of [Davin, figure 2469](../ravager-figure-redraws/catalogue/giant-figures.md), from the [approved Ravager redraws](../ravager-figure-redraws/catalogue/approved/four-giant-figures.zip). The front stance is 42 pixels tall. The head sits low between the shoulders, and the arms swing close to the body as the giant steps into a punch.
 
-The doppelganger follows the supplied Baldur’s Gate pose study. One pale forearm crosses the dark chest while the other hand hangs near the knee. The longer neck, narrow waist and staggered feet carry through the walk and lunge. All nine reveals end in the new stance.
+The doppelganger follows the supplied Baldur’s Gate pose study. One forearm crosses the dark chest while the other hand hangs near the knee. The longer neck, narrow waist and staggered feet carry through the walk and lunge. All nine reveals end in the new stance.
 
 ## Movement
 
@@ -57,4 +65,4 @@ The nine `-change.png` sheets and `change.chunk` banks cover Dirssa, all three t
 
 ## Checks
 
-Each packed frame was decoded and checked against its sheet and anchor, with palette conversion for Ravager. The art banks were checked for identical stock picture chunks and individual frames in both object archives and the Shattered Lands portrait collection. Stock comparisons and floor samples appear only in the review composites. No in-game test was run.
+Each packed frame was decoded and checked against its sheet and anchor, with palette conversion for Ravager. The art banks were checked for identical stock picture chunks and individual frames in both object archives and the Shattered Lands portrait collection. Stock comparisons and floor samples appear only in the proofs. The live test covered the doppelganger standing and walking in Shattered Lands. The floor sheets and animations are offline composites from the packed pictures.
