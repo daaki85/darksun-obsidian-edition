@@ -34,6 +34,7 @@ SHARED: Dict[int, int] = {
     56: 57,    # Chaos (who may save)
     131: 83,   # Charm Person or Mammal (the size rule)
     136: 87,   # Hold Person, the priest's (the size rule)
+    157: 104,  # Remove Curse (ends Curse's and Bestow Curse's)
     158: 105,  # Bestow Curse (-1, until Remove Curse)
     166: 109,  # Blood Flow (a save)
     175: 118,  # Free Action (held fast too)

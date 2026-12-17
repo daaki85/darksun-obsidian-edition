@@ -63,7 +63,8 @@ while its record blinds (already on the manual report's list).
 priest's four Conjure Greater Elementals each its element and "the priest"); Harm takes Shattered Lands' text (no
 save, as the sequel's record). Of the 21 below, 17 were already Shattered Lands' (ravtexts.SHARED); Insect Plague's
 and Heal's own texts are right for the sequel (Heal doesn't cure blindness there: Shattered Lands' HEAL_SIGHT was
-never ported), Remove Curse's still says "temporarily" (with Bestow Curse's rule question), and the sequel has no
+never ported), Remove Curse's said "temporarily" (both games now say it ends Curse's and Bestow Curse's, the only spell that
+does: spelltexts 104, ravtexts.SHARED 157), and the sequel has no
 Cat's Grace.
 
 **Texts the mod mended in Shattered Lands but never in the sequel.** Shattered Lands' descriptions were rewritten
