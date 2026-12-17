@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "game": "sl",
+  "source": 2,
+  "area": 1,
+  "tiles": [[60, 57, 2, 67], [61, 57, 2, 67], [62, 57, 2, 67], [60, 58, 2, 67], [62, 58, 2, 67]],
+  "door": {"from": 2, "outside": [59, 57, 5, 1], "enter": [61, 60], "inside": [59, 57, 5, 1], "leave": [61, 60]},
+  "flags": {"The watch": 147},
+  "objects": [[null, [1016, 968, 0, 14, -43]], [null, [936, 968, 0, 12, -1063]], [null, [856, 1000, 0, 13, -151]], [null, [840, 1000, 0, 13, -152]]],
+  "actors": [{"at": [1016, 968, 43], "mood": "talk", "talk": [{"text": "Raiders approach. Will you guard the north passage?", "answers": [{"text": "I will take the watch.", "next": 2, "actions": [{"set": "The watch"}]}, {"text": "No. Farewell."}]}, {"text": "Good. Take a weapon from the chest and walk north."}]}, {"at": [936, 968, 1063], "loot": [1011]}, {"at": [856, 1000, 151], "mood": "hostile", "group": "Raiders"}, {"at": [840, 1000, 152], "mood": "hostile", "group": "Raiders"}],
+  "triggers": [{"rect": [60, 58, 3, 1], "if": "The watch", "actions": [{"message": "You kept your word. The passage is safe."}, {"clear": "The watch"}]}]
+}

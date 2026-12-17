@@ -9,14 +9,15 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areas, gff, regionmap as art
+from . import areaart, areas, areastory, gpl, gff, regionmap as art
+from .areaeditstory import StoryDialog, anchor
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
 
 CROSS = "#78e7ff"
 SHORT = {"sl": "SL", "wotr": "WotR"}
 MODES = ("Ground", "Blocking", "Objects")
-ERRORS = (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error, gff.GffError)
+ERRORS = (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error, gff.GffError, gpl.ScriptError, OverflowError, RecursionError)
 
 
 def change(rows, key, *values):
@@ -78,7 +79,7 @@ class Editor:
         for label, command in (("Game folder", self.folder), ("Open area", self.open_area),
                                ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load),
                                ("Save", self.save), ("Save as", lambda: self.save(True)),
-                               ("Undo", self.undo), ("Doorway", self.door)):
+                               ("Undo", self.undo), ("Doorway", self.door), ("Scripts", self.scripts)):
             menu.button(bar, label, command, active=label == "Save").grid(row=0, column=len(bar.winfo_children()))
         buttons = bar.winfo_children()
         def wrap(event):
@@ -246,9 +247,10 @@ class Editor:
             messagebox.showerror("Cannot open game", str(e))
 
     def start(self, stock, layout, path=None):
-        stock.build(layout)
-        if "door" in layout:
-            areas.doorway(dict(stock.scripts), layout)
+        region, _ = stock.build(layout)
+        chunks = dict(stock.scripts)
+        areas.doorway(chunks, layout)
+        areastory.Story(stock, layout, chunks).build(region, stock.objects)
         if self.stock is not stock:
             self.workspace(Menu(stock))
         self.stock, self.layout, self.path = stock, layout, path
@@ -395,13 +397,19 @@ class Editor:
             except ERRORS as e:
                 messagebox.showerror("Cannot open layout", str(e))
 
+    def scripts(self):
+        if self.layout and not self.neighbour:
+            StoryDialog(self, ERRORS)
+        else:
+            self.status.set("Open the area you want to script first.")
+
     def save(self, choose=False):
         if not self.layout:
             return
         try:
-            self.stock.build(self.layout)
-            if "door" in self.layout:
-                areas.doorway(dict(self.stock.scripts), self.layout)
+            region, _ = self.stock.build(self.layout)
+            chunks = dict(self.stock.scripts)
+            areas.doorway(chunks, self.layout)
             path = self.path
             if not path or choose:
                 folder = areas.LAYOUTS / self.stock.game
@@ -415,6 +423,9 @@ class Editor:
             if path.suffix.lower() != ".json":
                 raise ValueError("Save a .json layout")
             areas.check_slot(self.stock, self.layout, path)
+            areastory.validate_flags(self.stock, self.layout.get("flags", {}),
+                                     areastory.reservations(self.stock.game, path))
+            areastory.Story(self.stock, self.layout, chunks).build(region, self.stock.objects)
             gff.write_atomic(str(path), (json.dumps(self.layout, separators=(",", ":")) + "\n").encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
             self.status.set(f"Saved {path}")
@@ -480,11 +491,17 @@ class Editor:
     def mark_door(self):
         self.map.delete("door")
         self.door_labels = {}
-        if "door" not in self.layout:
-            return
+        markers = []
+        if "door" in self.layout:
+            for key, text, colour in zip(self.door_keys(), ("Door", "Arrival"), ("#5affda", "#fff36a")):
+                markers.append((key, text, colour, self.layout["door"][key]))
+        if not self.neighbour:
+            for i, trigger in enumerate(self.layout.get("triggers", []), 1):
+                markers.append((i, f"Trigger {i}", "#ffaf68", trigger["rect"]))
+        self.marks = {key: coords for key, _, _, coords in markers}
         size = SQ*self.zoom
-        for key, text, colour in zip(self.door_keys(), ("Door", "Arrival"), ("#5affda", "#fff36a")):
-            x, y, *dims = self.layout["door"][key]
+        for key, text, colour, coords in markers:
+            x, y, *dims = coords
             w, h = dims or (1, 1)
             left, top, right, bottom = x*size, y*size, (x+w)*size-1, (y+h)*size-1
             for line, width in (("#100e23", 4), (colour, 2)):
@@ -501,23 +518,22 @@ class Editor:
 
     def door_at(self, x, y):
         col, row = x//SQ, y//SQ
-        if "door" in self.layout:
-            for key in self.door_keys():
-                x, y, *dims = self.layout["door"][key]
-                w, h = dims or (1, 1)
-                if x <= col < x+w and y <= row < y+h:
-                    return key
-            for key, (a, b, c, d) in self.door_labels.items():
-                if a <= x*self.zoom <= c and b <= y*self.zoom <= d:
-                    return key
+        for key, coords in self.marks.items():
+            left, top, *dims = coords
+            w, h = dims or (1, 1)
+            if left <= col < left+w and top <= row < top+h:
+                return key
+        for key, (a, b, c, d) in self.door_labels.items():
+            if a <= x*self.zoom <= c and b <= y*self.zoom <= d:
+                return key
 
     def drag_door(self, col, row):
         key, dx, dy = self.door_drag
-        mark = self.layout["door"][key]
+        mark = self.marks[key]
         w, h = mark[2:] or (1, 1)
         mark[:2] = [max(0, min(COLS-w, col-dx)), max(0, min(ROWS-h, row-dy))]
         self.mark_door()
-        label = "door" if key in ("inside", "outside") else "arrival"
+        label = "door" if key in ("inside", "outside") else "arrival" if isinstance(key, str) else "trigger"
         self.status.set(f"Moving {label} to square {mark[0]}, {mark[1]}")
 
     def drop_door(self):
@@ -964,7 +980,7 @@ class Editor:
         key = self.door_at(x, y)
         if key and not getattr(event, "state", 0) & 1:
             self.before()
-            left, top = self.layout["door"][key][:2]
+            left, top = self.marks[key][:2]
             self.door_drag = key, col-left, row-top
             return
         if self.neighbour:
@@ -1065,6 +1081,13 @@ class Editor:
         self.before()
         if record and type(record[-1]) is int and abs(record[-1]) in self.borrowed.refs:
             record[-1] = self.borrowed.refs[abs(record[-1])]
+        for actor in self.layout.get("actors", []):
+            if actor["at"] == anchor(self.placed[self.selected], self.borrowed.refs):
+                if record is None:
+                    self.layout["actors"].remove(actor)
+                else:
+                    actor["at"] = anchor(record)
+                break
         edits = self.layout.setdefault("objects", [])
         src = self.layout["source"]
         items = {i: obj for i, obj in enumerate(OBJECT.iter_unpack(self.stock.region(src)["ETAB", src]))}
