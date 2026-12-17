@@ -7935,6 +7935,7 @@ SHINOBI_SPELLS:
         db 17, 2,  19, 2,  12, 2,  13, 2,  15, 2       ; Invisibility, Mirror Image, Blur, Detect Invisibility, Fog Cloud
         db 25, 3,  29, 3,  36, 3,  30, 3               ; Blink, Haste, Protection from Normal Missiles, Hold Person
         db 46, 4,  51, 4,  41, 4                       ; Improved Invisibility, Solid Fog, Confusion
+        db 43, 4,  50, 4                               ; Fear, Rainbow Pattern (Dragon Kings' illusionist list)
 SHINOBI_SPELLS_END:
 WIZARD_LAST  equ 68
 SHINOBI_FIRST equ 6             ; (the thief level its spells start at; it casts at that less 5)

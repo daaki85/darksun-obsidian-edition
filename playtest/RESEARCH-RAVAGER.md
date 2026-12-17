@@ -814,6 +814,12 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 (Shattered Lands' side, in the guide: [Casting spells for a test](PLAYTESTING.md#casting-spells-for-a-test).)
 
+- **A wizard spell nobody in the party knows** (2026-12-17, logs/2026-12-17-thief-illusions.md): `python3
+  logs/files/2026-12-17-ravager-know.py M clear N...` marks spells 0-119 known for member M (selector 320h, load +
+  3D62h: 39Ch + 15 a member, bit n spell n), and `ravmem.py wslots=M:L:N` gives slots. A known spell with no slot at
+  its level still gets its page, its icon crossed out. A thief past 20th (no Shinobi kit, AD&D's tables on) or a
+  Shinobi past 20th casts from the MAGE pages: `ravlevel.py set M 5625000 RACE 17,0,0 28,0,0` (`ravkits.py set M 3`
+  for a Shinobi).
 - **A priest spell nobody in the party knows** (2026-12-17, logs/2026-12-17-ravager-summons.md runs sp2, sp3): make a
   member a 20th-level druid in the fight, `ravlevel.py set 1 5500000 1 7,0,0 20,0,0` (5-8 air, earth, fire, water:
   the element's spells and the druids'), and `ravmem.py slots=1:L:3` for each level; a spell's sphere is its byte at

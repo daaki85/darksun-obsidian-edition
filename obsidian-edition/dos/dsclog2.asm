@@ -5203,17 +5203,17 @@ el_own_second:
 el_spheres dw 0                     ; (the game's no made yes, counted for a look in play)
 ; SHINOBI_MAGE (site 190, "shinobi_mage"): "add sp,4" after the slot routine's (626B7h, SL's 5E0ACh) call
 ; to 62B45h (spell 8, the class: does the class cast wizard spells) at 627D6h, the "or al,al" after kept:
-; the member SI, the call's two words under the INT's frame as at EL_SPHERE. The game's no made yes for a
-; Shinobi's own thief class (17), awake, the kits' rule on, so that ADND_SLOTS is asked its slots (KIT_TABLE:
-; the Seeker's table by thief level, SL's PROBE_SLOTS). Then the call's two words taken off as the ADD did.
+; the member SI, the call's two words under the INT's frame as at EL_SPHERE. The game's no made yes for the
+; thief class (17) SH_SHEET_IS answers for (a Shinobi's own, awake, the kits' rule on; or any thief's from
+; ROGUE_FIRST with AD&D's tables), so that ADND_SLOTS is asked its slots (KIT_TABLE: the Seeker's table by
+; thief level, SL's PROBE_SLOTS; past 20th Dragon Kings' rogues'). Then the call's two words taken off as
+; the ADD did.
 shinobi_mage:
         push ax
         push bp
         mov bp, sp                  ; ([BP+2] the game's AX, +4 the INT's IP, CS, FLAGS, +0Ah the
         cmp byte [bp + 2], 0        ;   spell, +0Ch the class)
         jne .back
-        test word [cs:rules_hi], RULE_HI_KITS
-        jz .back
         cmp word [bp + 0x0C], THIEF_CLASS
         jne .back
         push bx
@@ -5228,11 +5228,7 @@ shinobi_mage:
         mov es, ax
         mov ax, [es:bx + FIGHTERS_OFF + 1]
         call kit_sheet
-        call kit_is_b
-        db KIT_SHINOBI
-        jne .out
-        mov si, [cs:kit_where]
-        cmp byte [es:bx + si + SH_CLASSES], THIEF_CLASS
+        call sh_sheet_is            ; (a Shinobi's thief class, or a thief's from ROGUE_FIRST)
         jne .out
         mov byte [bp + 2], 1
         inc word [cs:sh_mages]
@@ -8929,6 +8925,12 @@ ns_page_add:
 ; spells alone and the levels up to SH_PICK_LEVEL's; from a scroll only one of its own, after a d100 against
 ; its read languages (SH_READ_LANG) and then INT's chance (SH_ROLLS). Counted in the header (+2078 on).
 SH_FIRST      equ 6                 ; (the thief level its spells start at: SL's SHINOBI_FIRST)
+ROGUE_FIRST   equ 21                ; (a thief's from Dragon Kings' 21st, the Shinobi's own table past 20th:
+ROGUE_SPELLS  equ 7                 ;   kits.ROGUE_FIRST; spell levels 1-7 in ROGUE_SLOTS, SHINOBI_HIGH)
+ROGUE_LAST    equ 30
+ROGUE_CAST_LESS equ 14              ; (a thief's casting level: its thief level less 14, kits.rogue_cast)
+SHK_SHINOBI   equ 1                 ; (SH_KIND: whose spells SH_SHEET_IS found, SH_WHO's bits)
+SHK_ROGUE     equ 2
 SH_FOURTH     equ 13                ; (the thief level its 4th-level spells come at: SHINOBI_FOURTH)
 SH_CAST_MOST  equ 11                ; (its casting level at most: a Seeker's, kits.SEEKER_CAST_MOST)
 SH_READ_SKILL equ 7                 ; (read languages: the thief tables' eighth skill)
@@ -8937,24 +8939,47 @@ LEARN_NOT_ITS equ 4                 ; (a Shinobi: not one of its spells: SL's)
 ; its spells (kits.SHINOBI_SPELLS as the sequel numbers them: kits.rav_shinobi_spells): 1st level Gaze
 ; Reflection, Charm Person, Shield, Color Spray, Wall of Fog, Fogbolt, Reflected Image, Spook, Friends (the
 ; last four the new spells, with their rule); 2nd Invisibility, Mirror Image, Blur, Detect Invisible, Fog
-; Cloud; 3rd Blink, Haste, Protection from Missiles, Hold Person; 4th Improved Invisibility, Solid Fog, Confusion
+; Cloud; 3rd Blink, Haste, Protection from Missiles, Hold Person; 4th Improved Invisibility, Solid Fog, Confusion,
+; Fear, Rainbow Pattern; 5th Summon Shadow; 7th Mass Invisibility. A thief's from ROGUE_FIRST (Dragon Kings'
+; illusions the sequel has, kits.RAV_ROGUE_SPELLS: SH_WHO's SHK_ROGUE): Color Spray, Wall of Fog, Reflected
+; Image, Spook; Invisibility, Mirror Image, Blur; Blink, Protection from Missiles; Improved Invisibility,
+; Fear, Rainbow Pattern; Summon Shadow; Mass Invisibility
 sh_spells dw 6, 2, 9, 4, 11, NS_FIRST + 2, NS_FIRST + 3, NS_FIRST + 4, NS_FIRST + 5
-          dw 17, 19, 12, 13, 15,  25, 29, 35, 30,  44, 50, 40
+          dw 17, 19, 12, 13, 15,  25, 29, 35, 30,  44, 50, 40, 41, 49,  65,  86
 SH_COUNT equ ($ - sh_spells) / 2
-sh_levels db 1, 1, 1, 1, 1, 1, 1, 1, 1,  2, 2, 2, 2, 2,  3, 3, 3, 3,  4, 4, 4
+sh_levels db 1, 1, 1, 1, 1, 1, 1, 1, 1,  2, 2, 2, 2, 2,  3, 3, 3, 3,  4, 4, 4, 4, 4,  5,  7
+S_ equ SHK_SHINOBI
+SR equ SHK_SHINOBI | SHK_ROGUE
+sh_who    db S_, S_, S_, SR, SR, S_, SR, SR, S_,  SR, SR, SR, S_, S_,  SR, S_, SR, S_,  SR, S_, S_, SR, SR,  SR,  SR
+sh_kind   db SHK_SHINOBI            ; (whose: the last SH_SHEET_IS's)
+sh_where  dw 0                      ; (the thief class's place on that sheet)
 ; SH_CAST: AX the level a Shinobi of thief level AX casts at: less SH_FIRST - 1, no less than 0, no more than
-; SH_CAST_MOST (kits.shinobi_cast). Others kept.
+; SH_CAST_MOST before ROGUE_FIRST (kits.shinobi_cast); a thief's (SH_KIND SHK_ROGUE) less ROGUE_CAST_LESS
+; (kits.rogue_cast). Others kept.
 sh_cast:
+        cmp byte [cs:sh_kind], SHK_ROGUE
+        je .rogue
         sub ax, SH_FIRST - 1
         jns .most
         xor ax, ax
 .most:  cmp ax, SH_CAST_MOST
         jle .ret
+        cmp ax, ROGUE_FIRST - (SH_FIRST - 1)
+        jge .ret                ; (from ROGUE_FIRST no most: kits.shinobi_cast)
         mov ax, SH_CAST_MOST
 .ret:   ret
+.rogue: sub ax, ROGUE_CAST_LESS ; (a thief's: kits.rogue_cast)
+        jns .ret
+        xor ax, ax
+        ret
 ; SH_PICK_LEVEL: AL the highest spell level a Shinobi of thief level AL may learn: half its casting level,
-; rounded up, 3rd at most before SH_FOURTH, 4th from it (kits.shinobi_pick_level). Others kept.
+; rounded up, 3rd at most before SH_FOURTH, 4th from it (kits.shinobi_pick_level); from ROGUE_FIRST, and a
+; thief's (SH_KIND), the highest with a slot in its table's row (SH_HIGH_TOP). Others kept.
 sh_pick_level:
+        cmp byte [cs:sh_kind], SHK_ROGUE
+        je sh_high_top
+        cmp al, ROGUE_FIRST
+        jae sh_high_top
         push cx
         mov cl, 3
         cmp al, SH_FOURTH
@@ -8970,23 +8995,93 @@ sh_pick_level:
 .out:   pop cx
         ret
 ; SH_SHEET_IS: ZF set if sheet ES:BX is a Shinobi's (the kits' rule on, its kit awake: KIT_IS) whose kit's
-; class is the thief's, AL then its thief level (KIT_LEVEL). Others kept.
+; class is the thief's, AL then its thief level (KIT_LEVEL); or else a thief's from ROGUE_FIRST (SH_ROGUE_IS).
+; SH_KIND whose (SHK_SHINOBI, SHK_ROGUE), SH_WHERE the thief class's place. Others kept.
 sh_sheet_is:
+        mov byte [cs:sh_kind], SHK_SHINOBI
         test word [cs:rules_hi], RULE_HI_KITS
-        jz .no
+        jz sh_rogue_is
         push si
         call kit_is_b
         db KIT_SHINOBI
-        jne .out
+        jne .rogue
         mov si, [cs:kit_where]
         cmp byte [es:bx + si + SH_CLASSES], THIEF_CLASS
-        jne .out
+        jne .rogue
+        mov [cs:sh_where], si
         call kit_level          ; (ZF still set)
-.out:   pop si
+        pop si
         ret
+.rogue: pop si
+        jmp sh_rogue_is
+; SH_ROGUE_IS: ZF set if sheet ES:BX has the thief class at level ROGUE_FIRST or more, AD&D's tables on (Dragon
+; Kings' rogues' illusions, kits.ROGUE_FIRST) and no preserver or wizard class, AL its level, SH_KIND
+; SHK_ROGUE, SH_WHERE its place. Others kept.
+sh_rogue_is:
+        test word [cs:rules_hi], RULE_HI_TABLES
+        jz .no
+        push si
+        push ax
+        mov al, PRESERVER_CLASS ; (one with a preserver's or wizard's class casts as that: no thief's spells)
+        call sh_has_class
+        je .not
+        mov al, WIZARD_NEW_CLASS
+        call sh_has_class
+        je .not
+        pop ax
+        xor si, si
+.each:  cmp byte [es:bx + si + SH_CLASSES], THIEF_CLASS
+        jne .next
+        cmp byte [es:bx + si + SH_LEVELS], ROGUE_FIRST
+        jb .next
+        mov [cs:sh_where], si
+        mov byte [cs:sh_kind], SHK_ROGUE
+        mov al, [es:bx + si + SH_LEVELS]
+        pop si
+        cmp al, al              ; (ZF set)
+        ret
+.next:  inc si
+        cmp si, 3
+        jb .each
+        pop si
 .no:    push ax
         or al, 1                ; (ZF clear)
         pop ax
+        ret
+.not:   pop ax
+        pop si
+        jmp .no
+; SH_HIGH_TOP: (SH_PICK_LEVEL's) AL the highest spell level with a slot at thief level AL in the row of SH_KIND's
+; table past 20th (ROGUE_SLOTS, SHINOBI_HIGH: the 30th's on), 0 if none. Others kept.
+sh_high_top:
+        push bx
+        push si
+        push fs
+        cmp al, ROGUE_FIRST
+        jb .none
+        cmp al, ROGUE_LAST
+        jbe .at
+        mov al, ROGUE_LAST
+.at:    sub al, ROGUE_FIRST
+        movzx bx, al
+        imul bx, bx, ROGUE_SPELLS
+        mov si, rogue_slots
+        cmp byte [cs:sh_kind], SHK_ROGUE
+        je .row
+        mov si, shinobi_high
+.row:   add si, bx
+        call tail_fs
+        mov al, ROGUE_SPELLS
+.down:  cmp byte [fs:si + ROGUE_SPELLS - 1], 0
+        jne .out
+        dec si
+        dec al
+        jnz .down
+        jmp .out
+.none:  xor al, al
+.out:   pop fs
+        pop si
+        pop bx
         ret
 ; SH_MEMBER: CF set if party member SI (0-3) is a Shinobi (SH_SHEET_IS) with no preserver or wizard class
 ; (one has a preserver's spells as a preserver), AL its thief level. DS the game's; others kept.
@@ -9050,7 +9145,8 @@ sh_fighter_is:
 .no:    or al, 1
         ret
 ; SH_OWN: CF set if spell AX is one of the Shinobi's (SH_SPELLS; a new one only while its rule is on and its
-; record has room: NS_NEW), CL its level. Others kept.
+; record has room: NS_NEW), or of a thief's from ROGUE_FIRST, as SH_KIND has it (SH_WHO), CL its level. Others
+; kept.
 sh_own:
         push bx
         push di
@@ -9064,7 +9160,12 @@ sh_own:
         pop bx
         clc
         ret
-.found: cmp ax, NS_FIRST
+.found: shr di, 1
+        mov bl, [cs:sh_kind]
+        test [cs:sh_who + di], bl
+        jz .no                  ; (not one of this caster's: SH_WHO)
+        shl di, 1
+        cmp ax, NS_FIRST
         jb .yes
         call ns_new             ; (BX its place: kept by the pops)
         jnc .no
@@ -9250,8 +9351,8 @@ sh_place_level:
         sub bx, dx
         call sh_sheet_is
         jne .keep
-        cmp dx, [cs:kit_where]
-        jne .keep               ; (not its kit's class)
+        cmp dx, [cs:sh_where]
+        jne .keep               ; (not its thief class)
         mov ax, cx
         call sh_cast
         mov cx, ax
@@ -9464,7 +9565,11 @@ sh_first_spells:
         jne .ret
         call sh_member
         jnc .ret
-        sub al, SH_FIRST - 1
+        mov ah, SH_FIRST - 1
+        cmp byte [cs:sh_kind], SHK_ROGUE
+        jne .due
+        mov ah, ROGUE_FIRST - 1 ; (a thief's: one for each level from ROGUE_FIRST)
+.due:   sub al, ah
         jbe .ret
         movzx cx, al            ; (CX the picks due)
 .one:   push cx
@@ -14331,8 +14436,47 @@ SEEKER_LAST     equ 16
 JUSTIFIER_FIRST equ 10
 JUSTIFIER_LAST  equ 16
 kit_table:
+        push si
         cmp byte [cs:sb_table], 0
-        je .ret
+        jne .kit
+        cmp byte [bp + 8], THIEF_CLASS  ; (no kit's table: a thief's from ROGUE_FIRST, AD&D's tables on)
+        jne .back
+        test word [cs:rules_hi], RULE_HI_TABLES
+        jz .back
+        mov si, rogue_slots
+        cmp cl, ROGUE_FIRST
+        jae .high
+.back:  pop si
+        ret
+.kit:   cmp byte [cs:sb_table], SBT_SHINOBI
+        jne .low
+        mov si, shinobi_high
+        cmp cl, ROGUE_FIRST
+        jb .low
+.high:  push bx                         ; (ROGUE_SLOTS or SHINOBI_HIGH: the row of level CL, the 30th's on)
+        push cx
+        xor ax, ax
+        movzx bx, byte [bp + 0x0C]
+        dec bx
+        cmp bx, ROGUE_SPELLS - 1
+        ja .hout
+        cmp cl, ROGUE_LAST
+        jbe .hat
+        mov cl, ROGUE_LAST
+.hat:   sub cl, ROGUE_FIRST
+        movzx cx, cl
+        imul cx, cx, ROGUE_SPELLS
+        add bx, cx
+        push fs
+        call tail_fs
+        movzx ax, byte [fs:bx + si]
+        pop fs
+        inc word [cs:kt_count]
+.hout:  pop cx
+        pop bx
+        pop si
+        ret
+.low:   pop si
         push bx
         push cx
         push si
@@ -14378,6 +14522,15 @@ section tail
 seeker_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0
              db 3, 2, 1, 0,  3, 2, 2, 0,  3, 3, 2, 1,  3, 3, 3, 1,  4, 4, 3, 1,  4, 4, 3, 2
 justifier_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0,  2, 2, 2, 0,  3, 2, 2, 0
+; past 20th (kits.ROGUE_SLOTS, kits.SHINOBI_HIGH), spell levels 1 to 7 by thief level 21 to 30: any thief's,
+; Dragon Kings' rogues' illusionist slots (AD&D's tables on); a Shinobi's, the thief's four levels on with one
+; more at each spell level it has (its 4 4 3 2 at least)
+rogue_slots  db 2, 1, 0, 0, 0, 0, 0,  3, 2, 1, 0, 0, 0, 0,  4, 3, 2, 1, 0, 0, 0,  4, 4, 2, 2, 0, 0, 0
+             db 5, 4, 3, 2, 1, 0, 0,  5, 5, 4, 3, 2, 0, 0,  5, 5, 5, 4, 3, 1, 0,  5, 5, 5, 5, 4, 2, 0
+             db 6, 6, 5, 5, 5, 3, 1,  6, 6, 6, 6, 5, 4, 2
+shinobi_high db 6, 5, 4, 3, 2, 0, 0,  6, 6, 5, 4, 3, 0, 0,  6, 6, 6, 5, 4, 2, 0,  6, 6, 6, 6, 5, 3, 0
+             db 7, 7, 6, 6, 6, 4, 2,  7, 7, 7, 7, 6, 5, 3,  7, 7, 7, 7, 6, 5, 3,  7, 7, 7, 7, 6, 5, 3
+             db 7, 7, 7, 7, 6, 5, 3,  7, 7, 7, 7, 6, 5, 3
 section image
 ; BEHIND_LEAST: (ADND_SLOTS's, SI the level's pointer) with SB_FEWER, AX (the slots) 1 fewer (0 kept);
 ; with SB_BEHIND, the level put back (SB_LEVEL), and AX 1 where none and the class's own level reaches
