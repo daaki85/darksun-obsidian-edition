@@ -8405,10 +8405,11 @@ hs_summon:
         mov byte [cs:hs_blade_now], 1
         inc word [cs:hs_blades]
 .out:   iret
-.fist:  mov di, HS_SWORD
+.fist:  mov di, HS_SWORD                ; full caster level at 8690Bh
+        mov si, SM_FIST_OBJECT
         mov byte [cs:hs_blade_now], 2
         inc word [cs:sm_fists]
-        iret
+        jmp .past
 .table: push ax
         push bx
         push dx
@@ -8427,7 +8428,7 @@ hs_summon:
         pop dx
         pop bx
         pop ax
-        push bp
+.past:  push bp
         mov bp, sp
         add word [bp + 2], SM_PAST      ; (on past the game's "mov si,19Eh" and its switch, to 86887h)
         pop bp
@@ -8437,8 +8438,9 @@ hs_summon:
 ; (CS:3568h) that has no Monster Summoning VI (96), VII (106) nor Bigby's Clenched Fist (92): all three summoned
 ; a Magma Golem. VI and VII roll a d12 on their own tables (SM_SIX, SM_SEVEN: the sequel's creatures with a record
 ; and a picture, VI's of about 10th to 18th level, VII's the drakes and Feyr, 16th to 25th) and go on past the
-; switch with it; the Clenched Fist is Mordenkainen's Sword's summons at the caster's whole level, named Bigby's
-; Fist (HS_BLADE_NOW 2: HS_BLADE's name), as the routine's own test for 5Ch beside 58h (8690Bh) meant it to be.
+; switch with it. The Clenched Fist skips the switch with its own object. DI 58h takes the Sword's level path
+; at 8690Bh. HS_BLADE_NOW 2 keeps the whole level and the name Bigby's Fist in HS_BLADE.
+SM_FIST_OBJECT equ 4000                 ; ravager.FIST_OBJECT
 SM_FIST        equ 92
 SM_SIX         equ 96
 SM_SEVEN       equ 106

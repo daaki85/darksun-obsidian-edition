@@ -339,7 +339,7 @@ SHEET4_FIELDS = (
 
 
 # (the summoning routine's dead rolls: name, the stub's "mov si" in DSUN.EXE, the game's creature, the new one)
-# Mordenkainen's Sword's summons (object 22Fh, "Mordenk's Sword": also Bigby's Clenched Fist's and Laeral's Invisible
+# Mordenkainen's Sword's summons (object 22Fh, "Mordenk's Sword": also the template for Bigby's Fist and Laeral's Invisible
 # Blade's, DSCLOG2's HS_SUMMON) never struck: its sheet has its natural attack's dice, 5d4 (+28h, +2Bh) but no attacks
 # a round (+24h, in halves) and none of that attack (+25h), and it holds no weapon. Given one a round (2 halves, and 2 of
 # the attack), as the Magma Golem's (sword_fixed; played 2026-12-17: playtest/logs/2026-12-17-ravager-summons.md).
@@ -367,6 +367,42 @@ def sword_fixed(chunks: gff.Chunks) -> gff.Chunks:
         data[at] = now
     return {("RDFF", SWORD_OBJECT): dataitems.chunk([r._replace(data=bytes(data)) if r is sheets[0] else r
                                                     for r in recs], end)}
+
+
+FIST_OBJECT = 4000  # SM_FIST_OBJECT in dsclog2.asm. Also the picture and animation number.
+
+
+def fist_chunks(chunks: gff.Chunks) -> gff.Chunks:
+    """Give the Fist the corrected Sword's creature and sheet before resized_chunks widens it."""
+    from . import dataitems, ravfist
+    if any(n == FIST_OBJECT for _, n in chunks):
+        return {}
+    obj = chunks.get(("OJFF", SWORD_OBJECT))
+    rdff = chunks.get(("RDFF", SWORD_OBJECT))
+    if not obj or len(obj) != 16 or not rdff:
+        return {}
+    picture, = struct.unpack_from("<H", obj, 12)
+    script = chunks.get(("SCMD", picture))
+    if picture != 3238 or not script or len(script) != 432:
+        return {}
+    records, end = dataitems.records(rdff)
+    creatures = [r for r in records if r.kind == 2 and len(r.data) == CREATURE_SIZE]
+    if len(creatures) != 1 or creatures[0].data[-16:] != b"Mordenk's Sword\0":
+        return {}
+    art = ravfist.figure(script)
+    if not art:
+        return {}
+    bmp, commands = art
+    creature = creatures[0]
+    data = bytearray(creature.data)
+    struct.pack_into("<h", data, 6, -FIST_OBJECT)
+    data[-16:] = b"Bigby's Fist".ljust(16, b"\0")
+    records[records.index(creature)] = creature._replace(data=bytes(data))
+    ojff = bytearray(obj)
+    struct.pack_into("<hh", ojff, 2, 18, 40)
+    struct.pack_into("<H", ojff, 12, FIST_OBJECT)
+    return {("OJFF", FIST_OBJECT): bytes(ojff), ("RDFF", FIST_OBJECT): dataitems.chunk(records, end),
+            ("BMP ", FIST_OBJECT): bmp, ("SCMD", FIST_OBJECT): commands}
 
 
 SUMMON_ROLLS = (("summon_four_6", 0x867ED, 0x228, 0x190), ("summon_five_1_3", 0x86782, 0x1A5, 0x21C),
@@ -2743,10 +2779,14 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if funnel and ravspells.SKIP not in skip:
         new.update(funnel(chunks))
         done.append("whirlwind_art")
-    sword = sword_fixed({**chunks, **new}) if SWORD_SKIP not in skip else {}
-    if sword:
+    sword = sword_fixed({**chunks, **new})
+    fist = fist_chunks({**chunks, **new, **sword}) if sword else {}
+    if sword and SWORD_SKIP not in skip:
         new.update(sword)
         done.append(SWORD_SKIP)
+    if fist:
+        new.update(fist)
+        done.append("clenched_fist")
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)

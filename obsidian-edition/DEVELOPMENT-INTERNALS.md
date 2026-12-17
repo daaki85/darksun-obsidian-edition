@@ -516,7 +516,7 @@ left as zeros). A field the sequel gains there takes their place: move one of th
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
 `IMAGE_END` 62,480, so 3,056 bytes of the segment free, 1,008 past `MARGIN`; `UMB_NEED` 6,223 and
 `UMB_KEPT` 6,506 paragraphs of the 8,182 (2026-12-16: `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` moved to the
-tail as `TAIL_GO`-style stubs, 1,040 bytes of the segment freed; 2026-12-17: SUMMONS FIXED, 160 bytes). A port that needs more of the segment moves a table or a
+tail as `TAIL_GO`-style stubs, 1,040 bytes of the segment freed; 2026-12-17: SUMMONS FIXED, 160 bytes including the Fist’s own object within the same paragraph). A port that needs more of the segment moves a table or a
 routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a

@@ -1,0 +1,31 @@
+# Bigby's Fist in Tyr, 2026-12-17
+PR #1022 plus the new figure. Fresh Tyr start, Ar'anda at level 18, LIST=92, edits never saved.
+
+The Loader ran the rebuilt DSCLOG2 in DOSBox at 640×480. ravtail.py found the expected tail and tables.
+On the USE screen I pressed LEVEL three times (1, 2, 3, 8) and picked the fist at game (176,58).
+
+In run `fist` I aimed at (96,52). Creature 4 stood at (78,18), beside Draxan 26.
+A wall covered part of the fist. On round 2 the panel showed Bigby's Fist with 300/300 HP.
+The log recorded one swing on its turn.
+
+```
+Bigby's Fist#4's turn
+Bigby's Fist attacks Draxan#26: d20 = 16, needs 11+ (50%), hits AC -4, target AC 1 -> HIT
+    THAC0 12 = 12
+  Bigby's Fist hits Draxan#26 for 12: 5d4 = [1 + 4 + 1 + 2 + 4]
+  Draxan now 388/70 HP (-12)
+```
+
+In run `open` I aimed at (136,77) in the street. The entire hand was visible next to
+Thy'rokh and Draxan 26. It attacked Draxan 23 once each round, missing in rounds 2 and 3,
+then hitting in round 4. The damage burst showed 17, followed by the combat panel's hit line.
+
+```
+Bigby's Fist#4's turn
+Bigby's Fist attacks Draxan#23: d20 = 15, needs 11+ (50%), hits AC -3, target AC 1 -> HIT
+    THAC0 12 = 12
+  Bigby's Fist hits Draxan#23 for 17: 5d4 = [4 + 3 + 4 + 3 + 3]
+  Draxan now 383/70 HP (-17)
+```
+
+![Front, side and back of the new figure](files/2026-12-17-bigby-art.png)

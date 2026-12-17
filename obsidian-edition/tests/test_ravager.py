@@ -793,6 +793,33 @@ class PrepareTests(unittest.TestCase):
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
 class GameFileTests(unittest.TestCase):
+    def test_clenched_fist(self):
+        from dsloader import art
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            data = f.read()
+        own = gff.read_gff(data)
+        objs = gff.read_gff(ravager.objects_fixed(data)[0])
+        fist, sword = ravager.FIST_OBJECT, ravager.SWORD_OBJECT
+        self.assertFalse(any(n == fist for _, n in own))
+        self.assertEqual(ravager.fist_chunks(objs), {})
+        self.assertEqual(objs["OJFF", sword], own["OJFF", sword])
+        self.assertEqual(objs["BMP ", 3238], own["BMP ", 3238])
+        self.assertEqual(struct.unpack_from("<H", objs["OJFF", fist], 12)[0], fist)
+        creature, sheet = dataitems.records(objs["RDFF", fist])[0]
+        self.assertEqual(creature.data[-16:].rstrip(b"\0"), b"Bigby's Fist")
+        self.assertEqual(struct.unpack_from("<h", creature.data, 6)[0], -fist)
+        self.assertEqual(sheet, dataitems.records(objs["RDFF", sword])[0][1])
+        self.assertEqual(len(sheet.data), 0x48)
+        self.assertEqual([sheet.data[i] for i in (0x24, 0x25, 0x28, 0x2B)], [2, 2, 5, 4])
+        script = objs["SCMD", fist]
+        self.assertEqual(script[:72], own["SCMD", 3238][:72])
+        bmp = objs["BMP ", fist]
+        self.assertEqual(bmp[4:6], own["BMP ", 3238][4:6])
+        for i in range(11):
+            w, h, rows = art.decode_frame(bmp, i)
+            self.assertTrue(32 <= w <= 48 and 24 <= h <= 44)
+            self.assertIn(240, {pixel for row in rows for pixel in row})
+
     def test_sunstroke_record_with_new_spells_unticked(self):
         """On the game's files, the New spells box unticked: the copy's Sunstroke lasts 2 rounds a level, as the
         program's patches expect, and has Shattered Lands' description; none of the new spells is in it."""
