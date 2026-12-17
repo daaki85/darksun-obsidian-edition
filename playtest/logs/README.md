@@ -575,6 +575,7 @@ schedules and diffs a log made or used.
 | [2026-12-17](2026-12-17-area-scripts.md) | Conversations, loot, saved quest numbers and group fights in the two example areas |
 | [2026-12-17](2026-12-17-area-editor.md) | New areas in both games, walking in, saving, loading and walking out in DOSBox and Recompiled wide view |
 | [2026-12-17](2026-12-17-grey-isles-colours.md) | Grey Isles doppelganger colours in the slave pens before and after the palette change |
+| [2026-12-17](2026-12-17-wide-look-box-278.md) | Recompiled PR 278's wider monster Look box, both games, against main |
 
 ## files/
 
