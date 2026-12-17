@@ -1029,6 +1029,10 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             _remove_override(os.path.join(DOS_DIR, kalzith.SCRIPTS_FILE))
         LEFT_OUT.append(f"the new scripts: Celgor, Semyon, the new people's talk ({kalzith.SCRIPTS_FILE}: {e})"
                         + gifts_too + items_too)
+    from . import areas
+    problem = areas.install(game_dir, DOS_DIR, "sl")
+    if problem:
+        return problem
     # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
     pointer = os.path.join(DOS_DIR, scenepointer.POINTER_FILE)
     if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),

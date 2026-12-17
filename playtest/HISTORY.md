@@ -868,6 +868,11 @@ recipe there states how things work today.
 
 ## From the guide: Walking, the view and doors
 
+- 2026-12-17. The [area tests](logs/2026-12-17-area-editor.md) found that a save from the pens
+  retained its former triggers even with the doorway first in MAS 41. Re-entering loads the new MAS.
+  In the sequel a bare move and return trigger left the new map washed out until reload. Setting
+  the view bounds and bracketing the setup with request 37 as Tyr does cleared the colours.
+
 - A member drawn into someone (2026-11-29, logs/2026-11-29-party-formation-npc-feet.md): out of a fight a
   member could rest on a square under a creature's feet, drawn into it; the fix that day made every such
   square count as taken (`onfeet.py` checks it).

@@ -274,6 +274,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Area editor tests](logs/2026-12-17-area-editor.md), 2026-12-17. No usable water, jugs or waterskins
+  seen beside the doorway at (61, 60) in SL areas 2 and 1 or (76, 86) in Ravager areas 50 and 53.
+
 The user's idea (2026-11-10): resting might one day cost water, which would need water and jugs on
 sale or to find in every part of the game. Whenever a play reaches a new area, note in the test log
 and here where water, jugs or waterskins are (a shop, a well, a body, a chest), with the region and

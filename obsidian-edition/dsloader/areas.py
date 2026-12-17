@@ -1,0 +1,242 @@
+"""Build area layouts from stock art. The editor and the Loader use the same builder."""
+import json
+import struct
+from functools import cached_property
+from pathlib import Path
+
+from . import gff, gpl, kalzith
+
+LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
+SLOTS = {"sl": set(range(1, 46)), "wotr": {1, *range(50, 70)}}
+FREE = {"sl": {1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37}, "wotr": {53, 64}}
+COLS, ROWS, SQ = 128, 98, 16
+OBJECT = struct.Struct("<hhbBh")
+
+
+def number(value, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError(f"Expected a number from {low} to {high}, got {value!r}")
+    return value
+
+
+def square(x, y):
+    return number(y, 0, ROWS - 1) * COLS + number(x, 0, COLS - 1)
+
+
+class Stock:
+    def __init__(self, folder, game):
+        self.game = game
+        self.files = {p.name.upper(): p for p in Path(folder).iterdir()}
+        self.ground = "MAP " if game == "wotr" else "RMAP"
+        self.regions = {}
+
+    def filename(self, n, copy=False):
+        if self.game == "sl":
+            return f"RGN{n:02X}.GFF"
+        return f"RGN{n:03X}{'2' if copy else ''}.GFF"
+
+    def region(self, n):
+        if n not in self.regions:
+            self.regions[n] = gff.read_gff(self.files[self.filename(n)].read_bytes())
+        return self.regions[n]
+
+    @cached_property
+    def objects(self):
+        name = "OBJEX.GFF" if self.game == "wotr" else "SEGOBJEX.GFF"
+        return gff.read_gff(self.files[name].read_bytes())
+
+    @cached_property
+    def scripts(self):
+        return gff.read_gff(self.files["GPLDATA.GFF"].read_bytes())
+
+    def build(self, layout, base=None):
+        """Return the region and its SL wall/palette overrides, keyed for the target."""
+        if layout["game"] != self.game or layout["version"] != 1:
+            raise ValueError("Wrong game or layout version")
+        src = number(layout["source"], 1, 255)
+        dst = number(layout["area"], 1, 255)
+        if dst not in SLOTS[self.game] or (dst != src and dst not in FREE[self.game]):
+            raise ValueError(f"Area {dst} must be the source or a free slot")
+        if src in FREE[self.game] or src not in SLOTS[self.game]:
+            raise ValueError(f"Unknown source area {src}")
+        region = dict(base if base is not None else self.region(src))
+        art = {}
+        if self.game == "sl":
+            art["PAL ", dst] = self.scripts["PAL ", src]
+            for w in range(1, 32):
+                chunk = self.scripts.get(("WALL", src * 100 + w - 1))
+                if chunk:
+                    art["WALL", dst * 100 + w - 1] = chunk
+            for w, donor, picture in layout.get("walls", []):
+                key = ("WALL", dst * 100 + number(w, 1, 31) - 1)
+                art[key] = self.scripts["WALL", number(donor, 1, 45) * 100 + number(picture, 1, 31) - 1]
+        else:
+            if "name" in layout:
+                name = layout["name"].encode("cp437")
+                if not 1 <= len(name) <= 15 or b"\0" in name:
+                    raise ValueError("Use 1 to 15 characters for the area name")
+                region["RNME", src] = name + b"\0"
+            palette = bytearray(region["PAL ", src])
+            for i, r, g, b in layout.get("palette", []):
+                at = 3 * number(i, 0, 255)
+                palette[at:at+3] = bytes(number(v, 0, 63) for v in (r, g, b))
+            region["PAL ", src] = bytes(palette)
+
+        ground = bytearray(region[self.ground, src])
+        # Reserve every tile still needed before reusing an unused id on a full map.
+        edits = {square(x, y): (a, t) for x, y, a, t in layout.get("tiles", [])}
+        used = {t for i, t in enumerate(ground) if i not in edits}
+        used.update(t for a, t in edits.values() if a == src)
+        imports = {}
+        first = 1 if self.game == "sl" else 0
+        available = [i for i in range(first, 256) if i not in used]
+        for i, (a, t) in edits.items():
+            data = self.region(number(a, 1, 255))["TILE", number(t, first, 255)]
+            if a != src:
+                if (a, t) not in imports:
+                    if not available:
+                        raise ValueError("No tile numbers left in this area")
+                    imports[a, t] = available.pop(0)
+                    region["TILE", imports[a, t]] = data
+                t = imports[a, t]
+            ground[i] = t
+        region[self.ground, src] = bytes(ground)
+        grid = bytearray(region["GMAP", src])
+        for x, y, value in layout.get("grid", []):
+            grid[square(x, y)] = number(value, 0, 255)
+        region["GMAP", src] = bytes(grid)
+
+        objects = list(OBJECT.iter_unpack(region["ETAB", src]))
+        count = len(self.region(src)["ETAB", src]) // OBJECT.size
+        for index, record in layout.get("objects", []):
+            if record is not None:
+                x, y, height, flags, obj = record
+                number(x, 0, COLS * SQ - 1)
+                number(y, 0, ROWS * SQ - 1)
+                if ("OJFF", abs(number(obj, -32767, 32767))) not in self.objects:
+                    raise ValueError(f"Unknown object {obj}")
+                number(height, -128, 127)
+                number(flags, 0, 255)
+            if index is None:
+                if record is None:
+                    raise ValueError("An added placement needs an object")
+                objects.append(record)
+            else:
+                objects[number(index, 0, count - 1)] = record
+        if layout.get("objects"):
+            # Stock MAS and GPL scripts address entities by their ETAB index.
+            # Keep moves and additions from changing anyone else's number.
+            objects = list(filter(None, objects))
+            if src != dst:
+                objects.sort(key=lambda o: o[1])
+            region["ETAB", src] = b"".join(OBJECT.pack(*o) for o in objects)
+        return {(k, i if k in ("GFFI", "TILE") else dst): v for (k, i), v in region.items()}, art
+
+
+def _command(code, *args):
+    return gpl.encode_op((code, [("n", arg) for arg in args]))
+
+
+def doorway(chunks, layout):
+    """Register two 6Ah rectangles. Append moves so existing GPL offsets stay put."""
+    dst = layout["area"]
+    if ("MAS ", dst) not in chunks:
+        setup = b""
+        if layout["game"] == "wotr":
+            # As on the streets of Tyr, set full view bounds and finish the
+            # region transition. Without request 37 the screen stays white.
+            def request(kind, first, last):
+                return gpl.encode_op((0x22, [("n", kind), ("var", 0x89, 40),
+                                            ("n", first), ("n", last)]))
+            setup = (request(37, 0, 0) + request(33, 0, 128098) +
+                     request(34, 0, 0) + request(37, 0, 1))
+        chunks["MAS ", dst] = setup + b"\x31"
+    if "door" not in layout:
+        return
+    door = layout["door"]
+    other = number(door["from"], 1, 255)
+    if other == dst or other not in SLOTS[layout["game"]] - FREE[layout["game"]]:
+        raise ValueError("Choose another stock area for the doorway")
+    # Use short, existing travel scripts with room at the end for the moves.
+    script = 80 if layout["game"] == "sl" else 39
+    for area, side, target, arrival in ((other, "outside", dst, "enter"), (dst, "inside", other, "leave")):
+        x, y, width, height = door[side]
+        square(x, y)
+        number(width, 1, COLS - x)
+        number(height, 1, ROWS - y)
+        tx, ty = door[arrival]
+        square(tx, ty)
+        leave_x, leave_y = door["leave" if side == "outside" else "enter"]
+        if x <= leave_x < x + width and y <= leave_y < y + height:
+            raise ValueError("Choose an arrival square outside the doorway")
+        master = chunks["MAS ", area]
+        if not master.endswith(b"\x31"):
+            raise ValueError(f"Unexpected end of MAS {area}")
+        body = chunks["GPL ", script]
+        offset = number(len(body), 1, 32767)
+        trigger = _command(0x6A, x, y, width, height, offset, script, 0)
+        chunks["MAS ", area] = master[:-1] + trigger + master[-1:]
+        # A save stores the GPLI entry number, not the script offset.
+        entries = chunks[kalzith.ENTRIES]
+        entry = max(i for i, _, _ in kalzith.ENTRY.iter_unpack(entries)) + 1
+        chunks[kalzith.ENTRIES] = entries + kalzith.ENTRY.pack(entry, offset, script)
+        chunks["GPL ", script] = body + _command(0x5E, 0x7FFE, target, tx, ty, 0) + b"\x31"
+
+
+def install(folder, dos, game):
+    """Apply layouts after the normal copies. Report errors before the game starts."""
+    try:
+        _install(folder, Path(dos), game)
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
+            gff.GffError, gpl.ScriptError) as e:
+        return f"Could not build {game} areas: {e}"
+    return None
+
+
+def _install(folder, dos, game):
+    from . import prepcache, ravager, worldgear
+    paths = sorted((LAYOUTS / game).glob("*.json"))
+    marker = dos / (game + "-areas.json")
+    if not paths and not marker.exists():
+        return
+    if Path(folder).resolve() == dos.resolve():
+        raise ValueError("The game folder must be separate from the Loader's dos folder")
+    stock = Stock(folder, game)
+    # Normal overrides have already been refreshed or removed by the Loader.
+    normal = (set(ravager.region_copies()) if game == "wotr" else
+              {kalzith.REGION_FILE, *(worldgear.region_file(n) for n in worldgear.regions(
+                  worldgear.GIFTS + worldgear.MAGIC))})
+    if marker.exists():
+        for n in json.loads(marker.read_text()):
+            if n in SLOTS[game] and stock.filename(n) not in normal:
+                (dos / stock.filename(n, True)).unlink(missing_ok=True)
+        marker.unlink()
+    if not paths:
+        return
+    scripts = dos / (ravager.SCRIPT_COPY if game == "wotr" else kalzith.SCRIPTS_FILE)
+    raw = scripts.read_bytes()
+    chunks = gff.read_gff(raw)
+    built = {}
+    for path in paths:
+        layout = json.loads(path.read_text(encoding="utf-8"))
+        src, dst = layout["source"], layout["area"]
+        if dst in built:
+            raise ValueError(f"{path.name} repeats area {dst}")
+        name = stock.filename(number(src, 1, 255))
+        override = dos / stock.filename(src, True)
+        original = override if src == dst and name in normal and override.exists() else stock.files[name]
+        data = original.read_bytes()
+        region, art = stock.build(layout, gff.read_gff(data))
+        built[dst] = gff.write_gff(data, region)
+        if game == "sl" and src != dst:
+            for w in range(31):
+                chunks.pop(("WALL", dst * 100 + w), None)
+        chunks.update(art)
+        doorway(chunks, layout)
+    packed = gff.write_gff(raw, chunks)
+    gff.write_atomic(str(marker), json.dumps(list(built)).encode())
+    for n, data in built.items():
+        gff.write_atomic(str(dos / stock.filename(n, True)), data)
+    if game == "wotr":
+        prepcache.forget(str(scripts))
+    gff.write_atomic(str(scripts), packed)

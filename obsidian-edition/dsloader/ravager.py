@@ -2976,6 +2976,10 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         write_regions(game_dir, dos_dir, skip)
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:
         return str(e)
+    from . import areas
+    problem = areas.install(game_dir, dos_dir, "wotr")
+    if problem:
+        return problem
     write_pointer(dos_dir, sl_dir)
     return None
 

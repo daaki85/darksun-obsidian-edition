@@ -1,0 +1,98 @@
+# Editing an area
+
+An area layout describes changes to a stock map. It names the game, the map to start
+from and the area number to use in the game. This lets two people work on a map by
+sharing a small JSON file. Each player supplies the pictures from their own game.
+
+Keep the original game folder intact. The Loader builds the map and any doorways in
+its working copy at start-up. Keep game files, pictures extracted from them and
+saved games out of your layout.
+
+## Make a first map
+
+1. On Windows, double-click **Area Editor.bat** beside the Loader. The editor uses the
+   Loader's Python and Tk, plus Pillow for pictures. If needed, the launcher shows the
+   command to install Pillow. From a terminal in this folder you can also run
+   `python -m dsloader.editor` and optionally give it a game folder.
+2. Pick the original folder with the game's `RGN` files. **Open area** edits a copy
+   under its existing number. **New from** copies the map, art references and placed
+   objects to a free number. All numbers in the editor are decimal. For example,
+   Wake of the Ravager's area 50 is `RGN032.GFF`.
+3. Use **Ground** to pick a tile and drag to paint. **Art from area** lets you
+   borrow a tile from another stock map. Right-click the map to sample. The new
+   picture uses the destination palette. Middle-drag to pan or use the scrollbars.
+   **Grid** numbers every eighth square. The bar below the map gives the exact
+   square and pixel under the pointer. The top left is (0, 0).
+4. **Blocking** edits one grid byte per square. Red marks walls (192 and up),
+   yellow marks obstacles (64 to 95), blue marks edges and doorways (1 to 31).
+   Type a value or right-click to sample one. In Shattered Lands the low five
+   bits also select the wall picture. Choosing a wall from another area changes
+   that picture number everywhere on this map. Wake of the Ravager uses placed
+   scenery and has no separate wall pictures in its stock files.
+5. In **Objects**, choose a picture and click clear ground to add it. Enter an
+   object number and press **Find** to jump to its page. A dash means the object
+   has no map picture. Click a placed object to select it, drag to move it, or
+   use **Mirror**, **Delete** and **Edit**. Positions are pixels. Edit also
+   lets you change height, flags and the signed object number. The editor shows
+   initial placements. Story scripts can move or remove them in play. When
+   editing an existing area, deleting an object shifts later object numbers
+   in the placement list. This can break story scripts. Use a fresh slot
+   for changes like that, or move the object to an unused spot.
+6. In Wake of the Ravager use **Rename** and **Palette** to name the map and
+   change individual colours. In Shattered Lands a new map uses its source's
+   colours. **Undo** or Ctrl+Z backs up one edit.
+7. Choose **Doorway** and fill in both ends as described below. Use **Save**
+   to write the layout to `areas/sl/` or `areas/wotr/` beside the Loader. Use
+   **Open JSON** to continue editing. Save elsewhere for a work in progress.
+   Start the game through the Loader to build the area. With Recompiled use a
+   build made with the current DOS helpers.
+
+The free areas are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in
+Shattered Lands and 53 and 64 in Wake of the Ravager. Leave the files in the
+game folder alone. Remove a layout from the active folder and restart to stop
+building it. Keep a separate save outside the new map. Use the same layouts
+and filenames when loading a save made inside one. The game stores trigger
+numbers and kept objects in saves. The Loader adds doors in filename order. A save made before adding the door has the old triggers
+for the area where it was made. **Leave and re-enter that area** to see the door.
+
+## Connect a doorway
+
+Pick open ground in both maps. Give the neighbour's number, then the left
+column, top row, width and height of the rectangle to walk into there. Enter
+the column and row where the party should appear here. Give the same details
+for the way back. Separate numbers with spaces. Keep each arrival clear of
+the trigger rectangle and of walls and objects. The green outline marks the
+return rectangle. A painted wall or a grid byte alone cannot move the party.
+
+Two optional [example layouts](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/playtest/areas) are in the source checkout.
+Copy just the JSON for your game into its active folder. They leave a patch of
+different ground by the return door.
+
+| Layout | Walk in from | Door in both maps | Arrival in both maps |
+| --- | --- | --- | --- |
+| `desert.json` | SL area 2 to 1 | columns 59–63, row 57 | (61, 60) |
+| `tyr.json` | WotR area 50 to 53 | columns 74–78, row 83 | (76, 86) |
+
+## What the layout records
+
+One version 1 JSON file per destination gives `game` (`sl` or `wotr`), `source`
+and `area`. Omitted edits keep the template. Each entry in `tiles` is
+`[column, row, stock area, tile number]`. The Loader reuses unused tile numbers
+for imports. Each `grid` entry is `[column, row, byte]`. A `walls` entry gives
+the local wall number, stock area and stock wall number, both wall numbers
+starting at 1. An `objects` entry pairs a zero-based stock placement index
+with `[x, y, height, flags, object]`. A null index adds a placement and a null
+record deletes one. New maps use drawing order. Existing maps keep the
+original order and put additions at the end. Wake of the
+Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
+with colour components from 0 to 63.
+
+The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
+the order shown in the window. The Loader registers the two rectangles in the
+area scripts, adds party moves to an existing GPL script and gives each a
+GPLI entry so the return trip still works after loading. A new area doesn't
+inherit the source's story scripts. Only commit layouts you made yourself.
+
+The editor shares the play kit's renderer, ported from John Glassmyer's
+[region-tool in dsun_music](https://github.com/JohnGlassmyer/dsun_music)
+(MIT, copyright 2018 John Glassmyer).

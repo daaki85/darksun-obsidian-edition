@@ -638,6 +638,13 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Walking, the view and doors
 
+- **Testing an [area layout](../obsidian-edition/DEVELOPMENT-AREAS.md)**. Start from a save in a different area
+  and enter the neighbour first. Loading a save restores the current area's triggers from SAVE 37 (SL)
+  or 38 (Ravager), so it misses a newly added doorway. A rectangle's 13-byte record holds the GPLI number
+  on disk, the routine offset in memory. Check both. Save inside, reload and walk back through the door.
+  The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
+  then Up to the rectangle three rows north. The sequel's transition picture takes Space.
+
 - **Walking**: `python3 walkto.py X Y` (map units). Screen = map - camera, 1 unit a pixel; the
   camera scrolls in steps and does NOT keep the leader centred, so work from the camera, never the
   screen centre. **The view can stop scrolling** with the leader at an edge, so nothing beyond it
