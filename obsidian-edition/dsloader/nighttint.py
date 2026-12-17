@@ -166,6 +166,8 @@ class NightTint:
         self._carriers = None
         self._poll_equipment_at = 0.0
         self._maps: Dict[int, Optional[bytes]] = {}
+        self._map_retry: Dict[int, float] = {}  # (when a region's unread map is read again: _floor_tiles)
+        self._map_region: Optional[int] = None  # (the region under_sky was last asked about)
         self._written: Optional[tuple] = None  # (the light, the palettes) of the table DSCLOG has
         self._table: Optional[bytes] = None  # that table (None: the pass off), so that a palette changed only in
         # the cycled colours (KEEP: never matched to) leaves it and the view as they are
@@ -188,6 +190,9 @@ class NightTint:
         """The party's leader stands under the open sky: an open map, or open ground on a map with roofed floors
         (the floor under the leader not one of INDOOR_TILES', read from the region's map: FLOOR_MAP)."""
         region = gd.region()
+        if region != self._map_region:  # (come into a region: a map it couldn't read before is read again)
+            self._map_region = region
+            self._map_retry.pop(region, None)
         if region in self.buildings:
             x, y = gd.leader_square() if square is None else square
             if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in self.buildings[region]):
@@ -198,15 +203,29 @@ class NightTint:
         floors = (stealth.INDOOR_TILES if self.indoor_tiles is None else self.indoor_tiles).get(region)
         if floors is None:
             return False
-        if region not in self._maps:
-            self._maps[region] = self.floor_map(region) if self.floor_map else None
-        tiles = self._maps[region]
+        tiles = self._floor_tiles(region)
         if tiles is None:  # (no map to go by: the region's open ground)
             return True
         x, y = gd.leader_square() if square is None else square
         if not (0 <= x < stealth.MAP_WIDTH and 0 <= y < stealth.MAP_HEIGHT):
             return True
         return tiles[y * stealth.MAP_WIDTH + x] not in floors
+
+    MAP_RETRY = 5.0  # (seconds before a region map that couldn't be read is read again: _floor_tiles)
+
+    def _floor_tiles(self, region: int) -> Optional[bytes]:
+        """The region's map (FLOOR_MAP), kept once read. One that couldn't be read (a file refused for a moment,
+        #1007) is read again when the party comes back to the region, or MAP_RETRY seconds on: the region is
+        open ground meanwhile, not for the rest of the session."""
+        import time
+        now = time.monotonic()
+        if region in self._maps and (self._maps[region] is not None or now < self._map_retry.get(region, 0.0)):
+            return self._maps[region]
+        tiles = self.floor_map(region) if self.floor_map else None
+        self._maps[region] = tiles
+        if tiles is None:
+            self._map_retry[region] = now + self.MAP_RETRY
+        return tiles
 
     def update(self, gd, tsr_hdr: int, on: bool, palettes: int, now: float, dac=None) -> None:
         """ON: the Options tab's switch. PALETTES: the shadows' count of palettes read (a new one, a new
