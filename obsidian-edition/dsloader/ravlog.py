@@ -2348,6 +2348,8 @@ class RavDiceLog(dicelog.DiceLog):
         mine = self.game._effect_ids(attacker_combatant)
         if ravager.NAUSEATED in mine:
             out.append(("Nauseated", -STINK_TO_HIT))
+        if ravspells.PAIN_EFFECT in mine:  # (Symbol of Pain's In Pain: DSCLOG2's STINK_SWING, whatever the rules)
+            out.append(("In Pain", -4))
         if not self.game.rules & game.RULE_NEW_SPELLS:
             return out
         if ravspells.FOG_EFFECT in mine:

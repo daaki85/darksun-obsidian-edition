@@ -8148,7 +8148,19 @@ ns_ability:
         je .new
         cmp ax, HS_IRON_EFFECT
         je .new
+        cmp ax, SP_PAIN_EFFECT
+        je .pain
         iret
+.pain:  cmp byte [bp - 9], 0            ; (Symbol of Pain's In Pain: DEX 2 lower, at least 3, whatever the rules)
+        je .game
+        push ax
+        mov ax, [bp - 0x346]
+        sub ax, SP_DEX
+        cmp ax, 3
+        jge .dexp
+        mov ax, 3
+.dexp:  mov [bp - 0x346], ax
+        jmp .out
 .new:   test byte [cs:rules], RULE_NEW_SPELLS
         jz .game
         push ax
@@ -19824,6 +19836,9 @@ STINK_EFFECT equ 12
 STINK_SPELL  equ 22             ; (Stinking Cloud: the save's power and the effect's spell)
 STINK_POISON equ 1              ; (the poison damage kind)
 STINK_TO_HIT equ 2
+SP_PAIN_EFFECT equ 119            ; (Symbol of Pain's In Pain, ravspells.PAIN_EFFECT: STINK_SWING's 4 worse, NS_ABILITY's DEX 2 lower)
+SP_TO_HIT equ 4
+SP_DEX equ 2
 STINK_UNDEAD equ 1              ; (MN_STINK's +0Ah)
 STINK_IMMUNE equ 2
 RACE_UNDEAD  equ 9
@@ -19844,7 +19859,11 @@ stink_swing:
         jne .dice
         add word [bp + 0x0A], STINK_TO_HIT
         inc word [cs:nausea_swings]
-.dice:  pop cx
+.dice:  mov cl, SP_PAIN_EFFECT          ; (Symbol of Pain's In Pain: 4 worse, the manual's)
+        call has_effect
+        jne .pained
+        add word [bp + 0x0A], SP_TO_HIT
+.pained:pop cx
         pop ax
         call ns_swing                   ; (the new spells' Fogbolt and Erdlu Claw)
         test word [cs:rules_hi], RULE_HI_CAHULAKS

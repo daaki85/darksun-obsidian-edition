@@ -210,3 +210,14 @@ as Slay Living's and Wall of Ash's) and the save vs death: **fd1** Draxan 27 "sa
 then "Draxan takes 400 from Finger of Death, now 0/70 HP", "Draxan is killed".
 ![Finger of Death's kill](files/2026-12-17-ravager-finger-of-death.png)
 
+
+## Symbol of Pain: -4 to attacks, -2 Dexterity (run sp1, Daaki's choice of new code)
+
+The game's own record gave Cursed (effect 10, -1 to hit) where its text promises -4 to attacks and -2 Dexterity.
+It now gives effect 119, "In Pain" (ns_effects, with the spell's icon), and DSCLOG2 reads it: STINK_SWING adds 4
+to the attacker's THAC0, NS_ABILITY takes 2 from its Dexterity (not below 3). No priest in the test party knows the
+spell, so the effect was given straight to the four Draxans and to Ar'Anda (`ravkeys.py effect C 119`, a test edit,
+never saved). Draxans' swings: "THAC0 13, +3 STR, -2 stone, -4 In Pain = 16" (needs 14+ against AC 2 where 10+ did
+before). Initiative after the effect: Ar'Anda's Dexterity bonus +4 to +3, each Draxan's +3 to +2. The party board
+shows "In Pain" under her name. The cast itself (the record's effect 119) is untested: no priest knows it.
+![In Pain on the party board](files/2026-12-17-ravager-symbol-of-pain.png)

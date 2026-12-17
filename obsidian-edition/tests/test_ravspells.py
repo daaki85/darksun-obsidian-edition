@@ -78,7 +78,7 @@ class TableTests(unittest.TestCase):
                                                  ravhigh.HS_BLADE: "hs_blade", ravhigh.HS_LIMIT: "hs_limit"}, p.name)
                 self.assertEqual(len(p.replacement), len(p.original), p.name)
         effects = ravspells.effect_patch().replacement
-        self.assertEqual(len(effects), 6 * 31)
+        self.assertEqual(len(effects), 7 * 31)
         self.assertEqual(effects[31:31 + 11], b"Erdlu Claw\0")
         self.assertEqual(effects[29:31], (21320).to_bytes(2, "little"))
         for name, value in (("NS_GRACE_EFFECT", 113), ("NS_CLAW_EFFECT", 114), ("NS_FOG_EFFECT", 115),

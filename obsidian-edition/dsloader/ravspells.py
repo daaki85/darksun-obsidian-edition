@@ -254,10 +254,11 @@ NS_INFO = 86  # (an item box's INFO text: a site the table had free; the new spe
 # Claw's and Fogbolt's by their records (+19h) and weighed by NS_CLAW and NS_SWING.
 EFFECT_RECORDS_FILE, EFFECT_RECORD, EFFECT_NAME = 0x3C870 + 0x5200, 31, 29  # (ravager.EFFECT_RECORDS_FILE)
 GRACE_EFFECT, CLAW_EFFECT, FOG_EFFECT, FRIENDS_EFFECT = 113, 114, 115, 116
-IRON_EFFECT, WARD_EFFECT = 117, 118  # (ravhigh's Iron Body and Immunity to Undeath, 335 and 336: DSCLOG2's HS_*)
+IRON_EFFECT, WARD_EFFECT, PAIN_EFFECT = 117, 118, 119  # (119: the game's Symbol of Pain, DSCLOG2's SP_PAIN_EFFECT; (ravhigh's Iron Body and Immunity to Undeath, 335 and 336: DSCLOG2's HS_*)
 EFFECTS = {GRACE_EFFECT: (b"Cat's Grace", GRACE), CLAW_EFFECT: (b"Erdlu Claw", CLAW),
            FOG_EFFECT: (b"Fogbolt", FOG), FRIENDS_EFFECT: (b"Friends", FRIENDS),
-           IRON_EFFECT: (b"Iron Body", 335), WARD_EFFECT: (b"Undead Ward", 336)}  # (the name, the spell's icon;
+           IRON_EFFECT: (b"Iron Body", 335), WARD_EFFECT: (b"Undead Ward", 336),
+           PAIN_EFFECT: (b"In Pain", 229)}  # (the name, the spell's icon;
 # Immunity to Undeath's shorter: the party board's line under a portrait holds about 12 letters)
 # The game's compares of a spell's number with the ends of its ranges (73h the first priest spell, EBh the
 # first psionic power, 10Dh the first monster's power), each where the number is a spell's: DSCLOG2's NS_CMP
@@ -337,8 +338,8 @@ def cmp_patches() -> List[Patch]:
 
 
 def effect_patch() -> Patch:
-    """"ns_effects": the effect records 113-118 (EFFECTS: the new wizard spells' 113-116, then Iron Body's 117
-    and Immunity to Undeath's 118), each its name and its spell's icon."""
+    """"ns_effects": the effect records 113-119 (EFFECTS: the new wizard spells' 113-116, then Iron Body's 117,
+    Immunity to Undeath's 118 and Symbol of Pain's In Pain 119), each its name and its spell's icon."""
     data = b"".join(name.ljust(EFFECT_NAME, b"\0") + struct.pack("<H", ICON_BASE + spell)
                     for _, (name, spell) in sorted(EFFECTS.items()))
     return Patch("ns_effects", EFFECT_RECORDS_FILE + GRACE_EFFECT * EFFECT_RECORD, bytes(len(data)), data)

@@ -1828,6 +1828,10 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # fd2): saved, half damage; failed, "Draxan takes 400 ... is killed".
     "finger_of_death_kills": (84, 0x1B, b"\x02", b"\x0a"),
     "finger_of_death_save": (84, 0x1F, b"\xa1", b"\x21"),
+    # Symbol of Pain: the manual's -4 to attacks and -2 DEX for its 2d10 turns (Daaki's choice 2026-12-17), not Blind
+    # (10): its own effect, In Pain (ravspells.PAIN_EFFECT, 119, named by "ns_effects"), whose -4 is DSCLOG2's
+    # STINK_SWING and -2 DEX its NS_ABILITY, whatever the new spells' switch
+    "symbol_of_pain_effect": (229, 0x19, b"\x0a", b"\x77"),
     # Ironskin one blow stopped a caster level, as Shattered Lands' (ironskin_charges), not 6d6
     "ironskin_level_charges": (200, 0x04, b"\x66\x00", b"\x10\x01"),
     # Bestow Curse until it is removed, as Shattered Lands' (bestow_curse_until_removed; Daaki's choice, 2026-12-06):
