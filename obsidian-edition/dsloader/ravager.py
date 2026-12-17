@@ -969,6 +969,10 @@ PATCHES: Tuple[Patch, ...] = (
     # priest at DS:4475h + the level - 1, 22h a member) runs to the 9th, "cmp word [bp-2],9" (693F3h): made
     # the 10th's (the wizards' +9 and the priests' +14h, bytes no code reads else)
     Patch("slots_tenth", 0x693F3, bytes.fromhex("837efe09"), bytes.fromhex("837efe0a")),
+    # ... and Reverse Winds (231, 8th; the owner's, 2026-12-17, as the Priest's Spell Compendium's note: "granted to
+    # elementals") for every elemental cleric: its sphere byte (SPHERES_FILE + 231) air (1) made all four (0Fh);
+    # Disruption and Insect Host stay the air clerics' (Insect Host's note: "granted to air elementals")
+    Patch("winds_every_element", 0x41F1 * 16 + 0x5200 + 0x7D3 + 231, b"\x01", b"\x0f"),
     # CON as in AD&D (SL's regen_rate, con_save; game.RULE_CON): regeneration's rate (26599h, "mov dx,cx /
     # imul dx,dx,31h" after its "div ebx", SL's 228BFh) and CON's save adjustment (1D36Bh, "mov bx,ax /
     # mov al,[bx+880h]", SL's 5EAA1h): DSCLOG2's REGEN_SITE and CON_SAVE
