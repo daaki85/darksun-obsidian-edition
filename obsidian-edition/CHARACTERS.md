@@ -850,9 +850,9 @@ refused them).
 once and wield both powers. Divided worship comes slowly, and their spells lag
 a level behind.
 
-*Healer.* Water priests who tend the dying in the slave pits and the villages of the wastes. They
-pray to the cosmos as well as to water, so they have access to the Greater Sphere of the Cosmos'
-curative magics. They keep a free hand for the work and won't fill it with a weapon.
+*Healer.* Water priests who walk the caravan roads and city gates, tending the dying. They pray to
+the cosmos as well as to water, so they have access to the Greater Sphere of the Cosmos' curative
+magics. They keep a free hand for the work and won't fill it with a weapon.
 
 *Crusader.* Warrior priests who carry their element's anger into battle, as
 deadly with a weapon as any soldier. Their prayers are fewer for it.
