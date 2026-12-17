@@ -1,7 +1,7 @@
 # Obsidian Edition: the Loader
 
 The **Dark Sun Obsidian Edition Loader** is the window you start the game from. This page is its
-reference: [the window](#the-loaders-window) and its tabs (characters, spells, dialogue, journal,
+reference: [the window](#the-loaders-window) and its tabs (characters, the journal,
 the dice log, named saves), [every switch of the Options tab](#the-options-tab-at-a-glance) with its
 default and when it counts, and [accessibility](#accessibility). Installing and running the mod, the
 engines, updating and troubleshooting are in the [README](README.md).
@@ -22,7 +22,9 @@ engines, updating and troubleshooting are in the [README](README.md).
 The window has the party on one side and the logs and tools on the other, with
 **Play Shattered Lands**, **Play Wake of the Ravager** ([the sequel](README.md#other-ways-to-start)), the game window's size, the text size, **Freeze report**
 (see [reports](README.md#crash-freeze-and-item-reports)), **Reconnect** (to find the
-game again) and **Help** (this manual, in your browser) along the top. The party pane has the
+game again) and **Help** (this manual, in your browser) along the top. The title strip above them
+holds the status line, with a light beside it: green while the Loader is attached to the game, amber
+while Dark Sun Recompiled builds it, dark when not attached. The party pane has the
 **Characters** tab (Alt+C): a card for each character, laid out like the game's View Character
 screen ([The Characters tab](#the-characters-tab)). While Dark Sun Recompiled builds the game at its
 [first start](README.md#dark-sun-recompiled), the Loader's status line says how far the build has got
@@ -54,7 +56,7 @@ Widening the Characters pane gives each portrait more room. On a wide screen the
 
 Each card starts with a summary showing the portrait, name, HP, PSP, condition, AC, six ability scores, sex, race, alignment, age, classes, Move and worn armour. Before the first fight it shows base AC. Choose **Show details** for the full sheet or **Hide details** to return to the summary. The sheet stays open as the game updates.
 
-A card holds, from the top (scroll with the mouse wheel, or Tab to the cards
+With the details shown, a card holds, from the top (scroll with the mouse wheel, or Tab to the cards
 and use the arrow and Page keys):
 
 - their full-length figure as the inventory shows it, in the mod's [class painting](FEATURES.md#what-the-party-wears)
@@ -288,14 +290,14 @@ once; in Wake of the Ravager the new spells from its next start.")
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / GOG's DOSBox 0.74, which comes with the game | none chosen: DOSBox-X when there is one, else GOG's DOSBox; Dark Sun Recompiled goes first when it is found | next start | [Engine](README.md#dosbox-x-or-gogs-dosbox); [which engine starts](README.md#which-engine-starts) |
+| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: DOSBox-X when there is one, else GOG's DOSBox; Dark Sun Recompiled goes first when it is found | next start | [Engine](README.md#dosbox-x-or-gogs-dosbox); [which engine starts](README.md#which-engine-starts) |
 | Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](README.md#dosbox-x-or-gogs-dosbox) |
 
 **Game speed (from the next start)**
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| GOG's own (walking can be choppy with shadows and dust) / Faster: for an older PC (fewer pictures a second with the whole party in view) / Fastest: the whole party walks at full speed, nearly every picture shown (the default) | Fastest | next start | [Game speed](FEATURES.md#game-speed) |
+| As the game ships (walking can be choppy with shadows and dust) / Faster: for an older PC (fewer pictures a second with the whole party in view) / Fastest: the whole party walks at full speed, nearly every picture shown (the default) | Fastest | next start | [Game speed](FEATURES.md#game-speed) |
 | Steady pace: walking at full speed on the map whatever is drawn (a picture skipped rather than the party slowed) | on | next start | [Game speed](FEATURES.md#game-speed) |
 
 **Picture and music (from the next start)**
@@ -387,12 +389,12 @@ level AA:
 - **In the game,** Tab and Enter choose and attack an enemy in a fight with no
   aiming of the mouse (see
   [Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings)).
-- **The game's font** is only used for the window's title: it's a 9-pixel
-  bitmap font, fine enlarged as a heading but harder to read than ordinary
-  text, so everything else is in the system's fonts. The combat log in the
+- **The game's font** is used only for the window's title and, where they fit, the names and short
+  readings on the character cards: it's a 9-pixel bitmap font, fine enlarged as a heading but harder
+  to read than ordinary text, so everything else is in the system's fonts. The combat log in the
   game uses a small font of the Loader's (8 pixels a line; its header, buttons and filters in the game's); the
   same lines are in the Dice log tab at any text size.
 - **Screen readers:** tkinter's windows are not read well by screen readers.
-  **Save...** on the Dice log, Dialogue and Journal tabs writes the log to a text file,
+  **Save...** on the Dice log and Journal tabs writes the log to a text file,
   and `py -3-64 -m dsloader dicelog` prints the same log (dialogue included) in
   a command prompt, which screen readers do read.

@@ -43,7 +43,7 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
 - **The arena's flags and numbers can't be set from outside**: the pointers at DS:1352h and 1356h
   stay null in the arena even while a script waits on a message, so a poller never finds them. To
   test a script's branch there, build a copy of the scripts with the test forced (edit the module,
-  run `start.sh`, which writes `dos/GPLDATA.GFF`, then put the module back) and say so in the log.
+  run `start.sh`, which writes `dos/GPLDATA.GFF`, then put the module back) and note the forced test in the log.
 - **Setting the arena's visit count**: in the pens the game's numbers have a place in memory;
   number 12 is the count (4: the next trip is Scar's; 5 and up the everyday speech, or the
   champions' after Scar's death in the arena). Write it at the far pointer DS:1356h + 2 x 12:

@@ -473,9 +473,10 @@ from the boxed set's 11 endlean and 7 seofean; the months and festivals from the
 TSR 1993). The day comes from the name and race alone (`birthday`: a 16-bit sum, seed 5459h + race x 257, x 31
 plus each of the name's first 15 bytes, then x 25173 + 13849, mod 375, plus 1; Dark Sun Recompiled's
 `creation_birthday` is the same sum, so its creation screen shows the same day), so no save holds it and an old
-save has one too. The clock's 0 is 08:00 of day 1 (`game.CLOCK_START`), a day begins at midnight, so day D's
-birthday is `(D - 1) x DAY - CLOCK_START` into each year from the clock's 0 (`birthday_clock`; day 1, passed at
-the start, a year on). Shattered Lands begins in the Year of Priest's Defiance (year 26 of king's age 190, the
+save has one too. The clock's 0 is 08:00 of the game's opening day (`game.CLOCK_START`; the year's day
+`START_DAY`: 105, 15 Macro, in Shattered Lands, 230, 15 Octavus, in the sequel) and a day begins at midnight, so
+day D's first birthday is `(D - START_DAY) x DAY - CLOCK_START` from the clock's 0, a year later when that is not
+past 0 (`birthday_clock`: a day already gone, or the opening day itself, comes round a year on). Shattered Lands begins in the Year of Priest's Defiance (year 26 of king's age 190, the
 year of Kalak's death: Free Year 1), Wake of the Ravager a year on (`START_YEAR`), and the year a character was
 born is the present year less the age, less one more while this year's birthday is still to come
 (`born_year`; `aging.born` for a party member, which `widesheet` sends to Recompiled's wide inventory and the

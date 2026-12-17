@@ -17,8 +17,7 @@ The days kept (festival): the three festivals' five days each, and the boxed set
 year's first day) and lowest sun (its middle, day 188).
 
 A character's birthday is a day of the year worked out from its name and race (birthday: a 16-bit
-hash the helpers can work out alike for the creation screen's BORN line, DSCLOG's and DSCLOG2's
-CR_BORN), so it is the same each time and needs no room in the save. It ages a year each time the
+hash), so it is the same each time and needs no room in the save. It ages a year each time the
 clock passes that day (aging.birthdays_passed).
 """
 
@@ -126,7 +125,7 @@ def date_text(clock: Optional[int], sequel: bool = False) -> str:
 def birthday(name: str, race: int) -> int:
     """The day of the year (1-375) a character named NAME of race RACE was born on: its name's bytes
     (cp437, the first NAME_MOST) hashed from the race (h = h * 31 + byte, from BIRTH_SEED + race * 257),
-    then h = h * BIRTH_MUL + BIRTH_ADD; all 16-bit. The helpers' CR_BORN works it out alike."""
+    then h = h * BIRTH_MUL + BIRTH_ADD; all 16-bit."""
     h = (BIRTH_SEED + race * 257) & 0xFFFF
     for byte in name.encode("cp437", "replace")[:NAME_MOST]:
         if not byte:

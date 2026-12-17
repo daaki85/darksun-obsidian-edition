@@ -238,7 +238,7 @@ class OptionsTests(unittest.TestCase):
         v.engine.set("gog")
         v._engine_chosen()
         self.assertEqual(self.saved()["engine"], "gog")
-        self.assertIn("GOG's DOSBox", v.status.get())
+        self.assertIn("DOSBox 0.74", v.status.get())
         v._window_chosen()
         self.assertIn("Alt+Enter", v.status.get())
         v.engine.set("dosbox-x")

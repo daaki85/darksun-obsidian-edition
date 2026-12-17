@@ -853,7 +853,7 @@ measured with `playtest/framerate.py 20` in the slave pens (`pens-after-arena`),
 walking, everything on, both engines in one session ([the engine's
 log](../playtest/logs/2026-11-19-dosbox-x-engine.md) has the table, 7,000 to 44,000 cycles on each core).
 
-So: **GOG's own** is `core=normal`, `cycles=fixed 8000` (0.74's `core=auto` runs this game on its
+So: **As the game ships** is `core=normal`, `cycles=fixed 8000` (0.74's `core=auto` runs this game on its
 normal core at GOG's 7,000); **Faster** `core=dynamic`, 22,000; **Fastest** `core=dynamic`,
 42,000. `dynamic` is DOSBox-X's dynamic core for the computer it runs on: `dynamic_x86` here; on
 an ARM computer (an Apple Silicon Mac) it is `dynamic_rec`, which did more per cycle in the
@@ -1115,7 +1115,9 @@ done only once made.
 ### Mapping memory
 
 For Shattered Lands the party is found automatically. The steps below are for
-mapping new fields, or for other layouts:
+mapping new fields, or for other layouts. The **Memory tools** and **All fields** tabs are hidden
+until you tick the Options tab's **For developers** switch (settings.json `developer_tabs`,
+`viewer.DEVELOPER_TABS`; Restore defaults leaves it as it is).
 
 1. Type a party member's name under **Locate by name** and press **Search**. A
    name is found in any case of the game's letters (code page 437: É and é
