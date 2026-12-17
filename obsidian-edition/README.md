@@ -222,7 +222,7 @@ window** at the top of the Loader picks **Single**, **Double**, **Triple**,
 together in DOSBox-X on Windows (F12 and F elsewhere) and Alt+Enter in GOG's DOSBox. Quadruple has
 DOSBox stretch its window with OpenGL; if your graphics driver doesn't take to that, pick Triple.
 When Dark Sun Recompiled is the engine, the list offers its wide view's 16:9 **Wide** sizes instead
-([the sizes](LOADER.md#elsewhere-in-the-loader)); F11 or Alt+Enter switches to full screen while playing.
+([the sizes](LOADER.md#settings-restore-defaults-leaves-alone)); F11 or Alt+Enter switches to full screen while playing.
 
 The Options tab's other choices for the start: [the picture](#the-picture), [the music
 device](#the-music-device) and [Dark Sun Recompiled's switches](#its-switches-on-the-options-tab).
@@ -289,7 +289,7 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
   Windows the right download is `dosbox-x-vsbuild-win64-VERSION-portable.zip`, its `bin\x64\Release
   SDL2\dosbox-x.exe`.
 - A DOSBox-X you choose goes before the one that comes with the mod. To play in GOG's DOSBox, choose
-  it in the same section. **Restore defaults** takes the choice away again (DOSBox-X whenever there
+  **DOSBox 0.74, which comes with the game** in the same section. **Restore defaults** takes the choice away again (DOSBox-X whenever there
   is one) and remembers where your DOSBox-X is.
 - **Wake of the Ravager**, started from the Loader, runs in the same engine: in DOSBox-X with its CD
   and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't needed then), or in
@@ -300,7 +300,7 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
 | What you do | What starts |
 |---|---|
 | Press **OBSIDIAN EDITION** in Dark Sun Recompiled's own window, or start `launch --recompiled PROGRAM` | That program, for this start, whatever the **Engine** section says. Its path is remembered. |
-| Choose **DOSBox-X** or **GOG's DOSBox** in the **Engine** section, then press **Play** | That emulator, even when Dark Sun Recompiled is found. |
+| Choose **DOSBox-X** or **DOSBox 0.74, which comes with the game** in the **Engine** section, then press **Play** | That emulator, even when Dark Sun Recompiled is found. |
 | Press **Play** with no engine chosen (the default) | Dark Sun Recompiled when it is remembered or found in or beside this folder (for Wake of the Ravager, only one that has the sequel or can build it). Else DOSBox-X when there is one that works, else GOG's DOSBox. |
 | Start `launch --dosbox` | DOSBox from then on: Dark Sun Recompiled isn't looked for until `--recompiled` names it again. |
 | Press **Restore defaults** | The **Engine** section's choice is taken away, as in the default row. What `--recompiled` or `--dosbox` set is kept. |
@@ -351,7 +351,7 @@ pictures, and the three game speeds, each set to walk as it does on GOG's DOSBox
 - A DOSBox-X in a sandbox (a Flatpak, a Snap, the Steam Deck's) may not reach the Loader's memory
   file; untried.
 
-If DOSBox-X doesn't work for you, choose **GOG's DOSBox 0.74** in the Options tab's **Engine**
+If DOSBox-X doesn't work for you, choose **DOSBox 0.74, which comes with the game** in the Options tab's **Engine**
 section, and [tell us what happened](#reporting-a-problem).
 
 ### The picture
@@ -418,7 +418,7 @@ program of its own, with the mod's patched game and helper built in.
 `recompiled\dsun.exe`, or `dsun.exe` itself, is here) or into its own `darksun-recompiled...` folder
 next to this one. From then on the Loader starts it instead of DOSBox, with the dice log and the
 Loader's window as usual, unless an engine is chosen in the Options tab's **Engine** section
-(**DOSBox-X** or **GOG's DOSBox**; **Restore defaults** takes the choice away: [which engine
+(**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
 starts](#which-engine-starts)). The dice log says
 which one runs as the game starts. The game's own `DSUN.EXE` is never taken for it. A program
 elsewhere is named once, in a command prompt opened in this folder (the second line goes back to
@@ -448,7 +448,7 @@ not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOS
 `cloud_saves`, so it doesn't show here until you copy it: [where your saves are](#where-your-saves-are).
 
 **What applies.** DOSBox's settings (the speed, the picture, the music device) don't; the **Game
-window** choice does ([16:9 sizes](LOADER.md#elsewhere-in-the-loader) in its wide view), and so do [its own
+window** choice does ([16:9 sizes](LOADER.md#settings-restore-defaults-leaves-alone) in its wide view), and so do [its own
 switches](#its-switches-on-the-options-tab). In the wide view the Loader also gives its screens more
 text: the creation screen's panel on each race, class and kit, from these pages, and on the item
 parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
@@ -458,9 +458,9 @@ trait does, and a short word on armour and other things.
 OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader launch --recompiled`,
 so that start is the program's whatever engine is chosen): the game starts with the Loader's window
 beside it, the dice log, and the Options tab's engine choices greyed under a line saying both games
-start on Dark Sun Recompiled. Kits, the rules, the outfits and shadows on the map, the dust and the
-middle button's scrolling are then all on, as through **Play**; started without the Loader the
-program would have only the mod's files.
+start on Dark Sun Recompiled. The game then runs with your saved options, as through **Play** (kits,
+the rules, the outfits and shadows on the map and the rest, as you set them); started without the
+Loader the program would have only the mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in
 (a `build\ds2o` folder beside `dsun.exe`) or can build it (a release's `builder` folder beside it):
@@ -657,7 +657,9 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
 
 ## Updating
 
-1. Close the game and the Loader. [Back up your saves](#files-backups-and-recovery).
+1. Close the game and the Loader. [Back up your saves](#files-backups-and-recovery). If you have
+   taken a party to Wake of the Ravager, keep `dos/RAVITEMS.GFF` too (step 3): the party's mod
+   items depend on it.
 2. Unzip the new release into a folder of its own.
 3. Copy these files and folders from the old Loader folder into the new one, those that are there:
    - `settings.json` keeps your options.
@@ -719,11 +721,11 @@ of them the original game reads.
 
 - **Windows warns about the `.bat` file** ("Open File - Security Warning"):
   see [One-time setup](#one-time-setup).
-- **An antivirus program blocks or quarantines the Loader.** The Loader reads
-  and writes DOSBox's memory while you play, as debuggers and game trainers do,
-  which some antivirus programs distrust. Allow the Loader's folder, or start
-  just the game with **`Play Dark Sun (in-game rolls).bat`** to see whether
-  the trouble is the Loader's window.
+- **Windows or an antivirus program warns about the Loader.** A SmartScreen notice
+  ("Windows protected your PC") says only that the program isn't signed by a known
+  publisher: it isn't a virus detection. If an antivirus program reports a detection,
+  don't override it: stop, and report it on the [issues page](https://github.com/daaki85/darksun-obsidian-edition/issues) with the Loader's version,
+  where you downloaded it and the alert's exact name.
 - **My saves look empty, or older than I left them.** Don't save into a slot that looks empty:
   it may write over the copy you want. Close the game. Check which game you started, on which engine
   and with or without the Loader, and look in the folder [where your saves are](#where-your-saves-are)
@@ -796,7 +798,7 @@ doing help (see [Reporting a problem](#reporting-a-problem)):
   it, and if it gets low with the map up, the dice log warns you: save and
   restart the game soon, as a fresh start has all of it back.
 - **DOSBox-X is untried on macOS** ([what has been tried](#what-has-been-tried)). If the game won't
-  start or misbehaves under DOSBox-X, choose **GOG's DOSBox 0.74** in the Options tab's **Engine**
+  start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's **Engine**
   section and tell us what happened.
 
 ### Crash, freeze and item reports

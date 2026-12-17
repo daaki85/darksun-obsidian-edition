@@ -1,8 +1,8 @@
 # Obsidian Edition: the Loader
 
 The **Dark Sun Obsidian Edition Loader** is the window you start the game from. This page is its
-reference: [the window](#the-loaders-window) and its tabs (characters, the journal,
-the dice log, named saves), [every switch of the Options tab](#the-options-tab-at-a-glance) with its
+reference: [the window](#the-loaders-window) and its tabs (Characters, Dice log, Journal and
+Options, with [named saves](#named-saves) under Options → Saves), [every switch of the Options tab](#the-options-tab-at-a-glance) with its
 default and when it counts, and [accessibility](#accessibility). Installing and running the mod, the
 engines, updating and troubleshooting are in the [README](README.md).
 
@@ -14,7 +14,7 @@ engines, updating and troubleshooting are in the [README](README.md).
   - [The dice log](#the-dice-log)
   - [Named saves](#named-saves)
 - [The Options tab at a glance](#the-options-tab-at-a-glance)
-  - [Elsewhere in the Loader](#elsewhere-in-the-loader)
+  - [Settings Restore defaults leaves alone](#settings-restore-defaults-leaves-alone)
 - [Accessibility](#accessibility)
 
 ## The Loader's window
@@ -37,7 +37,7 @@ Tab to it and press Space or Enter) to open it, ▸ when closed and ▾ when ope
 open is remembered. In a window too small to show the open sections, the tab scrolls (scrollbar,
 mouse wheel, or arrow and page keys once it has the focus). [The Options tab at a
 glance](#the-options-tab-at-a-glance), below, lists every switch with its default and when it counts;
-**Restore defaults**, at the bottom of the tab, sets them all back (after asking).
+**Restore defaults**, at the bottom of the tab, sets them back (after asking), all but **For developers**.
 
 ![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
 
@@ -74,8 +74,8 @@ and use the arrow and Page keys):
   a fight: Stalker)`) and attacks, with each weapon where specialization changes
   them (`Attacks: 5/2 a round with Obsidian Chatkcha`); the kits (`Kit: Wild
   Fury`; for the game's own party, its features: `Features: Wild Fighting`), and the weapon specs with
-  their rank (`Weapons: long sword (specialized)`); their [age](FEATURES.md#ages-and-magical-aging), its category and the next to come (`Age: 45, middle-aged;
-  old at 53`);
+  their rank (`Weapons: long sword (specialized)`); their [age](FEATURES.md#ages-and-magical-aging), its category, the next to come, the birthday and the year
+  (`Age: 45, middle-aged; old at 53; born 16 Fortuary, the Year of Desert's Contemplation`);
 - what they wear and hold, by the game's own slot names ("Right hand: Bone
   Long Sword"; "Carried" for the backpack), with each item's material and
   plus;
@@ -227,8 +227,8 @@ Older saves: [compatibility with older saves](README.md#compatibility-with-older
 Every switch on the Loader's **Options** tab, in the tab's order, in the Loader's words, with its
 default, when it takes effect and where it is described (most in [Features and rules](FEATURES.md)). The switches count in
 games started from the Loader or its `.bat` files. **Restore defaults**, at the bottom of the tab, sets
-every switch back to its default and leaves the folders, programs and files chosen there and the
-settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists choices
+every switch back to its default but **For developers**, and leaves the folders, programs and files chosen there and the
+[settings it leaves alone](#settings-restore-defaults-leaves-alone) as they are. Where a row lists choices
 (separated by /), one of them is picked.
 
 **Takes effect**:
@@ -317,7 +317,7 @@ once; in Wake of the Ravager the new spells from its next start.")
 | Map zoom at the start | the last one used | next start | 2x to 5x: [Recompiled](README.md#its-switches-on-the-options-tab) |
 | Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](README.md#its-switches-on-the-options-tab) |
 | MT-32 ROMs | none (the program's own `dsun.ini`, `mt32roms=`, decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](README.md#its-switches-on-the-options-tab) |
-| GUS patches | none (the program's own `dsun.ini`, `guspatches=`, decides; with none there, the FM music) | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](README.md#its-switches-on-the-options-tab) |
+| GUS patches | none (the program's own `dsun.ini`, `guspatches=`, decides; with none there, Shattered Lands plays the MT-32's music when it has usable ROMs, else the FM music; Wake of the Ravager's music is CD audio) | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](README.md#its-switches-on-the-options-tab) |
 | Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
 
 A switch here left at its default passes the program nothing: Wide view, Smooth scrolling and the map
@@ -342,9 +342,16 @@ Loader was started from.
 | Wake of the Ravager's | (a button) |  | the sequel's: [Saves in the sequel](RAVAGER.md#saves-in-the-sequel) |
 | Put a save in a slot... | (a button) |  | [Named saves](#named-saves) |
 
-### Elsewhere in the Loader
+**For developers**
 
-The Loader's other settings are outside the Options tab, and **Restore defaults** leaves them be.
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| Show the tabs for mapping the game's memory (All fields and Memory tools) | off | at once | remembered on its own: **Restore defaults** leaves it ([the window](#the-loaders-window)) |
+
+### Settings Restore defaults leaves alone
+
+**Restore defaults** leaves these as they are: the Loader's settings outside the Options tab, and those
+on it listed here.
 
 | Setting | Where | Default | Kept |
 |---|---|---|---|
@@ -360,7 +367,7 @@ The Loader's other settings are outside the Options tab, and **Restore defaults*
 | **The squares in reach**: shown or hidden (**R**), with their switch on | on the game's map, in a fight ([squares in reach](FEATURES.md#squares-in-reach)) | hidden | remembered (`settings.json`) |
 | **Speakers' names** | the Journal tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |
 | **Which Options sections are open** | the Options tab (a section's header) | all closed | remembered (`settings.json`) |
-| **For developers**: the All fields and Memory tools tabs shown | the Options tab, its last section | hidden | remembered (`settings.json`) |
+| **For developers**: the All fields and Memory tools tabs shown | the Options tab, its last section | off (hidden) | remembered (`settings.json`) |
 | **Keep a journal** | the Journal tab | on | remembered (`settings.json`) |
 
 What each does: [the Loader's window](#the-loaders-window) and [the dice

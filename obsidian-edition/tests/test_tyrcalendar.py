@@ -1,6 +1,5 @@
 """The Calendar of Tyr (dsloader.tyrcalendar): the year names of a king's age, the months and festivals, the
-birthday each character has from name and race (the same sum as Dark Sun Recompiled's creation_birthday, so the
-two give the same day), and the wide sheet file's Born tail (widesheet.publish)."""
+birthday each character has from name and race, and the wide sheet file's Born tail (widesheet.publish)."""
 import os
 import struct
 import sys
@@ -42,7 +41,7 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual(t.date_of((375 - 105) * t.DAY + 16 * 3600, False), (27, 1))  # (the new year: highest sun)
 
     def test_birthdays_match_recompiled(self):
-        # (Dark Sun Recompiled's tests/wide_creation.c holds the same two)
+        # (the two Dark Sun Recompiled's creation board showed before its BORN line went)
         self.assertEqual(t.birthday("Gerakis", 5), 76)
         self.assertEqual(t.birthday("Dag", 1), 337)
         self.assertEqual(t.birthday("Gerakis" + "x" * 20, 5), t.birthday("Gerakis" + "x" * 8, 5))  # (15 letters)

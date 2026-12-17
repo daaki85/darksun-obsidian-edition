@@ -471,8 +471,7 @@ Each character ages on a birthday of the Calendar of Tyr (`tyrcalendar`: the yea
 twelve months of 30 days and the festivals Dessalia, Assalia and Zenalia of 5; a king's age of 77 years named
 from the boxed set's 11 endlean and 7 seofean; the months and festivals from the Ivory Triangle's calendar,
 TSR 1993). The day comes from the name and race alone (`birthday`: a 16-bit sum, seed 5459h + race x 257, x 31
-plus each of the name's first 15 bytes, then x 25173 + 13849, mod 375, plus 1; Dark Sun Recompiled's
-`creation_birthday` is the same sum, so its creation screen shows the same day), so no save holds it and an old
+plus each of the name's first 15 bytes, then x 25173 + 13849, mod 375, plus 1), so no save holds it and an old
 save has one too. The clock's 0 is 08:00 of the game's opening day (`game.CLOCK_START`; the year's day
 `START_DAY`: 105, 15 Macro, in Shattered Lands, 230, 15 Octavus, in the sequel) and a day begins at midnight, so
 day D's first birthday is `(D - START_DAY) x DAY - CLOCK_START` from the clock's 0, a year later when that is not
@@ -509,7 +508,7 @@ the same). Tests: `test_birthdays`, `test_restore_counts_the_games_years`, `test
 `test_a_long_jump_is_not_a_birthday`, `test_a_short_read_loses_no_birthday` (and test_ravlog's), `test_a_save_is_as_old_as_its_count`, `test_a_load_caught_halfway_ages_no_one`,
 `test_athas_year_is_375_days`, `test_old_years_stay_lived`, `test_ravager_keeps_old_years_lived`,
 `test_a_birthday` and `test_watched_years_are_the_new_years` (test_ravlog), test_tyrcalendar.py (the calendar,
-the birthday sum against Recompiled's, the wide sheet file's Born tail).
+the birthday sum's fixed values, the wide sheet file's Born tail).
 
 ### The age on the creation screen
 
