@@ -59,16 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Fixed: outfit pictures written into a new copy** (branch `claude/outfit-copy-stamp`; Codex's #1011): an
+## Pull request #919 ([merged 2026-12-17](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
+
+Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+
+**Fixed: outfit pictures written into a new copy** (#1014, branch `claude/outfit-copy-stamp`; Codex's #1011): an
 outfit update wrote its pictures at the places it had read, even when the Loader had since put a new copy of
 the objects file there with another layout, so other pictures were overwritten and the update counted as done.
 Now the file opened must be the one those places came from (its time, size and file number); else nothing is
 written and the next update reads the new copy. Both games (Shattered Lands' SEGOBJEX copy, Wake of the
 Ravager's OBJEX2.GFF). Test: `tests/test_codex_1011.py`.
-
-## Pull request #919 ([merged 2026-12-17](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
-
-Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
 **Docs: an editorial pass for clearer player pages** (#1013, branch `claude/editorial-review-pass`; Daaki's editorial review): the README and patch notes open with what the mod does; the Loader page names who does what, what named saves keep, and when the AC breakdown shows dashes; the dice log says to untick Show details to hide the working; Ravager's save conversion gives the `.42H` copy's lifetime and the cost of converting back before the command; night fighting, EXIT at creation and at a level up, the Seeker's slots (now a table), spell immunities, festival prizes and Celgor's page put the condition first. Contributor and playtest pages open with their routes.
 
