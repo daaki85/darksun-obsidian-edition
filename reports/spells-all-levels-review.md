@@ -67,8 +67,8 @@ Hold Person (wizard and priest), Strength (dice by class), Cat's Grace (the same
 levels), Fire Shield (half damage from fire and cold, +2 saves), Minor Spell Turning (3 rounds a level), Solid Fog
 (holds fast 1d3 rounds + 1 a level), Chaos (only warriors and the very clever or dull save), Remove Curse, Bestow
 Curse (-1, until Remove Curse: the sequel's says -4 and "temporarily"), Blood Flow (a save), Free Action (web,
-solid fog, quicksand, entangle, grease), Insect Plague, Ironskin (a blow a level: the sequel keeps its own 6d6,
-so its text needs its own number), Blade Barrier, Heal (blindness too), Harm (no save), Wall of Thorns, Water of
+solid fog, quicksand, entangle, grease), Insect Plague, Ironskin (a blow a level, as the sequel's
+since 2026-12-06), Blade Barrier, Heal (blindness too), Harm (no save), Wall of Thorns, Water of
 Life (the caster keeps 5 HP).
 
 ## Phase 1b: the sequel's records against what each spell should do
