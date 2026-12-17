@@ -10,8 +10,11 @@ spell review's (reports/spells-all-levels-review.md, 2026-12-17):
   (played 2026-12-17, playtest/logs/2026-12-17-ravager-stock-high-spells.md). In the game's form: the name in
   capitals, two spaces, at most about 186 letters (the USE box's 7 lines of about 26).
 
-The spells still to be put right (Disjunction, Prismatic Wall and Sphere, Level Drain) and the 10th-level and
-priest 8th- to 10th-level ones get theirs with their fixes."""
+- FIXED: the sequel's own texts' slips (a misspelt name, "invisable", the priest's Conjure Greater Elementals
+  calling the caster "the wizard").
+
+Every one of the sequel's 8th- to 10th-level wizard spells has its text here, as it works since the review's fixes;
+the priests' 8th- to 10th-level ones get theirs with their slots (the plan's phase 2)."""
 
 from typing import Dict, Tuple
 
@@ -36,6 +39,7 @@ SHARED: Dict[int, int] = {
     175: 118,  # Free Action (held fast too)
     200: 134,  # Ironskin (a blow a caster level)
     208: 205,  # Blade Barrier
+    211: 204,  # Harm (no save)
     214: 206,  # Wall of Thorns
     215: 210,  # Water of Life (the caster keeps 5)
 }
@@ -81,9 +85,23 @@ OWN: Dict[int, str] = {
 }
 
 
+# The sequel's own texts' slips (the spell review's): the spell's name as its record has it, the priest's
+# Conjure Greater Elementals (each its element) not "the wizard", Anti-Magic Shell's spelling.
+FIXED: Dict[int, str] = {
+    48: 'PSIONIC DAMPENER:  Allows the caster to disrupt the psionic activities of one individual. The target is unable to use psionics if they fail a saving throw.',
+    68: 'ANTI-MAGIC SHELL:  Places an invisible barrier that is totally impervious to all magic, magic spell effects, and magic items within the shell.',
+    74: "IMPROVED HASTE:  Doubles the target's movement and number of attacks per round. This spell will also negate the slow spell.",
+    217: 'CONJURE GREATER AIR ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater air elemental to fight for the caster in battle.',
+    218: 'CONJURE GREATER FIRE ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater fire elemental to fight for the caster in battle.',
+    219: 'CONJURE GREATER EARTH ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater earth elemental to fight for the caster in battle.',
+    220: 'CONJURE GREATER WATER ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater water elemental to fight for the caster in battle.',
+}
+
+
 def chunks() -> Dict[Tuple[str, int], bytes]:
     """The SPIN chunks, in the game's form (the text and CR LF)."""
     sl = {**spelltexts.TEXTS, **spelltexts.MANUAL_TEXTS, **spelltexts.SIZE_TEXTS}
     texts = {spell: sl[number] for spell, number in SHARED.items()}
+    texts.update(FIXED)
     texts.update(OWN)
     return {("SPIN", spell + 1): text.encode("ascii") + b"\r\n" for spell, text in texts.items()}

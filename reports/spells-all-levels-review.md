@@ -59,6 +59,13 @@ Smaller slips in the sequel's texts: "IIMPROVED HASTE"; "invisable" (Anti-Magic 
 though since 2026-12-06 it lasts until Remove Curse; Symbol of Pain's text says -4 to attacks and -2 Dexterity
 while its record blinds (already on the manual report's list).
 
+**Done 2026-12-17 (ravtexts):** the slips mended (Improved Haste's and Psionic Dampener's names, "invisible", the
+priest's four Conjure Greater Elementals each its element and "the priest"); Harm takes Shattered Lands' text (no
+save, as the sequel's record). Of the 21 below, 17 were already Shattered Lands' (ravtexts.SHARED); Insect Plague's
+and Heal's own texts are right for the sequel (Heal doesn't cure blindness there: Shattered Lands' HEAL_SIGHT was
+never ported), Remove Curse's still says "temporarily" (with Bestow Curse's rule question), and the sequel has no
+Cat's Grace.
+
 **Texts the mod mended in Shattered Lands but never in the sequel.** Shattered Lands' descriptions were rewritten
 when its spells were fixed against its manual, and the fixes were ported to the sequel in November, but not the
 texts: 21 of the sequel's shared spells still describe the old rules. Each would take Shattered Lands' text once

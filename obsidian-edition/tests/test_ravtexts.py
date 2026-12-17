@@ -34,7 +34,7 @@ class TextsTests(unittest.TestCase):
             self.assertEqual(kind, "SPIN")
             self.assertTrue(text.endswith(b"\r\n"), number)
             self.assertLessEqual(len(text), 190, number)  # (the USE box: 7 lines of about 26 letters)
-            self.assertRegex(text.decode("ascii"), r"^[A-Z',. ]+:  \S", number)
+            self.assertRegex(text.decode("ascii"), r"^[A-Z',. -]+:  \S", number)
             self.assertNotIn(b"%", text, number)  # (the game's box prints none)
             if number - 1 in ravtexts.OWN:  # (Shattered Lands' shared texts: checked in play, the report)
                 self.assertLessEqual(len(box_lines(text.decode("ascii"))), 7, number)
