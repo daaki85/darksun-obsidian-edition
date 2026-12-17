@@ -40,17 +40,19 @@ SHARED: Dict[int, int] = {
     215: 210,  # Water of Life (the caster keeps 5)
 }
 
+# The item box shows 7 lines of about 26 letters (a text of 186 at most, fewer with long words) and prints no "%"
+# (played 2026-12-17: Mind Blank's "75%" showed as "75" and its last line fell off the box).
 OWN: Dict[int, str] = {
-    93: "INCENDIARY CLOUD:  A cloud of burning smoke fills a wide area for 5 to 10 rounds. Each creature in it "
-        "takes 1 to 4 pts of fire damage a round, half on a saving throw.",
+    93: "INCENDIARY CLOUD:  Burning smoke fills a wide area for 5 to 10 rounds. Each creature in it takes 1 "
+        "to 4 pts of fire damage a round, half on a save.",
     94: "MASS CHARM:  Every creature in the area that fails a saving throw at -2 changes its allegiance in "
         "combat and fights on the caster's side.",
-    95: "MIND BLANK:  The creature touched is Mind Barred: 75% magic resistance against spells that affect "
-        "the mind (charm, hold, fear and the like). Lasts until dispelled.",
-    97: "OTILUKE'S TELEKINETIC SPHERE:  Traps one creature in a globe of force that it can neither move nor "
-        "attack out of. A saving throw negates it. Lasts 2 rounds per level.",
+    95: "MIND BLANK:  The creature touched is Mind Barred: spells on the mind (charm, hold, fear) fail "
+        "three times in four. Lasts until dispelled.",  # (no "%": the game's box drops it; 7 lines at most)
+    97: "OTILUKE'S TELEKINETIC SPHERE:  Traps one creature in a globe of force: it can't move or attack. A "
+        "save negates it. 2 rounds a level.",
     98: "OTTO'S IRRESISTIBLE DANCE:  The creature touched dances wildly: it cannot attack, move, cast spells "
-        "or use psionics. No saving throw. Lasts 1 to 4 rounds plus 1 per level.",
+        "or use psionics. No save. Lasts 1d4 rounds +1 a level.",
     99: "POWER WORD, BLIND:  Blinds the creatures in a small area, which makes them easier to hit. No saving "
         "throw. Lasts until cured.",
     101: "SERTEN'S SPELL IMMUNITY:  The creature touched gains Spell Immunity, protection against hostile "
@@ -59,8 +61,8 @@ OWN: Dict[int, str] = {
          "fails its saving throw is destroyed.",
     105: "METEOR SWARM:  Fiery meteors burst over a wide area: each creature in it takes 10 to 40 pts of fire "
          "damage, half on a saving throw.",
-    108: "POWER WORD, KILL:  Strikes one creature for 28 pts of damage per level of the caster (280 at most), "
-         "enough to slay all but the mightiest. No saving throw.",
+    108: "POWER WORD, KILL:  Strikes one creature for 28 pts of damage a level of the caster (280 at most), "
+         "enough to slay all but the mightiest. No save.",
     110: "TIME STOP:  Time stands still for all but the caster, who acts again at once for 1 to 3 rounds.",
 }
 

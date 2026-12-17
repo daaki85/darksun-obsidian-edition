@@ -109,3 +109,15 @@ Nothing new found reading every record beside its description again.
 Giant Snake, Kartang, Skeleton Warrior, Giant Skeleton, Umber Hulk, Shambling Mound, one roll naming a creature
 that doesn't exist; Monster Summoning V from Beasthead Giant, Air Drake, Mindflayer, Psurlon, **five rolls of 12
 naming creatures that don't exist**; VI, VII and the Clenched Fist have no table at all.
+
+**Fixed and played 2026-12-17** (playtest/logs/2026-12-17-ravager-summons.md): Monster Summoning VI and VII roll
+a d12 on their own tables (DSCLOG2's SUMMONS FIXED: VI from Beasthead Giant, Great Feyr, Kartang, Obsidian and
+Magma Golems, Air Drake, Yuan-ti, Psurlon, Aurumvorax; VII from the Air, Earth and Fire Drakes, Greater Feyr,
+Beasthead Giant, Kartang, Great Feyr): played, a Beasthead Giant and a Great Feyr, both fought. IV and V's dead rolls
+name real creatures (Giant Snake; Obsidian Golem, Magma Golem, Aurumvorax). The Clenched Fist is the Sword's summons
+named Bigby's Fist, at the caster's whole level; its record's range (0 + 60 a level) set it down 2,000 pixels away,
+now 360 as the Sword's: played, it appears where aimed and hits for 5d4.
+**Also found: the game's own Mordenkainen's Sword never strikes** (nor, so, the mod's Laeral's Blade, which the
+12-06 play had as fighting): its creature's sheet has its 5d4 but no attacks a round and holds no weapon. Given one
+a round as the Magma Golem's (`ravager.sword_fixed`). The fist still has the blade's figure: a fist figure is art
+for Codex.

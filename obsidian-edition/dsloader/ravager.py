@@ -339,6 +339,36 @@ SHEET4_FIELDS = (
 
 
 # (the summoning routine's dead rolls: name, the stub's "mov si" in DSUN.EXE, the game's creature, the new one)
+# Mordenkainen's Sword's summons (object 22Fh, "Mordenk's Sword": also Bigby's Clenched Fist's and Laeral's Invisible
+# Blade's, DSCLOG2's HS_SUMMON) never struck: its sheet has its natural attack's dice, 5d4 (+28h, +2Bh) but no attacks
+# a round (+24h, in halves) and none of that attack (+25h), and it holds no weapon. Given one a round (2 halves, and 2 of
+# the attack), as the Magma Golem's (sword_fixed; played 2026-12-17: playtest/logs/2026-12-17-ravager-summons.md).
+SWORD_SKIP = "sword_attacks"
+SWORD_OBJECT = 0x22F
+SWORD_ATTACKS = ((0x24, 0, 2), (0x25, 0, 2))  # (field, the game's, now: halves, as the Magma Golem's 2 and 2)
+
+
+def sword_fixed(chunks: gff.Chunks) -> gff.Chunks:
+    """CHUNKS' RDFF of SWORD_OBJECT with its sheet's attacks SWORD_ATTACKS; none if the sheet isn't the game's."""
+    from . import dataitems
+    rdff = chunks.get(("RDFF", SWORD_OBJECT))
+    if rdff is None:
+        return {}
+    try:
+        recs, end = dataitems.records(rdff)
+    except (ValueError, struct.error):
+        return {}
+    sheets = [r for r in recs if r.kind == SHEET_KIND and len(r.data) >= 0x2C]
+    if len(sheets) != 1 or any(sheets[0].data[at] != was for at, was, _ in SWORD_ATTACKS) or \
+            sheets[0].data[0x28] != 5 or sheets[0].data[0x2B] != 4:
+        return {}
+    data = bytearray(sheets[0].data)
+    for at, _, now in SWORD_ATTACKS:
+        data[at] = now
+    return {("RDFF", SWORD_OBJECT): dataitems.chunk([r._replace(data=bytes(data)) if r is sheets[0] else r
+                                                    for r in recs], end)}
+
+
 SUMMON_ROLLS = (("summon_four_6", 0x867ED, 0x228, 0x190), ("summon_five_1_3", 0x86782, 0x1A5, 0x21C),
                 ("summon_five_8", 0x86794, 0x1C4, 0x19E), ("summon_five_9", 0x8679A, 0x1C5, 0x209))
 
@@ -1661,6 +1691,10 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
 # 2026-11-28 that a spell in both games works as in Shattered Lands
 RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "produce_fire_d6": (180, 0x1E, b"\x04", b"\x06"),
+    # Bigby's Clenched Fist reached as far as Mordenkainen's Sword (360, not 0 + 60 a level): with the record's 0
+    # word the summons was set down far from the spot aimed at (2,000 pixels off, or inside a house), out of the fight
+    # (played 2026-12-17: playtest/logs/2026-12-17-ravager-summons.md)
+    "fist_range": (92, 0x01, b"\x00\x00\x3c", b"\x68\x01\x00"),
     # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's
     # choice of 2026-12-06: the record slips, and Ironskin and Bestow Curse as Shattered Lands'):
     # Lower Resistance 1 turn + 1 round a level (+4 1d1 -> 10, Shattered Lands' 1Ah)
@@ -2709,6 +2743,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if funnel and ravspells.SKIP not in skip:
         new.update(funnel(chunks))
         done.append("whirlwind_art")
+    sword = sword_fixed({**chunks, **new}) if SWORD_SKIP not in skip else {}
+    if sword:
+        new.update(sword)
+        done.append(SWORD_SKIP)
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)

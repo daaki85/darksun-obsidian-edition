@@ -820,6 +820,14 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (a level-4 slot spent for Sunstroke's 6th); shoot the bar first. Sunstroke is Thy'rokh's (fire druid)
   CLERIC LEVEL 6, the first row's fourth icon (233,62). An effect's end comes sooner for a test by moving its
   event in the queue (`game.EVENT_QUEUE`, kind 7 for the effect's owner) to the game time + N.
+- **The high summons** (logs/2026-12-17-ravager-summons.md): the LEVEL button skips levels with no spell known,
+  and the window can still show the page before the last click a second later (a grab said LEVEL 3 while the game
+  was on 8; the next icon click cast a Fireball onto the party): click LEVEL once, wait 3.5 s, move the pointer off,
+  wait 2 s, grab and read the button before clicking an icon. ravclick's y is the 640x480 grab's / 2.4 (a grab's
+  y 140 is game y 58). One summons at a time: a second "goes unanswered", so one run a summons. The summons is
+  creature 4 and not a party turn (`ravfight.py until 4` doesn't stop for it): read its "#4's turn" lines in the
+  dice log, `ravfight.py state` for where it stands (object 4), `ravcreatures.py` for its name and HP. A hit on the
+  caster crosses out her icons for that turn. The USE box: 7 lines of about 25 letters, no "%".
 - **Saves in the Tyr ambush** (logs/2026-12-15-dwarf-halfling-saves.md): the sequel's dice log writes no "X's
   turn" lines: follow `ravfight.py state`'s turn (0-3 the party) and press G once a party member's turn starts.
   Hold Person (the priest's, Terrannus's CLERIC LEVEL 2, 214,79) keeps its aiming pointer for more targets after

@@ -1,0 +1,44 @@
+# 2026-12-17: Wake of the Ravager's high summons fixed, played
+
+The spell review's summons fix (reports/spells-all-levels-review.md, PR #1022), played in the sequel through the
+Loader with this branch's DSCLOG2 and Loader. Ar'anda (member 0), preserver 18, at the Draxans' fight in Tyr
+(`logs/files/2026-12-17-ravager-stock-high-spells-run.sh TAG`, with `LIST="88 92 96 106"` for the spells taught;
+HP 250 for all four and the Draxans 400 as there: test edits, never saved). Runs sm1 to sm7.
+
+## What was played
+
+| Spell | Run | Seen |
+|---|---|---|
+| Bigby's Clenched Fist (92) | sm2 | The summons is creature 4, named **Bigby's Fist**, 300 HP (DSCLOG2's HS_SUMMON makes it the Sword's summons, HS_BLADE names it). But it was set down at x = 2,190 (the party near 150): far out of the fight, as the stock game's Magma Golem from this spell was (inside a house, 12-17's first play). It never acted. |
+| the same, record range 360 | sm3 | With the record's range 360 + 0 a level (the Sword's) in place of 0 + 60 a level, it appears beside the spot aimed at (ravfight.py `state`: object 4 at (228,-15), the caster at (184,20)). But at each of its turns it only moved, and stood beside Ar'anda for 15 rounds: no attack. |
+| Mordenkainen's Sword (88), the game's own | sm4 | The same: "Mordenk's Sword#4's turn" each round, beside a Draxan, never an attack. **The game's own Mordenkainen's Sword never strikes.** Its sheet (OBJEX RDFF 22Fh) has the natural attack's dice, 5d4 (+28h 5, +2Bh 4), but 0 attacks a round (+24h, in halves) and 0 of that attack (+25h), and no weapon (creature +8, +0Ah, +0Ch all 270Fh). The Magma Golem has 2 and 2. |
+| Bigby's Clenched Fist, sheet fixed | sm5 | `sword_fixed` gives the sheet +24h 2 and +25h 2: "Bigby's Fist attacks Draxan#21: d20 = 6, needs 4+ (85%) -> HIT", "Bigby's Fist hits Draxan#21 for 9: 5d4 = [2 + 4 + 1 + 1 + 1]". The Draxans swing at it and need a 20 (AC -10). Its figure is the Sword's (a blade): ![the fist](files/2026-12-17-ravager-summons-fist.png) |
+| Monster Summoning VI (96) | sm6 | A **Beasthead Giant** (110 HP), rolled on DSCLOG2's SM_SIX table: "Beasthead Giant attacks Draxan#23 ... -> HIT", "hits Draxan#23 for 15: 1d8 = [1] +14 weapon"; the Draxans fight back (108/110). |
+| Monster Summoning VII (106) | sm7 | A **Great Feyr** (100 HP), from SM_SEVEN: "Great Feyr hits Draxan#23 for 6: 2d6 = [1 + 5]", then its special attack (294, 5 rounds unless saved). ![the Feyr, right](files/2026-12-17-ravager-summons-ms7.png) |
+
+Monster Summoning IV and V's filled rolls (Giant Snake, Obsidian Golem, Magma Golem, Aurumvorax) are byte patches
+of the creature number (SUMMON_ROLLS); not rolled in play.
+
+## The descriptions seen
+
+The USE screen's right-click box on the 8th-level page: Bigby's Clenched Fist (the mod's text since #619), Mass Charm
+and Mind Blank (the new texts): ![Mass Charm](files/2026-12-17-ravager-summons-mass-charm-box.png)
+**Mind Blank's overflowed**: its "75%" showed as "75" (the box prints no "%") and its eighth line, "dispelled.", fell
+off the box: ![Mind Blank](files/2026-12-17-ravager-summons-mind-blank-box.png)
+The box holds 7 lines of 25 letters, about 20 beside the icon (`test_ravtexts.box_lines`, which wraps Mind Blank's
+old text exactly as the box did). Mind Blank, Incendiary Cloud, Otiluke's, Otto's and Power Word, Kill made shorter;
+three of Shattered Lands' texts carried over (Charm Person, Fire Shield, Ironskin) come to 8 lines by the same count:
+to look at in play.
+
+## Learned (in the guide)
+
+- **The USE screen's LEVEL button skips the levels with no spell known** (Ar'anda's pages 1, 2, 3, 7, 8, 9), and
+  **the window can show the page before the last click** for a second or more: a grab right after a click showed
+  LEVEL 3 while the game was on 8, and the next icon click cast a Fireball from page 3 onto the party. Click LEVEL
+  once, wait 3.5 s, move the pointer off, wait 2 s, grab, read the button; only then click the icon.
+- **ravclick.py's y is scaled 2.4** to the 640x480 grab (game y = grab y / 2.4): an icon on the grab's row at y 140 is
+  game y 58, not 70 (70 hit the row below: Otiluke's sphere on the caster herself).
+- **A summons out blocks another** ("Your summoning goes unanswered"): one run a summons.
+- `ravfight.py until 4` doesn't wait for creature 4 (the summons isn't a party turn): use the dice log's
+  "Bigby's Fist#4's turn" lines and screenshots taken in a loop with the log's line count beside each.
+- A hit on the caster crosses out her icons for the turn (MS VI's on sm6): end the turn and cast at the next.

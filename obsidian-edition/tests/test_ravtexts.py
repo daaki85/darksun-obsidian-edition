@@ -12,6 +12,22 @@ from dsloader import gff, ravager, ravtexts, spelltexts  # noqa: E402
 WOTR = os.environ.get("DSUN_WOTR")
 
 
+def box_lines(text, first=20, width=25):
+    """TEXT wrapped as the USE box wraps it, about: 25 letters a line, fewer beside the icon (read off the boxes of
+    Bigby's Clenched Fist, Mass Charm and Mind Blank, played 2026-12-17: Mind Blank's 165 letters took 8 lines)."""
+    lines, line = [], ""
+    for word in text.replace(":  ", ":\0").split():
+        word = word.replace("\0", "  ")
+        room = first if not lines else width
+        if line and len(line) + 1 + len(word) > room:
+            lines.append(line)
+            line = word
+        else:
+            line = f"{line} {word}" if line else word
+    return lines + [line]
+
+
+
 class TextsTests(unittest.TestCase):
     def test_game_form(self):
         for (kind, number), text in ravtexts.chunks().items():
@@ -19,6 +35,10 @@ class TextsTests(unittest.TestCase):
             self.assertTrue(text.endswith(b"\r\n"), number)
             self.assertLessEqual(len(text), 190, number)  # (the USE box: 7 lines of about 26 letters)
             self.assertRegex(text.decode("ascii"), r"^[A-Z',. ]+:  \S", number)
+            self.assertNotIn(b"%", text, number)  # (the game's box prints none)
+            if number - 1 in ravtexts.OWN:  # (Shattered Lands' shared texts: checked in play, the report)
+                self.assertLessEqual(len(box_lines(text.decode("ascii"))), 7, number)
+
 
     def test_shared_are_shattered_lands(self):
         got = ravtexts.chunks()

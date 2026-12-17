@@ -25,7 +25,7 @@ s = seg*16 + off
 b = bytearray(g.read(s, 0x48)); b[0x21] = 0xF6; g.write(s, bytes(b))   # (and base AC -10: a caster hit before her turn can't cast)
 print('Ar\'anda +47h %02X' % g.read(s + 0x47, 1)[0])
 PY
-for sp in $(seq ${SEQ:-92 110}); do timeout 30 python3 ravknow.py $sp >> $W0/st-$TAG.kits 2>&1; done
+for sp in ${LIST:-$(seq ${SEQ:-92 110})}; do timeout 30 python3 ravknow.py $sp >> $W0/st-$TAG.kits 2>&1; done
 timeout 30 python3 ravlevel.py set 0 40000 3 11,12,17 18,6,7 >> $W0/st-$TAG.kits 2>&1   # (her preserver level 18, its best level too: the USE screen's levels)
 for m in 0 1 2 3; do timeout 30 python3 ravkits.py hp $m 250 >> $W0/st-$TAG.kits 2>&1; done
 for i in 1 2 3 4; do xdotool key --window "$W" 3; sleep 2; xdotool key --window "$W" Return; sleep 2; done

@@ -969,6 +969,9 @@ class GameFileTests(unittest.TestCase):
             weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True, materials=True, rates=True)}  # (the objects' copies of
             # their types, weighed as ALL 4)
             weighed = {**ravobjects.devourer_objects(own), **weighed}  # (the intellect devourers' class: DEVOURER_CLASS)
+            sword = ravager.sword_fixed(own)  # (Mordenkainen's Sword's summons one attack a round: SWORD_ATTACKS)
+            self.assertEqual(list(sword), [("RDFF", ravager.SWORD_OBJECT)])
+            weighed = {**sword, **weighed}
             self.assertTrue(weighed)
             from dsloader import ravfigures
             figures = ravfigures.object_chunks(own)  # (the redrawn figures: their pictures and moved objects)
