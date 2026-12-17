@@ -26185,11 +26185,23 @@ fl_hold:
 fl_view:
         mov dx, [bp + 6]
         mov bx, dx
-        cmp word [bp + 2], 0x34E3       ; (its caller the turn's scroll, 18C9:34E3, after 21370h)
+        push ax                         ; (its caller the turn's scroll, 18C9:34E3, after 21370h: by its
+        mov ax, ds                      ;  address, not its segment word, which Dark Sun Recompiled
+        sub ax, DGROUP - 0x18C9         ;  numbers from each routine's own segment)
+        neg ax
+        add ax, [bp + 4]
+        cmp ax, 0x1000
+        jae .game
+        shl ax, 4
+        add ax, [bp + 2]
+        jc .game
+        cmp ax, 0x34E3
         jne .game
+        pop ax
         push word 0x0058 - 0x0012       ; (18C9:0012, after the site, on to 0058)
         jmp fl_go
-.game:  iret
+.game:  pop ax
+        iret
         SHARED_fl_go
 
 ; FL_SPACE: (OUR_KEY's) Space with the view moved in a foe's turn (FL_FREE) and the pass run within

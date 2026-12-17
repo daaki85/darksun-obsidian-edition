@@ -25486,12 +25486,19 @@ fl_thing:
         mov dx, [bp + 6]
         mov bx, dx
         push word 0x027F - 0x0207       ; (191F:0207, after the site, on to 027F)
-        push ax
-        mov ax, ds
-        sub ax, DGROUP_SEG - FL_TURN_SEG
-        cmp ax, [bp + 4]                ; (the routine's caller: a turn's, not a blow's or a spell's)
+        push ax                         ; (the routine's caller in segment FL_TURN_SEG: a turn's, not a
+        mov ax, ds                      ;  blow's or a spell's. By its address, not its segment word:
+        sub ax, DGROUP_SEG - FL_TURN_SEG ; Dark Sun Recompiled numbers each routine from its own segment)
+        neg ax
+        add ax, [bp + 4]
+        cmp ax, 0x1000
+        jae .not
+        shl ax, 4
+        add ax, [bp + 2]
+        jc .not
         pop ax
-        je fl_go
+        jmp fl_go
+.not:   pop ax
         add sp, 2
         iret
 fl_step:
