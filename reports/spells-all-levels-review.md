@@ -121,3 +121,10 @@ now 360 as the Sword's: played, it appears where aimed and hits for 5d4.
 12-06 play had as fighting): its creature's sheet has its 5d4 but no attacks a round and holds no weapon. Given one
 a round as the Magma Golem's (`ravager.sword_fixed`). Bigby's Fist now has its own object and figure (4000).
 The Sword and Laeral's Blade keep the original blade (object 22Fh).
+
+**Prismatic Sphere's crash traced, 2026-12-17** (playtest/logs/2026-12-17-ravager-summons.md, runs ps1 to ps5): not
+its 0-sided dice nor its damage kinds (FFFFh): with 1d4 and the Wall's kinds it still quit the game. **Its area entry
+(3Dh in the areas' table, selector 3D0h) is the cause**: aimed with the Wall's area (37h) it cast, no quit, and left a
+prismatic wall. Cast on the caster (target kind 7, range -1, its own area) it cast too, but struck the caster herself:
+"Prismatic Sphere damage: 1d4", "Petrified on Ar'Anda". The book's sphere is a globe around the caster that harms only
+those who pass through it, which the game's areas can't do as such: a choice for Daaki (the thread's card).

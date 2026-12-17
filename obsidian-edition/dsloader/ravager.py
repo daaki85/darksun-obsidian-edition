@@ -1731,6 +1731,12 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # word the summons was set down far from the spot aimed at (2,000 pixels off, or inside a house), out of the fight
     # (played 2026-12-17: playtest/logs/2026-12-17-ravager-summons.md)
     "fist_range": (92, 0x01, b"\x00\x00\x3c", b"\x68\x01\x00"),
+    # Level Drain (wizard 9th) and Energy Drain (priest 7th) share a record and the game's own code (file 6586Ch: a
+    # target of 1st level or less dies, else Life Drained, effect 59, from the record): their time, 0d1 + 0 a level
+    # of unit -1, came to nothing, so Life Drained was given and taken off at once (played 2026-12-17). Made
+    # permanent (-9999, Mass Charm's unit), as the book's drain is.
+    "level_drain_lasts": (104, 0x07, b"\xff\xff", b"\xf1\xd8"),
+    "energy_drain_lasts": (225, 0x07, b"\xff\xff", b"\xf1\xd8"),
     # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's
     # choice of 2026-12-06: the record slips, and Ironskin and Bestow Curse as Shattered Lands'):
     # Lower Resistance 1 turn + 1 round a level (+4 1d1 -> 10, Shattered Lands' 1Ah)

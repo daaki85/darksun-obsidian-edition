@@ -19,6 +19,26 @@ HP 250 for all four and the Draxans 400 as there: test edits, never saved). Runs
 Monster Summoning IV and V's filled rolls (Giant Snake, Obsidian Golem, Magma Golem, Aurumvorax) are byte patches
 of the creature number (SUMMON_ROLLS); not rolled in play.
 
+## Prismatic Sphere (runs ps1 to ps5)
+
+The 12-17 play had it quit the game ("Math Err"). Temporary record changes in the Loader's copy, one run each, cast
+beside the caster on the 9th-level page: damage dice 1d0 made 1d4: **quit**; and its kinds FFFFh made the Wall's
+0200h: **quit**; and its area 3Dh made the Wall's 37h: **no quit**, a prismatic wall stood by the Draxans; area 3Dh
+again but target kind 7 and range -1 (on the caster, as Globe of Invulnerability): no quit, but it struck her:
+"Prismatic Sphere damage: 1d4 = [1]", "Petrified on Ar'Anda#0". So the area entry 3Dh (selector 3D0h's table:
+`6d 00 33 df 20 94 00 01 ff 55 01 10 58 02 a0 00 a0 00`) aimed is what quits. The temporary changes were taken out.
+
+## Level Drain (run ld1)
+
+Level Drain (104) and Energy Drain (225) share one case of the game's own spell code (the 81-case switch at file
+656D6h, its words at 66BA3h, cs base 642E2h; both handlers 158Ch, file 6586Ch): a target whose sheet +1Eh (level) is
+1 or less, or whose level is at most a value read from an effect slot (370h:255h, slot x 10) + 1, takes 1,000 damage
+and dies; otherwise the switch's default applies the record's Life Drained (effect 59). The record's time, 0d1 + 0 a
+level of unit -1, is nothing: the effect ended as it was given (the 12-17 play). Made permanent (`level_drain_lasts`,
+`energy_drain_lasts`). Played on two Draxans (sheet level 8): **each died outright** ("Draxan now 0/70 HP (-400)",
+"Draxan is killed"), then "gives Life Drained ... ends" on the dead. So the kill test fires on an 8th-level target:
+the slot value it reads still to be found. Energy Drain not cast yet.
+
 ## The descriptions seen
 
 The USE screen's right-click box on the 8th-level page: Bigby's Clenched Fist (the mod's text since #619), Mass Charm
