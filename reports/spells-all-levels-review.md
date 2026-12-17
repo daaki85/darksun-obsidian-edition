@@ -81,7 +81,7 @@ Nothing new found reading every record beside its description again.
 
 | Spell | The book | The record / the play | Fix |
 |---|---|---|---|
-| Bigby's Clenched Fist | a fist of force that strikes for the caster | summons a **Magma Golem**: the summoning code has no case for it (it falls to its first value) though it gives it the caster's level as it does the Sword | a fist summons (the Sword's creature renamed, as Laeral's Blade) |
+| Bigby's Clenched Fist | a fist of force that strikes for the caster | summons a **Magma Golem**: the summoning code has no case for it (it falls to its first value) though it gives it the caster's level as it does the Sword | a fist of force with its own figure and the Sword's corrected sheet |
 | Incendiary Cloud | smoke, then fire for 3 rounds, damage by caster level | flat 1d4 a round; worked | FIXED (played): 1d2 a round for every 2 caster levels; the game counts levels up to 10 for damage, so 5d2 a round for any caster of it (about the book's fire over the cloud's 5-10 rounds) |
 | Mass Charm | charms 2 HD a level in an area, save -2 | worked, but charms the caster's own party in the area too | FIXED (played): DSCLOG2's MC_FRIEND, a creature on the caster's side (the party with its summons) is unaffected; new text |
 | Mind Blank | shields the mind from charm, ESP, psionics; 1 day | "Mind Barred", lasts until removed; worked | text (the wizard's spell, not the psionic mode) |
@@ -114,13 +114,13 @@ naming creatures that don't exist**; VI, VII and the Clenched Fist have no table
 a d12 on their own tables (DSCLOG2's SUMMONS FIXED: VI from Beasthead Giant, Great Feyr, Kartang, Obsidian and
 Magma Golems, Air Drake, Yuan-ti, Psurlon, Aurumvorax; VII from the Air, Earth and Fire Drakes, Greater Feyr,
 Beasthead Giant, Kartang, Great Feyr): played, a Beasthead Giant and a Great Feyr, both fought. IV and V's dead rolls
-name real creatures (Giant Snake; Obsidian Golem, Magma Golem, Aurumvorax). The Clenched Fist is the Sword's summons
-named Bigby's Fist, at the caster's whole level; its record's range (0 + 60 a level) set it down 2,000 pixels away,
+name real creatures (Giant Snake; Obsidian Golem, Magma Golem, Aurumvorax). The Clenched Fist summons Bigby's Fist
+at the caster's whole level. Its record's range (0 + 60 a level) set it down 2,000 pixels away,
 now 360 as the Sword's: played, it appears where aimed and hits for 5d4.
 **Also found: the game's own Mordenkainen's Sword never strikes** (nor, so, the mod's Laeral's Blade, which the
 12-06 play had as fighting): its creature's sheet has its 5d4 but no attacks a round and holds no weapon. Given one
-a round as the Magma Golem's (`ravager.sword_fixed`). The fist still has the blade's figure: a fist figure is art
-for Codex.
+a round as the Magma Golem's (`ravager.sword_fixed`). Bigby's Fist now has its own object and figure (4000).
+The Sword and Laeral's Blade keep the original blade (object 22Fh).
 
 **Prismatic Sphere's crash traced, 2026-12-17** (playtest/logs/2026-12-17-ravager-summons.md, runs ps1 to ps5): not
 its 0-sided dice nor its damage kinds (FFFFh): with 1d4 and the Wall's kinds it still quit the game. **Its area entry

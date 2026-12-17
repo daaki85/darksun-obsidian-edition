@@ -8446,11 +8446,11 @@ hs_summon:
         mov di, [bp + 6]
         mov byte [cs:hs_blade_now], 0
         cmp di, SM_FIST                 ; (the game's own spells, whatever the switch: SUMMONS FIXED below)
-        je .fist
+        je .own
         cmp di, SM_SIX
-        je .table
+        je .own
         cmp di, SM_SEVEN
-        je .table
+        je .own
         test byte [cs:rules], RULE_NEW_SPELLS
         jz .out
         cmp di, HS_LAERAL
@@ -8459,11 +8459,7 @@ hs_summon:
         mov byte [cs:hs_blade_now], 1
         inc word [cs:hs_blades]
 .out:   iret
-.fist:  mov di, HS_SWORD
-        mov byte [cs:hs_blade_now], 2
-        inc word [cs:sm_fists]
-        iret
-.table: push es                         ; (the game's own guard first: a summons already out, 0388h:0C3Fh
+.own:   push es                         ; (the game's own guard first: a summons already out, 0388h:0C3Fh
         push ax                         ;  not 0, and the game's code says "Your summoning goes unanswered")
         mov ax, ds
         add ax, SM_GUARD_SEG
@@ -8472,7 +8468,14 @@ hs_summon:
         pop ax
         pop es
         jne .out
-        push ax
+        cmp di, SM_FIST
+        jne .table
+.fist:  mov di, HS_SWORD                ; full caster level at 8690Bh
+        mov si, SM_FIST_OBJECT
+        mov byte [cs:hs_blade_now], 2
+        inc word [cs:sm_fists]
+        jmp .past
+.table: push ax
         push bx
         push dx
         call age_rand
@@ -8490,7 +8493,7 @@ hs_summon:
         pop dx
         pop bx
         pop ax
-        push bp
+.past:  push bp
         mov bp, sp
         add word [bp + 2], SM_PAST      ; (on past the game's "mov si,19Eh" and its switch, to 86887h)
         pop bp
@@ -8501,8 +8504,10 @@ hs_summon:
 ; a Magma Golem. VI and VII roll a d12 on their own tables (SM_SIX, SM_SEVEN: the sequel's creatures with a record
 ; and a picture, VI's of about 10th to 18th level, VII's the drakes and Feyr, 16th to 25th) and go on past the
 ; switch with it, unless the game's own guard (0388h:0C3Fh, a summons already out) is set: then back to the game,
-; which refuses the cast as for any summons (Codex's review of PR #1022); the Clenched Fist is Mordenkainen's Sword's summons at the caster's whole level, named Bigby's
-; Fist (HS_BLADE_NOW 2: HS_BLADE's name), as the routine's own test for 5Ch beside 58h (8690Bh) meant it to be.
+; which refuses the cast as for any summons (Codex's review of PR #1022; the Fist too, as it also skips the switch).
+; The Clenched Fist skips the switch with its own object. DI 58h takes the Sword's level path at 8690Bh.
+; HS_BLADE_NOW 2 keeps the whole level and the name Bigby's Fist in HS_BLADE.
+SM_FIST_OBJECT equ 4000                 ; ravager.FIST_OBJECT
 SM_FIST        equ 92
 SM_SIX         equ 96
 SM_SEVEN       equ 106

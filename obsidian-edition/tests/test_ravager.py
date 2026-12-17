@@ -793,6 +793,45 @@ class PrepareTests(unittest.TestCase):
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
 class GameFileTests(unittest.TestCase):
+    def test_clenched_fist(self):
+        from dsloader import art
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            data = f.read()
+        own = gff.read_gff(data)
+        objs = gff.read_gff(ravager.objects_fixed(data)[0])
+        fist, sword = ravager.FIST_OBJECT, ravager.SWORD_OBJECT
+        self.assertFalse(any(n == fist for _, n in own))
+        self.assertEqual(ravager.fist_chunks(objs), {})
+        self.assertEqual(objs["OJFF", sword], own["OJFF", sword])
+        self.assertEqual(objs["BMP ", 3238], own["BMP ", 3238])
+        self.assertEqual(struct.unpack_from("<H", objs["OJFF", fist], 12)[0], fist)
+        creature, sheet = dataitems.records(objs["RDFF", fist])[0]
+        self.assertEqual(creature.data[-16:].rstrip(b"\0"), b"Bigby's Fist")
+        self.assertEqual(struct.unpack_from("<h", creature.data, 6)[0], -fist)
+        self.assertEqual(sheet, dataitems.records(objs["RDFF", sword])[0][1])
+        self.assertEqual(len(sheet.data), 0x48)
+        self.assertEqual([sheet.data[i] for i in (0x24, 0x25, 0x28, 0x2B)], [2, 2, 5, 4])
+        script = objs["SCMD", fist]
+        self.assertEqual(script[:72], own["SCMD", 3238][:72])
+        bmp = objs["BMP ", fist]
+        self.assertEqual(bmp[4:6], own["BMP ", 3238][4:6])
+        # The OJFF and all the walking, standing and attack commands use the
+        # same foot point. Check the actual wrist, ignoring the blue sparks.
+        anchor = struct.unpack_from("<hh", objs["OJFF", fist], 2)
+        for at in range(72, len(script), 8):
+            self.assertEqual(script[at:at + 5], own["SCMD", 3238][at:at + 5])
+            self.assertEqual(tuple(script[at + 5:at + 7]), anchor)
+        for i in range(11):
+            w, h, rows = art.decode_frame(bmp, i)
+            self.assertEqual((w // 2, h), anchor)
+            body = [(x, y) for y, row in enumerate(rows) for x, pixel in enumerate(row)
+                    if pixel is not None and pixel not in (28, 129, 240)]
+            xs, ys = zip(*body)
+            self.assertLessEqual(max(xs) - min(xs) + 1, 24)
+            self.assertLessEqual(abs(min(xs) + max(xs) + 1 - 2 * anchor[0]), 2)
+            self.assertIn(anchor[1] - max(ys) - 1, (0, 1, 2))
+            self.assertEqual(sum(row.count(129) for row in rows), 4)  # two blue rays per spark
+
     def test_sunstroke_record_with_new_spells_unticked(self):
         """On the game's files, the New spells box unticked: the copy's Sunstroke lasts 2 rounds a level, as the
         program's patches expect, and has Shattered Lands' description; none of the new spells is in it."""

@@ -831,6 +831,22 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   right-click on the icon itself (8th page's first icon game 175,58, the next 195,58: y 70 is below it and
   opens nothing; right-click again to close it). A creature's side is its record's +15h (0 the party, 4 its
   summons, 1 neutral, 7 a foe; Controlled makes it 0). A lasting cloud's damage counts its caster's level as 10 (the cap), whatever her level.
+- **Bigby's Fist in the open** ([log](logs/2026-12-17-bigby-figure.md)). With only spell 92 taught,
+  click LEVEL three times (1, 2, 3, 8), then the icon at (176,58). Aim in the street. With Thy'rokh at
+  (162,18) and Draxan 26 at (142,14), aiming at (136,77) left the whole fist visible. Aiming at (96,52)
+  with Ar'Anda at (154,10) let the wall hide the left edge. Capture through the second *after* the
+  hit line as the figure finishes the swing. The Sword's OJFF at 22Fh points to BMP and SCMD 3238.
+  For a contrast check against Tyr's paving, aim at (146,103) with Ar'Anda at (168,156).
+  This left the silver hand clear of the wall and above the combat panel in run `steel`.
+  With `LIST="92 96"` in run `low`, aim at (192,108) with Gerakis at (168,104) for a side-by-side
+  check. On the next cast the book stayed at level 8. The second icon (195,58) tested the summons guard.
+  In run `slope`, with Thy'rokh at (160,40), aim at (192,52) to check the gap under the fist beside him.
+  Start capturing before the cast. The next turn can scroll the fist off the edge.
+  In run `ridge`, with Terrannus at (168,112), aiming at (192,104) put the fist beside him. If the attacks
+  of opportunity tooltip covers Detail, move the pointer onto a party member to clear it.
+  In `silver5`, aim at (192,48) with Ar'Anda at (160,32). Capture the start of the fist’s own turn
+  for both facings. The status panel can hide it on the next party member’s turn.
+  For the dice screenshot, switch Short to Detail and page back past the next round’s initiative.
 - **Saves in the Tyr ambush** (logs/2026-12-15-dwarf-halfling-saves.md): the sequel's dice log writes no "X's
   turn" lines: follow `ravfight.py state`'s turn (0-3 the party) and press G once a party member's turn starts.
   Hold Person (the priest's, Terrannus's CLERIC LEVEL 2, 214,79) keeps its aiming pointer for more targets after
