@@ -569,6 +569,8 @@ schedules and diffs a log made or used.
 | [2026-12-16](2026-12-16-loader-tab-trim.md) | The Loader's tabs trimmed: Journal with portraits (the sequel's too), Name speaker, the developer switch, both games |
 | [2026-12-17](2026-12-17-ravager-stock-high-spells.md) | Wake of the Ravager's own 8th to 10th-level wizard spells cast by a player: which work, Disjunction and Magical Plague out of range, Prismatic Sphere quits the game |
 | [2026-12-17](2026-12-17-wake-start-year.md) | Wake's start year tried as Friend's Agitation (put back: Wind's Reverence stays); the Ravager panel's font needs `game_dir` |
+| [2026-12-17](2026-12-17-enemy-turn-view.md) | The view in the enemies' turns, both games: drags and the screen's edge do nothing while a foe acts, each foe's turn moves the view onto it |
+| [2026-12-17](2026-12-17-free-look.md) | Free look in the enemies' turns played in both games: edge, drag and Space; the faults found on the way |
 | [2026-12-17](2026-12-17-spell-icons.md) | Gaze Reflection and Spell Immunity on the two USE screens |
 | [2026-12-17](2026-12-17-area-imports.md) | DOSBox, borrowed tiles and objects in both directions and two picture-number conflicts |
 | [2026-12-17](2026-12-17-area-import-scripts.md) | Borrowed speakers, treasure and foes in DOSBox |
