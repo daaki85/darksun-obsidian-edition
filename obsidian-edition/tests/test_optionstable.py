@@ -40,7 +40,7 @@ def table_labels() -> list:
     with open(os.path.join(HERE, "LOADER.md"), encoding="utf-8") as f:
         text = f.read()
     part = text.split("\n## The Options tab at a glance\n", 1)[1].split("\n## ", 1)[0]
-    part = part.split("\n### Elsewhere in the Loader\n", 1)[0]  # (the settings outside the tab)
+    part = part.split("\n### Settings Restore defaults leaves alone\n", 1)[0]  # (the settings outside the tab)
     rows = [line for line in part.splitlines() if line.startswith("| ")]
     # (a radio group is one row, its choices separated by " / ")
     return [label for row in rows if not row.startswith("| Loader label |")
@@ -96,7 +96,7 @@ class OptionsTableTests(unittest.TestCase):
     def test_takes_effect_given(self):
         with open(os.path.join(HERE, "LOADER.md"), encoding="utf-8") as f:
             part = f.read().split("\n## The Options tab at a glance\n", 1)[1]
-        part = part.split("\n### Elsewhere in the Loader\n", 1)[0]
+        part = part.split("\n### Settings Restore defaults leaves alone\n", 1)[0]
         for row in (line for line in part.splitlines() if line.startswith("| ") and "(a button)" not in line):
             if row.startswith("| Loader label |"):
                 continue

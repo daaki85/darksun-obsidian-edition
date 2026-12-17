@@ -14,7 +14,8 @@ full ("Rules:" or "More:") and to how it is made ("How it works:", the developer
 ends **Both games**, **Shattered Lands only** or **Wake of the Ravager only**; what differs in [Wake of
 the Ravager](RAVAGER.md), entry by entry, is in [one table](RAVAGER.md#every-feature-in-the-sequel).
 
-**Every switch is on by default** but Dark Sun Recompiled's Full log; untick one and the game's own way
+**Every game switch is on by default** but Dark Sun Recompiled's Full log (the Loader's own **For
+developers** box starts off, and **Restore defaults** leaves it); untick one and the game's own way
 is back from then on, but what a saved game already has (people met, items given) stays in it. Each
 one's label, default, choices and when it takes effect are in the Loader's page's [Options tab at a
 glance](LOADER.md#the-options-tab-at-a-glance). The switches count in games started from the Loader or
@@ -205,7 +206,7 @@ Each party member has an age from the Dark Sun rules' tables and a birthday on t
 (Athas's year of 375 days), and grows a year older on it; middle, old and venerable age change the
 scores, the hair greys, and old age kills. **Haste** ages a year, after a system shock roll. The age
 shows on the creation screen, the inventory panel and the Characters tab; the birthday and the year the
-character was born on Recompiled's wide inventory and creation screen and in the Characters tab. The
+character was born on Recompiled's wide inventory and in the Characters tab. The
 game keeps no ages.
 
 **Always on** (no switch). Rules: [ages](CHARACTERS.md#ages) (the tables). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#ages-and-magical-aging). **Both games.**
@@ -564,8 +565,8 @@ from the arena or left in the party's hut in Teaquetzl. **Always on** (no switch
 
 The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Windows; elsewhere your
 own, 2025.01.01 or later) or in GOG's DOSBox 0.74; DOSBox-X gives the mod more memory, Linux without
-root and music from a soundfont. **Switches** (Engine, from the next start): *DOSBox-X* or *GOG's
-DOSBox 0.74*, and **Choose the DOSBox-X program...**. More: [DOSBox-X or GOG's
+root and music from a soundfont. **Switches** (Engine, from the next start): *DOSBox-X* or *DOSBox 0.74,
+which comes with the game*, and **Choose the DOSBox-X program...**. More: [DOSBox-X or GOG's
 DOSBox](README.md#dosbox-x-or-gogs-dosbox). How it works:
 [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x). **Both games.**
 

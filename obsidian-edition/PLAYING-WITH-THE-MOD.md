@@ -213,7 +213,7 @@ switching windows can't leave them up.
 ## Shops
 
 The party leader's CHA lowers what shops ask, shops pay **60%** of an item's price, and a magical
-item sold can be bought back: [ability scores](CHARACTERS.md#ability-scores). **S** sells a member's plain gear at
+item sold can be bought back, and a festival day takes 10% more off: [ability scores](CHARACTERS.md#ability-scores). **S** sells a member's plain gear at
 once: [keys on the screens](#keys-on-the-screens-t-s-m-u-and-i).
 
 ## What the screens show
@@ -409,8 +409,8 @@ names come from the Dark Sun boxed set (TSR, 1991).
 The Calendar of Tyr keeps five festivals: the three five-day festivals (Dessalia, Assalia and Zenalia),
 Highest Sun (the year's first day) and Lowest Sun (its middle). The first comes 16 days in (about 48
 rests): Dessalia in Shattered Lands, Assalia in Wake of the Ravager. The dice log and the combat log
-tell each festival day, and the date in the log and the save names shows it. Shops ask 10% less on a
-festival day (with the leader's CHA, 40% less the most), and a few merchants wish the party a happy
+tell each festival day, and the date in the log and the save names shows it. Shops take 10% more off on a
+festival day (with the leader's CHA, 40% off the most: [the table](CHARACTERS.md#ability-scores)), and a few merchants wish the party a happy
 festival: Jark and Kel, merchants of the caravan, and Melkor of Gedron in Shattered Lands; a shop, the Harbinger's
 Roost and Zhur's Tavern in Tyr in Wake of the Ravager. In Shattered Lands' arena
 the Announcer opens a festival day's visit with the festival, and the crowd throws down twice the purses.
@@ -418,7 +418,9 @@ On each festival of the game's first year the arena's first visit gives the glad
 the party has a hut in Teaquetzl, Chahl names the festival when the party talks to him on any festival day.
 During the game's first year, if the arena hasn't already given that festival's prizes, the village leaves
 them in the hut, in front of the large chests where the council's alliance rewards are found. Each
-festival's two prizes come once a game, from the arena or the hut, and only in its first year:
+festival's two prizes come once a game, from the arena or the hut, and only in the game's first year: its
+first 375 days from the opening day's 08:00 (the game's clock), so the Highest Sun that begins the next
+named year counts too:
 
 | Festival | Prizes |
 |---|---|
