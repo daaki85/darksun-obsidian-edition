@@ -8409,7 +8409,16 @@ hs_summon:
         mov byte [cs:hs_blade_now], 2
         inc word [cs:sm_fists]
         iret
-.table: push ax
+.table: push es                         ; (the game's own guard first: a summons already out, 0388h:0C3Fh
+        push ax                         ;  not 0, and the game's code says "Your summoning goes unanswered")
+        mov ax, ds
+        add ax, SM_GUARD_SEG
+        mov es, ax
+        cmp byte [es:SM_GUARD_OFF], 0
+        pop ax
+        pop es
+        jne .out
+        push ax
         push bx
         push dx
         call age_rand
@@ -8437,13 +8446,16 @@ hs_summon:
 ; (CS:3568h) that has no Monster Summoning VI (96), VII (106) nor Bigby's Clenched Fist (92): all three summoned
 ; a Magma Golem. VI and VII roll a d12 on their own tables (SM_SIX, SM_SEVEN: the sequel's creatures with a record
 ; and a picture, VI's of about 10th to 18th level, VII's the drakes and Feyr, 16th to 25th) and go on past the
-; switch with it; the Clenched Fist is Mordenkainen's Sword's summons at the caster's whole level, named Bigby's
+; switch with it, unless the game's own guard (0388h:0C3Fh, a summons already out) is set: then back to the game,
+; which refuses the cast as for any summons (Codex's review of PR #1022); the Clenched Fist is Mordenkainen's Sword's summons at the caster's whole level, named Bigby's
 ; Fist (HS_BLADE_NOW 2: HS_BLADE's name), as the routine's own test for 5Ch beside 58h (8690Bh) meant it to be.
 SM_FIST        equ 92
 SM_SIX         equ 96
 SM_SEVEN       equ 106
 SM_ROLLS       equ 12
 SM_PAST        equ 0x86887 - 0x86720
+SM_GUARD_SEG   equ 0x388 - 0x47E0     ; (the game's "a summons is out" byte, 86728h: segment 388h, less DS's)
+SM_GUARD_OFF   equ 0xC3F
 sm_six   dw 0x20A, 0x20A, 0x191, 0x227, 0x227, 0x21C, 0x21C, 0x19E, 0x19F, 0x1B0, 0x1B9, 0x209
 sm_seven dw 0x19F, 0x19F, 0x21D, 0x21D, 0x223, 0x223, 0x1EE, 0x1EE, 0x20A, 0x20A, 0x227, 0x221
 sm_fists dw 0                           ; (counts for a look in play)

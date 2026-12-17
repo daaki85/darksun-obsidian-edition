@@ -28,6 +28,10 @@ again but target kind 7 and range -1 (on the caster, as Globe of Invulnerability
 "Prismatic Sphere damage: 1d4 = [1]", "Petrified on Ar'Anda#0". So the area entry 3Dh (selector 3D0h's table:
 `6d 00 33 df 20 94 00 01 ff 55 01 10 58 02 a0 00 a0 00`) aimed is what quits. The temporary changes were taken out.
 
+Then (run gl1) as a globe on the caster (the record made target 7, range -1, effect 55, no damage; its own area
+3Dh kept): no quit, "Spell Invulnerability on Ar'Anda#0", her effect 55 from spell 6Dh (109), 311 left:
+![the globe](files/2026-12-17-ravager-prismatic-globe.png)
+
 ## Level Drain (run ld1)
 
 Level Drain (104) and Energy Drain (225) share one case of the game's own spell code (the 81-case switch at file
