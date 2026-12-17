@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Put a save in a slot keeps every earlier backup** (branch `claude/replaced-backup-name`; Codex's #1036): the
+"Replaced - ..." copy of the save a restore replaces took the first name `os.path.exists` called free, and that is
+false on a disk error too, so an earlier backup whose details couldn't be read was written over. Now a name is free
+only when it is known not to be there (a link going nowhere counts as taken); any other error stops the restore, the
+slot and every backup as they were, and the Loader shows it. Both games. `tests/test_codex_1036.py`.
+
 **Fixed: no item list made from a damaged free object list** (branch `claude/free-object-cycle`; Codex's #1035): the
 Loader made a new item list for a creature (a backpack list in `npcitems`, a worn one in `pickpocket`; Kalzith's stock
 and Semyon's list use the same check) after checking only how many objects were free. A damaged free object list, an
