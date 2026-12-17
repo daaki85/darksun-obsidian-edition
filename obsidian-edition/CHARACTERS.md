@@ -207,12 +207,12 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
   +1 WIS; venerable −1 STR, DEX and CON, +1 INT and WIS. A thri-kreen has only
   a venerable age, and loses 1 STR and 1 DEX there. At the most its race lives
   (its own roll, kept secret) a character dies of old age.
-- **The starting age** is rolled on the creation screen with each roll of the
-  die and each choice of race, sex or class, and kept at DONE; the game's own
-  party, or a character made before ages, gets its roll the first time the
-  Loader sees it (the dice log shows the roll: `Cermak is 22 (a human: 15 + 1d8 = [7]);
-  middle-aged at 40.`), the same roll each time until a save keeps it (the dice go by the
-  character's name, race and scores), so loading that save again doesn't change it.
+- **The starting age.** *Making a character:* each roll of the die and each change of race, sex or
+  class rolls a new starting age, and DONE keeps it. *A character who has none yet* (one of the game's
+  own party, or one made with an older mod that had no ages): the Loader rolls the age the first time
+  it sees them, and the dice log shows the roll (`Cermak is 22 (a human: 15 + 1d8 = [7]); middle-aged
+  at 40.`). The dice go by the character's name, race and scores, so the roll comes out the same each
+  time until a save keeps it; loading that save again doesn't change it.
 - **Each character has a birthday** on the Calendar of Tyr (Athas's year of 375 days: twelve months of 30
   days and three festivals of 5), the same day every time for the same name and race, and is a year older
   on it (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`): a party that rests 5000 times (8 hours each) is only 4 or 5

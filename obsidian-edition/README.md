@@ -1,20 +1,21 @@
 # Obsidian Edition
 
-Obsidian Edition is a mod for **Dark Sun: Shattered Lands** (the GOG release)
-in DOSBox (DOSBox-X, which comes with the mod on Windows, or GOG's own) or on
-[Dark Sun Recompiled](#dark-sun-recompiled), the game made a program of its own. You start
-the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod with
-your options; if you have **Wake of the Ravager** too, the Loader starts the sequel
-with most of the mod, and your party can go on into it ([Wake of the Ravager](RAVAGER.md)).
+Obsidian Edition is a mod for **Dark Sun: Shattered Lands** (the GOG release). You play it in
+DOSBox-X (it comes with the mod on Windows), in GOG's own DOSBox, or on [Dark Sun
+Recompiled](#dark-sun-recompiled), which runs the game as a Windows or Linux program of its own. Start
+the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod with your options. If you
+have **Wake of the Ravager** too, the Loader starts the sequel with most of the mod, and your party
+can go on into it ([Wake of the Ravager](RAVAGER.md)).
 
 **Where to start**
 
-- **To download:** the latest release of [Obsidian
-  Edition](https://github.com/daaki85/darksun-obsidian-edition/releases/latest) and of [Dark Sun
-  Recompiled](https://github.com/daaki85/darksun-recompiled/releases/latest), the game as a program of
-  its own with the [wide view](#the-wide-view) (a separate download, optional).
-- **To play:** [Running it](#running-it-windows): unzip, double-click
-  `Start Obsidian Edition.bat`, press **Play Shattered Lands**.
+- **To play:** download the latest [Obsidian
+  Edition](https://github.com/daaki85/darksun-obsidian-edition/releases/latest) and unzip it, then
+  double-click `Start Obsidian Edition.bat` and press **Play Shattered Lands** ([Running
+  it](#running-it-windows)). That is all you need: the Windows download comes with DOSBox-X.
+- **For the wide view (optional):** download [Dark Sun
+  Recompiled](https://github.com/daaki85/darksun-recompiled/releases/latest) too. It is a separate
+  download that runs the game as a program of its own, with a 16:9 [wide view](#the-wide-view).
 - **To learn the rules:** [the player's guide](PLAYER-GUIDE.md), without
   spoilers, with a [glossary](PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and
   the rest.
@@ -118,14 +119,18 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
   with no extra packages. The `.bat` files offer to install it
   ([One-time setup](#one-time-setup)).
 - **Linux**: **Play Shattered Lands** works there, dice log included, with [DOSBox-X as the
-  engine](#dosbox-x-or-gogs-dosbox), and needs no root. It needs the game's files (the folder holding
-  `DSUN.EXE`, as GOG's installer unpacks them; GOG's `DOSBOX` folder isn't used), your own
-  **DOSBox-X 2025.01.01 or later** (Ubuntu 24.04's package, 2024.03.01, is too old), Python 3.8+
-  with tkinter (`python3-tk` on Debian and Ubuntu), a `/dev/shm` or temp folder your user can write
-  to (the Loader keeps a 32 MB file there while the game runs), and for music a soundfont (`.sf2`).
-  Start the Loader with `python3 -m dsloader view` in this folder; the `.bat` files and the Python
-  install are Windows only. Without DOSBox-X the window can still show the party of a DOSBox you
-  start yourself, given root or `kernel.yama.ptrace_scope=0`, but the dice log can't follow it.
+  engine](#dosbox-x-or-gogs-dosbox), and needs no root. You need:
+  - the game's files: the folder holding `DSUN.EXE`, as GOG's installer unpacks them (GOG's `DOSBOX`
+    folder isn't used);
+  - your own **DOSBox-X 2025.01.01 or later** (Ubuntu 24.04's package, 2024.03.01, is too old);
+  - Python 3.8+ with tkinter (`python3-tk` on Debian and Ubuntu);
+  - a `/dev/shm` or temp folder your user can write to (the Loader keeps a 32 MB file there while
+    the game runs);
+  - for music, a soundfont (`.sf2`).
+
+  Then start the Loader with `python3 -m dsloader view` in this folder. The `.bat` files and the
+  Python install are Windows only. Without DOSBox-X the window can still show the party of a DOSBox
+  you start yourself, given root or `kernel.yama.ptrace_scope=0`, but the dice log can't follow it.
   macOS: [not run yet](#what-has-been-tried).
 - **Calendar window**. DOSBox and older Recompiled builds use Tk. On Linux or macOS,
   run `python3 -m tkinter` with the Python you use for the Loader to check that a test
@@ -301,9 +306,9 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
 |---|---|
 | Press **OBSIDIAN EDITION** in Dark Sun Recompiled's own window, or start `launch --recompiled PROGRAM` | That program, for this start, whatever the **Engine** section says. Its path is remembered. |
 | Choose **DOSBox-X** or **DOSBox 0.74, which comes with the game** in the **Engine** section, then press **Play** | That emulator, even when Dark Sun Recompiled is found. |
-| Press **Play** with no engine chosen (the default) | Dark Sun Recompiled when it is remembered or found in or beside this folder (for Wake of the Ravager, only one that has the sequel or can build it). Else DOSBox-X when there is one that works, else GOG's DOSBox. |
+| Press **Play** with no engine chosen (the default) | The first of these that the Loader finds: 1. Dark Sun Recompiled, at its remembered path or in or beside this folder (for Wake of the Ravager, only a program that has the sequel or can build it); 2. a DOSBox-X that works; 3. GOG's DOSBox. |
 | Start `launch --dosbox` | DOSBox from then on: Dark Sun Recompiled isn't looked for until `--recompiled` names it again. |
-| Press **Restore defaults** | The **Engine** section's choice is taken away, as in the default row. What `--recompiled` or `--dosbox` set is kept. |
+| Press **Restore defaults** | The **Engine** section's choice is cleared, so the default row applies again. A choice made with `--recompiled` or `--dosbox` is kept. |
 
 The line at the head of the Options tab's **Dark Sun Recompiled** section says whether the next start
 is on it. The dice log says which engine runs as the game starts.
@@ -454,13 +459,14 @@ text: the creation screen's panel on each race, class and kit, from these pages,
 parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
 trait does, and a short word on armour and other things.
 
-**Started on its own.** Double-clicked, in or beside this folder, its picker's buttons marked
-OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader launch --recompiled`,
-so that start is the program's whatever engine is chosen): the game starts with the Loader's window
-beside it, the dice log, and the Options tab's engine choices greyed under a line saying both games
-start on Dark Sun Recompiled. The game then runs with your saved options, as through **Play** (kits,
-the rules, the outfits and shadows on the map and the rest, as you set them); started without the
-Loader the program would have only the mod's files.
+**Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it in or
+beside this folder. In its picker, a button marked OBSIDIAN EDITION (one for each game) hands the
+start to this Loader (`dsloader launch --recompiled`, so that start is on the program whatever engine
+is chosen). The Loader's window opens beside the game with the dice log, and the game runs with your
+saved options, as through **Play** (kits, the rules, the outfits and shadows on the map and the rest,
+as you set them). For that start the Options tab's engine choices are greyed, under a line saying both
+games start on Dark Sun Recompiled. Started without the Loader, the program would have only the
+mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in
 (a `build\ds2o` folder beside `dsun.exe`) or can build it (a release's `builder` folder beside it):

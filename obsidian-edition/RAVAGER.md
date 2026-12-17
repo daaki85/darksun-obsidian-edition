@@ -28,24 +28,32 @@ problem said in a message box and written to `play.log`).
 `CHARSAVE.GFF` (the roster), `DARKRUN.GFF`, `DARKSAVE.GFF`, the saves `SAVEnn.SAV`, `SAVBnn.SAV`,
 `SAVCnn.SAV` and `SAVDnn.SAV` (`01` to `10`) and the quick saves and autosaves `SAVQnn.SAV`, each made to
 hold the Loader's longer character sheet. A copy you named otherwise (`SAVE01-backup.SAV`) is left
-alone. Each file
-is copied first as it was, as `NAME.42H` (`CHARSAVE.GFF.42H`). A file already converted is left
-alone; one the game wrote again in its own form (the sequel played without the Loader) is converted
-again at the next start, and its `.42H` copy replaced by the newer one. [Taking the party
-across](#taking-the-party-to-wake-of-the-ravager) changes the roster too (kept first as
-`CHARSAVE.GFF.BAK`). Shattered Lands' files are never converted.
+alone, and so are Shattered Lands' files.
 
-Converted, they are the Loader's: **the sequel started by itself can't read them**, shows the Loader's
-items as money bags, and can stop in a fight on the turn of a member with a kit.
+Before it converts a file, the Loader copies it as it was, as `NAME.42H` (`CHARSAVE.GFF.42H`). A file
+already converted is skipped. If you play the sequel without the Loader, the game writes its files
+again in its own form; the next start from the Loader converts them again and **replaces the `.42H`
+copy with the newer one**. So a `.42H` copy holds only the file as it was before its latest
+conversion: keep a backup of your own if you want an older one. ([Taking the party
+across](#taking-the-party-to-wake-of-the-ravager) changes the roster too, and keeps it first as
+`CHARSAVE.GFF.BAK`.)
 
-**To play the sequel without the Loader again** (and before you delete the Loader, since this needs
-it), convert them back: in a command prompt opened in the Loader's folder, type
+Once converted, the files are the Loader's, so play them from the Loader. **The sequel started by
+itself can't read them**: it shows the Loader's items as money bags, and can stop in a fight on the
+turn of a member with a kit.
+
+**To play the sequel without the Loader again**, convert the roster and saves back. Do it before you
+delete the Loader, since converting back needs it. Converting back **drops the characters' weapon
+specs**, and copies each file first as `NAME.48H`. Open a command prompt in the Loader's folder and
+type this, with FOLDER the path to the sequel's game folder:
 
     py -3-64 -m dsloader.ravager narrow "FOLDER"
 
-with FOLDER the sequel's (on Linux, `python3 -m dsloader.ravager narrow FOLDER`). The roster and the saves become the game's again, the weapon specs dropped,
-each file copied first as `NAME.48H`. The Loader converts them again at its next start. Or put back a
-`.42H` copy by hand (rename it without `.42H`): the file as it was before that conversion.
+On Linux: `python3 -m dsloader.ravager narrow FOLDER`. The roster and the saves are then the game's
+again. The next start from the Loader converts them once more.
+
+Or put back a `.42H` copy by hand: rename it without `.42H`, and you have the file as it was before
+its latest conversion.
 
 ## Taking the party to Wake of the Ravager
 
@@ -54,15 +62,17 @@ Lands save into the sequel's roster, for a game that goes on with the same chara
 save; the save itself is not changed. Then start Wake of the Ravager from the Loader and **ADD** them
 on its CREATE CHARACTERS screen. A window lists what came across.
 
-On Dark Sun Recompiled, the picker's **Transfer a party** heading has two buttons. **Obsidian Loader**
-is this same transfer (the Loader's save choice, then its report), which keeps the mod's items.
-**SSI transfer** is SSI's own program (CHARTRAN), which knows only the original game's items and turns
-the mod's into money bags.
+On Dark Sun Recompiled, the picker has two buttons under **Transfer a party**. For a party played
+with the Obsidian Edition, choose **Obsidian Loader**: it is the Loader's transfer described here
+(choose the save, then read the report), and keeps the mod's items. **SSI transfer** runs SSI's own
+program (CHARTRAN), which is for a party from the original game: it knows only that game's items and
+turns the mod's into money bags.
 
-- **XP comes across up to Shattered Lands' cap.** A member arrives with no more than its share of
-  749,999 XP (the whole for one class, an equal share for several, a human's the cap less its old
-  classes' levels' XP), so XP banked past the cap in an older save stays behind; the report after the
-  transfer shows it (`XP 749,999 (Shattered Lands' cap: 2,000,000 in the save)`).
+- **XP comes across up to Shattered Lands' cap of 749,999.** A character of one class brings up to
+  749,999 XP; one of two classes up to 374,999 for each, and one of three up to 249,999 for each. A
+  human who changed class brings up to the cap less the XP that the old classes' levels needed. XP
+  banked past the cap in an older save stays behind, and the report after the transfer shows it
+  (`XP 749,999 (Shattered Lands' cap: 2,000,000 in the save)`).
 - **Carried equipment and items come across, except weapons a spell made.** What the sequel has, it gets as the sequel's own item (as SSI's
   CHARTRAN does); the rest, which CHARTRAN turns into money bags, the Loader makes for the sequel,
   with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic

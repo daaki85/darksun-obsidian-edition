@@ -447,13 +447,12 @@ dearest, the Wand of Missiles, is 65,000):
 
 ### The Warden's Plate
 
-The **Warden's Plate** is plate mail +1 in four pieces: the chest 4 better
-than no armour (its AC 3, +1), the arms and legs 3 each (AC 2, +1), the helm 2
-(a helm's AC 1 with [helms giving AC 1](FEATURES.md#helms-give-ac-1), +1): 12 better as a set, so a
-wearer with no other help goes from AC 10 to AC −2. (With that rule off the
-helm gives only its +1: 11 better, AC −1.) The game adds up its pieces' AC
-this way for all armour, so a full set does better than AD&D's plate mail +1
-(one suit, AC 2: 8 better). It is metal armour, worn by the classes that can
+The **Warden's Plate** is plate mail +1 in four pieces. A wearer with no other help goes from AC 10
+to **AC −2** in the full set (lower AC is better). Each piece takes points off: the chest 4 (its AC 3,
++1), the arms and legs 3 each (AC 2, +1) and the helm 2 (a helm's AC 1 with [helms giving AC
+1](FEATURES.md#helms-give-ac-1), +1), 12 in all. With that rule off the helm takes off only its +1, and
+the set gives AC −1. The game adds up its pieces' AC this way for all armour, so a full set does better
+than AD&D's plate mail +1 (one suit, AC 2: 8 off AC 10). It is metal armour, worn by the classes that can
 wear the game's chain (no single-class thieves), and kept from more with
 [class restrictions](CHARACTERS.md#what-each-class-may-use). **Grey's Scale**'s arm and leg
 armour is AC 3 each (the game's is 2).

@@ -1,10 +1,12 @@
 # Obsidian Edition: the Loader
 
-The **Dark Sun Obsidian Edition Loader** is the window you start the game from. This page is its
-reference: [the window](#the-loaders-window) and its tabs (Characters, Dice log, Journal and
-Options, with [named saves](#named-saves) under Options → Saves), [every switch of the Options tab](#the-options-tab-at-a-glance) with its
-default and when it counts, and [accessibility](#accessibility). Installing and running the mod, the
-engines, updating and troubleshooting are in the [README](README.md).
+The **Dark Sun Obsidian Edition Loader** starts the game and stays open beside it while you play.
+[Its window](#the-loaders-window) has four tabs: **Characters** shows your party, **Dice log** every
+roll, **Journal** what was said and shown, and **Options** the Loader's settings, with [named
+saves](#named-saves) under Options → Saves. [The Options tab at a glance](#the-options-tab-at-a-glance)
+gives each switch's default and when a change takes effect; [accessibility](#accessibility) closes the
+page. Installing and running the mod, the engines, updating and troubleshooting are in the
+[README](README.md).
 
 ## Contents
 
@@ -31,13 +33,14 @@ screen ([The Characters tab](#the-characters-tab)). While Dark Sun Recompiled bu
 (its percentage, step, files done and time left), then that the game is starting, or that the build
 stopped (its window says why).
 
-The other side has the **Dice log** and **Journal** tabs (below) and **Options**
-(Alt+O) with the Loader's switches, in sections that open and close: click a section's heading (or
-Tab to it and press Space or Enter) to open it, ▸ when closed and ▾ when open. Which sections are
-open is remembered. In a window too small to show the open sections, the tab scrolls (scrollbar,
-mouse wheel, or arrow and page keys once it has the focus). [The Options tab at a
-glance](#the-options-tab-at-a-glance), below, lists every switch with its default and when it counts;
-**Restore defaults**, at the bottom of the tab, sets them back (after asking), all but **For developers**.
+The other side has the **Dice log** and **Journal** tabs (below) and **Options** (Alt+O), the
+Loader's switches. Options is in sections: click a section's heading, or Tab to it and press Space or
+Enter, to open or close it. ▸ marks a closed section and ▾ an open one, and the Loader remembers which
+you leave open. When the open sections don't fit the window, scroll with the scrollbar or the mouse
+wheel, or, once the tab has the focus, with the arrow keys, Page Up and Page Down. [The Options tab at
+a glance](#the-options-tab-at-a-glance), below, lists every switch with its default and when a change
+takes effect. **Restore defaults**, at the bottom of the tab, asks first, then sets every switch back
+but those under **For developers**.
 
 ![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
 
@@ -69,10 +72,11 @@ and use the arrow and Page keys):
 - the character sheet: scores, sex, race and alignment, classes and levels,
   experience, AC (the one the game last used in a fight, with the base AC
   beside it), THAC0 with each weapon ready (`THAC0: 15 with Wooden Club, 14
-  with Wooden Bow (base 19)`), the saves as the d20 needed now (see
-  [In the game](FEATURES.md#thac0-saves-and-thief-skills)), movement (`Move: 12 (14 in
-  a fight: Stalker)`) and attacks, with each weapon where specialization changes
-  them (`Attacks: 5/2 a round with Obsidian Chatkcha`); the kits (`Kit: Wild
+  with Wooden Bow (base 19)`), the saving throws as the lowest d20 roll that
+  succeeds now (see [In the game](FEATURES.md#thac0-saves-and-thief-skills)),
+  movement (`Move: 12 (14 in a fight: Stalker)`) and attacks a round, with each
+  weapon where specialization changes them (`Attacks: 5/2 a round with Obsidian
+  Chatkcha`: five attacks every two rounds); the kits (`Kit: Wild
   Fury`; for the game's own party, its features: `Features: Wild Fighting`), and the weapon specs with
   their rank (`Weapons: long sword (specialized)`); their [age](FEATURES.md#ages-and-magical-aging), its category, the next to come, the birthday and the year
   (`Age: 45, middle-aged; old at 53; born 16 Fortuary, the Year of Desert's Contemplation`);
@@ -93,14 +97,14 @@ worked out as the game does it when it refills them, with the mod's tables
 spell levels the character's class levels reach are shown: how many each class
 has, [spell slots](MAGIC.md#spell-slots).
 
-**AC.** The AC shown (**Current AC** on All fields, a developer tab) is the one the game last
-used for each character in a fight (armour, DEX and spells included), and the
-rows under it say what it was made of: armour and shield (and spells that take
-their place, such as Spirit Armor and Magical Vestments), DEX (the game's table:
-−1 at 15 down to −6 at 24; not counted when attacked from behind), and spells,
-rings (the [rings of protection](FEATURES.md#rings-and-cloaks-of-protection))
-and anything else. They show "-" until the game has worked out that character's
-AC in a fight.
+**AC.** Until a character's first fight, the card shows the base AC, and the rows that break it
+down show "-": the game hasn't worked out that character's AC in a fight yet, so nothing is wrong.
+From then on the AC shown is the one the game last used for that character in a fight, armour, DEX
+and spells included (on All fields, a developer tab, it is **Current AC**). The rows under it say what
+it was made of: armour and shield (and spells that take their place, such as Spirit Armor and Magical
+Vestments), DEX (the game's table: −1 at 15 down to −6 at 24; not counted when attacked from behind),
+and spells, rings (the [rings of protection](FEATURES.md#rings-and-cloaks-of-protection)) and anything
+else.
 
 **Scores.** Ability scores such as `STR 24 (20 without spells)` show the score
 now and, in brackets, the character's own score when a spell (Strength, for
@@ -208,39 +212,44 @@ those same lines.
 
 ### Named saves
 
-Only the game's list says which file is which save. While the Loader's window is open (not with the
-`.bat` files that start the game without it), the Loader copies each manual save slot, under the
-name you typed for it, into its own **Named saves** folder (`Page 2 slot 05 - Before Scar's
-battle.SAV`). Saving over a slot replaces that slot's copy. The QUICK page's quick saves and
-autosaves are not copied ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)). Wake of
-the Ravager's go into a folder of their own ([saves in the sequel](RAVAGER.md#saves-in-the-sequel)).
+The game's save files have numbers, not names: only its own list says which file is which save. So
+while the Loader's window is open, the Loader keeps **one copy of each manual save slot**, under the
+name you typed for it, in its **Named saves** folder (`Page 2 slot 05 - Before Scar's battle.SAV`).
+When you save over a slot, the new copy replaces that slot's old one: the folder is not an archive of
+every save. The QUICK page's quick saves and autosaves are not copied ([saving and
+loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)), and nor is anything saved in a game started by
+the `.bat` files that run it without the Loader's window. Wake of the Ravager's copies go into a
+folder of their own ([saves in the sequel](RAVAGER.md#saves-in-the-sequel)).
 
-- **Open the folder**, in the Options tab's **Saves** section, opens it.
-- **Put a save in a slot...** copies a named save, or any other save of either game, into the page and
-  slot you give: the Loader tells which game the save is from and puts it in that game's slots. It asks first if one is there, and keeps the save it replaces as `Replaced - Page 1
-  slot 05 - NAME.SAV`.
+- **Open the folder**, in the Options tab's **Saves** section, opens the Named saves folder.
+- **Put a save in a slot...** puts a save back: a named copy, or any other save of either game. The
+  Loader tells which game the save is from, and you give the page and slot in that game's list. If
+  that slot already holds a save, the Loader asks before replacing it and keeps the old one as
+  `Replaced - Page 1 slot 05 - NAME.SAV`.
 
 Older saves: [compatibility with older saves](README.md#compatibility-with-older-saves).
 
 ## The Options tab at a glance
 
-Every switch on the Loader's **Options** tab, in the tab's order, in the Loader's words, with its
-default, when it takes effect and where it is described (most in [Features and rules](FEATURES.md)). The switches count in
-games started from the Loader or its `.bat` files. **Restore defaults**, at the bottom of the tab, sets
-every switch back to its default but **For developers**, and leaves the folders, programs and files chosen there and the
-[settings it leaves alone](#settings-restore-defaults-leaves-alone) as they are. Where a row lists choices
-(separated by /), one of them is picked.
+Every switch on the Loader's **Options** tab, in the tab's order and in the Loader's words, with its
+default, when it takes effect and where it is described (most in [Features and rules](FEATURES.md)).
+The switches apply to games started from the Loader or its `.bat` files. Where a row lists choices
+separated by /, you pick one of them.
+
+**Restore defaults**, at the bottom of the tab, sets every switch back to its default except those
+under **For developers**. It keeps the folders, programs and files you chose, and [a few other
+settings](#settings-restore-defaults-leaves-alone).
 
 **Takes effect**:
 
 - **at once**: in the game running, as soon as the box is ticked or unticked;
 - **next start**: the next time the game is started (the label says "from the next start");
-- **new characters**: characters made from then on; those already made keep what they have;
-- **first visit**: from the next start, in an area the party hasn't visited yet (a saved game keeps
-  what it already has, people met and items given; a new game has it all).
+- **new characters**: only characters made from then on; those already made keep what they have;
+- **first visit**: from the next start, when the party enters an area it hasn't visited yet. A saved
+  game keeps what it already has, people met and items given; a new game has it all.
 
-Most of the mod has no switch and is always on ([always on](FEATURES.md#always-on) lists it). A
-settings file from an older Loader with one of those unticked has it on all the same.
+Most of the mod has no switch and is always on ([always on](FEATURES.md#always-on) lists it). Those
+parts are on even when a settings file from an older Loader has their old switch unticked.
 
 **In the game**
 

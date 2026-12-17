@@ -3,16 +3,17 @@
 How **Dark Sun: Shattered Lands** plays with the Obsidian Edition mod: the rules of play (fighting,
 thieves' skills, psionics and equipment), with the tables you need.
 
-**Where the rest went.** The guide is four pages, by what you are doing:
+**The guide's four pages**, by what you want to do:
 
-- [Characters](CHARACTERS.md): making a party, the classes, kits, weapon specialization, and
-  experience and levels.
-- [Magic](MAGIC.md): spell slots, learning spells, how spells work, the spell lists, status
-  effects and resting.
-- [Playing with the mod](PLAYING-WITH-THE-MOD.md): what the mod adds to the screens and controls
-  (the combat log, looking at a monster, keys, shops, saving, day and night, game speed, how the
-  party looks).
-- This page: the rules of play, [worth knowing](#worth-knowing) and the [glossary](#glossary).
+- To look up a rule of play, a thief's skill or a word: stay on this page, with [worth
+  knowing](#worth-knowing) and the [glossary](#glossary) at the end.
+- To make a party or level it up: [Characters](CHARACTERS.md) (the classes, kits, weapon
+  specialization, experience and levels).
+- To learn spells or get spell slots back: [Magic](MAGIC.md) (spell slots, how spells work, the spell
+  lists, status effects and resting).
+- To find a key, read the combat log or load a save: [Playing with the mod](PLAYING-WITH-THE-MOD.md)
+  (what the mod adds to the screens and controls: looking at a monster, shops, day and night, game
+  speed, how the party looks).
 
 It is **spoiler-free**: no places, people or quests past the opening arena but those the labels of
 [the Options tab](LOADER.md#the-options-tab-at-a-glance) name (the slave pens, Celgor, Semyon, Dinos's
@@ -170,17 +171,20 @@ To-hit changes with:
 - Bless and Prayer +1, Curse −1, Slow −4;
 - attacking from behind +2, a backstab +2 more;
 - two weapons ([below](#two-weapons));
-- the night, with Day and night on, by *Player's Option: Combat & Tactics*' Limited Visibility: under
-  the open sky every attack, melee or shot, is **1 worse** by moonlight (18:00 to midnight and 03:00 to
-  06:00) and **3 worse** by starlight (midnight to 03:00, Athas's moons down), unless the attacker is a
-  dwarf, elf or half-elf (the races with infravision: by the Dark Sun rules humans, half-giants,
-  halflings, muls and thri-kreen don't) or the target stands in a light (a party member's torch,
-  lantern or coin, a brazier, fire or candle, or a light it carries itself); foes alike; and undead
-  hit 1 better at night, anywhere ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)). By
-  starlight such an attacker **can't shoot or throw at all** at a creature in no light: the click does
-  nothing (the chance shown under the pointer doesn't know it), and the computer's foes and members pick
-  another target or walk up. A creature beside it, it can still strike (at −3); a polearm's reach of two
-  squares counts as a shot. Bring a light, or wait for the moons.
+- the night, with Day and night on (*Player's Option: Combat & Tactics*' Limited Visibility). Under
+  the open sky at night, ask two questions: does the attacker have infravision (a dwarf, elf or
+  half-elf; by the Dark Sun rules humans, half-giants, halflings, muls and thri-kreen don't)? Does the
+  target stand in a light (a party member's torch, lantern or coin, a brazier, fire or candle, or a
+  light it carries itself)? If either answer is yes, the dark doesn't count. If both are no:
+  - by moonlight (18:00 to midnight and 03:00 to 06:00), every attack, melee or shot, is **1 worse**;
+  - by starlight (midnight to 03:00, Athas's moons down), every attack is **3 worse**, and the
+    attacker **can't shoot or throw at all**. Clicking the target does nothing, even though the chance
+    under the pointer shows one. A creature beside it, it can still strike (at −3); a polearm's reach
+    of two squares counts as a shot. The computer's foes and party members pick another target or
+    walk up.
+
+  The same rules hold for foes. Undead hit 1 better at night, indoors too ([day and
+  night](PLAYING-WITH-THE-MOD.md#day-and-night)). Bring a light, or wait for the moons.
 
   ```
   Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
