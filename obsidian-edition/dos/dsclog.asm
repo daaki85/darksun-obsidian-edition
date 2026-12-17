@@ -5619,7 +5619,7 @@ KIT_SEEKER   equ 31
 KIT_SWASHBUCKLER equ 33
 KIT_ASSASSIN equ 34
 KIT_SHINOBI  equ 35
-; the multiclass kits (kitpages.MULTI): their groups, 9-13, numbered on from the classes, and the kits
+; the multiclass kits (kitpages.MULTI): their groups, 9-19, numbered on from the classes, and the kits
 ; (KIT_IS's numbers) as a class's
 MULTI_FIRST  equ 9
 KIT_GROUPS   equ 19             ; (the classes' and the multiclass groups' pages)
@@ -5756,8 +5756,8 @@ wp_ids:
         ret
 
 ; KIT_CLASS: AL the class of the sheet being made (1-8, as the creation screen numbers them) if it
-; has kits to choose (the rule on, and one class), or its multiclass group (9-13: MULTI_GROUP_CR) for
-; two classes at once, else 0. Others kept.
+; has kits to choose (the rule on, and one class), or its multiclass group (9-19: MULTI_GROUP_CR) for
+; two or three classes at once, else 0. Others kept.
 kit_class:
         push bx
         push es
@@ -5777,7 +5777,7 @@ kit_class:
         pop bx
         ret
 
-; MULTI_GROUP: AL the multiclass group (9-13, kitpages.MULTI) of sheet ES:BX, its classes 1-17
+; MULTI_GROUP: AL the multiclass group (9-19, kitpages.MULTI) of sheet ES:BX, its classes 1-17
 ; (KIT_CLASS_OF); MULTI_GROUP_CR the same for the sheet being made, its classes 1-8: two or three
 ; classes at once, not a human's, its race and their classes one of MULTI_TABLE's; 0 for none.
 ; Others kept.
