@@ -26,7 +26,7 @@ HOLDER = """
 import sys
 sys.path.insert(0, sys.argv[1])
 from dsloader import launch
-launch.hold_game("Play Dark Sun (in-game rolls)", sys.argv[2])
+launch.hold_game("Play Shattered Lands (no Loader window)", sys.argv[2])
 print("held", flush=True)
 sys.stdin.read()
 """
@@ -56,7 +56,7 @@ class GameLockTests(unittest.TestCase):
         proc = self.holder()
         with self.assertRaises(launch.GameBusy) as caught:
             launch.hold_game("the Loader's window", self.lock)
-        self.assertIn(f"Play Dark Sun (in-game rolls) (process {proc.pid})", str(caught.exception))
+        self.assertIn(f"Play Shattered Lands (no Loader window) (process {proc.pid})", str(caught.exception))
         self.assertFalse(launch.holds_game())
 
     def test_a_dead_holders_lock_is_no_lock(self):
@@ -346,7 +346,7 @@ class SettingsTests(unittest.TestCase):
         self.assertFalse(next_log._stats_thread.is_alive())
 
     def test_play_says_settings_unreadable(self):
-        """Play Dark Sun (in-game rolls) with settings.json held elsewhere: said as the window says
+        """Play Shattered Lands (no Loader window) with settings.json held elsewhere: said as the window says
         it, not "Something went wrong"."""
         import tempfile
         from unittest import mock
@@ -363,7 +363,7 @@ class SettingsTests(unittest.TestCase):
         self.assertIn("settings.json can't be read just now (in use): it may be held by a backup", said[0])
 
     def test_play_starts_the_sequel(self):
-        """`play --ravager` (Play Wake of the Ravager (in-game rolls).bat): the sequel's folder started, not
+        """`play --ravager` (Play Wake of the Ravager (no Loader window).bat): the sequel's folder started, not
         Shattered Lands', and its dice log made by the helper the game loaded (ravlog.make) once it is there."""
         import tempfile
         dosbox = mock.Mock(pid=7, returncode=0)
@@ -383,7 +383,7 @@ class SettingsTests(unittest.TestCase):
             cli.cmd_play(argparse.Namespace(ravager=True))
             with open(os.path.join(d, "play.log")) as f:
                 said = f.read()
-        self.assertEqual(started.call_args[0], ("/wotr", "Play Wake of the Ravager (in-game rolls)"))
+        self.assertEqual(started.call_args[0], ("/wotr", "Play Wake of the Ravager (no Loader window)"))
         make.assert_called_once()
         made.attach.assert_called_once()
         self.assertIn("The dice log follows Wake of the Ravager.", said)
@@ -408,7 +408,7 @@ class SettingsTests(unittest.TestCase):
                 mock.patch.dict(sys.modules, {"dsloader.viewer": mock.Mock()}), mock.patch("time.sleep"):
             cli.cmd_play(argparse.Namespace(ravager=False))
             window = sys.modules["dsloader.viewer"].run
-        self.assertEqual(started.call_args_list[1], mock.call("/wotr", "Play Dark Sun (in-game rolls)", build_only=True))
+        self.assertEqual(started.call_args_list[1], mock.call("/wotr", "Play Shattered Lands (no Loader window)", build_only=True))
         second.wait.assert_called_once()
         window.assert_called_once()
 

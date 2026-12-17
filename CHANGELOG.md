@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: fewer `.bat` files** (branch `claude/trim-bat-files`; Daaki's review of the `.bat` files):
+`Start Game with Dice Log.bat` and `Play Wake of the Ravager.bat` are gone, as they only did what the Loader's
+**Play Shattered Lands** and **Play Wake of the Ravager** buttons do. The two that start a game with no Loader window
+are renamed for what sets them apart: `Play Shattered Lands (no Loader window).bat` and `Play Wake of the Ravager (no
+Loader window).bat` (were `Play Dark Sun (in-game rolls).bat` and `Play Wake of the Ravager (in-game rolls).bat`;
+every way of starting has the in-game rolls). The docs, the manual and their message boxes' titles follow.
+
 **Fixed: shadows and see-through figures after a restart** (branch `claude/reattach-shadows-ghosts`; Codex's #1049):
 after the game was started again inside the same DOSBox, the dice log kept the last game's shadows and see-through
 figures, which write only what changed since they last wrote. The new DSCLOG's switches, left 0, were never set: no
