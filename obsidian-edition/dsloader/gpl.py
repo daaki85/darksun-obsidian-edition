@@ -56,6 +56,18 @@ class Op(NamedTuple):
     args: list
 
 
+class _Term(tuple):
+    """An ordinary expression tuple with the spelling used by this script.
+
+    Several numeric, field and variable prefixes mean the same thing. Keep the
+    prefix separately so equality and unpacking still work for the Loader.
+    """
+    def __new__(cls, value, form=None):
+        term = super().__new__(cls, value)
+        term.form = form
+        return term
+
+
 class _Reader:
     def __init__(self, data: bytes, field_types: bytes):
         self.d, self.i, self.field_types = data, 0, field_types
@@ -125,6 +137,12 @@ def _string(r: _Reader) -> tuple:
 
 
 def _term(r: _Reader) -> tuple:
+    prefix = r.peek()
+    value = _read_term(r)
+    return _Term(value, prefix) if prefix >= 0x80 else value
+
+
+def _read_term(r: _Reader) -> tuple:
     b = r.byte()
     if b < 0x80:
         return ("n", (b << 8) | r.byte())
@@ -177,13 +195,14 @@ def _values(n: int) -> Callable[[_Reader], list]:
 
 
 def _destination(r: _Reader) -> tuple:
-    t = r.byte() & 0x7F
+    prefix = r.byte()
+    t = prefix & 0x7F
     wide = t & 0x40
     if wide:
         t = (t + 0xC0) & 0xFF
     if t < 0x10:
-        return ("var", t, r.word() if wide else r.byte())
-    return _field(r)
+        return _Term(("var", t, r.word() if wide else r.byte()), prefix)
+    return _Term(_field(r), prefix)
 
 
 def _inline(r: _Reader) -> list:
@@ -381,8 +400,15 @@ def _check_string(data: bytes, s: str) -> bool:
 
 def _put_term(t) -> bytes:
     kind = t[0]
+    form = getattr(t, "form", None)
     if kind == "n":
         v = t[1]
+        if form == 0x8F:
+            return bytes((form, v & 255))
+        if form in (0x90, 0x91):
+            return bytes((form,)) + _w((-v if form == 0x91 else v) & 0xFFFF)
+        if form == 0x8B:
+            return bytes((form,)) + _w((v >> 16) & 0xFFFF) + _w(v & 0xFFFF)
         if 0 <= v < 0x8000:
             return _w(v)
         if -0x80 <= v < 0x80:
@@ -393,14 +419,14 @@ def _put_term(t) -> bytes:
     if kind == "last":
         return b"\x80"
     if kind == "op":
-        return b"\x8C" + encode_op(t[1])
+        return bytes((form or 0x8C,)) + encode_op(t[1])
     if kind == "var":
         code, n = t[1], t[2]
-        return bytes((code, n)) if n < 0x100 else bytes((code | 0x40,)) + _w(n)
+        return bytes((code, n)) if n < 0x100 and (form or 0) < 0xC0 else bytes((code | 0x40,)) + _w(n)
     if kind == "str":
         return b"\x92" + _put_string(t[1])
     if kind == "field":
-        return b"\xB1" + _put_field(t)
+        return bytes((form or 0xB1,)) + _put_field(t)
     raise ScriptError(f"no term {kind}")
 
 
@@ -429,6 +455,11 @@ def encode_expr(e) -> bytes:
 
 
 def _put_destination(t) -> bytes:
+    prefix = getattr(t, "form", None)
+    if prefix is not None:
+        if t[0] == "field":
+            return bytes((prefix,)) + _put_field(t)
+        return bytes((prefix,)) + (_w(t[2]) if prefix & 0x40 else bytes((t[2],)))
     if t[0] == "var":
         _, kind, n = t
         return bytes((0x80 | kind, n)) if n < 0x100 else bytes((0xC0 | kind,)) + _w(n)

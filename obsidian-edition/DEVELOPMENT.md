@@ -6,6 +6,8 @@ the [contributor checklist](#contributor-checklist) what to do when adding to th
 code behind a part of the [README](README.md) or the [features page](FEATURES.md), follow [How each
 part works](#how-each-part-works); if you know the Python module, use the [module map](#module-map).
 
+To make a map for either game, see [Editing an area](DEVELOPMENT-AREAS.md).
+
 **The parts, in the classic case** (Shattered Lands in GOG's DOSBox 0.74). The game is a 16-bit
 real-mode Borland C++ program (`DSUN.EXE`). Obsidian Edition is two programs and a set of data files
 around it, and the two programs talk through DSCLOG's header in the game's memory:

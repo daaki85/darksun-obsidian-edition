@@ -58,6 +58,7 @@ PAGES = (
     ("index.html", "obsidian-edition/README.md", "Start here", ""),
     ("loader.html", "obsidian-edition/LOADER.md", "The Loader", ""),
     ("player-guide.html", "obsidian-edition/PLAYER-GUIDE.md", "Player's guide", ""),
+    ("area-editor.html", "obsidian-edition/AREA-EDITOR.md", "Area editor", ""),
     ("characters.html", "obsidian-edition/CHARACTERS.md", "Characters", ""),
     ("magic.html", "obsidian-edition/MAGIC.md", "Magic", ""),
     ("playing-with-the-mod.html", "obsidian-edition/PLAYING-WITH-THE-MOD.md", "Playing with the mod", ""),
@@ -77,7 +78,7 @@ PAGES = (
 )
 # The bar's drop-down menus: every page in one, in PAGES' order within each (tests/test_manual.py)
 GROUPS = (
-    ("Getting started", ("index.html", "loader.html", "player-guide.html", "changes.html")),
+    ("Getting started", ("index.html", "loader.html", "player-guide.html", "area-editor.html", "changes.html")),
     ("Rules and play", ("characters.html", "magic.html", "playing-with-the-mod.html", "features.html", "outfits.html",
                         "kits.html", "weapon-specs.html", "dice-log.html", "how-the-game-works.html")),
     ("Wake of the Ravager", ("ravager.html", "items-ravager.html")),
