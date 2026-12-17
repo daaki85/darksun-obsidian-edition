@@ -1,8 +1,9 @@
 # Module map
 
-Part of the [developer's guide](DEVELOPMENT.md). Every module of `dsloader/` opens with a docstring saying what it does; this is its first line,
-and the section that explains it. INTERNALS, RULES, CHARACTERS, KITS, CONTENT, GRAPHICS and SCREENS are
-the `DEVELOPMENT-*.md` pages.
+Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **Module** column.
+**What it does** is the first line of the docstring each module of `dsloader/` opens with, and
+**Section** links to the notes that explain it. Short names such as RULES stand for the
+`DEVELOPMENT-*.md` pages (INTERNALS, RULES, CHARACTERS, KITS, CONTENT, GRAPHICS and SCREENS).
 
 **Core: starting the game, DSCLOG's side, memory**
 

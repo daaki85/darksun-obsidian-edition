@@ -3,12 +3,17 @@
 Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes). Read the guide's [startup procedure](PLAYTESTING.md#startup-procedure) before any play.
 
 
-**A spell's picture in one minute** (logs/2026-11-19-final-audit-memory.md): `fountain-user`,
-`dismiss.sh` (the ambush starts, Lex's turn), then on Ester's turn U, her priest icon at (194,59)
-(Curse: the aiming ring comes up) and a click on the Templar standing on the view's right
-(`foepos.py`: screen 224-240,134; click 6 pixels above: 10 above said "no creature there" for
-Magical Stone and Hold Person, 2026-11-19, while 6 above hit). Lex's first wizard icon (176,59) is
-Shocking Grasp, a touch spell: "too far away" from there.
+**A spell's picture in one minute** (logs/2026-11-19-final-audit-memory.md):
+
+1. Load `fountain-user` and run `dismiss.sh`: the ambush starts, on Lex's turn.
+2. On Ester's turn press U and click her priest icon at (194,59). That is Curse: the aiming ring
+   comes up.
+3. Click the Templar standing on the view's right, 6 pixels above where `foepos.py` puts him (screen
+   224-240,134).
+
+Why 6 pixels: on 2026-11-19, 10 above said "no creature there" for Magical Stone and Hold Person,
+while 6 above hit. Lex's first wizard icon (176,59) is Shocking Grasp, a touch spell: from there it
+says "too far away".
 
 **An area spell over creatures** (logs/2026-11-29-trails-and-exp.md): the same start, a trail
 spell (Stinking Cloud, Web, a Wall...) cast on the Templar. **The view moves to the next turn

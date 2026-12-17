@@ -1,6 +1,7 @@
 # Reports
 
-Research, reviews and audits, each a record of its day: the pages they changed hold the facts now. Finished
+Research, reviews and audits. Each report records what was found on its day, and is kept as it was.
+For how the mod works now, read the player's and developer's pages the reports changed. Finished
 research is in [archive/](archive/); a folder holds a report's pictures.
 
 ## Reviews and audits, newest first (each round's open items are taken up by the next)

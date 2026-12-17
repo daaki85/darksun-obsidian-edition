@@ -1,18 +1,17 @@
 # Obsidian Edition: playing with the mod
 
-What the Obsidian Edition mod adds to the screens, keys and look of **Dark Sun: Shattered Lands**, as you
-meet them in play: the combat log on the map, looking at a monster, names over figures, choosing an
-enemy, the keys, shops, what the screens show, saving and loading, day and night, game speed and how
-the party looks. It is part of [the player's guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and
-written for the mod's **default options**; **Wake of the Ravager** plays by the same rules, unless an
-*In Wake of the Ravager* line says what differs. Each change's switch is in [Features and
-rules](FEATURES.md).
+The controls and screens you meet while playing **Dark Sun: Shattered Lands** with the Obsidian
+Edition, as they come up in play. Like the rest of [the player's guide](PLAYER-GUIDE.md), this page is
+**spoiler-free** and written for the mod's **default options**. **Wake of the Ravager** plays the same
+way, unless an *In Wake of the Ravager* line says what differs. Each change's switch is in [Features
+and rules](FEATURES.md).
 
-Not here: running the game and the Loader's window (the dice log, the characters' sheets, the
-dialogue, the [journal](LOADER.md#the-journal-tab) and its quests): [running
-it](README.md#running-it-windows), [the Loader's window](LOADER.md#the-loaders-window) and
-[reports](README.md#crash-freeze-and-item-reports); the engine, the picture and the music device:
-[DOSBox-X or GOG's DOSBox](README.md#dosbox-x-or-gogs-dosbox).
+The window beside the game (the dice log, the characters' sheets, the
+[journal](LOADER.md#the-journal-tab) and its quests) has a page of its own: [the Loader's
+window](LOADER.md#the-loaders-window). Starting the game is in [running
+it](README.md#running-it-windows), reports in [reports](README.md#crash-freeze-and-item-reports), and
+the engine, the picture and the music device in [DOSBox-X or GOG's
+DOSBox](README.md#dosbox-x-or-gogs-dosbox).
 
 ## Contents
 
@@ -412,15 +411,20 @@ rests): Dessalia in Shattered Lands, Assalia in Wake of the Ravager. The dice lo
 tell each festival day, and the date in the log and the save names shows it. Shops take 10% more off on a
 festival day (with the leader's CHA, 40% off the most: [the table](CHARACTERS.md#ability-scores)), and a few merchants wish the party a happy
 festival: Jark and Kel, merchants of the caravan, and Melkor of Gedron in Shattered Lands; a shop, the Harbinger's
-Roost and Zhur's Tavern in Tyr in Wake of the Ravager. In Shattered Lands' arena
-the Announcer opens a festival day's visit with the festival, and the crowd throws down twice the purses.
-On each festival of the game's first year the arena's first visit gives the gladiators two prizes. Once
-the party has a hut in Teaquetzl, Chahl names the festival when the party talks to him on any festival day.
-During the game's first year, if the arena hasn't already given that festival's prizes, the village leaves
-them in the hut, in front of the large chests where the council's alliance rewards are found. Each
-festival's two prizes come once a game, from the arena or the hut, and only in the game's first year: its
-first 375 days from the opening day's 08:00 (the game's clock), so the Highest Sun that begins the next
-named year counts too:
+Roost and Zhur's Tavern in Tyr in Wake of the Ravager. **Festival prizes in Shattered Lands.** In the game's first year, each festival brings a pair of
+prizes, once a game. The first year is the first 375 days from the opening day's 08:00 (the game's
+clock), so the Highest Sun that begins the next named year counts too. There are two places to get
+them:
+
+- **In the arena.** On a festival day the Announcer opens the visit with the festival, and the crowd
+  throws down twice the purses. The arena's first visit on each festival of the first year gives the
+  gladiators the pair.
+- **In Teaquetzl.** Once the party has a hut there, Chahl names the festival when the party talks to
+  him on any festival day. If the arena hasn't already given that festival's prizes, the village leaves
+  them in the hut during the first year, in front of the large chests where the council's alliance
+  rewards are found.
+
+The prizes:
 
 | Festival | Prizes |
 |---|---|

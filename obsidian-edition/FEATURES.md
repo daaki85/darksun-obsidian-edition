@@ -7,12 +7,17 @@ each change in a line or two. The [player's guide](PLAYER-GUIDE.md), [Characters
 [Magic](MAGIC.md) and [Playing with the mod](PLAYING-WITH-THE-MOD.md) hold the rules in full.*
 
 Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
-Loader's **Options** tab and its sections (Day and night, a switch of its In the game section, is told
-beside game speed), then what is **always on** and the game's bugs it mends. Each entry names its
-switch by the first words of its label on the tab (or says **Always on**), links to where it is told in
-full ("Rules:" or "More:") and to how it is made ("How it works:", the developer pages on GitHub), and
-ends **Both games**, **Shattered Lands only** or **Wake of the Ravager only**; what differs in [Wake of
-the Ravager](RAVAGER.md), entry by entry, is in [one table](RAVAGER.md#every-feature-in-the-sequel).
+Loader's **Options** tab and its sections, then what is **always on** and the game's bugs it mends. Day
+and night, a switch of the In the game section, is told beside game speed.
+
+How to read an entry:
+
+- it names its switch by the first words of its label on the tab, or says **Always on**;
+- "Rules:" or "More:" links to the player's pages that tell it in full;
+- "How it works:" links to the developer pages on GitHub, for how it is made;
+- it ends **Both games**, **Shattered Lands only** or **Wake of the Ravager only**. What differs in
+  [Wake of the Ravager](RAVAGER.md), entry by entry, is in [one
+  table](RAVAGER.md#every-feature-in-the-sequel).
 
 **Every game switch is on by default** but Dark Sun Recompiled's Full log (the Loader's own **For
 developers** box starts off, and **Restore defaults** leaves it); untick one and the game's own way
@@ -190,12 +195,10 @@ preservers' spell slots, and the saving throws, which the game stopped improving
 
 #### CON as in AD&D
 
-CON 20 or more gives hit points back at the Player's Handbook's rate (one an hour at 20 to one every
-10 minutes at 25, where the game gave one every 5 minutes). A dwarf or halfling of any class gets Dark
-Sun's racial bonus by CON (+1 at CON 4-6 up to +5 at 19-21, a dwarf's +6 at 22 and up) against rods,
-staves and wands, wizard spells and poison, and CON's adjustment is not added on top; the game gave a
-bonus of its own to warriors alone, on every save, and to everyone on any paralysis, poison or death
-save (found by the Preserver Engine).
+CON 20 or more gives hit points back over time, at the Player's Handbook's rate (the game gave one
+every 5 minutes). A dwarf or halfling of any class gets Dark Sun's racial bonus by CON on saves against
+rods, staves and wands, wizard spells and poison, in place of CON's own adjustment (the game gave its
+bonus to the wrong characters and saves).
 
 **Always on** (no switch). Rules: [hit points](CHARACTERS.md#hit-points), [saving
 throws](PLAYER-GUIDE.md#saving-throws). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#con-as-in-add). **Both games.**

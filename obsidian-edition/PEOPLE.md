@@ -27,15 +27,20 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
 
 ## Celgor
 
-**Celgor** is the defiler the party watches fight a rampager in the arena as a new game starts. In
-the game he is hardly a match for it: the first claw that lands kills him. With the Loader (switch:
-**Celgor, the defiler of the arena's opening show: a fairer match for the rampager, and the slave
-pens' scroll seller if he wins**) he is a gladiator who turned to defiling, which is why the templars
-throw him to the rampager: a 7th-level fighter dual-classed to a 10th-level defiler, with STR 18,
-talons (Erdlu Claw) in place of his bone dagger, an [Ashen Robe](ITEMS.md#robes) and 45 hit points;
-his skin is a human's, AC 10 before DEX and the robe, but he comes in with Spirit Armor, Stoneskin (6
-to 9 blows stopped) and Mirror Image (4 to 7 images that take the rampager's blows) and Blur (2 worse
-for the rampager to hit him, 1 better on his saves) cast. He wins about four shows in five.
+**Celgor** is the defiler the templars throw to a rampager in the arena as a new game starts, while
+the party watches. In the game he is hardly a match for it: the first claw that lands kills him.
+
+With the Loader he has a fighting chance. He was a gladiator before he turned to defiling, which is
+why the templars want him dead, and he walks into the arena with four spells already cast. He wins
+about four shows in five, and if he wins, the party meets him again in the slave pens.
+
+- **Switch:** **Celgor, the defiler of the arena's opening show: a fairer match for the rampager, and
+  the slave pens' scroll seller if he wins**.
+- **Class:** a 7th-level fighter dual-classed to a 10th-level defiler, STR 18, 45 hit points.
+- **Gear:** talons (Erdlu Claw) in place of his bone dagger, and an [Ashen Robe](ITEMS.md#robes).
+- **Defences:** his skin is a human's, AC 10 before DEX and the robe, but he comes in with Spirit
+  Armor, Stoneskin (6 to 9 blows stopped), Mirror Image (4 to 7 images that take the rampager's
+  blows) and Blur (2 worse for the rampager to hit him, 1 better on his saves).
 
 He has a figure of his own, a bald gladiator in a grey mantle, walking and fighting, where the game
 draws him as the arena's other defilers, and a face of his own for his lines (pictures by Codex):
