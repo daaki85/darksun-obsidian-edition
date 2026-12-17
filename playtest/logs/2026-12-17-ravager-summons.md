@@ -221,3 +221,24 @@ never saved). Draxans' swings: "THAC0 13, +3 STR, -2 stone, -4 In Pain = 16" (ne
 before). Initiative after the effect: Ar'Anda's Dexterity bonus +4 to +3, each Draxan's +3 to +2. The party board
 shows "In Pain" under her name. The cast itself (the record's effect 119) is untested: no priest knows it.
 ![In Pain on the party board](files/2026-12-17-ravager-symbol-of-pain.png)
+
+## Heat Exhaustion, Symbol of Pain and Channel Stench cast (runs sp2, sp3)
+
+Terrannus made a 20th-level druid for the test (`ravlevel.py set 1 5500000 1 7,0,0 20,0,0`, fire, then `5,0,0`, air;
+`ravmem.py slots=1:L:3`; test edits, never saved). The Draxans paralysed (`ravkeys.py effect C 69`) while he cast, so
+a hit before his turn could not cross out his spells, then freed (`ravkeys.py effect del C 69`: `del` comes after
+`effect`). The USE page holds 5 or 6 icons a row (by how many there are): hover them for the names before a cast.
+- **Heat Exhaustion** (3rd, fire): "Terrannus#1 gives Heat Exhaustion to Draxan#23"; its swings "THAC0 13, -2 Heat
+  Exhaustion, +3 STR, -2 stone = 14".
+- **Symbol of Pain** (7th, the druids'): an area like the game's other symbols. Each creature in it saves every round
+  ("Draxan#27's saving throw vs Symbol of Pain (spell): d20 = 8, needs 13 -> failed", "effect 119 on Draxan#27"), the
+  caster too (Terrannus saved). In Pain ends when the creature is out of the symbol. Their swings: "-4 In Pain = 16".
+- **Channel Stench** (2nd, air): "Can't Cast on Draxan#26", #27, #23 for 1d6 rounds each ("Channel Stench lasts 4
+  rounds (caster level 20: 4 from the dice; dice 1d6 = [4])"); Terrannus and Ar'Anda in the cloud saved.
+  ![Channel Stench](files/2026-12-17-ravager-channel-stench.png)
+
+**Found in sp2 and fixed:** a Draxan's second swing in the same attack read "THAC0 13 base, -7 in bonuses = 20":
+STINK_SWING added In Pain's 4 on every swing, and [BP+0Ah] keeps the first swing's sum, so it piled up (Stinking
+Cloud's Nauseated 2 the same, since it was written). Now both only on the call's first swing (NS_SWING's check).
+**sp3**: both swings "-4 In Pain = 16", needs 14+ each; Nauseated given instead: both swings "-2 Nauseated = 14",
+needs 12+ each.

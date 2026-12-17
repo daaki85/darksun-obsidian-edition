@@ -807,6 +807,13 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 (Shattered Lands' side, in the guide: [Casting spells for a test](PLAYTESTING.md#casting-spells-for-a-test).)
 
+- **A priest spell nobody in the party knows** (2026-12-17, logs/2026-12-17-ravager-summons.md runs sp2, sp3): make a
+  member a 20th-level druid in the fight, `ravlevel.py set 1 5500000 1 7,0,0 20,0,0` (5-8 air, earth, fire, water:
+  the element's spells and the druids'), and `ravmem.py slots=1:L:3` for each level; a spell's sphere is its byte at
+  `ravager.SPHERES_FILE` + the spell's number. Paralyse the foes (`ravkeys.py effect C 69`) while the caster waits, or
+  a hit before its turn crosses its spells out; free them with `ravkeys.py effect del C 69`. A page of more than 15
+  spells shows **six a row** (x 175 to 275): hover the icons for the names before a cast.
+
 - **The USE screen's icons in the sequel** (logs/2026-11-26-ravager-kit-casting.md): five a row as in Shattered Lands, 19 apart: x 176, 195,
   214, 233, 252 and y 60, 79, 98 (game pixels; measured 2026-12-14, logs/2026-12-14-new-spells-mid-game.md: the
   175, 197, 220, 242, 262 written here before missed the fourth and fifth icons); a quick hover sweep names only

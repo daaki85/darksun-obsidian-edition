@@ -19826,7 +19826,7 @@ tg_how      dw 0                    ; (CAH_HIT: the save's offset, and above it 
 ; failure: Nauseated (STINK_EFFECT, the sequel's empty effect 12, named and given Stinking Cloud's icon
 ; by the Loader's patch "nauseated_name") for 1d3+1 rounds, through the effect adder (7F9E6h, stub
 ; 608h:3Eh = the load + 473Bh), filed under Stinking Cloud. A nauseated attacker's swings are 2 worse
-; (STINK_SWING, whatever the rules: only the rule puts it on). The far calls are made in a frame the
+; (STINK_SWING, on a call's first swing: [BP+0Ah] holds for the call's swings; whatever the rules: only the rule puts it on). The far calls are made in a frame the
 ; overlay manager can fix up (the INT's way back in it, as ACID_ROUND's). Recorded: MN_STINK before the
 ; save (target, thrower, 0 a save follows, 1 undead, 2 immune to poison), MN_NAUSEA after it (target,
 ; thrower, the d3, the rounds; 0 and 0 saved).
@@ -19853,6 +19853,9 @@ ADD_ENTRY    equ 0x3E
 stink_swing:
         push ax
         push cx
+        mov ax, [bp - 0x16]
+        cmp ax, [bp - 0x0C]
+        jne .pained                     ; (once a call, as NS_SWING's: [BP+0Ah] holds for its swings)
         mov ax, [bp + 0x18]
         mov cl, STINK_EFFECT
         call has_effect
