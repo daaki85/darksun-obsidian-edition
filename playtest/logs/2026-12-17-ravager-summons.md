@@ -52,7 +52,11 @@ and dies; otherwise the switch's default applies the record's Life Drained (effe
 level of unit -1, is nothing: the effect ended as it was given (the 12-17 play). Made permanent (`level_drain_lasts`,
 `energy_drain_lasts`). Played on two Draxans (sheet level 8): **each died outright** ("Draxan now 0/70 HP (-400)",
 "Draxan is killed"), then "gives Life Drained ... ends" on the dead. So the kill test fires on an 8th-level target:
-the slot value it reads still to be found. Energy Drain not cast yet.
+the slot value it reads still to be found. Energy Drain not cast yet. **Likely**: the 12-17 play (the game's
+0-length drain) never killed a Draxan, so the kill test reads the target's Life Drained slot (70h:255h, slot x 10)
+and finds one only now that it lasts; its value is probably the caster's level (18), not levels drained, so any
+target of 19th level or less dies. To confirm: the overlay isn't resident between casts (its bytes weren't found in
+memory), so catch it at the cast, or read DSCLOG2's effect write.
 
 ## The descriptions seen
 
