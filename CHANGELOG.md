@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: a repeat transfer's items** (branch `claude/transfer-cache-chunks`; Codex's #995): a second party
+transfer used an earlier transfer's own object from `RAVITEMS.GFF` when only its object was there, so an
+item whose item record was lost became a money bag in Wake of the Ravager, and a lost picture was never
+made again. Now an earlier object is used again only with its object, item record and picture all there;
+one with any missing is made anew. Test: `tests/test_codex_995.py` (real game files).
+
 **The Loader's tabs trimmed** (branch `claude/loader-tab-trim`; Daaki's choice): players see Characters | Dice log,
 Journal, Options. **Changed:** the Dialogue tab is folded into the Journal, each talk with its speaker's portrait (Wake of
 the Ravager's faces now too, from its own files), **Name speaker...** and the right-click on a name; with Keep a journal
