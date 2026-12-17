@@ -139,3 +139,30 @@ Bigby's Fist attacks Draxan#23: d20 = 16, needs 11+ (50%), hits AC -4, target AC
   Bigby's Fist hits Draxan#23 for 12: 5d4 = [2 + 4 + 2 + 3 + 1]
   Draxan now 388/70 HP (-12)
 ```
+
+## Lighter hand (run silver5)
+
+Starting from d21159a2, only the pixels in FRONT, BACK and SIDE changed
+in the figure source. Counted without the sparks or shadow, the hand
+went from 246 to 184 pixels facing south, 224 to 176 north and 216 to
+172 in profile. The short wrist tapers away from the four lit knuckles.
+The darkest shades separate the fingers and mark the underside of the
+thumb. The Loader's SCMD, 26×20 canvas, (13,20) anchor, blue rays,
+shadow and one-pixel strike shifts match round 4.
+
+Ran the stock high spells script with `LIST="92 96"` at preserver 18.
+With Ar'Anda at (160,32), aimed at (192,48) from the level 8 page.
+Checked the cast beside her at 1× and 3×. The status panel partly
+covered the hand on Terrannus's turn during a temporary display-frame
+check. Restored the display before advancing combat. No test edits saved.
+
+The two facing screenshots come from the game's own movement in round 2.
+The fist faced south beside Ar'Anda, then west as it closed on Draxan 26.
+It missed twice before hitting in round 4. The damage burst and Detail
+log both showed 13.
+
+```
+Bigby's Fist attacks Draxan#26: d20 = 19, needs 11+ (50%), hits AC -7, target AC 1 -> HIT
+  Bigby's Fist hits Draxan#26 for 13: 5d4 = [4 + 4 + 3 + 1 + 1]
+  Draxan now 364/70 HP (-13)
+```
