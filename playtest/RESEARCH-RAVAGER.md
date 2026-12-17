@@ -833,6 +833,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (162,18) and Draxan 26 at (142,14), aiming at (136,77) left the whole fist visible. Aiming at (96,52)
   with Ar'Anda at (154,10) let the wall hide the left edge. Capture through the second *after* the
   hit line as the figure finishes the swing. The Sword's OJFF at 22Fh points to BMP and SCMD 3238.
+  For a contrast check against Tyr's paving, aim at (146,103) with Ar'Anda at (168,156).
+  This left the silver hand clear of the wall and above the combat panel in run `steel`.
 - **Saves in the Tyr ambush** (logs/2026-12-15-dwarf-halfling-saves.md): the sequel's dice log writes no "X's
   turn" lines: follow `ravfight.py state`'s turn (0-3 the party) and press G once a party member's turn starts.
   Hold Person (the priest's, Terrannus's CLERIC LEVEL 2, 214,79) keeps its aiming pointer for more targets after

@@ -29,3 +29,22 @@ Bigby's Fist attacks Draxan#23: d20 = 15, needs 11+ (50%), hits AC -3, target AC
 ```
 
 ![Front, side and back of the new figure](files/2026-12-17-bigby-art.png)
+
+## Silver redraw in Tyr
+
+Run `steel` uses the same level 18 setup, spell 92 alone and the same helper. ravtail.py verified its tables.
+The LEVEL button reached 8 after three clicks. I picked (176,58) and aimed at (146,103).
+The summoned hand stood at (148,53). The bright knuckles and the dark underside both
+showed against the gray street. Draxan 21 missed it in the first round.
+
+On round 2 the fist turned toward the Draxan and the damage burst showed 12.
+
+```
+Bigby's Fist#4's turn
+Bigby's Fist attacks Draxan#21: d20 = 11, needs 5+ (80%), hits AC 1, target AC 7 -> HIT
+    THAC0 12 = 12
+  Bigby's Fist hits Draxan#21 for 12: 5d4 = [3 + 2 + 2 + 1 + 4]
+  Draxan now 388/60 HP (-12)
+```
+
+![Redrawn fist at four times game size](files/2026-12-17-bigby-art-4x.png)
