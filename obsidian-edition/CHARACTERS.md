@@ -850,9 +850,9 @@ refused them).
 once and wield both powers. Divided worship comes slowly, and their spells lag
 a level behind.
 
-*Healer.* Water priests who serve the dying before the temples. They pray to the cosmos as well as
-to water, so they have access to the Greater Sphere of the Cosmos' curative magics. They keep a free
-hand for the work and won't fill it with a weapon.
+*Healer.* Water priests who walk the caravan roads and city gates, tending the dying. They pray to
+the cosmos as well as to water, so they have access to the Greater Sphere of the Cosmos' curative
+magics. They keep a free hand for the work and won't fill it with a weapon.
 
 *Crusader.* Warrior priests who carry their element's anger into battle, as
 deadly with a weapon as any soldier. Their prayers are fewer for it.
@@ -1025,9 +1025,9 @@ spells it picked ([spell arrows](KITS.md#spellarcher)).
 *Titan Mind* (half-giant fighter/psionicist). Half-giants who turned the Way
 inward, to their own great bodies; other minds remain a puzzle to them.
 
-*Poisoner* (halfling fighter/thief). Halfling hunters whose blades carry the jungle's venoms: their
-blade's first wound in a fight can poison. They train with the dagger and the short sword alone, and
-travel light.
+*Poisoner* (halfling fighter/thief). Halfling hunters of the Forest Ridge whose blades carry its
+venoms: their blade's first wound in a fight can poison. They train with the dagger and the short
+sword alone, and travel light.
 
 *Spirit Caller* (halfling cleric/psionicist). Shamans of the halfling tribes,
 who speak to the spirits of sky and land. Under the open sky the spirits answer

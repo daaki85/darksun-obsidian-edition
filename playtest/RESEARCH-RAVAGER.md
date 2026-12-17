@@ -848,6 +848,17 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   [the Loader's own window with the game](PLAYTESTING.md#builds-the-loader-and-the-tests)), not by writing the
   word: the guard is in the window's path. The fight nearest that save: Tyr's thieves (6, then `ravgo.py y 1224
   x 1835 y 1253 x 1841`, answer 2, Space).
+- **The game's own 8th to 10th-level wizard spells in a test** (logs/2026-12-17-ravager-stock-high-spells.md,
+  `logs/files/2026-12-17-ravager-stock-high-spells-run.sh`): `ravknow.py` teaches 92-110 (92-114 with the 10th), and
+  USE's LEVEL then steps 1, 2, 3, 8, 9 (10 at preserver 20); the 8th-level page's icons are 92-101 in order, five a row,
+  the 9th's 102-110. A 10th-level cast needs `ravmem.py wslots=0:10:3` (no class has the slot). **Hold the foes**
+  (`ravkeys.py effect C 69` for each Draxan, 21 23 26 27 in the ambush) or a blow before her turn crosses out her icons;
+  a lasting cloud on her (Incendiary Cloud) does it too. `ravmem.py` lists only the party's effects: the effects list
+  (10 bytes each at (DS-96F0h)+24Dh, the count DS:2100h) holds every creature's, the owner's combatant number first.
+  **OUT OF RANGE** is the aim's range test (92082h: (record +1 word + +3 byte x level) x 4); touch spells (Otto's, Level
+  Drain) want the caster beside the target (walk first, same turn). **One summons at a time**: a second summons spell
+  says "Your summoning goes unanswered" and spends the slot. **Time Stop** gives the caster more actions at once. The
+  game's printing to STDOUT.TXT (`RAV_STDOUT=1`) shows why a game quit: Prismatic Sphere's "Math Err".
 - **A power aimed at a party member, in Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md):
   the game refuses a member as a power's target; make the target's side byte (creature +15h) 7, a
   Draxan's, for the click, and both members' if two stand on the spot; put it back after. A failed
