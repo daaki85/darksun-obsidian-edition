@@ -63,6 +63,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Dev: the multiclass kit groups' comments** (#1017, branch `claude/kit-group-comments`; Codex's #1015): `kitpages.py`'s
+docstrings and DSCLOG's comments still gave the multiclass groups as 9-13 and pairs of classes; they are 9-19,
+one of them three classes (the thri-kreen Wasteland Seer). Comments only: DSCLOG assembles the same (4d90d285).
+
 **Fixed: outfit pictures written into a new copy** (#1014, branch `claude/outfit-copy-stamp`; Codex's #1011): an
 outfit update wrote its pictures at the places it had read, even when the Loader had since put a new copy of
 the objects file there with another layout, so other pictures were overwritten and the update counted as done.
