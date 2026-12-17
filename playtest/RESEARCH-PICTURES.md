@@ -508,7 +508,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   - `dicelog.png`, `dialogue.png` (`journal.png` since 2026-12-16: logs/2026-12-16-loader-tab-trim.md has its retake and `options.png`'s): the window started beside start.sh's game (its text dice log stopped by pid) on
     Xvfb 1440x900, DOSBox moved to (1110,650) for the opening (S, the seal, boxclick.sh) and then off the window's
     area (x 1325) before `import -window` (an overlapping window shows in the grab). **The autosave line waits for the
-    Announcer's last box** ("Step forward"): click it away, then `Auto - Day 1, 08:09`. The Dialogue tab's text keeps
+    Announcer's last box** ("Step forward"): click it away, then `Auto - 15 Macro, 08:09` (`Auto - Day 1, 08:09` before 2.21.6's calendar dates). The Dialogue tab's text keeps
     a blinking cursor whatever is clicked: grab six times 0.27 s apart and keep one without it. Quantise
     (`-dither None -colors 256 PNG8:`).
   - `shadows.png`: `scroll.py 0 20` then `0 -20` redraws and brings the camera back exactly (`1 0`/`-1 0` didn't);
@@ -650,7 +650,7 @@ Recipes that use pictures to look into the game rather than to make a docs pictu
   game's helper: in Wake of the Ravager (`ravload.sh NAME`, its pid in `rav.pid`) it keeps the sequel's
   cycled 0-31 and redraws by DSCLOG2's +1922. With the Loader's dice log running (`loadsave.sh`), it writes the clock's hour back at its next pass: capture
   within half a second of `nightprobe.py`, or stop the dice log first. With no palette read by the helper yet (its DAC copy all zero, the dice log never run)
-  it asks SL's DSCLOG for one (+224) and waits up to 5 s, else leaves the pass off and says so: a table made
+  it asks SL's DSCLOG for one (+224) and waits up to 5 s, else leaves the pass off and prints a warning: a table made
   from an empty palette turns the map one colour (Codex, 2026-12-04). If the tools say
   "no BIOS signature found", the BIOS date at FFFF5h has been written over: `live.py` falls back on `hostbase.py`.
 - For day-and-night captures with `nightprobe.py`, attach the dice log to the current DOSBox PID before

@@ -27,7 +27,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `chartran.sh SAVE.SAV OUTDIR [DEBUG]` | runs Wake of the Ravager's own transfer utility (CHARTRAN.EXE, from $RAV, setup_ravager.sh) on one Shattered Lands save in a headless DOSBox of its own (not the game's: no Loader, no lock needed), and leaves in... |
 | `chestuse.sh [y\|n]` | uses Pehtucl's chest from a square beside it (ROUTE.md, Pehtucl's chest): the eye set with pointer.py look, a slow press on the chest (163,70), its look box's third button (236,101), then the walk arrow back. |
 | `click.py X Y [left\|right\|none]` | move the game's pointer to game pixel X,Y (320x200) and click. |
-| `clockset.py [SECONDS] [--sequel] [--pid PID]` | the game's clock (game seconds from 08:00 of day 1) read, and with SECONDS written, in memory (GAME_TIME_PTR and its scale; |
+| `clockset.py [SECONDS] [--sequel] [--pid PID]` | the game's clock (game seconds from 08:00 of the game's first day: 15 Macro, or 15 Octavus in the sequel) read, and with SECONDS written, in memory (GAME_TIME_PTR and its scale; |
 | `codepatch.py [SECONDS] [game]` | does a write to CODE in the game's memory take effect at once? (The DOSBox-X experiment, 2026-11-18: the Loader patches code while the game runs, and a write that doesn't go through DOSBox's own page handlers, as one... |
 | `creationscores.py` | the creation screen's scores, classes and race, and the least and most the game last worked out |
 | `dacwatch.py SECONDS` | DSCLOG's copy of the palette (TSR_DAC) watched: each change, hashed whole and for colours 16-223 only. |

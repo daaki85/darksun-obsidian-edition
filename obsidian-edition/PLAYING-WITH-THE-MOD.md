@@ -393,7 +393,7 @@ The mod dates the game's days on Athas's calendar. Both games, always on.
 - **Birthdays:** each character has one and is a year older on it
   ([ages](CHARACTERS.md#ages)).
 - **Festival days** (the three festivals, Highest Sun and Lowest Sun) make shops cheaper and bring
-  prizes to the arena or to the party's hut in Teaquetzl ([festivals](FEATURES.md#festivals)).
+  prizes to the arena or to the party's hut in Teaquetzl ([festivals](#festivals)).
 
 The calendar as it opens from the combat log's date, on the first day of a festival in each game:
 
@@ -404,13 +404,39 @@ The calendar as it opens from the combat log's date, on the first day of a festi
 The months and festivals are Nibenay's calendar from *The Ivory Triangle* (TSR, 1993), and the year
 names come from the Dark Sun boxed set (TSR, 1991).
 
+### Festivals
+
+The Calendar of Tyr keeps five festivals: the three five-day festivals (Dessalia, Assalia and Zenalia),
+Highest Sun (the year's first day) and Lowest Sun (its middle). The first comes 16 days in (about 48
+rests): Dessalia in Shattered Lands, Assalia in Wake of the Ravager. The dice log and the combat log
+tell each festival day, and the date in the log and the save names shows it. Shops ask 10% less on a
+festival day (with the leader's CHA, 40% less the most), and a few merchants wish the party a happy
+festival: Jark and Kel, merchants of the caravan, and Melkor of Gedron in Shattered Lands; a shop, the Harbinger's
+Roost and Zhur's Tavern in Tyr in Wake of the Ravager. In Shattered Lands' arena
+the Announcer opens a festival day's visit with the festival, and the crowd throws down twice the purses.
+On each festival of the game's first year the arena's first visit gives the gladiators two prizes. Once
+the party has a hut in Teaquetzl, Chahl names the festival when the party talks to him on a festival day,
+and if no arena visit gave that festival's prizes yet, the village leaves them in the hut, in front of the
+large chests where the council's alliance rewards are found. Each festival's two prizes come once a game,
+from the arena or the hut:
+
+| Festival | Prizes |
+|---|---|
+| Dessalia | Dunesong (a bow +1), Leather Helm +1 |
+| Lowest Sun | Double Spear +1, Cloak of Protection +1 |
+| Assalia | Cloak of Elvenkind, Boots of Elvenkind |
+| Zenalia | Mace +2, El's Shield |
+| Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
+
+King Tectuktitlay's gifts for the arena's thousandth fight (El's Drinker +2 and the Bone Gythka +3)
+come on its first visit on a festival day from the thousandth on. Both games, always on; the arena,
+Chahl and the prizes are Shattered Lands' alone (the sequel has neither arena nor prizes).
+
 ## Day and night
 
-The game's clock starts a new game at **08:00 on 15 Macro** of [the Calendar of Tyr](#the-calendar-of-tyr)'s year in Shattered
-Lands (the Year of Priest's Defiance), and on **15 Octavus** a year on in Wake of the Ravager (Wind's
-Reverence): each midway through a season, a festival some sixteen days ahead (about 48 rests); the
-light, the combat log's header, the journal and the quick saves' and autosaves' names all count from there,
-by that calendar's days (`16 Fortuary, 14:20`; the journal's headings with the year). With **Day and night** on
+The game's clock starts a new game at **08:00** on its first day of [the Calendar of
+Tyr](#the-calendar-of-tyr) (15 Macro in Shattered Lands, 15 Octavus in Wake of the Ravager), and the
+light counts from there. With **Day and night** on
 (the Options tab's **In the game** section, on by default; it takes effect at once):
 
 - **Outdoors**, streets and open ground follow the game clock. Dawn and dusk bring warmer colours,

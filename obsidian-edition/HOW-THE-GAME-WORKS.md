@@ -169,7 +169,7 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 | **Tab** | the game menu |
 | **Esc** | closes what is open; with nothing open, EXIT: SAVE GAME? |
 | **Y**, **N** | answer a yes or no question |
-| **F1**, **F2**, **F3**, **F4**, **F5** | save, load, quit, music on and off; F5 draws the view again (the manual says sound effects) |
+| **F1**, **F2**, **F3**, **F4**, **F5** | save, load, quit, music on and off; F5 draws the view again (in the manual: sound effects) |
 | **F9** | breaks the camp of a rest |
 | **F10** | in a fight: takes the member's move back ([moving in a fight](#moving-in-a-fight)) |
 | the arrows, **Home**, **End**, **PgUp**, **PgDn** | move the view |
@@ -957,7 +957,7 @@ The announcer greets each trip by the count:
 |---|---|
 | 0-3 | A speech of its own for each of the first four trips ("Before you is a handful of gladiators...", "Behold these gladiators as they fight in melee...", "These slaves have proven their worth...", "...Let the games begin!"), then the fight. |
 | 4 | Scar's challenge: "The 'King of the Pens', Scar, has become so disgusted with the survival of these scum that he has offered to kill them himself", when a check the script makes on Scar passes; otherwise the everyday speech. |
-| 1000 | "This day is very special. Let's have a round of applause for the one thousandth fight of our gladiators. King Tectuktitlay himself has sent gifts for these brave souls." Two weapons appear at the party's feet, with a sound: **El's Drinker +2** (a metal sword that carries a spell) and a **Bone Gythka +3**, each worth 65,000. The script then goes on as on any other day. (With the mod the king promises them for the city's next festival, and they come on the first festival-day visit from the 1000th on: [festivals](FEATURES.md#festivals).) |
+| 1000 | "This day is very special. Let's have a round of applause for the one thousandth fight of our gladiators. King Tectuktitlay himself has sent gifts for these brave souls." Two weapons appear at the party's feet, with a sound: **El's Drinker +2** (a metal sword that carries a spell) and a **Bone Gythka +3**, each worth 65,000. The script then goes on as on any other day. (With the mod the king promises them for the city's next festival, and they come on the first festival-day visit from the 1000th on: [festivals](PLAYING-WITH-THE-MOD.md#festivals).) |
 | 5000 | "You win! Through fighting in the arena, you have completely depopulated Athas of all monsters." No monsters come: the announcer sends the party back to the pens to heal, the crowd throws money, and the script marks the war against Draj won. Reaching the final battlefield afterwards plays the game's victory: 20,000 XP, the allies' farewells, Dragonsbane, the genie's prophecy, and "Congratulations! You have defeated the Drajian army and completed Shattered Lands. Feel free to continue playing the game." |
 | Any other | "Once again, expectant spectators, you see trained warriors pitted against the hordes of creatures which dwell beyond our walls." |
 

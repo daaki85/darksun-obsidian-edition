@@ -194,7 +194,7 @@ push. Do it at each stop, not only at the end: a pause can lose the container.
    the private repository's checkout ([rule 10](#1-the-rules)): the scripts run its `join.sh`,
    which puts both installers in `$WORK/dl` (the Ravager's in three parts there, GitHub taking files
    up to 100 MB) and checks them against its SHA256SUMS. Without the checkout, put the installer at
-   `$WORK/dl/sl.exe` (or name it in `PT_SL_INSTALLER`); the script stops and says so when it has
+   `$WORK/dl/sl.exe` (or name it in `PT_SL_INSTALLER`); the script stops with a message when it has
    neither. **A bare `innoextract` has no `DARKSAVE.GFF` in the game folder** (GOG's install puts
    `__support/save` in `cloud_saves`, which its DOSBox overlays on C:; Linux's DOSBox 0.74-3 has no
    overlay mount), and the game quits at START GAME with "DARKSAVE.GFF to DARKRUN.GFF failed" in
@@ -1101,7 +1101,7 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   and presses the chest at (163,70), then its look box's USE; a non-thief's "Bash it open?" takes
   the right-clicks that put the walk arrow back, so give the answer (y or n): the script presses
   it, clicks the messages after it away and puts the arrow back (without one it leaves the
-  question and the eye up, and says so). If the eye shows red over the
+  question and the eye up, and prints that it did). If the eye shows red over the
   chest, `pointer.py walk` then `look` again. The chest itself: [Pehtucl's
   chest](ROUTE.md#pehtucls-chest).
 - **The pens' weapon rack** (logs/2026-11-11-semyon-rack.md): `rackcheck.py` shows it (object

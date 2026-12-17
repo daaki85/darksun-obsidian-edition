@@ -93,7 +93,7 @@ What the scores do:
   | Shops ask | full price | 5% less | 10% less | 15% less | 20% less | 25% less | 30% less | 35% less | 40% less |
 
   On a festival day of the Calendar of Tyr shops ask 10% less again, 40% less the most
-  ([festivals](FEATURES.md#festivals)).
+  ([festivals](PLAYING-WITH-THE-MOD.md#festivals)).
   Shops pay 60% of an item's price when you sell, so nothing can be bought and sold back at a
   profit. A magical item you sell (a plus or a power, and the Eternal Light Coin) stays in the
   merchant's stock, offered at its price less the CHA discount, to buy back; anything else sold is
@@ -214,9 +214,8 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
   character's name, race and scores), so loading that save again doesn't change it.
 - **Each character has a birthday** on the Calendar of Tyr (Athas's year of 375 days: twelve months of 30
   days and three festivals of 5), the same day every time for the same name and race, and is a year older
-  on it (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`): a party that rests 5000 times is only 5 to 9
-  years older. Shattered Lands begins on 15 Macro in the Year of Priest's Defiance (the year Kalak died),
-  Wake of the Ravager on 15 Octavus a year later, in Wind's Reverence. The birthday and the year the character was born
+  on it (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`): a party that rests 5000 times (8 hours each) is only 4 or 5
+  years older ([the Calendar of Tyr](PLAYING-WITH-THE-MOD.md#the-calendar-of-tyr): when each game begins). The birthday and the year the character was born
   show on Recompiled's wide inventory (`Born 16 Fortuary`, the year under it) and creation screen (`BORN:
   16 FORTUARY`), and in the Characters tab; the birthday line shows in the combat log too. A birthday counts while the Loader watches the clock run; one
   passed with the game run without the Loader, or inside a jump of the clock of more than 2 days, is

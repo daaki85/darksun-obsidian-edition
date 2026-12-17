@@ -552,31 +552,13 @@ bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
 
 ### Festivals
 
-The Calendar of Tyr's festivals come round: the three five-day festivals (Dessalia, Assalia and Zenalia),
-Highest Sun (the year's first day) and Lowest Sun (its middle). Shattered Lands opens on 15 Macro, so
-Dessalia comes about 16 days in; Wake of the Ravager opens on 15 Octavus. The dice log and the combat log
-tell each festival day, and the date in the log and the save names shows it. Shops ask 10% less on a
-festival day (with the leader's CHA, 40% less the most), and a few merchants wish the party a happy
-festival: Jark and Kel, merchants of the caravan, and Melkor of Gedron in Shattered Lands; a shop, the Harbinger's
-Roost and Zhur's Tavern in Tyr in Wake of the Ravager. In Shattered Lands' arena
-the Announcer opens a festival day's visit with the festival, and the crowd throws down twice the purses.
-On each festival of the game's first year the arena's first visit gives the gladiators two prizes. Once
-the party has a hut in Teaquetzl, Chahl names the festival when the party talks to him on a festival day,
-and if no arena visit gave that festival's prizes yet, the village leaves them in the hut, in front of the
-large chests where the council's alliance rewards are found. Each festival's two prizes come once a game,
-from the arena or the hut:
-
-| Festival | Prizes |
-|---|---|
-| Dessalia | Dunesong (a bow +1), Leather Helm +1 |
-| Lowest Sun | Double Spear +1, Cloak of Protection +1 |
-| Assalia | Cloak of Elvenkind, Boots of Elvenkind |
-| Zenalia | Mace +2, El's Shield |
-| Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
-
-King Tectuktitlay's gifts for the thousandth fight (El's Drinker +2 and the Bone Gythka +3) come at the
-first festival after it. How it works: `dsloader/festivals.py`. **Both games** (the arena and the prizes:
-**Shattered Lands only**, the sequel has neither).
+The Calendar of Tyr's festival days (Dessalia, Assalia and Zenalia, five days each, and Highest Sun and
+Lowest Sun): shops ask 10% less, and a few merchants wish the party a happy festival; in Shattered Lands'
+arena the crowd throws twice the purses, and each festival of the game's first year brings two prizes,
+from the arena or left in the party's hut in Teaquetzl. **Always on** (no switch). More:
+[festivals](PLAYING-WITH-THE-MOD.md#festivals). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#festivals). **Both games** (the arena and the prizes:
+**Shattered Lands only**).
 
 ## The engine: GOG's DOSBox or DOSBox-X
 

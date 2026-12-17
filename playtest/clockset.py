@@ -1,4 +1,5 @@
-# clockset.py [SECONDS] [--sequel] [--pid PID]: the game's clock (game seconds from 08:00 of day 1) read, and
+# clockset.py [SECONDS] [--sequel] [--pid PID]: the game's clock (game seconds from 08:00 of the game's first day: 15 Macro, or 15
+# Octavus in the sequel) read, and
 # with SECONDS written, in memory (GAME_TIME_PTR and its scale; --sequel lays out Wake of the Ravager's, as
 # ravclock.py). The program's pid is $WORK/dsun.pid unless --pid names one. For a birthday in the dice log: write
 # the birthday's clock less a few minutes (a long jump: no birthday), wait 2 s, then a minute after it (a steady

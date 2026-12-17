@@ -1115,7 +1115,9 @@ done only once made.
 ### Mapping memory
 
 For Shattered Lands the party is found automatically. The steps below are for
-mapping new fields, or for other layouts:
+mapping new fields, or for other layouts. The **Memory tools** and **All fields** tabs are hidden
+until you tick the Options tab's **For developers** switch (settings.json `developer_tabs`,
+`viewer.DEVELOPER_TABS`; Restore defaults leaves it as it is).
 
 1. Type a party member's name under **Locate by name** and press **Search**. A
    name is found in any case of the game's letters (code page 437: É and é
