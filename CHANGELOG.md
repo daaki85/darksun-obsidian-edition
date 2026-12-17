@@ -63,6 +63,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: the Sunking Crown stays gold as an elf ages** (#1025, branch `claude/crown-stays-gold`; Codex's #1018): the
+crown's gold shares colours with elven hair, and hair aging greyed the hair's places after the gear was drawn, so on
+an old elf or half-elf part of the crown turned grey. Now the pixels a helm (and its sparkle) is drawn on are left
+out of the hair greyed, also where the helm's colour matched the hair under it; the hair showing still greys. Both
+games (the sequel's party pictures are made the same way). Tests: `tests/test_greyhair_crown.py` (Codex's, from PR
+#1020, and one more).
+
 **Docs: the Healer's and the Poisoner's kit texts** (#1023, branch `claude/athas-kit-texts`): CHARACTERS names the
 Poisoner's Forest Ridge instead of a jungle, and the Healer walks the caravan roads and city gates tending the dying
 instead of serving before the temples (Daaki's pick); the halfling race line stays as it was. Dark Sun Recompiled's
