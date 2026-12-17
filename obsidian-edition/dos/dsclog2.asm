@@ -7344,7 +7344,8 @@ hs_areas:
         dw 0x3A * 18, 0x4E * 18, NS_FIRST + 11, 0x0202    ; Volcanic Circle: Meteor Swarm's, 2 squares every way
         dw 0x36 * 18, 0x4F * 18, NS_FIRST + 14, 0         ; Sunburst: Power Word, Blind's
         dw 0x20 * 18, 0x57 * 18, NS_FIRST + 16, 0         ; Immunity to Undeath: Prayer's
-hs_areas_end:
+        dw 0x37 * 18, 0x3D * 18, 109, 0                   ; Prismatic Sphere: Prismatic Wall's, in its own place
+hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
 ; DOS relocation words for 41F1h. The last word is the overlay selector.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF
         dw 0x21E0,0x8AB, 0x271D,0x671, 0x271D,0x65A, 0x271D,0x615

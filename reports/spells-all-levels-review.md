@@ -128,3 +128,6 @@ its 0-sided dice nor its damage kinds (FFFFh): with 1d4 and the Wall's kinds it 
 prismatic wall. Cast on the caster (target kind 7, range -1, its own area) it cast too, but struck the caster herself:
 "Prismatic Sphere damage: 1d4", "Petrified on Ar'Anda". The book's sphere is a globe around the caster that harms only
 those who pass through it, which the game's areas can't do as such: a choice for Daaki (the thread's card).
+
+**Prismatic Sphere, Daaki's choice 2026-12-17: an aimed barrier** (Prismatic Wall's area in its own place, 10d8 pure
+magic): played, it cast with no quit and the Draxans in it took the prismatic layers (petrified, 20 to 80 a layer).

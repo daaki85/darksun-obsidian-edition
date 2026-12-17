@@ -1700,15 +1700,12 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # of unit -1, came to nothing, so Life Drained was given and taken off at once (played 2026-12-17). Made
     # permanent (-9999, Mass Charm's unit), as the book's drain is.
     # Prismatic Sphere: its area (3Dh) aimed quit the game; cast on the caster it struck her with Prismatic Spray's
-    # colours (played 2026-12-17). Daaki's choice (2026-12-17): a protective globe on the caster, as Globe of
-    # Invulnerability's (effect 55), for its own 1 turn a level, no damage: range -1 and target 7 (on the caster),
-    # effect 55, no save category (its dodge bit, DODGE_FIX's, with it), damage kinds or dice.
-    "sphere_range": (109, 0x01, b"\x1c\x00", b"\xff\xff"),
-    "sphere_target": (109, 0x0C, b"\x01", b"\x07"),
-    "sphere_effect": (109, 0x19, b"\x46", b"\x37"),
-    "sphere_category": (109, 0x11, b"\x00\x40", b"\x00\x00"),
-    "sphere_kinds": (109, 0x1A, b"\xff\xff", b"\x00\x00"),
-    "sphere_damage": (109, 0x1C, b"\x00\x09\x00", b"\x00\x00\x00"),
+    # colours (played 2026-12-17). Daaki's choice (2026-12-17): an aimed prismatic barrier. DSCLOG2's HS_AREAS gives
+    # its place 3Dh Prismatic Wall's area (keyed to 109, so it stays this spell); the record keeps its range, effect
+    # (the colours, 70) and turns, and its dice 1d0 made 10d8 (the book's layers: 10 to 40 a colour, the others'
+    # deaths) and its kinds FFFFh pure magic (Sunstrike's 0200h).
+    "sphere_damage": (109, 0x1C, b"\x00\x09\x00", b"\x00\x51\x08"),
+    "sphere_kinds": (109, 0x1A, b"\xff\xff", b"\x00\x02"),
     "level_drain_lasts": (104, 0x07, b"\xff\xff", b"\xf1\xd8"),
     "energy_drain_lasts": (225, 0x07, b"\xff\xff", b"\xf1\xd8"),
     # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's

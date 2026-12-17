@@ -32,6 +32,17 @@ Then (run gl1) as a globe on the caster (the record made target 7, range -1, eff
 3Dh kept): no quit, "Spell Invulnerability on Ar'Anda#0", her effect 55 from spell 6Dh (109), 311 left:
 ![the globe](files/2026-12-17-ravager-prismatic-globe.png)
 
+**Daaki's choice: an aimed barrier** (run pb1): DSCLOG2's HS_AREAS puts Prismatic Wall's area in place 3Dh (keyed
+to 109), the record's dice 10d8 and kinds 0200h. Aimed beside the Draxans: no quit, a ring of colours, and the
+Draxans in it struck through the game's own prismatic layers: "Draxan#27's saving throw vs Prismatic Wall ...
+failed", "Petrified on Draxan#27", "takes 20 / 80 from Prismatic Wall", "Flesh to Stone ... takes 260", killed; no
+party member touched. The dice log names the layers "Prismatic Wall" (the area's template). (The globe above was
+the card's first pick, played before Daaki asked for the options again.)
+![the barrier](files/2026-12-17-ravager-prismatic-barrier.png)
+
+**Codex's review (the one-summons guard)**, run gd1: Bigby's Fist out, then Monster Summoning VI: "Your summoning
+goes unanswered", the Fist still creature 4 (HS_SUMMON's tables now wait for the game's guard, 0388h:0C3Fh).
+
 ## Level Drain (run ld1)
 
 Level Drain (104) and Energy Drain (225) share one case of the game's own spell code (the 81-case switch at file
