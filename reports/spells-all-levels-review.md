@@ -59,6 +59,18 @@ Smaller slips in the sequel's texts: "IIMPROVED HASTE"; "invisable" (Anti-Magic 
 though since 2026-12-06 it lasts until Remove Curse; Symbol of Pain's text says -4 to attacks and -2 Dexterity
 while its record blinds (already on the manual report's list).
 
+**Texts the mod mended in Shattered Lands but never in the sequel.** Shattered Lands' descriptions were rewritten
+when its spells were fixed against its manual, and the fixes were ported to the sequel in November, but not the
+texts: 21 of the sequel's shared spells still describe the old rules. Each would take Shattered Lands' text once
+the rule is confirmed the same in the sequel: Charm Person (not thri-kreen or half-giants), Charm Person or Mammal,
+Hold Person (wizard and priest), Strength (dice by class), Cat's Grace (the same), Flame Arrow (an arrow every 5
+levels), Fire Shield (half damage from fire and cold, +2 saves), Minor Spell Turning (3 rounds a level), Solid Fog
+(holds fast 1d3 rounds + 1 a level), Chaos (only warriors and the very clever or dull save), Remove Curse, Bestow
+Curse (-1, until Remove Curse: the sequel's says -4 and "temporarily"), Blood Flow (a save), Free Action (web,
+solid fog, quicksand, entangle, grease), Insect Plague, Ironskin (a blow a level: the sequel keeps its own 6d6,
+so its text needs its own number), Blade Barrier, Heal (blindness too), Harm (no save), Wall of Thorns, Water of
+Life (the caster keeps 5 HP).
+
 ## Phase 1b: the sequel's records against what each spell should do
 
 Spells of 1st to 7th level: the 2026-12-06 report stands (its remaining points: Finger of Death doesn't kill,
