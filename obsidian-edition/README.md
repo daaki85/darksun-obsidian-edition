@@ -238,25 +238,22 @@ the **Dice log** tab as they happen.
 
 ### Other ways to start
 
-**Game and Loader in one double-click:** **`Start Game with Dice Log.bat`**
-starts the game and opens the Loader next to it, with the options as you last
-set them on the Options tab (every way of starting from this folder keeps the
-dice log). With the game started the normal way instead (GOG's own shortcut),
-the Loader still shows the party, but the dice log will say the game was
-started without it.
+Every way of starting from this folder keeps the dice log. With the game started the normal way
+instead (GOG's own shortcut), the Loader still shows the party, but the dice log will say the game
+was started without it.
 
 **Just the game, with the in-game additions, no Loader window:** double-click
-**`Play Dark Sun (in-game rolls).bat`**, or **`Play Wake of the Ravager (in-game rolls).bat`** for the sequel
+**`Play Shattered Lands (no Loader window).bat`**, or **`Play Wake of the Ravager (no Loader window).bat`** for the sequel
 (its folder found as for the Loader's button, below). The dice log runs unseen and stops
 when you close DOSBox. It uses the switches on the Loader's Options tab as you
 last set them (the combat log's level, the Look box, the few rules with a
 switch); the new items, the new people and the cooked vulture are there too.
 If anything goes wrong it tells you in a message box and writes the details to
-`play.log`. Only one Loader (a window, or the in-game rolls) can start or follow the
+`play.log`. Only one Loader (a window, or a start with no Loader window) can start or follow the
 game at a time: a second one says which has it and leaves the game alone.
 
 **Wake of the Ravager:** the Loader's **Play Wake of the Ravager** button, beside
-**Play Shattered Lands**, or **`Play Wake of the Ravager.bat`**, starts the sequel (found
+**Play Shattered Lands**, starts the sequel (found
 as above, or the folder chosen on the Options tab) in the same engine as Shattered Lands
 (DOSBox-X, or its own GOG DOSBox), with the mod's fixes, rules, in-game additions
 and the Loader's tabs ported to it ([what comes
@@ -651,7 +648,7 @@ What the mod writes, and where (in the games' own folders only the two last rows
 | `Journal` | the journal: everything said and every reward, for every game played, and the quests as last read from the game ([the Journal tab](LOADER.md#the-journal-tab)) |
 | `dosbox_dicelog.conf` | DOSBox's settings for the game the Loader starts, written at each start |
 | `dosbox-x` | [DOSBox-X](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x): on Windows the program itself (`dosbox-x.exe`, with its licence `COPYING.txt` and `SOURCE.txt`, where its source is); with it as the engine, its settings for the game (`obsidian.conf`), what it printed (`dosbox-x.log`) and anything it writes itself; and, while the game runs, a 32 MB file `obsidian-edition-....mem` in `/dev/shm` or the temp folder, removed when the game ends |
-| `play.log` | what went wrong, when the game was started with `Play Dark Sun (in-game rolls).bat` or `Play Wake of the Ravager (in-game rolls).bat` |
+| `play.log` | what went wrong, when the game was started with `Play Shattered Lands (no Loader window).bat` or `Play Wake of the Ravager (no Loader window).bat` |
 | `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. One file is yours: `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across ([updating](#updating)) |
 | `layouts`, `.dsloader-search.json` | only from the Memory tools ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)) |
 | the game folder | your saves (page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ`) and characters in `CHARSAVE.GFF`, where the Loader sets the sound effects' starting volume at each start, a notch up for DOSBox-X and back for GOG's DOSBox and Dark Sun Recompiled (a volume you chose in the game stays), and sets a music volume above the game's own 100 back to 100 (an earlier version of the Loader left 159 there, which played as 100 but spoiled the game's music bar) |
@@ -812,7 +809,7 @@ doing help (see [Reporting a problem](#reporting-a-problem)):
 
 When something goes wrong, the Loader saves a report in the `crash-logs`
 folder (beside `Start Obsidian Edition.bat`), named for the time, and tells you
-in the dice log (or, with `Play Dark Sun (in-game rolls).bat`, in a message
+in the dice log (or, with `Play Shattered Lands (no Loader window).bat`, in a message
 box). Send it along with what you were doing just before (see
 [Reporting a problem](#reporting-a-problem)). Reports need the game started
 from the Loader or one of its `.bat` files: from GOG's own shortcut the Loader
@@ -825,7 +822,7 @@ it anywhere public.
 | Report | When | What else it holds |
 |---|---|---|
 | **Crash** (`crash-2026-10-04-213012.txt`) | the game stops with an error, or DOSBox closes while the game still runs | how DOSBox closed (its exit code), what the game left on the screen and the message it last wrote, with the calls that led to it; how long the game ran and the game speed; DOSBox's own `stdout.txt` and `stderr.txt`, if it wrote them (with Dark Sun Recompiled, the end of its `dsun.log`); any writes into the game the Loader refused as unsafe; the game's memory at the last reading and at its lowest |
-| **Freeze** (`freeze-2026-10-16-213012.zip`) | you press **Freeze report**; with Dark Sun Recompiled, also by itself when its window stops answering for 8 seconds or the game's code stops for 15 | where the game was running for the last few seconds (the helper notes it about 4 times a second; with Dark Sun Recompiled, the last functions the game entered, whether its window and the game still run, and the end of its `dsun.log`), whether the game's timer and the map still move, the helper's own state, and a copy of the game's memory (about 1 MB: the party, the map and the fight, nothing outside the game); and, to play the freeze again, the game's running files (`DARKRUN.GFF`, `DARKSAVE.GFF`, `CHARSAVE.GFF`), your five newest saves (autosaves and quick saves too), the Loader's `settings.json` and the logs (`dsun.log` and `dsun-previous.log` with Dark Sun Recompiled, DOSBox-X's log, and `play.log` with the in-game rolls' `.bat` files) |
+| **Freeze** (`freeze-2026-10-16-213012.zip`) | you press **Freeze report**; with Dark Sun Recompiled, also by itself when its window stops answering for 8 seconds or the game's code stops for 15 | where the game was running for the last few seconds (the helper notes it about 4 times a second; with Dark Sun Recompiled, the last functions the game entered, whether its window and the game still run, and the end of its `dsun.log`), whether the game's timer and the map still move, the helper's own state, and a copy of the game's memory (about 1 MB: the party, the map and the fight, nothing outside the game); and, to play the freeze again, the game's running files (`DARKRUN.GFF`, `DARKSAVE.GFF`, `CHARSAVE.GFF`), your five newest saves (autosaves and quick saves too), the Loader's `settings.json` and the logs (`dsun.log` and `dsun-previous.log` with Dark Sun Recompiled, DOSBox-X's log, and `play.log` with the no-Loader-window `.bat` files) |
 | **Item** (`item-2026-10-18-213012.txt`) | an item vanishes from the party | the item, who had it and where, what its record in the game's item table says now (freed, or reused for another item), the game's time, the region, whether a fight was on and whose turn, the item's record when last seen and now, and its type's record, and the owner's and the party's items |
 
 **A crash.** When the game stops with an error (such as "Null pointer
