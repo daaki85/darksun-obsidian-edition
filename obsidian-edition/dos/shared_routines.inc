@@ -2339,3 +2339,43 @@ race_bonus:
 .got:   mov al, ah
         ret
 %endmacro
+
+; FL_GO: (FREE_LOOK's sites) the routine's end pushed: held (FL_HOLD), the INT goes back there.
+%macro SHARED_fl_go 0
+fl_go:  call fl_hold
+        jnc .on
+        push bp
+        mov bp, sp
+        push ax
+        mov ax, [bp + 2]                ; (the routine's end)
+        mov [bp + 4], ax                ; (the INT's way back)
+        pop ax
+        pop bp
+.on:    add sp, 2
+        iret
+%endmacro
+
+; FL_SPACE: (OUR_KEY's) Space with the view moved in a foe's turn (FL_FREE) and a pass run within the
+; last BIOS tick or two (FL_SEEN): FL_SNAP and CF set; else CF clear. Registers kept.
+%macro SHARED_fl_space 0
+fl_space:
+        cmp ax, KEY_SPACE
+        jne .no
+        cmp byte [cs:fl_free], 0
+        je .no
+        push ax
+        push es
+        xor ax, ax
+        mov es, ax
+        mov ax, [es:0x46C]
+        sub ax, [cs:fl_seen]
+        pop es
+        cmp ax, L_FRESH
+        pop ax
+        ja .no
+        mov byte [cs:fl_snap], 1
+        stc
+        ret
+.no:    clc
+        ret
+%endmacro

@@ -25213,6 +25213,7 @@ probe_scroll:
 .masked:
         call a20_check
         inc word [cs:main_ticks]
+        mov byte [cs:fl_free], 0        ; (a party member's turn, or no fight: FREE_LOOK's view the game's)
         mov byte [cs:va_done], 0        ; (the view not drawn again yet in this pass: VIEW_AGAIN)
         pushf
         cli                             ; (drawing: DRAW_MASKED)
@@ -25413,6 +25414,8 @@ centre_on:                              ; the view's top left to (AX, SI), drawn
 ; DS the game's there. A drag goes on from where the last one put the view (CAM0_X), one move a BIOS
 ; tick at most; the edge's steps are 16 every FL_EDGE_TICKS ticks, about the game's own pace.
 FL_EDGE_TICKS equ 2
+FL_TURN_SEG equ 0x0AC0                ; (the segment of the routines centring the view on whose turn it
+                                        ;   is, DSUN.EXE 1B400h, 1B8BAh, 1CDFEh, 1DB8Bh: FL_THING holds theirs alone)
 FL_WINDOW_SEG equ 0x3F8C              ; (3F8C:0000, a far pointer: the game's window waited on in a foe's
                                         ;   turn, 0 with none; its wait at 2531:083Ch)
 KEY_SPACE   equ 0x3920
@@ -25453,19 +25456,19 @@ free_look:                              ; (a foe's turn's wait; DS the game's; k
         ret
 
 ; FL_HOLD: CF set if the game's move of the view is to be left out (FL_FREE, a foe acting, not
-; DSCLOG's own); a party member's turn or no fight ends FL_FREE. DS the game's; keeps all but flags.
+; DSCLOG's own). The main loop ends FL_FREE (PROBE_SCROLL: a party member's turn, or no fight; a
+; guard's blow in a foe's turn sets whose turn it is for a moment). DS the game's; keeps all but flags.
 fl_hold:
         cmp byte [cs:fl_own], 0
         jne .on
         cmp word [0x1168], 0
-        je .end
+        je .on
         cmp word [WHOSE_TURN], 4
-        jb .end
+        jb .on
         cmp byte [cs:fl_free], 0
         je .on
         stc
         ret
-.end:   mov byte [cs:fl_free], 0
 .on:    clc
         ret
 
@@ -25476,12 +25479,21 @@ fl_hold:
 ; centring it on a thing (191F:01FF, "mov dx,[bp+6] / mov bx,dx" at 1E7F2h, FL_THING_SITE) and
 ; stepping it toward a spot (2191:0BE3, "mov si,[bp+6]" at 278FBh, FL_STEP_SITE): the replaced, then,
 ; held (FL_HOLD), on to the routine's end with nothing moved (191F:027F; 2191:0D39, "xor ax,ax": not
-; moved, so nothing drawn). BP the routine's.
+; moved, so nothing drawn). The centring on a thing is held only when a turn's start asks for it
+; (FL_TURN_SEG): a blow's or a spell's (the overlays', 15 calls) then waits for the thing to be drawn
+; (the sequel's did: its foe's turn went on for ever, 2026-12-17). BP the routine's.
 fl_thing:
         mov dx, [bp + 6]
         mov bx, dx
         push word 0x027F
-        jmp fl_go
+        push ax
+        mov ax, ds
+        sub ax, DGROUP_SEG - FL_TURN_SEG
+        cmp ax, [bp + 4]                ; (the routine's caller: a turn's, not a blow's or a spell's)
+        pop ax
+        je fl_go
+        add sp, 2
+        iret
 fl_step:
         mov si, [bp + 6]
         push word 0x0D39
@@ -25490,17 +25502,7 @@ fl_view:                                ; (the game's test of a thing in the vie
         mov dx, [bp + 6]
         mov bx, dx
         push word 0xACC0
-fl_go:  call fl_hold
-        jnc .on
-        push bp
-        mov bp, sp
-        push ax
-        mov ax, [bp + 2]                ; (the routine's end)
-        mov [bp + 4], ax                ; (the INT's way back)
-        pop ax
-        pop bp
-.on:    add sp, 2
-        iret
+        SHARED_fl_go
 
 fl_cam_x dw 0
 fl_cam_y dw 0
@@ -27091,26 +27093,7 @@ our_key:                                ; AX a key: CF set (and counted) if it i
 
 ; FL_SPACE: (OUR_KEY's) Space while the player has moved the view in a foe's turn (FL_FREE, FREE_LOOK
 ; run within the last tick or two): FL_SNAP, and CF set (taken from the game); else CF clear. Keeps all.
-fl_space:
-        cmp ax, KEY_SPACE
-        jne .no
-        cmp byte [cs:fl_free], 0
-        je .no
-        push ax
-        push es
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:0x46C]
-        sub ax, [cs:fl_seen]
-        pop es
-        cmp ax, L_FRESH
-        pop ax
-        ja .no
-        mov byte [cs:fl_snap], 1
-        stc
-        ret
-.no:    clc
-        ret
+        SHARED_fl_space
 
 ; QS_KEY: (OUR_KEY's) the Loader's quick save key or quick load key (QS_KEYS) with the map's main
 ; loop run within the last BIOS tick or two (no window, talk or menu waiting on keys): counted in
@@ -30575,9 +30558,7 @@ fl_plan_far:                            ; (FREE_LOOK's, through TAIL_GO; DS the 
         sub si, 100
         inc cx
         jmp .out
-.drag:  cmp word [gs:scroll_on], 0
-        je .none
-        cmp bx, [gs:fl_tick]
+.drag:  cmp bx, [gs:fl_tick]
         je .none                        ; (one move a tick)
         mov cx, [gs:mp_x]
         mov dx, [gs:mp_y]
@@ -30621,7 +30602,12 @@ fl_plan_far:                            ; (FREE_LOOK's, through TAIL_GO; DS the 
         or cx, si
         jz .none
         mov [gs:fl_tick], bx
-        add ax, [CAM_X]
+        cmp byte [gs:fl_free], 0        ; (from where the player left it: a shot's centring since
+        je .cam                         ;   undone)
+        add ax, [gs:fl_cam_x]
+        add si, [gs:fl_cam_y]
+        jmp .pan
+.cam:   add ax, [CAM_X]
         add si, [CAM_Y]
 .pan:   mov cx, 2
         jmp .out
