@@ -157,8 +157,10 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(exe[at:at + 7], ravspells.SPHERES_WAS)
         now = dict(zip(range(208, 215), ravspells.SPHERES_NOW))
         self.assertEqual((now[208], now[213], now[214]), (ravager.AIR, ravager.FIRE, ravager.EARTH))
-        self.assertTrue({ravspells.SPHERES_SKIP, "ww_gate"} <= ravager.skipped({"new_spells": False}))
+        self.assertIn(ravspells.SPHERES_SKIP, ravager.skipped({"new_spells": False}))
         self.assertNotIn(ravspells.SPHERES_SKIP, ravager.skipped({"new_spells": True}))
+        for enabled in (True, False):  # (WW_GATE marks Reverse Winds' creatures, a stock spell: in either way)
+            self.assertNotIn("ww_gate", ravager.skipped({"new_spells": enabled}), enabled)
 
     def test_stock_areas_without_new_spells(self):
         """WW_SETUP (the areas' copy with HS_AREAS, which mends the game's own Prismatic Sphere, Disjunction and
