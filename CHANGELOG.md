@@ -63,6 +63,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Changed: fewer `.bat` files** (#1057, branch `claude/trim-bat-files`; Daaki's review of the `.bat` files):
+`Start Game with Dice Log.bat` and `Play Wake of the Ravager.bat` are gone, as they only did what the Loader's
+**Play Shattered Lands** and **Play Wake of the Ravager** buttons do. The two that start a game with no Loader window
+are renamed for what sets them apart: `Play Shattered Lands (no Loader window).bat` and `Play Wake of the Ravager (no
+Loader window).bat` (were `Play Dark Sun (in-game rolls).bat` and `Play Wake of the Ravager (in-game rolls).bat`;
+every way of starting has the in-game rolls). The docs, the manual and their message boxes' titles follow.
+
+**Dev: the Grey Isles art bank** (#1052, Codex's): creature figures, disguise reveals and six talk portraits for a
+future Grey Isles area, with per-game palettes and review sheets, all under `reports/grey-isles-creatures/`. Nothing
+in the games uses them yet, and nothing of it ships.
+
 **New: Gaze Reflection and Spell Immunity with icons of their own** (#1055, branch `codex/spell-icons`, Codex's): on
 the USE screen Gaze Reflection shared Minor Spell Turning's icon and Serten's Spell Immunity shared Spell Turning's. Now
 Gaze Reflection shows a mirrored eye and Spell Immunity a blue shield, each drawn on its old icon's stone (Shattered
