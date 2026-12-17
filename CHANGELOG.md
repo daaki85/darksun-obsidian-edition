@@ -63,6 +63,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: Put a save in a slot keeps every earlier backup** (#1038, branch `claude/replaced-backup-name`; Codex's #1036): the
+"Replaced - ..." copy of the save a restore replaces took the first name `os.path.exists` called free, and that is
+false on a disk error too, so an earlier backup whose details couldn't be read was written over. Now a name is free
+only when it is known not to be there (a link going nowhere counts as taken); any other error stops the restore, the
+slot and every backup as they were, and the Loader shows it. Both games. `tests/test_codex_1036.py`.
+
+**Fixed: a Battle Dancer's starting bow comes with its arrows** (#1040, branch `claude/battle-dancer-arrows`; Codex's #1039):
+with kits and Fuller starting gear on, the bow was given with one free item record past the game's reserve, the arrows
+were then refused, and every later pass found a missile weapon and gave nothing, so the Dancer had no arrows even once
+room came back. Now the bow is given only with room for both, and taken back if its arrows are refused all the same,
+so a later pass gives the two together. Both games (`startgear.fill`). DEVELOPMENT-CHARACTERS.md names the Battle
+Dancer's bow and every missile kind that counts. `tests/test_codex_1039.py`.
+
 **Fixed: no item list made from a damaged free object list** (#1037, branch `claude/free-object-cycle`; Codex's #1035): the
 Loader made a new item list for a creature (a backpack list in `npcitems`, a worn one in `pickpocket`; Kalzith's stock
 and Semyon's list use the same check) after checking only how many objects were free. A damaged free object list, an
