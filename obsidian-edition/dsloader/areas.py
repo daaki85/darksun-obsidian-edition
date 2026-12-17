@@ -343,7 +343,7 @@ def install(folder, dos, game, other_folder=None):
 
 
 def _install(folder, dos, game, other_folder):
-    from . import icons, prepcache, ravager, worldgear
+    from . import areastory, icons, prepcache, ravager, worldgear
     paths = sorted((LAYOUTS / game).glob("*.json"))
     marker = dos / (game + "-areas.json")
     if not paths and not marker.exists():
@@ -368,7 +368,7 @@ def _install(folder, dos, game, other_folder):
     object_path = dos / (ravager.OBJECTS_COPY if game == "wotr" else icons.OBJECTS_FILE)
     objects = object_data = None
     objects_changed = False
-    built = {}
+    taken, built = {}, {}
     for path in paths:
         # each layout on a copy of the scripts: one that fails leaves no half-made doorway behind
         trial = dict(chunks)
@@ -383,23 +383,29 @@ def _install(folder, dos, game, other_folder):
             data = original.read_bytes()
             if areaart.needs_other(layout):
                 stock.other  # Fail this layout before touching either prepared file.
-                if objects is None and areaart.needs_other(layout, "object"):
-                    object_data = object_path.read_bytes()
-                    objects = gff.read_gff(object_data)
+            if objects is None and (layout.get("actors") or areaart.needs_other(layout, "object")):
+                object_data = object_path.read_bytes()
+                objects = gff.read_gff(object_data)
             borrowed = areaart.Imports(stock, objects)
             region, art = stock.build(layout, gff.read_gff(data), borrowed)
-            made = gff.write_gff(data, region)
             if game == "sl" and src != dst:
                 for w in range(31):
                     trial.pop(("WALL", dst * 100 + w), None)
             trial.update(art)
             doorway(trial, layout)
+            flags = layout.get("flags", {})
+            areastory.validate_flags(stock, flags, taken)
+            edits = borrowed.chunks
+            if "actors" in layout or "triggers" in layout:
+                edits.update(areastory.compile_story(borrowed, region, trial))
+            made = gff.write_gff(data, region)
         except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
                 OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
             LEFT_OUT.append(f"the area in {path.name} ({e})")
             continue
-        if borrowed.chunks:
-            objects.update(borrowed.chunks)
+        taken.update(dict.fromkeys(flags.values(), path.name))
+        if edits:
+            objects.update(edits)
             objects_changed = True
         built[dst] = made
         chunks = trial

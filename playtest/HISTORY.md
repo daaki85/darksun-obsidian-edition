@@ -873,6 +873,13 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-17. In the [borrowed script tests](logs/2026-12-17-area-import-scripts.md),
+  each imported visitor offered the quest. Both borrowed chests showed the chosen weapon.
+  The two SL monsters started a fight in Tyr.
+- 2026-12-17. In the [area script tests](logs/2026-12-17-area-scripts.md), hunt orders at
+  map load brought the guards straight to the party, even from 29 squares away in Tyr.
+  Giving the orders from a sight trigger left time to talk to the quest giver.
+
 - 2026-12-17. The [area tests](logs/2026-12-17-area-editor.md) found that a save from the pens
   retained its former triggers even with the doorway first in MAS 41. Re-entering loads the new MAS.
   In the sequel a bare move and return trigger left the new map washed out until reload. Setting

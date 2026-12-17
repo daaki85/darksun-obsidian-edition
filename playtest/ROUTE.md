@@ -276,6 +276,11 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 - [Borrowed area art](logs/2026-12-17-area-imports.md), 2026-12-17. No usable water,
   jugs or waterskins seen on the new paving at (61,60) or the sand at (76,86).
+- [Borrowed speakers](logs/2026-12-17-area-import-scripts.md), 2026-12-17. No new water
+  at the arrival squares. Both chests held a single weapon.
+- [Area script tests](logs/2026-12-17-area-scripts.md), 2026-12-17. No usable water, jugs or
+  waterskins at either quest entrance. The two test chests each held a Gythka.
+
 - [Area editor tests](logs/2026-12-17-area-editor.md), 2026-12-17. No usable water, jugs or waterskins
   seen beside the doorway at (61, 60) in SL areas 2 and 1 or (76, 86) in Ravager areas 50 and 53.
 

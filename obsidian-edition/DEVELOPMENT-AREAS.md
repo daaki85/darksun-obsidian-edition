@@ -149,3 +149,119 @@ inherit the source's story scripts. Only commit layouts you made yourself.
 The editor shares the play kit's renderer, ported from John Glassmyer's
 [region-tool in dsun_music](https://github.com/JohnGlassmyer/dsun_music)
 (MIT, copyright 2018 John Glassmyer).
+
+## Area scripts
+
+Try the [player guide](AREA-EDITOR.md#bring-the-area-to-life) for the first conversation.
+There are two [working examples](../playtest/areas/stories/), one per game. Use
+the story version of desert.json or tyr.json in place of the plain example.
+Start from a save outside the map and enter through the door. A save from an
+earlier visit can still have the old people, chests and triggers.
+
+For a stock example, open any area, then **Scripts** and **Read scripts**.
+Pick an area number, a named object event or a script number on the left.
+The numbers before the steps are positions in the script. An object's event
+opens at its entry point. Scroll to follow a call or an answer. Commands without
+a known description show their hexadecimal command number and decoded values.
+The view reads the installed game and cannot change it.
+
+### What goes in a layout
+
+- **Quest flags** adds a name to `flags`, a table of names and saved numbers.
+  The editor picks the first available number. Stick with the same spelling
+  and capitalisation in instructions. You can see the numbers other layouts
+  use here too.
+- **Placement** applies to the selected creature or container in Objects mode.
+  Each entry in `actors` has `at` equal to the feet's pixel x, pixel y and
+  positive stock object number in a three-element array. Moving the placement
+  moves its script. Deleting it removes the script. A pair of identical
+  objects on the same pixel must be separated first.
+- A creature has `mood` set to `peaceful`, `talk` or `hostile` and can have
+  a `group` name. A talking creature has a `talk` list. Each element has
+  `text` and can have `answers`. Each answer has `text` and optionally
+  `next`, the line number starting at 1. Omit `next` to end. A line without
+  answers waits for a click and ends. Use printable English keyboard characters,
+  up to 240 characters in a line and 52 in an answer. Keep paths to eight
+  lines or fewer, with no loops, up to 32 lines and eight answers per line.
+- A chest, body or other container has a `loot` list of stock item numbers.
+  This replaces its contents. Use the search field above the item list to
+  find an item by name or number. When both games are installed, the list
+  includes the other game's items too. Use **Add SL items** or **Add WOTR items**
+  to locate a missing installation. A borrowed entry such as `sl/1011`
+  stands for `{"game":"sl","object":1011}` in loot, give and take actions.
+  A borrowed actor uses the same reference as its placement for the last
+  part of `at`. Give it conversation or orders just like a local creature.
+  Only the rules described under **Borrow pictures from the other game** apply.
+  **Restore stock** removes this placement's
+  changes. The game must already treat the object as a container.
+- **Triggers** adds entries to `triggers`. Each has a `rect` array giving
+  column, row, width and height in squares and an `actions` list. Drag the
+  orange marker in the area to move it. Shift-click to work underneath.
+- **Apply** checks the scripts and returns to the map. **Undo** reverses the
+  edit. **Save** writes the layout. If the Loader leaves a file out, check
+  **Started without** for the filename and reason.
+
+### Writing lines, replies and actions
+
+Start a line with `Line` and its text. Use `Answer 2` followed by the reply to
+go to the second line, or `Answer end` and the reply to finish. Put each
+instruction on its own row under the line or answer it belongs to. A trigger
+uses the same instructions without a speaker. Conditions check before the
+line or trigger runs, or before the answer is offered. The editor supplies
+a way out when all answers are conditional.
+
+| Instruction | Effect |
+| --- | --- |
+| `if The watch` or `unless The watch` | Run when the flag is set or clear, respectively. Pick one condition. |
+| `set The watch`, `clear The watch` | Set the saved number to 1 or 0. |
+| `give 1011`, `take 1011` | Give one item to the character talking, or take one from the party. Use a local number or a reference such as `give sl/1011` in Ravager. |
+| `money 10`, `xp 50` | Give ceramic pieces or party experience. |
+| `fight self`, `fight Raiders` | Fight the speaker or everyone in the named group. A trigger needs a group. |
+| `leave` | Remove the speaker from the map. |
+| `message The path is clear.` | Show a message and wait for a click. |
+| `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
+
+In JSON, a condition is an `if` or `unless` property naming the flag.
+Actions run in order. Each is an object with one key, such as
+`{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.
+
+### Game commands and saves
+
+The Loader makes private OJFF and RDFF records for scripted placements in
+its working copy, starting at unused object 20000. The map's ETAB points to
+those copies. The original objects and every other placement retain their
+own inventory and behaviour. New routines get separate GPL chunks and GPLI
+entries at offset 1. The area script registers the events before its final
+end command. Existing code keeps its offsets. Keep the same set and order
+of layout files and scripts while using saves from that area. Changing the
+order can change object and entry numbers.
+
+All 808 Shattered Lands bit flags are spoken for. Each named quest uses one
+of the 200 saved global numbers as a boolean. The editor scans reads and
+writes in every installed MAS and GPL script, including tests in answers.
+It also excludes the Loader's numbers, including the four haysneak words 190–193. The
+candidate ranges are 147–189 and 194–197 in SL (SAVE 30), 151–159 and
+166–197 in Ravager (SAVE 31). A layout keeps its assigned numbers. The
+Loader rejects a conflict and names the file. If two authors chose the same
+number independently, assign a free one in the JSON before starting the
+new campaign. Keep a backup of earlier saves.
+
+| GPL command in hex | Use |
+| --- | --- |
+| 19, 31 | Begin and end a routine. |
+| 13, 15 | Call a line or answer and return. |
+| 16 | Set a saved number (variable 7, read as 87h) or a local menu variable. |
+| 18, 3E, 3F, 67 | Test a condition, skip a branch, handle an alternative and end the test. |
+| 48, 63, 64 | Offer replies and run the reply loop until an answer ends it. |
+| 4F | Display dialogue (115) or narration (98), wait for a click and clear the window. |
+| 6E | Register conversation on a specific creature. |
+| 6A | Register a rectangle for travel or a walk-in trigger. |
+| 1B | Register a sight event with a five-square range. |
+| 22 | Action 18 changes sides for a fight. Ravager map setup also uses 33, 34 and 37 for view bounds and transition. |
+| 08, 35 | Give hunt orders and start the fight. |
+| 39, 5C | Give or take one item, using the negative stock number and 9999. |
+| 0C, 21 | Award money or party experience. |
+| 5E | Move the party (7FFEh) or send a departing creature to area 255. |
+
+Container contents use the game's item records in RDFF. The layout holds
+only their numbers. Never distribute the generated GFFs.

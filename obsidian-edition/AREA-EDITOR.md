@@ -90,9 +90,54 @@ the markers there and use **Back** to return. One layout keeps both ends.
 
 ## Bring the area to life
 
-You can place people and containers now. Writing conversations, choosing
-loot, setting up foes and making quests are coming in the script editor.
-A new area does not copy the original area's story.
+A new area starts without the original story. To try a short quest, put a
+creature beside the entrance. Leave the arrival square clear.
+
+1. Select the creature in **Objects** and press **Scripts**. In **Quest flags**,
+   type `The watch` and press **Add flag**. The editor gives it an unused
+   number. The game remembers it when you save.
+2. Choose **Placement**, then **Talk**. Replace the sample with the following
+   lines. Keep each instruction on its own line.
+
+```
+Line Raiders approach. Will you guard the north passage?
+Answer 2 I will take the watch.
+set The watch
+Answer end No. Farewell.
+Line Good. Take a weapon from the chest and walk north.
+```
+
+The first answer sets the flag and leads to the second **Line**. The other
+answer ends the conversation. To give the speaker an item to hand over,
+select the line or answer that gives it, find the item on the right and
+press **Give item**. **Take item** does the reverse.
+
+![Writing the druid's conversation in Shattered Lands](docs/area-editor/talk.png)
+
+3. Click **Triggers** and **New trigger**. Replace the greeting with these
+   three instructions.
+
+```
+if The watch
+message You kept your word. The passage is safe.
+clear The watch
+```
+
+4. Press **Apply** and drag the orange rectangle onto a walkable stretch of
+   the path. The message appears only if you took the watch. Clearing the flag
+   keeps the message from repeating on your next step through.
+
+![A trigger on the street in Wake of the Ravager](docs/area-editor/trigger.png)
+
+5. Place a chest, select it and open **Scripts** again. Press **Choose loot**,
+   find the weapon by name and press **Add item**, then **Apply**.
+6. For a fight, select a creature, choose **Attack on sight** and enter a
+   group name. Repeat for a second creature with the same group name. Leave
+   more than five squares between the guards and the entrance so you have
+   time to speak to the quest giver. Choose **Peaceful** for bystanders.
+
+In play, use the eye on the speaker and press the first button to talk.
+Use the eye on the chest and press its third button to open it.
 
 ## Save, play and share
 
