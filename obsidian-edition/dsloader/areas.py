@@ -1,7 +1,8 @@
 """Build area layouts from stock art. The editor and the Loader use the same builder."""
 import json
 import struct
-from functools import cached_property
+from functools import cached_property, lru_cache
+from typing import NamedTuple, Optional
 from pathlib import Path
 
 from . import gff, gpl, kalzith
@@ -23,9 +24,85 @@ def square(x, y):
     return number(y, 0, ROWS - 1) * COLS + number(x, 0, COLS - 1)
 
 
+class Slot(NamedTuple):
+    number: int
+    reason: str
+    path: Optional[Path]
+    name: str
+
+    @property
+    def free(self):
+        return not self.reason and self.path is None
+
+    @property
+    def state(self):
+        if self.reason:
+            return f"Not free in these files ({self.reason})"
+        if self.path:
+            return f"Used by {self.path.name} ({self.name})"
+        return "Free"
+
+
+@lru_cache(maxsize=2)
+def move_targets(path, modified, size):
+    """Cache only the destinations, invalidated when GPLDATA changes."""
+    scripts, fields = gpl.load_scripts(path.read_bytes())
+    targets = {}
+    for (kind, n), script in scripts.items():
+        for op in gpl.walk(gpl.decode(script, fields)):
+            if op.code == 0x5E and op.args[1][0] == "n":
+                targets.setdefault(op.args[1][1], f"{kind.strip()} {n} moves here")
+    return targets
+
+
+def saved_layouts(game, exclude=None):
+    """Read the active directory afresh, including layouts added outside the editor."""
+    for path in sorted((LAYOUTS / game).glob("*.json")):
+        if exclude and path.resolve() == exclude.resolve():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            continue
+        if isinstance(data, dict) and type(data.get("area")) is int and data.get("game", game) == game:
+            yield path, data
+
+
+def slots(stock, exclude=None):
+    files = {p.name.upper(): p for p in stock.folder.iterdir()}
+    try:
+        path = files["GPLDATA.GFF"]
+        info = path.stat()
+        targets = move_targets(path, info.st_mtime_ns, info.st_size)
+    except (KeyError, OSError, gff.GffError, gpl.ScriptError, struct.error, IndexError):
+        targets = dict.fromkeys(FREE[stock.game], "cannot check GPLDATA.GFF")
+    used = {}
+    for path, layout in saved_layouts(stock.game, exclude):
+        used.setdefault(layout["area"], (path, layout.get("name") or path.stem))
+    result = []
+    for n in sorted(FREE[stock.game]):
+        file = stock.filename(n)
+        reason = file if file in files or file in stock.files else targets.get(n, "")
+        result.append(Slot(n, reason, *used.get(n, (None, ""))))
+    return result
+
+
+def check_slot(stock, layout, path):
+    """Exclude the output path, never the input path of a Save as."""
+    dst = layout["area"]
+    for other, data in saved_layouts(stock.game, path):
+        if data["area"] == dst:
+            raise ValueError(f"Area {dst} is already used by {other.name}. Open that layout or choose a free number.")
+    if dst in FREE[stock.game]:
+        slot = next(s for s in slots(stock, path) if s.number == dst)
+        if not slot.free:
+            raise ValueError(f"Area {dst}. {slot.state}")
+
+
 class Stock:
     def __init__(self, folder, game):
         self.game = game
+        self.folder = Path(folder)
         self.files = {p.name.upper(): p for p in Path(folder).iterdir()}
         self.ground = "MAP " if game == "wotr" else "RMAP"
         self.regions = {}

@@ -138,6 +138,56 @@ class AreaChecks:
             self.assertIn("0-broken.json", areas.LEFT_OUT[0])
             self.assertTrue((dos / stock.filename(dst, True)).exists())
 
+    def test_free_areas(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            rows = areas.slots(self.stock)
+            self.assertEqual([s.number for s in rows if s.free], sorted(areas.FREE[self.game]))
+            folder = Path(tmp, self.game)
+            folder.mkdir()
+            path = folder / self.example
+            path.write_text(json.dumps(self.layout))
+            used = [s for s in areas.slots(self.stock) if not s.free]
+            self.assertEqual([s.number for s in used], [self.dst])
+            self.assertIn(self.example, used[0].state)
+            self.assertEqual(used[0].path, path)
+            areas.check_slot(self.stock, self.layout, path)
+            with self.assertRaisesRegex(ValueError, self.example):
+                areas.check_slot(self.stock, self.layout, folder / "second.json")
+
+    def test_modified_game_folder(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            fake = Path(tmp)
+            raw = self.stock.files["GPLDATA.GFF"].read_bytes()
+            (fake / "GPLDATA.GFF").write_bytes(raw)
+            name = self.stock.filename(self.dst)
+            (fake / name.lower()).touch()
+            stock = areas.Stock(fake, self.game)
+            slot = next(s for s in areas.slots(stock) if s.number == self.dst)
+            self.assertFalse(slot.free)
+            self.assertIn(name, slot.reason)
+            (fake / name.lower()).unlink()
+            chunks = gff.read_gff(raw)
+            areas.doorway(chunks, self.layout)
+            (fake / "GPLDATA.GFF").write_bytes(gff.write_gff(raw, chunks))
+            slot = next(s for s in areas.slots(areas.Stock(fake, self.game)) if s.number == self.dst)
+            self.assertFalse(slot.free)
+            self.assertIn("moves here", slot.reason)
+
+    def test_save_as_rejects_a_duplicate(self):
+        from dsloader import editor
+        window = self.editor_window()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            folder = Path(tmp, self.game)
+            folder.mkdir()
+            window.path = folder / self.example
+            window.save()
+            other = folder / "duplicate.json"
+            with patch.object(editor.filedialog, "asksaveasfilename", return_value=str(other)), \
+                    patch.object(editor.messagebox, "showerror") as error:
+                window.save(True)
+            self.assertIn(self.example, error.call_args.args[1])
+            self.assertFalse(other.exists())
+
     def editor_window(self):
         import tkinter as tk
         from dsloader import editor

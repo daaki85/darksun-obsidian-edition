@@ -1,0 +1,100 @@
+# Make your own area
+
+You can add a map to **Shattered Lands** or **Wake of the Ravager** using
+pictures from your own copy of the game. For a first try, copy a map you
+know and put a different patch of ground beside its entrance. That way
+you can tell at a glance when the party crosses over.
+
+**Keep a separate save outside your new area** before you begin. Leave the
+original game files where they are. The editor saves your work in a small
+layout file, and the Loader makes a playable copy when you start the game.
+
+## Choose a free number
+
+1. Double-click **Area Editor.bat** beside the Loader. If it asks for Pillow,
+   run the command it shows in a Windows command prompt and try again.
+2. Choose the original game folder, the one with the files that start with
+   `RGN`. The editor opens **Free areas**. You can bring this list back from
+   the top bar, or use **Game folder** to change games.
+3. Look for **Free**. A row marked **Used by** names the layout that has
+   that number. Click **Open** on that row to carry on editing it. **Not free
+   in these files** means the editor found a map or a move there in the
+   game's scripts, or could not check the files. Pick another number.
+4. Close the list. Click **New from**, choose a map to copy and press
+   **Apply**. Click a free number and press **Create**. Grey numbers are
+   taken. **Open area** instead keeps the original number, so your changes
+   appear in the existing area when you play.
+
+In this Shattered Lands folder the first layout already uses area 1.
+
+![Shattered Lands with desert.json using area 1](docs/area-editor/modal-sl-free.png)
+
+In this Wake of the Ravager folder, Tyr Gardens uses 53. There is room for
+another map at 64.
+
+![Wake of the Ravager with 64 still free](docs/area-editor/modal-wotr-free.png)
+
+## Paint and place things
+
+- Choose **1x**, **2x** or **3x**, or hold Ctrl and turn the mouse wheel over
+  the place you want to see. To move around, point at the map and use the
+  arrow keys, hold Space and drag, or use the scrollbars.
+- In **Ground**, click a tile and drag on the map. Right-click the map to
+  pick up the tile under the pointer. **Art from area** lets you borrow
+  a tile. An amber **3/12** means tile 12 from area 3. The colours may
+  change because the new area has its own palette.
+- Switch on **Grid** to see square numbers. The bottom bar gives the exact
+  square under the pointer. Count from the top left, starting at zero.
+
+![Borrowing tiles in Shattered Lands](docs/area-editor/sl-ground-1x.png)
+
+- In **Blocking**, paint **0** for open ground, **64** for a solid object
+  or **192** to block a square. The key shows the colours. Right-click an
+  existing square to copy its setting. Leave a clear path to the door.
+- In **Objects**, enter part of a name or a number and press **Find**. Click
+  a picture and then click clear ground to place it. Drag a creature or
+  object to move it. Select it for **Mirror**, **Edit** or **Delete**.
+  Use **Undo** or Ctrl+Z if you make a mistake.
+
+![Selecting a Preserver at double size in Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
+
+## Connect the two maps
+
+Choose **Doorway**. A door is a patch of ground the party walks onto. The
+arrival square is where the party stands on the other side. Give the party
+room to arrive clear of walls, objects and the door back.
+
+![Doorway between the example map and Shattered Lands area 2](docs/area-editor/door.png)
+
+For example, to connect a copy of Shattered Lands area 2 to the original,
+enter **2** for the neighbour. In **Door there**, type `59 57 5 1`. The
+door starts at column 59, row 57. It is five squares wide and one high.
+In **Arrival here**, type `61 60`. For this copy, use the same door numbers
+in **Door here** and the same arrival numbers in **Arrival there**.
+
+Press **Apply**. **Locate** finds the cyan door and yellow arrival square.
+Drag either to move it. **View 2** shows the other end on area 2. Adjust
+the markers there and use **Back** to return. One layout keeps both ends.
+
+## Bring the area to life
+
+You can place people and containers now. Writing conversations, choosing
+loot, setting up foes and making quests are coming in the script editor.
+A new area does not copy the original area's story.
+
+## Save, play and share
+
+1. Press **Save**. Keep the suggested folder beside the Loader, `areas/sl`
+   or `areas/wotr`. Use a different folder for work you want to set aside.
+2. Start your game through [the Loader](LOADER.md). If **Started without**
+   names your layout, open that file, fix the problem it lists, save it and
+   restart.
+3. Walk onto the door in the neighbouring area. If you loaded an older save
+   made in that area, **leave it and come back** first. The save remembers
+   the doors that were there when you saved.
+4. Try the return trip. Keep using the same layout files with the same names
+   when you load a save made inside. Before removing a layout, get the party
+   out and save in a separate slot.
+5. To share an area, send the layout's `.json` file. It contains your choices
+   and no game files. Your friend checks **Free areas** first, then puts
+   the file in the matching folder and starts the Loader with their own game.

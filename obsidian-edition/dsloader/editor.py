@@ -74,10 +74,20 @@ class Editor:
         bar = tk.Frame(self.surface, bg=NIGHT, pady=3)
         bar.pack(fill="x")
         for label, command in (("Game folder", self.folder), ("Open area", self.open_area),
-                               ("New from", self.new), ("Open JSON", self.load),
+                               ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load),
                                ("Save", self.save), ("Save as", lambda: self.save(True)),
                                ("Undo", self.undo), ("Doorway", self.door)):
-            menu.button(bar, label, command, active=label == "Save").pack(side="left", expand=True)
+            menu.button(bar, label, command, active=label == "Save").grid(row=0, column=len(bar.winfo_children()))
+        buttons = bar.winfo_children()
+        def wrap(event):
+            columns = 5 if event.width < sum(b.winfo_reqwidth() for b in buttons) else len(buttons)
+            if getattr(bar, "columns", None) == columns:
+                return
+            bar.columns = columns
+            for i, button in enumerate(buttons):
+                button.grid(row=i//columns, column=i%columns)
+                bar.columnconfigure(i, weight=int(i < columns))
+        bar.bind("<Configure>", wrap)
         foot = tk.Frame(self.surface, bg=NIGHT, height=36)
         foot.pack(side="bottom", fill="x")
         foot.pack_propagate(False)
@@ -229,6 +239,7 @@ class Editor:
             if not numbers:
                 raise ValueError("Choose the game folder containing the RGN files.")
             self.start(stock, dict(game=game, source=numbers[0], area=numbers[0], version=1))
+            self.free_areas()
         except ERRORS as e:
             messagebox.showerror("Cannot open game", str(e))
 
@@ -266,21 +277,68 @@ class Editor:
         src = self.menu.ask(self.root, "Stock area", "Source area (decimal)", self.layout["source"], numbers)
         if src is None:
             return
-        dst = src
         if new:
-            free = sorted(areas.FREE[self.stock.game])
-            dst = self.menu.ask(self.root, "New area", "Free slots", free[0], free)
-            if dst is None:
-                return
-        self.start(self.stock, dict(game=self.stock.game, source=src, area=dst, version=1))
+            return self.free_areas(src)
+        self.start(self.stock, dict(game=self.stock.game, source=src, area=src, version=1))
+
+    def free_areas(self, source=None):
+        choosing = source is not None
+        rows = areas.slots(self.stock)
+        free = [s.number for s in rows if s.free]
+        title = f"New from area {source}" if choosing else "Free areas"
+        window, panel = self.menu.dialog(self.root, title)
+        self.menu.label(panel, "Wake of the Ravager" if self.menu.rav else "Shattered Lands", GOLD).grid(
+            row=0, column=0, columnspan=3, pady=(0, 8))
+        value = tk.StringVar(value=str(free[0]) if free else "")
+
+        def choose(n):
+            value.set(str(n))
+            field.focus_set()
+
+        def open_layout(path):
+            window.destroy()
+            self.load(path)
+
+        def create():
+            if value.get().strip() not in map(str, free):
+                return messagebox.showerror("Area number", "Choose a free number.", parent=window)
+            n = int(value.get())
+            window.destroy()
+            self.start(self.stock, dict(game=self.stock.game, source=source, area=n, version=1))
+
+        for i, slot in enumerate(rows, 1):
+            colour = "#a19ab0" if choosing and not slot.free else INK
+            label = self.menu.label(panel, str(slot.number), GOLD if slot.free else colour)
+            label.grid(row=i, column=0, padx=14, pady=4)
+            state = tk.Label(panel, text=slot.state, bg=NIGHT, fg=colour, anchor="w",
+                             font=("Helvetica", -16), wraplength=620)
+            state.grid(row=i, column=1, sticky="ew", padx=8)
+            if slot.free and choosing:
+                for widget in (label, state):
+                    widget.configure(cursor="hand2")
+                    widget.bind("<Button-1>", lambda e, n=slot.number: choose(n))
+            if slot.path and not choosing:
+                self.menu.button(panel, "Open", lambda p=slot.path: open_layout(p)).grid(row=i, column=2)
+        bottom = tk.Frame(panel, bg=NIGHT)
+        bottom.grid(row=len(rows)+1, column=0, columnspan=3, pady=(10, 0))
+        if choosing and free:
+            self.menu.label(bottom, "Area").pack(side="left")
+            field = self.menu.entry(bottom, 4, value)
+            field.pack(side="left", padx=8)
+            self.menu.button(bottom, "Create", create).pack(side="left", padx=6)
+            window.bind("<Return>", lambda e: create())
+        elif not free:
+            self.menu.label(bottom, "No free areas", AMBER).pack(side="left", padx=10)
+        self.menu.button(bottom, "Close", window.destroy).pack(side="left")
+        self.menu.show(window)
 
     def new(self):
         self.open_area(True)
 
-    def load(self):
+    def load(self, path=None):
         if not self.stock or not self.discard():
             return
-        path = filedialog.askopenfilename(filetypes=[("Area layout", "*.json")])
+        path = path or filedialog.askopenfilename(filetypes=[("Area layout", "*.json")])
         if path:
             try:
                 self.start(self.stock, json.loads(Path(path).read_text(encoding="utf-8")), Path(path))
@@ -306,6 +364,7 @@ class Editor:
                 path = Path(name)
             if path.suffix.lower() != ".json":
                 raise ValueError("Save a .json layout")
+            areas.check_slot(self.stock, self.layout, path)
             gff.write_atomic(str(path), (json.dumps(self.layout, separators=(",", ":")) + "\n").encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
             self.status.set(f"Saved {path}")

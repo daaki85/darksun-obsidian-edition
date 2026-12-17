@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make your own area · Obsidian Edition manual</title>
+<!-- Made from obsidian-edition/AREA-EDITOR.md by obsidian-edition/dsloader/manual.py: edit the Markdown, then run python -m dsloader.manual -->
+<link rel="stylesheet" href="manual.css">
+<script src="search.js" defer></script>
+</head>
+<body>
+<nav class="manual" aria-label="The manual's pages">
+  <a class="home" href="index.html">Obsidian Edition manual</a>
+  <p class="get">Latest releases: <a href="https://github.com/daaki85/darksun-obsidian-edition/releases/latest">Obsidian Edition</a> · <a href="https://github.com/daaki85/darksun-recompiled/releases/latest">Dark Sun Recompiled</a></p>
+  <div class="menus"><details class="menu here"><summary>Getting started</summary><ol><li><a href="index.html">Start here</a></li><li><a href="loader.html">The Loader</a></li><li><a href="player-guide.html">Player&#x27;s guide</a></li><li><a href="area-editor.html" aria-current="page">Area editor</a></li><li><a href="changes.html">Changes from the original game</a></li></ol></details><details class="menu"><summary>Rules and play</summary><ol><li><a href="characters.html">Characters</a></li><li><a href="magic.html">Magic</a></li><li><a href="playing-with-the-mod.html">Playing with the mod</a></li><li><a href="features.html">Features and rules</a></li><li><a href="outfits.html">Outfits and portraits</a></li><li><a href="kits.html">Kits</a></li><li><a href="weapon-specs.html">Weapon specs</a></li><li><a href="dice-log.html">The dice log</a></li><li><a href="how-the-game-works.html">How the game works, and the manual&#x27;s rules</a></li></ol></details><details class="menu"><summary>Wake of the Ravager</summary><ol><li><a href="ravager.html">Wake of the Ravager</a></li><li><a href="items-ravager.html">Wake of the Ravager&#x27;s items</a> <span class="spoil">(spoilers)</span></li></ol></details><details class="menu"><summary>Spoilers</summary><ol><li><a href="items.html">Items</a> <span class="spoil">(spoilers)</span></li><li><a href="creatures.html">Creatures</a> <span class="spoil">(spoilers)</span></li><li><a href="people.html">People</a> <span class="spoil">(spoilers)</span></li><li><a href="game-bugs.html">The game&#x27;s bugs, fixed</a> <span class="spoil">(some spoilers)</span></li></ol></details></div>
+  <form class="search" role="search" hidden><input type="search" name="q" autocomplete="off" placeholder="Search the manual ( / )" aria-label="Search the manual"></form>
+</nav>
+<header class="banner">
+  <div class="eyebrow">Dark Sun: Shattered Lands · Obsidian Edition</div>
+  <h1>Make your own area</h1>
+  <div class="intro"><p>You can add a map to <strong>Shattered Lands</strong> or <strong>Wake of the Ravager</strong> using pictures from your own copy of the game. For a first try, copy a map you know and put a different patch of ground beside its entrance. That way you can tell at a glance when the party crosses over.</p>
+<p><strong>Keep a separate save outside your new area</strong> before you begin. Leave the original game files where they are. The editor saves your work in a small layout file, and the Loader makes a playable copy when you start the game.</p></div>
+</header>
+<div class="wrap">
+  <nav class="index" id="contents" aria-label="Contents">
+    <p>On this page</p>
+    <ol><li><a href="#choose-a-free-number">Choose a free number</a></li><li><a href="#paint-and-place-things">Paint and place things</a></li><li><a href="#connect-the-two-maps">Connect the two maps</a></li><li><a href="#bring-the-area-to-life">Bring the area to life</a></li><li><a href="#save-play-and-share">Save, play and share</a></li></ol>
+  </nav>
+  <main>
+<section>
+<h2 id="choose-a-free-number">Choose a free number</h2>
+<ol><li>Double-click <strong>Area Editor.bat</strong> beside the Loader. If it asks for Pillow, run the command it shows in a Windows command prompt and try again.</li><li>Choose the original game folder, the one with the files that start with <code>RGN</code>. The editor opens <strong>Free areas</strong>. You can bring this list back from the top bar, or use <strong>Game folder</strong> to change games.</li><li>Look for <strong>Free</strong>. A row marked <strong>Used by</strong> names the layout that has that number. Click <strong>Open</strong> on that row to carry on editing it. <strong>Not free in these files</strong> means the editor found a map or a move there in the game's scripts, or could not check the files. Pick another number.</li><li>Close the list. Click <strong>New from</strong>, choose a map to copy and press <strong>Apply</strong>. Click a free number and press <strong>Create</strong>. Grey numbers are taken. <strong>Open area</strong> instead keeps the original number, so your changes appear in the existing area when you play.</li></ol>
+<p>In this Shattered Lands folder the first layout already uses area 1.</p>
+<p><img src="../docs/area-editor/modal-sl-free.png" alt="Shattered Lands with desert.json using area 1"></p>
+<p>In this Wake of the Ravager folder, Tyr Gardens uses 53. There is room for another map at 64.</p>
+<p><img src="../docs/area-editor/modal-wotr-free.png" alt="Wake of the Ravager with 64 still free"></p>
+</section>
+<section>
+<h2 id="paint-and-place-things">Paint and place things</h2>
+<ul><li>Choose <strong>1x</strong>, <strong>2x</strong> or <strong>3x</strong>, or hold Ctrl and turn the mouse wheel over the place you want to see. To move around, point at the map and use the arrow keys, hold Space and drag, or use the scrollbars.</li><li>In <strong>Ground</strong>, click a tile and drag on the map. Right-click the map to pick up the tile under the pointer. <strong>Art from area</strong> lets you borrow a tile. An amber <strong>3/12</strong> means tile 12 from area 3. The colours may change because the new area has its own palette.</li><li>Switch on <strong>Grid</strong> to see square numbers. The bottom bar gives the exact square under the pointer. Count from the top left, starting at zero.</li></ul>
+<p><img src="../docs/area-editor/sl-ground-1x.png" alt="Borrowing tiles in Shattered Lands"></p>
+<ul><li>In <strong>Blocking</strong>, paint <strong>0</strong> for open ground, <strong>64</strong> for a solid object or <strong>192</strong> to block a square. The key shows the colours. Right-click an existing square to copy its setting. Leave a clear path to the door.</li><li>In <strong>Objects</strong>, enter part of a name or a number and press <strong>Find</strong>. Click a picture and then click clear ground to place it. Drag a creature or object to move it. Select it for <strong>Mirror</strong>, <strong>Edit</strong> or <strong>Delete</strong>. Use <strong>Undo</strong> or Ctrl+Z if you make a mistake.</li></ul>
+<p><img src="../docs/area-editor/wotr-objects-2x.png" alt="Selecting a Preserver at double size in Wake of the Ravager"></p>
+</section>
+<section>
+<h2 id="connect-the-two-maps">Connect the two maps</h2>
+<p>Choose <strong>Doorway</strong>. A door is a patch of ground the party walks onto. The arrival square is where the party stands on the other side. Give the party room to arrive clear of walls, objects and the door back.</p>
+<p><img src="../docs/area-editor/door.png" alt="Doorway between the example map and Shattered Lands area 2"></p>
+<p>For example, to connect a copy of Shattered Lands area 2 to the original, enter <strong>2</strong> for the neighbour. In <strong>Door there</strong>, type <code>59 57 5 1</code>. The door starts at column 59, row 57. It is five squares wide and one high. In <strong>Arrival here</strong>, type <code>61 60</code>. For this copy, use the same door numbers in <strong>Door here</strong> and the same arrival numbers in <strong>Arrival there</strong>.</p>
+<p>Press <strong>Apply</strong>. <strong>Locate</strong> finds the cyan door and yellow arrival square. Drag either to move it. <strong>View 2</strong> shows the other end on area 2. Adjust the markers there and use <strong>Back</strong> to return. One layout keeps both ends.</p>
+</section>
+<section>
+<h2 id="bring-the-area-to-life">Bring the area to life</h2>
+<p>You can place people and containers now. Writing conversations, choosing loot, setting up foes and making quests are coming in the script editor. A new area does not copy the original area's story.</p>
+</section>
+<section>
+<h2 id="save-play-and-share">Save, play and share</h2>
+<ol><li>Press <strong>Save</strong>. Keep the suggested folder beside the Loader, <code>areas/sl</code> or <code>areas/wotr</code>. Use a different folder for work you want to set aside.</li><li>Start your game through <a href="loader.html">the Loader</a>. If <strong>Started without</strong> names your layout, open that file, fix the problem it lists, save it and restart.</li><li>Walk onto the door in the neighbouring area. If you loaded an older save made in that area, <strong>leave it and come back</strong> first. The save remembers the doors that were there when you saved.</li><li>Try the return trip. Keep using the same layout files with the same names when you load a save made inside. Before removing a layout, get the party out and save in a separate slot.</li><li>To share an area, send the layout's <code>.json</code> file. It contains your choices and no game files. Your friend checks <strong>Free areas</strong> first, then puts the file in the matching folder and starts the Loader with their own game.</li></ol>
+</section>
+  </main>
+</div>
+<footer>
+  <p>Made from <code>AREA-EDITOR.md</code>, which reads the same on <a href="https://github.com/daaki85/darksun-obsidian-edition/blob/v2.21.6/obsidian-edition/AREA-EDITOR.md">GitHub</a>. Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, in DOSBox or on Dark Sun Recompiled. <a href="index.html">The manual's start page</a> · <a href="https://github.com/daaki85/darksun-obsidian-edition/releases/latest">The latest release</a> · <a href="https://github.com/daaki85/darksun-obsidian-edition">The project on GitHub</a></p>
+</footer>
+</body>
+</html>
