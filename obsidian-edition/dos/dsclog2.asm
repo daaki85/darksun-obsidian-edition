@@ -7314,6 +7314,7 @@ ww_setup:
 .same:  add bx, 8
         cmp bx, hs_areas_end
         jb .hs
+        mov word [es:WA_AREA * 18 + 3], WA_PICTURE ; (Wall of Ash: grey dust in place of Wall of Fire's flames)
         push cs
         pop ds
         mov si, ww_refs
@@ -7338,6 +7339,8 @@ ww_setup:
 ; an area of its own. Each its template's (the offset in the copy), the place it takes (one the game's records
 ; never use: Return to Earth's, Soothe's, Thorns of Binding's, Summon Insects' and Creeping Doom's, none of whose
 ; records name it), the new spell, and its width and height (0: the template's).
+WA_AREA equ 0x42
+WA_PICTURE equ 0x20D3                   ; (Dust Cloud's picture)
 hs_areas:
         dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
         dw 0x3A * 18, 0x4D * 18, NS_FIRST + 10, 0         ; Tempest: Meteor Swarm's (3 squares every way)
@@ -7347,6 +7350,7 @@ hs_areas:
         dw 0x37 * 18, 0x3D * 18, 109, 0                   ; Prismatic Sphere: Prismatic Wall's, in its own place
         dw 0x3A * 18, 0x3B * 18, DJ_SPELL, 0              ; Mordenkainen's Disjunction: Meteor Swarm's (its own, 3Bh, is round the caster)
         dw 0x0A * 18, 0x40 * 18, 112, 0                   ; Magical Plague: Dispel Magic's (its own, 40h, a lasting cloud, gave nothing)
+        dw 0x16 * 18, WA_AREA * 18, 114, 0                ; Wall of Ash: Wall of Fire's (its own, 42h, drew nothing)
 hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
 ; DOS relocation words for 41F1h. The last word is the overlay selector.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF

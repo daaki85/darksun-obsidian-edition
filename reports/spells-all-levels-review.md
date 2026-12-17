@@ -102,7 +102,7 @@ Nothing new found reading every record beside its description again.
 | Dome of Invulnerability (10th) | Dragon Kings | worked | from the book |
 | Magical Plague (10th) | Dragon Kings | **OUT OF RANGE** (range 0), and damage 1d0 as the prismatic two | FIXED (played): Dispel Magic's range and area, no damage, save vs spell or Can't Cast a round a level (the book's days made a fight's rounds) |
 | Rift (10th, wizard and priest) | Dragon Kings: undead round the caster gain 9 times their hit points for a night | nothing seen: its case read a random creature and the caster's hit points, and the record (caster only, no effect) never reached it | FIXED (played rh2, wizard's): each undead in the area gains 9 times its hit points at once (400 to 1,030); Daaki 12-17: a monsters' spell, NOT offered to players (phase 2 must keep wizard 113 and priest 234 off the learn lists when 10th slots come); priest's record in phase 2 |
-| Wall of Ash (10th) | Dragon Kings | 10d10 in the record, 23d4 on the dice line; the wall not seen (wa2, 12-17: cast with two clicks, the slot spent, no wall; its area 42h names picture 0C04h, out of every other area's run, but Wall of Fog's picture there showed nothing either) | open |
+| Wall of Ash (10th) | Dragon Kings: a wall of ash, deadly to touch or cross | no wall: its own area 42h is broken (picture 0C04h, flags out of every working area's run) | FIXED (played wa3-wa5): area 42h given Wall of Fire's entry with Dust Cloud's grey picture; one in it saves vs death at +6 or dies; text 114 |
 | Reverse Winds, Disruption, Insect Host (priest 8th-10th) | Dragon Kings | not cast yet | from the book |
 
 **The summoning spells' monsters** (the summoning routine, file 86715h): Monster Summoning IV rolls 1 to 12 from

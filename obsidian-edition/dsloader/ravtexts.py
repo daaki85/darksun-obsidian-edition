@@ -72,6 +72,10 @@ OWN: Dict[int, str] = {
     110: "TIME STOP:  Time stands still for all but the caster, who acts again at once for 1 to 3 rounds.",
     112: "MAGICAL PLAGUE:  A magical sickness spreads through the area: each creature in it that fails a "
          "saving throw cannot cast spells for 1 round per level.",
+    113: "RIFT:  A rift to the Negative Plane: each undead creature in the area at once gains nine times its "
+         "hit points.",
+    114: "WALL OF ASH:  A long wall of grey ash rises where aimed. A creature in it or crossing it saves against "
+         "death at +6 or dies; one that saves is unharmed.",
 }
 
 

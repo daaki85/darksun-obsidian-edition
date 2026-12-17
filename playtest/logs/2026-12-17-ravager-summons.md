@@ -153,7 +153,19 @@ everyone in Meteor Swarm's area as with the switch on; Prismatic Sphere (109) pe
 crash. ![Disjunction, switch off](files/2026-12-17-ravager-off-disjunction.png)
 ![Prismatic Sphere, switch off](files/2026-12-17-ravager-off-sphere.png)
 
-Wall of Ash (rf5): the first click shows the wall's line, a second click cast nothing seen; to look into.
+Wall of Ash (rf5): the first click shows the wall's line, a second click cast nothing seen.
+
+## Wall of Ash (runs wa3-wa5, preserver 20)
+
+Its own area (42h: key 114, flags 03h, picture word 0C04h where every working area has 20xxh, 20 by 20) draws and
+does nothing. **wa3**: HS_AREAS gives 42h Wall of Fire's entry (16h) with key 114: a long wall of Wall of Fire's
+flames stood where aimed, and Ar'Anda, under its line, failed her save (natural 1) and dropped from 250 to 0
+("full damage, 59", then all her hit points: the record's kinds 800h kill on a failed save).
+![Wall of Fire's look, the test](files/2026-12-17-ravager-ash-wall-fire-test.png) **wa4**: WW_SETUP then puts
+Dust Cloud's picture (20D3h) in its place: a long line of grey ash, still standing three rounds on.
+![Wall of Ash, grey ash](files/2026-12-17-ravager-ash-wall.png) **wa5**: Gerakis walked into it: "Wall of Ash
+damage: 10d10 = 68", his save vs death at +6 (19 vs 10) "saved: no damage". Text 114 (and Rift's 113) in
+ravtexts.OWN.
 
 ## The descriptions seen
 
