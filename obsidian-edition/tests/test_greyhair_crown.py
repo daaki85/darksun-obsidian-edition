@@ -43,9 +43,11 @@ class HelmPaintedTests(unittest.TestCase):
         out = spritegear.padded(figure, pad)
         parts = spritegear._frame_parts(figure, 2061, 0, False, None, None)
         first, again = set(), set()
-        spritegear.draw_helm(out, parts, game.CROWN_TYPE, pad, 2061, first)
-        drawn = [list(r) for r in out]
-        spritegear.draw_helm(out, parts, game.CROWN_TYPE, pad, 2061, again)  # (over its own gold)
+        with patch.dict(spritegear._LIGHT, {}, clear=True):  # (one shade for every colour under it: the second
+            # band the same as the first, whatever palette another test set)
+            spritegear.draw_helm(out, parts, game.CROWN_TYPE, pad, 2061, first)
+            drawn = [list(r) for r in out]
+            spritegear.draw_helm(out, parts, game.CROWN_TYPE, pad, 2061, again)  # (over its own gold)
         self.assertTrue(first)
         self.assertEqual(out, drawn)  # (nothing changes colour the second time)
         self.assertEqual(again, first)  # (yet every pixel is still the helm's)
