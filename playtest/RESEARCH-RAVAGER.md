@@ -780,6 +780,12 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **The sequel's ravclick.py coordinates in the 640x480 window** (2026-11-27): the game's x is the screen's / 2,
   its y the screen's / 2.4 (USE's spell icons at y 58, the portraits at 47/98, 53/112). A killed creature
   leaves the combatants' table at once: a watcher of that table misses its last hit points.
+- **No scrolling in the foes' turns** (2026-12-17, logs/2026-12-17-enemy-turn-view.md): in the Tyr ambush
+  the pointer held at the left edge scrolled the view (DS:1408h) 16 a step on party turns only, and each foe's
+  turn put it back on the foe (21341h); a drag in a foe's turn did nothing. **ravclick.py can't move the pointer
+  until the mouse is taken**: after ravstart.sh's talk and Return presses it read (158, 99) whatever it was
+  asked; one `xdotool mousemove --window W 320 240 click 1` first (in a foe's turn, where the click does
+  nothing).
 - **R, F10 and Alt in Wake of the Ravager** (logs/2026-11-25-ravager-fight-keys.md): after a
   member's last step the sequel opens its own **END <name>'s MOVE** menu (GUARD, WAIT, END TURN)
   and F10 does nothing while it is up: press Escape first (the menu is a screen up, so it's safe),
