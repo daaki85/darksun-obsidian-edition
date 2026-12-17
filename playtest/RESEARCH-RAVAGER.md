@@ -335,7 +335,9 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   one right click on bare floor from the arrow) on a foe more than a square off shoots it, even with a
   hand weapon held. It stays barred on bare floor, on a party member, on a foe out of the weapon's range
   and for a weapon the class may not use (a cleric's staff sling). In a clump the figures hide each other
-  from the pointer: **Tab** (the nearest enemy, then the next) **and Enter** shoot a far foe as well, and
+  from the pointer: **Tab** (the nearest enemy, then the next) **and Enter** shoot a far foe as well (but with any foe
+  beside the shooter both walk up and strike with the hand weapon instead: step away first, the arrow keys moving the
+  member whose turn it is a square a press in a fight; logs/2026-12-17-ravager-summons.md, runs w2-w3), and
   Tab's log line gives the bow's chance beside the hand weapon's. To arm a member for it:
   `ravsetitem.py ITEM OBJ[:PLUS[:SLOT[:COUNT]]]` (`14 700::2 13 701::1:24`: a bow in the bow's place, 24
   arrows in the quiver) before the fight, or the weapon already in the bow's place made another in place on
@@ -647,7 +649,7 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **The copies as the Loader's switches make them** (logs/2026-12-14-new-spells-mid-game.md): the kit makes
   the sequel's copies with every switch on, whatever `settings.json` says. `RAV_SETTINGS=1` (with `RAV_LOADER=1`,
   which `ravload.sh` sets) gives `ravager.prepare` the Loader's saved settings, as the Loader's own start does,
-  and prints the parts they leave out ("new_spells, priest6_spheres, ww_draw, ww_gate, ww_setup" with New spells
+  and prints the parts they leave out ("new_spells, priest6_spheres, ww_draw, ww_gate" with New spells
   unticked): the way to test a switch that changes the copies. Set the switch in `obsidian-edition/settings.json`
   first (with `"autosave": false` and `"quick_save": false`), and use a copy of the game's folder
   (`cp -a $WORK/rav $WORK/ravNS`, the folder as `ravload.sh`'s second argument) so the shared one's roster and
@@ -812,6 +814,13 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 (Shattered Lands' side, in the guide: [Casting spells for a test](PLAYTESTING.md#casting-spells-for-a-test).)
 
+- **A priest spell nobody in the party knows** (2026-12-17, logs/2026-12-17-ravager-summons.md runs sp2, sp3): make a
+  member a 20th-level druid in the fight, `ravlevel.py set 1 5500000 1 7,0,0 20,0,0` (5-8 air, earth, fire, water:
+  the element's spells and the druids'), and `ravmem.py slots=1:L:3` for each level; a spell's sphere is its byte at
+  `ravager.SPHERES_FILE` + the spell's number. Paralyse the foes (`ravkeys.py effect C 69`) while the caster waits, or
+  a hit before its turn crosses its spells out; free them with `ravkeys.py effect del C 69`. A page of more than 15
+  spells shows **six a row** (x 175 to 275): hover the icons for the names before a cast.
+
 - **The USE screen's icons in the sequel** (logs/2026-11-26-ravager-kit-casting.md): five a row as in Shattered Lands, 19 apart: x 176, 195,
   214, 233, 252 and y 60, 79, 98 (game pixels; measured 2026-12-14, logs/2026-12-14-new-spells-mid-game.md: the
   175, 197, 220, 242, 262 written here before missed the fourth and fifth icons); a quick hover sweep names only
@@ -825,6 +834,33 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (a level-4 slot spent for Sunstroke's 6th); shoot the bar first. Sunstroke is Thy'rokh's (fire druid)
   CLERIC LEVEL 6, the first row's fourth icon (233,62). An effect's end comes sooner for a test by moving its
   event in the queue (`game.EVENT_QUEUE`, kind 7 for the effect's owner) to the game time + N.
+- **The high summons** (logs/2026-12-17-ravager-summons.md): the LEVEL button skips levels with no spell known,
+  and the window can still show the page before the last click a second later (a grab said LEVEL 3 while the game
+  was on 8; the next icon click cast a Fireball onto the party): click LEVEL once, wait 3.5 s, move the pointer off,
+  wait 2 s, grab and read the button before clicking an icon. ravclick's y is the 640x480 grab's / 2.4 (a grab's
+  y 140 is game y 58). One summons at a time: a second "goes unanswered", so one run a summons. The summons is
+  creature 4 and not a party turn (`ravfight.py until 4` doesn't stop for it): read its "#4's turn" lines in the
+  dice log, `ravfight.py state` for where it stands (object 4), `ravcreatures.py` for its name and HP. A hit on the
+  caster crosses out her icons for that turn. The USE box: 7 lines of about 25 letters, no "%". The box opens on a
+  right-click on the icon itself (8th page's first icon game 175,58, the next 195,58: y 70 is below it and
+  opens nothing; right-click again to close it). A creature's side is its record's +15h (0 the party, 4 its
+  summons, 1 neutral, 7 a foe; Controlled makes it 0). A lasting cloud's damage counts its caster's level as 10 (the cap), whatever her level.
+- **Bigby's Fist in the open** ([log](logs/2026-12-17-bigby-figure.md)). With only spell 92 taught,
+  click LEVEL three times (1, 2, 3, 8), then the icon at (176,58). Aim in the street. With Thy'rokh at
+  (162,18) and Draxan 26 at (142,14), aiming at (136,77) left the whole fist visible. Aiming at (96,52)
+  with Ar'Anda at (154,10) let the wall hide the left edge. Capture through the second *after* the
+  hit line as the figure finishes the swing. The Sword's OJFF at 22Fh points to BMP and SCMD 3238.
+  For a contrast check against Tyr's paving, aim at (146,103) with Ar'Anda at (168,156).
+  This left the silver hand clear of the wall and above the combat panel in run `steel`.
+  With `LIST="92 96"` in run `low`, aim at (192,108) with Gerakis at (168,104) for a side-by-side
+  check. On the next cast the book stayed at level 8. The second icon (195,58) tested the summons guard.
+  In run `slope`, with Thy'rokh at (160,40), aim at (192,52) to check the gap under the fist beside him.
+  Start capturing before the cast. The next turn can scroll the fist off the edge.
+  In run `ridge`, with Terrannus at (168,112), aiming at (192,104) put the fist beside him. If the attacks
+  of opportunity tooltip covers Detail, move the pointer onto a party member to clear it.
+  In `silver5`, aim at (192,48) with Ar'Anda at (160,32). Capture the start of the fist’s own turn
+  for both facings. The status panel can hide it on the next party member’s turn.
+  For the dice screenshot, switch Short to Detail and page back past the next round’s initiative.
 - **Saves in the Tyr ambush** (logs/2026-12-15-dwarf-halfling-saves.md): the sequel's dice log writes no "X's
   turn" lines: follow `ravfight.py state`'s turn (0-3 the party) and press G once a party member's turn starts.
   Hold Person (the priest's, Terrannus's CLERIC LEVEL 2, 214,79) keeps its aiming pointer for more targets after
@@ -860,6 +896,7 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (`ravkeys.py effect C 69` for each Draxan, 21 23 26 27 in the ambush) or a blow before her turn crosses out her icons;
   a lasting cloud on her (Incendiary Cloud) does it too. `ravmem.py` lists only the party's effects: the effects list
   (10 bytes each at (DS-96F0h)+24Dh, the count DS:2100h) holds every creature's, the owner's combatant number first.
+  For [Wall of Ash alone](logs/2026-12-17-ravager-ash.md), use `LIST=114` and change 18,6,7 to 20,6,7 in the run script. LEVEL three times reaches 10. Two clicks set the wall. In Tyr with the street centred, (106,90) then (226,74) spans it.
   **OUT OF RANGE** is the aim's range test (92082h: (record +1 word + +3 byte x level) x 4); touch spells (Otto's, Level
   Drain) want the caster beside the target (walk first, same turn). **One summons at a time**: a second summons spell
   says "Your summoning goes unanswered" and spends the slot. **Time Stop** gives the caster more actions at once. The

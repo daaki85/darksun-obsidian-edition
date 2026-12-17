@@ -91,9 +91,10 @@ def record(chunks: gff.Chunks, spell: int) -> bytes:
 
 
 def texts() -> Dict[Tuple[str, int], bytes]:
-    """Their descriptions, SPIN the spell + 1 (spelltexts.TEXTS', Shattered Lands' 197-202)."""
-    return {("SPIN", spell + TEXT_BASE): spelltexts.TEXTS[SL_NUMBER[spell] + 1].encode("ascii") + b"\r\n"
-            for spell in SPELLS}
+    """Their descriptions, SPIN the spell + 1 (Shattered Lands' 197-202 as its game shows them: spelltexts.TEXTS',
+    Cat's Grace's MANUAL_TEXTS' with its dice by class, which DSCLOG2's STRENGTH_DICE gives it in the sequel too)."""
+    texts = {**spelltexts.TEXTS, **spelltexts.MANUAL_TEXTS}
+    return {("SPIN", spell + TEXT_BASE): texts[SL_NUMBER[spell] + 1].encode("ascii") + b"\r\n" for spell in SPELLS}
 
 
 def _sl_icons(sl_resources: str) -> Dict[int, List[List[Optional[int]]]]:
@@ -137,6 +138,38 @@ def in_sequel(rows: Sequence[Sequence[Optional[int]]], sl_palette, palette, colo
             cache[p] = min(colours, key=lambda c: sum((a - b) ** 2 for a, b in zip(palette[c], rgb)))
         return cache[p]
     return [[None if p is None else nearest(p) for p in row] for row in rows]
+
+
+# Serten's Spell Immunity. Spell sparks break against the shield's left edge.
+IMMUNITY = (
+    ".........D....",
+    "..W....DDWDD..",
+    ".WWW.DDWWWWWD.",
+    "..W..DWBBSSWD.",
+    "....WDWBBSSWD.",
+    ".W.WWDWBBSSWD.",
+    "WWWWWDWBBSSWD.",
+    ".W.WWDWBBSSWD.",
+    "....WDWBBSSWD.",
+    "..W...DWBSWD..",
+    ".WWW...DWWD...",
+    "..W.....DD....",
+)
+
+
+def immunity_icon(resource: gff.Chunks) -> gff.Chunks:
+    """Replace the borrowed Spell Turning sign even with New Spells off."""
+    from . import icons
+    key = ("ICON", ICON_BASE + 101)
+    stone = wotrart.decode_plnr(resource[key])
+    rows = icons.untiled(stone, {194, 202, 203, 209, 222, 223, 253, 254}, (197, 101))
+    palette = art.palette_colours(resource[wotrart.PALETTE])
+    stable = _icon_colours(resource)
+    shades = {"D": (36, 20, 12), "W": (255, 246, 205), "B": (100, 175, 220), "S": (46, 75, 126)}
+    ink = {ch: min(stable, key=lambda p: sum((a - b) ** 2 for a, b in zip(palette[p], rgb)))
+           for ch, rgb in shades.items()}
+    icons.draw_on(rows, IMMUNITY, ink, 1, 2)
+    return {key: art.plnr_frames([rows])}
 
 
 def icons_for(chunks: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int], bytes]:
@@ -253,10 +286,11 @@ NS_INFO = 86  # (an item box's INFO text: a site the table had free; the new spe
 # Claw's and Fogbolt's by their records (+19h) and weighed by NS_CLAW and NS_SWING.
 EFFECT_RECORDS_FILE, EFFECT_RECORD, EFFECT_NAME = 0x3C870 + 0x5200, 31, 29  # (ravager.EFFECT_RECORDS_FILE)
 GRACE_EFFECT, CLAW_EFFECT, FOG_EFFECT, FRIENDS_EFFECT = 113, 114, 115, 116
-IRON_EFFECT, WARD_EFFECT = 117, 118  # (ravhigh's Iron Body and Immunity to Undeath, 335 and 336: DSCLOG2's HS_*)
+IRON_EFFECT, WARD_EFFECT, PAIN_EFFECT = 117, 118, 119  # (119: the game's Symbol of Pain, DSCLOG2's SP_PAIN_EFFECT; (ravhigh's Iron Body and Immunity to Undeath, 335 and 336: DSCLOG2's HS_*)
 EFFECTS = {GRACE_EFFECT: (b"Cat's Grace", GRACE), CLAW_EFFECT: (b"Erdlu Claw", CLAW),
            FOG_EFFECT: (b"Fogbolt", FOG), FRIENDS_EFFECT: (b"Friends", FRIENDS),
-           IRON_EFFECT: (b"Iron Body", 335), WARD_EFFECT: (b"Undead Ward", 336)}  # (the name, the spell's icon;
+           IRON_EFFECT: (b"Iron Body", 335), WARD_EFFECT: (b"Undead Ward", 336),
+           PAIN_EFFECT: (b"In Pain", 229)}  # (the name, the spell's icon;
 # Immunity to Undeath's shorter: the party board's line under a portrait holds about 12 letters)
 # The game's compares of a spell's number with the ends of its ranges (73h the first priest spell, EBh the
 # first psionic power, 10Dh the first monster's power), each where the number is a spell's: DSCLOG2's NS_CMP
@@ -336,8 +370,8 @@ def cmp_patches() -> List[Patch]:
 
 
 def effect_patch() -> Patch:
-    """"ns_effects": the effect records 113-118 (EFFECTS: the new wizard spells' 113-116, then Iron Body's 117
-    and Immunity to Undeath's 118), each its name and its spell's icon."""
+    """"ns_effects": the effect records 113-119 (EFFECTS: the new wizard spells' 113-116, then Iron Body's 117,
+    Immunity to Undeath's 118 and Symbol of Pain's In Pain 119), each its name and its spell's icon."""
     data = b"".join(name.ljust(EFFECT_NAME, b"\0") + struct.pack("<H", ICON_BASE + spell)
                     for _, (name, spell) in sorted(EFFECTS.items()))
     return Patch("ns_effects", EFFECT_RECORDS_FILE + GRACE_EFFECT * EFFECT_RECORD, bytes(len(data)), data)
@@ -353,9 +387,9 @@ def effect_patch() -> Patch:
 SPHERES_FILE = 0x5200 + 0x41F1 * 16 + 0x7D3  # (the table in DSUN.EXE: the header's 5200h, the segment's)
 BLADE_BARRIER, SPHERES_SKIP = 208, "priest6_spheres"
 SPHERES_WAS, SPHERES_NOW = bytes.fromhex("20042020 0a0520".replace(" ", "")), bytes.fromhex("01042020 0a0402".replace(" ", ""))
-# The program's patches left out with the new spells' switch (ravager.skipped), as SKIP's data is: Whirlwind's
-# sites and the spheres' table
-SWITCHED_PATCHES = ("ww_setup", "ww_gate", "ww_draw", SPHERES_SKIP)
+# The spheres table follows New Spells; Whirlwind's gate stays (Reverse Winds' marks are WW_GATE's). WW_SETUP also fixes the game's own
+# areas (HS_AREAS), and WW_DRAW animates Wall of Ash. Both stay installed with the switch off.
+SWITCHED_PATCHES = (SPHERES_SKIP,)  # (ww_gate always: Reverse Winds, the game's own, needs it too)
 
 
 def program_patches() -> List[Patch]:

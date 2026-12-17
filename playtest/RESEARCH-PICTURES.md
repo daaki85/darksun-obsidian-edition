@@ -317,6 +317,10 @@ there). They ran in DOSBox 0.74-3 on Xvfb :77, with no game.
   on, `sprites.picture_ids`): pictures put only into the pair don't show. outfitgame.py writes
   both, so everyone of that figure wears the outfit (Kurzak, a half-giant, has a picture of his
   own and doesn't).
+- For a [palette comparison](logs/2026-12-17-grey-isles-colours.md), a 15-frame base bank in
+  the party walking slots works with `pens-after-arena`. On each load, capture the starting
+  formation with `shot.sh` before walking. The camera starts at (1512, 240), with the party
+  facing two ways beside a resident on stone. This keeps the poses and background aligned.
 - `OBJECT=worn:LOOK` puts in a look by what's worn (`prototypes/wornlooks.py`: Robe, Leather, Bone
   scale, Chain, Cloak and hood). The names have spaces, so quote the list inside the double quotes:
   `PT_AFTER_PREPARE="python3 outfitgame.py '300=worn:Bone scale,308=worn:Robe'"`

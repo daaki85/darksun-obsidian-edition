@@ -338,6 +338,77 @@ SHEET4_FIELDS = (
 )
 
 
+# (the summoning routine's dead rolls: name, the stub's "mov si" in DSUN.EXE, the game's creature, the new one)
+# Mordenkainen's Sword's summons (object 22Fh, "Mordenk's Sword": also the template for Bigby's Fist and Laeral's Invisible
+# Blade's, DSCLOG2's HS_SUMMON) never struck: its sheet has its natural attack's dice, 5d4 (+28h, +2Bh) but no attacks
+# a round (+24h, in halves) and none of that attack (+25h), and it holds no weapon. Given one a round (2 halves, and 2 of
+# the attack), as the Magma Golem's (sword_fixed; played 2026-12-17: playtest/logs/2026-12-17-ravager-summons.md).
+SWORD_SKIP = "sword_attacks"
+SWORD_OBJECT = 0x22F
+SWORD_ATTACKS = ((0x24, 0, 2), (0x25, 0, 2))  # (field, the game's, now: halves, as the Magma Golem's 2 and 2)
+
+
+def sword_fixed(chunks: gff.Chunks) -> gff.Chunks:
+    """CHUNKS' RDFF of SWORD_OBJECT with its sheet's attacks SWORD_ATTACKS; none if the sheet isn't the game's."""
+    from . import dataitems
+    rdff = chunks.get(("RDFF", SWORD_OBJECT))
+    if rdff is None:
+        return {}
+    try:
+        recs, end = dataitems.records(rdff)
+    except (ValueError, struct.error):
+        return {}
+    sheets = [r for r in recs if r.kind == SHEET_KIND and len(r.data) >= 0x2C]
+    if len(sheets) != 1 or any(sheets[0].data[at] != was for at, was, _ in SWORD_ATTACKS) or \
+            sheets[0].data[0x28] != 5 or sheets[0].data[0x2B] != 4:
+        return {}
+    data = bytearray(sheets[0].data)
+    for at, _, now in SWORD_ATTACKS:
+        data[at] = now
+    return {("RDFF", SWORD_OBJECT): dataitems.chunk([r._replace(data=bytes(data)) if r is sheets[0] else r
+                                                    for r in recs], end)}
+
+
+FIST_OBJECT = 4000  # SM_FIST_OBJECT in dsclog2.asm. Also the picture and animation number.
+
+
+def fist_chunks(chunks: gff.Chunks) -> gff.Chunks:
+    """Give the Fist the corrected Sword's creature and sheet before resized_chunks widens it."""
+    from . import dataitems, ravfist
+    if any(n == FIST_OBJECT for _, n in chunks):
+        return {}
+    obj = chunks.get(("OJFF", SWORD_OBJECT))
+    rdff = chunks.get(("RDFF", SWORD_OBJECT))
+    if not obj or len(obj) != 16 or not rdff:
+        return {}
+    picture, = struct.unpack_from("<H", obj, 12)
+    script = chunks.get(("SCMD", picture))
+    if picture != 3238 or not script or len(script) != 432:
+        return {}
+    records, end = dataitems.records(rdff)
+    creatures = [r for r in records if r.kind == 2 and len(r.data) == CREATURE_SIZE]
+    if len(creatures) != 1 or creatures[0].data[-16:] != b"Mordenk's Sword\0":
+        return {}
+    art = ravfist.figure(script)
+    if not art:
+        return {}
+    bmp, commands = art
+    creature = creatures[0]
+    data = bytearray(creature.data)
+    struct.pack_into("<h", data, 6, -FIST_OBJECT)
+    data[-16:] = b"Bigby's Fist".ljust(16, b"\0")
+    records[records.index(creature)] = creature._replace(data=bytes(data))
+    ojff = bytearray(obj)
+    struct.pack_into("<hh", ojff, 2, *ravfist.ANCHOR)
+    struct.pack_into("<H", ojff, 12, FIST_OBJECT)
+    return {("OJFF", FIST_OBJECT): bytes(ojff), ("RDFF", FIST_OBJECT): dataitems.chunk(records, end),
+            ("BMP ", FIST_OBJECT): bmp, ("SCMD", FIST_OBJECT): commands}
+
+
+SUMMON_ROLLS = (("summon_four_6", 0x867ED, 0x228, 0x190), ("summon_five_1_3", 0x86782, 0x1A5, 0x21C),
+                ("summon_five_8", 0x86794, 0x1C4, 0x19E), ("summon_five_9", 0x8679A, 0x1C5, 0x209))
+
+
 def _sheet4(at: int, opcode: int, field: int, imm: bytes) -> Patch:
     def code(size: int) -> bytes:
         return bytes((0x26, opcode, 0x87)) + struct.pack("<H", SUMMON_SHEET * size + field) + imm
@@ -431,6 +502,8 @@ RESTART_PATCHES: Tuple[Patch, ...] = (
                         "33c0" "ba270f"     # (67FEDh, from 68060h) in a fight: SAVE none, the title LOAD/RESTART GAME
                         "eb6e")),           # back to the pushes (68062h)
 )
+
+RIFT_CASE_AT = 0x65828  # (Rift's case in the spell switch: rift_* below)
 
 PATCHES: Tuple[Patch, ...] = (
     # rand(): INT VEC_RAND at its start, DSCLOG2's INT_RAND being it (the same function as SL's at
@@ -1508,6 +1581,13 @@ PATCHES: Tuple[Patch, ...] = (
     # sheet 4's +06h and +1Eh (found hunting the "Illegal Op (gpl=49)" quit in Tyr's ambush, though not
     # its cause, spell_hit_immune: playtest/logs/2026-11-25-ravager-illegal-op.md). Each 4 x 48h + field:
     *(_sheet4(at, opcode, field, imm) for at, opcode, field, imm in SHEET4_FIELDS),
+    # The summoning spells' creatures (the routine's "mov si,creature" for each roll, 86715h on): four rolls named
+    # creatures the game has no record of (no OJFF or RDFF in OBJEX.GFF), so summoned nothing: Monster Summoning
+    # IV's 6 (228h) a Giant Snake (190h, its 1), V's 1-3 (1A5h) an Obsidian Golem (21Ch, the routine's own for a
+    # roll past the table), its 8 (1C4h) a Magma Golem (19Eh) and its 9 (1C5h) an Aurumvorax (209h). VI, VII and
+    # Bigby's Clenched Fist, which the switch has no case for: DSCLOG2's SUMMONS FIXED (in HS_SUMMON, site 168)
+    *(Patch(name, at, bytes((0xBE,)) + old.to_bytes(2, "little"), bytes((0xBE,)) + new.to_bytes(2, "little"))
+      for name, at, old, new in SUMMON_ROLLS),
     # Thieves as in AD&D (SL's RULE_THIEF_TABLE, always on): a thief skill from AD&D's table and Dark Sun's
     # DEX adjustment, "mov ax,si / shl ax,2 / add dx,ax / mov si,dx" (8C716h, SL's thief_skill at 80307h,
     # the same bytes) made DSCLOG2's site 52 (THIEF_SKILL) and "jc" past the game's DEX formula to its
@@ -1614,7 +1694,7 @@ PATCHES: Tuple[Patch, ...] = (
     # The spell handler takes Cat's Grace and Friends to Strength's case (656D0h: NS_CAST), which gives them
     # their effects (6623Bh: NS_EFFECT; Friends 2d4); the abilities routine raises DEX and CHA by them
     # (85351h: NS_ABILITY); a natural attack's dice are Erdlu Claw's (86A45h: NS_CLAW); "ns_effects" names
-    # the effects 113-118 (the new wizard spells' 113-116, Iron Body's 117 and Immunity to Undeath's 118).
+    # the effects 113-119 (the new wizard spells' 113-116, Iron Body's 117, Immunity to Undeath's 118, Symbol of Pain's In Pain 119).
     *ravspells.program_patches(),
     # Sunstroke as in Shattered Lands: paralysed for the spell's time (2 rounds a level: its record, ravspells.sunstroke)
     # unless it saves, and nothing on a save. The sequel's spell switch (Sunstroke's case, 65B69h) gave a target that
@@ -1625,6 +1705,20 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("sunstroke_saved", ravspells.SUNSTROKE_SAVED_AT, bytes.fromhex("807e10007503e9c00e6a0066"),
           bytes.fromhex("807e10007403e9c00ee9df09")),
     Patch("sunstroke_held", ravspells.SUNSTROKE_HELD_AT, bytes.fromhex("6a0066"), bytes.fromhex("e96a03")),
+    # Rift (wizard 113, priest 234) as its case meant (65828h, the switch's 1546h): an undead target (its sheet's +12h 9)
+    # gave Extra Hit Points (34) of 9 times its own hit points, as the book. The case took its creature from BX, which
+    # still held the switch table's place (a creature at random), and the hit points from the caster's sheet ([BP-6]):
+    # the target's creature record ([BP-0Eh], set at 656B3h) put in its place, the hit points then its sheet's (+8).
+    # The case's "mov ax,388h" (65828h + 3) is kept: the load relocates its selector, so NOPs over it came back as
+    # other bytes ("Illegal Op (gpl=53)" at the cast, played); a short jump after it on to the sheet's read (6583Eh).
+    # Extra Hit Points gives none in the sequel (only Soothe's mark, 85A55h) and its amount is a byte (630 became
+    # 118, played), so rift_hp adds the 9 times to the creature's hit points (+0) at once and ends the case
+    # (66A32h, its way for one not undead): Daaki's choice 2026-12-17, with Rift a monsters' spell alone.
+    # (The record's own Extra Hit Points, its way into the switch, lasts no time: RAV_SPELL_FIXES rift_*.)
+    Patch("rift_target", RIFT_CASE_AT, bytes.fromhex("6bdb03"), bytes.fromhex("c45ef2")),
+    Patch("rift_target_on", RIFT_CASE_AT + 6, bytes.fromhex("8ec0"), bytes.fromhex("eb0e")),
+    Patch("rift_hp", RIFT_CASE_AT + 0x2D, bytes.fromhex("c45efa268b47086bc00950660fbf461866506a22e95006"),
+          bytes.fromhex("268b47086bc009c45ef226010" "7e9cd11") + b"\x90" * 7),
     # The talk portraits at Shattered Lands' size (ravportraits: its window, faces and frame in the copies):
     # the face or the empty frame drawn at (8, 6). RAV_SKIP=small_portraits leaves them out with the rest.
     *ravportraits.PATCHES,
@@ -1658,6 +1752,58 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
 # 2026-11-28 that a spell in both games works as in Shattered Lands
 RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "produce_fire_d6": (180, 0x1E, b"\x04", b"\x06"),
+    # Bigby's Clenched Fist reached as far as Mordenkainen's Sword (360, not 0 + 60 a level): with the record's 0
+    # word the summons was set down far from the spot aimed at (2,000 pixels off, or inside a house), out of the fight
+    # (played 2026-12-17: playtest/logs/2026-12-17-ravager-summons.md)
+    "fist_range": (92, 0x01, b"\x00\x00\x3c", b"\x68\x01\x00"),
+    # Level Drain (wizard 9th) and Energy Drain (priest 7th) share a record and the game's own code (file 6586Ch: a
+    # target of 1st level or less dies; one already Life Drained (effect 59) dies if its level is at most the levels
+    # drained + 1, the active effect's +8; else Life Drained from the record). The game keeps a drain's levels as the
+    # effect's charges (a time below 0, as Stoneskin's blows). The record's 0d1 + 0 a level of unit -1 gave none, so
+    # Life Drained was given and taken off at once (played 2026-12-17). Now 2d1 of unit -1 for Level Drain: 2 levels
+    # drained, the book's energy drain; 1d1 for the priest's Energy Drain, as its own description ("one life energy
+    # level"). (Permanent, -9999, was tried first: +8 then held F1h, 241 levels, and every target died.)
+    # Prismatic Sphere: its area (3Dh) aimed quit the game; cast on the caster it struck her with Prismatic Spray's
+    # colours (played 2026-12-17). Daaki's choice (2026-12-17): an aimed prismatic barrier. DSCLOG2's HS_AREAS gives
+    # its place 3Dh Prismatic Wall's area (keyed to 109, so it stays this spell); the record keeps its range, effect
+    # (the colours, 70) and turns, and its dice 1d0 made 10d8 (the book's layers: 10 to 40 a colour, the others'
+    # deaths) and its kinds FFFFh pure magic (Sunstrike's 0200h).
+    "sphere_damage": (109, 0x1C, b"\x00\x09\x00", b"\x00\x51\x08"),
+    "sphere_kinds": (109, 0x1A, b"\xff\xff", b"\x00\x02"),
+    "level_drain_levels": (104, 0x04, b"\x10", b"\x12"),
+    "energy_drain_levels": (225, 0x04, b"\x10", b"\x11"),
+    # Mordenkainen's Disjunction (wizard 9th): aimed (target 1) with a range of 0: OUT OF RANGE everywhere; its effect
+    # Anti Magic Shell (4) for no time (played 2026-12-17). Dispel Magic's range (200) and its effect (Can't Cast, 68, for no time: without an effect the switch wasn't reached, played): DSCLOG2's
+    # DISJUNCTION gives its creatures Dispel Magic's case, in Meteor Swarm's area (its own, 3Bh, is one round the caster).
+    "disjunction_range": (107, 0x01, b"\x00\x00\x00", b"\xc8\x00\x00"),
+    "disjunction_effect": (107, 0x19, b"\x04", b"\x44"),
+    # Magical Plague (wizard 10th, Dragon Kings): aimed (target 1) but its range was 0 (OUT OF RANGE everywhere), its
+    # time 0 (Can't Cast, effect 68, given and gone) and its damage 1d0 (dice of no sides, as Prismatic Sphere's). A
+    # fight's plague: Dispel Magic's range (200), Can't Cast for a round a level, no damage; the record's save vs spell
+    # kept. Its area (40h, a lasting one) gave nobody anything: DSCLOG2's HS_AREAS puts Dispel Magic's in its place (Mass Charm's, tried first, took the whole party with the foes).
+    "plague_range": (112, 0x01, b"\x00\x00\x00", b"\xc8\x00\x00"),
+    "plague_rounds": (112, 0x05, b"\x00\x00", b"\x01\x00"),
+    "plague_no_damage": (112, 0x1D, b"\x08", b"\x00"),
+    # Its reach: with +9 and +0Bh both 120 it took the whole party beside the foes, and a pedestrian 600 pixels off;
+    # +9 Fireball's 80 and +0Bh 0 (Fireball's, Dispel Magic's) it took only the three Draxans round the spot (played).
+    "plague_size": (112, 0x09, b"\x78", b"\x50"),
+    "plague_reach": (112, 0x0B, b"\x78", b"\x00"),
+    # Rift (wizard 10th, 113; the priests' 234 the same): its case (1546h) gives an undead target (sheet +12h 9) Extra
+    # Hit Points (34) of 9 times its hit points, as the book, but the record cast it on the caster alone (target 7) with
+    # no effect, so it reached nobody (played: the "undead" Draxans beside her untouched). Aimed at Dispel Magic's range,
+    # with its own effect (Extra Hit Points, 34) for no time (0d0) to reach its case, as Dispel Magic's Can't Cast (the
+    # undead take no Can't Cast, so with it the case never came for them: played); the case's bugs are PATCHES' rift_*.
+    "rift_aimed": (113, 0x0C, b"\x07", b"\x01"),
+    "rift_range": (113, 0x01, b"\xff\xff\x00", b"\xc8\x00\x00"),
+    "rift_effect": (113, 0x19, b"\x00", b"\x22"),
+    "rift_time": (113, 0x04, b"\x16", b"\x00"),
+    # Incendiary Cloud (93): a flat 1d4 a round at any level; the book's fire grows with its caster (1d2 a level in
+    # its hottest round, half in the rounds either side: 2d2 a level in all). The game's cloud burns for all its
+    # 5-10 rounds, and its damage counts the caster's level up to 10 (game.SPELL_LEVEL_CAP: the cloud's pass gave
+    # level 10 for an 18th-level caster, played), so 1d2 for every 2 caster levels a round (+1Ch's dice a level,
+    # +1Dh's levels a die, +1Eh's sides; no dice of its own): 5d2 for any caster of 8th-level spells, about the
+    # book's fire (3 a level in all, 48-60) spread over the cloud's 7 or 8 rounds.
+    "incendiary_by_level": (93, 0x1C, b"\x00\x08\x04", b"\x20\x02\x02"),
     # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's
     # choice of 2026-12-06: the record slips, and Ironskin and Bestow Curse as Shattered Lands'):
     # Lower Resistance 1 turn + 1 round a level (+4 1d1 -> 10, Shattered Lands' 1Ah)
@@ -1674,17 +1820,47 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "sandstorm_save": (205, 0x1F, b"\xab", b"\xa1"),
     # Heat Exhaustion: no save (A1h -> A0h)
     "heat_exhaustion_no_save": (151, 0x1F, b"\xa1", b"\xa0"),
+    # Heat Exhaustion: the game's own Heat Exhaustion effect (44: -2 to hit and to saves, the manual's), not Cursed
+    # (22, -1 to hit), and for 1 turn a level, not none (the manual's "until healed" has no counterpart)
+    "heat_exhaustion_effect": (151, 0x19, b"\x16", b"\x2c"),
+    "heat_exhaustion_time": (151, 0x05, b"\x00\x00\x3c\x00", b"\x01\x00\x58\x02"),
+    # Channel Stench: Can't Cast (68) for 1d6 rounds, the manual's gag, not No Attacks (65) for no time
+    "channel_stench_effect": (130, 0x19, b"\x41", b"\x44"),
+    "channel_stench_time": (130, 0x04, b"\x00", b"\x61"),
     # Thorns of Binding: 1 turn + 1 a level (not 1 round + 2 a level)
     "thorns_binding_time": (188, 0x05, b"\x02\x00\x3c\x00", b"\x01\x00\x58\x02"),
     # Sunray blinds 1d3 rounds (not 2d6); Symbol of Persuasion 2d10 turns (the manual's 1-20: a nibble holds no d20)
     "sunray_blind_time": (227, 0x04, b"\x62", b"\x31"),
     "persuasion_time": (230, 0x04, b"\x41", b"\xa2"),
+    # Finger of Death: the manual's death on a failed save, its 2d8 + 1 a level halved on a saved one: the death kind
+    # (+1Bh 8, as Slay Living's and Wall of Ash's) and the save vs death (kind 1, not 5). Played 2026-12-17 (fd1,
+    # fd2): saved, half damage; failed, "Draxan takes 400 ... is killed".
+    "finger_of_death_kills": (84, 0x1B, b"\x02", b"\x0a"),
+    "finger_of_death_save": (84, 0x1F, b"\xa1", b"\x21"),
+    # Symbol of Pain: the manual's -4 to attacks and -2 DEX for its 2d10 turns (Daaki's choice 2026-12-17), not Blind
+    # (10): its own effect, In Pain (ravspells.PAIN_EFFECT, 119, named by "ns_effects"), whose -4 is DSCLOG2's
+    # STINK_SWING and -2 DEX its NS_ABILITY, whatever the new spells' switch
+    "symbol_of_pain_effect": (229, 0x19, b"\x0a", b"\x77"),
     # Ironskin one blow stopped a caster level, as Shattered Lands' (ironskin_charges), not 6d6
     "ironskin_level_charges": (200, 0x04, b"\x66\x00", b"\x10\x01"),
     # Bestow Curse until it is removed, as Shattered Lands' (bestow_curse_until_removed; Daaki's choice, 2026-12-06):
     # no time a level and the unit -9999, not 1 turn a level; Remove Curse ends it (remove_curse_ends_curse_rav) and
     # Dispel Magic
     "bestow_curse_lasting": (158, 0x05, b"\x01\x00\x58\x02", b"\x00\x00\xf1\xd8"),
+    # Reverse Winds (priest 8th; Daaki's choice 2026-12-17, the book's erratic winds): its swirl stays a round a level
+    # (no time: gone at once) over 32 (not 7200; at Fireball's 80 the swirl hid the whole street, played), in Insect
+    # Host's lasting area (DSCLOG2's HS_AREAS: its own, 5Fh, touched nobody), whose creatures DSCLOG2's WW_GATE marks;
+    # RW_SWING makes a missile from or at one 5 worse (played: "-5 Reverse Winds", the Tab line's chance with it)
+    "reverse_winds_rounds": (231, 0x05, b"\x00\x00\x00\x00", b"\x01\x00\x3c\x00"),
+    "reverse_winds_size": (231, 0x09, b"\x20\x1c", b"\x20\x00"),
+    # Disruption (priest 9th; Daaki's choice 2026-12-17): OUT OF RANGE everywhere (range -2, aimed, its own area 60h).
+    # Played: aimed at the fight every Draxan got Can't Cast and the party was spared; its reach follows the aim.
+    # Dispel Magic's range (200) in Dispel's area (HS_AREAS), the reach of the whole map (120 and 120, as Magical
+    # Plague's took everyone, played), Can't Cast for good; a save (A1h) so DSCLOG2's MC_FRIEND can spare the caster's
+    # side (101) and fail every other (0: no save in the book)
+    "disruption_range": (232, 0x01, b"\xfe\xff\x00", b"\xc8\x00\x00"),
+    "disruption_reach": (232, 0x09, b"\xb0\x04\x00", b"\x78\x00\x78"),
+    "disruption_save": (232, 0x1F, b"\xa0", b"\xa1"),
 }
 SPELL_COUNT = 320  # (DATA 0-319)
 SPELL_SIZE = 73
@@ -1956,7 +2132,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import art, icons, inventoryart, kitpages, lightslot, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import art, icons, inventoryart, kitpages, lightslot, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -1966,6 +2142,9 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         if said == SLAY_TEXT_OLD:  # (only the GOG release's own words put right)
             out = icons.with_chunks(out, {("SPIN", RAV_SLAY_LIVING + 1): slay_text()})
             done.append(SLAY_TEXT)
+    if ravtexts.SKIP not in skip:  # (the spell review's descriptions: Shattered Lands' mended ones, the 8th-9th's own)
+        out = icons.with_chunks(out, ravtexts.chunks())
+        done.append(ravtexts.SKIP)
 
     def pick_icon(chunks):  # (a thief's purse, made from the earth Turn Undead's icon)
         earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
@@ -1991,6 +2170,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     makers = (
         # (CHOOSE A SPELL's icons six to a row: SL's spellgrid, the same window)
         (SPELL_GRID, spellgrid.chunks, plain),
+        ("spell_immunity_icon", ravspells.immunity_icon, plain),
         (ravspells.SKIP, lambda c: ravspells.chunks(c, sl_dir), plain),
         # (Sunstroke as Shattered Lands', a bug of the game's put right: with the new spells or without them; none:
         # prepare leaves the program's two Sunstroke patches out with it, the game's own spell whole)
@@ -2587,8 +2767,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     made to match Shattered Lands' (PICTURES(the sequel's chunks): ravicons', its redraws alone without it)
     unless ravicons.SKIP is; and the magic items glowing as Shattered Lands' (GLOWS(the copy's chunks so far):
     ravglow's) unless ravglow.SKIP is; and always the item box's small copies of the tall weapon pictures
-    (box_copies; BOX_DONE in DONE)."""
-    from . import icons, ravitems
+    (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
+    from . import ashart, icons, ravitems
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -2700,9 +2880,20 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(ravdress.SKIP)
+    if ("OJFF", ashart.FIRE) in chunks:
+        new.update(ashart.chunks(chunks))
+        done.append("wall_of_ash_art")
     if funnel and ravspells.SKIP not in skip:
         new.update(funnel(chunks))
         done.append("whirlwind_art")
+    sword = sword_fixed({**chunks, **new})
+    fist = fist_chunks({**chunks, **new, **sword}) if sword else {}
+    if sword and SWORD_SKIP not in skip:
+        new.update(sword)
+        done.append(SWORD_SKIP)
+    if fist:
+        new.update(fist)
+        done.append("clenched_fist")
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)
@@ -2984,6 +3175,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         write_regions(game_dir, dos_dir, skip)
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:
         return str(e)
+    from . import areas
+    areas.install(game_dir, dos_dir, "wotr", sl_dir)  # (what can't be built goes in areas.LEFT_OUT: the start goes on)
     write_pointer(dos_dir, sl_dir)
     return None
 

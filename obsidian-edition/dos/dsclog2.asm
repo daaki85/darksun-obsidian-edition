@@ -1025,7 +1025,9 @@ ef_mod_lines dw 0               ; +2136 Effects screen lines named by Enlarge's 
 night_off  dw night_on          ; +2138 offset of NIGHT_ON in the tail (+1834's), NIGHT_TAB after it: the Loader's
 festival_day dw 0               ; +2140 the Loader's: 1 on a festival day of the Calendar of Tyr (festivals.py):
                                 ;      CHA_PRICE's FESTIVAL_STEPS more off, 40% the most
-hdr_end:                        ; +2142 (HDR_LEN: the header's end; new words go above this line)
+rw_off     dw rw_now            ; +2142 offset of RW_NOW in the tail, RW_LAST after it (Reverse Winds' creatures:
+                                ;      RavDiceLog's "Reverse Winds" -5 on a missile's swing, RW_SWING's)
+hdr_end:                        ; +2144 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -2281,7 +2283,27 @@ copies  db 12, 'RESOURCE.GFF'
         dw mines1_copy, 256
         db 10, 'RGN045.GFF'
         dw sorrows_copy, 512
+        ; Editor layouts for the other regions. As above, RGN035.GFF
+        ; opens RGN0352.GFF if present. No furniture flag for these.
+%macro layout_regions 1
+%assign area_id 50
+%rep 20
+%if area_id != 33h && area_id != 38h && area_id != 3Ah && area_id != 3Dh && area_id != 3Eh && area_id != 45h
+%substr high_digit '0123456789ABCDEF' (area_id >> 4) + 1
+%substr low_digit  '0123456789ABCDEF' (area_id & 15) + 1
+%if %1
+layout_%+area_id db 'D:\RGN0', high_digit, low_digit, '2.GFF', 0
+%else
+        db 10, 'RGN0', high_digit, low_digit, '.GFF'
+        dw layout_%+area_id, 0
+%endif
+%endif
+%assign area_id area_id + 1
+%endrep
+%endmacro
+        layout_regions 0
         db 0
+        layout_regions 1
 res_copy db 'D:\RESOURC2.GFF', 0
 gpl_copy db 'D:\GPLDAT2.GFF', 0
 obj_copy db 'D:\OBJEX2.GFF', 0
@@ -7015,6 +7037,7 @@ priest_sphere:
 section tail
 ; WW_START (ACID_ROUND's, TAIL_CALL, BX its frame): the funnels' places worked out again and Whirlwind's damage done.
 ww_start:
+        call rw_round                   ; (Reverse Winds: last round's marks kept a round, this round's anew)
         push gs
         call seg_gs
         call whirl_clear
@@ -7356,6 +7379,8 @@ ww_setup:
 .same:  add bx, 8
         cmp bx, hs_areas_end
         jb .hs
+        mov word [es:WA_AREA * 18 + 3], WA_PICTURE ; (Wall of Ash: its own ridge in place of Wall of Fire's flames)
+        mov word [es:RW_AREA * 18 + 3], RW_PICTURE ; (Reverse Winds: its own swirl, not Insect Host's swarm)
         push cs
         pop ds
         mov si, ww_refs
@@ -7380,13 +7405,25 @@ ww_setup:
 ; an area of its own. Each its template's (the offset in the copy), the place it takes (one the game's records
 ; never use: Return to Earth's, Soothe's, Thorns of Binding's, Summon Insects' and Creeping Doom's, none of whose
 ; records name it), the new spell, and its width and height (0: the template's).
+WA_AREA equ 0x42
+RW_AREA equ 0x5F
+RW_PICTURE equ 0x20DA                   ; (its own area's +3, the pink swirl)
+DS_SPELL equ 232
+WA_PICTURE equ 8434                     ; (ashart.OBJECT)
 hs_areas:
         dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
         dw 0x3A * 18, 0x4D * 18, NS_FIRST + 10, 0         ; Tempest: Meteor Swarm's (3 squares every way)
         dw 0x3A * 18, 0x4E * 18, NS_FIRST + 11, 0x0202    ; Volcanic Circle: Meteor Swarm's, 2 squares every way
         dw 0x36 * 18, 0x4F * 18, NS_FIRST + 14, 0         ; Sunburst: Power Word, Blind's
         dw 0x20 * 18, 0x57 * 18, NS_FIRST + 16, 0         ; Immunity to Undeath: Prayer's
-hs_areas_end:
+        dw 0x37 * 18, 0x3D * 18, 109, 0                   ; Prismatic Sphere: Prismatic Wall's, in its own place
+        dw 0x3A * 18, 0x3B * 18, DJ_SPELL, 0              ; Mordenkainen's Disjunction: Meteor Swarm's (its own, 3Bh, is round the caster)
+        dw 0x0A * 18, 0x40 * 18, 112, 0                   ; Magical Plague: Dispel Magic's (its own, 40h, a lasting cloud, gave nothing)
+        dw 0x16 * 18, WA_AREA * 18, 114, 0                ; Wall of Ash: Wall of Fire's (its own, 42h, drew nothing)
+        dw 0x61 * 18, RW_AREA * 18, RW_SPELL, 0           ; Reverse Winds: Insect Host's lasting cloud (its own, 5Fh,
+                                                          ;   touched nobody), its own swirl kept (RW_PICTURE)
+        dw 0x0A * 18, 0x60 * 18, DS_SPELL, 0              ; Disruption: Dispel Magic's (its own, 60h: OUT OF RANGE)
+hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
 ; DOS relocation words for 41F1h. The last word is the overlay selector.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF
         dw 0x21E0,0x8AB, 0x271D,0x671, 0x271D,0x65A, 0x271D,0x615
@@ -7397,6 +7434,8 @@ ww_refs_end:
 ; Keep a single damage roll for that target until the next round starts.
 ww_gate:
         mov si, [bp + 6]                ; displaced target read
+        cmp word [bp + 8], RW_SPELL
+        je .winds
         cmp word [bp + 8], NS_WHIRL
         jne .out
         cmp si, TANGLE_MOST
@@ -7413,11 +7452,77 @@ ww_gate:
 .already:
         pop si
         pop ax
-        push bp
+.skip:  push bp
         mov bp, sp
         add word [bp + 2], 0x7F77A - 0x7F6E7
         pop bp
         iret
+.winds: cmp si, TANGLE_MOST             ; (Reverse Winds: the creature marked in the winds this round, and
+        jae .skip                       ;   nothing else done to it: RW_SWING's -5 is all the winds do)
+        push ax
+        push si
+        call ww_bit
+        or [cs:rw_now + si], al
+        pop si
+        pop ax
+        inc word [cs:rw_marks]
+        jmp .skip
+; REVERSE WINDS (the priests' 8th, 231; Daaki's choice 2026-12-17, the Priest's Spell Compendium's erratic winds):
+; a lasting area (HS_AREAS: Insect Host's cloud, its own picture) whose creatures WW_GATE marks each round in
+; RW_NOW (a bit a combatant, as WW_HIT); WW_START moves RW_NOW to RW_LAST at each round's start, so a creature
+; counts in the winds for the round it was touched and the next. RW_SWING: a missile's swing ([BP+16h] above 1)
+; from or at a creature in the winds is 5 worse ([BP+0Ah]), as the book's -5 to missile fire in the winds.
+RW_SPELL   equ 231
+RW_TO_HIT  equ 5
+rw_now  times 512 / 8 db 0
+rw_last times 512 / 8 db 0
+rw_marks  dw 0                          ; (for a look in play: creatures the winds touched)
+rw_swings dw 0                          ; (missile swings made worse)
+rw_round:
+        pusha
+        push ds
+        push es
+        push cs
+        pop ds
+        push cs
+        pop es
+        mov si, rw_now
+        mov di, rw_last
+        mov cx, (512 / 8) / 2
+        cld
+        rep movsw
+        mov di, rw_now
+        xor ax, ax
+        mov cx, (512 / 8) / 2
+        rep stosw
+        pop es
+        pop ds
+        popa
+        ret
+; RW_SWING_T (STINK_SWING's, TAIL_CALL): ZF set if combatant AX is in the winds (RW_NOW or RW_LAST). All kept.
+rw_in_t:
+        push ax
+        push si
+        cmp ax, TANGLE_MOST
+        jae .no
+        mov si, ax
+        call ww_bit
+        push cx
+        mov cl, [cs:rw_now + si]
+        or cl, [cs:rw_last + si]
+        test cl, al
+        pop cx
+        jz .no
+        cmp ax, ax                      ; (ZF set)
+        jmp .out
+.no:    or si, 1                        ; (ZF clear: SI kept nonzero or not, popped after)
+        or sp, sp
+.out:   pop si
+        pop ax
+        ret
+rw_count_t:
+        inc word [cs:rw_swings]
+        ret
 WD_SKIP      equ 0x26FE7 - (0x26FA8 + 3)
 WT_MAX       equ 4              ; (Whirlwinds kept track of at once; a fifth takes an entry in turn)
 WT_SIZE      equ 10             ; (an entry: its thing, FFFFh none; the middle of its copies, x, y;
@@ -7428,7 +7533,20 @@ wt_x     dw 0                   ; (WHIRL_PICK's answer, for DRAW_SITE: the entry
 wt_y     dw 0
 wt_kx    dw 0
 wt_ky    dw 0
+; Mark the wall visible for WA_TICK. Each copy shares
+; the thing's frame byte, read immediately after this site. Vary it by position.
 ww_draw:
+        cmp word [bx + 0x1B], WA_PICTURE
+        jne .wind
+        mov ax, [es:di]
+        shr ax, 2
+        xor ax, [es:di + 2]
+        add al, [cs:wa_frame]
+        and al, 7                       ; ashart.FRAMES - 1
+        mov [bx + 0x12], al
+        mov byte [cs:wa_visible], 1
+        jmp .plain
+.wind:
         cmp word [bx + 0x1B], WW_OBJECT
         jne .plain
         test byte [es:di + 5], 0x20
@@ -7583,6 +7701,7 @@ whirl_pick:
 ; Refresh only the moving funnel's screen rectangle, at six frames per second.
 ww_time dw 0
 ww_tick:
+        call wa_tick
         mov di, wt_table
 .find:  cmp word [cs:di], 0xFFFF
         jne .active
@@ -7630,6 +7749,30 @@ ww_tick:
 .next:  add di, WT_SIZE
         cmp di, wt_table + WT_SIZE * WT_MAX
         jb .each
+.out:   ret
+
+; Use the map refresh shared with rings. REDRAW_RECT can leave most tiles
+; still when two walls span the view. Only another draw requests the next tick.
+wa_visible db 0
+wa_time dw 0
+wa_frame db 0
+wa_tick:
+        cmp byte [cs:wa_visible], 0
+        je .out
+        xor ax, ax
+        mov es, ax
+        mov ax, [es:0x46C]
+        mov dx, ax
+        sub dx, [cs:wa_time]
+        cmp dx, 4                       ; about four frames per second
+        jb .out
+        mov [cs:wa_time], ax
+        mov byte [cs:wa_visible], 0
+        inc byte [cs:wa_frame]
+        push gs
+        call seg_gs
+        mov word [gs:view_redraw], 1
+        pop gs
 .out:   ret
 
 ww_clear_hits:
@@ -8081,8 +8224,17 @@ ns_cast:
 .str:   mov ax, STRENGTH_SPELL
 .count: inc word [cs:ns_casts]
 .set:   pop bx
-        mov [bp - 0x1E], ax
+        cmp ax, DJ_SPELL                ; (Mordenkainen's Disjunction: Dispel Magic's case, DISJUNCTION below)
+        jne .put
+        mov ax, DJ_AS
+.put:   mov [bp - 0x1E], ax
         iret
+; DISJUNCTION (in NS_CAST, always on: a bug of the game's, reports/spells-all-levels-review.md): Mordenkainen's
+; Disjunction (107) has no case in the spell handler's switch and its record gave a caster's Anti Magic Shell for no
+; time, aimed at a range of 0 (OUT OF RANGE everywhere). Its creatures go to Dispel Magic's case (26: each effect
+; on them may end, 50% + 5% a caster level), in Meteor Swarm's area (HS_AREAS), at Dispel Magic's range (the record).
+DJ_SPELL equ 107
+DJ_AS    equ 26
 ns_effect:
         push ax
         push bx
@@ -8136,7 +8288,19 @@ ns_ability:
         je .new
         cmp ax, HS_IRON_EFFECT
         je .new
+        cmp ax, SP_PAIN_EFFECT
+        je .pain
         iret
+.pain:  cmp byte [bp - 9], 0            ; (Symbol of Pain's In Pain: DEX 2 lower, at least 3, whatever the rules)
+        je .game
+        push ax
+        mov ax, [bp - 0x346]
+        sub ax, SP_DEX
+        cmp ax, 3
+        jge .dexp
+        mov ax, 3
+.dexp:  mov [bp - 0x346], ax
+        jmp .out
 .new:   test byte [cs:rules], RULE_NEW_SPELLS
         jz .game
         push ax
@@ -8433,6 +8597,12 @@ hs_limit:
 hs_summon:
         mov di, [bp + 6]
         mov byte [cs:hs_blade_now], 0
+        cmp di, SM_FIST                 ; (the game's own spells, whatever the switch: SUMMONS FIXED below)
+        je .own
+        cmp di, SM_SIX
+        je .own
+        cmp di, SM_SEVEN
+        je .own
         test byte [cs:rules], RULE_NEW_SPELLS
         jz .out
         cmp di, HS_LAERAL
@@ -8441,13 +8611,73 @@ hs_summon:
         mov byte [cs:hs_blade_now], 1
         inc word [cs:hs_blades]
 .out:   iret
+.own:   push es                         ; (the game's own guard first: a summons already out, 0388h:0C3Fh
+        push ax                         ;  not 0, and the game's code says "Your summoning goes unanswered")
+        mov ax, ds
+        add ax, SM_GUARD_SEG
+        mov es, ax
+        cmp byte [es:SM_GUARD_OFF], 0
+        pop ax
+        pop es
+        jne .out
+        cmp di, SM_FIST
+        jne .table
+.fist:  mov di, HS_SWORD                ; full caster level at 8690Bh
+        mov si, SM_FIST_OBJECT
+        mov byte [cs:hs_blade_now], 2
+        inc word [cs:sm_fists]
+        jmp .past
+.table: push ax
+        push bx
+        push dx
+        call age_rand
+        xor dx, dx
+        mov bx, SM_ROLLS
+        div bx                          ; (DX 0-11: a d12 less 1)
+        mov bx, sm_six
+        cmp di, SM_SIX
+        je .pick
+        mov bx, sm_seven
+.pick:  shl dx, 1
+        add bx, dx
+        mov si, [cs:bx]
+        inc word [cs:sm_tables]
+        pop dx
+        pop bx
+        pop ax
+.past:  push bp
+        mov bp, sp
+        add word [bp + 2], SM_PAST      ; (on past the game's "mov si,19Eh" and its switch, to 86887h)
+        pop bp
+        iret
+; SUMMONS FIXED (in HS_SUMMON, always on: a bug of the game's, reports/spells-all-levels-review.md): the summoning
+; routine (86715h) starts with the Magma Golem (SI 19Eh) and picks each spell's creature by a switch of 15 spells
+; (CS:3568h) that has no Monster Summoning VI (96), VII (106) nor Bigby's Clenched Fist (92): all three summoned
+; a Magma Golem. VI and VII roll a d12 on their own tables (SM_SIX, SM_SEVEN: the sequel's creatures with a record
+; and a picture, VI's of about 10th to 18th level, VII's the drakes and Feyr, 16th to 25th) and go on past the
+; switch with it, unless the game's own guard (0388h:0C3Fh, a summons already out) is set: then back to the game,
+; which refuses the cast as for any summons (Codex's review of PR #1022; the Fist too, as it also skips the switch).
+; The Clenched Fist skips the switch with its own object. DI 58h takes the Sword's level path at 8690Bh.
+; HS_BLADE_NOW 2 keeps the whole level and the name Bigby's Fist in HS_BLADE.
+SM_FIST_OBJECT equ 4000                 ; ravager.FIST_OBJECT
+SM_FIST        equ 92
+SM_SIX         equ 96
+SM_SEVEN       equ 106
+SM_ROLLS       equ 12
+SM_PAST        equ 0x86887 - 0x86720
+SM_GUARD_SEG   equ FIGHTERS_SEG       ; (the game's "a summons is out" byte, 86728h: selector 388h, the combatants' segment, load + 3F49h)
+SM_GUARD_OFF   equ 0xC3F
+sm_six   dw 0x20A, 0x20A, 0x191, 0x227, 0x227, 0x21C, 0x21C, 0x19E, 0x19F, 0x1B0, 0x1B9, 0x209
+sm_seven dw 0x19F, 0x19F, 0x21D, 0x21D, 0x223, 0x223, 0x1EE, 0x1EE, 0x20A, 0x20A, 0x227, 0x221
+sm_fists dw 0                           ; (counts for a look in play)
+sm_tables dw 0
 hs_blade:
         sub ax, dx
         cmp byte [cs:hs_blade_now], 0
         jne .whole
         sar ax, 1
         iret
-.whole: push ax                         ; (the blade's own name on its creature: the summons' slot, HS_SUMMONED)
+.whole: push ax                         ; (the blade's or fist's own name on its creature: the summons' slot, HS_SUMMONED)
         push cx
         push si
         push di
@@ -8455,7 +8685,10 @@ hs_blade:
         les di, [CREATURES_PTR]
         add di, HS_SUMMONED * CREATURE_SIZE + HS_NAME
         mov si, hs_blade_name
-        mov cx, HS_NAME_SIZE
+        cmp byte [cs:hs_blade_now], 1
+        je .named
+        mov si, sm_fist_name
+.named: mov cx, HS_NAME_SIZE
 .name:  mov al, [cs:si]
         stosb
         inc si
@@ -8470,6 +8703,7 @@ HS_SUMMONED    equ 4                    ; (a wizard's summons' creature: 866A1h'
 HS_NAME        equ 0x21                 ; (a creature's name, 16 bytes: ravager.creature_field)
 HS_NAME_SIZE   equ 16
 hs_blade_name  db "Laeral's Blade", 0, 0
+sm_fist_name   db "Bigby's Fist", 0, 0, 0, 0
 ; NS_SPOOK_SAVE (from PROT_SAVE: [BP+8] the caster, [BP+14h] the spell, DI the modifiers): against Spook
 ; 1 worse for each 2 levels of the caster's preserver or wizard class, or a Shinobi's casting level (SH_CAST:
 ; kits.spook_penalty), the more, at most NS_SPOOK_MOST. All kept.
@@ -19732,7 +19966,7 @@ tg_how      dw 0                    ; (CAH_HIT: the save's offset, and above it 
 ; failure: Nauseated (STINK_EFFECT, the sequel's empty effect 12, named and given Stinking Cloud's icon
 ; by the Loader's patch "nauseated_name") for 1d3+1 rounds, through the effect adder (7F9E6h, stub
 ; 608h:3Eh = the load + 473Bh), filed under Stinking Cloud. A nauseated attacker's swings are 2 worse
-; (STINK_SWING, whatever the rules: only the rule puts it on). The far calls are made in a frame the
+; (STINK_SWING, on a call's first swing: [BP+0Ah] holds for the call's swings; whatever the rules: only the rule puts it on). The far calls are made in a frame the
 ; overlay manager can fix up (the INT's way back in it, as ACID_ROUND's). Recorded: MN_STINK before the
 ; save (target, thrower, 0 a save follows, 1 undead, 2 immune to poison), MN_NAUSEA after it (target,
 ; thrower, the d3, the rounds; 0 and 0 saved).
@@ -19742,6 +19976,9 @@ STINK_EFFECT equ 12
 STINK_SPELL  equ 22             ; (Stinking Cloud: the save's power and the effect's spell)
 STINK_POISON equ 1              ; (the poison damage kind)
 STINK_TO_HIT equ 2
+SP_PAIN_EFFECT equ 119            ; (Symbol of Pain's In Pain, ravspells.PAIN_EFFECT: STINK_SWING's 4 worse, NS_ABILITY's DEX 2 lower)
+SP_TO_HIT equ 4
+SP_DEX equ 2
 STINK_UNDEAD equ 1              ; (MN_STINK's +0Ah)
 STINK_IMMUNE equ 2
 RACE_UNDEAD  equ 9
@@ -19756,13 +19993,32 @@ ADD_ENTRY    equ 0x3E
 stink_swing:
         push ax
         push cx
+        mov ax, [bp - 0x16]
+        cmp ax, [bp - 0x0C]
+        jne .pained                     ; (once a call, as NS_SWING's: [BP+0Ah] holds for its swings)
         mov ax, [bp + 0x18]
         mov cl, STINK_EFFECT
         call has_effect
         jne .dice
         add word [bp + 0x0A], STINK_TO_HIT
         inc word [cs:nausea_swings]
-.dice:  pop cx
+.dice:  mov cl, SP_PAIN_EFFECT          ; (Symbol of Pain's In Pain: 4 worse, the manual's)
+        call has_effect
+        jne .winds
+        add word [bp + 0x0A], SP_TO_HIT
+.winds: cmp word [bp + 0x16], 1         ; (Reverse Winds: a missile from or at a creature in the winds, RW_IN_T)
+        jle .pained
+        push word rw_in_t
+        call tail_call
+        je .gusty
+        mov ax, [TARGET]
+        push word rw_in_t
+        call tail_call
+        jne .pained
+.gusty: add word [bp + 0x0A], RW_TO_HIT
+        push word rw_count_t
+        call tail_call
+.pained:pop cx
         pop ax
         call ns_swing                   ; (the new spells' Fogbolt and Erdlu Claw)
         test word [cs:rules_hi], RULE_HI_CAHULAKS
@@ -20300,7 +20556,8 @@ size_dice:
 .done:  popa
 .ret:   ret
 size_spared:                        ; (PROBE_SAVE's) a save's total 101 for Hold or Charm Person on a
-        test word [cs:rules_hi], RULE_HI_SIZE   ;   large target ([BP+6]; the spell [BP+0Ah]). All kept.
+        call mc_friend                  ;   large target ([BP+6]; the spell [BP+0Ah]). All kept.
+        test word [cs:rules_hi], RULE_HI_SIZE   ; (MC_FRIEND first: Mass Charm's own side)
         jz .ret
         cmp word [bp + 0x0A], 2
         je .spell
@@ -20316,6 +20573,71 @@ size_spared:                        ; (PROBE_SAVE's) a save's total 101 for Hold
         mov byte [bp - 2], 101
         inc word [cs:spared_count]
 .ret:   ret
+; MC_FRIEND (in PROBE_SAVE, always on: a bug of the game's, reports/spells-all-levels-review.md): Mass Charm (94)
+; charmed every creature in its area that failed its save, the caster's own party and the caster too. A creature
+; on the caster's side (the creature's +15h: 0 the party, 4 its summons, counted as one) saves at 101, as
+; SIZE_SPARED's: unaffected (the dice log's line says why). All kept.
+MC_SPELL equ 94
+mc_friend:
+        push word mc_friend_t
+        call tail_call
+        ret
+section tail
+mc_friends dw 0                         ; (for a look in play: creatures Mass Charm left alone)
+mc_friend_t:
+        cmp word [bp + 0x0A], DS_SPELL
+        je .disrupt
+        cmp word [bp + 0x0A], MC_SPELL
+        jne .ret
+        pusha
+        push es
+        mov ax, [bp + 8]
+        call .side
+        jc .out
+        mov dl, al
+        mov ax, [bp + 6]
+        call .side
+        jc .out
+        cmp al, dl
+        jne .out
+        mov byte [bp - 2], 101
+        inc word [cs:mc_friends]
+.out:   pop es
+        popa
+.ret:   ret
+.side:  call fighter_creature_t         ; (AX the combatant: AL its side, 4 made 0; CF if no creature)
+        jc .none
+        imul bx, ax, CREATURE_SIZE
+        les di, [CREATURES_PTR]
+        mov al, [es:di + bx + HS_SIDE]
+        cmp al, MC_SUMMONS
+        jne .one
+        mov al, 0
+.one:   clc
+.none:  ret
+; ... and Disruption (the priests' 9th, 232; Daaki's choice 2026-12-17): its area takes every creature on the map
+; (the record's size and reach), Can't Cast for good; one on the caster's side saves at 101 (unaffected), any
+; other fails (0: the book's spell has no save).
+.disrupt:
+        pusha
+        push es
+        mov byte [bp - 2], 0
+        mov ax, [bp + 8]
+        call .side
+        jc .dout
+        mov dl, al
+        mov ax, [bp + 6]
+        call .side
+        jc .dout
+        cmp al, dl
+        jne .dout
+        mov byte [bp - 2], 101
+        inc word [cs:mc_friends]
+.dout:  pop es
+        popa
+        ret
+MC_SUMMONS equ 4
+section image
 SZ_TEXT  equ 0x2E                   ; ([BP-2Eh]: the damage line, SIZE_PRE's)
 ; SZ_CHANGE: for item type SI, AL the count and AH the sides of its dice against a large target (0: its
 ; own) and DL its bonus's change (signed); CF if they are its own. As SIZE_DICE: the Spiritual Hammer 1 off

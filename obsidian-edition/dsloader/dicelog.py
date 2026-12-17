@@ -5599,6 +5599,8 @@ class DiceLog:
         if total > 100:
             if sizes.spared(g, spell, target):
                 return f"{who}: {g.combatant_name(target)} is too big for {g.spell_name(spell)} -> unaffected"
+            if self.charm_friend(spell, caster, target):
+                return f"{who}: on {g.combatant_name(caster)}'s side -> unaffected"
             return f"{who}: not needed (saves automatically) -> saved"
         rules = g.spell_rules(spell)
         steps, rolled = "d20", None
@@ -5625,6 +5627,10 @@ class DiceLog:
         if natural is not None:
             chance = f" ({save_chance(needed - (total - (rolled or 0)))}% to save)"
         return f"{who}: {steps}, needs {needed}{chance} -> {result(spell, total >= needed)}"
+
+    def charm_friend(self, spell: int, caster, target) -> bool:
+        """Whether the helper's MC_FRIEND left TARGET out of CASTER's SPELL: the sequel's (RavDiceLog)."""
+        return False
 
     def _save_result(self, spell: int, saved: bool) -> str:
         """'saved' or 'failed', and what that does to the spell's damage: the amount from the
