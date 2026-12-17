@@ -103,7 +103,11 @@ crowd's too), two prizes on each festival of the first year, the king's thousand
 (`dsloader/festivals.py`, game numbers 140-146 / 165). The games now open on 15 Macro and 15 Octavus
 (`tyrcalendar.START_DAY`). Played in both games (`playtest/logs/2026-12-16-festivals.md`).
 
-**Docs: Codex's second documentation review** (branch `claude/docs-review-two`): each finding checked against the code. The README's antivirus advice no longer says to allow a detection (a SmartScreen notice isn't one; report a detection); updating names `dos/RAVITEMS.GFF` at the first step; the Loader's engine label is quoted as it reads; Restore defaults leaves For developers alone (LOADER table and heading); the GUS row's fallback (MT-32 before FM, the sequel's CD audio); festival prizes' Where cells and the CHA table's festival row; up to six Kalzith scrolls; transfer button names; the Characters card's birthday; `reports/README.md` lists the newer reports.
+**Docs: updating, antivirus advice and the Loader's labels** (#1010, branch `claude/docs-review-two`, Codex's second documentation review; each finding checked against the code)
+- Corrected: the upgrade checklist names `dos/RAVITEMS.GFF` at the first step, and the README's antivirus advice no longer says to allow a detection (a SmartScreen notice isn't one; report a detection).
+- Matched to the controls: the Loader's engine label as it reads, Restore defaults leaving For developers alone (LOADER table and heading), the GUS row's fallback (MT-32 before FM, the sequel's CD audio) and the transfer buttons' names. The Characters card's description adds the birthday.
+- Added: where each festival prize is found, and the festival row of the CHA table. Celgor's shop holds up to six scrolls, not always six.
+- Updated: `reports/README.md` lists the newer reports.
 
 **Fixed: roofed squares after a refused map read** (branch `claude/roof-map-retry`; Codex's #1007): with Day and
 night on, one refused read of a region's map file kept that region open ground for the rest of the session, so
