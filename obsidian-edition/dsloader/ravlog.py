@@ -2536,13 +2536,22 @@ class RavDiceLog(dicelog.DiceLog):
         return result.log or [result.text]
 
     spell_arrows = True  # (a Spellarcher's arrows buttons: ARROWS_ON; off for a control)
+    ARROWS_RECHECK = 5.0  # (seconds between asks while the arrows' objects aren't there: _arrows_ready)
 
     def _arrows_ready(self) -> bool:
         """Whether the Loader's copy of OBJEX.GFF has all three spell arrows' objects (ravarrows.objects_ready):
-        without them an arrow made would be an item of no object, so no buttons are offered. Read once."""
-        if getattr(self, "_arrows_objects", None) is None:
-            from . import ravarrows
-            self._arrows_objects = ravarrows.objects_ready()
+        without them an arrow made would be an item of no object, so no buttons are offered. Yes is kept; no is
+        asked again every ARROWS_RECHECK seconds (a copy unreadable for a moment, or made later, #1004: else the
+        buttons stayed off for the whole log)."""
+        import time
+        if getattr(self, "_arrows_objects", None):
+            return True
+        now = time.monotonic()
+        if now < getattr(self, "_arrows_next", 0.0):
+            return False
+        from . import ravarrows
+        self._arrows_objects = ravarrows.objects_ready()
+        self._arrows_next = now + self.ARROWS_RECHECK
         return self._arrows_objects
 
     def _festival_mark(self, clock: int) -> None:

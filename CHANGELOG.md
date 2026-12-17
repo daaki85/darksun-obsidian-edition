@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Spellarcher buttons after a refused read** (branch `claude/arrows-retry-read`; Codex's #1004): in Wake of
+the Ravager, one refused open of the Loader's `OBJEX2.GFF` (locked for a moment, say) kept the spell arrow buttons
+off for the rest of the dice log, and for a new log in the same Loader too. Now a read error isn't remembered,
+and while the arrows' objects aren't found the log looks again every 5 seconds; a copy without them still
+keeps the buttons off. Shattered Lands' arrows read no such file. Test: `tests/test_codex_1004.py`.
+
 **Fixed: starting gear after a refused move** (branch `claude/kit-armour-retry`; Codex's #998 and #999): when
 the item list was full at its reserve, the game refused a move and the Loader didn't notice. In Wake of the
 Ravager, a kit's leather armour, made in place of packed ring armour, then stayed in the backpack for good,
