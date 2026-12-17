@@ -149,3 +149,11 @@ inherit the source's story scripts. Only commit layouts you made yourself.
 The editor shares the play kit's renderer, ported from John Glassmyer's
 [region-tool in dsun_music](https://github.com/JohnGlassmyer/dsun_music)
 (MIT, copyright 2018 John Glassmyer).
+
+## Area scripts
+
+The script editor is being developed separately from the map editor. Its layouts
+describe conversations, placements, container contents, walk-in triggers and
+named quest flags in plain JSON. Keep an outside save while testing them.
+The Loader builds the game commands locally. Keep script bytes and object
+records from the game out of shared layouts.
