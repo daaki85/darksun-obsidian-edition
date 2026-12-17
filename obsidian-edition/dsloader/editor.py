@@ -784,6 +784,8 @@ class Editor:
                 try:
                     frame = art.object_frame(objects, n)[2]
                     if self.borrowing:
+                        # object_frame shares its cached first frame with every open map.
+                        frame = copy.copy(frame)
                         frame.pix = frame.pix.point(list(self.stock.mapping(self.pal).values()))
                 except KeyError:
                     pass  # Some OJFFs have no map picture.

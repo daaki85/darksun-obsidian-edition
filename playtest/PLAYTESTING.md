@@ -642,6 +642,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   and enter the neighbour first. Loading a save restores the current area's triggers from SAVE 37 (SL)
   or 38 (Ravager), so it misses a newly added doorway. A rectangle's 13-byte record holds the GPLI number
   on disk, the routine offset in memory. Check both. Save inside, reload and walk back through the door.
+  When testing [borrowed art](logs/2026-12-17-area-imports.md), walk off the imported
+  patch to see the whole surface. Use a nonzero tile number in Ravager and check new
+  BMP numbers against RESOURCE as well as the object file, including SL's combat picture.
   The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
   then Up to the rectangle three rows north. The sequel's transition picture takes Space.
 

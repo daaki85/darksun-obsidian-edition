@@ -868,6 +868,11 @@ recipe there states how things work today.
 
 ## From the guide: Walking, the view and doors
 
+- 2026-12-17. In the [borrowed art tests](logs/2026-12-17-area-imports.md) a tile
+  assigned number zero decoded in the editor but appeared black in Tyr. Both engines drew
+  the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
+  the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
+
 - 2026-12-17. The [area tests](logs/2026-12-17-area-editor.md) found that a save from the pens
   retained its former triggers even with the doorway first in MAS 41. Re-entering loads the new MAS.
   In the sequel a bare move and return trigger left the new map washed out until reload. Setting

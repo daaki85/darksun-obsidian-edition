@@ -157,10 +157,15 @@ class AreaChecks:
         window.art_source(self.game)
         window.pick(point)
         self.assertTrue(window.borrowing)
-        window.switch("Objects")
+        from dsloader import regionmap
         n = 60 if other == "wotr" else 43
+        source = regionmap.Files(chunks=[self.stock.other.objects])
+        frame = regionmap.object_frame(source, n)[2]
+        pixels = frame.pix.tobytes()
+        window.switch("Objects")
         window.brush.set(str(n))
         window.find()
+        self.assertEqual(frame.pix.tobytes(), pixels)
         window.press(point)
         window.release(point)
         window.mirror()

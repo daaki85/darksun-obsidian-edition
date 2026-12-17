@@ -58,6 +58,18 @@ another map at 64.
 
 ![Selecting a Preserver at double size in Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
+### Borrow pictures from the other game
+
+If you own both games, choose **SL art** or **WotR art** in Ground or
+Objects. Choose the other game's folder if asked. The Loader remembers
+it. Blue labels mark pictures from the other game. You can use its tiles,
+creatures, items and scenery. For a Ravager wall in Shattered Lands, place
+the scenery and paint the squares it blocks.
+
+The new map uses its own colours and rules. A visitor leaves their old
+quests behind. A borrowed item behaves like its local counterpart, or
+like a plain gem if the game has no match.
+
 ## Connect the two maps
 
 Choose **Doorway**. A door is a patch of ground the party walks onto. The
@@ -98,3 +110,5 @@ A new area does not copy the original area's story.
 5. To share an area, send the layout's `.json` file. It contains your choices
    and no game files. Your friend checks **Free areas** first, then puts
    the file in the matching folder and starts the Loader with their own game.
+   If **Free areas** shows **needs both games**, your friend needs both
+   games installed too.
