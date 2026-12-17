@@ -1,6 +1,6 @@
 # Obsidian Edition: Changes from the Original Game
 
-*A Dark Sun: Shattered Lands mod · Current version 2.21.5 · What the mod adds and changes, and its main bug fixes*
+*A Dark Sun: Shattered Lands mod · Current version 2.21.6 · What the mod adds and changes, and its main bug fixes*
 
 Obsidian Edition is a free mod for the GOG release of Dark Sun: Shattered Lands. It brings the rules closer to AD&D 2nd Edition and shows every roll the game keeps hidden. You can tell your party apart on the map by the clothes and gear they wear. The mod adds kits, weapons, magic items and people to Athas, and fixes bugs left over since 1993. Start the game through the Loader: it loads the mod with your options and logs every roll as it happens. The new content and a few rules have a switch.
 
@@ -8,7 +8,7 @@ The Loader patches copies of the program, and your saves stay where they are. Wa
 
 **Download:** https://github.com/daaki85/darksun-obsidian-edition/releases/latest
 
-*These notes describe version 2.21.5; on GitHub they also hold any later change not yet in a release. For what a version changed from the one before, read its [release notes](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/release-notes). To find the pull request behind a change, see the [changelog](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CHANGELOG.md).*
+*These notes describe version 2.21.6; on GitHub they also hold any later change not yet in a release. For what a version changed from the one before, read its [release notes](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/release-notes). To find the pull request behind a change, see the [changelog](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CHANGELOG.md).*
 
 Each release also has these notes as a web page, [`patch-notes.html`](https://github.com/daaki85/darksun-obsidian-edition/releases/latest/download/patch-notes.html), with a button that copies them as Markdown for forums.
 

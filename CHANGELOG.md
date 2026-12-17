@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.6](#pull-request-919-merged-2026-12-17) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -59,9 +59,59 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Docs: an editorial pass for clearer player pages** (branch `claude/editorial-review-pass`; Daaki's editorial review): the README and patch notes open with what the mod does; the Loader page names who does what, what named saves keep, and when the AC breakdown shows dashes; the dice log says to untick Show details to hide the working; Ravager's save conversion gives the `.42H` copy's lifetime and the cost of converting back before the command; night fighting, EXIT at creation and at a level up, the Seeker's slots (now a table), spell immunities, festival prizes and Celgor's page put the condition first. Contributor and playtest pages open with their routes.
+## Pull request #919 ([merged 2026-12-17](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
+
+Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+
+**Docs: an editorial pass for clearer player pages** (#1013, branch `claude/editorial-review-pass`; Daaki's editorial review): the README and patch notes open with what the mod does; the Loader page names who does what, what named saves keep, and when the AC breakdown shows dashes; the dice log says to untick Show details to hide the working; Ravager's save conversion gives the `.42H` copy's lifetime and the cost of converting back before the command; night fighting, EXIT at creation and at a level up, the Seeker's slots (now a table), spell immunities, festival prizes and Celgor's page put the condition first. Contributor and playtest pages open with their routes.
 
 **Docs: Codex's second documentation review** (branch `claude/docs-review-two`): each finding checked against the code. The README's antivirus advice no longer says to allow a detection (a SmartScreen notice isn't one; report a detection); updating names `dos/RAVITEMS.GFF` at the first step; the Loader's engine label is quoted as it reads; Restore defaults leaves For developers alone (LOADER table and heading); the GUS row's fallback (MT-32 before FM, the sequel's CD audio); festival prizes' Where cells and the CHA table's festival row; up to six Kalzith scrolls; transfer button names; the Characters card's birthday; `reports/README.md` lists the newer reports.
+
+**Fix: spell arrows go back to a Spellarcher's stack with room** (branch `claude/arrows-split-stack`, #997), Codex's
+#993, both games: the return pass tried only the archer's first stack of that spell, so with it full and the pack full
+the arrows stayed with a member who can't ready them though a second stack had room; `spellarrows._to_archer` takes the
+first stack with room for them all (Codex's `tests/test_stray_stacks.py`, from #996).
+
+**Changed: the Loader's carved stone look and summary cards** (branch `claude/loader-carved-stone`, #984, Codex), both
+games: a 50 px title strip in the installed game's font (a system font otherwise) holding the status line and the
+connection light; carved tabs and buttons, weathered stone borders, silver name plates and portrait backdrops; each
+live party card opens as a summary (portrait, HP, PSP, condition, AC, scores, race, classes, age, Move, armour) with
+**Show details** / **Hide details** for the full sheet, and a wide pane doubles the portrait with the scores beside
+it (`partyview.py`, `theme.py`). Original GPL v3 artwork (README and manual credit lines); review pictures in
+`reports/loader-ember/` and `reports/loader-character/`.
+
+**Fix: one Ctrl+0 puts the party divider back** (branch `claude/zoom-reset-once`, #994), Codex's test #989, both games:
+`Viewer.zoom` measured the widgets before Tk's pending geometry work, so the divider was placed for the old font
+sizes and a second Ctrl+0 moved it again; it runs `update_idletasks` first (`tests/test_party_zoom_reset.py`).
+
+**Fix: one unreadable sequel spell icon no longer replaces all nine** (branch `claude/ravager-icon-one-fails`, #990), Codex's #988,
+Shattered Lands with Wake of the Ravager installed: `wotrart` dropped every picture it took from the sequel when one
+lookup or decode failed, so all nine fell back to tinted Shattered Lands stand-ins. Each icon now falls back alone;
+an unreadable shared resource still falls back whole.
+
+**Fix: Options stays shown when a tall section closes at the bottom; the dice log names a fight slot's new creature** (branch `claude/codex-options-dicelog-name`, #983), Codex's #979 and #980, both games. Closing a section scrolled to the bottom shrank the Options frame wholly above the view, which sends no resize, so the tab went blank: the scroll area now fits again when the frame is unmapped. The tracker kept a combatant slot's cached name while another creature took the slot, so a Defiler's death was logged as the Mountain Stalker's: the name is kept only while the slot holds the same creature.
+
+**Changed: the Loader's character cards framed** (branch `claude/loader-stone-edges`, #982, Codex), both games: stone borders round the party cards, gold name plates, and a connection light by the status line (hollow when not attached, amber during a reported Recompiled build, green when attached). Original GPL v3 artwork (README and manual credit line); before and after pictures in `reports/loader-borders/`.
+
+**Dev** (#925, Codex's tests; #976): a test that Restore Youth keeps a 365-day save's natural birthdays, with Codex's tests for interrupted equips, Tari stat updates and birthday writes; design proposals for Recompiled's launcher and the Loader in `reports/launcher-loader/`.
+
+**Docs: a Calendar of Tyr section** (branch `claude/calendar-docs`, #968): PLAYING-WITH-THE-MOD's section with Codex's
+picture of the year (`docs/calendar-of-tyr.png`), a FEATURES entry, a RAVAGER row, and the start dates as 15 Macro / 15
+Octavus.
+
+**New: festivals of the Calendar of Tyr** (branch `claude/tyrian-festivals`, #971, Daaki's), both games: the three
+five-day festivals, Highest Sun and Lowest Sun told in the dice log and combat log; shops 10% less on a festival day
+(40% the most; DSCLOG's FIRE_SUNS bit 7 = FESTIVAL_DAY, DSCLOG2's header word at +2140: both helpers changed); three
+merchants' greetings in each game; Shattered Lands' arena: the Announcer's festival opening, double purses (the awed
+crowd's too), two prizes on each festival of the first year, the king's thousandth-fight gifts at the next festival
+(`dsloader/festivals.py`, game numbers 140-146 / 165). The games now open on 15 Macro and 15 Octavus
+(`tyrcalendar.START_DAY`). Played in both games (`playtest/logs/2026-12-16-festivals.md`).
+
+**Docs: updating, antivirus advice and the Loader's labels** (#1010, branch `claude/docs-review-two`, Codex's second documentation review; each finding checked against the code)
+- Corrected: the upgrade checklist names `dos/RAVITEMS.GFF` at the first step, and the README's antivirus advice no longer says to allow a detection (a SmartScreen notice isn't one; report a detection).
+- Matched to the controls: the Loader's engine label as it reads, Restore defaults leaving For developers alone (LOADER table and heading), the GUS row's fallback (MT-32 before FM, the sequel's CD audio) and the transfer buttons' names. The Characters card's description adds the birthday.
+- Added: where each festival prize is found, and the festival row of the CHA table. Celgor's shop holds up to six scrolls, not always six.
+- Updated: `reports/README.md` lists the newer reports.
 
 **Fixed: roofed squares after a refused map read** (branch `claude/roof-map-retry`; Codex's #1007): with Day and
 night on, one refused read of a region's map file kept that region open ground for the rest of the session, so
@@ -118,6 +168,9 @@ grabs of that screen, taken in play: Shattered Lands on 1 Dessalia and Wake of t
 bytes past its 2 KB margin. `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` now run from its tail behind segment stubs
 (as `CHA_PRICE` does), freeing 1,040 bytes: 1,168 past the margin, upper memory 3 paragraphs more. No change in
 play; Dark Sun Recompiled has entry lists for the new helper.
+
+**Docs: how to open the calendar** (branch `claude/calendar-open-in-game`, #986, Daaki's question): the Calendar of
+Tyr section and FEATURES say to click the combat log's date to pause and see the year.
 
 **New: the Calendar of Tyr screen** (branch `claude/playable-calendar`), both games. Click the date in the
 combat log to pause and browse the year. Recompiled shows the calendar in its own window, with all three

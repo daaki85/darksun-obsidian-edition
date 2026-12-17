@@ -52,9 +52,13 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 
 ## What's new
 
-**Obsidian Edition 2.21.5** is out: weapon specialties get a window of their own; Celgor, the opening show's Defiler,
-can win and become the slave pens' defiler; Wake of the Ravager's dice log reads ability checks, Dispel Magic, Abjure and Turn Undead right;
-with Dark Sun Recompiled 0.2.5, the sound as loud as in DOSBox ([release notes](release-notes/v2.21.5.md)).
+**Obsidian Edition 2.21.6** is out. It brings the Calendar of Tyr to both games: your characters have birthdays,
+merchants greet you on festival days and shops lower their prices, and a click on the date in the combat log opens the year.
+Kalzith is gone, from old saves too (the pens' defiler is Celgor, only if he won the opening show),
+and the Loader has a new stone look with fewer tabs ([release notes](release-notes/v2.21.6.md)).
+**2.21.5** brought weapon specialties a window of their own; Celgor, the opening show's Defiler,
+able to win and become the slave pens' defiler; Wake of the Ravager's dice log reading ability checks, Dispel Magic, Abjure and Turn Undead right;
+with Dark Sun Recompiled 0.2.5, the sound as loud as in DOSBox ([its notes](release-notes/v2.21.5.md)).
 Every earlier release has its notes in [`release-notes`](release-notes) and on the
 [Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases). Before you update, read
 [Updating](obsidian-edition/README.md#updating): it lists the files to keep.
