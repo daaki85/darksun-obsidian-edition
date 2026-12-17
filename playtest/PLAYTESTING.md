@@ -645,6 +645,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   When testing [borrowed art](logs/2026-12-17-area-imports.md), walk off the imported
   patch to see the whole surface. Use a nonzero tile number in Ravager and check new
   BMP numbers against RESOURCE as well as the object file, including SL's combat picture.
+  For the [borrowed speakers](logs/2026-12-17-area-import-scripts.md), recheck the
+  camera after cycling to Look. In either game use the first button for conversation
+  and the third on the chest for its contents.
   The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
   then Up to the rectangle three rows north. The sequel's transition picture takes Space.
 
