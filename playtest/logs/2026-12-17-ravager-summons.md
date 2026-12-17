@@ -69,6 +69,21 @@ drained, so the kill test (level at most drained + 1) took every target. The rec
 A second cast at it wasn't made: the spell is touch and the panel hid the caster; by the code it finds the first
 drain (2), 8 > 3, so the Draxan is drained again, not killed. Energy Drain (same record bytes, same code) not cast.
 
+Energy Drain is now 1 level (its own description: "one life energy level"), Level Drain 2.
+
+**Run tx1**: the new descriptions of Level Drain and Prismatic Sphere on USE, each inside the box.
+![the two texts](files/2026-12-17-ravager-drain-sphere-texts.png)
+
+## Disjunction and Magical Plague (runs dj1, not kept)
+
+Tried as record fixes alone, then taken out:
+- **Disjunction with target 7** (its area 3Bh is one round the caster, `03 FD`, as Time Stop's 3Eh): it casts, but
+  gives only the caster its effect, Anti Magic Shell (4), which ends at once (time 0d1 of unit 0). Not a disjunction:
+  it needs Dispel Magic's code (case 26, handler 1D2Dh, file 6600Fh) for each creature round her.
+- **Magical Plague with range 200, a round a level and no dice** (its effect is Can't Cast, 68): at preserver 20
+  with 10th-level slots written (`ravmem.py wslots=0:10:3`) the cast spent a slot and nothing was logged: no save,
+  no Can't Cast on anyone. Why is still to be traced.
+
 ## The descriptions seen
 
 The USE screen's right-click box on the 8th-level page: Bigby's Clenched Fist (the mod's text since #619), Mass Charm
