@@ -21,7 +21,7 @@ shields (all it can use). armed() makes one frame.
 import math
 from bisect import bisect_right
 from functools import lru_cache
-from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Tuple
+from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Set, Tuple
 
 from . import classoutfits, game, halfelf, spritebelts, spritebracers, spritegreaves, spritegiantgrips, spritegrips, spritehipcover, spritehips, spritemissiles, spriteparts as sp
 
@@ -741,12 +741,15 @@ BOW_HELM_HEADS = {
 }
 
 
-def draw_helm(rows: Rows, parts: sp.Parts, item_type: int, pad: int, model: int = 0) -> None:
+def draw_helm(rows: Rows, parts: sp.Parts, item_type: int, pad: int, model: int = 0,
+              painted: Optional[Set[sp.Point]] = None) -> None:
     """A circlet on the (padded) picture ROWS: a band round the head at the brow, as wide as the
     head itself, its ends curving round the temples (from the side, toward the back of the head),
     blended into what is under it: each pixel the helm's shade as light as the hair or skin it
     covers, no outline; and the helm's ornament: a short feather, a small stone at the front, or
-    low spikes of bone over the hair."""
+    low spikes of bone over the hair. PAINTED: given, each (padded) pixel the helm is drawn on is added to
+    it, also one drawn in the colour it had (greyhair leaves the helm's out of the hair it greys, #1018)."""
+    painted = set() if painted is None else painted
     style = HELMS.get(item_type)
     if style is None or not parts.head:
         return
@@ -766,6 +769,7 @@ def draw_helm(rows: Rows, parts: sp.Parts, item_type: int, pad: int, model: int 
         light = _LIGHT.get(under, 0.5) if under is not None else 0.5
         i = min(len(shades) - 1, max(0, int((light * 1.8 + lift) * (len(shades) - 1) + 0.5)))
         rows[yy][x] = shades[i]
+        painted.add((x, yy))
     cells = []
     for x in range(a, b + 1):
         if parts.facing == sp.SIDE:
@@ -787,15 +791,18 @@ def draw_helm(rows: Rows, parts: sp.Parts, item_type: int, pad: int, model: int 
             for k in range(1, tall + 1):
                 if rows[y - k][x] is None:
                     rows[y - k][x] = shades[1 if k == tall else 2]
+                    painted.add((x, y - k))
                 else:
                     blend(x, y - k, 0.15)
     elif style in (STONE, CIRCLET) and parts.facing in (sp.FRONT, sp.SIDE):
         rows[y][centre] = STONE_RED if style == STONE else CIRCLET_STONE
+        painted.add((centre, y))
     elif style == FEATHER:
         x = centre - (2 if parts.facing == sp.SIDE else 0)
         for k, yy in enumerate(range(y - 1, y - 4, -1)):
             if rows[yy][x] is None:
                 rows[yy][x] = FEATHER_GREYS[k % 2]
+                painted.add((x, yy))
             else:
                 blend(x, yy, 0.2)
 
@@ -1523,25 +1530,28 @@ def _frame_parts(rows, model, frame, combat, own, costume):
 def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, Tuple],
           pad: int = 10, armour: Tuple[int, ...] = (),
           cloak: Optional[Tuple[sp.Parts, Dict[sp.Point, int]]] = None,
-          own: Optional[Own] = None, costume: Optional[classoutfits.Frame] = None, registered: bool = False) -> Rows:
+          own: Optional[Own] = None, costume: Optional[classoutfits.Frame] = None, registered: bool = False,
+          helm: Optional[Set[sp.Point]] = None) -> Rows:
     """One frame of MODEL with WEAPONS ({"right"/"left": (item type, material[, name in
     BLADE_COLOURS])}: in the hands in a
     fight, walking worn at the belt (two-handed ones carried upright);
     "missile": the bow, sling or chatkcha carried, "ammo": arrows, on the back or at the hip),
     padded by PAD, in ARMOUR (item types, MAGIC_ARMOUR added for a magic one: under all the rest). Nothing in the hands in the bow
-    frames (the game draws the bow). OWN: a figure of its own made from MODEL's frame (Own)."""
+    frames (the game draws the bow). OWN: a figure of its own made from MODEL's frame (Own). HELM: given, the
+    frame's own (unpadded) pixels the helm and its sparkle are drawn on are added to it (greyhair.aged leaves
+    them as they are, #1018)."""
     out = costume.canvas(rows, pad) if costume else padded(rows, pad)
     outfit_bow = {}
     if costume and (own is not None or model in classoutfits.FITTED_RACES) and combat and frame in sp.BOW_FRAMES:
         outfit_bow = {(x, y): out[y + pad][x + pad] for x, y in costume.regions[classoutfits.BOW]}
     parts = _frame_parts(rows, model, frame, combat, own, costume)
     pose = _EquipmentFrame(rows, model, frame, combat, pad, own, costume, registered)
-    robe, fabric = _draw_worn(pose, out, parts, weapons, armour, cloak)
+    robe, fabric = _draw_worn(pose, out, parts, weapons, armour, cloak, helm)
     _draw_carried(pose, out, parts, weapons, fabric, outfit_bow)
     return finish_robe(out, robe)
 
 
-def _draw_worn(pose, out, parts, weapons, armour, cloak):
+def _draw_worn(pose, out, parts, weapons, armour, cloak, helm=None):
     """Paint the clothing and return the robe and cloak pixels needed by later layers."""
     rows, model, frame, combat, pad, own, costume, registered = pose
     robe = None
@@ -1758,12 +1768,18 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak):
         before = [list(r) for r in out]
         head = BOW_HELM_HEADS.get((model, frame)) if combat else None
         helm_parts = parts._replace(head=head, facing=sp.FRONT if frame == 11 else sp.BACK) if head else parts
-        draw_helm(out, helm_parts, weapons["helm"][0], pad, model)
+        painted: Set[sp.Point] = set()
+        draw_helm(out, helm_parts, weapons["helm"][0], pad, model, painted)
         if costume:
             for x, y in costume.regions.get(classoutfits.FOREARM, ()):
                 out[y + pad][x + pad] = before[y + pad][x + pad]
+                painted.discard((x + pad, y + pad))
         if _magic(weapons["helm"]):
             sparkle(out, before, _glow(weapons["helm"]))
+        if helm is not None:
+            painted |= {(x, y) for y, row in enumerate(out) for x, p in enumerate(row)
+                        if y < len(before) and x < len(before[y]) and p != before[y][x]}  # (the sparkle's too)
+            helm |= {(x - pad, y - pad) for x, y in painted}
     return robe, fabric
 
 

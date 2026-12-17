@@ -31,7 +31,7 @@ pictures.
 
 import collections
 import struct
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from . import art, classoutfits, figures, game, gff, greyhair, halfelf, spritegear as sg, spriteparts as sp
 from .game import GameData
@@ -352,8 +352,10 @@ class Pictures:
             if only is not None and f != only:
                 continue
             template = sg.cloak_template(cloaks[f], sg.CLOAK_MODEL, f, combat) if f < len(cloaks) else None
+            helm: Set[Tuple[int, int]] = set()  # (the helm's pixels: never greyed as hair, #1018)
             dressed = sg.armed(rows, model, f, combat, gear, PAD, armour, template, owns[f],
-                               costumes[f] if costumes else None, registered=fitted and (own or layers == model))
+                               costumes[f] if costumes else None, registered=fitted and (own or layers == model),
+                               helm=helm)
             if not own:
                 dressed = halfelf.over(dressed, rows, figure, PAD)
             if model in figures.ELVES and figure not in (halfelf.MAN, halfelf.WOMAN):
@@ -366,7 +368,7 @@ class Pictures:
                     hair = greyhair.hair(rows, model, f, combat)
                     if figure == halfelf.WOMAN:  # (the game's woman in her colours: halfelf.recolour's hair)
                         hair |= halfelf._hair(rows)
-                dressed = greyhair.aged(dressed, hair, greyhair.look(model, figure), stage, PAD)
+                dressed = greyhair.aged(dressed, hair - helm, greyhair.look(model, figure), stage, PAD)
             out.append(trimmed(sg.steadied(dressed, rows, PAD), combat))
         return encode_frames(out)
 
