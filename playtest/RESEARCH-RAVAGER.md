@@ -841,6 +841,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   Start capturing before the cast. The next turn can scroll the fist off the edge.
   In run `ridge`, with Terrannus at (168,112), aiming at (192,104) put the fist beside him. If the attacks
   of opportunity tooltip covers Detail, move the pointer onto a party member to clear it.
+  In `silver5`, aim at (192,48) with Ar'Anda at (160,32). Capture the start of the fist’s own turn
+  for both facings. The status panel can hide it on the next party member’s turn.
   For the dice screenshot, switch Short to Detail and page back past the next round’s initiative.
 - **Saves in the Tyr ambush** (logs/2026-12-15-dwarf-halfling-saves.md): the sequel's dice log writes no "X's
   turn" lines: follow `ravfight.py state`'s turn (0-3 the party) and press G once a party member's turn starts.
