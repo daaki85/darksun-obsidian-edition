@@ -282,7 +282,9 @@ class Story:
         self.register(script, 0x6e, -obj)
 
     def build(self, region, objects):
-        self.objects = objects if objects is not None else self.stock.objects
+        if objects is None:
+            objects = self.stock.objects
+        self.objects = objects
         placements = ("ETAB", self.layout["area"])
         entries = list(areas.OBJECT.iter_unpack(region[placements]))
         made, routines = {}, []
