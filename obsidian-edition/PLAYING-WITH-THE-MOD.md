@@ -477,7 +477,7 @@ runs it DOSBox's faster way, which costs the computer less. From the next start:
 
 | Choice | |
 |---|---|
-| GOG's own | walking can be choppy with shadows and dust |
+| As the game ships | walking can be choppy with shadows and dust |
 | Faster | for an older PC: fewer pictures a second with the whole party in view |
 | Fastest (the default) | the whole party walks at full speed, nearly every picture shown |
 
@@ -488,7 +488,7 @@ to walk as 0.74 does at each choice. The figures are DOSBox's cycles a milliseco
 
 | Choice | GOG's DOSBox 0.74 | DOSBox-X |
 |---|---|---|
-| GOG's own | GOG's own settings (7,000) | 8,000, normal core |
+| As the game ships | the game's own settings (7,000) | 8,000, normal core |
 | Faster | 20,000, dynamic core | 22,000, dynamic core |
 | Fastest (the default) | 35,000, dynamic core | 42,000, dynamic core |
 

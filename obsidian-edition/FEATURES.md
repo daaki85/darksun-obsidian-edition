@@ -571,8 +571,8 @@ DOSBox](README.md#dosbox-x-or-gogs-dosbox). How it works:
 
 ## Game speed
 
-Three speeds for DOSBox (GOG's own, Faster and Fastest), and **Steady pace**, which skips a picture rather than
-slow the walking party. **Switches** (Game speed, from the next start): *GOG's own*, *Faster*,
+Three speeds for DOSBox (As the game ships, Faster and Fastest), and **Steady pace**, which skips a picture rather than
+slow the walking party. **Switches** (Game speed, from the next start): *As the game ships*, *Faster*,
 *Fastest* (the default), and *Steady pace*. More: [game speed](PLAYING-WITH-THE-MOD.md#game-speed),
 [the cycles in each engine](PLAYING-WITH-THE-MOD.md#speed-presets-by-engine),
 [suggested system requirements](README.md#suggested-system-requirements). How it works, with the

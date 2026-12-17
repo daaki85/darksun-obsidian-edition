@@ -349,6 +349,12 @@ sum corrected (5000 rests are 4 or 5 years); developer sections for the calendar
 For developers switch, and the clock counted from each game's first day; credits for Codex's Loader art and calendar
 picture. Report: `reports/docs-review-2026-12-17.md`.
 
+**Changed: no "GOG" in the Loader's option labels** (branch `claude/docs-review-before-2-21-6`, Daaki's rule): the
+engine choice reads **DOSBox 0.74, which comes with the game** and the first game speed **As the game ships** (were
+"GOG's DOSBox 0.74, ..." and "GOG's own"), with the status line "Engine: DOSBox 0.74, from the next start."; the
+setting's values (`gog`) are unchanged, so saved settings keep their choice. LOADER, PLAYING-WITH-THE-MOD, FEATURES,
+README and DEVELOPMENT-INTERNALS name the speed the same way; `docs/options.png` retaken.
+
 ## Pull request #813 ([merged 2026-12-15](https://github.com/daaki85/darksun-obsidian-edition/pull/813))
 
 Obsidian Edition 2.21.5 ([release notes](release-notes/v2.21.5.md)).

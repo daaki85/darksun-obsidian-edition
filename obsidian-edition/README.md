@@ -151,7 +151,7 @@ and DOSBox-X: [speed presets by engine](PLAYING-WITH-THE-MOD.md#speed-presets-by
 
 | Game speed | Processor (one core's speed), an estimate | Memory |
 |---|---|---|
-| GOG's own | anything that runs GOG's release | 2 GB |
+| As the game ships | anything that runs the game | 2 GB |
 | Faster | a dual-core from about 2010 on, 2 GHz or more (Intel Core i3 or AMD Phenom II) | 4 GB |
 | Fastest (the default) | a processor from about 2015 on, 3 GHz or more (Intel Core i5 or AMD Ryzen) | 4 GB |
 
