@@ -3,6 +3,12 @@
 Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes). Read the guide's [startup procedure](PLAYTESTING.md#startup-procedure) before any play.
 
 
+**Hover a spell for a picture** ([both games](logs/2026-12-17-spell-icons.md)). Aim six game
+pixels down and right of the icon's centre with `click.py X Y none` or `ravclick.py X Y none`.
+The name stays in the bottom bar and the pointer leaves the sign clear. For a Ravager picture
+with New Spells off, use `RAV_SETTINGS=1` with the switch off and check the resulting RESOURC2.GFF
+with `ravspells.in_copy`. The playtest script's `RAV_SKIP=new_spells` alone can leave the records in.
+
 **A spell's picture in one minute** (logs/2026-11-19-final-audit-memory.md):
 
 1. Load `fountain-user` and run `dismiss.sh`: the ambush starts, on Lex's turn.

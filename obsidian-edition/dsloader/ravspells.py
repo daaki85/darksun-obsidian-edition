@@ -139,6 +139,38 @@ def in_sequel(rows: Sequence[Sequence[Optional[int]]], sl_palette, palette, colo
     return [[None if p is None else nearest(p) for p in row] for row in rows]
 
 
+# Serten's Spell Immunity. Spell sparks break against the shield's left edge.
+IMMUNITY = (
+    ".........D....",
+    "..W....DDWDD..",
+    ".WWW.DDWWWWWD.",
+    "..W..DWBBSSWD.",
+    "....WDWBBSSWD.",
+    ".W.WWDWBBSSWD.",
+    "WWWWWDWBBSSWD.",
+    ".W.WWDWBBSSWD.",
+    "....WDWBBSSWD.",
+    "..W...DWBSWD..",
+    ".WWW...DWWD...",
+    "..W.....DD....",
+)
+
+
+def immunity_icon(resource: gff.Chunks) -> gff.Chunks:
+    """Replace the borrowed Spell Turning sign even with New Spells off."""
+    from . import icons
+    key = ("ICON", ICON_BASE + 101)
+    stone = wotrart.decode_plnr(resource[key])
+    rows = icons.untiled(stone, {194, 202, 203, 209, 222, 223, 253, 254}, (197, 101))
+    palette = art.palette_colours(resource[wotrart.PALETTE])
+    stable = _icon_colours(resource)
+    shades = {"D": (36, 20, 12), "W": (255, 246, 205), "B": (100, 175, 220), "S": (46, 75, 126)}
+    ink = {ch: min(stable, key=lambda p: sum((a - b) ** 2 for a, b in zip(palette[p], rgb)))
+           for ch, rgb in shades.items()}
+    icons.draw_on(rows, IMMUNITY, ink, 1, 2)
+    return {key: art.plnr_frames([rows])}
+
+
 def icons_for(chunks: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int], bytes]:
     """Their icons, ICON 21000 + the spell: Shattered Lands' brought into the sequel's palette (SL_DIR its
     folder), else the template's own icon."""
