@@ -1221,11 +1221,13 @@ What the higher levels bring there:
 - **Thief skills** go on to 17th ([the table](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)),
   the same past it. A ranger's hide in shadows and move silently follow them.
 - **Spell slots** go on to 20th by the Player's Handbook's tables, then to 30th
-  by AD&D's high-level tables (no true dweomers): [the table](MAGIC.md#spell-slots). The
-  sequel's 10th-level wizard spells stay its monsters' ([spell lists](MAGIC.md#spell-lists)). A preserver's level up offers
-  spells up to 9th level only (the window opens on 9th or lower, and LEVEL pages
-  1 to 9). *Without the mod:* from 20th the window opened on that 10th-level
-  page, with no slots to cast them.
+  by AD&D's high-level tables, with Dragon Kings' 10th-level wizard and 8th- to
+  10th-level cleric slots from 20th: [the table](MAGIC.md#spell-slots), and the
+  spells ([the highest levels](MAGIC.md#spell-lists)). A preserver's level up offers
+  10th-level spells from 20th (never Rift, the monsters'). *Without the mod:* from 20th
+  the window opened on that 10th-level page, with no slots to cast them.
+- **A thief past 20th** casts illusions, Dragon Kings' rogues' spells: [Magic: spell
+  slots](MAGIC.md#spell-slots); a Shinobi has more ([Kits](KITS.md#shinobi)).
 - **Hit points** past 20th keep the fixed gains (warriors +3, priests,
   psionicists and thieves +2, preservers +1), and the saves stay at their last
   row. **THAC0** stops at AD&D's best (High Level Campaigns): a warrior's 1

@@ -504,8 +504,8 @@ class KitTests(unittest.TestCase):
                             self.assertEqual(got["ebx"] & 0xFFFF, 0x500 + place)
         for adnd in (True, False):  # (RULE_HI_TABLES, 8, on and off)
             self.rules(game.RULE_KITS >> 16 | (8 if adnd else 0))
-            for level in range(1, 20):
-                for spell in range(1, 8):
+            for level in range(1, 31):  # (to 30th and Dragon Kings' 10th spell level: the 8th to 10th at 20, 23, 26)
+                for spell in range(1, 11):
                     for given in (0, 1, 3):
                         self.frame(2, spell)
                         self.mu.mem_write(SS * 16 + 0x700, bytes((max(0, level - 1), 17)))

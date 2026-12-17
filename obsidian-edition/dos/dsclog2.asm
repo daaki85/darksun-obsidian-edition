@@ -14534,8 +14534,8 @@ shinobi_high db 6, 5, 4, 3, 2, 0, 0,  6, 6, 5, 4, 3, 0, 0,  6, 6, 6, 5, 4, 2, 0,
 section image
 ; BEHIND_LEAST: (ADND_SLOTS's, SI the level's pointer) with SB_FEWER, AX (the slots) 1 fewer (0 kept);
 ; with SB_BEHIND, the level put back (SB_LEVEL), and AX 1 where none and the class's own level reaches
-; spell level [BP+0Ch]: 2 x it - 1, 14 for the 7th (a cleric's; a 6th-level one only with AD&D's
-; tables, RULE_HI_TABLES). Others kept.
+; spell level [BP+0Ch]: 2 x it - 1, 14 for the 7th, 20, 23 and 26 for the 8th to 10th (a cleric's first; a
+; 6th-level one and up only with AD&D's tables, RULE_HI_TABLES). Others kept.
 behind_least:
         cmp byte [cs:sb_fewer], 0
         je .behind
@@ -14556,6 +14556,15 @@ behind_least:
         jb .need
         test word [cs:rules_hi], RULE_HI_TABLES
         jz .out
+        cmp ch, 8
+        jb .need
+        sub ch, 8                       ; (Dragon Kings' 8th to 10th: a cleric's first at 20th, 23rd, 26th)
+        mov ah, ch
+        add ch, ch
+        add ch, ah
+        add ch, 20
+        xor ah, ah
+        jmp .cmp
 .need:  add ch, ch
         dec ch
         cmp ch, 13

@@ -378,10 +378,10 @@ def slots(kid: int, magic: int, level: int, spell_level: int, game_slots: int, a
     if (kid == BATTLE_MAGE and magic == WIZARD) or (kid == CRUSADER and magic == PRIEST):
         return max(0, game_slots - 1)
     if kid == ELEMENTALIST and magic == PRIEST and not game_slots \
-            and level >= 2 * spell_level - 1 + (spell_level == 7) \
+            and level >= (2 * spell_level - 1 + (spell_level == 7) if spell_level < 8 else 20 + 3 * (spell_level - 8)) \
             and (spell_level < 6 or adnd):
         return 1  # (its slots a level behind, but 1 at a spell level its own level reaches, a 7th at 14th
-        # as a cleric's; a 6th-level one only with AD&D's tables, ADND: the game's own give a cleric none)
+        # as a cleric's, the sequel's 8th to 10th at 20th, 23rd and 26th; a 6th-level one only with AD&D's tables, ADND: the game's own give a cleric none)
     if kid == SHINOBI and magic == WIZARD:
         if level >= ROGUE_FIRST:
             return high_row(level, True)[spell_level - 1] if 1 <= spell_level <= 7 else 0
