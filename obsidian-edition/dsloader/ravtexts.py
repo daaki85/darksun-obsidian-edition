@@ -89,6 +89,8 @@ OWN: Dict[int, str] = {
 # Conjure Greater Elementals (each its element) not "the wizard", Anti-Magic Shell's spelling.
 FIXED: Dict[int, str] = {
     48: 'PSIONIC DAMPENER:  Allows the caster to disrupt the psionic activities of one individual. The target is unable to use psionics if they fail a saving throw.',
+    130: 'CHANNEL STENCH:  A cone of noxious stench gags those in it who fail a saving throw: they cannot cast spells for 1 to 6 rounds.',
+    151: 'HEAT EXHAUSTION:  The target is overcome by the heat, with no saving throw: -2 to its attacks and saving throws for 1 turn per caster level.',
     84: "FINGER OF DEATH:  Snuffs out one creature's life force: it dies unless it saves against death, and even then takes half of 2d8 + 1 a caster level.",
     68: 'ANTI-MAGIC SHELL:  Places an invisible barrier that is totally impervious to all magic, magic spell effects, and magic items within the shell.',
     74: "IMPROVED HASTE:  Doubles the target's movement and number of attacks per round. This spell will also negate the slow spell.",

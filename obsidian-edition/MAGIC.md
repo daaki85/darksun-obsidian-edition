@@ -316,7 +316,7 @@ spell: [How the game works](HOW-THE-GAME-WORKS.md#spells-and-effects).
 | Spell | The game | As the manual |
 |---|---|---|
 | Bestow Curse | no saving throw; gone by the target's next turn (0 rounds); Dispel Magic and Bless ended it | Cursed, −1 to hit (not the manual's −4 on attacks and saves), on a failed save; it lasts until Remove Curse ends it, and Dispel Magic and Bless don't |
-| Remove Curse | ends no curse | ends Cursed: Bestow Curse's, Curse's and the sequel's Heat Exhaustion's |
+| Remove Curse | ends no curse | ends Cursed: Bestow Curse's and Curse's |
 | Dispel Magic, Bless | end a curse | leave it |
 | Blood Flow | Paralyzed 1d4 rounds, no save | a save negates it |
 | Flaming Sphere | 2d4 fire, a save halves it | a save negates it |
