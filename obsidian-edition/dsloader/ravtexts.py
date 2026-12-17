@@ -65,9 +65,13 @@ OWN: Dict[int, str] = {
          "10d8, half on a save, and may be turned to stone or slain.",
     105: "METEOR SWARM:  Fiery meteors burst over a wide area: each creature in it takes 10 to 40 pts of fire "
          "damage, half on a saving throw.",
+    107: "MORDENKAINEN'S DISJUNCTION:  Dispel Magic over a wide area: spells on every creature in it, "
+         "friend or foe, may end. Higher levels end more.",
     108: "POWER WORD, KILL:  Strikes one creature for 28 pts of damage a level of the caster (280 at most), "
          "enough to slay all but the mightiest. No save.",
     110: "TIME STOP:  Time stands still for all but the caster, who acts again at once for 1 to 3 rounds.",
+    112: "MAGICAL PLAGUE:  A magical sickness spreads through the area: each creature in it that fails a "
+         "saving throw cannot cast spells for 1 round per level.",
 }
 
 

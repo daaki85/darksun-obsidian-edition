@@ -92,7 +92,16 @@ Tried as record fixes alone, then taken out:
   ![Disjunction cast](files/2026-12-17-ravager-disjunction.png)
 - **Magical Plague with range 200, a round a level and no dice** (its effect is Can't Cast, 68; not kept): at preserver 20
   with 10th-level slots written (`ravmem.py wslots=0:10:3`) the cast spent a slot and nothing was logged: no save,
-  no Can't Cast on anyone; again with its kinds 0 (pl2). Why is still to be traced.
+  no Can't Cast on anyone; again with its kinds 0 (pl2).
+- **Plague, kept (runs pl3-pl6):** its area 40h is a lasting one (+0Ah 41h, as Dome's): DSCLOG2's HS_AREAS puts Dispel
+  Magic's (0Ah) in its place, keyed 112. Then each creature saved or got Can't Cast. With the record's +9 and +0Bh
+  both 120 it reached the whole party beside the Draxans, and in pl5 a pedestrian 600 pixels off; +9 80 (Fireball's)
+  and +0Bh 0 (Fireball's and Dispel Magic's) in pl6: only Draxans 21, 23 and 26 round the spot, the party beside them
+  untouched; Draxan 23 failed and has Can't Cast. (Mass Charm's area, tried in pl3, made no difference to the reach.)
+  ![Plague cast](files/2026-12-17-ravager-plague.png)
+
+**Run tx3**: the two new descriptions on USE, each inside the box.
+![Disjunction's and Plague's texts](files/2026-12-17-ravager-disjunction-plague-texts.png)
 
 ## The descriptions seen
 

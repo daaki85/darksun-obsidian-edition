@@ -100,7 +100,7 @@ Nothing new found reading every record beside its description again.
 | Prismatic Sphere | a globe of the seven colours | damage dice 1d**0**: **the game quits ("Math Err")** | real dice, play |
 | Time Stop | the caster acts while time stands | extra actions; worked | text |
 | Dome of Invulnerability (10th) | Dragon Kings | worked | from the book |
-| Magical Plague (10th) | Dragon Kings | **OUT OF RANGE** (range 0), and damage 1d0 as the prismatic two | from the book |
+| Magical Plague (10th) | Dragon Kings | **OUT OF RANGE** (range 0), and damage 1d0 as the prismatic two | FIXED (played): Dispel Magic's range and area, no damage, save vs spell or Can't Cast a round a level (the book's days made a fight's rounds) |
 | Rift (10th, wizard and priest) | Dragon Kings | nothing seen | from the book |
 | Wall of Ash (10th) | Dragon Kings | 10d10 in the record, 23d4 on the dice line; the wall not seen | from the book |
 | Reverse Winds, Disruption, Insect Host (priest 8th-10th) | Dragon Kings | not cast yet | from the book |

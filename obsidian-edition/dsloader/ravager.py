@@ -1716,6 +1716,17 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # DISJUNCTION gives its creatures Dispel Magic's case, in Meteor Swarm's area (its own, 3Bh, is one round the caster).
     "disjunction_range": (107, 0x01, b"\x00\x00\x00", b"\xc8\x00\x00"),
     "disjunction_effect": (107, 0x19, b"\x04", b"\x44"),
+    # Magical Plague (wizard 10th, Dragon Kings): aimed (target 1) but its range was 0 (OUT OF RANGE everywhere), its
+    # time 0 (Can't Cast, effect 68, given and gone) and its damage 1d0 (dice of no sides, as Prismatic Sphere's). A
+    # fight's plague: Dispel Magic's range (200), Can't Cast for a round a level, no damage; the record's save vs spell
+    # kept. Its area (40h, a lasting one) gave nobody anything: DSCLOG2's HS_AREAS puts Dispel Magic's in its place (Mass Charm's, tried first, took the whole party with the foes).
+    "plague_range": (112, 0x01, b"\x00\x00\x00", b"\xc8\x00\x00"),
+    "plague_rounds": (112, 0x05, b"\x00\x00", b"\x01\x00"),
+    "plague_no_damage": (112, 0x1D, b"\x08", b"\x00"),
+    # Its reach: with +9 and +0Bh both 120 it took the whole party beside the foes, and a pedestrian 600 pixels off;
+    # +9 Fireball's 80 and +0Bh 0 (Fireball's, Dispel Magic's) it took only the three Draxans round the spot (played).
+    "plague_size": (112, 0x09, b"\x78", b"\x50"),
+    "plague_reach": (112, 0x0B, b"\x78", b"\x00"),
     # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's
     # choice of 2026-12-06: the record slips, and Ironskin and Bestow Curse as Shattered Lands'):
     # Lower Resistance 1 turn + 1 round a level (+4 1d1 -> 10, Shattered Lands' 1Ah)

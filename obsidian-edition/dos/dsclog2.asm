@@ -7346,6 +7346,7 @@ hs_areas:
         dw 0x20 * 18, 0x57 * 18, NS_FIRST + 16, 0         ; Immunity to Undeath: Prayer's
         dw 0x37 * 18, 0x3D * 18, 109, 0                   ; Prismatic Sphere: Prismatic Wall's, in its own place
         dw 0x3A * 18, 0x3B * 18, DJ_SPELL, 0              ; Mordenkainen's Disjunction: Meteor Swarm's (its own, 3Bh, is round the caster)
+        dw 0x0A * 18, 0x40 * 18, 112, 0                   ; Magical Plague: Dispel Magic's (its own, 40h, a lasting cloud, gave nothing)
 hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
 ; DOS relocation words for 41F1h. The last word is the overlay selector.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF
