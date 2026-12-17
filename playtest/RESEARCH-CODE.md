@@ -311,6 +311,11 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   or two, then grep `dsun.log` for `no function` (2026-11-30: AOO_BARE's visit, found that way). **Rest once too** (`resthere.sh`, the Roost's ring in the sequel): the first rest on the program crashed it on
   RP_PASS's calls into the game (2026-11-30, logs/2026-11-30-recompiled-ranger-rest.md; the build now seeds those).
   `restvars.py` reads DOSBox only: on the program read the dice log's "At rest:" lines.
+- **A helper that sends the game elsewhere** (2026-12-17, logs/2026-12-17-free-look.md): the program numbers each
+  routine's code from the routine's own segment (SL's in-view test 0AC0:AC7A runs as 1627:000A), so an INT
+  handler that writes a game offset as the way back (`mov word [bp+..], 0xACC0`) sends it nowhere, and a
+  caller's segment word on the stack is not the game's. Add a step to the INT's way back, and tell callers
+  apart by segment * 16 + offset.
 - **Its sound**: `PT_AUDIO=FILE` records it (49,716 Hz), and since 2026-12-13 it is as loud as DOSBox 0.74,
   sound for sound: [the sounds' recipes](RESEARCH-PICTURES.md#sounds).
 - **Started by hand** (no Loader, no dice log: a quick look at the intro), run `dsun --game GAME --cd
