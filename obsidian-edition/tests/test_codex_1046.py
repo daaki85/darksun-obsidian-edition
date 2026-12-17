@@ -14,23 +14,37 @@ MANUAL = os.path.join(os.path.dirname(HERE), "manual")
 SCRIPT = os.path.join(HERE, "manual_search_enter.js")
 
 
-def playwright_here() -> bool:
+CHROMIUM = os.environ.get("CHROMIUM")  # (an installed Chromium to run in place of Playwright's own)
+PROBE = ("const { chromium } = require('playwright');"
+         "chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {})"
+         ".then(b => b.close(), e => { console.error(String(e)); process.exit(2); })")
+
+
+def missing() -> str:
+    """Why the browser test can't run here ('' if it can): no node, no Playwright, or no browser of Playwright's own
+    with CHROMIUM unset. Any other start-up failure is not a reason to skip: the test runs and fails with it, so a
+    broken browser setup is seen (Codex's review)."""
     node = shutil.which("node")
     if not node:
-        return False
-    try:
-        # (a browser that starts, not only the module: Playwright without its bundled Chromium failed the test
-        # rather than skipping it, Codex's review)
-        return subprocess.run([node, "-e", "require('playwright').chromium.launch().then(b => b.close())"
-                               ".catch(() => process.exit(1))"], capture_output=True, timeout=90).returncode == 0
-    except (OSError, subprocess.SubprocessError):
-        return False
+        return "no node"
+    if subprocess.run([node, "-e", "require('playwright')"], capture_output=True, timeout=60).returncode:
+        return "no Playwright"
+    if not CHROMIUM:
+        probe = subprocess.run([node, "-e", PROBE], capture_output=True, text=True, timeout=120)
+        if probe.returncode and "Executable doesn't exist" in probe.stderr:
+            return "no Chromium of Playwright's own (set CHROMIUM to an installed one)"
+    return ""
 
 
-@unittest.skipUnless(playwright_here(), "needs node and Playwright with a Chromium that starts")
+WHY = missing()
+
+
+@unittest.skipIf(WHY, WHY)
 class SearchEnterTests(unittest.TestCase):
     def test_enter_opens_the_query_typed(self):
-        out = subprocess.run(["node", SCRIPT, MANUAL], capture_output=True, text=True, timeout=120, check=True).stdout
+        run = subprocess.run(["node", SCRIPT, MANUAL], capture_output=True, text=True, timeout=120)
+        self.assertEqual(run.returncode, 0, run.stderr)  # (a browser that won't start: its own words)
+        out = run.stdout
         self.assertIn("gap 0 ms -> items.html?q=bracers of defense#bracers-of-defense", out)
         self.assertIn("gap 150 ms -> items.html?q=bracers of defense#bracers-of-defense", out)
         self.assertIn("arrow pick: second result opened", out)

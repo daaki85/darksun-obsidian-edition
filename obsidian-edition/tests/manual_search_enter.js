@@ -2,7 +2,8 @@
 const { chromium } = require('playwright');
 const path = process.argv[2];
 (async () => {
-  const b = await chromium.launch();
+  // (CHROMIUM: an installed Chromium to use in place of Playwright's own, test_codex_1046.py)
+  const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
   const out = [];
   for (const gap of [0, 150]) {
     const p = await b.newPage();
