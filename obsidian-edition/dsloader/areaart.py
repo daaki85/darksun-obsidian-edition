@@ -154,8 +154,10 @@ class Imports:
         if self.objects is None:
             self.objects = self.stock.objects
         # Allocate room for SL's adjacent combat picture. Leave 20000+ to scripted actors.
+        # Both engines search RESOURCE before the object file (BMP 12000 is a menu frame).
         obj = next((i for i in range(12000, 20000, 2)
-                    if all((kind, j) not in self.objects and (kind, j) not in self.chunks
+                    if all((kind, j) not in self.stock.resources and (kind, j) not in self.objects
+                           and (kind, j) not in self.chunks
                            for kind, j in (("OJFF", i), ("RDFF", i), ("BMP ", i),
                                            ("BMP ", i+1), ("CBMP", i), ("SCMD", i)))), None)
         if obj is None:

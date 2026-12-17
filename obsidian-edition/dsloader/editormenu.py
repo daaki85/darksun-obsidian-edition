@@ -4,7 +4,7 @@ from tkinter import ttk
 
 from PIL import Image, ImageTk
 
-from . import art, gff, regionmap
+from . import art, regionmap
 
 INK, GOLD, AMBER = "#fff1d2", "#ffec61", "#ffb440"
 NIGHT, WELL, EDGE = "#1e1c38", "#13122a", "#646284"
@@ -28,7 +28,7 @@ def stretch(image, width, height, x, y):
 
 class Menu:
     def __init__(self, stock):
-        res = gff.read_gff(stock.files["RESOURCE.GFF"].read_bytes())
+        res = stock.resources
         self.names = stock.names
         self.font = art.Font(res["FONT", 100])
         self.rav = stock.game == "wotr"

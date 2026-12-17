@@ -142,8 +142,12 @@ class Stock:
         raise ValueError(f"Needs {areaart.TITLES[self.other_game]} as well")
 
     @cached_property
+    def resources(self):
+        return gff.read_gff(self.files["RESOURCE.GFF"].read_bytes())
+
+    @cached_property
     def names(self):
-        return areaart.object_names(self, gff.read_gff(self.files["RESOURCE.GFF"].read_bytes()))
+        return areaart.object_names(self, self.resources)
 
     def mapping(self, palette, area=None):
         if self.game == "sl":

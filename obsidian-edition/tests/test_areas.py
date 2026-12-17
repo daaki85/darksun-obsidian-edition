@@ -114,6 +114,7 @@ class AreaChecks:
         self.assertEqual(region["TILE", t], areaart.picture(tile, stock.mapping(borrowed.palette, ref["area"])))
         self.assertNotEqual(region["TILE", t], tile)
         self.assertEqual(len(borrowed.refs), 4)
+        self.assertFalse(borrowed.chunks.keys() & stock.resources.keys())
         placements = list(areas.OBJECT.iter_unpack(region["ETAB", self.dst]))
         for _, (x, y, z, flags, obj) in layout["objects"]:
             n = borrowed.ids[obj["object"]]
