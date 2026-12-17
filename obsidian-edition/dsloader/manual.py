@@ -17,6 +17,9 @@ the Markdown's own blob/obsidian-edition (or blob/main) addresses are read as th
 manual's pages, ONLINE, as this manual's own). Headings have GitHub's anchors, a repeated one with -1, -2..., so the
 Markdown's own links keep working.
 
+Every page's bar has the manual's search box, which searches all the pages (manualsearch.py: the
+index and its script, manual/search.js).
+
 `python -m dsloader.manual` writes the whole manual; tests/test_manual.py checks each page is up to
 date and that its links all land.
 
@@ -32,7 +35,7 @@ import os
 import re
 from typing import Callable, Dict, List, Optional, Tuple
 
-from . import __version__, pagefonts
+from . import __version__, manualsearch, pagefonts
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # obsidian-edition
 ROOT = os.path.dirname(HERE)  # the repository
@@ -105,6 +108,23 @@ nav.manual .get a { color: var(--sun); text-decoration: underline; }
 .banner { padding-block: 40px 32px; }
 nav.index { max-height: calc(100vh - 40px); overflow-y: auto; }
 nav.index ol ol { gap: 3px; margin: 4px 0 4px 12px; font-size: 13px; }
+form.search { flex: 1 0 100%; margin: 4px 0 0; }
+form.search input { width: 100%; max-width: 420px; font: 15px var(--font-body); color: var(--fg); background: var(--panel);
+                    border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; }
+form.search input:focus { outline: 2px solid var(--sun); outline-offset: 1px; border-color: var(--sun); }
+.search-results { max-width: 1080px; margin: 0 auto; padding: 6px 0 10px; border-bottom: 1px solid var(--line);
+                  max-height: 70vh; overflow-y: auto; }
+.search-results .search-count { font-family: var(--font-data); font-size: 13px; color: var(--muted); margin: 4px 0 8px; }
+.search-results ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.search-results li { margin: 0; }
+.search-results a { display: block; padding: 6px 10px; border-radius: 3px; color: var(--fg); text-decoration: none; }
+.search-results a:hover, .search-results a.picked { background: var(--panel); outline: 1px solid var(--line); }
+.search-results .where { font-family: var(--font-data); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sun); }
+.search-results b { font-weight: 700; }
+.search-results .snip { display: block; font-size: 14px; color: var(--muted); }
+.search-results mark, main mark.found { background: color-mix(in srgb, var(--sun) 35%, transparent); color: inherit; border-radius: 2px; }
+.search-more { margin: 8px 10px; font: 500 14px var(--font-body); color: var(--sun); background: none;
+               border: 1px solid var(--sun); border-radius: 3px; padding: 4px 12px; cursor: pointer; }
 @media (max-width: 900px) { nav.index { max-height: none; } nav.index ol ol { display: none; } }
 """
 
@@ -423,7 +443,9 @@ def _bar(current: str) -> str:
             '  <a class="home" href="index.html">Obsidian Edition manual</a>\n'
             f'  <p class="get">Latest releases: <a href="{REPO}/releases/latest">Obsidian Edition</a> \u00b7 '
             f'<a href="{RECOMPILED}/releases/latest">Dark Sun Recompiled</a></p>\n'
-            f'  <ol>{"".join(links)}</ol>\n</nav>')
+            f'  <ol>{"".join(links)}</ol>\n'
+            '  <form class="search" role="search" hidden><input type="search" name="q" autocomplete="off" '
+            'placeholder="Search the manual ( / )" aria-label="Search the manual"></form>\n</nav>')
 
 
 def _index(sections, link) -> str:
@@ -442,6 +464,7 @@ def _page(current: str, source: str, title: str, opening: str, index: str, conte
 <title>{html.escape(html.unescape(re.sub(r"<[^>]+>", " ", title)))} · Obsidian Edition manual</title>
 <!-- Made from {source} by obsidian-edition/dsloader/manual.py: edit the Markdown, then run python -m dsloader.manual -->
 <link rel="stylesheet" href="{CSS}">
+<script src="{manualsearch.FILE}" defer></script>
 </head>
 <body>
 {_bar(current)}
@@ -498,8 +521,10 @@ def build(page: str) -> str:
 
 
 def outputs() -> Dict[str, str]:
-    """Every file of the manual (each page, and the shared style), by its path, with its text."""
+    """Every file of the manual (each page, the search's index and script, and the shared style), by its path, with its text."""
     out = {os.path.join(MANUAL, page): build(page) for page, _, _, _ in PAGES}
+    out[os.path.join(MANUAL, manualsearch.FILE)] = manualsearch.script(
+        [(page, name, out[os.path.join(MANUAL, page)]) for page, _, name, _ in PAGES])
     out[os.path.join(MANUAL, CSS)] = ("/* Made by obsidian-edition/dsloader/manual.py from pagestyle.css and the fonts "
                                       "(pagefonts.py): run python -m dsloader.manual */\n" + style())
     return out
