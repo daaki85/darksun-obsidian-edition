@@ -158,11 +158,14 @@ class CopyIndex:
         self.path, self.kinds = path, tuple(kinds)
         self.places: Dict[Tuple[str, int], Tuple[int, int, int]] = {}
         self.rooms: Dict[Tuple[str, int], int] = {}
-        self._stamp: Optional[Tuple[int, int]] = None  # (the file as last read or written here)
+        self._stamp: Optional[Tuple[int, int, int]] = None  # (the file as last read or written here)
 
-    def _now(self) -> Tuple[int, int]:
-        st = os.stat(self.path)
-        return st.st_mtime_ns, st.st_size
+    @staticmethod
+    def _stamp_of(st) -> Tuple[int, int, int]:
+        return st.st_mtime_ns, st.st_size, st.st_ino  # (the file number too: a copy put in its place, #1011)
+
+    def _now(self) -> Tuple[int, int, int]:
+        return self._stamp_of(os.stat(self.path))
 
     def refresh(self) -> Tuple[bool, Optional[bytes]]:
         """(whether there is a copy to write in, the file's bytes if it was read again: then what any chunk
@@ -192,11 +195,16 @@ class CopyIndex:
     def write(self, chunks: Dict[Tuple[str, int], bytes]) -> bool:
         """CHUNKS ({(kind, id): bytes}) each where its old one is, its length in the file's index; False
         (nothing written) if one has no place, or no room there (ROOMS: the room the copy itself has, whatever
-        the caller reckons)."""
+        the caller reckons). The file opened must be the one the places were read from: another copy made
+        since (the Loader preparing one while an outfit is updated, #1011) has its chunks elsewhere, and a write
+        at the old places would land in other pictures; then nothing is written and the next refresh reads it."""
         if any(key not in self.places or len(chunk) > self.rooms.get(key, 0) for key, chunk in chunks.items()):
             return False
         try:
             with open(self.path, "r+b") as f:
+                if self._stamp is None or self._stamp_of(os.fstat(f.fileno())) != self._stamp:
+                    self.forget()
+                    return False
                 for key, chunk in chunks.items():
                     entry, offset, _ = self.places[key]
                     f.seek(offset)
@@ -204,8 +212,14 @@ class CopyIndex:
                     f.seek(entry + 4)
                     f.write(struct.pack("<I", len(chunk)))
                     self.places[key] = (entry, offset, len(chunk))
-            self._stamp = self._now()
+                number = os.fstat(f.fileno()).st_ino
+            now = self._now()  # (after the close: some systems set the time then)
+            if now[2] != number:  # (another file put at the path after the open: read at the next refresh)
+                self.forget()
+                return False
+            self._stamp = now
         except OSError:
+            self.forget()
             return False  # (tried again at the next update)
         return True
 

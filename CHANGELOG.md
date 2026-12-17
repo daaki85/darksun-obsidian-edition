@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: outfit pictures written into a new copy** (branch `claude/outfit-copy-stamp`; Codex's #1011): an
+outfit update wrote its pictures at the places it had read, even when the Loader had since put a new copy of
+the objects file there with another layout, so other pictures were overwritten and the update counted as done.
+Now the file opened must be the one those places came from (its time, size and file number); else nothing is
+written and the next update reads the new copy. Both games (Shattered Lands' SEGOBJEX copy, Wake of the
+Ravager's OBJEX2.GFF). Test: `tests/test_codex_1011.py`.
+
 ## Pull request #919 ([merged 2026-12-17](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
