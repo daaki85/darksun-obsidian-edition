@@ -138,19 +138,99 @@ class AreaChecks:
             self.assertIn("0-broken.json", areas.LEFT_OUT[0])
             self.assertTrue((dos / stock.filename(dst, True)).exists())
 
-    def test_editor_paint_and_place(self):
+    def editor_window(self):
         import tkinter as tk
-        from types import SimpleNamespace
         from dsloader import editor
         try:
             root = tk.Tk()
         except tk.TclError as e:
             self.skipTest(f"No Tk display: {e}")
         self.addCleanup(root.destroy)
-        with patch.object(editor.messagebox, "showerror", side_effect=AssertionError), tempfile.TemporaryDirectory() as tmp:
-            window = editor.Editor(root)
-            window.start(self.stock, dict(self.layout))
-            root.update_idletasks()
+        errors = patch.object(editor.messagebox, "showerror", side_effect=AssertionError)
+        errors.start()
+        self.addCleanup(errors.stop)
+        window = editor.Editor(root)
+        window.start(self.stock, self.layout)
+        root.update_idletasks()
+        return window
+
+    def test_zoom_pan_and_status(self):
+        from types import SimpleNamespace
+        window = self.editor_window()
+        self.assertIn("Ground", window.status.get())
+        window.set_zoom(2, 0, 0)
+        # A 32-pixel square. These points straddle the right edge of (2, 3).
+        point = SimpleNamespace(x=95, y=100)
+        window.press(point)
+        window.release(point)
+        self.assertEqual(window.layout["tiles"][-1][:2], [2, 3])
+        window.switch("Blocking")
+        self.assertIn("Blocking", window.status.get())
+        window.brush.set("64")
+        window.pan(1, 0)
+        window.press(SimpleNamespace(x=96, y=100))
+        window.drag(SimpleNamespace(x=129, y=100))
+        window.release(SimpleNamespace(x=129, y=100))
+        self.assertEqual(window.layout["grid"][-2:], [[6, 3, 64], [7, 3, 64]])
+        before = window.point(point)
+        window.wheel(SimpleNamespace(x=point.x, y=point.y, num=4, delta=0))
+        self.assertEqual(window.zoom, 3)
+        self.assertEqual(window.point(point), before)
+        window.switch("Objects")
+        self.assertIn("Objects", window.status.get())
+        self.assertNotIn("paint", window.status.get())
+        window.space_key(True)
+        window.press(point)
+        window.drag(SimpleNamespace(x=47, y=100))
+        window.release(point)
+        window.space_key(False)
+        self.assertGreater(window.point(point)[0], before[0])
+        self.assertNotIn("objects", window.layout)
+
+    def test_names_and_imports(self):
+        window = self.editor_window()
+        creature, item = (("Wyvern Master", 5), 1011) if self.game == "sl" else (("Aravinda", 2), 615)
+        name, n = creature
+        window.switch("Objects")
+        window.brush.set(name.lower())
+        window.find()
+        self.assertEqual(window.brush.get(), str(n))
+        self.assertIn(name, window.status.get())
+        self.assertEqual(window.menu.names[item], "Gythka")
+        window.brush.set(str(item))
+        window.find()
+        self.assertIn("Gythka", window.status.get())
+        window.switch("Ground")
+        donor, tile = (3, 1) if self.game == "sl" else (1, 0)
+        window.layout["tiles"].append([1, 1, donor, tile])
+        window.draw()
+        window.catalogue()
+        self.assertIn((donor, tile), zip(window.tile_sources, window.items))
+
+    def test_drag_both_doorways(self):
+        from types import SimpleNamespace
+        window = self.editor_window()
+        window.set_zoom(2)
+        window.locate()
+        for side, keys in ((False, ("inside", "enter")), (True, ("outside", "leave"))):
+            self.assertEqual(window.neighbour, side)
+            for key in keys:
+                record = window.layout["door"][key]
+                x, y = record[:2]
+                here = SimpleNamespace(x=x*32+8-window.map.canvasx(0), y=y*32+8-window.map.canvasy(0))
+                there = SimpleNamespace(x=here.x+32, y=here.y)
+                window.press(here)
+                window.drag(there)
+                window.release(there)
+                self.assertEqual(window.layout["door"][key][:2], [x+1, y])
+                window.undo()
+                self.assertEqual(window.layout["door"][key][:2], [x, y])
+            window.flip()
+
+    def test_editor_paint_and_place(self):
+        from types import SimpleNamespace
+        window = self.editor_window()
+        with tempfile.TemporaryDirectory() as tmp:
             first = SimpleNamespace(x=4, y=4)
             last = SimpleNamespace(x=41, y=5)
             window.choose(SimpleNamespace(x=25, y=30))

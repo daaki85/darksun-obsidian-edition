@@ -10,6 +10,7 @@ from tkinter import colorchooser, filedialog, messagebox, simpledialog, ttk
 from PIL import Image, ImageTk
 
 from . import areas, gff, regionmap as art
+from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
 
 MODES = ("Ground", "Blocking", "Objects")
@@ -27,15 +28,12 @@ class Editor:
     def __init__(self, root):
         self.root = root
         root.title("Dark Sun  -  Area editor")
-        root.geometry("1140x740")
-        root.minsize(900, 600)
-        style = ttk.Style(root)
-        style.theme_use("clam")
-        style.configure(".", background="#e9edf0", foreground="#162832")
-        style.configure("TButton", padding=(6, 5), background="#fafafa")
-        style.configure("Title.TLabel", font=("TkDefaultFont", 13, "bold"), padding=(0, 5))
-        style.configure("Save.TButton", foreground="white", background="#216959")
-        style.map("Save.TButton", background=[("active", "#14483c")])
+        root.minsize(940, 620)
+        root.geometry(f"{root.winfo_screenwidth()}x{root.winfo_screenheight()}+0+0")
+        try:
+            root.state("zoomed")
+        except tk.TclError:
+            root.attributes("-zoomed", True)
         self.layout = self.stock = self.path = None
         self.saved = None
         self.history = []
@@ -44,42 +42,64 @@ class Editor:
         self.grid = tk.BooleanVar()
         self.blocks = tk.BooleanVar()
         self.brush = tk.StringVar(value="0")
-        self.status = tk.StringVar(value="Choose a game folder to begin.")
-        self.selected = None
+        self.status = tk.StringVar()
+        self.selected = self.pending = self.door_drag = None
         self.photos = []
-        self.pending = None
-        bar = ttk.Frame(root, padding=7)
+        self.x11 = root.tk.call("tk", "windowingsystem") == "x11"
+        self.zoom = 1
+        self.neighbour = self.space = self.panning = False
+        self.surface = ttk.Frame(root)
+        self.surface.pack(expand=True)
+        ttk.Label(self.surface, text="Dark Sun area editor", font=("TkDefaultFont", 18, "bold")).pack(pady=10)
+        ttk.Label(self.surface, text="Choose your Shattered Lands or Wake of the Ravager folder.").pack(pady=8)
+        ttk.Button(self.surface, text="Choose game folder...", command=self.folder).pack(pady=10)
+        root.bind("<Control-z>", lambda e: self.undo())
+        root.bind("<Control-s>", lambda e: self.save())
+        root.protocol("WM_DELETE_WINDOW", lambda: self.discard() and root.destroy())
+
+    def workspace(self, menu):
+        self.surface.destroy()
+        self.menu = menu
+        self.surface = tk.Frame(self.root, bg=WELL)
+        self.surface.pack(fill="both", expand=True)
+        title = menu.panel(self.surface, banner=True, height=66)
+        title.pack(fill="x")
+        title.pack_propagate(False)
+        title.logo = ImageTk.PhotoImage(menu.title)
+        tk.Label(title, image=title.logo, bg=NIGHT, bd=0).pack(side="left", padx=(50, 24))
+        game = "Wake of the Ravager" if menu.rav else "Shattered Lands"
+        menu.label(title, game, AMBER).pack(side="left")
+        self.heading = menu.label(title, "Area", GOLD)
+        self.heading.pack(side="right", padx=(4, 52))
+        bar = tk.Frame(self.surface, bg=NIGHT, pady=3)
         bar.pack(fill="x")
-        for label, command in (("Game folder...", self.folder), ("Open area...", self.open_area),
-                               ("New from...", self.new), ("Open JSON...", self.load),
-                               ("Save", self.save), ("Save as...", lambda: self.save(True)),
-                               ("Undo", self.undo), ("Doorway...", self.door)):
-            ttk.Button(bar, text=label, command=command, width=-7,
-                       style="Save.TButton" if label == "Save" else "TButton").pack(side="left", padx=3)
-        ttk.Label(root, textvariable=self.status, anchor="w", padding=5).pack(side="bottom", fill="x")
-        panel = ttk.Frame(root, padding=(8, 0, 8, 4), width=264)
+        for label, command in (("Game folder", self.folder), ("Open area", self.open_area),
+                               ("New from", self.new), ("Open JSON", self.load),
+                               ("Save", self.save), ("Save as", lambda: self.save(True)),
+                               ("Undo", self.undo), ("Doorway", self.door)):
+            menu.button(bar, label, command, active=label == "Save").pack(side="left", expand=True)
+        foot = tk.Frame(self.surface, bg=NIGHT, height=36)
+        foot.pack(side="bottom", fill="x")
+        foot.pack_propagate(False)
+        menu.label(foot, "Space + drag to pan", AMBER).pack(side="right", padx=12)
+        tk.Label(foot, textvariable=self.status, bg=NIGHT, fg=INK, anchor="w",
+                 font=("Helvetica", -15)).pack(side="left", fill="x", expand=True, padx=12)
+        panel = menu.panel(self.surface, width=370)
         panel.pack(side="left", fill="y")
         panel.pack_propagate(False)
-        self.heading = ttk.Label(panel, style="Title.TLabel")
-        self.heading.pack(anchor="w", pady=5)
-        view = ttk.Frame(panel)
-        view.pack(fill="x")
-        for label, var in (("Grid", self.grid), ("Blocking", self.blocks)):
-            ttk.Checkbutton(view, text=label, variable=var, command=self.draw).pack(side="left", padx=4)
-        self.meta = ttk.Frame(panel)
-        self.meta.pack(fill="x")
-        self.name = ttk.Button(self.meta, text="Rename...", command=self.rename)
-        self.palette = ttk.Button(self.meta, text="Palette...", command=self.colour)
-        modes = ttk.Combobox(panel, values=MODES, state="readonly", textvariable=self.mode)
-        modes.pack(fill="x", pady=6)
-        modes.bind("<<ComboboxSelected>>", self.tools)
-        self.controls = ttk.Frame(panel)
-        self.controls.pack(fill="x")
-        self.help = ttk.Label(panel, wraplength=232)
-        self.help.pack(fill="x", pady=6)
+        self.tabs = tk.Frame(panel, bg=NIGHT)
+        self.tabs.pack(fill="x", pady=3)
+        self.controls = tk.Frame(panel, bg=NIGHT)
+        self.controls.pack(fill="x", padx=6)
         self.listing = self.scroller(panel, False)
         self.listing.bind("<Button-1>", self.choose)
-        self.map = self.scroller(root, True)
+        self.listing.bind("<Motion>", self.item_hover)
+        self.listing.bind("<Leave>", lambda e: self.hint())
+        view = menu.panel(self.surface)
+        view.pack(fill="both", expand=True)
+        self.viewbar = tk.Frame(view, bg=NIGHT)
+        self.viewbar.pack(fill="x", pady=3)
+        self.map = self.scroller(view, True)
         self.map.bind("<Button-1>", self.press)
         self.map.bind("<B1-Motion>", self.drag)
         self.map.bind("<ButtonRelease-1>", self.release)
@@ -87,27 +107,104 @@ class Editor:
         self.map.bind("<Button-3>", self.pick)
         self.map.bind("<Button-2>", lambda e: self.map.scan_mark(e.x, e.y))
         self.map.bind("<B2-Motion>", lambda e: self.map.scan_dragto(e.x, e.y, gain=1))
-        root.bind("<Control-z>", lambda e: self.undo())
-        root.bind("<Control-s>", lambda e: self.save())
-        root.protocol("WM_DELETE_WINDOW", lambda: self.discard() and root.destroy())
+        self.map.bind("<Enter>", lambda e: self.map.focus_set())
+        self.map.bind("<Leave>", lambda e: self.hint())
+        self.map.bind("<KeyPress-space>", lambda e: self.space_key(True))
+        self.map.bind("<KeyRelease-space>", lambda e: self.space_key(False))
+        self.map.bind("<FocusOut>", lambda e: self.space_key(False))
+        for key, dx, dy in (("Left", -1, 0), ("Right", 1, 0), ("Up", 0, -1), ("Down", 0, 1)):
+            self.map.bind("<" + key + ">", lambda e, x=dx, y=dy: self.pan(x, y))
+        self.map.bind("<Control-MouseWheel>", self.wheel)
+        if self.x11:
+            self.map.bind("<Control-Button-4>", self.wheel)
+            self.map.bind("<Control-Button-5>", self.wheel)
+        self.map.bind("<Configure>", lambda e: self.viewport())
 
-    @staticmethod
-    def scroller(parent, horizontal):
-        frame = ttk.Frame(parent)
-        frame.pack(fill="both", expand=True)
-        canvas = tk.Canvas(frame, bg="#20262c", highlightthickness=0, width=1, height=1)
+    def scroller(self, parent, horizontal):
+        frame = tk.Frame(parent, bg=WELL)
+        frame.pack(fill="both", expand=True, padx=3, pady=3)
+        canvas = tk.Canvas(frame, bg=WELL, highlightthickness=0, width=1, height=1)
         y = ttk.Scrollbar(frame, command=canvas.yview)
         y.pack(side="right", fill="y")
         canvas.configure(yscrollcommand=y.set, yscrollincrement=16)
         if horizontal:
+            def scroll(bar, first, last):
+                bar.set(first, last)
+                self.viewport()
             x = ttk.Scrollbar(frame, orient="horizontal", command=canvas.xview)
             x.pack(side="bottom", fill="x")
-            canvas.configure(xscrollcommand=x.set)
+            canvas.configure(xscrollcommand=lambda *a: scroll(x, *a), yscrollcommand=lambda *a: scroll(y, *a),
+                             xscrollincrement=1, yscrollincrement=1)
+        amount = 64 if horizontal else 3
+        canvas.bind("<MouseWheel>", lambda e: canvas.yview_scroll(-amount if e.delta > 0 else amount, "units"))
+        if self.x11:
+            for button, step in ((4, -amount), (5, amount)):
+                canvas.bind(f"<Button-{button}>", lambda e, a=step: canvas.yview_scroll(a, "units"))
         canvas.pack(fill="both", expand=True)
-        canvas.bind("<MouseWheel>", lambda e: canvas.yview_scroll(-3 if e.delta > 0 else 3, "units"))
-        for button, amount in ((4, -3), (5, 3)):
-            canvas.bind(f"<Button-{button}>", lambda e, a=amount: canvas.yview_scroll(a, "units"))
         return canvas
+
+    def space_key(self, down):
+        self.space = down
+        self.map.configure(cursor="fleur" if down else "")
+
+    def pan(self, dx, dy):
+        self.map.xview_scroll(3 * SQ * self.zoom * dx, "units")
+        self.map.yview_scroll(3 * SQ * self.zoom * dy, "units")
+
+    def wheel(self, event):
+        up = event.num == 4 or event.delta > 0
+        self.set_zoom(self.zoom + (1 if up else -1), event.x, event.y)
+        return "break"
+
+    def set_zoom(self, value, x=None, y=None):
+        if self.zoom == value or value not in (1, 2, 3) or self.pending or self.door_drag:
+            return
+        if x is None:
+            x, y = self.map.winfo_width() // 2, self.map.winfo_height() // 2
+        px, py = self.map.canvasx(x) / self.zoom, self.map.canvasy(y) / self.zoom
+        self.zoom = value
+        self.refresh_map()
+        self.map.xview_moveto((px - x/value) / art.W)
+        self.map.yview_moveto((py - y/value) / art.H)
+        self.view_controls()
+
+    def viewport(self):
+        """Enlarge just the visible pixels, even at 3x on a large map."""
+        if not hasattr(self, "bitmap"):
+            return
+        z = self.zoom
+        x, y = int(self.map.canvasx(0)) // z, int(self.map.canvasy(0)) // z
+        w, h = self.map.winfo_width() // z + 2, self.map.winfo_height() // z + 2
+        box = (x, y, x+w, y+h)
+        if box == self.visible:
+            return
+        self.visible = box
+        image = self.bitmap.crop(box)
+        if z > 1:
+            image = image.resize((w*z, h*z), Image.Resampling.NEAREST)
+        self.photo = ImageTk.PhotoImage(image)
+        self.map.delete("picture")
+        self.map.create_image(x*z, y*z, anchor="nw", image=self.photo, tags="picture")
+        self.map.tag_lower("picture")
+
+    def view_controls(self):
+        for child in self.viewbar.winfo_children():
+            child.destroy()
+        for label, var in (("Grid", self.grid), ("Blocking", self.blocks)):
+            self.menu.button(self.viewbar, label, lambda v=var: self.toggle(v),
+                             active=var.get()).pack(side="left", padx=1)
+        for z in (3, 2, 1):
+            self.menu.button(self.viewbar, f"{z}x", lambda n=z: self.set_zoom(n),
+                             active=self.zoom == z).pack(side="right", padx=1)
+        if "door" in self.layout:
+            other = self.layout["area"] if self.neighbour else self.layout["door"]["from"]
+            self.menu.button(self.viewbar, f"Back {other}" if self.neighbour else f"View {other}",
+                             self.flip, active=self.neighbour).pack(side="left", padx=(6, 1))
+            self.menu.button(self.viewbar, "Locate", self.locate).pack(side="left")
+
+    def toggle(self, var):
+        var.set(not var.get())
+        self.draw()
 
     def discard(self):
         return self.layout == self.saved or messagebox.askyesno("Unsaved changes", "Discard your unsaved changes?")
@@ -133,22 +230,24 @@ class Editor:
         if "door" in layout:
             areas.doorway(dict(stock.scripts), layout)
         stock.objects  # Load before replacing the current document.
+        if self.stock is not stock:
+            self.workspace(Menu(stock))
         self.stock, self.layout, self.path = stock, layout, path
         self.saved = copy.deepcopy(layout) if path or layout["area"] == layout["source"] else None
         self.history.clear()
         self.selected = None
         self.donor.set(str(layout["source"]))
         self.mode.set(MODES[0])
-        self.status.set("Drag to paint. Right-click to sample. Middle-drag to pan.")
-        for button in (self.name, self.palette):
-            if stock.game == "wotr":
-                button.pack(side="left", pady=5)
-            else:
-                button.pack_forget()
+        self.zoom = 1
+        self.neighbour = self.panning = self.space = False
+        self.door_drag = self.pending = None
         self.map.xview_moveto(0)
         self.map.yview_moveto(0)
         self.draw()
         self.tools()
+        if path and "door" in self.layout:
+            self.root.update_idletasks()
+            self.locate()
 
     def numbers(self):
         return sorted(n for n in areas.SLOTS[self.stock.game] - areas.FREE[self.stock.game]
@@ -217,24 +316,110 @@ class Editor:
         if not self.layout:
             return
         self.region, extra = self.stock.build(self.layout)
-        n = self.layout["area"]
-        # In SL the builder has already resolved every palette and wall.
-        # Falling back to GPLDATA would show the free slot's old pictures.
         self.files = art.Files(chunks=[self.region, extra, self.stock.objects])
+        n = self.layout["area"]
         self.pal = self.files.get("PAL ", n)
         self.placed = list(OBJECT.iter_unpack(self.region["ETAB", n]))
-        self.photo = ImageTk.PhotoImage(art.render(self.files, self.blocks.get(), self.grid.get()))
-        self.map.delete("all")
-        self.map.create_image(0, 0, anchor="nw", image=self.photo)
-        self.map.configure(scrollregion=(0, 0, art.W, art.H))
-        name = self.region.get(("RNME", n), b"").rstrip(b"\0").decode("cp437")
-        self.heading.configure(text=f"{self.stock.game.upper()}   {n}   {name}")
+        shown = self.files
+        if "door" not in self.layout:
+            self.neighbour = False
+        if self.neighbour:
+            n = self.layout["door"]["from"]
+            shown = art.Files(chunks=[self.stock.region(n), self.stock.objects, self.stock.scripts])
+        self.shown = shown.region()
+        self.number = n
+        self.bitmap = art.render(shown, self.blocks.get(), self.grid.get(), tint_alpha=42)
+        self.refresh_map()
+        name = self.shown.get(("RNME", n), b"").rstrip(b"\0").decode("cp437")
+        label = "Neighbour" if self.neighbour else "Area"
+        self.menu.caption(self.heading, f"{label} {n}   {name}", GOLD)
         self.root.title(f"Dark Sun  -  {self.stock.filename(n)}   |   From area {self.layout['source']}")
-        if "door" in self.layout:
-            x, y, w, h = self.layout["door"]["inside"]
-            self.map.create_rectangle(x*SQ, y*SQ, (x+w)*SQ, (y+h)*SQ, outline="#63ffc7", width=2)
-        if self.selected is not None:
+        self.view_controls()
+        self.tile_refs = {(x, y): (a, t) for x, y, a, t in self.layout.get("tiles", [])}
+
+    def refresh_map(self):
+        self.map.delete("all")
+        self.visible = None
+        self.map.configure(scrollregion=(0, 0, art.W*self.zoom, art.H*self.zoom))
+        self.viewport()
+        self.mark_door()
+        if self.selected is not None and not self.neighbour:
             self.select(self.selected)
+
+    def door_keys(self):
+        return ("outside", "leave") if self.neighbour else ("inside", "enter")
+
+    def flip(self):
+        self.neighbour = not self.neighbour
+        self.selected = None
+        self.draw()
+        self.locate()
+        self.hint()
+
+    def locate(self):
+        rect, point = self.door_keys()
+        door = self.layout["door"]
+        x, y, w, h = door[rect]
+        u, v = door[point]
+        cx = (min(x, u) + max(x+w, u+1)) / 2
+        cy = (min(y, v) + max(y+h, v+1)) / 2
+        self.map.xview_moveto((cx*SQ - self.map.winfo_width()/self.zoom/2) / art.W)
+        self.map.yview_moveto((cy*SQ - self.map.winfo_height()/self.zoom/2) / art.H)
+        self.map.focus_set()
+
+    def mark_door(self):
+        self.map.delete("door")
+        self.door_labels = {}
+        if "door" not in self.layout:
+            return
+        size = SQ*self.zoom
+        for key, text, colour in zip(self.door_keys(), ("Door", "Arrival"), ("#5affda", "#fff36a")):
+            x, y, *dims = self.layout["door"][key]
+            w, h = dims or (1, 1)
+            left, top, right, bottom = x*size, y*size, (x+w)*size-1, (y+h)*size-1
+            for line, width in (("#100e23", 4), (colour, 2)):
+                self.map.create_rectangle(left, top, right, bottom, outline=line, width=width, tags="door")
+            if not dims:
+                self.map.create_oval(left+4, top+4, right-4, bottom-4, fill=colour, tags="door")
+            cy = top-14 if (dims and y >= 2) or y >= ROWS-2 else bottom+14
+            cx = max(40, min(art.W*self.zoom-40, (left+right)//2))
+            label = self.map.create_text(cx, cy, text=text, font=("Helvetica", -14, "bold"), fill=colour, tags="door")
+            a, b, c, d = self.map.bbox(label)
+            box = self.map.create_rectangle(a-5, b-2, c+5, d+2, fill=WELL, outline=colour, tags="door")
+            self.map.tag_lower(box, label)
+            self.door_labels[key] = (a-5, b-2, c+5, d+2)
+
+    def door_at(self, x, y):
+        col, row = x//SQ, y//SQ
+        if "door" in self.layout:
+            for key in self.door_keys():
+                x, y, *dims = self.layout["door"][key]
+                w, h = dims or (1, 1)
+                if x <= col < x+w and y <= row < y+h:
+                    return key
+            for key, (a, b, c, d) in self.door_labels.items():
+                if a <= x*self.zoom <= c and b <= y*self.zoom <= d:
+                    return key
+
+    def drag_door(self, col, row):
+        key, dx, dy = self.door_drag
+        mark = self.layout["door"][key]
+        w, h = mark[2:] or (1, 1)
+        mark[:2] = [max(0, min(COLS-w, col-dx)), max(0, min(ROWS-h, row-dy))]
+        self.mark_door()
+        self.status.set(f"Moving {key} to square {mark[0]}, {mark[1]}")
+
+    def drop_door(self):
+        self.door_drag = None
+        if self.history[-1] == self.layout:
+            self.history.pop()
+        else:
+            try:
+                areas.doorway(dict(self.stock.scripts), self.layout)
+            except ERRORS as e:
+                self.undo()
+                return messagebox.showerror("Check the doorway", str(e))
+        self.hint()
 
     def before(self):
         self.history.append(copy.deepcopy(self.layout))
@@ -242,10 +427,12 @@ class Editor:
 
     def undo(self):
         if self.history:
+            self.door_drag = self.pending = None
             self.selected = None
             self.layout = self.history.pop()
             self.draw()
             self.catalogue()
+            self.hint()
 
     def commit(self):
         try:
@@ -294,10 +481,12 @@ class Editor:
         values = self.layout.get("door", {"from": self.layout["source"]})
         window = tk.Toplevel(self.root)
         window.title("Two-way doorway")
+        panel = self.menu.panel(window)
+        panel.pack(fill="both", expand=True)
         inputs = {}
         for i, (key, label) in enumerate(fields.items()):
-            ttk.Label(window, text=label).grid(row=i, column=0, padx=8, pady=6, sticky="w")
-            widget = inputs[key] = ttk.Entry(window)
+            self.menu.label(panel, label).grid(row=i, column=0, padx=8, pady=6, sticky="w")
+            widget = inputs[key] = self.menu.entry(panel, 18)
             widget.grid(row=i, column=1, padx=8)
             value = values.get(key, [])
             widget.insert(0, str(value) if key == "from" else " ".join(map(str, value)))
@@ -316,63 +505,107 @@ class Editor:
                 self.before()
                 self.layout["door"] = door
             window.destroy()
-            self.commit()
-        ttk.Button(window, text="Remove", command=lambda: apply(True)).grid(row=5, column=0, pady=8)
-        ttk.Button(window, text="Apply", command=apply).grid(row=5, column=1)
+            if self.commit() and not remove:
+                self.locate()
+            self.hint()
+        self.menu.button(panel, "Remove", lambda: apply(True)).grid(row=5, column=0, pady=8)
+        self.menu.button(panel, "Apply", apply).grid(row=5, column=1)
         window.grab_set()
+
+    def switch(self, mode):
+        self.mode.set(mode)
+        self.tools()
+
+    def hint(self):
+        if self.neighbour:
+            self.status.set("Neighbour preview. Drag the door or arrival square. Switch back to edit terrain.")
+        else:
+            self.status.set({
+                "Ground": "Ground   |   Drag to paint. Right-click to sample a tile.",
+                "Blocking": "Blocking   |   Drag to paint a grid byte. Right-click to sample.",
+                "Objects": "Objects   |   Choose a picture to place it. Click a placement to select or drag to move.",
+            }[self.mode.get()])
 
     def tools(self, event=None):
         if not self.stock:
             return
-        for widget in self.controls.winfo_children():
+        for widget in self.controls.winfo_children() + self.tabs.winfo_children():
             widget.destroy()
         mode = self.mode.get()
+        for name in MODES:
+            self.menu.button(self.tabs, name, lambda m=name: self.switch(m), width=112,
+                             active=name == mode).pack(side="left", expand=True)
         self.selected = None
         self.map.delete("selected")
         self.brush.set("0")
+        if self.menu.rav:
+            row = tk.Frame(self.controls, bg=NIGHT)
+            row.pack(fill="x", pady=2)
+            for text, command in (("Rename", self.rename), ("Palette", self.colour)):
+                self.menu.button(row, text, command, width=152).pack(side="left", expand=True)
         if mode == "Ground" or mode == "Blocking" and self.stock.game == "sl":
-            row = ttk.Frame(self.controls)
-            row.pack(fill="x")
-            ttk.Label(row, text="Art from area ").pack(side="left")
+            row = tk.Frame(self.controls, bg=NIGHT)
+            row.pack(fill="x", pady=5)
+            self.menu.label(row, "Art from area").pack(side="left")
             values = self.numbers() if mode == "Ground" else sorted(areas.SLOTS["sl"])
             if int(self.donor.get()) not in values:
                 self.donor.set(str(self.layout["source"]))
-            donor = ttk.Combobox(row, textvariable=self.donor, values=values, width=6, state="readonly")
-            donor.pack(side="left")
+            donor = ttk.Combobox(row, textvariable=self.donor, values=values, width=4, state="readonly",
+                                 font=("Helvetica", -16))
+            donor.pack(side="left", padx=10)
             donor.bind("<<ComboboxSelected>>", lambda e: self.catalogue())
+            self.origin = self.menu.label(row, "Local", GOLD)
+            self.origin.pack(side="right")
         if mode == "Objects":
-            row = ttk.Frame(self.controls)
-            row.pack()
-            for label, action in (("Mirror", self.mirror), ("Delete", self.delete), ("Edit...", self.properties)):
-                ttk.Button(row, text=label, width=7, command=action).pack(side="left")
-            self.help.configure(text="Click an object to select. Drag to move. Choose a picture and click to place.")
+            row = tk.Frame(self.controls, bg=NIGHT)
+            row.pack(fill="x", pady=2)
+            for label, action in (("Mirror", self.mirror), ("Delete", self.delete), ("Edit", self.properties)):
+                self.menu.button(row, label, action, width=104).pack(side="left", expand=True)
             self.page = tk.IntVar(value=1)
-            row = ttk.Frame(self.controls)
-            row.pack()
-            ttk.Button(row, text="Prev", width=4, command=lambda: self.catalogue(-1)).pack(side="left")
-            self.paging = ttk.Label(row)
-            self.paging.pack(side="left", padx=5)
-            ttk.Button(row, text="Next", width=4, command=lambda: self.catalogue(1)).pack(side="left")
+            row = tk.Frame(self.controls, bg=NIGHT)
+            row.pack(fill="x")
+            self.menu.button(row, "Prev", lambda: self.catalogue(-1)).pack(side="left")
+            self.menu.button(row, "Next", lambda: self.catalogue(1)).pack(side="right")
+            self.paging = self.menu.label(row, "Page")
+            self.paging.pack(expand=True)
         elif mode == "Blocking":
             self.blocks.set(True)
             self.draw()
-            self.help.configure(text="0 open / 64 object / 192 blocked. Type a byte or choose below. Right-click samples.")
-        else:
-            self.help.configure(text="Drag to paint. Right-click a square to sample its tile. Middle-drag to pan.")
-        row = ttk.Frame(self.controls)
-        row.pack(fill="x", pady=5)
-        ttk.Label(row, text={"Ground": "Tile", "Blocking": "Grid byte", "Objects": "Object"}[mode]).pack(side="left")
-        ttk.Entry(row, textvariable=self.brush, width=8).pack(side="left", padx=5)
+            legend = tk.Frame(self.controls, bg=NIGHT)
+            legend.pack(fill="x", pady=4)
+            for i, (colour, text) in enumerate((("#98b5a3", "Open  0"), ("#ffe051", "Object  64-95"),
+                                                ("#ff7470", "Blocked  192+"), ("#78c5ff", "Edge/door 1-31"))):
+                self.menu.label(legend, text, colour).grid(row=i//2, column=i%2, sticky="w", padx=4, pady=2)
+        row = tk.Frame(self.controls, bg=NIGHT)
+        row.pack(fill="x", pady=6)
+        self.menu.label(row, {"Ground": "Tile", "Blocking": "Grid byte",
+                              "Objects": "Name or ID"}[mode]).pack(side="left")
+        field = self.menu.entry(row, 8, self.brush)
+        field.pack(side="left", padx=8, ipady=3, fill="x", expand=True)
         if mode == "Objects":
-            ttk.Button(row, text="Find", width=6, command=self.find).pack(side="left")
+            self.menu.button(row, "Find", self.find).pack(side="right")
+            field.bind("<Return>", lambda e: self.find())
         self.catalogue()
+        self.hint()
 
     def find(self):
+        query = self.brush.get().strip().casefold()
         try:
-            self.page.set(self.ids.index(abs(int(self.brush.get()))) // 48 + 1)
-            self.catalogue()
+            index = self.ids.index(abs(int(query)))
         except ValueError:
-            messagebox.showinfo("Objects", "No object with this number.")
+            matches = [i for i, n in enumerate(self.ids)
+                       if query and query in self.menu.names.get(n, "").casefold()]
+            if not matches:
+                return messagebox.showinfo("Objects", "No matching name or object number.")
+            index = next((i for i in matches if self.menu.names[self.ids[i]].casefold() == query), matches[0])
+        self.page.set(index // 48 + 1)
+        self.catalogue()
+        self.highlight(index % 48)
+        self.listing.yview_moveto((index % 48 // self.columns) / self.rows)
+        self.status.set(self.description(self.ids[index]))
+
+    def description(self, n):
+        return f"{self.menu.names.get(abs(n), 'Scenery')}   |   Object {n}"
 
     def catalogue(self, step=0):
         self.listing.delete("all")
@@ -382,25 +615,43 @@ class Editor:
         self.wall = None
         mode = self.mode.get()
         donor = int(self.donor.get())
+        imported = donor != self.layout["source"]
         if mode == "Objects":
             self.ids = sorted(n for k, n in self.stock.objects if k == "OJFF")
             pages = (len(self.ids) + 47) // 48
             self.page.set(max(1, min(pages, self.page.get() + step)))
-            self.paging.configure(text=f"{self.page.get()} / {pages}")
+            self.menu.caption(self.paging, f"{self.page.get()} / {pages}", GOLD)
             start = (self.page.get() - 1) * 48
             self.items = self.ids[start:start + 48]
         elif mode == "Ground":
             tiles = self.stock.region(donor)
             self.items = sorted(n for k, n in tiles if k == "TILE")
-            self.brush.set(str(self.items[0]))
+            self.tile_sources = [donor] * len(self.items)
+            # Imported pictures stay available after reopening the JSON.
+            if not imported:
+                for area, tile in sorted(set(self.tile_refs.values())):
+                    if area != donor:
+                        self.items.append(tile)
+                        self.tile_sources.append(area)
         else:
             self.items = [0, 64, 128, 192] if self.stock.game == "wotr" else [0, 64, 192]
             self.items += [192 + w for w in range(1, 32) if ("WALL", donor*100+w-1) in self.stock.scripts]
-        self.columns = 4 if mode == "Ground" else 3
-        width = 216 // self.columns
-        self.row_height = height = 60 if mode == "Ground" else 85
+        if mode == "Ground" or mode == "Blocking" and not self.menu.rav:
+            self.menu.caption(self.origin, "Import" if imported else "Local", AMBER if imported else GOLD)
+        self.columns = {"Ground": 4, "Blocking": 3, "Objects": 2}[mode]
+        self.rows = (len(self.items)+self.columns-1)//self.columns
+        self.width = width = 328 // self.columns
+        self.row_height = height = {"Ground": 88, "Blocking": 102, "Objects": 116}[mode]
+
+        def picture(img, x, y):
+            photo = ImageTk.PhotoImage(img)
+            self.photos.append(photo)
+            self.listing.create_image(x, y, image=photo)
+
         for i, n in enumerate(self.items):
             x, y = i % self.columns * width + width//2, i // self.columns * height
+            self.listing.create_rectangle(x-width//2+2, y+2, x+width//2-2, y+height-2,
+                                          outline="#464363", fill="#1b1933")
             frame = None
             if mode == "Objects":
                 try:
@@ -408,42 +659,80 @@ class Editor:
                 except KeyError:
                     pass  # Some OJFFs have no map picture.
             elif mode == "Ground":
-                frame = art.first_frame(tiles["TILE", n])
+                area = self.tile_sources[i]
+                frame = art.first_frame(self.stock.region(area)["TILE", n])
             elif n > 192:
                 frame = art.first_frame(self.stock.scripts["WALL", donor*100+n-193])
+            mid = y + (height-24)//2
             if frame:
                 img = art.picture(frame, self.pal)
-                if mode == "Ground":
-                    img = img.resize((32, 32), Image.Resampling.NEAREST)
-                img.thumbnail((width-4, height-22))
-                photo = ImageTk.PhotoImage(img)
-                self.photos.append(photo)
-                self.listing.create_image(x, y + (height-20)//2, image=photo)
+                scale = 3 if mode == "Ground" else 2
+                img = img.resize((img.width*scale, img.height*scale), Image.Resampling.NEAREST)
+                img.thumbnail((width-12, height-34), Image.Resampling.NEAREST)
+                picture(img, x, mid)
             else:
                 label = {0: "Open", 64: "Object", 128: "Edge", 192: "Block"}.get(n, "-") if mode == "Blocking" else "-"
-                self.listing.create_text(x, y+31, text=label, fill="#b6c6d2")
-            self.listing.create_text(x, y+height-12, text=str(n), fill="white")
-        self.listing.configure(scrollregion=(0, 0, 216, height*((len(self.items)+self.columns-1)//self.columns)))
+                picture(self.menu.text(label), x, mid)
+            if mode == "Objects":
+                name = self.menu.names.get(n, "Scenery")
+                lettering = self.menu.text(name)
+                if lettering.width > width-10:
+                    lettering = lettering.resize((width-10, lettering.height), Image.Resampling.LANCZOS)
+                picture(lettering, x, y+height-15)
+                self.listing.create_text(x-width//2+9, y+7, text=str(n), anchor="nw",
+                                         font=("Helvetica", -14, "bold"), fill=GOLD)
+            else:
+                foreign = mode == "Ground" and area != self.layout["source"]
+                label = f"{area}/{n}" if foreign else str(n)
+                picture(self.menu.text(label, AMBER if foreign else INK), x, y+height-15)
+        self.listing.configure(scrollregion=(0, 0, width*self.columns, height*self.rows))
+        if mode == "Ground":
+            self.highlight(0)
 
-    def choose(self, event):
-        if not self.layout:
-            return
-        width = 216 // self.columns
-        col = event.x // width
+    def item_index(self, event):
+        col = event.x // self.width
         row = int(self.listing.canvasy(event.y)) // self.row_height
         index = row * self.columns + col
-        if col >= self.columns or not 0 <= index < len(self.items):
+        if 0 <= col < self.columns and 0 <= index < len(self.items):
+            return index
+
+    def item_hover(self, event):
+        index = self.item_index(event)
+        if index is None:
             return
+        n = self.items[index]
+        if self.mode.get() == "Objects":
+            self.status.set(self.description(n))
+        elif self.mode.get() == "Ground":
+            self.status.set(f"Tile {n} from area {self.tile_sources[index]}")
+        else:
+            self.status.set(f"Grid byte {n}")
+
+    def choose(self, event):
+        index = self.item_index(event)
+        if index is not None:
+            if self.mode.get() == "Ground" and self.tile_sources[index] != int(self.donor.get()):
+                tile = self.items[index]
+                self.donor.set(str(self.tile_sources[index]))
+                self.catalogue()
+                index = self.items.index(tile)
+                self.listing.yview_moveto(index // self.columns / self.rows)
+            self.highlight(index)
+            self.status.set(self.description(self.items[index]) if self.mode.get() == "Objects"
+                            else f"{self.mode.get()}   |   Brush {self.items[index]}")
+
+    def highlight(self, index):
         value = self.items[index]
         self.brush.set(str(value))
         self.wall = value if self.mode.get() == "Blocking" and value > 192 else None
         self.select(None)
         self.listing.delete("focus")
-        self.listing.create_rectangle(col*width+1, row*self.row_height+1, (col+1)*width-1,
-                                      (row+1)*self.row_height-1, outline="#69ddc8", tags="focus")
+        row, col = divmod(index, self.columns)
+        self.listing.create_rectangle(col*self.width+2, row*self.row_height+2, (col+1)*self.width-2,
+                                      (row+1)*self.row_height-2, outline=AMBER, width=2, tags="focus")
 
     def point(self, event):
-        return int(self.map.canvasx(event.x)), int(self.map.canvasy(event.y))
+        return int(self.map.canvasx(event.x)) // self.zoom, int(self.map.canvasy(event.y)) // self.zoom
 
     def hover(self, event):
         if not self.layout:
@@ -451,10 +740,21 @@ class Editor:
         x, y = self.point(event)
         if 0 <= x < art.W and 0 <= y < art.H:
             i = areas.square(x//SQ, y//SQ)
-            n = self.layout["area"]
-            tile = self.region[self.stock.ground, n][i]
-            block = self.region["GMAP", n][i]
-            self.status.set(f"Square {x//SQ}, {y//SQ}     Pixel {x}, {y}     Tile {tile}     GMAP {block}")
+            tile = self.shown[self.stock.ground, self.number][i]
+            block = self.shown["GMAP", self.number][i]
+            info = f"Square {x//SQ}, {y//SQ}     Pixel {x}, {y}     Tile {tile}     GMAP {block}"
+            key = self.door_at(x, y)
+            if key:
+                info += "     Drag to move. Shift-click to edit beneath."
+            elif self.mode.get() == "Objects" and not self.neighbour:
+                index = self.nearest(x, y)
+                if index is not None:
+                    info += "     " + self.description(self.placed[index][-1])
+            elif not self.neighbour:
+                donor, t = self.tile_refs.get((x//SQ, y//SQ), (self.layout["source"], tile))
+                if donor != self.layout["source"]:
+                    info += f"     Imported from area {donor}, tile {t}"
+            self.status.set(info)
 
     def nearest(self, x, y):
         candidates = []
@@ -475,7 +775,7 @@ class Editor:
         return min(candidates)[1] if candidates else None
 
     def pick(self, event):
-        if not self.layout:
+        if self.neighbour or not self.layout:
             return
         x, y = self.point(event)
         if not (0 <= x < art.W and 0 <= y < art.H):
@@ -485,12 +785,13 @@ class Editor:
         i = areas.square(col, row)
         if self.mode.get() == "Ground":
             source, tile = self.layout["source"], self.region[self.stock.ground, n][i]
-            for a, b, donor, t in self.layout.get("tiles", []):
-                if (col, row) == (a, b):
-                    source, tile = donor, t
+            source, tile = self.tile_refs.get((col, row), (source, tile))
             self.donor.set(str(source))
             self.catalogue()
-            self.brush.set(str(tile))
+            if tile in self.items:
+                index = self.items.index(tile)
+                self.highlight(index)
+                self.listing.yview_moveto(index // self.columns / self.rows)
         elif self.mode.get() == "Blocking":
             self.wall = None
             self.brush.set(str(self.region["GMAP", n][i]))
@@ -503,14 +804,37 @@ class Editor:
         if index is not None:
             x, y, z, flags, obj = self.placed[index]
             self.brush.set(str(abs(obj)))
-            self.status.set(f"Object {obj} at {x}, {y}     Height {z}     Flags {flags:#04x}")
-            self.map.create_oval(x-7, y-7, x+7, y+7, outline="cyan", width=2, tags="selected")
+            self.status.set(f"{self.description(obj)} at {x}, {y}     Height {z}     Flags {flags:#04x}")
+            x, y, r = x*self.zoom, y*self.zoom, 7*self.zoom
+            self.map.create_oval(x-r, y-r, x+r, y+r, outline="cyan", width=2, tags="selected")
+            name = self.menu.names.get(abs(obj))
+            if name:
+                label = self.map.create_text(x, y+r+14, text=name, font=("Helvetica", -14, "bold"),
+                                             fill=INK, tags="selected")
+                a, b, c, d = self.map.bbox(label)
+                box = self.map.create_rectangle(a-4, b-1, c+4, d+1, fill=WELL, outline=EDGE, tags="selected")
+                self.map.tag_lower(box, label)
 
     def press(self, event):
         if not self.layout:
             return
         x, y = self.point(event)
         if not (0 <= x < art.W and 0 <= y < art.H):
+            return
+        self.map.focus_set()
+        if self.space:
+            self.panning = True
+            self.map.scan_mark(event.x, event.y)
+            return
+        col, row = x//SQ, y//SQ
+        key = self.door_at(x, y)
+        if key and not getattr(event, "state", 0) & 1:
+            self.before()
+            left, top = self.layout["door"][key][:2]
+            self.door_drag = key, col-left, row-top
+            return
+        if self.neighbour:
+            self.hint()
             return
         if self.mode.get() == "Objects":
             index = self.nearest(x, y)
@@ -537,6 +861,13 @@ class Editor:
         self.drag(event)
 
     def drag(self, event):
+        if self.panning:
+            self.map.scan_dragto(event.x, event.y, gain=1)
+            return
+        if self.door_drag:
+            x, y = self.point(event)
+            self.drag_door(x//SQ, y//SQ)
+            return
         if self.pending is None:
             return
         x, y = self.point(event)
@@ -544,7 +875,8 @@ class Editor:
             return
         if self.mode.get() == "Objects":
             self.map.delete("preview")
-            self.map.create_line(*self.pending, x, y, fill="cyan", width=2, tags="preview")
+            self.map.create_line(*(p*self.zoom for p in (*self.pending, x, y)),
+                                 fill="cyan", width=2, tags="preview")
             return
         try:
             value = areas.number(int(self.brush.get()), 0, 255)
@@ -564,10 +896,18 @@ class Editor:
                 if self.wall == value:
                     w = value & 31
                     change(self.layout.setdefault("walls", []), [w], donor, w)
-            self.map.create_rectangle(a*SQ, b*SQ, a*SQ+15, b*SQ+15, outline="#68ffc6", tags="preview")
+            size = SQ*self.zoom
+            self.map.create_rectangle(a*size, b*size, (a+1)*size-1, (b+1)*size-1, outline="#68ffc6", tags="preview")
         self.pending = x, y
 
     def release(self, event):
+        if self.panning:
+            self.panning = False
+            return
+        if self.door_drag:
+            self.drag(event)
+            self.drop_door()
+            return
         if self.pending is None:
             return
         x0, y0 = self.pending

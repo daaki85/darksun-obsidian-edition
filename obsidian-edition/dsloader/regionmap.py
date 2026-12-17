@@ -142,7 +142,7 @@ def object_frame(files, n):
     return dx, dy, first_frame(files.get("BMP ", bmp))
 
 
-def render(files, walls=False, grid=False):
+def render(files, walls=False, grid=False, tint_alpha=90):
     """The region's picture (an RGB PIL image)."""
     rgn = files.region()
     num = next(k[1] for k in rgn if k[0] == 'GMAP')
@@ -211,8 +211,8 @@ def render(files, walls=False, grid=False):
         for r in range(ROWS):
             for c in range(COLS):
                 v = gmap[r * COLS + c]
-                colour = (255, 0, 0, 90) if v >= 192 else (255, 220, 0, 90) if 64 <= v < 96 \
-                    else (0, 120, 255, 90) if v & WALL_BITS else None
+                colour = (255, 0, 0, tint_alpha) if v >= 192 else (255, 220, 0, tint_alpha) if 64 <= v < 96 \
+                    else (0, 120, 255, tint_alpha) if v & WALL_BITS else None
                 if colour:
                     d.rectangle([c * SQ, r * SQ, c * SQ + SQ - 1, r * SQ + SQ - 1], fill=colour)
         img = Image.alpha_composite(img.convert('RGBA'), tint).convert('RGB')
