@@ -26,13 +26,22 @@ def arena():
     for item, nxt in [(61, 340)] + [(n, n + 1 if n < 379 else game.NO_ITEM) for n in range(340, 380)]:
         struct.pack_into("<H", m, ITEMS + item * game.ITEM_SIZE + game.ITEM_NEXT, nxt)
     struct.pack_into("<H", m, DS * 16 + ring.FREE_THINGS, 505)
-    struct.pack_into("<Bh", m, THINGS + 505 * 3, 0, 504)
+    free_objects(m)
     struct.pack_into("<H", m, DS * 16 + ring.THINGS_USED, 15)
     struct.pack_into("<H", m, DS * 16 + game.WHOSE_TURN, 0)
     # (the fake's creatures' lists: none)
     for index in range(8):
         struct.pack_into("<hhh", m, CREATURES + index * game.CREATURE_SIZE + 8, *(game.NO_ITEM,) * 3)
     return log
+
+
+def free_objects(m, objects=range(505, 495, -1)):
+    """OBJECTS (505 down to 496) the fake's free objects, each naming the next, the last ended as the
+    game ends its list: zero-filled ones would loop on object 0, a damaged list nothing is taken from
+    (Codex's #1035)."""
+    objects = list(objects)
+    for thing, nxt in zip(objects, objects[1:] + [game.NO_ITEM]):
+        struct.pack_into("<Bh", m, THINGS + thing * 3, 0, nxt)
 
 
 def word(m, addr):
