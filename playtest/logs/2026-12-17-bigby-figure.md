@@ -48,3 +48,13 @@ Bigby's Fist attacks Draxan#21: d20 = 11, needs 5+ (80%), hits AC 1, target AC 7
 ```
 
 ![Redrawn fist at four times game size](files/2026-12-17-bigby-art-4x.png)
+
+## Review play (Claude, run fx3, merged with PR #1022's later work)
+
+The Fist skipped the game's switch and with it the game's one-summons check (86728h): HS_SUMMON now reads that guard
+(selector 388h, the combatants' segment, load + 3F49h) for all three of its own spells before choosing. The first
+review run (fx1) still gave a Magma Golem: the guard was read at the wrong segment and fell back to the game's
+path; fixed on PR #1022 (SM_GUARD_SEG = FIGHTERS_SEG). Run fx3: the Fist appeared beside the Draxans as "Bigby's
+Fist" 300/300, swung on its turns (two misses, then `Bigby's Fist hits Draxan#21 for 12: 5d4`, the burst on
+screen), and Monster Summoning VI with the Fist out gave "Your summoning goes unanswered".
+![the Fist's hit](files/2026-12-17-bigby-fist-review-hit.png)
