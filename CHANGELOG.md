@@ -63,6 +63,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: two developer tools refuse what they can't use** (#1034, branch `claude/codex-import-layout-checks`; Codex's
+#1031, #1033, #1032): `python -m dsloader.inventoryart import` refuses a class outside 1-8 (or a figure outside
+its list) before reading or writing anything; class 0 or 9 used to rewrite the garment archive with a broken or
+miskeyed layer. The Memory tools' Reload layout refuses a sheet link Assign can't use (no match, a match that
+isn't three numbers, a link to an unknown record, or one the sequel's layout loses), keeping the working layout
+and saying why; Assign used to raise. And `icons.py`'s notes give the bracers' six tiers and the cloak's real
+colours. Test: `tests/test_codex_1031_1033.py`.
+
 **Fixed: a thri-kreen's chatkcha kept on a refused move** (#1030, branch `claude/keep-chatkcha-refused`; Codex's #1028): in
 Wake of the Ravager, a new warrior's first missile pick (a thri-kreen's sling) made the weapon in the missile slot
 the new +1 weapon when that weapon couldn't go into the backpack (no free cell, or the item list at its reserve),

@@ -1,11 +1,12 @@
 """Inventory icons for the Loader's items. Many adapt a plain item the way the game turns an
 obsidian long sword into Bloodwrath, with fire cycling along its blade. The named weapons,
-shields and four bracer tiers in namedicons.py are drawn pixel by pixel. Each shimmers along
+shields and the bracer tiers (AC 9, 8, 6, 5, 4 and 2) in namedicons.py are drawn pixel by pixel. Each shimmers along
 its blade, knots, rim or fittings in the colour of its story.
 
 - the Short Sword: the metal long sword's, its blade four steps shorter, centred;
 - Inixhide (Legcrusher's Leather Chest Armor +1): the leather's brightest pixels in the green (an inix's hide);
-- the Cloak of Protection +1: every other pixel of its lightest folds in the violet ones (232-239);
+- the Cloak of Protection +1: every other pixel of its lightest folds violet (35-37, VIOLET), with the
+  water's shimmer (11-15, `shining`);
 - the Rings of Protection +1: the gold band violet for Pehtucl's, in the water's for the
   arena's (the Tied-up Prisoner's), so the two can be told apart.
 
