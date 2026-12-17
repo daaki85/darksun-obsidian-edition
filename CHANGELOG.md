@@ -63,6 +63,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: Gaze Reflection and Spell Immunity with icons of their own** (#1055, branch `codex/spell-icons`, Codex's): on
+the USE screen Gaze Reflection shared Minor Spell Turning's icon and Serten's Spell Immunity shared Spell Turning's. Now
+Gaze Reflection shows a mirrored eye and Spell Immunity a blue shield, each drawn on its old icon's stone (Shattered
+Lands' SEGOBJEX copy, Wake of the Ravager's RESOURC2.GFF; the Turning icons unchanged). Played in both games
+(`playtest/logs/2026-12-17-spell-icons.md`).
+
+**Dev: the hit chance test checks the Golden Girdle of Urnst with real sword types** (#1056, Codex's #1054). Test
+only.
+
 **Fixed: shadows and see-through figures after a restart** (#1050, branch `claude/reattach-shadows-ghosts`; Codex's #1049):
 after the game was started again inside the same DOSBox, the dice log kept the last game's shadows and see-through
 figures, which write only what changed since they last wrote. The new DSCLOG's switches, left 0, were never set: no
