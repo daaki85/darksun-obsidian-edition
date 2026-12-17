@@ -129,6 +129,15 @@ class AreaChecks:
         self.assertEqual(struct.unpack_from("<h", c.data)[0], 47)
         self.assertEqual(struct.unpack_from("<I", s.data, game.SHEET_XP_VALUE)[0], 575)
         self.assertIn(b"Harbour master", c.data)
+        creature = ravager.creature_field if self.game == "wotr" else int
+        sheet = ravager.sheet_field if self.game == "wotr" else int
+        self.assertEqual(c.data[creature(game.CREATURE_THAC0)], 13)
+        self.assertEqual(c.data[creature(game.CREATURE_SIDE)], 1)
+        for offset, expected in ((game.SHEET_LEVELS, 30), (game.SHEET_BASE_AC, 254),
+                                 (game.SHEET_ATTACKS, 4), (game.SHEET_NATURAL_HALVES, 4),
+                                 (game.SHEET_NATURAL_COUNT, 2), (game.SHEET_NATURAL_SIDES, 6),
+                                 (game.SHEET_NATURAL_BONUS, 3)):
+            self.assertEqual(s.data[sheet(offset)], expected)
 
     def test_missing_isles_art_is_left_out(self):
         from dsloader import icons, isles

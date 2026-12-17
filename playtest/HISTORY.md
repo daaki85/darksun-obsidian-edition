@@ -873,6 +873,10 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-17. The [Grey Isles tests](logs/2026-12-17-area-creatures.md) showed
+  that the eye pauses the change walk. A talk that creates a callback must
+  reserve separate script numbers for the two. A Shadow base leaves the
+  figure translucent. A Screamer Beetle can stay back casting Psychic Crush.
 - 2026-12-17. In the [borrowed script tests](logs/2026-12-17-area-import-scripts.md),
   each imported visitor offered the quest. Both borrowed chests showed the chosen weapon.
   The two SL monsters started a fight in Tyr.

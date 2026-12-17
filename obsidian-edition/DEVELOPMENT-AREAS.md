@@ -139,7 +139,7 @@ and editor both clamp the values to the ranges beside the fields.
 The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
-uses a half-giant. The floater, kank and erdlu use an elemental, a beetle
+uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
 and a birdlike monster or their local counterparts. Equipment and stock
 plot scripts stay behind. Side is the combat faction. The initial friendly
 settings are 4 in SL and 1 in Ravager. A fight switches to 2 or 7.
@@ -150,6 +150,13 @@ frame. The adjacent SL picture holds the attacks, hit and death. In
 Ravager the combat bank is CBMP at the base number. The two versions
 of the pictures already use their own palette indices. Dirssa, the three
 merchant family members, the druid and Kivssan have talk portraits.
+
+All 16 base and combat banks together take 243,268 bytes in SL and
+241,877 in Ravager. Placements of the same shape share those banks.
+In the [DOSBox tests](../playtest/logs/2026-12-17-area-creatures.md)
+with all 16 on one map, the highest observed counts were 47 of 300
+picture slots in SL and 23 of 300 in Ravager. Other pictures on the
+map and spell effects also count against the store.
 
 The nine disguises with change banks are Dirssa, warrior, female, chief,
 patriarch, matriarch, daughter, guard and agent. Use `{"reveal":"self"}`

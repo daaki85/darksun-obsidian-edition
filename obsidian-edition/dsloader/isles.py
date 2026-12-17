@@ -13,7 +13,7 @@ BASES = {
     "female": (84, 432), "chief": (84, 432), "patriarch": (78, 131),
     "matriarch": (118, 132), "daughter": (118, 111), "guard": (105, 54),
     "agent": (105, 60), "druid": (17, 11), "kivssan": (84, 432),
-    "floater": (177, 422), "giant": (308, 370), "kank": (150, 403), "erdlu": (159, 415),
+    "floater": (177, 422), "giant": (308, 370), "kank": (149, 403), "erdlu": (159, 415),
 }
 FACES = ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan")
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
