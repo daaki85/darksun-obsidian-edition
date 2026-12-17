@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: a Battle Dancer's starting bow comes with its arrows** (branch `claude/battle-dancer-arrows`; Codex's #1039):
+with kits and Fuller starting gear on, the bow was given with one free item record past the game's reserve, the arrows
+were then refused, and every later pass found a missile weapon and gave nothing, so the Dancer had no arrows even once
+room came back. Now the bow is given only with room for both, and taken back if its arrows are refused all the same,
+so a later pass gives the two together. Both games (`startgear.fill`). DEVELOPMENT-CHARACTERS.md names the Battle
+Dancer's bow and every missile kind that counts. `tests/test_codex_1039.py`.
+
 **Fixed: no item list made from a damaged free object list** (branch `claude/free-object-cycle`; Codex's #1035): the
 Loader made a new item list for a creature (a backpack list in `npcitems`, a worn one in `pickpocket`; Kalzith's stock
 and Semyon's list use the same check) after checking only how many objects were free. A damaged free object list, an
