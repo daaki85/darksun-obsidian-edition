@@ -59,6 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: Codex's second documentation review** (branch `claude/docs-review-two`): each finding checked against the code. The README's antivirus advice no longer says to allow a detection (a SmartScreen notice isn't one; report a detection); updating names `dos/RAVITEMS.GFF` at the first step; the Loader's engine label is quoted as it reads; Restore defaults leaves For developers alone (LOADER table and heading); the GUS row's fallback (MT-32 before FM, the sequel's CD audio); festival prizes' Where cells and the CHA table's festival row; up to six Kalzith scrolls; transfer button names; the Characters card's birthday; `reports/README.md` lists the newer reports.
+
 **Fixed: roofed squares after a refused map read** (branch `claude/roof-map-retry`; Codex's #1007): with Day and
 night on, one refused read of a region's map file kept that region open ground for the rest of the session, so
 a roofed square (a Shattered Lands town's house, Wake of the Ravager's Ptar's cave) was drawn in the blue
