@@ -2,19 +2,21 @@
 
 **[Read the Obsidian Edition manual](https://daaki85.github.io/darksun-obsidian-edition/)**
 
-Obsidian Edition is a mod for **Dark Sun: Shattered Lands** (the GOG release)
-in DOSBox (DOSBox-X, which comes with the mod on Windows, or GOG's own) or on
-[Dark Sun Recompiled](obsidian-edition/README.md#dark-sun-recompiled), the game made a program of its own: rules
-closer to AD&D, kits, new spells, items and people, the party dressed for its classes and its gear
-drawn on the map, and every roll shown as it happens. You start
-the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod
-with your options and keeps the full dice log while you play. Most of it is
-always on; the new content and a few rules have a switch on the Loader's Options
-tab ([each one, its default and when it takes effect](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)).
-If you have **Wake of the Ravager** too, the Loader starts the sequel with most of the mod, and
-your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
+Obsidian Edition brings **Dark Sun: Shattered Lands** (the GOG release) closer to the rules of
+AD&D. Take a kit, follow every roll as it happens and see your party on the map in clothes for
+their classes, carrying the gear they hold. The mod also adds spells, items and people to meet.
 
-![Round 2 of Pehtucl's ambush at the slave pens' fountain, the party in its class outfits at grips with the Arena Guards: Jenna's turn, with the combat log over the map's lower right, in short and its small font: an Arena Guard's miss on Seneca (9 vs 17+), and Jenna unable to hide in shadows with a Guard right beside her](obsidian-edition/docs/combat-log.png)
+Start the game with the **Dark Sun Obsidian Edition Loader**: it loads the mod with your options and
+keeps the full dice log while you play. Most of the mod is always on. The new content and a few rules
+have a switch on the Loader's Options tab ([each switch, its default and when it takes
+effect](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)).
+
+You can play in DOSBox-X (it comes with the mod on Windows), in GOG's own DOSBox, or on [Dark Sun
+Recompiled](obsidian-edition/README.md#dark-sun-recompiled), which runs the game as a Windows or Linux
+program of its own. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of
+the mod, and your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
+
+![Round 2 of the ambush at the slave pens' fountain: an Arena Guard rolls 9 and needs 17 to hit Seneca, so he misses; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with a guard right beside her. The party wears its class outfits.](obsidian-edition/docs/combat-log.png)
 
 ## Getting started
 

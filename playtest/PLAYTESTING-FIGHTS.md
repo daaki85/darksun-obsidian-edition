@@ -3,14 +3,16 @@
 Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes). Read the guide's [startup procedure](PLAYTESTING.md#startup-procedure) before any play.
 
 
-1. **Story fights: `sh fightout.sh`.** It sets every foe to 1 HP (not the arena's prisoners) and
-   finishes the fight with Tab + Return on each party turn, clicking messages away and pressing E
-   (END TURN) for a member with no Move left, so the game's scripts see every kill. It refuses to
-   run with no fight on: run outside one, hp.py and its keys did harm (a prisoner at 1 HP, the
-   party stuck in place). **A Tab + Return loop of your own stalls on a member with no Move left**
-   (Tab keeps choosing, nothing attacks): use fightout.sh, which presses E for it. When the alarm
-   sends waves, `fight_on` is 0 only a moment between them and fightout.sh stops "DONE" there: run
-   it again. Wake of the Ravager: [its fights](RESEARCH-RAVAGER.md#its-fights).
+1. **Story fights: once the fight is on, run `sh fightout.sh`.** It sets every foe to 1 HP (not the
+   arena's prisoners) and finishes the fight through the party's turns, with Tab + Return on each,
+   clicking messages away and pressing E (END TURN) for a member with no Move left, so the game's
+   scripts see every kill. It refuses to run with no fight on (run outside one, hp.py and its keys
+   did harm: a prisoner at 1 HP, the party stuck in place). **A Tab + Return loop of your own stalls
+   on a member with no Move left** (Tab keeps choosing, nothing attacks): use fightout.sh, which
+   presses E for it.
+   **"DONE" between waves isn't the end.** When the alarm sends waves, `fight_on` is 0 only a moment
+   between them, and fightout.sh stops with "DONE" there: if another wave comes, run it again. Wake of
+   the Ravager: [its fights](RESEARCH-RAVAGER.md#its-fights).
    **`fountain-user`'s ambush needs Pehtucl's speech clicked away first** (2026-11-26): loaded, the
    speech box is up with `fight_on` 0 and fightout.sh says NO FIGHT ON; `msgbox.sh` only reports the
    box. Five clicks on it (`click.py 160 30 left`, 3 s apart) start the fight (`fight_on 1`).

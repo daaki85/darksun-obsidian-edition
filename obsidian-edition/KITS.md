@@ -4,13 +4,12 @@
 [Features and rules](FEATURES.md#kits). The
 [player's guide](CHARACTERS.md#kits) tells who takes each kit on Athas.*
 
-With **Kits** ticked, a character of one class may take one of three kits for
-its class when it is made, or none (the class as it is). A few pairs of classes
-(and one set of three) taken at once by one race have kits of their own ([Multiclass
-kits](#multiclass-kits)). Each gives something and costs something. The game's
-own party gets features of its own ([The game's own
-party](FEATURES.md#the-games-own-party)). A human who changes class may take a
-kit for the new class if it has none yet ([Changing class](#changing-class)).
+A kit is a variant of a class: each gives something and costs something. With **Kits** ticked, a
+character of one class may take one of three kits for its class when it is made, or none (the class as
+it is). A few pairs of classes (and one set of three) taken at once by one race have kits of their own
+([Multiclass kits](#multiclass-kits)). A human who changes class may take a kit for the new class if
+they have none yet ([Changing class](#changing-class)). The game's own party has no kits but features
+of its own ([The game's own party](FEATURES.md#the-games-own-party)).
 
 A party taken to Wake of the Ravager keeps its kits ([Taking the party to Wake of the
 Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)), and a new character takes a kit there
@@ -153,16 +152,22 @@ ranger's gear. Can't dual to cleric.
 
 #### Seeker
 
-Priest spell slots in place of a ranger's: **one 1st-level slot at 6th level,
-two at 7th, and a 2nd-level slot at 8th, two at 9th, and a 3rd-level slot at
-10th; then 3 2 1 at 11th, 3 2 2 at 12th, 3 3 2 1 at 13th, 3 3 3 1 at 14th, 4 4 3 1 at 15th and
-4 4 3 2 from 16th**; cast at the ranger level less 5 (1st at 6th, 5th at 10th, 11th from 16th and
-no higher; a ranger's: less 7, 9th at most), so 2nd-level spells from 8th, 3rd-level from 10th and
-4th-level from 13th. WIS gives it no bonus slots.
+Priest spells in place of a ranger's, from ranger level 6. A Seeker casts as a priest of its ranger
+level less 5, at most 11th (a ranger: less 7, 9th at most). WIS gives it no bonus slots. For example,
+a 13th-level Seeker casts as an 8th-level priest, with three 1st-level slots, three 2nd, two 3rd and
+one 4th. Its slots by ranger level:
 
-It keeps to its [sphere's weapon limits](#sphere-weapon-limits), as a cleric of
-that sphere does, the bow too (a fire Seeker has none), and has **no ranger's
-expertise with the bow** unless the bow is its weapon spec. The weapon window
+| Ranger level | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16+ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Casts as priest level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+| 1st-level slots | 1 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 4 | 4 |
+| 2nd-level slots | – | – | 1 | 2 | 2 | 2 | 2 | 3 | 3 | 4 | 4 |
+| 3rd-level slots | – | – | – | – | 1 | 1 | 2 | 2 | 3 | 3 | 3 |
+| 4th-level slots | – | – | – | – | – | – | – | 1 | 1 | 1 | 2 |
+
+A Seeker follows the [weapon limits of its sphere](#sphere-weapon-limits), as a cleric of that sphere
+does, the bow too: a fire Seeker can't use a bow. It has **no ranger's expertise with the bow**
+unless the bow is its weapon spec. The weapon window
 offers it only its sphere's weapons, the bow among them where the sphere allows
 one (another ranger isn't offered the bow: it has expertise with it already).
 

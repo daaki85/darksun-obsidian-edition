@@ -239,11 +239,16 @@ plan](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/
 
 ### Shattered Lands' fixes in the sequel
 
-Each table above has a column, **In Wake of the Ravager**, for the Loader's copy of the sequel.
-**Fixed**: it has the fix; "played" that the fix was seen at work in a game of the sequel, and "not yet
-seen on screen" or "not met in play yet" that it is in, read against Shattered Lands' code, but no game
-has reached the case. **Not needed**: the sequel hasn't the bug. **Shattered Lands' alone**: a script,
-person or item the sequel hasn't. No fix is left to port.
+Each table above has a column, **In Wake of the Ravager**, for the Loader's copy of the sequel. Its
+words say what the sequel has, and how far that has been checked:
+
+- **Fixed**: the sequel has the fix. After it, *played* means the fix was seen at work in a game of
+  the sequel; *not yet seen on screen* or *not met in play yet* means the fix is in, checked against
+  Shattered Lands' code, but no game has reached the case yet.
+- **Not needed**: the sequel hasn't the bug.
+- **Shattered Lands' alone**: the script, person or item is in the first game only.
+
+No fix is left to port.
 
 ### The sequel's own bugs
 

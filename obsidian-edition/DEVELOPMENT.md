@@ -1,18 +1,25 @@
 # Obsidian Edition: development
 
-The developer's entry point: what the mod is inside, the words these pages use, how to build, test
-and release it, every module of the Loader with the section that explains it, and what to do when
-adding to it. How each part of the [README](README.md) and the [features page](FEATURES.md) is done
-is on the pages under [How each part works](#how-each-part-works).
+Start here to build, test or release Obsidian Edition. The [glossary](#glossary) gives the words
+these pages use; [Build](#build), [Tests](#tests) and [Making a release](#making-a-release) the steps;
+the [contributor checklist](#contributor-checklist) what to do when adding to the mod. To find the
+code behind a part of the [README](README.md) or the [features page](FEATURES.md), follow [How each
+part works](#how-each-part-works); if you know the Python module, use the [module map](#module-map).
 
-Technically, Obsidian Edition is two programs and a set of data files around the GOG release of
-*Dark Sun: Shattered Lands*, a 16-bit real-mode Borland C++ program (`DSUN.EXE`) run in DOSBox
-0.74. **The Loader** (`dsloader/`, Python, tkinter for its window) writes a patched copy of the
-game and copies of its data files, starts DOSBox, and then reads and writes the game's memory from
-outside, through DOSBox's process. **DSCLOG** (`dos/dsclog.asm`, NASM, built to `DSCLOG.EXE`) is
-a small DOS program that stays in upper memory beside the game and answers the interrupts the
-patched game calls: it records the dice, draws the in-game additions and makes the rule changes
-count. The two talk through DSCLOG's header in the game's memory. The program and data patches go into copies. The Loader also updates roster sound preferences and converts the sequel's roster and saves in place after backing them up.
+**The parts, in the classic case** (Shattered Lands in GOG's DOSBox 0.74). The game is a 16-bit
+real-mode Borland C++ program (`DSUN.EXE`). Obsidian Edition is two programs and a set of data files
+around it, and the two programs talk through DSCLOG's header in the game's memory:
+
+- **The Loader** (`dsloader/`, Python, tkinter for its window) writes a patched copy of the game and
+  copies of its data files, starts DOSBox, and then reads and writes the game's memory from outside,
+  through DOSBox's process.
+- **DSCLOG** (`dos/dsclog.asm`, NASM, built to `DSCLOG.EXE`) is a small DOS program that stays in
+  upper memory beside the game and answers the interrupts the patched game calls: it records the dice,
+  draws the in-game additions and makes the rule changes count.
+
+The program and data patches go into copies. The Loader also changes two things in place: the
+roster's sound preferences, and, for Wake of the Ravager, the roster and saves, which it converts
+after backing them up.
 
 The engine is chosen in this order (`launch.recompiled_now`, `dosboxx.engine`): a Dark Sun Recompiled
 program named for this start (`--recompiled`, as its picker's OBSIDIAN EDITION buttons hand it over);

@@ -2,20 +2,24 @@
 
 This is Claude's own guide to driving Dark Sun: Shattered Lands in a headless DOSBox, so that an
 in-game test (a fix seen working, a screenshot for the docs) doesn't stall. Every rule here comes
-from a test that got stuck. It lives in the repository, in `playtest/`, outside `obsidian-edition/`
-(so it never ships in a release zip), because the scratch folder and everything in it is lost when
-the container is reclaimed: an earlier version of this guide and its tools were lost that way.
+from a test that got stuck.
 
-**How to use it.** Read [the startup procedure](#startup-procedure) in full before every in-game
-test and follow it in order. Then read the [recipes](#recipes) for the job in hand (fights and spells have pages of their own:
-[PLAYTESTING-FIGHTS.md](PLAYTESTING-FIGHTS.md), [PLAYTESTING-SPELLS.md](PLAYTESTING-SPELLS.md)), [the
-route](ROUTE.md) (its own page) when the party has to get somewhere, and [the research
-recipes](RESEARCH.md), split by subject (memory edits for a test, sounds, the picture store, frame
-rate, the picture and the music device, the game's scripts, DOSBox-X, the recompiled program, Wake of
-the Ravager) when a test needs memory written or the game
-looked into. **Add to it after every play** ([after a play](#3-after-a-play)). How things were
-found, the incidents behind the rules and the approaches given up are in [HISTORY.md](HISTORY.md),
-by topic and with dates; a recipe links to its part where the story helps.
+**How to use it:**
+
+1. Before every in-game test, read [the startup procedure](#startup-procedure) in full and follow it
+   in order.
+2. Then open the recipe for the job in hand: the [recipes](#recipes) on this page;
+   [PLAYTESTING-FIGHTS.md](PLAYTESTING-FIGHTS.md) and [PLAYTESTING-SPELLS.md](PLAYTESTING-SPELLS.md)
+   for fights and spells; [the route](ROUTE.md) when the party has to get somewhere; and [the research
+   recipes](RESEARCH.md) when a test needs memory written or the game looked into (memory edits for a
+   test, sounds, the picture store, frame rate, the picture and the music device, the game's scripts,
+   DOSBox-X, the recompiled program, Wake of the Ravager).
+3. **After every play, add what you learned** ([after a play](#3-after-a-play)).
+
+The guide and its tools live in the repository, in `playtest/`, so that they outlive the container's
+scratch folder; being outside `obsidian-edition/`, they never ship in a release zip. How things were
+found, the incidents behind the rules and the approaches given up are in [HISTORY.md](HISTORY.md), by
+topic and with dates; a recipe links to its part where the story helps.
 
 The tools are in this folder, each listed with what it does in [TOOLS.md](TOOLS.md) (made from
 their own headers by `tools_index.py`). Each finds its own paths (`env.sh`, `paths.py`): the
