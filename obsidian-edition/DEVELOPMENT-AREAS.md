@@ -232,7 +232,7 @@ order can change object and entry numbers.
 All 808 Shattered Lands bit flags are spoken for. Each named quest uses one
 of the 200 saved global numbers as a boolean. The editor scans reads and
 writes in every installed MAS and GPL script, including tests in answers.
-It also excludes the Loader's numbers, including Merzol's 190–193. The
+It also excludes the Loader's numbers, including the four haysneak words 190–193. The
 candidate ranges are 147–189 and 194–197 in SL (SAVE 30), 151–159 and
 166–197 in Ravager (SAVE 31). A layout keeps its assigned numbers. The
 Loader rejects a conflict and names the file. If two authors chose the same

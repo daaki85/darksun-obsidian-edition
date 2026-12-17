@@ -13,6 +13,15 @@ from dsloader import areas, gff, gpl, kalzith, ravager
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 
 
+class QuestWordTests(unittest.TestCase):
+    def test_quest_words_exclude_loader_state(self):
+        from dsloader import areastory
+        for game, words in areastory.LOADER_WORDS.items():
+            with self.subTest(game=game):
+                self.assertTrue(areastory.POOLS[game])
+                self.assertFalse(words & areastory.POOLS[game])
+
+
 class AreaChecks:
     def setUp(self):
         folder = os.getenv("DSUN_" + self.game.upper())

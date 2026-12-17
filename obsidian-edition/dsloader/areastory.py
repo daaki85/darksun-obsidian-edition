@@ -2,12 +2,21 @@
 import struct
 from functools import lru_cache
 
-from . import areas, dataitems, gpl, kalzith, ravgear
+from . import (areas, celgor, dataitems, festivals, gpl, haysneak, journal, kalzith,
+               ravgear, ravlog, ravscripts, scriptfixes)
 
-# The Loader owns the remaining SL bit flags. Use saved words as booleans.
-# DEVELOPMENT-INTERNALS lists the Loader's words. Merzol also uses 190-193.
-POOLS = {"sl": set(range(147, 198)) - set(range(190, 194)),
-         "wotr": set(range(151, 160)) | set(range(166, 198))}
+# All SL bit flags are in use. Keep quest booleans in saved global words.
+# Stock GPLDATA cannot tell us about words used by the Loader (including
+# haysneak's four skill checks and rolls). Reserve them from their owners.
+LOADER_WORDS = {
+    "sl": {scriptfixes.MIRLON_SENT, celgor.RESULT, celgor.WAITED, festivals.NUMBER[False],
+           *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
+           haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, *journal.NUMBERS},
+    "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
+             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], *journal.NUMBERS},
+}
+POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
+         for game, first in (("sl", 137), ("wotr", 151))}
 
 
 def variables(tree):
