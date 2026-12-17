@@ -185,7 +185,14 @@ The view reads the installed game and cannot change it.
   lines or fewer, with no loops, up to 32 lines and eight answers per line.
 - A chest, body or other container has a `loot` list of stock item numbers.
   This replaces its contents. Use the search field above the item list to
-  find an item by name or number. **Restore stock** removes this placement's
+  find an item by name or number. When both games are installed, the list
+  includes the other game's items too. Use **Add SL items** or **Add WOTR items**
+  to locate a missing installation. A borrowed entry such as `sl/1011`
+  stands for `{"game":"sl","object":1011}` in loot, give and take actions.
+  A borrowed actor uses the same reference as its placement for the last
+  part of `at`. Give it conversation or orders just like a local creature.
+  Only the rules described under **Borrow pictures from the other game** apply.
+  **Restore stock** removes this placement's
   changes. The game must already treat the object as a container.
 - **Triggers** adds entries to `triggers`. Each has a `rect` array giving
   column, row, width and height in squares and an `actions` list. Drag the
@@ -207,7 +214,7 @@ a way out when all answers are conditional.
 | --- | --- |
 | `if The watch` or `unless The watch` | Run when the flag is set or clear, respectively. Pick one condition. |
 | `set The watch`, `clear The watch` | Set the saved number to 1 or 0. |
-| `give 1011`, `take 1011` | Give one item to the character talking, or take one from the party. Use the game's own number. |
+| `give 1011`, `take 1011` | Give one item to the character talking, or take one from the party. Use a local number or a reference such as `give sl/1011` in Ravager. |
 | `money 10`, `xp 50` | Give ceramic pieces or party experience. |
 | `fight self`, `fight Raiders` | Fight the speaker or everyone in the named group. A trigger needs a group. |
 | `leave` | Remove the speaker from the map. |

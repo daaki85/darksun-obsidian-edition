@@ -247,10 +247,11 @@ class Editor:
             messagebox.showerror("Cannot open game", str(e))
 
     def start(self, stock, layout, path=None):
-        region, _ = stock.build(layout)
+        borrowed = areaart.Imports(stock)
+        region, _ = stock.build(layout, borrowed=borrowed)
         chunks = dict(stock.scripts)
         areas.doorway(chunks, layout)
-        areastory.Story(stock, layout, chunks).build(region, stock.objects)
+        areastory.compile_story(borrowed, region, chunks)
         if self.stock is not stock:
             self.workspace(Menu(stock))
         self.stock, self.layout, self.path = stock, layout, path
@@ -407,7 +408,8 @@ class Editor:
         if not self.layout:
             return
         try:
-            region, _ = self.stock.build(self.layout)
+            borrowed = areaart.Imports(self.stock)
+            region, _ = self.stock.build(self.layout, borrowed=borrowed)
             chunks = dict(self.stock.scripts)
             areas.doorway(chunks, self.layout)
             path = self.path
@@ -425,7 +427,7 @@ class Editor:
             areas.check_slot(self.stock, self.layout, path)
             areastory.validate_flags(self.stock, self.layout.get("flags", {}),
                                      areastory.reservations(self.stock.game, path))
-            areastory.Story(self.stock, self.layout, chunks).build(region, self.stock.objects)
+            areastory.compile_story(borrowed, region, chunks)
             gff.write_atomic(str(path), (json.dumps(self.layout, separators=(",", ":")) + "\n").encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
             self.status.set(f"Saved {path}")

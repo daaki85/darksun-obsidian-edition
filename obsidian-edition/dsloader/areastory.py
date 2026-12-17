@@ -68,9 +68,9 @@ def validate_flags(stock, flags, taken):
         seen.add(n)
 
 
-def item(stock, n):
+def item(objects, n):
     areas.number(n, 1, 32767)
-    record = dataitems.records(stock.objects["RDFF", n])[0][0]
+    record = dataitems.records(objects["RDFF", n])[0][0]
     if record.kind != dataitems.ITEM:
         raise ValueError(f"Object {n} is not an item")
     return record.data
@@ -102,7 +102,7 @@ def clone(stock, objects, actor, original, number):
         if not isinstance(loot, list) or len(loot) > 40:
             raise ValueError("Choose up to 40 items")
         add = ravgear.with_pack_items if rav else dataitems.with_items
-        result = add(result, [item(stock, n) for n in loot])
+        result = add(result, [item(objects, n) for n in loot])
     return {("OJFF", number): objects["OJFF", original], ("RDFF", number): result}
 
 
@@ -123,6 +123,14 @@ def words(text, limit=240):
 def keys(data, allowed):
     if not isinstance(data, dict) or data.keys() - set(allowed.split()):
         raise ValueError(f"Expected only {allowed}")
+
+
+def compile_story(borrowed, region, chunks):
+    """Resolve actor anchors, items and ETAB against the same private object numbers."""
+    objects = borrowed.objects
+    if borrowed.chunks:
+        objects = {**objects, **borrowed.chunks}
+    return Story(borrowed.stock, borrowed.layout, chunks).build(region, objects)
 
 
 class Story:
@@ -176,7 +184,7 @@ class Story:
             if key in ("set", "clear"):
                 command(script, 0x16, int(key == "set"), ("var", 7, self.flags[value]))
             elif key in ("give", "take"):
-                item(self.stock, value)
+                item(self.objects, value)
                 if key == "give":
                     command(script, 0x39, 1, -value, kalzith.ACTOR, 9999)
                 else:
@@ -274,6 +282,7 @@ class Story:
         self.register(script, 0x6e, -obj)
 
     def build(self, region, objects):
+        self.objects = objects if objects is not None else self.stock.objects
         placements = ("ETAB", self.layout["area"])
         entries = list(areas.OBJECT.iter_unpack(region[placements]))
         made, routines = {}, []

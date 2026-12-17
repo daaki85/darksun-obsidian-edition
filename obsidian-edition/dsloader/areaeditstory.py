@@ -3,12 +3,21 @@ import copy
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areas, areastory, dataitems, gpl
+from . import areaart, areas, areastory, dataitems, gpl
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
 
 
-def anchor(record):
-    return [record[0], record[1], abs(record[4])]
+def anchor(record, refs=None):
+    obj = record[4]
+    if isinstance(obj, int):
+        obj = (refs or {}).get(abs(obj), abs(obj))
+    return [record[0], record[1], obj]
+
+
+def item_id(value):
+    if isinstance(value, dict):
+        return f"{value['game']}/{value['object']}"
+    return str(value)
 
 
 def parse(text, talk):
@@ -34,7 +43,10 @@ def parse(text, talk):
                 raise ValueError("Use one condition per line, reply or trigger.")
             node[key] = value
         else:
-            if key in ("xp", "money", "give", "take"):
+            if key in ("give", "take") and "/" in value:
+                game, obj = value.split("/", 1)
+                value = {"game": game.lower(), "object": int(obj)}
+            elif key in ("xp", "money", "give", "take"):
                 value = int(value)
             elif key == "move":
                 value = list(map(int, value.split()))
@@ -52,6 +64,8 @@ def instructions(node):
             yield key + " " + node[key]
     for action in node.get("actions", []):
         key, value = next(iter(action.items()))
+        if key in ("give", "take"):
+            value = item_id(value)
         if key == "move":
             value = " ".join(map(str, value))
         yield key if key == "leave" else f"{key} {value}"
@@ -185,11 +199,12 @@ class StoryDialog:
             messagebox.showerror("Check the script", str(error), parent=self.window)
 
     def apply(self):
-        region, _ = self.stock.build(self.data)
+        borrowed = areaart.Imports(self.stock)
+        region, _ = self.stock.build(self.data, borrowed=borrowed)
         chunks = dict(self.stock.scripts)
         areas.doorway(chunks, self.data)
         areastory.validate_flags(self.stock, self.data.get("flags", {}), self.taken)
-        areastory.Story(self.stock, self.data, chunks).build(region, self.stock.objects)
+        areastory.compile_story(borrowed, region, chunks)
         if self.editor.layout != self.data:
             self.editor.before()
             self.editor.layout = self.data
@@ -230,12 +245,16 @@ class StoryDialog:
 
     def items(self, parent):
         values = []
-        for kind, n in self.stock.objects:
-            if kind == "RDFF":
-                records, _ = dataitems.records(self.stock.objects[kind, n])
-                if records and records[0].kind == dataitems.ITEM:
-                    values.append(n)
-        values.sort(key=lambda n: (n not in self.menu.names, self.menu.names.get(n, "").lower(), n))
+
+        def include(stock):
+            for kind, n in stock.objects:
+                if kind == "RDFF":
+                    records, _ = dataitems.records(stock.objects[kind, n])
+                    if records and records[0].kind == dataitems.ITEM:
+                        values.append(n if stock is self.stock else {"game": stock.game, "object": n})
+            values.sort(key=lambda n: self.item(n).partition("   ")[2].casefold())
+
+        include(self.stock)
         frame = tk.Frame(parent, bg=NIGHT)
         frame.pack(side="left")
         search = self.menu.entry(frame, 24)
@@ -248,12 +267,30 @@ class StoryDialog:
             shown[:] = [n for n in values if needle in self.item(n).lower()]
             box.delete(0, "end")
             box.insert("end", *(self.item(n) for n in shown))
+        def more():
+            try:
+                other = self.editor.other_game()
+                if other:
+                    include(other)
+                    button.destroy()
+                    find()
+            except self.errors as error:
+                messagebox.showerror("Cannot open items", str(error), parent=self.window)
+
+        try:
+            other = self.stock.other
+        except (OSError, ValueError):
+            button = self.menu.button(frame, "Add " + self.stock.other_game.upper() + " items", more)
+            button.pack()
+        else:
+            include(other)
         search.bind("<KeyRelease>", find)
         find()
         return box, shown
 
     def item(self, n):
-        return f"{n}   {self.menu.names.get(n, 'Item')}"
+        stock, obj = (self.stock.other, n["object"]) if isinstance(n, dict) else (self.stock, n)
+        return f"{item_id(n)}   {stock.names.get(obj, 'Item')}"
 
     def loot(self, actor):
         self.menu.label(self.body, "Game items                            Contents", GOLD).pack()
@@ -280,11 +317,13 @@ class StoryDialog:
         if self.editor.selected is None:
             self.menu.label(self.body, "Select a placed object on the map to edit it.").pack(pady=25)
             return
-        at = anchor(self.editor.placed[self.editor.selected])
-        self.menu.label(self.body, self.editor.description(at[2]), GOLD).pack()
+        placement = self.editor.placed[self.editor.selected]
+        at = anchor(placement, self.editor.borrowed.refs)
+        number = abs(placement[4])
+        self.menu.label(self.body, self.editor.description(number), GOLD).pack()
         actors = self.data.setdefault("actors", [])
         actor = next((a for a in actors if a["at"] == at), None)
-        record = self.stock.objects.get(("RDFF", at[2]))
+        record = self.editor.borrowed.chunks.get(("RDFF", number)) or self.stock.objects.get(("RDFF", number))
         kind = dataitems.records(record)[0][0].kind if record else None
         if kind not in (1, 2):
             self.menu.label(self.body, "Choose a creature or a container.").pack()
@@ -347,7 +386,7 @@ class StoryDialog:
 
             def insert(key):
                 for i in items.curselection():
-                    text.insert("insert lineend", f"\n{key} {ids[i]}")
+                    text.insert("insert lineend", f"\n{key} {item_id(ids[i])}")
                     text.focus_set()
             self.menu.label(bar, "Add below current line").pack(side="left")
             self.button(bar, "Give item", lambda: insert("give"))

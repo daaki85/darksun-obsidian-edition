@@ -96,6 +96,66 @@ class AreaChecks:
         self.assertEqual([op.args[0][1] for op in ops if op.code == 8], [-first, -second])
         self.assertEqual([op.args[2][1] for op in mas if op.code == 0x1b], [-first])
 
+    def cross_story(self):
+        layout = self.borrowed_layout()
+        (_, npc), (_, gift), (_, chest) = layout["objects"]
+        enemy = [128, 160, *npc[2:]]
+        layout["objects"].append([None, enemy])
+        layout["actors"] = [
+            {"at": [*npc[:2], npc[-1]], "mood": "talk",
+             "talk": [{"text": "Welcome.", "actions": [{"give": gift[-1]}, {"take": gift[-1]}]}]},
+            {"at": [*chest[:2], chest[-1]], "loot": [gift[-1]]},
+            {"at": [*enemy[:2], enemy[-1]], "mood": "hostile"},
+        ]
+        return layout
+
+    def test_imported_talk_fight_and_loot(self):
+        from dsloader import dataitems, icons
+        layout = self.cross_story()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            folder = dos / self.game
+            folder.mkdir()
+            (folder / self.example).write_text(json.dumps(layout))
+            rav = self.game == "wotr"
+            scripts = dos / (ravager.SCRIPT_COPY if rav else "GPLDATA.GFF")
+            objects = dos / (ravager.OBJECTS_COPY if rav else icons.OBJECTS_FILE)
+            scripts.write_bytes(self.stock.files["GPLDATA.GFF"].read_bytes())
+            objects.write_bytes(self.stock.files["OBJEX.GFF" if rav else icons.OBJECTS_FILE].read_bytes())
+            self.assertIsNone(areas.install(self.stock.folder, dos, self.game, self.stock.other_folder))
+            self.assertEqual(areas.LEFT_OUT, [])
+            made = gff.read_gff(objects.read_bytes())
+            chunks = gff.read_gff(scripts.read_bytes())
+            region = gff.read_gff((dos / self.stock.filename(self.dst, True)).read_bytes())
+            placed = {(x, y): abs(n) for x, y, z, f, n in areas.OBJECT.iter_unpack(region["ETAB", self.dst])}
+            speaker, gift, chest, enemy = (placed[x, y] for _, (x, y, *_) in layout["objects"])
+            self.assertEqual(made["OJFF", speaker], made["OJFF", enemy])
+            self.assertNotEqual(speaker, enemy)
+            items = dataitems.records(made["RDFF", chest])[0]
+            self.assertEqual([int.from_bytes(r.data[:2], "little", signed=True) for r in items
+                              if r.kind == dataitems.ITEM and r.level == dataitems.FIRST], [-gift])
+            mas = gpl.decode(chunks["MAS ", self.dst], b"")
+            self.assertTrue(any(op.code == 0x1b and op.args[2] == ("n", -enemy) for op in mas))
+            hook = next(op for op in mas if op.code == 0x6e and op.args[-1] == ("n", -speaker))
+            talk = gpl.decode(chunks["GPL ", hook.args[1][1]], b"")
+            self.assertEqual([op.args[1] for op in talk if op.code in (0x39, 0x5c)], [("n", -gift)] * 2)
+
+    def test_imported_story_editor(self):
+        from dsloader import areaeditstory as ui
+        self.layout = self.cross_story()
+        window = self.editor_window()
+        window.switch("Objects")
+        actor = self.layout["actors"][0]
+        self.assertEqual(ui.parse(ui.conversation(actor["talk"]), True), actor["talk"])
+        window.select(next(i for i, r in enumerate(window.placed) if list(r[:2]) == actor["at"][:2]))
+        page = ui.StoryDialog(window, (ValueError,))
+        _, ids = page.items(page.row())
+        self.assertIn(self.layout["actors"][1]["loot"][0], ids)
+        page.apply()
+        window.replace([100, 150, *window.placed[window.selected][2:]])
+        self.assertEqual(window.layout["actors"][0]["at"], [100, 150, actor["at"][2]])
+        self.assertIsInstance(window.layout["actors"][0]["at"][2], dict)
+
     def test_bad_script_rolls_back(self):
         from dsloader import areastory, icons
         story = self.story()
