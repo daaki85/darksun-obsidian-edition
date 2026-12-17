@@ -2283,7 +2283,27 @@ copies  db 12, 'RESOURCE.GFF'
         dw mines1_copy, 256
         db 10, 'RGN045.GFF'
         dw sorrows_copy, 512
+        ; Editor layouts for the other regions. As above, RGN035.GFF
+        ; opens RGN0352.GFF if present. No furniture flag for these.
+%macro layout_regions 1
+%assign area_id 50
+%rep 20
+%if area_id != 33h && area_id != 38h && area_id != 3Ah && area_id != 3Dh && area_id != 3Eh && area_id != 45h
+%substr high_digit '0123456789ABCDEF' (area_id >> 4) + 1
+%substr low_digit  '0123456789ABCDEF' (area_id & 15) + 1
+%if %1
+layout_%+area_id db 'D:\RGN0', high_digit, low_digit, '2.GFF', 0
+%else
+        db 10, 'RGN0', high_digit, low_digit, '.GFF'
+        dw layout_%+area_id, 0
+%endif
+%endif
+%assign area_id area_id + 1
+%endrep
+%endmacro
+        layout_regions 0
         db 0
+        layout_regions 1
 res_copy db 'D:\RESOURC2.GFF', 0
 gpl_copy db 'D:\GPLDAT2.GFF', 0
 obj_copy db 'D:\OBJEX2.GFF', 0

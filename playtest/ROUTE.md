@@ -274,6 +274,16 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Borrowed area art](logs/2026-12-17-area-imports.md), 2026-12-17. No usable water,
+  jugs or waterskins seen on the new paving at (61,60) or the sand at (76,86).
+- [Borrowed speakers](logs/2026-12-17-area-import-scripts.md), 2026-12-17. No new water
+  at the arrival squares. Both chests held a single weapon.
+- [Area script tests](logs/2026-12-17-area-scripts.md), 2026-12-17. No usable water, jugs or
+  waterskins at either quest entrance. The two test chests each held a Gythka.
+
+- [Area editor tests](logs/2026-12-17-area-editor.md), 2026-12-17. No usable water, jugs or waterskins
+  seen beside the doorway at (61, 60) in SL areas 2 and 1 or (76, 86) in Ravager areas 50 and 53.
+
 The user's idea (2026-11-10): resting might one day cost water, which would need water and jugs on
 sale or to find in every part of the game. Whenever a play reaches a new area, note in the test log
 and here where water, jugs or waterskins are (a shop, a well, a body, a chest), with the region and

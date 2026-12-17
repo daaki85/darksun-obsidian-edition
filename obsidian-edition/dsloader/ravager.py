@@ -2161,6 +2161,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     makers = (
         # (CHOOSE A SPELL's icons six to a row: SL's spellgrid, the same window)
         (SPELL_GRID, spellgrid.chunks, plain),
+        ("spell_immunity_icon", ravspells.immunity_icon, plain),
         (ravspells.SKIP, lambda c: ravspells.chunks(c, sl_dir), plain),
         # (Sunstroke as Shattered Lands', a bug of the game's put right: with the new spells or without them; none:
         # prepare leaves the program's two Sunstroke patches out with it, the game's own spell whole)
@@ -3165,6 +3166,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         write_regions(game_dir, dos_dir, skip)
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:
         return str(e)
+    from . import areas
+    areas.install(game_dir, dos_dir, "wotr", sl_dir)  # (what can't be built goes in areas.LEFT_OUT: the start goes on)
     write_pointer(dos_dir, sl_dir)
     return None
 

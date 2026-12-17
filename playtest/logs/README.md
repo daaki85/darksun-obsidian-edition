@@ -571,6 +571,12 @@ schedules and diffs a log made or used.
 | [2026-12-17](2026-12-17-bigby-figure.md) | Bigby's Clenched Fist in Tyr with its own figure, one swing for 5d4 |
 | [2026-12-17](2026-12-17-ravager-ash.md) | Wall of Ash beside the party and across the street in Tyr at 1× and 3× |
 | [2026-12-17](2026-12-17-wake-start-year.md) | Wake's start year tried as Friend's Agitation (put back: Wind's Reverence stays); the Ravager panel's font needs `game_dir` |
+| [2026-12-17](2026-12-17-spell-icons.md) | Gaze Reflection and Spell Immunity on the two USE screens |
+| [2026-12-17](2026-12-17-area-imports.md) | DOSBox, borrowed tiles and objects in both directions and two picture-number conflicts |
+| [2026-12-17](2026-12-17-area-import-scripts.md) | Borrowed speakers, treasure and foes in DOSBox |
+| [2026-12-17](2026-12-17-area-scripts.md) | Conversations, loot, saved quest numbers and group fights in the two example areas |
+| [2026-12-17](2026-12-17-area-editor.md) | New areas in both games, walking in, saving, loading and walking out in DOSBox and Recompiled wide view |
+| [2026-12-17](2026-12-17-grey-isles-colours.md) | Grey Isles doppelganger colours in the slave pens before and after the palette change |
 
 ## files/
 

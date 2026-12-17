@@ -123,6 +123,10 @@ class GameFileTests(unittest.TestCase):
         for key in replaced:
             self.assertNotEqual(got[key], without[key])
         for copy in (got, without):  # (the sequel's own Sunstroke, its record and text Shattered Lands', either way)
+            immunity = sequelicons.decode(copy["ICON", 21101])
+            self.assertEqual([len(row) for row in immunity], [16] * 16)
+            self.assertNotEqual(immunity, sequelicons.decode(copy["ICON", 21091]))
+            self.assertTrue(set(sum(immunity, [])) <= set(ravspells._icon_colours(self.game)))
             self.assertEqual(copy[("DATA", ravspells.SUNSTROKE)][5:9], bytes((2, 0, 60, 0)))  # (2 rounds a level)
         for key, value in without.items():  # (nothing else changed: the GFFI index grows)
             if key[0] != "GFFI" and key not in replaced:

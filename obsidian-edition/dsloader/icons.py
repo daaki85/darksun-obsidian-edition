@@ -581,11 +581,16 @@ def drawn(pattern: Tuple[str, ...], colours: Dict[str, int], at: Tuple[Tuple[int
     """PATTERN (a letter a colour of COLOURS, "." none) drawn at each of AT on a SIZE (width, height) picture."""
     out: Rows = [[None] * size[0] for _ in range(size[1])]
     for left, top in at:
-        for y, line in enumerate(pattern):
-            for x, c in enumerate(line):
-                if c != ".":
-                    out[top + y][left + x] = colours[c]
+        draw_on(out, pattern, colours, left, top)
     return out
+
+
+def draw_on(rows: Rows, pattern: Tuple[str, ...], colours: Dict[str, int], left: int, top: int) -> None:
+    """Draw a letter pattern over an existing picture, keeping the stone under each dot."""
+    for y, line in enumerate(pattern, top):
+        for x, ch in enumerate(line, left):
+            if ch != ".":
+                rows[y][x] = colours[ch]
 
 
 # a dart, as the sequel draws its darts (two, the length of a dagger): G its point, g the point's
@@ -1156,6 +1161,29 @@ def untiled(base: Rows, old: Set[int], fills: Tuple[int, int]) -> Rows:
     return out
 
 
+# The mirrored eye and the glint off its upper rim.
+GAZE_GLYPH = (
+    "...........W....",
+    "..........WWW...",
+    ".....DDDD..W....",
+    "...DDWWWWDD.....",
+    "..DWWDBBBDWD....",
+    ".DWWDBWDDDBWD...",
+    ".DWWDBDDDBDWWD..",
+    "..DWSDBBBDWSD...",
+    "...DDSSSSSDD....",
+    ".....DDDDD......",
+)
+
+
+def gaze_icon(gaze: Rows) -> Rows:
+    """Gaze Reflection on its original Minor Spell Turning stone."""
+    out = untiled(gaze, {129, 60}, (181, 182))
+    ink = {"D": 129, "W": 46, "S": 31, "B": 40}
+    draw_on(out, GAZE_GLYPH, ink, 0, 3)
+    return out
+
+
 def fog_icon(armor: Rows) -> Rows:
     """Fogbolt's icon from Armor's grey tile: its glyph taken off, then the cloud and bolt in its
     dark grey with its light line."""
@@ -1373,6 +1401,7 @@ def write_resources(source: str, dest: str) -> bool:
         data = f.read()
     chunks = gff.read_gff(data)
     added = {("ICON", GRACE_ICON): encode(cat_icon(decode(chunks[("ICON", STRENGTH_ICON)]))),
+             ("ICON", GAZE_ICON): encode(gaze_icon(decode(chunks[("ICON", GAZE_ICON)]))),
              ("ICON", CLAW_ICON): encode(claw_icon(decode(chunks[("ICON", GAZE_ICON)]))),
              ("ICON", FOG_ICON): encode(fog_icon(decode(chunks[("ICON", ARMOR_ICON)]))),
              ("ICON", REFLECT_ICON): encode(reflect_icon(decode(chunks[("ICON", MIRROR_ICON)]))),
