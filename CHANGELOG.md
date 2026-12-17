@@ -63,6 +63,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: shadows and see-through figures after a restart** (#1050, branch `claude/reattach-shadows-ghosts`; Codex's #1049):
+after the game was started again inside the same DOSBox, the dice log kept the last game's shadows and see-through
+figures, which write only what changed since they last wrote. The new DSCLOG's switches, left 0, were never set: no
+shadows, and an invisible member could be drawn solid. Attaching now makes both afresh, as it does the dust and the
+rings (Wake of the Ravager's own ghosts were already made again; its shadows are made afresh the same way).
+`tests/test_codex_1049.py`.
+
 **Fixed: the manual's search opens what was typed** (#1047, branch `claude/manual-search-enter`; Codex's #1046): an edit and
 Enter within the box's 120 ms wait opened a result of the search shown before the edit (`gythka` up, `bracers of
 defense` typed: the gythka's section). Enter now makes the results again when they were made for another search, and
