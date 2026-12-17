@@ -1503,7 +1503,57 @@ as is the map's own walking.
 figure (1FD6Bh) centres the view at once when the figure leaves the middle of the screen (64-256 across,
 64-136 down) and otherwise steps it toward the figure (262C:0D80). The site, over `mov bx,[426Dh]`
 (200B7h), sends the routine to its end (2019Bh) in a fight while the figure's feet (SI, DI) are on the
-screen. The turn's start still scrolls the view to whoever's turn it is (21341h), as the game has it.
+screen. The turn's start still scrolls the view to whoever's turn it is (21341h), as the game has it
+(not once the player has moved the view in a foe's turn: below).
+
+## Looking round in the enemies' turns
+
+([In the features page](FEATURES.md#looking-round-in-the-enemies-turns).)
+
+The game reads the pointer for its edge scrolling, and DSCLOG drags the map, in the map's main loop
+(`PROBE_SCROLL`), which runs only in a party member's turn: while a foe acts the game runs the foe's
+turn and its pictures through its handling of events one at a time (SL's `2531:0707h`, the sequel's
+`35A7:0000h`, 2F62Fh), never through that loop. So `FREE_LOOK` (DSCLOG) and `FL_LOOK` (DSCLOG2, in the
+tail) run after that handling's redraw (SL's `2AE45h`, site `FL_WAIT_SITE`; the sequel's `2F65Dh`,
+site 179, over `mov ax,[bp-2]`), in a fight in a foe's turn (whose turn at `DS:4979h` or `426Dh`, 4
+and up): a drag with the wheel held moves the view as `PROBE_SCROLL`'s does (from the drag's start,
+`CAM0_X`); the pointer within 2 pixels of an edge steps it 16 every other BIOS tick, about the game's
+own pace. Each move goes through the game's centring on a spot (SL's `191F:0281h`; the sequel's
+`1C5F:01F3h`), which draws the view again and puts back the panel (`VIEW_MOVED`, `PROBE_CENTRE`). A
+moved view sets `FL_FREE` and keeps where it was left (`FL_CAM_X`, `FL_CAM_Y`).
+
+While `FL_FREE` is set and a foe acts, the game's own moves of the view are left out (`FL_HOLD`):
+
+- **The turn's start.** SL centres on whoever's turn it is from four calls in `0AC0h` (`1B400h`,
+  `1B8BAh`, `1CDFEh`, `1DB8Bh`), most of them after the game's test of a thing in the view
+  (`0AC0:AC7Ah`). `FL_VIEW_SITE` answers that test "in it" (`0AC0:ACC0h`, `mov ax,1`) and
+  `FL_THING_SITE` sends the centring on a thing (`191F:01FFh`) to its end (`191F:027Fh`) when its
+  caller is in `0AC0h` (`FL_TURN_SEG`). The sequel scrolls to the creature in steps of 32
+  (`21341h`) only when its test of a creature in the middle of the view (`18C9:000Ah`, `1DE9Ah`) says
+  it is not: site 187 answers that call (its way back `18C9:34E3h`) "in it" (`18C9:0058h`).
+- **A walker followed.** SL's step toward a spot (`2191:0BE3h`, `FL_STEP_SITE` at `278FBh`) goes to its
+  end (`2191:0D39h`, "not moved"); the sequel's `CAMERA_WALK` (site 230) sends the walk's routine past
+  its view moves, as it does for a figure on the screen.
+
+Left as the game has them: the centring on a spot (a shot's or a spell's flight is drawn only in the
+view, and the game's loop waits for it there: held, an Arena Guard's turn went on for ever), SL's
+centring on a thing from the overlays (15 calls, a blow's or a spell's), the sequel's centring on a
+creature (`1C5F:018Ch`; a blow (`239C7h`) then marks the creature to be drawn and loops until a frame
+has drawn it: held, a thief's blow went on for ever) and the sequel's other eight calls of its middle
+test (the overlays', before a blow or a spell). After such a move the next pass puts the view back
+where the player left it, and the edge's steps count from there.
+
+**Space** in a foe's turn with `FL_FREE` set and a pass within the last BIOS tick or two (`FL_SPACE`,
+in `OUR_KEY`, so no window waiting on keys has it) is kept from the game and sets `FL_SNAP`: the next
+pass moves the view onto whoever acts (its thing's place less 160 and 100, as the game's own
+centring) and ends `FL_FREE`, so the game moves the view again as before. The map's main loop ends
+`FL_FREE` too (`PROBE_SCROLL`: a party member's turn, or no fight). `FL_HOLD` doesn't end it: in a
+foe's turn a party member's guard blow sets whose turn it is for a moment.
+
+**A window of the game's up** (the party's defeat): the game waits on it in a loop of its own, its
+far pointer at SL's `3F8Ch:0000h`, the sequel's `4499h:0000h` (`FL_WINDOW_SEG`, `FL_WINDOW_GAP`; found
+through the overlays' segment table, SL's at file `46770h`, the sequel's at `4B080h`), and nothing is
+moved while it is not 0: a drag there drew the map over the window (2026-12-17).
 
 ## The pointer in scenes, and where it starts
 
