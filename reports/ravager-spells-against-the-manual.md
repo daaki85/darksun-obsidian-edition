@@ -90,8 +90,8 @@ The sequel's manual repeats most of Shattered Lands' text; where it words a shar
 | **Symbol of Persuasion** (priest 7th) | friendly 1-20 turns | Controlled 1d4 turns | record: 1d20 turns (small) |
 | Symbol of Hopelessness (priest 7th) | 1 turn a level | No Attacks 3d4 turns | leave (close) |
 | **Sandstorm** (priest 5th) | 2-12, half on a save, 3 rounds a level | 2d6 half on a save **at +5**, at once; its targets get **Protected vs Lightning** | record: no effect (an SSI slip), no +5 (small) |
-| **Heat Exhaustion** (priest 3rd) | **no save**; -2 to attacks and saves | a save allowed; Cursed (in Shattered Lands -1 to hit) with no time | record: no save (small); -2 and saves (medium) |
-| **Channel Stench** (priest 2nd) | gag 1-6 rounds: no spells or psionics; 5 HD and up immune | No Attacks; no hit dice limit | Can't Cast + no psionics 1d6 rounds (medium); the limit (medium) |
+| **Heat Exhaustion** (priest 3rd) | **no save**; -2 to attacks and saves | a save allowed; Cursed (in Shattered Lands -1 to hit) with no time | record: no save (small); -2 and saves (medium). **2026-12-17**: the record now gives the game's own Heat Exhaustion effect (44: its to-hit and save routines take 2 off) for 1 turn a level (`heat_exhaustion_effect`, `_time`); not yet cast in play (the test party's cleric doesn't know it) |
+| **Channel Stench** (priest 2nd) | gag 1-6 rounds: no spells or psionics; 5 HD and up immune | No Attacks; no hit dice limit | Can't Cast + no psionics 1d6 rounds (medium); the limit (medium). **2026-12-17**: Can't Cast for 1d6 rounds (`channel_stench_*`; no psionics and the 5 HD limit would need code); not yet cast in play |
 | Sunray (priest 7th) | blinded 1-3 rounds | Blind 2d6 rounds | record: 1d3 (small); its undead damage is code (unverified) |
 | Bramblestaff (priest 3rd) | 1 turn | 1 turn a level (code of its own) | leave |
 | Psionic Dampener (wizard 4th) | no PSPs "for the duration" | Cannot Use Psionics, no time in the record | check in play |

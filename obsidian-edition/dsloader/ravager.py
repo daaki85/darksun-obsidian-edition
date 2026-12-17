@@ -1811,6 +1811,13 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "sandstorm_save": (205, 0x1F, b"\xab", b"\xa1"),
     # Heat Exhaustion: no save (A1h -> A0h)
     "heat_exhaustion_no_save": (151, 0x1F, b"\xa1", b"\xa0"),
+    # Heat Exhaustion: the game's own Heat Exhaustion effect (44: -2 to hit and to saves, the manual's), not Cursed
+    # (22, -1 to hit), and for 1 turn a level, not none (the manual's "until healed" has no counterpart)
+    "heat_exhaustion_effect": (151, 0x19, b"\x16", b"\x2c"),
+    "heat_exhaustion_time": (151, 0x05, b"\x00\x00\x3c\x00", b"\x01\x00\x58\x02"),
+    # Channel Stench: Can't Cast (68) for 1d6 rounds, the manual's gag, not No Attacks (65) for no time
+    "channel_stench_effect": (130, 0x19, b"\x41", b"\x44"),
+    "channel_stench_time": (130, 0x04, b"\x00", b"\x61"),
     # Thorns of Binding: 1 turn + 1 a level (not 1 round + 2 a level)
     "thorns_binding_time": (188, 0x05, b"\x02\x00\x3c\x00", b"\x01\x00\x58\x02"),
     # Sunray blinds 1d3 rounds (not 2d6); Symbol of Persuasion 2d10 turns (the manual's 1-20: a nibble holds no d20)
