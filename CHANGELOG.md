@@ -63,6 +63,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: search in the manual, and its pages in menus** (#1042, branch `claude/manual-search`; Daaki's asks): the bar's nineteen
+page links are now four drop-down menus (Getting started, Rules and play, Wake of the Ravager, Spoilers; the page on
+show's menu marked; one open at a time, Escape or a click elsewhere closes it), and a search box under them (or
+**/**) finds words anywhere in the manual's nineteen pages as they are typed. Each result names its page and section
+with a line of its text, the words marked; Enter or a click opens the page at that section with the words marked
+there. It runs in the page from `manual/search.js` (`dsloader/manualsearch.py` reads the made pages back section by
+section and puts them before `manualsearch.js`), so it works opened from the disk by the Loader's **Help** button as
+online, and sends nothing anywhere. `tests/test_manual_search.py`.
+
+**Docs: the GFF free list and header** (#1044, branch `claude/gff-free-list`): DEVELOPMENT-INTERNALS and `gff.py`'s
+comments describe a save's GFF layout: the 28-byte header, the table of contents ending in a free list of holes, and old bytes after it. Docs and
+comments only.
+
 **Fixed: Put a save in a slot keeps every earlier backup** (#1038, branch `claude/replaced-backup-name`; Codex's #1036): the
 "Replaced - ..." copy of the save a restore replaces took the first name `os.path.exists` called free, and that is
 false on a disk error too, so an earlier backup whose details couldn't be read was written over. Now a name is free
