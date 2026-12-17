@@ -4,11 +4,11 @@ The page is SAVQ01.SAV to SAVQ10.SAV (savepages.py's QUICK button; DSCLOG's fift
 1 to 5 are the quick saves, 6 to 10 the autosaves: each kind writes to its first empty slot, then
 over its oldest save, so five of each are kept and neither pushes the other out.
 
-- **The quick save key** (F5) on the map saves at once, with no window: "Quick - Day 47, 14:20".
+- **The quick save key** (F5) on the map saves at once, with no window: "Quick - 16 Fortuary, 14:20".
 - **The quick load key** (F9) opens the game's own LOAD window on the QUICK page with the newest
   save there chosen: Enter loads it, Escape or EXIT goes back to the game.
-- **Autosave**: a few seconds after the party comes into another area ("Auto - Day 47, 14:20 -
-  The slave pens"), and after a fight ends ("Auto - Day 47, 14:20 - after a fight").
+- **Autosave**: a few seconds after the party comes into another area ("Auto - 16 Fortuary, 14:20 -
+  The slave pens"), and after a fight ends ("Auto - 16 Fortuary, 14:20 - after a fight").
 
 How: DSCLOG counts the two keys (QS_SEQ, header +1882; its keys are the Loader's to set, QS_KEYS
 +1878, FFFFh for none: the switch off leaves them the game's) when the map's main loop is running,

@@ -10,6 +10,7 @@
 - [The combat log in the game](#the-combat-log-in-the-game)
   - [What the game allows](#what-the-game-allows)
   - [The panel](#the-panel)
+  - [The Calendar of Tyr from the date](#the-calendar-of-tyr-from-the-date)
 - [Names over figures](#names-over-figures)
 - [THAC0, saves and thief skills](#thac0-saves-and-thief-skills)
 - [The creation screen](#the-creation-screen)
@@ -527,6 +528,27 @@ dice log running:
 - **Not checked mid-fight:** saving and loading, and area changes, as the game
   allows neither in a fight. DOSBox's window size doesn't matter (it is drawn
   into the game's screen).
+
+### The Calendar of Tyr from the date
+
+([In the player's page](PLAYING-WITH-THE-MOD.md#the-calendar-of-tyr).) Both games. A press on the
+header's date (from `HEADER_X` to `Panel.date_end`) sets `Panel.calendar_requested` when the button
+is let go, so DSCLOG sees the release before Tk takes the focus; the dice log's pass then opens the
+calendar (`calendarscreen.show`) with the map up and no fight, after the item gate has let go (a pause
+must never overlap it). `calendarboard.Board` draws the twelve months' pages from the player's copy
+(the character board, parchment, palette and type: no shipped pictures), today's month first.
+
+- **DOSBox, DOSBox-X and an older Recompiled:** the art is made first, then a full-screen Tk window
+  takes the focus (so SDL lets go of the mouse) and the game is paused (`process.suspend`) until
+  **Done**, Escape or the window closes; Prev, Today and Next are also the arrow keys and Home. The
+  game's window gets the focus and the pointer back after (`_game_window`: Windows, and Linux with
+  `xdotool`; DOSBox's own Ctrl+F10 if its mouse was captured); when that fails the combat log says
+  "Click the game to recapture the mouse."
+- **Dark Sun Recompiled:** the Loader starts it with `DS_CALENDAR`, a private file
+  (`calendarscreen.environment`). Recompiled writes `W` or `C` there (wide or 4:3) when it can show
+  the calendar itself; the Loader answers with a `TYR1` packet (`calendarscreen.packet`: wide, today's
+  month, the four buttons' rectangles, the twelve RGB pages), and `T` means one is waiting.
+- Tests: `test_calendarboard.py`, `test_codex_calendar.py`.
 
 ## Names over figures
 

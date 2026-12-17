@@ -61,7 +61,9 @@ the `DEVELOPMENT-*.md` pages.
 | `tables.py` | AD&D's class tables: XP, priests' THAC0, spell slots | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
 | `aging.py` | ages and magical aging | [RULES: ages](DEVELOPMENT-RULES.md#ages-and-magical-aging) |
 | `tyrcalendar.py` | the Calendar of Tyr: year names, months, each character's birthday and birth year | [RULES: natural aging](DEVELOPMENT-RULES.md#natural-aging) |
-| `festivals.py` | the Calendar of Tyr's festivals: the day's festival in a game number, Shattered Lands' arena on a festival day (its words in the Loader's script 225, twice the purses, the first year's prizes, the king's gifts) | [INTERNALS: the Loader's game flags](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags) |
+| `calendarboard.py` | the Calendar of Tyr's pages (each month, today marked), drawn from the player's copy of the game, for the paused game and Dark Sun Recompiled's own window | [SCREENS: the Calendar of Tyr](DEVELOPMENT-SCREENS.md#the-calendar-of-tyr-from-the-date) |
+| `calendarscreen.py` | the calendar opened from a click on the combat log's date: the game paused under it, or the pages handed to Dark Sun Recompiled | [SCREENS: the Calendar of Tyr](DEVELOPMENT-SCREENS.md#the-calendar-of-tyr-from-the-date) |
+| `festivals.py` | the Calendar of Tyr's festivals: the day's festival in a game number, Shattered Lands' arena on a festival day (its words in the Loader's script 225, twice the purses, the first year's prizes, the king's gifts) | [CONTENT: festivals](DEVELOPMENT-CONTENT.md#festivals) |
 | `greyhair.py` | grey hair on the map figures as they age | [RULES: grey hair](DEVELOPMENT-RULES.md#grey-hair-on-the-map) |
 | `cahulaks.py` | the cahulaks' tangle, and who is too big for it | [RULES: cahulaks](DEVELOPMENT-RULES.md#cahulaks) |
 | `intlearn.py` | a preserver's INT and the spells it learns | [RULES: preservers' INT](DEVELOPMENT-RULES.md#preservers-int) |
@@ -80,6 +82,7 @@ the `DEVELOPMENT-*.md` pages.
 | `tools.py` | the thieving tools older Loaders gave, taken back | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
 | `sounds.py` | the mod's sounds for hiding and picking pockets | [CHARACTERS: sounds](DEVELOPMENT-CHARACTERS.md#sounds-for-hiding-and-picking-pockets) |
 | `savemend.py` | the party's saving throws worked out again when a game is loaded (both games) | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
+| `aoo.py` | the threatened squares: a walk that draws an attack of opportunity, marked among the squares in reach and counted over the member | [RULES: attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity) |
 
 **Kits**
 
@@ -150,8 +153,7 @@ the `DEVELOPMENT-*.md` pages.
 | `spritegear.py` | worn gear drawn on the figures | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `spritegrips.py`, `spritegiantgrips.py`, `spritehips.py`, `spritehipcover.py`, `spritebelts.py`, `spritebracers.py`, `spritegreaves.py`, `spritemissiles.py` | where the gear sits on each figure, frame by frame: the hands (the half-giants' apart), the hips and what covers a weapon there, belts, wristbands, leg armour, missile gear | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `classoutfits.py` | the class outfits' layers on the human, dwarf, elf and half-elf map poses | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
-| `dwarfarmordye.py`, `elfarmordye.py`, `elfclericplate.py`, `halfelfgarments.py`, `humanpriestplate.py` | `classoutfits`' pixel data: the dwarf's and the elf's garment details and insignia that keep their own dye under armour, the elf cleric's and the human priest's plate, the garment under each half-elf multiclass drawing | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
-| `humanarmordye.py`, `dwarfarmordye.py`, `elfarmordye.py`, `humanpriestplate.py`, `elfclericplate.py`, `halfelfgarments.py` | the outfits' details kept under dyed armour, two plate panels, and the garment under each half-elf multiclass drawing (the `*_outfit_layers.zip` files beside them are the layers) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `humanarmordye.py`, `dwarfarmordye.py`, `elfarmordye.py`, `humanpriestplate.py`, `elfclericplate.py`, `halfelfgarments.py` | `classoutfits`' pixel data: the human's, the dwarf's and the elf's garment details and insignia that keep their own dye under armour, the elf cleric's and the human priest's plate, the garment under each half-elf multiclass drawing (the `*_outfit_layers.zip` files beside them are the layers) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `creationfigure.py` | the creation screen's figure in the outfit of the class chosen | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `inventoryart.py` | every race's inventory painting dressed for the character's classes (`inventory-garments.zip`) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `figures.py` | the elves' ears and the half-elves' own figures | [GRAPHICS: elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves) |
@@ -186,7 +188,7 @@ the `DEVELOPMENT-*.md` pages.
 | `savepages.py` | PAGE 1 to PAGE 4 and QUICK in the save window | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
 | `quicksave.py` | quick save, quick load and autosave: the QUICK page that fills itself | [SCREENS: quick save](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave) |
 | `viewer.py` | the Loader's window | [INTERNALS: practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) |
-| `partyview.py` | the Characters tab's cards | [README](LOADER.md#the-characters-tab) |
+| `partyview.py` | the Characters tab's cards | [LOADER: the Characters tab](LOADER.md#the-characters-tab) |
 | `spellbook.py` | what each spell really does, read from its record (the Loader's Spells tab's until it was taken out; the dice log names damage kinds with it) | [RULES: spells as the manual describes them](DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them) |
 | `ledger.py` | the dice log's lines laid out for reading | [DICE-LOG](DICE-LOG.md) |
 | `fighttally.py` | a fight's tally as it ends | [DICE-LOG](DICE-LOG.md) |
@@ -226,7 +228,6 @@ the `DEVELOPMENT-*.md` pages.
 | `manual.py` | the manual's web pages | [Build](DEVELOPMENT.md#build) |
 | `patchnotes.py` | the patch notes' web page | [Build](DEVELOPMENT.md#build) |
 | `pagefonts.py` | the web pages' fonts, inside the pages | [Build](DEVELOPMENT.md#build) |
-| `aoo.py` | threatened squares and the move's attack count | [Attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity) |
 | `docoutfits.py` | generates the outfit and portrait galleries (not in the release zip) | [Generated pages](DEVELOPMENT.md#generated-pages) |
 | `docicons.py` | the items' icons for ITEMS.md | [Generated pages](DEVELOPMENT.md#generated-pages) |
 | `doccreatures.py` | the creatures' table, CREATURES.md | [Generated pages](DEVELOPMENT.md#generated-pages) |

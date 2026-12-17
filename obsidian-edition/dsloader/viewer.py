@@ -525,7 +525,7 @@ class Viewer:
         engine_controls = []
         for value, text in ((dosboxx.DOSBOX_X, "DOSBox-X (the default when there is one: it comes with the mod "
                                                "on Windows; elsewhere choose your own below)"),
-                            (dosboxx.GOG, "GOG's DOSBox 0.74, which comes with the game")):
+                            (dosboxx.GOG, "DOSBox 0.74, which comes with the game")):
             radio = ttk.Radiobutton(motor, text=text, value=value, variable=self.engine,
                                     command=self._engine_chosen)
             radio.pack(anchor="w")
@@ -563,7 +563,7 @@ class Viewer:
         speed = launch.SPEEDS[-1] if speed == launch.FASTEST_BEFORE else speed
         self.game_speed = tk.StringVar(value=str(speed if speed in launch.SPEEDS or speed == launch.GOG_SPEED
                                                  else launch.DEFAULT_SPEED))
-        for value, text in ((launch.GOG_SPEED, "GOG's own (walking can be choppy with shadows and dust)"),
+        for value, text in ((launch.GOG_SPEED, "As the game ships (walking can be choppy with shadows and dust)"),
                             ("20000", "Faster: for an older PC (fewer pictures a second with the whole party in view)"),
                             ("35000", "Fastest: the whole party walks at full speed, nearly every picture "
                                       "shown (the default)")):
@@ -765,7 +765,7 @@ class Viewer:
             self.status.set("Engine: DOSBox-X, from the next start." if wrong is None else
                             "Engine: DOSBox-X, but it can't start yet: " + line)
         else:
-            self.status.set("Engine: GOG's DOSBox, from the next start.")
+            self.status.set("Engine: DOSBox 0.74, from the next start.")
         self._refresh_window_choices()  # (the Game window list: 4:3 for DOSBox, 16:9 for Recompiled's wide view)
 
     def _dosbox_x_line(self) -> str:
