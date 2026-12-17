@@ -91,9 +91,10 @@ def record(chunks: gff.Chunks, spell: int) -> bytes:
 
 
 def texts() -> Dict[Tuple[str, int], bytes]:
-    """Their descriptions, SPIN the spell + 1 (spelltexts.TEXTS', Shattered Lands' 197-202)."""
-    return {("SPIN", spell + TEXT_BASE): spelltexts.TEXTS[SL_NUMBER[spell] + 1].encode("ascii") + b"\r\n"
-            for spell in SPELLS}
+    """Their descriptions, SPIN the spell + 1 (Shattered Lands' 197-202 as its game shows them: spelltexts.TEXTS',
+    Cat's Grace's MANUAL_TEXTS' with its dice by class, which DSCLOG2's STRENGTH_DICE gives it in the sequel too)."""
+    texts = {**spelltexts.TEXTS, **spelltexts.MANUAL_TEXTS}
+    return {("SPIN", spell + TEXT_BASE): texts[SL_NUMBER[spell] + 1].encode("ascii") + b"\r\n" for spell in SPELLS}
 
 
 def _sl_icons(sl_resources: str) -> Dict[int, List[List[Optional[int]]]]:

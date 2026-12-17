@@ -27,7 +27,8 @@ class TableTests(unittest.TestCase):
         self.assertEqual(sorted(n for _, n in got), list(range(321, 327)))
         self.assertTrue(got[("SPIN", 324)].startswith(b"REFLECTED IMAGE:"))
         self.assertTrue(all(v.endswith(b"\r\n") and len(v) < 195 for v in got.values()))
-        self.assertEqual(got[("SPIN", 321)], spelltexts.TEXTS[197].encode() + b"\r\n")
+        # (Cat's Grace by class, as Shattered Lands' game shows it: the sequel's STRENGTH_DICE gives its dice by class too)
+        self.assertEqual(got[("SPIN", 321)], spelltexts.MANUAL_TEXTS[197].encode() + b"\r\n")
 
     def test_switch(self):
         self.assertNotIn(ravspells.SKIP, ravager.skipped({}))

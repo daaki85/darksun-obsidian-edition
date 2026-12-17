@@ -1947,7 +1947,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import art, icons, inventoryart, kitpages, lightslot, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import art, icons, inventoryart, kitpages, lightslot, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -1957,6 +1957,9 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         if said == SLAY_TEXT_OLD:  # (only the GOG release's own words put right)
             out = icons.with_chunks(out, {("SPIN", RAV_SLAY_LIVING + 1): slay_text()})
             done.append(SLAY_TEXT)
+    if ravtexts.SKIP not in skip:  # (the spell review's descriptions: Shattered Lands' mended ones, the 8th-9th's own)
+        out = icons.with_chunks(out, ravtexts.chunks())
+        done.append(ravtexts.SKIP)
 
     def pick_icon(chunks):  # (a thief's purse, made from the earth Turn Undead's icon)
         earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
