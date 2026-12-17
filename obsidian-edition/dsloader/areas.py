@@ -211,7 +211,7 @@ class Stock:
         preview = borrowed is None
         borrowed = borrowed or areaart.Imports(self)
         borrowed.palette = palette
-        if areaart.needs_other(layout, "object"):
+        if areaart.has_art(layout) or areaart.needs_other(layout, "object"):
             layout = borrowed.resolve(layout)
         borrowed.layout = layout
         if preview:
@@ -383,7 +383,8 @@ def _install(folder, dos, game, other_folder):
             data = original.read_bytes()
             if areaart.needs_other(layout):
                 stock.other  # Fail this layout before touching either prepared file.
-            if objects is None and (layout.get("actors") or areaart.needs_other(layout, "object")):
+            if objects is None and (layout.get("actors") or areaart.has_art(layout) or
+                                    areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
             borrowed = areaart.Imports(stock, objects)

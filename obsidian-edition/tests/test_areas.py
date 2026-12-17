@@ -32,6 +32,124 @@ class AreaChecks:
         self.src = self.layout["source"]
         self.dst = self.layout["area"]
 
+    def isles_layout(self):
+        from dsloader import isles
+        additions = []
+        for i, name in enumerate(isles.BASES):
+            ref = isles.reference(self.stock, name)
+            additions.append([None, [64+i*24, 112, 0, 0, ref]])
+        return dict(self.layout, objects=additions)
+
+    def test_isles_banks_and_reveals(self):
+        import struct
+        from dsloader import areaart, areastory, dataitems, isles
+        layout = self.isles_layout()
+        layout["actors"] = []
+        for _, (x, y, _, _, ref) in layout["objects"]:
+            name = isles.key(ref)
+            if "change" in isles.bank(name):
+                layout["actors"].append(dict(at=[x, y, ref], group="masks", mood="peaceful"))
+        self.assertEqual(len(layout["actors"]), 9)
+        actor = next(a for a in layout["actors"] if isles.key(a["at"][2]) == "dirssa")
+        actor.update(mood="talk", talk=[dict(text="Ready?", answers=[
+            dict(text="Yes", actions=[dict(reveal="self")])])])
+        layout["triggers"] = [dict(rect=[10, 20, 1, 1], actions=[dict(reveal="masks")])]
+        imports = areaart.Imports(self.stock)
+        region, _ = self.stock.build(layout, borrowed=imports)
+        scripts = dict(self.stock.scripts)
+        areas.doorway(scripts, layout)
+        areastory.compile_story(imports, region, scripts)
+        self.assertEqual(len(imports.refs), 16)
+        chunks = imports.chunks
+        for n, ref in imports.refs.items():
+            name = isles.key(ref)
+            records, _ = dataitems.records(chunks["RDFF", n])
+            self.assertEqual(records[0].kind, 2)
+            self.assertIn(name.title().encode(), records[0].data)
+            pic, = struct.unpack_from("<H", chunks["OJFF", n], 12)
+            self.assertEqual(chunks["BMP ", pic], isles.picture(name, "base", self.game == "wotr"))
+            combat = ("BMP ", pic+1) if self.game == "sl" else ("CBMP", pic)
+            self.assertEqual(chunks[combat], isles.picture(name, "combat", self.game == "wotr"))
+            self.assertIn(("SCMD", pic), chunks)
+        entries = [e[1:] for e in kalzith.ENTRY.iter_unpack(scripts[kalzith.ENTRIES])]
+        mas = gpl.decode(scripts["MAS ", self.dst], b"")
+        for code, arg, count in ((0x6e, 1, 1), (0x6a, 5, 9)):
+            hook = [op for op in mas if op.code == code][-1]
+            script = hook.args[arg][1]
+            ops = gpl.decode(scripts["GPL ", script], b"")
+            if code == 0x6e:
+                port = next(op.args[0][1] for op in ops if op.code == 0x54)
+                self.assertIn(("PORT", port), scripts)
+            self.assertEqual(sum(op.code == 0x3c for op in ops), count)
+            callback = next(op.args[1][1] for op in ops if op.code == 0x6f)
+            self.assertNotEqual(script, callback)
+            self.assertIn((1, callback), entries)
+            finish = gpl.decode(scripts["GPL ", callback], b"")
+            self.assertEqual(sum(op.code == 0x08 for op in finish), count)
+            self.assertIn(0x35, [op.code for op in finish])
+
+    def test_isles_edit_and_save(self):
+        import struct
+        import tkinter as tk
+        from types import SimpleNamespace
+        from dsloader import areaart, dataitems, editor, game, isles
+        window = self.editor_window()
+        window.switch("Objects")
+        window.art_source("isles")
+        window.brush.set("Dirssa")
+        window.find()
+        window.press(SimpleNamespace(x=4, y=4))
+        window.properties()
+        dialog = window.root.grab_current()
+
+        def widgets(parent):
+            for widget in parent.winfo_children():
+                yield widget
+                yield from widgets(widget)
+
+        entries = [w for w in widgets(dialog) if isinstance(w, tk.Entry)]
+        for w, text in zip(entries, ("Harbour master", "99", "47", "-2", "13", "4",
+                                     "2", "6", "3", "575", "1")):
+            w.delete(0, "end")
+            w.insert(0, text)
+        next(w for w in widgets(dialog) if isinstance(w, tk.Button) and w["text"] == "Apply").invoke()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            path = Path(tmp, self.game, "isles.json")
+            with patch.object(editor.filedialog, "asksaveasfilename", return_value=str(path)):
+                window.save()
+            layout = json.loads(path.read_text())
+        ref = layout["objects"][-1][-1][-1]
+        stats = dict(name="Harbour master", level=30, hp=47, ac=-2, thac0=13,
+                     attacks=4, dice=2, sides=6, bonus=3, xp=575, side=1)
+        self.assertEqual(ref, dict(isles.reference(self.stock, "dirssa"), stats=stats))
+        imports = areaart.Imports(self.stock)
+        self.stock.build(layout, borrowed=imports)
+        n, = imports.refs
+        (c, s), _ = dataitems.records(imports.chunks["RDFF", n])
+        self.assertEqual(struct.unpack_from("<h", c.data)[0], 47)
+        self.assertEqual(struct.unpack_from("<I", s.data, game.SHEET_XP_VALUE)[0], 575)
+        self.assertIn(b"Harbour master", c.data)
+
+    def test_missing_isles_art_is_left_out(self):
+        from dsloader import icons, isles
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            folder = dos / self.game
+            folder.mkdir()
+            (folder / "lost.json").write_text(json.dumps(self.isles_layout()))
+            rav = self.game == "wotr"
+            scripts = dos / (ravager.SCRIPT_COPY if rav else "GPLDATA.GFF")
+            scripts.write_bytes(self.stock.files["GPLDATA.GFF"].read_bytes())
+            objects = dos / (ravager.OBJECTS_COPY if rav else icons.OBJECTS_FILE)
+            objects.write_bytes(self.stock.files[ravager.OBJECTS_FILE if rav else icons.OBJECTS_FILE].read_bytes())
+            with patch.object(isles, "ROOT", dos / "missing"):
+                self.assertIsNone(areas.install(self.stock.folder, dos, self.game))
+            self.assertIn("lost.json", str(areas.LEFT_OUT))
+            self.assertFalse((dos / self.stock.filename(self.dst, True)).exists())
+            self.assertIsNone(areas.install(self.stock.folder, dos, self.game))
+            self.assertFalse(areas.LEFT_OUT)
+            self.assertTrue((dos / self.stock.filename(self.dst, True)).is_file())
+
     def test_every_stock_script_round_trips(self):
         scripts, fields = gpl.load_scripts(self.stock.files["GPLDATA.GFF"].read_bytes())
         for key, data in scripts.items():

@@ -126,6 +126,40 @@ special abilities, contents, conversations, quests and game scripts do
 not travel with the picture. Keep the same layouts and their order when
 returning to an existing save.
 
+## Grey Isles creatures
+
+**Objects** → **Isles art** offers the original figures in
+`art/grey-isles`. **Edit** changes one placement. A placement and its
+actor anchor use the same reference in place of a signed object number.
+For example, Dirssa in Shattered Lands can use
+`{"art":"grey-isles/dirssa","base":84,"stats":{"name":"Dirssa","hp":39}}`.
+A reference can omit the stats or override just some of them. The Loader
+and editor both clamp the values to the ranges beside the fields.
+
+The two columns of `isles.BASES` are the native object numbers in SL and
+Ravager. The SL ssurran wears picture 280 on object 84. Ravager uses its
+yuan-ti (432) for that build. The people use local people and the giant
+uses a half-giant. The floater, kank and erdlu use an elemental, a beetle
+and a birdlike monster or their local counterparts. Equipment and stock
+plot scripts stay behind. Side is the combat faction. The initial friendly
+settings are 4 in SL and 1 in Ravager. A fight switches to 2 or 7.
+
+The Loader makes private OJFF and RDFF records and shares the pictures
+between placements of the same figure. SCMD uses the anchor of each
+frame. The adjacent SL picture holds the attacks, hit and death. In
+Ravager the combat bank is CBMP at the base number. The two versions
+of the pictures already use their own palette indices. Dirssa, the three
+merchant family members, the druid and Kivssan have talk portraits.
+
+The nine disguises with change banks are Dirssa, warrior, female, chief,
+patriarch, matriarch, daughter, guard and agent. Use `{"reveal":"self"}`
+in their conversation or `{"reveal":"Masks"}` for a named group. A short
+walk plays the change, so allow one open square south of each starting
+point and keep the party nearby. With the eye pointer up, switch to Walk
+to let the orders run. The last walk's no-orders routine removes the
+temporary figures and starts the fight at the original squares. For a
+one-use trigger add `unless Revealed` and `set Revealed` before the reveal.
+
 ## What the layout records
 
 One version 1 JSON file per destination gives `game` (`sl` or `wotr`), `source`
@@ -217,6 +251,7 @@ a way out when all answers are conditional.
 | `give 1011`, `take 1011` | Give one item to the character talking, or take one from the party. Use a local number or a reference such as `give sl/1011` in Ravager. |
 | `money 10`, `xp 50` | Give ceramic pieces or party experience. |
 | `fight self`, `fight Raiders` | Fight the speaker or everyone in the named group. A trigger needs a group. |
+| `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
 | `leave` | Remove the speaker from the map. |
 | `message The path is clear.` | Show a message and wait for a click. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
@@ -254,6 +289,8 @@ new campaign. Keep a backup of earlier saves.
 | 18, 3E, 3F, 67 | Test a condition, skip a branch, handle an alternative and end the test. |
 | 48, 63, 64 | Offer replies and run the reply loop until an answer ends it. |
 | 4F | Display dialogue (115) or narration (98), wait for a click and clear the window. |
+| 54 | Set the portrait for this conversation. |
+| 25, 40, 3C, 6F | Create a creature, set SL movement field 75 to 8, walk and register or clear the no-orders callback. |
 | 6E | Register conversation on a specific creature. |
 | 6A | Register a rectangle for travel or a walk-in trigger. |
 | 1B | Register a sight event with a five-square range. |
