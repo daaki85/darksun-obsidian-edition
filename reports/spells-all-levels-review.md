@@ -89,7 +89,7 @@ Nothing new found reading every record beside its description again.
 | Otiluke's Telekinetic Sphere | a sphere of force, weightless | as Resilient Sphere, 2 rounds a level; worked | text |
 | Otto's Irresistible Dance | touch; dancing: AC -4, no saves, no attacks | 1d4+1 rounds; worked | text |
 | Power Word Blind | blinds up to 100 HP of creatures | blinds in an area; worked | text |
-| Prismatic Wall | seven layered colours | damage dice 1d**0**; stands | WORKS (played pw2): foes walking through take each layer (a save at 13, 10 to 80 a layer, petrified) and die; the party won't step in; the caster under it unharmed; no crash (the record's dice aren't used); text |
+| Prismatic Wall | seven layered colours | damage dice 1d**0**; stands | WORKS (played pw2): foes walking through take each layer (a save at 13, 10 to 80 a layer, petrified) and die; the party won't step in; the caster under it unharmed; no crash (the record's dice aren't used); text 100 written, seen in game |
 | Serten's Spell Immunity | immunity to chosen spells | worked | text |
 | Bigby's Crushing Hand | crushing damage each round | 1d10 + held; worked | (text done) |
 | Crystal Brittle | turns metal to brittle crystal | worked (2026-12-14) | text |

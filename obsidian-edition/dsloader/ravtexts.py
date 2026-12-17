@@ -55,6 +55,8 @@ OWN: Dict[int, str] = {
         "or use psionics. No save. Lasts 1d4 rounds +1 a level.",
     99: "POWER WORD, BLIND:  Blinds the creatures in a small area, which makes them easier to hit. No saving "
         "throw. Lasts until cured.",
+    100: "PRISMATIC WALL:  A wall of seven colours stands where aimed. One crossing it saves against each "
+         "colour or is hurt, turned to stone or slain.",
     101: "SERTEN'S SPELL IMMUNITY:  The creature touched gains Spell Immunity, protection against hostile "
          "spells. Lasts 1 round per level.",
     103: "CRYSTAL BRITTLE:  Turns the armor or weapon of the creature touched to brittle crystal: an item that "

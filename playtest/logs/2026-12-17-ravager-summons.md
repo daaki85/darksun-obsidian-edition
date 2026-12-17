@@ -198,3 +198,6 @@ Ar'Anda under it unharmed. Terrannus, walked at it, would not step in (his move 
 of them came through it: each layer a save at 13 and a blow (10, 40, 80, 10: the record's 0-sided dice never
 reached, the layers' own), Draxan 23 and 27 petrified and killed. No crash in four rounds (the 0-sided dice in
 its record are not what the wall uses). ![Prismatic Wall](files/2026-12-17-ravager-prismatic-wall.png)
+
+Prismatic Wall's text (100, ravtexts.OWN) in the USE box (run tx5): six lines, fits.
+![Prismatic Wall's text](files/2026-12-17-ravager-prismatic-wall-box.png)
