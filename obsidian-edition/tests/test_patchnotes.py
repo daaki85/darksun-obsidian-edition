@@ -33,6 +33,23 @@ class BodyTests(unittest.TestCase):
         self.assertEqual(len(head["status"]), 1)
         self.assertIn("Not yet", head["status"][0])
 
+    def test_the_paragraphs_after_the_lede_are_kept(self):
+        """Codex #1073: a plain paragraph after the lede (the Ravager save warning) reaches the
+        header; only the note on the patch-notes.html page itself is left out."""
+        _, _, head = patchnotes.body("# T: x\n\n*Current version 1.0.0*\n\nThe lede.\n\n"
+                                     "Saves are converted, after a backup.\n\n"
+                                     "Also a web page, [`patch-notes.html`](x/patch-notes.html).\n\n## S\n")
+        self.assertEqual(head["more"], ["Saves are converted, after a backup."])
+
+    def test_the_built_pages_carry_the_warning(self):
+        """Codex #1073: both HTML versions show the second opening paragraph as text."""
+        import re
+        from dsloader import manual
+        warning = "converted in place, after a backup"
+        for page in (patchnotes.build(), manual.build("changes.html")):
+            shown = re.sub(r"<script.*?</script>", "", page, flags=re.S)
+            self.assertIn(warning, shown)
+
 
 @unittest.skipUnless(os.path.exists(patchnotes.NOTES), "the patch notes (the repository's root)")
 class PatchNotesTests(unittest.TestCase):

@@ -28,6 +28,8 @@ class GuardTests(unittest.TestCase):
         proc = FakeProcess(0x100000)
         guest = GuestMemory(proc, 0, 0x100000)
         game.GameData(guest, 0x4000)
+        for ptr, seg in ((game.ITEMS_PTR, 0x7000), (game.CREATURES_PTR, 0x6000)):  # (tables in place: a
+            proc.write(0x4000 * 16 + ptr, (seg << 16).to_bytes(4, "little"))  # null one refuses low writes, #1078)
         for at, data in ((0x10, b"\xff\xff"), (0x4000 * 16 + 2, b"\xff"), (LOW_MEMORY - 1, b"\xff\xff")):
             with self.assertRaises(WriteRefused):  # (raised: a change of several writes not half made)
                 guest.write(at, data)

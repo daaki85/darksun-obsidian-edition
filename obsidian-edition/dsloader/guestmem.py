@@ -181,8 +181,9 @@ class undone_on_error:
     guard, or the game busy with its items) has those written before it put back, last first, and the
     error goes on: a move from one list to another is never left half made, an item in no list or in
     two (#905: lifted from a pocket, the thief's backpack write refused, the bag gone and the retry paid
-    in coins), a birthday never counted with no one older (#909). A put-back that fails as well is left
-    as far as it got."""
+    in coins), a birthday never counted with no one older (#909). A write whose old bytes can't all be
+    read is not made (and is an error); one that fails in the process's write is put back too, as it
+    may have got part way (#1068). A put-back that fails as well is left as far as it got."""
 
     def __init__(self, guest):
         self.guest, self.done = guest, []
@@ -194,8 +195,14 @@ class undone_on_error:
 
         def noted(addr: int, data: bytes) -> None:
             was = guest.read(addr, len(data))
-            write(addr, data)
-            done.append((addr, was))
+            if len(was) != len(data):  # (a short read: no backup to put back, so nothing written, #1068)
+                raise ProcessError(f"read at guest {addr:#x} gave {len(was)} of {len(data)} bytes")
+            try:
+                write(addr, data)
+            except ProcessError:  # (it may have got part way: put back whole, #1068)
+                done.append((addr, was))
+                raise
+            done.append((addr, was))  # (a refusal, before writing, changed nothing: not noted)
 
         guest.write = noted
         return self
