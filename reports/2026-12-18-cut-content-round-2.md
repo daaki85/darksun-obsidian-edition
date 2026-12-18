@@ -80,9 +80,12 @@ at C3 now closes the conversation itself. Its former second instruction
 at C8 gives the hit handler a separate entry to call the same four random
 speeches at F0. The runners have no items. The Loader gives them separate
 zero-award sheets. Leaving either type of warrior on a shared sheet could
-change a survivor's XP value. The victory and re-entry scripts also remove any runners still on the map.
-The existing victory payment and dispersal
-at 245 at 713 and 762 are unchanged.
+change a survivor's XP value. In the six-person test, two runners
+remained after combat. At 245 B51 the first runner's timer to expire
+now takes all the runners off the map. The original timer for 460
+still removes just that warrior. Victory and re-entry also clear any
+runners left on the map. The existing victory payment and dispersal at
+245 at 713 and 762 are unchanged.
 
 ## Comparison with the other game
 

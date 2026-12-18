@@ -1735,6 +1735,23 @@ class WakeSlips(unittest.TestCase):
         self.assertEqual(calls(0x1C), [[("n", 0xB51), ("n", 245), selected, ("n", 10)]] * 6)
         self.assertFalse(calls(0x21))
 
+    def test_retreat_timer(self):
+        from pathlib import Path
+        from dsloader import gpl
+        data = (Path(WOTR) / "GPLDATA.GFF").read_bytes()
+        fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+        scripts, fields = gpl.load_scripts(fixed)
+        code = scripts["GPL ", 245]
+        start = gpl.op_at(code, 0xB51, fields).args[0][1]
+        actor = ("field", 32806, [0])
+        self.assertEqual(gpl.op_at(code, start, fields).args, [("expr", [
+            "(", actor, ">=", ("n", -233), ")", "and", "(", actor, "<=", ("n", -231), ")"])])
+        branch = gpl.decode(code[start:], fields)
+        end = branch[1].args[0][1]
+        self.assertEqual(code[end-1:end+1], bytes.fromhex("3167"))
+        self.assertEqual(code[end+1:end+15], bytes.fromhex("1d89265e892600ff8f148f148f01"))
+        self.assertEqual(sum(o.code == 0x5E and o.at < end-start for o in branch), 6)
+
     def test_story_scenes(self):
         from pathlib import Path
         from dsloader import gpl, scriptfixes
@@ -1743,7 +1760,7 @@ class WakeSlips(unittest.TestCase):
         fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
         scripts, fields = gpl.load_scripts(fixed)
         for r in ravscripts.MASTER_DETOURS + ravscripts.SCRIPT_DETOURS:
-            if r.script not in (54, 55, 65, 118, 235, 246, 253) and r.what != "deserters_after_victory":
+            if r.script not in (54, 55, 65, 118, 235, 246, 253) and not r.what.startswith("deserters_"):
                 continue
             with self.subTest(r.what):
                 key = ("MAS " if r in ravscripts.MASTER_DETOURS else "GPL ", r.script)

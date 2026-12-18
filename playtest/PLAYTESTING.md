@@ -866,6 +866,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   moved both warriors in one command. Use variable 40 from the distance
   check for one individual and 40 after CREATE for the newly made one.
   Check the sheet ID at +0E as well as the record number when changing XP.
+  When creating a group, read the party's coordinates again with 09h
+  before each relative placement. Consecutive CREATEs can change the
+  origin. Verify the object positions and count survivors after combat,
+  even if the speech for each one played.
   [The six hires](logs/2026-12-18-round-2.md#two-warriors-of-each-kind)
 
 - **Talk menus** (WHAT DO YOU SAY?): click the line, or press a number key: 1-5 choose the line at

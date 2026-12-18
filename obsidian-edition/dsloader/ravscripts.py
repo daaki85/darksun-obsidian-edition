@@ -725,11 +725,18 @@ def _desertion():
     yield scriptfixes.Repair(253, 0x36, old, now, "mercenary_range")
 
 
-def _finish_retreat(script, at, old, name):
+def _finish_retreat(script, at, old, name, *, timer=False):
     # Timers can still be pending when the last yuan-ti dies or the
     # party leaves. Clear only runners present on this map. Don't set
     # the looting flag that SSI sets for victorious hires.
     parts = []
+    if timer:
+        # The six timers start together. Some never fire after combat.
+        # The first one to expire ends the whole retreat. Leave SSI's
+        # own timer for the original 460 alone.
+        actor = ("field", 32806, [0])
+        parts.extend((_test("(", actor, ">=", ("n", -233), ")", "and",
+                            "(", actor, "<=", ("n", -231), ")"), "if"))
     who = ("var", 137, 40)
     for _, runner, _ in _HIRES * 2:
         distance = ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -runner)]))
@@ -737,11 +744,15 @@ def _finish_retreat(script, at, old, name):
                       gpl.encode_op((0x1D, [who])),
                       gpl.encode_op((0x5E, [who, ("n", 255), ("n", 20), ("n", 20), ("n", 1)])),
                       "endif"))
+    if timer:
+        parts.extend((bytes([scriptfixes.EXIT]), "endif"))
     now, reloc = _code(*parts, old)
     return scriptfixes.Repair(script, at, old, now, name, reloc)
 
 
 SCRIPT_DETOURS += tuple(_desertion()) + (
+    _finish_retreat(245, 0xB51, bytes.fromhex("1d89265e892600ff8f148f148f01"),
+                    "deserters_on_timer", timer=True),
     _finish_retreat(245, 0x762, bytes.fromhex("18e28c8089259101cae1da0384"), "deserters_after_victory"),)
 _HIRE_TALKS = bytes.fromhex("6e000100fd9101ca6e000100fd9101cb6e000100fd9101cc")
 _RUNNER_TALKS = b"".join(gpl.encode_op((0x6E, [("n", 1), ("n", 253), ("n", -runner)]))
