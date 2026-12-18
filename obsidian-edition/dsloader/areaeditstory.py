@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areaart, areas, areastory, dataitems, gpl
+from . import isles, areaart, areas, areastory, dataitems, gpl
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
 
 
@@ -102,11 +102,11 @@ def parse(text, talk):
                 value = int(value)
             elif key == "move":
                 value = list(map(int, value.split()))
-            elif key == "reveal" and not value:
+            elif key in ("reveal", "reveal-ruler") and not value:
                 value = "self"
             elif key == "leave" and not value:
                 value = True
-            elif key not in ("set", "clear", "message", "fight", "reveal"):
+            elif key not in ("set", "clear", "message", "fight", "reveal", "reveal-ruler"):
                 raise ValueError(f"Unknown instruction {row}")
             node.setdefault("actions", []).append({key: value})
     return lines if talk else node
@@ -470,6 +470,13 @@ class StoryDialog:
         group.pack(side="left")
         group.insert(0, actor.get("group", ""))
         if actor["mood"] == "talk":
+            self.menu.label(bar, "Face").pack(side="left", padx=6)
+            choices = ["Automatic", *isles.FACES]
+            if self.stock.game == "sl":
+                choices.extend(["34", "89", "90", "111"])
+            face = ttk.Combobox(bar, values=choices, state="readonly", width=14)
+            face.set(str(actor.get("face", "Automatic")))
+            face.pack(side="left")
             text = self.writer(conversation(actor["talk"]) if "talk" in actor else
                                "Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
 
@@ -478,6 +485,10 @@ class StoryDialog:
             if group.get().strip():
                 actor["group"] = group.get().strip()
             if actor["mood"] == "talk":
+                selected = face.get()
+                actor.pop("face", None)
+                if selected != "Automatic":
+                    actor["face"] = int(selected) if selected.isdigit() else selected
                 actor["talk"] = parse(text.get("1.0", "end"), True)
         self.flush = store
 
@@ -517,7 +528,7 @@ class StoryDialog:
         return refresh
 
     def writer(self, initial, talk):
-        hint = ("Line text   /   Answer 2 text   /   Answer end text   /   fight self   /   reveal self   /   leave" if talk else
+        hint = ("Line text   /   Answer 2 text   /   Answer end text   /   fight self   /   reveal self   /   reveal-ruler self   /   leave" if talk else
                 "message text   /   move area column row   /   fight group   /   reveal group")
         for line in (hint, "if name   /   unless name   /   set name   /   add Hides 1   /   if count Hides >= 3",
                      "if check STR 15   /   if chance 25   /   if class Ranger   /   if race Elf   /   if dead Raiders"):

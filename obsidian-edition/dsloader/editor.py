@@ -9,7 +9,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, areas, areastory, gpl, gff, isles, regionmap as art
+from . import areaart, areacheck, areas, areastory, gpl, gff, isles, islesart, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
@@ -302,7 +302,7 @@ class Editor:
 
     def art_source(self, game):
         try:
-            catalogue = isles.Catalogue(self.stock) if game == "isles" else None
+            catalogue = islesart.catalogue(self.stock) if game == "isles" else None
             foreign = game == self.stock.other_game
             if foreign and not self.other_game():
                 return
@@ -314,15 +314,24 @@ class Editor:
             messagebox.showerror("Cannot open art", str(e))
 
     def art_area(self):
+        if self.donor.get() in islesart.DONORS:
+            return islesart.DONORS[self.donor.get()]
         n = int(self.donor.get())
         return -n if self.borrowing and self.mode.get() == "Ground" else n
 
     def sample(self, source):
         self.borrowing = source < 0
-        self.donor.set(str(abs(source)))
+        if source >= 256:
+            self.art_source("isles")
+            self.donor.set(islesart.SETS[source-256])
+        else:
+            self.islands = None
+            self.donor.set(str(abs(source)))
         self.tools()
 
     def area_label(self, area):
+        if area >= 256:
+            return islesart.SETS[area-256]
         return f"{SHORT[self.stock.other_game]} {abs(area)}" if area < 0 else str(area)
 
     def open_area(self, new=False):
@@ -735,23 +744,24 @@ class Editor:
                 self.menu.button(row, text, command, width=152).pack(side="left", expand=True)
         if mode == "Blocking":
             self.borrowing = False
-        if mode != "Objects":
+        if mode not in ("Objects", "Ground"):
             self.islands = None
         self.source = self.islands or (self.stock.other if self.borrowing else self.stock)
         if mode in ("Ground", "Objects"):
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=2)
-            for game in (SHORT if mode == "Objects" else ("sl", "wotr")):
-                self.menu.button(row, SHORT[game] + " art", lambda g=game: self.art_source(g),
-                                 width=106 if mode == "Objects" else 152, active=self.source.game == game).pack(side="left", expand=True)
+            for game in SHORT:
+                label = "Isles tiles" if mode == "Ground" and game == "isles" else SHORT[game] + " art"
+                self.menu.button(row, label, lambda g=game: self.art_source(g),
+                                 width=106, active=self.source.game == game).pack(side="left", expand=True)
         if mode == "Ground" or mode == "Blocking" and self.stock.game == "sl":
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=5)
             self.menu.label(row, "Art from area").pack(side="left")
-            values = self.numbers(self.source) if mode == "Ground" else sorted(areas.SLOTS["sl"])
-            if int(self.donor.get()) not in values:
+            values = islesart.SETS if self.islands else (self.numbers(self.source) if mode == "Ground" else sorted(areas.SLOTS["sl"]))
+            if self.donor.get() not in map(str, values):
                 self.donor.set(str(values[0]))
-            donor = ttk.Combobox(row, textvariable=self.donor, values=values, width=4, state="readonly",
+            donor = ttk.Combobox(row, textvariable=self.donor, values=values, width=9 if self.islands else 4, state="readonly",
                                  font=("Helvetica", -16))
             donor.pack(side="left", padx=10)
             donor.bind("<<ComboboxSelected>>", lambda e: self.catalogue())
@@ -808,6 +818,8 @@ class Editor:
     def description(self, n, source=None):
         if source is None:
             ref = self.borrowed.refs.get(abs(n))
+            if islesart.scenery(ref):
+                return islesart.label(islesart.scenery(ref))
             if ref and "art" in ref:
                 return f"{isles.stats(self.stock, ref)['name']}   |   {ref['art']}"
             source = self.stock.other if ref else self.stock
@@ -835,8 +847,10 @@ class Editor:
             start = (self.page.get() - 1) * 48
             self.items = self.ids[start:start + 48]
         elif mode == "Ground":
-            tiles = self.source.region(abs(donor))
-            self.items = sorted(n for k, n in tiles if k == "TILE")
+            if self.islands:
+                self.items = list(range(1, len(islesart.tiles(self.stock.game, donor)["tiles"])+1))
+            else:
+                self.items = sorted(n for k, n in self.source.region(abs(donor)) if k == "TILE")
             self.tile_sources = [donor] * len(self.items)
             # Imported pictures stay available after reopening the JSON.
             if not imported:
@@ -900,7 +914,7 @@ class Editor:
                                          anchor="nw", font=("Helvetica", -14, "bold"), fill=CROSS if self.borrowing else GOLD)
             else:
                 foreign = mode == "Ground" and area != self.layout["source"]
-                label = f"{abs(area)}/{n}" if foreign else str(n)
+                label = f"{self.area_label(area)}/{n}" if foreign and area != donor else str(n)
                 picture(self.menu.text(label, CROSS if area < 0 else AMBER if foreign else INK), x, y+height-15)
         self.listing.configure(scrollregion=(0, 0, width*self.columns, height*self.rows))
         if mode == "Ground":
@@ -1023,12 +1037,14 @@ class Editor:
             if self.source.game != game:
                 self.art_source(game)
                 self.selected = index
-            source_id = self.islands.ids[isles.key(ref)] if self.islands else ref["object"] if ref else abs(obj)
+            source_id = self.islands.ids[islesart.scenery(ref) or isles.key(ref)] if self.islands else ref["object"] if ref else abs(obj)
             self.brush.set(str(source_id))
             self.status.set(f"{self.description(obj)} at {x}, {y}     Height {z}     Flags {flags:#04x}")
             x, y, r = x*self.zoom, y*self.zoom, 7*self.zoom
             self.map.create_oval(x-r, y-r, x+r, y+r, outline="cyan", width=2, tags="selected")
-            name = isles.stats(self.stock, ref)["name"] if self.islands else self.source.names.get(source_id)
+            name = self.source.names.get(source_id)
+            if self.islands and not islesart.scenery(ref):
+                name = isles.stats(self.stock, ref)["name"]
             if name:
                 label = self.map.create_text(x, y+r+14, text=name, font=("Helvetica", -14, "bold"),
                                              fill=INK, tags="selected")
@@ -1118,6 +1134,8 @@ class Editor:
             a, b = (x0+(x-x0)*i//steps)//SQ, (y0+(y-y0)*i//steps)//SQ
             if self.mode.get() == "Ground":
                 tile = ({"game": self.source.game, "area": -donor, "tile": value},) if donor < 0 else (donor, value)
+                if donor >= 256:
+                    tile = ({"art": "grey-isles/" + islesart.SETS[donor-256], "tile": value},)
                 change(self.layout.setdefault("tiles", []), [a, b], *tile)
             else:
                 change(self.layout.setdefault("grid", []), [a, b], value)
@@ -1200,6 +1218,16 @@ class Editor:
             return
         obj = self.placed[self.selected]
         ref = self.borrowed.refs.get(abs(obj[-1]))
+        if islesart.scenery(ref):
+            line = self.menu.ask(self.root, islesart.label(islesart.scenery(ref)),
+                                 "Pixel x, y, height, flags", " ".join(map(str, obj[:4])))
+            if line is not None:
+                try:
+                    x, y, height, flags = map(int, line.split())
+                    self.replace([x, y, height, flags, ref])
+                except ValueError:
+                    messagebox.showerror("Placement", "Use four numbers separated by spaces.")
+            return
         if ref and "art" in ref:
             return self.creature_properties(obj, ref)
         label = SHORT[ref["game"]] + " object" if ref else "signed object"

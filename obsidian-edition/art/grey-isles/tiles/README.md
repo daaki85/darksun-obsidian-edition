@@ -1,0 +1,44 @@
+# Grey Isles tiles
+
+Choose **Ground → Isles tiles** and a set. Each square is 16 by 16 pixels.
+Keep tile numbers stable. A saved square such as
+`[61,60,{"art":"grey-isles/shore","tile":1}]` names a design, independent
+of the number it will occupy in the built region.
+
+| Set | Use | Suggested Shattered Lands destination |
+| --- | --- | --- |
+| shore | Silt edge and tunnel entrance | 1 |
+| tunnel | Fallen Green Age masonry and cave-in | 22 |
+| market | Streets, docks and compound | 19 |
+| house | Merchant interior | 36 |
+| tribe | Huts and bone fences | 16 |
+| druid | Grass and stone ring | 24 |
+| ruins | Curse and lair | 37, 12 |
+| maze | Fear maze | 12 |
+| giants | Megaliths | 25 |
+
+The template supplies the palette. A free destination alone does not select
+the terrain. Paint collision separately with the editor's grid tools.
+
+Use source 2 for the shore, 31 for the tunnel, 9 for the trading isle and
+house, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
+and maze. These palettes match the suggested slots exactly. Source 15
+also matches 22 but uses 253 tile numbers before edits.
+
+Each bank contains twenty hex strings of 256 one-byte local colour indices
+in row order. The accompanying RGB table is the artist's swatch list.
+The Loader matches each used colour to the current palette, excluding
+transparent and cycling indices. It writes one TILE per distinct reference
+and reserves all the source numbers still in use. No palette edits are needed.
+
+Use 1–4 for ground, 5–8 for detail or another surface and 9–12 for walls
+and fences. Lay 13–16 in a two by two square, top left to bottom right,
+for the entrance, cave-in, gate, hearth, stone circle, sigil or giant slab.
+The house has planks here. Tiles 17–20 give rotated edges or dock boards.
+In the maze, 13–16 form a fanged mask. In the ruins they form the forked
+curse mark. Use the smaller eye on 10 or 12 for a marked maze wall,
+and 7 for claw marks on the floor.
+
+For the merchant house you can also choose installed Wake art, region 51
+tiles 138–179 or region 65 tiles 240–246. See the
+[optional SL sample](../../../../reports/grey-isles-assets/sl-with-wake.json).

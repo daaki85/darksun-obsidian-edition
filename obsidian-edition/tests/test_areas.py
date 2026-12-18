@@ -59,7 +59,7 @@ class AreaChecks:
         scripts = dict(self.stock.scripts)
         areas.doorway(scripts, layout)
         areastory.compile_story(imports, region, scripts)
-        self.assertEqual(len(imports.refs), 16)
+        self.assertEqual(len(imports.refs), 17)
         chunks = imports.chunks
         for n, ref in imports.refs.items():
             name = isles.key(ref)
@@ -87,6 +87,59 @@ class AreaChecks:
             finish = gpl.decode(scripts["GPL ", callback], b"")
             self.assertEqual(sum(op.code == 0x08 for op in finish), count)
             self.assertIn(0x35, [op.code for op in finish])
+
+    def test_isles_tiles_and_props(self):
+        from dsloader import areaart, art, islesart, worldlights
+        import struct
+        layout = dict(self.layout, tiles=[], objects=[], grid=[])
+        for name in islesart.SETS:
+            donor = islesart.DONORS[name]
+            for t in range(1, 21):
+                layout["tiles"] = [[0, 0, dict(art="grey-isles/" + name, tile=t)]]
+                region, extra = self.stock.build(layout)
+                palette = (extra if self.game == "sl" else region)["PAL ", self.dst]
+                tile = region[self.stock.ground, self.dst][0]
+                self.assertGreater(tile, 0)
+                chunk = region["TILE", tile]
+                self.assertEqual(chunk, self.stock.tile(donor, t, palette))
+                self.assertEqual(art.decode_frame(chunk)[:2], (16, 16))
+        for i, n in enumerate(islesart.SCENERY):
+            layout["objects"].append([None, [48*i+8, 88, 0, 0, {"art": "grey-isles/"+n}]])
+        previous = None
+        for _ in range(2):
+            imports = areaart.Imports(self.stock, previous)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            if previous is None:
+                # Also exercise reusing the lit pictures across multiple areas.
+                previous = {**self.stock.objects, **imports.chunks}
+            rules = worldlights.SL if self.game == "sl" else worldlights.RAV
+            for obj, ref in imports.refs.items():
+                name = islesart.scenery(ref)
+                pic, = struct.unpack_from("<H", imports.chunks["OJFF", obj], 12)
+                self.assertEqual(pic in rules, name.startswith("lit-"))
+                self.assertIn(("BMP ", pic), imports.chunks)
+                if name != "cleared":
+                    self.assertEqual(region["GMAP", self.dst][areas.square(3*islesart.SCENERY.index(name), 5)], 64)
+
+    def test_isles_talk_and_ruler(self):
+        from dsloader import areaart, areastory, isles
+        ref = isles.reference(self.stock, "dirssa")
+        for face in (*isles.EXTRA_FACES, *((34, 89, 90, 111) if self.game == "sl" else ())):
+            actor = dict(at=[64, 112, ref], mood="talk", face=face,
+                         talk=[dict(text="Enough.", actions=[{"reveal-ruler": "self"}])])
+            layout = dict(self.layout, actors=[actor], objects=[[None, [64, 112, 0, 0, ref]]])
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            areastory.compile_story(imports, region, scripts)
+            self.assertIn(isles.picture("ruler", "base", self.game == "wotr"), imports.chunks.values())
+            hook = [op for op in gpl.decode(scripts["MAS ", self.dst], b"") if op.code == 0x6e][-1]
+            ops = gpl.decode(scripts["GPL ", hook.args[1][1]], b"")
+            port = next(op.args[0][1] for op in ops if op.code == 0x54)
+            self.assertIn(("PORT", port), scripts)
+            if isinstance(face, int):
+                self.assertEqual(port, face)
 
     def test_isles_edit_and_save(self):
         import struct
