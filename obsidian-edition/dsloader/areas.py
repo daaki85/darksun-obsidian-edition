@@ -373,7 +373,7 @@ def install(folder, dos, game, other_folder=None):
 
 
 def _install(folder, dos, game, other_folder):
-    from . import areastory, icons, prepcache, ravager, worldgear
+    from . import arealimits, areastory, icons, prepcache, ravager, worldgear
     paths = sorted((LAYOUTS / game).glob("*.json"))
     marker = dos / (game + "-areas.json")
     from . import areaitems, ravitems
@@ -445,6 +445,7 @@ def _install(folder, dos, game, other_folder):
             if "actors" in layout or "triggers" in layout or borrowed.item_ids:
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
             claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
+            arealimits.require_room(arealimits.measure(borrowed, region, trial, edits))
             made = gff.write_gff(data, region)
         except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
                 OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:

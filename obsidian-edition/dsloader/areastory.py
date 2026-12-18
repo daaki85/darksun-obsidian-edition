@@ -290,7 +290,11 @@ class Story:
         # Emitting a talk answer can itself register a reveal callback.
         data = b"\x19" + script.bytes(base=1, end=end, variables=variables)
         index = 1 + max(i for k, i in self.chunks if k == "GPL ")
-        if len(data) > 8192 or index > 32767:
+        if self.imports:
+            self.imports.largest_routine = max(self.imports.largest_routine, len(data))
+        if len(data) > 8192:
+            raise ValueError(f"Area script too large ({len(data)} / 8192 bytes)")
+        if index > 32767:
             raise ValueError("Area script too large")
         gpl.decode(data, b"")
         self.chunks["GPL ", index] = data

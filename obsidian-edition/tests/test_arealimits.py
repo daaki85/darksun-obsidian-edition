@@ -1,0 +1,49 @@
+"""Capacity checks use the final ETAB, including shared scenery and private art."""
+import struct
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dsloader import areaart, arealimits, areas, dataitems
+
+
+class AreaLimits(unittest.TestCase):
+    def test_thresholds(self):
+        for used, expected in [(269, ""), (270, "Warning"), (300, "Warning"), (301, "Error")]:
+            row = arealimits.Usage("Pictures", used, 300)
+            self.assertEqual(row.level, expected)
+            if used > 300:
+                with self.assertRaisesRegex(ValueError, "Pictures  301 / 300"):
+                    arealimits.require_room([row])
+            else:
+                arealimits.require_room([row])
+
+    def test_shared_scenery_and_view_edges(self):
+        rows = [(0, 0, 0, 32, 7), (319, 199, 0, 0, 7), (320, 200, 0, 0, 8)]
+        self.assertEqual(arealimits.peak(rows, "sl"), 2)
+        self.assertEqual(arealimits.peak(rows[:2], "wotr"), 1)
+        self.assertEqual(arealimits.peak(rows, "wotr"), 2)
+        self.assertEqual(arealimits.peak([], "sl"), 0)
+
+    def test_compiled_banks_and_triggers(self):
+        for game in ("sl", "wotr"):
+            with self.subTest(game=game):
+                stock = SimpleNamespace(game=game, objects={}, resources={}, ground="RMAP")
+                imports = areaart.Imports(stock)
+                imports.layout = {"area": 1}
+                imports.chunks["BMP ", 90] = bytes(200)
+                combat = ("CBMP", 90) if game == "wotr" else ("BMP ", 91)
+                imports.chunks[combat] = bytes(301)
+                edits = {("OJFF", 20000): struct.pack("<12xHH", 90, 0),
+                         ("RDFF", 20000): dataitems.HEADER.pack(1, 0, 2, 0, 0, 0)}
+                region = {("ETAB", 1): areas.OBJECT.pack(32, 32, 0, 14, -20000)*2,
+                          ("RMAP", 1): bytes([0, 5, 5, 12])}
+                hook = areas._command(0x6a, 0, 0, 1, 1, 1, 80, 0)
+                chunks = {("MAS ", 1): hook * 200 + areas._command(0x6e, 1, 80, -1) + b"\x31"}
+                usage = arealimits.measure(imports, region, chunks, edits)
+                slots, size = arealimits.BASE_CACHE[game]
+                self.assertEqual([u.used for u in usage[:6]], [6, 6, 2, slots+2, size+501, 201])
+                with self.assertRaisesRegex(ValueError, "triggers"):
+                    arealimits.require_room(usage)
