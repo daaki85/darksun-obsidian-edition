@@ -583,6 +583,7 @@ schedules and diffs a log made or used.
 | [2026-12-17](2026-12-17-wide-look-box-278.md) | Recompiled PR 278's wider monster Look box, both games, against main |
 | [2026-12-18](2026-12-18-draj-festivals.md) | Draj's own customs in the arena's festival lines: Highest Sun and Zenalia |
 | [2026-12-18](2026-12-18-script-slips.md) | The gladiator exchange, fallen Gedron, awards, missing items, ore car and fire elementals |
+| [2026-12-18](2026-12-18-cut-content.md) | The returning visitors, temple memories, pens answers, Danya and El in DOSBox |
 
 ## files/
 
