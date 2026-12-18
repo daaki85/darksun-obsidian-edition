@@ -1211,7 +1211,9 @@ PAL 1000) with `--ravager WOTR_FOLDER`, by `docicons.RAV_ICONS`. WOTR_FOLDER mus
 of the objects under the name `OBJEX.GFF` (`dos/OBJEX2.GFF`, made at a start of the sequel with Shattered
 Lands' folder set; a link will do) beside the sequel's `RESOURCE.GFF`: the page shows the pictures the mod
 shows, and from the sequel's own file the 65 swapped and 12 redrawn pictures come out as the sequel's and
-the five it has no picture of (the four above and the crystal rod) not at all. The pictures are PLNR
+the five it has no picture of (the four above and the crystal rod) not at all, nor the three greater
+Chitinward pieces (`wotr-chitinward-arms-plus2`, `-chest-plus2`, `-legs-plus2`), objects only the mod adds:
+eight names missing, 109 of the 117 pictures, is the sign of the sequel's own file given. The pictures are PLNR
 (`wotrart.decode_plnr`) or PLAN, the same header and colour map with every pixel's code unpacked
 (`docicons.decode_plan`), or, for one taken from Shattered Lands, its own form (`icons.decode`). No test
 compares the committed pictures with a fresh run: after a change to an icon the mod draws (`icons.py`,
