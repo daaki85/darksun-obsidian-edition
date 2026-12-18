@@ -5,6 +5,35 @@ Each numbered pair shows the current picture on the left and a study on the righ
 first at game size and then at three times that size. The larger views repeat the
 same pixels. The lineups put the studies beside their neighbours on the same floor.
 
+## First-round motion review
+
+[Wyvern Master, Krikor and two Templars](sl-shields.gif) ·
+[Garyn, Slaver Guard, Kraxis and Chahl](sl-weapons.gif) ·
+[Draxans](wake-draxans.gif)
+
+The loops put the original on the left and the proposal on the right. Each pair
+runs through the same script steps with the same anchor. I held the floor still
+and used 180 ms per step so the grips are easy to compare. The game moves the
+figure across the floor and determines the actual speed. The still strips for
+[Shattered Lands](sl-motion.png) and [Wake](wake-motion.png) put the originals
+above the proposals at game size.
+
+| Comparison | What to look for at 1× |
+|---|---|
+| Wyvern Master and Templars | The shield sits on the left forearm. Its edge shows behind the body in profile. The wood and leather read most clearly facing forward. |
+| Krikor and Slaver Guard | The mace has a short flanged head. The axe has a single cutting edge. Both follow the hand through the strike. The mace head is harder to read against the floor. |
+| Garyn | Two hands travel together on the staff. The overhead grip and recovery look stiffer than the original one-handed swing. |
+| Kraxis and Chahl | The second weapon stays with the other arm. Compare the axe head with Chahl’s second blade on the side step. Their silhouettes overlap more on the turn than the original single axe. |
+| Draxan 2427 | The sword is clearest against the patterned floor. The axe and mace are easiest to tell apart at full extension. The punch still gives the weapon a quick recovery. |
+
+**Correction to the first draft.** The first-round Shattered Lands objects
+select script 2 at OJFF +0Eh. Its steps with flag 20h use the next BMP.
+For Kraxis this means BMP 563 for walking and BMP 564 for combat.
+The first draft missed that second bank. Scripts 74 and 139 instead keep
+the Hermit and Tari moves in the same BMP. Wake uses the redraws’ own SCMD
+and CBMP. Draxan 2427’s side attack starts with BMP 3, uses CBMP 6 and 7,
+then returns to BMP 2. Frame numbers here start at zero.
+
 ## Shattered Lands
 
 [First comparisons](sl.png) · [78 studies with every frame](sl.md) · [Object records](sl-records.md)
@@ -40,7 +69,7 @@ same pixels. The lineups put the studies beside their neighbours on the same flo
 
 [First comparisons](wake.png) · [95 studies with every frame](wake.md) · [Object records](wake-records.md) · [Additional Wake gifts](wake-gifts.md)
 
-![Four options for 2427 and three for 2428](wake-line.png)
+![Mace, long sword and axe for 2427](wake-line.png)
 
 - 2427 pairs mace 200, sword 201, axe 202 and cahulaks 203 with one set of fists.
   Draxan 210 has the +2 sword and +1 shield. **Templar 519** also uses 2427,
@@ -75,10 +104,15 @@ one-based, with type, name and plus at 0Ah, 14h and 16h. The floor and map palet
 come from RGN032, tile 69. For Wake I used leather for type 91 and wood for
 type 92, as in the [item list](../../obsidian-edition/ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel).
 
-These are **pose studies**. I drew the equipment with pixel primitives and placed
-it with pose coordinates. The first group has individual adjustments. The wider
-set uses shared poses and estimated grips. Some weapons still cross a sleeve,
-leave a trace of the old weapon or miss the hand, especially on side views,
-large creatures and two-handed swings. Shooting poses keep their bows. I have
-not verified each grip, bow transition or animation in motion. The study count
-includes alternatives and reference loadouts, not a count of confirmed errors.
+I compared the source and proposed poses at game size on the two floors.
+The 78 and 95 sheets include alternatives and reference loadouts. They cover
+2,007 and 3,022 frame pairs respectively. Bow poses retain their original pixels.
+The front swings of the armed Shattered Lands figures are reflected around
+the script anchor for a right-hand lead. The game also mirrors directions,
+so one picture alone cannot establish handedness in every direction.
+
+The first-round loops are review renders. No pictures have been installed
+or played in the Loader. The remaining studies use shared poses where the
+figures have the same build. The hardest grips to judge are the giant’s
+throw, the yuan-ti’s turn and the second hand behind a cape. Treat those
+as proposals pending review.
