@@ -63,6 +63,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Changed: Free areas and New from fit a 1024 x 768 screen** (#1111, branch `codex/editor-screen-1097`, Codex's; issue
+#1097; both games): the area editor's two lists keep their title and buttons in place and scroll whole rows in the
+room left; the wheel works over labels and Open buttons; long rows keep both ends with an ellipsis in the middle,
+the whole text on hover.
+
+**Dev: Grey Isles content kept out of the active area folders and the release zip** (#1112, branch
+`codex/isles-content-isolation`, Codex's): `obsidian-edition/grey-isles/areas/sl/` is reserved for unreleased campaign
+layouts; both git-archive workflows exclude the root areas and grey-isles folders, and the release test checks that
+`art/grey-isles` stays in. The Loader still reads only the active folders. How to test: DEVELOPMENT-AREAS.md
+"Testing the Grey Isles"; log `playtest/logs/2026-12-18-isles-isolation.md`.
+
 **Fixed: a creation figure after a refused write** (#1113, branch `claude/creation-figure-rollback`; issue #1110;
 Shattered Lands): `Figures.put` saves the moved pictures and their offsets first, and a failed write puts both back
 before the game runs on, so the store is still found and a retry works (`tests/test_creationfigure.py`).
