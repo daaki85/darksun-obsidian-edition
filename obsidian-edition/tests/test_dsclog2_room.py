@@ -64,6 +64,27 @@ class RoomTests(unittest.TestCase):
             if len(parts) == 2 and all(c in "0123456789ABCDEF" for c in parts[0]):
                 cls.equs[parts[1]] = int(parts[0], 16)
 
+    def test_summon_figure(self):
+        """Only the Fist skips the switch. All three reach the Sword level check with DI = 88."""
+        from test_far_init import ASMS, Machine, STACK_SEG, TSR, Uc
+        if Uc is None:
+            self.skipTest("needs unicorn")
+        from dsloader import ravager
+        m = Machine(ASMS["DSCLOG2"])
+        base = TSR * 16
+        m.mu.mem_write(base + self.sections["image"]["rules"], bytes([self.equs["RULE_NEW_SPELLS"]]))
+        for spell, obj, resume, mode in ((92, ravager.FIST_OBJECT, 0x86887 - 0x86720, 2),
+                                         (88, 0, 0, 0), (self.equs["HS_LAERAL"], 0, 0, 1)):
+            with self.subTest(spell=spell):
+                m.set(CS=TSR, SS=STACK_SEG, SP=0x100, BP=0x200, SI=0, DI=0)
+                m.mu.mem_write(STACK_SEG * 16 + 0x206, struct.pack("<H", spell))
+                m.mu.mem_write(STACK_SEG * 16 + 0x100, struct.pack("<HHH", 0x100, STACK_SEG, 2))
+                target = STACK_SEG * 16 + 0x100 + resume
+                m.mu.emu_start(base + self.sections["image"]["hs_summon"], target, count=40)
+                self.assertEqual((m.reg("DI"), m.reg("SI"), m.reg("CS"), m.reg("IP")),
+                                 (88, obj, STACK_SEG, 0x100 + resume))
+                self.assertEqual(m.mu.mem_read(base + self.sections["image"]["hs_blade_now"], 1)[0], mode)
+
     def test_no_warnings(self):
         """nasm says nothing: a word past FFFFh ("word data exceeds bounds") is the segment overflowing,
         a label's offset wrapped, the helper broken in the game."""

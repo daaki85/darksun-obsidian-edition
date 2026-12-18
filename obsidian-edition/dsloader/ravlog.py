@@ -722,6 +722,8 @@ RAV_OUTDOORS = frozenset((0x01, 0x32, 0x3B, 0x41, 0x42, 0xFF))
 FK_VIEW_REDRAW, FK_SQUARES_ON, FK_LIGHT = 1922, 1924, 1926
 RAV_NIGHT_OFF, NIGHT_HDR_END = 2138, 2140  # DSCLOG2's NIGHT_OFF (NIGHT_ON's offset in the tail), its header's end then
 RAV_FESTIVAL_DAY, FESTIVAL_HDR_END = 2140, 2142  # DSCLOG2's FESTIVAL_DAY (the shops' festival discount), its header's end then
+RAV_RW_OFF, RW_HDR_END = 2142, 2144  # DSCLOG2's RW_OFF (RW_NOW's offset in the tail, RW_LAST after it), its header's end then
+RW_BITS, RW_TO_HIT = 512 // 8, 5  # (Reverse Winds' marks, a bit a combatant; DSCLOG2's RW_TO_HIT)
 # The night tint's open maps and roofed floors (nighttint.NightTint's OUTDOORS and INDOOR_TILES): Humbleton's map
 # (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
 # are the cave's alone (RGN001's MAP, 2026-12-01; Codex's review of #497). Tyr's shops' floors are its yards' dirt
@@ -1647,6 +1649,9 @@ DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (it
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
 
+MASS_CHARM, MC_SUMMONS = 94, 4  # (Mass Charm's spell; the party's summons' side: DSCLOG2's MC_FRIEND)
+
+
 class SequelText:
     """DSCLOG2's text buffer (textlog.TextBuffer, its TEXT: the header's +126 to +138, DSCLOG's), each
     portrait's number made speakers.RAV_PORTRAITS + the game's (0, the emblem, kept: narration), so that
@@ -1679,6 +1684,20 @@ class RavDiceLog(dicelog.DiceLog):
     # The thri-kreen's dodge (8654Eh): dicelog's DODGE_RETURN, the sequel's code after its d20 (86599h)
     DODGE_RETURN = bytes.fromhex("83c4043d08007e04b001eb02b0005e")
     fire_suns_at = None  # (DSCLOG2's FIRE_SUN reads the sheet itself: no header byte for it)
+
+    def charm_friend(self, spell: int, caster, target) -> bool:
+        """DSCLOG2's MC_FRIEND: Mass Charm (MASS_CHARM) leaves a creature on its caster's side alone (a save of
+        101): the party's summons (side MC_SUMMONS) counted as the party's (0)."""
+        if spell != MASS_CHARM or caster is None or target is None:
+            return False
+        try:
+            sides = [self.game._side(c) for c in (caster, target)]
+        except (struct.error, IndexError, ValueError, OSError):
+            return False
+        if None in sides:
+            return False
+        mine, theirs = (0 if s == MC_SUMMONS else s for s in sides)
+        return mine == theirs
 
     def __init__(self, guest, *args, **kwargs):
         apply_layout()
@@ -2331,6 +2350,11 @@ class RavDiceLog(dicelog.DiceLog):
         mine = self.game._effect_ids(attacker_combatant)
         if ravager.NAUSEATED in mine:
             out.append(("Nauseated", -STINK_TO_HIT))
+        if ravspells.PAIN_EFFECT in mine:  # (Symbol of Pain's In Pain: DSCLOG2's STINK_SWING, whatever the rules)
+            out.append(("In Pain", -4))
+        mode = e.arg(0x16) if e is not None else None
+        if mode is not None and mode > 1 and (self.in_winds(attacker_combatant) or self.in_winds(target_combatant)):
+            out.append(("Reverse Winds", -RW_TO_HIT))  # (DSCLOG2's RW_SWING: a missile from or at one in the winds)
         if not self.game.rules & game.RULE_NEW_SPELLS:
             return out
         if ravspells.FOG_EFFECT in mine:
@@ -2573,6 +2597,35 @@ class RavDiceLog(dicelog.DiceLog):
         if self.guest.read(self.tsr_hdr + RAV_FESTIVAL_DAY, 2) != want:
             with self._writable([(self.tsr_hdr + RAV_FESTIVAL_DAY, 2)]):  # (the guest drops other writes)
                 self.guest.write(self.tsr_hdr + RAV_FESTIVAL_DAY, want)
+
+    def _predict(self, attacker: int, target: int) -> List["hitchance.Swing"]:
+        """dicelog's chance to hit, with the parts DSCLOG2 adds at the swing (_after_setup): In Pain's -4 on every
+        swing, Reverse Winds' -5 on a missile from or at one in the winds."""
+        swings = super()._predict(attacker, target)
+        if not swings:
+            return swings
+        try:
+            pain = 4 if ravspells.PAIN_EFFECT in self.game._effect_ids(attacker) else 0
+            winds = RW_TO_HIT if self.in_winds(attacker) or self.in_winds(target) else 0
+        except (struct.error, IndexError, ValueError):
+            return swings
+        out = []
+        for s in swings:
+            worse = pain + (winds if s.missile else 0)
+            out.append(s._replace(need=s.need + worse, thac0=s.thac0 + worse,
+                                  behind=None if s.behind is None else s.behind + worse) if worse else s)
+        return out
+
+    def in_winds(self, combatant: Optional[int]) -> bool:
+        """Whether COMBATANT is in Reverse Winds' swirl (DSCLOG2's RW_NOW or RW_LAST: WW_GATE's marks, this round's and
+        the last's)."""
+        if combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(RW_HDR_END):
+            return False
+        seg, = struct.unpack("<H", self.guest.read(self.tsr_hdr + dicelog.TSR_TAIL_SEG, 2))
+        off, = struct.unpack("<H", self.guest.read(self.tsr_hdr + RAV_RW_OFF, 2))
+        marks = self.guest.read(seg * 16 + off, 2 * RW_BITS)
+        bit = 1 << (combatant & 7)
+        return bool((marks[combatant >> 3] | marks[RW_BITS + (combatant >> 3)]) & bit)
 
     def header_holds(self, end: int) -> bool:
         """Whether DSCLOG2's header reaches END (its HDR_LEN, +30, at END or more): the words below END are the
