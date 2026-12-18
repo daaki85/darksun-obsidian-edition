@@ -335,7 +335,6 @@ WAKE_REVIEWED = {
     ("GPL 46", 0x1F6D, "empty"): "Distance to 445 does not gate the separate field 25 read.",
     ("GPL 46", 0x2052, "empty"): "Matching unused distance check before writing field 25.",
     ("GPL 59", 0x279, "empty"): "Neither distance test selects an action before the trigger registration.",
-    ("GPL 235", 0x188, "empty"): "Both arms after the spirit's question are blank. Cut dialogue under review.",
     ("GPL 240", 0x780, "empty"): "The sentence already continues with Firegazer in both cases.",
     ("GPL 52", 0x280, "repeat"): "Guard and loop condition. The menu can change local flag 0.",
     ("GPL 242", 0xBF, "repeat"): "Guard and loop condition. The menu can change local flag 10.",

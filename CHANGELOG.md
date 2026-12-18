@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Restored conversations and visitors** (findings by ElWardoLoco, Preserver Engine).
+In Shattered Lands, Semyon and the Trustee explain the danger to the villages earlier.
+The pens and temple have more answers, and the temple remembers what the party has learned.
+Ssovan's tribe joins him in the salt flats. Alhena visits the peaceful caravan after victory.
+In Wake of the Ravager, Danya returns from hunting with advice about the drakes and El's
+spirit speaks in the Yuan-ti Tunnels.
+
 ## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).

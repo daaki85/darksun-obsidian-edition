@@ -394,6 +394,24 @@ fix). With all 300 taken, four sites (`gamepatch` "pic_full", "pic_place", "pic_
 
 ## The game's script bugs
 
+### Restored people and answers
+
+ElWardoLoco (Preserver Engine) found these missing people and answers. The Loader changes
+its own copies. The talk choices use SSI's original lines. Danya's advice and Gilad's reply
+on her return are new.
+
+| Scene | Connection |
+|---|---|
+| Alhena | Give visitor 212 Katura's unarmed record and figure. GPL 28 still requires victory and a peaceful caravan. GPL 21 checks for her, MAS 26 registers GPL 36 again on entry. |
+| Temple memories | A'poss on betrayal sets 287. Zeefram on Tynan sets 660. Tynan names the gate guard correctly. Tristram’s capture sets 596 and 661 together. The original 596 also works in old saves. Tynan's explanation of the crystal sets 662. |
+| Ssovan | GPL 160 creates three peaceful 241s as the vision state changes from 2 to 3. His next greeting skips that step. |
+| Uniting the villages | After water, Semyon's escape question in the arena opens two answers and their follow-ups. The Trustee discusses the danger in the pens and the Alliance after his rescue. |
+| Life in the pens | Dinos discusses escape and Merzol. Ask Gilal about the pain when it occurs, shout from the handle side of the door and ask the Trustee where to rest. Ask about the other slaves after freeing him. |
+| Temple conversations | Zeefram can describe all three people. A'poss accepts an introduction and a question about the princess. Ask Tristram to follow and she explains why she needs carrying. |
+| Danya | MAS 65 checks 301 on entry. Give 216 Helmine's figure and use GPL 118 for both spouses. The hunter points out the narrow tunnel and climb. The exits stay the same. |
+| El | MAS 54 places 455 near the landing while a relic remains unclaimed. GPL 235 uses portrait 83 and speech 116–137. The party's items 681 and 801 enable the demand. Flags 522 and 523 describe prior handovers. GPL 235 moves no items. |
+
+
 **The price of Gedron's defenders.** The cluebook's Gedron route (pp. 69–78, especially p. 74)
 takes the party from Arant to the ssurrans for Wyrmias's second statue piece. They sell it for
 25,000 ceramic, or 18,000 after bargaining. The party can also fight for it. A third way survives
