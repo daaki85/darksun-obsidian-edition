@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: two findings from Codex's review** (#1106, branch `claude/codex-issues-1104-1105`; issues #1104 and #1105):
+a bulk-loot rollback whose look at a saved place fails writes the saved bytes all the same, in reverse order, so the
+body keeps its items (`loot._loot_writes`); the fight's square marks are drawn again after a refused map write, the
+cached state going off as soon as the marks are switched off for a refresh (`squares.Squares.update`).
+
 **New: the area editor's round 7 follow-up** (#1103, branch `codex/area-editor-book-rules`, Codex's; both games):
 Wake's fountain takes the receiving floor's palette; doors open from their native door numbers and let the party
 pass; the healer and shop were checked in play (payment refused when short, HP and disease restored; S and Sell
