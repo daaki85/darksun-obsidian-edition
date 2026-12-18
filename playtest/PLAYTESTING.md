@@ -839,6 +839,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   down (the sequel's 044Ch; its menu's first line 6321h). Kurzak's talk paged down once reads 1; with the
   Loader's `menu_page` a new talk opens at 0 (the game alone kept the old page).
 - Kalzith's talk and shop, and another speaker's talk put on him for a test: [Kalzith](ROUTE.md#kalzith).
+- [Probing the gladiator exchange](logs/2026-12-18-script-slips.md). Put the temporary Kalzith
+  dispatch into the copy with `PT_AFTER_PREPARE` before the load. Start a fresh load for each jump.
+  In the pens the mouth on Kalzith's Look box was at (165,86) or (182,117) depending on the camera.
+  Use the third button to open a money box. A press on each stack collects 100. Read XP only after
+  completing each level-up choice. The party's bonuses and class shares apply to scripted awards.
 - **A script's part run from a talk, with no walk there** (2026-11-30, logs/2026-11-30-read-languages-writing.md):
   `kalprobe.py HEX` (SL, Kalzith's talk from `selling-junk-user`) and `ravprobe.py HEX` (the sequel, Reyhan's)
   put script commands in the talk; a call, `14h` with the place and the script (`gpl.encode_op((0x14, [('n',

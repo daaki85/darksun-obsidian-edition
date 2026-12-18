@@ -1641,5 +1641,97 @@ class GameFileTests(unittest.TestCase):
                          bytes.fromhex("f746f48600" "7408" "8a46fe" "d0e0"))
 
 
+@unittest.skipUnless(WOTR, "needs Wake of the Ravager")
+class WakeSlips(unittest.TestCase):
+    def test_original_and_repaired_commands(self):
+        from pathlib import Path
+        from dsloader import gpl
+        data = (Path(WOTR) / "GPLDATA.GFF").read_bytes()
+        before, fields = gpl.load_scripts(data)
+        fixed, done = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+        after, _ = gpl.load_scripts(fixed)
+        for name, (n, at, old, new) in ravscripts.SLIPS.items():
+            with self.subTest(name):
+                key = ("GPL ", n)
+                self.assertIn(name, done)
+                self.assertEqual(before[key][at:at + len(old)//2].hex(), old)
+                self.assertEqual(after[key][at:at + len(new)//2].hex(), new)
+        key = ("GPL ", 245)
+        self.assertEqual(before[key][0x758:0x75D], bytes.fromhex("4f00628602"))
+        ops = {op.at: op for op in gpl.decode(after[key], fields)}
+        self.assertEqual(ops[0x758].code, 0x64)
+        start = ops[0x758].args[0][1]
+        loop = [op for op in ops.values() if op.at >= start][:10]
+        self.assertEqual(loop[0].args, [("n", 125000), ("var", 5, 0)])
+        self.assertEqual(loop[2].args, [("n", loop[7].at)])
+        self.assertEqual(loop[4].args, [("n", gpl.PARTY), ("n", 30000)])
+        self.assertEqual((loop[5].code, loop[5].args), (0x7F, [("var", 133, 0), ("n", 30000)]))
+        self.assertEqual(loop[6].args, [("n", loop[1].at)])
+        self.assertEqual(loop[7].args, [("n", gpl.PARTY), ("var", 133, 0)])
+        self.assertEqual(loop[9].args, [("n", 0x75D)])
+
+    def test_switch_roll_survives_when_all_three_creatures_are_far(self):
+        from pathlib import Path
+        from dsloader import gpl, scriptchecks
+        fixed, _ = ravscripts.script_fixed((Path(WOTR) / "GPLDATA.GFF").read_bytes(), skip={ravportraits.SKIP})
+        scripts, fields = gpl.load_scripts(fixed)
+        ops = gpl.decode(scripts["GPL ", 1], fields)
+        by_at = {op.at: i for i, op in enumerate(ops)}
+        # Follow the switch's three distance tests through to the selection.
+        # A nearby creature takes one fallback, otherwise keep the full roll.
+        for nearby in (None, -423, -523, -428):
+            i = by_at[0x948]
+            rolls = []
+            while i < by_at[0x9B4]:
+                op = ops[i]
+                i += 1
+                if op.code == 0x18:
+                    distance, = [child for child in gpl.walk(op) if child.code == 0x80]
+                    far = distance.args[1] != ("n", nearby)
+                elif op.code in (0x3E, 0x3F):
+                    target = by_at[op.args[0][1]]
+                    self.assertGreaterEqual(target, i)
+                    self.assertIn(ops[target].code, (0x3F, 0x67))
+                    if op.code == 0x3F or not far:
+                        i = target + 1
+                elif op.code == 0x16:
+                    self.assertEqual(op.args[1], ("var", 2, 3))
+                    rand, = [child for child in gpl.walk(op) if child.code == 0x52]
+                    rolls.append([scriptchecks.evaluate(op.args[0][1], r, 0)
+                                  for r in range(rand.args[0][1] + 1)])
+                else:
+                    self.assertIn(op.code, (0x61, 0x67))
+            self.assertEqual(rolls, [list(range(4, 10) if nearby else range(8))])
+
+    def test_wake_object_references(self):
+        from pathlib import Path
+        from dsloader import dataitems, gff, gpl, scriptchecks
+        folder = Path(WOTR)
+        data = (folder / "GPLDATA.GFF").read_bytes()
+        objects = gff.read_gff((folder / "OBJEX.GFF").read_bytes())
+        before = scriptchecks.missing_objects(*gpl.load_scripts(data), objects)
+        self.assertEqual(set(before), {
+            281, 412, 421, 440, 455, 552, 800, 911, 1004, 1016, 1340, 1341, 1342, 1602, 1925,
+            1935, 1936, 2205, 3532, 3547, 3548, 3549, 4411, 5001, 5042, 5043, 5063, 5072, 5073,
+            5097, 5149, 5151, 5881, 5883, 5887, 5889, 5890})
+        fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+        made = ravscripts.scenery(objects)
+        built = {**objects, **made}
+        for obj in (5001, 5890):
+            item = dataitems.records(built["RDFF", obj])[0][0].data
+            self.assertEqual(int.from_bytes(item[:2], "little", signed=True), -obj)
+        after = scriptchecks.missing_objects(*gpl.load_scripts(fixed), built)
+        self.assertEqual(set(before) - set(after), {412, 421, 552, 800, 911, 1016, 2205, 4411, 5001, 5042, 5043, 5063, 5890})
+        self.assertFalse(set(after) - set(before))
+        self.assertNotIn(("GPL", 74, 0x101E), after[281])
+        self.assertNotIn(("GPL", 74, 0x11EA), after[440])
+        scripts, fields = gpl.load_scripts(fixed)
+        for at in (0x404, 0x431):
+            select = gpl.op_at(scripts["GPL ", 123], at, fields)
+            self.assertEqual(select.args[1], ("var", 2, 4))
+            number, = [child for child in gpl.walk(select) if child.code == 0x1E]
+            self.assertEqual(number.args, [("n", -551)])
+
+
 if __name__ == "__main__":
     unittest.main()

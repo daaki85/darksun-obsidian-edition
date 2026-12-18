@@ -411,6 +411,12 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   the mouth (73,83) and Yes brings the party whole into Ptar's cave (2026-11-28, logs/2026-11-28-ravager-script-fixes.md,
   files/2026-11-28-ravager-to-ptar.sh).
   The Forest jump can leave the camera behind. The overhead map opens with O, and moving the pointer to the edge scrolls the scenery. Check the room landmarks before treating a capture as evidence for a furniture placement.
+- [Probing an award](logs/2026-12-18-script-slips.md). A fresh GPL 140 can differ at 126h, inside
+  ravjump's comparison. For a short test, use the indexed chunk and verify every byte being replaced
+  at 45 decimal against the original. Keep the probe before 126h. Relocate the loop's two addresses
+  for that entry plus any preceding print. Set scaler to none for 320×240. In `ravager-roost`,
+  `ravlevel.py show` gives partial sums while choices are open. Finish the psionic and spell choices
+  (Exit at 200,140 or 203,146, confirm at 110,92) and check CLOSE in `ravtext.py` before comparing.
 - **A script probe** (2026-11-28): `ravprobe.py HEX` puts any commands in Reyhan's talk the way ravjump.py puts the
   move, then return and exit: the game's own interpreter runs them and `ravtext.py` reads back what they print. The
   ore voucher sale was checked that way (460 vouchers given with `39 ...`, the sale's commands copied from GPL 143).
