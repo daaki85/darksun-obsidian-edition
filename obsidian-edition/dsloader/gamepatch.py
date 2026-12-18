@@ -1241,7 +1241,7 @@ PATCHES = (
     # edge, from the game's wait for an event (2531:083C: "mov di,ax / or di,di" after its queue's read); once
     # moved so, the game's own moves of the view held till Space or a party member's turn (its centring on a
     # thing, 191F:01FF, and on a spot, 191F:0281; its step toward a spot, 2191:0BE3: DSCLOG's FL_HOLD)
-    Patch("free_look_wait", 0x2AE45, bytes.fromhex("8b46fe"), _site(FL_WAIT_SITE, 3)),
+    Patch("free_look_wait", 0x1A935, bytes.fromhex("833e941100"), _site(FL_WAIT_SITE, 5)),
     Patch("free_look_thing", 0x1E7F2, bytes.fromhex("8b56068bda"), _site(FL_THING_SITE, 5)),
     Patch("free_look_step", 0x278FB, bytes.fromhex("8b7606"), _site(FL_STEP_SITE, 3)),
     Patch("free_look_view", 0x1AC7D, bytes.fromhex("8b56068bda"), _site(FL_VIEW_SITE, 5)),
