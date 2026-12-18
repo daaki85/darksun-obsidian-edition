@@ -63,6 +63,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: three findings from Codex's review** (#1066, branch `claude/codex-review-fixes`; issues #1064, #1061 and
+Codex's PR 1062): Wake of the Ravager's Free Action potion rebuild leaves an altered or short `OBJEX.GFF` alone instead
+of writing into it (`tests/test_ravobjects_short.py`); the area editor's installs check again at launch that an area
+number is still free, and write their files all together or not at all; the developer docs give the icons' right
+sizes. The helpers are unchanged.
+
 **Fixed: every spell of the sequel's highest levels works** (branch `claude/spells-all-levels-review`, #1022; phase
 1): real descriptions for the 21 spells that had only a name or another spell's text; Bigby's Clenched Fist summons
 its own fist, Monster Summoning VI and VII their own monsters, Mordenkainen's Sword and Laeral's Blade strike,
