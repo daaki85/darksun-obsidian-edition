@@ -147,7 +147,7 @@ class SlipTests(unittest.TestCase):
     def test_wake(self):
         self.check_install("DSUN_WOTR", True, {
             ("GPL 99", 0x160, "mask"), ("GPL 107", 0x165, "mask"), ("GPL 107", 0x1140, "mask"),
-            ("GPL 245", 0x713, "xp"), ("GPL 324", 0xA0A, "xp")})
+            ("GPL 235", 0x188, "empty"), ("GPL 245", 0x713, "xp"), ("GPL 324", 0xA0A, "xp")})
 
 
 if __name__ == "__main__":
