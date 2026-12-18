@@ -126,6 +126,35 @@ special abilities, contents, conversations, quests and game scripts do
 not travel with the picture. Keep the same layouts and their order when
 returning to an existing save.
 
+## Unused SSI art
+
+**Objects → Unused SSI art** builds the previews and placements from
+the same references. A map stores only the reference in the object
+field and in the actor's `at` entry. Both installations are needed when
+the reference comes from the other game.
+
+| Reference | Installed source |
+| --- | --- |
+| `{"art":"ssi/cold-campfire"}` | SL BMP 989 frame 0 |
+| `{"art":"ssi/lit-campfire"}` | SL BMP 989 frame 1 |
+| `{"art":"ssi/magic-circle"}` | SL BMP 1235 frame 0 |
+| `{"art":"ssi/giant","stats":{"hp":100}}` | Wake BMP, CBMP and SCMD 2900 |
+
+The scenery uses SL PAL 10 as its source. Remapping to the destination
+keeps the fire cycle. Lit fires use picture 8103 plus the destination
+area, so two palettes can coexist in the working object file.
+`worldlights` puts a warm light 20 pixels below the top. These are
+walkable props. Paint any barriers separately. All SL rows get ETAB
+flag 08h, including the scenery.
+
+The giant uses the same editable stats and local base as the Isles
+giant (SL 308 or Wake 370). His own walking and combat banks share
+a private picture number in Wake. SL uses adjacent pictures. SSI's
+SCMD ends at the east attack. The Loader keeps the original sequences,
+mirrors side steps, and adds the missing walks, stances and attacks
+using the remaining walking frames. West has its own swing. Only the
+private copy changes.
+
 ## Grey Isles creatures
 
 **Objects** → **Isles art** offers the original figures in
@@ -153,7 +182,11 @@ merchant family members, the druid and Kivssan have talk portraits.
 
 The ruler adds a seventeenth figure. Use `reveal-ruler self` or
 `reveal-ruler groupname` to end a change in that form. An actor's optional
-`face` selects an Isles face by name or an installed SL portrait by number.
+`face` selects an Isles face by name or an installed portrait by number.
+The editor and compiler share `ssiart.FACES`. SL accepts 34, 89, 90 and
+111. Wake accepts 9, 13, 38, 53, 78, 85, 114, 148, 171, 172 and 174.
+The compiler checks that the destination GPLDATA contains the PORT
+and emits command 54h with that number.
 
 All 17 base and combat banks together take 263,957 bytes in SL and
 262,521 in Ravager. Placements of the same shape share those banks.

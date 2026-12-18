@@ -365,6 +365,12 @@ paused, rule 9). The script now takes the answer (y or n), presses it, clicks th
 away and then puts the arrow back: `chestuse.sh n` and `chestuse.sh y` ("Gerakis smashes at the
 lock, making a lot of noise but little else.") both ended with the walk arrow.
 
+## The camp giant
+
+On 2026-12-18 the party in Wake killed the [camp giant](logs/2026-12-18-unused-ssi-art.md)
+on his first approach. A higher HP and better AC in the layout let him
+finish the attack while the party guarded.
+
 ## Fights and the turn tools
 
 - **"The game jumps its clock to the next event" (2026-11-20).** The Paralyzed-ends play read the

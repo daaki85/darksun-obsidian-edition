@@ -219,6 +219,7 @@ class Stock:
         preview = borrowed is None
         borrowed = borrowed or areaart.Imports(self)
         borrowed.palette = palette
+        borrowed.area = dst
         if layout.get("items"):
             from . import areaitems
             areaitems.prepare(borrowed, layout)
