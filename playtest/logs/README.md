@@ -586,6 +586,7 @@ schedules and diffs a log made or used.
 | [2026-12-18](2026-12-18-script-slips.md) | The gladiator exchange, fallen Gedron, awards, missing items, ore car and fire elementals |
 | [2026-12-18](2026-12-18-cut-content.md) | The returning visitors, temple memories, pens answers, Danya and El in DOSBox |
 | [2026-12-18](2026-12-18-grey-isles-assets.md) | Grey Isles in DOSBox, both games at the free slots, night lights, faces and ruler reveal |
+| [2026-12-18](2026-12-18-unused-ssi-art.md) | SSI campfires, circle, giant and talk faces in both games by day and at 23:00 |
 
 ## files/
 

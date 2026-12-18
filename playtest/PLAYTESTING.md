@@ -657,6 +657,16 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   against the night tint alone, leave lights out and check the night switch is on and the
   world light switch off.
 
+- **[Unused SSI art](logs/2026-12-18-unused-ssi-art.md)**. Use the flag
+  doors with the two camps in the log. In SL use Look at 192,85 and the
+  lips at 219,115. In Wake click 192,87 and right-click twice there,
+  then click 176,104 and 206,135. Check portraits 34 and 9. Choose 1,
+  return to Walk and guard with G. Give the giant enough HP to survive
+  the party's first reactions. For night, disable both save switches
+  before starting, set 23 with gameclock or ravclock after entry and
+  press L to see the cold stones as well as the fire. Restore the clock
+  and quit without saving.
+
 - **Testing [area scripts](logs/2026-12-17-area-scripts.md)**. Start from a save made before the
   first visit. Use the eye on the quest giver, then the first Look button. Choose 1. Save and
   reload before touching the orange rectangle. Check word 147 in SAVE 30 for desert.json
