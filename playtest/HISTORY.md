@@ -888,6 +888,11 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-18. [Isles sheets and services](logs/2026-12-18-isles-stats.md).
+  Kivssan inherited Dirssa's sheet when two private creatures shared a donor.
+  Twelve distinct NPC sheets loaded in each game. Private door numbers
+  passed the key check without changing the leaf. Ordinary Sell offered
+  zero for an item valued at zero. The no-sale marker is 9999.
 - 2026-12-18. The [watch quest](logs/2026-12-18-area-quests.md) used
   numeric locals (kind 2) to remember a line number across menu replies.
   Kind 14 only holds a yes or no. Both games saved bit 15, kept the lower
