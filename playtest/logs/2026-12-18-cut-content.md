@@ -1,6 +1,9 @@
 # The selected story scenes, 18 December 2026
 
 Loader on 3bf9198f with the restoration edits. Original GOG DOSBox on a private display, old selling-junk-user save, no quick saves or autosaves. Decoded the repaired jump targets before play. The probes and test flags exist only in disposable copies. No new saves.
+
+## Shattered Lands
+
 - Loaded into the pens (320 by 240). Calling Semyon from Kalzith with the water flag still checks the speaker's row. South of row 19 he asks the party to wait. For the dialogue check use the post-water branch after the row guard.
 - Semyon's random introduction thanked Gerakis twice. Goodbye returned to the pens. On the third talk he asked about escape. Both replies appeared. 1, 4, 4 reached the army, an alliance between the villages and the Veiled Alliance quest. The fifth visible answer was followed by a down arrow on the first page. No new water seen.
 - Introduced the party to A'poss and asked who betrayed him. Flag 287 set. Clicked the scroll arrow twice and took the final goodbye. On Zeefram's friendly return menu saw directions and all three names. Asking about Tynan set 660. Heard the other two accounts, then chose goodbye.
@@ -32,6 +35,9 @@ ravprobe.py includes another Loader repair. Checked the 240 bytes starting at GP
 
 - Reloaded after Gilal's menu change. Her second cry returned to the remaining questions. Goodbye closed the conversation. The next talk went straight to her headache.
 - From the caravan gate, walked the entire way from (74,90) to the circle at (75,16). Saw one Alhena at (73,30), then at (75,15). Moved aside, used Look at her feet, spoke and asked her name. She said she was going home to Cedrilte.
+- Walked south, accepted the exit at row 96 and met the Wild Muls and Defilers on the road in region 20. Used fightout.sh with healing and reduced enemy HP for the first battle. Cleared the next group of Wild Muls and Defilers in memory with aging.kill. Ended the turn and took the north exit at (78,1). No save kept.
+- The caravan guard recognized Gerakis on re-entry at (75,92). Flag 163 remained set and there was one Alhena, now at (68,8). Walked back north, used Look and spoke again. She described watching the battle and the sandstorm at Teaquetzl.
+- Repeated Ssovan's arrival with the stock award flag 753 already set to skip the level prompts. Walked from (35,40) through the camp to the southern exit at (28,97), entered the Lava Rift (27), and immediately came back through the north exit. Back in the salt flats at (28,96), number 66 was still 3. Counted three Tribesmen, each on his original square.
 - In a separate island check, Gilad walked from (31,37) towards the swarm. His work routine changes him to 49. For both checks of his reply, held his schedule still with number 76 at 5. With 301 clear, Danya was absent and asking about reaching the drakes opened the hunting reply. Entered with 301 set in a separate run. Both spouses were at home. Scrolled down twice and asked about her. Gilad pointed to the crops.
 
 ## DOSBox screenshots
@@ -43,6 +49,7 @@ The other screens show the people in their own regions. All are window captures.
 
 ![Alhena (honour)](img/2026-12-18-restorations/honour.png)
 ![Alhena (alhena name)](img/2026-12-18-restorations/alhena-name.png)
+![Alhena on re-entry](img/2026-12-18-restorations/second-visit-war.png)
 
 ### Temple memories
 
@@ -57,6 +64,7 @@ The other screens show the people in their own regions. All are window captures.
 
 ![Ssovan’s tribe (tribe)](img/2026-12-18-restorations/tribe.png)
 ![Ssovan’s tribe (ssovan again)](img/2026-12-18-restorations/ssovan-again.png)
+![Camp after walking back from the Lava Rift](img/2026-12-18-restorations/tribe-reentered.png)
 
 ### Uniting the villages
 
