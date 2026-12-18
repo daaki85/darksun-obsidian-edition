@@ -347,3 +347,41 @@ WAKE_REVIEWED = {
     **{("GPL 80", at, "repeat"): "Independent coin flips choose among four pairs of coordinates."
        for at in (0x171C, 0x1773, 0x17CA, 0x1821)},
 }
+
+
+# Object operands, by GPL command. A negative number elsewhere could be a
+# coordinate, arithmetic, a sentinel or just a string index.
+_OBJECT_ARGS = {
+    0x08: (0,), 0x1B: (2,), 0x1C: (2,), 0x25: (0,), 0x2F: (1, 2),
+    0x39: (1, 2), 0x3C: (2,), 0x41: (0,), 0x5C: (1, 2, 3), 0x5E: (0,),
+    **{code: (2,) for code in (0x65, 0x66, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F)},
+    0x70: (0, 1),
+}
+
+
+def missing_objects(scripts, fields, objects):
+    """Wake's absent object numbers and their sites, including request 9
+    transformations and field writes via request 49. Direct assignments to
+    field zero give existing objects new numbers that need no template."""
+    present = {n for kind, n in objects if kind in ("OJFF", "RDFF")}
+    sites = {}
+    for (kind, n), code in scripts.items():
+        if kind not in gpl.SCRIPT_TYPES:
+            continue
+        for op in gpl.walk(gpl.decode(code, fields)):
+            args = op.args
+            if op.code in (0x40, 0x16):
+                dest, value = args if op.code == 0x40 else reversed(args)
+                if dest[0] == "field" and dest[-1] == [0] and value[0] == "n":
+                    present.add(-value[1])
+            refs = [args[i] for i in _OBJECT_ARGS.get(op.code, ())]
+            if op.code == 0x22:
+                request = gpl._number(args[0])
+                if request in (5, 9, 17, 18, 23, 38, 45, 46, 49):
+                    refs.append(args[1])
+                if request in (9, 49):
+                    refs.extend(child.args[0] for child in gpl.walk(op) if child.code == 0x1E)
+            for ref in refs:
+                if ref[0] == "n" and ref[1] < 0:
+                    sites.setdefault(-ref[1], []).append((kind.strip(), n, op.at))
+    return {obj: where for obj, where in sorted(sites.items()) if obj not in present}

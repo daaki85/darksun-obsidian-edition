@@ -120,10 +120,6 @@ class LoadTests(unittest.TestCase):
                 self.assertEqual(scriptchecks.load(path), {4: "check"})
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class SlipTests(unittest.TestCase):
     def check_install(self, env, wake, expected):
         from pathlib import Path
@@ -152,3 +148,7 @@ class SlipTests(unittest.TestCase):
         self.check_install("DSUN_WOTR", True, {
             ("GPL 99", 0x160, "mask"), ("GPL 107", 0x165, "mask"), ("GPL 107", 0x1140, "mask"),
             ("GPL 245", 0x713, "xp"), ("GPL 324", 0xA0A, "xp")})
+
+
+if __name__ == "__main__":
+    unittest.main()

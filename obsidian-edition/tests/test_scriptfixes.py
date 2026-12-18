@@ -99,7 +99,7 @@ class RepairTests(unittest.TestCase):
     def test_lengthened_checks_read_through_the_character_record(self):
         # .71 before race, sex or the flags word, where the game read them from the combat record
         for r in sf.REPAIRS:
-            if len(r.now) > len(r.was) and r.script in (31, 42, 80, 203) and r.at != 0x79C:
+            if len(r.now) > len(r.was) and (r.script in (31, 42, 203) or (r.script, r.at) == (80, 0x8D7)):
                 self.assertIn(bytes.fromhex("80250247"), r.now)
                 self.assertNotIn(bytes.fromhex("802501"), r.now)
 
@@ -239,10 +239,6 @@ class FountainTests(unittest.TestCase):
         after = [o for o in ops if o.at > start]
         self.assertEqual((after[0].code, after[0].args), (sf.IF, [("n", 0x1081)]))
         self.assertEqual((after[1].code, after[1].args), (sf.JUMP, [("n", 0xFD0)]))
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 OBJECTS = os.environ.get("DSUN_OBJECTS")
@@ -482,3 +478,7 @@ class StoryRepairs(unittest.TestCase):
         self.assertEqual((helm[10], helm[18], helm[20]), (109, 6, 1))
         self.assertEqual(helm[14:16], bytes(2))
         self.assertEqual(sum(it[:2] == helm[:2] for it in dataitems.items_of(built["RDFF", 1205])), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

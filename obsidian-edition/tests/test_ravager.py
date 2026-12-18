@@ -1641,10 +1641,6 @@ class GameFileTests(unittest.TestCase):
                          bytes.fromhex("f746f48600" "7408" "8a46fe" "d0e0"))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @unittest.skipUnless(WOTR, "needs Wake of the Ravager")
 class WakeSlips(unittest.TestCase):
     def test_original_and_repaired_commands(self):
@@ -1673,3 +1669,30 @@ class WakeSlips(unittest.TestCase):
         self.assertEqual(loop[6].args, [("n", loop[1].at)])
         self.assertEqual(loop[7].args, [("n", gpl.PARTY), ("var", 133, 0)])
         self.assertEqual(loop[9].args, [("n", 0x75D)])
+
+    def test_wake_object_references(self):
+        from pathlib import Path
+        from dsloader import dataitems, gff, gpl, scriptchecks
+        folder = Path(WOTR)
+        data = (folder / "GPLDATA.GFF").read_bytes()
+        objects = gff.read_gff((folder / "OBJEX.GFF").read_bytes())
+        before = scriptchecks.missing_objects(*gpl.load_scripts(data), objects)
+        self.assertEqual(set(before), {
+            281, 412, 421, 440, 455, 552, 800, 911, 1004, 1016, 1340, 1341, 1342, 1602, 1925,
+            1935, 1936, 2205, 3532, 3547, 3548, 3549, 4411, 5001, 5042, 5043, 5063, 5072, 5073,
+            5097, 5149, 5151, 5881, 5883, 5887, 5889, 5890})
+        fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+        made = ravscripts.scenery(objects)
+        built = {**objects, **made}
+        for obj in (5001, 5890):
+            item = dataitems.records(built["RDFF", obj])[0][0].data
+            self.assertEqual(int.from_bytes(item[:2], "little", signed=True), -obj)
+        after = scriptchecks.missing_objects(*gpl.load_scripts(fixed), built)
+        self.assertEqual(set(before) - set(after), {412, 421, 800, 911, 1016, 2205, 4411, 5001, 5042, 5043, 5063, 5890})
+        self.assertFalse(set(after) - set(before))
+        self.assertFalse(any(op[0] == "GPL" and op[1] in (74, 244) and op[2] in (0x101E, 0x11EA, 0xAAF)
+                             for obj in (281, 440, 552) for op in after[obj]))
+
+
+if __name__ == "__main__":
+    unittest.main()

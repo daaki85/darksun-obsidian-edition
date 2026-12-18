@@ -345,6 +345,14 @@ the Arrows +3, and the game's leather Helm (![](docs/items/leather-helm.png)) on
 
 ## The mod's new items
 
+Three missing objects found by ElWardoLoco (Preserver Engine) use the game's existing encounters.
+
+| Item | Value in ceramic | Where to find it |
+|---|---:|---|
+| Announcer's money box (1067) | 500 inside | Spare the defeated Announcer. Open the coin heap at his feet for five sacks of 100. |
+| Feather (1269) | 5 | Hit the arena quirri for two feathers. The nests recognise them. |
+| Helm +1 (2643) | 4,000 | Chest 1205 in the Subterranean Temple holds one. It uses the game's helm picture. |
+
 What the mod's [new items](FEATURES.md#new-items) cost, the armour that needs saying more of,
 their icons and names, what Alagorn tells of them, and Pehtucl's chest. Where each is, and what it does, is in the
 tables above.

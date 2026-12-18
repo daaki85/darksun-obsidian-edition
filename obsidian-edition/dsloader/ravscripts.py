@@ -8,7 +8,9 @@ region's master script), mended in the Loader's copy as Shattered Lands' are by 
 ElWardoLoco (Preserver Engine) found the missing yuan-ti XP, short rubble award,
 mine cars, magma and switch elementals, Alhena's armour, the Sultan's guard,
 the psurlon and kartang spawns, the chest and miner's coins, and the masks in
-the bird and companions' dialogue and the three-bit state check.
+the bird and companions' dialogue and the three-bit state check. Also the
+empty weapon rack and the missing bodies after the blind man, the sick
+halflings and Ikibod die, the Verini crossing and the fallen miner.
 
 script_fixed applies them all to GPLDATA.GFF's bytes, with the talk portraits made Shattered Lands' size
 (ravportraits); ravager.write_scripts writes the copy. The reports: reports/ravager-script-bugs-2026-11-28.md
@@ -152,6 +154,13 @@ _object_sites(244, 552, 551, [(0xAAF, "25"), (0xABD, "228f12"), (0xAC7, "1b00280
 # The miner in GPL 283 asks for this denomination or 100 loose ceramic.
 _object_sites(325, 911, 906, [(0x89D, "398f01")])
 _object_sites(283, 911, 906, [(0x3EE, "18e28c398f01")])
+_object_sites(79, 5042, 5044, [(0x16F6, "5e")])
+# Plain bodies and the emptied rack, as in the other scenes in these areas.
+_object_sites(58, 1016, 2216, [(0x169, "228f098927e28c1e")])
+_object_sites(29, 2205, 2216, [(0x18F, "228f098927e28c1e")])
+_object_sites(238, 2205, 2216, [(0xBAD, "228f09892ce28c1e")])
+_object_sites(86, 5063, 5065, [(0xD1D, "228f098927e28c1e")])
+_object_sites(97, 4411, 2216, [(0x283, "25")])
 SCRIPT_FIXES.update({name: (n, at, bytes.fromhex(old), bytes.fromhex(new))
                      for name, (n, at, old, new) in SLIPS.items()})
 
@@ -643,3 +652,16 @@ _DROPS_NOW, _DROPS_PLACES = _code(
 SCRIPT_DETOURS += (
     scriptfixes.Repair(133, 0x2EA, _NOTE_TEST, _DROPS_NOW, "charm_drops", relocate=_DROPS_PLACES),
 )
+
+
+def scenery(chunks):
+    """Keep distinct numbers for the Verini crossing (removed by GPL 187)
+    and the fallen miner (MAS 57 gives only this body GPL 273's look)."""
+    from . import dataitems
+    made = {}
+    for obj, src in ((5001, 1334), (5890, 5891)):
+        if any((kind, obj) in chunks or (kind, src) not in chunks for kind in ("OJFF", "RDFF")):
+            continue
+        made["OJFF", obj] = chunks["OJFF", src]
+        made["RDFF", obj] = dataitems.renumbered(chunks["RDFF", src], obj)
+    return made

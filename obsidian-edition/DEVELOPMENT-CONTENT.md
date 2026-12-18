@@ -394,6 +394,20 @@ fix). With all 300 taken, four sites (`gamepatch` "pic_full", "pic_place", "pic_
 
 ## The game's script bugs
 
+**The price of Gedron's defenders.** The cluebook's Gedron route (pp. 69–78, especially p. 74)
+takes the party from Arant to the ssurrans for Wyrmias's second statue piece. They sell it for
+25,000 ceramic, or 18,000 after bargaining. The party can also fight for it. A third way survives
+in the offers, Karas's refusal and Gedron's ending. ElWardoLoco (Preserver Engine) traced the gap
+between them. Completing that trade is an interpretation of the unfinished route.
+
+Buy the gladiators, agree to the exchange, insist when Karas refuses, then leave. GPL 80 and 95
+keep the purchase and departure bits in number 51, set 8 and let the next instruction clear 1024.
+The agreed sale also sets 2048, a payment due. Fighting Karas alone earns nothing. GPL 88 checks
+the debt before flag 357, pays 5,000 ceramic and drops the piece only if still owed. The two short
+payment lines are new. The ssurrans leave and the debt clears. When Wyrmias is gone, MAS 3 can
+spend bit 8 and leave Red Slaads in the dead village even if the party has yet to collect.
+That ending now preserves the other bits of number 52.
+
 ([In the bugs fixed](GAME-BUGS.md#people-and-quests).)
 
 How: `dsloader/scriptfixes.py` changes a few bytes in the Loader's copy of the
