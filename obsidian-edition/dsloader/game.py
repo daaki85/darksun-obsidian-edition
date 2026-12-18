@@ -1274,6 +1274,7 @@ PANEL_SKILLS = (0, 1, 2, 3, 4, 6)
 LEDGER_SKILLS = (0, 1, 2, 3, 4, 5, 6)
 THIEF = 17  # class number
 PRESERVER = 11
+WIZARD_NEW_CLASS = 18  # (the sequel's wizard class; DSCLOG2's NS_WIZARD)
 # Tables (a byte per skill): base; then 8 per race (race 1 first); DEX below which each point
 # costs 5, above which each gives 5, above which each costs 3 again; the armour penalty
 THIEF_TABLE_SEG = 0x3FAA
@@ -1426,6 +1427,8 @@ class GameData:
     """Lookups into the running game's memory for one session."""
 
     psionic_first = PSIONIC_FIRST  # (the first psionic power's spell number: the sequel's view has its own)
+    keeps_year_count = True  # (aging's year count in the game's flags 798-806: the sequel's view has none)
+    sequel = False  # (tyrcalendar's start year: Wake of the Ravager's view opens a year later)
 
     def __init__(self, guest: GuestMemory, ds: int, rules: Optional[int] = None):
         self.game_dir = None
@@ -2047,7 +2050,10 @@ class GameData:
             thief = max((caster_sheet[SHEET_LEVELS + p] for p in places
                          if caster_sheet[SHEET_CLASSES + p] == THIEF), default=0)
             shinobi = kits.SHINOBI in self.kit_ids(ci)
-            penalty = kits.spook_penalty(preserver, thief if shinobi else 0)
+            wizard = max((caster_sheet[SHEET_LEVELS + p] for p in places
+                          if caster_sheet[SHEET_CLASSES + p] in (PRESERVER, WIZARD_NEW_CLASS)), default=0)
+            rogue = not shinobi and kits.rogue_casts(thief, bool(self.rules & RULE_ADND_TABLES), wizard)
+            penalty = kits.spook_penalty(preserver, thief if shinobi else 0, thief if rogue else 0)
             if penalty:
                 out.append((penalty, "Spook, the caster's levels"))
         if EFFECT_SPIRIT_ARMOR in mine and save != PPD_SAVE:
@@ -2269,7 +2275,8 @@ class GameData:
         """The level a spell effect counts as having been cast at, as Dispel Magic weighs it (the
         game's routine at 81B16h): the caster's best level in a class sharing a sphere with the
         spell, rangers 7 levels less (a Seeker 5, a Justifier 9: kits.ranger_cast_drop), a Shinobi's
-        wizard spells its thief level less 5 (kits.cast_level). None for
+        wizard spells its thief level less 5 (kits.cast_level), any other thief's illusions past 20th its
+        thief level less 14 (kits.rogue_cast_level). None for
         psionic powers and monsters' own powers."""
         if spell in PRIEST6_MASKS:  # (the 6th-level priest spells: their rows' masks, DSCLOG's)
             spheres = PRIEST6_MASKS[spell]
@@ -2296,8 +2303,14 @@ class GameData:
                     # SL's levels, DSCLOG2's RANGER_MOST)
                     level = min(kits.ranger_cast_most(ranger_kit), level - drop)
                 best = max(best, level)
+        thief = self.class_level(creature, THIEF)
         for kid in kids:
-            best = kits.cast_level(kid, spell, best, self.class_level(creature, THIEF))
+            best = kits.cast_level(kid, spell, best, thief)
+        if kits.SHINOBI not in kids and len(sheet) >= SHEET_SIZE and kits.rogue_casts(
+                thief, bool(self.rules & RULE_ADND_TABLES),
+                max((sheet[SHEET_LEVELS + p] for p in range(3)
+                     if sheet[SHEET_CLASSES + p] in (PRESERVER, WIZARD_NEW_CLASS)), default=0)):
+            best = kits.rogue_cast_level(spell, best, thief)  # (a thief's illusions past 20th: DSCLOG2's SH_CAST)
         return best
 
     def thief_skill_parts(self, creature: int, skill: int) -> Optional[List[Tuple[str, int]]]:
@@ -2820,6 +2833,11 @@ class GameData:
         (DSCLOG's BRACERS_AX tells the bracers and robes by their types alone, #528)."""
         from . import restrict
         return len(typ) > 0x0F and (restrict.is_armour(typ) or restrict.is_chitin(typ))
+
+    def worn_armour_names(self, creature: int) -> List[str]:
+        """Only pieces counted by armour_worn, excluding robes and jewellery."""
+        return [self.item_label(item, typ) for _, item, typ in self._worn(creature)
+                if item[ITEM_SLOT] in ARMOUR_SLOTS and self.armour_piece(typ)]
 
     def armour_worn(self, creature: int) -> bool:
         """Armour worn (DSCLOG's ARMOUR_WORN), a helm too: an armour piece (armour_piece: not a

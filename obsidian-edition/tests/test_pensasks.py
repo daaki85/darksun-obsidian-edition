@@ -89,11 +89,10 @@ class PensAsksTests(unittest.TestCase):
         self.assertEqual(back.args, [("n", nxt.at)])
         part = ops[:ops.index(back)]
         self.assertTrue(_ifs_closed(part))
-        for ask in (a for a in pensasks.DINOS_ASKS if a.flag is not None):  # (Celgor's: by its own test)
+        for ask in (a for a in pensasks.DINOS_ASKS if a.flag is not None):
             self.assertIn((0x16, [("n", 0), ("var", 13, ask.flag)]), [(o.code, o.args) for o in part])
             self.assertIn((0x16, [("n", 1), ("var", 13, ask.flag)]), [(o.code, o.args) for o in part])
         tests = " ".join(str(o.args) for o in part if o.code == 0x18)
-        self.assertIn(str(kalzith.STOCKED), tests)
         self.assertIn(str(-semyon.SEMYON), tests)
         self.assertIn(str(semyon.PLACED), tests)
 
@@ -133,21 +132,19 @@ class PensAsksTests(unittest.TestCase):
         """As the game's people do for the dead: the Trustee asks "What was X like?" instead (each
         question shown only alive, or only dead), Dinos keeps the question with another answer."""
         trustee = {a.text.strip(): a for a in pensasks.TRUSTEE_ASKS}
-        self.assertEqual(trustee["What can you tell me about Kalzith?"].shown, (pensasks.KALZITH_ALIVE,))
-        self.assertEqual(trustee["What was Kalzith like?"].shown, (pensasks.KALZITH_DEAD,))
         self.assertEqual(trustee["What can you tell me about Semyon?"].shown, (pensasks.SEMYON_ALIVE,))
         self.assertEqual(trustee["What was Semyon like?"].shown, (pensasks.SEMYON_DEAD,))
         self.assertEqual(trustee["What can you tell me about Celgor?"].shown, (pensasks.CELGOR_ALIVE,))
         self.assertEqual(trustee["What was Celgor like?"].shown, (pensasks.CELGOR_DEAD,))
         for ask in pensasks.DINOS_ASKS:
-            if ask.flag is None:  # (Celgor's: one test for alive or dead, shown as the menu is)
+            if "Celgor" in ask.text:  # (one test for alive or dead)
                 self.assertEqual(ask.shown, (pensasks.CELGOR_KNOWN,))
                 self.assertIs(ask.dead, pensasks.CELGOR_DEAD)
             else:
                 self.assertEqual(len(ask.shown), 2)
                 self.assertIs(ask.dead, ask.shown[1])
             self.assertTrue(ask.dead_answer)
-        self.assertIn(("var", 0x8D, kalzith.DIED), pensasks.KALZITH_DEAD[1])
+        self.assertIn(("var", 0x8D, kalzith.DIED), pensasks.CELGOR_DEAD[1])
         self.assertIn(("var", 0x8D, semyon.DIED), pensasks.SEMYON_DEAD[1])
 
     def test_text_sizes(self):
@@ -157,7 +154,7 @@ class PensAsksTests(unittest.TestCase):
             self.assertTrue(ask.text.startswith("  "))
 
     def test_flags(self):
-        """Flags of their own: past Kalzith's and Semyon's (760-765), within what a save keeps."""
+        """Flags of their own: past the pens' defiler's and Semyon's (760-765), within what a save keeps."""
         flags = [a.flag for a in pensasks.DINOS_ASKS + pensasks.TRUSTEE_ASKS if a.flag is not None]
         self.assertEqual(len(set(flags)), len(flags))
         self.assertTrue(all(semyon.MET < f < 808 for f in flags))
@@ -380,13 +377,16 @@ if __name__ == "__main__":
 
 class CelgorAsksTests(unittest.TestCase):
     """Once Celgor won the arena's show (the game's number 138 at 5, celgor.py), the pens' defiler
-    is asked about as Celgor, and Kalzith's questions aren't shown."""
+    is asked about as Celgor; Kalzith, the defiler before him, is asked about no more (Daaki's,
+    2026-12-15)."""
 
     def test_won_or_not(self):
         from dsloader import celgor
         won = ["(", ("var", 0x87, celgor.RESULT), "==", ("n", celgor.GONE), ")"]
-        not_won = ["(", ("var", 0x87, celgor.RESULT), "!=", ("n", celgor.GONE), ")"]
-        for value in (pensasks.KALZITH_ALIVE, pensasks.KALZITH_DEAD):
-            self.assertEqual(value[1][-5:], not_won)
         for value in (pensasks.CELGOR_KNOWN, pensasks.CELGOR_ALIVE, pensasks.CELGOR_DEAD):
             self.assertEqual(value[1][-5:], won)
+
+    def test_no_kalzith(self):
+        """No question or answer names Kalzith (Daaki's, 2026-12-15: Celgor replaced him)."""
+        for ask in pensasks.DINOS_ASKS + pensasks.TRUSTEE_ASKS:
+            self.assertNotIn("Kalzith", ask.text + ask.answer + ask.dead_answer)

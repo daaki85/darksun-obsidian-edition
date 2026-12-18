@@ -71,7 +71,8 @@ And always:
 - **Story fights go through `fightout.sh`**; never `killfoes.py` in a fight a script waits on (the
   scripts miss the kills).
 - Everything else (reading the game, controls, walking and doors, talk, fights, spells, inventory
-  and shops, pictures for the docs) is in the guide's [recipes](playtest/PLAYTESTING.md#recipes)
+  and shops, pictures for the docs) is in the guide's [recipes](playtest/PLAYTESTING.md#recipes) (fights and spells on their own pages,
+  [PLAYTESTING-FIGHTS.md](playtest/PLAYTESTING-FIGHTS.md) and [PLAYTESTING-SPELLS.md](playtest/PLAYTESTING-SPELLS.md))
   (Wake of the Ravager's side of them in [RESEARCH-RAVAGER.md](playtest/RESEARCH-RAVAGER.md#the-guides-recipes-in-the-sequel));
   the route through the story (new game, arena, slave pens, Kurzak's call, back to the arena) is in
   [ROUTE.md](playtest/ROUTE.md), the research recipes (memory edits for a test, sounds, the picture
@@ -107,7 +108,7 @@ Monitor, and every step gets a `timeout`. Share DOSBox between agents with
 `flock /tmp/playtest/dosbox.lock`; start Xvfb before taking the lock (what `start.sh` starts inside it
 keeps it), and end a session by killing its DOSBox and dice log by pid. Stop only what you
 started: never kill a process you can't prove is yours (an agent once killed the shared display
-to free the lock, 2026-11-17); if something else holds the lock, say so and wait. A session's own
+to free the lock, 2026-11-17); if something else holds the lock, tell the user and wait. A session's own
 `flock` waits on its own background lock holder: with the holder running, don't take the lock again
 in a step.
 

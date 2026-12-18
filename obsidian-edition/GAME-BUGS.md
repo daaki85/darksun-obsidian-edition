@@ -11,9 +11,9 @@ Loader's copy of the game's scripts; many were found by yuan-ti and the OpenDS p
 [Dark Sun Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced),
 Arkana-Mechanika-Studios' rewrite of the game, keeps of the bugs it reproduces on purpose
 ([which, and how each was checked](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/enhanced-kept-bugs-2026-11-29.md));
-their rows say so. The rest of that list (with the two entries it gained on 2026-12-08) was fixed here
+their rows note it. The rest of that list (with the two entries it gained on 2026-12-08) was fixed here
 already, or never matters in play and is left as the game has it. A stack's price in a shop, the
-dwarves' and halflings' saves and the music's volume after a fight were found by the Preserver Engine, a remake of the game (their rows say so). How the fixes work:
+dwarves' and halflings' saves and the music's volume after a fight were found by the Preserver Engine, a remake of the game (their rows note it). How the fixes work:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md) (the script bugs, the spells, worn items), the
 memory fixes in [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#room-and-memory), and the rows' own links.
 
@@ -86,7 +86,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | **Bestow Curse** and **Remove Curse** | The curse's record gave it 0 rounds, so it was gone by the target's next turn; Remove Curse ended no curse (it only put a lowered STR back), while Dispel Magic and Bless did (seen in DOSBox) | The curse lasts until Remove Curse ends it, as AD&D has it; Dispel Magic and Bless leave it. The 1st-level Curse and the sequel's Heat Exhaustion put on the same Cursed, so Remove Curse ends those too, and Dispel Magic no longer does (with [the manual's spells](FEATURES.md#spells-and-psionics-as-the-manual-describes-them)) | Fixed: its curse lasted 1 turn a level, and its Remove Curse, Dispel Magic and Bless did as Shattered Lands' (not yet seen on screen) |
 | **Bless** and **Aid** | Left out those of the caster's side with an enemy beside them, but measured it from the wrong place, so the wrong ones were left out | Measured from where each stands | Fixed (played: Bless in the Draxans' ambush left out the two in melee and blessed the other two) |
 | **Acid Arrow** | After the hit its acid never burned again: its time was a timer that only ended it, and nothing spent it a round at a time | 2d4 acid at the start of each round it lasts (a round for each started minute of its time: four for an 11th-level caster) | Fixed (the burns played) |
-| **Psionic Blast** on a party member | Its imagined wounds (down to a fifth of its hit points) were real and stayed | Given back as the fight ends; until then a blow that would kill it knocks it out instead, and one knocked out wakes with them (the dice log says so; [how](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#worn-items-the-gladiators-armour-and-psionic-blast)) | Fixed (played) |
+| **Psionic Blast** on a party member | Its imagined wounds (down to a fifth of its hit points) were real and stayed | Given back as the fight ends; until then a blow that would kill it knocks it out instead, and one knocked out wakes with them (the dice log reports it; [how](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#worn-items-the-gladiators-armour-and-psionic-blast)) | Fixed (played) |
 | **Walls** cast by monsters | The computer aimed both ends of a wall at the same spot, so its walls were a single point | Across the line of fire, four cells long | Fixed (played: under Computer Control a Wall of Fire several cells across) |
 | **Energy Containment** | Shut out every spell with no kind of damage as well as fire, cold, electricity and magic: a Cure Wounds, Bless or Haste on the psionicist did nothing | Stops damage of those four kinds only; other spells land as usual | Fixed (played: Ar'anda under her own Energy Control healed 27 by Heal; with the fix left out the Heal gave nothing) |
 | **Spells of several shots** (Hold Person, Charm Person and the like) | A right-click to stop after the first shot spent nothing: the slot stayed for another cast | The slot is spent once a shot was cast (no shot taken, the cancel still costs nothing) | Fixed (played with a control in both games: Hold Person, one shot, a right-click, a slot spent) |
@@ -193,6 +193,21 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 
 | Bug | The game | With the Loader | In Wake of the Ravager |
 |---|---|---|---|
+| **Gedron's alliance** (ElWardoLoco, Preserver Engine) | The Mayor announced 4,000 XP without giving them | The party receives 4,000 XP | Shattered Lands' alone |
+| **Lava Rift hermit** (ElWardoLoco, Preserver Engine) | Only one ending paid its reward | Killing the hermit also pays the announced 4,000 XP | Shattered Lands' alone |
+| **Arant's price** (ElWardoLoco, Preserver Engine) | The roll for 7,000 ceramic always failed | He accepts three times in ten | Shattered Lands' alone |
+| **Gedron's fall** (ElWardoLoco, Preserver Engine) | The village lost its own record of Wyrmias when the defenders were gone | The fall leaves the other village flags intact | Shattered Lands' alone |
+| **Teaquetzl trader** (ElWardoLoco, Preserver Engine) | One of fifteen armour gifts had no item | That roll gives brigandine leg armour | Shattered Lands' alone |
+| **Closing a door** (ElWardoLoco, Preserver Engine) | The Strength test always failed | A roll from 0 through 30 below Strength closes the door | Shattered Lands' alone |
+| **Slave pens** (ElWardoLoco, Preserver Engine) | A prisoner never got to say one line | The two replies have equal chances | Shattered Lands' alone |
+| **Dome** (ElWardoLoco, Preserver Engine) | The thri-kreen's roll compared the limit with 2 before rolling | A roll from 0 through 5 below 2 takes that branch | Shattered Lands' alone |
+| **Balkazar's guards** (ElWardoLoco, Preserver Engine) | They surrendered half the time to a threat | They surrender on 3 or 4 out of 0 through 4 | Shattered Lands' alone |
+| **Blind One's advice** (ElWardoLoco, Preserver Engine) | The guards forgot his advice on a second visit | It opens the bluff and adds two to the threat roll | Shattered Lands' alone |
+| **Karas and his gladiators** (ElWardoLoco, Preserver Engine) | Leaving the compound wiped the sale and the ssurrans never paid | Insist and leave by either exit. The ssurrans pay 5,000 ceramic and give the statue piece once. Gedron loses its defenders | Shattered Lands' alone |
+| **Tynan's diary** (ElWardoLoco, Preserver Engine) | A second check reused the failed roll. The reader could only lose a section | A fresh Dexterity check saves the rest of the book. Two failures turn it to dust | Shattered Lands' alone |
+| **Announcer's box** (ElWardoLoco, Preserver Engine) | He promised his money but dropped nothing | Spare him and a box holding 500 ceramic appears at his feet | Shattered Lands' alone |
+| **Quirri feathers** (ElWardoLoco, Preserver Engine) | The arena vulture and a nest gave no feathers | Two feathers fall when the vulture is hit. The nest gives a feather with the fruit | Shattered Lands' alone |
+| **Temple helm** (ElWardoLoco, Preserver Engine) | Chest 1205 named a missing helm | The chest has its Helm +1 | Shattered Lands' alone |
 | **The Trustee** in the slave pens | His rounds' two pauses took their corner from numbers other scripts in the pens change, so he could set off for a spot that doesn't exist and stay busy ("I'd love to talk more...") for good. And his key, picked in his talk by a thief with no room for it, fell at his feet: after each step of his rounds he went back for it ("There it is!") without picking it up, and stalled the same way | The pauses keep a corner of their own, and his busy line starts his rounds again, so one already stuck walks on once talked to; the key stays where it lies, for the party to pick up, and he says the busy line once and walks on; and a save made while he (or anyone on rounds of their own) walked no longer leaves him standing when loaded | Fixed (played: Tyr's pedestrians, one left standing with a walk set walking on) |
 | **Kurzak's door** in the slave pens (the entryway to his stop) | It could stand open, both its leaves drawn open, while the map the walkers use still had its doorway shut: the party couldn't step in, and Legcrusher, sent to fetch them, stood still for good (a user's save) | Once its leaves have stood open over a shut doorway for 10 seconds of game time, out of a fight, the doorway opens on that map too; in that save Legcrusher walked through at once | Shattered Lands' alone |
 | **Alagorn's** clothes when the party carries none | He said "no magic clothes", then "Ah, magic clothes", and showed an empty menu: the script's two nested tests for clothes disagreed | The two tests are kept: he says one thing, and the menu matches | Shattered Lands' alone |
@@ -239,11 +254,16 @@ plan](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/
 
 ### Shattered Lands' fixes in the sequel
 
-Each table above has a column, **In Wake of the Ravager**, for the Loader's copy of the sequel.
-**Fixed**: it has the fix; "played" that the fix was seen at work in a game of the sequel, and "not yet
-seen on screen" or "not met in play yet" that it is in, read against Shattered Lands' code, but no game
-has reached the case. **Not needed**: the sequel hasn't the bug. **Shattered Lands' alone**: a script,
-person or item the sequel hasn't. No fix is left to port.
+Each table above has a column, **In Wake of the Ravager**, for the Loader's copy of the sequel. Its
+words say what the sequel has, and how far that has been checked:
+
+- **Fixed**: the sequel has the fix. After it, *played* means the fix was seen at work in a game of
+  the sequel; *not yet seen on screen* or *not met in play yet* means the fix is in, checked against
+  Shattered Lands' code, but no game has reached the case yet.
+- **Not needed**: the sequel hasn't the bug.
+- **Shattered Lands' alone**: the script, person or item is in the first game only.
+
+No fix is left to port.
 
 ### The sequel's own bugs
 
@@ -253,6 +273,26 @@ alone**: a script, person, creature or item Shattered Lands hasn't. A link: the 
 
 | Bug | The game | With the Loader | In Shattered Lands |
 |---|---|---|---|
+| **Yuan-ti** (ElWardoLoco, Preserver Engine) | The party received no XP for the victory | Each gets the promised 125,000 XP in instalments | The sequel's alone |
+| **Clearing rubble** (ElWardoLoco, Preserver Engine) | The rescuer got 3,000 XP | The rescuer gets the announced 3,500 | The sequel's alone |
+| **Ore car** (ElWardoLoco, Preserver Engine) | Three stations called for a missing car and two moves could leave it behind | The stations and moves use the working car | The sequel's alone |
+| **Magma** (ElWardoLoco, Preserver Engine) | The warning of fire elementals led to an empty fight | Three pairs of fire elementals emerge | The sequel's alone |
+| **Switch** (ElWardoLoco, Preserver Engine) | A second roll overwrote the first and two results named a missing creature | The switch keeps the first roll when no foes are near. Two results summon fire elementals | The sequel's alone |
+| **Alhena's strap** (ElWardoLoco, Preserver Engine) | Her armour vanished when the strap broke | The chain chest piece falls at her feet | The sequel's alone |
+| **Sultan's guard** (ElWardoLoco, Preserver Engine) | Two calls for help went unanswered | A guard appears beside the caller | The sequel's alone |
+| **Psurlon ambush** (ElWardoLoco, Preserver Engine) | Four arrived in place of five | The fifth joins the attack | The sequel's alone |
+| **Kartang attack** (ElWardoLoco, Preserver Engine) | The second band and two reinforcement choices had no creature | The band and the reinforcements use the same kartang and follow their own orders | The sequel's alone |
+| **Chest and miner** (ElWardoLoco, Preserver Engine) | The chest lacked its coins and the miner checked for a missing denomination | Both use the 100-ceramic piece | The sequel's alone |
+| **Talking bird** (ElWardoLoco, Preserver Engine) | One clue erased other clues | The bird adds the clue and keeps the rest | The sequel's alone |
+| **Deathraker's injury** (ElWardoLoco, Preserver Engine) | The line about his leg erased other companion flags | The flags survive the conversation | The sequel's alone |
+| **Parting company** (ElWardoLoco, Preserver Engine) | Ending the pursuit could erase unrelated flags | The companions keep their other choices | The sequel's alone |
+| **Three-bit state** (ElWardoLoco, Preserver Engine) | Reading the high three bits divided by 36, giving the wrong state | It divides by 32 as the other checks do | The sequel's alone |
+| **Blind man's death** (ElWardoLoco, Preserver Engine) | His body had no record | The scene leaves a body | The sequel's alone |
+| **Sick halflings** (ElWardoLoco, Preserver Engine) | Two death scenes called for a missing body | Both leave a body | The sequel's alone |
+| **Ikibod** (ElWardoLoco, Preserver Engine) | His death scene created a missing object | A plain body marks the spot | The sequel's alone |
+| **Weapon rack** (ElWardoLoco, Preserver Engine) | The spent rack had no record | The rack changes to its empty picture | The sequel's alone |
+| **Verini children** (ElWardoLoco, Preserver Engine) | The toppled pillar had no crossing to show | A bridge section appears until the floor sinks | The sequel's alone |
+| **Fallen miner** (ElWardoLoco, Preserver Engine) | The body in the hole could never be examined | A separate miner's body has the existing description | The sequel's alone |
 | A new character's **hit points** | The creation screen rolled the hit dice, but the most hit points weren't worked out again: a new 7th-level fighter had 7/7 | The most hit points are the dice rolled plus CON's bonus a level, as Shattered Lands works them out | Not needed: it works them out at creation |
 | A new character's **weapon hand** | The starting gear put a fighter's +1 long sword (and a cleric's, druid's, preserver's or psionicist's weapon) in the left hand, which swings once a round whatever the weapon specs, and a fighter's shield in the right | The weapon in the weapon hand and the shield in the left | Not needed: a new character's weapon starts in the weapon hand |
 | **Terrannus's hands** (the sequel's own party) | He started with his Shield +1 in the right hand and his Longsword +1 in the left, so he swung once a round whatever his specs | Swapped as a new game starts and once at each load, so a game under way is mended too (played: two long sword swings a round in the ambush) | The sequel's alone |

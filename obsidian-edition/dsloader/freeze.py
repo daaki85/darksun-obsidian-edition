@@ -72,6 +72,7 @@ class Status(NamedTuple):
     int_depth: int
     holder: str  # who held the map while the window waited
     last: List[int]  # the last functions entered (their addresses), oldest first
+    calendar: bool = False  # paused by Recompiled, status byte 39
 
 
 def is_recompiled(read: Callable[[int, int], bytes]) -> bool:
@@ -86,7 +87,7 @@ def recompiled_status(read: Callable[[int, int], bytes]) -> Optional[Status]:
     nums = struct.unpack_from("<7I", raw, 8)
     return Status(*nums, bool(raw[36]), bool(raw[37]), raw[38],
                   raw[40:64].split(b"\0")[0].decode("ascii", "replace"),
-                  [a for a in struct.unpack_from(f"<{STATUS_LAST}I", raw, 64)])
+                  [a for a in struct.unpack_from(f"<{STATUS_LAST}I", raw, 64)], bool(raw[39]))
 
 
 def recompiled_lines(first: Optional[Status], second: Optional[Status], seconds: float) -> List[str]:
@@ -264,7 +265,9 @@ KEEP_REPORTS = 20  # the freeze reports kept in crash-logs (about 1 MB each): th
 
 SAVES_KEPT = 5  # the newest save files in the zip (of every page: the quick saves and autosaves too)
 GAME_FILES = ("DARKRUN.GFF", "DARKSAVE.GFF", "CHARSAVE.GFF")  # the running save, its start, the roster
-SAVE_FILE = re.compile(r"^SAV[A-Z]\d\d\.SAV$", re.IGNORECASE)  # (SAVE01.SAV, SAVB01, ... SAVQ10)
+# (the save window's slots, both games: SAVE, SAVB, SAVC, SAVD and the quick saves' SAVQ, 01 to 10, as
+# savepages and ravager.sheet_files; a file named like one the game can't load never takes a place, #931)
+SAVE_FILE = re.compile(r"^SAV[EBCDQ](0[1-9]|10)\.SAV$", re.IGNORECASE)
 LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the end is the freeze)
 # The player's name in a path runs to the next folder, a double quote (no Windows name has one, and it
 # closes a string of settings.json) or the line's end. An apostrophe is one of its letters, whatever
@@ -375,8 +378,13 @@ def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Itera
             except OSError:
                 continue
             for name in names:
-                if SAVE_FILE.match(name) and name.upper() not in found and os.path.isfile(os.path.join(folder, name)):
-                    found[name.upper()] = os.path.join(folder, name)
+                slot = name.upper()
+                if SAVE_FILE.match(name) and slot not in found:
+                    # (the file the game sees for that slot, whatever order the folder lists its spellings
+                    # in: SAVE01.SAV over save01.sav beside it, #929)
+                    path = namedsaves.visible_save(game_dir, slot, wotr, overlay)
+                    if path:
+                        found[slot] = path
         def when(path: str) -> float:
             try:
                 return os.path.getmtime(path)
@@ -552,7 +560,12 @@ def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
         here = os.path.dirname(os.path.abspath(program))
         logs += [os.path.join(here, launch.RECOMPILED_LOG), os.path.join(here, "dsun-previous.log")]
     logs += [launch.DBX_LOG, os.path.join(launch.HERE, "play.log")]
-    return bundle_files(game_dir, wotr, launch.saves_overlay(settings), logs)
+    # (the saves where the running game has them: a game seen in memory (SEQUEL known) by the engine its
+    # memory shows, Dark Sun Recompiled's C: the game folder alone, DOSBox's and DOSBox-X's cloud_saves over
+    # it; not the Options tab's engine for the next start, which a Loader attached by Reconnect may differ
+    # from, #934. No game seen: saves_overlay, the lock file's game or that choice)
+    overlay = not recompiled if sequel is not None else launch.saves_overlay(settings)
+    return bundle_files(game_dir, wotr, overlay, logs)
 
 
 class Watch:
@@ -582,7 +595,7 @@ class Watch:
             return None
         if status.clock_ms != last.clock_ms:
             self.since["window"] = now
-        if status.entered != last.entered:
+        if status.calendar or status.entered != last.entered:
             self.since["code"] = now
         window, code = now - self.since["window"], now - self.since["code"]
         if window < self.WINDOW_STILL and code < self.CODE_STILL:

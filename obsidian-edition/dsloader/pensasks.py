@@ -1,8 +1,8 @@
-"""Dinos and the Trustee asked about Kalzith and Semyon.
+"""Dinos and the Trustee asked about Celgor and Semyon.
 
 Both of the game's people answer questions about the others in the pens from a menu ("What do you
 know about Gilal?", "What can you tell me about Dinos?"); with the Loader, the same menus also ask
-about Kalzith once the Loader has found him in the pens (kalzith.py), and about Semyon while he
+about Celgor once the Loader has found him in the pens (kalzith.py, celgor.py), and about Semyon while he
 is in his pen (semyon.py). As the game's own, a question isn't shown again once answered in that
 talk.
 
@@ -24,7 +24,7 @@ from .kalzith import _Script
 
 GOTO, MENU, SET, TEST, SKIP_UNLESS, CALL = 0x64, 0x48, 0x16, 0x18, 0x63, 0x14
 WHERE = 0x80  # (the person talking, an object): 999 when the object isn't on the map (only for
-# the game's objects, below 520: Kalzith's, 1000, is never found, so his question waits on the
+# the game's objects, below 520: the pens' defiler's, 1000, is never found, so his question waits on the
 # flag the Loader sets once it has found him in the pens and given him his scrolls)
 GONE = 999
 LOCAL, SET_LOCAL, FLAG = 0x8E, 14, 0x8D
@@ -48,15 +48,14 @@ def _all(*parts: list) -> tuple:
     return ("expr", out)
 
 
-# Who is known, alive or dead. Kalzith: once the Loader has found him in the pens (STOCKED),
+# Who is known, alive or dead. The pens' defiler, Celgor: once he won the arena's opening show
+# (celgor.py: the game's number RESULT at GONE) and the Loader has found him in the pens (STOCKED),
 # dead by its flag (kalzith.DIED: the game's 80h can't see him). Semyon: once he has been in his
 # pen (PLACED), alive while there and not marked dead, dead by the Loader's flag (semyon.DIED).
-# The pens' defiler is Celgor once he won the arena's opening show (celgor.py: the game's number
-# RESULT at GONE): then the questions name him, and Kalzith's aren't asked.
+# (Kalzith, the pens' defiler before Celgor, is asked about no more: Daaki's, 2026-12-15. Celgor's
+# questions have the flags Kalzith's had, 766, 768 and 773: each shown only until it's answered in that
+# talk, as the game's own questions and Semyon's are, #950.)
 _WON = ["(", ("var", 0x87, 138), "==", ("n", 5), ")"]  # (celgor.RESULT, celgor.GONE)
-_NOT_WON = ["(", ("var", 0x87, 138), "!=", ("n", 5), ")"]
-KALZITH_ALIVE = _all(_is(kalzith.STOCKED), _is(kalzith.DIED, 0), _NOT_WON)
-KALZITH_DEAD = _all(_is(kalzith.STOCKED), _is(kalzith.DIED), _NOT_WON)
 CELGOR_KNOWN = _all(_is(kalzith.STOCKED), _WON)
 CELGOR_ALIVE = _all(_is(kalzith.STOCKED), _is(kalzith.DIED, 0), _WON)
 CELGOR_DEAD = _all(_is(kalzith.STOCKED), _is(kalzith.DIED), _WON)
@@ -107,14 +106,7 @@ def _meal(s: _Script) -> None:
 # the question and answers otherwise.
 DINOS_SCRIPT, TRUSTEE_SCRIPT = 139, 146
 DINOS_ASKS = (
-    Ask("  What do you know about Kalzith?", 766, (KALZITH_ALIVE, KALZITH_DEAD),
-        "The defiler in the middle pens. The templars bring him out when the crowd wants to watch "
-        "magic burn. He's polite enough to me, and grateful for the scraps I save him. Don't let "
-        "the guards hear you asking about him.",
-        KALZITH_DEAD,
-        "You know what happened to him better than I do. He was polite enough to me, defiler or "
-        "not."),
-    Ask("  What do you know about Celgor?", None, (CELGOR_KNOWN,),
+    Ask("  What do you know about Celgor?", 766, (CELGOR_KNOWN,),
         "The defiler who killed the rampager? The whole arena's still talking about it. They put "
         "him back in the middle pens. He's polite enough to me, and grateful for the scraps I "
         "save him. Don't let the guards hear you asking about him.",
@@ -131,16 +123,10 @@ DINOS_ASKS = (
 )
 VULTURE = Ask("  We cooked the vulture from the arena.", None, (CARRIED,), vulture.MEAL_TEXT, then=_meal)
 TRUSTEE_ASKS = (
-    Ask("  What can you tell me about Kalzith?", 768, (KALZITH_ALIVE,),
-        "Keep clear of that one. A defiler. The templars put him in here until the arena wants "
-        "him. Mind you, he never gave me any trouble."),
-    Ask("  What was Kalzith like?", 773, (KALZITH_DEAD,),
-        "Quiet, for a defiler. Never gave me any trouble. The templars won't miss him; the crowd "
-        "might."),
-    Ask("  What can you tell me about Celgor?", None, (CELGOR_ALIVE,),
+    Ask("  What can you tell me about Celgor?", 768, (CELGOR_ALIVE,),
         "Keep clear of that one. A defiler, and he killed a rampager. Mind you, he never gave me "
         "any trouble."),
-    Ask("  What was Celgor like?", None, (CELGOR_DEAD,),
+    Ask("  What was Celgor like?", 773, (CELGOR_DEAD,),
         "He beat a rampager and died anyway."),
     Ask("  What can you tell me about Semyon?", 769, (SEMYON_ALIVE,),
         "Semyon? The templars tied him out in the arena for asking after the Veiled Alliance. "

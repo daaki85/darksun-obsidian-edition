@@ -636,7 +636,7 @@ answers with no text and nothing is shown; refused (not known, no slot), its
 words (`PICK_TEXT`) are.
 
 **The Loader** (`SpellArrows.make`) takes a slot of the touch spell's level from
-the wizard slots left (`SLOTS_LEFT`; none left, it says so) for one arrow
+the wizard slots left (`SLOTS_LEFT`; with none left, it tells the player) for one arrow
 (`ARROWS_A_SLOT`, as the Spellarcher of *Dragon* #214's "The Complete Half-Elf" casts a spell onto
 an arrow). The Spellarcher keeps one stack of each spell, `STACK_MOST` (24) at
 most: the arrow joins that spell's stack wherever it is (its count up by one; a
@@ -677,7 +677,7 @@ Spellarcher ever has them readied. Seen refused in DOSBox (CANNOT USE THIS ITEM)
 a stack dragged to a non-Spellarcher's quiver, to another member's through its portrait, and part
 of one after SPLIT; the T loot (`loot.py`) puts what it takes in backpack cells only. The item box's
 INFO (8C1B8h: its heading, USEABLE BY:, then each member the game's can-use routine allows, so
-`ARROWS_FORBID` already leaves out all but a Spellarcher, else NO ONE) says so too: `INFO_HEAD`
+`ARROWS_FORBID` already leaves out all but a Spellarcher, else NO ONE) shows that too: `INFO_HEAD`
 (`NS_IMAGE+121`, over "push ds / push 3493h", 8C1E0h, the heading's far pointer) pushes DSCLOG's
 SPELLARCHERS: instead for the four names (the INT's frame moved 4 bytes down), so the list reads
 "SPELLARCHERS: / Cermak" or "SPELLARCHERS: / NO ONE", in the top row whatever the names below;
@@ -735,7 +735,7 @@ locals two bytes lower: the damage bonus `[BP-14h]`):
 | to hit with a bow, a long sword or a short sword (Bloodletter too) | an elf, anyone of the race (a race's, not a kit's), whatever the rules | `ELF_HIT` from `OFF_HAND`, after `FINE_HIT` | 5CEE8h |
 | spell arrows made | Spellarcher (a button on the USE screen out of a fight for each touch spell it knows; a press uses a slot for one arrow, `ravarrows.make` on the Loader's side: `RavDiceLog._answer_arrows`, `ARROWS_ON` at the header's +2098 to `extras_drawn` at +2112; the arrows' objects 22616-22620 and the buttons' ICON 3050-3052 in the Loader's copies, `ravarrows.chunks` and `resource_chunks`) | `SPELL ARROWS` on PICK POCKETS' sites 180-185 (`PP_SHOW`, `PP_PUT`, `PP_CLICK`, `PP_ARM`, `PP_TEXT`, `PP_INFO`; SL's `PP_EXTRAS`, `ARROWS_ARM`, `ARROWS_ASK`, `ARROW_KNOWS`) and `PP_CLOSE` (site 240, new) | the USE window's spare places 2BE7h-2BEAh beside Turn Undead's 2BEFh; the handler 9756Eh and draw 97743h through the USE overlay's stub (47C1h, entries 66h, 6Bh); the screen's close, `cmp word [2B9Ah],0` at 9659Eh |
 | spell slots | Elementalist (a level behind), Crusader and Battle Mage (1 fewer), Seeker, Justifier, Shinobi (their own tables, WIS left out: `seeker_slots`, `justifier_slots`) | `SLOT_BEHIND`, `BEHIND_LEAST`, `KIT_TABLE` in `ADND_SLOTS` (site 34); `SHINOBI_MAGE` (site 190, new); `VEILED_SLOT` | the slot routine 626B7h, per class: its call to 62A10h at 62893h (5E240h), and the "add sp,4" after its "casts wizard spells" call to 62B45h (spell 8) at 627D6h, so a Shinobi's thief class is asked (SI the member) |
-| a thief's wizard spells | Shinobi (its own 21, `SH_SPELLS`: `kits.RAV_SHINOBI_SPELLS`; cast at its thief level less 5, `SH_CAST`) | `SH_YES` before `EL_SPHERE` (sites 90-92); `SHINOBI_CAST_LEVEL` (site 209, new); `SH_PLACE_LEVEL` in `RANGER_LEVEL`; `SHINOBI_LEVEL_UP` (site 210, new) and the Shinobi parts of `PICK_ANY`, `PICK_PAGE`, `PICK_LIST`, `PICK_TOP`, `CR_PICKS` (`SH_FIRST_SPELLS`), `SCROLL_LEARN` and `NS_SCROLL` (`SH_ROLLS`: read languages then INT), `NS_SPOOK_SAVE` | the caster level's `add sp,4` after its class level call (98h:0C1h), 97DF1h (81B16h's loop); the level up's `cmp word [bp+8],0Bh`, 957ABh (SL's PROBE_LV_PICK place); header +2076 the read roll and chance, +2078 the spell's high byte, +2080 on the counts |
+| a thief's wizard spells | Shinobi (its own 25, `SH_SPELLS`: `kits.RAV_SHINOBI_SPELLS`; cast at its thief level less 5, no most from 21st, `SH_CAST`; past 20th its `SHINOBI_HIGH` slots, `KIT_TABLE`); any thief past 20th with AD&D's tables and no preserver or wizard class (`SH_ROGUE_IS`: Dragon Kings' illusions, `SH_WHO`'s `SR` marks, `kits.RAV_ROGUE_SPELLS`; `ROGUE_SLOTS`, cast at its thief level less 14) | `SH_YES` before `EL_SPHERE` (sites 90-92); `SHINOBI_CAST_LEVEL` (site 209, new); `SH_PLACE_LEVEL` in `RANGER_LEVEL`; `SHINOBI_LEVEL_UP` (site 210, new) and the Shinobi parts of `PICK_ANY`, `PICK_PAGE`, `PICK_LIST`, `PICK_TOP`, `CR_PICKS` (`SH_FIRST_SPELLS`), `SCROLL_LEARN` and `NS_SCROLL` (`SH_ROLLS`: read languages then INT), `NS_SPOOK_SAVE` | the caster level's `add sp,4` after its class level call (98h:0C1h), 97DF1h (81B16h's loop); the level up's `cmp word [bp+8],0Bh`, 957ABh (SL's PROBE_LV_PICK place); header +2076 the read roll and chance, +2078 the spell's high byte, +2080 on the counts |
 
 The Loader's header bytes are DSCLOG's places: `KIT_OUTDOORS` +350, `KIT_DANCE` +351, `KIT_WILD` +355;
 `RavDiceLog._kit_tick` makes them writable while the kits are on and keeps them as Shattered Lands'

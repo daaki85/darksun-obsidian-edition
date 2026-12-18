@@ -232,7 +232,7 @@ schedules and diffs a log made or used.
 | [2026-11-25](2026-11-25-ravager-tab-target.md) | Choosing an enemy with Tab in the sequel: Tab nearest first, Shift+Tab back, the red ring, Enter attacks the chosen one (beside, walking up, behind another figure), the chance on the Tab line matching the dice log's needs (one walk-up one off), under the pointer too; controls with the ring and chances off and with the Loader gone; DSCLOG2 40352 bytes |
 | [2026-11-25](2026-11-25-ravager-shops-tab-join.md) | The shops and Tab joined in one build of DSCLOG2 (41536 bytes): 41008 in upper memory, 114448 free after, the chain whole; Tab, the ring and Enter in the Tyr ambush (the walk-up one off as before, the other matching), Notaku's prices at CHA 22 and YOU LEARN THE SPELL on screen; no Illegal Op |
 | [2026-11-25](2026-11-25-ravager-tab-followups.md) | Tab in the sequel, the open items: the view scrolled to an enemy off the screen (PAN; control: the Loader not adding to it, Enter no click) and the walk-up one off found (a gladiator monster's armour unplaced before its first fight): the line and the dice log matching for Jenna 16+ and Seneca 15+/14+; Tab through the foes only (the sequel's sides: 4 Draxans on side 7, against 31 by SL's rule) |
-| [2026-11-25](2026-11-25-ravager-small-ports.md) | Three small ports to the sequel: the music device (nothing to port: no MIDI music; the Options hint says so), the charges' labels ("Armor: 9 left" over Jenna, the control the same: the charges pass adds the overlay and same-poll cases), a ranger's two weapons in armour that isn't light (DSCLOG2 site 78: -2/-4 plus DEX, rg_heavy 4; control none) |
+| [2026-11-25](2026-11-25-ravager-small-ports.md) | Three small ports to the sequel: the music device (nothing to port: no MIDI music; the Options hint tells it), the charges' labels ("Armor: 9 left" over Jenna, the control the same: the charges pass adds the overlay and same-poll cases), a ranger's two weapons in armour that isn't light (DSCLOG2 site 78: -2/-4 plus DEX, rg_heavy 4; control none) |
 | [2026-11-25](2026-11-25-ravager-tab-small-join.md) | Tab's follow-ups and the small ports joined in one build of DSCLOG2 (41744 bytes): 41216 in upper memory, 114240 free after, the chain whole; Tab through the 4 Draxans only, the view panned to one at the edge, Enter; Jenna's two weapons in armour not light 17+/16+ in the line and the game (rg_heavy 2); "Armor: 5 left" on screen; no Illegal Op |
 | [2026-11-25](2026-11-25-ravager-blast-log.md) | Psionic Blast's wounds, the save's d20, the creation's tries and the combat log in the sequel: DSCLOG2 sites 79-81 (BLAST_HP 152 and 200 kept, a knock-out at 1 HP, "Ester shakes off ... +39 HP"; control: Lex killed, nothing kept), "d20 = 13 +9 other = 22" save lines, each try's 4d4 (control none), the panel's L fixed (DS:0DABh) and its scrollbar dragged back to Round 1 |
 | [2026-11-25](2026-11-25-ravager-quick-saves.md) | Quick save, quick load, autosave and named saves in the sequel: F5 to SAVQ01-03 with GREQ 101-103, F9's LOAD window on them and the load through site 84, the control (the dice log stopped: SOUND EFFECTS ON), an F1 save copied to the sequel's named saves and put back widened, an autosave after a won fight (none after a lost one) |
@@ -552,6 +552,51 @@ schedules and diffs a log made or used.
 | [2026-12-14](2026-12-14-celgor-own-figure.md) | Celgor's own figure and face (Codex's pictures, #854: pictures 3150/3151, portrait 121), shown only where the defiler is Celgor |
 | [2026-12-14](2026-12-14-celgor-show-spells.md) | Celgor's show spells (base AC 10, Spirit Armor, Stoneskin, Mirror Image; no Cloak of Bravery on the Ashen Robe) and one charge a blow |
 | [2026-12-15](2026-12-15-acid-damage-source.md) | The dice log's source for the rampager's acid: a power's flat damage named as its own, not the last spell's |
+| [2026-12-15](2026-12-15-no-kalzith.md) | No Kalzith anywhere: Celgor's shop and Dinos's questions retaken, an old game's pens without a defiler |
+| [2026-12-16](2026-12-16-def-line-align.md) | AC, DEF and PSI on one line and the THAC0 row spacing, both games |
+| [2026-12-16](2026-12-16-steady-starting-ages.md) | Starting ages the same at every load of a save with none, both games; Ravager's creation AGE line is there |
+| [2026-12-16](2026-12-16-tyrian-birthdays.md) | Tyrian birthdays: Born lines on Recompiled's wide inventory and creation, a birthday in each game's dice log |
+| [2026-12-16](2026-12-16-pickpocket-lights.md) | Torches and lanterns picked from pockets by day only, both games (Kurzak given a lantern; Notaku's own stock) |
+| [2026-12-16](2026-12-16-docs-retakes.md) | The dice log picture's acid lines and Recompiled's picker retaken; a lead: Celgor's reset shown as spell damage |
+| [2026-12-16](2026-12-16-festivals.md) | Festivals in both games: Dessalia's announcer, prizes and doubled purses (the awed crowd's too), the calendar; the sequel's festival number and Reyhan's greeting fixed |
+| [2026-12-16](2026-12-16-mod-party-transfer.md) | Recompiled's picker hands its party transfer to the Loader: the mod's arrows, ring and sword in the sequel where SSI's gave money bags |
+| [2026-12-16](2026-12-16-calendar-screen.md) | Calendar date clicks and paused clocks in both games |
+| [2026-12-16](2026-12-16-calendar-festivals.md) | Calendar festivals, pause and mouse return in DOSBox and both Recompiled layouts |
+| [2026-12-16](2026-12-16-loader-borders.md) | Live Loader cards in both games at 1× and 2×, with process status and connection light |
+| [2026-12-16](2026-12-16-loader-ember.md) | Slim game-font header, party summaries and Memory tools at minimum size for both parties at two sizes |
+| [2026-12-16](2026-12-16-loader-character.md) | Character sheets against both wide inventory screens, from 1080×640 to 1920×1080 and enlarged text |
+| [2026-12-16](2026-12-16-ravager-helper-room.md) | Room in Wake of the Ravager's helper: three routines to its tail, old and new alike in play and in an emulated CPU |
+| [2026-12-16](2026-12-16-loader-tab-trim.md) | The Loader's tabs trimmed: Journal with portraits (the sequel's too), Name speaker, the developer switch, both games |
+| [2026-12-17](2026-12-17-ravager-stock-high-spells.md) | Wake of the Ravager's own 8th to 10th-level wizard spells cast by a player: which work, Disjunction and Magical Plague out of range, Prismatic Sphere quits the game |
+| [2026-12-17](2026-12-17-bigby-figure.md) | Bigby's Clenched Fist in Tyr with its own figure, one swing for 5d4 |
+| [2026-12-17](2026-12-17-ravager-ash.md) | Wall of Ash beside the party and across the street in Tyr at 1× and 3× |
+| [2026-12-17](2026-12-17-wake-start-year.md) | Wake's start year tried as Friend's Agitation (put back: Wind's Reverence stays); the Ravager panel's font needs `game_dir` |
+| [2026-12-17](2026-12-17-enemy-turn-view.md) | The view in the enemies' turns, both games: drags and the screen's edge do nothing while a foe acts, each foe's turn moves the view onto it |
+| [2026-12-17](2026-12-17-free-look.md) | Free look in the enemies' turns played in both games: edge, drag and Space; the faults found on the way |
+| [2026-12-17](2026-12-17-spell-icons.md) | Gaze Reflection and Spell Immunity on the two USE screens |
+| [2026-12-17](2026-12-17-area-imports.md) | DOSBox, borrowed tiles and objects in both directions and two picture-number conflicts |
+| [2026-12-17](2026-12-17-area-creatures.md) | Grey Isles creatures, the reveal and script actions in both games |
+| [2026-12-17](2026-12-17-area-import-scripts.md) | Borrowed speakers, treasure and foes in DOSBox |
+| [2026-12-17](2026-12-17-area-scripts.md) | Conversations, loot, saved quest numbers and group fights in the two example areas |
+| [2026-12-17](2026-12-17-area-editor.md) | New areas in both games, walking in, saving, loading and walking out in DOSBox and Recompiled wide view |
+| [2026-12-17](2026-12-17-grey-isles-colours.md) | Grey Isles doppelganger colours in the slave pens before and after the palette change |
+| [2026-12-17](2026-12-17-wide-look-box-278.md) | Recompiled PR 278's wider monster Look box, both games, against main |
+| [2026-12-18](2026-12-18-area-quests.md) | Packed flags, looped talks and a three-blade quest in both games |
+| [2026-12-18](2026-12-18-draj-festivals.md) | Draj's own customs in the arena's festival lines: Highest Sun and Zenalia |
+| [2026-12-18](2026-12-18-script-slips.md) | The gladiator exchange, fallen Gedron, awards, missing items, ore car and fire elementals |
+| [2026-12-18](2026-12-18-shop-merge.md) | Both shops refused the Fear Device and charged 23 for a cure worth 1 |
+| [2026-12-18](2026-12-18-area-items.md) | Named items, shop prices, quest resale, two talks, cache, raider and save reload in both games |
+| [2026-12-18](2026-12-18-area-round7-followup.md) | Native doors, fountains, healer, sales, worn gear and rest encounters in both games |
+| [2026-12-18](2026-12-18-paired-gates.md) | Paired gates, key, lever, stock weapons and walking through in both games |
+| [2026-12-18](2026-12-18-isles-isolation.md) | Staged content, area 20 doorway and clean restart in the Loader |
+| [2026-12-18](2026-12-18-cut-content.md) | The returning visitors, temple memories, pens answers, Danya and El in DOSBox |
+| [2026-12-18](2026-12-18-round-2.md) | The genie, 17 answers and Surrakina’s hires in staged DOSBox scenes |
+| [2026-12-18](2026-12-18-grey-isles-assets.md) | Grey Isles in DOSBox, both games at the free slots, night lights, faces and ruler reveal |
+| [2026-12-18](2026-12-18-marked-ruler.md) | Marked doppelganger ruler, two portraits, night and reveal in both games |
+| [2026-12-18](2026-12-18-area-limits.md) | Area editor capacity, draw lists and live records in both games |
+| [2026-12-18](2026-12-18-unused-ssi-art.md) | SSI campfires, circle, giant and talk faces in both games by day and at 23:00 |
+| [2026-12-18](2026-12-18-ravager-floor.md) | Ravager rest, forced lit frame, engraved disc, glowing pit and three patch designs |
+| [2026-12-18](2026-12-18-isles-stats.md) | Book sheets in Look and combat, doors, fountains, cures, sales and rest in both games |
 
 ## files/
 
@@ -719,3 +764,12 @@ schedules and diffs a log made or used.
 | [2026-12-13-ravager-wide-before.png](files/2026-12-13-ravager-wide-before.png) | [The same](2026-12-13-ravager-weapon-art.md): Recompiled's wide view, a gladiator's 22 choices, Long Sword the first tile |
 | [2026-12-13-ravager-wide-after.png](files/2026-12-13-ravager-wide-after.png) | [The same](2026-12-13-ravager-weapon-art.md): after one pick, Club in that tile |
 | [2026-12-13-sl-weapon-reflow.png](files/2026-12-13-sl-weapon-reflow.png) | [The weapon grid after a pick](2026-12-13-sl-weapon-reflow.md): Shattered Lands' grid before and after the first pick |
+| [2026-12-16-ravager-helper-room-equiv.py](files/2026-12-16-ravager-helper-room-equiv.py) | [Room in Wake of the Ravager's helper](2026-12-16-ravager-helper-room.md): old and new DSCLOG2 run PROT_SCAN, CON_SHARE and WS_BUILD on the same random memory in unicorn |
+| [2026-12-16-ravager-helper-room-probe.py](files/2026-12-16-ravager-helper-room-probe.py) | [The same](2026-12-16-ravager-helper-room.md): DSCLOG2's PROT_SCAN results, counters and DARK table in the running sequel, offsets from a given source |
+| [2026-12-16-loader-tab-trim-sl-journal.png](files/2026-12-16-loader-tab-trim-sl-journal.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Shattered Lands' Journal tab with the Announcer's and Celgor's portraits |
+| [2026-12-16-loader-tab-trim-sl-renamed.png](files/2026-12-16-loader-tab-trim-sl-renamed.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): A speaker named by a right-click |
+| [2026-12-16-loader-tab-trim-sl-developer.png](files/2026-12-16-loader-tab-trim-sl-developer.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Options' For developers on: All fields and Memory tools |
+| [2026-12-16-loader-tab-trim-sl-journal-off.png](files/2026-12-16-loader-tab-trim-sl-journal-off.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): The Journal with Keep a journal off: this session's talk |
+| [2026-12-16-loader-tab-trim-rav-journal.png](files/2026-12-16-loader-tab-trim-rav-journal.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Wake of the Ravager's Journal: Uhubito's talk with his own portrait |
+| [2026-12-16-loader-tab-trim-rav-developer.png](files/2026-12-16-loader-tab-trim-rav-developer.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Memory tools on the sequel with the developer switch |
+| [2026-12-17-ravager-stock-high-spells-run.sh](files/2026-12-17-ravager-stock-high-spells-run.sh) | [Wake of the Ravager's own high spells](2026-12-17-ravager-stock-high-spells.md): TAG (from playtest/): the 12-06 run for the game's own 8th- and 9th-level wizard spells (92-110; SEQ="92 114" for the 10th), preserver 18, HP 250, the Draxans' fight, her USE screen up |

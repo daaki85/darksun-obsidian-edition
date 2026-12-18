@@ -15,7 +15,7 @@ the game, and checked here in the game's own code.
 
 **Wake of the Ravager** runs on the same engine, and the mod's rules were ported to it routine by
 routine, so much of this page holds there too; but its findings were made and checked in Shattered
-Lands. A section says so where the sequel was checked or differs ([the game's keys](#the-games-keys),
+Lands. A section notes it where the sequel was checked or differs ([the game's keys](#the-games-keys),
 [weight and carrying](#weight-and-carrying), [attacks from behind and
 backstabs](#attacks-from-behind-and-backstabs), [resting](#resting)); with no such word, take a
 section as Shattered Lands'. [Where the game rolls thief skills](#where-the-game-rolls-thief-skills),
@@ -169,7 +169,7 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 | **Tab** | the game menu |
 | **Esc** | closes what is open; with nothing open, EXIT: SAVE GAME? |
 | **Y**, **N** | answer a yes or no question |
-| **F1**, **F2**, **F3**, **F4**, **F5** | save, load, quit, music on and off; F5 draws the view again (the manual says sound effects) |
+| **F1**, **F2**, **F3**, **F4**, **F5** | save, load, quit, music on and off; F5 draws the view again (in the manual: sound effects) |
 | **F9** | breaks the camp of a rest |
 | **F10** | in a fight: takes the member's move back ([moving in a fight](#moving-in-a-fight)) |
 | the arrows, **Home**, **End**, **PgUp**, **PgDn** | move the view |
@@ -212,7 +212,7 @@ the most its dice can do, which a helpless target takes instead.
 
 With [Held targets as in AD&D](FEATURES.md#held-targets) (always on) the mod has such a
 blow hit automatically for normal damage instead, as AD&D's 2nd edition does, and the dice log
-says so under the attack (`Paralyzed: hit automatically, for normal damage`).
+shows it under the attack (`Paralyzed: hit automatically, for normal damage`).
 
 ## The game's two weapons
 
@@ -243,12 +243,13 @@ sword 30 or 40, a mace 100). It counts in three places:
 - **A backstab** needs a weapon of 40 or less (below).
 - The game equips a monster or a townsman with no two heavy weapons.
 
-**No load is too heavy.** Each time an item is put on a character the game compares what the
-character carries with the **maximum press** of AD&D's STR table (by STR: 3, 10 lb; 4-5, 25; 6-7,
-55; 8-9, 90; 10-11, 115; 12-13, 140; 14-15, 170; 16, 195; 17, 220; 18, 330; 19, 640; 20, 700; and
-on up to 25), with "Too heavy a load to carry" ready, but the total it adds up isn't the items'
-weight and comes to nothing: Cilla at STR 1 (3 lb) took Gerakis's long sword in Shattered Lands, and
-in Wake of the Ravager a STR 1 character took 45 lb (both by a test edit).
+**No load is too heavy.** The game has a warning ready, "Too heavy a load to carry", but it never
+appears: the total the game adds up isn't the items' weight, and comes to nothing. A test edit set a
+character's STR to 1, which allows 3 lb: in Shattered Lands Cilla took Gerakis's long sword,
+and in Wake of the Ravager a STR 1 character took 45 lb. Each time an item is put on a character, the
+game compares that total with the **maximum press** of AD&D's STR table (by STR: 3, 10 lb; 4-5, 25;
+6-7, 55; 8-9, 90; 10-11, 115; 12-13, 140; 14-15, 170; 16, 195; 17, 220; 18, 330; 19, 640; 20, 700; and
+on up to 25).
 
 **Nothing slows a loaded character** either. The manual says STR "determines how much a character can carry
 without becoming encumbered and slowed in combat", and Shattered Lands' program has a routine that
@@ -572,7 +573,7 @@ What the game's records and code do with each cleric spell, next to the manual
 change](FEATURES.md#spells-saved-against-with-the-spell-save)); durations are in
 rounds (a turn is ten). The dice log shows each as it works: its dice (damage or healing), the save,
 and the effect it puts on or ends, every effect line saying what the effect does; where it shows
-more, the row says so ("the log: ...").
+more, the row describes it ("the log: ...").
 
 (The rows below are the game's own spells. Seven of them, Bestow Curse, Remove Curse, Blood Flow, Cause Fear,
 Quicksand's save, Ironskin and Free Action, are set as the manual has them by the rule change [Spells
@@ -957,7 +958,7 @@ The announcer greets each trip by the count:
 |---|---|
 | 0-3 | A speech of its own for each of the first four trips ("Before you is a handful of gladiators...", "Behold these gladiators as they fight in melee...", "These slaves have proven their worth...", "...Let the games begin!"), then the fight. |
 | 4 | Scar's challenge: "The 'King of the Pens', Scar, has become so disgusted with the survival of these scum that he has offered to kill them himself", when a check the script makes on Scar passes; otherwise the everyday speech. |
-| 1000 | "This day is very special. Let's have a round of applause for the one thousandth fight of our gladiators. King Tectuktitlay himself has sent gifts for these brave souls." Two weapons appear at the party's feet, with a sound: **El's Drinker +2** (a metal sword that carries a spell) and a **Bone Gythka +3**, each worth 65,000. The script then goes on as on any other day. |
+| 1000 | "This day is very special. Let's have a round of applause for the one thousandth fight of our gladiators. King Tectuktitlay himself has sent gifts for these brave souls." Two weapons appear at the party's feet, with a sound: **El's Drinker +2** (a metal sword that carries a spell) and a **Bone Gythka +3**, each worth 65,000. The script then goes on as on any other day. (With the mod the king promises them for the city's next festival, and they come on the first festival-day visit from the 1000th on: [festivals](PLAYING-WITH-THE-MOD.md#festivals).) |
 | 5000 | "You win! Through fighting in the arena, you have completely depopulated Athas of all monsters." No monsters come: the announcer sends the party back to the pens to heal, the crowd throws money, and the script marks the war against Draj won. Reaching the final battlefield afterwards plays the game's victory: 20,000 XP, the allies' farewells, Dragonsbane, the genie's prophecy, and "Congratulations! You have defeated the Drajian army and completed Shattered Lands. Feel free to continue playing the game." |
 | Any other | "Once again, expectant spectators, you see trained warriors pitted against the hordes of creatures which dwell beyond our walls." |
 

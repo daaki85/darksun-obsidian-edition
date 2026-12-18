@@ -180,8 +180,10 @@ ADDRESSES: Dict[str, object] = {
     # the difficulty, a DS word (monsters' to hit: the set-up's "mov ax,[143Ah] / dec ax", 5C9C9h; SL's 11AEh)
     "DIFFICULTY": 0x143A,
     # spell slots left: a member's 22h bytes from DS:446Ah, a wizard level L at +L-1, a priest's from
-    # +0Bh (each level's byte at SLOTS_LEFT + level, as SL's); the slot rules each SL's + 0Ch (ravds)
-    "SLOTS_LEFT": {"Wizard": 0x4469, "Priest": 0x4474}, "SLOTS_STRIDE": 0x22,
+    # +0Bh (each level's byte at SLOTS_LEFT + level, as SL's); the slot rules each SL's + 0Ch (ravds); spell
+    # levels 1-10 (Dragon Kings' past 20th: a wizard's 10th, a cleric's 8th-10th; the rest's loop, the Loader's
+    # slots_tenth, fills the tenth byte), so USE's SPELLS LEFT has a line for each
+    "SLOTS_LEFT": {"Wizard": 0x4469, "Priest": 0x4474}, "SLOTS_STRIDE": 0x22, "SPELL_LEVELS": 10,
     "SLOT_CLASS_RULES": 0x0670, "SLOT_RULES": 0x0684,
     # the thief skills' table (base, race, DEX limits, the armour penalty): its bytes at the sequel's
     # file offset 49BB0h, the load + 449Bh:0 (SL's 3FAAh)
@@ -721,6 +723,9 @@ RAV_OUTDOORS = frozenset((0x01, 0x32, 0x3B, 0x41, 0x42, 0xFF))
 # +1890, +236), LIGHT made in the sequel's colours (RED_FIRST to RED_LAST: its 1-31 cycle).
 FK_VIEW_REDRAW, FK_SQUARES_ON, FK_LIGHT = 1922, 1924, 1926
 RAV_NIGHT_OFF, NIGHT_HDR_END = 2138, 2140  # DSCLOG2's NIGHT_OFF (NIGHT_ON's offset in the tail), its header's end then
+RAV_FESTIVAL_DAY, FESTIVAL_HDR_END = 2140, 2142  # DSCLOG2's FESTIVAL_DAY (the shops' festival discount), its header's end then
+RAV_RW_OFF, RW_HDR_END = 2142, 2144  # DSCLOG2's RW_OFF (RW_NOW's offset in the tail, RW_LAST after it), its header's end then
+RW_BITS, RW_TO_HIT = 512 // 8, 5  # (Reverse Winds' marks, a bit a combatant; DSCLOG2's RW_TO_HIT)
 # The night tint's open maps and roofed floors (nighttint.NightTint's OUTDOORS and INDOOR_TILES): Humbleton's map
 # (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
 # are the cave's alone (RGN001's MAP, 2026-12-01; Codex's review of #497). Tyr's shops' floors are its yards' dirt
@@ -1069,6 +1074,9 @@ class RavGameData(game.GameData):
     rule changes ported to it (ravager.RULES_PORTED: the spell slots, for one, are the game's own)."""
 
     formation_leader_segment = 0x3C13
+    keeps_year_count = False  # (aging.natural_years: no flags of SL's year count here, the sequel's own)
+    sequel = True  # (tyrcalendar.START_YEAR: a year after Shattered Lands)
+    old_year_clock: Optional[int] = None  # (the clock where the log's watch began: aging.natural_years)
     creation_sphere_mask = 0x42C2  # (SL's 4982h)
     formation_feet = RAV_POSITIONS
     formation_stride = RAV_POSITION_SIZE
@@ -1643,6 +1651,9 @@ DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (it
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
 
+MASS_CHARM, MC_SUMMONS = 94, 4  # (Mass Charm's spell; the party's summons' side: DSCLOG2's MC_FRIEND)
+
+
 class SequelText:
     """DSCLOG2's text buffer (textlog.TextBuffer, its TEXT: the header's +126 to +138, DSCLOG's), each
     portrait's number made speakers.RAV_PORTRAITS + the game's (0, the emblem, kept: narration), so that
@@ -1675,6 +1686,20 @@ class RavDiceLog(dicelog.DiceLog):
     # The thri-kreen's dodge (8654Eh): dicelog's DODGE_RETURN, the sequel's code after its d20 (86599h)
     DODGE_RETURN = bytes.fromhex("83c4043d08007e04b001eb02b0005e")
     fire_suns_at = None  # (DSCLOG2's FIRE_SUN reads the sheet itself: no header byte for it)
+
+    def charm_friend(self, spell: int, caster, target) -> bool:
+        """DSCLOG2's MC_FRIEND: Mass Charm (MASS_CHARM) leaves a creature on its caster's side alone (a save of
+        101): the party's summons (side MC_SUMMONS) counted as the party's (0)."""
+        if spell != MASS_CHARM or caster is None or target is None:
+            return False
+        try:
+            sides = [self.game._side(c) for c in (caster, target)]
+        except (struct.error, IndexError, ValueError, OSError):
+            return False
+        if None in sides:
+            return False
+        mine, theirs = (0 if s == MC_SUMMONS else s for s in sides)
+        return mine == theirs
 
     def __init__(self, guest, *args, **kwargs):
         apply_layout()
@@ -1778,7 +1803,12 @@ class RavDiceLog(dicelog.DiceLog):
         count, = struct.unpack("<H", self.guest.read(self.tsr_hdr + ravager.TSR_NAMES_OFF + 2, 2))
         from . import launch, ravitems
         kept = ravager.read_added(launch.DOS_DIR).get(ravitems.NAMES_CHUNK, b"")
-        names = ravager.item_names([n for n in kept.split(b"\n") if n])
+        names = bytearray(ravager.item_names([n for n in kept.split(b"\n") if n]))
+        from . import areaitems
+        for spec in areaitems.read(launch.DOS_DIR, "wotr").get("active", {}).values():
+            offset = (ravager.RAV_NAMES_FIRST - 1 - spec["slot"] - ravager.NAMES_GAME) * ravager.NAME_KEPT
+            names[offset:offset+ravager.NAME_KEPT] = spec["name"].encode("ascii").ljust(ravager.NAME_KEPT, b"\0")
+        names = bytes(names)
         if self.game is not None:
             self.game.mod_names = names  # (the dice log's names for them too: RavGameData.item_name)
         if count >= 160:  # previous helper has the same first 160 rows
@@ -2327,6 +2357,11 @@ class RavDiceLog(dicelog.DiceLog):
         mine = self.game._effect_ids(attacker_combatant)
         if ravager.NAUSEATED in mine:
             out.append(("Nauseated", -STINK_TO_HIT))
+        if ravspells.PAIN_EFFECT in mine:  # (Symbol of Pain's In Pain: DSCLOG2's STINK_SWING, whatever the rules)
+            out.append(("In Pain", -4))
+        mode = e.arg(0x16) if e is not None else None
+        if mode is not None and mode > 1 and (self.in_winds(attacker_combatant) or self.in_winds(target_combatant)):
+            out.append(("Reverse Winds", -RW_TO_HIT))  # (DSCLOG2's RW_SWING: a missile from or at one in the winds)
         if not self.game.rules & game.RULE_NEW_SPELLS:
             return out
         if ravspells.FOG_EFFECT in mine:
@@ -2532,14 +2567,72 @@ class RavDiceLog(dicelog.DiceLog):
         return result.log or [result.text]
 
     spell_arrows = True  # (a Spellarcher's arrows buttons: ARROWS_ON; off for a control)
+    ARROWS_RECHECK = 5.0  # (seconds between asks while the arrows' objects aren't there: _arrows_ready)
 
     def _arrows_ready(self) -> bool:
         """Whether the Loader's copy of OBJEX.GFF has all three spell arrows' objects (ravarrows.objects_ready):
-        without them an arrow made would be an item of no object, so no buttons are offered. Read once."""
-        if getattr(self, "_arrows_objects", None) is None:
-            from . import ravarrows
-            self._arrows_objects = ravarrows.objects_ready()
+        without them an arrow made would be an item of no object, so no buttons are offered. Yes is kept; no is
+        asked again every ARROWS_RECHECK seconds (a copy unreadable for a moment, or made later, #1004: else the
+        buttons stayed off for the whole log)."""
+        import time
+        if getattr(self, "_arrows_objects", None):
+            return True
+        now = time.monotonic()
+        if now < getattr(self, "_arrows_next", 0.0):
+            return False
+        from . import ravarrows
+        self._arrows_objects = ravarrows.objects_ready()
+        self._arrows_next = now + self.ARROWS_RECHECK
         return self._arrows_objects
+
+    def _festival_mark(self, clock: int) -> None:
+        """festivals.mark with the festival's number writable (the guest drops other writes: in the play the
+        number stayed 0, and the greetings, which test it, never came)."""
+        from . import festivals
+        numbers = game.numbers_pointer(self.game)
+        if not numbers:
+            return
+        with self._writable([(numbers + festivals.NUMBER[True] * 2, 2)]):
+            festivals.mark(self.game, clock)
+
+    def _festival_shops(self) -> None:
+        """DSCLOG2's FESTIVAL_DAY (+2140): 1 on a festival day, the shops' discount; written only to a helper whose
+        header holds it (header_holds), only when it changes."""
+        if not self.header_holds(FESTIVAL_HDR_END):
+            return
+        want = struct.pack("<H", 1 if self.festival_on else 0)
+        if self.guest.read(self.tsr_hdr + RAV_FESTIVAL_DAY, 2) != want:
+            with self._writable([(self.tsr_hdr + RAV_FESTIVAL_DAY, 2)]):  # (the guest drops other writes)
+                self.guest.write(self.tsr_hdr + RAV_FESTIVAL_DAY, want)
+
+    def _predict(self, attacker: int, target: int) -> List["hitchance.Swing"]:
+        """dicelog's chance to hit, with the parts DSCLOG2 adds at the swing (_after_setup): In Pain's -4 on every
+        swing, Reverse Winds' -5 on a missile from or at one in the winds."""
+        swings = super()._predict(attacker, target)
+        if not swings:
+            return swings
+        try:
+            pain = 4 if ravspells.PAIN_EFFECT in self.game._effect_ids(attacker) else 0
+            winds = RW_TO_HIT if self.in_winds(attacker) or self.in_winds(target) else 0
+        except (struct.error, IndexError, ValueError):
+            return swings
+        out = []
+        for s in swings:
+            worse = pain + (winds if s.missile else 0)
+            out.append(s._replace(need=s.need + worse, thac0=s.thac0 + worse,
+                                  behind=None if s.behind is None else s.behind + worse) if worse else s)
+        return out
+
+    def in_winds(self, combatant: Optional[int]) -> bool:
+        """Whether COMBATANT is in Reverse Winds' swirl (DSCLOG2's RW_NOW or RW_LAST: WW_GATE's marks, this round's and
+        the last's)."""
+        if combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(RW_HDR_END):
+            return False
+        seg, = struct.unpack("<H", self.guest.read(self.tsr_hdr + dicelog.TSR_TAIL_SEG, 2))
+        off, = struct.unpack("<H", self.guest.read(self.tsr_hdr + RAV_RW_OFF, 2))
+        marks = self.guest.read(seg * 16 + off, 2 * RW_BITS)
+        bit = 1 << (combatant & 7)
+        return bool((marks[combatant >> 3] | marks[RW_BITS + (combatant >> 3)]) & bit)
 
     def header_holds(self, end: int) -> bool:
         """Whether DSCLOG2's header reaches END (its HDR_LEN, +30, at END or more): the words below END are the
@@ -3034,9 +3127,9 @@ class RavDiceLog(dicelog.DiceLog):
     def _aging_pass(self) -> List[str]:
         """Ages (RULE_AGING, aging.py), on a steady look only (the same party as the last, the clock
         on by no more than NATURAL_JUMP: not a game being loaded): a starting age for each member
-        without one (give_ages), a year for each year the clock passes from the last look
-        (natural_tick: the years it passes while the Loader watches; the sequel has no place for
-        Shattered Lands' count of them, natural_years_due's flags), and Haste's aging (hasted: a
+        without one (give_ages), a year for each member's birthday the clock passes from the last look
+        (aging.birthdays: those it passes while the Loader watches; the sequel has no place for
+        Shattered Lands' count of the clock's years, natural_years_due's flags), and Haste's aging (hasted: a
         system shock, a year) for each Hasted effect not there at the last look."""
         gd = self.game
         party, clock = gd.party_signature(), gd.game_time()
@@ -3047,11 +3140,33 @@ class RavDiceLog(dicelog.DiceLog):
         if clock is None or last is None or last[0] != party or last[1] is None \
                 or not 0 <= clock - last[1] <= dicelog.NATURAL_JUMP:
             self._hastes = None  # (what a loaded game has already is not news)
+            # (where this watch begins: years before it may be the old 365-day year's, given by an
+            # earlier Loader; those after it are watched, the 375-day year's: aging.natural_years).
+            # The same party with the clock moved on (a jump, or a later save of theirs) keeps the credit
+            # it had where that is more: at day 370 the old year gave one the new hasn't, at day 378 the
+            # two agree, and the age already holds it (Codex's #927). Another party, or the clock back,
+            # starts again from this clock.
+            kept = getattr(gd, "old_year_clock", None)
+            if not (kept is not None and clock is not None and last is not None and last[0] == party
+                    and last[1] is not None and kept <= last[1] <= clock
+                    and aging.old_year_credit(kept) > aging.old_year_credit(clock)):
+                gd.old_year_clock = clock
             return []
         self._aging_writable(range(game.PARTY_SIZE))
         out = aging.give_ages(gd)
-        if clock // aging.YEAR > last[1] // aging.YEAR:
-            out += aging.natural_tick(gd, clock // aging.YEAR - last[1] // aging.YEAR)
+        if clock > last[1]:
+            # (the birthdays whole: a write refused part way puts back those made before it, and the next
+            # look, from this one's clock and Hasted effects again, finds them still to pass, #909)
+            from .guestmem import undone_on_error
+            try:
+                with undone_on_error(gd.guest):
+                    out += aging.birthdays(gd, last[1], clock)
+            except aging.ShortRead:  # (a record read short: undone, tried again from the last clock)
+                self._aging_at, self._hastes = last, before
+                return out
+            except Exception:
+                self._aging_at, self._hastes = last, before
+                raise
         if before is None:
             return out
         for owner, caster, _, _ in sorted(hastes - before):
@@ -3194,6 +3309,7 @@ RavDiceLog.PASS = (
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
     _own("chitinward", lambda log, now, loading: log._mend_chitinward(), dicelog.LOADED, says=False),
     _take("mend_saves"),  # (a loaded party's saves as the game's routine puts them: savemend)
+    _take("festival"),  # (a festival's day: tyrcalendar.festival_line)
     _take("empty_lists"),  # (empty item lists an earlier Loader left: ring.mend_empty_lists)
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)

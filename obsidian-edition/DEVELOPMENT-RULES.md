@@ -428,7 +428,8 @@ party member's age in the sheet's +17h (`SHEET_AGE`: the age less the race's
 base starting age, plus 1; 0 none yet, a thri-kreen's 6 being its base), the
 byte the packed weapon specs leave free (Weapon specialization, below). A member
 with none gets its starting age (`give_ages`, Table 7's dice rolled: the game's own party, one
-from before ages; in the dice log's item pass, not
+from before ages; the dice seeded with its name, race and scores, `starting_rng`, so a save with
+none loaded again gives the same age, as it didn't up to 2.21.5; in the dice log's item pass, not
 while DSCLOG's weapon window is up: its trial puts the four bytes back as they
 were). `age_by` moves an age (Haste, Restore Youth): the categories reached or
 left change the sheet's scores and the creature's (`changes`, Table 8, the
@@ -466,32 +467,48 @@ no cap on the years magic adds). Verified in play (no log kept).
 
 ### Natural aging
 
-A year each time the game's clock passes another 365 days (`natural_years`:
-the game time in seconds over `YEAR`), put in the stored age as it happens, so
-a save holds the age and the scores' changes together. The years counted so
-far are in the game's own flags, so a save keeps them too (`counted_years`,
-`set_counted`: flag 798 set once the count has begun, 799 to 806 the number;
-every flag the Loader uses is in [The Loader's game
-flags](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags)). The dice log's `_natural_aging`, after
-`give_ages`, looks only when the look is steady (the same party as the last,
-the clock on by no more than 2 days, `NATURAL_JUMP`, and the count and the
-clock's years as the last look found them: a game being loaded may have its
-flags before its clock, or its clock before its sheets, for a moment) and the
-flags have a place in
-memory (`flags_ready`: their far pointer not null), and otherwise
-waits for the next; then `natural_years_due` counts each year of the clock not
-yet counted (`natural_tick`): for each living member, the stored age on, a line
-(`A year has passed: Gerakis is 35.`) and the categories reached (`_changed`,
-as `age_by`), death at the most the race lives. Nothing is counted twice or
-lost: a load brings its own count, and a year that passed in a long jump, in
-the arena, or while the game ran without the Loader is counted at the next
-steady look. A game whose count hasn't begun (a new one; one saved before
-2.13.1) begins it at the clock's years, aging no one for those before. Restore Youth's floor, the true age, is `start_age` plus
-the clock's years (one who joined late gets fewer years back, never more).
-Verified in play (no log kept).
-Tests: `test_natural_years`, `test_restore_counts_the_games_years`,
-`test_the_log_counts_each_year_once`, `test_a_long_jump_waits_and_loses_nothing`,
-`test_a_save_is_as_old_as_its_count`, `test_a_load_caught_halfway_ages_no_one`.
+Each character ages on a birthday of the Merchants' Calendar (`tyrcalendar`: the year 375 days, `YEAR_DAYS`;
+twelve months of 30 days and the festivals Dessalia, Assalia and Zenalia of 5; a king's age of 77 years named
+from the boxed set's 11 endlean and 7 seofean; the months and festivals from the Ivory Triangle's calendar,
+TSR 1993). The day comes from the name and race alone (`birthday`: a 16-bit sum, seed 5459h + race x 257, x 31
+plus each of the name's first 15 bytes, then x 25173 + 13849, mod 375, plus 1), so no save holds it and an old
+save has one too. The clock's 0 is 08:00 of the game's opening day (`game.CLOCK_START`; the year's day
+`START_DAY`: 105, 15 Macro, in Shattered Lands, 230, 15 Octavus, in the sequel) and a day begins at midnight, so
+day D's first birthday is `(D - START_DAY) x DAY - CLOCK_START` from the clock's 0, a year later when that is not
+past 0 (`birthday_clock`: a day already gone, or the opening day itself, comes round a year on). Shattered Lands begins in the Year of Priest's Defiance (year 26 of king's age 190, the
+year of Kalak's death: Free Year 1), Wake of the Ravager a year on (`START_YEAR`), and the year a character was
+born is the present year less the age, less one more while this year's birthday is still to come
+(`born_year`; `aging.born` for a party member, which `widesheet` sends to Recompiled's wide inventory and the
+Characters tab shows).
+
+The dice log's `_natural_aging`, after `give_ages`, looks only when the look is steady (the same party as the
+last, the clock on by no more than 2 days, `NATURAL_JUMP`, and the year count as the last look found it: a game
+being loaded may have its flags before its clock, or its clock before its sheets, for a moment) and the flags
+have a place in memory (`flags_ready`: their far pointer not null); then `aging.birthdays` gives each living
+member a year for each of their birthdays the clock passed since the last look (`birthdays_passed`), the stored
+age on, a line (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`) and the categories reached (`_changed`, as
+`age_by`), death at the most the race lives. A load or a jump of more than 2 days gives none: a birthday passed
+there, or with the game run without the Loader, is not made up. The age is in the save, so a save never gives a
+birthday twice. A creature or sheet read short (memory read in part) raises `aging.ShortRead`: the pass's writes are put
+back and the last look's clock kept, so the next whole pass gives the birthday (Codex's review of #945).
+
+Shattered Lands still keeps the count of the clock's years in its flags (`counted_years`, `set_counted`: flag
+798 set once the count has begun, 799 to 806 the number; [The Loader's game
+flags](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags)), `natural_years_due` setting it up to the clock's years
+and never lowering it, for Restore Youth alone: its floor, the true age, is `start_age` plus the more of
+`natural_years` (the count where that is more, so a save counted on the 365-day year up to 2.21.5, `OLD_YEAR`,
+never has an old year taken back as magic's: Codex's review of #922) and the birthdays the clock has passed.
+Wake of the Ravager keeps no count (`keeps_year_count` False: flags 798-806 are the sequel's own), so there
+`natural_years` adds the years an earlier Loader may have given on the old year before the log's watch began
+(`old_year_clock`, the clock at its last load or jump). A save aged on the year's turn before birthdays came
+(2.21.6): each character's first birthday after it may come up to a year early or late, once.
+Verified in play (2026-12-16, both games on Recompiled: the clock moved across Gerakis's 16 Fortuary in Shattered
+Lands and Thy'rokh's 8 Thaumast in the sequel, the dice log's line and the inventory's AGE one on, the birth year
+the same). Tests: `test_birthdays`, `test_restore_counts_the_games_years`, `test_the_log_counts_each_year_once`,
+`test_a_long_jump_is_not_a_birthday`, `test_a_short_read_loses_no_birthday` (and test_ravlog's), `test_a_save_is_as_old_as_its_count`, `test_a_load_caught_halfway_ages_no_one`,
+`test_athas_year_is_375_days`, `test_old_years_stay_lived`, `test_ravager_keeps_old_years_lived`,
+`test_a_birthday` and `test_watched_years_are_the_new_years` (test_ravlog), test_tyrcalendar.py (the calendar,
+the birthday sum's fixed values, the wide sheet file's Born tail).
 
 ### The age on the creation screen
 
@@ -567,12 +584,12 @@ thri-kreen's antennae greyed were tried and left out). Verified in play (no log 
 
 In Wake of the Ravager (`RULE_AGING` in `RULES_PORTED`) the Loader's `RavDiceLog._aging_pass` does it
 all, four times a second on a steady look (the same party, the clock on by no more than
-`NATURAL_JUMP`): `give_ages`, a year for each year the clock passes from the last look
-(`natural_tick`), and Haste's aging for each Hasted effect (42) not there at the last look (`hasted`).
+`NATURAL_JUMP`): `give_ages`, each member's birthdays the clock passes from the last look
+(`aging.birthdays`, [Natural aging](#natural-aging)), and Haste's aging for each Hasted effect (42) not there at the last look (`hasted`).
 The age is kept alone in the sheet's +41h (`SHEET_AGE` there, `AGE_PLAIN`: no roll and no weapon specs
 beside it), a byte no instruction of the sequel's touches; the only other such bytes, +3Dh and +3Fh,
 hold CHARTRAN's kit and second sphere. The sequel's flags have no place for SL's count of the years,
-so only the years the clock passes while the Loader watches are counted: a year crossed with the
+so only the birthdays the clock passes while the Loader watches count (as in SL now): one crossed with the
 Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (2 days), is lost.
 None is counted twice: the age is saved with the sheet (seen: saved and loaded again, the four ages
 came back the same, and the dice log gave none again), and a load's first look only records. Dead is the sequel's status 7 (`RAV_DEAD_STATUS`, bound to `kalzith.DEAD_STATUS`

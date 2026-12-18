@@ -52,18 +52,18 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/hornblade.png) | Bone | Hornblade | +1 | Kalinin's reward |
 | ![](docs/items/hayneedle.png) | Bone | ***Hayneedle*** | a bone dagger +1: a water cleric can wield it | hidden in **Merzol**'s haystack in the slave pens, with his sack of ceramic pieces |
 | ![](docs/items/stillwater.png) | Bone | ***Stillwater*** | a bone short sword +1: a **psionicist** can wield it, alone or with a water cleric | in the chest **Chaya** gives as her apology |
-| ![](docs/items/mace-plus2.png) | Bone | Mace +2 | +2 | a weapon rack in the Subterranean Temple beneath Teaquetzl, with a metal axe |
+| ![](docs/items/mace-plus2.png) | Bone | Mace +2 | +2 | a weapon rack in the Subterranean Temple beneath Teaquetzl, with a metal axe; Zenalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/drakejaw.png) | Bone | ***Drakejaw*** | a bone axe +1 (1d8+1): a water cleric can wield it | carried by one of the **Magera** guarding the wagon's prisoners |
 | ![](docs/items/polearm-plus1.png) | Bone | Polearm +1 | +1; its reach as any polearm's ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | carried by **Seref**, the Draj agent at the Elven Caravan, and by the Seref met on the road with his Drajian Guards and daggorans (his script makes a copy of him there). Placed by the mod: the game defines it but never places or gives it (the clue book says the Elven Caravan) |
 | ![](docs/items/thornwall.png) | Bone | ***Thornwall*** | a bone polearm +1; its reach as any polearm's ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | on the slave pens' **weapon rack**, once **Semyon**, in his pen, has told of the weapon shipment ("Seen anything useful?") |
 | ![](docs/items/bone-great-sword-plus1.png) | Bone | ***Bone Great Sword +1*** | +1 (Wake of the Ravager's kind, in bone): a water cleric can wield it | carried by **Dakaren**, who comes once Jasmine is freed at the Silt Sea and the Silt Horrors are dead |
-| ![](docs/items/gythka-plus3.png) | Bone | Gythka +3 | +3 | carried by **Hototo**, chief of the White Sand Outlaws who burst from the sand (fought if the talk goes wrong; the mod's); and the arena's [1000th trip](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights), King Tectuktitlay's gift |
+| ![](docs/items/gythka-plus3.png) | Bone | Gythka +3 | +3 | carried by **Hototo**, chief of the White Sand Outlaws who burst from the sand (fought if the talk goes wrong; the mod's); and King Tectuktitlay's gift for the arena's [1000th trip](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights), at the [festival](PLAYING-WITH-THE-MOD.md#festivals) after it |
 | ![](docs/items/gythka-plus2.png) | Bone | ***Gythka +2*** | the game's Gythka +1, made +2 | the **Elven Leader**'s gift, after the fight with his men (he carries it too) |
 | ![](docs/items/kreenfang.png) | Bone | ***Kreenfang*** | a gythka +1 (2d4+1) | carried by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/cahulaks-plus2.png) | Bone | ***Cahulaks +2*** | +2; casts Cause Light Wounds on a hit (the game's Cahulaks +1, made +2) | the Elven Caravan's buried chest (Kel's caravan), with the Boots of Elvenkind |
 | ![](docs/items/cahulaks-plus1.png) | Bone | ***Cahulaks +1*** | +1 | carried by **Legcrusher**, the pens' half-giant monster trainer, in place of his two clubs (the mod's) |
 | ![](docs/items/dragonsbane.png) | Metal | Dragonsbane | +4 | Kraxis' sword, taken from his body after the final battle against Draj's army |
-| ![](docs/items/els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch | the safe in Gedron, with 2,000 ceramic pieces; and the arena's [1000th trip](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights), King Tectuktitlay's gift |
+| ![](docs/items/els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch | the safe in Gedron, with 2,000 ceramic pieces; and King Tectuktitlay's gift for the arena's [1000th trip](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights), at the [festival](PLAYING-WITH-THE-MOD.md#festivals) after it |
 | ![](docs/items/dags-dagger.png) | Metal | Dag's Dagger | +3, CHA +1 | Dagolar |
 | ![](docs/items/galefang.png) | Metal | ***Galefang*** | a metal dagger +2 an **air cleric** can wield | carried by the **Rogue Shaman**, with his Shaman Followers |
 | ![](docs/items/greenbright.png) | Metal | ***Greenbright*** | a metal short sword +2 | carried by **Arant**, who holds the captured gladiators |
@@ -75,7 +75,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/linebreaker.png) | Metal | ***Linebreaker*** | a metal polearm +2; its reach as any polearm's ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | carried by the **Troop Leader** |
 | ![](docs/items/ironwhirl.png) | Metal | ***Ironwhirl*** | a metal cahulaks +2 (two-handed) | on the **weapon rack** of the Subterranean Temple beneath Teaquetzl, with the Mace +2 and a metal axe |
 | ![](docs/items/great-sword-plus3.png) | Metal | ***Great Sword +3*** | +3 (Wake of the Ravager's kind) | in the chest of Balkazar's treasure room in the Wyrm School, by the Belt of Might |
-| ![](docs/items/great-sword-plus2.png) | Metal | ***Great Sword +2*** | +2 (Wake of the Ravager's kind) | a **skeleton** in the Upper Castle (by the earth elemental), with the Bow +2 |
+| ![](docs/items/great-sword-plus2.png) | Metal | ***Great Sword +2*** | +2 (Wake of the Ravager's kind) | a **skeleton** in the Upper Castle (by the earth elemental), with the Bow +2; Highest Sun's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/lotulis-plus2.png) | Metal | ***Lotulis +2*** | +2 (Wake of the Ravager's kind); a specialist strikes a second foe ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by one of the **Guards** of the Lower Castle (a +2 weapon before the vrocks that need one) |
 | ![](docs/items/obsidian-lotulis-plus1.png) | Obsidian | ***Obsidian Lotulis +1*** | +1 (Wake of the Ravager's kind, in obsidian): a fire or earth cleric can wield it; a specialist strikes a second foe ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by **Dagger**, chief of the White Sand Outlaws, with the Boots of Speed (fought if the party keeps the blank-eyed slave from him) |
 | ![](docs/items/dark-flame.png) | Obsidian | Dark Flame | +2, Burning Hands | the Lower Castle's chest |
@@ -94,7 +94,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/balks-staff.png) | Wooden | Balk's Staff | +1, Slow | Balkazar |
 | ![](docs/items/parting-staff.png) | Wooden | Parting Staff | +1 | hidden in a sewer hole in the Tari's warrens, the high warren elders' treasure (the Skull Elder objects if he sees it taken) |
 | ![](docs/items/double-spear-plus2.png) | Wooden | ***Double Spear +2*** | +2 (Wake of the Ravager's kind; gladiators only) | carried by one of **Arant's Guards** at the captured gladiators' camp |
-| ![](docs/items/double-spear-plus1.png) | Wooden | ***Double Spear +1*** | +1 (Wake of the Ravager's kind; gladiators only) | carried by one of the six **Guards** at the Fields' gate |
+| ![](docs/items/double-spear-plus1.png) | Wooden | ***Double Spear +1*** | +1 (Wake of the Ravager's kind; gladiators only) | carried by one of the six **Guards** at the Fields' gate; Lowest Sun's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/trikal-plus2.png) | Wooden | ***Trikal +2*** | +2 (Wake of the Ravager's kind; gladiators only); a specialist's hit trips ([trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)); reaches two squares | carried by one of the four **Magera** guarding the way from the Ssuran Ruins into the Wyrm Belly |
 | ![](docs/items/trikal-plus1.png) | Wooden | ***Trikal +1*** | +1 (Wake of the Ravager's kind; gladiators only); a specialist's hit trips; reaches two squares | carried by one of the elven slavers' **Slaver Guards** (the Templar's men) |
 
@@ -111,7 +111,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/darts-plus1.png) | Wooden | ***Darts +1*** | +1 (Wake of the Ravager's kind) | carried by the **defiler** among the arena's champions, who throws them |
 | ![](docs/items/bow-plus2.png) | Wooden | Bow +2 | +2 | a skeleton in the Upper Castle |
 | ![](docs/items/phrains-bow.png) | Wooden | Phrain's Bow | +1, Acid Arrow | a reward in the party's hut in Teaquetzl, once Gedron joins the alliance (with Arrows +2, a scroll and an orange) |
-| ![](docs/items/dunesong.png) | Wooden | ***Dunesong*** | a bow +1, which the Bowyer's archery target counts as the game's own bows | sold by the **Bowyer** |
+| ![](docs/items/dunesong.png) | Wooden | ***Dunesong*** | a bow +1, which the Bowyer's archery target counts as the game's own bows | sold by the **Bowyer**; Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/arrows-plus3.png) | Wooden | Arrows +3, +2, +1 | +3, +2, +1 | +3 in two chests in the slave pens (one with the Scale Chest Armor) and with the Helm of Might; +2 from the Bowyer's archery target and Teaquetzl's rewards; +1 Kel, the Elven Leader and a bag in the slave pens |
 | ![](docs/items/chill-arrows.png) | Wooden | ***Chill Arrows*** | cast Chill Touch on what they hit (a save stops it, as the spell's) | made by a [Spellarcher](KITS.md#spellarcher) (its arrow buttons, one a spell slot; 24 to start with if it picked the spell as it was made), and the elf champion's in the arena's bout ([the champions' bout](PEOPLE.md#the-champions-bout): shot by it, they chill) |
 | ![](docs/items/shocking-arrows.png) | Wooden | ***Shocking Arrows*** | cast Shocking Grasp on what they hit (no save, as the spell's) | made by a Spellarcher as the Chill Arrows (24 to start with if it picked the spell) |
@@ -181,7 +181,7 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
 | ![](docs/items/helm-of-might.png) | Leather | Helm of Might | STR +1 | a reward in the party's hut in Teaquetzl, once Cedrilte joins the alliance (with Arrows +3, a bracelet and a pear) |
-| ![](docs/items/leather-helm.png) | Leather | Leather Helm +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl |
+| ![](docs/items/leather-helm.png) | Leather | Leather Helm +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl; Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/helm-of-contemplation.png) | Metal | Helm of Contemplation | Gaze Reflection on its wearer while worn | the Warren Chief |
 | ![](docs/items/wardens-helm.png) | Metal | ***Warden's Helm*** | the game's metal helm +1: Cloak of Bravery on its wearer while worn | on **Dagolar**'s body (the one carrying Dag's Dagger) |
 | ![](docs/items/arrowbane.png) | none (not armour) | ***Arrowbane*** | a silver circlet: Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them); worn on the head, not armour | sold by **Kel** |
@@ -193,7 +193,7 @@ Worn in a hand, in this game.
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/els-shield.png) | Leather | El's Shield | +2 | Notaku's payment in the Red Sands Plateau for a mastyrial's stinger |
+| ![](docs/items/els-shield.png) | Leather | El's Shield | +2 | Notaku's payment in the Red Sands Plateau for a mastyrial's stinger; Zenalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/drake-shield.png) | Leather | Drake Shield | +1, Resist Fire on its wearer while worn | the Hot Springs' Templar |
 | ![](docs/items/gutterward.png) | Wooden | ***Gutterward*** | the game's wooden shield +1: AC 2 better in a hand | on a **skeleton** in the Tari's warrens (the sewers): one of the three there |
 | ![](docs/items/ironbulwark.png) | Metal | ***Ironbulwark*** | a metal shield +3, the game's first: AC 4 better in a hand | carried by the **Guardian** of Balkazar's fortress (the one with the Chatkcha +1), with the Chitinward Arms |
@@ -204,18 +204,18 @@ Worn in a hand, in this game.
 
 | Icon | Slot | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | AC for those wearing no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Wyrmias** (AC 5), **Balkazar** (AC 4), **Dagolar** (AC 2, the one carrying Dag's Dagger); worn by **Kalzith** (or [Celgor](PEOPLE.md#celgor)), who sells them (AC 8) |
-| ![](docs/items/ashen-robe.png) | Chest | ***Ashen Robe*** | +1 AC; +1 on saves against spells | worn by **Kalzith** (or [Celgor](PEOPLE.md#celgor)), who sells it with his scrolls, and left with his body if he's killed ([Robes](#robes)) |
+| ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | AC for those wearing no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Wyrmias** (AC 5), **Balkazar** (AC 4), **Dagolar** (AC 2, the one carrying Dag's Dagger); worn by **[Celgor](PEOPLE.md#celgor-in-the-slave-pens)** in the slave pens, who sells them (AC 8); Highest Sun's festival prize (the AC 5 pair) ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/ashen-robe.png) | Chest | ***Ashen Robe*** | +1 AC; +1 on saves against spells | worn by **[Celgor](PEOPLE.md#celgor)**, in the arena's opening show and in the slave pens, where he sells it with his scrolls, and left with his body if he's killed ([Robes](#robes)) |
 | ![](docs/items/veiled-robe.png) | Chest | ***Veiled Robe*** | +2 AC; +1 on every save; a wizard slot more at spell levels 1-3 | sold by **Kel** ([Robes](#robes)) |
 | ![](docs/items/belt-of-might.png) | Waist | Belt of Might | STR at least 24 | on the ground in the Wyrm School |
 | ![](docs/items/girdle-of-back-defense.png) | Waist | ***Girdle of Back Defense*** | no enemy gets the +2 to hit for attacking its wearer from behind, nor a thief's backstab | carried by the **Troop Leader**, with Linebreaker |
 | ![](docs/items/golden-girdle-of-urnst.png) | Waist | ***Golden Girdle of Urnst*** | AC 3 better against swords (long and short), in melee | carried by **Wyrmias**, with his bracers |
 | ![](docs/items/serpent-boots.png) | Feet | Serpent Boots | Displacement on its wearer while worn | a ceramic pot (the clue book's broken jar) in the Lower Castle |
-| ![](docs/items/boots-of-elvenkind.png) | Feet | ***Boots of Elvenkind*** | soft boots: [silent](PLAYER-GUIDE.md#hiding-in-shadows) (moving silently at 95 at least); thieves and rangers only | the Elven Caravan's buried chest (Kel's caravan), with the Cahulaks +2 |
+| ![](docs/items/boots-of-elvenkind.png) | Feet | ***Boots of Elvenkind*** | soft boots: [silent](PLAYER-GUIDE.md#hiding-in-shadows) (moving silently at 95 at least); thieves and rangers only | the Elven Caravan's buried chest (Kel's caravan), with the Cahulaks +2; Assalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/boots-of-speed.png) | Feet | ***Boots of Speed*** | in a fight, the wearer's movement doubled (the speed of a fast horse: Move 24 to a human's 12) and AC 2 better while it can move (not Stuck, Paralyzed or Slowed); anyone may wear them; not out of a fight (the DMG's slowing for weight, and rest after hours of running, are left out); like any boots, +10 to moving silently ([hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)) | carried by **Dagger**, chief of the White Sand Outlaws, whose band comes for the blank-eyed slave (fought if the party keeps the slave from him) |
 | ![](docs/items/living-cloak.png) | Cloak | Living Cloak | Inertial Barrier on its wearer while worn | Dagolar |
-| ![](docs/items/cloak-of-protection-plus1.png) | Cloak | ***Cloak of Protection +1*** | +1 AC and +1 on every saving throw, from the cloak slot | in [Pehtucl's chest](#pehtucls-chest), beside the slave pens' head templar: locked and trapped |
-| ![](docs/items/cloak-of-elvenkind.png) | Cloak | ***Cloak of Elvenkind*** | a grey cloak: [all but invisible](PLAYER-GUIDE.md#hiding-in-shadows) in a fight (hiding at 95 under the open sky, 90 under a roof, whatever the light); thieves and rangers only | the **Elven Leader**'s gift with his Gythka +2, after the fight with his men: "And take this cloak, woven by my own tribe for our best runners..." (left on the ground by him when it can't be carried, as the Gythka is) |
+| ![](docs/items/cloak-of-protection-plus1.png) | Cloak | ***Cloak of Protection +1*** | +1 AC and +1 on every saving throw, from the cloak slot | in [Pehtucl's chest](#pehtucls-chest), beside the slave pens' head templar: locked and trapped; Lowest Sun's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/cloak-of-elvenkind.png) | Cloak | ***Cloak of Elvenkind*** | a grey cloak: [all but invisible](PLAYER-GUIDE.md#hiding-in-shadows) in a fight (hiding at 95 under the open sky, 90 under a roof, whatever the light); thieves and rangers only | the **Elven Leader**'s gift with his Gythka +2, after the fight with his men: "And take this cloak, woven by my own tribe for our best runners..." (left on the ground by him when it can't be carried, as the Gythka is); Assalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | Biofeedback on its wearer while worn | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
 | ![](docs/items/amulet-of-magic-resistance.png) | Neck | ***Amulet of Magic Resistance*** | 15% magic resistance, added to the wearer's own (as from Mind Bar); it never shatters | sold by **Kel** |
 | ![](docs/items/obsidian-necklace.png) | Neck | Obsidian Necklace | Disintegrate, cast from the USE screen (7 charges) | the Troop Leader |
@@ -241,7 +241,7 @@ Worn in a hand, in this game.
 | ![](docs/items/wand-of-metal-detection.png) | Wand of Metal Detection ("Metal Detection" in the game) | detects metal (25 charges) | the sage's gift in the Red Sands Plateau, after he identifies the party's magic items (with an obelisk gem) |
 | ![](docs/items/llods-rod.png) | Llod's Rod | travel between the obelisks | the Visionary |
 | ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | read as a scroll is (right-click it in the inventory, click its icon): the one whose pack it is in gains a point of WIS for good (at most 25), and the tome is gone. Not in a fight, as no scroll can be read in one | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
-| ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/kalzith-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Kalzith's six scrolls*** | used once | many places; Kalzith's in [his shop](FEATURES.md#kalzith) (Celgor's, once [Celgor](PEOPLE.md#celgor) is the pens' defiler), spells the game has no scroll of; and a scroll of any preserver spell on a defiler's body ([defilers' scrolls](FEATURES.md#defilers-scrolls)) |
+| ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/celgor-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Celgor's six scrolls*** | used once | many places; Celgor's in [his shop](FEATURES.md#celgor) in the slave pens, spells the game has no scroll of; and a scroll of any preserver spell on a defiler's body ([defilers' scrolls](FEATURES.md#defilers-scrolls)) |
 
 ## Every mundane weapon
 
@@ -345,6 +345,14 @@ the Arrows +3, and the game's leather Helm (![](docs/items/leather-helm.png)) on
 
 ## The mod's new items
 
+Three missing objects found by ElWardoLoco (Preserver Engine) use the game's existing encounters.
+
+| Item | Value in ceramic | Where to find it |
+|---|---:|---|
+| Announcer's money box (1067) | 500 inside | Spare the defeated Announcer. Open the coin heap at his feet for five sacks of 100. |
+| Feather (1269) | 5 | Hit the arena quirri for two feathers. One nest also holds a feather with the magical fruit. |
+| Helm +1 (2643) | 4,000 | Chest 1205 in the Subterranean Temple holds one. It uses the game's helm picture. |
+
 What the mod's [new items](FEATURES.md#new-items) cost, the armour that needs saying more of,
 their icons and names, what Alagorn tells of them, and Pehtucl's chest. Where each is, and what it does, is in the
 tables above.
@@ -372,7 +380,7 @@ fight has a 1 in 20 chance of carrying a scroll of a random preserver spell (the
 new ones with the new spells on), found on its body when it dies. The defilers are those the game
 makes defilers, on either side: Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler, the
 Dark Spiders and the Spider Mother, the Hermit, and the thri-kreen Click-tunk!, Churr-te-tunk! and
-Cheee-smak-tunk!. Kalzith (or Celgor in the pens) keeps his own. It is the game's own kind of scroll (3,000 a spell level to
+Cheee-smak-tunk!. Celgor in the pens keeps his own. It is the game's own kind of scroll (3,000 a spell level to
 sell). Each defiler is rolled for once a fight, the arena's later ones too. A fight played again from
 a save is a new chance, and a game saved mid-fight keeps the scroll given. The dice log doesn't show
 the roll.
@@ -447,13 +455,12 @@ dearest, the Wand of Missiles, is 65,000):
 
 ### The Warden's Plate
 
-The **Warden's Plate** is plate mail +1 in four pieces: the chest 4 better
-than no armour (its AC 3, +1), the arms and legs 3 each (AC 2, +1), the helm 2
-(a helm's AC 1 with [helms giving AC 1](FEATURES.md#helms-give-ac-1), +1): 12 better as a set, so a
-wearer with no other help goes from AC 10 to AC −2. (With that rule off the
-helm gives only its +1: 11 better, AC −1.) The game adds up its pieces' AC
-this way for all armour, so a full set does better than AD&D's plate mail +1
-(one suit, AC 2: 8 better). It is metal armour, worn by the classes that can
+The **Warden's Plate** is plate mail +1 in four pieces. A wearer with no other help goes from AC 10
+to **AC −2** in the full set (lower AC is better). Each piece takes points off: the chest 4 (its AC 3,
++1), the arms and legs 3 each (AC 2, +1) and the helm 2 (a helm's AC 1 with [helms giving AC
+1](FEATURES.md#helms-give-ac-1), +1), 12 in all. With that rule off the helm takes off only its +1, and
+the set gives AC −1. The game adds up its pieces' AC this way for all armour, so a full set does better
+than AD&D's plate mail +1 (one suit, AC 2: 8 off AC 10). It is metal armour, worn by the classes that can
 wear the game's chain (no single-class thieves), and kept from more with
 [class restrictions](CHARACTERS.md#what-each-class-may-use). **Grey's Scale**'s arm and leg
 armour is AC 3 each (the game's is 2).
@@ -502,7 +509,7 @@ their price: [Prices](#prices).
 They are the same item in Wake of the Ravager, where the sequel's own bracers become AC 9, AC 4 and AC 2 pairs
 ([the sequel's items](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel)).
 
-| AC 8 · Kalzith (or Celgor) | AC 6 · Arena defiler | AC 5 · Wyrmias | AC 4 · Balkazar | AC 2 · Dagolar |
+| AC 8 · Celgor | AC 6 · Arena defiler | AC 5 · Wyrmias, Highest Sun's prize | AC 4 · Balkazar | AC 2 · Dagolar |
 |---|---|---|---|---|
 | ![Laced leather cuffs](docs/items/bracers-of-defense-ac-8.png) | ![Short rolled cuffs](docs/items/bracers-of-defense.png) | ![Flared, double-banded cuffs](docs/items/bracers-of-defense-ac-5.png) | ![Overlapping steel plates](docs/items/bracers-of-defense-ac-4.png) | ![Pointed cuffs with a gold spine](docs/items/bracers-of-defense-ac-2.png) |
 
@@ -524,8 +531,7 @@ it.
 
 Where they are: [Every magic item](#every-magic-item); their prices: [Prices](#prices).
 
-The dice log and the Loader name a robe among a save's modifiers, and the
-Spells tab counts the Veiled Robe's slots. Alagorn tells both their stories.
+The dice log and the Loader name a robe among a save's modifiers. Alagorn tells both their stories.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#robes).
 
@@ -580,7 +586,7 @@ first: **Leather Inixhide**, **Metal +1 Shadowseeker** in the item box.
 tells the story of every one of the mod's magic items in [Every magic
 item](#every-magic-item) but the plain Gythka +2, the Cahulaks +1 and +2, the
 Boots of Speed, the two girdles, the Amulet of Magic Resistance, the spell
-arrows and Kalzith's scrolls when
+arrows and Celgor's scrolls when
 the party carries it, in the menu the game would put it in (swords, weapons,
 rings, armor, shields, clothes or other items), before "Nothing". As with the
 game's own, one story for each kind: the five pairs of bracers share one, and

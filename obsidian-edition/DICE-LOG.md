@@ -4,17 +4,20 @@
 the Loader's dice log, and every kind of line it writes, with what it means. Finding a line and the
 log's boxes are on the Loader's page.*
 
-**The readable layout** (**Readable layout**, above the log, ticked: the default) puts each event on
-a line of its own with what came of it first, `● Seneca hits Arena Guard for 11 — backstab, Bone
-Hayneedle +1`, then in columns at the right the HP it left (`19/30 (−11)`, marked `!` and coral when
-a party member is down to a third) and the roll (`d20 15 vs 4+ (85%) · AC 8`). Under it, smaller
-and dim, the working: the to-hit sum against the target's AC with the lowest AC the roll would have
-hit, the damage dice, a save's line in full, each initiative score. A party member's line has a
-filled pip, a monster's a hollow one; a round starts with a rule and its order, a turn with `▸` and
-the name. The outcome's colour is the party's view of it: sky blue for good (the party hits, a
-monster fails its save), coral for bad (a monster hits, a party member fails), dim for a miss or a
-monster's save, gold for a kill. **Show details** hides the working. A fight's summary is shown as
-the fight's close, every member's line shown.
+**The readable layout** (**Readable layout**, above the log, ticked: the default) gives each event a
+line of its own, with the outcome first: `● Seneca hits Arena Guard for 11 — backstab, Bone Hayneedle
++1`. Read across the row to the columns at the right: the HP the target has left (`19/30 (−11)`,
+marked `!` and coral when a party member is down to a third) and the roll (`d20 15 vs 4+ (85%) · AC
+8`: Seneca rolled 15 and needed 4 or more). Under the line, smaller and dim, is the working: the
+to-hit sum against the target's AC with the lowest AC the roll would have hit, the damage dice, a
+save's line in full, each initiative score. **Untick Show details**, above the log, to hide the
+working, and tick it again to bring it back.
+
+A party member's line has a filled pip, a monster's a hollow one. A round starts with a rule and its
+order, a turn with `▸` and the name. The outcome's colour is the party's view of it: sky blue for
+good (the party hits, a monster fails its save), coral for bad (a monster hits, a party member
+fails), dim for a miss or a monster's save, gold for a kill. A fight's summary closes the fight, with
+every member's line shown.
 
 **Reading the lines as written.** The lines below are the log as it is written: what **Save...**
 writes, what the crash and freeze reports hold, and what the window shows with **Readable layout**
@@ -104,7 +107,7 @@ kit.
 | `    Blur lasts 23 rounds (caster level 20: 1 for each caster level = 20 + 3 from the dice; dice 3d1)` | How long a spell's effect lasts, and how the game worked it out. A round is 60 game seconds. The game often "rolls" dice with one side, which are fixed numbers. |
 | `    Stoneskin has 23 charges (caster level 20: 1 for each caster level = 20 + 3 from the dice; dice 1d4 = [3])` | Effects that last a number of uses rather than a time (Stoneskin's blows, Mirror Image's images, Invisibility's one attack, Poison's rounds): the game stores them as charges, worked out like a duration. |
 | `    Acid Arrow burns 3 rounds more, 2d4 at the start of each (...)` | How many more rounds Acid Arrow's acid burns, worked out from the caster level as a duration is. |
-| `    Acid on Slig: 2d4 = [3 + 1] = 4 acid damage` | Acid Arrow's damage each round while the acid lasts; Sunstroke's heat each round while it holds; and an effect with charges using one up, with how many are left (Armor or Ironskin taking a hit, Mirror Image losing an image...). A blow and the power it carries (the Rampager's acid claw) use one charge between them. A blow Stoneskin stopped says so, and any damage after it is the power's that got through. Other lines of the kind: `    Sunstroke's heat on Scar: 1d4 = 3 fire damage`; `    Improved AC on Slig: one charge used, 7 left`; `    Stoneskin on Celgor: the blow stopped, one charge used, 5 left`; `    Mirror Images on Seneca: an image vanishes, 2 left`. |
+| `    Acid on Slig: 2d4 = [3 + 1] = 4 acid damage` | Acid Arrow's damage each round while the acid lasts; Sunstroke's heat each round while it holds; and an effect with charges using one up, with how many are left (Armor or Ironskin taking a hit, Mirror Image losing an image...). A blow and the power it carries (the Rampager's acid claw) use one charge between them. A blow Stoneskin stopped gets its own line, and any damage after it is the power's that got through. Other lines of the kind: `    Sunstroke's heat on Scar: 1d4 = 3 fire damage`; `    Improved AC on Slig: one charge used, 7 left`; `    Stoneskin on Celgor: the blow stopped, one charge used, 5 left`; `    Mirror Images on Seneca: an image vanishes, 2 left`. |
 | `Harm: all the target's hit points but 1d4 (...)` | The [6th-level priest spells](FEATURES.md#6th-level-priest-spells)' own lines: Harm leaving 1d4 hit points (the dice the game rolls go unused), Wall of Thorns' damage by the creature's AC in place of the dice rolled, and a creature that fails its save against Whirlwind losing its next turn. Other lines of the kind: `  Wall of Thorns' wall instead: 8 + AC 3 = 11`; `    Slig is swept off its feet: loses its next turn`. |
 | `Strength: 1d6 = 5 -> Cilla's STR +5 while it lasts (at most 24)` | The amount Strength (or Adrenalin Control) adds to STR, and the [new spells](FEATURES.md#new-wizard-spells) Cat's Grace to DEX and Friends to CHA. With [Spells and psionics as the manual describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them) Strength's and Cat's Grace's die is by class, the class named: `Strength: 1d8 = 6 (fighter) -> Ester's STR +6`, `Cat's Grace: 1d8 = 3 (thief) -> Seneca's DEX +3`. Other lines of the kind: `Cat's Grace: 1d6 = 4 -> Gerakis's DEX +4 while it lasts (at most 24)`; `Friends: 2d4 = [4 + 3] = 7 -> Xan's CHA +7 while it lasts (at most 25)`. |
 | `Y magic resistance 30% vs Fireball: d100 = 71 -> not resisted` | The magic resistance roll (only shown for targets that have some), counting Mind Bar, Lower Resistance and the Amulet of Magic Resistance (`+15 Amulet of Magic Resistance`): 30% + 1% its caster's level off for a Lower Resistance on the creature (the manual's; the game's halved it). A Lower Resistance being cast takes the bigger of the two off its own roll, its own 30 + level or the one on the creature. Other lines of the kind: `Guard magic resistance 20% (-40 Lower Resistance on it, level 10) vs Scare: ...`; `Templar magic resistance 20% (-40 this Lower Resistance, level 10) vs Lower Resistance to Magic: ...` |
@@ -218,7 +221,8 @@ With [ages](FEATURES.md#ages-and-magical-aging):
 |---|---|
 | `Cyrus the Great is 21 (a human: 15 + 1d8 = [6]); middle-aged at 40.` | A character's starting age: the race's base and dice (Table 7), the first time the Loader sees a character with none (the game's own party, an older save). |
 | `Cyrus the Great is 21 (a human: 15 + 1d8 = 6, as the creation screen rolled); middle-aged at 40.` | A character just made: the age the creation screen showed as AGE, given at DONE. |
-| `A year has passed: Gerakis is 60, middle-aged: STR -1, CON -1, INT +1, WIS +1.` | Each 365 days of game time, every party member a year older, with the score changes of an age category reached. At the most the race lives, the line ends `; that is the most a human lives: Gerakis dies of old age.` |
+| `16 Fortuary is Gerakis's birthday: Gerakis is 60, middle-aged: STR -1, CON -1, INT +1, WIS +1.` | A party member's birthday on the Merchants' Calendar (Athas's year of 375 days): a year older, with the score changes of an age category reached. At the most the race lives, the line ends `; that is the most a human lives: Gerakis dies of old age.` |
+| `Today is 1 Dessalia, the first day of the festival.` | A festival's day on the Merchants' Calendar, once, as it begins (or a game loaded on it): each day of the three five-day festivals (Dessalia, Assalia, Zenalia), and Highest Sun and Lowest Sun, the year's first day and its middle (`Today is Highest Sun, the first day of the Year of Wind's Reverence.`). The combat log keeps it out of a fight too. |
 | `K'ratchek's system shock (Haste's aging): d100 = 89, needs 99 or less (CON 19) -> survives` | Haste's system shock roll by CON for each creature it speeds, and a party member who survives a year older. A failed roll kills: `-> fails: K'ratchek dies`. Other lines of the kind: `  K'ratchek ages 1 year (Haste): now 7.` |
 | `Gerakis's system shock (Restore Youth): d100 = 40, needs 99 or less (CON 22) -> survives` | Restore Youth's system shock roll, then the magical years it takes back; with none to take back, no roll. Other lines of the kind: `  Gerakis grows younger 10 years (Restore Youth): now 27.`; `Restore Youth: Gerakis has no magical years to take back (27, Gerakis's true age).` |
 
@@ -226,7 +230,7 @@ With [ages](FEATURES.md#ages-and-magical-aging):
 
 | Line | Meaning |
 |---|---|
-| `Quick save: "Quick - Day 3, 14:20" (the QUICK page, slot 2)` | **F5** on the map saved the game at once, on the QUICK page of the save window ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)). In a fight, or with less than 4 MB free on the disk, the line says no save was made, and why. |
+| `Quick save: "Quick - 3 Dominary, 14:20" (the QUICK page, slot 2)` | **F5** on the map saved the game at once, on the QUICK page of the save window ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)). In a fight, or with less than 4 MB free on the disk, the line says no save was made, and why. |
 | `Message: Long Sword is broken !` | The game's own message boxes: broken or corroded weapons and armour, level-ups, "NO PATH FROM HERE" and so on. |
 | `Dinos cooks the vulture and the party eats with him: ... restored as after a full rest (HP, PSP and spell slots); the game gives each 100 XP` | Dinos asked about the cooked vulture (see [The cooked vulture](FEATURES.md#the-cooked-vulture)); the XP itself is on the `XP:` line after it. |
 | `Dreamwalker reads the scroll of Magic Missile: d100 = 37, needs 60 or less (INT 14) -> learnt` | A try at a scroll's spell (see [Preservers' INT](MAGIC.md#learning-preserver-spells)): a preserver's d100 against INT's chance; a Shinobi's d100 against its read languages first, then INT's. A spell already known gives no line. Other lines of the kind: `Xan reads the scroll of Shield: read languages d100 = 70, needs 35 or less -> can't read it (the scroll is used up)`; `Xan can't learn Armor from the scroll: not one of a Shinobi's spells (the scroll is kept)`. |
@@ -279,4 +283,4 @@ powerstones, the spells' weapons and a Broken Weapon passing in silence as Shatt
 | `    Slig's saving throw vs paralysis/poison/death: d20 = 7, needs 13 with the game's adjustments` | The sequel's second saving-throw routine (it has two; Shattered Lands one): the d20 and the number on the sheet. Its adjustments come after the roll, so the result is said only where a natural 1 (`-> failed`) or 20 (`-> saved`) decides it. |
 | `    Power Word Stun: 2d4 = [3 + 3] = 6 rounds stunned (by its target's hit points: ...)` | How long Power Word Stun stuns: 4d4 rounds under 31 hit points, 2d4 under 61, 1d4 under 91. Other spell rolls of the sequel's own: `Heal: 1d4 = 3: healed to all but 3 of its hit points`, `Harm: 1d4 = 2: left with 2 hit points`, `Reincarnation: 1d8 = 6 picks the new race: halfling` and its 1d2 for the sex. |
 
-Shattered Lands' story lines (the arena, Kalzith, the cooked vulture, its quests) are that game's alone.
+Shattered Lands' story lines (the arena, Celgor, the cooked vulture, its quests) are that game's alone.

@@ -19,6 +19,7 @@ import zlib
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff, icons, ravgear, wotrart
+from .files import find_file
 
 ZOOM = 2
 LEDGER = {name: number for name, _, number, _, _ in icons.ICONS}
@@ -32,7 +33,7 @@ ICONS: Dict[str, int] = {
     **{RENAMED.get(name, name.lower().replace("'", "").replace(" ", "-").replace("+", "plus")): number
        for name, number in LEDGER.items() if name not in UNPUBLISHED},
     "bone-scale-arm-armor": 1034, "bone-scale-leg-armor": 1035,
-    "tome-of-understanding": 1446, "kalzith-scroll": 1440, "gythka-plus2": 2534,
+    "tome-of-understanding": 1446, "celgor-scroll": 1440, "gythka-plus2": 2534,
     # the game's magic items
     "swiftbite": 2641, "draketooth": 30002, "hornblade": 2270, "gythka-plus3": 2271, "mace-plus2": 2642,
     "polearm-plus1": 1577, "cahulaks-plus1": 30003, "cahulaks-plus2": 2672, "dragonsbane": 2605, "els-drinker": 30001,
@@ -133,11 +134,20 @@ def png(rows: Sequence[Sequence[Optional[int]]], palette: Sequence[Tuple[int, in
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 
 
+def _game_file(folder: str, name: str) -> str:
+    """NAME in FOLDER, whatever its case (a copy on Linux may be lower case); FileNotFoundError naming
+    it if it isn't there."""
+    path = find_file(folder, name)
+    if path is None:
+        raise FileNotFoundError(f"{name} not found in {folder}")
+    return path
+
+
 def write(game_dir: str, objects_file: str, out_dir: str) -> List[str]:
     """Each of ICONS into OUT_DIR as NAME.png; the names it couldn't draw."""
     with open(objects_file, "rb") as f:
         chunks = gff.read_gff(f.read())
-    with open(os.path.join(game_dir, "GPLDATA.GFF"), "rb") as f:
+    with open(_game_file(game_dir, "GPLDATA.GFF"), "rb") as f:
         palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1)])
     os.makedirs(out_dir, exist_ok=True)
     missing = []
@@ -192,9 +202,9 @@ def ravager_rows(chunks, obj: int) -> Optional[List[List[Optional[int]]]]:
 
 def write_ravager(wotr_dir: str, out_dir: str) -> List[str]:
     """Each of RAV_ICONS into OUT_DIR as NAME.png, from the sequel in WOTR_DIR; the names it couldn't draw."""
-    with open(os.path.join(wotr_dir, "OBJEX.GFF"), "rb") as f:
+    with open(_game_file(wotr_dir, "OBJEX.GFF"), "rb") as f:
         chunks = gff.read_gff(f.read())
-    with open(os.path.join(wotr_dir, "RESOURCE.GFF"), "rb") as f:
+    with open(_game_file(wotr_dir, "RESOURCE.GFF"), "rb") as f:
         palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1000)])
     os.makedirs(out_dir, exist_ok=True)
     missing = []

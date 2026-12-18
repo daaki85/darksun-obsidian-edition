@@ -257,6 +257,13 @@ class Font:
         self.height = chunk[2]
         self.offsets = struct.unpack_from("<256H", chunk, 0x108)
 
+    def whole(self) -> bool:
+        """Every glyph's width and pixels inside the chunk (the game's own font: all 256 are): a font damaged
+        there is no font to draw with (GameArt: as one missing, Codex's #937)."""
+        size = len(self.chunk)
+        return all(offset < size and offset + 2 + self.chunk[offset] * self.height <= size
+                   for offset in self.offsets)
+
     def glyph(self, ch: str) -> Tuple[int, bytes]:
         code = ord(ch) if ord(ch) < 256 else ord("?")
         offset = self.offsets[code]
@@ -322,7 +329,8 @@ class GameArt:
     def _load_resource(self, chunks) -> None:
         chunk = chunks.get(("FONT", FONT_ID))
         if chunk and len(chunk) > 0x308:
-            self.font = Font(chunk)
+            font = Font(chunk)
+            self.font = font if font.whole() else None  # (a damaged one: the Loader's own letters instead)
         for n in range(FIGURE_FIRST, FIGURE_FIRST + 2 * FIGURE_RACES_WITH_SEXES + 2):
             if ("BMP ", n) in chunks:
                 self.figures[n] = chunks[("BMP ", n)]
@@ -364,6 +372,44 @@ class GameArt:
             if self._cache[key]:
                 return self._cache[key]
         return self._picture("figure", number, self.figures)
+
+
+SEQUEL_PORTRAIT_PALETTE = ("PAL ", 1000)  # (Wake of the Ravager's portraits' colours, in its RESOURCE.GFF: ravportraits.PALETTE)
+_SEQUEL: Dict[str, Tuple[Dict[int, bytes], Optional[List[Tuple[int, int, int]]], Dict[int, Optional[Pixels]]]] = {}
+
+
+def sequel_portrait(resources: Optional[str], number: int) -> Optional[Pixels]:
+    """Wake of the Ravager's portrait NUMBER (the game's own, without speakers.RAV_PORTRAITS) in RGB, framed as the
+    sequel's talk window shows it, from the install whose RESOURCE.GFF is RESOURCES (wotrart.find_resources): its
+    GPLDATA.GFF's PORT pictures (PLNR, 72 by 72) in its RESOURCE.GFF's palette. None without them. Read once a run."""
+    if not resources:
+        return None
+    key = os.path.abspath(resources)
+    if key not in _SEQUEL:
+        faces: Dict[int, bytes] = {}
+        colours = None
+        try:
+            with open(resources, "rb") as f:
+                palette = read_gff(f.read()).get(SEQUEL_PORTRAIT_PALETTE)
+            colours = palette_colours(palette) if palette and len(palette) >= 768 else None
+            scripts = find_file(os.path.dirname(resources), "GPLDATA.GFF")
+            if scripts:
+                with open(scripts, "rb") as f:
+                    faces = {cid: data for (kind, cid), data in read_gff(f.read()).items() if kind == "PORT"}
+        except (OSError, GffError, struct.error, IndexError):
+            pass  # an odd install: do without
+        _SEQUEL[key] = (faces, colours, {})
+    faces, colours, made = _SEQUEL[key]
+    if number not in made:
+        pixels = None
+        if number in faces and colours:
+            from . import wotrart
+            try:
+                pixels = [[colours[i] for i in row] for row in wotrart.decode_plnr(faces[number])]
+            except (ValueError, struct.error, IndexError):
+                pixels = None
+        made[number] = pixels
+    return made[number]
 
 
 def photo(master, pixels: Pixels, zoom: int = 1, background: Optional[str] = None):

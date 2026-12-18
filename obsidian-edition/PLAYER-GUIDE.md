@@ -3,19 +3,20 @@
 How **Dark Sun: Shattered Lands** plays with the Obsidian Edition mod: the rules of play (fighting,
 thieves' skills, psionics and equipment), with the tables you need.
 
-**Where the rest went.** The guide is four pages, by what you are doing:
+**The guide's four pages**, by what you want to do:
 
-- [Characters](CHARACTERS.md): making a party, the classes, kits, weapon specialization, and
-  experience and levels.
-- [Magic](MAGIC.md): spell slots, learning spells, how spells work, the spell lists, status
-  effects and resting.
-- [Playing with the mod](PLAYING-WITH-THE-MOD.md): what the mod adds to the screens and controls
-  (the combat log, looking at a monster, keys, shops, saving, day and night, game speed, how the
-  party looks).
-- This page: the rules of play, [worth knowing](#worth-knowing) and the [glossary](#glossary).
+- To look up a rule of play, a thief's skill or a word: stay on this page, with [worth
+  knowing](#worth-knowing) and the [glossary](#glossary) at the end.
+- To make a party or level it up: [Characters](CHARACTERS.md) (the classes, kits, weapon
+  specialization, experience and levels).
+- To learn spells or get spell slots back: [Magic](MAGIC.md) (spell slots, how spells work, the spell
+  lists, status effects and resting).
+- To find a key, read the combat log or load a save: [Playing with the mod](PLAYING-WITH-THE-MOD.md)
+  (what the mod adds to the screens and controls: looking at a monster, shops, day and night, game
+  speed, how the party looks).
 
 It is **spoiler-free**: no places, people or quests past the opening arena but those the labels of
-[the Options tab](LOADER.md#the-options-tab-at-a-glance) name (the slave pens, Kalzith, Semyon, Dinos's
+[the Options tab](LOADER.md#the-options-tab-at-a-glance) name (the slave pens, Celgor, Semyon, Dinos's
 cooked vulture, Scar and the champions' bout), and no word of where any item is found.
 
 Everything here is the mod with its **default options**, as the Loader starts. Most rule changes are
@@ -26,6 +27,8 @@ without it, where that helps.
 **Wake of the Ravager**, started from the Loader, plays by the same rules: every table here holds
 there too, unless an *In Wake of the Ravager* line under it says what differs (most often the levels
 past Shattered Lands' cap: [the higher levels](CHARACTERS.md#in-wake-of-the-ravager)).
+
+[Make your own area](AREA-EDITOR.md) and connect it to a map in either game.
 
 These four pages hold the rules in full. The [features page](FEATURES.md) is the catalogue (each change in
 a few lines, its switch, and a link here); the [Kits](KITS.md) and [Weapon specs](WEAPON-SPECS.md)
@@ -146,7 +149,7 @@ walk is over.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
-  The dice log says so (`F10: Ester's move taken back (can walk again)`).
+  The dice log shows it (`F10: Ester's move taken back (can walk again)`).
   *Without the mod:* once the movement is all spent F10 puts the character
   back, and the name box shows its Move again, but no click walks it that turn. An attack is never
   taken back, and after one (one that kills can leave the member its turn) F10 gives no walk. A
@@ -170,17 +173,20 @@ To-hit changes with:
 - Bless and Prayer +1, Curse −1, Slow −4;
 - attacking from behind +2, a backstab +2 more;
 - two weapons ([below](#two-weapons));
-- the night, with Day and night on, by *Player's Option: Combat & Tactics*' Limited Visibility: under
-  the open sky every attack, melee or shot, is **1 worse** by moonlight (18:00 to midnight and 03:00 to
-  06:00) and **3 worse** by starlight (midnight to 03:00, Athas's moons down), unless the attacker is a
-  dwarf, elf or half-elf (the races with infravision: by the Dark Sun rules humans, half-giants,
-  halflings, muls and thri-kreen don't) or the target stands in a light (a party member's torch,
-  lantern or coin, a brazier, fire or candle, or a light it carries itself); foes alike; and undead
-  hit 1 better at night, anywhere ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)). By
-  starlight such an attacker **can't shoot or throw at all** at a creature in no light: the click does
-  nothing (the chance shown under the pointer doesn't know it), and the computer's foes and members pick
-  another target or walk up. A creature beside it, it can still strike (at −3); a polearm's reach of two
-  squares counts as a shot. Bring a light, or wait for the moons.
+- the night, with Day and night on (*Player's Option: Combat & Tactics*' Limited Visibility). Under
+  the open sky at night, ask two questions: does the attacker have infravision (a dwarf, elf or
+  half-elf; by the Dark Sun rules humans, half-giants, halflings, muls and thri-kreen don't)? Does the
+  target stand in a light (a party member's torch, lantern or coin, a brazier, fire or candle, or a
+  light it carries itself)? If either answer is yes, the dark doesn't count. If both are no:
+  - by moonlight (18:00 to midnight and 03:00 to 06:00), every attack, melee or shot, is **1 worse**;
+  - by starlight (midnight to 03:00, Athas's moons down), every attack is **3 worse**, and the
+    attacker **can't shoot or throw at all**. Clicking the target does nothing, even though the chance
+    under the pointer shows one. A creature beside it, it can still strike (at −3); a polearm's reach
+    of two squares counts as a shot. The computer's foes and party members pick another target or
+    walk up.
+
+  The same rules hold for foes. Undead hit 1 better at night, indoors too ([day and
+  night](PLAYING-WITH-THE-MOD.md#day-and-night)). Bring a light, or wait for the moons.
 
   ```
   Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
@@ -354,8 +360,8 @@ the table's last row, so a warrior stayed at 11/11/11/13/11 from 10th level and
 no save went below 8; and a psionicist saved as a thief.
 
 - **Spells are saved against with the spell save**, except those marked for paralysis, poison and
-  death, as in AD&D: the poison clouds, Poison, Slay Living and the psionic attacks. The dice log and
-  the Loader's Spells tab name the save used.
+  death, as in AD&D: the poison clouds, Poison, Slay Living and the psionic attacks. The dice log
+  names the save used.
 - **Against fire, cold and electricity spells** (and nine monsters' attacks of the kind), **DEX
   helps you dodge**, its defensive adjustment added as AD&D does for what can be dodged: 35% to
   save a Fireball at DEX 12, where the game's doubled d20 gave 70%, and 60% at DEX 21 (`+5 DEX 21
@@ -488,7 +494,11 @@ and the same race and DEX adjustments.
     a purse's jingle: something of 1 lb or less (a bag or arrows weigh 1 lb, a
     helm 1.5, a long sword 3) that isn't worn on the body (armour, a belt,
     boots, a helm, a cloak), wherever its owner keeps it: a dagger, a ring, an
-    amulet, a gem, food. Keys stay, as scripts may look for them;
+    amulet, a gem, food. Keys stay, as scripts may look for them. A torch or
+    a hooded lantern can be lifted by day only, the lantern though it weighs
+    2 lb: at night it is lit, and its owner would see the light go. With
+    nothing else on them the thief comes away empty-handed and may try again
+    by day;
   - **failure:** the thief rolls **move silently** to slip away. Made, they can
     try again at once; missed, they are caught, and that person keeps a hand on
     their pockets until that thief has gained a level (another thief may try at
@@ -513,7 +523,7 @@ and the same race and DEX adjustments.
   party, by the time on the game's clock: load a game saved before the try and
   the clock goes back past it, so the try is forgotten and that person can be
   tried again. The game's message window and the dice log say what happened:
-  `Daaki picks Kalzith's pocket: d100 = 71, needs 63 or less -> failed`, then
+  `Daaki picks Celgor's pocket: d100 = 71, needs 63 or less -> failed`, then
   `Daaki moves silently to get away: d100 = 12, needs 55 or less -> success`.
 - **Read languages** is rolled when a Shinobi reads a scroll, and when a thief
   reads old writing the story puts in the party's way that not everyone can read: the character who
@@ -911,7 +921,7 @@ own Polearm +1, which it never placed, can be found now.
 | Item | What it does |
 |---|---|
 | Ring of Protection +1 (two), Cloak of Protection +1 | +1 AC and +1 on every save ([protection](#protection)) |
-| Bracers of Defense (five pairs: AC 8, sold by Kalzith or Celgor, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
+| Bracers of Defense (five pairs: AC 8, sold by Celgor, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
 | Ashen Robe | worn on the chest by preservers, psionicists and druids, not armour: AC 1 better with no armour, +1 on saves against spells |
 | Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at spell levels 1, 2 and 3 |
 | Inixhide | leather chest armour +1 |
@@ -927,7 +937,7 @@ own Polearm +1, which it never placed, can be found now.
 | Cloak of Elvenkind, Boots of Elvenkind | help a thief or ranger [hide and move silently](#hiding-in-shadows); thieves and rangers only |
 | Boots of Speed | in a fight, double movement and AC 2 better while the wearer can move (not Stuck, Paralyzed or Slowed); anyone may wear them |
 | Tome of Understanding | read from the inventory as a scroll: +1 WIS for good (at most 25) |
-| Kalzith's six scrolls | Shield, Burning Hands, Blur, Cat's Grace (with the new spells on), Lightning Bolt and Haste, sold by Kalzith (or Celgor in his place): spells the game has no scroll of |
+| Celgor's six scrolls | Shield, Burning Hands, Blur, Cat's Grace (with the new spells on), Lightning Bolt and Haste, sold by Celgor in the slave pens: spells the game has no scroll of |
 | Defilers' scrolls | a scroll of any preserver spell (the game's 69, and the new ones with the new spells on), carried by a defiler 1 time in 20 and found on its body; the arena's defiler in the champions' bout always has one, of Fogbolt, Spook or Reflected Image (of the game's own spells with the new spells off) |
 | Chill, Shocking and Vampiric Arrows | made only by a [Spellarcher](CHARACTERS.md#multiclass-kits) from its own spells, one a slot; they last until shot, and only a Spellarcher carries them (their item box's INFO lists the SPELLARCHERS:) |
 | Fine Bow | a Spellarcher's own bow from the start: +1 to hit, not magic |

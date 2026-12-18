@@ -397,8 +397,9 @@ ending for every level past 3rd): DS:2B7Eh, used nowhere else, made English's en
 Campaigns' Table 39 (the owner's, 2026-11-26): `PRIEST_THAC0` (site 33, run for every class group at the
 THAC0 routine's "mov [bp-2],ax") holds what a group takes off 20 at `THAC0_MOST` (12, 19, 6, 9: a
 priest's 8, a warrior's 1, a wizard's 14, a rogue's 11), and the routine keeps the best group's; a
-preserver's CHOOSE A SPELL stops at 9th (`PICK_MOST`: `PICK_ANY`, `PICK_PAGE` and `PICK_TOP` heed it as
-creation's `CR_CAP`) so the sequel's 10th-level spells (111-114) stay the monsters'; hit points the fixed gain past the rolled levels (94FF2h), the saves `SAVE_BASE`'s last row,
+preserver's CHOOSE A SPELL stops at `WIZ_PICK_MOST` (`PICK_MOST`: `PICK_ANY`, `PICK_PAGE` and `PICK_TOP` heed it as
+creation's `CR_CAP`), 10th since Dragon Kings' slots (2026-12-17; 9th before), with Rift (113) cut from its
+pages (`RIFT_CUT`: the monsters' alone); hit points the fixed gain past the rolled levels (94FF2h), the saves `SAVE_BASE`'s last row,
 the slots `RAV_SLOTS` (30 rows a table), and the psionicists' pop-up (688:61h) lists known powers
 too, a pick raising a power's number (selector 370h's 9CDh + 22h a member, bits 1-7), so 34 powers
 never run out. A thief's d6 to 10th is `PROBE_HD_ROLL` and `PROBE_HD_CON` (113, 114) and a third site
@@ -537,8 +538,13 @@ lists (or `restrict.kit_allows`) and, with the class restrictions on,
   The game's own lists give an air cleric no melee weapon (its dagger types'
   class masks leave the air cleric's bit out), so it gets the chatkcha (type
   48, thrown);
-- no bow, sling or staff sling: a sling (type 64) to the missile slot, else
-  an obsidian chatkcha (48) to the backpack;
+- no missile weapon (a bow, sling, staff sling, javelin or darts:
+  `weaponchoice.MISSILE_KINDS`): a Battle Dancer, with kits on, a bow to the
+  missile slot and its arrows to the ammunition slot, the two together or
+  neither (given only with an item record free past `ring.RESERVE` for each, and
+  the bow taken back if its arrows are refused, so a later pass gives both:
+  Codex's #1039); anyone else a sling (type 64) to the missile slot, else an
+  obsidian chatkcha (48) to the backpack;
 - the chest, arm and leg slots, if free and the character has no item of the
   type: the game's leather chest, arm and leg armour (SEGOBJEX templates: types
   6, 7, 8; names 07h, 08h, 09h; pictures FC02h, FC01h, FBFEh), not for a
@@ -628,7 +634,9 @@ at the third read the price and pass it through `CHA_PRICE`: the leader is
 the party member at `DS:4979h` (whose turn it is; outside a fight, the
 leader), its CHA its creature record's `+27h`; the price times (100 − 5 for
 each point of CHA past 17, at most 40 at CHA 25) / 100, never below 1, and
-9999 kept.
+9999 kept. On a festival day of the Merchants' Calendar 10 more off (`prices.FESTIVAL_STEPS` steps), 40 the most:
+the Loader sets bit 7 of the header's `FIRE_SUNS` (`FESTIVAL_DAY`, the dice log's `_festival_shops`), DSCLOG2's
+header word `FESTIVAL_DAY` (+2140) in the sequel ([festivals](FEATURES.md#festivals)).
 
 Verified in play (no log kept). A bought item stays on the pointer until it is put down
 (the game's held item, `DS:17A0h`), and the shop takes no other click
@@ -679,7 +687,7 @@ for one with a plus (`+14h` above 0) or a power (`+0Fh`), with the Loader there
 pointer, and up to 2.18 it was lost; now it is freed as the game does), pushes 270Fh in its
 place (the registers kept, the interrupt's frame moved down a word, the word
 under it) and queues the thing, the shop's merchant (`DS:179Ch`, the object
-whose item lists the shop's list is built from at 8347Ah: Kalzith's map object,
+whose item lists the shop's list is built from at 8347Ah: the pens' defiler's map object,
 229, a person, creature 33) and the item in the header (`SOLD_SEQ` +308 counted, `SOLD_Q`
 +310, four entries, `SOLD_ITEMS` +1868 their items). The Loader (`buyback.py`, every quarter of a second,
 the item gate held before it reads the queue) puts
@@ -693,7 +701,7 @@ after); a merchant that isn't a person (none known) has the item freed as the
 game would. Bought back, it costs its price less the CHA discount, at least 60%:
 no less than the shop paid (the same at CHA 25). Checked with the emulator (both
 sites), unit tests (the move) and in the game: a Shield scroll (price 3000) sold
-to Kalzith for 1,800 went first in his stock at 3000, and a Cloak (24) sold for
+to the pens' defiler for 1,800 went first in his stock at 3000, and a Cloak (24) sold for
 14 was gone, the inventory screen picking things up as before.
 
 ## Thief skills from AD&D's table
@@ -863,7 +871,7 @@ member under the sky or on such a map. The low four bits stay each member's open
   it does then (a party member under Computer Control walked up and struck). The pointer's chance over
   the foe (the mod's) still shows (Daaki's "starlight only, any distance", 2026-12-09).
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
-  cell, the record's HD word's high byte 1 so the dice log says so.
+  cell, the record's HD word's high byte 1 so the dice log reports the extra hit die.
 - A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in
   any of its three places casts
   priest spells 1 level higher (duration, damage), the mod's new priest spells too (SL's 202-211, Heal to

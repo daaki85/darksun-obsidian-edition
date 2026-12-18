@@ -18,6 +18,7 @@ every save of the sequel's folder as it starts the game (ravager.widen_files).
 
 import os
 import re
+import stat
 from typing import Dict, List, Optional, Tuple
 
 from .files import find_file
@@ -48,17 +49,43 @@ def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True) -> str:
     return cloud if overlay and not wotr and os.path.isdir(cloud) else game_dir
 
 
+def _maybe_file(path: str) -> bool:
+    """PATH a file, or one that may be (its metadata unread: a stat refused or failing): never taken for a slot
+    with no save, so nothing writes over it unasked (Codex's #957 review)."""
+    try:
+        return stat.S_ISREG(os.stat(path).st_mode)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError:
+        return True
+
+
+def _taken(path: str) -> bool:
+    """PATH there (a file, a folder, a link even one going nowhere): a backup's name a restore can't write to.
+    Free only when it is known not to be there; any other error (a disk's EIO, a refused look) raised, for the
+    restore to stop and say so, never taken for a free name and an earlier backup written over (Codex's #1036)."""
+    try:
+        os.lstat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    return True
+
+
 def existing_slot(folder: str, name: str) -> Optional[str]:
     """FOLDER's file NAME as spelt on disk (the exact spelling first where two differ only in case), or None.
-    (Not os.path.isfile on NAME: on Windows that is true for any case, and a write to it renames the file.)"""
+    (Not os.path.isfile on NAME: on Windows that is true for any case, and a write to it renames the file.)
+    A slot that can't be checked is never taken for an empty one (Codex's #957): a folder that can't be listed
+    (on Linux, write and search without read) still holds NAME if it is there, and a file whose metadata can't
+    be read is taken as there (its read, or the restore, then fails and says so)."""
     try:
         exact = name in os.listdir(folder)
     except OSError:
-        return None
-    if exact and os.path.isfile(os.path.join(folder, name)):
+        path = os.path.join(folder, name)
+        return path if _maybe_file(path) else None
+    if exact and _maybe_file(os.path.join(folder, name)):
         return os.path.join(folder, name)
     found = find_file(folder, name)
-    return found if found and os.path.isfile(found) else None
+    return found if found and _maybe_file(found) else None
 
 
 def visible_save(game_dir: str, name: str, wotr: bool, overlay: bool = True) -> Optional[str]:
@@ -215,7 +242,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
             os.makedirs(folder, exist_ok=True)
             kept = replaced_name(page, slot, save_name(before, wotr) or "no name")
             base, n = kept[:-len(".SAV")], 2
-            while os.path.exists(os.path.join(folder, kept)):
+            while _taken(os.path.join(folder, kept)):
                 kept, n = f"{base} ({n}).SAV", n + 1
             kept = os.path.join(folder, kept)  # (whole or not at all: a part-written copy under a backup's
             write_atomic(kept, before)  # name would be taken for one)

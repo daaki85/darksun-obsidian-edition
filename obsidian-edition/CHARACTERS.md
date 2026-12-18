@@ -35,7 +35,8 @@ choose **NEW**, then set race, classes, sphere and alignment, roll, and press
 the mod's **KIT** page among it (the **KITS** button). After DONE a preserver picks its spells, every
 character its psionic powers ([after DONE](#on-the-creation-screen)), and a warrior (and a
 Swashbuckler, Battle Mage, Crusader or Mind Warrior) its weapon specs
-([weapon specialization](#weapon-specialization-and-attacks)), in that order, one window at a time. A party has one to four characters, all good or neutral.
+([weapon specialization](#weapon-specialization-and-attacks)), in that order, one window at a time
+(on Dark Sun Recompiled's wide view, from the board before DONE too). A party has one to four characters, all good or neutral.
 
 ### Ability scores
 
@@ -90,7 +91,10 @@ What the scores do:
   | Leader's CHA | 17 or less | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 |
   |---|---|---|---|---|---|---|---|---|---|
   | Shops ask | full price | 5% less | 10% less | 15% less | 20% less | 25% less | 30% less | 35% less | 40% less |
+  | On a festival day | 10% less | 15% less | 20% less | 25% less | 30% less | 35% less | 40% less | 40% less | 40% less |
 
+  Each figure is off the item's own price: a festival day of the Merchants' Calendar
+  ([festivals](PLAYING-WITH-THE-MOD.md#festivals)) adds 10 to the percentage off, 40% the most.
   Shops pay 60% of an item's price when you sell, so nothing can be bought and sold back at a
   profit. A magical item you sell (a plus or a power, and the Eternal Light Coin) stays in the
   merchant's stock, offered at its price less the CHA discount, to buy back; anything else sold is
@@ -203,16 +207,21 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
   +1 WIS; venerable −1 STR, DEX and CON, +1 INT and WIS. A thri-kreen has only
   a venerable age, and loses 1 STR and 1 DEX there. At the most its race lives
   (its own roll, kept secret) a character dies of old age.
-- **The starting age** is rolled on the creation screen with each roll of the
-  die and each choice of race, sex or class, and kept at DONE; the game's own
-  party, or a character made before ages, gets its roll the first time the
-  Loader sees it (the dice log says so: `Cermak is 22 (a human: 15 + 1d8 = [7]);
-  middle-aged at 40.`).
-- **A year passes each 365 days** of the game's own clock, from the start of
-  the game (`A year has passed: Cermak is 23.`): a party that rests 5000 times
-  is only 5 to 9 years older. The years counted are kept in the save, so a
-  loaded game shows the ages as they were, and none is counted twice or missed
-  (one that passes in the arena counts as the party leaves it).
+- **The starting age.** *Making a character:* each roll of the die and each change of race, sex or
+  class rolls a new starting age, and DONE keeps it. *A character who has none yet* (one of the game's
+  own party, or one made with an older mod that had no ages): the Loader rolls the age the first time
+  it sees them, and the dice log shows the roll (`Cermak is 22 (a human: 15 + 1d8 = [7]); middle-aged
+  at 40.`). The dice go by the character's name, race and scores, so the roll comes out the same each
+  time until a save keeps it; loading that save again doesn't change it.
+- **Each character has a birthday** on the Merchants' Calendar (Athas's year of 375 days: twelve months of 30
+  days and three festivals of 5), the same day every time for the same name and race, and is a year older
+  on it (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`): a party that rests 5000 times (8 hours each) is only 4 or 5
+  years older ([the Merchants' Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar): when each game begins). The birthday and the year the character was born
+  show on Recompiled's wide inventory (`Born 16 Fortuary`, the year under it) and in the Characters
+  tab; the birthday line shows in the combat log too. A birthday counts while the Loader watches the clock run; one
+  passed with the game run without the Loader, or inside a jump of the clock of more than 2 days, is
+  not made up. A save from before birthdays: each character's first birthday after the update may
+  come up to a year early or late.
 - **Haste** makes each creature it hastes roll **system shock** (85% at CON 13,
   88% at 14, 90% at 15, 95% at 16, 97% at 17, 99% at 18 to 24, 100% at 25) or
   die; a party member who survives is a year older, and **Restore Youth** gives
@@ -345,6 +354,14 @@ kit is marked when the screen opens or the race changes, so nothing is picked fo
 all six scores with no class picked (the least of each score is 3 then). **DONE** does nothing until
 a class, a discipline and, for a cleric, druid or ranger, a sphere are chosen.
 
+**On Dark Sun Recompiled's wide view** with the mod, the picks can be made before DONE: under the
+board, **SPELLS**, **PSIONICS** and **WEAPONS** (those the character has picks of) open the same
+windows as below. A diamond over a button marks its picks all made, and pressing it again starts
+that group over. At DONE the board's picks go in by themselves, and any still to make come up as
+below. In the game's own 4:3 view, the picks come after DONE.
+
+![Making a Battle Mage in Shattered Lands, the game's own board beside the wide board with SPELLS and WEAPONS under it](docs/wide-creation-sl.png)
+
 **After DONE** come up to three windows, one at a time; each goes once its picks are made, so only
 one shows over the creation screen. *Without the mod:* a closed window's picture stayed on the
 screen, and the next was drawn over it.
@@ -370,7 +387,7 @@ its own order. The character is already saved, so EXIT can't take you back.
 **START GAME** with no party made plays the game's own four, made before these choices existed. In
 the first moments of a new game the Loader fits them to weapon specialization and class
 restrictions (always on), and to kits and fuller starting gear when those are on. The dice log
-says so ([its lines](DICE-LOG.md#everything-else)).
+notes each change ([its lines](DICE-LOG.md#everything-else)).
 
 | Character | Weapon specialization | Class restrictions | With kits |
 |---|---|---|---|
@@ -476,7 +493,7 @@ them, the mod's limits below apply to every class, the strictest winning:
   the game's own lists leave thieves out of the wooden shield, and the mod's
   metal one.
 - A new character starts without the weapons, armour and shields its classes
-  can't use: the Loader leaves them behind and says so in the dice log
+  can't use: the Loader leaves them behind and names them in the dice log
   (`Yilballa's Chest Armor is left behind: their classes can't use it`), and
   one left without a weapon gets one with fuller starting gear.
 
@@ -833,9 +850,9 @@ refused them).
 once and wield both powers. Divided worship comes slowly, and their spells lag
 a level behind.
 
-*Healer.* Water priests who serve the dying before the temples. They pray to the cosmos as well as
-to water, so they have access to the Greater Sphere of the Cosmos' curative magics. They keep a free
-hand for the work and won't fill it with a weapon.
+*Healer.* Water priests who walk the caravan roads and city gates, tending the dying. They pray to
+the cosmos as well as to water, so they have access to the Greater Sphere of the Cosmos' curative
+magics. They keep a free hand for the work and won't fill it with a weapon.
 
 *Crusader.* Warrior priests who carry their element's anger into battle, as
 deadly with a weapon as any soldier. Their prayers are fewer for it.
@@ -1008,9 +1025,9 @@ spells it picked ([spell arrows](KITS.md#spellarcher)).
 *Titan Mind* (half-giant fighter/psionicist). Half-giants who turned the Way
 inward, to their own great bodies; other minds remain a puzzle to them.
 
-*Poisoner* (halfling fighter/thief). Halfling hunters whose blades carry the jungle's venoms: their
-blade's first wound in a fight can poison. They train with the dagger and the short sword alone, and
-travel light.
+*Poisoner* (halfling fighter/thief). Halfling hunters of the Forest Ridge whose blades carry its
+venoms: their blade's first wound in a fight can poison. They train with the dagger and the short
+sword alone, and travel light.
 
 *Spirit Caller* (halfling cleric/psionicist). Shamans of the halfling tribes,
 who speak to the spirits of sky and land. Under the open sky the spirits answer
@@ -1174,10 +1191,12 @@ reach 15th; one or two classes go higher:
 | Preserver | 25 | 17 | 15 | 3,750,000 | 4,125,000 | +375,000 | 7,500,000 |
 | Psionicist | 27 | 19 | 16 | 3,000,000 | 3,300,000 | see below | 7,000,000 |
 | Ranger | 26 | 17 | 14 | 3,600,000 | 3,900,000 | +300,000 | 6,600,000 |
-| Thief | 30 | 22 | 18 | 2,200,000 | 2,420,000 | +220,000 | 4,400,000 |
+| Thief | 28 | 22 | 18 | 2,200,000 | 2,500,000 | see below | 6,200,000 |
 
 A psionicist needs 3,300,000, 3,600,000, 4,000,000, 4,400,000, 4,800,000,
-5,200,000, 5,600,000, 6,000,000, 6,500,000 and 7,000,000 for 21st to 30th. A
+5,200,000, 5,600,000, 6,000,000, 6,500,000 and 7,000,000 for 21st to 30th, and a
+thief, by Dragon Kings, 2,500,000, 2,800,000, 3,150,000, 3,500,000, 3,900,000,
+4,300,000, 4,750,000, 5,200,000, 5,700,000 and 6,200,000. A
 druid's 21st is a hierophant's count on top of 20th (6,000,000), past the cap.
 
 **XP stops at the cap there**: unlike Shattered Lands, nothing is left over. At
@@ -1202,11 +1221,13 @@ What the higher levels bring there:
 - **Thief skills** go on to 17th ([the table](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)),
   the same past it. A ranger's hide in shadows and move silently follow them.
 - **Spell slots** go on to 20th by the Player's Handbook's tables, then to 30th
-  by AD&D's high-level tables (no true dweomers): [the table](MAGIC.md#spell-slots). The
-  sequel's 10th-level wizard spells stay its monsters' ([spell lists](MAGIC.md#spell-lists)). A preserver's level up offers
-  spells up to 9th level only (the window opens on 9th or lower, and LEVEL pages
-  1 to 9). *Without the mod:* from 20th the window opened on that 10th-level
-  page, with no slots to cast them.
+  by AD&D's high-level tables, with Dragon Kings' 10th-level wizard and 8th- to
+  10th-level cleric slots from 20th: [the table](MAGIC.md#spell-slots), and the
+  spells ([the highest levels](MAGIC.md#spell-lists)). A preserver's level up offers
+  10th-level spells from 20th (never Rift, the monsters'). *Without the mod:* from 20th
+  the window opened on that 10th-level page, with no slots to cast them.
+- **A thief past 20th** casts illusions, Dragon Kings' rogues' spells: [Magic: spell
+  slots](MAGIC.md#spell-slots); a Shinobi has more ([Kits](KITS.md#shinobi)).
 - **Hit points** past 20th keep the fixed gains (warriors +3, priests,
   psionicists and thieves +2, preservers +1), and the saves stay at their last
   row. **THAC0** stops at AD&D's best (High Level Campaigns): a warrior's 1

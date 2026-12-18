@@ -116,11 +116,22 @@ class Figures(sprites.Store):
         for piece in [chunk] + after:
             pos += len(piece)
             new.append(pos)
+        at = self.gd.ds * 16 + FIGURES_TABLE + 4 * (n + 1)
+        old_data = self.read(tab[n], max(len(data), tab[END] - tab[n]))
+        old_table = self.gd.guest.read(at, 4 * len(new))
         proc = getattr(self.gd.guest, "proc", None)
         held = _hold(proc)  # (the game drawing it while half written: never)
         try:
-            self.write(tab[n], data)
-            self.gd.guest.write(self.gd.ds * 16 + FIGURES_TABLE + 4 * (n + 1), struct.pack("<%dI" % len(new), *new))
+            try:
+                self.write(tab[n], data)
+                self.gd.guest.write(at, struct.pack("<%dI" % len(new), *new))
+            except BaseException:  # (pictures and offsets put back as they were before the game runs on, #1110)
+                for undo in (lambda: self.gd.guest.write(at, old_table), lambda: self.write(tab[n], old_data)):
+                    try:
+                        undo()
+                    except Exception:  # noqa: BLE001 (the first error goes on)
+                        pass
+                raise
         finally:
             if held:
                 proc.resume()

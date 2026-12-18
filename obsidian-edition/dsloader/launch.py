@@ -59,13 +59,16 @@ class LaunchError(Exception):
     pass
 
 
-def is_game_dir(folder: str) -> bool:
+def is_game_dir(folder: str, recompiled_running: bool = False) -> bool:
     """The GOG install: DSUN.EXE and its DOSBox (just DSUN.EXE and the data files, when the game
     is to run as Dark Sun Recompiled instead of in DOSBox, or in the player's own DOSBox-X: the
-    Options tab's engine)."""
+    Options tab's engine; or RECOMPILED_RUNNING, a game already running as Dark Sun Recompiled
+    from it, whatever the next start is set to, #955)."""
     dosbox = find_file(folder, "DOSBOX")
     if not find_file(folder, "DSUN.EXE"):
         return False
+    if recompiled_running:
+        return True
     if dosbox and find_file(dosbox, "DOSBox.exe"):
         return True
     settings = load_settings()
@@ -606,12 +609,14 @@ def add_learned_speakers(learned: Dict[int, str]) -> None:
         save_settings(settings)
 
 
-def find_game_dir(given: Optional[str] = None) -> Optional[str]:
+def find_game_dir(given: Optional[str] = None, recompiled_running: bool = False) -> Optional[str]:
     """The game folder, as a full path (DOSBox runs in its DOSBOX folder, so a relative one would
     point elsewhere): `given`, the one remembered from last time, or a usual GOG location (the
-    drives searched once a run: _SEARCHED)."""
+    drives searched once a run: _SEARCHED). RECOMPILED_RUNNING: for a game running as Dark Sun
+    Recompiled, `given` or the remembered folder needs only DSUN.EXE (is_game_dir), so another
+    install found on the drives never stands in for it (#955)."""
     for folder in (given, load_settings().get("game_dir")):
-        if folder and is_game_dir(folder):
+        if folder and is_game_dir(folder, recompiled_running):
             return os.path.abspath(folder)
     if "found" not in _SEARCHED:
         _SEARCHED["found"] = next((os.path.abspath(f) for f in candidate_dirs() if is_game_dir(f)), None)
@@ -965,7 +970,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # (the slave pens' clones go into Kalzith's copy of the pens, when he's in it: one copy)
     with_kalzith = on["kalzith"] and objects_ok and kalzith_object
     if on["kalzith"] and objects_ok and not kalzith_object:  # (the rest of the copy kept)
-        LEFT_OUT.append(f"Kalzith, the slave pens' defiler ({icons.OBJECTS_FILE}: his object couldn't be "
+        LEFT_OUT.append(f"Celgor in the slave pens ({icons.OBJECTS_FILE}: his object couldn't be "
                         "made in this copy of the game)")
     gifts = (worldgear.GIFTS if on["world_gear"] else ()) + (worldgear.MAGIC if on["world_magic"] else ())
     pens_clones = [g for g in gifts if g.region == kalzith.REGION and g.clone and g.clone[1] in new_objects]
@@ -1022,8 +1027,11 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         except (gff.GffError, OSError, KeyError, struct.error, ValueError, IndexError):
             items_too = "; with it the new items' types and names"
             _remove_override(os.path.join(DOS_DIR, kalzith.SCRIPTS_FILE))
-        LEFT_OUT.append(f"the new scripts: Kalzith, Semyon, the new people's talk ({kalzith.SCRIPTS_FILE}: {e})"
+        LEFT_OUT.append(f"the new scripts: Celgor, Semyon, the new people's talk ({kalzith.SCRIPTS_FILE}: {e})"
                         + gifts_too + items_too)
+    from . import areas
+    areas.install(game_dir, DOS_DIR, "sl")  # (a layout that can't be built is left out, not a stopped start)
+    LEFT_OUT.extend(areas.LEFT_OUT)
     # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
     pointer = os.path.join(DOS_DIR, scenepointer.POINTER_FILE)
     if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
@@ -1765,9 +1773,11 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
     copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume).
     Raises LaunchError for a copy or a file that can't be made."""
     from . import ravager
+    from . import areas
     problem = ravager.prepare(game_dir, DOS_DIR, settings, find_game_dir())
     if problem:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
+    LEFT_OUT.extend(areas.LEFT_OUT)  # (the new areas' layouts that couldn't be built: told, the game starts)
     try:
         ravager.widen_files(game_dir)
     except OSError as e:
@@ -1818,9 +1828,11 @@ def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: b
     from game.gog), the Options tab's switches and Build both's offer in its environment."""
     global STARTED
     _clear_end_files()
+    from . import calendarscreen
+    env = build_both_env(recompiled_env(settings), program, game_dir, build_only)
     proc = subprocess.Popen(recompiled_command(program, game_dir, build_only), cwd=os.path.dirname(os.path.abspath(program)),
-                            env=widesheet.environment(build_both_env(recompiled_env(settings), program, game_dir,
-                                                                     build_only)))
+                            env=calendarscreen.environment(widesheet.environment(env)))
+    calendarscreen.started(proc.pid)
     widesheet.started(proc.pid)
     STARTED = program
     return proc, None

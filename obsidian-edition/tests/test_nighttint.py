@@ -175,6 +175,28 @@ class NightPassTests(unittest.TestCase):
         self.run_site(s, 4)
         self.assertEqual(s.screen()[30*320+40], table()[before[30*320+40]])
 
+    def test_isles_fixture_cores(self):
+        s = self.scene()
+        thing = 48
+        base, size, width, objects, count = ((0x67bb, 37, 0x13, 0x67b7, 0x264e) if self.ASM
+                                             else (0x6694, 32, 0x12, 0x6690, 0x1f72))
+        s.ds(base + thing * size + 3, struct.pack("<HH", 1035, 527))
+        s.ds(base + thing * size + width, bytes([10]))
+        s.ds(objects, struct.pack("<HH", 0, 0x5000))
+        s.ds(count, struct.pack("<H", 1))
+        s.mu.mem_write(0x50000, struct.pack("<HHBBH", 1037, 554, 0, 0, thing))
+        rules = nighttint.worldlights.RAV if self.ASM else nighttint.worldlights.SL
+        for picture, expected in ((8100, 3), (8101, 3), (8102, 5)):
+            kind, depth = rules[picture]
+            profiles = bytearray(nighttint.worldlights.EMPTY)
+            profiles[2*thing:2*thing+2] = bytes([kind, depth])
+            put_tail(s, "world_profiles", bytes(profiles), self.ASM)
+            put_tail(s, "world_on", bytes([1]), self.ASM)
+            put_tail(s, "light_tables", b"".join(bytes([v])*256 for v in range(1, 6)), self.ASM)
+            s.fill()
+            self.run_site(s, 4)
+            self.assertEqual(s.screen()[(27+depth)*320+40], expected)
+
     def test_carrier_light_in_a_clipped_page(self):
         s = self.scene()
         rav = self.ASM is not None

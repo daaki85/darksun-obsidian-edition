@@ -7,7 +7,8 @@ Turn Undead). Pressed, the screen closes and the pointer is the one for talking;
 person it is clicked on (DSCLOG's PP_HAND, instead of the conversation) has the Loader roll that
 thief's pick pockets chance as it stands now (thief_skills_now). On a success the
 thief lifts one small thing (weight 10 or less, and nothing worn on the body) from the
-person into the backpack. On a failure, a move silently roll decides whether they got away
+person into the backpack; a torch or a hooded lantern only by day, whatever its weight (_light: the
+user's rule, 2026-12-16: at night it is lit, and its owner would see the light go). On a failure, a move silently roll decides whether they got away
 unnoticed. With nothing else on them, the thief takes coins (party money: 2 to 5 for each thief level), and that is
 the last try on them. A thief can go on trying the same person until caught (both rolls
 failed) or until they take the coins; after that, their pockets are out of reach. With Thieves as
@@ -28,7 +29,7 @@ import struct
 from dataclasses import dataclass
 from typing import Callable, List, Optional, Tuple
 
-from . import game, restrict, ring
+from . import game, guestmem, restrict, ring
 from .game import GameData
 
 PICK_POCKETS, MOVE_SILENTLY = 0, 3  # thief skill numbers
@@ -132,11 +133,23 @@ def pocket_sized(typ: bytes) -> bool:
     return struct.unpack_from("<H", typ, TYPE_WEIGHT)[0] <= MAX_WEIGHT
 
 
-def _carried(gd: GameData, it: ring.Items, creature: int) -> List[Tuple[int, int, int]]:
+def _light(data: bytes) -> bool:
+    """Whether item record DATA is a torch or a hooded lantern (by its picture, lightart's: the sequel's past
+    stealth.LIGHT_OFFSET, as ravlog sets it)."""
+    from . import lightart, stealth
+    return -struct.unpack_from("<h", data, 0)[0] - stealth.LIGHT_OFFSET in (lightart.TORCH, lightart.LANTERN)
+
+
+def _carried(gd: GameData, it: ring.Items, creature: int,
+             in_use: Optional[List[str]] = None) -> List[Tuple[int, int, int]]:
     """What a thief can lift from a creature: (list, item, the item before it or -1), from any of
     its lists (people outside the party carry their gear in the backpack's, worn and held once
     put on: people.py), so it goes by the item's type: pocket_sized, nothing worn ON_THE_BODY, no keys (scripts
-    may need them) and no scenery."""
+    may need them) and no scenery. A torch or a hooded lantern (_light) goes by the hour instead: only by day
+    (stealth.night: at night it is lit, and its owner would see the light go; the user's rule, 2026-12-16), a lantern too, though it
+    weighs 20. The names of the lights left at night go in IN_USE, if given."""
+    from . import stealth
+    by_day = not stealth.night(gd)
     rec = gd.creature(creature)
     out = []
     for list_no, offset in enumerate(game.CREATURE_ITEM_LISTS):
@@ -146,7 +159,12 @@ def _carried(gd: GameData, it: ring.Items, creature: int) -> List[Tuple[int, int
             typ = gd.item_type_record(data)
             name = gd.item_name(struct.unpack_from("<H", data, game.ITEM_NAME)[0])
             liftable = _seen(data) is not None
-            if len(typ) == game.ITEM_TYPE_SIZE and typ[TYPE_WORN] not in ON_THE_BODY \
+            if _light(data):
+                if by_day:
+                    out.append((list_no, item, before))
+                elif in_use is not None:
+                    in_use.append(gd.item_label(data, typ))
+            elif len(typ) == game.ITEM_TYPE_SIZE and typ[TYPE_WORN] not in ON_THE_BODY \
                     and (pocket_sized(typ) or liftable) \
                     and typ[0x08] & SCENERY != SCENERY and "key" not in name.lower():
                 out.append((list_no, item, before))
@@ -281,8 +299,10 @@ def place(gd: GameData, member: int, item: int, slot: int) -> bool:
                 if party_list(gd, it, member, slot, typ) is None:
                     return False
                 it = ring.Items(gd)  # (read again: the list may be new)
-                _take(gd, it, member, list_no, item, before)
-                return _link(gd, ring.Items(gd), member, item, slot)
+                # (a write refused part way: the item back in its own list, never in none, #914)
+                with guestmem.undone_on_error(gd.guest):
+                    _take(gd, it, member, list_no, item, before)
+                    return _link(gd, ring.Items(gd), member, item, slot)
             before = index
     return False
 
@@ -367,13 +387,14 @@ def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:
                 if list_at(gd, it, creature, want) is None:
                     return out
                 it = ring.Items(gd)
-                try:
-                    _take(gd, it, creature, list_no, item, before)
-                except ValueError:
-                    return out
-                it = ring.Items(gd)
-                to, = struct.unpack_from("<h", gd.creature(creature), want)
-                link_item(it, to, item, data[game.ITEM_SLOT], gd.guest.write)
+                with guestmem.undone_on_error(gd.guest):  # (as place's: never left in no list, #914)
+                    try:
+                        _take(gd, it, creature, list_no, item, before)
+                    except ValueError:
+                        return out
+                    it = ring.Items(gd)
+                    to, = struct.unpack_from("<h", gd.creature(creature), want)
+                    link_item(it, to, item, data[game.ITEM_SLOT], gd.guest.write)
                 name = gd.item_name(struct.unpack_from("<H", data, game.ITEM_NAME)[0])
                 out.append(f"{gd.creature_name(creature)}'s {name} is now "
                            + ("held, ready to fight with" if want == HOLD_LIST else "counted as worn"))
@@ -432,7 +453,12 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     lines = [f"{thief} picks {npc}'s pocket: d100 = {d100}, needs {chance} or less{luck} -> "
              + ("success" if d100 <= chance else "failed")]
     if d100 <= chance:
-        loot = _carried(gd, it, who)
+        in_use: List[str] = []
+        loot = _carried(gd, it, who, in_use)
+        if not loot and in_use:  # (a lit light at night, nothing else: its owner would see the light move; no coins, so the try isn't the last)
+            text = f"{npc}'s {in_use[0]} is lit, and {thief} is unable to take it unseen."  # (the user's words, 2026-12-16)
+            lines.append("  " + text)
+            return Attempt(text, lines)
         if not loot:  # nothing else: coins, 2 to 5 for each thief level, and that was the last try on them
             rolls = [coin_roll() for _ in range(level)]
             coins = sum(rolls)
@@ -447,8 +473,10 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
             name = gd.item_label(data, gd.item_type_record(data))
             if party_list(gd, it, leader, cell) is None:  # (the thief's backpack list first: the item is
                 return Attempt(f"{thief} can't take anything now.", lines)  #   never left in no list)
-            _take(gd, it, who, list_no, item, before)
-            if not give(gd, ring.Items(gd), leader, item, cell):  # (put back: never left in no list)
+            with guestmem.undone_on_error(gd.guest):  # (a write refused part way: the pocket as it was, for the retry, #905)
+                _take(gd, it, who, list_no, item, before)
+                given = give(gd, ring.Items(gd), leader, item, cell)
+            if not given:  # (put back: never left in no list)
                 from . import buyback
                 if not buyback.to_pack(gd, who, item):
                     ring.free(gd, item, f"lifted from {npc}, not given")

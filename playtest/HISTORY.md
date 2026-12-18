@@ -365,6 +365,12 @@ paused, rule 9). The script now takes the answer (y or n), presses it, clicks th
 away and then puts the arrow back: `chestuse.sh n` and `chestuse.sh y` ("Gerakis smashes at the
 lock, making a lot of noise but little else.") both ended with the walk arrow.
 
+## The camp giant
+
+On 2026-12-18 the party in Wake killed the [camp giant](logs/2026-12-18-unused-ssi-art.md)
+on his first approach. A higher HP and better AC in the layout let him
+finish the attack while the party guarded.
+
 ## Fights and the turn tools
 
 - **"The game jumps its clock to the next event" (2026-11-20).** The Paralyzed-ends play read the
@@ -834,6 +840,15 @@ index](logs/README.md), by date.
   and both engines play what follows a loop at 77h or at the loop's 99h by when the request falls
   (logs/2026-12-13-recompiled-sound-levels.md).
 
+- **2026-12-18**. [Script slips](logs/2026-12-18-script-slips.md). A live probe replacement and
+  a return from a temporary item probe showed BAD GPL EXIT. Installing the sale dispatch before
+  loading worked. The sequel's probe refused even a fresh copy because GPL 140 changed inside
+  its long comparison. A shorter checked range worked. Level-up prompts paused both games' XP awards.
+
+- **2026-12-18**. The [restored conversations](logs/2026-12-18-cut-content.md) showed that a
+  menu called directly can fail on Bye when the whole conversation works. Gilal called her own
+  menu again on the second cry. In Wake, cycling from Look twice put the pointer on Attack.
+
 # Moved from the guide's recipes
 
 History taken out of [PLAYTESTING.md](PLAYTESTING.md)'s recipes on 2026-12-07, under the guide's section
@@ -867,6 +882,44 @@ recipe there states how things work today.
   the map, 64 apart (a scroll step); with the panel hidden there never were any.
 
 ## From the guide: Walking, the view and doors
+
+- 2026-12-17. In the [borrowed art tests](logs/2026-12-17-area-imports.md) a tile
+  assigned number zero decoded in the editor but appeared black in Tyr. Both engines drew
+  the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
+  the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
+
+- 2026-12-18. In the [merged shop check](logs/2026-12-18-shop-merge.md)
+  the games displayed the device refusal only briefly. A capture just after
+  releasing Sell showed the message. The cure purchase took effect on the
+  first click in both games.
+- 2026-12-18. [Isles sheets and services](logs/2026-12-18-isles-stats.md).
+  Kivssan inherited Dirssa's sheet when two private creatures shared a donor.
+  Twelve distinct NPC sheets loaded in each game. Private door numbers
+  passed the key check without changing the leaf. Ordinary Sell offered
+  zero for an item valued at zero. The no-sale marker is 9999.
+- 2026-12-18. The [area service checks](logs/2026-12-18-area-round7-followup.md)
+  found that only native door numbers swing and update passage. A zero
+  price still permitted a sale in Wake. The stock heal depends on the
+  party's powers.
+- 2026-12-18. The [watch quest](logs/2026-12-18-area-quests.md) used
+  numeric locals (kind 2) to remember a line number across menu replies.
+  Kind 14 only holds a yes or no. Both games saved bit 15, kept the lower
+  bits separate and ran a 65h handler after the raider died.
+- 2026-12-17. The [Grey Isles tests](logs/2026-12-17-area-creatures.md) showed
+  that the eye pauses the change walk. A talk that creates a callback must
+  reserve separate script numbers for the two. A Shadow base leaves the
+  figure translucent. A Screamer Beetle can stay back casting Psychic Crush.
+- 2026-12-17. In the [borrowed script tests](logs/2026-12-17-area-import-scripts.md),
+  each imported visitor offered the quest. Both borrowed chests showed the chosen weapon.
+  The two SL monsters started a fight in Tyr.
+- 2026-12-17. In the [area script tests](logs/2026-12-17-area-scripts.md), hunt orders at
+  map load brought the guards straight to the party, even from 29 squares away in Tyr.
+  Giving the orders from a sight trigger left time to talk to the quest giver.
+
+- 2026-12-17. The [area tests](logs/2026-12-17-area-editor.md) found that a save from the pens
+  retained its former triggers even with the doorway first in MAS 41. Re-entering loads the new MAS.
+  In the sequel a bare move and return trigger left the new map washed out until reload. Setting
+  the view bounds and bracketing the setup with request 37 as Tyr does cleared the colours.
 
 - A member drawn into someone (2026-11-29, logs/2026-11-29-party-formation-npc-feet.md): out of a fight a
   member could rest on a square under a creature's feet, drawn into it; the fix that day made every such

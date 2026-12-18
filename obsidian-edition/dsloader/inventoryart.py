@@ -215,6 +215,11 @@ def _rewrite(entries: Dict[str, bytes]) -> None:
 def main(argv: List[str]) -> int:
     if len(argv) >= 5 and argv[0] == "import":
         game_dir, figure, cls, path = argv[1], int(argv[2]), int(argv[3]), argv[4]
+        if not 1 <= cls <= len(CLASSES) or not 0 <= figure < len(FIGURES):  # (class 0 or 9 would carry into
+            # the figure's bits of the picture's number, or shift by -1, and the archive be rewritten: #1031)
+            print(f"class {cls} or figure {figure} out of range: classes 1-{len(CLASSES)}, figures "
+                  f"0-{len(FIGURES) - 1}; nothing written", file=sys.stderr)
+            return 2
         gameart = art.GameArt(game_dir)
         _, _, stock = art.decode_frame(gameart.figures[art.FIGURE_FIRST + figure])
         layer = layer_from_picture(read_picture(path), stock, gameart.colours)

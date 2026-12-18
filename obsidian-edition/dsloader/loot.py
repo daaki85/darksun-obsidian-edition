@@ -96,7 +96,11 @@ def _loot_writes(gd: GameData) -> Iterator[Callable[[int, bytes], None]]:
         restore_error = None
         for at, old in reversed(previous):
             try:
-                if guest.read(at, len(old)) != old:
+                try:
+                    same = guest.read(at, len(old)) == old
+                except Exception:  # (the look failed: write the saved bytes all the same, #1104)
+                    same = False
+                if not same:
                     guest.write(at, old)
             except Exception as err:
                 restore_error = err

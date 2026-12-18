@@ -1,18 +1,17 @@
 # Obsidian Edition: playing with the mod
 
-What the Obsidian Edition mod adds to the screens, keys and look of **Dark Sun: Shattered Lands**, as you
-meet them in play: the combat log on the map, looking at a monster, names over figures, choosing an
-enemy, the keys, shops, what the screens show, saving and loading, day and night, game speed and how
-the party looks. It is part of [the player's guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and
-written for the mod's **default options**; **Wake of the Ravager** plays by the same rules, unless an
-*In Wake of the Ravager* line says what differs. Each change's switch is in [Features and
-rules](FEATURES.md).
+The controls and screens you meet while playing **Dark Sun: Shattered Lands** with the Obsidian
+Edition, as they come up in play. Like the rest of [the player's guide](PLAYER-GUIDE.md), this page is
+**spoiler-free** and written for the mod's **default options**. **Wake of the Ravager** plays the same
+way, unless an *In Wake of the Ravager* line says what differs. Each change's switch is in [Features
+and rules](FEATURES.md).
 
-Not here: running the game and the Loader's window (the dice log, the characters' sheets, the
-dialogue, the [journal](LOADER.md#the-journal-tab) and its quests): [running
-it](README.md#running-it-windows), [the Loader's window](LOADER.md#the-loaders-window) and
-[reports](README.md#crash-freeze-and-item-reports); the engine, the picture and the music device:
-[DOSBox-X or GOG's DOSBox](README.md#dosbox-x-or-gogs-dosbox).
+The window beside the game (the dice log, the characters' sheets, the
+[journal](LOADER.md#the-journal-tab) and its quests) has a page of its own: [the Loader's
+window](LOADER.md#the-loaders-window). Starting the game is in [running
+it](README.md#running-it-windows), reports in [reports](README.md#crash-freeze-and-item-reports), and
+the engine, the picture and the music device in [DOSBox-X or GOG's
+DOSBox](README.md#dosbox-x-or-gogs-dosbox).
 
 ## Contents
 
@@ -22,7 +21,7 @@ it](README.md#running-it-windows), [the Loader's window](LOADER.md#the-loaders-w
   [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
   screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
-- [Day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
+- [The Merchants' Calendar](#the-merchants-calendar), [day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
   [no manual check](#no-manual-check)
 
 ## The combat log on the map
@@ -37,10 +36,18 @@ left it.
   colours have that reads at 4.5:1 or better on the panel (WCAG AA). The font is a small one of the
   Loader's: 7 lines where the game's own font fits 6.
 - **Its top line.** In a fight, the round and who is still to act (`Round 2: Gerakis, then Cermak,
-  Cilla`). Out of one, the day and hour on the game's own clock (`Day 47, 14:20`; it starts at 08:00 on
-  Day 1, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
+  Cilla`). Out of one, the day on the Merchants' Calendar and the hour on the game's own clock (`16 Fortuary,
+  14:20`; it starts at 08:00 on 15 Macro, Wake of the Ravager's on 15 Octavus, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
   fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
   escaped Draj.
+- **Click the date** to open the Merchants' Calendar. Game time stops until you choose **Done** or
+  press **Esc**. **Prev** and **Next** (left and right arrows) browse the twelve months of this
+  year. **Today** (Home) returns to the current date. The five days of Dessalia, Assalia and
+  Zenalia appear on the band below the preceding months. Highest Sun and Lowest Sun have gold
+  numbers in their months and appear on the band on the day itself. Recompiled's wide view lists
+  all five festivals beside the month. If the log is folded down to a message, click **+** to see
+  the date again. If the log asks you to click the game window after **Done**, click once to give
+  DOSBox the mouse again.
 - **Out of fights** the lines with a roll go in too: a thief's skills, a scroll learnt, a new
   level's hit points.
 - **How much it says** is the Options tab's choice (or the panel's level button):
@@ -155,8 +162,19 @@ switching windows can't leave them up.
   pointer, as if dragged, in fights too. The game still scrolls when the pointer touches the
   screen's edge, and brings the view back to whoever's turn it is. Turning the wheel does nothing
   (in DOSBox-X too, where it would have walked the party, in both games). The view can't be zoomed
-  in DOSBox: the game draws a 320 by 200 screen at one scale, built into its drawing code.
-- **The view in fights** moves only once a walking figure has gone off the screen, to bring it back.
+  in DOSBox: the game draws a 320 by 200 screen at one scale, built into its drawing code. Dark Sun
+  Recompiled's [wide view](README.md#the-wide-view) draws more of the map around it, and its mouse
+  wheel [zooms](README.md#zoom).
+- **Looking round in the enemies' turns.** While an enemy acts you can drag the map (the wheel
+  pressed) or scroll it at the screen's edge, as in your own turns. Once you have moved it, the view
+  stays where you put it: the game no longer jumps it to each enemy as its turn starts or follows a
+  walking enemy. A blow, a shot or a spell is still shown where it happens, and the view then goes
+  back to where you left it. **Space** puts the view back on the enemy acting, and the game moves it
+  again as before; your party's next turn does the same. *Without the mod:* the map stayed locked
+  while enemies acted (the drag and the screen's edge did nothing until your next turn), and the view
+  went to each enemy in turn.
+- **The view in fights** moves only once a walking figure has gone off the screen, to bring it back
+  (not at all in an enemy's turn once you have moved the view: above).
   *Without the mod:* it moved after a figure as soon as it came near the screen's edge, a step at a
   time, so the view drifted after every figure that walked. Out of fights the view follows the party
   as the game has it.
@@ -203,7 +221,7 @@ switching windows can't leave them up.
 ## Shops
 
 The party leader's CHA lowers what shops ask, shops pay **60%** of an item's price, and a magical
-item sold can be bought back: [ability scores](CHARACTERS.md#ability-scores). **S** sells a member's plain gear at
+item sold can be bought back, and a festival day takes 10% more off: [ability scores](CHARACTERS.md#ability-scores). **S** sells a member's plain gear at
 once: [keys on the screens](#keys-on-the-screens-t-s-m-u-and-i).
 
 ## What the screens show
@@ -326,21 +344,21 @@ are the same.
   without the Loader doesn't see those. *Without the mod:* 10 saves.
 - **Quick save: F5.** On the map, **F5** saves the game at once: no window, no name to type. The
   game stands still for a third of a second, **Quick save** floats over the leader, and the dice log
-  says which (`Quick save: "Quick - Day 3, 14:20" (the QUICK page, slot 2)`).
+  says which (`Quick save: "Quick - 3 Dominary, 14:20" (the QUICK page, slot 2)`).
 - **Quick load: F9** opens the game's own LOAD window on those saves, the newest chosen: **Enter**
   (or LOAD) loads it.
 - **Autosave.** The game saves by itself a few seconds after the party comes into another area
-  (`Auto - Day 1, 16:31 - The arena`) and after a fight ends (`Auto - Day 1, 08:56 - after a
+  (`Auto - 15 Macro, 16:31 - The arena`) and after a fight ends (`Auto - 15 Macro, 08:56 - after a
   fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees
   a save loaded, it drops any autosave that was waiting.
 - **The QUICK page.** Its first five rows are the quick saves and the last five the autosaves. Each
   kind fills its empty rows and then writes over its oldest, so the last five of each are kept. They
   are saves like any other, and load in the game started without the Loader's window too.
-- **When nothing is saved.** Never in a fight (the game itself saves none there: F5 says so in the
+- **When nothing is saved.** Never in a fight (the game itself saves none there: F5 tells you in the
   dice log), nor while a window, a talk, a screen or a menu is up; there F5 and F9 stay the game's
   keys. With less than 4 MB free on the disk no quick save or autosave is made, and the dice log
-  says so. The game's own F1 (its SAVE window) and F2 (LOAD) work as always.
+  tells you. The game's own F1 (its SAVE window) and F2 (LOAD) work as always.
 - **A save you want to keep** belongs on pages 1 to 4, where nothing is written over: load the
   quick save and save it there. For the same reason the QUICK page's saves are not copied to the
   Loader's [named saves](LOADER.md#named-saves).
@@ -361,10 +379,81 @@ are the same.
 
 ![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
 
+## The Merchants' Calendar
+
+The mod dates the game's days on Athas's calendar. Both games, always on.
+
+![The 375 days of the Merchants' Calendar on torn parchment. Each row shows four 30-day months above a band of five festival days. Dominary, Sedulous, Fortuary and Macro precede Dessalia (days 121–125). Fifthover, Hexameron, Morrow and Octavus precede Assalia (246–250). Thaumast, Anabasis, Hoard and Flagstaad precede Zenalia (371–375). Red marks the starts of Shattered Lands on 15 Macro (day 105) in the Year of Priest's Defiance and Wake of the Ravager on 15 Octavus (day 230) in Wind's Reverence.](docs/merchants-calendar.png)
+
+- **The year** has 375 days: twelve months of 30 days, with a festival of 5 days after every fourth month.
+  Dominary, Sedulous, Fortuary, Macro, *Dessalia*; Fifthover, Hexameron, Morrow, Octavus, *Assalia*;
+  Thaumast, Anabasis, Hoard, Flagstaad, *Zenalia*.
+- **Years have names, not numbers.** A king's age is 77 years, and each year joins two names, as in
+  Priest's Defiance or Wind's Reverence.
+- **Both games start at 08:00.** Shattered Lands begins on 15 Macro in the Year of Priest's Defiance
+  (the year Kalak died). Wake of the Ravager begins on 15 Octavus the following year, Wind's Reverence.
+- **Where you see it:** the combat log's header and the quick saves' and autosaves' names (`16 Fortuary,
+  14:20`), and the Journal's headings, which add the year (`16 Fortuary, Priest's Defiance`).
+- **See the whole year in game:** click the date in the combat log's header. The game pauses and the
+  calendar opens on today: **Prev** and **Next** (or the arrow keys) go through the months, **Today**
+  (Home) comes back, and the festivals are marked. **Done** or **Esc** goes back to the game
+  ([the combat log](#the-combat-log-on-the-map)).
+- **Birthdays:** each character has one and is a year older on it
+  ([ages](CHARACTERS.md#ages)).
+- **Festival days** (the three festivals, Highest Sun and Lowest Sun) make shops cheaper and bring
+  prizes to the arena or to the party's hut in Teaquetzl ([festivals](#festivals)).
+
+The calendar as it opens from the combat log's date, on the first day of a festival in each game:
+
+![The Merchants' Calendar open in Shattered Lands, on torn parchment over grey stone. The title reads Year of Priest's Defiance. Macro's 30 days fill the left side. On the right, a red sun seal stands over TODAY: 1 Dessalia, Day 121 of 375, 00:01. The Dessalia band below the month has day 1 marked in red and reads Today. Prev, Today, Next and Done buttons run along the bottom.](docs/calendar-in-game-sl.png)
+
+![The same calendar in Wake of the Ravager, a year later: Year of Wind's Reverence, Octavus's 30 days, and TODAY: 1 Assalia, Day 246 of 375, 00:01, with day 1 of the Assalia band marked in red.](docs/calendar-in-game-ravager.png)
+
+The months and festivals are the Merchants' Calendar from *The Ivory Triangle* (TSR, 1993, p.7): the
+merchant houses keep it in many cities beside each city's own calendar, named after the city's largest
+house (the Shom calendar in Nibenay, the Wavir calendar in Balic). The year names come from the Dark Sun
+boxed set (TSR, 1991).
+
+### Festivals
+
+The Merchants' Calendar keeps five festivals: the three five-day festivals (Dessalia, Assalia and Zenalia),
+Highest Sun (the year's first day) and Lowest Sun (its middle). The first comes 16 days in (about 48
+rests): Dessalia in Shattered Lands, Assalia in Wake of the Ravager. The dice log and the combat log
+tell each festival day, and the date in the log and the save names shows it. Shops take 10% more off on a
+festival day (with the leader's CHA, 40% off the most: [the table](CHARACTERS.md#ability-scores)), and a few merchants wish the party a happy
+festival: Jark and Kel, merchants of the caravan, and Melkor of Gedron in Shattered Lands; a shop, the Harbinger's
+Roost and Zhur's Tavern in Tyr in Wake of the Ravager. **Festival prizes in Shattered Lands.** In the game's first year, each festival brings a pair of
+prizes, once a game. The first year is the first 375 days from the opening day's 08:00 (the game's
+clock), so the Highest Sun that begins the next named year counts too. There are two places to get
+them:
+
+- **In the arena.** On a festival day the Announcer opens the visit with the festival, and the crowd
+  throws down twice the purses. The arena's first visit on each festival of the first year gives the
+  gladiators the pair.
+- **In Teaquetzl.** Once the party has a hut there, Chahl names the festival when the party talks to
+  him on any festival day. If the arena hasn't already given that festival's prizes, the village leaves
+  them in the hut during the first year, in front of the large chests where the council's alliance
+  rewards are found.
+
+The prizes:
+
+| Festival | Prizes |
+|---|---|
+| Dessalia | Dunesong (a bow +1), Leather Helm +1 |
+| Lowest Sun | Double Spear +1, Cloak of Protection +1 |
+| Assalia | Cloak of Elvenkind, Boots of Elvenkind |
+| Zenalia | Mace +2, El's Shield |
+| Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
+
+King Tectuktitlay's gifts for the arena's thousandth fight (El's Drinker +2 and the Bone Gythka +3)
+come on its first visit on a festival day from the thousandth on. Both games, always on; the arena,
+Chahl and the prizes are Shattered Lands' alone (the sequel has neither arena nor prizes).
+
 ## Day and night
 
-The game's clock starts a new game at **08:00 on Day 1**; the light, the combat log's header, the
-journal and the quick saves' and autosaves' names all count from there. With **Day and night** on
+The game's clock starts a new game at **08:00** on its first day of [the Merchants'
+Calendar](#the-merchants-calendar) (15 Macro in Shattered Lands, 15 Octavus in Wake of the Ravager), and the
+light counts from there. With **Day and night** on
 (the Options tab's **In the game** section, on by default; it takes effect at once):
 
 - **Outdoors**, streets and open ground follow the game clock. Dawn and dusk bring warmer colours,
@@ -403,11 +492,27 @@ With **Day and night** off, every hour is day. Both games.
 The Options tab's **Game speed** gives DOSBox more of the computer's time than GOG's settings, and
 runs it DOSBox's faster way, which costs the computer less. From the next start:
 
-| Choice | Cycles a millisecond | |
+| Choice | |
+|---|---|
+| As the game ships | walking can be choppy with shadows and dust |
+| Faster | for an older PC: fewer pictures a second with the whole party in view |
+| Fastest (the default) | the whole party walks at full speed, nearly every picture shown |
+
+### Speed presets by engine
+
+DOSBox-X does less with the same cycles than GOG's DOSBox 0.74, so the Loader gives it more, measured
+to walk as 0.74 does at each choice. The figures are DOSBox's cycles a millisecond:
+
+| Choice | GOG's DOSBox 0.74 | DOSBox-X |
 |---|---|---|
-| GOG's own | 7,000 | walking can be choppy with shadows and dust |
-| Faster | 20,000 | for an older PC: fewer pictures a second with the whole party in view |
-| Fastest (the default) | 35,000 | the whole party walks at full speed, nearly every picture shown |
+| As the game ships | the game's own settings (7,000) | 8,000, normal core |
+| Faster | 20,000, dynamic core | 22,000, dynamic core |
+| Fastest (the default) | 35,000, dynamic core | 42,000, dynamic core |
+
+Dark Sun Recompiled runs the game natively and has no cycles: Game speed doesn't apply there, but
+Steady pace does. Both games.
+
+### Steady pace
 
 In the game everything on the map moves a step at each tick of its clock, 96 a second. A tick that
 passes while a picture is being drawn is a step lost: the more there is to draw (the whole party,
@@ -415,7 +520,7 @@ shadows and dust), the slower everyone walks ([how fast the party
 walks](HOW-THE-GAME-WORKS.md#how-fast-the-party-walks)). **Steady pace** (on by default) counts the
 steps lost on the map. While more are lost than the unmodded game's pictures lose, it leaves the
 next picture undrawn rather than the party slowed: a quick computer sees every picture, a busy
-screen fewer pictures. Fights draw every frame. At the default 35,000 cycles nearly every picture is
+screen fewer pictures. Fights draw every frame. At the default Fastest speed nearly every picture is
 drawn either way. What each speed asks of the computer: [suggested system
 requirements](README.md#suggested-system-requirements).
 

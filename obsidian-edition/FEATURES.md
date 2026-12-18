@@ -6,17 +6,25 @@
 each change in a line or two. The [player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md),
 [Magic](MAGIC.md) and [Playing with the mod](PLAYING-WITH-THE-MOD.md) hold the rules in full.*
 
-Everything the mod changes and adds in Shattered Lands, in the order of the Loader's **Options** tab
-and its sections, then what is **always on** and the game's bugs it mends. Each entry names its switch
-by the first words of its label on the tab (or says **Always on**), links to where it is told in full
-("Rules:" or "More:") and to how it is made ("How it works:", the developer pages on GitHub), and ends
-**Both games** or **Shattered Lands only**; what differs in [Wake of the Ravager](RAVAGER.md), entry
-by entry, is in [one table](RAVAGER.md#every-feature-in-the-sequel).
+Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
+Loader's **Options** tab and its sections, then what is **always on** and the game's bugs it mends. Day
+and night, a switch of the In the game section, is told beside game speed.
 
-**Every switch is on by default** but Dark Sun Recompiled's Full log; untick one and the game's own way is back. Each one's label,
-default, choices and when it takes effect are in the Loader's page's [Options tab at a
-glance](LOADER.md#the-options-tab-at-a-glance). The switches count in games started from the Loader
-or its `.bat` files (**Play Dark Sun (in-game rolls)** uses the Options as last set). What is always on
+How to read an entry:
+
+- it names its switch by the first words of its label on the tab, or says **Always on**;
+- "Rules:" or "More:" links to the player's pages that tell it in full;
+- "How it works:" links to the developer pages on GitHub, for how it is made;
+- it ends **Both games**, **Shattered Lands only** or **Wake of the Ravager only**. What differs in
+  [Wake of the Ravager](RAVAGER.md), entry by entry, is in [one
+  table](RAVAGER.md#every-feature-in-the-sequel).
+
+**Every game switch is on by default** but Dark Sun Recompiled's Full log (the Loader's own **For
+developers** box starts off, and **Restore defaults** leaves it); untick one and the game's own way
+is back from then on, but what a saved game already has (people met, items given) stays in it. Each
+one's label, default, choices and when it takes effect are in the Loader's page's [Options tab at a
+glance](LOADER.md#the-options-tab-at-a-glance). The switches count in games started from the Loader or
+its `.bat` files (**Play Shattered Lands (no Loader window)** uses the Options as last set). What is always on
 can't be turned off, even by an older settings file that has it unticked.
 
 ## Contents
@@ -28,7 +36,7 @@ can't be turned off, even by an older settings file that has it unticked.
 - [New content](#new-content)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
-- [Day and night](#day-and-night)
+- [Day and night](#day-and-night), [the Merchants' Calendar](#the-merchants-calendar)
 - [Picture and music](#picture-and-music)
 - [Dark Sun Recompiled](#dark-sun-recompiled)
 - [Wake of the Ravager](#wake-of-the-ravager)
@@ -187,22 +195,22 @@ preservers' spell slots, and the saving throws, which the game stopped improving
 
 #### CON as in AD&D
 
-CON 20 or more gives hit points back at the Player's Handbook's rate (one an hour at 20 to one every
-10 minutes at 25, where the game gave one every 5 minutes). A dwarf or halfling of any class gets Dark
-Sun's racial bonus by CON (+1 at CON 4-6 up to +5 at 19-21, a dwarf's +6 at 22 and up) against rods,
-staves and wands, wizard spells and poison, and CON's adjustment is not added on top; the game gave a
-bonus of its own to warriors alone, on every save, and to everyone on any paralysis, poison or death
-save (found by the Preserver Engine).
+CON 20 or more gives hit points back over time, at the Player's Handbook's rate (the game gave one
+every 5 minutes). A dwarf or halfling of any class gets Dark Sun's racial bonus by CON on saves against
+rods, staves and wands, wizard spells and poison, in place of CON's own adjustment (the game gave its
+bonus to the wrong characters and saves).
 
 **Always on** (no switch). Rules: [hit points](CHARACTERS.md#hit-points), [saving
 throws](PLAYER-GUIDE.md#saving-throws). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#con-as-in-add). **Both games.**
 
 #### Ages and magical aging
 
-Each party member has an age from the Dark Sun rules' tables and grows a year older each 365 days of
-game time; middle, old and venerable age change the scores, the hair greys, and old age kills.
-**Haste** ages a year, after a system shock roll. The age shows on the creation screen, the inventory
-panel and the Characters tab. The game keeps no ages.
+Each party member has an age from the Dark Sun rules' tables and a birthday on the Merchants' Calendar
+(Athas's year of 375 days), and grows a year older on it; middle, old and venerable age change the
+scores, the hair greys, and old age kills. **Haste** ages a year, after a system shock roll. The age
+shows on the creation screen, the inventory panel and the Characters tab; the birthday and the year the
+character was born on Recompiled's wide inventory and in the Characters tab. The
+game keeps no ages.
 
 **Always on** (no switch). Rules: [ages](CHARACTERS.md#ages) (the tables). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#ages-and-magical-aging). **Both games.**
 
@@ -495,22 +503,16 @@ unticked). Rules: [spell lists](MAGIC.md#spell-lists) (with pictures), [how spel
 work](MAGIC.md#how-spells-work), [ages](CHARACTERS.md#ages) (Restore Youth). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). **Both games.**
 
-### Kalzith
-
-A defiler slave in a pen of his own in the slave pens, with a face of his own, who sells six scrolls
-the game has no scroll of. **Switch:** *Kalzith*. The story: [People: Kalzith](PEOPLE.md#kalzith)
-(spoilers). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith). **Shattered Lands only.**
-
-### Celgor in the arena's opening show
+### Celgor
 
 Celgor, the defiler the party watches fight a rampager as a new game starts, is a fairer match for
 it: a gladiator who turned to defiling (a dual-classed fighter and defiler), with talons, the Ashen
 Robe, more hit points and four spells cast before the fight (Spirit Armor, Stoneskin, Mirror Image
-and Blur), so he wins about four shows in five. He has his own figure and face (pictures by Codex). If he wins, the Announcer says so and he
-walks up to the party at the gate with a word for them, and he is the defiler in the slave pens in
-Kalzith's place; if he dies, the pens have no defiler and no scroll shop. **Switch:** *Kalzith*.
-The story: [People: Celgor](PEOPLE.md#celgor) (spoilers). How it works:
+and Blur), so he wins about four shows in five. He has his own figure and face. If he wins, the Announcer declares him the winner and he
+walks up to the party at the gate with a word for them, and he is the defiler in a pen of his own in
+the slave pens, who sells up to six scrolls the game has no scroll of (Cat's Grace only with the new spells); if he dies, the pens have no defiler
+and no scroll shop. **Switch:** *Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).
+How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show). **Shattered Lands only.**
 
 ### Semyon
@@ -552,20 +554,31 @@ a distant arena come to try the pens' new king. The bout: [People: the champions
 bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout). **Shattered Lands only.**
 
+### Festivals
+
+The Merchants' Calendar's festival days (Dessalia, Assalia and Zenalia, five days each, and Highest Sun and
+Lowest Sun): shops ask 10% less, and a few merchants wish the party a happy festival; in Shattered Lands'
+arena the crowd throws twice the purses, and each festival of the game's first year brings two prizes,
+from the arena or left in the party's hut in Teaquetzl. **Always on** (no switch). More:
+[festivals](PLAYING-WITH-THE-MOD.md#festivals). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#festivals). **Both games** (the arena and the prizes:
+**Shattered Lands only**).
+
 ## The engine: GOG's DOSBox or DOSBox-X
 
 The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Windows; elsewhere your
 own, 2025.01.01 or later) or in GOG's DOSBox 0.74; DOSBox-X gives the mod more memory, Linux without
-root and music from a soundfont. **Switches** (Engine, from the next start): *DOSBox-X* or *GOG's
-DOSBox 0.74*, and **Choose the DOSBox-X program...**. More: [DOSBox-X or GOG's
+root and music from a soundfont. **Switches** (Engine, from the next start): *DOSBox-X* or *DOSBox 0.74,
+which comes with the game*, and **Choose the DOSBox-X program...**. More: [DOSBox-X or GOG's
 DOSBox](README.md#dosbox-x-or-gogs-dosbox). How it works:
 [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x). **Both games.**
 
 ## Game speed
 
-Three speeds (7,000, 20,000 or 35,000 cycles), and **Steady pace**, which skips a picture rather than
-slow the walking party. **Switches** (Game speed, from the next start): *GOG's own*, *Faster*,
+Three speeds for DOSBox (As the game ships, Faster and Fastest), and **Steady pace**, which skips a picture rather than
+slow the walking party. **Switches** (Game speed, from the next start): *As the game ships*, *Faster*,
 *Fastest* (the default), and *Steady pace*. More: [game speed](PLAYING-WITH-THE-MOD.md#game-speed),
+[the cycles in each engine](PLAYING-WITH-THE-MOD.md#speed-presets-by-engine),
 [suggested system requirements](README.md#suggested-system-requirements). How it works, with the
 measurements:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#game-speed). **Both games.**
@@ -579,6 +592,14 @@ light; by starlight such an attacker can't shoot or throw at a creature in no li
 the game, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
 lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights). **Both games.**
+
+## The Merchants' Calendar
+
+The game's days are dated on Athas's calendar: a year of 375 days (twelve months and three festivals),
+years named rather than numbered, and a birthday for each character. The date shows in the combat log's
+header, the save names and the Journal; click the date in the combat log to pause and see the whole year. Always on. More: [the Merchants'
+Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), [ages](CHARACTERS.md#ages), [festivals](#festivals). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#natural-aging). **Both games.**
 
 ## Picture and music
 
@@ -594,7 +615,7 @@ The switches only [Dark Sun Recompiled](README.md#dark-sun-recompiled) reads. **
 Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom at the start*, *Wake of
 the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. In its wide view the creation
 board's **SPELLS**, **PSIONICS** and **WEAPONS** buttons open the game's own pick windows
-([the picks after DONE](CHARACTERS.md#on-the-creation-screen)) before DONE. More: [its
+before DONE ([on the creation screen](CHARACTERS.md#on-the-creation-screen)). More: [its
 switches](README.md#its-switches-on-the-options-tab). **Both games.**
 
 ## Wake of the Ravager
@@ -606,6 +627,13 @@ from the Loader, with most of the mod, its saves converted, and **Take the party
 Ravager...** carries a party across, its items and ceramic pieces too: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted), [taking the
 party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
+
+### Shattered Lands' screens and icons in the sequel
+
+The USE screen, the inventory, the menus and the spell and psionic icons in Shattered Lands'
+pictures, taken from your Shattered Lands folder. **Switch:** *Shattered Lands' screens and icons in
+Wake of the Ravager* (on, from the sequel's next start). More: [Shattered Lands' look in the
+sequel](RAVAGER.md#shattered-lands-look-in-the-sequel). **Wake of the Ravager only.**
 
 ## Saves
 
@@ -621,7 +649,8 @@ loading](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 ### Quick save, quick load and autosave
 
-**F5** saves at once and **F9** loads, on the QUICK page; the game saves by itself on coming into
+On the map, **F5** saves at once, on the QUICK page. **F9** opens QUICK with the newest save
+selected: press **Enter** or **LOAD** to load it. The game saves by itself on coming into
 another area and after a fight. **Switches** (at once): *Quick save and quick load* and *Autosave*.
 More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave). **Both games.**
@@ -646,8 +675,8 @@ New things to do in play, **always on**.
 
 ### The leader's CHA at shops
 
-The party leader's CHA lowers what shops ask (5% at CHA 18 to 40% at 25), and shops pay **60%** of an
-item's price. **Always on.** Rules: [shops](PLAYING-WITH-THE-MOD.md#shops), [ability
+The party leader's CHA lowers what shops ask (5% at CHA 18 to 40% at 25; 10% more on a
+[festival](#festivals) day, 40% the most), and shops pay **60%** of an item's price. **Always on.** Rules: [shops](PLAYING-WITH-THE-MOD.md#shops), [ability
 scores](CHARACTERS.md#ability-scores). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops). **Both games.**
 
 ### Buying back magical items
@@ -755,6 +784,13 @@ the pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it w
 The view moves only once a walking figure has gone off the screen. **Always on.** More: [the map, the
 view and the pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-view-in-fights). **Both games.**
+
+### Looking round in the enemies' turns
+
+Drag the map or scroll it at the screen's edge while an enemy acts; the view then stays where you put
+it until **Space** or your party's next turn. **Always on.** More: [the map, the view and the
+pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#looking-round-in-the-enemies-turns). **Both games.**
 
 ### The pointer in scenes, and where it starts
 

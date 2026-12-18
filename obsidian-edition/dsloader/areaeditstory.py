@@ -1,0 +1,867 @@
+"""Tk script pages and their line-oriented editing format. JSON keeps structured values."""
+import copy
+import tkinter as tk
+from tkinter import messagebox, ttk
+
+from . import areasheet, isles, areaart, areas, areastory, dataitems, gpl, ssiart
+from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
+
+
+def anchor(record, refs=None):
+    obj = record[4]
+    if isinstance(obj, int):
+        obj = (refs or {}).get(abs(obj), abs(obj))
+    return [record[0], record[1], obj]
+
+
+def item_id(value):
+    if isinstance(value, dict):
+        if "item" in value:
+            return "@" + value["item"]
+        return f"{value['game']}/{value['object']}"
+    return str(value)
+
+
+def parse_item(value):
+    if value.startswith("@"):
+        return {"item": value[1:]}
+    if "/" in value:
+        game, obj = value.split("/", 1)
+        return {"game": game.lower(), "object": int(obj)}
+    return int(value)
+
+
+def parse_test(value):
+    key, _, arg = value.partition(" ")
+    key = key.lower()
+    if key == "flag":
+        return arg
+    if key == "has":
+        return {key: parse_item(arg)}
+    if key == "chance":
+        return {key: int(arg)}
+    if key in ("race", "class", "dead", "skill"):
+        return {key: arg}
+    if key == "check":
+        ability, limit, *extra = arg.split()
+        if len(extra) > 1:
+            raise ValueError("Use check STR 15 or check STR 15 +2")
+        return {key: [ability.upper(), int(limit), int(extra[0]) if extra else 0]}
+    if key == "count":
+        name, op, target = arg.rsplit(None, 2)
+        if name.startswith("@"):
+            return {"quantity": [parse_item(name), op, int(target)]}
+        return {key: [name, op, int(target)]}
+    return value
+
+
+def test_text(test):
+    if isinstance(test, str):
+        # Preserve old flag names beginning with a newly reserved word.
+        key = test.partition(" ")[0].lower()
+        if key in ("flag", "has", "count", "check", "chance", "race", "class", "dead", "skill"):
+            return "flag " + test
+        return test
+    key, value = next(iter(test.items()))
+    if key == "has":
+        value = item_id(value)
+    if key == "quantity":
+        ref, comparison, count = value
+        return f"count {item_id(ref)} {comparison} {count}"
+    if key == "count":
+        value = " ".join(map(str, value))
+    if key == "check":
+        ability, limit, bonus = value
+        value = f"{ability} {limit}" + (f" {bonus:+}" if bonus else "")
+    return f"{key} {value}"
+
+
+def parse(text, talk):
+    lines, node = [], None if talk else {}
+    for row in text.splitlines():
+        if not row.strip():
+            continue
+        key, _, value = row.strip().partition(" ")
+        key, value = key.lower(), value.strip()
+        if talk and key == "line":
+            node = {"text": value}
+            lines.append(node)
+        elif node is None:
+            raise ValueError("Start with Line followed by the speaker's words.")
+        elif talk and key == "answer":
+            target, _, reply = value.partition(" ")
+            node = {"text": reply}
+            if target.lower() != "end":
+                node["next"] = int(target)
+            lines[-1].setdefault("answers", []).append(node)
+        elif key in ("if", "unless"):
+            test = parse_test(value)
+            if key in node:
+                previous = node[key]
+                node[key] = (previous if isinstance(previous, list) else [previous]) + [test]
+            else:
+                node[key] = test
+        else:
+            if key in ("give", "take"):
+                value = parse_item(value)
+            elif key in ("add", "sub", "setcount"):
+                name, amount = value.rsplit(None, 1)
+                value = [name, int(amount)]
+            elif key in ("xp", "money", "heal"):
+                value = int(value)
+            elif key in ("move", "walk", "open", "close", "remove"):
+                value = list(map(int, value.split()))
+            elif key in ("reveal", "reveal-ruler") and not value:
+                value = "self"
+            elif key in ("rest", "leave") and not value:
+                value = True
+            elif key not in ("set", "clear", "message", "fight", "reveal", "reveal-ruler"):
+                raise ValueError(f"Unknown instruction {row}")
+            node.setdefault("actions", []).append({key: value})
+    return lines if talk else node
+
+
+def instructions(node):
+    for negate, test in areastory.conditions(node):
+        yield ("unless " if negate else "if ") + test_text(test)
+    for action in node.get("actions", []):
+        key, value = next(iter(action.items()))
+        if key in ("give", "take"):
+            value = item_id(value)
+        if key in ("move", "walk", "open", "close", "remove", "add", "sub", "setcount"):
+            value = " ".join(map(str, value))
+        yield key if key in ("rest", "leave") else f"{key} {value}"
+
+
+def conversation(lines):
+    rows = []
+    for line in lines:
+        rows.extend(["Line " + line["text"], *instructions(line)])
+        for answer in line.get("answers", []):
+            rows.extend([f"Answer {answer.get('next', 'end')} {answer['text']}", *instructions(answer)])
+        rows.append("")
+    return "\n".join(rows)
+
+
+STEPS = {
+    0x08: "Hunt", 0x09: "Locate", 0x0c: "Give money", 0x13: "Call step", 0x15: "Return",
+    0x18: "Test", 0x19: "Begin", 0x1b: "On sight", 0x21: "Give experience", 0x22: "Run action",
+    0x24: "Open shop", 0x25: "Create", 0x31: "End", 0x33: "Find", 0x35: "Start combat",
+    0x39: "Give item", 0x3c: "Walk to", 0x3e: "If false skip to", 0x3f: "Otherwise skip to",
+    0x40: "Set field", 0x4f: "Say", 0x59: "Check ability", 0x5c: "Take item",
+    0x63: "Exit loop at", 0x64: "Repeat from", 0x67: "End condition", 0x6a: "Watch rectangle",
+    0x6d: "On use", 0x6e: "On talk", 0x6f: "When idle", 0x80: "Distance",
+}
+EVENTS = (0x1b, 0x6d, 0x6e, 0x6f)
+
+
+def describe(term):
+    if isinstance(term, str):
+        return term
+    if isinstance(term, tuple) and term:
+        if term[0] == "n":
+            return "party" if term[1] == gpl.PARTY else str(term[1])
+        if term[0] == "str":
+            return repr(term[1])
+        if term[0] == "var":
+            kind = term[1] & 127
+            if kind == 9 and term[2] in (37, 39, 42):
+                return {37: "active character", 39: "speaker", 42: "party money"}[term[2]]
+            label = {6: "text", 7: "global", 13: "flag", 14: "local"}
+            return f"{label.get(kind, f'variable {kind}.')} {term[2]}"
+        if term[0] == "expr":
+            return " ".join(map(describe, term[1]))
+    if isinstance(term, gpl.Op):
+        return step(term)
+    if isinstance(term, (tuple, list)):
+        return " ".join(map(describe, term))
+    if isinstance(term, dict):
+        return "  ".join(str(k) + " " + describe(v) for k, v in term.items() if v)
+    return str(term)
+
+
+def step(op):
+    args = list(map(describe, op.args)) if isinstance(op.args, list) else [describe(op.args)]
+    if op.code in EVENTS:
+        return f"{STEPS[op.code]} for object {args[2]} run script {args[1]} at step {args[0]}"
+    if op.code == 0x6a:
+        return f"At {args[0]}, {args[1]} ({args[2]} x {args[3]}) run script {args[5]} at step {args[4]}"
+    if op.code == 0x4f:
+        if op.args[1] == ("var", 0x86, 2):
+            return "Wait for a click"
+        if op.args[1] == ("var", 0x86, 3):
+            return "Clear text"
+        return f"Say {args[1]}"
+    if op.code == 0x16:
+        return f"Set {args[1]} to {args[0]}"
+    if op.code == 0x5e:
+        return f"Move {args[0]} to area {args[1]} at {args[2]}, {args[3]}"
+    if op.code == 0x48:
+        return "Offer answers" + "".join(
+            f"\n        {describe(r['text'])}  if {describe(r['if'])}  go to {describe(r['goto'])}"
+            for r in op.args[0]['replies'])
+    return STEPS.get(op.code, f"Command {op.code:02X}h") + "  " + ", ".join(args)
+
+
+def stock_steps(stock):
+    scripts, fields = gpl.load_scripts(stock.files["GPLDATA.GFF"].read_bytes())
+    decoded = {k: gpl.decode(v, fields) for k, v in scripts.items()}
+    speakers = {}
+    for ops in decoded.values():
+        for op in gpl.walk(ops):
+            if op.code in EVENTS and all(t[0] == "n" for t in op.args[:3]):
+                start, script, obj = (t[1] for t in op.args[:3])
+                if ("GPL ", script) in decoded:
+                    speakers.setdefault(abs(obj), set()).add((script, start, op.code))
+    return decoded, speakers
+
+
+class StoryDialog:
+    def __init__(self, editor, errors):
+        self.editor, self.errors = editor, errors
+        self.menu, self.stock = editor.menu, editor.stock
+        self.data = copy.deepcopy(editor.layout)
+        self.window, panel = self.menu.dialog(editor.root, "Area scripts")
+        self.tabs = tk.Frame(panel, bg=NIGHT)
+        self.tabs.pack()
+        self.body = tk.Frame(panel, bg=NIGHT)
+        self.body.pack(fill="both", pady=8)
+        self.flush = None
+        self.taken = areastory.reservations(self.stock.game, editor.path)
+        for label, page in (("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
+                            ("Triggers", self.triggers), ("Rest", self.rest), ("Read scripts", self.read)):
+            self.button(self.tabs, label, lambda p=page: self.switch(p))
+        bottom = tk.Frame(panel, bg=NIGHT)
+        bottom.pack()
+        self.button(bottom, "Check area", lambda: editor.check_area(self))
+        self.button(bottom, "Apply", lambda: self.switch(self.apply))
+        self.button(bottom, "Cancel", self.window.destroy)
+        self.switch(self.placement)
+
+    def button(self, bar, label, command):
+        self.menu.button(bar, label, command).pack(side="left", padx=3)
+
+    def row(self):
+        bar = tk.Frame(self.body, bg=NIGHT)
+        bar.pack(pady=4)
+        return bar
+
+    def switch(self, page):
+        try:
+            if self.flush:
+                self.flush()
+            if page == self.apply:
+                self.apply()
+                return
+            self.flush = None
+            for widget in self.body.winfo_children():
+                widget.destroy()
+            page()
+            self.menu.show(self.window)
+        except self.errors as error:
+            messagebox.showerror("Check the script", str(error), parent=self.window)
+
+    def apply(self):
+        borrowed = areaart.Imports(self.stock)
+        region, _ = self.stock.build(self.data, borrowed=borrowed)
+        chunks = dict(self.stock.scripts)
+        areas.doorway(chunks, self.data)
+        areastory.validate_flags(self.stock, self.data.get("flags", {}), self.taken, self.data.get("counters", {}))
+        areastory.compile_story(borrowed, region, chunks, self.taken)
+        if "counters" in borrowed.layout:
+            self.data["counters"] = borrowed.layout["counters"]
+        if self.editor.layout != self.data:
+            self.editor.before()
+            self.editor.layout = self.data
+            self.editor.commit()
+        self.window.destroy()
+
+    @staticmethod
+    def listing(parent, values, width=35, height=11):
+        frame = tk.Frame(parent, bg=WELL)
+        frame.pack(side="left", padx=5)
+        box = tk.Listbox(frame, bg=WELL, fg=INK, selectbackground=AMBER, selectforeground=NIGHT,
+                         width=width, height=height, font=("Helvetica", -15), exportselection=False)
+        scroll = ttk.Scrollbar(frame, command=box.yview)
+        box.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        box.pack()
+        box.insert("end", *values)
+        return box
+
+    def flags(self):
+        flags = self.data.setdefault("flags", {})
+        counters = self.data.get("counters", {})
+        claims = areastory.validate_flags(self.stock, flags, self.taken, counters)
+        free = areastory.free_flags(self.stock, {**self.taken, **claims})
+        self.menu.label(self.body, f"Quest flags available: {len(free)}", GOLD).pack()
+        rows = []
+        names = []
+        for word in areastory.pool(self.stock):
+            if word in self.taken:
+                rows.append(f"{word}    Other layout    {self.taken[word]}")
+                names.append(None)
+                continue
+            entries = [claims.get((word, bit)) for bit in range(16)]
+            if len(set(entries)) == 1:
+                name = entries[0]
+                if name in counters:
+                    continue
+                rows.append(f"{word}    " + (f"Whole number    {name}" if name else "16 free bits"))
+                names.append(name)
+            else:
+                for bit, name in enumerate(entries):
+                    rows.append(f"{word}    Bit {bit}    {name or 'Free'}")
+                    names.append(name)
+        listing = self.listing(self.row(), rows, 56, 9)
+        if flags:
+            listing.see(names.index(next(reversed(flags))))
+        external = self.data.get("external", [])
+
+        def toggle():
+            if listing.curselection():
+                name = names[listing.curselection()[0]]
+                if name:
+                    if name in external:
+                        external.remove(name)
+                    else:
+                        external.append(name)
+                    self.data["external"] = external
+                    self.switch(self.flags)
+        self.button(self.row(), "Suppress never-set warning", toggle)
+        for i, name in enumerate(names):
+            if name in external:
+                listing.delete(i)
+                listing.insert(i, rows[i] + "  (external)")
+                listing.itemconfig(i, fg=AMBER)
+        self.menu.label(self.body, "Counters", GOLD).pack()
+        self.listing(self.row(), [f"{word}    {name}" for name, word in counters.items()], 56, 4)
+        bar = self.row()
+        field = self.menu.entry(bar, 25)
+        field.pack(side="left")
+
+        def add(counter=False):
+            name = field.get().strip()
+            if (not name or name in flags or name in counters or
+                    name.startswith("Deaths: ") or name in areastory.TALK_WORDS):
+                return messagebox.showerror("Quest", "Use a new name.", parent=self.window)
+            if counter:
+                try:
+                    word = areastory.free_counter(self.stock, self.taken, claims)
+                except ValueError as error:
+                    return messagebox.showerror("Quest", str(error), parent=self.window)
+                self.data.setdefault("counters", {})[name] = word
+            elif free:
+                word, bit = free[0]
+                flags[name] = {"number": word, "bit": bit}
+            else:
+                return messagebox.showerror("Quest", "No free quest flags remain.", parent=self.window)
+            self.switch(self.flags)
+        self.button(bar, "Add flag", add)
+        self.button(bar, "Add counter", lambda: add(True))
+        field.bind("<Return>", lambda event: add())
+        field.focus_set()
+
+    def definitions(self):
+        from . import areaitems
+        definitions = self.data.get("items", {})
+        bar = self.row()
+        box = self.listing(bar, [f"@{k}   {v['name']}" for k, v in definitions.items()], 32, 15)
+        panel = tk.Frame(bar, bg=NIGHT)
+        panel.pack(side="left", padx=10)
+        controls = {}
+        fields = ["key", "base", "name", "icon", "worn", "edit", "quest", *areaitems.INSTANCE, *areaitems.RULES]
+        for i, key in enumerate(fields):
+            hint = {"key": "script key", "base": "stock item #", "name": "name", "edit": "edit stock",
+                    "quest": "quest", "icon": "picture", "worn": "worn look"}.get(key)
+            if not hint:
+                low, high = areaitems.limits(key, self.stock.game == "wotr")
+                hint = f"{key} {low}..{high}"
+            col, row = divmod(i, 9)
+            self.menu.label(panel, hint).grid(row=row, column=col*2, sticky="w", padx=3)
+            choices = {"edit": ("no", "yes"), "quest": ("no", "yes"),
+                       "worn": ("base", *areaitems.WORN), "icon": ("base", *areaitems.ICONS)}
+            if key in choices:
+                control = ttk.Combobox(panel, width=13, values=choices[key],
+                                       state="normal" if key == "icon" else "readonly")
+            else:
+                control = self.menu.entry(panel, 13)
+            control.grid(row=row, column=col*2+1, pady=3, padx=3)
+            controls[key] = control
+
+        def load(key=""):
+            spec = definitions.get(key, {})
+            for k, control in controls.items():
+                if k in ("quest", "edit"):
+                    control.set("yes" if spec.get(k) else "no")
+                elif k in ("icon", "worn"):
+                    control.set(item_id(spec.get(k) or "base"))
+                else:
+                    control.delete(0, "end")
+                    control.insert(0, key if k == "key" else spec.get(k, ""))
+
+        def save():
+            values = {k: c.get().strip() for k, c in controls.items()}
+            key = values["key"]
+            spec = dict(name=values["name"], base=int(values["base"]))
+            for field in (*areaitems.INSTANCE, *areaitems.RULES):
+                if values[field]:
+                    spec[field] = int(values[field])
+            for field in ("quest", "edit"):
+                if values[field] == "yes":
+                    spec[field] = True
+            if values["worn"] != "base":
+                spec["worn"] = values["worn"]
+            if values["icon"] != "base":
+                icon = values["icon"]
+                spec["icon"] = icon if icon in areaitems.ICONS else parse_item(icon)
+            trial = dict(self.data, items={**definitions, key: spec})
+            self.stock.build(trial)
+            self.data["items"] = trial["items"]
+            self.switch(self.definitions)
+
+        def remove():
+            if box.curselection():
+                del definitions[list(definitions)[box.curselection()[0]]]
+                self.switch(self.definitions)
+
+        load()
+        box.bind("<<ListboxSelect>>", lambda e: load(list(definitions)[box.curselection()[0]])
+                 if box.curselection() else None)
+        self.menu.label(self.body, "Blank rules keep the base. Picture also accepts a local number or sl/123 or wotr/123.").pack()
+        self.menu.label(self.body, "Use @key in talks. Keep the item here before applying.").pack()
+        bar = self.row()
+        def choose(field):
+            window, body = self.menu.dialog(self.window, "Base item" if field == "base" else "Stock picture")
+            lists = tk.Frame(body, bg=NIGHT)
+            lists.pack()
+            source, ids = self.items(lists, stock_only=True, local=field == "base")
+
+            def select(event=None):
+                if not source.curselection():
+                    return
+                ref = ids[source.curselection()[0]]
+                if field == "icon":
+                    controls[field].set(item_id(ref))
+                else:
+                    controls[field].delete(0, "end")
+                    controls[field].insert(0, ref)
+                    if not controls["name"].get():
+                        controls["name"].insert(0, self.stock.names.get(ref, ""))
+                window.destroy()
+
+            source.bind("<Double-Button-1>", select)
+            window.bind("<Return>", select)
+            self.menu.button(body, "Choose", select).pack()
+            self.menu.show(window)
+            self.window.wait_window(window)
+            self.window.grab_set()
+
+        self.button(bar, "New", load)
+        self.button(bar, "Find base", lambda: choose("base"))
+        self.button(bar, "Find picture", lambda: choose("icon"))
+        self.button(bar, "Keep item", lambda: self.switch_to_item(save))
+        self.button(bar, "Remove", remove)
+
+    def switch_to_item(self, save):
+        try:
+            save()
+        except self.errors as error:
+            messagebox.showerror("Check item", str(error), parent=self.window)
+
+    def items(self, parent, stock_only=False, local=False):
+        values = []
+
+        def include(stock):
+            for kind, n in stock.objects:
+                if kind == "RDFF":
+                    records, _ = dataitems.records(stock.objects[kind, n])
+                    if records and records[0].kind == dataitems.ITEM:
+                        values.append(n if stock is self.stock else {"game": stock.game, "object": n})
+            values.sort(key=lambda n: self.item(n).partition("   ")[2].casefold())
+
+        include(self.stock)
+        if not stock_only:
+            values.extend({"item": key} for key in self.data.get("items", {}))
+        frame = tk.Frame(parent, bg=NIGHT)
+        frame.pack(side="left")
+        search = self.menu.entry(frame, 24)
+        search.pack(pady=(0, 2))
+        box = self.listing(frame, [], 35, 10)
+        shown = []
+
+        def find(event=None):
+            needle = search.get().lower().strip()
+            shown[:] = [n for n in values if needle in self.item(n).lower()]
+            box.delete(0, "end")
+            box.insert("end", *(self.item(n) for n in shown))
+        def more():
+            try:
+                other = self.editor.other_game()
+                if other:
+                    include(other)
+                    button.destroy()
+                    find()
+            except self.errors as error:
+                messagebox.showerror("Cannot open items", str(error), parent=self.window)
+
+        if not local:
+            try:
+                other = self.stock.other
+            except (OSError, ValueError):
+                button = self.menu.button(frame, "Add " + self.stock.other_game.upper() + " items", more)
+                button.pack()
+            else:
+                include(other)
+        search.bind("<KeyRelease>", find)
+        find()
+        return box, shown
+
+    def item(self, n):
+        if isinstance(n, dict) and "item" in n:
+            spec = self.data.get("items", {}).get(n["item"], {})
+            return f"{item_id(n)}   {spec.get('name', 'Missing item')}"
+        stock, obj = (self.stock.other, n["object"]) if isinstance(n, dict) else (self.stock, n)
+        return f"{item_id(n)}   {stock.names.get(obj, 'Item')}"
+
+    def loot(self, actor):
+        if "mood" not in actor:
+            options = self.row()
+            self.menu.label(options, "Lock").pack(side="left")
+            lock = ttk.Combobox(options, values=["", "skill open locks", *(
+                "has @" + key for key in self.data.get("items", {}))], width=24)
+            lock.pack(side="left", padx=6)
+            if "lock" in actor:
+                lock.set(test_text(actor["lock"]))
+            trapped = tk.BooleanVar(options, value=actor.get("trap", False))
+            tk.Checkbutton(options, text="Trapped", variable=trapped, bg=NIGHT, fg=GOLD,
+                           selectcolor=WELL).pack(side="left")
+
+            def save_lock():
+                actor.pop("lock", None)
+                actor.pop("trap", None)
+                if lock.get().strip():
+                    actor["lock"] = parse_test(lock.get().strip())
+                if trapped.get():
+                    actor["trap"] = True
+            self.flush = save_lock
+        self.menu.label(self.body, "Game items                            Contents", GOLD).pack()
+        lists = self.row()
+        source, ids = self.items(lists)
+        trade = actor.get("mood") == "merchant"
+        loot = actor.setdefault("shop" if trade else "loot", [])
+        prices = actor.get("prices", [None] * len(loot))
+
+        def label(i):
+            text = self.item(loot[i])
+            return f"{prices[i]} cp  {text}" if trade and prices[i] is not None else text
+
+        contents = self.listing(lists, [label(i) for i in range(len(loot))])
+
+        def add():
+            for i in source.curselection():
+                loot.append(ids[i])
+                prices.append(None)
+                contents.insert("end", self.item(ids[i]))
+
+        def remove():
+            for i in contents.curselection():
+                loot.pop(i)
+                prices.pop(i)
+                contents.delete(i)
+        bar = self.row()
+        self.button(bar, "Add item", add)
+        self.button(bar, "Remove item", remove)
+        if trade:
+            def set_price():
+                from tkinter import simpledialog
+                for i in contents.curselection():
+                    value = simpledialog.askinteger("Shop price", "Ceramics (1 to 9998, 0 for item value)",
+                                                    parent=self.window, initialvalue=prices[i] or 0,
+                                                    minvalue=0, maxvalue=9998)
+                    if value is None:
+                        return
+                    prices[i] = value or None
+                    actor["prices"] = prices
+                    contents.delete(i)
+                    contents.insert(i, label(i))
+                    contents.selection_set(i)
+            self.button(bar, "Set price", set_price)
+        source.bind("<Double-Button-1>", lambda e: add())
+
+    def rest(self):
+        policy = self.data.get("rest", {})
+        allowed = tk.BooleanVar(self.window, value=policy.get("allowed", True))
+        row = self.row()
+        tk.Checkbutton(row, text="Allow resting", variable=allowed, bg=NIGHT, fg=GOLD,
+                       selectcolor=WELL).pack(side="left")
+        self.menu.label(self.body, "Safe camps stay open. At exposed camps a group may attack.").pack()
+        row = self.row()
+        self.menu.label(row, "Chance %").pack(side="left")
+        chance = self.menu.entry(row, 4)
+        chance.insert(0, str(policy.get("chance", 0)))
+        chance.pack(side="left", padx=6)
+        self.menu.label(row, "Group").pack(side="left")
+        groups = sorted({a["group"] for a in self.data.get("actors", []) if a.get("group")})
+        group = ttk.Combobox(row, values=groups, state="readonly")
+        group.set(policy.get("group", ""))
+        group.pack(side="left", padx=6)
+
+        def save():
+            value = areas.number(int(chance.get()), 0, 100)
+            if allowed.get() and value and not group.get():
+                raise ValueError("Choose a group for the encounter")
+            if not allowed.get():
+                self.data["rest"] = {"allowed": False}
+            elif value:
+                self.data["rest"] = {"chance": value, "group": group.get()}
+            else:
+                self.data.pop("rest", None)
+        self.flush = save
+
+    def placement(self):
+        if self.editor.selected is None:
+            self.menu.label(self.body, "Select a placed object on the map to edit it.").pack(pady=25)
+            return
+        placement = self.editor.placed[self.editor.selected]
+        at = anchor(placement, self.editor.borrowed.refs)
+        number = abs(placement[4])
+        self.menu.label(self.body, self.editor.description(number), GOLD).pack()
+        actors = self.data.setdefault("actors", [])
+        actor = next((a for a in actors if a["at"] == at), None)
+        record = self.editor.borrowed.chunks.get(("RDFF", number)) or self.stock.objects.get(("RDFF", number))
+        kind = dataitems.records(record)[0][0].kind if record else None
+        if kind not in (1, 2):
+            kind = 0
+
+        def change(value):
+            if actor:
+                actors.remove(actor)
+            if value:
+                new = {"at": at}
+                if actor and "sheet" in actor:
+                    new["sheet"] = actor["sheet"]
+                if actor and "gear" in actor and value not in ("loot", "use"):
+                    new["gear"] = actor["gear"]
+                if value in ("rest", "exposed"):
+                    new["rest"] = True if value == "rest" else "exposed"
+                elif value in ("use", "switch", "door", "water"):
+                    new[value] = {}
+                elif value != "loot":
+                    new["mood"] = "talk" if value == "healer" else value
+                    if value == "healer":
+                        new["talk"] = parse("Line Shall I heal your party for 25 ceramics?\n"
+                                            "Answer end Yes.\nheal 25\nAnswer end No.", True)
+                    if actor and actor.get("group"):
+                        new["group"] = actor["group"]
+                actors.append(new)
+            self.flush = None
+            self.switch(self.placement)
+
+        bar = self.row()
+        choices = [("Search once", "use"), ("Switch", "switch"), ("Water", "water"), ("Safe camp", "rest"), ("Exposed camp", "exposed")]
+        if self.stock.names.get(number, "").lower() in ("door", "gate"):
+            choices.append(("Door", "door"))
+        if kind == 1 or isinstance(at[-1], dict) and at[-1].get("art") == "grey-isles/chest":
+            choices.append(("Choose loot", "loot"))
+        elif kind == 2:
+            choices = [("Peaceful", "peaceful"), ("Talk", "talk"), ("Attack on sight", "hostile"),
+                       ("Merchant", "merchant"), ("Healer", "healer")]
+        for label, value in choices:
+            if actor and (value == actor.get("mood") or value in actor and actor[value] != "exposed"
+                          or value == "exposed" and actor.get("rest") == "exposed"):
+                self.menu.label(bar, label, AMBER).pack(side="left", padx=8)
+            else:
+                self.button(bar, label, lambda v=value: change(v))
+        self.button(bar, "Restore stock", lambda: change(None))
+        if not actor:
+            return
+        if "rest" in actor:
+            self.menu.label(self.body, "Use the camp to rest. Choose the encounter chance on the Rest page.").pack()
+            return
+        if "water" in actor:
+            self.menu.label(self.body, "Drink here whenever needed. No item is given.").pack()
+            return
+        mode = next((k for k in ("use", "switch", "door") if k in actor), None)
+        if mode:
+            hint = {"use": "Once only. Try if skill open locks, if has @key, message, give or set.",
+                    "switch": "Repeatable. Use open X Y, close X Y or remove X Y with map squares.",
+                    "door": "Opens and closes. Optional if has @key, if flag Gate or if skill open locks."}
+            self.menu.label(self.body, hint[mode]).pack()
+            instructions_text = "\n".join(instructions(actor[mode]))
+            if mode == "use" and not instructions_text:
+                instructions_text = "message You search."
+            text = self.writer(instructions_text, False)
+
+            def store_use():
+                actor[mode] = parse(text.get("1.0", "end"), False)
+            self.flush = store_use
+            return
+        if "loot" in actor and not actor.get("mood"):
+            return self.loot(actor)
+        bar = self.row()
+        if len(dataitems.records(record)[0]) >= 2:
+            self.button(bar, "Sheet", lambda: areasheet.dialog(self, actor, record))
+        self.menu.label(bar, "Group").pack(side="left", padx=8)
+        group = self.menu.entry(bar, 25)
+        group.pack(side="left")
+        group.insert(0, actor.get("group", ""))
+        if actor["mood"] in ("hostile", "merchant"):
+            self.loot(actor)
+        if actor["mood"] == "talk":
+            self.menu.label(bar, "Face").pack(side="left", padx=6)
+            choices = ["Automatic", *isles.FACES]
+            choices.extend(map(str, ssiart.FACES[self.stock.game]))
+            face = ttk.Combobox(bar, values=choices, state="readonly", width=14)
+            face.set(str(actor.get("face", "Automatic")))
+            face.pack(side="left")
+            text = self.writer(conversation(actor["talk"]) if "talk" in actor else
+                               "Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
+
+        def store():
+            actor.pop("group", None)
+            if group.get().strip():
+                actor["group"] = group.get().strip()
+            if actor["mood"] == "talk":
+                selected = face.get()
+                actor.pop("face", None)
+                if selected != "Automatic":
+                    actor["face"] = int(selected) if selected.isdigit() else selected
+                actor["talk"] = parse(text.get("1.0", "end"), True)
+        self.flush = store
+
+    def jump(self, line):
+        if 1 <= line <= len(self.line_rows):
+            at = f"{self.line_rows[line-1]}.0"
+            self.text.mark_set("insert", at)
+            self.text.see(at)
+            self.text.focus_set()
+
+    def outline(self, parent, text):
+        self.text = text
+        box = self.listing(parent, [], 22, 12)
+        scroll = ttk.Scrollbar(box.master, orient="horizontal", command=box.xview)
+        box.configure(xscrollcommand=scroll.set)
+        scroll.pack(fill="x")
+        box.bind("<<ListboxSelect>>", lambda e: self.jump(box.curselection()[0]+1) if box.curselection() else None)
+
+        def refresh(event=None):
+            raw = text.get("1.0", "end")
+            self.line_rows = [i for i, row in enumerate(raw.splitlines(), 1)
+                              if row.strip().lower().startswith("line ")]
+            box.delete(0, "end")
+            try:
+                lines = parse(raw, True)
+                linked = areastory.reachable(lines)
+            except ValueError:
+                box.insert("end", "Check instructions")
+                return
+            for i, node in enumerate(lines, 1):
+                targets = ", ".join(str(a.get("next", "end")) for a in node.get("answers", []))
+                box.insert("end", f"{i}  >  {targets or 'end'}" if i in linked else f"{i}  Unlinked")
+                if i not in linked:
+                    box.itemconfigure(i-1, fg=AMBER)
+        text.bind("<KeyRelease>", refresh)
+        refresh()
+        return refresh
+
+    def writer(self, initial, talk):
+        hint = ("Line text   /   Answer 2 text   /   Answer end text   /   walk X Y   /   rest   /   fight self   /   reveal self   /   reveal-ruler self   /   leave" if talk else
+                "message text   /   move area column row   /   rest   /   fight group   /   reveal group")
+        for line in (hint, "if name   /   unless name   /   set name   /   add Hides 1   /   if count Hides >= 3",
+                     "if check STR 15   /   if chance 25   /   if class Ranger   /   if race Elf   /   if dead Raiders"):
+            tk.Label(self.body, text=line, bg=NIGHT, fg=INK).pack()
+        bar = self.row()
+        text = tk.Text(bar, width=45 if talk else 55, height=12, wrap="word", bg=WELL, fg=GOLD, insertbackground=INK)
+        scroll = ttk.Scrollbar(bar, command=text.yview)
+        text.configure(yscrollcommand=scroll.set)
+        text.pack(side="left", fill="y")
+        scroll.pack(side="left", fill="y")
+        text.insert("1.0", initial)
+        if talk:
+            refresh = self.outline(bar, text)
+            items, ids = self.items(bar)
+            bar = self.row()
+
+            def insert(key):
+                for i in items.curselection():
+                    text.insert("insert lineend", f"\n{key} {item_id(ids[i])}")
+                    text.focus_set()
+                    refresh()
+            self.menu.label(bar, "Add below current line").pack(side="left")
+            self.button(bar, "Give item", lambda: insert("give"))
+            self.button(bar, "Take item", lambda: insert("take"))
+            self.button(bar, "If held", lambda: insert("if has"))
+        return text
+
+    def triggers(self, index=0):
+        rows = self.data.setdefault("triggers", [])
+
+        def add():
+            x = min(areas.COLS-2, max(0, self.editor.map.canvasx(40)//(16*self.editor.zoom)))
+            y = min(areas.ROWS-2, max(0, self.editor.map.canvasy(60)//(16*self.editor.zoom)))
+            rows.append({"rect": [int(x), int(y), 2, 2], "actions": [{"message": "Welcome."}]})
+            self.flush = None
+            self.switch(lambda: self.triggers(len(rows)-1))
+
+        def remove():
+            rows.pop(index)
+            self.flush = None
+            self.switch(self.triggers)
+        bar = self.row()
+        self.button(bar, "New trigger", lambda: self.switch(add))
+        if not rows:
+            return
+        choice = ttk.Combobox(bar, values=[f"Trigger {i+1}" for i in range(len(rows))], state="readonly")
+        choice.current(index)
+        choice.pack(side="left")
+        choice.bind("<<ComboboxSelected>>", lambda e: select(choice.current()))
+
+        def select(i):
+            choice.current(index)
+            self.switch(lambda: self.triggers(i))
+        self.button(bar, "Remove", remove)
+        node = rows[index]
+        bar = self.row()
+        self.menu.label(bar, "Column row width height").pack(side="left", padx=5)
+        coords = self.menu.entry(bar, 18)
+        coords.insert(0, " ".join(map(str, node["rect"])))
+        coords.pack(side="left")
+        text = self.writer("\n".join(instructions(node)), False)
+
+        def store():
+            rows[index] = dict(parse(text.get("1.0", "end"), False), rect=list(map(int, coords.get().split())))
+        self.flush = store
+
+    def read(self):
+        decoded, speakers = stock_steps(self.stock)
+        choices = {f"Area {n}": ("MAS ", n, 0) for k, n in sorted(decoded) if k == "MAS "}
+        for n, links in sorted(speakers.items()):
+            for script, start, code in sorted(links):
+                choices[f"{self.item(n)}  {STEPS[code]} ({script}, {start})"] = ("GPL ", script, start)
+        choices.update({f"Script {n}": (k, n, 0) for k, n in sorted(decoded) if k == "GPL "})
+        row = self.row()
+        box = self.listing(row, choices, 32, 19)
+        text = tk.Text(row, width=60, height=24, bg=WELL, fg=INK, wrap="word")
+        scroll = ttk.Scrollbar(row, command=text.yview)
+        text.configure(yscrollcommand=scroll.set)
+        text.pack(side="left")
+        scroll.pack(side="left", fill="y")
+
+        def show(event=None):
+            if box.curselection():
+                kind, n, start = choices[box.get(box.curselection()[0])]
+                text.configure(state="normal")
+                text.delete("1.0", "end")
+                for op in decoded[kind, n]:
+                    if op.at == start:
+                        text.mark_set("entry", "end-1c")
+                        text.mark_gravity("entry", "left")
+                    text.insert("end", f"{op.at:5}   {step(op)}\n")
+                if "entry" in text.mark_names():
+                    text.yview("entry")
+                    text.mark_unset("entry")
+                text.configure(state="disabled")
+        box.bind("<<ListboxSelect>>", show)
+        box.selection_set(0)
+        show()

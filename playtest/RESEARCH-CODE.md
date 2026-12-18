@@ -43,7 +43,7 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
 - **The arena's flags and numbers can't be set from outside**: the pointers at DS:1352h and 1356h
   stay null in the arena even while a script waits on a message, so a poller never finds them. To
   test a script's branch there, build a copy of the scripts with the test forced (edit the module,
-  run `start.sh`, which writes `dos/GPLDATA.GFF`, then put the module back) and say so in the log.
+  run `start.sh`, which writes `dos/GPLDATA.GFF`, then put the module back) and note the forced test in the log.
 - **Setting the arena's visit count**: in the pens the game's numbers have a place in memory;
   number 12 is the count (4: the next trip is Scar's; 5 and up the everyday speech, or the
   champions' after Scar's death in the arena). Write it at the far pointer DS:1356h + 2 x 12:
@@ -311,6 +311,11 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   or two, then grep `dsun.log` for `no function` (2026-11-30: AOO_BARE's visit, found that way). **Rest once too** (`resthere.sh`, the Roost's ring in the sequel): the first rest on the program crashed it on
   RP_PASS's calls into the game (2026-11-30, logs/2026-11-30-recompiled-ranger-rest.md; the build now seeds those).
   `restvars.py` reads DOSBox only: on the program read the dice log's "At rest:" lines.
+- **A helper that sends the game elsewhere** (2026-12-17, logs/2026-12-17-free-look.md): the program numbers each
+  routine's code from the routine's own segment (SL's in-view test 0AC0:AC7A runs as 1627:000A), so an INT
+  handler that writes a game offset as the way back (`mov word [bp+..], 0xACC0`) sends it nowhere, and a
+  caller's segment word on the stack is not the game's. Add a step to the INT's way back, and tell callers
+  apart by segment * 16 + offset.
 - **Its sound**: `PT_AUDIO=FILE` records it (49,716 Hz), and since 2026-12-13 it is as loud as DOSBox 0.74,
   sound for sound: [the sounds' recipes](RESEARCH-PICTURES.md#sounds).
 - **Started by hand** (no Loader, no dice log: a quick look at the intro), run `dsun --game GAME --cd
@@ -319,6 +324,11 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   the mouse, `autolock`), and its intro plays a second or so later than DOSBox's.
 - `framegrab.sh` grabs DOSBox's window only: for frames of the program loop `import -window` on its window
   (`xdotool search --pid $(cat $WORK/dsun.pid)`); `movestate.py` prints only its fight line there (2026-12-12).
+- **The quick keys on the program, a folder of its own** (2026-12-16, #955): `PLAYTEST_WORK`, `PT_DISPLAY` and `DS_GAME`
+  set to a copy of `inst` (a copy without `DOSBOX` for a player with no bundled DOSBox), the Loader's choices in
+  that checkout's `obsidian-edition/settings.json` (`"engine": "gog", "recompiled": false, "autosave": false`), then
+  `loadsave.sh` and `xdotool key --window W F5`: the dice log's `Quick save: ... (the QUICK page, slot N)` line and the
+  folder's SAVQ0N.SAV times show the slot written. A fresh `tools/build_all.sh MOD` (about 4 minutes) matches the helper first.
 - `shot.sh` grabs its window and scales it to 320x200 (there is no Ctrl+F5 capture). Its colours
   differ from DOSBox's by one (38 of 63 is 153, DOSBox says 154) and its picture is stretched to
   240 rows a row apart, so pixel checks go through `pixmatch.py` (within 3 a channel, a row up or
@@ -328,6 +338,12 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   writes vanished at the next pass and reads stood still (the game clock, DSCLOG's counters and the BIOS ticks looked
   frozen; the map never darkened at night). On an older build set `DS_WIDE=0`; to tell, `hostbase.connect(pid).base`
   equal to gdb's `info variables ^memory$` address (plus 0x40 or so) is the copy (2026-12-05).
+- **A monster's Look box on the wide view, both games** (2026-12-17, logs/2026-12-17-wide-look-box-278.md): at 1920x1080,
+  SL's `fountain-user` fight has the Templar at window ~1250,860 once L hides the log panel (the guards right of game x 288
+  show the no-go sign). In the sequel from `ravager-after-ambush`, `ravgo.py` and the arrow keys left the party where it
+  stood on the program: walk clicks north into the alley, then at the window's east edge, meet Tyr's thugs (2, Space).
+  A long description needs defences: SL `foeset.py N race=9` (undead), the sequel's creature +0Fh set to 2. To compare
+  with `main`, build its runtime into a copy (`git checkout origin/main -- runtime tests`, `ninja dsun`) and swap it in.
 - **A window over the wide map, by hand at 960x540** (2026-12-05, logs/2026-12-05-recompiled-look-box.md): with
   the window made 960x540 (`xdotool windowsize`), `pointer.py` and `click.py` stall (`timeout` them): drive the
   mouse with `xdotool mousemove --window W X Y` and `click 1/3/4` (4, the wheel up, zooms the map in: four
@@ -447,6 +463,18 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   Linux runtime: the doubled arrow of Daaki's Windows video never showed here, before the fix or after it, even
   with four busy loops running, so a unit test in `tests/wide_pointer.c` stands in for it. A lit icon's pale
   pixels count as an arrow too: look at any frame the count flags before believing it.
+
+### The picker and its party transfer
+
+**The picker alone** (2026-12-16, logs/2026-12-16-mod-party-transfer.md) needs no game built: build only the
+transfer utility (`build/ct`, docs/BUILDING.md's three CHARTRAN lines plus `entries.sh seed`, `find_funcs.py`,
+`lift.py`, `lift_drivers.py`) and `cmake -DGAME_BUILDS=$PWD/build/ct`, with `game/ds1` and `game/ds2` linked to
+`$WORK/inst` and `$WORK/rav`. Run `./build/cmake/dsun` from `darksun-recompiled/`, so it finds the mod beside it,
+with `PYTHON=python3.12` (the Loader's window needs tkinter, which the container's python3 lacks). In a 1024x768
+Xvfb its window is 600 wide at (212,146), the buttons 62 apart from y 240 (button 5's middle at 530,512). The
+Loader's Tk windows take typed text only after `xdotool windowfocus --sync W` and `xdotool type --window W`. **A
+key left down in Xvfb** (by an xdotool run) makes the picker choose its lit button as it opens (a KEYDOWN among
+its first events, a print of them showed): `xdotool keyup Return` before starting it again.
 
 ### Wake of the Ravager on the recompiled program, beside DOSBox
 

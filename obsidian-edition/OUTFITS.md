@@ -68,10 +68,11 @@ twice the size too, on the inventory's parchment.
 
 ## Humans
 
-Eight outfits, one for each class: the Cleric in cream linen to the ankles, the Druid in a green wrap
-over an ochre kilt, the Fighter in a leather jerkin with bone shoulder caps, the Gladiator bare-chested
-with a strap across from a single bronze shoulder guard and a leather kilt, the Preserver in a plum
-mantle, the Psionicist in teal, the Ranger in a long green cloak, and the Thief in a slate hood.
+Eight outfits, one for each class. On the map the Ranger stands out by a long green cloak and the
+Thief by a slate hood. The Fighter wears a leather jerkin with bone shoulder caps; the Gladiator fights
+bare-chested in a leather kilt, a strap across from a single bronze shoulder guard. The Cleric's cream
+linen falls to the ankles, the Druid wears a green wrap over an ochre kilt, the Preserver a plum mantle
+and the Psionicist teal.
 
 The inventory paintings are whole figures, face and hair too, painted in the same style as every other
 race's, so a class looks alike in every race: the Cleric in a draped cream toga, the Druid in a green

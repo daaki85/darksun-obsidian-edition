@@ -4,13 +4,12 @@
 [Features and rules](FEATURES.md#kits). The
 [player's guide](CHARACTERS.md#kits) tells who takes each kit on Athas.*
 
-With **Kits** ticked, a character of one class may take one of three kits for
-its class when it is made, or none (the class as it is). A few pairs of classes
-(and one set of three) taken at once by one race have kits of their own ([Multiclass
-kits](#multiclass-kits)). Each gives something and costs something. The game's
-own party gets features of its own ([The game's own
-party](FEATURES.md#the-games-own-party)). A human who changes class may take a
-kit for the new class if it has none yet ([Changing class](#changing-class)).
+A kit is a variant of a class: each gives something and costs something. With **Kits** ticked, a
+character of one class may take one of three kits for its class when it is made, or none (the class as
+it is). A few pairs of classes (and one set of three) taken at once by one race have kits of their own
+([Multiclass kits](#multiclass-kits)). A human who changes class may take a kit for the new class if
+they have none yet ([Changing class](#changing-class)). The game's own party has no kits but features
+of its own ([The game's own party](FEATURES.md#the-games-own-party)).
 
 A party taken to Wake of the Ravager keeps its kits ([Taking the party to Wake of the
 Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)), and a new character takes a kit there
@@ -153,16 +152,22 @@ ranger's gear. Can't dual to cleric.
 
 #### Seeker
 
-Priest spell slots in place of a ranger's: **one 1st-level slot at 6th level,
-two at 7th, and a 2nd-level slot at 8th, two at 9th, and a 3rd-level slot at
-10th; then 3 2 1 at 11th, 3 2 2 at 12th, 3 3 2 1 at 13th, 3 3 3 1 at 14th, 4 4 3 1 at 15th and
-4 4 3 2 from 16th**; cast at the ranger level less 5 (1st at 6th, 5th at 10th, 11th from 16th and
-no higher; a ranger's: less 7, 9th at most), so 2nd-level spells from 8th, 3rd-level from 10th and
-4th-level from 13th. WIS gives it no bonus slots.
+Priest spells in place of a ranger's, from ranger level 6. A Seeker casts as a priest of its ranger
+level less 5, at most 11th (a ranger: less 7, 9th at most). WIS gives it no bonus slots. For example,
+a 13th-level Seeker casts as an 8th-level priest, with three 1st-level slots, three 2nd, two 3rd and
+one 4th. Its slots by ranger level:
 
-It keeps to its [sphere's weapon limits](#sphere-weapon-limits), as a cleric of
-that sphere does, the bow too (a fire Seeker has none), and has **no ranger's
-expertise with the bow** unless the bow is its weapon spec. The weapon window
+| Ranger level | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16+ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Casts as priest level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+| 1st-level slots | 1 | 2 | 2 | 2 | 2 | 3 | 3 | 3 | 3 | 4 | 4 |
+| 2nd-level slots | – | – | 1 | 2 | 2 | 2 | 2 | 3 | 3 | 4 | 4 |
+| 3rd-level slots | – | – | – | – | 1 | 1 | 2 | 2 | 3 | 3 | 3 |
+| 4th-level slots | – | – | – | – | – | – | – | 1 | 1 | 1 | 2 |
+
+A Seeker follows the [weapon limits of its sphere](#sphere-weapon-limits), as a cleric of that sphere
+does, the bow too: a fire Seeker can't use a bow. It has **no ranger's expertise with the bow**
+unless the bow is its weapon spec. The weapon window
 offers it only its sphere's weapons, the bow among them where the sphere allows
 one (another ranger isn't offered the bow: it has expertise with it already).
 
@@ -203,15 +208,17 @@ starting gear, a cloak.
 
 #### Shinobi
 
-A few preserver spells, from **a short list of its own** (21: [the
+A few preserver spells, from **a short list of its own** (23: [the
 list](#kits-spell-slots)), not every preserver spell: **one 1st-level slot at
 6th level, two at 7th, and a 2nd-level slot at 8th, two at 9th, and a 3rd-level
 slot at 10th; then 3 2 1 at 11th, 3 2 2 at 12th and 3 3 2 1 at 13th, a
 4th-level slot**, as *The Complete Ranger's Handbook*'s Seeker table goes on (and on past 13th
 as the Seeker's); cast at the thief level less 5 (1st at 6th, 5th at 10th, 8th at 13th, 11th at
-most), in light armour too.
+most until 20th), in light armour too. In Wake of the Ravager it goes on past 20th, ahead of [a
+thief's own illusions](MAGIC.md#spell-slots): more slots, up to 7th-level spells, cast at the thief level
+less 5 with no most (16th at 21st, 23rd at 28th).
 
-It learns one spell at each level up from 6th, from its own 21 (a 4th-level one
+It learns one spell at each level up from 6th, from its own 23 (a 4th-level one
 at a level up from 13th, with its slot, or sooner from a scroll, to cast from
 13th); and one of its own from a scroll too, if it first reads it (a d100 against
 its **read languages**, [INT's adjustment](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) in it) and then learns it ([INT's
@@ -513,7 +520,7 @@ against Shocking Grasp or Vampiric Touch. Shot from a bow, its spell arrows are
 **+1 from its 5th preserver level, +2 from its 9th and +3 from its 13th**, so they hurt what only
 magic weapons hurt; its other arrows are as they are. Only a Spellarcher carries
 spell arrows (another party member can't ready them, and any it is given go back
-to the Spellarcher); their item box's INFO says so, its list headed SPELLARCHERS: in place
+to the Spellarcher); their item box's INFO shows this, its list headed SPELLARCHERS: in place
 of USEABLE BY:; with none in the party, any found readied go back in the pack. Outside the party, anyone who shoots them is their archer too
 (the arena's elf champion): they cast their spell on a hit, with its highest level
 in the preserver level's place. How: [Spell
@@ -657,8 +664,8 @@ Ravager](#in-wake-of-the-ravager)).
   (on the creation screen: [above](#choosing-a-kit)).
 - **The Scholar's −1** is in the THAC0 the game keeps for the character, worked
   out when the character is made and at each level up.
-- **Spell slots** are the game's own wherever it counts them (resting, the
-  spell lists, the Loader's Spells tab). WIS's bonus slots count for the
+- **Spell slots** are the game's own wherever it counts them (resting and the
+  spell lists). WIS's bonus slots count for the
   Crusader and Elementalist as for a cleric, not for the Seeker's and
   Justifier's own tables; a preserver has none from INT.
 - **Casting level.** A kit's casting level is the one a spell's duration and
@@ -717,9 +724,10 @@ The kits that change spell slots, by the level of the kit's class, with
 out), to 30th, the highest a single class reaches in Wake of the Ravager.
 Shattered Lands' [XP cap](FEATURES.md#level-cap-by-xp) stops a preserver and a
 cleric at 11th, a ranger at 10th and a thief at 13th; the rows past those are
-the sequel's ([Past 13th level](#past-13th-level)), with its 7th-level priest
-and 6th- to 9th-level wizard slots. — means no slot yet at that level. A
-Justifier's, Seeker's and Shinobi's slots stop growing at 16th. The
+the sequel's ([Past 13th level](#past-13th-level)), with its 7th- to 10th-level priest
+and 6th- to 10th-level wizard slots (Dragon Kings' past 20th). — means no slot yet at that level. A
+Justifier's and Seeker's slots stop growing at 16th, the Shinobi's at 16th until its 21st (the
+sequel's, with its 5th- to 7th-level spells). The
 preserver's, cleric's, druid's and ranger's own slots, to set these beside:
 [the player's guide](MAGIC.md#spell-slots).
 
@@ -744,27 +752,29 @@ preserver's, cleric's, druid's and ranger's own slots, to set these beside:
 | 17 | 4 4 4 4 4 2 2 1 | 7 7 7 6 4 3 1 | 6 6 6 6 4 2 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
 | 18 | 4 4 4 4 4 2 2 1 | 7 7 7 7 5 3 2 | 7 7 7 7 5 3 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
 | 19 | 4 4 4 4 4 2 2 2 | 8 8 8 8 6 4 2 | 8 8 7 7 5 3 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 20 | 4 4 4 4 4 3 2 2 1 | 9 9 8 8 6 4 2 | 8 8 8 7 6 4 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 21 | 4 4 4 4 4 3 3 3 1 | 9 9 9 8 7 5 2 | 8 8 8 8 7 5 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 22 | 4 4 4 4 4 4 3 3 2 | 9 9 9 9 8 6 2 | 8 8 8 8 8 5 2 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 23 | 4 4 4 4 4 4 4 4 2 | 9 9 9 9 9 6 3 | 8 8 8 8 8 6 2 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 24 | 4 4 4 4 4 4 4 4 3 | 9 9 9 9 9 7 3 | 8 8 8 8 8 7 2 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 25 | 4 4 4 4 4 4 4 4 4 | 9 9 9 9 9 8 3 | 8 8 8 8 8 7 3 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 26 | 5 5 5 5 4 4 4 4 4 | 9 9 9 9 9 8 4 | 8 8 8 8 8 8 3 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 27 | 5 5 5 5 5 5 5 4 4 | 9 9 9 9 9 9 4 | 8 8 8 8 8 8 4 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 28 | 5 5 5 5 5 5 5 5 5 | 9 9 9 9 9 9 5 | 8 8 8 8 8 8 5 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 29 | 6 6 6 6 5 5 5 5 5 | 9 9 9 9 9 9 6 | 8 8 8 8 8 8 6 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
-| 30 | 6 6 6 6 6 6 6 5 5 | 9 9 9 9 9 9 7 | 8 8 8 8 8 8 7 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 20 | 4 4 4 4 4 3 2 2 1 | 9 9 8 8 6 4 2 1 | 8 8 8 7 6 4 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 21 | 4 4 4 4 4 3 3 3 1 | 9 9 9 8 7 5 2 1 | 8 8 8 8 7 5 1 | 3 2 2 | 4 4 3 2 | 6 5 4 3 2 |
+| 22 | 4 4 4 4 4 4 3 3 2 | 9 9 9 9 8 6 2 1 | 8 8 8 8 8 5 2 1 | 3 2 2 | 4 4 3 2 | 6 6 5 4 3 |
+| 23 | 4 4 4 4 4 4 4 4 2 1 | 9 9 9 9 9 6 3 2 1 | 8 8 8 8 8 6 2 1 | 3 2 2 | 4 4 3 2 | 6 6 6 5 4 2 |
+| 24 | 4 4 4 4 4 4 4 4 3 1 | 9 9 9 9 9 7 3 2 1 | 8 8 8 8 8 7 2 1 1 | 3 2 2 | 4 4 3 2 | 6 6 6 6 5 3 |
+| 25 | 4 4 4 4 4 4 4 4 4 1 | 9 9 9 9 9 8 3 2 2 | 8 8 8 8 8 7 3 2 1 | 3 2 2 | 4 4 3 2 | 7 7 6 6 6 4 2 |
+| 26 | 5 5 5 5 4 4 4 4 4 2 | 9 9 9 9 9 8 4 3 2 1 | 8 8 8 8 8 8 3 2 1 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
+| 27 | 5 5 5 5 5 5 5 4 4 2 | 9 9 9 9 9 9 4 3 2 1 | 8 8 8 8 8 8 4 3 1 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
+| 28 | 5 5 5 5 5 5 5 5 5 2 | 9 9 9 9 9 9 5 4 2 1 | 8 8 8 8 8 8 5 3 2 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
+| 29 | 6 6 6 6 5 5 5 5 5 3 | 9 9 9 9 9 9 6 4 3 1 | 8 8 8 8 8 8 6 3 2 1 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
+| 30 | 6 6 6 6 6 6 6 5 5 3 | 9 9 9 9 9 9 7 4 3 2 | 8 8 8 8 8 8 7 3 2 2 | 3 2 2 | 4 4 3 2 | 7 7 7 7 6 5 3 |
 
 (The Battle Mage's and Crusader's one fewer at every spell level leaves them none at a level
 where their class has only 1: the Battle Mage's 6th at 12th, the Crusader's 6th at 11th and 7th at
-14th and 15th. Kits not in the table have their class's slots.)
+14th and 15th; in the sequel the Battle Mage's 10th at 20th to 22nd, the Crusader's 8th at 20th and
+21st, 9th at 23rd and 10th at 26th to 28th. Kits not in the table have their class's slots.)
 
 - A **Crusader** and an **Elementalist** add WIS's bonus slots as a cleric
   does; the Crusader still has one fewer at each spell level with them.
 - An **Elementalist**'s slots are a level behind, but never none at a spell
   level a cleric of its own level casts: 1 there (1st-level spells at 1st, 2nd
-  at 3rd, 3rd at 5th, 4th at 7th, 5th at 9th, 6th at 11th and 7th at 14th, as a cleric's).
+  at 3rd, 3rd at 5th, 4th at 7th, 5th at 9th, 6th at 11th and 7th at 14th, as a cleric's; in
+  the sequel 8th at 20th, 9th at 23rd and 10th at 26th).
 - A cleric's 11th level brings a **6th-level slot**
   ([6th-level priest spells](FEATURES.md#6th-level-priest-spells)); a
   Crusader's one fewer leaves it none, and an Elementalist has 1 there (above). A preserver has no 6th-level spells to cast.
@@ -776,7 +786,8 @@ where their class has only 1: the Battle Mage's 6th at 12th, the Crusader's 6th 
   Spook, Friends (the last four with the new spells on); **2nd** Invisibility,
   Mirror Image, Blur, Detect Invisibility, Fog Cloud; **3rd** Blink, Haste,
   Protection from Normal Missiles, Hold Person; **4th** (from thief level 13,
-  where its 4th-level slot comes) Improved Invisibility, Solid Fog, Confusion.
+  where its 4th-level slot comes) Improved Invisibility, Solid Fog, Confusion, Fear, Rainbow Pattern; in
+  Wake of the Ravager, past 20th, **5th** Summon Shadow and **7th** Mass Invisibility.
 
 **In Wake of the Ravager** a party taken there has these slots too, given at a rest by the sequel's
 own slot routine: the Battle Mage's and Crusader's one fewer, the Elementalist's a level behind, the
@@ -797,6 +808,8 @@ The kits go on there as AD&D 2e and the kits' own books go on:
 | [Grove Warden](#grove-warden) | goes on 1 better every 3 druid levels: 5 at 15th, 6 at 18th, and on |
 | Battle Mage, Crusader, Mind Warrior | an expert's 5/2 attacks a round from the kit's class's 13th level ([Weapon specs](WEAPON-SPECS.md#attacks-a-round)) |
 | [Seeker](#seeker), [Shinobi](#shinobi) | slots 3 3 3 1 at 14th, 4 4 3 1 at 15th, 4 4 3 2 from 16th; casting level 11 at most |
+| [Shinobi](#shinobi) | from 21st, slots to 7th-level spells (7 7 7 7 6 5 3 from 26th) and its thief level less 5 with no most ([Kits' spell slots](#kits-spell-slots)) |
+| Any thief | from 21st, a thief's illusions ([Magic: spell slots](MAGIC.md#spell-slots)) |
 | [Justifier](#justifier) | slots on to 3 2 2 from 16th (none before 10th, as in Shattered Lands); casting level 7 at most |
 | [Spellarcher](#spellarcher) | spell arrows +3 from its 13th preserver level |
 | [Elementalist](#elementalist) | a 7th-level slot at 14th, as a cleric's |
@@ -815,7 +828,7 @@ Ravager can't take up a shield or a bow, a Battle Mage holds the weapon of its w
 leather), its AC, to hit, damage, weapon skills, saves, thief skills, movement and initiative, and its
 spells, slots, casting levels, PSP and hit dice. One kit needs more: a Spellarcher's spell arrows need
 the Loader to find Shattered Lands too ([the kit's entry](#spellarcher-in-wake-of-the-ravager)). Where
-the sequel differs, the kit's section says so (the Healer's wider sphere of the cosmos, the Shinobi's
+the sequel differs, the kit's section describes the difference (the Healer's wider sphere of the cosmos, the Shinobi's
 MAGE list in [Kits' spell slots](#kits-spell-slots)); its higher levels are in [Past 13th
 level](#past-13th-level).
 
@@ -847,7 +860,7 @@ A kit belongs to the class it was chosen with. A human who changes class
 level or more, as [the manual has it](FEATURES.md#dual-classing-as-the-manual-has-it)) keeps it, but it sleeps as that class does: gifts and costs
 alike count again once the new class's level passes the old one's. The Effects
 screen shows `KIT: BATTLMAGE (ASLEEP)` until then, and the Loader's Characters
-tab says so too. Once
+tab shows it too. Once
 awake, the kit goes by its own class's level (a Ravager's AC, a Seeker's
 slots, a Battle Mage's expertise from 7th preserver level), its hit die only
 ever counts for its own class (the new class rolls its own), and a Mind

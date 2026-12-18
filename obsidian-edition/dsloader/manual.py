@@ -17,6 +17,9 @@ the Markdown's own blob/obsidian-edition (or blob/main) addresses are read as th
 manual's pages, ONLINE, as this manual's own). Headings have GitHub's anchors, a repeated one with -1, -2..., so the
 Markdown's own links keep working.
 
+Every page's bar has the manual's search box, which searches all the pages (manualsearch.py: the
+index and its script, manual/search.js).
+
 `python -m dsloader.manual` writes the whole manual; tests/test_manual.py checks each page is up to
 date and that its links all land.
 
@@ -32,7 +35,7 @@ import os
 import re
 from typing import Callable, Dict, List, Optional, Tuple
 
-from . import __version__, pagefonts
+from . import __version__, manualsearch, pagefonts
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # obsidian-edition
 ROOT = os.path.dirname(HERE)  # the repository
@@ -41,6 +44,7 @@ START = os.path.join(MANUAL, "index.html")  # (what the Loader's Help button ope
 CSS = "manual.css"  # (the pages' shared style and fonts, beside them)
 STYLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pagestyle.css")
 REPO = "https://github.com/daaki85/darksun-obsidian-edition"
+RECOMPILED = "https://github.com/daaki85/darksun-recompiled"  # (Dark Sun Recompiled: its latest release, in the bar)
 MAIN = REPO + "/blob/main/"  # (the release's branch: a link there is read as the repository's file too)
 DEV = REPO + "/blob/obsidian-edition/"  # (the Markdown's own GitHub links, and the root's patch-notes.html: the
 # branch the work is on, never behind as main is between releases)
@@ -54,6 +58,7 @@ PAGES = (
     ("index.html", "obsidian-edition/README.md", "Start here", ""),
     ("loader.html", "obsidian-edition/LOADER.md", "The Loader", ""),
     ("player-guide.html", "obsidian-edition/PLAYER-GUIDE.md", "Player's guide", ""),
+    ("area-editor.html", "obsidian-edition/AREA-EDITOR.md", "Area editor", ""),
     ("characters.html", "obsidian-edition/CHARACTERS.md", "Characters", ""),
     ("magic.html", "obsidian-edition/MAGIC.md", "Magic", ""),
     ("playing-with-the-mod.html", "obsidian-edition/PLAYING-WITH-THE-MOD.md", "Playing with the mod", ""),
@@ -70,6 +75,14 @@ PAGES = (
     ("dice-log.html", "obsidian-edition/DICE-LOG.md", "The dice log", ""),
     ("how-the-game-works.html", "obsidian-edition/HOW-THE-GAME-WORKS.md", "How the game works, and the manual's rules", ""),
     ("changes.html", "PATCH-NOTES.md", "Changes from the original game", ""),
+)
+# The bar's drop-down menus: every page in one, in PAGES' order within each (tests/test_manual.py)
+GROUPS = (
+    ("Getting started", ("index.html", "loader.html", "player-guide.html", "area-editor.html", "changes.html")),
+    ("Rules and play", ("characters.html", "magic.html", "playing-with-the-mod.html", "features.html", "outfits.html",
+                        "kits.html", "weapon-specs.html", "dice-log.html", "how-the-game-works.html")),
+    ("Wake of the Ravager", ("ravager.html", "items-ravager.html")),
+    ("Spoilers", ("items.html", "creatures.html", "people.html", "game-bugs.html")),
 )
 BY_SOURCE = {source: page for page, source, _, _ in PAGES}
 
@@ -93,15 +106,46 @@ blockquote p { margin: 8px 0; }
 nav.manual { max-width: 1080px; margin: 0 auto; padding-block: 14px 10px; border-bottom: 1px solid var(--line);
              display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 15px; }
 nav.manual .home { font-family: var(--font-display); font-size: 18px; color: var(--fg); text-decoration: none; margin-right: 6px; }
-nav.manual ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+nav.manual .menus { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+details.menu { position: relative; }
+details.menu summary { cursor: pointer; list-style: none; padding: 4px 12px; border: 1px solid var(--line); border-radius: 3px; }
+details.menu summary::-webkit-details-marker { display: none; }
+details.menu summary::after { content: " \\25BE"; color: var(--muted); }
+details.menu summary:hover, details.menu[open] summary { color: var(--sun); border-color: var(--sun); }
+details.menu.here summary { color: var(--sun); }
+details.menu ol { list-style: none; margin: 0; position: absolute; z-index: 20; top: calc(100% + 4px); left: 0;
+                  width: max-content; max-width: calc(100vw - 32px); display: grid; gap: 2px; padding: 6px;
+                  background: var(--panel); border: 1px solid var(--line); border-radius: 3px;
+                  box-shadow: 0 6px 18px rgb(0 0 0 / .25); }
+details.menu.flip ol { left: auto; right: 0; }
 nav.manual li { margin: 0; }
+details.menu li a { display: inline-block; padding: 4px 8px; }
 nav.manual a { color: var(--fg); text-decoration: none; }
 nav.manual a:hover { color: var(--sun); }
 nav.manual a[aria-current="page"] { color: var(--sun); text-decoration: underline; text-decoration-thickness: 2px; }
 nav.manual .spoil { color: var(--muted); font-size: 13px; }
+nav.manual .get { display: inline; margin: 0 0 0 10px; font-size: 14px; color: var(--muted); }
+nav.manual .get a { color: var(--sun); text-decoration: underline; }
 .banner { padding-block: 40px 32px; }
 nav.index { max-height: calc(100vh - 40px); overflow-y: auto; }
 nav.index ol ol { gap: 3px; margin: 4px 0 4px 12px; font-size: 13px; }
+form.search { flex: 1 0 100%; margin: 4px 0 0; }
+form.search input { width: 100%; max-width: 420px; font: 15px var(--font-body); color: var(--fg); background: var(--panel);
+                    border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; }
+form.search input:focus { outline: 2px solid var(--sun); outline-offset: 1px; border-color: var(--sun); }
+.search-results { max-width: 1080px; margin: 0 auto; padding: 6px 0 10px; border-bottom: 1px solid var(--line);
+                  max-height: 70vh; overflow-y: auto; }
+.search-results .search-count { font-family: var(--font-data); font-size: 13px; color: var(--muted); margin: 4px 0 8px; }
+.search-results ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.search-results li { margin: 0; }
+.search-results a { display: block; padding: 6px 10px; border-radius: 3px; color: var(--fg); text-decoration: none; }
+.search-results a:hover, .search-results a.picked { background: var(--panel); outline: 1px solid var(--line); }
+.search-results .where { font-family: var(--font-data); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sun); }
+.search-results b { font-weight: 700; }
+.search-results .snip { display: block; font-size: 14px; color: var(--muted); }
+.search-results mark, main mark.found { background: color-mix(in srgb, var(--sun) 35%, transparent); color: inherit; border-radius: 2px; }
+.search-more { margin: 8px 10px; font: 500 14px var(--font-body); color: var(--sun); background: none;
+               border: 1px solid var(--sun); border-radius: 3px; padding: 4px 12px; cursor: pointer; }
 @media (max-width: 900px) { nav.index { max-height: none; } nav.index ol ol { display: none; } }
 """
 
@@ -411,14 +455,26 @@ def style() -> str:
 
 
 def _bar(current: str) -> str:
-    links = []
-    for page, _, name, spoilers in PAGES:
-        mark = ' aria-current="page"' if page == current else ""
-        note = f' <span class="spoil">({spoilers})</span>' if spoilers else ""
-        links.append(f'<li><a href="{page}"{mark}>{html.escape(name)}</a>{note}</li>')
+    """The bar: the manual's name, the latest releases, the pages in their groups' drop-down menus (the
+    group of the page on show marked), and the search box."""
+    names = {page: (name, spoilers) for page, _, name, spoilers in PAGES}
+    menus = []
+    for group, pages in GROUPS:
+        links = []
+        for page in pages:
+            name, spoilers = names[page]
+            mark = ' aria-current="page"' if page == current else ""
+            note = f' <span class="spoil">({spoilers})</span>' if spoilers else ""
+            links.append(f'<li><a href="{page}"{mark}>{html.escape(name)}</a>{note}</li>')
+        here = ' class="menu here"' if current in pages else ' class="menu"'
+        menus.append(f'<details{here}><summary>{html.escape(group)}</summary><ol>{"".join(links)}</ol></details>')
     return ('<nav class="manual" aria-label="The manual\'s pages">\n'
             '  <a class="home" href="index.html">Obsidian Edition manual</a>\n'
-            f'  <ol>{"".join(links)}</ol>\n</nav>')
+            f'  <p class="get">Latest releases: <a href="{REPO}/releases/latest">Obsidian Edition</a> \u00b7 '
+            f'<a href="{RECOMPILED}/releases/latest">Dark Sun Recompiled</a></p>\n'
+            f'  <div class="menus">{"".join(menus)}</div>\n'
+            '  <form class="search" role="search" hidden><input type="search" name="q" autocomplete="off" '
+            'placeholder="Search the manual ( / )" aria-label="Search the manual"></form>\n</nav>')
 
 
 def _index(sections, link) -> str:
@@ -437,6 +493,7 @@ def _page(current: str, source: str, title: str, opening: str, index: str, conte
 <title>{html.escape(html.unescape(re.sub(r"<[^>]+>", " ", title)))} · Obsidian Edition manual</title>
 <!-- Made from {source} by obsidian-edition/dsloader/manual.py: edit the Markdown, then run python -m dsloader.manual -->
 <link rel="stylesheet" href="{CSS}">
+<script src="{manualsearch.FILE}" defer></script>
 </head>
 <body>
 {_bar(current)}
@@ -455,7 +512,7 @@ def _page(current: str, source: str, title: str, opening: str, index: str, conte
   </main>
 </div>
 <footer>
-  <p>Made from <code>{os.path.basename(source)}</code>, which reads the same on <a href="{BLOB}{source}">GitHub</a>. Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, in DOSBox. <a href="index.html">The manual's start page</a> · <a href="{REPO}/releases/latest">The latest release</a> · <a href="{REPO}">The project on GitHub</a></p>
+  <p>Made from <code>{os.path.basename(source)}</code>, which reads the same on <a href="{BLOB}{source}">GitHub</a>. Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, in DOSBox or on Dark Sun Recompiled. <a href="index.html">The manual's start page</a> · <a href="{REPO}/releases/latest">The latest release</a> · <a href="{REPO}">The project on GitHub</a></p>
 </footer>
 </body>
 </html>
@@ -475,7 +532,7 @@ def _changes(source: str) -> str:
     with open(os.path.join(ROOT, source), encoding="utf-8") as f:
         content, sections, head = patchnotes.body(f.read(), link)
     opening = "".join([f'<p class="meta">{html.escape(head["subtitle"])}</p>']
-                      + [f'<p class="meta">{s}</p>' for s in head["status"]] + [f'<p>{head["lede"]}</p>'])
+                      + [f'<p class="meta">{s}</p>' for s in head["status"]] + [f'<p>{p}</p>' for p in [head["lede"]] + head["more"]])
     return _page("changes.html", source, _heading(head["title"]), opening,
                  _index([(a, t, []) for a, t in sections], link), content, "In these notes")
 
@@ -493,8 +550,10 @@ def build(page: str) -> str:
 
 
 def outputs() -> Dict[str, str]:
-    """Every file of the manual (each page, and the shared style), by its path, with its text."""
+    """Every file of the manual (each page, the search's index and script, and the shared style), by its path, with its text."""
     out = {os.path.join(MANUAL, page): build(page) for page, _, _, _ in PAGES}
+    out[os.path.join(MANUAL, manualsearch.FILE)] = manualsearch.script(
+        [(page, name, out[os.path.join(MANUAL, page)]) for page, _, name, _ in PAGES])
     out[os.path.join(MANUAL, CSS)] = ("/* Made by obsidian-edition/dsloader/manual.py from pagestyle.css and the fonts "
                                       "(pagefonts.py): run python -m dsloader.manual */\n" + style())
     return out

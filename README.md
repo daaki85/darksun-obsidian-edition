@@ -2,19 +2,21 @@
 
 **[Read the Obsidian Edition manual](https://daaki85.github.io/darksun-obsidian-edition/)**
 
-Obsidian Edition is a mod for **Dark Sun: Shattered Lands** (the GOG release)
-in DOSBox (DOSBox-X, which comes with the mod on Windows, or GOG's own) or on
-[Dark Sun Recompiled](obsidian-edition/README.md#dark-sun-recompiled), the game made a program of its own: rules
-closer to AD&D, kits, new spells, items and people, the party dressed for its classes and its gear
-drawn on the map, and every roll shown as it happens. You start
-the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod
-with your options and keeps the full dice log while you play. Most of it is
-always on; the new content and a few rules have a switch on the Loader's Options
-tab ([each one, its default and when it takes effect](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)).
-If you have **Wake of the Ravager** too, the Loader starts the sequel with most of the mod, and
-your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
+Obsidian Edition brings **Dark Sun: Shattered Lands** (the GOG release) closer to the rules of
+AD&D. Take a kit, follow every roll as it happens and see your party on the map in clothes for
+their classes, carrying the gear they hold. The mod also adds spells, items and people to meet.
 
-![Round 2 of Pehtucl's ambush at the slave pens' fountain, the party in its class outfits at grips with the Arena Guards: Jenna's turn, with the combat log over the map's lower right, in short and its small font: an Arena Guard's miss on Seneca (9 vs 17+), and Jenna unable to hide in shadows with a Guard right beside her](obsidian-edition/docs/combat-log.png)
+Start the game with the **Dark Sun Obsidian Edition Loader**: it loads the mod with your options and
+keeps the full dice log while you play. Most of the mod is always on. The new content and a few rules
+have a switch on the Loader's Options tab ([each switch, its default and when it takes
+effect](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)).
+
+You can play in DOSBox-X (it comes with the mod on Windows), in GOG's own DOSBox, or on [Dark Sun
+Recompiled](obsidian-edition/README.md#dark-sun-recompiled), which runs the game as a Windows or Linux
+program of its own. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of
+the mod, and your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
+
+![Round 2 of the ambush at the slave pens' fountain: an Arena Guard rolls 9 and needs 17 to hit Seneca, so he misses; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with a guard right beside her. The party wears its class outfits.](obsidian-edition/docs/combat-log.png)
 
 ## Getting started
 
@@ -50,37 +52,16 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**Obsidian Edition 2.21.5** is out: weapon specialties get a window of their own; Celgor, the opening show's Defiler,
-can win and take Kalzith's place in the pens; Wake of the Ravager's dice log reads ability checks, Dispel Magic, Abjure and Turn Undead right;
-with Dark Sun Recompiled 0.2.5, the sound as loud as in DOSBox ([release notes](release-notes/v2.21.5.md)).
-**2.21.4** brought the Loader naming every face in a talk; your ceramic pieces going on into Wake of the
-Ravager; new Thief hoods and the women Fighters' shoulder caps; the non-human inventory paintings repaired; the Journal
-and the quests working from the start of a new game ([its notes](release-notes/v2.21.4.md)). **2.21.3** brought
-*Combat & Tactics*' moonlight and starlight at night (an attacker without
-infravision is 1 or 3 worse to hit an unlit foe, and can't shoot at one by starlight); Guard strikes again; one in three of a band
-of people carries a torch or lantern, and more shops sell them; RESTART is back in Wake of the Ravager's game menu
-([its notes](release-notes/v2.21.3.md)). **2.21.2** brought brighter, wider lights at night, no -2 to shoot
-at a target standing in a light, and the dice log saying why a spell does nothing to an immune target
-([its notes](release-notes/v2.21.2.md)). **2.21.1** brought Scar's three henchmen
-back to his bout, and the dice log saying why Hold Person or Charm Person does nothing to a thri-kreen
-([its notes](release-notes/v2.21.1.md)). **2.21.0** brought day and night on the map, with torches, a hooded lantern and the
-Eternal Light Coin to carry and fires and people that light the dark; hiding and fights that change with the
-hour; psionic defence modes as the manuals have them; elves 1 better to hit with bows and long and short swords;
-the main hand swinging first; S in a shop asks first; the combat log shown from the first start; and the Loader's 16:9 window sizes for Dark
-Sun Recompiled's wide view ([its notes](release-notes/v2.21.0.md)). **2.20.4** brought a creature's AC in a
-fight right again and four dice-log fixes ([its notes](release-notes/v2.20.4.md)).
-**2.20.3** brought a stack sold in a shop offered at its whole price, Reflected Image's chance and the
-sequel's saves shown as the game rolls them, the sequel's powers past 255 named by their damage, and saves
-kept by the engine that runs the game ([its notes](release-notes/v2.20.3.md)). **2.20.2** brought the party through doors behind its leader again, no pointer pictures left on the map,
-a purse on the pointer while a pick is ready, O no longer opening the map and safer save restores,
-party transfers and backups ([its notes](release-notes/v2.20.2.md)). **2.20.1** brought two fixes to attacks of opportunity, the human inventory paintings repainted, new
-pictures for the Chitinward, a dwarf champion in the arena, Cilla redrawn and the sequel's talk faces
-touched up ([its notes](release-notes/v2.20.1.md)). **2.20.0** brought Wake of the
-Ravager played from the Loader with Shattered Lands' rules, spells, screens and controls, and your
-party carried across; class outfits, worn gear and a painted inventory picture for every class in
-both games; the sequel's six weapons in Shattered Lands; attacks of opportunity; DOSBox-X as the
-engine, bundled on Windows; and both games on Dark Sun Recompiled ([its notes](release-notes/v2.20.0.md); earlier releases' in
-[`release-notes`](release-notes)).
+**Obsidian Edition 2.21.6** is out. It brings the Merchants' Calendar to both games: your characters have birthdays,
+merchants greet you on festival days and shops lower their prices, and a click on the date in the combat log opens the year.
+Kalzith is gone, from old saves too (the pens' defiler is Celgor, only if he won the opening show),
+and the Loader has a new stone look with fewer tabs ([release notes](release-notes/v2.21.6.md)).
+**2.21.5** brought weapon specialties a window of their own; Celgor, the opening show's Defiler,
+able to win and become the slave pens' defiler; Wake of the Ravager's dice log reading ability checks, Dispel Magic, Abjure and Turn Undead right;
+with Dark Sun Recompiled 0.2.5, the sound as loud as in DOSBox ([its notes](release-notes/v2.21.5.md)).
+Every earlier release has its notes in [`release-notes`](release-notes) and on the
+[Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases). Before you update, read
+[Updating](obsidian-edition/README.md#updating): it lists the files to keep.
 
 ## About
 
@@ -114,17 +95,20 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   to the steeper view); the icons of the mod's named magic items, the Bracers of
   Defense, the Chitinward, the torch, the Hooded Lantern and the Eternal Light
   Coin, and, with Claude, of the sequel's own items redrawn; the sequel's talk
-  faces touched up; the weapon specialty window's crossed swords; and Celgor's
-  figure and face.
+  faces touched up; the weapon specialty window's crossed swords; Celgor's
+  figure and face; the Merchants' Calendar's picture; and the Loader's carved stone
+  look (its controls, borders, silver name plates and connection light).
 - **Reviews and bug reports:** Codex also reviews the pull requests and files
   issues: dozens of the Loader's and the dice log's fixes come from its
   reports (the changelog marks each "Codex's #N").
 - **Direction and testing:** daaki85, who asked for the features, chose
   between the options and played the game to find what was wrong.
-- **The game:** Dark Sun: Shattered Lands (1993), by Strategic Simulations,
-  Inc., under licence from TSR, Inc.; Dark Sun and Dungeons & Dragons are now
-  Wizards of the Coast's. The Dark Sun setting was created by Troy Denning and
-  Timothy B. Brown. GOG keeps the game on sale, and in DOSBox.
+- **The games:** Dark Sun: Shattered Lands (1993) and Dark Sun: Wake of the
+  Ravager (1994), by Strategic Simulations, Inc., under licence from TSR, Inc.;
+  Dark Sun and Dungeons & Dragons are now Wizards of the Coast's. The Dark Sun
+  setting was created by Troy Denning and Timothy B. Brown. The games' manuals
+  and clue books tell what the games mean to do, where their code doesn't. GOG
+  keeps both games on sale, and in DOSBox.
 - **Research:** the notes of [yuan-ti](https://github.com/CalvinRodo/yuan-ti),
   CalvinRodo's new engine for the game, which pointed to several of the
   original game's bugs fixed here (facts only, each checked in the game's own
@@ -145,18 +129,27 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   the original's quirks were checked against the mod's (two of them fixed
   here: the dwarves' and halflings' saving throws, and the music left 15
   quieter after each fight).
-- **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Demihuman Deities*,
-  *Player's Option: Combat & Tactics* and *Skills & Powers*, and the
-  *Complete* handbooks (*Ranger's*, *Fighter's*, *Thief's* and *Barbarian's*,
-  the *Book of Dwarves*), and *Dragon* #214's "The Complete Half-Elf" (the
-  half-elves' Spellarcher, Shadowblade, Military Scout, Wilderness Avenger and Rescuer),
-  where the mod's rule changes and its kits come from; the Dark Sun rules (the
-  races' ages and infravision), *Thri-Kreen of Athas* (the gythka's piercing
-  attack, the chatkcha's rate), *Defilers and Preservers* and the *Tome of
-  Magic* (new spells), the *Dungeon Master's Guide* and *Monstrous Manual*;
-  [a Dark Sun weapons guide](https://www.geocities.ws/danach.geo/guide_1.html),
-  for the sequel's weapons' traits and some weapons' dice; Baldur's Gate, for
-  keeping a creation roll (STORE and RECALL) and Charisma's shop prices.
+- **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Dungeon Master's Guide*
+  and *Monstrous Manual*, *Demihuman Deities*, *Player's Option: Combat &
+  Tactics* and *Skills & Powers*, and the *Complete* handbooks (*Ranger's*,
+  *Fighter's*, *Thief's* and *Barbarian's*, the *Book of Dwarves*), and
+  *Dragon* #214's "The Complete Half-Elf" (the half-elves' Spellarcher,
+  Shadowblade, Military Scout, Wilderness Avenger and Rescuer), where the mod's
+  rule changes and its kits come from; the *Arms and Equipment Guide* (the
+  staff sling's stinkpot) and the *Encyclopedia Magica* (the Boots of Speed's
+  price, and some items' descriptions); *Player's Option: Spells & Magic*, the
+  *Tome of Magic*, the Forgotten Realms books and *Defilers and Preservers*
+  (new spells). Dark Sun's own: the boxed set (TSR, 1991: the races' ages,
+  Athas's year of 375 days and the King's Ages' year names), the *Dark Sun
+  Campaign Setting* (TSR, 1995: the dwarves' and halflings' saves), *The
+  Ivory Triangle* (TSR, 1993: the Calendar of Nibenay's months and festivals,
+  for the mod's calendar), *Thri-Kreen of Athas* (the gythka's piercing
+  attack, the chatkcha's rate), and athas.org's "Dark Sun Races" (which races
+  have infravision); [a Dark Sun weapons
+  guide](https://www.geocities.ws/danach.geo/guide_1.html) and its
+  Bloodletter's Armoury, for the sequel's weapons' traits, some weapons' dice
+  and the weapons' and armour's descriptions; Baldur's Gate, for keeping a
+  creation roll (STORE and RECALL) and Charisma's shop prices.
 - **Tools:** [DOSBox](https://www.dosbox.com/) and [DOSBox-X](https://dosbox-x.com) (which comes with the mod on
   Windows, under the GNU GPL, version 2), [NASM](https://www.nasm.us/),
   [Python](https://www.python.org/) and

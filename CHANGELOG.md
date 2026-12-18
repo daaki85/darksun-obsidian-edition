@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -58,6 +58,711 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
 ## Unreleased (branch `obsidian-edition`)
+
+## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
+
+Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+
+**New: double gates, stock gear on people, spell sets and safe camps in the area editor** (#1108, branch
+`codex/round7-paired-gates`, Codex's; both games): a double gate takes one native pair of leaves, matched by stock
+spacing with the same lock on each side, and both leaves and their levers move the whole gate (SL area 28 GPL 10 and
+Wake 58 GPL 91 as models); the party passes once it opens. People can wear stock gear, fitted from the outfit
+renderer and the Isles layers to their own frames, apart from their loot (Wake's stock layers need the linked SL
+install; the fit on non-party bodies is approximate). New spell picks are limited to sets seen for the same stock
+class mix. A safe camp stays open where ordinary rest is forbidden, and a cleared group no longer breaks later rests.
+Manual rebuilt. Log `playtest/logs/2026-12-18-paired-gates.md`. Helpers unchanged.
+
+**Changed: Free areas and New from fit a 1024 x 768 screen** (#1111, branch `codex/editor-screen-1097`, Codex's; issue
+#1097; both games): the area editor's two lists keep their title and buttons in place and scroll whole rows in the
+room left; the wheel works over labels and Open buttons; long rows keep both ends with an ellipsis in the middle,
+the whole text on hover.
+
+**Dev: Grey Isles content kept out of the active area folders and the release zip** (#1112, branch
+`codex/isles-content-isolation`, Codex's): `obsidian-edition/grey-isles/areas/sl/` is reserved for unreleased campaign
+layouts; both git-archive workflows exclude the root areas and grey-isles folders, and the release test checks that
+`art/grey-isles` stays in. The Loader still reads only the active folders. How to test: DEVELOPMENT-AREAS.md
+"Testing the Grey Isles"; log `playtest/logs/2026-12-18-isles-isolation.md`.
+
+**Fixed: a creation figure after a refused write** (#1113, branch `claude/creation-figure-rollback`; issue #1110;
+Shattered Lands): `Figures.put` saves the moved pictures and their offsets first, and a failed write puts both back
+before the game runs on, so the store is still found and a retry works (`tests/test_creationfigure.py`).
+
+**New: shop prices and item search in the area editor** (#1101, branch `codex/area-shop-prices`, Codex's; both
+games): quest items get 9999 at +6, so both stock shops refuse them as the games do (a zero price had let a shop take
+the device for nothing; rebuild before handing one out, existing inventory records are not rewritten); **Find base**
+searches the game's items, **Find picture** also offers the other game's icons, **Set price** writes a price into one
+copy in a merchant's pack (zero restores the item's value). Fixed on the way: packing areas took the room kept for
+in-place updates of party pictures, so Gerakis in Grey's Scale was drawn plain (12,170 bytes needed, 11,413 left);
+the object repack now keeps that room. Wake of the Ravager needs both games' folders to draw outfits. Log
+`playtest/logs/2026-12-18-area-items.md`. Helpers unchanged.
+
+**New: more of SSI's conversations** (#1093, branch `codex/cut-content-round-2`, Codex's; found by ElWardoLoco,
+Preserver Engine; helpers unchanged; report `reports/2026-12-18-cut-content-round-2.md`).
+In Shattered Lands, tell the palace psurlon and Cragg what you want the genie for.
+Ask about the wyvern hook, Ssovan's totem, Teaquetzl's well and the wagon train.
+The Blind One's advice now lets you finish bluffing the guards on your return.
+In Wake of the Ravager, Surrakina's surviving hires can flee El's Temple if she falls.
+
+**Fixed: two findings from Codex's review** (#1106, branch `claude/codex-issues-1104-1105`; issues #1104 and #1105):
+a bulk-loot rollback whose look at a saved place fails writes the saved bytes all the same, in reverse order, so the
+body keeps its items (`loot._loot_writes`); the fight's square marks are drawn again after a refused map write, the
+cached state going off as soon as the marks are switched off for a refresh (`squares.Squares.update`).
+
+**New: the area editor's round 7 follow-up** (#1103, branch `codex/area-editor-book-rules`, Codex's; both games):
+Wake's fountain takes the receiving floor's palette; doors open from their native door numbers and let the party
+pass (a double gate's passage was still blocked: opened by #1108); the healer and shop were checked in play (payment refused when short, HP and disease restored; S and Sell
+refuse quest items, which now carry the stock refusal price); placed gear shows in motion; Grey Isles creatures take
+their numbers from the Dark Sun books (*Dune Trader*, *Terrors Beyond Tyr*, *City-State of Tyr*). Log
+`playtest/logs/2026-12-18-area-round7-followup.md`. Helpers unchanged.
+
+**New: the marked doppelganger ruler** (#1091, branch `codex/marked-ruler`, Codex's art; both games): the Grey Isles
+ruler in the common doppelganger's grey, larger (26 x 39 front pose), with raised scars and a glass point on the
+brow; all 15 base and 11 combat frames and both talk banks replaced; `reveal-ruler` ends on it as before. Log
+`playtest/logs/2026-12-18-marked-ruler.md`.
+
+**Dev: `sizes.size`'s docstring** (#1102, branch `claude/sizes-docstring-1095`; issue #1095): it now says the race comes
+first for peoples 1-8, then the name table, as the code does. No change in play.
+
+**Changed: Wake of the Ravager's fire rings and Volcano floor at Shattered Lands' angle** (#1099, branch
+`codex/ravager-volcano-floor`, Codex's art): the rest fire ring (lit and unlit), the glowing pit, the Volcano's engraved
+disc and three floor patch designs are redrawn flat at SL's perspective by `ravfigures.py`, placement unchanged
+(`tests/test_ravfigures.py`; log `playtest/logs/2026-12-18-ravager-floor.md`; review `reports/ravager-furniture/`).
+Helpers unchanged.
+
+**New: the area editor's round 7** (#1089, branch `codex/area-editor-round-7`, Codex's; both games): new items, NPC
+gear and sheet fields; shops (on the stock Jark and Weaponer patterns), chests, searchable crates, locked doors and
+levers, healers, water to drink and camp rests at a fire ring; foes' gear goes into their loot. **Check area** warns
+at the games' area limits (276 people and things in Shattered Lands, 275 in Wake of the Ravager). Played in both
+games' free slots 1 and 53 (log `playtest/logs/2026-12-18-area-items.md`; byte survey `reports/round-7-records.md`).
+Its gaps (a fountain drawn pink on one Wake floor, door pictures that stayed shut, the healer unchecked) are
+closed by #1103. Helpers unchanged.
+
+**New: SSI's unused art in the area editor** (#1094, branch `claude/unused-ssi-art`; both games): art the games ship
+but never use can now be placed in your areas: Shattered Lands' campfire (cold, or lit with a light at night) and magic
+circle, Wake of the Ravager's giant 2900 as a creature, and Wake's 11 unused portraits as talk faces. Played in DOSBox
+by day and at 23:00 (log `playtest/logs/2026-12-18-unused-ssi-art.md`). Helpers unchanged.
+
+**New: restored conversations and visitors** (#1083, branch `codex/cut-content-restore`, Codex's; findings by
+ElWardoLoco, Preserver Engine; helpers unchanged).
+In Shattered Lands, Semyon and the Trustee explain the danger to the villages earlier.
+The pens and temple have more answers, and the temple remembers what the party has learned.
+Ssovan's tribe joins him in the salt flats. Alhena visits the peaceful caravan after victory.
+In Wake of the Ravager, Danya returns from hunting with advice about the drakes and El's
+spirit speaks in the Yuan-ti Tunnels.
+
+**Fixed: two findings from Codex's review** (#1090, branch `claude/codex-issues-1082-1087`; issues #1082 and #1087):
+`heapcheck.Watch` reads the overlay and see-through words each until they read whole, apart, so a failed read of one
+neither loses nor repeats the other's dice-log warning (`tests/test_codex_1082.py`); DEVELOPMENT-CONTENT says Kurzak's
+and Dinos's lines turn on saved flag 797 (Legcrusher seen dead), not a distance test.
+
+**Dev: a second calendar click while Recompiled's page is pending** (#1067, branch `codex/review-tests`, Codex's): a
+test only.
+
+**New: Grey Isles art for the area editor** (#1076, branch `codex/grey-isles-assets`, Codex's; both games):
+**Ground → Isles tiles** offers nine tile sets; **Objects → Isles art** adds the doppelganger ruler and 23 scenery
+choices (the Green Age tunnel, psionic orbs, the fear maze, the device and cure among them; blocking follows the
+object's base unless the grid is painted); **Talk → Face** offers five new faces and four installed Shattered Lands
+portraits (34, 89, 90, 111); `reveal-ruler self` plays the disguise's change and ends as the crowned ruler. Eight
+item icons and worn layers are ready for a later item editor. No item definitions, story maps, music or quests are
+installed. Played in both games' free areas 1 and 53 (log `playtest/logs/2026-12-18-grey-isles-assets.md`; review
+`reports/grey-isles-assets/README.md`). Helpers unchanged.
+
+**New: the area editor's round 6** (#1072, branch `claude/packed-quest-flags`, Codex's): the editor packs 16 flags
+into a saved number, a layout owning a whole number from its first bit (stock scripts, Loader words, counters and older
+whole-number flags left out: up to 752 flags in Shattered Lands, 656 in Wake of the Ravager); older assignments keep
+their reads and writes, so no save conversion. Conversations can loop, pick a greeting and run to 128 lines (split
+talks keep two saved numbers per layout). Lines, answers and triggers can test party items, counts, dead groups, d20
+rolls, chance, class and race. **Check area** visits the square or opens the script for each warning (an unlinked
+line, a missing reward, an impossible condition, identical trigger rectangles hiding an earlier event); warnings
+don't stop a save. The flag toggle is "Suppress never-set warning" (Codex's review). Played in both games: log
+`playtest/logs/2026-12-18-area-quests.md`. Helpers unchanged.
+
+**Fixed: Shattered Lands placements from the area editor** (#1085, branch `claude/sl-placement-flags`): In Shattered Lands a placement added in the editor, or a
+borrowed or Grey Isles thing with no rules record, was written without flag 08h. The
+game stops reading an area's things at the first such row, so it and everything after
+it never appeared. The Loader now sets 08h on every SL placement it writes.
+
+**Fixed: the original games' script slips** (#1075, branch `codex/script-slips`, Codex's; findings by ElWardoLoco
+of the Preserver Engine; the Loader's script and object copies only, helpers unchanged):
+
+**Shattered Lands.** The Mayor of Gedron and the Lava Rift hermit pay the promised XP.
+Arant can accept 7,000 ceramic. Selling Karas and his men pays the agreed price and leaves Gedron
+undefended. The village keeps its record of Wyrmias. The Blind One's advice helps with Balkazar's
+guards on a return visit. Two failed checks can destroy Tynan's diary. The prisoner, the dome's
+thri-kreen, surrender and closing doors by Strength use the intended rolls. Teaquetzl's trader
+can give brigandine leg armour. The Announcer's money box, quirri feathers and temple Helm +1 appear.
+
+**Wake of the Ravager.** Beating the yuan-ti pays 125,000 XP each and clearing rubble pays 3,500.
+The ore car, fire elementals, Sultan's guard, psurlons and kartangs appear where expected.
+Alhena drops her armour, the chest and miner use real coins, and the bird and companions remember
+earlier choices. Corrected a state check and restored the empty rack, the crossing for the Verini
+children and missing bodies, including the miner in the hole.
+
+**Fixed: six findings from Codex's review** (#1079, branch `claude/codex-issues-1068-1078`; issues #1068, #1069,
+#1070, #1071, #1073 and #1078): a Loader tool's item write outside a pass is refused while the game's item or creature
+table is still null, as in a pass (#1078); `guestmem.undone_on_error` makes no write after a short read of the old
+bytes and puts back a process write that failed part way (#1068); plain paragraphs after the patch notes' lede (the
+Ravager save conversion and backup notice) reach both HTML pages (#1073); `docicons` finds game files whatever their
+case and names a missing one (#1069); DEVELOPMENT-CONTENT counts the three greater Chitinward pieces among the stock
+`OBJEX.GFF`'s missing names (#1070); a `tables.py` comment gives the druid's 20th level as 5,500,000 XP (#1071).
+Helpers unchanged.
+
+**Changed: Draj's own customs in the arena's festival lines** (#1077, branch `claude/draj-arena-festival-lines`, Shattered
+Lands; Daaki's ask after ElWardoLoco's Draj notes): the Announcer's festival openings name Draj's customs from the
+books (the Flowery Wars on Highest and Lowest Sun, captives in their pens, the Jaguar Warriors and war drums, the Moon
+Priests' rite for the fields on Zenalia), and the prizes come from House Tsalaxa, the Moon Priests, the noble clans
+and the Master of the Two Moons. The prizes are no longer named, in the arena or in Chahl's line in Teaquetzl
+(Daaki's ask). Wake of the Ravager has no arena: unchanged. Log
+`playtest/logs/2026-12-18-draj-festivals.md`.
+
+**Changed: The Merchants' Calendar** (#1077, same branch; both games; Daaki's pick): the calendar's name, The Calendar of
+Tyr up to now, is the book's own: *The Ivory Triangle* p.7 calls the 375-day calendar of months and festivals the
+Merchants' Calendar, kept by the merchant houses of many cities. The board and window titles, the docs, the
+manual's year picture (`docs/merchants-calendar.png`) and the in-game pictures are renamed; the days are unchanged.
+
+**New: Grey Isles creatures in the area editor** (#1059, branch `codex/area-editor-new-creatures`, Codex's): **Objects →
+Isles art** places #1052's 16 figures (six portraits, nine disguises) in either game, with **Edit** for their stats; a
+talk reply can **reveal self** or **reveal Masks** for a group, a short walk before the fight. A layout keeps a bank
+name, a base number and stat overrides; only the Loader's working copy gets the game records, and missing art leaves
+the layout out (named in "Started without"). Helpers unchanged. Log `playtest/logs/2026-12-17-area-creatures.md`.
+
+**Fixed: free look only in a real fight** (#1065, branch `claude/free-look-fight-test`, Shattered Lands): #1058 told a
+fight by DS:1168h, which the game leaves at 1 out of a fight, so the creation screen's waits could run free look and
+move the hidden map. It now uses the game's own fight test (the fight state's +19h, as DSCLOG2 does), and `fl_wait`
+tests for a foe's turn before letting interrupts on (a tick there left Recompiled's PICK A PSIONIC POWER window deaf to
+the mouse). DSCLOG `e803e61c` (DSCLOG2 `c237afa3` unchanged); Dark Sun Recompiled's lists: its #279.
+
+**Fixed: three findings from Codex's review** (#1066, branch `claude/codex-review-fixes`; issues #1064, #1061 and
+Codex's PR 1062): Wake of the Ravager's Free Action potion rebuild leaves an altered or short `OBJEX.GFF` alone instead
+of writing into it (`tests/test_ravobjects_short.py`); the area editor's installs check again at launch that an area
+number is still free, and write their files all together or not at all; the developer docs give the icons' right
+sizes. The helpers are unchanged.
+
+**Fixed: every spell of the sequel's highest levels works** (branch `claude/spells-all-levels-review`, #1022; phase
+1): real descriptions for the 21 spells that had only a name or another spell's text; Bigby's Clenched Fist summons
+its own fist, Monster Summoning VI and VII their own monsters, Mordenkainen's Sword and Laeral's Blade strike,
+Incendiary Cloud's damage grows with the caster, Mass Charm spares the caster's side, Level Drain drains, and
+Disjunction, Magical Plague and Disruption can be cast; Prismatic Sphere no longer quits the game; Wall of Ash raises
+its wall; Reverse Winds puts missiles at -5, Disruption stops foes casting for the fight, Rift strengthens the undead.
+Report `reports/spells-all-levels-review.md`; plays in `playtest/logs/2026-12-17-*`.
+
+**New: Dragon Kings' spell slots past 20th, and the thief's XP** (branch `claude/high-level-slots-dk`, #1053; phase
+2): in Wake of the Ravager a preserver gets 10th-level slots and a cleric 8th to 10th from 20th, by Dragon Kings'
+tables (a druid's stop at 7th); a preserver's level up offers the 10th-level spells but Rift, the monsters'; Reverse
+Winds is every elemental cleric's, Disruption and Insect Host the air clerics'. A thief's XP past 20th is Dragon
+Kings' (28th at most).
+
+**New: thieves' illusions past 20th, and more for the Shinobi** (branch `claude/thief-illusions`, #1063; Daaki's
+phase 3 of the high-level spells plan): in Wake of the Ravager, with AD&D's tables, a thief with no preserver or
+wizard class casts Dragon Kings' illusions from 21st: the rogues' slots, cast at its thief level less 14, from 14
+spells of 1st to 7th level (an ordinary thief's slots stop at 6th level up to the 28th-level cap), one learnt a level up and from scrolls. The Shinobi past 20th has slots of its own (up to
+7 7 7 7 6 5 3) and casts at its thief level less 5 with no most; its list gains Fear and Rainbow Pattern (both games),
+Summon Shadow and Mass Invisibility (the sequel's). An Elementalist's least slot at the 8th to 10th levels now waits
+for a cleric's own first (20th, 23rd, 26th; it came at 15th, 17th and 19th). Played in both games.
+
+**Docs** (#1063, phase 4): the magic page's slots and highest-level spells, the Shinobi and the kits' slot table past
+20th, characters past 20th.
+
+**Helpers after the spell work** (#1022, #1053, #1063): DSCLOG `dcf658f4`, DSCLOG2 `c237afa3` (Dark Sun Recompiled's
+lists: its #282; #1065 then made DSCLOG `e803e61c`).
+
+**New: free look in the enemies' turns, Space snaps back** (#1058, branch `claude/enemy-turn-free-look`; Daaki's
+choice): while a foe acts, the screen's edge and a wheel drag move the view, and once moved it stays put through the
+foes' turns (a shot or blow may still show where it lands, then the view goes back). **Space** in a foe's turn puts the
+view on the foe acting and hands the camera back to the game. Shattered Lands: DSCLOG sites 152-155 (`free_look`,
+`fl_plan_far`); Wake of the Ravager: DSCLOG2 sites 179 and 187 (`fl_look`), `camera_walk` holds the walk drift. Both
+helpers change: DSCLOG `746e3cf0`, DSCLOG2 `414db2e8` (Dark Sun Recompiled's lists: its #279). Played in DOSBox and on
+Recompiled, both games (`playtest/logs/2026-12-17-free-look.md`). Carries #1048's guide notes.
+
+**Dev: the wide look box played** (#1060): `playtest/logs/2026-12-17-wide-look-box-278.md`. Log only.
+
+**New: the area editor and script writer** (#1041, with #1051; Codex's, for the Grey Isles expansion): `Area Editor.bat`
+(`dsloader/editor.py`, `editormenu.py`, `areaart.py`) edits a map from either game's own pictures (borrowing the other
+game's tiles and object pictures where a layout asks) and joins it to the world with two-way doors; the script writer
+adds talk, encounters, loot, quest flags and sight or rectangle triggers. Layouts are JSON; `dsloader/areas.py` builds
+each on a copy of the scripts at the Loader's start, and leaves out (naming it in "Started without") one that fails
+instead of stopping the start. Both helpers change for the new regions (COPY rows for every region; DSCLOG2 opens the
+`RGN0xx2` copies): DSCLOG `e04ea710`, DSCLOG2 `10e20c0f`, so Dark Sun Recompiled needs their entry lists. Docs:
+`AREA-EDITOR.md` (manual page *Make your own area*), `DEVELOPMENT-AREAS.md`.
+
+**Dev: a test for one summon at a time in Wake of the Ravager** (#1029, Codex's): `tests/test_rav_summon_guard.py`.
+Test only.
+
+**Changed: fewer `.bat` files** (#1057, branch `claude/trim-bat-files`; Daaki's review of the `.bat` files):
+`Start Game with Dice Log.bat` and `Play Wake of the Ravager.bat` are gone, as they only did what the Loader's
+**Play Shattered Lands** and **Play Wake of the Ravager** buttons do. The two that start a game with no Loader window
+are renamed for what sets them apart: `Play Shattered Lands (no Loader window).bat` and `Play Wake of the Ravager (no
+Loader window).bat` (were `Play Dark Sun (in-game rolls).bat` and `Play Wake of the Ravager (in-game rolls).bat`;
+every way of starting has the in-game rolls). The docs, the manual and their message boxes' titles follow.
+
+**Dev: the Grey Isles art bank** (#1052, Codex's): creature figures, disguise reveals and six talk portraits for a
+future Grey Isles area, with per-game palettes and review sheets, all under `reports/grey-isles-creatures/`. Nothing
+in the games uses them yet, and nothing of it ships.
+
+**New: Gaze Reflection and Spell Immunity with icons of their own** (#1055, branch `codex/spell-icons`, Codex's): on
+the USE screen Gaze Reflection shared Minor Spell Turning's icon and Serten's Spell Immunity shared Spell Turning's. Now
+Gaze Reflection shows a mirrored eye and Spell Immunity a blue shield, each drawn on its old icon's stone (Shattered
+Lands' SEGOBJEX copy, Wake of the Ravager's RESOURC2.GFF; the Turning icons unchanged). Played in both games
+(`playtest/logs/2026-12-17-spell-icons.md`).
+
+**Dev: the hit chance test checks the Golden Girdle of Urnst with real sword types** (#1056, Codex's #1054). Test
+only.
+
+**Fixed: shadows and see-through figures after a restart** (#1050, branch `claude/reattach-shadows-ghosts`; Codex's #1049):
+after the game was started again inside the same DOSBox, the dice log kept the last game's shadows and see-through
+figures, which write only what changed since they last wrote. The new DSCLOG's switches, left 0, were never set: no
+shadows, and an invisible member could be drawn solid. Attaching now makes both afresh, as it does the dust and the
+rings (Wake of the Ravager's own ghosts were already made again; its shadows are made afresh the same way).
+`tests/test_codex_1049.py`.
+
+**Fixed: the manual's search opens what was typed** (#1047, branch `claude/manual-search-enter`; Codex's #1046): an edit and
+Enter within the box's 120 ms wait opened a result of the search shown before the edit (`gythka` up, `bracers of
+defense` typed: the gythka's section). Enter now makes the results again when they were made for another search, and
+keeps the one picked with the arrows when the search is the same. `tests/test_codex_1046.py` (Chromium with its clock
+held, `tests/manual_search_enter.js`; skipped without node and Playwright).
+
+**New: search in the manual, and its pages in menus** (#1042, branch `claude/manual-search`; Daaki's asks): the bar's nineteen
+page links are now four drop-down menus (Getting started, Rules and play, Wake of the Ravager, Spoilers; the page on
+show's menu marked; one open at a time, Escape or a click elsewhere closes it), and a search box under them (or
+**/**) finds words anywhere in the manual's nineteen pages as they are typed. Each result names its page and section
+with a line of its text, the words marked; Enter or a click opens the page at that section with the words marked
+there. It runs in the page from `manual/search.js` (`dsloader/manualsearch.py` reads the made pages back section by
+section and puts them before `manualsearch.js`), so it works opened from the disk by the Loader's **Help** button as
+online, and sends nothing anywhere. `tests/test_manual_search.py`.
+
+**Docs: the GFF free list and header** (#1044, branch `claude/gff-free-list`): DEVELOPMENT-INTERNALS and `gff.py`'s
+comments describe a save's GFF layout: the 28-byte header, the table of contents ending in a free list of holes, and old bytes after it. Docs and
+comments only.
+
+**Fixed: Put a save in a slot keeps every earlier backup** (#1038, branch `claude/replaced-backup-name`; Codex's #1036): the
+"Replaced - ..." copy of the save a restore replaces took the first name `os.path.exists` called free, and that is
+false on a disk error too, so an earlier backup whose details couldn't be read was written over. Now a name is free
+only when it is known not to be there (a link going nowhere counts as taken); any other error stops the restore, the
+slot and every backup as they were, and the Loader shows it. Both games. `tests/test_codex_1036.py`.
+
+**Fixed: a Battle Dancer's starting bow comes with its arrows** (#1040, branch `claude/battle-dancer-arrows`; Codex's #1039):
+with kits and Fuller starting gear on, the bow was given with one free item record past the game's reserve, the arrows
+were then refused, and every later pass found a missile weapon and gave nothing, so the Dancer had no arrows even once
+room came back. Now the bow is given only with room for both, and taken back if its arrows are refused all the same,
+so a later pass gives the two together. Both games (`startgear.fill`). DEVELOPMENT-CHARACTERS.md names the Battle
+Dancer's bow and every missile kind that counts. `tests/test_codex_1039.py`.
+
+**Fixed: no item list made from a damaged free object list** (#1037, branch `claude/free-object-cycle`; Codex's #1035): the
+Loader made a new item list for a creature (a backpack list in `npcitems`, a worn one in `pickpocket`; Kalzith's stock
+and Semyon's list use the same check) after checking only how many objects were free. A damaged free object list, an
+object naming itself or an earlier one as the next, handed out the same object again: two creatures got the same item
+list, and the list's head was left on an item. `ring.Items.spare_things` now walks the list, as `spare_items` walks
+the free item records (#897), and refuses one that loops. Both games' real lists end cleanly (read in memory: 138
+objects in the pens, 135 in Wake of the Ravager), so play is unchanged. `tests/test_codex_1035.py` (four kinds of
+damage, both ways a list is made, both games' layouts); the tests' fake games end their free object lists as the game
+does.
+
+**Fixed: two developer tools refuse what they can't use** (#1034, branch `claude/codex-import-layout-checks`; Codex's
+#1031, #1033, #1032): `python -m dsloader.inventoryart import` refuses a class outside 1-8 (or a figure outside
+its list) before reading or writing anything; class 0 or 9 used to rewrite the garment archive with a broken or
+miskeyed layer. The Memory tools' Reload layout refuses a sheet link Assign can't use (no match, a match that
+isn't three numbers, a link to an unknown record, or one the sequel's layout loses), keeping the working layout
+and saying why; Assign used to raise. And `icons.py`'s notes give the bracers' six tiers and the cloak's real
+colours. Test: `tests/test_codex_1031_1033.py`.
+
+**Fixed: a thri-kreen's chatkcha kept on a refused move** (#1030, branch `claude/keep-chatkcha-refused`; Codex's #1028): in
+Wake of the Ravager, a new warrior's first missile pick (a thri-kreen's sling) made the weapon in the missile slot
+the new +1 weapon when that weapon couldn't go into the backpack (no free cell, or the item list at its reserve),
+so the chatkcha +1 was lost. Now nothing changes then and a later pass moves it and gives the new weapon, as a
+shield that can't move (#855). Test: `tests/test_codex_1028.py`.
+
+**Dev: two notes put right** (#1026, branch `claude/playtest-zombie-quest-count`; Codex's #1021, #1024): the playtest
+guide no longer tells a tester to kill a `<defunct>` DOSBox with -9 (it has already exited; its parent reaps it)
+apart from restarting a wedged Xvfb, and `questdraft.SEQUEL`'s comment no longer says 93 of Wake of the Ravager's
+350 scripts are left out: all 350 decode, as `test_ravquests` checks.
+
+**Fixed: the Sunking Crown stays gold as an elf ages** (#1025, branch `claude/crown-stays-gold`; Codex's #1018): the
+crown's gold shares colours with elven hair, and hair aging greyed the hair's places after the gear was drawn, so on
+an old elf or half-elf part of the crown turned grey. Now the pixels a helm (and its sparkle) is drawn on are left
+out of the hair greyed, also where the helm's colour matched the hair under it; the hair showing still greys. Both
+games (the sequel's party pictures are made the same way). Tests: `tests/test_greyhair_crown.py` (Codex's, from PR
+#1020, and one more).
+
+**Docs: the Healer's and the Poisoner's kit texts** (#1023, branch `claude/athas-kit-texts`): CHARACTERS names the
+Poisoner's Forest Ridge (the jungle beyond the Ringing Mountains, named at last), and the Healer walks the caravan roads and city gates tending the dying
+instead of serving before the temples (Daaki's pick); the halfling race line stays as it was. Dark Sun Recompiled's
+wide creation panel reads these words from CHARACTERS (`creationinfo.py`).
+
+**Dev: the multiclass kit groups' comments** (#1017, branch `claude/kit-group-comments`; Codex's #1015): `kitpages.py`'s
+docstrings and DSCLOG's comments still gave the multiclass groups as 9-13 and pairs of classes; they are 9-19,
+one of them three classes (the thri-kreen Wasteland Seer). Comments only: DSCLOG assembles the same (4d90d285).
+
+**Fixed: outfit pictures written into a new copy** (#1014, branch `claude/outfit-copy-stamp`; Codex's #1011): an
+outfit update wrote its pictures at the places it had read, even when the Loader had since put a new copy of
+the objects file there with another layout, so other pictures were overwritten and the update counted as done.
+Now the file opened must be the one those places came from (its time, size and file number); else nothing is
+written and the next update reads the new copy. Both games (Shattered Lands' SEGOBJEX copy, Wake of the
+Ravager's OBJEX2.GFF). Test: `tests/test_codex_1011.py`.
+
+**Docs: an editorial pass for clearer player pages** (#1013, branch `claude/editorial-review-pass`; Daaki's editorial review): the README and patch notes open with what the mod does; the Loader page names who does what, what named saves keep, and when the AC breakdown shows dashes; the dice log says to untick Show details to hide the working; Ravager's save conversion gives the `.42H` copy's lifetime and the cost of converting back before the command; night fighting, EXIT at creation and at a level up, the Seeker's slots (now a table), spell immunities, festival prizes and Celgor's page put the condition first. Contributor and playtest pages open with their routes.
+
+**Docs: Codex's second documentation review** (branch `claude/docs-review-two`): each finding checked against the code. The README's antivirus advice no longer says to allow a detection (a SmartScreen notice isn't one; report a detection); updating names `dos/RAVITEMS.GFF` at the first step; the Loader's engine label is quoted as it reads; Restore defaults leaves For developers alone (LOADER table and heading); the GUS row's fallback (MT-32 before FM, the sequel's CD audio); festival prizes' Where cells and the CHA table's festival row; up to six Kalzith scrolls; transfer button names; the Characters card's birthday; `reports/README.md` lists the newer reports.
+
+**Fix: spell arrows go back to a Spellarcher's stack with room** (branch `claude/arrows-split-stack`, #997), Codex's
+#993, both games: the return pass tried only the archer's first stack of that spell, so with it full and the pack full
+the arrows stayed with a member who can't ready them though a second stack had room; `spellarrows._to_archer` takes the
+first stack with room for them all (Codex's `tests/test_stray_stacks.py`, from #996).
+
+**Changed: the Loader's carved stone look and summary cards** (branch `claude/loader-carved-stone`, #984, Codex), both
+games: a 50 px title strip in the installed game's font (a system font otherwise) holding the status line and the
+connection light; carved tabs and buttons, weathered stone borders, silver name plates and portrait backdrops; each
+live party card opens as a summary (portrait, HP, PSP, condition, AC, scores, race, classes, age, Move, armour) with
+**Show details** / **Hide details** for the full sheet, and a wide pane doubles the portrait with the scores beside
+it (`partyview.py`, `theme.py`). Original GPL v3 artwork (README and manual credit lines); review pictures in
+`reports/loader-ember/` and `reports/loader-character/`.
+
+**Fix: one Ctrl+0 puts the party divider back** (branch `claude/zoom-reset-once`, #994), Codex's test #989, both games:
+`Viewer.zoom` measured the widgets before Tk's pending geometry work, so the divider was placed for the old font
+sizes and a second Ctrl+0 moved it again; it runs `update_idletasks` first (`tests/test_party_zoom_reset.py`).
+
+**Fix: one unreadable sequel spell icon no longer replaces all nine** (branch `claude/ravager-icon-one-fails`, #990), Codex's #988,
+Shattered Lands with Wake of the Ravager installed: `wotrart` dropped every picture it took from the sequel when one
+lookup or decode failed, so all nine fell back to tinted Shattered Lands stand-ins. Each icon now falls back alone;
+an unreadable shared resource still falls back whole.
+
+**Fix: Options stays shown when a tall section closes at the bottom; the dice log names a fight slot's new creature** (branch `claude/codex-options-dicelog-name`, #983), Codex's #979 and #980, both games. Closing a section scrolled to the bottom shrank the Options frame wholly above the view, which sends no resize, so the tab went blank: the scroll area now fits again when the frame is unmapped. The tracker kept a combatant slot's cached name while another creature took the slot, so a Defiler's death was logged as the Mountain Stalker's: the name is kept only while the slot holds the same creature.
+
+**Changed: the Loader's character cards framed** (branch `claude/loader-stone-edges`, #982, Codex), both games: stone borders round the party cards, gold name plates, and a connection light by the status line (hollow when not attached, amber during a reported Recompiled build, green when attached). Original GPL v3 artwork (README and manual credit line); before and after pictures in `reports/loader-borders/`.
+
+**Dev** (#925, Codex's tests; #976): a test that Restore Youth keeps a 365-day save's natural birthdays, with Codex's tests for interrupted equips, Tari stat updates and birthday writes; design proposals for Recompiled's launcher and the Loader in `reports/launcher-loader/`.
+
+**Docs: a Calendar of Tyr section** (branch `claude/calendar-docs`, #968): PLAYING-WITH-THE-MOD's section with Codex's
+picture of the year (`docs/calendar-of-tyr.png`), a FEATURES entry, a RAVAGER row, and the start dates as 15 Macro / 15
+Octavus.
+
+**New: festivals of the Calendar of Tyr** (branch `claude/tyrian-festivals`, #971, Daaki's), both games: the three
+five-day festivals, Highest Sun and Lowest Sun told in the dice log and combat log; shops 10% less on a festival day
+(40% the most; DSCLOG's FIRE_SUNS bit 7 = FESTIVAL_DAY, DSCLOG2's header word at +2140: both helpers changed); three
+merchants' greetings in each game; Shattered Lands' arena: the Announcer's festival opening, double purses (the awed
+crowd's too), two prizes on each festival of the first year, the king's thousandth-fight gifts at the next festival
+(`dsloader/festivals.py`, game numbers 140-146 / 165). The games now open on 15 Macro and 15 Octavus
+(`tyrcalendar.START_DAY`). Played in both games (`playtest/logs/2026-12-16-festivals.md`).
+
+**Docs: updating, antivirus advice and the Loader's labels** (#1010, branch `claude/docs-review-two`, Codex's second documentation review; each finding checked against the code)
+- Corrected: the upgrade checklist names `dos/RAVITEMS.GFF` at the first step, and the README's antivirus advice no longer says to allow a detection (a SmartScreen notice isn't one; report a detection).
+- Matched to the controls: the Loader's engine label as it reads, Restore defaults leaving For developers alone (LOADER table and heading), the GUS row's fallback (MT-32 before FM, the sequel's CD audio) and the transfer buttons' names. The Characters card's description adds the birthday.
+- Added: where each festival prize is found, and the festival row of the CHA table. Celgor's shop holds up to six scrolls, not always six.
+- Updated: `reports/README.md` lists the newer reports.
+
+**Fixed: roofed squares after a refused map read** (branch `claude/roof-map-retry`; Codex's #1007): with Day and
+night on, one refused read of a region's map file kept that region open ground for the rest of the session, so
+a roofed square (a Shattered Lands town's house, Wake of the Ravager's Ptar's cave) was drawn in the blue
+outdoor night. Now a map that couldn't be read is read again when the party comes back to the region, or five
+seconds on; a map read is kept. Both games. Test: `tests/test_codex_1007.py`.
+
+**Fixed: Spellarcher buttons after a refused read** (branch `claude/arrows-retry-read`; Codex's #1004): in Wake of
+the Ravager, one refused open of the Loader's `OBJEX2.GFF` (locked for a moment, say) kept the spell arrow buttons
+off for the rest of the dice log, and for a new log in the same Loader too. Now a read error isn't remembered,
+and while the arrows' objects aren't found the log looks again every 5 seconds; a copy without them still
+keeps the buttons off. Shattered Lands' arrows read no such file. Test: `tests/test_codex_1004.py`.
+
+**Fixed: starting gear after a refused move** (branch `claude/kit-armour-retry`; Codex's #998 and #999): when
+the item list was full at its reserve, the game refused a move and the Loader didn't notice. In Wake of the
+Ravager, a kit's leather armour, made in place of packed ring armour, then stayed in the backpack for good,
+because later passes saw allowed leather and left it there. Now a later pass moves that leather onto the body
+while its place is empty. In both games, fuller starting gear logged "takes the ... from the backpack in hand"
+even when the weapon stayed in the backpack; now that line is written only when the move is made. Tests:
+`tests/test_kit_armour_retry.py` (Codex's, from PR #1001), `tests/test_codex_999.py`.
+
+**Fixed: a repeat transfer's items** (branch `claude/transfer-cache-chunks`; Codex's #995): a second party
+transfer used an earlier transfer's own object from `RAVITEMS.GFF` when only its object was there, so an
+item whose item record was lost became a money bag in Wake of the Ravager, and a lost picture was never
+made again. Now an earlier object is used again only with its object, item record and picture all there;
+one with any missing is made anew. Test: `tests/test_codex_995.py` (real game files).
+
+**The Loader's tabs trimmed** (branch `claude/loader-tab-trim`; Daaki's choice): players see Characters | Dice log,
+Journal, Options. **Changed:** the Dialogue tab is folded into the Journal, each talk with its speaker's portrait (Wake of
+the Ravager's faces now too, from its own files), **Name speaker...** and the right-click on a name; with Keep a journal
+off the tab shows this session's talk. The Spells tab is gone (the manual's MAGIC.md has the spells). All fields and
+Memory tools are hidden unless the Options tab's new **For developers** switch shows them. **Docs:** LOADER.md, the
+patch notes, `docs/dicelog.png`, `docs/journal.png` (was `dialogue.png`) and `docs/options.png` retaken.
+
+**Festival prizes in Teaquetzl** (branch `claude/teaquetzl-festival-gifts`; Daaki's ask): the party leaves
+Draj's arena early, so its festival prizes could be missed. Now Chahl names a festival day when the party
+talks to him (script 184's welcome), and in the game's first year that festival's two prizes, if no arena
+visit gave them, lie in the party's hut where the council's alliance rewards go (the tiles 107-109, 61). The
+game's own reward routine isn't used: when those tiles are full it moves things off the map. Each pair still
+comes once a game. Shattered Lands only (the sequel gets no prizes, Daaki's choice).
+
+**Docs: the sources credited in full** (branch `claude/rules-sources-credits`): the project page's
+credits now name every book the mod's rules come from, the calendar's among them: the Dark Sun boxed set
+(the year and its names), *The Ivory Triangle* (the months and festivals), the *Dark Sun Campaign Setting*,
+*Spells & Magic*, the *Arms and Equipment Guide*, the *Encyclopedia Magica*, the Forgotten Realms books and
+athas.org's "Dark Sun Races". Wake of the Ravager is credited beside Shattered Lands, with both games'
+manuals and clue books.
+
+**Docs: the in-game Calendar of Tyr pictured** (branch `claude/calendar-screenshots`): the manual's
+calendar section showed only the drawn year, not the calendar the combat log's date opens. It now has two
+grabs of that screen, taken in play: Shattered Lands on 1 Dessalia and Wake of the Ravager on 1 Assalia.
+
+**Dev: room in Wake of the Ravager's helper** (branch `claude/ravager-helper-room`): DSCLOG2's segment was 128
+bytes past its 2 KB margin. `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` now run from its tail behind segment stubs
+(as `CHA_PRICE` does), freeing 1,040 bytes: 1,168 past the margin, upper memory 3 paragraphs more. No change in
+play; Dark Sun Recompiled has entry lists for the new helper.
+
+**Docs: how to open the calendar** (branch `claude/calendar-open-in-game`, #986, Daaki's question): the Calendar of
+Tyr section and FEATURES say to click the combat log's date to pause and see the year.
+
+**New: the Calendar of Tyr screen** (branch `claude/playable-calendar`), both games. Click the date in the
+combat log to pause and browse the year. Recompiled shows the calendar in its own window, with all three
+festival ranges beside the month in wide view. DOSBox uses the Loader’s full-screen calendar.
+
+**Fix: a surviving NPC's staged light taken back after a short read** (branch `claude/staged-light-short-read`),
+Codex's #972, both games: the light put in a hostile NPC's pack for the death pass stayed there for good when the
+first look at the survivor after the fight read its record short (the short record failed the alive test and the
+staging was forgotten). A short read now keeps it for the next whole look.
+
+**New: `dsloader transfer`, the party transfer for Dark Sun Recompiled's picker** (branch `claude/mod-party-transfer`),
+both games: the Options tab's **Take the party to Wake of the Ravager...** as a command of its own, with no Loader
+window (`viewer.take_party_window`, `take_party_alone`; `--game-dir` and `--ravager` name the folders, else the
+Loader's own). Recompiled's picker hands its **Transfer a party** to it when the mod is there, where it ran SSI's
+CHARTRAN, which turns the mod's items into money bags (Daaki: "a pretty big issue"; darksun-recompiled's
+`claude/mod-party-transfer`). Played: the picker, the Loader's save choice and report, and the party's Shocking
+Arrows, Ring of Protection and short sword in the sequel where CHARTRAN gave money bags.
+
+**Fix: the Ravager portrait import takes .PNG and .Png from a folder** (branch `claude/portrait-import-case`),
+Codex's #967 (a maintainer tool): on Linux a folder's pictures were taken by a case-sensitive `*.png`, so 13.PNG
+and 14.Png were left out without a word (a zip's were taken). Now any case of `.png` is taken, regular files only.
+
+**Fix: no wound lost to a cut read, and none put on an attack from before a record reset** (branch
+`claude/dice-log-short-snapshot`), Codex's #960 and #961. Both games: one creature record read short took a half-read
+name for a new creature and its HP for the last seen, so the next whole read saw no fall and the wound went unlogged
+(a two-byte read raised IndexError): a short record now tells that pass nothing. The readable log left an earlier
+hit's HP slot open past "its record set anew" (#954), so the next wound filled that old row: the reset line now
+gives that target's slot up and shows as its own row.
+
+**Fix: a save from a lost journal never shows another campaign's dialogue** (branch `claude/journal-next-id`),
+Codex's #963, both games: the id of a save's head that the journal file lacked was kept past only in memory, so
+after a Loader restart a new campaign's entry took it and that save showed the new campaign's dialogue. The file now
+keeps the id as a `{"next": N}` line (skipped as no entry by older Loaders), read back before ids are given out.
+
+**Fix: a save slot that can't be checked is never taken for an empty one** (branch `claude/save-slot-unknown`),
+Codex's #957 and #962, both games. "Put a save in a slot" with a game folder that can't be listed (Linux: write
+and search, no read) found no save in an occupied slot, so it asked nothing, kept no "Replaced" copy and wrote over
+it: the slot's save is now found by its name, and a file whose metadata can't be read counts as a save
+(`namedsaves.existing_slot`). F5 and the autosave counted a save whose
+date couldn't be read as an empty slot and wrote over it with a slot free: now a free slot is only one with no save,
+and with none free and a date unread nothing is written (the dice log says why).
+
+**Fix: the item watch counts each hand-over once** (branch `claude/itemwatch-one-handover`), Codex's #956, both
+games: two copies of the same item gone and one come back under a new number (handed to another member) left
+no line and no report, as each copy took the one arrival for its own hand-over. Each arrival now stands for one
+hand-over (#883's check kept: an arrival before the item went is none), so the lost copy is reported; a copy
+still whole outside the party takes no arrival (Codex's review).
+
+**Fix: quick keys use the running Recompiled game's own folder** (branch `claude/quick-save-game-folder`), Codex's
+#955, Shattered Lands: attached to a game running as Dark Sun Recompiled with DOSBox chosen for the next start,
+the Loader refused the game folder when it had no bundled DOSBox, so F5 and F9 chose their slot from another
+install found on the drives (F5 could write over slot 1 with slot 5 free) or did nothing. A running Recompiled
+game's folder now needs only DSUN.EXE (`launch.find_game_dir(..., recompiled_running=True)`).
+
+**Fixed: a record set anew read as damage** (branch `claude/record-reset-not-damage`), both games: when the game
+set a creature from one record to another, its most HP changing with its HP, the dice log read the difference as a
+wound, or as the damage of a spell still in its window: as the arena's opening show ended, Celgor's change from 25/45 to
+his pens' record, 18/18, read "Defiler takes 7 from Magic Missile, now 18/18 HP". A change of the most HP now reads
+"now 18/18 HP (its record set anew: was 25/45)" (tests/test_record_reset.py).
+
+**New: Tyrian birthdays** (branch `claude/tyrian-birthdays`), both games: each character has a birthday on the
+Calendar of Tyr (375 days: twelve months, three festivals; the TSR boxed set's year names, the Ivory Triangle's
+months), worked out from the name and race (no save change; old saves get one too), and ages on it instead of at
+each 375 days of the clock (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`). Shattered Lands begins in the Year
+of Priest's Defiance, Wake of the Ravager in Wind's Reverence. The day and the birth year go to Dark Sun Recompiled's
+wide inventory (`Born 16 Fortuary`, the year under it; with Dark Sun Recompiled 0.2.6) and the Characters tab.
+The birthday line shows in the in-game combat log out of fights. The calendar's day replaces "Day N" in the combat
+log's header, the save names and the Journal (`16 Fortuary, 14:20`; the Journal's headings with the year; Wake of the
+Ravager's narrow autosave names drop the hour where the area would be cut). SL's year count stays, for Restore
+Youth's floor only. Played in both games on Recompiled: the birthday line, AGE one on, the birth year the same. New `dsloader/tyrcalendar.py`, `tests/test_tyrcalendar.py`.
+
+**Fixed: Codex's #950** (branch `claude/celgor-asks-once`), Shattered Lands: Dinos's and the Trustee's questions
+about Celgor stayed in their menus after they were answered, where the game's own questions and Semyon's go until
+the next talk, as PEOPLE.md and the manual say. Celgor's questions now have flags of their own (766, 768 and 773,
+those Kalzith's questions had), cleared as each is answered (tests/test_codex_950.py, on the game's own scripts).
+
+**Fixed: Codex's #946** (branch `claude/quick-save-running-engine`), Shattered Lands: a Loader attached to a Dark
+Sun Recompiled game it hadn't started (no game in its lock file), with DOSBox chosen for the next start, took the
+quick saves from GOG's cloud_saves, which Recompiled doesn't use: F5 wrote over an old quick save although a slot was
+empty in the game folder, and F9 chose that empty slot. The quick save keys now go by the engine the Loader is
+attached to (tests/test_codex_946.py).
+
+**Changed: picking pockets takes lights by day only** (branch `claude/pickpocket-lights-by-day`), both games, the
+user's rule: a torch or a hooded lantern can now be lifted by day only, the lantern though it weighs 20 (2 lb); at night
+it is lit and its owner would see the light go, so the thief leaves it (`pickpocket._light`, by the item's picture); with nothing else to
+lift, the thief takes no coins, so the person can be tried again by day. In play that is a
+seller's stock (Melkor, the Bowyer, the Armor Merchant; Notaku and the sequel's stalls). New test in
+`tests/test_pickpocket.py`.
+
+**Fixed: helm bands in both games** (#939)
+- Half-giants and halflings keep their helm band across the brow when they
+  raise a bow, with or without a class outfit.
+
+**Fixed: Codex's #943** (branch `claude/semyon-refused-write`), Shattered Lands: with New items on, a write refused
+while Thornwall went onto the pens' weapon rack (the game busy with its items) left the item record it took in no list,
+one spare record fewer each time, and with the game's spare records near the reserve the shipment never came: Semyon's
+tip led to the plain polearm alone. A refused write now puts back everything written before it, and the next pass
+ships Thornwall (tests/test_codex_943.py).
+
+**Fixed: starting ages that changed at each load** (branch `claude/steady-starting-ages`), both games: a character with
+no age yet (Wake of the Ravager's own party, a save from before ages) got one rolled with fresh dice each time the
+Loader saw it, so loading such a save again without saving gave other ages (Ar'Anda 24, 22, 20 in three loads). The
+dice now go by the character's name, race and scores (`aging.starting_rng`): the same age at every load, and a save
+keeps it as before. Played in both games: Wake of the Ravager's `ravager-after-ambush` loaded twice gave the same
+four ages; a save after them kept them on reload. New test in `tests/test_aging.py`.
+
+**Fixed: Codex's #936 and #937** (branch `claude/codex-936-937`), Shattered Lands:
+- #936: Celgor's opening show took a short read of a fighter's record (memory read only in part) as that fighter
+  beaten, so the arena could be told the wrong winner and the pens show the wrong people. Nothing is decided on a
+  short record now (`celgor._whole`); after the fight the fighters are kept until a whole record tells the end.
+- #937: a damaged RESOURCE.GFF whose title font (FONT 100) had a glyph past its end stopped the Loader's window
+  from opening. A font with any glyph outside its chunk is now treated as missing (`art.Font.whole`): the Loader's
+  own letters, the rest of the game's pictures kept. The games' own fonts are whole.
+New `tests/test_codex_936_937.py`.
+
+**Fixed: DSCLOG** (branch `claude/def-line-align`), Shattered Lands: the inventory's "DEF" and its value sat one
+pixel below "AC" on the same line (the helper wrote them at row 72h, the game writes AC at 71h); now at 71h, as Wake of
+the Ravager's helper already had it. The wide inventory copies those glyphs, so its AC, DEF and PSI line is level too.
+
+**Fixed: Codex's #934** (branch `claude/freeze-running-engine`), Shattered Lands: a Loader attached by Reconnect
+to a running game it didn't start chose the freeze report's saves by the Options tab's engine for the next start:
+on Dark Sun Recompiled (which uses the game folder) with DOSBox chosen for next time, the zip carried
+`cloud_saves`' copies, and the other way round. A game seen in memory now decides by the engine it runs on
+(`freeze.loader_bundle`); with no game seen, the lock file's game or the Options tab's choice, as before. Wake of
+the Ravager mounts no overlay and was right. New `tests/test_codex_934.py`.
+
+**Fixed: Codex's #929 and #931** (branch `claude/freeze-zip-slots`), both games: a freeze report's five newest
+saves. #929: with `SAVE01.SAV` and `save01.sav` side by side (Linux), the zip took whichever spelling the folder
+listed first under the slot's name, not the file the game loads; it now takes `namedsaves.visible_save`'s. #931:
+any `SAV<letter><two digits>.SAV` counted as a save, so newer files named like slots the game can't load
+(`SAVE00`, `SAVE11`, `SAVQ99`, `SAVX01`) could take all five places; only the save window's slots (SAVE, SAVB,
+SAVC, SAVD, SAVQ, 01 to 10) count now. New `tests/test_codex_929_931.py`.
+
+**Fixed: Codex's #927 and #928** (branch `claude/codex-927-928`), Wake of the Ravager:
+- #927: a party loaded with an earlier Loader's 365-day-year birthday in its age (day 370), watched past day 375,
+  then moved on more than two days at once, lost that birthday's credit: the watch began again where the old and
+  new years agree (day 378), so Restore Youth took a lived year back as magic's, with a system shock roll. The same
+  party with the clock moved on now keeps the credit it had (`aging.old_year_credit`); another party, or the clock
+  set back, starts again. Shattered Lands keeps its own count of years and never had this.
+- #928: Mystic Shield kept Minor Globe's 1d1 duration die and lasted a round more than its "1 round per level";
+  its record now takes Iron Body's time (1 round a level, no dice).
+New `tests/test_codex_927_928.py`.
+
+**Fixed: Codex's #924** (branch `claude/outfit-refresh-retry`), both games: in Wake of the Ravager, when a short read of the
+game's memory stopped the Loader halfway through making the game load a party member's new outfit picture (its
+cache entry made stale, the map figure's slot emptied), the picture was already counted as shown and never
+loaded: the old outfit could stay on screen though the copy had the new one. The reload is now tried again on
+the next pass until it finishes (`RavDresser._reloads`); a reconnect over an already dressed copy still loads
+nothing anew. Shattered Lands' Dresser had the same gap (a short read after the copy was written left the
+outfit unmarked, and the next pass's reconnect shortcut then loaded nothing): `Dresser._reloads` there too.
+New `tests/test_codex_924.py`, both games.
+
+**Changed** (branch `claude/athasian-year-375`): for *Ages and magical aging* (always on), a year passes each 375 days
+of game time, Athas's year by the Calendar of Tyr (the Dark Sun boxed set), not 365, both games (`aging.YEAR`).
+A save counted on the old year may hold more years than its clock now gives: they stay lived (Shattered Lands
+keeps its count; no one ages till the clock passes it), and Restore Youth never takes them back as magic's
+(Codex's review). CHARACTERS.md, FEATURES.md, DICE-LOG.md and
+DEVELOPMENT-RULES.md describe it.
+
+**Fixed: Codex's #921** (branch `claude/effect-records-113-118`): the descriptions of Wake of the Ravager's
+"ns_effects" patch (`ravspells.effect_patch`, its comment in `ravager.py`, `test_ravspells`) said it writes the
+effect records 113-116; it writes 113-118, Iron Body's 117 and Immunity to Undeath's 118 too. Words only; the
+new `tests/test_codex_921.py` checks the span.
+
+**Fixed: Codex's #916** (branch `claude/quest-filter-progress`): the Journal's Quests view, filtered with
+"Only entries with", finds an open quest by the progress line it shows ("Done so far: 2 of 3"), both games.
+Before, typing "2 of 3" hid the quest it was drawn under. A finished quest, or one with no such line, is still
+not found by it, as LOADER.md now explains.
+
+**Fixed: Codex's #914** (branch `claude/item-move-refused-write`): an item the Loader moves from one of a
+creature's lists to another (an arena champion's armour put on, `pickpocket.place`; a gift put in the list that
+counts it, `mend_npc_lists`) stays in its own list when one of the move's writes is refused, and the next pass
+moves it, both games. Before, it was taken out of its list and never put in the other: the mul's scale chest
+armour was lost. The moves run under `guestmem.undone_on_error`, as Pick Pockets' (#906). Codex's test (#915)
+is taken in.
+
+**Fixed: Codex's #908** (branch `claude/ravager-panel-load-clicks`): in Wake of the Ravager, a click while a
+saved game is loading (the dragon-and-orb picture up, the combat log's panel unseen) no longer reaches the
+panel: where + or − would be, it made the log bigger or smaller and kept that size in the settings. DSCLOG2
+counts a press on the panel only while the map's main loop has run in the last two BIOS ticks (`PANEL_HERE`,
+as L's `L_ON_MAP` already did); a game loading keeps the screen word the map's. Shattered Lands' DSCLOG checks
+the page on show and was not touched. DSCLOG2 now `2c28ef6a`.
+
+**Docs: a thief's skills in the manual's wide view** (branch `claude/manual-thief-skills`): the
+start page's wide inventory part names the SKILLS column a thief's page gets, with a picture of
+Cilla (Shattered Lands) and Ar'Anda (Wake of the Ravager), 4:3 beside wide (Daaki's ask).
+
+**Docs: the wide view in the manual, and the latest releases** (branch `claude/manual-wide-view`): the start
+page's Dark Sun Recompiled section has a new "The wide view" part (the map, zoom, the inventory and item
+parchment, the creation board's panel and pick buttons, the other screens), with pictures from both games
+of the game's own 4:3 beside the wide view, a GIF of the zoom and four pages of the creation panel; every manual page's bar, and the start page's "Where to start",
+link the latest release of Obsidian Edition and of Dark Sun Recompiled.
+
+**Fixed: Codex's #909** (branch `claude/birthday-refused-write`): with ages on, a year of the game's clock
+passed while one of the Loader's writes is refused (by its guard) is taken back whole and passed on the next
+look, both games. Before, Shattered Lands counted the year with no one older, or made a member older without
+the score changes, or changed a score on the sheet but not on the creature; Wake of the Ravager lost the year
+the same way. The undoing (`guestmem.undone_on_error`, Pick Pockets' since #906) is shared. Codex's test
+(#910) is taken in.
+
+**Fixed: Codex's #905** (branch `claude/pocket-refused-write`): a pocket picked when one of the Loader's
+writes into the thief's backpack is refused (by its guard, or the game busy with its items) leaves the pocket
+as it was, and the next try takes the item, both games. Before, the item was gone from the pocket and never in
+the backpack, and the retry, finding the pocket empty, paid ceramic pieces instead.
+
+**Fixed: Codex's #901** (branch `claude/monster-mend-retry`): with the manual's monsters switched on, a Styr or
+a Tari of a saved game that the Loader had begun to change (to the manual's numbers or back) when one of its
+writes was refused is finished on the next pass, either way. Before, it stayed with some of the game's
+numbers and some of the manual's (a Tari of the manual's kind with the game's THAC0, Hit Dice and AC, say),
+and switching the option back didn't mend it either. A change undone part way is undone from its far end, so a
+second refusal on the way back leaves a creature the next pass still finishes. Numbers set any other way are
+still left alone. Codex's test (#902) is taken in.
+
+**Changed: no Kalzith anywhere, Shattered Lands** (branch `claude/remove-kalzith-mentions`, Daaki's ask of
+2026-12-15): Celgor replaced him, so the pens' defiler is only ever Celgor (after a win in the arena's opening
+show) or nobody. The Options switch reads "Celgor, the defiler of the arena's opening show: a fairer match for
+the rampager, and the slave pens' scroll seller if he wins" (its settings key stays `kalzith`, so settings.json
+files keep working); the Loader's two "left out" messages name Celgor. A game from before 2.21.5 (number 138 at
+0, its show the game's own) has no defiler in the pens either: the pens' master script takes him off their map
+as the party comes in, as it does when Celgor died, and sets 138 to 7 (`celgor.OLD_GONE`). Dinos's and the
+Trustee's questions about Kalzith and his "Kalzith. I kept the tallies..." story are gone, and the dice log's
+"leaves:" line names Celgor. The manual (features, people, items, the Player's Guide, Loader, dice log, Ravager
+pages, the patch notes) describes Celgor only; `docs/celgor-shop.png`, `pens-asks.png` and `pens-asks-dead.png`
+retaken in the game with Celgor, `kalzith-body.png` and the scroll icon renamed for him. The code keeps its
+names (`kalzith.py`). The sequel had no Kalzith. Log: `playtest/logs/2026-12-15-no-kalzith.md`.
+
+**Docs: plain words for "says so"** (branch `claude/plain-says-so`, #985, Daaki's ask): every "says so", "say so"
+and "said so" in the players' and developers' pages and this changelog now says what is shown or told ("the
+Announcer declares him the winner", "the dice log shows the roll"). Code comments, the archived changelog and
+published release notes are left as they are.
+
+**Docs: the reorganisations from Codex's documentation review** (#949, #953): the README's tour one line a family
+of changes, a table of which engine starts, where each engine reads Shattered Lands' saves, what the mod writes and
+how to recover, the speed table without cycles (they differ by engine: PLAYING-WITH-THE-MOD's table) and a shorter
+FEATURES catalogue; the module map moved to DEVELOPMENT-MODULES.md; the playtest guide's fight and spell recipes
+moved to PLAYTESTING-FIGHTS.md and PLAYTESTING-SPELLS.md; `docs/dicelog.png` retaken on an acid round (the old one
+showed a fixed attribution bug); the weapon picker's old picture removed.
+
+**Docs: the review before 2.21.6** (branch `claude/docs-review-before-2-21-6`): the festivals' full text and
+prize table moved from FEATURES (now a catalogue line, **Always on**) to PLAYING-WITH-THE-MOD's new Festivals
+section, and a Festivals row in RAVAGER's sequel table; the Loader's page without the removed Spells and Dialogue
+tabs, with the connection light and the game's font on the cards; PATCH-NOTES with the Calendar of Tyr, festivals,
+birthdays on the 375-day year and lights lifted by day only (the log's date was still `Day 47`); the rest-and-ageing
+sum corrected (5000 rests are 4 or 5 years); developer sections for the calendar screen, the festivals and the
+For developers switch, and the clock counted from each game's first day; credits for Codex's Loader art and calendar
+picture. Report: `reports/docs-review-2026-12-17.md`.
+
+**Changed: no "GOG" in the Loader's option labels** (branch `claude/docs-review-before-2-21-6`, Daaki's rule): the
+engine choice reads **DOSBox 0.74, which comes with the game** and the first game speed **As the game ships** (were
+"GOG's DOSBox 0.74, ..." and "GOG's own"), with the status line "Engine: DOSBox 0.74, from the next start."; the
+setting's values (`gog`) are unchanged, so saved settings keep their choice. LOADER, PLAYING-WITH-THE-MOD, FEATURES,
+README and DEVELOPMENT-INTERNALS name the speed the same way; `docs/options.png` retaken.
+
+**Docs: no BORN line on the creation screen** (Daaki, 2026-12-17): Dark Sun Recompiled 0.2.6 no longer writes the
+birthday on its wide creation board (it was drawn over the class line once a class was chosen); CHARACTERS says
+the birthday shows on the wide inventory and in the Characters tab. Neither helper ever drew it.
 
 ## Pull request #813 ([merged 2026-12-15](https://github.com/daaki85/darksun-obsidian-edition/pull/813))
 
@@ -256,7 +961,7 @@ in the pens if he wins** (branch `claude/celgor-wins-show`, Daaki's asks of 14 D
 Kalzith's switch: in the show only, Celgor is a 7th-level fighter dual-classed to a 10th-level defiler (STR 18,
 45 HP, THAC0 14), with Erdlu Claw for his bone dagger and the Ashen Robe; his base AC is a human's 10, and he comes
 in with Spirit Armor (AC -3), Stoneskin (1d4+5 blows), Mirror Image (1d4+3 images) and Blur (-2 to hit him, +1 on his saves, the rampager's Fear and acid among them) cast. He won 1 show in 13 before, 16 in 20 now. The outcome goes in the game's number 138, and the
-arena's script waits for it: if he wins, the Announcer says so and Celgor walks up to the party at the gate with a
+arena's script waits for it: if he wins, the Announcer declares him the winner and Celgor walks up to the party at the gate with a
 word for them. In the slave pens he then takes Kalzith's place, as strong as in the arena (the same sheet, AC 1 with the robe and Bracers of Defense, no spells on him,
 saves the better of a 7th-level fighter's and a 10th-level wizard's, worth 2,000 XP), with his name and story, a
 question on how he beat the rampager, and Dinos and the Trustee naming him; if he died there is no pen defiler and no scroll shop. A game from
@@ -306,7 +1011,7 @@ the last party, so a member showed another's Max HP and a saved layout kept it; 
 again (a slot assigned by hand keeps its own), and the same after a new stride. **Record bytes**: a byte clicked
 right after switching slot or record was decoded against the new base in the old row, and the decode stayed over
 another byte after the refresh; a click now decodes the row shown, a switch clears the pick, and the value under a
-pick follows the bytes. **DOSBox-X closed**: after the first read said so, reads and writes within the next 100 ms
+pick follows the bytes. **DOSBox-X closed**: after the first read found it closed, reads and writes within the next 100 ms
 used the file left behind; the check is now only skipped after DOSBox-X was seen running. With tests that failed
 before (Codex's own for #822, from #826).
 
@@ -423,7 +1128,7 @@ for the program when a checkout has none, and has a DOS test tone for every step
 (`playtest/sound/`).
 
 **Fixed: Codex's review finding on the Options tab's music device** (branch `claude/music-device-save-error`, issue
-#801): a music device that couldn't be saved (settings.json held by a backup or a scan) keeps the line saying so and how
+#801): a music device that couldn't be saved (settings.json held by a backup or a scan) keeps the line that tells you it wasn't saved and how
 to retry, as the picture does, where "Music device: from the next start." went over it with the old device still on disk.
 With a test that failed before.
 
@@ -481,7 +1186,7 @@ sequel, and what those rows are. The Options tab's *The chance to hit under the 
 also shows the attacks of opportunity a walk draws, over the member whose turn it is (one switch for both, by
 choice; unticking it hid the count without a word); the guide, the features page and the Loader page say the same.
 Guard keeps striking an enemy that begins its move already beside the guarding member, before its first step, as
-in the game: the guide and the developer page now say so. The fourth answer, Dark Sun Recompiled's sound levels
+in the game: the guide and the developer page now describe it. The fourth answer, Dark Sun Recompiled's sound levels
 made DOSBox's, is a change to Recompiled and comes in pull requests of its own.
 **Dev**: the lights' readers take a game's map thing layout from one place; the sequel's dead off paths for two
 switches gone from the tab are removed; new tests for six of the tab's switches on the sequel's path, Steady pace
@@ -572,7 +1277,7 @@ audit workflow handed to Claude.
 
 **Fixed: edge cases found the way Codex reviews, the Loader's memory search and the party transfer** (branch
 `claude/loader-edge-cases`, issues #771, #772): a Memory tab or `find-text` search with a letter the game's code page
-lacks (`€`, `Ł`) says so and keeps the last result, where it searched for `?` and listed every question mark in the
+lacks (`€`, `Ł`) tells you it can't search for it and keeps the last result, where it searched for `?` and listed every question mark in the
 game's memory; `find-text`, `search` and `next` refuse a negative `--limit`, `--context` or `--range` (#771). The party
 transfer into Wake of the Ravager finds both games' files whatever the case of their names, as the rest of the Loader
 does, where a folder with `gpldata.gff` or `charsave.gff` stopped it (#772). Each with a test that failed before.
@@ -694,7 +1399,7 @@ so the later characters' weapons stay under their names (#715). Each with a test
 **Fixed: Codex's third review findings, the Loader's command line** (branch `claude/codex-issues-710-712`, issues
 #710-#712): `find-text` shows the whole match and the context after it (#710); `dump` from below address 0
 labels the bytes with the addresses they were read from (#711); `launch` and `play` with `--game-dir` naming a
-folder that isn't the game say so, never starting the remembered Shattered Lands copy in its place (#712;
+folder that isn't the game report the wrong folder, never starting the remembered Shattered Lands copy in its place (#712;
 `--ravager FOLDER` already did). Each with a test that failed before.
 
 **Fixed: Codex's second review findings** (branch `claude/codex-issues-706-708`, issues #706-#708): a thri-kreen's
@@ -766,7 +1471,7 @@ Daaki's pick): at night under the open sky every attack, melee or shot, by a rac
 target in no light is 1 worse to hit (moonlight), and 3 worse from midnight to 03:00 (starlight); it was a shot's
 −2. The Loader sets `DN_STARLIGHT` (80h) in KIT_OUTDOORS; DSCLOG's and DSCLOG2's `NIGHT_HIT` read it, with no
 growth in either helper. Only the to-hit, as Daaki chose: saves, AC and STR damage stay. The dice log names
-`-1 moonlight` or `-3 starlight`; the race notes, guides and patch notes say so.
+`-1 moonlight` or `-3 starlight`; the race notes, guides and patch notes give these penalties.
 By starlight such an attacker can't shoot or throw at a creature in no light at all (Daaki's "starlight only,
 any distance"): DSCLOG's new site `LINE_SITE` (`UNSEEN`) and DSCLOG2's `INT VEC_UNSEEN` (F6h) make the game's
 line test answer "a wall" for the attack pointer's click and the computer's choice of a target, so the click
@@ -1047,7 +1752,7 @@ window's own width. `docs/options.png` retaken (Day and night, GUS patches).
 
 **Fixed: Bestow Curse's description, and the docs** (branch `claude/bestow-curse-check`, played in DOSBox, 2026-12-06):
 the spell box said -4 to attacks and saves until dispelled or removed; in the game it was -1 to hit, wore off by the
-target's next turn, and only Dispel Magic ended it. The box, HOW-THE-GAME-WORKS and RAVAGER.md now say so. No rule
+target's next turn, and only Dispel Magic ended it. The box, HOW-THE-GAME-WORKS and RAVAGER.md now describe it that way. No rule
 changed.
 
 **Fixed: the Loader** (branch `claude/audit-2026-12-06`, the code audit of 2026-12-06): Wake of the Ravager's night
@@ -1364,7 +2069,7 @@ can't be read; a restore's `Replaced -` copy is never left part-written under a 
 **Fixed: the party transfer.** An unreadable `RAVITEMS.GFF` (the items of earlier transfers) stops the transfer
 instead of being written over with this party's items alone; the report's names are read before the roster is
 written, so an error always means nothing was taken across; a roster character of a member's name is named, with
-its place, and replaced only if the player says so (else the party takes free places).
+its place, and replaced only if the player agrees (else the party takes free places).
 
 **Fixed: the Journal's quests without the game** are read with the quests of the game they were read from (the
 reading now says which), so the sequel's open quests show after the Loader is opened again.

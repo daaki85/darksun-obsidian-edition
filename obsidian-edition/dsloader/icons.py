@@ -1,11 +1,12 @@
 """Inventory icons for the Loader's items. Many adapt a plain item the way the game turns an
 obsidian long sword into Bloodwrath, with fire cycling along its blade. The named weapons,
-shields and four bracer tiers in namedicons.py are drawn pixel by pixel. Each shimmers along
+shields and the bracer tiers (AC 9, 8, 6, 5, 4 and 2) in namedicons.py are drawn pixel by pixel. Each shimmers along
 its blade, knots, rim or fittings in the colour of its story.
 
 - the Short Sword: the metal long sword's, its blade four steps shorter, centred;
 - Inixhide (Legcrusher's Leather Chest Armor +1): the leather's brightest pixels in the green (an inix's hide);
-- the Cloak of Protection +1: every other pixel of its lightest folds in the violet ones (232-239);
+- the Cloak of Protection +1: every other pixel of its lightest folds violet (35-37, VIOLET), with the
+  water's shimmer (11-15, `shining`);
 - the Rings of Protection +1: the gold band violet for Pehtucl's, in the water's for the
   arena's (the Tied-up Prisoner's), so the two can be told apart.
 
@@ -580,11 +581,16 @@ def drawn(pattern: Tuple[str, ...], colours: Dict[str, int], at: Tuple[Tuple[int
     """PATTERN (a letter a colour of COLOURS, "." none) drawn at each of AT on a SIZE (width, height) picture."""
     out: Rows = [[None] * size[0] for _ in range(size[1])]
     for left, top in at:
-        for y, line in enumerate(pattern):
-            for x, c in enumerate(line):
-                if c != ".":
-                    out[top + y][left + x] = colours[c]
+        draw_on(out, pattern, colours, left, top)
     return out
+
+
+def draw_on(rows: Rows, pattern: Tuple[str, ...], colours: Dict[str, int], left: int, top: int) -> None:
+    """Draw a letter pattern over an existing picture, keeping the stone under each dot."""
+    for y, line in enumerate(pattern, top):
+        for x, ch in enumerate(line, left):
+            if ch != ".":
+                rows[y][x] = colours[ch]
 
 
 # a dart, as the sequel draws its darts (two, the length of a dagger): G its point, g the point's
@@ -1155,6 +1161,29 @@ def untiled(base: Rows, old: Set[int], fills: Tuple[int, int]) -> Rows:
     return out
 
 
+# The mirrored eye and the glint off its upper rim.
+GAZE_GLYPH = (
+    "...........W....",
+    "..........WWW...",
+    ".....DDDD..W....",
+    "...DDWWWWDD.....",
+    "..DWWDBBBDWD....",
+    ".DWWDBWDDDBWD...",
+    ".DWWDBDDDBDWWD..",
+    "..DWSDBBBDWSD...",
+    "...DDSSSSSDD....",
+    ".....DDDDD......",
+)
+
+
+def gaze_icon(gaze: Rows) -> Rows:
+    """Gaze Reflection on its original Minor Spell Turning stone."""
+    out = untiled(gaze, {129, 60}, (181, 182))
+    ink = {"D": 129, "W": 46, "S": 31, "B": 40}
+    draw_on(out, GAZE_GLYPH, ink, 0, 3)
+    return out
+
+
 def fog_icon(armor: Rows) -> Rows:
     """Fogbolt's icon from Armor's grey tile: its glyph taken off, then the cloud and bolt in its
     dark grey with its light line."""
@@ -1372,6 +1401,7 @@ def write_resources(source: str, dest: str) -> bool:
         data = f.read()
     chunks = gff.read_gff(data)
     added = {("ICON", GRACE_ICON): encode(cat_icon(decode(chunks[("ICON", STRENGTH_ICON)]))),
+             ("ICON", GAZE_ICON): encode(gaze_icon(decode(chunks[("ICON", GAZE_ICON)]))),
              ("ICON", CLAW_ICON): encode(claw_icon(decode(chunks[("ICON", GAZE_ICON)]))),
              ("ICON", FOG_ICON): encode(fog_icon(decode(chunks[("ICON", ARMOR_ICON)]))),
              ("ICON", REFLECT_ICON): encode(reflect_icon(decode(chunks[("ICON", MIRROR_ICON)]))),
@@ -1492,6 +1522,10 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None) 
     from . import worldgear
     items = worldgear.data_chunks(chunks, on or {})
     added.update(items)
+    from . import storyitems
+    added.update(storyitems.object_chunks({**chunks, **added}))
+    from . import festivals  # (the arena's festival prizes, each an object of its own)
+    added.update(festivals.object_chunks({**chunks, **added}))
     from . import defaultparty
     added.update(defaultparty.figure_chunks(chunks, {**chunks, **added}))  # (Cilla, an elf, drawn as one)
     from . import monsters  # (the Styr, the Djinn and the Tari as the manual describes them)

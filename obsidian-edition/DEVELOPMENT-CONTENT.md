@@ -18,7 +18,7 @@
   - [Bracers of defense](#bracers-of-defense)
   - [Robes](#robes)
   - [Girdles and the amulet](#girdles-and-the-amulet)
-  - [Kalzith](#kalzith)
+  - [The pens' defiler](#the-pens-defiler)
   - [Celgor in the arena's opening show](#celgor-in-the-arenas-opening-show)
   - [Semyon](#semyon)
   - [What Dinos and the Trustee say about them](#what-dinos-and-the-trustee-say-about-them)
@@ -27,6 +27,7 @@
   - [The champions' bout](#the-champions-bout)
   - [The cooked vulture](#the-cooked-vulture)
   - [Defilers' scrolls](#defilers-scrolls)
+  - [Festivals](#festivals)
 
 ## Mirror Image
 
@@ -161,7 +162,7 @@ after the `ns_list_` patches):
   at most 10, + the adjustment, +1Eh >> 4) / the levels a step (+1Dh & 7), at
   least 1. `cause_serious` and `cause_critical` make them 2d8 and 3d8 with a
   step of +1 and +3 a 7 levels: one step at any level. `SpellDamage.flat` lets
-  the dice log and the Spells tab show it as 2d8+1, not "+1 for each 7 caster
+  the dice log shows it as 2d8+1, not "+1 for each 7 caster
   levels".
 - **Absorb Disease** (power 147): its case in the effect handlers (80F5:089Eh,
   7943Eh) ran on into Strength's (79470h: 1d6 STR, effect 43h, the psionicist
@@ -331,7 +332,7 @@ DSUN.EXE with yuan-ti's notes; Psionic Blast from yuan-ti's issue #129.) One DSC
   (with a NOP): it does it, and for target DI 0-3 (the party's combatants) adds the loss to the
   header's `BLAST_HP` (+1814, a word each). `psiblast.BlastWatch`, in the dice log's pass, gives
   each loss back once the fight flag has been down `FIGHT_OVER` (2 s), up to the member's most
-  and only to one still Okay (one Out Cold or dead was put there by something real), says so
+  and only to one still Okay (one Out Cold or dead was put there by something real), writes a line
   ("Cilla shakes off Psionic Blast's imagined wounds as the fight ends: +23 HP, now 30/38"), and
   clears the field; a game loaded (the clock gone back) clears it with nothing given.
   **Knocked out, not killed:** the damage routine kills a creature when the
@@ -392,6 +393,46 @@ fix). With all 300 taken, four sites (`gamepatch` "pic_full", "pic_place", "pic_
 [party's outfits](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) fill is a different limit.
 
 ## The game's script bugs
+
+### Restored people and answers
+
+ElWardoLoco (Preserver Engine) found these missing people and answers. The Loader changes
+its own copies. The talk choices use SSI's original lines. Danya's advice and Gilad's reply
+on her return are new.
+
+| Scene | Connection |
+|---|---|
+| Alhena | Give visitor 212 Katura's unarmed record and figure. GPL 28 still requires victory and a peaceful caravan. GPL 21 checks for her, MAS 26 registers GPL 36 again on entry. |
+| Temple memories | A'poss on betrayal sets 287. Zeefram on Tynan sets 660. Tynan names the gate guard correctly. Tristram’s capture sets 596 and 661 together. The original 596 also works in old saves. Tynan's explanation of the crystal sets 662. |
+| Ssovan | GPL 160 creates three peaceful 241s as the vision state changes from 2 to 3. His next greeting skips that step. |
+| Uniting the villages | After water, Semyon's escape question in the arena opens two answers and their follow-ups. The Trustee discusses the danger in the pens and the Alliance after his rescue. |
+| Life in the pens | Dinos discusses escape and Merzol. Ask Gilal about the pain when it occurs, shout from the handle side of the door and ask the Trustee where to rest. Ask about the other slaves after freeing him. |
+| Temple conversations | Zeefram can describe all three people. A'poss accepts an introduction and a question about the princess. Ask Tristram to follow and she explains why she needs carrying. |
+| Danya | MAS 65 checks 301 on entry. Give 216 Helmine's figure and use GPL 118 for both spouses. The hunter points out the narrow tunnel and climb. The exits stay the same. |
+| El | MAS 54 places 455 near the landing while a relic remains unclaimed. GPL 235 uses portrait 83 and speech 116–137. The party's items 681 and 801 enable the demand. Flags 522 and 523 describe prior handovers. GPL 235 moves no items. |
+| The genie | Tell the palace psurlon who sent you. Cragg distinguishes wanting to lift the curse yourself from giving the genie to the psurlons. His coffin bargain and his refusal both have return visits. |
+| Village conversations | Ask the Wind Druid about the hook, give Tidzio your name, challenge Mehtar and Uskuye, make peace with Chaya and ask Egrus why he is there. |
+| Travellers and leaders | Decline the Tari's grain offer, ask the templar's name and question Ssovan about the dust devil. Dominy explains his concern for the well. Ask Demothi about the wagon train and answer Kalinin about the missing women. |
+| The First Folk and the Outcast | Tell the First Folk of Darkhold's new ruler after the queen dies. Ask the Outcast about the spider killings. |
+| Balkazar's guards and slave | The Blind One's advice opens the return bluff and a second challenge. After the slave's whip gesture, ask where to find the leader. |
+| El's Temple | If Surrakina falls while the yuan-ti still fight, the surviving hires can break ranks. Their fleeing figures carry no equipment or kill award. |
+
+[Reply offsets, conditions and tests](../reports/2026-12-18-cut-content-round-2.md)
+
+
+**The price of Gedron's defenders.** The cluebook's Gedron route (pp. 69–78, especially p. 74)
+takes the party from Arant to the ssurrans for Wyrmias's second statue piece. They sell it for
+25,000 ceramic, or 18,000 after bargaining. The party can also fight for it. A third way survives
+in the offers, Karas's refusal and Gedron's ending. ElWardoLoco (Preserver Engine) traced the gap
+between them. Completing that trade is an interpretation of the unfinished route.
+
+Buy the gladiators, agree to the exchange, insist when Karas refuses, then leave. GPL 80 and 95
+keep the purchase and departure bits in number 51, set 8 and let the next instruction clear 1024.
+The agreed sale also sets 2048, a payment due. Fighting Karas alone earns nothing. GPL 88 checks
+the debt before flag 357, pays 5,000 ceramic and drops the piece only if still owed. The two short
+payment lines are new. The ssurrans leave and the debt clears. When Wyrmias is gone, MAS 3 can
+spend bit 8 and leave Red Slaads in the dead village even if the party has yet to collect.
+That ending now preserves the other bits of number 52.
 
 ([In the bugs fixed](GAME-BUGS.md#people-and-quests).)
 
@@ -563,9 +604,10 @@ have to send out Legcrusher", "I had to send Legcrusher after you"), case 4 (766
 "I'm glad you listened to Legcrusher": he found them, then died) and his answer to
 "Who is the half-giant?" (F29h), and Dinos's warning (script 139 at 218h, "before he
 sends out Legcrusher") ask first
-whether Legcrusher (object 326) is on the map: `80h` from Kurzak (29) to him
-under 999, as the game's own scripts ask whether someone has died or gone
-(Dinos of Gilal, script 139). There, the game's lines; gone, Kurzak's own. The
+whether saved flag 797 is set: the Loader sets it once it sees Legcrusher (object 326)
+dead. Not set, the game's lines; set, Kurzak's own for the missing trainer. Legcrusher
+being off the map alone (before Kurzak sends him out, or after he fetches the party)
+changes nothing. The fountain scene's own check of where he is still applies. The
 first line of each becomes a jump (64h, the rest 67h filler never reached) to
 code after the script's end that says one or the other and jumps back past the
 game's lines, as `pensasks.py` does; the scripts do the rest as the game has
@@ -947,7 +989,7 @@ records could not be made for (a file their maker cannot read) never lists them.
 rule goes off at once, as before. The file is asked at each `set_rules` (the attach, each change of the
 Options tab: its index alone, a few milliseconds), not remembered: `RavDiceLog.rules` keeps what was
 asked for, so the attach after a restart asks the new copy, and `rules_held` is the bit held back,
-which the window's own records of the game leave out too (`viewer._game_data`: the Spells tab's list).
+which the window's own records of the game leave out too (`viewer._game_data`).
 With no file to ask, the rule is as asked. Tests: `tests/test_new_spells_copy.py`.
 
 **Sunstroke goes in whatever the box says.** The sequel's own Sunstroke (spell 213) held its target for
@@ -973,7 +1015,10 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
 - **The area's key.** An area entry (selector 3D0h, 18 bytes, +0 the key spell) acts as its key spell,
   not the caster's: an area spell copying another's area casts the template. `WW_SETUP` copies each
   template entry (`HS_AREAS`) into an unused slot (4Ch-4Fh, 57h) with its key the new spell (and Volcanic
-  Circle's size 2 by 2), as for Whirlwind; the record's +17h names the slot (`ravhigh.AREAS`).
+  Circle's size 2 by 2), as for Whirlwind; the record's +17h names the slot (`ravhigh.AREAS`). The same rows mend the game's own broken areas in their own places, whatever the new spells' switch: Prismatic Sphere's (3Dh), Disjunction's (3Bh), Magical Plague's (40h) and Wall of Ash's (42h).
+  Wall of Ash uses Wall of Fire's placement with object 8434, a charcoal ridge with eight frames of drifting
+  ash from `ashart.py`. `WW_DRAW` selects a frame per tile. While the wall is visible, `WA_TICK` requests
+  a map refresh every four BIOS ticks.
 - **Own rules.** Iron Body (effect 117, `HS_IRON_*`): `DV_HIT` (in the tail, so by `SEG_CALL`) takes a
   blow below +3 or lightning to 0 and fire to half; `NS_ABILITY` STR 20. Immunity to Undeath (effect 118,
   Prayer's area, so a foe in it gets the effect too): `PROT_SAVE`'s `HS_WARD_SAVE` +20 for one not a foe
@@ -1009,7 +1054,7 @@ the Gemfields (Skycutter's: 2598, entity 22 in the copy of `RGN06.GFF`; its
 kind's object, 215, is the whole pack's). So does the slave pens' weapon rack
 (2563: the Lower Castle's rack is the same object 1647; a thing's record has its
 number first, a person's at +6), with its own two bone polearms (Thornwall
-comes onto it later: [Semyon](#semyon)), in Kalzith's copy of `RGN29.GFF` (one copy of the pens: with Kalzith
+comes onto it later: [Semyon](#semyon)), in the pens' defiler's copy of `RGN29.GFF` (one copy of the pens: with his switch
 off, the rack's alone). The Elven Leader's Gythka +2 is his own Gythka +1 (in
 his pack, object 124, and the item object 2534 his script gives) made +2.
 A person given an object of their own is no longer one of their kind to the game's scripts,
@@ -1048,7 +1093,7 @@ object 2550) is in the Hot Springs' Templar's pack (object 34); up to 2.18.0 it
 was the Flame Blade, an obsidian long sword +1 (type 45) of the same name entry
 and picture, so a saved game's keeps its new name and icon and the dice log
 makes it the Searing Blade wherever it lies in the region it is in (its type,
-plus and price: `worldgear.mend_searing_blade`, each pass, as Kalzith's scrolls
+plus and price: `worldgear.mend_searing_blade`, each pass, as the pens' defiler's scrolls
 are mended). An object can only have so many
 records: the routine that reads them (DSUN.EXE 68000h) keeps a 6-byte entry for
 each in a table on its stack, 80 of them, and gives up on an object with 80 or
@@ -1174,7 +1219,8 @@ Trikal's, fast Darts' and Great Axe's pictures (OBJEX.GFF's BMP 3531, 2390, 3898
 magic Great Axe's (2239, a gem in its head) for the game's own Great Axe +3
 (object 1018), as a picture of its own (2727, the object pointed at it: the
 game's 2084 is Soulcrusher's too, a hand axe). Most are `0FFh "PLNR"`; some are `0FFh "PLAN"`: the same header and
-colour map, the pixels plain codes of that many bits, code 0 none. Each colour of
+colour map, the pixels plain codes of that many bits, code 0 none. The trikal's (3899) is neither: it is the
+game's ordinary run-length frame (`art.decode_frame`). Each colour of
 the sequel's palette (RESOURCE.GFF's PAL 1000) is sorted by kind
 (`sequelicons.kind_of`): wood goes to the Quarterstaff's red-browns, steel to the
 item's own material (the obsidian, metal, stone or bone blade's greys of the
@@ -1190,8 +1236,8 @@ clerics' Obsidian Lotulis +1 and Bone Great Sword +1 in their sphere's fire and 
 longer than the sequel's (which draws it its long sword's size), so it stands
 bigger than the long sword. Not the javelin: the sequel's is black steel end to
 end, a black stick in the game's colours. Without the sequel the Loader's own
-drawings stay (`icons.double_spear_icon`, `trikal_icon` and `darts_icon`, drawn
-at the sequel's sizes: 36, 33 and 17 by 16). The tall ones (the double spear,
+drawings stay (`icons.double_spear_icon`, `trikal_icon` and `darts_icon`, the Loader's
+fallback sizes: 36 by 36, 33 by 33 and 17 by 16; the sequel's own pictures are 38 by 39, 31 by 29 and 15 by 11). The tall ones (the double spear,
 trikal, great axes, darts and the Great Axe +3's 2727) have their item-box
 copies in `BOX_TALL`, and DSCLOG's `box_tall` lists the same.
 
@@ -1206,7 +1252,9 @@ PAL 1000) with `--ravager WOTR_FOLDER`, by `docicons.RAV_ICONS`. WOTR_FOLDER mus
 of the objects under the name `OBJEX.GFF` (`dos/OBJEX2.GFF`, made at a start of the sequel with Shattered
 Lands' folder set; a link will do) beside the sequel's `RESOURCE.GFF`: the page shows the pictures the mod
 shows, and from the sequel's own file the 65 swapped and 12 redrawn pictures come out as the sequel's and
-the five it has no picture of (the four above and the crystal rod) not at all. The pictures are PLNR
+the five it has no picture of (the four above and the crystal rod) not at all, nor the three greater
+Chitinward pieces (`wotr-chitinward-arms-plus2`, `-chest-plus2`, `-legs-plus2`), objects only the mod adds:
+eight names missing, 109 of the 117 pictures, is the sign of the sequel's own file given. The pictures are PLNR
 (`wotrart.decode_plnr`) or PLAN, the same header and colour map with every pixel's code unpacked
 (`docicons.decode_plan`), or, for one taken from Shattered Lands, its own form (`icons.decode`). No test
 compares the committed pictures with a fresh run: after a change to an icon the mod draws (`icons.py`,
@@ -1253,7 +1301,7 @@ How: where the game's AC routine asks DSCLOG about each worn item
 (`INT F8h`) and where it starts a saving throw's modifiers (`INT F9h`), DSCLOG looks at what else the character wears.
 
 The pairs are one item type (`game.BRACERS_TYPE`), their AC 10 less their plus, priced
-by `worldgear.bracers_price` (the DMG's 3,000 a point). Kalzith wears the AC 8 pair
+by `worldgear.bracers_price` (the DMG's 3,000 a point). The pens' defiler wears the AC 8 pair
 (`kalzith.gear`). In Wake of the Ravager they are the mod's type there
 (`ravager.mod_type`, which DSCLOG2's `ARMOUR_TYPE` and `PROT_AC` know): the sequel's
 magic bracers (its type 20, objects 30007 and 30008, and the people who carry them)
@@ -1266,7 +1314,7 @@ the AC 9 one too, so no copy of the sequel has its leather pair left). Their pic
 people as a new game starts, so a game saved before keeps the bracers it has (in the new pictures, which are
 changed in place); its two sellers get the AC 8 pair beside their plain one (`shopstock.SELLERS`). Played:
 [log](../playtest/logs/2026-11-29-leather-bracers.md)
-(Kalzith's pair bought; the AC 8 pair worn in the sequel, from a record made by hand: its shops are far from
+(the pens' defiler's pair bought; the AC 8 pair worn in the sequel, from a record made by hand: its shops are far from
 any save); tests: `tests/test_ravager.py` (`test_bracers_objects`), `tests/test_ravgear.py`,
 `tests/test_kalzith.py`, `tests/test_worldgear.py`.
 
@@ -1287,7 +1335,7 @@ or priest's spell (0-137); `PROBE_SLOTS` adds a wizard slot at spell levels 1-3
 for +2 where there are any. The Loader: `restrict.is_robe`, `robes.save`,
 `robes.slots`, `GameData.protection` (not armour). The icons are drawn
 (`icons.robe_icon`, objects 2580 and 2582); Kel's object (107) carries the
-Veiled Robe in the data (`worldgear.MAGIC`), and Kalzith's Ashen Robe is put
+Veiled Robe in the data (`worldgear.MAGIC`), and the pens' defiler's Ashen Robe is put
 on him with his cloak, Bracers of Defense AC 8 and scrolls (`kalzith.stock`).
 
 ## Girdles and the amulet
@@ -1317,9 +1365,15 @@ The Loader's dice log names each (`_thac0_breakdown`'s Urnst part,
 icons are drawn (`icons.ICONS`, objects 2606 to 2609, 2612 and 2613); placement
 is `worldgear.GIFTS` (Kel, Wyrmias, the Troop Leader).
 
-## Kalzith
+## The pens' defiler
 
-([In the features page](FEATURES.md#kalzith).)
+([In the features page](FEATURES.md#celgor).)
+
+The pens' defiler is [Celgor](#celgor-in-the-arenas-opening-show), once he has won the arena's opening
+show. The code still calls him Kalzith (`kalzith.py`, the creature's name in the copies' records until
+the dice log renames him, the Options key `kalzith` that settings.json keeps): Kalzith was the pens'
+defiler before Celgor replaced him, and since 2026-12-15 (Daaki's: no Kalzith anywhere a player looks)
+nothing shows that name; his talk, Dinos's and the Trustee's questions and the dice log all say Celgor.
 
 How: he is the game's own kind of person, in the Loader's copies of three of
 its files, which DSCLOG has the game open instead of the
@@ -1372,7 +1426,7 @@ while a talk, menu or shop is open.)
 
 Killed, he leaves one of the scrolls he still had, chosen at random, and
 whatever of his gear he still had, in his body where he fell, and the Loader
-logs the scroll ("Kalzith leaves: Scroll of Blur"). The game puts everything a
+logs the scroll ("Celgor leaves: Scroll of Blur"). The game puts everything a
 dead person carried in the body; the Loader takes the other scrolls out of it
 (flag 777, once).
 
@@ -1381,8 +1435,8 @@ he turns on the party as they do, and only the guards near him join the fight.
 
 ## Celgor in the arena's opening show
 
-([In the features page](FEATURES.md#celgor-in-the-arenas-opening-show).) Daaki's, 2026-12-14; `celgor.py`.
-With Kalzith's switch, Shattered Lands only (the sequel has no such show).
+([In the features page](FEATURES.md#celgor).) Daaki's, 2026-12-14; `celgor.py`.
+With the switch *Celgor* (settings key `kalzith`), Shattered Lands only (the sequel has no such show).
 
 **The game's show.** As a new game starts, the party watches from the arena's gate while Celgor (the
 arena's Defiler, object 296: a 9th-level defiler with 18 hit points, THAC0 18 and a Bone Dagger)
@@ -1445,29 +1499,33 @@ off the map there (5Eh to region 255), as the game's own Semyon is (the party fi
 on ends where it starts). 138 is then 5. One held up on his way is taken off after 30,000 runs.
 Then the party's turn, as in the game.
 
-**The pens.** Kalzith is the pens' defiler in every game the Loader made. With 138 at 5 the dice log
+**The pens.** The pens' entity table puts the defiler (object 1000, named Kalzith in the record) in his pen
+in every game the Loader made. With 138 at 5 the dice log
 names that creature Celgor in the pens (`rename`, its object 1000) and gives him the arena's
 strength (his own sheet made the stronger one, 45 hit points once, STR 18, DEX 25, THAC0 14,
 base AC 10: AC 1 with the robe and Bracers of Defense AC 8 he wears there, and none of the show's
 spells), his talk (script 218) tells
 Celgor's story and has "How did you beat a rampager?" (a trained gladiator and an Arcanist;
 Daaki's words), and Dinos's and the Trustee's questions name him
-(`pensasks.CELGOR_*`, shown by their own tests: the Loader's flags are all used). With 138 at 2 the
+(`pensasks.CELGOR_*`, each question with a flag of its own, 766, 768 and 773, the ones Kalzith's had: gone once
+answered in that talk, #950). With 138 at 2 the
 pens' master script (MAS 41) takes him off their map as the party first comes and sets 138 to 6: no
-defiler, no scroll shop; the dice log doesn't stock him then. A game from before (138 at 0) keeps
-Kalzith. The code finds him by either name (`kalzith.NAMES`).
+defiler, no scroll shop; the dice log doesn't stock him then. A game from before (138 at 0, its show the
+game's own) loses him the same way, 138 then 7 (`celgor.OLD_GONE`; Daaki's, 2026-12-15: no Kalzith anywhere);
+the dice log stocks him only with 138 at 5 (`kalzith.stock`).
+The code finds him by either name (`kalzith.NAMES`).
 
 **His own figure and face** (Codex's pictures, `art/celgor/`, in `celgorart.py`): pictures 3150
 (walking, 15 frames in the order of the arena Defiler's 2123) and 3151 (fighting, 12 frames as 2124),
 put in the Loader's SEGOBJEX copy (`celgor.figure_chunks`, none where a copy of the game has either
 number), and portrait 121 in its GPLDATA (`celgor.face_chunk`; `speakers.py` names it). Object 296 is
-also the waves' and the war's Defilers, and object 1000 is Kalzith, so the objects keep 2123 and the dice
+also the waves' and the war's Defilers, and object 1000 the pens' defiler, so the objects keep 2123 and the dice
 log changes Celgor's map thing instead (`celgor.own_figure`, run from the `Show` watch once the copy holds
 3150): a thing of object 296 drawn as 2123 in the arena while the leader is on no side or 138 is 1 or 3
 (his walk to the gate, when the party may be on its side again), or of object 1000 in the pens with 138
 at 5, gets +18h = 3150 and +0Fh (its picture cache slot) = FFFFh; the view is drawn again (DSCLOG's
 redraw word) and the game loads 3150, and 3151 in a fight, as for any picture. The show's line at the
-gate and the pens' talk (`kalzith.conversation`: 121 with 138 at 5, 101 else) show portrait 121.
+gate and the pens' talk (`kalzith.conversation`: 121 with 138 at 5, the old face 101 else, which nobody sees now) show portrait 121.
 
 ## Semyon
 
@@ -1500,7 +1558,7 @@ pen the pens' script makes him as they are, with the command the game's scripts
 use to change someone (40h: his fields 74, the side, to 4, theirs, and 70 to
 12), once (flag 779). Attacked, he is then like any of them: he turns on the
 party, and only guards near him join the fight; in a fight in the pens he isn't
-on the party's side. Like Kalzith's, his commands come after everything of the
+on the party's side. Like the pens' defiler's, his commands come after everything of the
 game's, which keeps its place.
 
 The weapon shipment: his answer to "Seen anything useful?"
@@ -1688,7 +1746,7 @@ where they are), so a kreen body goes with the others. Tested in an emulator
 
 How: in the Loader's copy of `GPLDATA.GFF`, Dinos's talk (script 139) has the
 question in its first menu (a copy of the game's with the question added, as
-for the questions about Kalzith and Semyon, see
+for the questions about Celgor and Semyon, see
 [Dinos and the Trustee](PEOPLE.md#what-dinos-and-the-trustee-say-about-them)),
 shown while the game's own test says someone in the party carries the cooked
 vulture (33h, as the campfire's script asks about the plucked one; the game's
@@ -1716,7 +1774,7 @@ the death itself, so `defilerscrolls.py` gives it earlier: in a fight
 stays up while the party walks spread out), each living creature after the party of one of
 the game's defiler objects (`DEFILER_OBJECTS`: those whose SEGOBJEX record has
 class 18, the defilers', at `+6Fh`; a creature record's `+06h` is its object,
-negated) is rolled for once in the fight (d100, 5 or less; Kalzith left out; the rolls
+negated) is rolled for once in the fight (d100, 5 or less; the pens' defiler left out; the rolls
 forgotten as it ends, so a later fight's defiler in the same place under the
 same name, as the arena's, is rolled for too), and a scroll
 put in its pack (`npcitems.add_to`, a list of its own if it has none), which the
@@ -1748,3 +1806,31 @@ sequel teaches from a 310xx object by its power (a 313xx one is cast instead), t
 DSCLOG2's `NS_SCROLL`. Checked in play (`playtest/logs/2026-11-27-ravager-defiler-scrolls.md`): a Draxan in
 Tyr's ambush made a defiler by its object (a test edit) was given a Spellbook of Blink (9,000), which lay in its
 body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
+
+## Festivals
+
+([In the features page](FEATURES.md#festivals).) `festivals.py`; the days themselves are
+`tyrcalendar.festival` (the three five-day festivals, highest and lowest sun).
+
+- **The day, both games.** The dice log tells each festival day (`tyrcalendar.festival_line`) and keeps
+  the game's number `festivals.NUMBER` (140 in Shattered Lands, 165 in the sequel) at the day's `KINDS`
+  value: 1-5 in the game's first year from its opening day, 11-15 after it (`LATER`), 0 on an everyday
+  day (`festivals.mark`; the sequel's guest takes the write through `RavDiceLog._writable`). A save keeps
+  it, and the next look puts it right. The numbers' list: [INTERNALS: the Loader's game
+  flags](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags).
+- **The shops, both games.** 10% more off, 40% the most: [the leader's CHA at
+  shops](DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops).
+- **The merchants' greetings, both games** (`GREETINGS`, three merchants in each game): a jump at each
+  welcome to code after the script's end (`greeting_chunks`; the sequel's through `ravscripts`).
+- **The arena, Shattered Lands only** (script 2, `arena_script`, made in `kalzith`'s script pass): on a
+  festival day the Announcer opens the visit with the festival (`OPENING`), a won wave's crowd throws
+  twice the purses (`CROWD`, and the quick win's awed crowd, `AWED_AT`), and the 1,000th visit promises
+  King Tectuktitlay's gifts that the next festival visit gives (`KING_GIFTS`, number 146). The words are in
+  the Loader's own script 225 (`WORDS_SCRIPT`, called from script 2; `kalzith.LOADER_SCRIPTS`).
+- **The prizes, Shattered Lands only** (the sequel has none): the first arena visit on each festival of
+  the game's first year gives two items (`PRIZES`, `PRIZE_WORDS`; numbers 141-145, `GIVEN`); in Teaquetzl
+  (script 184, `village_script`) Chahl names a festival day, and prizes no visit gave are left in the
+  party's hut. Each prize is its own object (`object_chunks`, from `icons`: a record in the Loader's
+  SEGOBJEX for one that had none, and the Leather Helm +1 object 2756 with the game's leather helm's
+  object and picture, 1021).
+- Tests: `test_festivals.py`.

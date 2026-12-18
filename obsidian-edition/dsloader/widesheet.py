@@ -49,6 +49,7 @@ def publish(log):
     path = os.path.join(_session.name, "party")
     records = []
     natural = []
+    born = []
     for member in range(game.PARTY_SIZE):
         sheet = log.game.sheet(member)
         classes = sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
@@ -63,7 +64,13 @@ def publish(log):
         natural.extend(value if -128 < value <= 127 else -128 for value in scores)
         records.append(struct.pack("<72sB64s384s", sheet, score, names.encode("cp437"),
                                    (kit or "").encode("cp437", "replace")))
-    data = b"DSS1" + b"".join(records) + struct.pack("<8b", *natural)
+        birth = _born(log.game, member) if names else None
+        day, year = birth or ("", "")
+        born.append(struct.pack("<24s40s", day.encode("cp437", "replace")[:23], year.encode("cp437", "replace")[:39]))
+    # (DSS1: the four rows and the natural attacks' THAC0; then each row's birthday and the year it was born
+    # in, the Merchants' Calendar's (tyrcalendar), for the inventory's Born lines: a program that reads less
+    # reads the rest as before)
+    data = b"DSS1" + b"".join(records) + struct.pack("<8b", *natural) + b"".join(born)
     if data != _last and _write(path, data):
         _last = data
     global VULTURE_MEAL
@@ -73,6 +80,15 @@ def publish(log):
     items = item_rows(log.game)
     if items is not None and items != _last_items and _write(os.path.join(_session.name, "items"), items):
         _last_items = items
+
+
+def _born(gd, member) -> Optional[Tuple[str, str]]:
+    """("16 Fortuary", "Friend's Defiance") for party member MEMBER (aging.born), None without an age."""
+    from . import aging
+    try:
+        return aging.born(gd, member)
+    except (struct.error, IndexError, ValueError):
+        return None
 
 
 def _ef_wide(log) -> None:

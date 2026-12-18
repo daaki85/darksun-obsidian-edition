@@ -79,6 +79,14 @@ def sequel_colour(p: Optional[int], run: Optional[Tuple[int, ...]] = None) -> Op
     return None
 
 
+def original_colour(p: int) -> Optional[int]:
+    """Reverse the port's runs. Shattered Lands has only one cycling blue."""
+    for sl, sequel in SL_RUNS + ((icons.WATER, BLUE),):
+        if p in sequel:
+            return along(p, sequel, sl)
+    return None
+
+
 def _most(rows, runs) -> Optional[Tuple[int, ...]]:
     count = collections.Counter(to for r in rows for p in r for run, to in runs if p in run)
     return count.most_common(1)[0][0] if count else None

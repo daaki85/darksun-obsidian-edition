@@ -317,6 +317,10 @@ there). They ran in DOSBox 0.74-3 on Xvfb :77, with no game.
   on, `sprites.picture_ids`): pictures put only into the pair don't show. outfitgame.py writes
   both, so everyone of that figure wears the outfit (Kurzak, a half-giant, has a picture of his
   own and doesn't).
+- For a [palette comparison](logs/2026-12-17-grey-isles-colours.md), a 15-frame base bank in
+  the party walking slots works with `pens-after-arena`. On each load, capture the starting
+  formation with `shot.sh` before walking. The camera starts at (1512, 240), with the party
+  facing two ways beside a resident on stone. This keeps the poses and background aligned.
 - `OBJECT=worn:LOOK` puts in a look by what's worn (`prototypes/wornlooks.py`: Robe, Leather, Bone
   scale, Chain, Cloak and hood). The names have spaces, so quote the list inside the double quotes:
   `PT_AFTER_PREPARE="python3 outfitgame.py '300=worn:Bone scale,308=worn:Robe'"`
@@ -348,7 +352,15 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   Cermak has Enlarge, Grease and Magic Missile memorised, not Armor (2026-11-28: the first icon at (177,59)
   is Enlarge); `new-spells-effects.png` is `pens-after-arena`'s Cilla with Cat's Grace, Erdlu Claw and Armor (NEW_KNOWN at
   sheet +45h: 10h, 20h), `effects-weapons.png` its Gerakis made a 9th-level fighter (SHEET_CLASSES 21h = 9), memory only.
-- **Kalzith's shop and body** (`docs/kalzith.png`, `kalzith-body.png`; logs/2026-11-29-release-pictures.md): both from
+- **Celgor's shop and Dinos's questions** (`docs/celgor-shop.png`, `pens-asks.png`, `pens-asks-dead.png`;
+  logs/2026-12-15-no-kalzith.md): `selling-junk-user`, `gameflags.py n138=5 760=0 761=0 762=0` (memory only); the
+  shop: `openshop.sh`'s steps one by one (it finds Celgor now), a shot of the talk with "Show us what you have" and of
+  the shop, side by side, 200%. Dinos: `route.py 1672 1480` (twice: it stops short), the eye on him from memory
+  (feet less 16; from the room's west end NO LINE OF SIGHT), Talk at the box's left + 19, y 158, 5, the menu's down
+  arrow (313,190) to its end; the answer from a fresh talk with 5 unscrolled (after a scroll the keys count the
+  visible lines). Dead: `gameflags.py 772=1 764=1 771=1`, a fresh talk. The Trustee walks off behind walls: Dinos is
+  the easier one.
+- **Kalzith's shop and body, before Celgor replaced him** (`docs/kalzith.png`, now `celgor-body.png`; logs/2026-11-29-release-pictures.md): both from
   `pens-after-scar` (`selling-junk-user`'s shop holds the party's sold junk) by [ROUTE.md's Kalzith](ROUTE.md#kalzith) to
   `route.py 1560 880`. The talk: the look pointer on him (his square from memory, as openshop.sh finds it), the look box's
   Talk at (163,150) there, 1, four box clicks, the shot; 1 and a box for the shop (his scrolls and his worn gear); reply
@@ -356,7 +368,8 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   barred sword on him), `camera.py 1320 752`, `pointer.py attack 120 185` and a click at (262,126) (from (1496,840) it
   says NO PATH FROM HERE); then `walkto.py 1544 856`, `pointer.py look 120 185` and a slow press on the body at about
   (252,140) opens it (a scroll, the Quarterstaff, the Cloak, the Ashen Robe); `shot.sh`, 200%.
-- **The weapon window for a picture** (`docs/weapon-picker.png`): `kitbegin.sh`, NEW in slot 2, the race by its
+- **The weapon window for a picture** (now `docs/weapon-picker-options.png`, in WEAPON-SPECS; the older
+  `weapon-picker.png`, the grid with slots it couldn't take, is retired: 2026-12-16): `kitbegin.sh`, NEW in slot 2, the race by its
   portrait, the classes (kitspecs.CLASS_Y), DONE; move the pointer onto a slot without clicking (SPECIALIZE IN ...),
   then `shot.sh`.
 - **A magic item for a look at its box**: [items in memory](RESEARCH-MEMORY.md#items-in-memory).
@@ -376,6 +389,20 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
 - **The inventory panel's picture**: I opens the inventory; the panel is `shot.sh`'s x 230-319, y
   0-199, scaled 2x (`convert -crop 90x200+230+0 +repage -scale 200%`). A class can be tried in
   memory ([a class in memory](RESEARCH-MEMORY.md#the-party-and-the-maps-people)); never save after.
+- **The Merchants' Calendar** (`docs/merchants-calendar.png`): drawn, not grabbed: `python3 calendarpic.py` from
+  `dsloader.tyrcalendar`'s months, then `convert ... -dither None -colors 64 PNG8:` (run it again if the months change).
+- **The calendar in game** (`docs/calendar-in-game-sl.png`, `docs/calendar-in-game-ravager.png`, 2026-12-16):
+  `sewers-worshipper` (SL) and `ravager-roost` (`ravload.sh`), the dice log restarted under `/usr/bin/python3.12`
+  (Tk; kill the old one by its pid, then remove `dice.pid` and `dice.owner`, or `session.py start` refuses;
+  for the sequel `-m dsloader dicelog --pid RAVPID`, writable), `clockset.py 1353540` then `1353660` (`--sequel
+  --pid` in Ravager) for 1 Dessalia / 1 Assalia, L shows the log if hidden, then a 0.3 s press on the date at game
+  (154,126) (`ravclick.py` in the sequel). Grab `import -window root` (the board fills 1024x768 at 3x: crop
+  32,84-992,684), shrink 3x nearest (exact) and scale to 640x400. Escape closes it.
+  **After `ravload.sh` in a fresh container** the docked panel came up blank, with no header and no lines (2026-12-17):
+  the Loader takes the panel's font from `game_dir` in `obsidian-edition/settings.json`, which only start.sh writes.
+  Set it to `$PLAYTEST_WORK/inst` (`launch.load_settings`/`save_settings`, with `"autosave": false` and `"quick_save":
+  false` before a clock edit) and restart the dice log. The Characters tab for the birth years: `DISPLAY=:56
+  /usr/bin/python3.12 -m dsloader view --pid PID` on a Xvfb of its own at 1440x900, after the text dice log is stopped.
 - **The Loader's own window for a screenshot** (`docs/dicelog.png`): the container's Python has no
   tkinter; `apt-get install -y python3-tk` gives it to `/usr/bin/python3.12`, which runs
   `python3.12 -m dsloader view` from `obsidian-edition/`. Stop start.sh's text dice log first (by
@@ -417,7 +444,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   window as `python3.12 -m dsloader view --pid N` from a scratch wrapper that also appends
   `Viewer._append_dice`'s lines to `$WORK/dice.txt` (start.sh truncates that file at each start; the
   wrapper's appends carry on). Then Seneca's backstab round as in [foes in a test
-  fight](PLAYTESTING.md#foes-in-a-test-fight) (twice the loads, a hit on the second). **Take the target's hold off
+  fight](PLAYTESTING-FIGHTS.md#foes-in-a-test-fight) (twice the loads, a hit on the second). **Take the target's hold off
   before the first Tab** (`addeffect.py del C 34`): a Paralyzed target's Tab line says "hits whatever
   the roll", not the chances. For the picture: `xdotool windowsize` 1320x880, the panes' sash dragged
   from x 951 to 420 (mousedown, two moves, mouseup), the round cropped from the root window with
@@ -488,10 +515,10 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   priest spell comes with the caster's sphere.
 - **The retake for Cilla's outfit, the human paintings, the cards' paintings and the 08:00 clock**
   (logs/2026-12-08-docs-pictures-retake.md; #503, #495, #664, #663): what changed from the recipes above.
-  - `dicelog.png`, `dialogue.png`: the window started beside start.sh's game (its text dice log stopped by pid) on
+  - `dicelog.png`, `dialogue.png` (`journal.png` since 2026-12-16: logs/2026-12-16-loader-tab-trim.md has its retake and `options.png`'s): the window started beside start.sh's game (its text dice log stopped by pid) on
     Xvfb 1440x900, DOSBox moved to (1110,650) for the opening (S, the seal, boxclick.sh) and then off the window's
     area (x 1325) before `import -window` (an overlapping window shows in the grab). **The autosave line waits for the
-    Announcer's last box** ("Step forward"): click it away, then `Auto - Day 1, 08:09`. The Dialogue tab's text keeps
+    Announcer's last box** ("Step forward"): click it away, then `Auto - 15 Macro, 08:09` (`Auto - Day 1, 08:09` before 2.21.6's calendar dates). The Dialogue tab's text keeps
     a blinking cursor whatever is clicked: grab six times 0.27 s apart and keep one without it. Quantise
     (`-dither None -colors 256 PNG8:`).
   - `shadows.png`: `scroll.py 0 20` then `0 -20` redraws and brings the camera back exactly (`1 0`/`-1 0` didn't);
@@ -532,6 +559,9 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     `sys.path`; the sash dragged from 609 to 120 in a 1320x880 window (the dice pane 1192 wide); crop x 138-1288.
   - `dicelog.png`: the window 1320x780 at 0,0 (the picture is the whole window); the opening show's length varies
     (5 rounds this time, 9 before): the caption names the round and the autosave's time.
+  - `dicelog.png` again on 2026-12-16 (logs/2026-12-16-docs-retakes.md): Celgor wins most shows, so a show with
+    the acid lines can take a few runs; keys need `xdotool windowfocus --sync` on the window, and the dice pane
+    scrolls by its scrollbar's arrow, not the wheel.
   - `recompiled-wide-view.png` needs a Dark Sun Recompiled build (`start_recomp.sh`): none in a fresh container
     (retaken the same day with one: below).
 
@@ -556,6 +586,17 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     house's door top right, the shop below). `ravclock.py 12` and `23`; the torch is faint on Tyr's cobbles, so
     `lightprobe.py 3 0 0 0` (the Eternal Light Coin on the leader, memory only); the two 1920x1080 grabs side by
     side (3840x1080). Park the pointer on the street (330,760): at the window's bottom it scrolls the map.
+- **The manual's wide-view pictures** (`wide-map-*.png`, `wide-zoom.gif`, `wide-inventory-*.png`; retaken 2026-12-17 for
+  the Tyrian dates and the Born line): Xvfb :55 at 1920x1200, `PT_TARGET=recomp PT_WIDE_SHEETS=1 SDL_RENDER_DRIVER=software`;
+  the 4:3 half with `DS_WIDE=0` and the window 960x720, the wide half without it at 1920x1080 (each a start of its own).
+  SL `loadsave.sh pens-after-arena`; the sequel `ravload_recomp.sh ravager-after-ambush` and the dice log by hand through
+  `widedice.py` (the Born line needs the wide sheet files). I opens the inventory; `xdotool mousemove` + `click` (not
+  `--window`) reach Recompiled. Gerakis's gythka to his main hand: left-click it (718,450), the right hand (285,450),
+  the left hand again; never save. Right-click an item for its parchment; Cilla's portrait (135,750), Ar'Anda's (135,170)
+  wide, (85,80) at 4:3. Zoom: the pointer at (760,672), wheel 5 5 4 4 4 4 5 5 (3x 2.5x 2x 2.5x 3x 4x 5x 4x 3x), each grab
+  Box-scaled to 960x540 under a 34-row label. Rows: 1692x574, the 4:3 grab at 720x540 (0,33), the wide at 959x541 (733,33),
+  labels DejaVu Sans 19 in rgb(236,216,162) on rgb(33,26,20); the inventories two rows 12 apart; saved as PNG8. The
+  starting ages are steady now (#942), so the sequel's 4:3 halves had to be retaken with the wide ones (Ar'Anda 23).
 - **The retake for Celgor's figure and face, the weapon window's art and the Options tab's labels**
   (logs/2026-12-15-docs-retakes.md; #861, #797):
   - `celgor-wins.png`: no edit needed (he wins about four shows in five): `start.sh`, then a loop from the title (two
@@ -630,7 +671,7 @@ Recipes that use pictures to look into the game rather than to make a docs pictu
   game's helper: in Wake of the Ravager (`ravload.sh NAME`, its pid in `rav.pid`) it keeps the sequel's
   cycled 0-31 and redraws by DSCLOG2's +1922. With the Loader's dice log running (`loadsave.sh`), it writes the clock's hour back at its next pass: capture
   within half a second of `nightprobe.py`, or stop the dice log first. With no palette read by the helper yet (its DAC copy all zero, the dice log never run)
-  it asks SL's DSCLOG for one (+224) and waits up to 5 s, else leaves the pass off and says so: a table made
+  it asks SL's DSCLOG for one (+224) and waits up to 5 s, else leaves the pass off and prints a warning: a table made
   from an empty palette turns the map one colour (Codex, 2026-12-04). If the tools say
   "no BIOS signature found", the BIOS date at FFFF5h has been written over: `live.py` falls back on `hostbase.py`.
 - For day-and-night captures with `nightprobe.py`, attach the dice log to the current DOSBox PID before

@@ -5,10 +5,12 @@
 which weapon spec and when, the attacks a round, and grand mastery's dice. The
 [kits](KITS.md) that pick a weapon spec of their own have their other rules on their page.*
 
-With the mod (always on), fighters, gladiators and rangers train in chosen **weapon
-specs** (weapon types, whatever their material), as in AD&D, and a few kits pick one too. *Without
-the mod:* every warrior has 3/2 attacks a round in melee (2 from 7th level) with any weapon, and
-no other bonus; missile weapons shoot at the weapon's own rate for everyone.
+A **weapon spec** is a weapon type a character trains in, whatever its material: a fighter who picks
+long sword is trained with every long sword, bone, obsidian or steel. With the mod (always on),
+fighters, gladiators and rangers pick weapon specs, as in AD&D, and a few kits pick one too. *Without
+the mod:* every warrior has 3/2 attacks a round in melee (three every two rounds; 2 a round from 7th
+level) with any weapon, and no other bonus; missile weapons shoot at the weapon's own rate for
+everyone.
 
 How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization).
 
@@ -221,7 +223,7 @@ class or kit asks for them again after DONE ([Choosing a kit](KITS.md#choosing-a
 ## Starting weapons
 
 A new character starts the game with a plain weapon of its first weapon spec in place of the bone
-long sword the game gives warriors, in a material it may use, and the log says so (`Grog starts
+long sword the game gives warriors, in a material it may use, and the log notes it (`Grog starts
 with a plain obsidian long sword for the weapon specialization chosen, in place of the bone long
 sword`). A kit with a weapon spec of its own starts with a plain weapon of it too
 ([Starting gear](KITS.md#starting-gear)).
@@ -290,19 +292,25 @@ whatever weapon is ready.
 
 ## In Wake of the Ravager
 
-A party taken to the sequel ([Taking the party to Wake of the Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager))
-keeps its weapon specs, and they work in its fights as here: the to-hit and damage, mastery and grand
-mastery, the attacks a round and the rates of fire, and the kits' parts (a Battle Mage's or
-Crusader's expertise, a Justifier's, a Myrmidon's second kind). A new character made in the sequel
-picks its weapon specs as here: after DONE (and its first spells and psionic powers) a fighter,
-gladiator or ranger (or a Battle Mage, Crusader, Mind Warrior or Swashbuckler) gets the weapon window,
-in the sequel's own colours and with its own weapons' pictures, and picks what it is due. The sequel's
-new characters start at 6th to 8th level, so a gladiator picks three. EXIT leaves the rest to the same
-defaults as here (the kit's weapon first), and EDIT asks only for picks still due. A level up asks for
-the picks a level brings, in the same window, as in Shattered Lands (a gladiator's 6th and 9th, and
-the picks past 13th below), and so does [DUAL](#changing-class); there EXIT leaves picks for the next
-level, as here. A human who has changed class gets back the weapons it specialized in once the new
-class's level passes the old, as here. A new fighter starts with
+**A party taken across** ([Taking the party to Wake of the
+Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)) keeps its weapon specs, and they work in
+the sequel's fights as in Shattered Lands: the to-hit and damage, mastery and grand mastery, the
+attacks a round and the rates of fire, and the kits' parts (a Battle Mage's or Crusader's expertise, a
+Justifier's, a Myrmidon's second kind).
+
+**A new character made in the sequel** picks its weapon specs as in Shattered Lands. After DONE (and
+its first spells and psionic powers), a fighter, gladiator or ranger (or a Battle Mage, Crusader, Mind
+Warrior or Swashbuckler) gets the weapon window, in the sequel's own colours and with its own weapons'
+pictures, and picks what it is due. The sequel's new characters start at 6th to 8th level, so a
+gladiator picks three. At creation, **EXIT fills the picks left** with the defaults (the kit's weapon
+first), and EDIT asks only for picks still due.
+
+**At a level up**, the same window asks for the picks the level brings, as in Shattered Lands (a
+gladiator's 6th and 9th, and the picks past 13th below), and so does [DUAL](#changing-class). There
+**EXIT leaves the picks for the next level** instead. A human who has changed class gets back the
+weapons they specialized in once the new class's level passes the old.
+
+A new fighter starts with
 its +1 long sword in the right hand and its shield in the left (the sequel's own gear had them the other
 way round, so a long sword specialist swung once a round until the player swapped them). As in Shattered
 Lands, the starting weapon is made the first pick's kind, but a **+1** one, as the sequel starts its warriors

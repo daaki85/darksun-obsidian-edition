@@ -1,13 +1,26 @@
-"""Reader for SSI's GFF container format (Dark Sun resource and save files).
+"""Reader and writer for SSI's GFF container format (Dark Sun resource and save files).
 
-Layout, as seen in Shattered Lands saves:
-  header:  "GFFI", version, data offset, TOC offset, TOC length, flags, ...  (u32 each)
-  TOC:     u32 x2 (offsets), u16 type count, then per type:
+Layout, as seen in both games' saves, rosters and resource files:
+  header:  "GFFI", then six u32: version (30000h), data offset (28: the header's length; the
+           first chunk starts there), TOC offset, TOC length, flags (0 in saves and SL's resource
+           files, 8 in rosters and the sequel's regions), and a number that changes from file to
+           file (1 or 3 in most of the install's files, 7 in SL's roster, 117 in the sequel's, 3 to
+           22 in turn across the sequel's regions, and in a save's CHARSAVE.GFF one more than in
+           the SAVEnn.SAV written with it: perhaps a count kept by the game's GFF writer; unread).
+  TOC:     u32 the type table's offset in the TOC (always 8), u32 the free list's offset in the
+           TOC, u16 type count, then per type:
              4-char type, u32 chunk count, then per chunk: u32 id, u32 offset, u32 length
            or, when the count has its top bit set (the game's resource files), the ids as
            ranges: u32 total, u32 id of the GFFI chunk that holds the chunks' offsets,
            u32 range count, then per range: u32 first id, u32 count. That GFFI chunk is
            u32 count, then per chunk: u32 offset, u32 length.
+           Then the free list: u16 count, then per hole u32 offset, u32 length. The TOC length
+           ends there. A hole is a chunk's old place, its old bytes still in it (the sequel's
+           roster has 7; a save one now and then).
+  The game rewrites a file in place without making it shorter: bytes can follow the TOC (4 to
+  864 in some of our saves). To give a file back byte for byte, keep every chunk's offset, the
+  holes' bytes and anything after the TOC. (The Preserver Engine's author worked
+  out the free list and the 28-byte header on our saves, 2026-12-17.)
 """
 
 import os
@@ -68,6 +81,86 @@ def read_gff(data: bytes) -> Chunks:
     except struct.error as e:
         raise GffError(f"Truncated GFF table of contents: {e}") from e
     return chunks
+
+
+def write_gff(template: bytes, chunks: Chunks, *, preserve_room=()) -> bytes:
+    """Repack a region or script file, including any new ids and resized chunks.
+
+    Keep the template's type order, physical order, header flags and choice of
+    direct or ranged indexes. Rebuild GFFI chunks and the TOC from scratch.
+    For types in preserve_room retain capacity for in-place updates, without
+    including padding in the indexed length. Other unused space is discarded.
+    """
+    if template[:4] != b"GFFI":
+        raise GffError("Missing GFFI signature")
+    start, toc = struct.unpack_from("<II", template, 8)
+    pos = toc + 10
+    kinds, ranged = [], {}
+    for _ in range(struct.unpack_from("<H", template, toc + 8)[0]):
+        tag, count = struct.unpack_from("<4sI", template, pos)
+        kind = tag.decode("latin1")
+        kinds.append(kind)
+        pos += 8
+        if count >> 31:
+            _, index, runs = struct.unpack_from("<III", template, pos)
+            ranged[kind] = index
+            pos += 12 + 8 * runs
+        else:
+            pos += 12 * count
+
+    ids = {kind: [] for kind in kinds}
+    for kind, n in chunks:
+        if kind not in ids:
+            raise GffError(f"No {kind!r} type in template")
+        if kind != "GFFI":
+            ids[kind].append(n)
+    if ranged:
+        ids["GFFI"] = list(ranged.values())
+    for numbers in ids.values():
+        numbers.sort()
+
+    out = bytearray(template[:start])
+    places = {}
+
+    def put(key, data):
+        places[key] = struct.pack("<II", len(out), len(data))
+        out.extend(data)
+
+    old = {(kind, n): offset for kind in kinds if kind != "GFFI"
+           for n, (_, offset, _) in index_places(template, kind).items()}
+    if preserve_room:
+        starts = sorted(set(old.values()) | {toc, len(template)})
+        capacity = {start: end - start for start, end in zip(starts, starts[1:])}
+    keys = (key for key in chunks if key[0] != "GFFI")
+    for key in sorted(keys, key=lambda k: old.get(k, len(template))):
+        put(key, chunks[key])
+        if key[0] in preserve_room and key in old:
+            out.extend(bytes(max(0, capacity.get(old[key], 0) - len(chunks[key]))))
+    for kind, index in sorted(ranged.items(), key=lambda pair: pair[1]):
+        numbers = ids[kind]
+        put(("GFFI", index), struct.pack("<I", len(numbers)) +
+            b"".join(places[kind, n] for n in numbers))
+
+    table = bytearray(struct.pack("<H", len(kinds)))
+    for kind, numbers in ids.items():
+        count = len(numbers)
+        table += struct.pack("<4sI", kind.encode("latin1"), count | (int(kind in ranged) << 31))
+        if kind in ranged:
+            runs = []
+            for n in numbers:
+                if runs and runs[-1][0] + runs[-1][1] == n:
+                    runs[-1][1] += 1
+                else:
+                    runs.append([n, 1])
+            table += struct.pack("<III", count, ranged[kind], len(runs))
+            for first, length in runs:
+                table += struct.pack("<II", first, length)
+        else:
+            for n in numbers:
+                table += struct.pack("<I", n) + places[kind, n]
+    struct.pack_into("<II", out, 12, len(out), len(table) + 10)
+    out += struct.pack("<II", 8, len(table) + 8) + table + b"\0\0"
+    return bytes(out)
 
 
 def index_places(data: bytes, ctype: str) -> Dict[int, Tuple[int, int, int]]:
@@ -158,11 +251,14 @@ class CopyIndex:
         self.path, self.kinds = path, tuple(kinds)
         self.places: Dict[Tuple[str, int], Tuple[int, int, int]] = {}
         self.rooms: Dict[Tuple[str, int], int] = {}
-        self._stamp: Optional[Tuple[int, int]] = None  # (the file as last read or written here)
+        self._stamp: Optional[Tuple[int, int, int]] = None  # (the file as last read or written here)
 
-    def _now(self) -> Tuple[int, int]:
-        st = os.stat(self.path)
-        return st.st_mtime_ns, st.st_size
+    @staticmethod
+    def _stamp_of(st) -> Tuple[int, int, int]:
+        return st.st_mtime_ns, st.st_size, st.st_ino  # (the file number too: a copy put in its place, #1011)
+
+    def _now(self) -> Tuple[int, int, int]:
+        return self._stamp_of(os.stat(self.path))
 
     def refresh(self) -> Tuple[bool, Optional[bytes]]:
         """(whether there is a copy to write in, the file's bytes if it was read again: then what any chunk
@@ -192,11 +288,16 @@ class CopyIndex:
     def write(self, chunks: Dict[Tuple[str, int], bytes]) -> bool:
         """CHUNKS ({(kind, id): bytes}) each where its old one is, its length in the file's index; False
         (nothing written) if one has no place, or no room there (ROOMS: the room the copy itself has, whatever
-        the caller reckons)."""
+        the caller reckons). The file opened must be the one the places were read from: another copy made
+        since (the Loader preparing one while an outfit is updated, #1011) has its chunks elsewhere, and a write
+        at the old places would land in other pictures; then nothing is written and the next refresh reads it."""
         if any(key not in self.places or len(chunk) > self.rooms.get(key, 0) for key, chunk in chunks.items()):
             return False
         try:
             with open(self.path, "r+b") as f:
+                if self._stamp is None or self._stamp_of(os.fstat(f.fileno())) != self._stamp:
+                    self.forget()
+                    return False
                 for key, chunk in chunks.items():
                     entry, offset, _ = self.places[key]
                     f.seek(offset)
@@ -204,8 +305,14 @@ class CopyIndex:
                     f.seek(entry + 4)
                     f.write(struct.pack("<I", len(chunk)))
                     self.places[key] = (entry, offset, len(chunk))
-            self._stamp = self._now()
+                number = os.fstat(f.fileno()).st_ino
+            now = self._now()  # (after the close: some systems set the time then)
+            if now[2] != number:  # (another file put at the path after the open: read at the next refresh)
+                self.forget()
+                return False
+            self._stamp = now
         except OSError:
+            self.forget()
             return False  # (tried again at the next update)
         return True
 

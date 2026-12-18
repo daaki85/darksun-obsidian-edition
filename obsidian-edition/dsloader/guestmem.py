@@ -174,3 +174,48 @@ def locate(proc: ProcessMemory, base: Optional[int] = None) -> GuestMemory:
     raise GuestMemoryError(
         "Could not find DOSBox guest RAM (no BIOS signature found). "
         "Is this DOSBox (or Dark Sun Recompiled), and has it finished starting?")
+
+
+class undone_on_error:
+    """Within it, the guest's writes noted with the bytes they replaced; one that fails (refused by the
+    guard, or the game busy with its items) has those written before it put back, last first, and the
+    error goes on: a move from one list to another is never left half made, an item in no list or in
+    two (#905: lifted from a pocket, the thief's backpack write refused, the bag gone and the retry paid
+    in coins), a birthday never counted with no one older (#909). A write whose old bytes can't all be
+    read is not made (and is an error); one that fails in the process's write is put back too, as it
+    may have got part way (#1068). A put-back that fails as well is left as far as it got."""
+
+    def __init__(self, guest):
+        self.guest, self.done = guest, []
+
+    def __enter__(self):
+        guest, done = self.guest, self.done
+        self._write = write = guest.write
+        self._own = "write" in vars(guest)  # (a write set on the guest itself, a test's: put back after)
+
+        def noted(addr: int, data: bytes) -> None:
+            was = guest.read(addr, len(data))
+            if len(was) != len(data):  # (a short read: no backup to put back, so nothing written, #1068)
+                raise ProcessError(f"read at guest {addr:#x} gave {len(was)} of {len(data)} bytes")
+            try:
+                write(addr, data)
+            except ProcessError:  # (it may have got part way: put back whole, #1068)
+                done.append((addr, was))
+                raise
+            done.append((addr, was))  # (a refusal, before writing, changed nothing: not noted)
+
+        guest.write = noted
+        return self
+
+    def __exit__(self, kind, error, trace):
+        if self._own:
+            self.guest.write = self._write
+        else:
+            del self.guest.write  # (the class's write again)
+        if error is not None:
+            for addr, was in reversed(self.done):
+                try:
+                    self._write(addr, was)
+                except Exception:  # noqa: BLE001 (the refusal itself goes on)
+                    break
+        return False

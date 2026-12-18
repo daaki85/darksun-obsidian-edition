@@ -61,17 +61,28 @@ def region_name(region: Optional[int], game: Optional[str] = None) -> str:
 
 
 def day_of(clock: Optional[int]) -> Optional[int]:
-    """The day of the game's clock, counted from day 1, whose 0 is 08:00 (game.CLOCK_START)."""
+    """The day of the game's clock, counted from the opening day (1), whose 0 is 08:00 (game.CLOCK_START)."""
     return None if clock is None else (max(0, clock) + game.CLOCK_START) // game.DAY + 1
 
 
-def time_of(clock: Optional[int]) -> str:
-    """ "Day 3, 14:20", the time of day the light shows (game.CLOCK_START: the clock's 0 is 08:00 of day 1),
-    as the combat log's header (combatlog.clock_line), or "" with no clock."""
+def time_of(clock: Optional[int], sequel: bool = False) -> str:
+    """ "3 Dominary, 14:20": the day on the Merchants' Calendar (tyrcalendar.today_name, the year left out; SEQUEL
+    for Wake of the Ravager's, which opens on another day) and the time of day the light shows
+    (game.CLOCK_START: the clock's 0 is 08:00 of the opening day), as the combat log's header
+    (combatlog.clock_line) and the save names, or "" with no clock."""
     if clock is None:
         return ""
+    from . import tyrcalendar
     rest = (max(0, clock) + game.CLOCK_START) % game.DAY
-    return f"Day {day_of(clock)}, {rest // 3600:02d}:{rest % 3600 // 60:02d}"
+    day = tyrcalendar.date_of(clock, sequel)[1]
+    return f"{tyrcalendar.today_name(day)}, {rest // 3600:02d}:{rest % 3600 // 60:02d}"
+
+
+def date_heading(clock: Optional[int], game_name: Optional[str] = None) -> str:
+    """ "3 Dominary, Priest's Defiance": a Journal heading's day on the Merchants' Calendar, the year the game's
+    (quests.WOTR a year on from Shattered Lands), or "" with no clock."""
+    from . import tyrcalendar
+    return tyrcalendar.date_text(clock, game_name == quests.WOTR)
 
 
 def kind_of_message(text: str) -> Optional[str]:
@@ -129,6 +140,21 @@ class Entry:
         return any(wanted in part.casefold() for part in (self.speaker, self.text, self.title, *self.replies))
 
 
+MAX_ID = 0xFFFFFFFF  # the last id the game's two words (NUMBERS) hold, and Entry.parse takes
+NEXT_KEY = "next"  # a line {"next": N}: no entry, ids below N taken (a save's head the file lacks: Journal._follow)
+
+
+def next_floor(line: str) -> int:
+    """The N of a {"next": N} line, else 0 (Entry.parse takes it for no entry: older Loaders skip it)."""
+    try:
+        d = json.loads(line)
+    except ValueError:
+        return 0
+    n = d.get(NEXT_KEY) if isinstance(d, dict) else None
+    return n if isinstance(n, int) and not isinstance(n, bool) and 0 < n <= MAX_ID else 0  # (a floor past
+    # the last id an entry can have is no floor: an older file's, read as none, Codex's review of #965)
+
+
 def read_head(gd) -> Optional[int]:
     """The id in the game's numbers now, or None while they have no place in memory."""
     numbers = game.numbers_pointer(gd)
@@ -163,6 +189,7 @@ class Journal:
         self._unwritten: List[Entry] = []  # entries the file refused, for the next try
         self._seen: Tuple[Optional[int], int] = (None, 0)  # the id read last, and the looks in a row it was read
         self._next = 1
+        self._reserved: Optional[int] = None  # an id past a save's missing head, for the file (NEXT_KEY), not written yet
         self._refresh_needed = True
         self._refresh()  # for display before attaching; refresh again under the game lock
         self._refresh_needed = True
@@ -171,13 +198,15 @@ class Journal:
 
     def _refresh(self) -> bool:
         """Refresh the ID allocation before the session writes, even for a window opened earlier."""
-        entries = {}
+        entries, floor = {}, 0
         try:
             with open(self.path, encoding="utf-8", errors="replace") as f:
                 for line in f:
                     entry = Entry.parse(line)
                     if entry is not None:
                         entries[entry.id] = entry
+                    else:
+                        floor = max(floor, next_floor(line))
         except FileNotFoundError:
             pass
         except OSError:
@@ -189,7 +218,7 @@ class Journal:
                 self.failed = True
                 return False  # keep the pending entries without overwriting another game's IDs
         self.entries.update(entries)
-        self._next = max(self._next, max(self.entries, default=0) + 1)
+        self._next = max(self._next, max(self.entries, default=0) + 1, floor)
         self._refresh_needed, self.failed = False, False
         return True
 
@@ -199,10 +228,13 @@ class Journal:
 
     def _write(self) -> bool:
         """The entries not yet in the file, added to it; kept for the next try if it can't be."""
-        if not self._unwritten:
+        if not self._unwritten and self._reserved is None:
             return True
         if self._refresh_needed and not self._refresh():
             return False
+        lines = [entry.line() for entry in self._unwritten]
+        if self._reserved is not None:
+            lines.append(json.dumps({NEXT_KEY: max(self._reserved, self._next)}, separators=(",", ":")))
         try:
             os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
             with open(self.path, "a+b") as f:
@@ -210,10 +242,10 @@ class Journal:
                     f.seek(-1, os.SEEK_END)
                     if f.read(1) != b"\n":
                         f.write(b"\n")  # separate a partial previous record from the retry
-                f.write("".join(entry.line() + "\n" for entry in self._unwritten).encode("utf-8"))
+                f.write("".join(line + "\n" for line in lines).encode("utf-8"))
                 f.flush()
                 os.fsync(f.fileno())
-            self._unwritten, self.failed = [], False
+            self._unwritten, self._reserved, self.failed = [], None, False
             return True
         except OSError:
             self.failed = True
@@ -234,6 +266,9 @@ class Journal:
         return entry
 
     def _append(self, entry: Entry) -> None:
+        if self._next > MAX_ID:  # (no id left that the game's two words hold: the entry not kept, the file
+            self.failed = True  # and the game's numbers left as they are)
+            return
         entry.id, entry.parent = self._next, self.head or 0
         self._next += 1
         self.entries[entry.id] = entry
@@ -300,7 +335,10 @@ class Journal:
                     if entry.clock is None or entry.clock >= clock:
                         break
                     head = entry.id
-        self._next = max(self._next, seen + 1)  # (an id a save holds is never given to another entry)
+        if seen < MAX_ID:  # (the last id has none after it: a save holding it keeps no floor, Codex's review of #965)
+            self._next = max(self._next, seen + 1)  # (an id a save holds is never given to another entry)
+            if seen and seen not in self.entries:  # (a save's head the file lacks: its id kept in the file too, so a
+                self._reserved = max(self._reserved or 0, seen + 1)  # Loader started later never gives it out, #963)
         if head != before:
             if before is not None:
                 self.changed += 1
@@ -347,7 +385,8 @@ def rows(entries: Iterable[Entry], speaker: Callable[[Entry], str] = lambda e: e
         here = place(entry)
         if here != where and here != (None, None):
             where = here
-            parts = [f"Day {here[0]}" if here[0] is not None else "", region_name(here[1], entry.game)]
+            parts = [date_heading(entry.clock, entry.game) if here[0] is not None else "",
+                     region_name(here[1], entry.game)]
             out.append(("day", " - ".join(p for p in parts if p)))
             out.append(("gap", ""))
         if entry.kind == CHOSEN:

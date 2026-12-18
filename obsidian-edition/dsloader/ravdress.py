@@ -38,7 +38,7 @@ The small figures (the inventory's party column, the creation screen's) are made
 (inventoryart.picture_id's, from SMALL_BASE), which DSCLOG2's SMALL_FIG names for the creature's classes."""
 
 import struct
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from . import art, classoutfits, game, gff
 from .files import find_file
@@ -108,7 +108,9 @@ class Colours:
     kept (nearer than weighted RGB: 10-20% less colour error over the outfits, hair and skin closer to SL's,
     2026-11-27's comparison in project files class-figures/outfit-colour-comparison/)."""
 
-    def __init__(self, sl_palette: Sequence[RGB], stable: Sequence[Tuple[int, RGB]]):
+    def __init__(self, sl_palette: Sequence[RGB], stable: Sequence[Tuple[int, RGB]], *, reverse=False):
+        from . import ravshine
+        self.cycle = ravshine.original_colour if reverse else ravshine.sequel_colour
         self.sl, self.stable = sl_palette, stable
         self._labs = [(n, _lab(c)) for n, c in stable]
         self.cache: Dict[int, int] = {}
@@ -117,8 +119,7 @@ class Colours:
         if not p:
             return p
         if p not in self.cache:
-            from . import ravshine
-            cycled = ravshine.sequel_colour(p)  # (a magic item's glint: the sequel's cycled run of its colour)
+            cycled = self.cycle(p)
             if cycled is not None:
                 self.cache[p] = cycled
                 return cycled
@@ -215,8 +216,18 @@ class Sources:
         in Shattered Lands' types: worn), the hair greyed for age category STAGE (greyhair.py), in the sequel's
         colours."""
         model = self.model(obj)
-        return tuple(recoloured(self.pics.build(obj, combat, gear or {}, armour, model, obj, stage, role), self.colours)
-                     for combat in (False, True))
+        from . import areaitems, art, sprites
+        native = {k: v for k, v in (gear or {}).items() if not k.startswith("area-")}
+        out = []
+        for combat in (False, True):
+            bank = recoloured(self.pics.build(obj, combat, native, armour, model, obj, stage, role), self.colours)
+            if gear and len(native) < len(gear):
+                frames = [art.decode_frame(bank, i)[2] for i in range(bank[4])]
+                for i, rows in enumerate(frames):
+                    areaitems.overlay(rows, gear, obj, role, combat, i, "wr")
+                bank = sprites.encode_frames(frames)
+            out.append(bank)
+        return tuple(out)
 
     def room(self, obj: int, combat: bool) -> int:
         return int(self.pics.room(obj, combat) * ROOM)
@@ -353,13 +364,16 @@ def item_glow(objects: gff.Chunks, item: bytes) -> int:
     return GLOW_OF[ravshine.COLOUR[run]] if run is not None else sg.BLUE_GLOW
 
 
-def worn(gd, member: int, types: Dict[int, Tuple[int, int]], objects: gff.Chunks):
+def worn(gd, member: int, types: Dict[int, Tuple[int, int]], objects: gff.Chunks, inventory=None):
     """What a party member of the sequel wears, by Shattered Lands' rule (sprites.worn_gear; its item fields
     game.py's, as the dice log has rebound them to the sequel's): each item's type the SL type of TYPES
     (gear_types; a type TYPES hasn't is left out), its glint item_glow's."""
     from . import game, sprites
-    return sprites.worn_gear(gd._worn(member), lambda item, _: types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]),
-                             lambda item: item_glow(objects, item), sequel=True)
+    from . import areaitems
+    items, layers = areaitems.dressed(gd._worn(member), inventory or {}, game.ITEM_SLOT)
+    gear, armour = sprites.worn_gear(items, lambda item, _: types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]),
+                                     lambda item: item_glow(objects, item), sequel=True)
+    return {**gear, **layers}, armour
 
 
 class RavDresser:
@@ -367,6 +381,8 @@ class RavDresser:
     the Loader's OBJEX2.GFF (COPY_FILE), and the game made to load them from there."""
 
     def __init__(self, gd, sources: Sources, copy_file: str):
+        from . import areaitems
+        self.inventory = areaitems.active(copy_file, "wotr")
         self.gd, self.sources, self.copy_file = gd, sources, copy_file
         self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"))  # (the party pictures' places and room)
         self.objects: Dict[int, int] = {}  # party object: its picture
@@ -375,6 +391,8 @@ class RavDresser:
         self.copy_objects: gff.Chunks = {}  # (the copy's chunks: the gear's types and icons)
         self.types: Dict[int, Tuple[int, int]] = {}  # (gear_types)
         self.drawn: Dict[int, int] = {}  # party member: the picture they are drawn from (their figure's, or a spare)
+        self._reloads: Set[int] = set()  # pictures written to the copy whose _reload hasn't finished yet (a short
+        # read stopped it): tried again each pass until it does, so the game never keeps drawing the old picture
 
     def _check_copy(self) -> bool:
         """The copy's index read (again, if the Loader has written it anew since: then it shows the plain
@@ -392,7 +410,7 @@ class RavDresser:
                     if self.sources.sl_table else {}
             except (ValueError, IndexError, KeyError, struct.error):
                 self.types = {}
-            self.shown, self._built = {}, {}
+            self.shown, self._built, self._reloads = {}, {}, set()
         return ok
 
     def wanted(self) -> Dict[int, Tuple[int, Tuple[int, Optional[str], Tuple, Tuple[int, ...], int]]]:
@@ -416,7 +434,8 @@ class RavDresser:
                 if ("BMP ", picture) not in self.copy.places:  # (a copy from before the spares)
                     continue
             taken.add(obj)
-            gear, armour = worn(self.gd, member, self.types, self.copy_objects) if self.types else ({}, ())
+            options = {"inventory": self.inventory} if getattr(self, "inventory", None) else {}
+            gear, armour = worn(self.gd, member, self.types, self.copy_objects, **options) if self.types else ({}, ())
             out[picture] = (member, (obj, self.sources.role(obj, self.gd.sheet(member)), tuple(sorted(gear.items())),
                                      armour, greyhair.stage_of(self.gd, member)))
         return out
@@ -470,6 +489,10 @@ class RavDresser:
         if not self._check_copy():
             return []
         changed = []
+        for picture in sorted(self._reloads):  # (a reload a short read stopped: the copy already has the picture)
+            self._reload(picture)
+            self._reloads.discard(picture)
+            changed.append(picture)
         wanted = self.wanted()
         self.drawn = {member: picture for picture, (member, _) in wanted.items()}
         for picture, (member, look) in wanted.items():
@@ -491,8 +514,11 @@ class RavDresser:
                 continue  #  anew, so a reconnect takes no new cache slots: Shattered Lands' _same_in_copy)
             if not self.copy.write(chunks):
                 continue
-            self.shown[picture] = look
+            self.shown[picture] = look  # (before the reload: were it left out, the next pass's reconnect
+            # shortcut above would find the copy holding it and take it for loaded)
+            self._reloads.add(picture)
             self._reload(picture)
+            self._reloads.discard(picture)
             changed.append(picture)
         self._point()
         return changed

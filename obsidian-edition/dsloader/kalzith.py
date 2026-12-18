@@ -313,7 +313,7 @@ class _Script:
         """(In a reply:) leave the menu once the reply is done (and any menu it went through)."""
         self.set(DONE, 1)
 
-    def bytes(self, base: int = 0, end: bool = True) -> bytes:
+    def bytes(self, base: int = 0, end: bool = True, variables=None) -> bytes:
         """The script; BASE: where in its script it goes (a piece of another's), with END its own
         end (31h) and subroutines after it."""
         if end:
@@ -332,6 +332,10 @@ class _Script:
                 self.op(0x15)
 
         def fill(x, at):
+            # A split area talk promotes the two numeric locals shared
+            # across 14h calls. Resolve them before measuring label offsets.
+            if variables and isinstance(x, tuple) and x and x[0] == "var":
+                return variables.get(x, x)
             if isinstance(x, tuple) and x and x[0] == "label":
                 return ("n", at[x[1]])
             if isinstance(x, gpl.Op):
@@ -387,7 +391,7 @@ def _is(var, value) -> tuple:
 
 
 def conversation() -> bytes:
-    """Kalzith's conversation (script SCRIPT); Celgor's, by the same script, once Celgor won the
+    """The pens' defiler's conversation (script SCRIPT): Celgor's, who is in the pens only once he won the
     arena's opening show (celgor.py: the game's number celgor.RESULT at GONE): his own name and
     story, and how he beat the rampager (a human's dual class and the Arcanist's kit)."""
     from . import celgor
@@ -415,8 +419,8 @@ def conversation() -> bytes:
 
     won = ("expr", [("var", 0x87, celgor.RESULT), "==", ("n", celgor.GONE)])  # (Celgor: he won the show)
 
-    def who():
-        s.when(won, celgor_who, kalzith_who)
+    def who():  # (Celgor's story: the defiler before him, Kalzith, is never in the pens now, Daaki's 2026-12-15)
+        celgor_who()
 
     def celgor_who():
         # (Daaki's words, 2026-12-14)
@@ -433,18 +437,6 @@ def conversation() -> bytes:
         # (Daaki's words, 2026-12-14: a fighter dual-classed to defiler, and an Arcanist)
         s.say("Luck, mostly. I'm both a trained gladiator and an Arcanist. My magicks empower my "
               "strikes, and my powers are stronger than most.")
-
-    def kalzith_who():
-        # (a slave scribe of a Draji merchant house, taught in secret by a defiler hiding among its
-        # caravan hands: wizardry is a crime on Athas, kept from all but the sorcerer-kings, so no one
-        # is openly apprenticed to a wizard; the user's note, 2026-11-11)
-        s.say("Kalzith. I kept the tallies for a merchant house in Draj. A defiler hid among its "
-              "caravan hands, and he taught me what no slave should know. The templars caught me "
-              "drawing life from a noble's garden.")
-        s.page()
-        s.say("Now I'm Pehtucl's property. The templars put a defiler in the arena now and then: the "
-              "crowd loves to watch one burn. The rest of the time they put me in here, where the "
-              "ground's already dead.")
 
     def respect():
         s.clear()
@@ -590,7 +582,8 @@ ENTRIES = ("GPLI", 1)
 # copies of 212 (alagorn.COPY_OF), Pehtucl's chest (pehtuclchest.SCRIPT), the weapons' stories Alagorn's
 # 222 calls (alagorn.TOLD_IN): one number each (test_scriptnumbers)
 LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "Alagorn: rings and others",
-                  222: "Alagorn: weapons", 223: "Pehtucl's chest", 224: "Alagorn: the weapons' stories"}
+                  222: "Alagorn: weapons", 223: "Pehtucl's chest", 224: "Alagorn: the weapons' stories",
+                  225: "Festivals: the arena's words"}
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)
 
 
@@ -679,6 +672,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     if champions:  # the champions' bout after Scar's death (champions.py; their objects in the objects' copy)
         from . import champions as ch
         out.update(ch.script_chunks(chunks, field_types, out))
+    from . import festivals  # the arena on a festival day (festivals.py): always
+    out.update(festivals.script_chunks(chunks, field_types, out))
     if kalzith:  # Celgor's win in the arena's opening show told, and his walk out (celgor.py)
         from . import celgor
         out.update(celgor.script_chunks(chunks, field_types, out))
@@ -852,8 +847,9 @@ def stock(gd, new_spells: bool) -> List[str]:
     from . import npcitems, celgor, ring
     if gd.region() != REGION or not gd.flags_ready() or gd.flag(STOCKED):
         return []  # (STOCKED reads clear while the flags have no place: not given again then)
-    if celgor.result(gd) in celgor.DIED_IN_SHOW:
-        return []  # (Celgor died in the arena's show: no defiler in the pens, celgor.py)
+    if celgor.result(gd) != celgor.GONE:
+        return []  # (only Celgor, back from his win in the arena's show, is stocked: when he died there, or in a
+        # game from before (OLD_GONE), the pens' master script takes their defiler off the map, celgor.py)
     # (found by name among the region's creatures: not among the first 256 objects, where he
     # is not - the pens' last, past the 256th)
     table = gd.creatures(CREATURES_SEEN)

@@ -5,6 +5,18 @@ region's master script), mended in the Loader's copy as Shattered Lands' are by 
 - SCRIPT_DETOURS: longer ones, run from after the script's end (scriptfixes.Repair, scriptfixes.repaired);
 - TEXT_FIXES: typos, each command printing one made again (scriptfixes.text_repairs).
 
+ElWardoLoco (Preserver Engine) found the missing yuan-ti XP, short rubble award,
+mine cars, magma and switch elementals, Alhena's armour, the Sultan's guard,
+the psurlon and kartang spawns, the chest and miner's coins, and the masks in
+the bird and companions' dialogue and the three-bit state check. Also the
+empty weapon rack and the missing bodies after the blind man, the sick
+halflings and Ikibod die, the Verini crossing and the fallen miner. The
+switch now keeps its encounter roll, and GPL 123's reinforcements use the
+same kartang as GPL 244's second band.
+- Surrakina's surviving hires can break and run in El's Temple.
+- Danya returns from hunting, Gilad can point her out and she describes the climb.
+- El's shadow appears in the tunnels and asks about the sword and shield.
+
 script_fixed applies them all to GPLDATA.GFF's bytes, with the talk portraits made Shattered Lands' size
 (ravportraits); ravager.write_scripts writes the copy. The reports: reports/ravager-script-bugs-2026-11-28.md
 and reports/ravager-walkthrough-bugs-2026-11-28.md.
@@ -102,6 +114,78 @@ SCRIPT_DETOURS = tuple(
     for script, at, total in ((143, 0xC54, "8201"), (144, 0xAE7, "8202")))
 SCRIPT_FIXES.update({f"vouchers_{script}_take": (script, at, bytes.fromhex("5c7fff910b90"), bytes.fromhex("5c8200910b90"))
                      for script, at in ((143, 0xD5A), (144, 0xC84))})
+
+# As in GPL 322:116h, the total is a long and each individual payment fits
+# a signed word. Both the loop head and the remainder move with the detour.
+_YUAN_TI, _LOOP = scriptfixes.flow(
+    bytes.fromhex("168b0001e8488500"), ("label", "test"), bytes.fromhex("188500d97530"),
+    (0x63, "rest"), bytes.fromhex("5d00dd 217ffe7530 7f85007530"), (scriptfixes.JUMP, "test"),
+    ("label", "rest"), bytes.fromhex("217ffe8500 4f00628602"))
+SCRIPT_DETOURS += (scriptfixes.Repair(245, 0x758, bytes.fromhex("4f00628602"), _YUAN_TI, "yuan_ti_xp", _LOOP),)
+
+# GPL 1 checks three creatures before rolling 0..7 at 978h. The last
+# fallback at 9A5h was unconditional, overwriting that roll with 4..9.
+# Check and change the IF and its destination as one repair so a control
+# run cannot skip either end alone. Leave the inner two tests in place.
+_SWITCH_INNER = ("18e28c80892591020be1d9012c3e0993" "18e28c8089259101ace1d9012c3e0981"
+                 "16e28c528f07e18203" "3f0992" "16e2e28c528f05e1d18f04e18203" "67")
+# Drop the outer brackets on the last two assignments to fit the missing
+# ELSE. The brackets around RANDOM keep the addition outside the roll.
+_FALLBACK = "16e2e28c528f05e1d18f04e18203"
+_SHORT_FALLBACK = "16e28c528f05e1d18f048203"
+
+SLIPS = {
+    "switch_roll": (1, 0x948,
+                    f"18e28c8089259101a5e1d9012c3e09b3{_SWITCH_INNER}3f09a4{_FALLBACK}67{_FALLBACK}67",
+                    f"18e28c8089259101a7e1d9012c3e09a3{_SWITCH_INNER}3f09a2{_SHORT_FALLBACK}673f09b2{_SHORT_FALLBACK}6761"),
+    "rubble_xp": (324, 0xA2D, "2189250bb8", "2189250dac"),
+    # The bird's other clues set bits, and GPL 103 reads bit 256. GPL 107's
+    # injury line already requires bit 1. Preserve the other companions' bits
+    # there, and use the same stop-following pair as at D97h and E2Ch.
+    "bird_clue": (99, 0x160, "16e2870edd0100e1870e", "16e2870ede0100e1870e"),
+    "injured_leg": (107, 0x165, "16e28713dd8f01e18713", "16e28713de8f01e18713"),
+    "stop_following": (107, 0x1140, "16e28712dd8f04e18712", "16e28712de8f04e18712"),
+    # Extract bits 5..7 as the same script does at F9Dh.
+    "read_state": (40, 0x451, "16e28203d48f24e18203", "16e28203d48f20e18203"),
+}
+
+
+def _object_sites(script, old, new, sites):
+    """Check the command and all operands up to and including the object.
+    Include lookups, orders and cleanup for the same encounter."""
+    for at, prefix in sites:
+        SLIPS[f"object_{script}_{at:x}"] = (script, at, f"{prefix}91{old:04x}", f"{prefix}91{new:04x}")
+
+
+_object_sites(79, 5043, 5044, [(0xD50, "25"), (0xD63, "25"), (0xD76, "25"), (0xEA7, "5e")])
+# Ordinary hostile fire elementals, like the other volcano encounter in GPL 188.
+_object_sites(187, 412, 423, [(0x5ED, "25"), (0x5FB, "25"), (0x609, "25")])
+_object_sites(1, 421, 423, [(0x9E3, "25"), (0x9F1, "41"), (0x9FA, "25"), (0xA08, "41")])
+# Alhena's worn chain chest piece, a fifth psurlon, and the Sultan's guard
+# (472 already receives hunt, hostility and removal commands in both scripts).
+_object_sites(58, 800, 814, [(0x595, "25")])
+_object_sites(74, 440, 441, [(0x11EA, "25")])
+_object_sites(58, 281, 472, [(0x129, "25")])
+_object_sites(74, 281, 472, [(0x101E, "25")])
+# Keep the second kartang band distinct for the cleanup at CC0h.
+_object_sites(244, 552, 551, [(0xAAF, "25"), (0xABD, "228f12"), (0xAC7, "1b00280017"),
+                              (0xAD1, "3a8925"), (0xCB0, "18e28c808925"), (0xCC0, "5e")])
+# GPL 126 and 127 call GPL 123:396h. Cases 0 and 3 put the creature
+# number in local 4 for the indirect spawn at 43Ch. Keep its orders in step.
+_object_sites(123, 552, 551, [(0x15A, "18e28c808925"), (0x16A, "228f12"), (0x174, "08"),
+                              (0x404, "16e28c1e"), (0x431, "16e28c1e")])
+# The miner in GPL 283 asks for this denomination or 100 loose ceramic.
+_object_sites(325, 911, 906, [(0x89D, "398f01")])
+_object_sites(283, 911, 906, [(0x3EE, "18e28c398f01")])
+_object_sites(79, 5042, 5044, [(0x16F6, "5e")])
+# Plain bodies and the emptied rack, as in the other scenes in these areas.
+_object_sites(58, 1016, 2216, [(0x169, "228f098927e28c1e")])
+_object_sites(29, 2205, 2216, [(0x18F, "228f098927e28c1e")])
+_object_sites(238, 2205, 2216, [(0xBAD, "228f09892ce28c1e")])
+_object_sites(86, 5063, 5065, [(0xD1D, "228f098927e28c1e")])
+_object_sites(97, 4411, 2216, [(0x283, "25")])
+SCRIPT_FIXES.update({name: (n, at, bytes.fromhex(old), bytes.fromhex(new))
+                     for name, (n, at, old, new) in SLIPS.items()})
 
 #   ambush_warning_*: a ranger leading the party never had warning of the Draxans' ambush at the volcano's
 #   pass (GPL 234 at 2BAh) or in the side tunnel (GPL 187 at 12A0h): each runs the tracking roll (GPL 24 at
@@ -502,9 +586,186 @@ def text_repairs(script: int, code: bytes) -> List[scriptfixes.Repair]:
         raise RavagerError(f"{SCRIPT_FILE}'s script {script} is not as its text fixes expect ({e})")
 
 
+def _arrive(region, at, original, actor, x, y, gate, script, name):
+    """Register on each entry, create only if absent. No edits to saved maps."""
+    was = bytes.fromhex(original)
+    distance = ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -actor)]))
+    spawn = gpl.encode_op((0x25, [("n", a) for a in (-actor, 1, x, y, 6, 0)]))
+    # SSI encodes -455 as 91 01 C7, the writer as 90 FE 39. Keep the
+    # original binding and only append a different speaker (Danya).
+    binding = [("n", a) for a in (1, script, -actor)]
+    extra = b"" if gpl.op_at(was, 0, b"").args == binding else gpl.encode_op((0x6E, binding))
+    now, places = _code(gate, "if", _test("(", distance, ")", "==", ("n", 999)), "if",
+                        spawn, "endif", "endif", was, extra)
+    return scriptfixes.Repair(region, at, was, now, name, places)
+
+
+# The farmer sets 301 only after mentioning his wife. The shadow haunts the
+# tunnels while at least one relic remains unclaimed. Keep SSI's 455 binding.
+MASTER_DETOURS = (
+    _arrive(65, 0x89, "6e000100769100d6", 216, 32, 35, _test(("var", 141, 301)), 118, "danya_returns"),
+    _arrive(54, 0x277, "6e000100eb9101c7", 455, 35, 80,
+            _test("(", ("var", 141, 522), "==", ("n", 0), ")", "or",
+                  "(", ("var", 141, 523), "==", ("n", 0), ")"), 235, "el_appears"),
+)
+
+
+def _danya():
+    from . import kalzith
+    # Use the editor's dialogue writer and Helmine's giant portrait. The
+    # actor being spoken to is field 27h, distinct from the active hero.
+    talk = kalzith._Script()
+    talk.op(0x54, ("n", 17))
+    talk.say("Danya's my name. Gilad sent you, did he? I tracked a drake to the foot of the mountain.")
+    talk.page()
+    talk.say("Look for a low tunnel in the rock. I couldn't get my shoulders through it. You'll fit, little ones.")
+    talk.page()
+    talk.say("Climb the path on the far side. And keep an eye on the sky. Up there, the drakes do the hunting.")
+    talk.page()
+    portrait = bytes.fromhex("548f10")
+    now, places = _code(_test(("field", 0x8027, [0]), "==", ("n", -216)), "if",
+                        talk.bytes(), "endif", portrait)
+    yield scriptfixes.Repair(118, 1, portrait, now, "danya_advice", places)
+    # Gilad remembers the question about the drakes, so also offer the
+    # follow-up on later visits even if that question has gone away.
+    start = bytes.fromhex("168f018e08")
+    flag = scriptfixes._flag
+    now, places = _code(start, _test(("var", 141, 301)), "if", flag(25), "endif")
+    yield scriptfixes.Repair(118, 0x1A7, start, now, "ask_about_danya", places)
+
+    def line(text):
+        return gpl.encode_op((0x4F, [("n", 115), ("str", text)]))
+
+    away = line("She's on a long hunting trip, very far away. She won't be back for a long time. ")
+    present = ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -216)]))
+    now, places = scriptfixes.flow(
+        _test("(", present, ")", "==", ("n", 999)), (scriptfixes.IF, "home"), away,
+        ("label", "home"), (scriptfixes.ELSE, "end"), line("She's back from the hunt. Look for her here by the crops."),
+        ("label", "end"), bytes([scriptfixes.ENDIF]))
+    yield scriptfixes.Repair(118, 0xC7E, away, now, "gilad_hunting", places)
+
+
+def _spirit():
+    # GPL 252 marks the surrendered sword (522) and shield (523).
+    # Enable the matching recorded replies in the empty IF. Never TAKE
+    # or GIVE an item. The original transfers belong to GPL 236 and 252.
+    flag = scriptfixes._flag
+    was = bytes.fromhex("18e2cd020ad78f01e1 3e0194 3f0197 67")
+    now, places = scriptfixes.flow(
+        was[:9], (scriptfixes.IF, "shield"), flag(4), flag(3),
+        ("label", "shield"), (scriptfixes.ELSE, "end"), flag(6), flag(5),
+        ("label", "end"), bytes([scriptfixes.ENDIF]))
+    yield scriptfixes.Repair(235, 0x188, was, now, "el_other_relic", places)
+    # Only ask what he wants if the party carries one of the two items.
+    # Use the very same slot and item filters as GPL 235 at 55Bh and 570h.
+    was = flag(7)
+    now, places = _code(was, flag(9),
+                        bytes.fromhex("18e28c337ffe101200049102a9e1d6e28c337ffe10120004910321e1"),
+                        "if", flag(1), "endif")
+    yield scriptfixes.Repair(235, 0x19A, was, now, "el_relics", places)
+
+
+SCRIPT_DETOURS += tuple(_danya()) + tuple(_spirit())
+
+
+# GPL 246 starts Surrakina's attack at 96h (554) and sends 460 to
+# (95,95), then away at GPL 245:B51. Use that exit for all three.
+_HIRES = ((458, 231, 99), (459, 232, 97), (460, 233, 86))
+
+
+def _desertion():
+    def op(code, *args):
+        return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
+
+    def distance(actor):
+        return ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -actor)]))
+
+    # MAS 55's four hit triggers share this entry. Only the loss of
+    # Surrakina during the assault can break the company. Ordinary hits,
+    # including those on her hires, still run the original reaction.
+    old = bytes.fromhex("18b180260100d7b180250100")
+    fallen = _test("(", ("field", 32807, [0]), "==", ("n", -10), ")", "and",
+                   "(", ("field", 32807, [22]), ">", ("n", 2), ")", "and", ("var", 141, 554))
+    # GPL 245:6C2 rewards the party once all five enemies are gone.
+    opponents = []
+    for enemy in (433, 434, 467, 432, 6):
+        if opponents:
+            opponents.append("or")
+        opponents.extend(("(", "(", distance(enemy), ")", "<", ("n", 900), ")"))
+    now, reloc = _code(fallen, "if", _test(*opponents), "if",
+                       op(0x14, 0xC8, 253), b"\x35", "endif", "endif", old)
+    yield scriptfixes.Repair(246, 0xD8, old, now, "surrakina_falls", reloc)
+
+    # The ordinary talk ends at C3. Move both flushes together and
+    # use the second one's old entry as the hit handler's destination.
+    # SSI's random speech at F0 ends in a local RETURN.
+    flush = bytes.fromhex("4f00628602 4f00628603")
+    yield scriptfixes.Repair(253, 0xC3, flush[:5], flush + b"\x31", "mercenary_talk_end")
+    parts = []
+    # RGN037 has two of each hire. Distance selects one in 40.
+    # Removing that instance lets the next pass find the other.
+    # CREATE in turn sets 40 to just the new runner.
+    selected = ("var", 137, 40)
+    for hire, runner, portrait in _HIRES * 2:
+        parts.extend((
+            _test("(", distance(hire), ")", "<", ("n", 900)), "if",
+            _test(("field", 32808, [22]), "==", ("n", 1)), "if",
+            op(0x09, selected),
+            op(0x16, ("var", 137, 33), ("var", 2, 0)),
+            op(0x16, ("var", 137, 34), ("var", 2, 1)),
+            op(0x1D, selected), op(0x5E, selected, 255, 20, 20, 0),
+            op(0x25, -runner, 1, ("var", 130, 0), ("var", 130, 1), 6, 0),
+            op(0x3C, 95, 95, selected), op(0x1C, 0xB51, 245, selected, 10),
+            op(0x54, portrait), op(0x13, 0xF0), flush, "endif", "endif"))
+    now, reloc = _code(*parts, b"\x35")
+    yield scriptfixes.Repair(253, 0xC8, flush[5:], now, "mercenaries_run", reloc)
+    old = bytes.fromhex("18e2b180270100db9100e7e1d5e2b180270100dc9100e9e1")
+    # Keep SSI's negative literals (91h), exchanging only the bounds.
+    now = bytes.fromhex("18e2b180270100db9100e9e1d5e2b180270100dc9100e7e1")
+    yield scriptfixes.Repair(253, 0x36, old, now, "mercenary_range")
+
+
+def _finish_retreat(script, at, old, name, *, timer=False):
+    # Timers can still be pending when the last yuan-ti dies or the
+    # party leaves. Clear only runners present on this map. Don't set
+    # the looting flag that SSI sets for victorious hires.
+    parts = []
+    if timer:
+        # The six timers start together. Some never fire after combat.
+        # The first one to expire ends the whole retreat. Leave SSI's
+        # own timer for the original 460 alone.
+        actor = ("field", 32806, [0])
+        parts.extend((_test("(", actor, ">=", ("n", -233), ")", "and",
+                            "(", actor, "<=", ("n", -231), ")"), "if"))
+    who = ("var", 137, 40)
+    for _, runner, _ in _HIRES * 2:
+        distance = ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -runner)]))
+        parts.extend((_test("(", distance, ")", "<", ("n", 900)), "if",
+                      gpl.encode_op((0x1D, [who])),
+                      gpl.encode_op((0x5E, [who, ("n", 255), ("n", 20), ("n", 20), ("n", 1)])),
+                      "endif"))
+    if timer:
+        parts.extend((bytes([scriptfixes.EXIT]), "endif"))
+    now, reloc = _code(*parts, old)
+    return scriptfixes.Repair(script, at, old, now, name, reloc)
+
+
+SCRIPT_DETOURS += tuple(_desertion()) + (
+    _finish_retreat(245, 0xB51, bytes.fromhex("1d89265e892600ff8f148f148f01"),
+                    "deserters_on_timer", timer=True),
+    _finish_retreat(245, 0x762, bytes.fromhex("18e28c8089259101cae1da0384"), "deserters_after_victory"),)
+_HIRE_TALKS = bytes.fromhex("6e000100fd9101ca6e000100fd9101cb6e000100fd9101cc")
+_RUNNER_TALKS = b"".join(gpl.encode_op((0x6E, [("n", 1), ("n", 253), ("n", -runner)]))
+                         for _, runner, _ in _HIRES)
+_RETURN = _finish_retreat(55, 0x5B, _HIRE_TALKS, "deserters_on_return")
+MASTER_DETOURS += (_RETURN._replace(now=_RETURN.now + _RUNNER_TALKS),)
+
+
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
-    return list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES]
+    from . import festivals
+    return list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS + MASTER_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
+        + festivals.greeting_names(True)
 
 
 def script_key(chunk) -> Tuple[str, int]:
@@ -536,8 +797,17 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
     added: Dict[Tuple[str, int], bytes] = {}
     detours = [r for r in SCRIPT_DETOURS if r.what not in skip]
     texts = [t for t in TEXT_FIXES if scriptfixes.text_name(t[0], t[1]) not in skip]
-    if detours or texts:
+    masters = [r for r in MASTER_DETOURS if r.what not in skip]
+    if detours or texts or masters:
         chunks = gff.read_gff(bytes(out))
+        for r in masters:
+            key = ("MAS ", r.script)
+            code = chunks.get(key, b"")
+            fixed = scriptfixes.repaired(r.script, code, [r], SEQUEL_LONGEST)
+            if fixed == code:
+                raise RavagerError(f"{SCRIPT_FILE}'s master {r.script} does not fit {r.what}")
+            added[key] = fixed
+            done.append(r.what)
         for number in sorted({r.script for r in detours} | {t[0] for t in texts}):
             key = ("GPL ", number)
             code = chunks.get(key)
@@ -552,6 +822,13 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
                 raise RavagerError(f"{SCRIPT_FILE}'s script {number} has no room for its fixes")
             added[key] = fixed
             done += [r.what for r in mine]
+    from . import festivals  # (three merchants' festival greetings: festivals.GREETINGS)
+    try:
+        greeted = festivals.greeting_chunks(gff.read_gff(bytes(out)), added, True, longest=SEQUEL_LONGEST, skip=skip)
+    except gff.GffError:
+        greeted = {}
+    added.update(greeted)
+    done += [festivals.greeting_name(key[1]) for key in sorted(greeted)]
     if ravportraits.SKIP not in skip:
         try:
             faces = ravportraits.script_chunks(gff.read_gff(bytes(out)), palette)
@@ -582,3 +859,56 @@ _DROPS_NOW, _DROPS_PLACES = _code(
 SCRIPT_DETOURS += (
     scriptfixes.Repair(133, 0x2EA, _NOTE_TEST, _DROPS_NOW, "charm_drops", relocate=_DROPS_PLACES),
 )
+
+
+def scenery(chunks):
+    """Keep distinct numbers for the Verini crossing (removed by GPL 187)
+    and the fallen miner (MAS 57 gives only this body GPL 273's look)."""
+    from . import dataitems
+    made = {}
+    # The fleeing versions are peaceful, have no items and lack only a
+    # picture. They must not award the original warrior's XP a second time.
+    from . import game
+    for hire, runner, _ in _HIRES:
+        if (("OJFF", runner) in chunks or ("OJFF", hire) not in chunks
+                or ("RDFF", runner) not in chunks):
+            continue
+        rows, end = dataitems.records(chunks["RDFF", runner])
+        if [r.kind for r in rows] != [2, 3]:
+            continue
+        sheet = bytearray(rows[1].data)
+        sheet[game.SHEET_XP_VALUE:game.SHEET_XP_VALUE + 4] = bytes(4)
+        # The runtime also matches sheets by the signed ID at +0E.
+        # Sharing the warrior's ID zeros his XP during a partial retreat.
+        # The GOG records end at number 105 and ID -7113.
+        number = 107 if runner == 233 else 106
+        sheet[14:16] = (-7114 if runner != 233 else -7115).to_bytes(2, "little", signed=True)
+        creature = bytearray(rows[0].data)
+        creature[4:6] = number.to_bytes(2, "little")
+        made["RDFF", runner] = dataitems.chunk([
+            rows[0]._replace(data=bytes(creature)),
+            rows[1]._replace(number=number, data=bytes(sheet))], end)
+        made["OJFF", runner] = chunks["OJFF", hire]
+    # Danya already has her own giant record. Use Helmine's figure.
+    if ("RDFF", 216) in chunks and ("OJFF", 216) not in chunks and ("OJFF", 9) in chunks:
+        made["OJFF", 216] = chunks["OJFF", 9]
+    # The Shadow has no inventory. Use its own figure and body, on the
+    # peaceful side used by the area editor. No XP or borrowed equipment.
+    if all((k, 567) in chunks and (k, 455) not in chunks for k in ("OJFF", "RDFF")):
+        from . import game, ravager
+        rows, end = dataitems.records(chunks["RDFF", 567])
+        if len(rows) == 2 and [r.kind for r in rows] == [2, 3]:
+            person, sheet = (bytearray(r.data) for r in rows)
+            person[ravager.creature_field(game.CREATURE_SIDE)] = 1
+            at = ravager.creature_field(game.CREATURE_NAME)
+            person[at:at+16] = b"El's spirit".ljust(16, b"\0")
+            sheet[game.SHEET_XP_VALUE:game.SHEET_XP_VALUE + 4] = bytes(4)
+            rows = [r._replace(data=bytes(buf)) for r, buf in zip(rows, (person, sheet))]
+            made["RDFF", 455] = dataitems.renumbered(dataitems.chunk(rows, end), 455)
+            made["OJFF", 455] = chunks["OJFF", 567]
+    for obj, src in ((5001, 1334), (5890, 5891)):
+        if any((kind, obj) in chunks or (kind, src) not in chunks for kind in ("OJFF", "RDFF")):
+            continue
+        made["OJFF", obj] = chunks["OJFF", src]
+        made["RDFF", obj] = dataitems.renumbered(chunks["RDFF", src], obj)
+    return made

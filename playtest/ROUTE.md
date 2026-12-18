@@ -9,11 +9,14 @@ and back to the arena. Tools: [TOOLS.md](TOOLS.md).
 A new game (`start.sh`, then `topartyfight.sh`: START GAME, the ready-made party, the opening,
 the step forward) ends in the arena's first fight (region 2Ah), party at about (488, 424).
 - The opening's show fight (Celgor, the arena's Defiler, against a Rampager) isn't the party's: leave it be.
-  With the Loader's Kalzith switch (on by default) Celgor is stronger and wins about four shows in five: the
+  With the Loader's Celgor switch (settings key `kalzith`, on by default) Celgor is stronger and wins about four shows in five: the
   Announcer's "The rampager falls!...", Celgor's word at the gate, then "Step forward" as before; `topartyfight.sh`
   goes through either ending. Number 138 says which (`gameflags.py n138`: 5 won and gone to the pens, 2 or 6 he
-  died); in the pens a won game has Celgor in Kalzith's place, a lost one no defiler and no scroll shop
-  ([logs/2026-12-14-celgor-replaces-kalzith.md](logs/2026-12-14-celgor-replaces-kalzith.md)).
+  died); in the pens a won game has Celgor as their defiler, a lost one no defiler and no scroll shop
+  ([logs/2026-12-14-celgor-replaces-kalzith.md](logs/2026-12-14-celgor-replaces-kalzith.md)). A save from before
+  2.21.5 (138 at 0) loses its defiler (Kalzith) as the party next comes into the pens (138 then 7); loaded in the
+  pens he stays until then, so `selling-junk-user` and the other pens saves still have him: `gameflags.py n138=5`
+  makes him Celgor for a test ([logs/2026-12-15-no-kalzith.md](logs/2026-12-15-no-kalzith.md)).
 - The party then waits at the gate (488, 168-184): "Gladiators: Step forward, into the arena!".
   One step south takes it to (488, 232), between the gate and the bone wall; the game brings it
   into the arena (488, 424) and starts the fight on its own once some game time has passed:
@@ -221,7 +224,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   `arenatrip.sh`'s last walk can stop short ((488, 216), (488, 392)): walk to (504, 360) again first;
   the click at (144, 145) started the bout with the view at (328, 288) as well as at (352, 256)
   (logs/2026-12-04-kreen-bodies-cleared.md). **Hide the combat log panel first** (`panel.sh hide`): shown by
-  default, it covers both clicks (toarena.sh's gap too: it now hides it; logs/2026-12-08-chitinward-spread.md). Bodies stay through every bout of a visit and go as the
+  default, it covers both clicks (toarena.sh's gap too: it now hides it; logs/2026-12-08-chitinward-spread.md). **A taller panel isn't seen**: after a
+  clock jump's two festival lines its frame sat at about y 145, `panel.sh` read it as hidden, and the gap's click hit
+  the panel until Kurzak's patience ran out (2026-12-18): press L yourself right after the jump, check a grab, then run
+  toarena.sh (logs/2026-12-18-draj-festivals.md). Bodies stay through every bout of a visit and go as the
   party leaves the arena (the game drops them on an area change): `bodywatch.py` logs them.
 - **Scar's trip from a save**: the arena's gate (488, 200); `viewto.py 500 380`, then clicks at
   screen (144, 140) (the gap, to 488, 424) and (150, 185) (the platform, 488, 472) with the walk
@@ -270,6 +276,40 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   one (a click on the map walks the party off) and cancelling an EXIT menu an Escape brings up.
 
 ## Water for resting (an idea for later)
+
+- [Round 7 follow-up](logs/2026-12-18-area-round7-followup.md), SL 1 and Wake 53. Look at 1048,808 for water. The ring at 872,808 gives safe rest. No loose jugs or skins.
+
+- [Round 7](logs/2026-12-18-area-items.md), test maps SL 1 and Wake 53,
+  (872,808) in the door test. Look and use the well or fountain to drink.
+  The drink is narration, as at SL well 1332. It gives no jug or waterskin.
+
+- [Borrowed area art](logs/2026-12-17-area-imports.md), 2026-12-17. No usable water,
+  jugs or waterskins seen on the new paving at (61,60) or the sand at (76,86).
+- [Grey Isles tests](logs/2026-12-17-area-creatures.md), 2026-12-17. No usable water, jugs or waterskins at the entrances.
+- [SSI art camps](logs/2026-12-18-unused-ssi-art.md), 2026-12-18. No usable water, jugs or waterskins at either test door.
+- [Book sheets and services](logs/2026-12-18-isles-stats.md), 2026-12-18.
+  In the test maps only, a water point at pixel 1048,808 in area 1 or
+  53 gives drinking narration. No new usable jug or waterskin.
+- [Grey Isles galleries](logs/2026-12-18-grey-isles-assets.md), 2026-12-18. The market jars were scenery. No usable water or waterskins seen.
+- [Borrowed speakers](logs/2026-12-17-area-import-scripts.md), 2026-12-17. No new water
+  at the arrival squares. Both chests held a single weapon.
+- [Area script tests](logs/2026-12-17-area-scripts.md), 2026-12-17. No usable water, jugs or
+  waterskins at either quest entrance. The two test chests each held a Gythka.
+
+- [Area editor tests](logs/2026-12-17-area-editor.md), 2026-12-17. No usable water, jugs or waterskins
+  seen beside the doorway at (61, 60) in SL areas 2 and 1 or (76, 86) in Ravager areas 50 and 53.
+
+- [Gladiator trade and award tests](logs/2026-12-18-script-slips.md), 2026-12-18. No new water,
+  jugs or waterskins seen at the ssurran camp (region 5, 20,88), fallen Gedron (3, 74,76),
+  the pens beside Kalzith or the Harbinger's Roost beside Reyhan.
+
+- [Restored conversations](logs/2026-12-18-cut-content.md), 2026-12-18. No new water, jugs
+  or waterskins identified by the visitors' circle, Ssovan's camp, the pens dialogue probe,
+  Danya's farm, El's landing in the tunnels, the road at (79,4) in region 20 or the Lava Rift entrance at (61,3).
+
+- [Shop check](logs/2026-12-18-shop-merge.md), 2026-12-18. The test layouts
+  in SL 1 and Wake 53 have a water crate at (65,50). The matriarch at
+  (57,53) sells only the cure.
 
 The user's idea (2026-11-10): resting might one day cost water, which would need water and jugs on
 sale or to find in every part of the game. Whenever a play reaches a new area, note in the test log

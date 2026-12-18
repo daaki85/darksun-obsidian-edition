@@ -1,0 +1,119 @@
+"""Descriptions for Wake of the Ravager's own spells (SPIN the spell + 1 in the Loader's copy of RESOURCE.GFF), the
+spell review's (reports/spells-all-levels-review.md, 2026-12-17):
+
+- SHARED: Shattered Lands' texts the mod mended when it put those spells right (spelltexts' MANUAL_TEXTS,
+  SIZE_TEXTS and TEXTS) are the sequel's too, for the spells whose rules were ported to it (the spell fixes
+  by name, the creature size rule, Cat's Grace's and Strength's dice by class, Water of Life's lending, Bestow
+  Curse until Remove Curse): the sequel's own texts still described the rules before.
+- OWN: the sequel's 8th- and 9th-level spells whose description was the bare name (the game's placeholder)
+  or another spell's (Mass Charm had Charm Person's, Mind Blank the psionic mode's), as each works in the game
+  (played 2026-12-17, playtest/logs/2026-12-17-ravager-stock-high-spells.md). In the game's form: the name in
+  capitals, two spaces, at most about 186 letters (the USE box's 7 lines of about 26).
+
+- FIXED: the sequel's own texts' slips (a misspelt name, "invisable", the priest's Conjure Greater Elementals
+  calling the caster "the wizard").
+
+Every one of the sequel's 8th- to 10th-level wizard spells has its text here, as it works since the review's fixes,
+and the priests' 8th- to 10th-level ones the players can learn (Reverse Winds, Disruption, Insect Host: phase 2's
+slots; Rift is the monsters' alone)."""
+
+from typing import Dict, Tuple
+
+from . import spelltexts
+
+SKIP = "spell_texts"  # (ravager.resources_fixed's name for them, a SKIP's to leave them out)
+
+# the sequel's spell: Shattered Lands' SPIN number (its spell + 1)
+SHARED: Dict[int, int] = {
+    2: 3,      # Charm Person (the size rule)
+    23: 24,    # Strength (dice by class)
+    28: 29,    # Flame Arrow (an arrow every 5 levels)
+    30: 31,    # Hold Person, the wizard's (the size rule)
+    42: 45,    # Fire Shield (half from fire and cold, +2 saves)
+    46: 49,    # Minor Spell Turning (3 rounds a level)
+    50: 52,    # Solid Fog (held fast)
+    56: 57,    # Chaos (who may save)
+    131: 83,   # Charm Person or Mammal (the size rule)
+    136: 87,   # Hold Person, the priest's (the size rule)
+    157: 104,  # Remove Curse (ends Curse's and Bestow Curse's)
+    158: 105,  # Bestow Curse (-1, until Remove Curse)
+    166: 109,  # Blood Flow (a save)
+    175: 118,  # Free Action (held fast too)
+    200: 134,  # Ironskin (a blow a caster level)
+    208: 205,  # Blade Barrier
+    211: 204,  # Harm (no save)
+    214: 206,  # Wall of Thorns
+    215: 210,  # Water of Life (the caster keeps 5)
+}
+
+# The item box shows 7 lines of about 26 letters (a text of 186 at most, fewer with long words) and prints no "%"
+# (played 2026-12-17: Mind Blank's "75%" showed as "75" and its last line fell off the box).
+OWN: Dict[int, str] = {
+    93: "INCENDIARY CLOUD:  Burning smoke fills a wide area for 5 to 10 rounds: each in it takes 1d2 fire "
+        "a round per 2 caster levels (5d2 at most), half on a save.",
+    94: "MASS CHARM:  Every creature in the area not on the caster's side that fails a saving throw at -2 "
+        "changes sides and fights for the caster.",
+    95: "MIND BLANK:  The creature touched is Mind Barred: spells on the mind (charm, hold, fear) fail "
+        "three times in four. Lasts until dispelled.",  # (no "%": the game's box drops it; 7 lines at most)
+    97: "OTILUKE'S TELEKINETIC SPHERE:  Traps one creature in a globe of force: it can't move or attack. A "
+        "save negates it. 2 rounds a level.",
+    98: "OTTO'S IRRESISTIBLE DANCE:  The creature touched dances wildly: it cannot attack, move, cast spells "
+        "or use psionics. No save. Lasts 1d4 rounds +1 a level.",
+    99: "POWER WORD, BLIND:  Blinds the creatures in a small area, which makes them easier to hit. No saving "
+        "throw. Lasts until cured.",
+    100: "PRISMATIC WALL:  A wall of seven colours stands where aimed. One crossing it saves against each "
+         "colour or is hurt, turned to stone or slain.",
+    101: "SERTEN'S SPELL IMMUNITY:  The creature touched gains Spell Immunity, protection against hostile "
+         "spells. Lasts 1 round per level.",
+    103: "CRYSTAL BRITTLE:  Turns the armor or weapon of the creature touched to brittle crystal: an item that "
+         "fails its saving throw is destroyed.",
+    104: "LEVEL DRAIN:  The creature touched loses two levels: -4 to saves, easier to hit. Kills one of 1st "
+         "level, or of no more levels than 1 + those drained before.",
+    109: "PRISMATIC SPHERE:  A barrier of seven colours rises where aimed. A creature caught in it takes "
+         "10d8, half on a save, and may be turned to stone or slain.",
+    105: "METEOR SWARM:  Fiery meteors burst over a wide area: each creature in it takes 10 to 40 pts of fire "
+         "damage, half on a saving throw.",
+    107: "MORDENKAINEN'S DISJUNCTION:  Dispel Magic over a wide area: spells on every creature in it, "
+         "friend or foe, may end. Higher levels end more.",
+    108: "POWER WORD, KILL:  Strikes one creature for 28 pts of damage a level of the caster (280 at most), "
+         "enough to slay all but the mightiest. No save.",
+    110: "TIME STOP:  Time stands still for all but the caster, who acts again at once for 1 to 3 rounds.",
+    112: "MAGICAL PLAGUE:  A magical sickness spreads through the area: each creature in it that fails a "
+         "saving throw cannot cast spells for 1 round per level.",
+    113: "RIFT:  A rift to the Negative Plane: each undead creature in the area at once gains nine times its "
+         "hit points.",
+    114: "WALL OF ASH:  A long wall of grey ash rises where aimed. A creature in it or crossing it saves against "
+         "death at +6 or dies; one that saves is unharmed.",
+    # The priests' 8th to 10th (Dragon Kings' slots, the plan's phase 2; played 2026-12-17)
+    231: "REVERSE WINDS:  Wild, shifting winds swirl over the area for 1 round a level: every missile shot into, "
+         "out of or within them is at -5 to hit.",
+    232: "DISRUPTION:  A wave of magic sweeps the area: every foe it reaches can't cast spells for the rest of the "
+         "fight. No save. The caster's side is spared.",
+    233: "INSECT HOST:  A swarm of stinging insects fills the area: each creature in it takes 5 pts of damage a "
+         "round and cannot cast spells that round.",
+}
+
+
+# The sequel's own texts' slips (the spell review's): the spell's name as its record has it, the priest's
+# Conjure Greater Elementals (each its element) not "the wizard", Anti-Magic Shell's spelling.
+FIXED: Dict[int, str] = {
+    48: 'PSIONIC DAMPENER:  Allows the caster to disrupt the psionic activities of one individual. The target is unable to use psionics if they fail a saving throw.',
+    130: 'CHANNEL STENCH:  A cone of noxious stench gags those in it who fail a saving throw: they cannot cast spells for 1 to 6 rounds.',
+    151: 'HEAT EXHAUSTION:  The target is overcome by the heat, with no saving throw: -2 to its attacks and saving throws for 1 turn per caster level.',
+    84: "FINGER OF DEATH:  Snuffs out one creature's life force: it dies unless it saves against death, and even then takes half of 2d8 + 1 a caster level.",
+    68: 'ANTI-MAGIC SHELL:  Places an invisible barrier that is totally impervious to all magic, magic spell effects, and magic items within the shell.',
+    74: "IMPROVED HASTE:  Doubles the target's movement and number of attacks per round. This spell will also negate the slow spell.",
+    217: 'CONJURE GREATER AIR ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater air elemental to fight for the caster in battle.',
+    218: 'CONJURE GREATER FIRE ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater fire elemental to fight for the caster in battle.',
+    219: 'CONJURE GREATER EARTH ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater earth elemental to fight for the caster in battle.',
+    220: 'CONJURE GREATER WATER ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater water elemental to fight for the caster in battle.',
+}
+
+
+def chunks() -> Dict[Tuple[str, int], bytes]:
+    """The SPIN chunks, in the game's form (the text and CR LF)."""
+    sl = {**spelltexts.TEXTS, **spelltexts.MANUAL_TEXTS, **spelltexts.SIZE_TEXTS}
+    texts = {spell: sl[number] for spell, number in SHARED.items()}
+    texts.update(FIXED)
+    texts.update(OWN)
+    return {("SPIN", spell + 1): text.encode("ascii") + b"\r\n" for spell, text in texts.items()}

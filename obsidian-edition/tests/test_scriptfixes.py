@@ -99,7 +99,7 @@ class RepairTests(unittest.TestCase):
     def test_lengthened_checks_read_through_the_character_record(self):
         # .71 before race, sex or the flags word, where the game read them from the combat record
         for r in sf.REPAIRS:
-            if len(r.now) > len(r.was) and r.script in (31, 42, 80, 203):
+            if len(r.now) > len(r.was) and (r.script in (31, 42, 203) or (r.script, r.at) == (80, 0x8D7)):
                 self.assertIn(bytes.fromhex("80250247"), r.now)
                 self.assertNotIn(bytes.fromhex("802501"), r.now)
 
@@ -239,10 +239,6 @@ class FountainTests(unittest.TestCase):
         after = [o for o in ops if o.at > start]
         self.assertEqual((after[0].code, after[0].args), (sf.IF, [("n", 0x1081)]))
         self.assertEqual((after[1].code, after[1].args), (sf.JUMP, [("n", 0xFD0)]))
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 OBJECTS = os.environ.get("DSUN_OBJECTS")
@@ -425,3 +421,154 @@ class TextTests(unittest.TestCase):
         r, = [r for r in sf.text_repairs(sf.TEXT_FIXES, 123, scripts[("GPL ", 123)], types, strict=True) if r.at == 0x969]
         self.assertEqual(len(r.now), len(r.was))
         self.assertIn("high warrens? ", "".join(gpl.strings(gpl.op_at(r.now, 0, types))))
+
+
+@unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")
+class StoryRepairs(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from pathlib import Path
+        from dsloader import gff
+        folder = Path(os.environ["DSUN_SL"])
+        cls.original, cls.fields = gpl.load_scripts((folder / "GPLDATA.GFF").read_bytes())
+        cls.fixed = sf.script_chunks(cls.original, {})
+        cls.objects = gff.read_gff((folder / "SEGOBJEX.GFF").read_bytes())
+
+    def test_sites_and_returns(self):
+        for repair in sf.SLIPS + sf.RESTORATIONS + sf._MASTER:
+            with self.subTest(repair.what):
+                key = ("MAS " if repair in sf._MASTER else "GPL ", repair.script)
+                before, after = self.original[key], self.fixed[key]
+                at = repair.at
+                self.assertEqual(before[at:at + len(repair.was)], repair.was)
+                expected = bytearray(repair.now)
+                by_at = {op.at: op for op in gpl.decode(after, self.fields)}
+                if len(expected) > len(repair.was):
+                    self.assertEqual(by_at[at].code, sf.JUMP)
+                    at = by_at[at].args[0][1]
+                    for i in repair.relocate:
+                        target = at + int.from_bytes(expected[i:i + 2], "big")
+                        self.assertIn(by_at[target].code, (sf.ELSE, sf.ENDIF))
+                        expected[i:i + 2] = target.to_bytes(2, "big")
+                    back = by_at[at + len(expected)]
+                    self.assertEqual((back.code, back.args), (sf.JUMP, [("n", repair.at + len(repair.was))]))
+                self.assertEqual(after[at:at + len(expected)], expected)
+                other = before[:repair.at] + b"\xff" + before[repair.at + 1:]
+                self.assertEqual(sf.repaired(repair.script, other, [repair]), other)
+
+    def test_return_bluff(self):
+        # No END SWITCH in the advice arm. Its assignment stands alone
+        # and SSI's follow-up enables both challenges on the next menu.
+        guard = self.fixed["GPL ", 215]
+        self.assertEqual(guard[0xF5A:0xF62], bytes.fromhex("16e28d2ae18e1b67"))
+        self.assertEqual(guard[0x1211:0x121B], bytes.fromhex("168f018e05168f018e1c"))
+        self.assertEqual(sum(r.script == 215 and r.at == 0x4AE for r in sf.REPAIRS), 1)
+
+    def test_cragg_history_before_the_bargain(self):
+        code = self.fixed["GPL ", 168]
+        for at, flag, value in ((0x1261, 34, 1), (0x140F, 34, 0), (0x1D1D, 37, 1)):
+            self.assertEqual(gpl.op_at(code, at, self.fields).args, [("n", value), ("var", 14, flag)])
+        start = gpl.op_at(code, 0x34D, self.fields).args[0][1]
+        assignment = gpl.op_at(code, start + 5, self.fields)
+        self.assertEqual(assignment.args[1], ("var", 14, 15))
+        self.assertEqual(assignment.args[0], ("expr", [
+            ("var", 141, 402), "or", ("var", 141, 403), "or", "(", ("var", 142, 37), "and",
+            "(", ("var", 142, 34), "==", ("n", 0), ")", ")"]))
+
+    def test_genie_endings(self):
+        for at, flags in ((0x100F, [613, 612, 14]), (0x10D2, [611, 14])):
+            code = self.fixed["GPL ", 168]
+            start = gpl.op_at(code, at, self.fields).args[0][1]
+            writes = gpl.decode(code[start:start + 6 * (len(flags) - 1) + 5], self.fields)
+            self.assertEqual([o.args for o in writes], [
+                [("n", 1), ("var", 13 if flag > 14 else 14, flag)] for flag in flags])
+        code = self.fixed["GPL ", 167]
+        start = gpl.op_at(code, 0xB2, self.fields).args[0][1]
+        self.assertEqual(code[start:start+17], bytes.fromhex("168f018e02 16cd01938e05 16cd01928e06"))
+        start = gpl.op_at(code, 0x4F9, self.fields).args[0][1]
+        self.assertEqual(code[start:start+8], bytes.fromhex("168f018e08 6403fa"))
+
+    def test_scattered_replies(self):
+        # Check the target of each original reply and its actual condition.
+        for number, menu, flag, target in (
+                (12, 0x75D, 20, 0xFC2), (34, 0x143, 2, 0x1D6),
+                (37, 0x15C, 8, 0x709), (39, 0xCE6, 12, 0xE2A),
+                (43, 0x268, 5, 0x4C4), (107, 0x5E4, 7, 0x8A0),
+                (115, 0x269, 8, 0x490), (153, 0x20D, 4, 0x391),
+                (160, 0x1771, 35, 0x1A9D), (189, 0x10D2, 19, 0x1908),
+                (196, 0x1621, 25, 0x1707), (201, 0xB86, 22, 0x103D),
+                (208, 0xD36, 17, 0xF5F), (214, 0x2BF, 15, 0xDAD),
+                (215, 0xF62, 27, 0x11E3), (215, 0x101C, 28, 0x121C),
+                (216, 0x2B4, 6, 0x4D3)):
+            with self.subTest(number=number, flag=flag):
+                code = self.fixed["GPL ", number]
+                replies = gpl.op_at(code, menu, self.fields).args[0]["replies"]
+                self.assertIn((("var", 142, flag), ("n", target)),
+                              [(r["if"], r["goto"]) for r in replies])
+                self.assertIn(("var", 14, flag), [o.args[1] for o in gpl.decode(code, self.fields)
+                                                  if o.code == 0x16 and o.args[0] != ("n", 0)])
+
+    def test_temple_memories(self):
+        # Inspect what each dialogue actually writes, including the two
+        # flags written together when the crystal takes Tristram.
+        for script, site, expected in ((1, 0x53C, [287]), (64, 0xBC5, [660]),
+                                       (163, 0x8C2, [596, 661]), (190, 0x1806, [662])):
+            ops = {o.at: o for o in gpl.decode(self.fixed["GPL ", script], self.fields)}
+            start = ops[site].args[0][1]
+            end = next(at for at in ops if at >= start and ops[at].code == sf.JUMP)
+            self.assertEqual([o.args for at, o in ops.items() if start <= at < end
+                              and o.code == 0x16 and o.args[1][:2] == ("var", 13)],
+                             [[("n", 1), ("var", 13, flag)] for flag in expected])
+        # Only ask where she is if the original name and both capture flags
+        # are clear. Old saves have 596 but lack 661.
+        test = ops[ops[0x161A].args[0][1]]
+        self.assertEqual(test.args, [("expr", ["(", ("var", 141, 3), "or", ("var", 141, 661),
+                                              "or", ("var", 141, 596), ")", "==", ("n", 0)])])
+        for n, site, flag in ((64, 0x625, 287), (190, 0x4CD, 660), (190, 0x4E6, 287), (190, 0x1A20, 662)):
+            self.assertEqual(gpl.op_at(self.fixed["GPL ", n], site, self.fields).args,
+                             [("var", 141, flag)])
+
+    def test_caravan_visitor_and_tribesmen(self):
+        from dsloader import game, dataitems, storyitems
+        new = storyitems.object_chunks(self.objects)
+        self.assertEqual(new["OJFF", 212], self.objects["OJFF", 205])
+        self.assertNotIn(("SCMD", 212), new)
+        rows, _ = dataitems.records(new["RDFF", 212])
+        self.assertEqual([r.kind for r in rows], [2, 4])
+        self.assertEqual(rows[0].data[game.CREATURE_NAME:].split(b"\0")[0], b"Alhena")
+        self.assertEqual(int.from_bytes(rows[0].data[6:8], "little", signed=True), -212)
+        for actor in (212, 241):
+            raw = {**self.objects, **new}["RDFF", actor]
+            self.assertFalse(dataitems.items_of(raw))
+            self.assertEqual(dataitems.records(raw)[0][0].data[game.CREATURE_SIDE], 4)
+        spawns = [o for o in gpl.decode(self.fixed["GPL ", 160], self.fields)
+                  if o.code == 0x25 and o.args[0] == ("n", -241)]
+        self.assertEqual(len(spawns), 3)
+        self.assertEqual(len({tuple(o.args[2:4]) for o in spawns}), 3)
+
+    def test_new_objects(self):
+        from dsloader import dataitems, icons, storyitems, worldgear
+        new = storyitems.object_chunks(self.objects)
+        built = {**self.objects, **new}
+        for obj in (1067, 1269, 2643):
+            for kind in ("OJFF", "RDFF"):
+                self.assertNotIn((kind, obj), self.objects)
+                self.assertIn((kind, obj), new)
+            pic = int.from_bytes(new["OJFF", obj][12:14], "little")
+            self.assertTrue(icons.decode(built["BMP ", pic]))
+            item = worldgear.game_object_item(built, obj)
+            self.assertEqual(int.from_bytes(item[:2], "little", signed=True), -obj)
+        self.assertFalse(storyitems.object_chunks(built))
+        money = dataitems.items_of(new["RDFF", 1067])
+        self.assertEqual(sum(int.from_bytes(it[6:8], "little") for it in money), 500)
+        self.assertTrue(all(it[:2] == (-1387).to_bytes(2, "little", signed=True) for it in money))
+        feather = worldgear.game_object_item(built, 1269)
+        self.assertEqual((feather[6], feather[18]), (5, 47))
+        helm = worldgear.game_object_item(built, 2643)
+        self.assertEqual((helm[10], helm[18], helm[20]), (109, 6, 1))
+        self.assertEqual(helm[14:16], bytes(2))
+        self.assertEqual(sum(it[:2] == helm[:2] for it in dataitems.items_of(built["RDFF", 1205])), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

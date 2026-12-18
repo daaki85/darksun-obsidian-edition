@@ -20,7 +20,7 @@ from types import SimpleNamespace
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import champions, dicelog, game, gff, gpl, journal, questdraft, quests, ring, semyon, vulture
+from dsloader import champions, dicelog, game, gff, gpl, journal, questdraft, quests, ring, semyon, tyrcalendar, vulture
 from dsloader.quests import FINISHED, HIGH, MEDIUM, OPEN, F, N, State
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
@@ -567,7 +567,7 @@ class TabTests(unittest.TestCase):
         self.assertEqual(v.journal_count.get(), "0 open, 1 finished")
         v.journal_wanted.set("")
         v.journal_kind.set("Everything")  # (and back to the entries)
-        self.assertEqual(self.shown(), "Day 1 - The slave pens\n\nKurzak\nFollow me.\n\n")
+        self.assertEqual(self.shown(), f"{tyrcalendar.date_text(100)} - The slave pens\n\nKurzak\nFollow me.\n\n")
         self.assertEqual(v.journal_count.get(), "1 entry")
 
     def test_a_reward_in_the_journal_and_a_load(self):

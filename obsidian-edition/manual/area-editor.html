@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make your own area · Obsidian Edition manual</title>
+<!-- Made from obsidian-edition/AREA-EDITOR.md by obsidian-edition/dsloader/manual.py: edit the Markdown, then run python -m dsloader.manual -->
+<link rel="stylesheet" href="manual.css">
+<script src="search.js" defer></script>
+</head>
+<body>
+<nav class="manual" aria-label="The manual's pages">
+  <a class="home" href="index.html">Obsidian Edition manual</a>
+  <p class="get">Latest releases: <a href="https://github.com/daaki85/darksun-obsidian-edition/releases/latest">Obsidian Edition</a> · <a href="https://github.com/daaki85/darksun-recompiled/releases/latest">Dark Sun Recompiled</a></p>
+  <div class="menus"><details class="menu here"><summary>Getting started</summary><ol><li><a href="index.html">Start here</a></li><li><a href="loader.html">The Loader</a></li><li><a href="player-guide.html">Player&#x27;s guide</a></li><li><a href="area-editor.html" aria-current="page">Area editor</a></li><li><a href="changes.html">Changes from the original game</a></li></ol></details><details class="menu"><summary>Rules and play</summary><ol><li><a href="characters.html">Characters</a></li><li><a href="magic.html">Magic</a></li><li><a href="playing-with-the-mod.html">Playing with the mod</a></li><li><a href="features.html">Features and rules</a></li><li><a href="outfits.html">Outfits and portraits</a></li><li><a href="kits.html">Kits</a></li><li><a href="weapon-specs.html">Weapon specs</a></li><li><a href="dice-log.html">The dice log</a></li><li><a href="how-the-game-works.html">How the game works, and the manual&#x27;s rules</a></li></ol></details><details class="menu"><summary>Wake of the Ravager</summary><ol><li><a href="ravager.html">Wake of the Ravager</a></li><li><a href="items-ravager.html">Wake of the Ravager&#x27;s items</a> <span class="spoil">(spoilers)</span></li></ol></details><details class="menu"><summary>Spoilers</summary><ol><li><a href="items.html">Items</a> <span class="spoil">(spoilers)</span></li><li><a href="creatures.html">Creatures</a> <span class="spoil">(spoilers)</span></li><li><a href="people.html">People</a> <span class="spoil">(spoilers)</span></li><li><a href="game-bugs.html">The game&#x27;s bugs, fixed</a> <span class="spoil">(some spoilers)</span></li></ol></details></div>
+  <form class="search" role="search" hidden><input type="search" name="q" autocomplete="off" placeholder="Search the manual ( / )" aria-label="Search the manual"></form>
+</nav>
+<header class="banner">
+  <div class="eyebrow">Dark Sun: Shattered Lands · Obsidian Edition</div>
+  <h1>Make your own area</h1>
+  <div class="intro"><p>You can add a map to <strong>Shattered Lands</strong> or <strong>Wake of the Ravager</strong> using pictures from your own copy of the game. For a first try, copy a map you know and put a different patch of ground beside its entrance. That way you can tell at a glance when the party crosses over.</p>
+<p><strong>Keep a separate save outside your new area</strong> before you begin. Leave the original game files where they are. The editor saves your work in a small layout file, and the Loader makes a playable copy when you start the game.</p></div>
+</header>
+<div class="wrap">
+  <nav class="index" id="contents" aria-label="Contents">
+    <p>On this page</p>
+    <ol><li><a href="#choose-a-free-number">Choose a free number</a></li><li><a href="#paint-and-place-things">Paint and place things</a><ol><li><a href="#use-ssis-unused-pictures">Use SSI's unused pictures</a></li><li><a href="#paint-the-grey-isles">Paint the Grey Isles</a></li><li><a href="#place-a-grey-isles-creature">Place a Grey Isles creature</a></li><li><a href="#borrow-pictures-from-the-other-game">Borrow pictures from the other game</a></li></ol></li><li><a href="#connect-the-two-maps">Connect the two maps</a></li><li><a href="#bring-the-area-to-life">Bring the area to life</a></li><li><a href="#make-an-item">Make an item</a><ol><li><a href="#locks-switches-and-services">Locks, switches and services</a></li></ol></li><li><a href="#give-the-watch-three-blades">Give the watch three blades</a></li><li><a href="#save-play-and-share">Save, play and share</a></li></ol>
+  </nav>
+  <main>
+<section>
+<h2 id="choose-a-free-number">Choose a free number</h2>
+<ol><li>Double-click <strong>Area Editor.bat</strong> beside the Loader. If it asks for Pillow, run the command it shows in a Windows command prompt and try again.</li><li>Choose the original game folder, the one with the files that start with <code>RGN</code>. The editor opens <strong>Free areas</strong>. You can bring this list back from the top bar, or use <strong>Game folder</strong> to change games.</li><li>Look for <strong>Free</strong>. A row marked <strong>Used by</strong> names the layout that has that number. Click <strong>Open</strong> on that row to carry on editing it. <strong>Not free in these files</strong> means the editor found a map or a move there in the game's scripts, or could not check the files. Pick another number.</li><li>Close the list. Click <strong>New from</strong>, choose a map to copy and press <strong>Apply</strong>. Click a free number and press <strong>Create</strong>. Grey numbers are taken. <strong>Open area</strong> instead keeps the original number, so your changes appear in the existing area when you play.</li></ol>
+<p>In this Shattered Lands folder the first layout already uses area 1.</p>
+<p><img src="../docs/area-editor/modal-sl-free.png" alt="Shattered Lands with desert.json using area 1"></p>
+<p>In this Wake of the Ravager folder, Tyr Gardens uses 53. There is room for another map at 64.</p>
+<p><img src="../docs/area-editor/modal-wotr-free.png" alt="Wake of the Ravager with 64 still free"></p>
+</section>
+<section>
+<h2 id="paint-and-place-things">Paint and place things</h2>
+<ul><li>Choose <strong>1x</strong>, <strong>2x</strong> or <strong>3x</strong>, or hold Ctrl and turn the mouse wheel over the place you want to see. To move around, point at the map and use the arrow keys, hold Space and drag, or use the scrollbars.</li><li>In <strong>Ground</strong>, click a tile and drag on the map. Right-click the map to pick up the tile under the pointer. <strong>Art from area</strong> lets you borrow a tile. An amber <strong>3/12</strong> means tile 12 from area 3. The colours may change because the new area has its own palette.</li><li>Switch on <strong>Grid</strong> to see square numbers. The bottom bar gives the exact square under the pointer. Count from the top left, starting at zero.</li></ul>
+<p><img src="../docs/area-editor/sl-ground-1x.png" alt="Borrowing tiles in Shattered Lands"></p>
+<ul><li>In <strong>Blocking</strong>, paint <strong>0</strong> for open ground, <strong>64</strong> for a solid object or <strong>192</strong> to block a square. The key shows the colours. Right-click an existing square to copy its setting. Leave a clear path to the door.</li><li>In <strong>Objects</strong>, enter part of a name or a number and press <strong>Find</strong>. Click a picture and then click clear ground to place it. Drag a creature or object to move it. Select it for <strong>Mirror</strong>, <strong>Edit</strong> or <strong>Delete</strong>. Use <strong>Undo</strong> or Ctrl+Z if you make a mistake.</li></ul>
+<p><img src="../docs/area-editor/wotr-objects-2x.png" alt="Selecting a Preserver at double size in Wake of the Ravager"></p>
+<h3 id="use-ssis-unused-pictures">Use SSI's unused pictures</h3>
+<p>Open <strong>Objects → Unused SSI art</strong>. Click a picture and then click the map. If you have both games, the blue labels show pictures from the other one. Use <strong>Add SL</strong> or <strong>Add WotR</strong> to find a missing folder. Anyone playing a map with blue imports needs both games.</p>
+<ul><li>Shattered Lands supplies <strong>Cold Campfire</strong>, <strong>Lit Campfire</strong> and <strong>Magic Circle</strong>. Only the lit fire lights up the ground at night. You can walk over all three. Use <strong>Blocking</strong> to keep feet out of the fire.</li><li>Wake of the Ravager supplies the <strong>Giant</strong>. Place him, select him and press <strong>Edit</strong> to change his name and fighting skills. Use <strong>Scripts</strong> to give him a conversation or make him attack.</li></ul>
+<h3 id="paint-the-grey-isles">Paint the Grey Isles</h3>
+<p>Choose <strong>Ground → Isles tiles</strong> and a <a href="https://github.com/daaki85/darksun-obsidian-edition/blob/v2.21.6/obsidian-edition/art/grey-isles/tiles/README.md">set</a>. Right-click a painted square to return to its set. Use <strong>Blocking</strong> for walls and impassable ground.</p>
+<p>Under <strong>Objects → Isles art</strong>, scenery marked <strong>(blocks)</strong> adds a solid row along its base. Moving or removing the object moves or removes this row. Explicit <strong>Blocking</strong> edits take precedence. <strong>Cleared</strong> adds no barrier. Use <strong>Lit Brazier</strong>, <strong>Lit Fire Pit</strong> or <strong>Lit Orb</strong> for light at night. Each has a cold counterpart.</p>
+<h3 id="place-a-grey-isles-creature">Place a Grey Isles creature</h3>
+<ol><li>Choose <strong>Objects</strong>, then <strong>Isles art</strong>. Both games have the same 17 figures. You only need the game you are editing.</li><li>Find <strong>Dirssa</strong> and click on open ground. Leave a clear square to the south for his change of shape.</li><li>Select him and choose <strong>Edit</strong>. Give him a name and set his level, hit points, armour class, THAC0 and experience value. The limits are beside each box. Two half attacks give one attack per round. For 2d6+3 damage, enter 2 dice, 6 sides and a bonus of 3.</li><li>Leave <strong>Side</strong> at its starting value for a friendly conversation. Choose <strong>Apply</strong>. Use <strong>Scripts</strong> to give him something to say. His face appears when the party speaks to him.</li></ol>
+<p>Under <strong>Talk</strong>, choose <strong>Face</strong> to override the usual face. The captain, son, giant chief, elder and ruler are available in either game. Shattered Lands also offers portraits 34, 89, 90 and 111. In Wake of the Ravager you can choose 9, 13, 38, 53, 78, 85, 114, 148, 171, 172 and 174. The numbers belong to the game you are editing, even for a borrowed speaker.</p>
+<p>To spring a trap, try this conversation in the script writer. Replace <code>reveal self</code> with <code>reveal-ruler self</code> for the crowned ruler. Both use the selected disguise's change sequence.</p>
+<pre><code>Line Do you still trust me?
+Answer end Show your true face!
+reveal self
+Answer end Farewell.</code></pre>
+<p>Choose the first reply and switch back to the walk pointer to let time pass. Dirssa changes into a doppelganger and attacks. The same trick works with the warrior, female, chief, patriarch, matriarch, daughter, guard and agent. To change several together, give each a group name such as <strong>Masks</strong> and use <code>reveal Masks</code> in an answer or a map trigger. Put them near the party and leave room for them to move. Use a flag to make a walk-in trap fire only once.</p>
+<h3 id="borrow-pictures-from-the-other-game">Borrow pictures from the other game</h3>
+<p>If you own both games, choose <strong>SL art</strong> or <strong>WotR art</strong> in Ground or Objects. Choose the other game's folder if asked. The Loader remembers it. Blue labels mark pictures from the other game. You can use its tiles, creatures, items and scenery. For a Ravager wall in Shattered Lands, place the scenery and paint the squares it blocks.</p>
+<p>The new map uses its own colours and rules. A visitor leaves their old quests behind. A borrowed item behaves like its local counterpart, or like a plain gem if the game has no match.</p>
+</section>
+<section>
+<h2 id="connect-the-two-maps">Connect the two maps</h2>
+<p>Choose <strong>Doorway</strong>. A door is a patch of ground the party walks onto. The arrival square is where the party stands on the other side. Give the party room to arrive clear of walls, objects and the door back.</p>
+<p><img src="../docs/area-editor/door.png" alt="Doorway between the example map and Shattered Lands area 2"></p>
+<p>For example, to connect a copy of Shattered Lands area 2 to the original, enter <strong>2</strong> for the neighbour. In <strong>Door there</strong>, type <code>59 57 5 1</code>. The door starts at column 59, row 57. It is five squares wide and one high. In <strong>Arrival here</strong>, type <code>61 60</code>. For this copy, use the same door numbers in <strong>Door here</strong> and the same arrival numbers in <strong>Arrival there</strong>.</p>
+<p>Press <strong>Apply</strong>. <strong>Locate</strong> finds the cyan door and yellow arrival square. Drag either to move it. <strong>View 2</strong> shows the other end on area 2. Adjust the markers there and use <strong>Back</strong> to return. One layout keeps both ends.</p>
+</section>
+<section>
+<h2 id="bring-the-area-to-life">Bring the area to life</h2>
+<p>A new area starts without the original story. To try a short quest, put a creature beside the entrance. Leave the arrival square clear.</p>
+<ol><li>Select the creature in <strong>Objects</strong> and press <strong>Scripts</strong>. In <strong>Quest flags</strong>, type <code>The watch</code> and press <strong>Add flag</strong>. The editor picks a free bit and shows how many flags are left. Each saved number can hold 16 flags. Older flags marked <strong>Whole number</strong> still work and keep their own number. Leave them in place so your saves remember the right choices.</li><li>Choose <strong>Placement</strong>, then <strong>Talk</strong>. Replace the sample with the following lines. Keep each instruction on its own line.</li></ol>
+<pre><code>Line Raiders approach. Will you guard the north passage?
+Answer 2 I will take the watch.
+set The watch
+Answer end No. Farewell.
+Line Good. Take a weapon from the chest and walk north.</code></pre>
+<p>The first answer sets the flag and leads to the second <strong>Line</strong>. The other answer ends the conversation. To give the speaker an item to hand over, select the line or answer that gives it, find the item on the right and press <strong>Give item</strong>. <strong>Take item</strong> does the reverse.</p>
+<p><img src="../docs/area-editor/talk.png" alt="Writing the druid&#x27;s conversation in Shattered Lands"></p>
+<ol start="3"><li>Click <strong>Triggers</strong> and <strong>New trigger</strong>. Replace the greeting with these three instructions.</li></ol>
+<pre><code>if The watch
+message You kept your word. The passage is safe.
+clear The watch</code></pre>
+<ol start="4"><li>Press <strong>Apply</strong> and drag the orange rectangle onto a walkable stretch of the path. The message appears only if you took the watch. Clearing the flag keeps the message from repeating on your next step through.</li></ol>
+<p><img src="../docs/area-editor/trigger.png" alt="A trigger on the street in Wake of the Ravager"></p>
+<ol start="5"><li>Place a chest, select it and open <strong>Scripts</strong> again. Press <strong>Choose loot</strong>, find the weapon by name and press <strong>Add item</strong>, then <strong>Apply</strong>.</li><li>For a fight, select a creature, choose <strong>Attack on sight</strong> and enter a group name. Repeat for a second creature with the same group name. Leave more than five squares between the guards and the entrance so you have time to speak to the quest giver. Choose <strong>Peaceful</strong> for bystanders.</li></ol>
+<p>In play, use the eye on the speaker and press the first button to talk. Use the eye on the chest and press its third button to open it.</p>
+</section>
+<section>
+<h2 id="make-an-item">Make an item</h2>
+<p>Open <strong>Area scripts</strong>, then <strong>Items</strong> and <strong>New</strong>. Give the item a short lowercase key, its stock item number and a name. Start with an item of the same kind in the game you are editing. For a Grey's Scale chest piece try 1033 in Shattered Lands or 813 in Wake. Pick <strong>grey-scale</strong> for both picture and worn look. <strong>Keep item</strong> adds the definition to this layout. Use <strong>Apply</strong> and save the map.</p>
+<ul><li>Leave a rule blank to keep the original value. The boxes show the limits. Bonus is the item's plus. Dice, sides and damage are the number of damage dice, their sides and their flat adjustment. Classes is the game's equipment permission mask. Slot is the equipment class, for example 1 for a chest piece and 5 for a hand weapon.</li><li><strong>Find base</strong> searches the installed game's items by name or number. <strong>Find picture</strong> also searches the other installed game.</li><li>Picture accepts a local item number, an Isles picture or an item from the other installed game such as <strong>sl/1033</strong>. Borrowing the icon leaves the rules local. Worn look applies to walking and combat.</li><li><strong>Edit stock</strong> changes the original item prototype in the build. Leave it off to create a separate item. <strong>Quest</strong> prevents sale with S or Sell and clears the stack flag. Keep quest items out of shop stock.</li><li>Keep the key stable. The layout uses <strong>@grey</strong> for an item keyed <strong>grey</strong>. The Loader keeps the assigned numbers in its working folder. Keep the layout installed when returning to a save that uses its items.</li></ul>
+<p>Select a chest and <strong>Choose loot</strong>, or select <strong>Attack on sight</strong> for a foe, or <strong>Merchant</strong> for a shop. Add the item from the list. Select a row in the shop and choose <strong>Set price</strong> to change that copy's value in ceramics. Zero restores the item's usual value. The game applies its normal trading rules to this amount. A friendly character's <strong>Gear</strong> page is for appearance only. A foe drops its gear after a fight. For a two-handed weapon leave the opposite hand empty. Use <strong>Sheet</strong> on a creature placement to change that copy's abilities, combat numbers, magic or gear. The class estimates exclude gear, effects and monster exceptions. Check the stored numbers beside them.</p>
+<p>In a talk, <strong>give @device</strong> gives an item, <strong>if has @device</strong> checks it and <strong>take @device</strong> removes it. <strong>Check area</strong> warns about unused definitions and quest items that no script checks. For a cache, choose <strong>Search once</strong> on scenery. Each successful search runs the actions once. For example, with an item keyed <strong>cure</strong> use these lines.</p>
+<pre><code>if skill open locks
+message Under the false bottom you find a small vial.
+give @cure</code></pre>
+<h3 id="locks-switches-and-services">Locks, switches and services</h3>
+<ul><li>To check a quantity in the party's packs use <strong>if count @device &gt;= 1</strong>. Without the @, count reads a quest counter.</li><li>On a chest, <strong>Choose loot</strong> also offers <strong>Lock</strong>. Leave it blank, choose <strong>skill open locks</strong> or enter a condition such as <strong>has @key</strong>. <strong>Trapped</strong> gives the user a chance to disarm it. Use opens these chests once and hands out the contents directly.</li><li>Select a local stock door or gate and choose <strong>Door</strong>. Enter an optional condition, for example <strong>if flag Gate</strong>. For a lever choose <strong>Switch</strong>. Use <strong>set Gate</strong> to set the flag or <strong>open 62 47</strong> to target the door at square 62,47. <strong>close</strong> uses the same coordinates. <strong>remove</strong> moves one scripted scenery object off the map. Keep each target on a separate square. Use the door a second time to close it. Try 2191 in Shattered Lands or 2429 in Wake. Leave room for the door to swing and for the last party member to clear it. For a double gate, place the odd leaf on the left and give both leaves the same condition and actions. Use <strong>2191</strong> and <strong>2192</strong> 48 pixels apart in SL, or <strong>2485</strong> and <strong>2486</strong> 29 pixels apart in Wake. Keep both feet at the same height. Target either leaf from a switch.</li><li>On a creature, <strong>Healer</strong> starts a conversation. Edit the offered price and the <strong>heal 25</strong> action together. The healer checks the party's money first. Healing uses the game's full rest. A cure can depend on who is in the party. In Shattered Lands a fifth-level priest can cure disease during rest. Poison can kill during healing.</li><li><strong>Water</strong> lets the party drink on Use. Wake's fountains take their colours from the floor you are editing.</li><li>Choose <strong>Rest</strong> in Scripts. Turn off <strong>Allow resting</strong> to close the ordinary camps. Explicit safe camps remain open. For a chance of an attack, place the foes, give them a group name, choose that group and enter a percentage. Use a peaceful group if you want them to wait until the party camps.</li><li>Mark scenery <strong>Exposed camp</strong> to roll for trouble on Use. A roll of 100 percent starts the encounter until the group is defeated. <strong>Safe camp</strong> skips the roll. Use <strong>rest</strong> in a trigger or a conversation for the same roll as an exposed camp. Fire pits and campfires keep their picture. Other safe camps become a fire ring. Walk up to a ring and Look at it.</li></ul>
+<p>In a conversation <strong>walk 53 50</strong> sends the speaker to column 53, row 50. Leave Look mode to let them walk.</p>
+<p>Dark Sun uses a single STR score. At 18 the damage adjustment is +4. Class flags include 64 for gladiator and 512 for ranger. In Shattered Lands, race 9 has undead rules. Monster kind selects one of the game's shared sets of properties and resistances. In Wake, <strong>Damage resistance class</strong> on the Magic tab selects damage immunities and half damage. Copy the number from a creature with the defences you want. Class 17 is reserved for intellect devourers. Leave unfamiliar values unchanged when copying a creature.</p>
+<p>On <strong>Sheet → Magic</strong>, pick a spell set or a psionic set to see the powers your game offers. Zero means none. Give a psionicist enough current and maximum PSP. A list gives the creature choices in combat. The game decides what to cast. In Shattered Lands change monster kind under <strong>Combat</strong> and read its effects on <strong>Magic</strong>. Some kinds add attacks as well as protections.</p>
+<p>Choose classes first. The spell menu offers the sets found on stock creatures with the same classes in this game. Clear a previous set with zero if you change classes. Kit, Kit 2 and Kit 3 select choices within the corresponding classes. Leave unused choices at zero. Gear uses a matching party outfit as a guide. Inspect weapons and armour in play, especially on creatures with unusual proportions. Wake needs the linked SL installation for stock outfit layers.</p>
+</section>
+<section>
+<h2 id="give-the-watch-three-blades">Give the watch three blades</h2>
+<p>In <strong>Quest flags</strong>, type <code>Blades</code> and press <strong>Add counter</strong>. A counter uses one whole saved number. It starts at zero. Add a flag called <code>Open</code> with <strong>Add flag</strong>. Open <strong>Talk</strong> and try this conversation in Shattered Lands. In Wake of the Ravager, replace both occurrences of <code>1011</code> with <code>615</code>. Both numbers name a gythka. Use <strong>If held</strong> to insert the number of another item from the list.</p>
+<pre><code>Line Thanks for opening the gate!
+if Open
+
+Line Can you arm three guards?
+Answer 2 Here is a blade.
+if has 1011
+if count Blades &lt; 3
+take 1011
+add Blades 1
+Answer 3 Let me try the gate.
+if count Blades &gt;= 3
+Answer end I'll come back.
+
+Line You lift the gate.
+if check STR 15 +2
+set Open</code></pre>
+<p>The first greeting is for the party that opened the gate. Everyone else starts at line 2. The two tests below the first answer must both pass. Handing over a blade takes it from the party and brings the menu back. After three blades the guard offers the gate. The speaker needs at least 15 Strength. Then a roll of 1 to 20 must come up at or below their Strength plus two. If they fail, talk again to try again.</p>
+<p>The list beside the text shows each line and where its answers go. Click a line to edit it. You can write up to 128 lines with up to eight answers each. For a message after a fight, put <code>if dead Raiders</code> above the message on a trigger. Give every enemy in that fight the group name <code>Raiders</code>. The editor adds a counter for their deaths.</p>
+<p>Press <strong>Check area</strong> before playing. Click a finding to visit its square or open its script. Look for blocked paths, missing items, replies you can't reach and rewards you promised but forgot to give. These are clues. A warning about a reward won't stop you saving. To silence the warning that a flag is never set, select it in <strong>Quest flags</strong> and press <strong>Suppress never-set warning</strong>. This only marks the flag for the checker. Two layouts cannot share a saved number, even if their flags have the same name.</p>
+</section>
+<section>
+<h2 id="save-play-and-share">Save, play and share</h2>
+<ol><li>Press <strong>Save</strong>. Keep the suggested folder beside the Loader, <code>areas/sl</code> or <code>areas/wotr</code>. Use a different folder for work you want to set aside.</li><li>Start your game through <a href="loader.html">the Loader</a>. If <strong>Started without</strong> names your layout, open that file, fix the problem it lists, save it and restart.</li><li>Walk onto the door in the neighbouring area. If you loaded an older save made in that area, <strong>leave it and come back</strong> first. The save remembers the doors that were there when you saved.</li><li>Try the return trip. Keep using the same layout files with the same names when you load a save made inside. Before removing a layout, get the party out and save in a separate slot.</li><li>To share an area, send the layout's <code>.json</code> file. It contains your choices and no game files. Your friend checks <strong>Free areas</strong> first, then puts the file in the matching folder and starts the Loader with their own game. If <strong>Free areas</strong> shows <strong>needs both games</strong>, your friend needs both games installed too.</li></ol>
+</section>
+  </main>
+</div>
+<footer>
+  <p>Made from <code>AREA-EDITOR.md</code>, which reads the same on <a href="https://github.com/daaki85/darksun-obsidian-edition/blob/v2.21.6/obsidian-edition/AREA-EDITOR.md">GitHub</a>. Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, in DOSBox or on Dark Sun Recompiled. <a href="index.html">The manual's start page</a> · <a href="https://github.com/daaki85/darksun-obsidian-edition/releases/latest">The latest release</a> · <a href="https://github.com/daaki85/darksun-obsidian-edition">The project on GitHub</a></p>
+</footer>
+</body>
+</html>

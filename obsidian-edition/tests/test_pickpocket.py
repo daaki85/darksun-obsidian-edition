@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dsloader import game, pickpocket, restrict, ring, tools
 from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, SHEETS
 from test_now import ThiefTests
+from test_ring import free_objects
 
 THINGS = (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
 GUARD, GUARD_COMBATANT = 5, 43
@@ -50,6 +51,7 @@ class PickTests(unittest.TestCase):
         struct.pack_into("<h", m, (LOAD_SEG + game.TALK_SEG) * 16 + game.TALK_TARGET, GUARD_COMBATANT)
         struct.pack_into("<H", m, DS * 16 + game.WHOSE_TURN, 0)
         struct.pack_into("<H", m, DS * 16 + ring.FREE_THINGS, 505)
+        free_objects(m)
         self.tried = set()
 
     def attempt(self, *rolls):
@@ -187,6 +189,30 @@ class PickTests(unittest.TestCase):
         set_clock(self.log, 16 * 3600)  # (00:00: the clock's 0 is 08:00)
         result = self.attempt(41, 34)  # pick pockets 40 + 10, move silently 33 + 10
         self.assertIn("d100 = 41, needs 50 or less (+10, drowsy at night) -> success", result.log[0])
+
+    def test_lights_by_day_only(self):
+        """A torch, and a hooded lantern though it weighs 20, are lifted by day only: at night they are
+        lit, and their owner would see the light go (the user's rule, 2026-12-16)."""
+        from dsloader import lightart
+        from test_dicelog import set_clock
+        for picture in (lightart.LANTERN, lightart.TORCH):
+            with self.subTest(picture=picture):
+                self.setUp()
+                m = self.m
+                for item in (CLUB, KEY, BOOTS):  # (all too heavy now, as the sword)
+                    struct.pack_into("<H", m, ITEMS + item * game.ITEM_SIZE + game.ITEM_TYPE, 45)
+                struct.pack_into("<h", m, ITEMS + CLUB * game.ITEM_SIZE, -picture)  # (the bag drawn as the light)
+                set_clock(self.log, 16 * 3600)  # (00:00, night: the clock's 0 is 08:00)
+                self.assertEqual(pickpocket._carried(self.log.game, ring.Items(self.log.game), GUARD), [])
+                result = self.attempt(11)  # (no coins for it: the try isn't the last, the light waits for the day)
+                self.assertTrue(result.text.startswith("Guard's ") and
+                                result.text.endswith(" is lit, and Dag is unable to take it unseen."), result.text)
+                self.assertFalse(result.lifted)
+                self.assertIsNone(result.key)
+                set_clock(self.log, 4 * 3600)  # (12:00, day)
+                result = self.attempt(11)
+                self.assertTrue(result.text.startswith("Dag lifts ") and "Bag from Guard" in result.text, result.text)
+                self.assertEqual(self.dag_items()[0], (CLUB, 14))
 
     def test_caught(self):
         """Caught: the game's rules (the rules' bits clear) gate another try by the thief's level all
@@ -342,7 +368,7 @@ class ListTests(unittest.TestCase):
         self.pick = PickTests()
         self.pick.setUp()
         self.gd, self.m = self.pick.log.game, self.pick.m
-        struct.pack_into("<Bh", self.m, THINGS + 505 * 3, 0, 506)  # (two free objects for new lists)
+        free_objects(self.m, (505, 506))  # (two free objects for new lists)
         # Dag's sword and bow weapons (their types' kinds), held as the game holds them: his
         # list as the held one (+0Ah)
         for item, kind in ((5, restrict.MELEE), (6, restrict.MISSILE)):
@@ -413,6 +439,7 @@ class ListTests(unittest.TestCase):
         struct.pack_into("<Bh", self.m, THINGS + held * 3, game.THING_ITEM, 5)
         struct.pack_into("<Bh", self.m, THINGS + 505 * 3, game.THING_ITEM, 6)
         struct.pack_into("<H", self.m, DS * 16 + ring.FREE_THINGS, 506)
+        free_objects(self.m, (506,))
         struct.pack_into("<h", self.m, CREATURES + pickpocket.WEAR_LIST, 505)
         out = pickpocket.mend_lists(self.gd)
         self.assertEqual(len(out), 2, out)

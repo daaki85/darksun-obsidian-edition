@@ -10,14 +10,19 @@ creature that fails a save against petrification, and it loses its next turn). T
 in towns are here too: any of them can be fought. The mod's own people (Shattered Lands' slave pens' and
 arena's, and the champions) are on [their own page](PEOPLE.md).
 
-**Size** is AD&D's (T tiny, S small, M man-sized, L large, H huge, G gargantuan), which neither game
-keeps: the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
-from AD&D's and Dark Sun's monster books; a **?** marks the mod's guess, for the games' own creatures no
-book describes. [Creature size](PLAYER-GUIDE.md#size) goes by it: a large one (or bigger) takes AD&D's
-large weapon dice and isn't held or charmed by Hold Person or Charm Person (nor, in Shattered Lands, by
-Charm Person or Mammal on a person).
+**Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
+one, so the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
+from AD&D's and Dark Sun's monster books. A **?** marks the mod's estimate, for the games' own creatures
+no book describes. [Creature size](PLAYER-GUIDE.md#size) matters in a fight: a large creature (or
+bigger) takes AD&D's large weapon dice, and Hold Person and Charm Person don't hold or charm it (nor, in
+Shattered Lands, does Charm Person or Mammal cast on a person). Check the Size column before you try
+Hold Person on a big foe.
 
 ## Shattered Lands
+
+**Alhena** visits the Elven Caravan after the victory. She uses Katura's figure.
+Three **Tribesmen** join Ssovan in the salt flats after his vision, using the game's own
+Tribesman figure.
 
 Who is too big for the cahulaks is the mod's call: half-giants and anything large or bigger can't be
 tangled (nor anyone Enlarged, while the spell lasts), nor anything with nothing a rope could hold, nor
@@ -226,13 +231,22 @@ says, in brackets, where each is met.
 
 ## Wake of the Ravager
 
+**Danya**, Gilad's wife, comes back from hunting on a later visit to the island. Look for
+her near the crops after Gilad mentions her. She uses Helmine's figure. **El's spirit** in
+the Yuan-ti Tunnels uses the Shadow figure and speaks with El's recorded voice.
+
+**Surrakina's hires** keep their Wake figures when they flee El's Temple.
+Fleeing Humans 231 and 232 use warriors 458 and 459 (figures 2419 and 2462,
+portraits 99 and 97). Fleeing Dwarf 233 uses warrior 460 (figure 2422,
+portrait 86). All three leave without loot or an XP award.
+
 Every creature [the sequel](RAVAGER.md) defines (its OBJEX.GFF), each with its figure as the mod draws it
 standing and facing you (the pose its animation script stands in, in Tyr's colours): the **Drawn** column
 says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
 Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
 are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
-out, and so are the leftovers it defines but never places (no object record, on no map: Danya, Jhathar, Jumper, a
-halfling Prisoner and the two Fleeing ones). A name in two rows is two kinds of creature, each with its own figure, and a
+out, and so are the leftovers it defines but never places (no object record, on no map: Jhathar, Jumper, a
+halfling Prisoner). A name in two rows is two kinds of creature, each with its own figure, and a
 name met in both games is a different creature in each (its own figure and numbers), so it is in each
 game's tables. Names are the sequel's own, cut short as it has them ("Grt Air Elem").
 

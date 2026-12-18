@@ -2,19 +2,24 @@
 
 This is Claude's own guide to driving Dark Sun: Shattered Lands in a headless DOSBox, so that an
 in-game test (a fix seen working, a screenshot for the docs) doesn't stall. Every rule here comes
-from a test that got stuck. It lives in the repository, in `playtest/`, outside `obsidian-edition/`
-(so it never ships in a release zip), because the scratch folder and everything in it is lost when
-the container is reclaimed: an earlier version of this guide and its tools were lost that way.
+from a test that got stuck.
 
-**How to use it.** Read [the startup procedure](#startup-procedure) in full before every in-game
-test and follow it in order. Then read the [recipes](#recipes) for the job in hand, [the
-route](ROUTE.md) (its own page) when the party has to get somewhere, and [the research
-recipes](RESEARCH.md), split by subject (memory edits for a test, sounds, the picture store, frame
-rate, the picture and the music device, the game's scripts, DOSBox-X, the recompiled program, Wake of
-the Ravager) when a test needs memory written or the game
-looked into. **Add to it after every play** ([after a play](#3-after-a-play)). How things were
-found, the incidents behind the rules and the approaches given up are in [HISTORY.md](HISTORY.md),
-by topic and with dates; a recipe links to its part where the story helps.
+**How to use it:**
+
+1. Before every in-game test, read [the startup procedure](#startup-procedure) in full and follow it
+   in order.
+2. Then open the recipe for the job in hand: the [recipes](#recipes) on this page;
+   [PLAYTESTING-FIGHTS.md](PLAYTESTING-FIGHTS.md) and [PLAYTESTING-SPELLS.md](PLAYTESTING-SPELLS.md)
+   for fights and spells; [the route](ROUTE.md) when the party has to get somewhere; and [the research
+   recipes](RESEARCH.md) when a test needs memory written or the game looked into (memory edits for a
+   test, sounds, the picture store, frame rate, the picture and the music device, the game's scripts,
+   DOSBox-X, the recompiled program, Wake of the Ravager).
+3. **After every play, add what you learned** ([after a play](#3-after-a-play)).
+
+The guide and its tools live in the repository, in `playtest/`, so that they outlive the container's
+scratch folder; being outside `obsidian-edition/`, they never ship in a release zip. How things were
+found, the incidents behind the rules and the approaches given up are in [HISTORY.md](HISTORY.md), by
+topic and with dates; a recipe links to its part where the story helps.
 
 The tools are in this folder, each listed with what it does in [TOOLS.md](TOOLS.md) (made from
 their own headers by `tools_index.py`). Each finds its own paths (`env.sh`, `paths.py`): the
@@ -100,7 +105,7 @@ Run these in order, from `playtest/`, at the start of every test and again after
    the user), `pgrep -x dosbox` and `pgrep -x Xvfb` before the next step. A Xvfb gone isn't
    restarted by start.sh run in the background (every xdotool call: "Can't open display"): `setsid
    nohup Xvfb :55 -screen 0 1024x768x24 &` by hand. Don't leave a test half-done across a pause
-   expecting it to be there.
+   expecting it to be there. **A wedged Xvfb**: after a DOSBox killed by hand stays `<defunct>`, `xdotool search` can hang and ravstart.sh says "no DOSBox window" (2026-12-17). Two things, each on its own: a `<defunct>` DOSBox has already exited, and no signal removes it (`kill -9` leaves it listed): its parent has to reap it (`wait` in the shell that started it as a background job), so don't wait for it to go; and for the display that doesn't answer, kill only the Xvfb you started, start Xvfb again and rerun (Codex's #1021).
 2. **Start the game: `sh start.sh`.** Xvfb `:55`, the Loader's patched game
    (`prepare_patched_game`, so a rebuild is a restart), DOSBox, and the Loader's dice log
    (`$WORK/dice.txt`). **It does not assemble the helpers**: after a change to `dsclog.asm` or
@@ -159,6 +164,20 @@ Run these in order, from `playtest/`, at the start of every test and again after
 7. **Start the test log** in the work folder ([rule 1](#1-the-rules)): what is under test, the
    build, the save, and from here each step and what was seen.
 
+### Check new creature sheets and services
+
+Use the [Isles trials](logs/2026-12-18-isles-stats.md) for the layout
+and route. Test at most twelve distinct NPC sheets together with a
+four-person party. Look at each before combat. Different HP maxima on
+otherwise identical donors expose sheet collisions. Leave Look before
+waiting for an actor to walk. G guards the current fighter. After F9
+and Return, wait for the map and read the camera again. A talk or a
+load can shift it by one to three squares. L hides the log over a
+merchant. Test S twice, then drag the quest item onto Sell as well.
+A refusal prints I COULDN'T SELL THAT in the log. After a healer
+answer wait for THE PARTY RESTS to finish before reading HP and effects.
+The fee is deducted before the healing animation.
+
 ## 3. After a play
 
 **After every play, add everything learned to this guide** (the user's standing instruction):
@@ -193,7 +212,7 @@ push. Do it at each stop, not only at the end: a pause can lose the container.
    the private repository's checkout ([rule 10](#1-the-rules)): the scripts run its `join.sh`,
    which puts both installers in `$WORK/dl` (the Ravager's in three parts there, GitHub taking files
    up to 100 MB) and checks them against its SHA256SUMS. Without the checkout, put the installer at
-   `$WORK/dl/sl.exe` (or name it in `PT_SL_INSTALLER`); the script stops and says so when it has
+   `$WORK/dl/sl.exe` (or name it in `PT_SL_INSTALLER`); the script stops with a message when it has
    neither. **A bare `innoextract` has no `DARKSAVE.GFF` in the game folder** (GOG's install puts
    `__support/save` in `cloud_saves`, which its DOSBox overlays on C:; Linux's DOSBox 0.74-3 has no
    overlay mount), and the game quits at START GAME with "DARKSAVE.GFF to DARKRUN.GFF failed" in
@@ -456,7 +475,8 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   the game through DOSBox's process, so its window needs neither DOSBox's display nor its mouse
   (no Ctrl+F10), and it connects by itself ("Connected to the game (process N)"). `import -window
   root` on that display for a picture; `xdotool mousemove X Y click 1` for its tabs (Journal at
-  828,132; the Show box at 775,200, its Quests row 99 below). The window tests' display can be
+  843,116 since 2026-12-16; the Show box at 880,192, its Quests row 99 below). `PT_NO_LOADER=1 sh start.sh`
+  starts the game with no text dice log, so the window is the only Loader. The window tests' display can be
   the same one. **A switch changed in play, as a player changes it**
   (logs/2026-12-14-new-spells-mid-game.md): `view --pid $(cat $WORK/dsun.pid)` (the sequel: `rav.pid`) attaches
   to that DOSBox, after `python3 session.py stop $WORK/dice.pid` for start.sh's text dice log. On the
@@ -473,6 +493,15 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   that has gone (2026-12-14: env.sh takes the socket for a display that is up, and DOSBox then finds none):
   `pgrep -x Xvfb` first, and start the missing one by hand. Look at the Characters tab once: an error there shows as
   a line in the dice log's pane ("Loader error in the party table") and only with a game attached.
+  For [card comparisons](../reports/loader-borders/README.md), use the same running party for both
+  captures. Open one Viewer at a time, capture at 1320×780, then set the window to 2640×1560,
+  let Tk finish laying out the panes and call `Viewer.zoom(2.0)` once from the default scale.
+  The green light follows the connection even while the status line reports a named save.
+  The [slim banner](logs/2026-12-16-loader-ember.md) holds the status at the right. At 1080×640 check Record bytes and all six tab names.
+  Check the silver name frames at both text sizes. At 1920×1080 check all four [party summaries](logs/2026-12-16-loader-character.md), then narrow the pane with a sheet open. The scores should move below the portrait and the sheet should stay open.
+  For full sheets invoke the desired cards’ Show details buttons after the party connects.
+  In a Viewer test select Spells by its tab text after attachment, then capture both sizes.
+  Check the captions on Play and Refresh too. A custom ttk border drawn last can cover the text.
 - **The Loader window's Help**: in this container `gio` takes the URL and finds no browser, so
   nothing opens; the status line names the guide either way.
 - The kit drives the recompiled program as well (`PT_TARGET=recomp`, `start_recomp.sh`): [the
@@ -493,6 +522,24 @@ that call them are the shared game's. The whole recipe (building DOSBox-X, the t
 sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in-dosbox-x).
 
 ## Controls
+
+### Round 7 test maps
+
+Use [these placements](../reports/round-7/follow-up/) on SL 1 and Wake
+53. The first camera is 808,704. Look at the guard (112,90), click the
+mouth and take the device. The guard walks west. Recheck the camera
+after a talk. Use the key on 1000,760 or pull the lever at 920,760.
+Walk north through column 63. The hinge can stay blocked. Get everyone
+past the door before using it again from the far side.
+
+The healer at 968,760 offers a paid service or scripted rest. Check
+both HP and the active effects before and after. SL needs a capable
+party caster for disease. To force an encounter, set the chance to
+100 and choose a peaceful group within sight. Look at the fire ring
+for the safe alternative. At 904,856 pick the member with the spare
+weapon, S, Take It, then S again and try ordinary Sell on the device.
+See the [play log](logs/2026-12-18-area-round7-followup.md) for prices
+and the exact test parties.
 
 - **Clicks**: `python3 click.py X Y [left|right|none]` in game pixels (320x200). DOSBox captures
   the mouse, so the tool moves it relatively until the game's own pointer reads X,Y. Plain
@@ -576,6 +623,20 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 - **A turn with nothing in reach stalls `toturn.sh`** (logs/2026-11-26-sl-saves-scout.md): its E for a
   turn that stays up opened Ester's Effects screen in the slave pens' ambush and the turns stopped there;
   close the screen (Escape, a screen being up) and end the turn by hand.
+- **Merchants' Calendar.** On the map with the docked log showing a date, use
+  `python3 click.py 154 126` (Ravager uses `ravclick.py`). The Loader gives the calendar
+  focus before pausing DOSBox so the pointer can leave the game window. Grab the whole
+  display for a picture. Left, Right, Home and Escape browse, return to today and close.
+  A still watchdog picture is expected until the calendar closes. Hold the date press for
+  0.3 seconds and release it. After Done, click the same date again without moving the
+  mouse or clicking to recapture first. The second press must open the board too.
+  Use sewers-worshipper for jumps across festival midnights so the arena call cannot
+  interrupt. For day D use `(D - START_DAY[sequel]) * DAY - game.CLOCK_START` plus
+  `YEAR` for the next year. With clockset.py write 60 seconds before, wait two seconds,
+  then write 60 seconds after. For the opening at 08:00 use zero.
+  In Recompiled at 960×540, click the date at (560,361) in either game. Check
+  that the game clock and timer ticks stay fixed through Next and Today while
+  the window clock advances. Done should return to the map and resume both.
 - **The combat log panel covers the bottom right** (x 135+, y 120+): a click there lands on the
   panel, not the map, and a party member's figure under it can't be clicked (its END menu). Hide it
   before walking near it (the party's first step into the arena, for one, is right above it) with
@@ -609,6 +670,109 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Walking, the view and doors
 
+- **Testing an [area layout](../obsidian-edition/DEVELOPMENT-AREAS.md)**. Start from a save in a different area
+  and enter the neighbour first. Loading a save restores the current area's triggers from SAVE 37 (SL)
+  or 38 (Ravager), so it misses a newly added doorway. A rectangle's 13-byte record holds the GPLI number
+  on disk, the routine offset in memory. Check both. Save inside, reload and walk back through the door.
+  When testing [borrowed art](logs/2026-12-17-area-imports.md), walk off the imported
+  patch to see the whole surface. Use a nonzero tile number in Ravager and check new
+  BMP numbers against RESOURCE as well as the object file, including SL's combat picture.
+  For the [borrowed speakers](logs/2026-12-17-area-import-scripts.md), recheck the
+  camera after cycling to Look. In either game use the first button for conversation
+  and the third on the chest for its contents.
+  The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
+  then Up to the rectangle three rows north. The sequel's transition picture takes Space.
+
+- **[Area capacity](logs/2026-12-18-area-limits.md)**. Count the eight-byte draw
+  rows at far DS:6690 (Wake 67B7) using DS:1F72 (Wake 264E), including
+  the four party indices. For a density test also count distinct live
+  indices at +6. A negative word can be an offscreen object awaiting
+  resolution. Wake flag 20h shares a record across repeated placements.
+  Check the ordinary free head at DS:4D74 (Wake 56F1). A value of 9999
+  and an unresolved row in view together identify exhaustion.
+  When checking triggers, include MAS 99 before counting a region's
+  registrations. It takes 16 records in SL and 33 in Wake. Check the
+  free head at load+3781:032D or load+3C13:032D for FFFFh.
+  Check picture slots again after walking. Wake resolved 270 live
+  indices before caching any of their banks. For a store-size reading
+  match the handle ID to its directory entry before reading +4.
+  The cache end can exceed the size even when the figures look right.
+
+- **[Grey Isles art](logs/2026-12-18-grey-isles-assets.md)**. Walk both ends of a wide
+  gallery before comparing live pictures with ETAB. On entry the list included all rows,
+  but the offscreen pictures only resolved as the party approached. To check a carving
+  against the night tint alone, leave lights out and check the night switch is on and the
+  world light switch off.
+
+- **[Unused SSI art](logs/2026-12-18-unused-ssi-art.md)**. Use the flag
+  doors with the two camps in the log. In SL use Look at 192,85 and the
+  lips at 219,115. In Wake click 192,87 and right-click twice there,
+  then click 176,104 and 206,135. Check portraits 34 and 9. Choose 1,
+  return to Walk and guard with G. Give the giant enough HP to survive
+  the party's first reactions. For night, disable both save switches
+  before starting, set 23 with gameclock or ravclock after entry and
+  press L to see the cold stones as well as the fire. Restore the clock
+  and quit without saving.
+
+- **Testing [area scripts](logs/2026-12-17-area-scripts.md)**. Start from a save made before the
+  first visit. Use the eye on the quest giver, then the first Look button. Choose 1. Save and
+  reload before touching the orange rectangle. Check word 147 in SAVE 30 for desert.json
+  or 151 in SAVE 31 for tyr.json. For the live value use the pointer at the money segment
+  plus 347h. Open the chest with the third Look button, close it and return to Walk.
+  Approach the rectangle a step at a time to keep from going through the nearby door.
+  Sight (1Bh) can give hunt orders (08h) at a chosen range. Check which creatures actually
+  turn hostile. In Recompiled use the executable built with the matching helper images.
+
+- **[Packed flags and the watch quest](logs/2026-12-18-area-quests.md)**.
+  Use either the [flag layouts](areas/flags/) or the `-watch.json` examples
+  in [stories](areas/stories/), one layout per destination. Enter as above.
+  1. In the flag layouts, talk to the druid or thief. Light the beacon,
+     then speak again and put it out. The old word stays at 1. The next
+     word changes from 8001h to 8000h. Save, close the gate and check
+     that the gate replies vanish. Reload. Check the dark beacon and
+     open gate. Step north until the message appears.
+  2. In the watch layouts, accept and hand in one gythka. Take one from
+     the rack if necessary. The script can take an equipped weapon, so
+     use a test party. Leave the talk and save. Return, hand in another
+     and reload. Read three little-endian words from SAVE 30 at 294 in
+     SL or SAVE 31 at 302 in Ravager. Expect 1, 1, 0 again.
+  3. Check the changed greeting. Hand in two more blades. Try the gate
+     and choose Fight. Click the raider with the attack pointer. After
+     victory the words should be 8001h, 3, 1. Walk through columns 60–62
+     at row 58 in SL or 75–77 at row 84 in Ravager. Check the message.
+     The door just north also lets you return for another pass.
+  4. For a split conversation make 128 lines, each with a link to line
+     1, the next line, line 128 and an end. Use numeric locals for a
+     single chunk. For multiple chunks, check that both automatic talk
+     counters appear in the layout. Calls across chunks have fresh locals.
+     Put sixteen set actions on line 128. Take the last link and the first
+     link twice. End, save and reload. The shared flag word should be FFFFh.
+  5. For stacked tests on a trigger, compare the first party member's race
+     and class, add `if chance 100` and `if check STR 1 +20`, and show a
+     message. Use one rectangle with four conditions. Putting several
+     triggers on the same rectangle can hide all but the last one.
+
+- **[Grey Isles creatures and script actions](logs/2026-12-17-area-creatures.md)**.
+  In a private setup use [these two layouts](areas/isles/) in place of the earlier
+  examples. Keep only one layout per destination. Enter from 2 or 50 using the
+  same doors as the area tests. All 16 figures stand around the entrance.
+  1. Look at Dirssa two squares east of the arrival point. Click the lips and
+     continue past any description. Check his face. Choose **Pay me first**.
+     Check ceramics (+25), XP (400 before class splits and bonuses) and one
+     extra Gythka. Choose **Take back the blade**. Check the party item count
+     is back where it started. Talk again. The payment reply should be gone
+     because **unless paid** hides it.
+  2. Save inside after the payment. Load that save separately for each remaining
+     answer. **Lead us home** goes to 2 or 50, **Leave us** removes Dirssa,
+     **Fight me** starts a fight with him. Click the words, since the flag
+     changes the reply numbers. In Ravager use Tab, disk, Save or Load.
+  3. Choose **Show your true face**. Right-click on bare ground to return to
+     Walk. Watch the change and the attack. A stuck eye pointer pauses orders.
+     Decode the talk and follow 6Fh. Its script must differ from the talk.
+  4. Choose **Call the herd**. Guard with G on party turns. Watch the giant
+     and kank advance. Read SL's `slotcount.py` and Ravager's `ravdress`
+     cache before and during combat. Start outside again if scripts change.
+
 - **Walking**: `python3 walkto.py X Y` (map units). Screen = map - camera, 1 unit a pixel; the
   camera scrolls in steps and does NOT keep the leader centred, so work from the camera, never the
   screen centre. **The view can stop scrolling** with the leader at an edge, so nothing beyond it
@@ -626,6 +790,15 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   own way round walls. **After a drag, release every button** (scroll.py does): the game took no
   clicks at all until they were. **A message box blocks drags too**: drags made under one did
   nothing, and the view later jumped. Clear boxes first.
+- **Scrolling in the enemies' turns** (2026-12-17, logs/2026-12-17-enemy-turn-view.md and
+  logs/2026-12-17-free-look.md): the game alone never scrolls while a foe acts (its main loop doesn't run);
+  the mod's free look (DSCLOG's `FREE_LOOK`, DSCLOG2's `FL_LOOK`) drags and edge-scrolls then, and holds the
+  game's turn-start centring and walk-following until Space or a party turn. A test that needs the game's
+  own view in a foe's turn moves no pointer to an edge and holds no wheel then. Foes' turns are short (half
+  a second to two in `fountain-user`): a probe acts on the turn's change at once (`/tmp`-style loops at 30 ms),
+  and `xdotool`'s drags take 50 ms a move. A long probe with G on every party turn loses the fight after
+  about a minute and a half ("YOUR PARTY HAS BEEN DEFEATED"): reload between runs. Arrow keys do nothing in
+  a fight.
 - **In the enemies' turns the view follows the one acting** (`ghostturn.py`): a test that needs a
   still view through an enemy turn (a figure redrawn or not) can't rely on it; the move redraws the
   whole view by itself. **In a fight the view barely drags** in one place: two drags of 150 moved
@@ -707,6 +880,30 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Talking
 
+- For a nested talk, enter through the outer script and use the last goodbye. A probe
+  straight to Tristram's inner menu skipped the caller that handles her return.
+  On long menus the number keys pick the visible row after scrolling.
+  [Tristram and the pens](logs/2026-12-18-cut-content.md)
+
+- When testing a reply that ends with 15h, use a local 13h call inside
+  the target script. Calling that reply directly from a different script
+  can skip its return or leave the dialogue open. Record the entry and
+  the simulated conditions alongside any pictures from a proxy talk.
+  Check how far the last arrow actually scrolls. In Cragg's history
+  menu the dice log listed twelve choices, including one twice. Only
+  the first ten were accessible until I used up two entries.
+  [The palace psurlon and Cragg](logs/2026-12-18-round-2.md)
+
+- In Wake, test duplicate actors. A move with a negative template ID
+  moved both warriors in one command. Use variable 40 from the distance
+  check for one individual and 40 after CREATE for the newly made one.
+  Check the sheet ID at +0E as well as the record number when changing XP.
+  When creating a group, read the party's coordinates again with 09h
+  before each relative placement. Consecutive CREATEs can change the
+  origin. Verify the object positions and count survivors after combat,
+  even if the speech for each one played.
+  [The six hires](logs/2026-12-18-round-2.md#two-warriors-of-each-kind)
+
 - **Talk menus** (WHAT DO YOU SAY?): click the line, or press a number key: 1-5 choose the line at
   once, as the manual says (`xdotool key --window $W 2` chose Kurzak's second line, 5 his Goodbye).
   **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a
@@ -714,7 +911,8 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   PgDn; the Loader takes none of them ([an earlier note said they did
   nothing](HISTORY.md#message-boxes-and-yesno-questions)). The list scrolls: its down arrow is at
   (311, 187), and the last visible line is about y 189. The dice log lists every choice with a
-  number, which helps find the one wanted.
+  number, which helps find the one wanted; but once the menu is scrolled (its down arrow, about 313,190) a
+  number key counts the lines on screen, not the dice log's numbers (5 picked Goodbye, 2026-12-15).
 - **Talking to someone who walks** (the Trustee): wait where his rounds pass (his thing from
   `gd.combatants()`, his place at DS:669Dh + 32n), and when he is on screen and near, `pointer.py
   look`: the eye pauses the game, so he stops. A slow press on his figure (about 12 pixels above
@@ -749,10 +947,19 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   lands on the result window's Continue and answers it unseen. The pick pointer stops the map, so a
   check for anything drawn over it wants the pointer moved off and a grab (`pp_armed` reads 2 until
   the pointer's first drawing, then 1: logs/2026-12-01-pick-pointer-trace.md). While a pick is ready the pointer over someone is a purse in a box (ICON 6011, the sequel's 19123); the red ring over nobody ([log](logs/2026-12-01-purse-pointer.md)).
+  `pens-after-scar`'s party has Cilla's USE portrait bottom right, game 115,112 (`pocket.sh 115 112 Kurzak`);
+  108,108 there picks nobody. `gameclock.py` moving the clock forward fires Kurzak's call (time passing): for
+  night in the pens set an earlier hour of the same day (`gameclock.py 5` from the save's 08:57), then 9 for day
+  (logs/2026-12-16-pickpocket-lights.md). A torch or lantern is lifted by day only.
 - **A talk menu's paging** (logs/2026-11-29-enhanced-bug-fixes.md): DS:1F0Bh is how far the menu is paged
   down (the sequel's 044Ch; its menu's first line 6321h). Kurzak's talk paged down once reads 1; with the
   Loader's `menu_page` a new talk opens at 0 (the game alone kept the old page).
 - Kalzith's talk and shop, and another speaker's talk put on him for a test: [Kalzith](ROUTE.md#kalzith).
+- [Probing the gladiator exchange](logs/2026-12-18-script-slips.md). Put the temporary Kalzith
+  dispatch into the copy with `PT_AFTER_PREPARE` before the load. Start a fresh load for each jump.
+  In the pens the mouth on Kalzith's Look box was at (165,86) or (182,117) depending on the camera.
+  Use the third button to open a money box. A press on each stack collects 100. Read XP only after
+  completing each level-up choice. The party's bonuses and class shares apply to scripted awards.
 - **A script's part run from a talk, with no walk there** (2026-11-30, logs/2026-11-30-read-languages-writing.md):
   `kalprobe.py HEX` (SL, Kalzith's talk from `selling-junk-user`) and `ravprobe.py HEX` (the sequel, Reyhan's)
   put script commands in the talk; a call, `14h` with the place and the script (`gpl.encode_op((0x14, [('n',
@@ -1041,6 +1248,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md). Kalzith moves: zoom a shot to find him.
   The game's SELL: an item on the pointer, SELL 265,63, TAKE IT 140,91. Backpack cells on the shop
   screen run down two columns (193,26 and 211,26, 18 apart).
+- [Checking a merchant price](logs/2026-12-18-shop-merge.md) in both games.
+  Capture the refusal within a tenth of a second after releasing Sell.
+  Return the device to the backpack. Record the balance before clicking
+  the first bottle at (253,88). A single click can complete the purchase.
 - **The buyback with and without the Loader** (logs/2026-11-18-audit-fixes-1.md): an item on the
   pointer is DS:179Eh's thing 523 (`ring.Items(gd).things + 523 * 3`); a magic item sold with the
   Loader goes to Kalzith's pack (DSCLOG's queue at the header's +308/+310, its items at +1868,
@@ -1071,7 +1282,7 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   and presses the chest at (163,70), then its look box's USE; a non-thief's "Bash it open?" takes
   the right-clicks that put the walk arrow back, so give the answer (y or n): the script presses
   it, clicks the messages after it away and puts the arrow back (without one it leaves the
-  question and the eye up, and says so). If the eye shows red over the
+  question and the eye up, and prints that it did). If the eye shows red over the
   chest, `pointer.py walk` then `look` again. The chest itself: [Pehtucl's
   chest](ROUTE.md#pehtucls-chest).
 - **The pens' weapon rack** (logs/2026-11-11-semyon-rack.md): `rackcheck.py` shows it (object
@@ -1081,525 +1292,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Fights
 
-1. **Story fights: `sh fightout.sh`.** It sets every foe to 1 HP (not the arena's prisoners) and
-   finishes the fight with Tab + Return on each party turn, clicking messages away and pressing E
-   (END TURN) for a member with no Move left, so the game's scripts see every kill. It refuses to
-   run with no fight on: run outside one, hp.py and its keys did harm (a prisoner at 1 HP, the
-   party stuck in place). **A Tab + Return loop of your own stalls on a member with no Move left**
-   (Tab keeps choosing, nothing attacks): use fightout.sh, which presses E for it. When the alarm
-   sends waves, `fight_on` is 0 only a moment between them and fightout.sh stops "DONE" there: run
-   it again. Wake of the Ravager: [its fights](RESEARCH-RAVAGER.md#its-fights).
-   **`fountain-user`'s ambush needs Pehtucl's speech clicked away first** (2026-11-26): loaded, the
-   speech box is up with `fight_on` 0 and fightout.sh says NO FIGHT ON; `msgbox.sh` only reports the
-   box. Five clicks on it (`click.py 160 30 left`, 3 s apart) start the fight (`fight_on 1`).
-2. **Never `killfoes.py` in a fight a script waits on.** Kills made in memory bypass the scripts'
-   reactions to them (in the arena, none of the Announcer's lines about the kills). It is only for
-   fights no story depends on, and the fight still needs its turn ended. To kill one foe in memory
-   by name where the story doesn't matter: `aging.kill` (never save).
-3. **The arena sends waves.** After one fight ends, messages, then another fight: run
-   `fightout.sh` again until the wave messages stop (a YES/NO question ends them).
-4. **Whose turn**: `state.py`'s `turn` (0-3 the party); never guess from sleeps. Act only on party
-   turns; enemies act alone.
-5. **Movement**: a member with no Move left can't reach anyone; a click then opens its END menu or
-   does nothing ("Move : 0"). **Move running out doesn't pass the turn**: the walk stops and END
-   <NAME>'S MOVE opens and waits. For a test that needs reach, raise its Move in memory first ([the
-   turn's movement word](RESEARCH-MEMORY.md#fights-and-foes-in-memory)), and restore it after; never save
-   the game while it's raised. The END menu shows what is left ("Move : 12").
-   **F10** (the game's own key, with no menu up: Escape closes the END menu first) takes the move
-   back: the member stands where its turn began with its points. Walking a member square by square
-   (`movestate.py`, `squarewalk.py`, `squaresweep.py`, `squarecost.py`) and F10 in depth (the Loader's
-   mend, F10 after a spell or a pin, a real pin, doorways for a walk test): [walking square by square
-   and F10](RESEARCH-MEMORY.md#walking-square-by-square-and-f10).
-   - **An attack ends the member's turn, unless it kills** (turnwatch.py: +181h back at 0, +1ABh
-     1, the flags as they were, the turn still its own; a second swing of the same command can
-     end it all the same: Jenna's did, Ester's didn't). For "walked out, killed, F10": a foe on
-     the last step's next square at 1 HP (`foeset.py C hp=1`, autosave off), Tab + Return, F10.
-   - **A click on the square behind a figure is a click on the figure** (its END menu, or an
-     attack on a foe that ends the turn): a walk test leaves out the two squares north of anyone.
-   - **A walk can begin a second or two after the click**: wait for the member's place to change
-     before waiting for it to stand still.
-   - **The view** follows a member that walks out of it ([dragging it in a
-     fight](#walking-the-view-and-doors)); the party's squares on the walk map are
-     DS:0546h (x, y a member; 129, 99 for one with none, as the leader at the ambush's start,
-     whose square others can then walk onto).
-   - **G puts the member on Guard** with no menu up (both games; the END MOVE menu's GUARD the same): a
-     loop pressing G on each party turn guards the whole party. In `fountain-user` Pehtucl walks up within
-     two or three rounds, a quick case for a Guard or a walk-out test; the may-react bytes
-     (`(load + 3931h) * 16 + 231h + creature`) hold the blows left, the top bit the Guard
-     (logs/2026-12-09-guard-strikes.md).
-6. **Spells**: USE (24,17), the level page (LEVEL at 196,171), the icon, then the target; check
-   the dice log for the spell's line before going on. The detail: [Casting spells for a
-   test](#casting-spells-for-a-test).
-   **Being shot at** (a test of what arrows do to the party, as the thri-kreen's dodge,
-   logs/2026-12-08-thri-kreen-missile-dodge.md): in `fountain-user` the Arena Guards shoot from afar; edit the
-   party first (`foeset.py N ... hp=200`, autosave and quick saves off), click the speech away and pass every
-   party turn with `passto.sh 99` (it never reaches turn 99, so it passes until PASS_LIMIT). Hide the combat
-   log panel first (`panel.sh hide`), or passto's clicks land on it and the turn waits.
-7. **Shots**: a bow is used only against a foe not beside the archer: Tab + Return walks it up and
-   strikes (with its melee weapon, or bare-handed with none), even from afar. To shoot: on its
-   turn `pointer.py attack`, then a click on the foe's figure 10 pixels above its feet (`foepos.py`
-   lists each living foe's place on the screen), the archer not next to that foe (one beside a foe
-   [shot another two squares off](HISTORY.md#an-archers-turn-and-the-quiver)). Enter is a left
-   click on the enemy (with Move left the member walks up and fights hand to hand). A shot test
-   needs a clear line, a target in range, and a readied missile weapon with ammunition in the
-   missile slot. [An archer's shots and its turn](#an-archers-shots).
-   **An attack on an object** (the fountain, a junk pile: an item thing, not a creature) in a fight ends the
-   member's turn with no walk, no blow and no dice log line, in DOSBox and on the recompiled program; behind a
-   wall it says NO PATH FROM HERE; on bare floor the attack click does nothing (logs/2026-12-12-attack-an-object.md).
-8. **Playing the party's turns to a member's.** Which tool:
-
-   | Tool | Does | Use it for | Watch out |
-   |---|---|---|---|
-   | `passuntil.sh N` | passes turns to member N's through each END menu (a click on the figure, the menu checked by its pixels, then E) | the safe default when the party should only wait | stops "member N off screen": drag the view first (`scroll.py`) |
-   | `toturn.sh N` | Tab + Return for each member's turn, E when a turn stays up (no Move) | getting to N with the party fighting | E with no END menu opens the Effects screen (closing it leaves the view at the map's corner) |
-   | `PARTY="A\|B\|C\|D" sh untilturn.sh NAME` | Tab + Return for the named members, messages clicked, foes waited out | the same, by name | keeps pressing Tab on a member with no Move left |
-   | `passn.sh N` | passes N party turns by the END menu, dragging the view to each member | a party spread out | as passuntil.sh |
-   | `fightout.sh` | finishes a story fight (foes at 1 HP, E for a member with no Move) | ending a fight the scripts watch | not for a fight whose foes must live (but `KEEP_HP=1`: their HP kept; `HEAL=1` heals the party each pass) |
-
-   **A member held by a foe's Hold Person has no turn at all** (Lex in `fountain-user`, 2026-11-20:
-   no "Lex's turn" for two rounds; not the END menu below): `passuntil.sh N` for that member passes
-   turns until the party is defeated; check `effects.py` for 34 on it first, and paralyze the foes
-   before passing turns. Rainbow Pattern (it can be aimed at bare floor) does the same: each
-   creature in it saves at its turn's start, and a failure skips that turn at once (no save while
-   walking in it).
-   **The combat log panel covers the party's figures** when they stand low on the view: a click
-   at `memberpos.py`'s place then lands on the panel and `passn.sh` presses E with no END menu (the
-   Effects screen comes up; Escape closes it). `panel.sh hide` first (2026-11-20); `passuntil.sh` says
-   "no menu for N (1248)" and GAVE-UP then, 2026-12-06).
-   By hand: `memberpos.py N` gives a member's figure on the screen; a click there opens its END
-   menu, and E in that menu ends the turn (E with no menu opens the Effects screen). A Stuck or
-   Paralyzed member's turn opens with its END menu up: E ends it, Escape closes it to act. So does
-   a member with no Move left at its turn's start (seen after memory edits that moved foes):
-   `untilturn.sh` then presses Tab for ever; click the figure and E, or use `passuntil.sh`
-   (logs/2026-11-23-ravager-weapons.md). Tab and Return sent with `xdotool key --window` can also stop reaching the game once the dice
-   log's window has taken the focus (untilturn.sh stalls on a member with Move): a real click on the game
-   first (`xdotool mousemove --window W 265 15 click 1`, the member's box) brings them back
-   ([2026-12-12](logs/2026-12-12-hoods-and-caps.md)). A turn
-   passed can come straight back (the round's last but one, then first in the next): check the round
-   order in the dice log. `stepfight.sh` from the arena gate clicks south until the fight is on. The
-   incidents behind these notes are in [HISTORY.md](HISTORY.md).
-9. **"target AC" in the dice log** is the AC the game uses for an attack: check it against
-   `gd.counted_ac` (`acs.py`) whenever the foes seem to hit too often. A test fight that
-   goes badly: `healparty.py` puts the party's hit points back in memory (never save after).
-10. **R, F10 and Alt in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
-
-### Foes in a test fight
-
-- **The arena's opening show, either way** (logs/2026-12-14-celgor-replaces-kalzith.md): edits before Round 1 are
-  lost (the bout makes its fighters afresh); a loop by name from "Watch and enjoy" on holds one fighter's HP (the
-  Rampager at 1 for Celgor's win; the Defiler at 1, side 1 only, after the Loader's 45, for his death). A dead
-  creature's object reads 0 at once: tell a fighter by its creature number after. The show's end (GPL 2, run several
-  hundred times a second while the party stands) counts in number 139 and the outcome is number 138
-  (`gameflags.py n138 n139`). A script's walk (3Ch) needs the creature near the party (one put back 18 squares
-  off never moved, its 6Fh "arrived" ran at once) and its field 75 set to 8 first, as script 2 does Semyon's.
-- **A thrown weapon's power in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
-- **The tools count AC with the Options' rules** (`live.py` reads `settings.json`: *Helms give AC 1* and the
-  like, on by default; logs/2026-12-08-chitinward-spread.md).
-- **One foe's AC or attacks out of several** (logs/2026-11-18-champions-gear.md): name the foes
-  apart in memory (the creature record's name, `game.CREATURE_NAME`, 16 bytes: the champions are
-  all "Champion"; `foeset.py C name=S` writes it, logs/2026-11-23-ravager-weapons.md: a tripped
-  foe's lost turn seen that way), put the others at 1 HP and the one wanted at 200 (`foeset.py C hp=N`, by the
-  combatant number `foeset.py` lists), then `KEEP_HP=1 HEAL=1 sh fightout.sh` (the foes' HP kept,
-  the party healed each pass): the party's Tab + Return kill the rest and then strike the one, each
-  line its "target AC". Never save after.
-- **One foe's attacks on the party** (logs/2026-11-18-champion-chill-arrows.md): name the foes apart
-  as above (a loop over creatures 6-11 writing `game.CREATURE_NAME` through `live.py`'s `g.write`),
-  Paralyze every other foe (`foeset.py C eff=34`), the one wanted at 200 HP, then `passn.sh 1` and
-  `healparty.py` a pass at a time until the dice log has its "NAME attacks" lines: the elf champion
-  shot at Cermak on the third pass, 2 shots. In the champions' bout the elf is combatant 45
-  (creature 10, a level 7 fighter). **The dice log's HP lines can lag a hit** when two hits land
-  close together (a weapon's spell's damage put on the next arrow's line): add up the "hits for"
-  and spell damage lines, not the "now N/M HP" ones.
-- **Seeing foes attack, without killing them** (logs/2026-11-05-champions.md): not `fightout.sh` (it
-  puts every foe at 1 HP); pass the party's turns instead (rule 8), stopping once the dice log has N
-  more "attacks NAME" lines (`passmiss.sh` does it for a miss, then drags the view and takes a
-  shot). Between waves click the messages and walk about in the arena (staying brings more fights).
-  It can lose the whole party ("YOUR PARTY HAS BEEN DEFEATED"; a level-1 party loses to the
-  champions): have a save to go back to.
-- **The ambush defeats the party when turns are only passed** (from `fountain-user`: a Templar's
-  Hold Person, the archers): paralyze every foe first (`foeset.py C eff=34` on each, 17 to 47
-  there, more coming as the guards are sent), free one with `addeffect.py del C 34` to watch its
-  turns. **Archers crossing out the caster's icons every turn** (hit before its turn): the same,
-  Paralyzed on each foe that shoots; then the turns come clean. Paralyzed foes also fail every save
-  (handy for a failed save on demand). With every foe held, Seneca's backstab: [below](#foes-in-a-test-fight).
-- **A memory-edit hold lasts only until a real one reaches the foe** (logs/2026-11-20-paralyzed-ends-oddity.md): an effect put on a creature that has it already takes the
-  old record's place, with the new spell's time. Rainbow Pattern's area (no save line: a held foe fails
-  without a roll) or a Hold Person on a `foeset.py`-held foe gives it a timer, and it acts again when
-  that runs out (the dice log: `..., in place of the one it had`, later `Paralyzed ends on`). Keep holds
-  and areas off foes that must stay held, or run `foeset.py C eff=34` again after. **With the whole
-  party Paralyzed and the foes held, the game plays the rounds through in a blink**
-  (logs/2026-11-20-round-one-oddity.md): no jump, but one round after another, 60 s each on the
-  clock, every turn skipped, a tenth of a second for six rounds, until a hold ends; the dice log
-  says `Rounds 4-5 go by at once: no one in the fight can act`. A watcher sampling every 50 ms
-  sees only the clock leap. **Getting the whole party held for real**: Lex's Rainbow Pattern
-  (`spellsetup.py 0=9 2=9 50`, wizard level 4, the only icon 176,59) at the floor among the party
-  (158,148), a second one the next round if he is still free, then `passn.sh 1` a pass at a time
-  while a count of the party's 34 records (a few lines over `live.py`) is under 4: each member saves
-  at its turn's start; each of three loads had all four held within four rounds (the pattern lasts
-  2d3 rounds: once it is gone, load again).
-  **Untimed holds on both sides (`addeffect.py N 34` on the party, `foeset.py C eff=34` on the
-  foes) never end by themselves**: the blink then runs at about 190 rounds a second until a hold is
-  taken off by hand, the dice log's ring overruns ("N rolls came too fast to record"), and the
-  game's turn (`state.py`'s `turn`, `gd.whose_turn`) stays the same through it, so nothing waiting
-  for the turn to change fires (logs/2026-11-20-open-prs-checks.md). For a short burst take one
-  member's hold off within a second of passing the last free turn. The helper keeps the
-  fight and round it is in: `symread.py initiative_fight initiative_round` (the first word of each).
-- **Held foes are hit automatically, for normal damage** (the rule `held_hit`,
-  logs/2026-11-10-held-damage.md: the dice log's `Paralyzed: hit automatically` under the attack).
-  So a to-hit test needs a free target (the rule is always on, and DSCLOG has no off path for it:
-  no memory edit turns it off). **A Paralyzed target gets no save line from Hold Person** (it fails every
-  save; the game logs only "gives Paralyzed"): free it first (`addeffect.py del C 34`).
-  **Hold or Charm Person on a thri-kreen or a monster** is spent with no save (the game takes races 1-7
-  only): the dice log says `... is a thri-kreen, not a person -> unaffected`. For a test on a non-person,
-  set a foe's sheet race (+18h) to 8 in memory (logs/2026-12-08-hold-person-thri-kreen.md).
-  **Every other immunity** (Free Action, WIS/INT 19+, undead, a Minor Globe, a 5th-level fire cleric) is
-  also spent with no save, and the dice log says why (dsloader/immunity.py, aimed one-target spells only:
-  a cone's or an area's [BP+8] is no creature). To test one: `foeset.py C eff=21` (Free Action),
-  `eff=26` (Englobed), `race=9`, `cls=3,0,0 lv=5,0,0`; WIS is the creature's +22h + 4
-  (logs/2026-12-08-spell-immunity-lines.md). **Never delete an effect with a timer** (a real spell's
-  Paralyzed: `addeffect.py del` leaves its timer in the event queue) and play on: the game hung at the next
-  foe's turn. Delete only effects foeset/addeffect put on (handle 200+, no timer).
-- Seneca is a **Poisoner**: each of her weapons' first melee hit in a fight also poisons (10, no save
-  for a held target: the log's `is poisoned by the hit` line), landing about 0.5 s later, after her
-  next swing's line; a weapon's later hits that fight don't. Her Hayneedle is in the left hand,
-  Shadowseeker in the right (logs/2026-11-14-quiver-turn.md part 6). To check a weapon's own
-  damage, free the target (`addeffect.py del C 34`) or use a member who isn't a Poisoner, and read
-  the "hits X for N" line.
-- **Seneca's backstab round on demand** (logs/2026-11-19-backstab-str-line.md): from
-  `fountain-user` with every foe held, `passuntil.sh 3`, the Templar (41 HP) freed (`addeffect.py del 25 34`),
-  Tab + Return: she backstabs only when the dice log has both `hides in shadows ... -> hidden` and
-  `moves silently ... -> unheard` (about half the loads; `heard` or `seen` gives plain attacks), so
-  loop the load until the dice log has `BACKSTAB`. Her round is the Hayneedle (left hand) first,
-  then one or two Shadowseeker swings, **all in one call of the attack routine**: a later swing's
-  frame shows what the first left behind.
-- **An attack's frame** (the same log): a copy of `rolog.py` (in the scratch folder) printing
-  `e.parent_local(-N)` under each dice-log line with ` attacks ` in it gives the attack routine's
-  locals at the roll: [BP-20h] the THAC0 before [BP-8] (the weapon's and specialization's), [BP-1Ah]
-  from behind, [BP-24h] the backstab, [BP-22h] the attack's number in the round. The way to tell a
-  wrong THAC0 from a log that only names a part wrong.
-- **An ordinary attack from behind on demand** (the same log; a memory edit, never save): the
-  game's from behind is the target's facing byte (segment DS - 4356h + 37BDh, **+5Bh + creature**,
-  the creature's number, not the combatant's; 255 none yet, set by the first attack on it) equal to
-  the attacker's direction to it (DS:494Ch after the attack, also the attacker's creature +38h).
-  Let the member attack the target once, read DS:494Ch, write that into the target's facing byte
-  before the member's next turn (standing where it was), and its next round is from behind.
-- **Hidden members** (logs/2026-11-05-fight-test.md): Cilla, thief level raised to 12 in memory,
-  hides at 95. Hidden, Tab + Return walks the thief up and backstabs; it is drawn solid from the
-  blow on. The see-through drawing: [see-through figures](RESEARCH-PICTURES.md#see-through-figures).
-- Foes and effects written in memory (`foeset.py`, `addeffect.py`, `effects.py`, `kinds.py`, a
-  foe's saves, level and class, Psionic Blast without a blaster, held targets on any roll):
-  [fights and foes in memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
-- **A rule of the hour in a test fight** (logs/2026-12-06-day-night-rules.md): `gameclock.py HOUR` moves the
-  game's clock (a memory edit, never saved) and prints the KIT_OUTDOORS byte the Loader writes a second later
-  (10h night, 20h a map open to the sun, 40h dark, 80h starlight from 00:00 to 03:00): the slave pens at 23:00
-  give 70h, at 01:00 F0h. The night's `-1 moonlight` / `-3 starlight` needs a race without infravision:
-  `fountain-user`'s Ester is an elf, so make her race 1 in memory (sheet +18h) for the shot; the Templar carries
-  a lantern, so he is lit: write his `WORLD_PROFILES` byte 0 for an unlit target (logs/2026-12-09-night-visibility.md).
-  By starlight (KIT_OUTDOORS 80h) such a shot at an unlit target isn't made at all: the click does nothing while the
-  pointer still shows its chance; write the byte 82h (lit) and it shoots. In the sequel `WORLD_PROFILES` is at the
-  tail + 624h (SL's + A46h), and a map thing's number is not its creature's (the opening's Draxans: things 21-27,
-  creatures 31-25); one `xdotool` click into the window first, or `ravclick.py` can't move the pointer.
-  **A band's light** (`npclights.SL_BANDS`/`RAV_BANDS`: one in three of a kind's people): the Tyr ambush's three
-  Draxans (object 204) give one torch; the warrens' six thugs (`warren-gate`, object 64) two. A bearer gets its
-  profile byte only while on the draw list, so walk up to it before reading (logs/2026-12-09-night-visibility.md).
-  **The opening show's Defiler** (`npclights.SL_SHOW`, logs/2026-12-13-opening-defiler-torch.md): creature 6,
-  object 296, side 1, while the party's leader stands on side 4 (`rings.SIDE_NEUTRAL`) for the whole show; in the
-  arena's own bouts the party is on side 1. If he dies, `bodyitems.py` straight after the show lists his body's
-  Bone Dagger and Torch (thing 306), which the party loots after the waves.
-
-- **Where a creature not of the party keeps its things**: as the party, worn things in its first item
-  list (+08h, the one the AC routine counts), weapons in the second (+0Ah, the ones it fights with). A
-  survey (each creature's three lists, each item's slot and type, against `pickpocket.list_for`) shows
-  any out of place: Kalzith's robe, cloak and quarterstaff were, 2026-12-14. The game caps no AC (a Look
-  box read -11).
-
-### An archer's shots
-
-- **A Computer Control archer in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
-- **An archer's shots and its turn** (logs/2026-11-14-quiver-turn.md): `shotinfo.py [MEMBER]` lists
-  the foes on the screen with their places (click about 10 pixels above the feet in attack mode);
-  `turnwatch.py MEMBER SECONDS`, started in the background just before the click, prints each
-  change of whose turn it is and the member's turn bytes. **An attack command spends the turn
-  unless it kills its target**: against one still standing the turn passes after the shots
-  whatever is left; a kill with attacks left keeps it (walk, ready, strike again). For a kill on
-  demand, `foeset.py C hp=1`. **Arrows set in memory must be set before the fight starts**
-  ([arrows in memory](RESEARCH-MEMORY.md#items-in-memory)). With no arrows at all, a click on a far foe
-  walks the member up and strikes with its melee weapon instead of shooting.
-- **Readying arrows in a fight** (logs/2026-11-14-quiver-turn.md): on the member's turn, I, then
-  the quiver (66,26) and a backpack cell (195,26) by clicks; another member's arrows: its portrait
-  (20,63 the second), its quiver, the archer's portrait (20,104 the third), the archer's quiver
-  (a same-kind stack merges). Escape, then `pointer.py attack` again: **closing the inventory leaves
-  the pointer in walk mode** (DS:11B8h 1), and a click then walks. **A stack made in memory
-  (`npcitems.add_to`) never shoots**: test readying with the game's own items. After a volley at a
-  target still standing, a second shot at it that turn does nothing even with arrows readied (not
-  yet understood).
-- **An archer's test fight in one step**: `sh tofight.sh N` loads `fountain-user`, gives Ester N
-  arrows (`setarrows.py MEMBER N`, before the ambush starts), starts the fight, holds every foe and
-  passes to Ester's turn; the Templar is at screen (240,144). `ammodump.py` prints the archers' item
-  records. **The floating arrow count** (the quiver's) shows for about a second in `shot.sh` grabs
-  half a second apart (crop round the figure and montage them).
-- **The large dice in the item box**: I on the fight's first turn opens the member whose turn it
-  is; a portrait (20,104 the third) shows another; a right-click on the right hand (66,92) opens its
-  item box (crop `-crop 110x80+70+60`, scaled 200%). The inventory's weapon block (Ester's bow and
-  two long swords, its worst case) ends at y 162 and the panel's stone at about 176: no room for
-  more lines. **No weapon name is wider than "+1 Shadowseeker"** (82 pixels, the panel's whole 82;
-  "+3 Dag's Dagger" the same; measured in the game's font, `art.GameArt(GAME).font`).
-- A weapon or a rule tried in a fight by a memory edit (a weapon put on a member, a named weapon, a
-  shot with a weapon put in memory with `setitem.py`, melee reach, grand mastery, a rule by size):
-  [items in memory](RESEARCH-MEMORY.md#items-in-memory) and [fights and foes in
-  memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
-
-### The chance to hit against the swing
-
-- **The chance to hit against the swing** (logs/2026-11-17-hit-chance.md): from `fountain-user`
-  (nobody held, so the d20 counts), on a party turn `sh tabhit.sh` presses Tab, prints the dice
-  log's `Chosen with Tab` line (the Loader's prediction), presses Return and prints the attack's
-  lines (`needs N+`, THAC0 and the target's AC); `tabhit.sh 1 nohit` only chooses. `python3
-  hitcheck.py [ATTACKER]` prints what a number is made of for every enemy (the squares between,
-  the target's facing, the AC from the front and from behind, THAC0 by weapon); it is not the
-  session's Loader, so it has no dance, Wild Fighting or AC gap (Ester read 1 off there while the
-  Loader agreed with the game). The fountain's party: Lex 0 (short sword, bow), Jenna 1 (two long
-  swords, bow; hides as a Stalker), Ester 2 (two bone long swords, bow; a Battle Dancer), Seneca 3
-  (Shadowseeker +1, Hayneedle +1, sling; hides). The Templar there wears a Ring of Protection +1
-  (AC 4, 5 from behind) and bone brigandine; the Guards are AC 10.
-- **What the fountain's fight showed of the game's attack**: the weapons swing in the order of the
-  creature's item list (the left hand's often first: Seneca's Hayneedle, Jenna's obsidian sword),
-  and that first one is the backstab; `REAR_FRESH` (#116) judges each swing's "from behind" on
-  its own; a target's facing (a byte a creature at +5Bh of the round's segment, FFh for none) is the
-  way to its round's first attacker, 0 north and on clockwise.
-- **A shot on a turn where Tab was pressed**: Tab scrolls the view to the chosen enemy by DSCLOG's
-  pan, which `state.py`'s camera doesn't show, so a click worked out from the camera misses. Take
-  a grab (`shot.sh`, the panel hidden with `panel.sh hide`: it covers the bottom right) and click
-  the figure about 8 pixels above its ring, with `pointer.py attack X Y` first (X, Y bare floor).
-  **Move the pointer with `xdotool mousemove`, never with a click on the floor**: with the walk
-  arrow a click walks the member and spends its Move.
-
-### The chance to hit under the pointer
-
-- **The label against the swing** (logs/2026-11-18-hit-chance-hover.md): from `fountain-user` on a
-  party turn, `sh hoverhit.sh C [attack]` puts the pointer on enemy combatant C's figure (the walk
-  arrow, or the attack pointer), prints the label the Loader floats over it (`hoverlabel.py`,
-  which reads the text back from DSCLOG's slot by its ink mask), clicks and prints the attack's
-  lines. `hoverlabel.py X Y` or `foe C` only moves the pointer and reads; `watch SECONDS` prints
-  the slots whenever they change (a label going, "Miss" taking its place, flicker), started in the
-  background just before a click. `hovercost.py SECONDS` counts the map's loop passes and the
-  frames shown, `hovercost.py loader` times the Loader's look.
-- **Where to point**: `foepos.py`'s place (10 pixels above the feet) is the front figure's where
-  two overlap (the game's finder takes the first picture with a pixel there, from the front): a
-  back one's head is 22 to 25 pixels above its feet. Between a half-giant's legs there is nothing.
-  The thing the game has under the pointer is DS:0BCBh (`hoverlabel.py` prints it).
-- **Never bring the pointer to the screen's edge** (x 318 scrolled the view 480 units in one
-  probe, and every place worked out from the camera was then wrong): drag the view back with
-  `scroll.py`, the pointer in the middle first.
-- **After restarting the dice log in a fight** its Loader has not seen the round's dance, Wild
-  Fighting or the AC gaps: a Battle Dancer's number is 1 off until her next dance. Compare on
-  another member, or wait a round.
-- **A click that walks a member out of Move** opens END <NAME>'S MOVE (no label then: a menu is
-  up); Escape closes it and a click on a foe next to the member still attacks.
-- `panel.sh hide` can print "panel hidden" with the panel up and empty: look at a shot, and press L
-  by hand (`xdotool key --window W l`).
+The fight recipes have a page of their own: [fights for a test](PLAYTESTING-FIGHTS.md) ([Foes in a test fight](PLAYTESTING-FIGHTS.md#foes-in-a-test-fight), [An archer's shots](PLAYTESTING-FIGHTS.md#an-archers-shots), [The chance to hit against the swing](PLAYTESTING-FIGHTS.md#the-chance-to-hit-against-the-swing), [The chance to hit under the pointer](PLAYTESTING-FIGHTS.md#the-chance-to-hit-under-the-pointer)).
 
 ## Casting spells for a test
 
-**A spell's picture in one minute** (logs/2026-11-19-final-audit-memory.md): `fountain-user`,
-`dismiss.sh` (the ambush starts, Lex's turn), then on Ester's turn U, her priest icon at (194,59)
-(Curse: the aiming ring comes up) and a click on the Templar standing on the view's right
-(`foepos.py`: screen 224-240,134; click 6 pixels above: 10 above said "no creature there" for
-Magical Stone and Hold Person, 2026-11-19, while 6 above hit). Lex's first wizard icon (176,59) is
-Shocking Grasp, a touch spell: "too far away" from there.
-
-**An area spell over creatures** (logs/2026-11-29-trails-and-exp.md): the same start, a trail
-spell (Stinking Cloud, Web, a Wall...) cast on the Templar. **The view moves to the next turn
-about 0.7 s after the cast**, so grab within that (a later grab showed the next combatant and no
-cloud). A control run of a Loader patch: set its replacement to its original bytes for the run,
-restart, play the same steps, then put it back (`git diff` empty before the commit). Clouds and their
-saves looked alike with and without `area_over_figures`; what it changes is the area's pieces on
-the squares creatures stand on (lasting areas and walls), which one cast does not show.
-
-From `fountain-user` clicked into Pehtucl's ambush (logs/2026-11-08-manual-spells.md):
-`spellsetup.py 0=9 2=9 hp=200` teaches the spells, fills every slot and sets each of the member's
-casting classes (any place) to level 9 (Lex, #0, is the preserver there, Ester, #2, the priest), and
-prints the pages the LEVEL button will offer (`0 Wizard: LEVEL pages [1, 3]`); `hp.py 150` keeps the
-foes up. Teach `spellsetup.py` the spell number, not the SPIN chunk (the spell + 1); spells it
-teaches outside the caster's spheres it names ("cast at level 0"). Then:
-
-- **The basics**: open the USE button (24,17), page to the spell (LEVEL at 196,171), click its icon,
-  then the target. A plain click on the icon closes the screen and gives an aiming pointer with the
-  spell's range drawn as a ring of beads; a click on a figure inside casts. Out of a fight (U, the
-  caster's portrait, e.g. Cermak 66,108) the target is a portrait on the same screen: the icon
-  (177,59 the first), then the target's portrait (Gerakis 66,62), and the dice log says it ("Cermak
-  gives Enlarged to Gerakis"); no name floats, the screen covers the map. Check the dice log for
-  the spell's line before going on. If none appears, look at the screen: usually a menu left open,
-  the wrong spell page, or no Move or slots left. Try Tab + Return at the targeting step before
-  clicking a figure. In a fight U opens the USE screen for the one whose turn it is.
-- **The USE screen remembers the spell level page** each caster was last on: the LEVEL button is
-  at **(196,171)** (not y 187) and steps 1, 2, ... 5, 1; shoot the page before clicking an icon.
-  The arc at (266,171) is RETURN TO GAME. Icons are about 18 apart, five a row: x 176, 194, 212,
-  230, 248; y 59, 77, 97; in spell-number order of the spells known at that level (`gd.spell_level`).
-  Hover an icon for its name in the bar at the bottom (y 182-194).
-  Wake of the Ravager's USE screen: [its recipe](RESEARCH-RAVAGER.md#its-spells).
-- **The LEVEL button skips levels with nothing known** (or no class slot, or past the caster level's
-  cap); the USE screen opens on the kind with slots (PSIONIC when a member has no wizard or priest
-  slots), the kind button (CLERIC/MAGE) at 150,171: Lex at preserver 10 with only 3rd-level spells
-  known went 1 to 3; at preserver 4 it stayed on 1 (no 3rd-level spells at that level: the least for
-  Flame Arrow is 5). spellsetup.py prints the pages and warns when a human's second class counts 0
-  ([the game's rule for the pages](RESEARCH-MEMORY.md#spells-and-powers-in-memory)). A stuck button means
-  a caster level of 0 or 1: check what else was written to the sheet ([the one time it
-  stuck](HISTORY.md#the-level-button-that-stuck)). **The first click after U opens the screen was
-  lost twice**: shoot the page after each LEVEL click.
-- **Aimed spells** close the screen and give the aiming pointer (a ring of beads, or a box for an
-  area); a click on a foe's figure casts. Harmful aimed spells are refused on the party ("can't
-  cast X there: not a creature that spell can be cast on"), and "no creature there" means the
-  click missed the figure: click lower, on the body (zoom a shot). A cast that logs nothing but
-  takes a slot was a click beside the figure: aim from a zoomed shot. **Touch spells** (record
-  +0Ch 3 or 5: Free Action, Ironskin, Blood Flow, Cure Light Wounds, Remove Paralysis...) keep
-  the screen up and wait for a **portrait** (66,62 / 112,62 / 66,108 / 112,108): their icon
-  "does nothing" until one is clicked, and through a portrait even Blood Flow lands on the party.
-  Self spells (Minor Spell Turning) cast at the icon's click.
-- **A cast that leaves the aiming pointer up holds the turn** (logs/2026-12-15-dwarf-halfling-saves.md): after a
-  cast, G on that member said "Ester GUARDS" again and again and the turn stayed; `pointer.py walk` first, then G.
-  **A foe's race for a saving-throw test**: `foeset.py C race=2 con=17` (the sheet's race is shared by its kind);
-  DSCLOG's `race_save_count` counts each racial bonus given. A touch spell's miss ("touch attack ... MISS")
-  spends the slot: cast again next turn.
-- **Touch spells: adjacent only** ("too far away" from two squares, diagonally too): click a floor
-  square beside the target with the walk arrow on the caster's turn, then cast in the same turn (it
-  worked with Move left) or the next. Moving a combatant in memory (DS:669Dh + 32n) moves neither
-  its figure nor what a click finds.
-- **Crossed-out icons**: a caster hit just before its turn ("YOU WERE HIT" in the bar) has every
-  icon crossed for that turn; plain again the next round. Clicks on them do nothing, and RETURN TO
-  GAME then a map click walks the caster instead. A caster hit before its turn can also fail to
-  cast with its icons plain: try again the next round. Archers doing it turn after turn:
-  [paralyze them](#foes-in-a-test-fight).
-- **Cancelling an aim**: a right-click while aiming cancels, and passes the turn. **Escape
-  while aiming** cancels the aim but opens EXIT GAME? (CANCEL 125,116), and that CANCEL leaves the
-  aim up (the next map click casts at it). Escape on the USE screen is safer. Hold Person's pointer
-  stays up for its next target after a cast.
-- **A spell outside the caster's spheres is cast at level 0** (logs/2026-11-08-touch-level-and-hd.md):
-  the USE screen lets it be cast, but its time and damage count only classes sharing a sphere with
-  it ("caster level 0", taken as 1): set a class of that sphere in memory. In `pens-after-arena`
-  Cilla is an earth druid (Ironskin, Free Action, Quicksand) and K'ratchek a fire druid (his priest
-  levels move with the sky: K'ratchek counts as a Wasteland Seer). Out of a fight, U then Cilla
-  (108,108), the CLERIC/MAGE button (150,171) switches the spell kind; an aimed summon there did
-  nothing (red no-sign). In a fight a summon keeps no effect timer (effects.py shows none) and no
-  "lasts" line. The detail: [spells and powers in memory](RESEARCH-MEMORY.md#spells-and-powers-in-memory).
-- **Range**: Cloudkill at about 230 map units said "too far away"; at 80 it cast. Rainbow Pattern
-  and Cloudkill are areas that stay: Rainbow Pattern (2d3 rounds) made Lex, Jenna and Seneca save
-  each turn and paralysed some, so aim them away from the party; Cloudkill near the party: raise
-  the party's levels in memory first (6 and up only take damage). Flaming Sphere cast at a foe two
-  squares off struck the caster; farther off it took a slot and logged nothing.
-- **Without `spellsetup.py`** (logs/2026-11-20-f10-after-spell.md): Ester's level-1 page is Bless
-  (176,59), Curse (194), Cure Light Wounds (212), Cause Light Wounds (230), Entangle (248);
-  Invisibility to Undead (176,79), Protection from Evil (194), Remove Fear (212), Cause Fear (230).
-  **Entangle's aiming box is as wide as half the view** at the ambush's start and took the party in
-  wherever it was put (2026-11-21): cancel with a right-click (the turn stays the caster's). Bless
-  aimed at a member (Jenna, 170,140) blesses those near ("Ester gives Blessed to Jenna, Ester").
-  Lex's: Shocking Grasp (176,59), Erdlu Claw (194), Reflected Image (212, a self spell: cast at the
-  icon's click), Friends (230). Hover an icon and shoot to read its name; the first hover after U
-  can show nothing.
-- **Ester's pages in `fountain-user`** (after `spellsetup.py 2=9`; logs/2026-11-19-final-audit-fixes.md):
-  level 1's second row, second icon (194,79) is Magical Stone; LEVEL (196,171) to level 2, whose
-  second row's first icon (176,79) is Hold Person (a spell save on a free target).
-- **Haste on the whole party** (logs/2026-11-20-open-prs-checks.md): `spellsetup.py 0=9 29`, on
-  Lex's turn U, LEVEL to page 3, the icon (176,59), a click on a member: one cast hastes all four,
-  each with the Loader's system shock roll and a year. Cast again the next turn, the dice log says `Lex gives Hasted to ..., in place of the ones they had`, with no ageing.
-- **Several casts a slot**: Magical Stone gives three throws a casting (the stone pointer comes
-  back; the turn ends after the third). With the manual's spells
-  (logs/2026-11-09-turn-undead-meteors.md), Minute Meteors gives five casts a slot (the pointer
-  comes back after each, as Magical Stone's), each with its attack line (`+2 Minute Meteors`), and
-  Flame Arrow one cast for every five levels (2 at preserver 10, 3 at 15, 1 at 9), each 5d6 with no
-  attack roll. Click the target once per cast, 4 s apart.
-- **Color Spray** (preserver 1, its icon first on Lex's page in `fountain-user`) can catch a
-  member beside the figure clicked. **Hold Undead** (preserver 3) aims with the spell's icon as
-  the pointer, takes a second click for another target, and logs "lasts N rounds" for each
-  landing even on an immune target (then nothing more: no save, no effect). For a level-1 test
-  spell: Ester's Magical Stone, `spellsetup.py 2=9`, the priest page's second row, second icon. An
-  Arena Guard off the right edge was in reach.
-- **Saves in the dice log**: a "cannot save" is the save's -100 (a natural 20 is shown first and
-  saves); a natural 1 is shown before it too. Since `save_signed` (always applied, in no switch) a
-  "cannot save" fails ([it used to save](HISTORY.md#cannot-save-used-to-save)). Look at the effect
-  or the HP, not only the save line.
-- **A curse on a party member, and its cures** (logs/2026-12-06-bestow-curse-remove.md): Ester's
-  priest level 3 page in `fountain-user` holds Remove Curse (176,97), Bestow Curse (194,97) and Remove
-  Paralysis (212,97); Dispel Magic is (176,79) there, and Lex's (26) the first icon of his level 3.
-  Bestow Curse is refused on the party: the target's creature +1Dh/+1Eh made 2/2 (a foe's) takes the
-  click, as for a power (put back at once), and it reaches only a square beside the caster (diagonally
-  too). With `bestow_curse_until_removed` (2026-12-06, logs/2026-12-06-bestow-curse-until-removed.md)
-  the curse has no timer (effects.py: `secs None`); in the game's own it lasted 0 rounds, so to test
-  that build give Cursed in memory: `addeffect.py M 12 104` (untimed; the Effects screen's portrait says
-  Cursed, the member's attacks log `-1 Cursed`). Remove Curse (a touch: the portrait) ends it (`Cursed
-  ends on X`); Dispel Magic rolls for the other effects and none for Cursed; a Bless puts Blessed on
-  beside it. The game's own: Remove Curse left it, Dispel Magic and Bless ended it. A failed save on
-  demand: Paralyzed in memory (`addeffect.py M 34`) before the cast; the side byte for the click:
-  creature +1Dh/+1Eh (a member's 1/0) made 2/2, put back after. **Hide the combat log panel first**
-  (`panel.sh hide`): Seneca and Ester stand under it in `fountain-user`, and the aiming click lands on
-  the panel. **Pass turns with `passto.sh N`, not a Q/E loop**: in Shattered Lands Q is a thief's hide
-  in shadows and E the Effects screen, so the loop stalled on Seneca's turn (Q, E is the sequel's).
-- **Spells rolling to hit** (logs/2026-11-08-spell-to-hit.md): each missile
-  or hostile touch spell has a line `X's SPELL at Y: [touch ]attack d20 = ...` after its damage
-  roll; each of Magical Stone's three throws rolls. Hits on demand and a weapon's spell on a hit:
-  [spells and powers in memory](RESEARCH-MEMORY.md#spells-and-powers-in-memory).
-- **Turn Undead** (logs/2026-11-08-turn-undead.md): U (in a fight it opens the USE screen for the
-  one whose turn it is; the click at 24,17 opened the inventory), the TURN UNDEAD button at
-  (158,146) with a slow press (out of a fight the thief's purse is beside it, at 176), then the
-  aiming box: a click on the undead's figure. Each use ends the turn; out of a fight it starts one.
-  The turning's box takes every undead it reaches: four Arena Guards stood together off the right
-  edge of `fountain-user`'s view; `scroll.py -150 0` in the fight brought them on, the aim then
-  showed a ring of beads (the range), and a click inside it took all four. A turned undead walks
-  off and doesn't attack. Kalzith's pen (`route.py 1592 584`, then `route.py 1560 880`) puts the
-  party beside him for a turning, and the aiming box reaches him there (the guards west of
-  Kurzak's stop are behind a wall: "no line of sight"). A cleric and undead made in memory
-  (`turnsetup.py`): [Turn Undead in memory](RESEARCH-MEMORY.md#spells-and-powers-in-memory).
-- **A power out of a fight** (logs/2026-11-15-kit-rebalance-checks.md): U, the user's portrait,
-  the kind button (150,171) CLERIC/MAGE -> PSIONIC (the P-METAB powers then: Animal Affinity 176,59,
-  Energy Containment 194, Life Draining 212, Cell Adjustment 230), the icon, the target's portrait.
-  A failed power check costs 2 PSP and logs "psionic power check fails"; try again. In a fight U on
-  the member's turn opens the PSIONIC page; icons in power order; Adrenalin Control and Cell
-  Adjustment then take a portrait.
-- **Spell arrows** (a Spellarcher): the USE screen on it shows, under its spells, a button for each
-  touch spell it knows (Chill light blue, Shocking blue: 157,147 and 176,147 with those two; no
-  Burning Hands button); a slow press makes one arrow ("makes one of the shocking arrows in the
-  pack (1 of 24 now)") and **closes the screen** (an Escape after it opens EXIT: SAVE GAME?). With
-  wooden arrows in the quiver the new stack goes to the pack: swap them in the inventory (quiver
-  66,26, a backpack cell). **In the sequel** the same buttons and places ([spell arrows made in
-  the sequel](RESEARCH-RAVAGER-RECORDS.md): the party to ADD again at every start, the way out to a fight, the quiver).
-- **A spell's description box**: U, a member's portrait (Cermak 66,108; the four are at 66,45, 110,45,
-  66,108 and 110,108), then right-click a spell's icon (five a row, 19 apart: x 176, 195, 214, 233, 252, y 59,
-  the second row y 78; measured 2026-12-14, logs/2026-12-14-new-spells-mid-game.md) and left-click the box to
-  close it; the pointer on an icon shows the spell's name in the bar at the bottom. In a fight the same on the
-  USE screen (Fire Shield's and Cat's Grace's, logs/img/2026-11-09-group-3-*.png); a known bit or
-  `spellsetup.py 0=10 44` first. **All six new wizard spells known**: `sheetbyte.py M 0x45 or0xF8` and
-  `sheetbyte.py M 0x43 or0x80` (Friends' bit is the kit byte's); **a new 6th-level priest page**:
-  `spellsetup.py M=12 200` for a cleric or druid, then LEVEL (197,171) five times. Friends, which works on
-  its caster, was cast by the left-click on its icon alone ("FRIENDS" under the portrait at once; the SPELLS
-  LEFT line caught up at the next click on the portrait). Seven
-  lines fill the box: an eighth spills over its edge, so check a lengthened text in the game (the
-  box's limits are in [new
-  spells](../obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)). Doc
-  panels like `new-spells.png` are 148x90 crops of `shot.sh`'s 320x200 picture at (85,52), scaled 200%
-  (2026-12-08: the box is x 88-229, y 56-138 whichever icon opened it; the pointer moved off, the box stays).
-- **A power aimed at a party member**: the game refuses a member as a power's target: "can't cast X
-  there"; the member's creature +1Dh/+1Eh made 2/2 (a foe's) takes the click ([the defence modes'
-  play](logs/2026-12-04-psionic-defence-modes.md)). Wake of the Ravager's side, and aiming a spell in
-  its fights: [its spells](RESEARCH-RAVAGER.md#its-spells).
-
-### Rests for a test
-
-- `pens-fire-count4`, `ringrest.sh`; each rest test from a fresh load (two rests bring Kurzak's
-  call, and his patience runs out). `setmem.py` sets HP (negative too, with status 3 for Out Cold),
-  PSP, a power known (`power=1:13`, K'ratchek's Cell Adjustment) and DSCLOG's rules; K'ratchek (a
-  druid there) knows Neutralize Poison and has a 4th-level slot. The rest's dice-log lines: `At
-  rest: ... casts ...`, `X rests 8 hours: +3, +6 (CON 22) = +9, now 19/54 HP`; CON 20+
-  regeneration's +12 for the 8 hours then follows as an HP line. Where the ring is and how the call
-  comes: [resting in the pens](ROUTE.md#resting-and-kurzaks-call). An effect given in memory before
-  a rest (`addeffect.py`, `restfixmem.py`): [fights and foes in
-  memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
-- **Rest after rest**: `loadsave.sh rest-no-call-user`, then `resthere.sh 205 120` as often as wanted (no
-  call from Kurzak there). `restvars.py` (`--rav` for the sequel) reads the rest pass's `rp_level` (each
-  member's casting level) and `rp_best` afterwards. **A ranger for it**: `kitset.py M 13 LEVEL KITBYTE`
-  (13-16 the ranger by sphere; the kit byte 0 plain, 1 Stalker, 2 Justifier, 3 Seeker), `sheetedit.py M
-  flags=0x200`, and `knownbyte.py M 71 1` (the creation screen marks a ranger's sphere spells known, 01h, as a
-  priest's; a member turned ranger in memory has none). One rest gives it its slots, the next has it cast
-  ([the log](logs/2026-11-30-ranger-rest-cures.md); the sequel's side: [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md)).
+The spell and rest recipes have a page of their own: [casting spells for a test](PLAYTESTING-SPELLS.md) ([Rests for a test](PLAYTESTING-SPELLS.md#rests-for-a-test)).
 
 ## Memory edits for a test
 
@@ -1615,6 +1312,29 @@ tools, and where each is described:
 | [Walking square by square and F10](RESEARCH-MEMORY.md#walking-square-by-square-and-f10) | `movestate.py`, `squarewalk.py`, `squaresweep.py`, `squarecost.py`, `f10watch.py`, `addeffect.py` |
 | [Spells and powers](RESEARCH-MEMORY.md#spells-and-powers-in-memory) | `spellsetup.py`, `turnsetup.py`, `powers.py`, `setmem.py power=` |
 | [Creation and levels](RESEARCH-MEMORY.md#creation-and-levels) | `creationscores.py`, `sheetscore.py`, `sheetinfo.py`, `gearpoll.py`, `foeset.py C int=` |
+
+**The clock, festivals and the calendar** ([logs/2026-12-16-festivals.md](logs/2026-12-16-festivals.md)):
+- `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
+  (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
+  then a minute after: the dice log gives the festival line.
+- In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
+  few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
+  the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
+  `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.
+- **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
+  with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
+  makes the second sure to run.
+- **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-user`, `kalprobe.py
+  5e7ffe000b003e00258f00` and Kalzith's Talk move the party to region 0Bh before the council hall; flags 135=1
+  and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
+  starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
+  the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
+  holds it (mode 3) and a slot in the inventory takes it.
+- **The sequel's script numbers** (the festival's 165) are set only by a writable dice log: `ravdice.py` is read
+  only. For greetings or anything scripts test, attach `python3 -m dsloader dicelog --pid RAVPID` (from
+  `obsidian-edition/`); `RAV_LOADER=1` on `ravload.sh`, or the game is the stock one.
 
 ## Pictures for the docs
 
@@ -1650,11 +1370,15 @@ the Loader's window in the container, video for a trailer) is in
 - **The Loader window under Xvfb** (logs/2026-11-27-loader-pictures.md): a click on a tab or button
   reaches Tk only after `xdotool windowfocus --sync $W`, and `xdotool type --window` types nothing
   (focus, then a plain `type`); a Tk message box grabs black with `import -window`, so crop from
-  `import -window root`. A tab click leaves a focus ring on the pane's last button (the Dialogue tab's
-  Clear): click in the text before the grab. With the window at 0,0 the tabs are at y 132 (Memory
-  tools x 1017, All fields 157, Dialogue 744). The window's dice lines never hold "Step forward" (the
-  Dialogue tab has it): wait for "Fight over" when the window, not the text dice log, writes
-  `dice.txt`. A script that sources `env.sh` from outside `playtest/` sets `PT` first.
+  `import -window root`. A tab click leaves a focus ring on the pane's last button: click in the text
+  before the grab. **The tabs since 2026-12-16**: Characters | Dice log, Journal, Options; All fields and
+  Memory tools only with Options' **For developers** ticked (settings.json `developer_tabs`); no Dialogue
+  (its talk is in the Journal, with portraits) and no Spells tab. With the window at 0,0 and the divider
+  where it opens, the tabs are at y 116 (Dice log x 760, Journal 843, Options 925). The window's dice
+  lines never hold "Step forward" (the Journal has it): wait for "Fight over" when the window, not the
+  text dice log, writes `dice.txt`. In a Tk entry (Name speaker's box) Ctrl+A goes to the line's start:
+  Ctrl+/ selects all (logs/2026-12-16-loader-tab-trim.md). A script that sources `env.sh` from outside
+  `playtest/` sets `PT` first.
 - A spell's description box and the doc panels of spells: [casting
   spells](#casting-spells-for-a-test).
 - **The game's mouse after the Loader's window took the focus** (logs/2026-12-08-log-colours-retake.md): DOSBox
@@ -1666,3 +1390,12 @@ the Loader's window in the container, video for a trailer) is in
   logs/2026-11-27-outfit-screenshots.md): the Loader dresses the figures live, so a game started
   without it shows the copy's older looks. Every picture of the party
   comes from a game the kit started (start.sh, loadsave.sh, picstart.sh) or the window attached.
+
+### Testing a double gate
+
+Use the [paired gate layouts and saved starts](logs/2026-12-18-paired-gates.md).
+Keep scenery clear of both leaves. Verify the six GMAP bytes at
+47 × 128 + 61 while the party stands south of the gate. A script can
+run with no change to passability. Close the gate after trying the
+key, then test the lever and walk through. Record party positions
+as well as the grid. An occupied cell can read 96.

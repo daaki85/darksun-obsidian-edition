@@ -10,7 +10,23 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import aging, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravhigh, ravlog, ravspells, tracker  # noqa: E402
+from dsloader import aging, combatlog, tyrcalendar, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravhigh, ravlog, ravspells, tracker  # noqa: E402
+
+
+class AreaNameTests(unittest.TestCase):
+    def test_wake_names_write_only_to_the_helper_table(self):
+        from dsloader import areaitems
+        log = mock.Mock(tsr_hdr=1234, game=None)
+        log._tail_at.return_value = 0x34567
+        log.guest.read.return_value = struct.pack("<H", ravager.NAME_STORAGE_ROWS)
+        book = {"active": {"4601": {"name": "Device", "slot": 1}}}
+        with mock.patch.object(areaitems, "read", return_value=book), mock.patch.object(
+                ravager, "read_added", return_value={}):
+            ravlog.RavDiceLog._write_item_names(log)
+        expected = bytearray(ravager.item_names())
+        start = (ravager.RAV_NAMES_FIRST - 2 - ravager.NAMES_GAME) * ravager.NAME_KEPT
+        expected[start:start+6] = b"Device"
+        log.guest.guest.write.assert_called_once_with(0x34567, bytes(expected))
 
 
 class FakeGuest:
@@ -700,20 +716,114 @@ class AgingTests(unittest.TestCase):
         self.assertEqual(log.guest.dropped, 0)
         self.assertEqual(log._aging_pass(), [])  # (given once)
 
-    def test_a_year_of_the_clock(self):
+    def test_a_birthday(self):
+        """Gerakis a year older on his birthday (16 Fortuary, tyrcalendar.birthday), as the clock passes
+        it on a steady look; a long jump past one (a load) gives none."""
         g, log = self.make()
         log._aging_pass(), log._aging_pass()
         before = g.mem[self.SHEETS + game.SHEET_AGE]
-        log.game.clock = aging.YEAR + 50  # (a long jump, as a load: waits for a steady look)
+        day = tyrcalendar.birthday("Gerakis", 5)
+        self.assertEqual(tyrcalendar.day_name(day), "16 Fortuary")
+        birthday = tyrcalendar.birthday_clock(day, True)
+        log.game.clock = birthday + aging.YEAR + 50  # (a long jump, as a load: waits for a steady look)
         self.assertEqual(log._aging_pass(), [])
         self.assertEqual(log._aging_pass(), [])
-        log.game.clock = 2 * aging.YEAR - 10
+        log.game.clock = birthday + 2 * aging.YEAR - 10
         log._aging_pass()
-        log.game.clock = 2 * aging.YEAR + 10
+        log.game.clock = birthday + 2 * aging.YEAR + 10
         lines = log._aging_pass()
-        self.assertTrue(lines[0].startswith("A year has passed: Gerakis is "), lines)
+        self.assertTrue(lines[0].startswith("16 Fortuary is Gerakis's birthday: Gerakis is "), lines)
         self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
         self.assertEqual(log.guest.dropped, 0)
+
+    def test_festival_days(self):
+        """A festival's day told once (dicelog._festival_pass, the sequel's): the clock passing into 1
+        Assalia (16 days after 15 Octavus), not again that day, the next day's, none on an everyday day;
+        and the in-game log keeps the line out of a fight."""
+        g, log = self.make()
+        assalia = (246 - 230) * tyrcalendar.DAY - game.CLOCK_START
+        log.game.clock = 0
+        self.assertEqual(log._festival_pass(), [])  # (15 Octavus: no festival)
+        log.game.clock = assalia + 60
+        self.assertEqual(log._festival_pass(), ["Today is 1 Assalia, the first day of the festival."])
+        log.game.clock = assalia + 8 * 3600
+        self.assertEqual(log._festival_pass(), [])  # (the same day: told once)
+        log.game.clock = assalia + tyrcalendar.DAY + 5
+        self.assertEqual(log._festival_pass(), ["Today is 2 Assalia, the second day of the festival."])
+        log.game.clock = None
+        self.assertEqual(log._festival_pass(), [])
+        panel = combatlog.Log()
+        panel.add(["Today is 2 Assalia, the second day of the festival.", "Gerakis walks."], rolls_only=True)
+        self.assertEqual([text for _kind, text in panel.lines], ["Today is 2 Assalia, the second day of the festival."])
+        self.assertIn("festival", [step.name for step in ravlog.RavDiceLog.PASS])
+        self.assertIn("festival", [step.name for step in dicelog.DiceLog.PASS])  # (Shattered Lands too)
+
+    def test_festival_shops(self):
+        """DSCLOG2's FESTIVAL_DAY (+2140, the shops' discount) 1 through a festival's days and 0 after, written only to
+        a helper whose header holds it (HDR_LEN 2142 or more)."""
+        g, log = self.make()
+        hdr = 0x9000
+        log.tsr_hdr = hdr
+        assalia = (246 - 230) * tyrcalendar.DAY - game.CLOCK_START
+        for hdr_len, clock, want in ((2140, assalia + 60, 0), (2142, assalia + 60, 1), (2142, assalia + 5 * tyrcalendar.DAY, 0)):
+            with self.subTest(hdr_len=hdr_len, clock=clock):
+                log.guest.guest.write(hdr + ravlog.HDR_LEN, struct.pack("<H", hdr_len))
+                log.game.clock = clock
+                log._festival_pass()
+                self.assertEqual(struct.unpack("<H", log.guest.read(hdr + ravlog.RAV_FESTIVAL_DAY, 2))[0], want)
+
+    def test_festival_number_written(self):
+        """The festival's number (festivals.NUMBER, 165) at the day's festival through the read-only guest: the play
+        found it left 0 (the guest dropped the write), so the sequel's greetings never came."""
+        from dsloader import festivals
+        g, log = self.make()
+        numbers = 0x40000
+        struct.pack_into("<HH", g.mem, (log.game.load_seg + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS, 0, numbers >> 4)
+        log.game.clock = (246 - 230) * tyrcalendar.DAY - game.CLOCK_START + 60  # (1 Assalia)
+        log._festival_pass()
+        at = numbers + festivals.NUMBER[True] * 2
+        self.assertEqual(struct.unpack_from("<h", g.mem, at)[0], festivals.value(log.game.clock, True))
+        self.assertNotEqual(struct.unpack_from("<h", g.mem, at)[0], 0)
+        self.assertEqual(log.guest.dropped, 0)
+
+    def test_a_short_read_loses_no_birthday(self):
+        """Codex's review of #945: Gerakis's sheet read short in the pass that crosses his birthday: that
+        pass gives none and keeps the last clock, so the next whole pass gives it."""
+        g, log = self.make()
+        log._aging_pass(), log._aging_pass()
+        before = g.mem[self.SHEETS + game.SHEET_AGE]
+        birthday = tyrcalendar.birthday_clock(tyrcalendar.birthday("Gerakis", 5), True)
+        log.game.clock = birthday - 10
+        log._aging_pass()
+        log.game.clock = birthday + 10
+        sheet = log.game.sheet
+        log.game.sheet = lambda member: sheet(member)[:-1]
+        self.assertFalse(any("birthday" in line for line in log._aging_pass()))
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before)
+        log.game.sheet = sheet
+        log.game.clock = birthday + 20
+        lines = log._aging_pass()
+        self.assertTrue(any(line.startswith("16 Fortuary is Gerakis's birthday") for line in lines), lines)
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
+
+    def test_watched_years_are_the_new_years(self):
+        """Codex's second review of #922: a new party watched from the start has lived the 375-day
+        year's years alone (day 370: none, so a Haste year is magic's to take back); a game the
+        watch began on at day 740 may hold an earlier Loader's year of the 365-day year (2 there,
+        3 once the log gives day 750's), so Restore Youth never takes that one back."""
+        g, log = self.make()
+        log._aging_pass(), log._aging_pass()
+        for day in range(1, 371):
+            log.game.clock = day * 86400
+            log._aging_pass()
+        self.assertEqual(aging.natural_years(log.game), 0)
+        log.game.clock = 740 * 86400  # (another save loaded: a long jump)
+        log._aging_pass(), log._aging_pass()
+        self.assertEqual(aging.natural_years(log.game), 2)
+        for day in range(741, 761):
+            log.game.clock = day * 86400
+            log._aging_pass()
+        self.assertEqual(aging.natural_years(log.game), 3)
 
     def test_hastes_age_a_year(self):
         g, log = self.make()

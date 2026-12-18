@@ -167,6 +167,7 @@ class Squares:
         if (table, red) == self._map and self._on:
             return
         guest.write(tsr_hdr + TSR_SQUARES_ON, struct.pack("<H", 0))  # (never a half-written map drawn)
+        self._on = False  # (off now: a write refused below leaves the next poll to draw them again, #1105)
         guest.write(tsr_hdr - PSP_BYTES + SQ_MAP_PSP, table)
         if red_at:
             guest.write(red_at, red)

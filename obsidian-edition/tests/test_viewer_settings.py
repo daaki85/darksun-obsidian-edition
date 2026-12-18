@@ -57,15 +57,19 @@ class ViewerSettingsTests(unittest.TestCase):
             self.addCleanup(setattr, game, name, getattr(game, name))
 
     def test_the_tabs_names_show_whole(self):
-        """Six tabs, each with its Alt letter, and the divider placed so the right-hand pane is at
-        least as wide as their names need (a narrower notebook cuts every name short: "Dice lo",
-        "Journa"), at the window's default size and at its smallest."""
+        """Three tabs for players (All fields and Memory tools hidden until the developer switch shows them),
+        each with its Alt letter, and the divider placed so the right-hand pane is at least as wide as
+        their names need (a narrower notebook cuts every name short: "Dice lo", "Journa"), at the window's
+        default size and at its smallest."""
         from tkinter import font as tkfont
         v = self.window()
-        names = [v.tabs.tab(t, "text") for t in v.tabs.tabs()]
-        self.assertEqual(names, ["Dice log", "Dialogue", "Journal", "Spells", "Memory tools", "Options"])
-        letters = [name[int(v.tabs.tab(t, "underline"))].lower() for name, t in zip(names, v.tabs.tabs())]
-        self.assertEqual(letters, ["l", "i", "j", "s", "m", "o"])  # (Alt+L, Alt+I, Alt+J, Alt+S, Alt+M, Alt+O)
+        shown = [t for t in v.tabs.tabs() if v.tabs.tab(t, "state") != "hidden"]
+        names = [v.tabs.tab(t, "text") for t in shown]
+        self.assertEqual(names, ["Dice log", "Journal", "Options"])
+        letters = [name[int(v.tabs.tab(t, "underline"))].lower() for name, t in zip(names, shown)]
+        self.assertEqual(letters, ["l", "j", "o"])  # (Alt+L, Alt+J, Alt+O)
+        party = [v.party_tabs.tab(t, "text") for t in v.party_tabs.tabs() if v.party_tabs.tab(t, "state") != "hidden"]
+        self.assertEqual(party, ["Characters"])
         need = viewer.tabs_width(v.tabs)
         font = tkfont.Font(root=self.root, font=viewer.ttk.Style(self.root).lookup("TNotebook.Tab", "font"))
         self.assertGreaterEqual(need, sum(font.measure(n) + 2 * viewer.theme.TAB_PADDING[0] for n in names))
@@ -76,7 +80,56 @@ class ViewerSettingsTests(unittest.TestCase):
                 v._fit_party()
             self.assertEqual(len(placed), 1)
             self.assertGreaterEqual(width - placed[0], need, width)
+
+    def test_the_developer_switch_shows_the_memory_tabs(self):
+        """Options' For developers switch shows All fields and Memory tools at once, with their Alt letters, and
+        is remembered; the divider then keeps room for the Memory tools' buttons."""
+        v = self.window()
+        v.developer_tabs.set(True)
+        v._developer_switched()
+        self.assertIs(self.saved()["developer_tabs"], True)
+        shown = [t for t in v.tabs.tabs() if v.tabs.tab(t, "state") != "hidden"]
+        names = [v.tabs.tab(t, "text") for t in shown]
+        self.assertEqual(names, ["Dice log", "Journal", "Memory tools", "Options"])
+        self.assertEqual([n[int(v.tabs.tab(t, "underline"))].lower() for n, t in zip(names, shown)], ["l", "j", "m", "o"])
+        self.assertEqual([v.party_tabs.tab(t, "text") for t in v.party_tabs.tabs()
+                          if v.party_tabs.tab(t, "state") != "hidden"], ["Characters", "All fields"])
+        for width in (1320, 1080):
+            placed = []
+            with mock.patch.object(v.panes, "winfo_width", lambda: width), \
+                    mock.patch.object(v.panes, "sashpos", lambda i, at: placed.append(at) or at):
+                v._fit_party()
             self.assertGreaterEqual(width - placed[0], v.tools_tab.winfo_reqwidth(), width)
+        again = self.window()  # (a window opened later shows them too)
+        self.assertNotEqual(again.tabs.tab(again.tools_tab, "state"), "hidden")
+        v.tabs.select(v.tools_tab)
+        v.developer_tabs.set(False)
+        v._developer_switched()
+        self.assertEqual(v.tabs.tab(v.tools_tab, "state"), "hidden")
+        self.assertNotEqual(v.tabs.select(), str(v.tools_tab))
+        self.assertIs(self.saved()["developer_tabs"], False)
+
+    def developer_window(self):
+        launch.save_settings({"developer_tabs": True})
+        return self.window()
+
+    def test_memory_tools_survive_resize(self):
+        v = self.developer_window()
+        v.tabs.select(v.tools_tab)
+        self.root.deiconify()
+        self.root.update()
+        self.root.geometry("1080x640")
+        self.root.update()
+        self.assertGreaterEqual(v.tabs.winfo_width(), v.tools_tab.winfo_reqwidth())
+        self.assertGreater(v.hex.winfo_height(), 20)
+
+    def test_wide_memory_tools_at_minimum_width(self):
+        v = self.developer_window()
+        with mock.patch.object(v.panes, "winfo_width", return_value=1080), \
+                mock.patch.object(v.tools_tab, "winfo_reqwidth", return_value=753), \
+                mock.patch.object(v.panes, "sashpos", return_value=300) as sash:
+            v._fit_party()
+        self.assertGreaterEqual(1080 - sash.call_args[0][1], 753)
 
     def window(self, **kwargs):
         def no_game():
@@ -117,6 +170,29 @@ class ViewerSettingsTests(unittest.TestCase):
         v._options_changed()
         settings = self.saved()
         self.assertEqual((settings["steady_pace"], settings["monster_info"]), (False, False))
+
+    def test_light_tracks_the_attachment_and_build_independently_of_the_status_text(self):
+        from dsloader import palette
+        v = self.window()
+        light = v.connection_light
+
+        def colour():
+            return light.itemcget(light.lens, "fill")
+
+        self.assertEqual(colour(), palette.DEEP)
+        progress = "43% | step 7 of 8: compiling | 8 of 65 files done, 4 compiling | 1:30 so far"
+        with mock.patch.object(launch, "recompiled_build_line", return_value=progress):
+            v.reconnect()
+        self.assertEqual(v.status.get(), progress)
+        self.assertEqual(colour(), palette.AMBER)
+        v.connect = lambda: mock.Mock(proc=mock.Mock(pid=123, by_file=False))
+        v.reconnect()
+        self.assertEqual(v.status.get(), "Connected to the game (process 123)")
+        self.assertEqual(colour(), palette.GREEN)
+        v.status.set("Save copied to Named saves")
+        self.assertEqual(colour(), palette.GREEN)
+        v._drop_guest()
+        self.assertEqual(colour(), palette.DEEP)
 
     def test_the_started_dosbox_attached_by_its_pid(self):
         asked = []

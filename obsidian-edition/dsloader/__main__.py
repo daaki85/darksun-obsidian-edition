@@ -445,11 +445,11 @@ def cmd_play(args) -> Optional[int]:
         except Exception:
             print(text)
 
-    title = "Dark Sun (in-game rolls)"
+    title = "Shattered Lands (no Loader window)"
     try:
         ravager_dir = _ravager_dir(args)
         if ravager_dir:
-            title = "Wake of the Ravager (in-game rolls)"
+            title = "Wake of the Ravager (no Loader window)"
         game_dir = ravager_dir or _game_dir(args)
         started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
         dosbox, problem = launch.launch(game_dir, "Play " + title)
@@ -585,6 +585,14 @@ def cmd_play(args) -> Optional[int]:
         launch.release_game()  # (the game closed: another Loader may have it now)
 
 
+def cmd_transfer(args) -> int:
+    """0 whether or not a party was taken across (a choice not made is no failure: Dark Sun Recompiled's
+    picker tells the player of a Loader that ended otherwise, as one that couldn't start)."""
+    from .viewer import take_party_alone  # tkinter is only needed here
+    take_party_alone(args.game_dir, args.ravager)
+    return 0
+
+
 def cmd_view(args) -> None:
     from .viewer import run  # tkinter is only needed here
     run(Layout.load(args.layout), lambda: connect(args), connect_pid=lambda pid: connect(args, pid))
@@ -636,6 +644,12 @@ def main(argv=None) -> int:
     s.add_argument("--ravager", nargs="?", const=True, metavar="FOLDER",
                    help="start Wake of the Ravager instead (its folder found, or FOLDER)")
     s.set_defaults(func=cmd_play)
+
+    s = sub.add_parser("transfer", help="take a Shattered Lands save's party to Wake of the Ravager (the Options "
+                                        "tab's button, with no window of the Loader's: Dark Sun Recompiled's picker)")
+    s.add_argument("--game-dir", help="Shattered Lands' folder (else the Loader's)")
+    s.add_argument("--ravager", metavar="FOLDER", help="Wake of the Ravager's folder (else the one the Loader found)")
+    s.set_defaults(func=cmd_transfer)
 
     s = sub.add_parser("dicelog", parents=[common], help="print the game's dice rolls as they happen")
     s.add_argument("--all", action="store_true", help="also show rolls the log can't label")

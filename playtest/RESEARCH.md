@@ -3,7 +3,8 @@
 Part of the playtest guide ([PLAYTESTING.md](PLAYTESTING.md): read its startup procedure before any
 in-game test). These recipes are for writing the game's memory for a test and for finding out how
 the game works rather than for checking a change. They are split by subject; this page lists them.
-Tools: [TOOLS.md](TOOLS.md).
+Tools: [TOOLS.md](TOOLS.md). The guide's two longest recipes have pages of their own too: [fights for a
+test](PLAYTESTING-FIGHTS.md) and [casting spells and resting for a test](PLAYTESTING-SPELLS.md).
 
 | Page | What it covers. |
 |---|---|

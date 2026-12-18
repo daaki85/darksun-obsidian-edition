@@ -1,0 +1,1035 @@
+"""Compile editor descriptions, without depending on Tk or Pillow at game start."""
+import struct
+from functools import lru_cache
+
+from . import (areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, journal, kalzith,
+               ravgear, ravlog, ravscripts, scriptfixes)
+
+# All SL bit flags are in use. Keep quest booleans in saved global words.
+# Stock GPLDATA cannot tell us about words used by the Loader (including
+# haysneak's four skill checks and rolls). Reserve them from their owners.
+LOADER_WORDS = {
+    "sl": {scriptfixes.MIRLON_SENT, celgor.RESULT, celgor.WAITED, festivals.NUMBER[False],
+           *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
+           haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, *journal.NUMBERS},
+    "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
+             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], *journal.NUMBERS},
+}
+POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
+         for game, first in (("sl", 137), ("wotr", 151))}
+
+
+def variables(tree):
+    if isinstance(tree, dict):
+        tree = tree.values()
+    elif isinstance(tree, (list, tuple)):
+        if len(tree) == 3 and tree[0] == "var":
+            yield tree[1] & 0x7f, tree[2]
+    else:
+        return
+    for part in tree:
+        yield from variables(part)
+
+
+@lru_cache(maxsize=2)
+def _pool(path, modified, size, game):
+    scripts, fields = gpl.load_scripts(path.read_bytes())
+    used = {n for script in scripts.values() for kind, n in variables(gpl.decode(script, fields))
+            if kind == 7}
+    return sorted(POOLS[game] - used)
+
+
+def pool(stock):
+    path = stock.files["GPLDATA.GFF"]
+    info = path.stat()
+    return _pool(path, info.st_mtime_ns, info.st_size, stock.game)
+
+
+def location(value):
+    """Old layouts own the whole word. Keep those writes and comparisons unchanged."""
+    if type(value) is int:
+        return value, None
+    if (isinstance(value, dict) and value.keys() == {"number", "bit"} and
+            type(value["number"]) is int and type(value["bit"]) is int and 0 <= value["bit"] < 16):
+        return value["number"], value["bit"]
+    raise ValueError(f"Expected a saved number or a word and bit (0 to 15), got {value}")
+
+
+def slots(value):
+    word, bit = location(value)
+    return [(word, i) for i in (range(16) if bit is None else (bit,))]
+
+
+def reservations(game, exclude=None):
+    result = {}
+    for path, data in areas.saved_layouts(game, exclude):
+        for table in ("flags", "counters"):
+            values = data.get(table)
+            if isinstance(values, dict):
+                for name, value in values.items():
+                    try:
+                        word, _ = location(value)
+                    except ValueError:
+                        continue  # The Loader reports malformed layouts separately.
+                    result[word] = f"{path.name} ({name})"
+    return result
+
+
+def validate_flags(stock, flags, taken, counters=None):
+    """Other layouts own entire words. Only flags of this layout can share."""
+    counters = {} if counters is None else counters
+    if not isinstance(flags, dict) or not isinstance(counters, dict):
+        raise ValueError("Expected named flags and counters")
+    if flags.keys() & counters.keys():
+        raise ValueError("Use different names for flags and counters")
+    claims = {}
+    available = pool(stock) if flags or counters else ()
+    for name, value in {**flags, **counters}.items():
+        word, bit = location(value)
+        if (not isinstance(name, str) or not name.strip() or word not in available
+                or (name in counters and bit is not None)):
+            raise ValueError(f"Invalid quest number {word} for {name}")
+        for slot in slots(value):
+            conflict = claims.get(slot) or taken.get(word)
+            if conflict:
+                raise ValueError(f"Quest number {word}, bit {slot[1]} for {name} is already used by {conflict}")
+            claims[slot] = name
+    return claims
+
+
+def free_flags(stock, used):
+    """Fill partial words of this layout before claiming another number."""
+    partial = {key[0] for key in used if isinstance(key, tuple)}
+    available = sorted(pool(stock), key=lambda n: n not in partial)
+    return [(word, bit) for word in available for bit in range(16)
+            if (word, bit) not in used and word not in used]
+
+
+def flag_mask(bit):
+    # Use signed word literals even for bit 15. Its complement is +32767.
+    return -32768 if bit == 15 else 1 << bit
+
+
+def item(objects, n):
+    areas.number(n, 1, 32767)
+    record = dataitems.records(objects["RDFF", n])[0][0]
+    if record.kind != dataitems.ITEM:
+        raise ValueError(f"Object {n} is not an item")
+    return record.data
+
+
+def door_pairs(objects, rav):
+    """The engines recognise only these numbers and find the other leaf by parity.
+    SL DSUN.EXE 62D85h, Wake 69450h and 69698h. Never replace a stock picture or record.
+    """
+    ranges = ((2401, 2949),) if rav else ((2051, 2200), (1131, 1180))
+    for first, last in ranges:
+        for odd in range(first, last, 2):
+            if all((key, n) not in objects for n in (odd, odd+1) for key in ("OJFF", "RDFF")):
+                yield odd
+
+
+def door_numbers(actors, objects, rav):
+    """Match leaves by their stock displacement, independent of placement order."""
+    pairs = door_pairs(objects, rav)
+    leaves = {}
+    for actor in actors:
+        if "door" in actor:
+            x, y, n = actor["at"]
+            if type(n) is not int or ("OJFF", n) not in objects:
+                raise ValueError("Choose a stock door or gate")
+            leaves[x, y, n] = actor["door"]
+    numbers = {}
+    for (x, y, n), rule in leaves.items():
+        if not n % 2:
+            continue
+        pair = next(pairs, None)
+        if pair is None:
+            raise ValueError("No free door pairs left")
+        numbers[x, y, n] = pair
+        if ("OJFF", n+1) in objects:
+            (u, v), (r, t) = (struct.unpack_from(">HH" if rav else "<HH", objects["OJFF", i], 6)
+                               for i in (n, n+1))
+            other = (x+r-u, y+t-v, n+1)
+            if other in leaves:
+                if leaves[other] != rule:
+                    raise ValueError("Use the same lock and actions on both door leaves")
+                numbers[other] = pair+1
+    if leaves.keys() - numbers.keys():
+        raise ValueError("Place the odd-numbered door first and match the stock spacing")
+    return numbers
+
+
+def clone(stock, objects, actor, original, number, custom=False):
+    """A private object for this placement, even if the same picture occurs elsewhere."""
+    rav = stock.game == "wotr"
+    mode = next((k for k in ("use", "switch", "water", "door", "rest") if k in actor), None)
+    if mode:
+        if actor.keys() - {"at", mode}:
+            raise ValueError("Choose one use for each scenery placement")
+        if ("RDFF", original) in objects and dataitems.records(objects["RDFF", original])[0][0].kind == 2:
+            raise ValueError("A creature cannot be searched as scenery")
+        if mode == "door":
+            if stock.names.get(original, "").lower() not in ("door", "gate"):
+                raise ValueError("Choose a stock door or gate")
+            donor = original
+        elif mode in ("switch", "rest"):
+            donor = 1337 if rav else 2243
+        elif mode == "water":
+            donor = 2951 if rav else 1332
+        else:
+            donor = 1319 if rav else 2029
+        rdff = dataitems.renumbered(objects["RDFF", donor], number)
+        if mode == "door":
+            records, end = dataitems.records(rdff)
+            body = bytearray(records[0].data)
+            body[16 if rav else 15] |= 5  # closed and locked so both leaves dispatch Use
+            records[0] = records[0]._replace(data=bytes(body))
+            rdff = dataitems.chunk(records, end)
+        # The donor provides the use behaviour. Keep the original Look name
+        # on named scenery, including chests with a lock or trap.
+        if mode == "rest" or (donor != original and ("RDFF", original) in objects):
+            at = 20 if rav else game.ITEM_NAME
+            if mode == "rest":
+                # A switch supplies Use, but Look should describe the fire.
+                if rav:
+                    name, = struct.unpack_from("<H", item(objects, 1317), at)
+                else:
+                    name = 161  # NAME 1, Fire equipment
+            else:
+                name, = struct.unpack_from("<H", item(objects, original), at)
+            if name != 9999:
+                records, end = dataitems.records(rdff)
+                body = bytearray(records[0].data)
+                struct.pack_into("<H", body, at, name)
+                records[0] = records[0]._replace(data=bytes(body))
+                if not rav:
+                    records = [r._replace(number=name) if r.level == dataitems.ATTRIBUTE
+                               and r.of == 0 and r.kind == dataitems.NAME else r for r in records]
+                rdff = dataitems.chunk(records, end)
+        return {("OJFF", number): objects["OJFF", original], ("RDFF", number): rdff}
+    source = original
+    if "loot" in actor and ("RDFF", source) not in objects:
+        raise ValueError("Choose an openable chest or a hostile creature")
+    records, end = dataitems.records(objects["RDFF", source])
+    first = records[0]
+    data = bytearray(first.data)
+    creature = first.kind == 2
+    struct.pack_into("<h", data, 6 if creature else 0, -number)
+    if creature:
+        mood = actor.get("mood", "peaceful")
+        if "loot" in actor and mood != "hostile":
+            raise ValueError("Friendly creatures cannot carry loot. Choose a hostile foe or a chest.")
+        if ("shop" in actor) != (mood == "merchant"):
+            raise ValueError("Only merchants can have shop stock")
+        if mood not in ("peaceful", "talk", "hostile", "merchant"):
+            raise ValueError("Choose peaceful, talk or hostile for a creature")
+        if (mood == "talk") != bool(actor.get("talk")):
+            raise ValueError("Only a talking creature needs a conversation")
+        if not custom:
+            data[0x15 if rav else 0x1d] = 1 if rav else 4
+    elif first.kind != dataitems.ITEM or "loot" not in actor or "talk" in actor or "mood" in actor:
+        raise ValueError("Choose a container for loot or a creature for conversation")
+    records[0] = first._replace(data=bytes(data))
+    if "sheet" in actor:
+        from . import areasheet
+        if not creature or len(records) < 2:
+            raise ValueError("Select a creature with a sheet")
+        areasheet.apply(records, rav, actor["sheet"], stock)
+        if any(k != "name" and areasheet.FIELDS[k].sheet for k in actor["sheet"]):
+            sheet = bytearray(records[1].data)
+            struct.pack_into("<h", sheet, 14 if rav else 16, -number)
+            records[1] = records[1]._replace(data=bytes(sheet))
+    if "prices" in actor and "shop" not in actor:
+        raise ValueError("Only a shop can set prices")
+    if "shop" in actor or creature and actor.get("gear") and actor.get("mood") != "hostile":
+        # Discard the donor's pack too. Friendly costumes are pixels only.
+        records = records[:2]
+        data = bytearray(records[0].data)
+        for offset in game.CREATURE_ITEM_LISTS:
+            struct.pack_into("<H", data, offset, 9999 if rav else 0)
+        records[0] = records[0]._replace(data=bytes(data))
+    if not creature:
+        if "shop" in actor:
+            raise ValueError("Only a creature can open a shop")
+        records = [r for r in records if r.level == 1 or r.level == dataitems.ATTRIBUTE and r.of == 0]
+        # Wake 2201 and 5508 look like chests, but are type 50 scenery.
+        # Use the openable crate (5164) list format, keeping the chest name and art.
+        if rav and stock.names.get(original, "").lower() == "chest":
+            body = bytearray(dataitems.records(objects["RDFF", 5164])[0][0].data)
+            body[:2], body[20:22] = data[:2], data[20:22]
+            records = [records[0]._replace(data=bytes(body))]
+    result = dataitems.chunk(records, end)
+    if "loot" in actor or "shop" in actor:
+        loot = actor.get("shop", actor.get("loot"))
+        if not isinstance(loot, list) or len(loot) > 40:
+            raise ValueError("Choose up to 40 items")
+        add = ravgear.with_pack_items if rav else dataitems.with_items
+        items = [item(objects, n) for n in loot]
+        if "shop" in actor and any(not 0 < struct.unpack_from("<H", it, 6)[0] < 9999 for it in items):
+            raise ValueError("Shop items need a sale price between 1 and 9998")
+        if "prices" in actor:
+            prices = actor["prices"]
+            if not isinstance(prices, list) or len(prices) != len(items):
+                raise ValueError("Each shop entry needs a price or a blank")
+            for i, price in enumerate(prices):
+                if price is not None:
+                    copy = bytearray(items[i])
+                    struct.pack_into("<H", copy, 6, areas.number(price, 1, 9998))
+                    items[i] = bytes(copy)
+        result = add(result, items)
+    return {("OJFF", number): objects["OJFF", original], ("RDFF", number): result}
+
+
+def number(n):
+    return ("n", n)
+
+
+def command(script, code, *args):
+    script.op(code, *(number(v) if type(v) is int else v for v in args))
+
+
+def words(text, limit=240):
+    if not isinstance(text, str) or not text.strip() or not text.isascii() or not text.isprintable() or len(text) > limit:
+        raise ValueError(f"Use 1 to {limit} printable English keyboard characters")
+    return text
+
+
+def keys(data, allowed):
+    if not isinstance(data, dict) or data.keys() - set(allowed.split()):
+        raise ValueError(f"Expected only {allowed}")
+
+
+def compile_story(borrowed, region, chunks, taken=None):
+    """Resolve actor anchors, items and ETAB against the same private object numbers."""
+    if borrowed.item_ids:
+        from . import areaitems
+        areaitems.finish(borrowed, chunks)
+    objects = borrowed.objects
+    if borrowed.chunks:
+        objects = {**objects, **borrowed.chunks}
+    return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
+
+
+TALK_WORDS = ("Talk: next line", "Talk: current line")
+COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
+
+
+def roll(maximum):
+    return ("op", gpl.Op(0, 0x52, [number(maximum)]))
+
+
+def conditions(node):
+    for key in ("if", "unless"):
+        if key not in node:
+            continue
+        value = node[key]
+        if not value:
+            raise ValueError(f"Empty {key} condition")
+        for test in value if isinstance(value, list) else [value]:
+            yield key == "unless", test
+
+
+def death_counter(group):
+    return "Deaths: " + group
+
+
+def free_counter(stock, taken, claims):
+    occupied = set(taken) | {word for word, bit in claims}
+    for word in pool(stock):
+        if word not in occupied:
+            return word
+    raise ValueError("No whole number left for a counter")
+
+
+def greetings(lines):
+    for i, node in enumerate(lines, 1):
+        yield i
+        if not list(conditions(node)):
+            break
+
+
+def reachable(lines):
+    pending = list(greetings(lines))
+    seen = set()
+    while pending:
+        i = pending.pop()
+        if i not in seen and 1 <= i <= len(lines):
+            seen.add(i)
+            pending.extend(a["next"] for a in lines[i-1].get("answers", []) if "next" in a)
+    return seen
+
+
+class Story:
+    def __init__(self, stock, layout, chunks, imports=None, taken=None):
+        self.imports = imports
+        self.taken = taken or {}
+        self.figures = {}
+        self.stock = stock
+        self.layout = layout
+        self.flags = layout.get("flags", {})
+        self.groups = {}
+        self.worn = {}
+        self.watched = set()
+        self.counters = layout.get("counters", {})
+        self.chunks = chunks
+        self.master = ("MAS ", layout["area"])
+        self.foe = 7 if stock.game == "wotr" else 2
+
+    def automatic(self, name):
+        if name not in self.counters:
+            # Hand-written layouts may omit generated counters. Avoid the
+            # declared words of later files as well as earlier installations.
+            used = {**reservations(self.stock.game), **self.taken}
+            claims = validate_flags(self.stock, self.flags, {}, self.counters)
+            word = free_counter(self.stock, used, claims)
+            self.counters[name] = word
+            self.layout["counters"] = self.counters
+        return self.counters[name]
+
+    def routine(self, script, end=True, variables=None):
+        # Each routine starts just after 19h. Appending a chunk leaves all old
+        # branch offsets alone. A saved talk or trigger refers to the GPLI row.
+        # Emitting a talk answer can itself register a reveal callback.
+        data = b"\x19" + script.bytes(base=1, end=end, variables=variables)
+        index = 1 + max(i for k, i in self.chunks if k == "GPL ")
+        if self.imports:
+            self.imports.largest_routine = max(self.imports.largest_routine, len(data))
+        if len(data) > 8192:
+            raise ValueError(f"Area script too large ({len(data)} / 8192 bytes)")
+        if index > 32767:
+            raise ValueError("Area script too large")
+        gpl.decode(data, b"")
+        self.chunks["GPL ", index] = data
+        self.chunks[kalzith.ENTRIES] = kalzith.with_entry(self.chunks[kalzith.ENTRIES], index)
+        return index
+
+    def register(self, script, kind, *args):
+        index = self.routine(script)
+        if kind == 0x6a:
+            hook = areas._command(kind, *args, 1, index, 0)
+        else:
+            hook = areas._command(kind, 1, index, *args)
+        self.append(hook)
+
+    def append(self, hook):
+        data = self.chunks[self.master]
+        if not data.endswith(b"\x31"):
+            raise ValueError("Area script needs an end")
+        self.chunks[self.master] = data[:-1] + hook + data[-1:]
+
+    def condition(self, node, trigger=False):
+        tests = []
+        for negate, test in conditions(node):
+            if isinstance(test, str):
+                word, bit = location(self.flags[test])
+                read = ("var", 0x87, word)
+                if bit is None:
+                    parts = [read, "==", number(int(not negate))]
+                else:
+                    parts = ["(", read, "&", number(flag_mask(bit)), ")",
+                             "==" if negate else "!=", number(0)]
+            else:
+                parts = self.predicate(test, trigger)
+                if negate:
+                    parts = ["(", *parts, ")", "==", number(0)]
+            tests.append(parts)
+        if not tests:
+            return kalzith.ALWAYS
+        if len(tests) == 1:
+            return ("expr", tests[0])
+        parts = []
+        for test in tests:
+            if parts:
+                parts.append("and")
+            parts.extend(["(", *test, ")"])
+        return ("expr", parts)
+
+    def predicate(self, test, trigger):
+        if not isinstance(test, dict) or len(test) != 1:
+            raise ValueError("Expected one test")
+        key, value = next(iter(test.items()))
+        rav = self.stock.game == "wotr"
+        actor = 0 if trigger else 0x8025
+        if key in ("has", "quantity"):
+            if key == "quantity":
+                value, op, limit = value
+                if op not in COMPARISONS:
+                    raise ValueError(f"Unknown comparison {op}")
+            item(self.objects, value)
+            items, all_items, field = (16, 18, 0) if rav else (77, 80, 72)
+            query = [number(gpl.PARTY), items, all_items, [(field, 4, number(-value))]]
+            result = ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
+            if key == "quantity":
+                result.extend([op, number(areas.number(limit, 0, 32767))])
+            return result
+        if key in ("count", "dead"):
+            if key == "dead":
+                if value not in self.groups:
+                    raise ValueError(f"Unknown group {value}")
+                name, op, target = death_counter(value), ">=", len(self.groups[value])
+                self.automatic(name)
+                self.watched.add(value)
+            else:
+                name, op, target = value
+            if op not in COMPARISONS:
+                raise ValueError(f"Unknown comparison {op}")
+            return [("var", 0x87, self.counters[name]), op, number(areas.number(target, 0, 32767))]
+        if key == "skill":
+            if trigger:
+                raise ValueError("Skill checks need a character using or talking to a thing")
+            if value not in gpl.SKILLS:
+                raise ValueError("Choose a skill from " + ", ".join(gpl.SKILLS))
+            from . import pehtuclchest
+            return ["(", pehtuclchest._skill(gpl.SKILLS.index(value), 0), ")"]
+        if key == "chance":
+            return ["(", roll(99), ")", "<", number(areas.number(value, 0, 100))]
+        if key == "check":
+            ability, limit, bonus = value
+            field = (26 if rav else 23) + gpl.ABILITIES.index(ability.upper())
+            score = ("field", actor, [field])
+            areas.number(bonus, -20, 20)
+            areas.number(limit, 0, 25)
+            target = ["(", score, "+", number(bonus), ")"] if bonus else [score]
+            return ["(", score, ">=", number(limit), ")", "and", "(",
+                    "(", "(", roll(19), ")", "+", number(1), ")", "<=", *target, ")"]
+        if key in ("class", "race"):
+            names = game.CREATION_CLASS_NAMES if key == "class" else game.RACE_NAMES
+            match = next((i for i, label in names.items() if label.casefold() == value.casefold()), None)
+            if not match:
+                raise ValueError(f"Unknown {key} {value}")
+            sheet = 15 if rav else 71
+            if key == "race":
+                return [("field", actor, [sheet, 41 if rav else 20]), "==", number(match)]
+            # Clerics have a bit for each element. Other classes have one each.
+            mask = 15 if match == 1 else 1 << (match + 2)
+            return ["(", ("field", actor, [sheet, 40 if rav else 17]), "&", number(mask), ")", ">", number(0)]
+        raise ValueError(f"Unknown test {key}")
+
+    def change_count(self, script, key, name, amount):
+        areas.number(amount, 0, 32767)
+        word = self.counters[name]
+        dest = ("var", 7, word)
+        if key == "setcount":
+            command(script, 0x16, amount, dest)
+            return
+        read = ("var", 0x87, word)
+        op, comparison, limit, cap = ("+", "<=", 32767-amount, 32767) if key == "add" else ("-", ">=", amount, 0)
+        script.when(("expr", [read, comparison, number(limit)]),
+                    lambda: command(script, 0x16, ("expr", [read, op, number(amount)]), dest),
+                    lambda: command(script, 0x16, cap, dest))
+
+    def fight(self, script, group):
+        for obj in group:
+            command(script, 0x22, 18, -obj, self.foe, 0)
+            command(script, 0x08, -obj)
+        command(script, 0x35)
+
+    def reveal(self, script, group, form):
+        # Use a short walk for the transformation. The arrival routine replaces
+        # the intermediate figures together before the first combat round.
+        finish = kalzith._Script()
+        foes = []
+        for obj in group:
+            if obj not in self.figures:
+                raise ValueError("Reveal needs a Grey Isles disguise")
+            ref, x, y = self.figures[obj]
+            if "change" not in isles.bank(isles.key(ref)):
+                raise ValueError(f"No change sequence for {ref['art']}")
+            shape = isles.build(self.imports, ref, change=True)
+            foe = isles.build(self.imports, isles.reference(self.stock, form))
+            foes.append(foe)
+            command(script, 0x5e, -obj, 255, 99, 99, 0)
+            command(script, 0x25, -shape, 1, x, y, 6, 0)
+            if self.stock.game == "sl":
+                command(script, 0x40, ("field", shape, [75]), 8)
+            command(script, 0x3c, x, y+1 if y < areas.ROWS-1 else y-1, -shape)
+            command(finish, 0x6f, 0, 0, -shape)
+            command(finish, 0x5e, -shape, 255, 99, 99, 0)
+            command(finish, 0x25, -foe, 1, x, y, 6, 0)
+        self.fight(finish, foes)
+        command(script, 0x6f, 1, self.routine(finish), -shape)
+
+    def actions(self, script, node, actor=None):
+        actions = node.get("actions", [])
+        if not isinstance(actions, list) or len(actions) > 64:
+            raise ValueError("Use a list of up to 64 actions")
+        for action in actions:
+            if not isinstance(action, dict) or len(action) != 1:
+                raise ValueError("Each action needs one command")
+            key, value = next(iter(action.items()))
+            if key in ("set", "clear"):
+                word, bit = location(self.flags[value])
+                setting = key == "set"
+                result = int(setting)
+                if bit is not None:
+                    mask = flag_mask(bit)
+                    result = ("expr", [("var", 0x87, word), "|" if setting else "&",
+                                       number(mask if setting else ~mask)])
+                command(script, 0x16, result, ("var", 7, word))
+            elif key in ("add", "sub", "setcount"):
+                name, amount = value
+                if name.startswith("Deaths: ") or name in TALK_WORDS:
+                    raise ValueError("This counter is automatic")
+                self.change_count(script, key, name, amount)
+            elif key in ("give", "take"):
+                item(self.objects, value)
+                if key == "give":
+                    if value in self.worn.get(actor, ()):
+                        raise ValueError("Friendly creatures cannot give away their worn gear")
+                    command(script, 0x39, 1, -value, kalzith.ACTOR, 9999)
+                else:
+                    command(script, 0x5c, 1, -value, gpl.PARTY, 9999)
+            elif key == "heal" and actor:
+                price = areas.number(value, 1, 32767)
+
+                def paid():
+                    command(script, 0x0c, -price)
+                    # Healing chamber (SL 44, GPL 75), healer (Wake 69, GPL 329).
+                    command(script, 0x22, 1, gpl.PARTY, 0, 0)
+
+                script.when(("expr", [kalzith.MONEY, ">=", number(price)]), paid,
+                            lambda: self.notice(script, "You do not have enough money."))
+            elif key == "money":
+                command(script, 0x0c, areas.number(value, 1, 32767))
+            elif key == "xp":
+                command(script, 0x21, gpl.PARTY, areas.number(value, 1, 1000000))
+            elif key == "rest" and value is True:
+                self.rest(script)
+            elif key == "walk" and actor:
+                x, y = value
+                areas.square(x, y)
+                if self.stock.game == "sl":
+                    command(script, 0x40, ("field", actor, [75]), 8)
+                command(script, 0x3c, x, y, -actor)
+            elif key == "leave" and actor and value is True:
+                command(script, 0x5e, -actor, 255, 99, 99, 0)
+            elif key in ("fight", "reveal", "reveal-ruler"):
+                if value == "self" and actor:
+                    group = [actor]
+                elif value in self.groups:
+                    group = self.groups[value]
+                else:
+                    raise ValueError(f"Unknown group {value}")
+                if key != "fight":
+                    self.reveal(script, group, "ruler" if key == "reveal-ruler" else "doppelganger")
+                else:
+                    self.fight(script, group)
+            elif key in ("open", "close", "remove"):
+                x, y = value
+                areas.square(x, y)
+                candidates = self.scenery.get((x, y), [])
+                if len(candidates) != 1:
+                    raise ValueError(f"Choose one usable scenery placement at {x}, {y}")
+                target, mode = candidates[0]
+                if key == "remove":
+                    command(script, 0x5e, -target, 255, 99, 99, 0)
+                elif mode == "door":
+                    command(script, 0x22, 2, -target, int(key == "close"), 1)
+                else:
+                    raise ValueError("Choose a Door as the target")
+            elif key == "move":
+                area, x, y = value
+                areas.square(x, y)
+                if areas.number(area, 1, 255) not in areas.SLOTS[self.stock.game]:
+                    raise ValueError("Unknown destination")
+                command(script, 0x5e, gpl.PARTY, area, x, y, 0)
+            elif key == "message":
+                self.notice(script, value)
+            else:
+                raise ValueError(f"Unknown or misplaced action {key}")
+
+    @staticmethod
+    def notice(script, text):
+        script.say(words(text), 98)
+        command(script, 0x4f, 98, kalzith.MORE)
+        command(script, 0x4f, 98, kalzith.CLEAR)
+
+    def guarded(self, script, node, body, failure=None):
+        condition = self.condition(node, "rect" in node)
+        if condition == kalzith.ALWAYS:
+            body()
+        else:
+            script.when(condition, body, failure)
+
+    def rest(self, script, safe=False):
+        if not safe and not self.rest_allowed:
+            self.notice(script, "You cannot rest here.")
+            return
+
+        def sleep():
+            command(script, 0x22, 4, gpl.PARTY, 8, 0)
+
+        if safe or not self.rest_chance:
+            sleep()
+        else:
+            self.guarded(script, {"if": {"chance": self.rest_chance},
+                                  "unless": {"dead": self.rest_group}},
+                         lambda: self.fight(script, self.groups[self.rest_group]), sleep)
+
+    def use(self, node, obj, x, y, mode="use"):
+        if mode != "use":
+            keys(node, "if unless actions")
+            script = kalzith._Script()
+            if mode == "water":
+                # SL 11, GPL 177. Drinking is narration. The plot-specific
+                # event at well 1332 is deliberately local to that well.
+                script.say("You slake your thirst with a draft of cool water.", 98)
+                command(script, 0x4f, 98, kalzith.MORE)
+                command(script, 0x4f, 98, kalzith.CLEAR)
+            elif mode == "door":
+                primary = obj if obj % 2 else obj-1
+                def toggle():
+                    # Use the clicked object's state, as in Wake GPL 91 and SL GPL 10.
+                    if self.stock.game == "wotr":
+                        shut = ["(", ("field", 0x8027, [8]), "&", number(1), ")", ">", number(0)]
+                    else:
+                        test = ("op", gpl.Op(0, 0x20, [("field", 0x8027, [0]), number(1)]))
+                        shut = ["(", test, ")"]
+                    script.when(("expr", shut),
+                                lambda: command(script, 0x22, 2, -primary, 0, 1),
+                                lambda: command(script, 0x22, 2, -primary, 1, 1))
+                    self.actions(script, node, obj)
+                self.guarded(script, node, toggle, lambda: self.notice(script, "The door is locked."))
+            else:
+                if not node.get("actions") or any("give" in a for a in node["actions"]):
+                    raise ValueError("Give a switch a repeatable action without loot")
+                self.guarded(script, node, lambda: self.actions(script, node, obj))
+            self.register(script, 0x6d, -obj)
+            return
+        keys(node, "if unless actions trap")
+        if not node.get("actions"):
+            raise ValueError("A searchable object needs a message or loot")
+        script = kalzith._Script()
+        word = self.automatic(f"Used {x} {y}")
+        def found():
+            command(script, 0x16, 1, ("var", 7, word))
+            if node.get("trap"):
+                from . import pehtuclchest
+                def spring():
+                    command(script, 0x09, kalzith.ACTOR)
+                    if self.stock.game == "sl":
+                        command(script, gpl.DO_ACTION, gpl.ACTION_TRAP, -2039, *pehtuclchest.WHERE)
+                    else:
+                        # Sorrows, GPL 325. Action 46 takes the packed map position.
+                        x_at, y_at = pehtuclchest.WHERE
+                        at = ("expr", ["(", x_at, "*", number(1000), ")", "+", y_at])
+                        command(script, gpl.DO_ACTION, 46, kalzith.ACTOR, at, 1120236)
+                script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]),
+                            lambda: self.notice(script, "You disarm the trap."), spring)
+            self.actions(script, node, obj)
+        script.when(("expr", [("var", 0x87, word), "==", number(0)]),
+                    lambda: self.guarded(script, node, found,
+                                         lambda: self.notice(script, "You cannot open it.")))
+        self.register(script, 0x6d, -obj)
+
+    def talk(self, actor, obj):
+        lines = actor["talk"]
+        if not isinstance(lines, list) or not 1 <= len(lines) <= 128:
+            raise ValueError("Use 1 to 128 lines")
+        for i, node in enumerate(lines, 1):
+            keys(node, "text answers if unless actions")
+            answers = node.get("answers", [])
+            if not isinstance(answers, list) or len(answers) > 8:
+                raise ValueError(f"Line {i} needs a list of up to eight answers")
+            for answer in answers:
+                keys(answer, "text next if unless actions")
+                if "next" in answer:
+                    areas.number(answer["next"], 1, len(lines))
+        missing = set(range(1, len(lines)+1)) - reachable(lines)
+        if missing:
+            raise ValueError(f"No route to line {min(missing)} from the greetings")
+
+        # DONE (flag 1) ends a single menu. Numeric local 2 drives the outer
+        # 63h/64h loop. Every reply returns before we dispatch the next line.
+        current = ("var", 0x82, 2)
+        script = kalzith._Script()
+        if "face" in actor:
+            face = actor["face"]
+            if face in isles.FACES:
+                face = isles.portrait(self.stock, self.chunks, face)
+            elif (type(face) is not int or face not in ssiart.FACES[self.stock.game]
+                   or ("PORT", face) not in self.chunks):
+                raise ValueError("Unknown talk face")
+            command(script, 0x54, face)
+        elif obj in self.figures:
+            ref, _, _ = self.figures[obj]
+            command(script, 0x54, isles.portrait(self.stock, self.chunks, isles.key(ref)))
+        starts = set(greetings(lines))
+        command(script, 0x16, 129, ("var", 2, 2))
+        script.label("dispatch")
+        command(script, 0x18, ("expr", [current, "!=", number(0)]))
+        command(script, 0x63, ("label", "finished"))
+
+        dispatch = ("var", 0x82, 3)
+        command(script, 0x16, current, ("var", 2, 3))
+        command(script, 0x16, 0, ("var", 2, 2))
+
+        def write_line(part, i, node):
+            def reply(answer):
+                def body():
+                    self.actions(part, answer, obj)
+                    command(part, 0x16, answer.get("next", 0), ("var", 2, 2))
+                    part.leave()
+                body.leaves = True
+                return body
+
+            def say():
+                command(part, 0x16, 0, ("var", 2, 3))
+                part.say(words(node["text"]))
+                self.actions(part, node, obj)
+                replies = [(words(a["text"], 52), reply(a), self.condition(a))
+                           for a in node.get("answers", [])]
+                if replies:
+                    if not any(test == kalzith.ALWAYS for _, _, test in replies):
+                        replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))
+                    part.menu(replies)
+                else:
+                    part.page()
+
+            test = [dispatch, "==", number(i)]
+            if i in starts:
+                test = ["(", *test, ")", "or", "(", dispatch, "==", number(129), ")"]
+            part.when(("expr", test), lambda: self.guarded(part, node, say))
+
+        # Assemble each line once, including its replies. Keep a short talk
+        # together. Longer ones use 14h calls to bounded groups of lines.
+        parts = []
+        label_count = 0
+        for i, node in enumerate(lines, 1):
+            part = kalzith._Script()
+            # Label names must stay unique after concatenating the lines.
+            part._n = label_count
+            try:
+                write_line(part, i, node)
+                body = len(part.items)
+                size = len(part.bytes(end=False))
+                label_count = part._n
+            except (ValueError, KeyError, OverflowError, gpl.ScriptError) as e:
+                raise ValueError(f"Line {i}: {e}") from e
+            if size > 8189:
+                raise ValueError(f"Line {i} is too large. Move some actions to another line.")
+            parts.append((part.items[:body], part.items[body:], size))
+
+        def finish():
+            command(script, 0x64, ("label", "dispatch"))
+            script.label("finished")
+            script.op(0x31)
+
+        variables = {}
+        if sum(size for _, _, size in parts) < 8100:
+            for body, _, _ in parts:
+                script.items.extend(body)
+            finish()
+            for _, replies, _ in parts:
+                script.items.extend(replies)
+        else:
+            # Each 14h call has fresh locals. Use two checked global
+            # words for this layout only, reused across all its long talks.
+            try:
+                for local, name in enumerate(TALK_WORDS, 2):
+                    word = self.automatic(name)
+                    for read in (0, 0x80):
+                        variables["var", read | 2, local] = ("var", read | 7, word)
+            except ValueError as error:
+                raise ValueError(f"Line {len(lines)}: long talks need two free saved numbers") from error
+            start = 0
+            while start < len(parts):
+                group = kalzith._Script()
+                replies = []
+                size = 0
+                end = start
+                while end < len(parts) and size + parts[end][2] <= 8189:
+                    body, subs, length = parts[end]
+                    group.items.extend(body)
+                    replies.extend(subs)
+                    end += 1
+                    size += length
+                group.op(0x19)
+                group.items.extend(replies)
+                index = self.routine(group, variables=variables)
+                script.when(("expr", [dispatch, ">", number(0)]),
+                            lambda: command(script, 0x14, 1, index))
+                start = end
+            finish()
+        self.append(areas._command(0x6e, 1, self.routine(script, end=False, variables=variables), -obj))
+
+    def build(self, region, objects):
+        if objects is None:
+            objects = self.stock.objects
+        self.objects = objects
+        placements = ("ETAB", self.layout["area"])
+        entries = list(areas.OBJECT.iter_unpack(region[placements]))
+        made, routines, uses = {}, [], []
+        self.scenery = {}
+        policy = self.layout.get("rest", {})
+        keys(policy, "allowed chance group")
+        self.rest_allowed = policy.get("allowed", True)
+        self.rest_chance = areas.number(policy.get("chance", 0), 0, 100)
+        self.rest_group = policy.get("group", "")
+        if type(self.rest_allowed) is not bool or not isinstance(self.rest_group, str):
+            raise ValueError("Choose whether resting is allowed and name a wandering group")
+        if self.rest_chance and not self.rest_allowed:
+            raise ValueError("Allow rest before adding a rest encounter")
+        if not all(isinstance(self.layout.get(key, []), list) for key in ("actors", "triggers")):
+            raise ValueError("Expected a list of placements and a list of triggers")
+        candidates = (n for n in range(20000, 30000)
+                      if ("OJFF", n) not in objects and ("RDFF", n) not in objects)
+        rav = self.stock.game == "wotr"
+        camps = []
+        # Action 2 requires native IDs and can also change the adjoining leaf.
+        doors = door_numbers(self.layout.get("actors", []), objects, rav)
+        actors = list(self.layout.get("actors", []))
+        if not self.rest_allowed:
+            # A native ring opens rest in Look before a Use hook can run.
+            # Replace even rings inherited from the template in a no-rest area.
+            ring = 1317 if self.stock.game == "wotr" else 1310
+            for x, y, _, _, n in entries:
+                if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
+                    actors.append({"at": [x, y, ring], "rest": "exposed"})
+        for actor in actors:
+            keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap")
+            x, y, stock_id = actor["at"]
+            matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
+            if len(matches) != 1:
+                raise ValueError(f"Expected one placement for object {stock_id} at {x}, {y}")
+            i, = matches
+            entry = entries[i]
+            if "rest" in actor:
+                if set(actor) != {"at", "rest"} or not (actor["rest"] is True or actor["rest"] == "exposed"):
+                    raise ValueError("Keep a rest spot separate from other actions")
+                if ("RDFF", stock_id) in objects and dataitems.records(objects["RDFF", stock_id])[0][0].kind == 2:
+                    raise ValueError("Choose scenery for a camp")
+                # Legacy layouts used this setting to place a native ring.
+                ref = self.imports.refs.get(stock_id) if self.imports else None
+                if actor["rest"] is True and not (isinstance(ref, dict) and
+                        ref.get("art") in ("ssi/cold-campfire", "ssi/lit-campfire", "grey-isles/fire-pit")):
+                    entries[i] = (x, y, entry[2], 6, 1317) if self.stock.game == "wotr" else (x, y, entry[2], 14, -1310)
+                    continue
+                camps.append((i, actor["rest"] is True))
+            obj = next(candidates, None)
+            if obj is None:
+                raise ValueError("No object numbers left")
+            if "door" in actor:
+                obj = doors[x, y, stock_id]
+            ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
+            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.BASES:
+                self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
+            gear = actor.get("gear", {})
+            if gear:
+                from . import areasheet
+                if not self.imports or "mood" not in actor:
+                    raise ValueError("Choose a creature for gear")
+                areasheet.equipment(gear, objects, self.chunks, self.stock.game == "wotr")
+                if actor["mood"] != "hostile":
+                    self.worn[obj] = set(gear.values())
+                    if self.worn[obj].intersection(actor.get("shop", [])):
+                        raise ValueError("Merchants cannot sell their own worn gear")
+                if actor["mood"] == "hostile":
+                    actor = dict(actor, loot=actor.get("loot", []) + list(gear.values()))
+            source = stock_id
+            if "loot" in actor and "mood" not in actor and self.imports:
+                if isinstance(ref, dict) and ref.get("art") == "grey-isles/chest":
+                    source = 2201 if self.stock.game == "wotr" else 1063
+                elif any(n in self.imports.item_ids.values() for n in actor["loot"]):
+                    if self.stock.names.get(source, "").lower() != "chest":
+                        raise ValueError("Put area items in an openable chest, a shop or on a hostile foe")
+            if "lock" in actor or "trap" in actor:
+                if actor.keys() - {"at", "loot", "lock", "trap"} or not actor.get("loot"):
+                    raise ValueError("Locks and traps need a chest with contents")
+                if self.stock.names.get(source, "").lower() != "chest":
+                    raise ValueError("Only put chest locks on a chest")
+                node = {"actions": [{"message": "You open the chest."}] +
+                                   [{"give": n} for n in actor["loot"]]}
+                if "lock" in actor:
+                    node["if"] = actor["lock"]
+                if "trap" in actor:
+                    if type(actor["trap"]) is not bool:
+                        raise ValueError("Trapped must be true or false")
+                    node["trap"] = actor["trap"]
+                # A normal contents list opens even if USE rejected the character.
+                actor = {"at": actor["at"], "use": node}
+            made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures))
+            if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
+                # The Tyr double gate uses colours missing from regional palettes.
+                from . import areaart
+                oj = bytearray(made["OJFF", obj])
+                pic, = struct.unpack_from("<H", oj, 12)
+                palette = self.stock.region(50)["PAL ", 50]
+                if palette != self.imports.palette:
+                    target = self.imports.allocate()
+                    mapping = areaart.colours(palette, self.imports.palette, False, same_game=True)
+                    self.imports.chunks["BMP ", target] = areaart.picture(objects["BMP ", pic], mapping)
+                    if ("SCMD", pic) in objects:
+                        self.imports.chunks["SCMD", target] = objects["SCMD", pic]
+                    struct.pack_into("<H", oj, 12, target)
+                    made["OJFF", obj] = bytes(oj)
+            if "door" in actor and obj % 2:
+                data = item(made, obj)
+                span = struct.unpack_from("<H", data, 14)[0] if rav else data[14]
+                grid = bytearray(region["GMAP", self.layout["area"]])
+                for step in range(span % 10 + 1):
+                    col, row = x//areas.SQ, y//areas.SQ
+                    grid[areas.square(col if span >= 10 else col+step,
+                                      row+step if span >= 10 else row)] = 192
+                region["GMAP", self.layout["area"]] = bytes(grid)
+            if gear:
+                areasheet.costume(self.imports, made, objects, obj, gear)
+            if source != stock_id:
+                made["OJFF", obj] = objects["OJFF", stock_id]
+            signed = -obj if self.stock.game == "sl" else obj
+            # A new editor placement starts with no draw flags.
+            draw = (4 if self.stock.game == "wotr" else 12) | (0 if "loot" in actor and "mood" not in actor else 2)
+            flags = entry[3] if entry[3] & 0x77 else entry[3] | draw
+            entries[i] = (*entry[:3], flags, signed)
+            if "group" in actor:
+                if "mood" not in actor or actor["group"] == "self":
+                    raise ValueError("Use a group name for creatures only")
+                self.groups.setdefault(words(actor["group"], 40), []).append(obj)
+            for mode in ("use", "door", "switch", "water"):
+                if mode in actor:
+                    target = obj-1 if mode == "door" and not obj % 2 else obj
+                    self.scenery.setdefault((x//areas.SQ, y//areas.SQ), []).append((target, mode))
+                    uses.append((actor[mode], obj, x, y, mode))
+            if actor.get("mood") in ("talk", "hostile", "merchant"):
+                routines.append((actor, obj))
+        if self.rest_chance and self.rest_group not in self.groups:
+            raise ValueError("Choose a placed group for wandering foes")
+        for index, safe in camps:
+            script = kalzith._Script()
+            self.rest(script, safe)
+            self.register(script, 0x6d, -abs(entries[index][-1]))
+        for args in uses:
+            self.use(*args)
+        for actor, obj in routines:
+            if actor["mood"] == "merchant":
+                script = kalzith._Script()
+                command(script, 0x24, kalzith.SPEAKER)
+                self.register(script, 0x6e, -obj)
+            elif actor["mood"] == "talk":
+                self.talk(actor, obj)
+            else:
+                # Hunt orders at map load bring guards across the whole map.
+                # Give those orders only when the creature spots the party.
+                script = kalzith._Script()
+                self.actions(script, {"actions": [{"fight": actor.get("group", "self")}]}, obj)
+                self.register(script, 0x1b, -obj, 5)
+        for trigger in self.layout.get("triggers", []):
+            keys(trigger, "rect if unless actions")
+            if not trigger.get("actions"):
+                raise ValueError("Give each trigger an action")
+            x, y, w, h = trigger["rect"]
+            areas.square(x, y)
+            areas.number(w, 1, areas.COLS-x)
+            areas.number(h, 1, areas.ROWS-y)
+            script = kalzith._Script()
+            self.guarded(script, trigger, lambda: self.actions(script, trigger))
+            self.register(script, 0x6a, x, y, w, h)
+        for group in sorted(self.watched):
+            script = kalzith._Script()
+            self.change_count(script, "add", death_counter(group), 1)
+            index = self.routine(script)
+            for obj in self.groups[group]:
+                self.append(areas._command(0x65, 1, index, -obj))
+        region[placements] = b"".join(areas.OBJECT.pack(*e) for e in entries)
+        return made

@@ -13,13 +13,13 @@ figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice 
 
 ## Starting the sequel
 
-**Play Wake of the Ravager**, beside **Play Shattered Lands** at the top of the window, or `Play Wake
-of the Ravager.bat`, starts it from its folder in the same engine as Shattered Lands ([the
+**Play Wake of the Ravager**, beside **Play Shattered Lands** at the top of the window, starts it
+from its folder in the same engine as Shattered Lands ([the
 engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)), with the mod's fixes and rules ported to it
-(below) and the dice log of its fights. When the Loader hasn't found it, the button says so and points
+(below) and the dice log of its fights. When the Loader hasn't found it, the button tells you and points
 to **Choose its folder...** ([starting it](README.md#other-ways-to-start)). **It converts the sequel's
-roster and saves first** ([below](#your-sequel-saves-are-converted)). `Play Wake of the Ravager (in-game rolls).bat` starts it with
-the in-game additions and no Loader window, as `Play Dark Sun (in-game rolls).bat` does Shattered Lands (a
+roster and saves first** ([below](#your-sequel-saves-are-converted)). `Play Wake of the Ravager (no Loader window).bat` starts it with
+the in-game additions and no Loader window, as `Play Shattered Lands (no Loader window).bat` does Shattered Lands (a
 problem said in a message box and written to `play.log`).
 
 ### Your sequel saves are converted
@@ -28,24 +28,32 @@ problem said in a message box and written to `play.log`).
 `CHARSAVE.GFF` (the roster), `DARKRUN.GFF`, `DARKSAVE.GFF`, the saves `SAVEnn.SAV`, `SAVBnn.SAV`,
 `SAVCnn.SAV` and `SAVDnn.SAV` (`01` to `10`) and the quick saves and autosaves `SAVQnn.SAV`, each made to
 hold the Loader's longer character sheet. A copy you named otherwise (`SAVE01-backup.SAV`) is left
-alone. Each file
-is copied first as it was, as `NAME.42H` (`CHARSAVE.GFF.42H`). A file already converted is left
-alone; one the game wrote again in its own form (the sequel played without the Loader) is converted
-again at the next start, and its `.42H` copy replaced by the newer one. [Taking the party
-across](#taking-the-party-to-wake-of-the-ravager) changes the roster too (kept first as
-`CHARSAVE.GFF.BAK`). Shattered Lands' files are never converted.
+alone, and so are Shattered Lands' files.
 
-Converted, they are the Loader's: **the sequel started by itself can't read them**, shows the Loader's
-items as money bags, and can stop in a fight on the turn of a member with a kit.
+Before it converts a file, the Loader copies it as it was, as `NAME.42H` (`CHARSAVE.GFF.42H`). A file
+already converted is skipped. If you play the sequel without the Loader, the game writes its files
+again in its own form; the next start from the Loader converts them again and **replaces the `.42H`
+copy with the newer one**. So a `.42H` copy holds only the file as it was before its latest
+conversion: keep a backup of your own if you want an older one. ([Taking the party
+across](#taking-the-party-to-wake-of-the-ravager) changes the roster too, and keeps it first as
+`CHARSAVE.GFF.BAK`.)
 
-**To play the sequel without the Loader again** (and before you delete the Loader, since this needs
-it), convert them back: in a command prompt opened in the Loader's folder, type
+Once converted, the files are the Loader's, so play them from the Loader. **The sequel started by
+itself can't read them**: it shows the Loader's items as money bags, and can stop in a fight on the
+turn of a member with a kit.
+
+**To play the sequel without the Loader again**, convert the roster and saves back. Do it before you
+delete the Loader, since converting back needs it. Converting back **drops the characters' weapon
+specs**, and copies each file first as `NAME.48H`. Open a command prompt in the Loader's folder and
+type this, with FOLDER the path to the sequel's game folder:
 
     py -3-64 -m dsloader.ravager narrow "FOLDER"
 
-with FOLDER the sequel's (on Linux, `python3 -m dsloader.ravager narrow FOLDER`). The roster and the saves become the game's again, the weapon specs dropped,
-each file copied first as `NAME.48H`. The Loader converts them again at its next start. Or put back a
-`.42H` copy by hand (rename it without `.42H`): the file as it was before that conversion.
+On Linux: `python3 -m dsloader.ravager narrow FOLDER`. The roster and the saves are then the game's
+again. The next start from the Loader converts them once more.
+
+Or put back a `.42H` copy by hand: rename it without `.42H`, and you have the file as it was before
+its latest conversion.
 
 ## Taking the party to Wake of the Ravager
 
@@ -54,11 +62,18 @@ Lands save into the sequel's roster, for a game that goes on with the same chara
 save; the save itself is not changed. Then start Wake of the Ravager from the Loader and **ADD** them
 on its CREATE CHARACTERS screen. A window lists what came across.
 
-- **XP comes across up to Shattered Lands' cap.** A member arrives with no more than its share of
-  749,999 XP (the whole for one class, an equal share for several, a human's the cap less its old
-  classes' levels' XP), so XP banked past the cap in an older save stays behind; the report after the
-  transfer says so (`XP 749,999 (Shattered Lands' cap: 2,000,000 in the save)`).
-- **Every item comes across.** What the sequel has, it gets as the sequel's own item (as SSI's
+On Dark Sun Recompiled, the picker has two buttons under **Transfer a party**. For a party played
+with the Obsidian Edition, choose **Obsidian Loader**: it is the Loader's transfer described here
+(choose the save, then read the report), and keeps the mod's items. **SSI transfer** runs SSI's own
+program (CHARTRAN), which is for a party from the original game: it knows only that game's items and
+turns the mod's into money bags.
+
+- **XP comes across up to Shattered Lands' cap of 749,999.** A character of one class brings up to
+  749,999 XP; one of two classes up to 374,999 for each, and one of three up to 249,999 for each. A
+  human who changed class brings up to the cap less the XP that the old classes' levels needed. XP
+  banked past the cap in an older save stays behind, and the report after the transfer shows it
+  (`XP 749,999 (Shattered Lands' cap: 2,000,000 in the save)`).
+- **Carried equipment and items come across, except weapons a spell made.** What the sequel has, it gets as the sequel's own item (as SSI's
   CHARTRAN does); the rest, which CHARTRAN turns into money bags, the Loader makes for the sequel,
   with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic
   items (worn as the sequel's own armour, shields, rings, necklaces and boots are), and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
@@ -100,14 +115,14 @@ on its CREATE CHARACTERS screen. A window lists what came across.
 - **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). If the roster
   already has a character of a member's name, the Loader names it and its place and asks: **Yes**
   replaces it (the same character, taken across before), **No** keeps it and puts the whole party in
-  free places. With too few free, the Loader says so and changes nothing: delete characters in the
+  free places. With too few free, the Loader tells you and changes nothing: delete characters in the
   sequel first. A transfer that fails changes nothing in the roster, so it can be tried again.
 
 ## The sequel's own party
 
 The sequel's own four (a new game started with no party made) are fitted to the mod as [Shattered Lands' own
 party](FEATURES.md#the-games-own-party) is. The Loader does so once, when
-it finds them with no weapon specs and no kit (a game saved before, too), and says so in the dice log:
+it finds them with no weapon specs and no kit (a game saved before, too), and notes it in the dice log:
 
 | Character | Weapon specialization | With kits |
 |---|---|---|
@@ -147,14 +162,17 @@ same PAGE 1 to PAGE 4 and QUICK buttons under EXIT (the page shown greyed) and P
 an empty page shows with LOAD greyed (PgDn and PgUp pass it by), and the window opens on the page of 1 to 4
 shown last.
 
-![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
+![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves made before the calendar dates, named Quick - Day 1, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
+
+*Saves made before the Merchants' Calendar came in, so named by the game's day (`Quick - Day 1`); a quick save now
+reads like `Quick - 15 Octavus, 08:09`.*
 
 [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) work in the sequel too
 (started from the Loader), with the same switches, in its own save and load window: F9 opens its LOAD window
 on the QUICK page (`SAVQ01.SAV` to `SAVQ10.SAV` beside the game's `SAVE..`) with the newest chosen, and once it
 is shut the window is back on the page of 1 to 4 shown last (the sequel's own F1 and F2 windows never open on
-the QUICK page by themselves). Its autosaves have shorter names, to fit its narrower rows (`Auto Day 1, 09:05 Mines 1`, `Auto Day 1, 08:06
-fight`). Each quick save keeps its own part of the map's limits, which the sequel stores beside a save, so
+the QUICK page by themselves). Its autosaves have shorter names, to fit its narrower rows (`Auto 15 Octavus, 08:06
+fight`; where the area would be cut short the hour goes: `Auto 15 Octavus Mines 1`). Each quick save keeps its own part of the map's limits, which the sequel stores beside a save, so
 loading one never takes another save's. There is no camp in the sequel, so no camp autosave. While the
 switch is on and the Loader is there, F5 is the quick save, not the sequel's own F5 (the sound effects on
 and off: F4 and the game's menu still have the music, and the menu the sound effects); with the switch off
@@ -217,7 +235,7 @@ which bugs of its own are mended. First, what differs at more length.
   weapons SSI made oddly light weigh as Shattered Lands' copies of them do (the two-handed sword 15 lb,
   the lotulis 10). As in Shattered Lands, no load is too heavy and nothing slows a loaded character.
 - **The story's timers run on the game clock**, as every timer in Shattered Lands does (the clock the mod's
-  ages and the combat log's `Day 47, 14:20` read): the sequel counted the volcano's countdown, the escape after it
+  ages and the combat log's `16 Fortuary, 14:20` read): the sequel counted the volcano's countdown, the escape after it
   and the earth temple's hours in passes of its scripts, so they ran faster or slower with the computer's speed and
   stood still in the Look pointer and the menus. With more time too: the volcano's core 4 hours, 3, 2½ or 2 by
   difficulty, the escape 90, 75, 60 or 45 minutes, half an hour left on the way back through the temple; the
@@ -253,7 +271,7 @@ which bugs of its own are mended. First, what differs at more length.
 
 **The Loader's window**
 
-- **The Loader's Dialogue and Journal tabs follow the sequel**: every conversation with the replies
+- **The Loader's Journal tab follows the sequel**: every conversation with the replies
   offered and the one chosen (`You chose: Who are you?`), each speaker named from its face from
   the first line, as in Shattered Lands (`Matthias Morthen`; a face several people share shows a role or
   the two it stands for until a talk shows whose it is; or name it with **Name speaker...**, kept apart
@@ -263,14 +281,13 @@ which bugs of its own are mended. First, what differs at more length.
   scripts (the Elder Brain, Helmine in the drakes' nest, Fayina's debt, the halflings of the tunnels and the
   rest), each listed once the game has marked it or its reward's message
   is in the journal. As in Shattered Lands, most show only once finished: six can appear while still in
-  progress, and the rest are finds and fights no one asks for. The Spells
-  and Memory tools tabs read the sequel's spells and records. The **Freeze report** reads the sequel too:
+  progress, and the rest are finds and fights no one asks for. The Memory tools tab (a developer tab) reads the sequel's records. The **Freeze report** reads the sequel too:
   the mod's helper in the game notes where the game was as its timer strikes.
 
 ### Every feature in the sequel
 
-Each entry of [Features and rules](FEATURES.md), in its order: whether the sequel has it, and what differs
-there. "—" means it is as in Shattered Lands.
+Each entry of [Features and rules](FEATURES.md), with related features grouped together: whether the sequel
+has it, and what differs there. "—" means it is as in Shattered Lands.
 
 | Feature | In the sequel | What differs |
 |---|---|---|
@@ -323,14 +340,17 @@ there. "—" means it is as in Shattered Lands.
 | [New wizard spells](FEATURES.md#new-wizard-spells) | yes | the *New spells* box counts from the sequel's next start (Shattered Lands' at once); with spellbooks at Notaku's ([the mod's gear](#the-mods-gear-in-the-sequel)) |
 | [Nine high-level wizard spells](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) | the sequel's alone | Shattered Lands' wizards stop below 8th level |
 | [6th-level priest spells](FEATURES.md#6th-level-priest-spells) | yes, with the switch | the sequel's own spells sorted as Shattered Lands' (Blade Barrier for air, Sunstroke for fire alone, Wall of Thorns for earth), the mod's Whirlwind and Restore Youth added, and Water of Life passing the wounds to the caster; a Healer cleric casts Heal and Restore Youth as the sphere of the cosmos's. Sunstroke as in Shattered Lands: paralysed 2 rounds a level unless the target saves, burning 1d4 a round, nothing on a save (the sequel's held its target for good, and gave one that saved Heat Exhaustion for good) |
-| [Kalzith](FEATURES.md#kalzith), [Celgor](FEATURES.md#celgor-in-the-arenas-opening-show), [Semyon](FEATURES.md#semyon), [the cooked vulture](FEATURES.md#the-cooked-vulture), [the champions' bout](FEATURES.md#the-champions-bout) | no | Shattered Lands' story only |
+| [Celgor](FEATURES.md#celgor), [Semyon](FEATURES.md#semyon), [the cooked vulture](FEATURES.md#the-cooked-vulture), [the champions' bout](FEATURES.md#the-champions-bout) | no | Shattered Lands' story only |
 | [Defilers' scrolls](FEATURES.md#defilers-scrolls) | yes, with the switch | its defilers are the Lord Warrior, El, Fermin, the Pyramid's Defilers, the Yuan-ti, Solurnis and Raenika; the scroll is the sequel's kind that teaches, a Spellbook (right-clicked, its spell icon teaches it), of any of its wizard spells (and the new ones with the new spells on), 3,000 a spell level |
 | [New items](FEATURES.md#new-items) | partly | the mod's weapons and Bone Helm in its shops and on its people; Bracers of Defense AC 8 in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](#the-mods-gear-in-the-sequel)); the rest come with a party taken across |
 | [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) | yes | the same engine |
 | [Game speed](FEATURES.md#game-speed) | yes | the speeds and steady pace |
 | [Day and night](FEATURES.md#day-and-night) | yes | the tint, the carried and world lights and the night's rules; its own bands carry the lights (Draxans, mercenaries, Tyrian soldiers, warriors, guards and the Pyramid's defilers); the sequel has no roofless map open to the sun, as the slave pens are |
+| [The Merchants' Calendar](FEATURES.md#the-merchants-calendar) | yes | a year later: Wind's Reverence; the birthdays the same |
+| [Festivals](FEATURES.md#festivals) | partly | the festival days, the dice log's line and the shops' 10% off; a shop, the Harbinger's Roost and Zhur's Tavern in Tyr greet the party; no arena and no prizes ([festivals](PLAYING-WITH-THE-MOD.md#festivals)) |
 | [Picture and music](FEATURES.md#picture-and-music) | the picture | the music device isn't needed: the sequel's music is its CD's audio |
-| [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | yes, all of them | the GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
+| [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | Wide view, Smooth scrolling, Map zoom at the start, the map edge and Full log | the MT-32 ROMs and GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
+| [Shattered Lands' screens and icons in the sequel](FEATURES.md#shattered-lands-screens-and-icons-in-the-sequel) | the sequel's alone | [Shattered Lands' look](#shattered-lands-look-in-the-sequel) |
 | [More saves](FEATURES.md#more-saves), [quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave), [saves under their names](FEATURES.md#saves-under-their-names) | yes | in the sequel's own save window, the named saves in a folder of their own ([saves in the sequel](#saves-in-the-sequel)) |
 | [More characters](FEATURES.md#more-characters) | not needed | the sequel's own roster holds 40 |
 | [The leader's CHA at shops](FEATURES.md#the-leaders-cha-at-shops) | yes | a shopkeeper's own discount (Tasarla's for the Veiled Alliance) comes on top |
@@ -466,8 +486,10 @@ right, slowed down so the rise can be seen:
 
 ![The Crypt in the game, the party by the stone portal: on the left the sequel's piles of bones rise into tall white skeletons with glowing yellow ribcages; on the right the same piles rise into the redraw, smaller grey skeletons with a sword and a round shield at Shattered Lands' size](docs/ravager-skeleton-rising.gif)
 
-The rise up close, at the game's size: the sequel's skeleton and the redraw in the Crypt, and the
-redraw beside a Shattered Lands creature (the Outcast) for scale:
+The rise up close, at the game's size, from the design study made before the redraw went in (its
+labels are from then: "Proposed" and "Approved 1753" are the redraw the game now has): the sequel's
+skeleton and the redraw in the Crypt, and the redraw beside a Shattered Lands creature (the Outcast)
+for scale:
 
 ![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt; in the middle the redraw in the same place; on the right the redraw alone beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
 
@@ -573,7 +595,7 @@ With the [new wizard spells](FEATURES.md#new-wizard-spells) on, **Notaku** sells
 Grace 6000, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends 3000 each: 3000 a level, the sequel's own
 price), on his list's second and third pages after the Short Sword +1; read from the inventory, a book teaches
 its spell (not in the shop's screen). Three of the sequel's wizards who carry a spellbook carry one more,
-Fogbolt, Spook or Reflected Image, as a defiler in Shattered Lands may. In Shattered Lands Kalzith sells Cat's
+Fogbolt, Spook or Reflected Image, as a defiler in Shattered Lands may. In Shattered Lands Celgor sells Cat's
 Grace. A game saved before gets them at Notaku's as the weapons (four of the six fit his pack).
 
 The sequel also has the mod's [nine 8th and 9th-level wizard spells](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager)
@@ -632,7 +654,7 @@ themselves is planned for the [recompiled program](https://github.com/daaki85/da
 
 Both games get each change; a part of the mod the sequel lacks yet would be listed here, and none is
 waiting now. The rows of [the table above](#every-feature-in-the-sequel) that say "partly", "most" or
-"no" are not gaps of that kind: Shattered Lands' story (Kalzith, Celgor, Semyon, the cooked vulture, the
+"no" are not gaps of that kind: Shattered Lands' story (Celgor, Semyon, the cooked vulture, the
 champions' bout) and the fixes to its people, quests and items are that game's alone; the new items
 the sequel's shops and people do not hold come with a party taken across; and the spells on the
 ground keep the sequel's own pictures, with the mod's Whirlwind funnel.

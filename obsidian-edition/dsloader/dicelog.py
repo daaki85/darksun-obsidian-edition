@@ -76,6 +76,7 @@ TSR_EF_WIDE = 307  # the Loader sets 1 while the game is shown wide: no READ LAN
 TSR_LEARN_SPELL_HI = None  # (the spell's high byte, where the helper has one: DSCLOG2's +2078, ravlog's layout)
 TSR_KIT_OUTDOORS = 350  # bit N: party member N under the open sky (the Loader's: _kit_tick)
 TSR_FIRE_SUNS = 1903  # bit N: party member N a fire priest with the sun on it (daynight.fire_bits: DSCLOG's FIRE_SUNS)
+FESTIVAL_DAY = 0x80  # (FIRE_SUNS' bit 7: a festival day, the shops' discount: DSCLOG's FESTIVAL_DAY, _festival_shops)
 TSR_RULES_HI = 270  # the rules' bits past 16 (game.RULE_KITS), shifted down
 TSR_LEARN = 272  # a preserver's try at a scroll's spell: count, who, spell, INT, chance, d100, result (intlearn.py)
 # character creation: each ability's 4d4 rolled (counted), and the last four of each, STR to CHA (DSCLOG's
@@ -419,6 +420,7 @@ HITS_MATCHED = 8  # weapon hits waiting on one target at most, for matching an H
 HIT_WAIT = 3.0  # seconds after a weapon hit's damage roll with no HP lost: the target took none
 POLL_FAILS = 25  # passes in a row whose ring read wrong before still_patched has the log attach again
 DESTROYED_WAIT = 3.0  # seconds a creature destroyed outright may take to show its HP fall
+GONE_RETRIES = 3  # passes a creature gone from the fight's table is looked at again after a short read of it
 POISON_WAIT = 3.0  # seconds a Poisoner's poison on a helpless target may take to land (queued: about 0.5)
 FIGHT_GAP = 120  # game seconds without a new round after which the fight is over
 CHANCE_EVERY = 0.5  # seconds between the header's chance to hit being worked out afresh (hitchance.py)
@@ -782,6 +784,8 @@ class DiceLog:
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
         self._aging_at: Optional[Tuple[bytes, int, tuple]] = None  # (natural aging: the last look's party, clock, count and years)
+        self._festival_day: Optional[int] = None  # (the game's day last looked at for a festival: _festival_pass)
+        self.festival_on = False  # (the day a festival's: the shops' discount, _festival_shops)
         self._next_effect_check = 0.0
         self._initiative: List[InitiativePair] = []
         self._initiative_fight: Optional[int] = None  # the helper's fight identifier last shown
@@ -875,6 +879,12 @@ class DiceLog:
         self._poll_fails = 0
         self._dust = dust.Dust()
         self._rings = rings.Rings()
+        # (the shadows and the see-through figures too: each writes only what differs from what it last wrote,
+        # and that was the last DSCLOG's, so a new one's switches, left 0, were never set: no shadows and an
+        # invisible member drawn solid after a restart in the same DOSBox, Codex's #1049. The sequel's ghosts
+        # are made again in its own attach)
+        self._shadows = shadows.Shadows()
+        self._ghosts = ghost.Ghosts()
         self._panel.reattached()  # (the combat log's: what it last wrote was the last DSCLOG's)
         self._squares = squares.Squares()
         self._night = nighttint.NightTint(floor_map=self._region_map)
@@ -1663,7 +1673,7 @@ class DiceLog:
             self.day_night = bits
             self.guest.write(self.tsr_hdr + TSR_KIT_OUTDOORS, bytes((bits,)))
             if self.fire_suns_at is not None:  # (DSCLOG's: DSCLOG2 works it out itself)
-                fire = daynight.fire_bits(self.game, bits, game.PARTY_SIZE)
+                fire = daynight.fire_bits(self.game, bits, game.PARTY_SIZE) | (FESTIVAL_DAY if self.festival_on else 0)
                 self.guest.write(self.tsr_hdr + self.fire_suns_at, bytes((fire,)))
             if not self.game.rules & game.RULE_KITS:
                 return
@@ -1736,10 +1746,25 @@ class DiceLog:
         if gate is not None:
             gate.begin()
         try:
-            return self._lines(show_all, now)
+            lines = self._lines(show_all, now)
         finally:
             if gate is not None:
                 gate.end()
+        # A modal pause must never overlap the item gate's short process hold.
+        if self._panel.calendar_requested:
+            self._panel.calendar_requested = False
+            if self._map_up() and not self.game.in_combat():
+                from . import calendarscreen
+                try:
+                    notice = calendarscreen.show(self)
+                    if notice:
+                        # Outside combat the rolls filter would hide this.
+                        self._panel.first = None
+                        self._panel.log.add([notice])
+                        lines.append(notice)
+                except Exception as e:
+                    lines += self._error_once(e)
+        return lines
 
     def _lines(self, show_all: bool, now: Optional[float]) -> List[str]:
         now = time.monotonic() if now is None else now
@@ -1968,10 +1993,20 @@ class DiceLog:
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """The quick save and quick load keys and the autosave (quicksave.py): its lines, and a word
         floating over the leader when a save is made."""
-        from . import launch
+        from . import freeze, launch
         if self._quick_dir is None:
-            self._quick_dir = launch.find_game_dir(self.game_dir) or ""
-            self.quicksave.overlay = launch.saves_overlay()
+            # (by the engine this log is attached to: Dark Sun Recompiled has no cloud_saves over the game
+            # folder, whatever the next start is set to and whoever started it, #946; a DOSBox by the
+            # lock file's game or that choice, as before. A short read of the mark decides nothing: the
+            # keys wait for a later pass)
+            mark = self.guest.read(freeze.RECOMPILED_MARK_AT, len(freeze.RECOMPILED_MARK))
+            if len(mark) < len(freeze.RECOMPILED_MARK):
+                return []
+            recompiled = mark == freeze.RECOMPILED_MARK
+            self.quicksave.overlay = False if recompiled else launch.saves_overlay()
+            # (the running game's folder: a Recompiled game's needs no DOSBOX folder, whatever the next
+            # start is set to, else another install's slots chose F5's slot, #955)
+            self._quick_dir = launch.find_game_dir(self.game_dir, recompiled) or ""
         out = self.quicksave.tick(self.game, self.tsr_hdr, self._quick_dir, loading, now)
         word, self.quicksave.label = self.quicksave.label, None
         if word:
@@ -2174,8 +2209,7 @@ class DiceLog:
         # lists can be busy the first time)
         left = quiet(lambda: kalzith.loot(self.game))
         if left:
-            who = kalzith.CELGOR if celgor.result(self.game) == celgor.GONE else kalzith.NAME  # (the pens' defiler)
-            out.append(f"{who} leaves: " + ", ".join(left))
+            out.append(f"{kalzith.CELGOR} leaves: " + ", ".join(left))  # (the pens' defiler: only ever Celgor now)
         quiet(self._mend_scrolls)
         quiet(lambda: worldgear.mend_searing_blade(self.game))  # (a saved game's Flame Blade, as it is now)
         quiet(lambda: worldgear.mend_kin(self.game))  # (a clone's person one of their kind to the scripts again)
@@ -2397,6 +2431,7 @@ class DiceLog:
                     self._fight_monsters.add(name)
             top = combatlog.header(self.round_status(), self._chance_brief(now))
         names.update({m: "monster" for m in self._fight_monsters if m not in names})
+        clock = None
         in_arena = False  # (between fights in the arena: its count in the header; elsewhere the time)
         if on and not fighting:
             try:
@@ -2408,11 +2443,11 @@ class DiceLog:
                 in_arena = region == combatlog.ARENA_REGION and self._arena_count is not None
                 clock = None if in_arena else self.game.game_time()
                 if clock is not None:
-                    top = combatlog.clock_line(clock)
+                    top = combatlog.clock_line(clock, getattr(self.game, "sequel", False))
             except (struct.error, IndexError, ValueError):
                 pass
         self._panel.update(self.game, self.tsr_hdr, on, self._shadows.palettes, top, names,
-                           self._arena_count, in_arena)
+                           self._arena_count, in_arena, dated=clock is not None)
 
     def _learn_lines(self) -> List[str]:
         """A preserver's tries at a scroll's spell since the last look (the rule for INT's chance:
@@ -2667,12 +2702,35 @@ class DiceLog:
         # still its own (the same name), is looked at once more, its fall said only if it is a death
         seen = {index for _, (index, _) in looks}
         seen_who = {}
-        gone = [(combatant, (index, rec)) for index, (combatant, name) in self._hp_who.items() if index not in seen
-                for rec in (g.creature(index),) if name.strip(b"\0") and _creature_name_bytes(rec) == name]
+        gone = []
+        retries = self.__dict__.setdefault("_gone_retries", {})
+        for index, (combatant, name) in self._hp_who.items():
+            if index in seen or not name.strip(b"\0"):
+                continue
+            rec = g.creature(index)
+            if len(rec) < game.CREATURE_SIZE:
+                # (its last look read short: tried again at the next passes, GONE_RETRIES, its HP and whose
+                # it was kept meanwhile; else a last blow read short was lost, Codex's review of #960)
+                tries = retries.get(index, 0) + 1
+                if tries <= GONE_RETRIES and index in self._hp:
+                    retries[index] = tries
+                    current[index], seen_who[index] = self._hp[index], (combatant, name)
+                else:
+                    retries.pop(index, None)
+                continue
+            retries.pop(index, None)
+            if _creature_name_bytes(rec) == name:
+                gone.append((combatant, (index, rec)))
         for combatant, (index, rec) in looks + gone:
             if rec is None:
                 rec = g.creature(index)
-            if len(rec) < 2:
+            if len(rec) < game.CREATURE_SIZE:
+                # (a short read of the record: this pass tells nothing, the HP and whose it was kept as last
+                # seen for the next pass to compare whole; else a wound read half was lost, Codex's #960)
+                if index in seen and index in self._hp:
+                    current[index] = self._hp[index]
+                    if index in self._hp_who:
+                        seen_who[index] = self._hp_who[index]
                 continue
             hp = struct.unpack_from("<h", rec, 0)[0]
             name = _creature_name_bytes(rec)
@@ -2682,6 +2740,23 @@ class DiceLog:
             else:
                 current[index] = hp
                 seen_who[index] = (combatant, name)
+            sheet = g.sheet(index)
+            most = struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0] if len(sheet) >= game.SHEET_SIZE else None
+            mosts = self.__dict__.setdefault("_hp_most", {})
+            if most is None and index in seen:
+                # (a short read of the sheet: this pass tells nothing of the HP either, the HP and its
+                # most kept together as last seen, for the next pass to compare whole; else a record set
+                # anew, read half, was a wound, and the next wound "its record set anew", #954's review)
+                if index in self._hp:
+                    current[index] = self._hp[index]
+                    if index in self._hp_who:  # (and whose they were: a new creature in the record isn't
+                        seen_who[index] = self._hp_who[index]  # charged the last one's HP)
+                else:
+                    del current[index], seen_who[index]
+                continue
+            most_was = mosts.get(index, most)
+            if most is not None:
+                mosts[index] = most
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
             before = self._hp.get(index)
@@ -2695,9 +2770,14 @@ class DiceLog:
             if gone is not None and hp < before:  # (Turn Undead's 1000 damage, Cloudkill's: not a wound)
                 out.append(f"  {who} is {gone}")
                 continue
-            sheet = g.sheet(index)
-            most = struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0] if len(sheet) >= game.SHEET_SIZE else None
             left = f"now {hp}/{most} HP" if most and most > 0 else f"now {hp} HP"
+            if most is not None and most_was is not None and most != most_was:
+                # (the most HP changed with the HP: the record set anew, as the game does to Celgor
+                # from his pens' record as the opening show ends (25/45 then 18/18), not a wound or a
+                # spell's healing; a level gained the same)
+                out.append(f"  {who} {left} (its record set anew: was {before}/{most_was})")
+                self._hits.pop(index, None)  # (hits waiting on the old record's HP: none of the new one's)
+                continue
             poison = self._poison_taken(index, max(before - hp, 0), now)
             if poison:  # (a Poisoner's poison on a helpless target, alone or with hits after it)
                 hit, resisted, unhurt = self._hits_seen(index, before - hp - poison, hp) \
@@ -3056,21 +3136,63 @@ class DiceLog:
         except (OSError, struct.error, IndexError, ValueError):
             pass
 
+    def _festival_pass(self) -> List[str]:
+        """ "Today is 1 Dessalia, the first day of the festival.": once for each day of the Merchants' Calendar
+        that keeps a festival (tyrcalendar.festival_line), the first look on it, the clock passing into it or
+        a game loaded on it; nothing on the creation screen (no clock). Each look keeps the game's number
+        festivals.NUMBER at the day's festival, for the scripts (festivals.mark)."""
+        from . import festivals, tyrcalendar
+        clock = self.game.game_time() if self.game is not None else None
+        if clock is None:
+            return []
+        self._festival_mark(clock)  # (the day's festival in the game's number, for the scripts)
+        self.festival_on = festivals.value(clock, getattr(self.game, "sequel", False)) != 0
+        self._festival_shops()
+        today = tyrcalendar.day_count(clock)
+        if today == self._festival_day:
+            return []
+        self._festival_day = today
+        line = tyrcalendar.festival_line(clock, getattr(self.game, "sequel", False))
+        return [line] if line else []
+
+    def _festival_mark(self, clock: int) -> None:
+        """festivals.NUMBER at CLOCK's festival (festivals.mark; RavDiceLog: through its read-only guest)."""
+        from . import festivals
+        festivals.mark(self.game, clock)
+
+    def _festival_shops(self) -> None:
+        """The shops' festival discount (prices.FESTIVAL_STEPS): DSCLOG's FESTIVAL_DAY, FIRE_SUNS' bit 7, which
+        _kit_tick writes with the fire priests' bits (RavDiceLog: DSCLOG2's FESTIVAL_DAY)."""
+
     def _natural_aging(self) -> List[str]:
-        """Each party member a year older for each year of the game's clock (aging.YEAR) not yet
-        counted in the game's own flags (aging.counted_years: a save keeps them, so a load is as
-        old as it was and nothing is counted twice or lost). Only on a steady look: the same
-        party as the last, the clock on by no more than NATURAL_JUMP, and the count and the
-        clock's years as the last look found them (a game being loaded may have its flags before
-        its clock, or its clock before its sheets, for a moment); any other waits for the next."""
+        """Each party member a year older on each of its birthdays the game's clock passes from one
+        look to the next (aging.birthdays), and the clock's years counted in the game's own flags
+        (aging.natural_years_due: Restore Youth's floor; a save keeps them). Only on a steady look:
+        the same party as the last, the clock on by no more than NATURAL_JUMP, and the count as the last
+        look left it (a game being loaded may have its flags before its clock, or its clock before
+        its sheets, for a moment); any other waits for the next."""
         clock = self.game.game_time()
         if clock is None or not self.game.flags_ready():
             return []
-        party, due = self.game.party_signature(), (aging.counted_years(self.game), clock // aging.YEAR)
-        last, self._aging_at = self._aging_at, (party, clock, due)
-        if last is None or last[0] != party or not 0 <= clock - last[1] <= NATURAL_JUMP or last[2] != due:
+        party, counted = self.game.party_signature(), aging.counted_years(self.game)
+        last, self._aging_at = self._aging_at, (party, clock, counted)
+        if last is None or last[0] != party or not 0 <= clock - last[1] <= NATURAL_JUMP or last[2] != counted:
             return []
-        return aging.natural_years_due(self.game, due[1])
+        # (the birthdays and the count a whole: a write refused part way puts back those made before it,
+        # and the next look, from the last one's clock again, finds them still due, #909)
+        from .guestmem import undone_on_error
+        try:
+            with undone_on_error(self.game.guest):
+                out = aging.birthdays(self.game, last[1], clock)
+                aging.natural_years_due(self.game, clock // aging.YEAR)
+        except aging.ShortRead:  # (a record read short: the pass undone, tried again from the last clock)
+            self._aging_at = last
+            return []
+        except Exception:
+            self._aging_at = last
+            raise
+        self._aging_at = (party, clock, aging.counted_years(self.game))  # (its own count: still steady)
+        return out
 
     def _mend_saves(self) -> List[str]:
         """Once a game is loaded (RULE_ADND_TABLES): the party's saves as the game's routine would put
@@ -5477,6 +5599,8 @@ class DiceLog:
         if total > 100:
             if sizes.spared(g, spell, target):
                 return f"{who}: {g.combatant_name(target)} is too big for {g.spell_name(spell)} -> unaffected"
+            if self.charm_friend(spell, caster, target):
+                return f"{who}: on {g.combatant_name(caster)}'s side -> unaffected"
             return f"{who}: not needed (saves automatically) -> saved"
         rules = g.spell_rules(spell)
         steps, rolled = "d20", None
@@ -5503,6 +5627,10 @@ class DiceLog:
         if natural is not None:
             chance = f" ({save_chance(needed - (total - (rolled or 0)))}% to save)"
         return f"{who}: {steps}, needs {needed}{chance} -> {result(spell, total >= needed)}"
+
+    def charm_friend(self, spell: int, caster, target) -> bool:
+        """Whether the helper's MC_FRIEND left TARGET out of CASTER's SPELL: the sequel's (RavDiceLog)."""
+        return False
 
     def _save_result(self, spell: int, saved: bool) -> str:
         """'saved' or 'failed', and what that does to the spell's damage: the amount from the
@@ -5589,6 +5717,7 @@ DiceLog.PASS = (
     PassStep("tracker", lambda log, now, loading: log.tracker.check(now), LOADED),
     PassStep("item_watches", lambda log, now, loading: log._item_watches(), LOADED),
     PassStep("mend_saves", lambda log, now, loading: log._mend_saves(), LOADED),  # (a loaded party's saves: savemend)
+    PassStep("festival", lambda log, now, loading: log._festival_pass(), LOADED),  # (a festival's day: tyrcalendar)
     PassStep("empty_lists", lambda log, now, loading: log._empty_lists(), LOADED, says=False),  # (empty item lists: ring)
     PassStep("arena_ring", lambda log, now, loading: log._arena_ring(now), LOADED),
     PassStep("drawn", lambda log, now, loading: log._drawn(now), LOADED),

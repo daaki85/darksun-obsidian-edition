@@ -90,7 +90,8 @@ def priest_thac0(level: int) -> int:
 # and 1,700,000 for 2,400,000 and 2,700,000). AD&D's past 14th: each level the same step more (the
 # druid's Dark Sun's, 500,000 from 16th). Levels 21-30 (DSCLOG2's RAV_XP, past the game's table): the
 # owner's AD&D tables (2026-11-25), each the same step more again; the druid's the hierophant's count
-# on top of 20th's 3,500,000 (6,000,000 at 21st), the gladiator's the ranger's, the psionicist's its own.
+# on top of 20th's 5,500,000 (6,000,000 at 21st), the gladiator's the ranger's, the psionicist's and the thief's
+# their own (the thief's Dragon Kings', 2026-12-17: 2,500,000 at 21st to 6,200,000 at 30th).
 def _steps(last: int, step: int, n: int = 6) -> tuple:
     return tuple(last + step * k for k in range(1, n + 1))
 
@@ -104,7 +105,8 @@ RAV_XP = {
     "psionicist": XP["psionicist"] + _steps(1200000, 300000) + (
         3300000, 3600000, 4000000, 4400000, 4800000, 5200000, 5600000, 6000000, 6500000, 7000000),
     "ranger": XP["ranger"] + _steps(1800000, 300000, 16),
-    "thief": XP["thief"] + _steps(880000, 220000, 16),
+    "thief": XP["thief"] + _steps(880000, 220000, 6) + (
+        2500000, 2800000, 3150000, 3500000, 3900000, 4300000, 4750000, 5200000, 5700000, 6200000),
 }
 RAV_XP_LEVELS = 30  # (DSCLOG2's RAV_LEVELS: entries 0-29, the XP a level 1-30 needs)
 # the sequel's spell slots by class level 1-30 (more is 30th's), spell levels 1-9 (a priest's 1-7):
@@ -125,8 +127,18 @@ RAV_WIZARD_SLOTS = WIZARD_SLOTS[:11] + (
     (5, 5, 5, 5, 5, 5, 5, 5, 4), (5, 5, 5, 5, 5, 5, 5, 5, 5), (6, 6, 6, 6, 5, 5, 5, 5, 5),
     (6, 6, 6, 6, 6, 6, 6, 5, 5), (6, 6, 6, 6, 6, 6, 6, 6, 6), (7, 7, 7, 7, 6, 6, 6, 6, 6),
     (7, 7, 7, 7, 7, 7, 7, 6, 6))
+# Past 20th, Dragon Kings' (the owner's, 2026-12-17): a wizard's 10th level and a cleric's 8th to 10th, by
+# class level 20-30 (its tables' 1st to 9th and 1st to 7th are the ones above)
+DK_WIZARD_TENTH = (1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4)
+DK_PRIEST_HIGH = ((1, 0, 0), (1, 0, 0), (2, 0, 0), (2, 1, 0), (2, 2, 0), (3, 2, 0), (3, 2, 1), (4, 2, 1),
+                  (4, 3, 1), (4, 3, 2), (4, 3, 3))
+RAV_WIZARD_SLOTS = RAV_WIZARD_SLOTS[:19] + tuple(row + (tenth,) for row, tenth in
+                                                 zip(RAV_WIZARD_SLOTS[19:], DK_WIZARD_TENTH))
+_RAV_PRIEST_TO_7 = RAV_PRIEST_SLOTS
+RAV_PRIEST_SLOTS = RAV_PRIEST_SLOTS[:19] + tuple(row + high for row, high in
+                                                 zip(RAV_PRIEST_SLOTS[19:], DK_PRIEST_HIGH))
 # a druid's: the cleric's to 15th, then 15th's (the owner's table, 2026-11-25: a druid's slots stop growing)
-RAV_DRUID_SLOTS = RAV_PRIEST_SLOTS[:15] + (RAV_PRIEST_SLOTS[14],) * 15
+RAV_DRUID_SLOTS = _RAV_PRIEST_TO_7[:15] + (_RAV_PRIEST_TO_7[14],) * 15
 # a ranger's priest spells (8th level on; the game's own formula gave 3 2 1 at 12th, 3 2 2 at 13th, 3 3 2
 # at 14th): the Player's Handbook's, as the owner's table has them
 RAV_RANGER_SLOTS = ((),) * 7 + ((1,), (2,), (2, 1), (2, 2), (2, 2, 1), (3, 2, 1), (3, 2, 2), (3, 3, 2)) \
@@ -136,7 +148,7 @@ DRUIDS, RANGERS = range(5, 9), range(13, 17)
 
 
 def rav_slots(cls: int, level: int, spell_level: int) -> Optional[int]:
-    """The sequel's: AD&D's slots for the class levels of sheet class CLS at SPELL_LEVEL (1-9), None
+    """The sequel's: AD&D's slots for the class levels of sheet class CLS at SPELL_LEVEL (1-10), None
     for a class whose slots stay the game's."""
     if cls == PRESERVER:
         table = RAV_WIZARD_SLOTS

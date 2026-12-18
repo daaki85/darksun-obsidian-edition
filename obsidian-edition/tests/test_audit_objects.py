@@ -23,7 +23,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 HERE = os.path.dirname(TESTS)
 sys.path.insert(0, HERE)
 
-from dsloader import (champions, defaultparty, gff, icons, kalzith, monsters, pehtuclchest,  # noqa: E402
+from dsloader import (champions, defaultparty, festivals, gff, icons, kalzith, monsters, pehtuclchest,  # noqa: E402
                       sprites, tome, whirlart, worldgear, wotrart, arms)
 
 OBJECTS = os.environ.get("DSUN_OBJECTS")
@@ -62,6 +62,8 @@ def declared():
         "champions.object_chunks": _object(*champions.OBJECTS, champions.BODY) | _pictures(champions.BODY),
         "pehtuclchest.object_chunks": _object(pehtuclchest.TRAP_OBJECT),
         "tome.object_chunks": _object(tome.TOME_OBJECT) | _pictures(tome.MOVED, tome.ICON),
+        "festivals.object_chunks": {("RDFF", n) for n in festivals._prize_items({})}
+        | {("OJFF", festivals.HELM_OBJECT)} | _pictures(festivals.HELM_OBJECT),
     }
 
 
@@ -71,7 +73,7 @@ PARTS = ((icons, "new_chunks"), (sprites, "new_chunks"), (kalzith, "object_chunk
          (wotrart, "area_chunks"), (whirlart, "chunks"), (worldgear, "object_chunks"),
          (pehtuclchest, "object_chunks"), (champions, "object_chunks"), (arms, "kreenfang_chunks"),
          (worldgear, "cahulaks_chunks"), (worldgear, "gythka_chunks"), (tome, "object_chunks"),
-         (worldgear, "data_chunks"), (defaultparty, "figure_chunks"), (monsters, "object_chunks"))
+         (worldgear, "data_chunks"), (festivals, "object_chunks"), (defaultparty, "figure_chunks"), (monsters, "object_chunks"))
 BUILDS_ON = {"pehtuclchest.object_chunks", "worldgear.cahulaks_chunks", "worldgear.gythka_chunks",
              "defaultparty.figure_chunks", "monsters.object_chunks"}
 # worldgear.data_chunks is the sum of its own parts (and a few chunks of its own): its own are what

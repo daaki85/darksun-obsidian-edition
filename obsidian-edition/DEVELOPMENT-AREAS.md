@@ -1,0 +1,706 @@
+# Editing an area
+
+An area layout describes changes to a stock map. It names the game, the map to start
+from and the area number to use in the game. This lets two people work on a map by
+sharing a small JSON file. Each player supplies the pictures from their own game.
+
+Keep the original game folder intact. The Loader builds the map and any doorways in
+its working copy at start-up. Keep game files, pictures extracted from them and
+saved games out of your layout.
+
+## Testing the Grey Isles
+
+Keep the campaign under `obsidian-edition/grey-isles/areas/sl/`. The Loader
+reads only the active `areas/sl/` or `areas/wotr/` for the selected game.
+Both active directories and the separate campaign directory are excluded
+from release and test archives. The editor's `art/grey-isles/` still ships.
+
+Keep the area 20 east exit, Laussa's extra answer, the sage's answer and
+any later changes to stock maps or scripts with the layouts that need
+them. If a hook needs code, run it only for the active layout that asks
+for it. Never attach it to normal startup or to a player setting.
+
+1. Close the game and Loader. Use a private checkout and a disposable
+   save made before visiting the affected maps. Start in
+   `obsidian-edition/`. If `areas/sl/` already exists, move that entire
+   directory somewhere outside `areas/` for the test.
+2. Create `areas/` if needed. Copy the **sl** directory from
+   `grey-isles/areas/` into `areas/`. Check that the JSON files are
+   directly in `areas/sl/`. A checkout with only the staging README
+   has no campaign to activate. Start Shattered Lands with the Loader.
+3. Close the game and Loader. Remove the test copy of `areas/sl/`,
+   restore the original directory if there was one and start the Loader
+   again to refresh its working files. Leave the staged originals in
+   place. Resume the pre-test save because saves can retain doors,
+   objects and script references.
+
+## Make a first map
+
+1. On Windows, double-click **Area Editor.bat** beside the Loader. The editor uses the
+   Loader's Python and Tk, plus Pillow for pictures. If needed, the launcher shows the
+   command to install Pillow. From a terminal in this folder you can also run
+   `python -m dsloader.editor` and optionally give it a game folder.
+2. Pick the original folder with the game's `RGN` files. The editor opens
+   maximised with a plain folder chooser. Once you choose a game, its own
+   menu frames, buttons and font appear. **Open area** edits a copy
+   under its existing number. **New from** copies the map, art references and placed
+   objects to a free number. All numbers in the editor are decimal. For example,
+   Wake of the Ravager's area 50 is `RGN032.GFF`.
+3. Use **Ground** to pick a tile and drag to paint. **Art from area** lets you
+   borrow a tile from another stock map. Same-game imports have amber labels.
+   For example, **3/12** means tile 12 from area 3. Imports appear after the
+   local tiles when you reopen a layout. Right-click the map to sample a tile.
+   The new picture uses the destination palette.
+
+   Use **1x**, **2x** or **3x** to zoom around the centre, or hold Ctrl and
+   turn the wheel to zoom at the pointer. With the pointer over the map, use
+   the arrow keys or hold Space and drag to pan. Middle-drag and the scrollbars
+   work too. **Grid** numbers every eighth square. The bar below the map gives
+   the square and pixel under the pointer at any zoom. The top left is (0, 0).
+4. **Blocking** edits one grid byte per square. Red marks walls (192 and up),
+   yellow marks obstacles (64 to 95), blue marks edges and doorways (1 to 31).
+   Type a value or right-click to sample one. In Shattered Lands the low five
+   bits also select the wall picture. Choosing a wall from another area changes
+   that picture number everywhere on this map. Wake of the Ravager uses placed
+   scenery and has no separate wall pictures in its stock files.
+5. In **Objects**, choose a picture and click clear ground to add it. Enter an
+   object number or part of a name and press **Find** or Enter to jump to a
+   match. Hover over a picture or a placement for its name and number.
+   The editor reads the game's creature and item names. Scenery often has
+   no name. A dash means the object has no map picture. Click a placed object
+   to select it, drag to move it, or use **Mirror**, **Delete** and **Edit**. Positions are pixels. Edit also
+   lets you change height, flags and the signed object number. The editor shows
+   initial placements. Story scripts can move or remove them in play. When
+   editing an existing area, deleting an object shifts later object numbers
+   in the placement list. This can break story scripts. Use a fresh slot
+   for changes like that, or move the object to an unused spot.
+6. In Wake of the Ravager use **Rename** and **Palette** to name the map and
+   change individual colours. In Shattered Lands a new map uses its source's
+   colours. **Undo** or Ctrl+Z backs up one edit.
+7. Choose **Doorway** and fill in both ends as described below. Use **Save**
+   to write the layout to `areas/sl/` or `areas/wotr/` beside the Loader. Use
+   **Open JSON** to continue editing. Save elsewhere for a work in progress.
+   Start the game through the Loader to build the area. With Recompiled use a
+   build made with the current DOS helpers. A layout the Loader can't build is
+   left out: the game still starts, and the Loader's "Started without" line
+   names the file and why.
+
+The free areas are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in
+Shattered Lands and 53 and 64 in Wake of the Ravager. Leave the files in the
+game folder alone. Remove a layout from the active folder and restart to stop
+building it. Keep a separate save outside the new map. Use the same layouts
+and filenames when loading a save made inside one. The game stores trigger
+numbers and kept objects in saves. The Loader adds doors in filename order. A save made before adding the door has the old triggers
+for the area where it was made. **Leave and re-enter that area** to see the door.
+
+## Connect a doorway
+
+Pick open ground in both maps. Give the neighbour's number, then the left
+column, top row, width and height of the rectangle to walk into there. Enter
+the column and row where the party should appear here. Give the same details
+for the way back. Separate numbers with spaces. Keep each arrival clear of
+the trigger rectangle and of walls and objects. A painted wall or a grid byte
+alone cannot move the party.
+
+**Locate** centres the cyan door and yellow arrival square. Drag either marker
+or its label to move it by whole squares. Hold Shift while painting underneath
+a marker. **View** followed by an area number shows the neighbour's stock map.
+You can drag the other end of the door and the return arrival square there.
+The rest of the neighbour is read-only. **Back** returns to the layout.
+**Undo** works on either side. Save once to keep both ends in the same file.
+
+Two optional [example layouts](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/playtest/areas) are in the source checkout.
+Copy just the JSON for your game into its active folder. They leave a patch of
+different ground by the return door.
+
+| Layout | Walk in from | Door in both maps | Arrival in both maps |
+| --- | --- | --- | --- |
+| `desert.json` | SL area 2 to 1 | columns 59–63, row 57 | (61, 60) |
+| `tyr.json` | WotR area 50 to 53 | columns 74–78, row 83 | (76, 86) |
+
+## Borrow pictures from the other game
+
+Choose **SL art** or **WotR art** in Ground or Objects. The editor looks in
+the same places as the Loader. If it asks for the second folder, choose the
+installed game. The editor remembers it in the Loader settings. The game
+you opened first still decides the map format and rules.
+
+Choose a donor in **Art from area** for ground, or use **Find** for a creature,
+item or piece of scenery. Blue labels mark the other game's art. Amber labels
+mark tiles from another area of the same game. Sample a square to return
+to its source. **Free areas** marks saved layouts that need both games.
+If either source is missing, the Loader names the affected layout under
+**Started without** and carries on with the rest.
+
+Try the two layouts in `playtest/areas/imports/` in place of the examples
+above. A borrowed tile entry looks like `[61,60,{"game":"wotr","area":50,"tile":2}]`.
+A placement can end with `{"game":"sl","object":43}` instead of a local
+number. These references stay in the JSON even after a move or a mirror.
+Each player supplies both games. The Loader assigns local picture and object
+numbers and maps colours to the new area's palette, including cycling colours.
+Objects use the donor game's default palette (SL 1 or Ravager 50).
+
+Ravager has no separate WALL pictures to lend to SL. Place its scenery
+in Objects, then paint the impassable squares in Blocking.
+
+A borrowed creature keeps its appearance, name and, for normal creatures,
+its starting hit points. It starts peaceful with a local humanoid's combat
+rules. A borrowed item uses the games' transfer table, then a local item
+with the same name. If neither exists it behaves like a plain gem with the
+borrowed picture. Inventory names follow the local item. Foreign spells,
+special abilities, contents, conversations, quests and game scripts do
+not travel with the picture. Keep the same layouts and their order when
+returning to an existing save.
+
+## Unused SSI art
+
+**Objects → Unused SSI art** builds the previews and placements from
+the same references. A map stores only the reference in the object
+field and in the actor's `at` entry. Both installations are needed when
+the reference comes from the other game.
+
+| Reference | Installed source |
+| --- | --- |
+| `{"art":"ssi/cold-campfire"}` | SL BMP 989 frame 0 |
+| `{"art":"ssi/lit-campfire"}` | SL BMP 989 frame 1 |
+| `{"art":"ssi/magic-circle"}` | SL BMP 1235 frame 0 |
+| `{"art":"ssi/giant","stats":{"hp":100}}` | Wake BMP, CBMP and SCMD 2900 |
+
+The scenery uses SL PAL 10 as its source. Remapping to the destination
+keeps the fire cycle. Lit fires use picture 8103 plus the destination
+area, so two palettes can coexist in the working object file.
+`worldlights` puts a warm light 20 pixels below the top. These are
+walkable props. Paint any barriers separately. All SL rows get ETAB
+flag 08h, including the scenery.
+
+The giant uses the same editable stats and local base as the Isles
+giant (SL 308 or Wake 370). His own walking and combat banks share
+a private picture number in Wake. SL uses adjacent pictures. SSI's
+SCMD ends at the east attack. The Loader keeps the original sequences,
+mirrors side steps, and adds the missing walks, stances and attacks
+using the remaining walking frames. West has its own swing. Only the
+private copy changes.
+
+## Grey Isles creatures
+
+**Objects** → **Isles art** offers the original figures in
+`art/grey-isles`. **Edit** changes one placement. A placement and its
+actor anchor use the same reference in place of a signed object number.
+For example, Dirssa in Shattered Lands can use
+`{"art":"grey-isles/dirssa","base":84,"stats":{"name":"Dirssa","hp":39}}`.
+A reference can omit the stats or override just some of them. The Loader
+and editor both clamp the values to the ranges beside the fields.
+
+The two columns of `isles.BASES` are the native object numbers in SL and
+Ravager. The SL ssurran wears picture 280 on object 84. Ravager uses its
+yuan-ti (432) for that build. The people use local people and the giant
+uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
+and a birdlike monster or their local counterparts. Equipment and stock
+plot scripts stay behind. Side is the combat faction. The initial friendly
+settings are 4 in SL and 1 in Ravager. A fight switches to 2 or 7.
+
+The Loader makes private OJFF and RDFF records and shares the pictures
+between placements of the same figure. SCMD uses the anchor of each
+frame. The adjacent SL picture holds the attacks, hit and death. In
+Ravager the combat bank is CBMP at the base number. The two versions
+of the pictures already use their own palette indices. Dirssa, the three
+merchant family members, the druid and Kivssan have talk portraits.
+
+The ruler adds a seventeenth figure. Use `reveal-ruler self` or
+`reveal-ruler groupname` to end a change in that form. An actor's optional
+`face` selects an Isles face by name or an installed portrait by number.
+The editor and compiler share `ssiart.FACES`. SL accepts 34, 89, 90 and
+111. Wake accepts 9, 13, 38, 53, 78, 85, 114, 148, 171, 172 and 174.
+The compiler checks that the destination GPLDATA contains the PORT
+and emits command 54h with that number.
+
+All 17 base and combat banks together take 263,957 bytes in SL and
+262,521 in Ravager. Placements of the same shape share those banks.
+In the [DOSBox tests](../playtest/logs/2026-12-17-area-creatures.md)
+with the original 16 on one map, the highest observed counts were 47 of 300
+picture slots in SL and 23 of 300 in Ravager. Other pictures on the
+map and spell effects also count against the store.
+
+The nine disguises with change banks are Dirssa, warrior, female, chief,
+patriarch, matriarch, daughter, guard and agent. Use `{"reveal":"self"}`
+in their conversation or `{"reveal":"Masks"}` for a named group. A short
+walk plays the change, so allow one open square south of each starting
+point and keep the party nearby. With the eye pointer up, switch to Walk
+to let the orders run. The last walk's no-orders routine removes the
+temporary figures and starts the fight at the original squares. For a
+one-use trigger add `unless Revealed` and `set Revealed` before the reveal.
+
+## What the layout records
+
+One version 1 JSON file per destination gives `game` (`sl` or `wotr`), `source`
+and `area`. Omitted edits keep the template. Each entry in `tiles` is
+`[column, row, stock area, tile number]`. The Loader reuses unused tile numbers
+for imports. Each `grid` entry is `[column, row, byte]`. A `walls` entry gives
+the local wall number, stock area and stock wall number, both wall numbers
+starting at 1. An `objects` entry pairs a zero-based stock placement index
+with `[x, y, height, flags, object]`. A null index adds a placement and a null
+record deletes one. New maps use drawing order. Existing maps keep the
+original order and put additions at the end. In Shattered Lands the Loader sets
+flag 08h on every placement it writes: every stock row has it, and the game stops
+reading an area's things at the first row without it. Wake of the
+Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
+with colour components from 0 to 63.
+
+The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
+the order shown in the window. The Loader registers the two rectangles in the
+area scripts, adds party moves to an existing GPL script and gives each a
+GPLI entry so the return trip still works after loading. A new area doesn't
+inherit the source's story scripts. Only commit layouts you made yourself.
+
+The editor shares the play kit's renderer, ported from John Glassmyer's
+[region-tool in dsun_music](https://github.com/JohnGlassmyer/dsun_music)
+(MIT, copyright 2018 John Glassmyer).
+
+## Area scripts
+
+Try the [player guide](AREA-EDITOR.md#bring-the-area-to-life) for the first conversation.
+There are two [working examples](../playtest/areas/stories/), one per game. Use
+the story version of desert.json or tyr.json in place of the plain example.
+Start from a save outside the map and enter through the door. A save from an
+earlier visit can still have the old people, chests and triggers.
+
+For a stock example, open any area, then **Scripts** and **Read scripts**.
+Pick an area number, a named object event or a script number on the left.
+The numbers before the steps are positions in the script. An object's event
+opens at its entry point. Scroll to follow a call or an answer. Commands without
+a known description show their hexadecimal command number and decoded values.
+The view reads the installed game and cannot change it.
+
+### What goes in a layout
+
+- **Quest flags** adds a name to `flags`. The editor picks the first free
+  bit and shows which bits other layouts use. Stick with the same spelling
+  and capitalisation in instructions.
+- **Placement** applies to the selected creature or container in Objects mode.
+  Each entry in `actors` has `at` equal to the feet's pixel x, pixel y and
+  positive stock object number in a three-element array. Moving the placement
+  moves its script. Deleting it removes the script. A pair of identical
+  objects on the same pixel must be separated first.
+- A creature has `mood` set to `peaceful`, `talk` or `hostile` and can have
+  a `group` name. A talking creature has a `talk` list. Each element has
+  `text` and can have `answers`. Each answer has `text` and optionally
+  `next`, the line number starting at 1. Omit `next` to end. A line without
+  answers waits for a click and ends. Use printable English keyboard characters,
+  up to 240 characters in a line and 52 in an answer. Use up to 128 lines and eight
+  answers per line. Answers can return to earlier lines.
+- A chest, body or other container has a `loot` list of stock item numbers.
+  This replaces its contents. Use the search field above the item list to
+  find an item by name or number. When both games are installed, the list
+  includes the other game's items too. Use **Add SL items** or **Add WOTR items**
+  to locate a missing installation. A borrowed entry such as `sl/1011`
+  stands for `{"game":"sl","object":1011}` in loot, give and take actions.
+  A borrowed actor uses the same reference as its placement for the last
+  part of `at`. Give it conversation or orders just like a local creature.
+  Only the rules described under **Borrow pictures from the other game** apply.
+  **Restore stock** removes this placement's
+  changes. The game must already treat the object as a container.
+- **Triggers** adds entries to `triggers`. Each has a `rect` array giving
+  column, row, width and height in squares and an `actions` list. Drag the
+  orange marker in the area to move it. Shift-click to work underneath.
+- **Apply** checks the scripts and returns to the map. **Undo** reverses the
+  edit. **Save** writes the layout. If the Loader leaves a file out, check
+  **Started without** for the filename and reason.
+
+### Writing lines, replies and actions
+
+Start a line with `Line` and its text. Use `Answer 2` followed by the reply to
+go to the second line, or `Answer end` and the reply to finish. Put each
+instruction on its own row under the line or answer it belongs to. A trigger
+uses the same instructions without a speaker. Conditions check before the
+line or trigger runs, or before the answer is offered. The editor supplies
+a way out when all answers are conditional.
+
+| Instruction | Effect |
+| --- | --- |
+| `if The watch` or `unless The watch` | Run when the flag is set or clear, respectively. All conditions must hold. |
+| `set The watch`, `clear The watch` | Turn just this flag on or off. |
+| `give 1011`, `take 1011` | Give one item to the character talking, or take one from the party. Use a local number or a reference such as `give sl/1011` in Ravager. |
+| `money 10`, `xp 50` | Give ceramic pieces or party experience. |
+| `fight self`, `fight Raiders` | Fight the speaker or everyone in the named group. A trigger needs a group. |
+| `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
+| `leave` | Remove the speaker from the map. |
+| `message The path is clear.` | Show a message and wait for a click. |
+| `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
+
+In JSON, a flag condition uses its name as the value of `if` or `unless`.
+Actions run in order. Each is an object with one key, such as
+`{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.
+
+### Game commands and saves
+
+The Loader makes private OJFF and RDFF records for scripted placements in
+its working copy, starting at unused object 20000. The map's ETAB points to
+those copies. The original objects and every other placement retain their
+own inventory and behaviour. New routines get separate GPL chunks and GPLI
+entries at offset 1. The area script registers the events before its final
+end command. Existing code keeps its offsets. Keep the same set and order
+of layout files and scripts while using saves from that area. Changing the
+order can change object and entry numbers.
+
+### Sharing saved numbers
+
+All 808 native Shattered Lands bit flags are spoken for. In both games
+we use 16 bits per saved global number (word). The editor scans reads and
+writes in every installed MAS and GPL script, including tests in answers.
+It also excludes the Loader's numbers, including the four haysneak words
+190–193. With stock files and no layouts installed, SL has 752 places in
+words 147–189 and 194–197 (SAVE 30). Ravager has 656 in words 151–159 and
+166–197 (SAVE 31).
+
+Here is part of the [SL test layout](../playtest/areas/flags/desert.json).
+
+```json
+{"flags": {"The watch": 147, "Beacon": {"number": 148, "bit": 0}, "Gate": {"number": 148, "bit": 15}}}
+```
+
+An integer keeps the original whole word and the same GPL assignments
+and comparisons to 1 and 0. There is no conversion of old layouts or saves.
+New flags use bits 0 through 15. Command 16h writes `word | mask` to set
+a bit or `word & ~mask` to clear it. Conditions compare `(word & mask)`
+to zero, using inequality for `if` and equality for `unless`. The top bit
+uses the signed literal −32768. Its clear mask is 32767. See SL GPL 80
+at 79Ch and 81Ch (word 51 AND 8 and OR 512) and Ravager GPL 1 at 415h
+and 48Fh (word 9 AND 8 and OR 8).
+
+A layout owns the entire word as soon as it uses one bit. Only flags in
+the same layout can share it. The editor checks again on save. At start-up the first
+layout that builds in filename order keeps its places. The Loader names
+any conflicting file in **Started without**. If two authors picked the
+same word, give the new flag a free place before starting a campaign.
+Keep the original assignments and files for existing saves.
+
+### Quest tests and counters
+
+Stack `if` and `unless` rows to require every test. In JSON each key accepts
+one test or a list. A string still names a flag. For example, an answer
+can have `"if": [{"has":1011},{"count":["Blades","<",3]}], "unless":"Ready"`.
+A borrowed item works in a test too, as in
+`{"has":{"game":"sl","object":1011}}`. The inventory query uses the same
+private object number as `give` and `take`.
+
+| Editor | JSON test or action | Shattered Lands example | Ravager example |
+| --- | --- | --- | --- |
+| if has 1011 | `{"has":1011}` | GPL 71 at 14Fh, party query 33h with 77, 80, field 72 | GPL 10 at D2Dh with 16, 18, field 0 |
+| if count Blades >= 3 | `{"count":["Blades",">=",3]}` | GPL 17 at 6CDh | GPL 101 at 353h |
+| add Blades 1 | `{"add":["Blades",1]}` | GPL 2 at 21A3h adds to a global value | GPL 45 at 2E8h |
+| if dead Raiders | `{"dead":"Raiders"}` | GPL 2 at 1708h calls GPL 3 on death | GPL 8 at 1Eh registers a death handler |
+| if check STR 15 +2 | `{"check":["STR",15,2]}` | GPL 69 at 11D5h, random(19) + 1 against INT minus 10 | GPL 137 at 7A4h, random(19) + 3 against INT |
+| if chance 25 | `{"chance":25}` | GPL 17 at A5Eh, random(99) below 70 | GPL 9 at 197h, below 50 |
+| if class Ranger | `{"class":"Ranger"}` | GPL 69 at 115Fh, field 71 then 17 for class bits | GPL 11 at E6Fh, fields 15 and 40 |
+| if race Elf | `{"race":"Elf"}` | GPL 44 at 2F9h, fields 71 and 20 | GPL 89 at 84Eh, fields 15 and 41 |
+
+Declare `"counters":{"Blades":148,"Deaths: Raiders":149}` alongside
+`flags`. Each counter owns a whole word. Use `add`, `sub` and `setcount`
+with a name and an amount from 0 to 32767. Arithmetic stops at either
+limit. Compare with `==`, `!=`, `>=`, `<=`, `>` or `<`. For `dead` the
+editor reserves the group's death counter on Apply. Each member gets a
+65h handler that increments it. Keep group names and members stable while
+using a save. Only deaths recorded since the layout was installed count.
+
+The number after STR, DEX, CON, INT, WIS or CHA is the minimum score
+before any modifier. A d20 must then come up at or below the score plus
+the signed modifier (zero if omitted). The character is the speaker in a
+talk and the first party member in a trigger. `chance` takes 0 to 100.
+
+### Talks and checks
+
+The opening lines are tried in order through the first unconditional
+line. The first passing greeting runs. A direct answer link to a line with
+a failed test ends the talk. The outline lists destinations in answer
+order. Revisit an earlier line with `Answer 2`, for example.
+
+SL GPL 1 at 113h and Ravager GPL 2 at 424h put a menu (48h) between a
+63h exit and a 64h jump back. The editor uses that shape for the outer
+loop too. A reply leaves the next line in numeric local 2, then returns.
+Local 3 selects the line this turn. Kind 14 is for yes/no locals only.
+Over 8,192 bytes, the compiler groups complete lines in separate scripts
+called with 14h. No reply calls the next line recursively. Each call has
+its own locals. For a split talk the editor therefore reserves two whole
+numbers in `counters`, named `Talk: next line` and `Talk: current line`.
+All long conversations in one layout use the same pair. Leave these
+and the automatic death counters in place when editing a saved layout.
+When typing a flag name that begins with a test word, use `if flag Has a
+blade` to keep the word “Has” as part of the name.
+
+The Shattered Lands log recognises an acting character's random ability
+check at an unambiguous script offset. The Ravager log lacks that probe.
+A menu can test an answer more than once, so put a roll on the line the
+answer leads to if you want one throw per attempt.
+
+**Check area** starts at the entry square, stops at exit squares and
+checks placements, triggers and both arrivals. Two triggers on the same
+rectangle can hide one another. Combine their conditions and actions or
+move one of them. The checker follows answer links
+when looking for promised rewards. For counters it tries repeatable
+actions, so a reachable total can still be impossible in play if a quest
+only allows an action once. Mark externally supplied flags with
+`"external":["Orders"]`. This only suppresses a warning. It never
+shares a number or writes anything to another layout.
+
+| GPL command in hex | Use |
+| --- | --- |
+| 19, 31 | Begin and end a routine. |
+| 14, 19 | Call another chunk of a long talk and return. |
+| 15 | Return from a reply. |
+| 33 | Look for an item carried by the party. |
+| 52 | Draw a random number from zero through the argument. |
+| 65 | Run an action when a creature dies. |
+| 16 | Set a saved number (variable 7, read as 87h) or a local menu variable. |
+| 18, 3E, 3F, 67 | Test a condition, skip a branch, handle an alternative and end the test. |
+| 48, 63, 64 | Offer replies and run the reply loop until an answer ends it. |
+| 4F | Display dialogue (115) or narration (98), wait for a click and clear the window. |
+| 54 | Set the portrait for this conversation. |
+| 25, 40, 3C, 6F | Create a creature, set SL movement field 75 to 8, walk and register or clear the no-orders callback. |
+| 6E | Register conversation on a specific creature. |
+| 6A | Register a rectangle for travel or a walk-in trigger. |
+| 1B | Register a sight event with a five-square range. |
+| 22 | Action 18 changes sides for a fight. Ravager map setup also uses 33, 34 and 37 for view bounds and transition. |
+| 08, 35 | Give hunt orders and start the fight. |
+| 39, 5C | Give or take one item, using the negative stock number and 9999. |
+| 0C, 21 | Award money or party experience. |
+| 5E | Move the party (7FFEh) or send a departing creature to area 255. |
+
+Container contents use the game's item records in RDFF. The layout holds
+only their numbers. Never distribute the generated GFFs.
+
+## Named items and placement sheets
+
+An area's `items` dictionary maps local keys to stock-based definitions.
+`{"item":"grey"}` resolves only in the build. The item editor writes the
+same reference as `@grey` in the script view. A game-specific sidecar
+in dos reserves slots by area and key, including removed keys, and lists
+the active names and fitted layers. Keep this sidecar with a playthrough.
+A different installation needs the same allocation order or the same
+reservations to read saves made with new items.
+
+Slots start at object and icon 4600. Shattered Lands names start at 400.
+Wake fills the existing helper name table downwards from 399 and stops at
+the transferred keepsakes. A modified type uses 170 plus its slot, below
+255. A free object number alone does not guarantee room for another type.
+Neither DOS helper is changed. See [the creature survey](../reports/round-7-records.md)
+for offsets. Edit only recognised fields on a private RDFF. Scripts
+keep using their own engine's native field selectors. Wake's resistance
+class at +0Fh selects immunity and half-damage masks (ravlog.resist_masks).
+Keep +0Eh intact and leave class 17 to ravobjects.DEVOURER_CLASS.
+
+A merchant uses talk registration 6Eh and command 24h on the speaker,
+following SL Jark (area 26, GPL 23) and Wake's Weaponer (GPL 158).
+Optional `prices` entries correspond to the merchant's `shop` entries.
+Null keeps the usual value. A number from 1 to 9998 replaces the word
+at +6 on that pack copy. Quest items use prices.NOT_FOR_SALE (9999).
+Both shops accepted an item worth zero and removed it from the pack.
+A cache uses 6Dh like the SL safe and cell
+doors, a saved word for successful use and the existing GPL give command.
+Wake's 2201 is a chest picture on a type 50 object. For loot the build
+uses the contents list representation of Wake crate 5164 (type 58).
+Keep hostile loot in a pack. Appearance-only gear on a friendly placement
+must never add an item record. Fitted NPC art currently uses the human
+warrior layer and needs pose review for other body shapes.
+
+## Check area and DOS limits
+
+Check area counts the built map, after deletions, imports and replacement
+sheets. At 90% it warns. Above a limit it reports an error. Save refuses
+hard errors. At launch Install skips that file and its doorway together
+and gives the reason in the Loader's list of omitted areas. All addresses
+below are hexadecimal file offsets in the stock DSUN.EXE unless marked DS
+or relative to the load segment.
+
+| Resource | Shattered Lands | Wake of the Ravager |
+|---|---|---|
+| Draw list including four party members | 1,250 rows, far DS:6690, count DS:1F72 | 1,500 rows, far DS:67B7, count DS:264E |
+| Ordinary live records | 48–319 at DS:6694, stride 32 | 48–318 at DS:67BB, stride 37 |
+| Picture directory | 300 × 16 at load+3E60:0000, count DS:1F84 | 300 × 16 at load+42A2:0CA8, count DS:265D |
+| Picture store | 741,376 bytes, handle DS:4C33 | 1,192,800 bytes, handle DS:45A2 |
+| Trigger pool | 200 × 13, far DS:42CC | 200 × 13, far DS:40C0 |
+
+**ETAB and map things.** Every eight-byte placement takes a draw row.
+The area reads at 68BA8 and 7064F request 10,000 and 12,000 bytes.
+SL scans flag 08h at 68F09. Wake stops at object zero or 1,500 at
+892D7–892E4. Party insertions at 23812 and 270A9 can return FFFFh on
+a full list. Leave four rows free, so at most 1,246 or 1,496 placements.
+A full SL buffer also risks a scan past its end. Scripted additions
+need room too. Check area shows possible literal Create instructions
+in a stock master separately because quest state controls which run.
+
+The distance loop's 320 covers several uses. At 6AFA4–6AFDF and
+73C28–73C63 the games set up the free lists. The party occupies 0–3,
+4–47 are for combatants, and 320–519 are a separate dynamic pool used
+for such things as carried items. A peaceful creature can use an ordinary
+record and move to a combatant number later (21BEE and 25583).
+Scenery, doors, ground items and creatures all compete for ordinary
+records when brought into view. Wake propagates flag 20h to matching
+object numbers at 892F9 and shares their live index at 281FC–28232.
+Each copy still takes a draw row.
+
+The editor slides a 320 × 200 view over the feet of every placement.
+It reports the highest simultaneous demand plus four against 276 or
+275. This is a density check. Actual occupancy also depends on the
+route. Both engines keep records outside the view (23783, 2701A,
+65 pixels horizontally and 64 vertically), can reclaim distant entries
+(242AC, 27D09) and can leave a row unresolved when allocation fails.
+The empty-list result is 270Fh at 1FCC7 and 23288. A crowded border,
+moving actors or a scripted spawn can still cause trouble. In SL area
+40 the 359 rows are 222 without RDFF, 104 items and 33 creatures.
+The busiest view needs 34 plus the party. Counting every row as a
+permanent live record would reject the sewers.
+
+**Pictures.** Count each distinct picture bank once. OJFF+12 gives the
+walk or scenery BMP. Its encoded length includes all frames. Creature
+combat uses the following BMP in SL and CBMP of the same number in
+Wake. The check includes private banks and transformations, and SL
+WALL chunks (up to 31, slot table DS:574E). Worn layers are composited
+into a party bank. They change its size without requiring individual
+slots. The sample parties contribute five slots and 42,729 bytes in SL
+(including one stale outfit) and four slots and 33,744 bytes in Wake.
+Changing gear can leave more stale slots. A different party, a fight,
+walking a different route or an unvisited room changes the total.
+Only the placed base banks, walls and four party slots are required
+for the hard slot check. The hard byte check uses the base banks and
+walls alone. Extra combat banks and sample outfit sizes are estimates.
+
+The allocations are at 60D9B and 67441. With handle zero,
+the DOSBox size fields at DS:47FE and DS:3EF0 confirmed both
+allocations. Both directories reached 300 in the stress tests.
+Wake held 296 layout pictures and four party banks at that point. Directory checks at 26009 and
+2A5E7 can leave a picture without a slot and therefore invisible.
+Both helpers can reuse unreferenced slots. An exhausted store can
+leave a picture visible until eviction, then fail to reload it. The
+writes at 26123 and 2A754 do not provide reliable overflow feedback.
+An area transition resets the cache.
+
+**Tiles, triggers and scripts.** RMAP and MAP use one byte per square.
+Zero clears a square. Only distinct nonzero numbers still in use count
+toward 255. Imports reuse abandoned numbers and the builder refuses
+an extra distinct tile before a byte can wrap. The trigger initializers
+at 1A7E9 and 1CDC6 build one common pool (SAVE 37 and 38).
+A talk, use, death or sight hook can leave no room for a rectangle.
+The global MAS 99 takes 16 slots in SL and 33 in Wake on entry.
+The allocators at D00F and F614 return FFFFh when the list is empty.
+In the DOSBox stress test only 184 and 167 of 200 requested area
+rectangles registered. The check counts MAS 99 and each compiled master,
+including each end of the doorway. Conditional registrations can
+overestimate simultaneous use and callbacks can register more later.
+The script allocator at 9F24 or CB78 rejects a request at least as
+large as the arena. Both DOSBox runs gave 11,776 bytes at load+3781:0313
+or load+3C13:0313. With the extra byte requested at 9DD7 and CA36 that
+leaves 11,774 bytes for a single script. Nested scripts share space.
+The editor also limits each generated GPL routine to 8,192 bytes.
+That is a compiler rule. Both games ship larger scripts.
+
+See the [DOSBox measurements](../playtest/logs/2026-12-18-area-limits.md)
+and [Recompiled assessment](../reports/area-limits/README.md).
+
+### Use scripts and service actors
+
+A lock uses the same condition parser as a greeting. Item quantities use
+the native party query (33h) and compare its result. Plain count names
+remain saved quest counters. A locked or trapped chest uses the one-shot
+search routine because an attached contents list opens even on a failed
+check. Preserve its Look name. The trap uses the SL 2039 action or Wake
+Sorrows GPL 325 action 46 at the user's position.
+
+### Local doors, water, shops and rest
+
+Action 2 of 22h ignores ordinary scripted objects at 20000+. SL checks
+1130–1180 and 2051–2200 (62B66h, 62D85h), Wake checks 2400–2949
+(69450h, 69669h). Both search for the other leaf by toggling between
+an odd number and the next even one. Reserve a free pair per door and
+set bits 0 and 2 on the item at +0Fh in SL or +10h in Wake. Closed
+and locked makes Use dispatch the key check. Match leaves by the
+difference in their stock OJFF positions. Both use the primary
+leaf for movement and share a lock. Only the primary stamps GMAP.
+The pair 2485/2486 needs the palette from Tyr (50) in Wake.
+The clicked object in SL 28 GPL 10 uses query 20h on field 0. Wake
+58 GPL 91 tests field 8 bit 0 directly. State 0 opens and 1 closes.
+Stock routines 63028h and 69815h change GMAP over the inclusive span
+from item +0Eh (byte in SL, word in Wake). Under 10 extends east,
+otherwise subtract 10 and extend south. SL can reblock the hinge.
+Start those cells at 192. Save before entering a new layout, since
+old saves can still refer to the earlier private numbers.
+
+Water follows SL 11 GPL 177 without the local plot event. Wake 2951
+uses Tyr's BMP 699. Translate from area 50 to the built palette once
+per floor. Preserve the original object for other areas.
+
+Healing checks the balance, subtracts the fee and calls 22h action 1,
+as in SL 44 GPL 75 and Wake 69 GPL 329. This calls the rest routine in
+mode 1. It can leave disease in a low-level party or kill a poisoned
+member. See the play log for the party-dependent cure.
+
+The original fire rings (SL 1310, Wake 1317) invoke mode 0 on Look,
+including Wake 6951Ch. Keep their native identity for safe rest.
+Neither region format supplies an encounter list. The area policy
+applies to explicit `rest` actions. Before sleeping, roll random(99)
+against the percentage and issue the existing hunt orders to the named
+group on success. Otherwise action 4 calls the same mode 0 for eight
+hours (SL 7FF82h to 8066Dh, Wake 8C0A0h to 8CA7Ah). No free-standing
+keyboard command is added. The party must reach a scripted spot or talk
+to the speaker. A group consists of placed actors, so its members
+already count toward the layout limits.
+
+### Area rest policy
+
+Use a top-level `"rest": {"allowed": false}` to disable camps, or
+`"rest": {"chance": 25, "group": "Raiders"}` for a one-in-four
+chance at exposed camps. The default is allowed with zero chance.
+An actor can carry `"rest": true` for a safe camp or
+`"rest": "exposed"` to make a check. Native rings (SL 1310, Wake
+1317) enter rest in Look before a use hook can intercept it. Replace
+even inherited rings in a closed area. Explicit safe camps stay open. Custom camps use 6Dh and a
+normal eight-hour rest (22h request 4) or the existing group fight.
+The death counter prevents a defeated group interrupting again.
+A `{"rest": true}` action on a trigger or in a conversation makes the same roll as an exposed camp. The check is once per attempt. The group must exist in this layout.
+No separate per-region rest encounter table was identified. SL's
+MONR is a creature table and is left alone.
+
+### NPC spell selection
+
+On a placement use `"sheet": {"spell set": 1, "psionic set": 2, "psp": 30, "max psp": 30}`.
+SL selects resistance through `monster kind`. Wake has a separate
+`damage resistance class`. Empty sets stay readable on donors.
+SL floaters use psionic set 9 for Psychic Crush. Other book templates
+clear inherited lists. See [book profiles](../reports/grey-isles-stats/README.md)
+for abilities that the shared lists cannot match.
+
+
+The list selectors belong to the attached **sheet**. Class and level
+alone cannot specify a repertoire. The editor reads the installed EXE
+and the local names. It never transfers spell IDs across games.
+
+| Choice | SL | Wake |
+| --- | --- | --- |
+| Spells | +3Eh, 5DAF5h and 5DCBBh. Selector 408h +110h (file 450A0h), seven signed words per row. Row 0 empty, 1–8 populated, 9 zero padding. | +38h, 62259h and 62E84h. Selector 478h +14h (47BD4h), 13 far pointers to word lists ending in FFFFh. |
+| Psionics | +46h, 5A7BDh. Rows 1–9 at 2F0h +1Ch (3D31Ch), ten weighted bytes each. Add 138. | +40h, 5F44Ah. Rows 1–8 via 410h +3 (47A43h), FF-terminated byte lists. Add 235. Row 1 is empty. |
+| PSP | Creature +2, maximum on sheet +0Ch | Same. 5F56Fh checks the selected power's cost against the current points. |
+
+For instance, SL spell set 1 includes Acid Arrow and Wake's includes
+Lightning Bolt. The psionic routines pick an entry at random and test
+the target and range. Repeats change the odds. Changing a list does
+not grant spell slots, change class, or guarantee a cast. For immunities
+and unresolved fields see the [record survey](../reports/round-7-records.md).
+
+Spell set validation uses the three class bytes together. Keep special
+selectors on unedited donors. A kit change writes two bits for one
+class, preserving the other choices and the top two bits.
+For stock gear, compare the same party outfit with and without the
+items. Fit the changed pixels inside each private NPC frame. For
+Isles layers use the corresponding race and class, with party combat
+frame 13 for death in eleven-frame banks.
+
+### Keep the room for worn equipment
+
+The last area install step repacks the prepared object file. Preserve
+the space after BMP, CBMP and SCMD records for the two live dressers.
+The length in the GFF index describes the picture alone. The distance
+to the next record includes the room for a replacement. A fresh copy
+with an area installed had given Gerakis only 11,413 and 10,280 bytes
+in SL. Grey's Scale with his starting weapons needed 12,170 and 11,177.
+Without that room the dresser quietly used the plain figure. The same
+problem affects stock equipment. Wake also needs both game directories
+set for live class outfits.

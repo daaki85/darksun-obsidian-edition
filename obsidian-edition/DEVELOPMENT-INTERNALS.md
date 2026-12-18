@@ -70,7 +70,7 @@ Every roll in the game goes through one function, Borland C++'s `rand()`.
    - DOS's `INT 21h`, to open the Loader's copies of `SEGOBJEX.GFF`,
      `RESOURCE.GFF`, `GPLDATA.GFF` and some regions' files (its table `copies`: each name once,
      the copy's `D:\` path made in `COPY_PATH` as the file is opened) (for the [new
-     items](FEATURES.md#new-items), [Kalzith](FEATURES.md#kalzith),
+     items](FEATURES.md#new-items), [Celgor](FEATURES.md#celgor),
      [Semyon](FEATURES.md#semyon) and [no manual
      check](FEATURES.md#no-manual-check)), and to keep what the game last wrote
      to the screen for a crash report ([the crash report](#the-crash-report));
@@ -142,8 +142,8 @@ Limitations:
   with the dialogue: a face only one person speaks with has that name unless
   the player gives another,
   and a shared face shows a role or "A / B" until the log learns who it is (the
-  order: [Who each portrait is](DEVELOPMENT-SCREENS.md#the-dialogue-tab); for
-  players, [the Dialogue tab](LOADER.md#the-dialogue-tab)). On a shared face, a
+  order: [Who each portrait is](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names); for
+  players, [the Journal tab](LOADER.md#the-journal-tab)). On a shared face, a
   learned name is the creature the conversation was started on, so a scene in
   which that face speaks for someone else would get that someone's name.
 - Weapon breaking is read from the game's code, and the check's rolls are
@@ -249,7 +249,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 78.5 KB (80,432 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 1393h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 79.5 KB (81,440 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 13D2h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -279,7 +279,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-80,208 bytes: the 32-byte header, the segment's image of 64,832 and the tail's 15,344 (`TAIL_BYTES`).
+81,216 bytes: the 32-byte header, the segment's image of 65,168 and the tail's 16,016 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the memory passes' logs
@@ -287,10 +287,10 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,840 + `AFTER_INSTALL` 992) | 64,832 bytes | 65,536 | 704 bytes: 448 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 64,176 + `AFTER_INSTALL` 992) | 65,168 bytes | 65,536 | 368 bytes: 112 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,107 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,075 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,729 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 989 (about 16 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,170 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,012 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,792 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 926 (about 15 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 61 names, 49 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
 
@@ -514,8 +514,10 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,328, so 2,208 bytes of the segment free, 160 past `MARGIN`; `UMB_NEED` 6,207 and
-`UMB_KEPT` 6,490 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
+`IMAGE_END` 63,232, so 2,304 bytes of the segment free, 256 past `MARGIN`; `UMB_NEED` 6,370 and
+`UMB_KEPT` 6,653 paragraphs of the 8,182 (2026-12-16: `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` moved to the
+tail as `TAIL_GO`-style stubs, 1,040 bytes of the segment freed; 2026-12-17: `RIFT_CUT` and the priests'
+Rift bar, 80, and the 10th spell level in `RAV_SLOTS`, 90 in the tail; SUMMONS FIXED, 192 bytes with its guard and the Fist's own object; DISJUNCTION, 16; MC_FRIEND, in the tail but for its 10-byte stub; Symbol of Pain's In Pain, 48, Wall of Ash animation adds 96 bytes to the tail; Reverse Winds' RW_SWING, 32, its tables in the tail; Disruption's sides in MC_FRIEND's tail; thieves' illusions past 20th (`SH_ROGUE_IS`, `SH_HIGH_TOP`, `KIT_TABLE`'s rows), 320, their tables in the tail; an Elementalist's least slot at the 8th to 10th, 16; free look in foes' turns). A port that needs more of the segment moves a table or a
 routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
@@ -570,7 +572,7 @@ room is in one piece: DSCLOG, the buffer and what is left free. The
 header's `ovr_given` (+368) is the buffer's segment once the game has it.
 Without the room the probe calls the game's farmalloc, as the call was. If the
 buffer still ends up in the heap (another DOSBox, less upper memory), the
-Loader says so in the dice log once, and crash reports say where it is
+Loader reports it in the dice log once, and crash reports say where it is
 (`heapcheck.py`).
 
 ### The game's blocks kept for good
@@ -852,7 +854,7 @@ measured with `playtest/framerate.py 20` in the slave pens (`pens-after-arena`),
 walking, everything on, both engines in one session ([the engine's
 log](../playtest/logs/2026-11-19-dosbox-x-engine.md) has the table, 7,000 to 44,000 cycles on each core).
 
-So: **GOG's own** is `core=normal`, `cycles=fixed 8000` (0.74's `core=auto` runs this game on its
+So: **As the game ships** is `core=normal`, `cycles=fixed 8000` (0.74's `core=auto` runs this game on its
 normal core at GOG's 7,000); **Faster** `core=dynamic`, 22,000; **Fastest** `core=dynamic`,
 42,000. `dynamic` is DOSBox-X's dynamic core for the computer it runs on: `dynamic_x86` here; on
 an ARM computer (an Apple Silicon Mac) it is `dynamic_rec`, which did more per cycle in the
@@ -887,7 +889,7 @@ window has, as for 0.74):
   `glshader=` (CRT shaders: files that come with DOSBox-X's packages, not with every build). Both
   want a setting of their own.
 - Full screen is switched while playing with DOSBox-X's host key and F (F12, on Windows F11);
-  the window's status line says so.
+  the window's status line shows the change.
 
 *The music device* (`dosboxx.midi_lines`, from `midi_device` and `soundfont`):
 
@@ -946,14 +948,19 @@ What the Loader hands [Dark Sun Recompiled](README.md#dark-sun-recompiled) when 
 Dark Sun Recompiled only. When it is there, `launch.recompiled_env` starts the program with it as
 `DS_GUS_PATCHES` (darksun-recompiled's `runtime/gus.c`: a stand-in for Gravis's UltraMID behind
 the game's own GUS music driver, playing from those patches); with none the program's own
-`dsun.ini` (`guspatches=`) decides. DOSBox and DOSBox-X are not given it.
+`dsun.ini` (`guspatches=`) decides. The program plays Shattered Lands' music from the first that works
+of the MT-32 ROMs, the GUS patches and the FM music (darksun-recompiled's `runtime/audio.c`). DOSBox and
+DOSBox-X are not given it.
 
 *The Dark Sun Recompiled section* (the Options tab, both games; `launch.recompiled_switches_env`, its settings
 `launch.WIDE_VIEW_SETTING` and the rest): the switches only the recompiled program reads, passed as its
 environment: Wide view off `DS_WIDE=0`, Smooth scrolling off `DS_WIDE_GLIDE=0`, Map zoom at the start
 `DS_WIDE_ZOOM` (2-5), Wake of the Ravager's map edge `DS_RAV_RIM_HZ` (20 or 15), MT-32 ROMs `DS_MT32_ROMS` (a
 folder that is there), Full log `DS_LOG=full`, and the GUS patches above. A switch left at its default passes
-nothing, so the program's `dsun.ini` (or a variable set by hand) decides. `recompiled_window_env` then sizes the
+nothing, and the program goes by a variable set by hand, else by its own settings. Only some of them are in
+its `dsun.ini`: `mt32roms=`, `guspatches=`, `log=full` and the last zoom (`zoom=`). The wide view, smooth
+scrolling and the map edge's rate have only built-in defaults (darksun-recompiled's `runtime/main.c` and
+`runtime/wide.c`). `recompiled_window_env` then sizes the
 window from the wide view's choice (off: the Game window's 4:3 sizes). Tests: `tests/test_launch.py`,
 `tests/test_viewer_options.py`.
 
@@ -1067,7 +1074,8 @@ lets the game go after it) or the pass does. Anything changed:
 `ItemsBusy` (a `ValueError`), none of the pass's item writes are made, and the
 next pass tries again. A process that can't be paused gets the same look with
 the writes right after it. A write outside a pass (a tool's) has the lists
-looked at over the wait first, without pausing. The Loader lets the game go if
+looked at over the wait first, without pausing, and is refused the same way if
+they changed or either table is null at the end of it; the next try starts afresh. The Loader lets the game go if
 it exits mid-pass (`atexit`).
 
 **Short holds.** The game stands still for as long as the Loader works with it held, so the work done then is kept to
@@ -1092,7 +1100,7 @@ strays, Semyon's Thornwall) first looks without the gate, and holds it only with
 Whatever can't be done twice takes the gate before it starts (`itemgate.hold`),
 so a refusal leaves nothing half done: Pick Pockets before its d100 (the request
 stays unanswered until a later pass), a defiler's scroll before its roll (the
-defiler isn't marked rolled for), Kalzith's loot before `LOOTED`, and the arena
+defiler isn't marked rolled for), the pens' defiler's loot before `LOOTED`, and the arena
 ring before the search counts as answered. An item moved (`pickpocket.place`)
 has its new list found or made before it leaves its old one: with the game's
 things all in use nothing moves. The Loader leaves the game a reserve
@@ -1109,7 +1117,9 @@ done only once made.
 ### Mapping memory
 
 For Shattered Lands the party is found automatically. The steps below are for
-mapping new fields, or for other layouts:
+mapping new fields, or for other layouts. The **Memory tools** and **All fields** tabs are hidden
+until you tick the Options tab's **For developers** switch (settings.json `developer_tabs`,
+`viewer.DEVELOPER_TABS`; Restore defaults leaves it as it is).
 
 1. Type a party member's name under **Locate by name** and press **Search**. A
    name is found in any case of the game's letters (code page 437: É and é
@@ -1176,8 +1186,10 @@ dosbox FAKEPTY.COM
 
 ## What's known of the save and records
 
-A save file (`SAVEnn.SAV`) is an SSI **GFF** archive. Two of its chunks hold
-the party:
+A save file (`SAVEnn.SAV`) is an SSI **GFF** archive: a 28-byte header, the chunks, then a
+table of contents that ends with a free list of holes (old places of chunks, their old bytes left
+in them), and sometimes old bytes after it. The game rewrites a file in place. `dsloader/gff.py`
+gives the whole layout. Two of its chunks hold the party:
 
 - **`SAVE` chunk 5, creature table.** 58-byte records (`0x3a`) for everyone in
   the current region, party first.
@@ -1258,9 +1270,9 @@ cloak) in the `+0x08` list and weapons in the `+0x0a` one (every guard, templar,
 in six saves, 2026-12-14; the Loader's own Shadowseeker, Gutterknot, Inixhide and Pehtucl's Ring and Cloak of
 Protection too, the game readying them from their objects). So `npcitems.add_to` gives such a creature
 something to wear or hold in the list `list_for` names (`pickpocket.npc_list_for`, `list_at`); before
-2026-12-14 it went in the creature's last list: Kalzith's Ashen Robe, Cloak and Bracers of Defense and
-Celgor's robe gave no AC (Kalzith's Look box read AC 10, 9 once mended) and Kalzith's Quarterstaff sat in the
-worn list, not fought with. `mend_npc_lists` moves an older save's (Kalzith's or Celgor's, `kalzith.named`)
+2026-12-14 it went in the creature's last list: the pens' defiler's Ashen Robe, Cloak and Bracers of Defense and
+Celgor's robe gave no AC (the pens' defiler's Look box read AC 10, 9 once mended) and his Quarterstaff sat in the
+worn list, not fought with. `mend_npc_lists` moves an older save's (the pens' defiler's, `kalzith.named`)
 body items to their own lists. A band's leftover gear in its backpack's list (Scar's in `pens-after-scar`,
 from a build before the champions' gear) stays there: its slots are taken. The game has no AC cap: Celgor
 read AC -11 in his Look box with the robe and bracers on base -2.
@@ -1302,8 +1314,12 @@ Items are 21-byte records (`DS:0x165D`), item types 20-byte ones
 | type | `+0x12` | its AC (on top of the item's plus) | |
 
 Free item records and free objects are kept in lists (`DS:0x4D76`, `DS:0x4D72`),
-which is how the Loader adds [the Ring +1](FEATURES.md#new-items) and Kalzith's
-scrolls as the game would.
+which is how the Loader adds [the Ring +1](FEATURES.md#new-items) and the pens' defiler's
+scrolls as the game would. Each free object is kind 0 with the next free object as its index, the
+last one's 9999, and the list holds as many as the count in use leaves (seen 2026-12-17 in both
+games: 138 objects from 457 down to 320 in the pens, 135 in Wake of the Ravager, its words at
+`DS:56EFh` and `DS:55C6h`). The Loader takes no object from a list that comes back to one it
+passed (`ring.Items.spare_things`, Codex's #1035), as it takes no record from such an item list (#897).
 
 Also seen: per-region `RGnn` chunks hold a combined creature record, sheet and
 inventory for each character. Region *nn* uses `SAVE` chunks *nn*×60+1 and up
@@ -1351,20 +1367,20 @@ Loader keeps its own state in the numbers past them, so a save keeps it too:
 |---|---|
 | 756-758 | Semyon's shipment: told of, Thornwall put on the rack, a party member carrying it (`semyon.py`) |
 | 759 | a party member killed Scar in the arena (the champions' bout due) |
-| 760-763 | Kalzith: met, friendly, cold, his scrolls and gear given (`kalzith.py`) |
+| 760-763 | the pens' defiler: met, friendly, cold, his scrolls and gear given (`kalzith.py`) |
 | 764-765 | Semyon: placed in the pens, met (`semyon.py`) |
 | 766-769, 773-774 | Dinos's and the Trustee's questions (`pensasks.py`) |
 | 770-771 | Semyon: left the arena after his fight, died |
-| 772 | Kalzith seen dead |
-| 775 | Kalzith and Semyon taken off the map after the escape |
-| 776-778 | Kalzith: dressed, looted, sold out |
+| 772 | the pens' defiler seen dead |
+| 775 | the pens' defiler and Semyon taken off the map after the escape |
+| 776-778 | the pens' defiler: dressed, looted, sold out |
 | 779, 782 | Semyon: settled in his pen; escaping with Scar |
 | 780-781 | the cooked vulture: the meal, the reward given (`vulture.py`) |
 | 783 | the arena ring's XP given (`ring.py`) |
 | 784-794 | Alagorn's menus' overflow (794 at most: `test_pehtuclchest`) |
 | 795-796 | Pehtucl's chest: the needle gone, the lock open |
 | 797 | Legcrusher seen dead (Kurzak's lines) |
-| 798-806 | the years of natural aging counted (798 once begun, 799-806 the number) |
+| 798-806 | the clock's years counted, for Restore Youth's floor (798 once begun, 799-806 the number; ages go by birthdays since 2.21.6) |
 | 807 | the champions fought |
 
 A save keeps 808 flags (`game.FLAG_COUNT`: a bit each in `SAVE` chunk
@@ -1387,10 +1403,13 @@ slave pens' main door (`scriptfixes.MIRLON_SENT`: Kurzak leads to Pehtucl only a
 me"), **138** for the outcome of the arena's opening show (`celgor.RESULT`: 1 Celgor won, 2 he died,
 3 walking to the party, 5 gone to the pens, 6 died and the pens' defiler taken off their map) and **139** for the
 show's end's waiting count (`celgor.WAITED`) ([Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show)).
-140-197 are free. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
+**140** holds the day's festival, which the dice log keeps (`festivals.NUMBER`: 1-5 in the game's first year, 11-15
+after it, 0 on an everyday day), **141-145** are 1 once a festival's arena prizes are given (`festivals.GIVEN`) and
+**146** once King Tectuktitlay's festival gifts are (`festivals.GIVEN_KING`).
+147-197 are free. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
-(`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`) and
-198-199 (the journal's place).
+(`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
+(the day's festival, `festivals.NUMBER`) and 198-199 (the journal's place).
 
 **Reading them for the quests.** The Journal tab's quest list reads the game's own flags
 (0-755) and numbers, and the Loader's flags above, without changing any

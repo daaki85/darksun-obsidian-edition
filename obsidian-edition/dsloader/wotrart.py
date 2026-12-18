@@ -229,17 +229,25 @@ def to_shattered_lands(rows: Sequence[Sequence[int]], wotr_palette, stable) -> L
 
 
 def spell_icons(wotr_resources: str, sl_gpldata: str) -> Dict[str, List[List[int]]]:
-    """Each of ICONS as rows of Shattered Lands' palette numbers ({} if it can't be read)."""
+    """Each of ICONS as rows of Shattered Lands' palette numbers: {} if the files or the palette
+    can't be read, and without an icon that is missing or can't be decoded (its fallback is used for
+    it alone, the others kept: issue #988)."""
+    errors = (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError)
     try:
         with open(wotr_resources, "rb") as f:
             chunks = gff.read_gff(f.read())
         with open(sl_gpldata, "rb") as f:
             stable = stable_colours(f.read())
         palette = art.palette_colours(chunks[PALETTE])
-        return {name: to_shattered_lands(decode_plnr(chunks[("ICON", number)]), palette, stable)
-                for name, number in ICONS.items()}
-    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+    except errors:
         return {}
+    out: Dict[str, List[List[int]]] = {}
+    for name, number in ICONS.items():
+        try:
+            out[name] = to_shattered_lands(decode_plnr(chunks[("ICON", number)]), palette, stable)
+        except errors:
+            pass
+    return out
 
 
 # Its pictures on the ground for two of them (OBJEX.GFF, beside its RESOURCE.GFF): its table of a

@@ -445,3 +445,29 @@ This table summarizes the original 943-placement inventory. The [additional plac
 | 0FF Limbo | 690 | 0 | 0 | Traced 17 furniture and puzzle placements and eight additional controls. Snaggle appeared through the Forest entry script. The four fan directions played in Mines 1 |
 
 The [picture inventory](inventory.csv) records all eight furniture passes, the redrawn pieces examined and candidates for subsequent passes. It includes all placements found for each listed picture and catalogue package names where applicable. Candidate families are provisional. Compare all orientations and raised or stacked objects as a set before accepting a change. An area is complete when its furniture has a recorded visual decision and the affected rooms and scripted states pass the in-game check. The linked playtests identify the cases where stock conceals an object, a visual pose needed staging, or an interaction is one-way.
+
+## Rest campfire and circular ground art
+
+![Shattered Lands and the original and redrawn Ravager campfires, cold above and lit below](rest-fire.png)
+
+The Loader redraws stock picture 648 for objects 1317 and 3119. Its 11 placements in nine regions share one pair of frames. The visible stone ring is 40 × 23, close to the proportions of Shattered Lands picture 158 at 32 × 18. The canvas stays 40 × 35. Both frames end on row 34. The flame and sparks rise above the fuel. The figure option controls this change and a modified source picture is left alone.
+
+### Volcano floor art
+
+![Original on the left and revised on the right, with the engraved disc above the glowing pit and one patch](volcano-floor.png)
+
+The Loader projects eight stock pictures to the pitch of the Shattered Lands ring. All retain the original canvases, object offsets and script references. A custom disc quadrant leaves the whole disc untouched.
+
+| Pictures | Visible dimensions before | After | Location |
+| --- | --- | --- | --- |
+| 2634, glowing pit | 57 × 48 | 57 × 32 | Volcano 2 |
+| 1298–1301, engraved disc | 119 × 99 | 119 × 67 | Volcano 1 |
+| 1341, 2619, 2620, circular patches | 49 × 41 | 49 × 28 | Both Volcano regions |
+
+The disc joins at (59, 48). Its top two pieces keep 33 visible rows against the seam and the bottom two keep 34. The projection carries blue inlay and dark engraving pixels from the omitted rows.
+
+[Compare all placements before and after](volcano-floor-placements.png). The labels give the hexadecimal region, zero-based ETAB entry and picture. The disc label identifies its upper left piece. These are static first-frame renders from the game files using playtest/regionmap.py. See the [DOSBox follow-up](../../playtest/logs/2026-12-18-ravager-floor.md) for the live checks and the limits of the disc test.
+
+All 22 patches sit on flat floors. Volcano 2 (3D) has one 1341, ten 2619 and ten 2620 placements. Volcano 1 (3E) has one 2620. The patterned floors at 3D entries 155 and 228 show through around the new outlines. No placement needed a separate variant or a move.
+
+The separate Jann coal pile (2569) and Mosaic apparatus (1513) have raised parts and remain unchanged.

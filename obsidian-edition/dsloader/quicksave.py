@@ -4,11 +4,11 @@ The page is SAVQ01.SAV to SAVQ10.SAV (savepages.py's QUICK button; DSCLOG's fift
 1 to 5 are the quick saves, 6 to 10 the autosaves: each kind writes to its first empty slot, then
 over its oldest save, so five of each are kept and neither pushes the other out.
 
-- **The quick save key** (F5) on the map saves at once, with no window: "Quick - Day 47, 14:20".
+- **The quick save key** (F5) on the map saves at once, with no window: "Quick - 16 Fortuary, 14:20".
 - **The quick load key** (F9) opens the game's own LOAD window on the QUICK page with the newest
   save there chosen: Enter loads it, Escape or EXIT goes back to the game.
-- **Autosave**: a few seconds after the party comes into another area ("Auto - Day 47, 14:20 -
-  The slave pens"), and after a fight ends ("Auto - Day 47, 14:20 - after a fight").
+- **Autosave**: a few seconds after the party comes into another area ("Auto - 16 Fortuary, 14:20 -
+  The slave pens"), and after a fight ends ("Auto - 16 Fortuary, 14:20 - after a fight").
 
 How: DSCLOG counts the two keys (QS_SEQ, header +1882; its keys are the Loader's to set, QS_KEYS
 +1878, FFFFh for none: the switch off leaves them the game's) when the map's main loop is running,
@@ -111,12 +111,21 @@ def _time(path: Optional[str]) -> Optional[float]:
         return None
 
 
+UNKNOWN_AGE = -1  # (next_slot: a slot's save there, its date unread)
+UNREAD_DATE = "{}: not made (a save's date in its slots couldn't be read, so the oldest isn't known; none written over)"
+
+
 def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False, overlay: bool = True) -> int:
-    """The slot of SLOTS to write: the first with no save, else the one saved longest ago."""
-    times = [(slot, _time(slot_path(game_dir, slot, wotr, overlay))) for slot in slots]
-    empty = [slot for slot, t in times if t is None]
+    """The slot of SLOTS to write: the first with no save, else the one saved longest ago; UNKNOWN_AGE when
+    no slot is free and a save's date couldn't be read (the oldest unknown: nothing written, Codex's #962).
+    A save whose date couldn't be read is never taken for an empty slot."""
+    paths = [(slot, slot_path(game_dir, slot, wotr, overlay)) for slot in slots]
+    empty = [slot for slot, path in paths if path is None]
     if empty:
         return empty[0]
+    times = [(slot, _time(path)) for slot, path in paths]
+    if any(t is None for _, t in times):
+        return UNKNOWN_AGE
     return min(times, key=lambda st: st[1])[0]
 
 
@@ -127,18 +136,24 @@ def newest_slot(game_dir: str, wotr: bool = False, overlay: bool = True) -> Opti
     return max(times)[1] if times else None
 
 
-def quick_name(clock: Optional[int]) -> str:
-    """ "Quick - Day 47, 14:20" """
-    return " - ".join(part for part in (QUICK, journal.time_of(clock)) if part)[:NAME_MOST]
+def quick_name(clock: Optional[int], sequel: bool = False) -> str:
+    """ "Quick - 16 Fortuary, 14:20" (SEQUEL: Wake of the Ravager's calendar day, journal.time_of)"""
+    return " - ".join(part for part in (QUICK, journal.time_of(clock, sequel)) if part)[:NAME_MOST]
 
 
-def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, join: str = " - ") -> str:
-    """ "Auto - Day 47, 14:20 - The slave pens": the time first (a row of the window shows about 32
+ROOM_LEAST = 8  # (auto_name: an area cut to fewer letters than this drops the time of day instead)
+
+
+def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, join: str = " - ", sequel: bool = False) -> str:
+    """ "Auto - 16 Fortuary, 14:20 - The slave pens": the time first (a row of the window shows about 32
     letters, so it is the place that is cut off there), WHAT cut short if the name would be longer
     than MOST (the game's 42; the sequel's row and name field show about 29: Layout.name_most), the
-    parts joined by JOIN."""
-    when = journal.time_of(clock)
+    parts joined by JOIN; SEQUEL: Wake of the Ravager's calendar day (journal.time_of)."""
+    when = journal.time_of(clock, sequel)
     room = most - len(AUTO) - len(join) - (len(when) + len(join) if when else 0)
+    if when and len(what) > room and room < ROOM_LEAST:  # (the sequel's narrow names: the day alone, so the area fits)
+        when = when.split(",")[0]
+        room = most - len(AUTO) - len(join) - len(when) - len(join)
     return join.join(part for part in (AUTO, when, what[:max(0, room)].rstrip()) if part)
 
 
@@ -354,12 +369,16 @@ class QuickSave:
             if gd.fight_on():
                 line = "Quick save: not in a fight (the game saves none there)"
             elif self._disk_ok(game_dir, out, True):
-                line = self._ask_save(gd, QUICK, next_slot(game_dir, QUICK_SLOTS, self.wotr, self.overlay), quick_name(gd.game_time()), now)
+                slot = next_slot(game_dir, QUICK_SLOTS, self.wotr, self.overlay)
+                line = (UNREAD_DATE.format("Quick save") if slot == UNKNOWN_AGE else
+                        self._ask_save(gd, QUICK, slot, quick_name(gd.game_time(), self.wotr), now))
         elif self.keys and pressed[1]:
             line = self._ask_load(gd, game_dir, now)
         elif due is not None and self._disk_ok(game_dir, out, False):
-            name = auto_name(due, gd.game_time(), self.layout.name_most, self.layout.name_join)
-            line = self._ask_save(gd, AUTO, next_slot(game_dir, AUTO_SLOTS, self.wotr, self.overlay), name, now)
+            name = auto_name(due, gd.game_time(), self.layout.name_most, self.layout.name_join,
+                              self.wotr)
+            slot = next_slot(game_dir, AUTO_SLOTS, self.wotr, self.overlay)
+            line = UNREAD_DATE.format("Autosave") if slot == UNKNOWN_AGE else self._ask_save(gd, AUTO, slot, name, now)
         if line:
             out.append(line)
         return out
