@@ -9,31 +9,58 @@ same pixels. The lineups put the studies beside their neighbours on the same flo
 
 [Rear axe edges on 980, 246 and 2427](axe-edges.gif) ·
 [Two weapons on 2414, 2427 and 2421](wake-dual.gif) ·
-
 [Garyn, Kraxis and Chahl](sl-swing.gif) · [Draxans 2427 and 2428](wake-swing.gif)
 
-These loops show the source, the [previous draft](https://github.com/daaki85/darksun-obsidian-edition/tree/b0e277f050a38b4d1ace24360cec61349c5fccd4/reports/figure-gear)
+These loops show the source, the [previous draft](https://github.com/daaki85/darksun-obsidian-edition/tree/05ca5097b841cf0d7b551fa635d1afa147cc7252/reports/figure-gear)
 and this revision together at 3×. The small figure at left shows the revision
 at 1×. Each direction plays twice in the strike loops. The rear view repeats the axe swing three times. All three columns use the same script
 positions, frame order and 180 ms review interval. The original column for
 Wake shows the mod’s redraws.
 
-**Recovery.** Watch the last side pose before the feet settle. Garyn pulls
-the butt of the staff back to his hip and levels the shaft. The Draxans bend
-the elbow on the return. The axe still has a quick return from the inward
-cut, particularly in the rear view. All the comparisons keep the same number
-of frames as the source.
+**Recovery.** Watch the axe head after the inward cut. In the previous
+draft it stayed out to the left until the figure snapped back to guard.
+Now the elbow bends and the haft comes upright in the third pose.
+The blade still faces inward. The guard and Templar lift the haft to
+clear their heads. Garyn’s row is unchanged in this pass.
 
-**Axe edge.** Follow the bright curved edge on the way in. The right hand is
-on the viewer’s right in the rear guard. The cutting edge faces inward.
-The Templar and Slaver Guard lift the haft to clear their heads.
+**Off hand.** In profile the left hand prepares the second blow near the
+shoulder as the right reaches full extension. The right forearm then folds
+back to the waist while the left strikes. This shortens the path back to
+guard, especially for Chahl’s swords. The heavier weapons still have only
+one step to settle after the second hit. These are drawing choices for a
+single swing cycle. They do not affect attack rolls. Merzol’s attack drawings
+use the corresponding swing poses from the same bank in place of the extra
+ready poses in figure 1669.
 
-**Off hand.** The two-weapon studies use the second attack pose for the
-right-hand hit and the third for the left. Watch the right arm pull back
-as the left extends. The pictures show both blows within one cycle.
-They do not change attack rolls or select a hand in the game. In Merzol’s
-study the attack drawings use the corresponding swing poses from the same
-bank in place of the extra ready poses in figure 1669.
+### Could the off hand have more time?
+
+The comparison pictures keep the source frame counts and animation scripts.
+A separate in-memory format check tried two additional drawings in the side
+attack of Shattered Lands 563 and Wake 2414 and 2427. The test used copies of
+two existing poses as placeholders. The picture banks encoded and decoded
+with 11, 20 and 15 combat frames respectively. A new six-step sequence fit
+at the end of each SCMD, with only the side attack entry redirected.
+The other entries still pointed to their original steps.
+
+Shattered Lands uses a shared script for these figures, so a longer attack
+would need its own script number to leave other figures alone. Wake uses
+the picture’s own script. The next test would put a transfer of weight
+between the hits and a recovery after the second. In-game timing, sound,
+hit registration and picture memory still need checking. No test scripts
+or altered banks are included.
+
+### Player weapons at game size
+
+[Shattered Lands](sl-party-study.png) · [Wake of the Ravager](wake-party-study.png)
+
+These small studies compare the current party weapon renderer with a
+brighter metal edge, a darker haft and a clearer head or point. Both sides
+use the same grips and angles. The sample uses the human man (2095) and
+mul (2093), without a class outfit, in combat frames 5, 7 and 2. The small
+views are 1× and the large views are 3×. Both games use
+`spritegear.armed`. Wake maps the Shattered Lands party colours through
+`ravdress.Colours`. A full pass would also need to check the materials,
+magic glints, other bodies and region palettes.
 
 ## First-round motion review
 
