@@ -129,6 +129,38 @@ class LootTests(unittest.TestCase):
         self.assertTrue(loot.take(self.gd, BODY, loot.ALL)[1])
         self.assertIsNone(self.contents())
 
+    def test_bulk_loot_restores_when_the_rollback_reads_fail(self):
+        """Codex #1104: the rollback's look at each saved place fails (a read error) while writes
+        still work: the saved bytes are written all the same, the body keeps its items."""
+        guest = self.gd.guest
+        old = bytes(self.m)
+        with patch.object(guest, "write", wraps=guest.write) as writes:
+            self.assertTrue(loot.take(self.gd, BODY, loot.ALL)[1])
+            write_count = writes.call_count
+        for fail_at in range(2, write_count + 1):
+            with self.subTest(write=fail_at):
+                self.m[:] = old
+                original_write, original_read = guest.write, guest.read
+                state = {"calls": 0, "failed": False}
+
+                def fail_once(at, data):
+                    state["calls"] += 1
+                    if state["calls"] == fail_at:
+                        state["failed"] = True
+                        raise ProcessError("simulated failed write")
+                    original_write(at, data)
+
+                def read(at, n):
+                    if state["failed"]:
+                        raise ProcessError("simulated failed read")
+                    return original_read(at, n)
+
+                with patch.object(guest, "write", side_effect=fail_once), \
+                        patch.object(guest, "read", side_effect=read):
+                    with self.assertRaises(ProcessError):
+                        loot.take(self.gd, BODY, loot.ALL)
+                self.assertTrue(self.m == old)
+
     def test_bulk_loot_leaves_items_when_the_game_cannot_be_paused(self):
         gate = itemgate.ItemGate(self.gd, wait=0)
         with patch.object(self.gd.guest, "item_gate", gate, create=True):

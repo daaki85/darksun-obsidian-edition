@@ -264,3 +264,28 @@ class UpkeepTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RefusedRefreshTests(unittest.TestCase):
+    def test_marks_back_after_a_refused_map_write(self):
+        """Codex #1105: the marks switched off for a refresh whose map write is refused come back
+        on the next poll, even when the walk map is as it was before."""
+        from dsloader.guestmem import WriteRefused
+        gd, s = Game(points=20), squares.Squares()
+        s.update(gd, HDR, True, 1)
+        self.assertEqual(gd.on(), 1)
+        gd.bar(51, 50)  # (something steps beside the member)
+        write = gd.guest.write
+
+        def refuse_map(at, data):
+            if at == SQ_AT:
+                raise WriteRefused("refused")
+            write(at, data)
+        gd.guest.write = refuse_map
+        with self.assertRaises(WriteRefused):
+            s.update(gd, HDR, True, 1)
+        self.assertEqual(gd.on(), 0)
+        gd.guest.write = write
+        gd.guest.mem[MAP_AT + 50 * W + 51] = 0  # (gone again: the map as the marks last were)
+        s.update(gd, HDR, True, 1)
+        self.assertEqual(gd.on(), 1)
