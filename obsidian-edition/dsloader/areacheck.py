@@ -136,7 +136,9 @@ def check(stock, layout, region):
                 results.append(Finding(f"At {pos[0]}, {pos[1]}  No path to placement", pos))
 
     nodes = []
-    for i, trigger in enumerate(layout.get("triggers", [])):
+    triggers = layout.get("triggers", [])
+    last = {tuple(trigger["rect"]): i for i, trigger in enumerate(triggers)}
+    for i, trigger in enumerate(triggers):
         rect = trigger["rect"]
         x, y, w, h = rect
         place = (f"Trigger at {x}, {y}", dict(square=(x, y), trigger=i))
@@ -147,6 +149,8 @@ def check(stock, layout, region):
             warn("All squares blocked", place)
         elif reached is not None and not reached & cells:
             warn("No path to trigger", place)
+        if last[tuple(rect)] != i:
+            warn(f"Trigger {last[tuple(rect)]+1} covers the same rectangle", place)
         nodes.append((trigger, place))
     for i, actor in enumerate(layout.get("actors", [])):
         x, y, obj = actor["at"]

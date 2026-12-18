@@ -684,6 +684,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
      counters appear in the layout. Calls across chunks have fresh locals.
      Put sixteen set actions on line 128. Take the last link and the first
      link twice. End, save and reload. The shared flag word should be FFFFh.
+  5. For stacked tests on a trigger, compare the first party member's race
+     and class, add `if chance 100` and `if check STR 1 +20`, and show a
+     message. Use one rectangle with four conditions. Putting several
+     triggers on the same rectangle can hide all but the last one.
 
 - **[Grey Isles creatures and script actions](logs/2026-12-17-area-creatures.md)**.
   In a private setup use [these two layouts](areas/isles/) in place of the earlier

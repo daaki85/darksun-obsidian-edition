@@ -69,6 +69,18 @@ chunks with the final compiler at the same word and chunk numbers.
 All five matched byte for byte in each game (SL GPL 226–230 and
 Ravager GPL 332–336).
 
+## First party member and overlapping rectangles
+
+I used a temporary copy of each flag map with 19 triggers on the same
+rectangle. Each was to set a different bit. Only the last, the CHA test,
+set its bit in either game. The checker now warns about identical rectangles.
+
+I restarted from outside with one trigger there. It required a half-giant
+gladiator in SL and an elf thief in Ravager, plus chance 100 and check STR
+1 +20. Reading the first sheet gave Gerakis, race 5 and class bits 0040h,
+and Ar'Anda, race 3 and class bits 0580h. Both triggers set the bit and
+showed the message.
+
 ## Pictures
 
 | Step | Shattered Lands | Wake of the Ravager |
@@ -76,3 +88,4 @@ Ravager GPL 332–336).
 | Returned after loading | [Druid](../../reports/area-editor/quests/sl-welcome.png) | [Thief](../../reports/area-editor/quests/wotr-welcome.png) |
 | After combat | [North road](../../reports/area-editor/quests/sl-end.png) | [North road](../../reports/area-editor/quests/wotr-end.png) |
 | Long conversation | [Line 128](../../reports/area-editor/quests/sl-last.png) | [Line 128](../../reports/area-editor/quests/wotr-last.png) |
+| Stacked tests | [Gerakis](../../reports/area-editor/quests/sl-stacked.png) | [Ar'Anda](../../reports/area-editor/quests/wotr-stacked.png) |

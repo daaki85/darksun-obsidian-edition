@@ -371,6 +371,10 @@ class AreaChecks:
         layout = self.watch()
         region, _ = self.stock.build(layout)
         self.assertFalse(areacheck.check(self.stock, layout, region))
+        layout["triggers"].append(dict(layout["triggers"][0]))
+        overlap, = areacheck.check(self.stock, layout, region)
+        self.assertEqual(overlap.trigger, 0)
+        self.assertIn("Trigger 2 covers", overlap.text)
         actor = layout["actors"][0]
         actor["talk"].append({"text": "Take 4,000 experience and 50 ceramics.",
                               "answers": [{"text": "Thanks", "if": "Missing", "actions": [{"give": 32767}]}]})

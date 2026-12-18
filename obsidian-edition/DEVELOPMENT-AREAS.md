@@ -368,7 +368,9 @@ A menu can test an answer more than once, so put a roll on the line the
 answer leads to if you want one throw per attempt.
 
 **Check area** starts at the entry square, stops at exit squares and
-checks placements, triggers and both arrivals. It follows answer links
+checks placements, triggers and both arrivals. Two triggers on the same
+rectangle can hide one another. Combine their conditions and actions or
+move one of them. The checker follows answer links
 when looking for promised rewards. For counters it tries repeatable
 actions, so a reachable total can still be impossible in play if a quest
 only allows an action once. Mark externally supplied flags with
