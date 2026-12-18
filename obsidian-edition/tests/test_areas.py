@@ -56,6 +56,32 @@ class AreaChecks:
         with self.assertRaisesRegex(ValueError, "Door"):
             build()
 
+    def test_merchant_price_is_local_and_cannot_sell_quest_items(self):
+        from dsloader import areaart, areastory, dataitems
+        npc, gem = (54, 950) if self.game == "wotr" else (105, 1347)
+        stock = dict(name="Taint Cure", base=gem, value=10)
+        actor = dict(at=[240, 300, npc], mood="merchant", shop=[dict(item="cure")], prices=[35])
+        layout = dict(self.layout, actors=[actor], objects=[[None, [240, 300, 0, 0, npc]]],
+                      items={"cure": stock})
+
+        def build():
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            made = areastory.compile_story(imports, region, scripts)
+            pack = [r.data for r in dataitems.records(made["RDFF", 20000])[0] if r.kind == 1]
+            return pack[0][6:8], areastory.item(imports.chunks, 4600)[6:8]
+
+        self.assertEqual(build(), (bytes([35, 0]), bytes([10, 0])))
+        actor["prices"] = [9999]
+        with self.assertRaises(ValueError):
+            build()
+        actor["prices"] = [35]
+        stock["quest"] = True
+        with self.assertRaisesRegex(ValueError, "sale price"):
+            build()
+
     def test_locked_chest_fire_ring_and_healer(self):
         from dsloader import areaart, areastory, areaeditstory as ui, dataitems
         rav = self.game == "wotr"

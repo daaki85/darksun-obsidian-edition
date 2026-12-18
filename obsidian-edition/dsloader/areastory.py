@@ -181,6 +181,8 @@ def clone(stock, objects, actor, original, number, custom=False):
         if not creature or len(records) < 2:
             raise ValueError("Select a creature with a sheet")
         areasheet.apply(records, rav, actor["sheet"])
+    if "prices" in actor and "shop" not in actor:
+        raise ValueError("Only a shop can set prices")
     if "shop" in actor:
         records = records[:2]
         data = bytearray(records[0].data)
@@ -206,6 +208,15 @@ def clone(stock, objects, actor, original, number, custom=False):
         items = [item(objects, n) for n in loot]
         if "shop" in actor and any(not 0 < struct.unpack_from("<H", it, 6)[0] < 9999 for it in items):
             raise ValueError("Shop items need a sale price between 1 and 9998")
+        if "prices" in actor:
+            prices = actor["prices"]
+            if not isinstance(prices, list) or len(prices) != len(items):
+                raise ValueError("Each shop entry needs a price or a blank")
+            for i, price in enumerate(prices):
+                if price is not None:
+                    copy = bytearray(items[i])
+                    struct.pack_into("<H", copy, 6, areas.number(price, 1, 9998))
+                    items[i] = bytes(copy)
         result = add(result, items)
     return {("OJFF", number): objects["OJFF", original], ("RDFF", number): result}
 
@@ -765,7 +776,7 @@ class Story:
         candidates = (n for n in range(20000, 30000)
                       if ("OJFF", n) not in objects and ("RDFF", n) not in objects)
         for actor in self.layout.get("actors", []):
-            keys(actor, "at mood group loot talk face sheet gear shop use switch door water rest lock trap")
+            keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap")
             x, y, stock_id = actor["at"]
             matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
             if len(matches) != 1:

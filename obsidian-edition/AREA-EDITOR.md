@@ -220,6 +220,8 @@ Use **Apply** and save the map.
   of damage dice, their sides and their flat adjustment. Classes is the
   game's equipment permission mask. Slot is the equipment class, for
   example 1 for a chest piece and 5 for a hand weapon.
+* **Find base** searches the installed game's items by name or number.
+  **Find picture** also searches the other installed game.
 * Picture accepts a local item number, an Isles picture or an item from
   the other installed game such as **sl/1033**. Borrowing the icon
   leaves the rules local. Worn look applies to walking and combat.
@@ -231,7 +233,10 @@ Use **Apply** and save the map.
   Keep the layout installed when returning to a save that uses its items.
 
 Select a chest and **Choose loot**, or select **Attack on sight** for
-a foe, or **Merchant** for a shop. Add the item from the list. A friendly
+a foe, or **Merchant** for a shop. Add the item from the list. Select a
+row in the shop and choose **Set price** to change that copy's value
+in ceramics. Zero restores the item's usual value. The game applies
+its normal trading rules to this amount. A friendly
 character's **Gear** page is for appearance only. A foe drops its gear
 after a fight. For a two-handed weapon leave the opposite hand empty.
 Use **Sheet** on a creature placement to change that copy's abilities,
