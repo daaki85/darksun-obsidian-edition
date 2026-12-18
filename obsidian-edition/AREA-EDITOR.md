@@ -216,9 +216,11 @@ name `Raiders`. The editor adds a counter for their deaths.
 Press **Check area** before playing. Click a finding to visit its square
 or open its script. Look for blocked paths, missing items, replies you
 can't reach and rewards you promised but forgot to give. These are clues.
-A warning about a reward won't stop you saving. If another layout sets
-a flag, select it in **Quest flags** and press **Toggle set by another
-layout** to silence the warning. This only marks the flag for the checker.
+A warning about a reward won't stop you saving. To silence the warning
+that a flag is never set, select it in **Quest flags** and press
+**Suppress never-set warning**. This only marks the flag for the checker.
+Two layouts cannot share a saved number, even if their flags have the
+same name.
 
 ## Save, play and share
 

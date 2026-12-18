@@ -319,7 +319,7 @@ class StoryDialog:
                         external.append(name)
                     self.data["external"] = external
                     self.switch(self.flags)
-        self.button(self.row(), "Toggle set by another layout", toggle)
+        self.button(self.row(), "Suppress never-set warning", toggle)
         for i, name in enumerate(names):
             if name in external:
                 listing.delete(i)
