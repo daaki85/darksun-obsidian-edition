@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed** In Shattered Lands, Kraxis fights with Dragonsbane in his right hand and
+his Great Axe +3 in his left. Both can be looted. Winning the war in the arena
+still gives Dragonsbane.
+
 ## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).

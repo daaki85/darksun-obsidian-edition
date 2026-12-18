@@ -1,0 +1,10 @@
+body thing 313 screen 174 98
+   168 Wooden Arrows type 62 plus 0 power 0 value 1 name# 54 +2 24 | worn 11 weight 10 flags 0x0
+   166 Wooden Arrows type 62 plus 0 power 0 value 1 name# 54 +2 24 | worn 11 weight 10 flags 0x0
+   179 Wooden Bow type 1 plus 0 power 0 value 30 name# 2 +2 0 | worn 12 weight 30 flags 0xa
+   178 Metal Dragonsbane +4 type 47 plus 4 power 0 value 65000 name# 300 +2 0 | worn 5 weight 40 flags 0x1
+   161 Metal Great Axe +3 type 2 plus 3 power 0 value 65000 name# 3 +2 0 | worn 5 weight 70 flags 0x1
+   162 Metal Chain Chest Armor type 57 plus 0 power 0 value 1500 name# 88 +2 0 | worn 1 weight 200 flags 0x0
+   163 Metal Chain Arm Armor type 58 plus 0 power 0 value 3000 name# 89 +2 0 | worn 3 weight 50 flags 0x0
+   164 Metal Chain Leg Armor type 59 plus 0 power 0 value 3000 name# 118 +2 0 | worn 10 weight 50 flags 0x0
+   165 Wooden Arrows type 62 plus 0 power 0 value 1 name# 54 +2 24 | worn 11 weight 10 flags 0x0

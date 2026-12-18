@@ -1598,6 +1598,20 @@ change (`script_buffer` at 73318h; the sequel's longest script is 9,985 bytes).
 
 ## The game's people's gear
 
+**Kraxis (Shattered Lands).** GPL 62 creates object 271 at 1229h. An earlier save gets
+the new pack when this wave appears. An already created commander keeps his saved pack.
+`worldgear` copies item 2605 into his pack. Only the Army Commander with object word
+−271 gets Dragonsbane in slot 3 and the Great Axe in his other hand (`people.py`).
+The inventory screen's half-giant rule is unchanged.
+
+GPL 2 at 0ACCh calls GPL 62 at 0FAAh on win 5,000. This sets the victory stage
+(word 49 to 3 at 1047h) without creating the commander. Both paths run 1675h.
+`kraxis.py` moves the write to battle flag 272 from 048Dh to the commander's arrival.
+The original scripts never read that flag. At 16E5h only the arena route continues
+to the give at 1720h and the drop at 173Ch if the party has no room. Both routes
+reach the genie at 174Bh. No new save bit or script entry number is needed.
+
+
 ([In the bugs fixed](GAME-BUGS.md#who-turns-up-and-how); `people.py`.)
 
 The game makes a person's items in its backpack list (+0Ch) and puts them on only at its first

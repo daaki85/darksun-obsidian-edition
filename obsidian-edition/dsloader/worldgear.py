@@ -818,8 +818,12 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
     for the Elven Leader's script), the slave pens' people's and the bone scale set (pens_gear:
     the set with the chest piece in the pens' chest), Kreenfang and Shadowseeker (magic_arms)."""
     from . import arms, bonescale, npcitems
+    from . import kraxis
     gifts: List[Gift] = []
     extra: List[Tuple[int, Sequence[bytes]]] = []
+    sword = game_object_item(chunks, kraxis.SWORD)
+    if sword is not None:
+        extra.append((kraxis.OBJECT, [sword]))
     if on.get("world_gear", True) is not False:
         gifts += GIFTS
         extra += fighters(chunks, GIFTS)  # (those the party fights with nothing to fight with)

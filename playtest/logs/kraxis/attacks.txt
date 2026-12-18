@@ -1,0 +1,12 @@
+Round 1: Cilla 33, Cermak 30, Elite Guard 30, Elite Guard 30, Elite Guard 29, K'ratchek 29, Defiler 29, Elite Guard 28, Defiler 28, Black Mastyrial 27, Black Mastyrial 27, Elite Guard 26, Elite Guard 25, Elite Guard 25, Elite Guard 25, Black Mastyrial 24, Elite Guard 23, Army Commander 23, Elite Guard 23, Gerakis 23, Elite Guard 22, Elite Guard 22, Animated Statue 21, Defiler 20
+Army Commander's turn
+Army Commander attacks Cermak from behind with Dragonsbane +4 (1d8+4): d20 = 14, hits on anything but a 1 (95%), hits AC -19, target AC 10 -> HIT
+    THAC0 5, +2 from behind, +4 STR, +4 weapon = -5
+  Army Commander hits Cermak for 22: 1d8 = [8] +4 weapon +10 STR 22
+Army Commander attacks Cermak from behind with Dragonsbane +4 (1d8+4): d20 = 16, hits on anything but a 1 (95%), hits AC -21, target AC 10 -> HIT
+    THAC0 5, +2 from behind, +4 STR, +4 weapon = -5
+  Army Commander hits Cermak for 16: 1d8 = [2] +4 weapon +10 STR 22
+  Cermak now 20/45 HP (-22)
+Army Commander attacks Cermak from behind with Great Axe +3 (1d10+3): d20 = 2, hits on anything but a 1 (95%), hits AC -5, target AC 10 -> HIT
+    THAC0 5, +2 from behind, +4 STR, +3 weapon, -1 two weapons, off hand at DEX 19 = -3
+  Army Commander hits Cermak for 18: 1d10 = [5] +3 weapon +10 STR 22

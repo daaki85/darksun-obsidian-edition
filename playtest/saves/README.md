@@ -8,6 +8,10 @@ cannot be loaded in a fresh install (2026-11-01).
 
 ## Saves made in a play
 
+- `kraxis` (2026-12-18). Shattered Lands. The ready-made party after a script
+  warp from the pens to area 7 at 4,38. Walk west to 1,38 and say Yes for
+  Kraxis' wave. The party is low-level. [Test conditions](../logs/2026-12-18-kraxis.md).
+
 - `pens-scar-clone-old` (2026-12-08): a new game with the ready-made party made with 2.21.0's
   worldgear (Scar's third henchman and the trikal gladiator clones, objects 2611 and 2610, in the
   pens' things and creatures), through the arena's waves, Kurzak's Goodbye and `follow.py 29`: the
