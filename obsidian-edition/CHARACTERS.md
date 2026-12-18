@@ -1191,10 +1191,12 @@ reach 15th; one or two classes go higher:
 | Preserver | 25 | 17 | 15 | 3,750,000 | 4,125,000 | +375,000 | 7,500,000 |
 | Psionicist | 27 | 19 | 16 | 3,000,000 | 3,300,000 | see below | 7,000,000 |
 | Ranger | 26 | 17 | 14 | 3,600,000 | 3,900,000 | +300,000 | 6,600,000 |
-| Thief | 30 | 22 | 18 | 2,200,000 | 2,420,000 | +220,000 | 4,400,000 |
+| Thief | 28 | 22 | 18 | 2,200,000 | 2,500,000 | see below | 6,200,000 |
 
 A psionicist needs 3,300,000, 3,600,000, 4,000,000, 4,400,000, 4,800,000,
-5,200,000, 5,600,000, 6,000,000, 6,500,000 and 7,000,000 for 21st to 30th. A
+5,200,000, 5,600,000, 6,000,000, 6,500,000 and 7,000,000 for 21st to 30th, and a
+thief, by Dragon Kings, 2,500,000, 2,800,000, 3,150,000, 3,500,000, 3,900,000,
+4,300,000, 4,750,000, 5,200,000, 5,700,000 and 6,200,000. A
 druid's 21st is a hierophant's count on top of 20th (6,000,000), past the cap.
 
 **XP stops at the cap there**: unlike Shattered Lands, nothing is left over. At
@@ -1219,11 +1221,13 @@ What the higher levels bring there:
 - **Thief skills** go on to 17th ([the table](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)),
   the same past it. A ranger's hide in shadows and move silently follow them.
 - **Spell slots** go on to 20th by the Player's Handbook's tables, then to 30th
-  by AD&D's high-level tables (no true dweomers): [the table](MAGIC.md#spell-slots). The
-  sequel's 10th-level wizard spells stay its monsters' ([spell lists](MAGIC.md#spell-lists)). A preserver's level up offers
-  spells up to 9th level only (the window opens on 9th or lower, and LEVEL pages
-  1 to 9). *Without the mod:* from 20th the window opened on that 10th-level
-  page, with no slots to cast them.
+  by AD&D's high-level tables, with Dragon Kings' 10th-level wizard and 8th- to
+  10th-level cleric slots from 20th: [the table](MAGIC.md#spell-slots), and the
+  spells ([the highest levels](MAGIC.md#spell-lists)). A preserver's level up offers
+  10th-level spells from 20th (never Rift, the monsters'). *Without the mod:* from 20th
+  the window opened on that 10th-level page, with no slots to cast them.
+- **A thief past 20th** casts illusions, Dragon Kings' rogues' spells: [Magic: spell
+  slots](MAGIC.md#spell-slots); a Shinobi has more ([Kits](KITS.md#shinobi)).
 - **Hit points** past 20th keep the fixed gains (warriors +3, priests,
   psionicists and thieves +2, preservers +1), and the saves stay at their last
   row. **THAC0** stops at AD&D's best (High Level Campaigns): a warrior's 1

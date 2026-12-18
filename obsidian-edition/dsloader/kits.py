@@ -92,13 +92,31 @@ SHINOBI_SPELLS = ((6, 1), (2, 1), (9, 1), (4, 1), (11, 1), (game.FOG_SPELL, 1), 
                   (game.REFLECT_SPELL, 1), (game.SPOOK_SPELL, 1), (game.FRIENDS_SPELL, 1),  # Reflected Image, Spook, Friends
                   (17, 2), (19, 2), (12, 2), (13, 2), (15, 2),  # Invisibility, Mirror Image, Blur, Detect Invisibility, Fog Cloud
                   (25, 3), (29, 3), (36, 3), (30, 3),  # Blink, Haste, Protection from Normal Missiles, Hold Person
-                  (46, 4), (51, 4), (41, 4))  # Improved Invisibility, Solid Fog, Confusion
+                  (46, 4), (51, 4), (41, 4),  # Improved Invisibility, Solid Fog, Confusion
+                  (43, 4), (50, 4))  # Fear, Rainbow Pattern (Dragon Kings' illusionist list, 2026-12-17)
 SHINOBI_FIRST, WIZARD_LAST = 6, 68  # (wizard spells are 0 to WIZARD_LAST)
 # ... as Wake of the Ravager numbers them (DSCLOG2's SH_SPELLS: the same spells by name, ravtransfer.spell_map;
 # the new ones ravspells' 322-325), its wizard spells 0-72h, the new ones only with their rule on
 RAV_SHINOBI_SPELLS = ((6, 1), (2, 1), (9, 1), (4, 1), (11, 1), (322, 1), (323, 1), (324, 1), (325, 1),
                       (17, 2), (19, 2), (12, 2), (13, 2), (15, 2), (25, 3), (29, 3), (35, 3), (30, 3),
-                      (44, 4), (50, 4), (40, 4))
+                      (44, 4), (50, 4), (40, 4), (41, 4), (49, 4),
+                      (65, 5), (86, 7))  # (Summon Shadow, Mass Invisibility: past 20th, SHINOBI_HIGH's slots)
+# Dragon Kings' rogues (Wake of the Ravager; Daaki's phase 3, 2026-12-17): any thief from ROGUE_FIRST, with AD&D's
+# tables, casts illusionist spells on ROGUE_SLOTS (spell levels 1-7 by thief level 21-30, the 30th's on) at its
+# thief level less ROGUE_CAST_LESS, learning one at each level up as the Shinobi does, from RAV_ROGUE_SPELLS
+# (Dragon Kings' illusionist list as the sequel has it: Spook, Blur, Invisibility, Mirror Image, Fear, Improved
+# Invisibility, Rainbow Pattern, Mass Invisibility; with Color Spray, Wall of Fog, Reflected Image, Blink,
+# Protection from Missiles and Summon Shadow at the levels with none); not one with a preserver's class. A
+# Shinobi's slots past 20th are SHINOBI_HIGH: the thief's four levels on, one more at each spell level it has.
+ROGUE_FIRST, ROGUE_LAST, ROGUE_CAST_LESS = 21, 30, 14
+ROGUE_SLOTS = ((2, 1, 0, 0, 0, 0, 0), (3, 2, 1, 0, 0, 0, 0), (4, 3, 2, 1, 0, 0, 0), (4, 4, 2, 2, 0, 0, 0),
+               (5, 4, 3, 2, 1, 0, 0), (5, 5, 4, 3, 2, 0, 0), (5, 5, 5, 4, 3, 1, 0), (5, 5, 5, 5, 4, 2, 0),
+               (6, 6, 5, 5, 5, 3, 1), (6, 6, 6, 6, 5, 4, 2))
+SHINOBI_HIGH = tuple(tuple(n + 1 if n else 0 for n in (max(a, b) for a, b in zip(SEEKER_SLOTS[-1] + (0, 0, 0),
+                                                                              ROGUE_SLOTS[min(i + 4, 9)])))
+                     for i in range(10))
+RAV_ROGUE_SPELLS = ((4, 1), (11, 1), (323, 1), (324, 1), (17, 2), (19, 2), (12, 2), (25, 3), (35, 3),
+                    (44, 4), (41, 4), (49, 4), (65, 5), (86, 7))
 RAV_NEW_SPELLS = frozenset(range(320, 326))
 RANGER_CLASSES = range(13, 17)
 # the charms (DSCLOG's KIT_CHARMS): Charm Person, Charm Monster, Domination, Charm Person or
@@ -355,15 +373,18 @@ def slots(kid: int, magic: int, level: int, spell_level: int, game_slots: int, a
     giving GAME_SLOTS of MAGIC (WIZARD or PRIEST) (PROBE_SLOTS): a Battle Mage's wizard slots 1 fewer, a Crusader's priest slots 1 fewer, an
     Elementalist's (slot_level: a level behind) at least 1 at a spell level its LEVEL reaches; a
     Seeker's and a Justifier's priest slots their own tables' (SEEKER_SLOTS), WIS's left out, and a
-    Shinobi's wizard slots the Seeker's by its thief level."""
+    Shinobi's wizard slots the Seeker's by its thief level (from ROGUE_FIRST its SHINOBI_HIGH row, spell levels 1-7:
+    the sequel's alone, DSCLOG2's KIT_TABLE)."""
     if (kid == BATTLE_MAGE and magic == WIZARD) or (kid == CRUSADER and magic == PRIEST):
         return max(0, game_slots - 1)
     if kid == ELEMENTALIST and magic == PRIEST and not game_slots \
-            and level >= 2 * spell_level - 1 + (spell_level == 7) \
+            and level >= (2 * spell_level - 1 + (spell_level == 7) if spell_level < 8 else 20 + 3 * (spell_level - 8)) \
             and (spell_level < 6 or adnd):
         return 1  # (its slots a level behind, but 1 at a spell level its own level reaches, a 7th at 14th
-        # as a cleric's; a 6th-level one only with AD&D's tables, ADND: the game's own give a cleric none)
+        # as a cleric's, the sequel's 8th to 10th at 20th, 23rd and 26th; a 6th-level one only with AD&D's tables, ADND: the game's own give a cleric none)
     if kid == SHINOBI and magic == WIZARD:
+        if level >= ROGUE_FIRST:
+            return high_row(level, True)[spell_level - 1] if 1 <= spell_level <= 7 else 0
         kid = SEEKER
     elif kid in (SEEKER, JUSTIFIER) and magic != PRIEST:
         return game_slots
@@ -443,17 +464,54 @@ def ranger_cast_most(kid: int) -> int:
 
 def shinobi_cast(level: int) -> int:
     """The level a Shinobi of thief level LEVEL casts its wizard spells at (DSCLOG's SHINOBI_CAST):
-    5 less, 1st at 6th level, no more than the Seeker's table's 11 (SEEKER_CAST_MOST: 16th and up)."""
-    return min(SEEKER_CAST_MOST, max(0, level - (SHINOBI_FIRST - 1)))
+    5 less, 1st at 6th level, no more than the Seeker's table's 11 (SEEKER_CAST_MOST: 16th and up) before
+    ROGUE_FIRST, from it no most (its SHINOBI_HIGH slots; DSCLOG2's SH_CAST)."""
+    cast = max(0, level - (SHINOBI_FIRST - 1))
+    return cast if level >= ROGUE_FIRST else min(SEEKER_CAST_MOST, cast)
 
 
-def spook_penalty(preserver_level: int, shinobi_thief_level: int = 0) -> int:
+def rogue_cast(level: int) -> int:
+    """The level a thief of thief level LEVEL (ROGUE_FIRST or more) casts its illusions at: ROGUE_CAST_LESS
+    less (7th at 21st, 14th at 28th: the wizard's level for the same highest spell level; DSCLOG2's SH_CAST)."""
+    return max(0, level - ROGUE_CAST_LESS)
+
+
+def high_row(level: int, shinobi: bool) -> Tuple[int, ...]:
+    """The slots at spell levels 1-7 of a thief of thief level LEVEL past 20th: a Shinobi's (SHINOBI_HIGH)
+    or any other's (ROGUE_SLOTS); none before ROGUE_FIRST (DSCLOG2's KIT_TABLE)."""
+    if level < ROGUE_FIRST:
+        return (0,) * 7
+    return (SHINOBI_HIGH if shinobi else ROGUE_SLOTS)[min(level, ROGUE_LAST) - ROGUE_FIRST]
+
+
+def rogue_pick_level(level: int, shinobi: bool = False) -> int:
+    """The highest spell level with a slot in a thief's (or SHINOBI's) row past 20th (DSCLOG2's SH_HIGH_TOP)."""
+    return max((i + 1 for i, n in enumerate(high_row(level, shinobi)) if n), default=0)
+
+
+def spook_penalty(preserver_level: int, shinobi_thief_level: int = 0, rogue_thief_level: int = 0) -> int:
     """Spook's save modifier (DSCLOG's SPOOK_SAVE): 1 worse for each 2 levels the caster casts it at,
-    a preserver's level or a Shinobi's casting level (shinobi_cast of SHINOBI_THIEF_LEVEL), the more;
-    no worse than game.SPOOK_MOST."""
+    a preserver's level, a Shinobi's casting level (shinobi_cast of SHINOBI_THIEF_LEVEL) or another
+    thief's past 20th (rogue_cast of ROGUE_THIEF_LEVEL; DSCLOG2's NS_SPOOK_SAVE), the more; no worse
+    than game.SPOOK_MOST."""
     from .game import SPOOK_MOST
-    level = max(preserver_level, shinobi_cast(shinobi_thief_level) if shinobi_thief_level else 0)
+    level = max(preserver_level, shinobi_cast(shinobi_thief_level) if shinobi_thief_level else 0,
+                rogue_cast(rogue_thief_level) if rogue_thief_level >= ROGUE_FIRST else 0)
     return -min(SPOOK_MOST, level // 2)
+
+
+def rogue_casts(thief_level: int, high_tables: bool, wizard_level: int) -> bool:
+    """Whether a thief of no Shinobi kit casts the Dragon Kings' illusions (DSCLOG2's SH_ROGUE_IS): thief
+    level ROGUE_FIRST or more, the class tables' rule on (game.RULE_ADND_TABLES) and no preserver or
+    wizard class (WIZARD_LEVEL 0)."""
+    return high_tables and thief_level >= ROGUE_FIRST and not wizard_level
+
+
+def rogue_cast_level(spell: int, level: int, thief_level: int) -> int:
+    """LEVEL, or a thief's past 20th (rogue_casts) for one of its illusions (RAV_ROGUE_SPELLS) if better."""
+    if any(spell == s for s, _ in RAV_ROGUE_SPELLS):
+        return max(level, rogue_cast(thief_level))
+    return level
 
 
 def cast_level(kid: int, spell: int, level: int, thief_level: int) -> int:
@@ -542,7 +600,9 @@ def max_psp(kid: int, psp: int) -> int:
 def shinobi_pick_level(level: int) -> int:
     """The highest spell level a Shinobi of thief level LEVEL may learn (CHOOSE A SPELL's), half its
     casting level rounded up, as the game's for a preserver; no 4th-level spell before its slot comes,
-    at thief level SHINOBI_FOURTH (DSCLOG's SHINOBI_PICK_CAST)."""
+    at thief level SHINOBI_FOURTH (DSCLOG's SHINOBI_PICK_CAST); from ROGUE_FIRST its SHINOBI_HIGH row's highest."""
+    if level >= ROGUE_FIRST:
+        return rogue_pick_level(level, True)
     return min((shinobi_cast(level) + 1) // 2, 4 if level >= SHINOBI_FOURTH else 3)
 
 

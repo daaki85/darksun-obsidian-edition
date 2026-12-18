@@ -59,6 +59,31 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: thieves' illusions past 20th, and more for the Shinobi** (branch `claude/thief-illusions`, #1063; Daaki's
+phase 3 of the high-level spells plan): in Wake of the Ravager, with AD&D's tables, a thief with no preserver or
+wizard class casts Dragon Kings' illusions from 21st: the rogues' slots, cast at its thief level less 14, from 14
+spells of 1st to 7th level, one learnt a level up and from scrolls. The Shinobi past 20th has slots of its own (up to
+7 7 7 7 6 5 3) and casts at its thief level less 5 with no most; its list gains Fear and Rainbow Pattern (both games),
+Summon Shadow and Mass Invisibility (the sequel's). An Elementalist's least slot at the 8th to 10th levels now waits
+for a cleric's own first (20th, 23rd, 26th; it came at 15th, 17th and 19th). Played in both games.
+
+**New: Dragon Kings' spell slots past 20th, and the thief's XP** (branch `claude/high-level-slots-dk`, #1053; phase
+2): in Wake of the Ravager a preserver gets 10th-level slots and a cleric 8th to 10th from 20th, by Dragon Kings'
+tables (a druid's stop at 7th); a preserver's level up offers the 10th-level spells but Rift, the monsters'; Reverse
+Winds is every elemental cleric's, Disruption and Insect Host the air clerics'. A thief's XP past 20th is Dragon
+Kings' (28th at most).
+
+**Fixed: every spell of the sequel's highest levels works** (branch `claude/spells-all-levels-review`, #1022; phase
+1): real descriptions for the 21 spells that had only a name or another spell's text; Bigby's Clenched Fist summons
+its own fist, Monster Summoning VI and VII their own monsters, Mordenkainen's Sword and Laeral's Blade strike,
+Incendiary Cloud's damage grows with the caster, Mass Charm spares the caster's side, Level Drain drains, and
+Disjunction, Magical Plague and Disruption can be cast; Prismatic Sphere no longer quits the game; Wall of Ash raises
+its wall; Reverse Winds puts missiles at -5, Disruption stops foes casting for the fight, Rift strengthens the undead.
+Report `reports/spells-all-levels-review.md`; plays in `playtest/logs/2026-12-17-*`.
+
+**Docs** (#1063, phase 4): the magic page's slots and highest-level spells, the Shinobi and the kits' slot table past
+20th, characters past 20th.
+
 **Changed: fewer `.bat` files** (branch `claude/trim-bat-files`; Daaki's review of the `.bat` files):
 `Start Game with Dice Log.bat` and `Play Wake of the Ravager.bat` are gone, as they only did what the Loader's
 **Play Shattered Lands** and **Play Wake of the Ravager** buttons do. The two that start a game with no Loader window

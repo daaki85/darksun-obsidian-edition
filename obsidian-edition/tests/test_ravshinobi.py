@@ -31,7 +31,7 @@ THIEF_TABLE = 0x449B - 0x47E0
 GAME_CS, GAME_IP = 0x5555, 0x1233  # (a site's byte there, the way back after it)
 HLT = 0xFFF0  # (a HLT in the helper's segment: the way back of a near call or an IRET the test makes)
 RULES, RULES_HI = 170, 270
-RULE_NEW_SPELLS, RULE_HI_KITS, RULE_HI_INT, RULE_THIEF_TABLE = 32, 1, 4, 256
+RULE_NEW_SPELLS, RULE_HI_KITS, RULE_HI_INT, RULE_THIEF_TABLE, RULE_HI_TABLES = 32, 1, 4, 256, 8
 SEED = 0x384A
 THIEF, PRESERVER = 17, 11
 SHINOBI_BYTE = 3  # (a thief's third kit: kitpages.kit_ids gives kits.SHINOBI)
@@ -428,18 +428,144 @@ class ShinobiTests(unittest.TestCase):
         for number, label in ((90, "sh_sphere_di"), (91, "sh_sphere_bp"), (92, "sh_sphere_bp")):
             self.assertEqual(struct.unpack_from("<H", self.image, self.sym["site_table"] + 2 * number)[0], self.sym[label])
 
+    # ---- past 20th: any thief's illusions (Dragon Kings' rogues), the Shinobi's own table on
+    @staticmethod
+    def high_thieves():
+        """(sheet, kind): thieves at 21st-30th, a Shinobi ("shinobi") and of no kit or another ("rogue"); a
+        thief/preserver at 21st (none: a preserver's class casts) and a 20th-level thief (none)."""
+        out = [(wotr_sheet((THIEF,), (level,), 1, SHINOBI_BYTE), "shinobi") for level in range(21, 31)]
+        out += [(wotr_sheet((THIEF,), (level,), 1, byte), "rogue") for level in (21, 24, 28, 30) for byte in (0, 1)]
+        out += [(wotr_sheet((PRESERVER, THIEF), (21, 21), 3, 0), None), (wotr_sheet((THIEF,), (20,), 1, 0), None)]
+        return out
+
+    def kind_with(self, kind, rules_hi):
+        """Whose spells a sheet of KIND gets with RULES_HI: a Shinobi's with the kits' rule, else a thief's with
+        AD&D's tables."""
+        if kind == "shinobi" and rules_hi & RULE_HI_KITS:
+            return "shinobi"
+        return "rogue" if kind and rules_hi & RULE_HI_TABLES else None
+
+    def test_high_cast(self):
+        """SHINOBI_CAST_LEVEL past 20th: a Shinobi's kits.shinobi_cast (no most), a thief's kits.rogue_cast (AD&D's
+        tables on: a Shinobi with the kits' rule off too); kept without the rule, for a thief/preserver and at 20th."""
+        for n, (sheet, kind) in enumerate(self.high_thieves()):
+            member = n % 4
+            self.member(member, sheet)
+            level = sheet[0x1E + list(sheet[0x1B:0x1E]).index(THIEF)]
+            for rules_hi in (RULE_HI_KITS | RULE_HI_TABLES, RULE_HI_TABLES, RULE_HI_KITS, 0):
+                self.rules(0, rules_hi)
+                self.mu.mem_write(SS * 16 + 0x900 + 6, struct.pack("<H", member))
+                self.site(209, (member, THIEF), eax=level, esi=THIEF, ebx=0x2222)
+                whose = self.kind_with(kind, rules_hi)
+                want = {"shinobi": kits.shinobi_cast, "rogue": kits.rogue_cast}.get(whose, lambda x: x)(level)
+                with self.subTest(n=n, rules=rules_hi):
+                    self.assertEqual(self.reg("eax"), want)
+
+    def test_high_spook(self):
+        """Spook's save (NS_SPOOK_SAVE) past 20th: a Shinobi's or another thief's casting level, as
+        kits.spook_penalty has it with kits.rogue_casts (AD&D's tables on), nothing more otherwise."""
+        for n, (sheet, kind) in enumerate(self.high_thieves()):
+            level = sheet[0x1E + list(sheet[0x1B:0x1E]).index(THIEF)]
+            pres = max([sheet[0x1E + i] for i in range(3) if sheet[0x1B + i] in (11, 18)], default=0)
+            for rules_hi in (RULE_HI_KITS | RULE_HI_TABLES, RULE_HI_TABLES, RULE_HI_KITS, 0):
+                self.rules(RULE_NEW_SPELLS, rules_hi)
+                self.member(0, sheet)
+                self.mu.mem_write(SS * 16 + 0x900 + 8, struct.pack("<H", 0))
+                self.mu.mem_write(SS * 16 + 0x900 + 0x14, struct.pack("<H", ravspells.SPOOK))
+                self.call("ns_spook_save", edi=100)
+                whose = self.kind_with(kind, rules_hi)
+                rogue = whose == "rogue" and kits.rogue_casts(level, True, pres)
+                want = kits.spook_penalty(pres, level if whose == "shinobi" else 0, level if rogue else 0)
+                with self.subTest(n=n, rules=rules_hi):
+                    self.assertEqual(self.reg("edi"), 100 + want)
+
+    def test_high_slots(self):
+        """KIT_TABLE past 20th: a thief's class (no kit's table) its ROGUE_SLOTS row with AD&D's tables, a Shinobi's
+        (SBT_SHINOBI) its SHINOBI_HIGH row, spell levels 1-7 (none past), the 30th's on; the game's kept before
+        21st and for any other class."""
+        frame = SS * 16 + 0x900
+        for level in (20, 21, 23, 25, 28, 30, 33):
+            for spell_level in range(1, 10):
+                self.mu.mem_write(frame + 0x0C, struct.pack("<H", spell_level))
+                for table, cls, rules_hi in ((0, THIEF, RULE_HI_TABLES), (0, THIEF, 0), (3, THIEF, RULE_HI_KITS),
+                                             (0, PRESERVER, RULE_HI_TABLES)):
+                    self.rules(0, rules_hi)
+                    self.mu.mem_write(TSR * 16 + self.sym["sb_table"], bytes((table,)))
+                    self.mu.mem_write(frame + 8, struct.pack("<H", cls))
+                    self.call("kit_table", eax=0x55, ecx=level, ebp=0x900)
+                    if table == 3:
+                        want = kits.high_row(level, True)[spell_level - 1] if level >= 21 and spell_level <= 7 else \
+                            (kits.SEEKER_SLOTS[min(level, 16) - 6][spell_level - 1] if spell_level <= 4 else 0)
+                    elif cls == THIEF and rules_hi and level >= 21:
+                        want = kits.high_row(level, False)[spell_level - 1] if spell_level <= 7 else 0
+                    else:
+                        want = 0x55
+                    with self.subTest(level=level, spell_level=spell_level, table=table, cls=cls, rules=rules_hi):
+                        self.assertEqual(self.reg("eax"), want)
+                        self.assertEqual(self.reg("ecx") & 0xFF, level)
+
+    def test_high_level_up(self):
+        """SHINOBI_LEVEL_UP past 20th: ZF set (the pick) for a thief's level up from 21st with AD&D's tables, as for
+        a Shinobi's; clear for a thief/preserver and at 20th."""
+        for n, (sheet, kind) in enumerate(self.high_thieves()):
+            member = n % 4
+            self.member(member, sheet)
+            for rules_hi in (RULE_HI_TABLES, RULE_HI_KITS, 0):
+                self.rules(0, rules_hi)
+                self.mu.mem_write(SS * 16 + 0x900 + 8, struct.pack("<H", THIEF))
+                flags = self.site(210, esi=member)
+                with self.subTest(n=n, rules=rules_hi):
+                    self.assertEqual(bool(flags & 0x40), self.kind_with(kind, rules_hi) is not None)
+
+    def test_high_pick_any(self):
+        """PICK_ANY past 20th: a thief's (AD&D's tables) highest level up to its row's (kits.rogue_pick_level) with
+        one of RAV_ROGUE_SPELLS it doesn't know; a Shinobi's from its own list up to its SHINOBI_HIGH row's."""
+        rogue = [s for s, _ in kits.RAV_ROGUE_SPELLS]
+        for level in (21, 22, 24, 25, 27, 28, 30):
+            for byte, rules_hi, mine in ((0, RULE_HI_TABLES, kits.RAV_ROGUE_SPELLS),
+                                         (SHINOBI_BYTE, RULE_HI_KITS, kits.RAV_SHINOBI_SPELLS)):
+                shinobi = mine is kits.RAV_SHINOBI_SPELLS
+                sheet = wotr_sheet((THIEF,), (level,), 1, byte)
+                for known in ((), tuple(rogue[:9]), tuple(rogue), tuple(s for s, _ in mine)):
+                    self.rules(RULE_NEW_SPELLS, rules_hi)
+                    self.member(1, sheet, known)
+                    self.interrupt("pick_any", eax=0, esi=1)
+                    most = kits.rogue_pick_level(level, shinobi)
+                    want = max((lvl for s, lvl in mine if lvl <= most and s not in known), default=0)
+                    with self.subTest(level=level, shinobi=shinobi, known=len(known)):
+                        self.assertEqual(self.reg("eax"), want)
+
+    def test_high_own(self):
+        """SH_OWN by whose: a thief's own list (RAV_ROGUE_SPELLS) alone, at their levels; the Shinobi's its own."""
+        for byte, rules_hi, mine in ((0, RULE_HI_TABLES, dict(kits.RAV_ROGUE_SPELLS)),
+                                     (SHINOBI_BYTE, RULE_HI_KITS, dict(kits.RAV_SHINOBI_SPELLS))):
+            self.rules(RULE_NEW_SPELLS, rules_hi)
+            self.member(0, wotr_sheet((THIEF,), (25,), 1, byte))
+            self.call("sh_member", esi=0)
+            for spell in sorted(set(dict(kits.RAV_SHINOBI_SPELLS)) | {0, 8, 27}):
+                self.call("sh_own", eax=spell, ecx=0)
+                with self.subTest(byte=byte, spell=spell):
+                    self.assertEqual(bool(self.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1), spell in mine)
+                    if spell in mine:
+                        self.assertEqual(self.reg("ecx") & 0xFF, mine[spell])
+
 
 class ShinobiListTests(unittest.TestCase):
     def test_rav_list(self):
         """RAV_SHINOBI_SPELLS: SHINOBI_SPELLS' spells and levels, the new ones as ravspells numbers them, the
         sequel's others the same as Shattered Lands' but Protection from Normal Missiles, Improved
-        Invisibility, Solid Fog and Confusion (the sequel's 35, 44, 50, 40); and, with both games' files, by
+        Invisibility, Solid Fog, Confusion, Fear and Rainbow Pattern (the sequel's 35, 44, 50, 40, 41, 49), then
+        the sequel's own past 20th; and, with both games' files, by
         their names (ravtransfer.spell_map)."""
         new = {game.FOG_SPELL: ravspells.FOG, game.REFLECT_SPELL: ravspells.REFLECT,
                game.SPOOK_SPELL: ravspells.SPOOK, game.FRIENDS_SPELL: ravspells.FRIENDS}
-        moved = {36: 35, 46: 44, 51: 50, 41: 40}
-        self.assertEqual(kits.RAV_SHINOBI_SPELLS,
+        moved = {36: 35, 46: 44, 51: 50, 41: 40, 43: 41, 50: 49}
+        self.assertEqual(kits.RAV_SHINOBI_SPELLS[:len(kits.SHINOBI_SPELLS)],
                          tuple((new.get(s, moved.get(s, s)), lvl) for s, lvl in kits.SHINOBI_SPELLS))
+        # (past 20th, the sequel's alone: Summon Shadow, Mass Invisibility)
+        self.assertEqual(kits.RAV_SHINOBI_SPELLS[len(kits.SHINOBI_SPELLS):], ((65, 5), (86, 7)))
+        # a thief's past 20th: its spells among the Shinobi's (the same routines know both), at the same levels
+        self.assertLessEqual(set(kits.RAV_ROGUE_SPELLS), set(kits.RAV_SHINOBI_SPELLS))
         sl, wotr = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
         if not (sl and ravager.is_wotr_dir(wotr) and os.path.isfile(os.path.join(sl, "RESOURCE.GFF"))):
             self.skipTest("needs both games' files (DSUN_SL, DSUN_WOTR)")
