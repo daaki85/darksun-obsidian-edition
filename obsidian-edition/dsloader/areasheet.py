@@ -24,6 +24,8 @@ def fields():
     out = {
         "race": Field(a, True, 24, "B", 0, 16),
         "monster kind": Field(c, False, 0x16, "B", 0, 41),
+        # Wake +0Fh selects the damage masks. Class 17 is reserved for devourers.
+        "resist class": Field(m, False, 0x17, "B", 0, 16),
         "sex": Field(a, True, 25, "B", 0, 4),
         "class flags": Field(a, True, game.SHEET_FLAGS, "H", 0, 65535),
         "kit": Field(a, True, 67, "B", 0, 3),
@@ -73,7 +75,7 @@ def read(records, rav):
     at = 33 if rav else 40
     result = {"name": c.data[at:at+16].split(b"\0")[0].decode("cp437")}
     for name, f in FIELDS.items():
-        if rav and name == "monster kind":
+        if name == ("monster kind" if rav else "resist class"):
             continue
         result[name], = struct.unpack_from("<"+f.fmt, (s if f.sheet else c).data, f.address(rav))
     return result
@@ -84,7 +86,8 @@ def apply(records, rav, changes):
         raise ValueError("Unknown sheet field")
     values = read(records, rav)
     if changes.keys() - values.keys():
-        raise ValueError("Monster kind is only available in Shattered Lands")
+        raise ValueError("Monster kind is only available in Shattered Lands" if rav else
+                         "Resistance class is only available in Wake of the Ravager")
     values.update(changes)
     buffers = [bytearray(r.data) for r in records[:2]]
     for key, value in changes.items():

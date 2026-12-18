@@ -280,8 +280,11 @@ give @cure
 Dark Sun uses a single STR score. At 18 the damage adjustment is +4.
 Class flags include 64 for gladiator and 512 for ranger. In Shattered
 Lands, race 9 has undead rules. Monster kind selects one of the game's
-shared sets of properties and resistances. Leave unfamiliar values
-unchanged when copying a creature.
+shared sets of properties and resistances. In Wake, **Resist class**
+on the Magic tab selects damage immunities and half damage. Copy the
+number from a creature with the defences you want. Class 17 is reserved
+for intellect devourers. Leave unfamiliar values unchanged when copying
+a creature.
 
 ## Give the watch three blades
 

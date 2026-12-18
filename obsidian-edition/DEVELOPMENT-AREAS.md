@@ -458,7 +458,9 @@ the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.
 Neither DOS helper is changed. See [the creature survey](../reports/round-7-records.md)
 for offsets. Edit only recognised fields on a private RDFF. Scripts
-keep using their own engine's native field selectors.
+keep using their own engine's native field selectors. Wake's resistance
+class at +0Fh selects immunity and half-damage masks (ravlog.resist_masks).
+Keep +0Eh intact and leave class 17 to ravobjects.DEVOURER_CLASS.
 
 A merchant uses talk registration 6Eh and command 24h on the speaker,
 following SL Jark (area 26, GPL 23) and Wake's Weaponer (GPL 158).

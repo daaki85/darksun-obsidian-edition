@@ -28,8 +28,10 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | Unknown | 13 | 0–0 | – | – |
 | Unknown | 14 | 0–0 | – | – |
 | Unknown | 15 | 0–0 | – | – |
-| Monster kind byte 1 | 16 | 0–129 | 0E | 0–20 |
-| Monster kind byte 2 | 17 | 0–0 | 0F | 0–16 |
+| Monster kind byte 1 | 16 | 0–129 | – | – |
+| Unknown | – | – | 0E | 0–20 |
+| Monster kind byte 2 | 17 | 0–0 | – | – |
+| Damage resistance class | – | – | 0F | 0–16 |
 | Figure index | 18 | 0–13 | 10 | 0–13 |
 | Figure index high byte | 19 | 0–0 | 11 | 0–0 |
 | AC | 1A | 0–254 | 12 | 0–254 |
@@ -156,9 +158,10 @@ and memorised on party members cannot simply be appended to one.
 
 SL's +16h kind selects shared properties and damage resistance from the
 executable (monsters.py). Race 9 has the undead rules. The kind differs
-from a private word of immunity flags. Wake has observed values through
-1000h at +0Eh and the two bytes need separate verification. The editor
-preserves them. The kit byte holds a choice within a class. A kit ID from
+from a private word of immunity flags. Wake uses +0Fh for its damage resistance class
+(ravlog.CREATURE_RESIST). Classes 0 through 16 index the game's immune
+masks and the first seven also have half-damage masks. The mod reserves
+17 for intellect devourers. +0Eh is a separate, unknown byte. The kit byte holds a choice within a class. A kit ID from
 the kit catalogue would write a different bit pattern.
 
 The games use one STR byte. STR 18 gives +4 damage in the melee table,

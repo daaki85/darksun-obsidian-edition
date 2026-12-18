@@ -166,6 +166,20 @@ class AreaChecks:
         records, _ = dataitems.records(edits["RDFF", 20001])
         self.assertEqual(areasheet.read(records, rav)["hp"], 32)
         self.assertEqual(areasheet.read(records, rav)["name"], "Foe")
+        before = records[0].data
+        if rav:
+            from dsloader import ravlog
+            key, other, offset, high = "resist class", "monster kind", ravlog.CREATURE_RESIST, 16
+        else:
+            key, other, offset, high = "monster kind", "resist class", 0x16, 41
+        self.assertNotIn(other, areasheet.read(records, rav))
+        with self.assertRaises(ValueError):
+            areasheet.apply(records, rav, {other: 1})
+        with self.assertRaises(ValueError):
+            areasheet.apply(records, rav, {key: high + 1})
+        areasheet.apply(records, rav, {key: high})
+        self.assertEqual(records[0].data, before[:offset] + bytes([high]) + before[offset+1:])
+        self.assertEqual(areasheet.read(records, rav)[key], high)
         device = areastory.item(imports.chunks, 4602)
         self.assertEqual(int.from_bytes(device[6:8], "little"), 9999)
         self.assertEqual(next(r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0][1:] if r.kind == 1),
