@@ -1,5 +1,13 @@
 # Figure equipment • review draft
 
+## Review after the grip changes
+
+- [Shattered Lands walk and attacks](sl-shields.gif) and [the lineup at 1× and 3×](sl-line.png). Follow Krikor's raised fist up the handle to the studded head. The Wyvern Master and Templars carry their shields on the opposite arm.
+- [Garyn, the Slaver Guard, Kraxis and Chahl](sl-weapons.gif) and [the dual attacks](five/sl-command.gif). The sword starts where the axe was on figure 563. Garyn keeps both hands on the staff.
+- [Wake 2427](wake-draxans.gif) and [the Draxan lineup](wake-line.png). Compare the mace, sword and axe against the patterned floor.
+- Party axes and great axes in [Shattered Lands](party/sl-detail.png) and [Wake](party/wake-detail.png). The second row shows the filled blades and bright cutting edges.
+
+
 [Player dual attacks in all three views](paired/README.md) · [Kraxis’s revised rear swing](paired/kraxis.gif)
 
 Daaki chooses what to keep. These sheets have no Loader changes or import data.
@@ -26,7 +34,7 @@ The existing three-pose sheets below remain available for comparison.
 
 These loops show the source, the [previous draft](https://github.com/daaki85/darksun-obsidian-edition/tree/05ca5097b841cf0d7b551fa635d1afa147cc7252/reports/figure-gear)
 and this revision together at 3×. The small figure at left shows the revision
-at 1×. Each direction plays twice in the strike loops. The rear view repeats the axe swing three times. All three columns use the same script
+at 1×. Each attack plays once per direction in these loops. All three columns use the same script
 positions, frame order and 180 ms review interval. The original column for
 Wake shows the mod’s redraws.
 
@@ -91,10 +99,10 @@ above the proposals at game size.
 | Comparison | What to look for at 1× |
 |---|---|
 | Wyvern Master and Templars | The shield sits on the left forearm. Its edge shows behind the body in profile. The wood and leather read most clearly facing forward. |
-| Krikor and Slaver Guard | The mace has a short flanged head. The axe has a single cutting edge. Both follow the hand through the strike. The mace head is harder to read against the floor. |
+| Krikor and Slaver Guard | The mace has a dark rim, bright studs and a longer visible shaft. The axe has a single cutting edge. Both follow the hand through the strike. |
 | Garyn | The hands keep their order along the staff. Watch the lower hand guide the side strike. The rear grip disappears behind the cloak for part of the walk. |
 | Kraxis and Chahl | The right hand leads the cut. The left follows as the right arm draws back. Both weapons should stay visible beyond the shoulder in profile. |
-| Draxan 2427 | The mace and axe finish lower than the sword in profile. The shortened front strike shows the weapon pointing toward the viewer. The return to guard is still quick. |
+| Draxan 2427 | The front swing starts from the raised hand on screen right and finishes across the body. The return to guard is still quick. |
 | Draxan 2428 | Both hands turn the long shaft. Check the lower end of the lotulis as the lead hand rises. The wider view keeps both tips on screen. |
 
 **Correction to the first draft.** The first-round Shattered Lands objects
@@ -178,7 +186,7 @@ type 92, as in the [item list](../../obsidian-edition/ITEMS-RAVAGER.md#shields-a
 I compared the source and proposed poses at game size on the two floors.
 The 78 and 95 sheets include alternatives and reference loadouts. They cover
 2,007 and 3,022 frame pairs respectively. Bow poses retain their original pixels.
-Garyn, Kraxis and Chahl keep the source body orientation. Their arms, wrists
+The first-round figures keep the source body orientation. Their arms, wrists
 and grips were redrawn around the original foot positions. Some other studies
 reflect the front swing around the script anchor for a right-hand lead. The game also mirrors directions,
 so one picture alone cannot establish handedness in every direction.
