@@ -297,6 +297,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   jugs or waterskins seen at the ssurran camp (region 5, 20,88), fallen Gedron (3, 74,76),
   the pens beside Kalzith or the Harbinger's Roost beside Reyhan.
 
+- [Restored conversations](logs/2026-12-18-cut-content.md), 2026-12-18. No new water, jugs
+  or waterskins identified by the visitors' circle, Ssovan's camp, the pens dialogue probe,
+  Danya's farm, El's landing in the tunnels, the road at (79,4) in region 20 or the Lava Rift entrance at (61,3).
+
 The user's idea (2026-11-10): resting might one day cost water, which would need water and jugs on
 sale or to find in every part of the game. Whenever a play reaches a new area, note in the test log
 and here where water, jugs or waterskins are (a shop, a well, a body, a chest), with the region and

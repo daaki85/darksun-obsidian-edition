@@ -63,6 +63,31 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: restored conversations and visitors** (#1083, branch `codex/cut-content-restore`, Codex's; findings by
+ElWardoLoco, Preserver Engine; helpers unchanged).
+In Shattered Lands, Semyon and the Trustee explain the danger to the villages earlier.
+The pens and temple have more answers, and the temple remembers what the party has learned.
+Ssovan's tribe joins him in the salt flats. Alhena visits the peaceful caravan after victory.
+In Wake of the Ravager, Danya returns from hunting with advice about the drakes and El's
+spirit speaks in the Yuan-ti Tunnels.
+
+**Fixed: two findings from Codex's review** (#1090, branch `claude/codex-issues-1082-1087`; issues #1082 and #1087):
+`heapcheck.Watch` reads the overlay and see-through words each until they read whole, apart, so a failed read of one
+neither loses nor repeats the other's dice-log warning (`tests/test_codex_1082.py`); DEVELOPMENT-CONTENT says Kurzak's
+and Dinos's lines turn on saved flag 797 (Legcrusher seen dead), not a distance test.
+
+**Dev: a second calendar click while Recompiled's page is pending** (#1067, branch `codex/review-tests`, Codex's): a
+test only.
+
+**New: Grey Isles art for the area editor** (#1076, branch `codex/grey-isles-assets`, Codex's; both games):
+**Ground → Isles tiles** offers nine tile sets; **Objects → Isles art** adds the doppelganger ruler and 23 scenery
+choices (the Green Age tunnel, psionic orbs, the fear maze, the device and cure among them; blocking follows the
+object's base unless the grid is painted); **Talk → Face** offers five new faces and four installed Shattered Lands
+portraits (34, 89, 90, 111); `reveal-ruler self` plays the disguise's change and ends as the crowned ruler. Eight
+item icons and worn layers are ready for a later item editor. No item definitions, story maps, music or quests are
+installed. Played in both games' free areas 1 and 53 (log `playtest/logs/2026-12-18-grey-isles-assets.md`; review
+`reports/grey-isles-assets/README.md`). Helpers unchanged.
+
 **New: the area editor's round 6** (#1072, branch `claude/packed-quest-flags`, Codex's): the editor packs 16 flags
 into a saved number, a layout owning a whole number from its first bit (stock scripts, Loader words, counters and older
 whole-number flags left out: up to 752 flags in Shattered Lands, 656 in Wake of the Ravager); older assignments keep

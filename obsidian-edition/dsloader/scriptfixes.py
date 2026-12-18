@@ -53,6 +53,9 @@ ElWardoLoco (Preserver Engine) found these:
 - Teaquetzl's trader rolls a missing piece of armour. The Announcer drops a box he never carried.
 - Both compound exits forget the gladiators' sale. The ssurrans now pay once and leave.
   Gedron's master script preserves the villagers' state when the village falls.
+- Semyon, Dinos, Gilal, the Trustee and the pens door regain their missing answers.
+- A'poss, Zeefram and Tristram have their follow-ups. Tynan remembers what was learned.
+- Ssovan's tribe appears when his vision comes true.
 - Tynan's diary repeats the failed roll, sparing the book every time.
 
 (The OpenDS fix that starts the final battle's stages without their pause is left out: with the
@@ -328,7 +331,76 @@ SLIPS = (
            "Announcer: place the money box at his feet"),
 )
 
-REPAIRS = SLIPS + (
+def _flag(number, value=1, *, local=True):
+    return bytes((0x16, 0x8F, value)) + gpl.encode_expr(("var", 142 if local else 141, number))
+
+
+def _answers(script, at, old, what, *enable, remember=None):
+    """Keep SSI's assignment. Enable these choices only when its line has run."""
+    was = _flag(*old)
+    now = was + b"".join(_flag(n) for n in enable)
+    if remember is not None:
+        now += _flag(remember, local=False)
+    return Repair(script, at, was, now, what)
+
+
+def _prisoner():
+    # Case 1 is the only introduction which asks whether we plan to escape.
+    # Select both answers before the SWITCH, without moving its case labels.
+    was = _flag(11)
+    now, relocate = flow(was, bytes.fromhex("188201d78f01"), (IF, "end"),
+                         _flag(14), _flag(15), ("label", "end"), bytes([ENDIF]))
+    return Repair(5, 0xA6B, was, now, "Semyon: plans for escape", relocate)
+
+
+def _gilal():
+    # The new answer calls the same cry at 8E3h a second time. Consume
+    # the escape question on entry so the cry can't nest another menu.
+    was = bytes.fromhex("130903")
+    now, relocate = flow(bytes.fromhex("188e06"), (IF, "end"), _flag(6, 0), was,
+                         ("label", "end"), bytes([ENDIF]))
+    return Repair(140, 0x8FF, was, now, "Gilal: open the pain menu once", relocate)
+
+
+def _tribe():
+    # State 2 enters this branch once. State 3 goes straight to 386h.
+    # Leave the approach from the north and the centre of the camp open.
+    was = bytes.fromhex("168f038742")
+    now = was + b"".join(gpl.encode_op((0x25, [("n", a) for a in (-241, 1, x, y, 6, 0)]))
+                         for x, y in ((32, 41), (39, 44), (33, 45)))
+    return Repair(160, 0x2C6, was, now, "Ssovan: tribesmen return from the hunt")
+
+
+RESTORATIONS = (
+    _prisoner(), _tribe(),
+    _answers(138, 0x808, (4, 1), "Shout from the side with a handle", 7),
+    _answers(139, 0x5BC, (7, 1), "Dinos: escapes", 16),
+    _answers(139, 0x15C2, (22, 1), "Dinos: Merzol", 23),
+    _gilal(),
+    Repair(140, 0x90D, _flag(13, 0), _flag(13), "Gilal: ask about the pain"),
+    _answers(146, 0x2B3, (2, 1), "Trustee: why the villages are doomed", 3),
+    _answers(146, 0x86E, (11, 0), "Trustee: somewhere to rest", 15),
+    _answers(147, 0x4B5, (2, 1), "Freed Trustee: other prisoners", 7),
+    _answers(147, 0x883, (8, 1), "Freed Trustee: the Alliance and Draj", 9, 10),
+    _answers(1, 0xD5, (1, 1), "A'poss: introduce the speaker", 0),
+    _answers(1, 0x53C, (3, 0), "A'poss: heard his account of betrayal", remember=287),
+    _answers(1, 0x120D, (24, 0), "A'poss: the princess's wishes", 25),
+    _answers(64, 0x8F1, (8, 0), "Zeefram: the three people in the temple", 15, 16, 17),
+    _answers(64, 0xBC5, (15, 0), "Zeefram: heard about his master", remember=660),
+    _answers(170, 0x4E9, (11, 1), "Tristram: ask her to follow", 19),
+    _answers(170, 0x836, (19, 0), "Tristram: why she must be carried", 20),
+    # Keep the diary's capture flag and Tynan's memory together.
+    Repair(163, 0x8C2, _flag(596, local=False), _flag(596, local=False) + _flag(661, local=False),
+           "Tristram: remember her capture"),
+    # Also check the original capture bit, as Tynan does at 1E8Fh.
+    # This covers saves in which GPL 163 has already removed Tristram.
+    Repair(190, 0x161A, bytes.fromhex("18e28d03d6cd0295e1d78f00"), bytes.fromhex("18e28d03d6cd0295d6cd0254e1d78f00"),
+           "Tynan: use Tristram's capture state for 661"),
+    _answers(190, 0x1806, (32, 0), "Tynan: heard how to enter the crystal", remember=662),
+)
+
+
+REPAIRS = SLIPS + RESTORATIONS + (
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),
@@ -511,6 +583,8 @@ TEXT_FIXES = (
     (156, 0x3C6, "paly", "play"),
     (182, 0x989, "resistence", "resistance"),
     (189, 0xC48, "seige", "siege"),
+    # The gate guard was Zeefram. The party may never have spoken to A'poss.
+    (190, 0x513, "wizard A'Poss", "wizard Zeefram"),
     (190, 0xBA5, "sorceror-king's power, he layed", "sorcerer-king's power, he laid"),
     (190, 0x165F, "sorceror", "sorcerer"),
     (212, 0xFA6, "existance", "existence"),

@@ -499,7 +499,10 @@ Only the placed base banks, walls and four party slots are required
 for the hard slot check. The hard byte check uses the base banks and
 walls alone. Extra combat banks and sample outfit sizes are estimates.
 
-The allocations are at 60D9B and 67441. Directory checks at 26009 and
+The allocations are at 60D9B and 67441. With handle zero,
+the DOSBox size fields at DS:47FE and DS:3EF0 confirmed both
+allocations. Both directories reached 300 in the stress tests.
+Wake held 296 layout pictures and four party banks at that point. Directory checks at 26009 and
 2A5E7 can leave a picture without a slot and therefore invisible.
 Both helpers can reuse unreferenced slots. An exhausted store can
 leave a picture visible until eviction, then fail to reload it. The
@@ -512,7 +515,10 @@ toward 255. Imports reuse abandoned numbers and the builder refuses
 an extra distinct tile before a byte can wrap. The trigger initializers
 at 1A7E9 and 1CDC6 build one common pool (SAVE 37 and 38).
 A talk, use, death or sight hook can leave no room for a rectangle.
-The check counts registration instructions in both compiled masters,
+The global MAS 99 takes 16 slots in SL and 33 in Wake on entry.
+The allocators at D00F and F614 return FFFFh when the list is empty.
+In the DOSBox stress test only 184 and 167 of 200 requested area
+rectangles registered. The check counts MAS 99 and each compiled master,
 including each end of the doorway. Conditional registrations can
 overestimate simultaneous use and callbacks can register more later.
 The script allocator at 9F24 or CB78 rejects a request at least as

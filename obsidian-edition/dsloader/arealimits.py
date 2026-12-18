@@ -129,11 +129,13 @@ def measure(borrowed, region, chunks, edits):
     if creates:
         usage.append(Usage("Draw list with possible script additions",
                            len(rows) + PARTY + len(creates), DRAW[game], False))
+    # The game runs the common master before either end of a doorway.
+    common = gpl.decode(chunks.get(("MAS ", 99), b""), b"")
     for n in [area] + ([layout["door"]["from"]] if layout.get("door") else []):
         master = chunks["MAS ", n]
         if n != area:
             ops = gpl.decode(master, b"")
-        hooks = sum(op.code in HOOKS for op in ops)
+        hooks = sum(op.code in HOOKS for op in common + ops)
         rectangles = sum(op.code == 0x6a for op in ops)
         usage.append(Usage(f"Area {n} triggers ({rectangles} walk-in)", hooks, 200))
         usage.append(Usage(f"Area {n} MAS (bytes)", len(master), 11774))

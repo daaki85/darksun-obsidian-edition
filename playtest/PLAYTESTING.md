@@ -658,6 +658,13 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   resolution. Wake flag 20h shares a record across repeated placements.
   Check the ordinary free head at DS:4D74 (Wake 56F1). A value of 9999
   and an unresolved row in view together identify exhaustion.
+  When checking triggers, include MAS 99 before counting a region's
+  registrations. It takes 16 records in SL and 33 in Wake. Check the
+  free head at load+3781:032D or load+3C13:032D for FFFFh.
+  Check picture slots again after walking. Wake resolved 270 live
+  indices before caching any of their banks. For a store-size reading
+  match the handle ID to its directory entry before reading +4.
+  The cache end can exceed the size even when the figures look right.
 
 - **[Grey Isles art](logs/2026-12-18-grey-isles-assets.md)**. Walk both ends of a wide
   gallery before comparing live pictures with ETAB. On entry the list included all rows,
@@ -830,6 +837,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   crops of `import` grabs, 120,50 70x70, tiled with montage).
 
 ## Talking
+
+- For a nested talk, enter through the outer script and use the last goodbye. A probe
+  straight to Tristram's inner menu skipped the caller that handles her return.
+  On long menus the number keys pick the visible row after scrolling.
+  [Tristram and the pens](logs/2026-12-18-cut-content.md)
 
 - **Talk menus** (WHAT DO YOU SAY?): click the line, or press a number key: 1-5 choose the line at
   once, as the manual says (`xdotool key --window $W 2` chose Kurzak's second line, 5 his Goodbye).

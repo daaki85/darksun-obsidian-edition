@@ -41,9 +41,44 @@ class AreaLimits(unittest.TestCase):
                 region = {("ETAB", 1): areas.OBJECT.pack(32, 32, 0, 14, -20000)*2,
                           ("RMAP", 1): bytes([0, 5, 5, 12])}
                 hook = areas._command(0x6a, 0, 0, 1, 1, 1, 80, 0)
-                chunks = {("MAS ", 1): hook * 200 + areas._command(0x6e, 1, 80, -1) + b"\x31"}
+                chunks = {("MAS ", 1): hook * 200 + b"\x31",
+                          ("MAS ", 99): areas._command(0x6e, 1, 80, -1) + b"\x31"}
                 usage = arealimits.measure(imports, region, chunks, edits)
                 slots, size = arealimits.BASE_CACHE[game]
                 self.assertEqual([u.used for u in usage[:6]], [6, 6, 2, slots+2, size+501, 201])
                 with self.assertRaisesRegex(ValueError, "triggers"):
+                    arealimits.require_room(usage)
+
+    def test_draw_list_includes_party_and_counts_every_shared_row(self):
+        for game, count in (("sl", 1250), ("wotr", 1500)):
+            with self.subTest(game=game):
+                stock = SimpleNamespace(game=game, objects={}, resources={}, ground="RMAP")
+                imports = areaart.Imports(stock)
+                imports.layout = {"area": 1}
+                rows = [areas.OBJECT.pack(i % 80 * 24, i // 80 * 24, 0, 32, 7)
+                        for i in range(count - 3)]
+                region = {("RMAP", 1): bytes(1)}
+                for n in (count - 5, count - 4, count - 3):
+                    region["ETAB", 1] = b"".join(rows[:n])
+                    usage = arealimits.measure(imports, region, {("MAS ", 1): b"\x31"}, {})
+                    self.assertEqual(usage[0].used, n + 4)
+                    if n + 4 <= count:
+                        arealimits.require_room(usage)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "Draw list"):
+                            arealimits.require_room(usage)
+
+    def test_wall_banks_and_store_overflow(self):
+        for game in ("sl", "wotr"):
+            with self.subTest(game=game):
+                stock = SimpleNamespace(game=game, objects={}, resources={}, ground="RMAP")
+                imports = areaart.Imports(stock)
+                imports.layout = {"area": 1}
+                region = {("ETAB", 1): areas.OBJECT.pack(0, 0, 0, 8, 10), ("RMAP", 1): b"\x01"}
+                chunks = {("MAS ", 1): b"\x31", ("WALL", 100): bytes(50), ("WALL", 200): bytes(70)}
+                edits = {("OJFF", 10): struct.pack("<12xHH", 20, 0),
+                         ("BMP ", 20): bytes(arealimits.STORE[game] + 1)}
+                usage = arealimits.measure(imports, region, chunks, edits)
+                self.assertEqual(usage[3].used, arealimits.BASE_CACHE[game][0] + (2 if game == "sl" else 1))
+                with self.assertRaisesRegex(ValueError, "Store bytes"):
                     arealimits.require_room(usage)

@@ -106,6 +106,7 @@ class Watch:
         self.last: Optional[Memory] = None
         self.lowest: Optional[Memory] = None
         self.overlay: Optional[int] = None  # the overlay buffer's segment in upper memory, 0 if not there
+        self._ghost: Optional[int] = None  # the see-through tables' segment, as read (None: not yet)
         self._warned = False
         self._split_warned = False
         self._a20_said = 0  # (A20_LOST as last told)
@@ -119,7 +120,9 @@ class Watch:
         self.last = m
         if self.lowest is None or m.dos_free + m.free < self.lowest.dos_free + self.lowest.free:
             self.lowest = m
-        if hdr is not None and self.overlay is None:  # (the game's first block: the buffer is asked for by then)
+        # (the game's first block: the buffers are asked for by then; each word read until it reads
+        # whole, apart from the other, so a failed read neither loses nor repeats a line, #1082)
+        if hdr is not None and self.overlay is None:
             try:
                 self.overlay, = struct.unpack("<H", read(hdr + TSR_OVR_GIVEN, 2))
             except (OSError, struct.error):
@@ -128,11 +131,12 @@ class Watch:
                 self.overlay = NO_BUFFER
             if self.overlay == 0:
                 out.append(OVERLAY_LOW_LINE)
+        if hdr is not None and self._ghost is None:
             try:
-                ghost, = struct.unpack("<H", read(hdr + TSR_GHOST_SEG, 2))
+                self._ghost, = struct.unpack("<H", read(hdr + TSR_GHOST_SEG, 2))
             except (OSError, struct.error):
-                ghost = None
-            if ghost == 0:
+                self._ghost = None
+            if self._ghost == 0:
                 out.append(GHOST_LOW_LINE)
         if hdr is not None:
             try:

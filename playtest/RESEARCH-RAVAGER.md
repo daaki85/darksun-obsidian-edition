@@ -687,6 +687,11 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 ### Its controls
 
+- To talk twice, check the pointer after the first goodbye. If DS:1440h is 2, Look is
+  already selected. Click the figure and the mouth. Two more right clicks can select
+  Attack (4). Check number 18 after entering the tunnels for El's second opening.
+  [The relic tests](logs/2026-12-18-cut-content.md)
+
 (Shattered Lands' side, in the guide: [Controls](PLAYTESTING.md#controls).)
 
 - **Alt, for "show what can be used"**: the sequel's names need the dice log: `ravload.sh` alone attaches none, so Alt shows
