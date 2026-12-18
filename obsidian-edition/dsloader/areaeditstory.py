@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import isles, areaart, areas, areastory, dataitems, gpl
+from . import isles, areaart, areas, areastory, dataitems, gpl, ssiart
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
 
 
@@ -472,8 +472,7 @@ class StoryDialog:
         if actor["mood"] == "talk":
             self.menu.label(bar, "Face").pack(side="left", padx=6)
             choices = ["Automatic", *isles.FACES]
-            if self.stock.game == "sl":
-                choices.extend(["34", "89", "90", "111"])
+            choices.extend(map(str, ssiart.FACES[self.stock.game]))
             face = ttk.Combobox(bar, values=choices, state="readonly", width=14)
             face.set(str(actor.get("face", "Automatic")))
             face.pack(side="left")
