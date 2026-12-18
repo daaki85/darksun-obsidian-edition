@@ -59,15 +59,36 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**More of SSI's conversations** (found by ElWardoLoco, Preserver Engine).
+## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
+
+Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+
+**New: more of SSI's conversations** (#1093, branch `codex/cut-content-round-2`, Codex's; found by ElWardoLoco,
+Preserver Engine; helpers unchanged; report `reports/2026-12-18-cut-content-round-2.md`).
 In Shattered Lands, tell the palace psurlon and Cragg what you want the genie for.
 Ask about the wyvern hook, Ssovan's totem, Teaquetzl's well and the wagon train.
 The Blind One's advice now lets you finish bluffing the guards on your return.
 In Wake of the Ravager, Surrakina's surviving hires can flee El's Temple if she falls.
 
-## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
+**Fixed: two findings from Codex's review** (#1106, branch `claude/codex-issues-1104-1105`; issues #1104 and #1105):
+a bulk-loot rollback whose look at a saved place fails writes the saved bytes all the same, in reverse order, so the
+body keeps its items (`loot._loot_writes`); the fight's square marks are drawn again after a refused map write, the
+cached state going off as soon as the marks are switched off for a refresh (`squares.Squares.update`).
 
-Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+**New: the area editor's round 7 follow-up** (#1103, branch `codex/area-editor-book-rules`, Codex's; both games):
+Wake's fountain takes the receiving floor's palette; doors open from their native door numbers and let the party
+pass; the healer and shop were checked in play (payment refused when short, HP and disease restored; S and Sell
+refuse quest items, which now carry the stock refusal price); placed gear shows in motion; Grey Isles creatures take
+their numbers from the Dark Sun books (*Dune Trader*, *Terrors Beyond Tyr*, *City-State of Tyr*). Log
+`playtest/logs/2026-12-18-area-round7-followup.md`. Helpers unchanged.
+
+**New: the marked doppelganger ruler** (#1091, branch `codex/marked-ruler`, Codex's art; both games): the Grey Isles
+ruler in the common doppelganger's grey, larger (26 x 39 front pose), with raised scars and a glass point on the
+brow; all 15 base and 11 combat frames and both talk banks replaced; `reveal-ruler` ends on it as before. Log
+`playtest/logs/2026-12-18-marked-ruler.md`.
+
+**Dev: `sizes.size`'s docstring** (#1102, branch `claude/sizes-docstring-1095`; issue #1095): it now says the race comes
+first for peoples 1-8, then the name table, as the code does. No change in play.
 
 **Changed: Wake of the Ravager's fire rings and Volcano floor at Shattered Lands' angle** (#1099, branch
 `codex/ravager-volcano-floor`, Codex's art): the rest fire ring (lit and unlit), the glowing pit, the Volcano's engraved
@@ -80,8 +101,8 @@ gear and sheet fields; shops (on the stock Jark and Weaponer patterns), chests, 
 levers, healers, water to drink and camp rests at a fire ring; foes' gear goes into their loot. **Check area** warns
 at the games' area limits (276 people and things in Shattered Lands, 275 in Wake of the Ravager). Played in both
 games' free slots 1 and 53 (log `playtest/logs/2026-12-18-area-items.md`; byte survey `reports/round-7-records.md`).
-Known gaps, with Codex for a follow-up: a fountain drawn pink on one Wake floor, door pictures that stay shut, the
-healer's HP and payment not yet checked. Helpers unchanged.
+Its gaps (a fountain drawn pink on one Wake floor, door pictures that stayed shut, the healer unchecked) are
+closed by #1103. Helpers unchanged.
 
 **New: SSI's unused art in the area editor** (#1094, branch `claude/unused-ssi-art`; both games): art the games ship
 but never use can now be placed in your areas: Shattered Lands' campfire (cold, or lit with a light at night) and magic
