@@ -13,6 +13,22 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dsloader import aging, combatlog, tyrcalendar, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravhigh, ravlog, ravspells, tracker  # noqa: E402
 
 
+class AreaNameTests(unittest.TestCase):
+    def test_wake_names_write_only_to_the_helper_table(self):
+        from dsloader import areaitems
+        log = mock.Mock(tsr_hdr=1234, game=None)
+        log._tail_at.return_value = 0x34567
+        log.guest.read.return_value = struct.pack("<H", ravager.NAME_STORAGE_ROWS)
+        book = {"active": {"4601": {"name": "Device", "slot": 1}}}
+        with mock.patch.object(areaitems, "read", return_value=book), mock.patch.object(
+                ravager, "read_added", return_value={}):
+            ravlog.RavDiceLog._write_item_names(log)
+        expected = bytearray(ravager.item_names())
+        start = (ravager.RAV_NAMES_FIRST - 2 - ravager.NAMES_GAME) * ravager.NAME_KEPT
+        expected[start:start+6] = b"Device"
+        log.guest.guest.write.assert_called_once_with(0x34567, bytes(expected))
+
+
 class FakeGuest:
     def __init__(self, size=0x110000):
         self.mem = bytearray(size)

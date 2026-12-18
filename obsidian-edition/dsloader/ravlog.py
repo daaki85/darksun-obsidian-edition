@@ -1803,7 +1803,12 @@ class RavDiceLog(dicelog.DiceLog):
         count, = struct.unpack("<H", self.guest.read(self.tsr_hdr + ravager.TSR_NAMES_OFF + 2, 2))
         from . import launch, ravitems
         kept = ravager.read_added(launch.DOS_DIR).get(ravitems.NAMES_CHUNK, b"")
-        names = ravager.item_names([n for n in kept.split(b"\n") if n])
+        names = bytearray(ravager.item_names([n for n in kept.split(b"\n") if n]))
+        from . import areaitems
+        for spec in areaitems.read(launch.DOS_DIR, "wotr").get("active", {}).values():
+            offset = (ravager.RAV_NAMES_FIRST - 1 - spec["slot"] - ravager.NAMES_GAME) * ravager.NAME_KEPT
+            names[offset:offset+ravager.NAME_KEPT] = spec["name"].encode("ascii").ljust(ravager.NAME_KEPT, b"\0")
+        names = bytes(names)
         if self.game is not None:
             self.game.mod_names = names  # (the dice log's names for them too: RavGameData.item_name)
         if count >= 160:  # previous helper has the same first 160 rows

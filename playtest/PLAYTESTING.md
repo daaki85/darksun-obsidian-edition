@@ -651,11 +651,36 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
   then Up to the rectangle three rows north. The sequel's transition picture takes Space.
 
+- **[Area capacity](logs/2026-12-18-area-limits.md)**. Count the eight-byte draw
+  rows at far DS:6690 (Wake 67B7) using DS:1F72 (Wake 264E), including
+  the four party indices. For a density test also count distinct live
+  indices at +6. A negative word can be an offscreen object awaiting
+  resolution. Wake flag 20h shares a record across repeated placements.
+  Check the ordinary free head at DS:4D74 (Wake 56F1). A value of 9999
+  and an unresolved row in view together identify exhaustion.
+  When checking triggers, include MAS 99 before counting a region's
+  registrations. It takes 16 records in SL and 33 in Wake. Check the
+  free head at load+3781:032D or load+3C13:032D for FFFFh.
+  Check picture slots again after walking. Wake resolved 270 live
+  indices before caching any of their banks. For a store-size reading
+  match the handle ID to its directory entry before reading +4.
+  The cache end can exceed the size even when the figures look right.
+
 - **[Grey Isles art](logs/2026-12-18-grey-isles-assets.md)**. Walk both ends of a wide
   gallery before comparing live pictures with ETAB. On entry the list included all rows,
   but the offscreen pictures only resolved as the party approached. To check a carving
   against the night tint alone, leave lights out and check the night switch is on and the
   world light switch off.
+
+- **[Unused SSI art](logs/2026-12-18-unused-ssi-art.md)**. Use the flag
+  doors with the two camps in the log. In SL use Look at 192,85 and the
+  lips at 219,115. In Wake click 192,87 and right-click twice there,
+  then click 176,104 and 206,135. Check portraits 34 and 9. Choose 1,
+  return to Walk and guard with G. Give the giant enough HP to survive
+  the party's first reactions. For night, disable both save switches
+  before starting, set 23 with gameclock or ravclock after entry and
+  press L to see the cold stones as well as the fire. Restore the clock
+  and quit without saving.
 
 - **Testing [area scripts](logs/2026-12-17-area-scripts.md)**. Start from a save made before the
   first visit. Use the eye on the quest giver, then the first Look button. Choose 1. Save and
@@ -822,6 +847,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   crops of `import` grabs, 120,50 70x70, tiled with montage).
 
 ## Talking
+
+- For a nested talk, enter through the outer script and use the last goodbye. A probe
+  straight to Tristram's inner menu skipped the caller that handles her return.
+  On long menus the number keys pick the visible row after scrolling.
+  [Tristram and the pens](logs/2026-12-18-cut-content.md)
 
 - **Talk menus** (WHAT DO YOU SAY?): click the line, or press a number key: 1-5 choose the line at
   once, as the manual says (`xdotool key --window $W 2` chose Kurzak's second line, 5 his Goodbye).

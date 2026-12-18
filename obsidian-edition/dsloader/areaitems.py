@@ -1,0 +1,229 @@
+"""Area item definitions. Keep names in layouts and reserve build numbers across starts."""
+from functools import lru_cache
+import json
+import re
+import struct
+from pathlib import Path
+
+from . import dataitems, isles, ravager
+
+ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure")
+WORN = ICONS[:4]
+# SL type offsets. Wake omits four bytes before material and uses a byte for weight.
+RULES = {"weight": (4, 65535), "slot": (9, 12), "sides": (12, 100), "dice": (13, 20),
+         "damage": (14, 127), "classes": (16, 65535), "ac": (18, 20)}
+INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127)}
+
+
+def limits(key, rav):
+    high = (RULES if key in RULES else INSTANCE)[key][1]
+    if key == "weight" and rav:
+        high = 255
+    return (-128 if key in ("bonus", "damage") else 0), high
+
+
+def word(record, offset):
+    return struct.unpack_from("<H", record, offset)[0]
+
+
+def put(buf, at, value):
+    struct.pack_into("<H", buf, at, value)
+
+
+def checked(key, value, rav):
+    low, high = limits(key, rav)
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError(f"{key} must be {low} to {high}")
+    return value
+
+
+def read(root, game):
+    path = Path(root) / (game + "-area-items.json")
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def icon(imports, selected, base, obj):
+    from . import areaart, areas
+    stock = imports.stock
+    if selected in ICONS:
+        folder = "wr" if stock.game == "wotr" else "sl"
+        return (isles.ROOT / "items" / folder / (selected+".chunk")).read_bytes()
+    donor = stock
+    if isinstance(selected, dict):
+        if set(selected) != {"game", "object"} or selected["game"] != stock.other_game:
+            raise ValueError("Choose an icon from the other game")
+        donor, selected = stock.other, selected["object"]
+    n = base if selected is None else areas.number(selected, 1, 32767)
+    if dataitems.records(donor.objects["RDFF", n])[0][0].kind != 1:
+        raise ValueError("Use an item as the icon source")
+    bmp = donor.objects["BMP ", word(donor.objects["OJFF", n], 12)]
+    if donor is stock:
+        return bmp
+    return areaart.picture(bmp, stock.mapping(imports.palette))
+
+
+def prepare(imports, layout):
+    """Allocate before resolving references. Per-layout copies are discarded on failure."""
+    from . import areas, areastory
+    definitions = layout["items"]
+    if not isinstance(definitions, dict):
+        raise ValueError("Expected named item definitions")
+    stock = imports.stock
+    rav = stock.game == "wotr"
+    if imports.objects is None:
+        imports.objects = stock.objects
+    for key, spec in definitions.items():
+        if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", key):
+            raise ValueError("Use a short lowercase item key without spaces")
+        areastory.keys(spec, "base name edit icon worn quest " + " ".join((*RULES, *INSTANCE)))
+        for option in ("edit", "quest"):
+            if type(spec.get(option, False)) is not bool:
+                raise ValueError(f"{option} must be true or false")
+        base = areas.number(spec["base"], 1, 32767)
+        areastory.item(stock.objects, base)
+        name = areastory.words(spec["name"], 15 if rav else 24)
+        worn = spec.get("worn")
+        if worn and worn not in WORN:
+            raise ValueError("Unknown equipment layer")
+        # 4600..4899 are unused in both stock object and resource picture tables.
+        identity = str(layout["area"]) + "/" + key
+        slot = imports.reserved.setdefault(identity, len(imports.reserved))
+        areas.number(slot, 0, 299)
+        number = 4600 + slot
+        obj = base if spec.get("edit") else number
+        if obj in imports.item_ids.values() or str(obj) in imports.inventory:
+            raise ValueError(f"Item {obj} is already edited")
+        if any((tag, number) in source for source in (imports.objects, stock.resources)
+               for tag in ("BMP ", "CBMP", "SCMD", "OJFF", "RDFF")):
+            raise ValueError(f"Item picture number {number} is occupied")
+        imports.item_ids[key] = obj
+        record = bytearray(areastory.item(imports.objects, base))
+        put(record, 0, (-obj) & 65535)
+        for field, (at, _) in INSTANCE.items():
+            if field in spec:
+                value = checked(field, spec[field], rav)
+                if field == "value":
+                    put(record, at, value)
+                else:
+                    record[at + (2 if rav and field == "bonus" else 0)] = value & 255
+        if spec.get("quest"):
+            put(record, 6, 0)
+        kind = word(record, 10)
+        table = imports.objects[ravager.TYPES_CHUNK] if rav else stock.scripts["IT1R", 1]
+        size = 15 if rav else 20
+        typ = bytearray(table[size*kind:size*(kind+1)])
+        if len(typ) != size:
+            raise ValueError(f"Missing type {kind}")
+        for field, (at, _) in RULES.items():
+            if field in spec:
+                value = checked(field, spec[field], rav)
+                if rav:
+                    at = 2 if field == "weight" else at-4
+                if field == "classes" or field == "weight" and not rav:
+                    put(typ, at, value)
+                else:
+                    typ[at] = value & 255
+        flags = 11 if rav else 15
+        if spec.get("quest"):
+            typ[flags] &= ~2
+        if worn:
+            slot_class = typ[5 if rav else 9]
+            if slot_class != (1 if worn in WORN[:2] else 5):
+                raise ValueError("Choose a chest or hand item matching the worn layer")
+        imports.inventory[str(obj)] = dict(name=name, worn=worn, base=kind, slot=slot)
+        # Write new type and name indices when the prepared tables are available.
+        if typ != table[size*kind:size*(kind+1)]:
+            imports.types[obj] = bytes(typ)
+        oj = bytearray(imports.objects["OJFF", base])
+        put(oj, 12, number)
+        imports.chunks["OJFF", obj] = bytes(oj)
+        imports.chunks["BMP ", number] = icon(imports, spec.get("icon"), base, obj)
+        rows, end = dataitems.records(imports.objects["RDFF", base])
+        rows[0] = rows[0]._replace(data=bytes(record))
+        imports.chunks["RDFF", obj] = dataitems.chunk(rows, end)
+
+
+def finish(imports, scripts):
+    """Patch tables before a chest or a fighter copies any of the item records."""
+    from . import itemtables
+    rav = imports.stock.game == "wotr"
+    source = imports.objects if rav else scripts
+    tag = ravager.TYPES_CHUNK if rav else itemtables.TYPES_CHUNK
+    size = 15 if rav else 20
+    types = bytearray(source[tag])
+    names = bytearray() if rav else bytearray(scripts[itemtables.NAMES_CHUNK])
+    for obj in imports.item_ids.values():
+        spec = imports.inventory[str(obj)]
+        slot = spec["slot"]
+        rows, end = dataitems.records(imports.chunks["RDFF", obj])
+        record = bytearray(rows[0].data)
+        if obj in imports.types:
+            kind = 170 + slot
+            if kind >= 255:
+                raise ValueError("No free area item types")
+            types.extend(bytes(max(0, (kind+1)*size - len(types))))
+            types[kind*size:(kind+1)*size] = imports.types[obj]
+            put(record, 10, kind)
+            rows[1] = rows[1]._replace(number=kind, data=imports.types[obj] if rav else b"")
+        if rav:
+            index = ravager.RAV_NAMES_FIRST - 1 - slot
+            if index < ravager.KEEPSAKE_NAMES_FIRST + imports.kept:
+                raise ValueError("No free Wake names after transferred items")
+        else:
+            index = 400 + slot
+            names.extend(bytes(max(0, (index+1)*25 - len(names))))
+            names[index*25:(index+1)*25] = spec["name"].encode("ascii").ljust(25, b"\0")
+            rows[2] = rows[2]._replace(number=index)
+        put(record, 20 if rav else 18, index)
+        rows[0] = rows[0]._replace(data=bytes(record))
+        imports.chunks["RDFF", obj] = dataitems.chunk(rows, end)
+    if rav:
+        if imports.types:
+            imports.chunks[tag] = bytes(types)
+    else:
+        scripts[tag] = bytes(types)
+        scripts[itemtables.NAMES_CHUNK] = bytes(names)
+
+
+def active(copy_file, game):
+    return read(Path(copy_file).parent, game).get("active", {}) if copy_file else {}
+
+
+def dressed(items, inventory, slot_at):
+    """Return native records for normal drawing and separate fitted layer keys."""
+    native, layers = [], {}
+    for index, item, typ in items:
+        spec = inventory.get(str(-struct.unpack_from("<h", item)[0]))
+        if spec:
+            layer = spec["worn"]
+            slot = item[slot_at]
+            if layer and (slot == 9 if layer in WORN[:2] else slot in (3, 10)):
+                layers["area-"+str(slot)] = layer
+                continue
+            item = bytearray(item)
+            put(item, 10, spec["base"])
+            item = bytes(item)
+        native.append((index, item, typ))
+    return native, layers
+
+
+def overlay(rows, gear, figure, role, combat, frame, variant):
+    from . import art
+    for slot in (9, 3, 10):
+        name = gear.get("area-"+str(slot))
+        if name:
+            outfit = "Thri-kreen" if figure == 313 else (role or "Warrior").replace("/", "-")
+            pose = "combat" if combat else "walk"
+            bank = layer_bank(variant, f"{figure}/{outfit}/{name}-{pose}.chunk")
+            if bank:
+                for row, layer in zip(rows, art.decode_frame(bank, frame)[2]):
+                    for x, colour in enumerate(layer):
+                        if colour and x < len(row):
+                            row[x] = colour
+
+
+@lru_cache(maxsize=64)
+def layer_bank(variant, key):
+    from zipfile import ZipFile
+    with ZipFile(isles.ROOT / "items" / variant / "worn.zip") as archive:
+        return archive.read(key) if key in archive.NameToInfo else None

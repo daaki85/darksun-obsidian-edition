@@ -36,6 +36,17 @@ def object_chunks(chunks):
         return (all((kind, obj) not in chunks for kind in ("OJFF", "RDFF"))
                 and all((kind, src) in chunks for src in sources for kind in ("OJFF", "RDFF")))
 
+    # Katura (205) shares the visiting women's figure and has no equipment.
+    # Preserve the game's SCMD 212 and the victory/hostility gates in GPL 28/36.
+    if available(212, 205):
+        rows, end = dataitems.records(chunks["RDFF", 205])
+        if len(rows) == 2 and rows[0].kind == 2:
+            person = bytearray(rows[0].data)
+            person[game.CREATURE_NAME:game.CREATURE_NAME + 16] = b"Alhena".ljust(16, b"\0")
+            rows[0] = rows[0]._replace(data=bytes(person))
+            out["RDFF", 212] = dataitems.renumbered(dataitems.chunk(rows, end), 212)
+            out["OJFF", 212] = chunks["OJFF", 205]
+
     if available(BOX, 1066, 1387) and ("BMP ", 1183) in chunks:
         # Copy only the chest itself, never its plot items. The unused large
         # coin heap identifies it on the ground. Use real sacks inside so

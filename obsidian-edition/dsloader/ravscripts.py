@@ -13,6 +13,8 @@ empty weapon rack and the missing bodies after the blind man, the sick
 halflings and Ikibod die, the Verini crossing and the fallen miner. The
 switch now keeps its encounter roll, and GPL 123's reinforcements use the
 same kartang as GPL 244's second band.
+- Danya returns from hunting, Gilad can point her out and she describes the climb.
+- El's shadow appears in the tunnels and asks about the sword and shield.
 
 script_fixed applies them all to GPLDATA.GFF's bytes, with the talk portraits made Shattered Lands' size
 (ravportraits); ravager.write_scripts writes the copy. The reports: reports/ravager-script-bugs-2026-11-28.md
@@ -583,10 +585,92 @@ def text_repairs(script: int, code: bytes) -> List[scriptfixes.Repair]:
         raise RavagerError(f"{SCRIPT_FILE}'s script {script} is not as its text fixes expect ({e})")
 
 
+def _arrive(region, at, original, actor, x, y, gate, script, name):
+    """Register on each entry, create only if absent. No edits to saved maps."""
+    was = bytes.fromhex(original)
+    distance = ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -actor)]))
+    spawn = gpl.encode_op((0x25, [("n", a) for a in (-actor, 1, x, y, 6, 0)]))
+    # SSI encodes -455 as 91 01 C7, the writer as 90 FE 39. Keep the
+    # original binding and only append a different speaker (Danya).
+    binding = [("n", a) for a in (1, script, -actor)]
+    extra = b"" if gpl.op_at(was, 0, b"").args == binding else gpl.encode_op((0x6E, binding))
+    now, places = _code(gate, "if", _test("(", distance, ")", "==", ("n", 999)), "if",
+                        spawn, "endif", "endif", was, extra)
+    return scriptfixes.Repair(region, at, was, now, name, places)
+
+
+# The farmer sets 301 only after mentioning his wife. The shadow haunts the
+# tunnels while at least one relic remains unclaimed. Keep SSI's 455 binding.
+MASTER_DETOURS = (
+    _arrive(65, 0x89, "6e000100769100d6", 216, 32, 35, _test(("var", 141, 301)), 118, "danya_returns"),
+    _arrive(54, 0x277, "6e000100eb9101c7", 455, 35, 80,
+            _test("(", ("var", 141, 522), "==", ("n", 0), ")", "or",
+                  "(", ("var", 141, 523), "==", ("n", 0), ")"), 235, "el_appears"),
+)
+
+
+def _danya():
+    from . import kalzith
+    # Use the editor's dialogue writer and Helmine's giant portrait. The
+    # actor being spoken to is field 27h, distinct from the active hero.
+    talk = kalzith._Script()
+    talk.op(0x54, ("n", 17))
+    talk.say("Danya's my name. Gilad sent you, did he? I tracked a drake to the foot of the mountain.")
+    talk.page()
+    talk.say("Look for a low tunnel in the rock. I couldn't get my shoulders through it. You'll fit, little ones.")
+    talk.page()
+    talk.say("Climb the path on the far side. And keep an eye on the sky. Up there, the drakes do the hunting.")
+    talk.page()
+    portrait = bytes.fromhex("548f10")
+    now, places = _code(_test(("field", 0x8027, [0]), "==", ("n", -216)), "if",
+                        talk.bytes(), "endif", portrait)
+    yield scriptfixes.Repair(118, 1, portrait, now, "danya_advice", places)
+    # Gilad remembers the question about the drakes, so also offer the
+    # follow-up on later visits even if that question has gone away.
+    start = bytes.fromhex("168f018e08")
+    flag = scriptfixes._flag
+    now, places = _code(start, _test(("var", 141, 301)), "if", flag(25), "endif")
+    yield scriptfixes.Repair(118, 0x1A7, start, now, "ask_about_danya", places)
+
+    def line(text):
+        return gpl.encode_op((0x4F, [("n", 115), ("str", text)]))
+
+    away = line("She's on a long hunting trip, very far away. She won't be back for a long time. ")
+    present = ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -216)]))
+    now, places = scriptfixes.flow(
+        _test("(", present, ")", "==", ("n", 999)), (scriptfixes.IF, "home"), away,
+        ("label", "home"), (scriptfixes.ELSE, "end"), line("She's back from the hunt. Look for her here by the crops."),
+        ("label", "end"), bytes([scriptfixes.ENDIF]))
+    yield scriptfixes.Repair(118, 0xC7E, away, now, "gilad_hunting", places)
+
+
+def _spirit():
+    # GPL 252 marks the surrendered sword (522) and shield (523).
+    # Enable the matching recorded replies in the empty IF. Never TAKE
+    # or GIVE an item. The original transfers belong to GPL 236 and 252.
+    flag = scriptfixes._flag
+    was = bytes.fromhex("18e2cd020ad78f01e1 3e0194 3f0197 67")
+    now, places = scriptfixes.flow(
+        was[:9], (scriptfixes.IF, "shield"), flag(4), flag(3),
+        ("label", "shield"), (scriptfixes.ELSE, "end"), flag(6), flag(5),
+        ("label", "end"), bytes([scriptfixes.ENDIF]))
+    yield scriptfixes.Repair(235, 0x188, was, now, "el_other_relic", places)
+    # Only ask what he wants if the party carries one of the two items.
+    # Use the very same slot and item filters as GPL 235 at 55Bh and 570h.
+    was = flag(7)
+    now, places = _code(was, flag(9),
+                        bytes.fromhex("18e28c337ffe101200049102a9e1d6e28c337ffe10120004910321e1"),
+                        "if", flag(1), "endif")
+    yield scriptfixes.Repair(235, 0x19A, was, now, "el_relics", places)
+
+
+SCRIPT_DETOURS += tuple(_danya()) + tuple(_spirit())
+
+
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
     from . import festivals
-    return list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
+    return list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS + MASTER_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
         + festivals.greeting_names(True)
 
 
@@ -619,8 +703,17 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
     added: Dict[Tuple[str, int], bytes] = {}
     detours = [r for r in SCRIPT_DETOURS if r.what not in skip]
     texts = [t for t in TEXT_FIXES if scriptfixes.text_name(t[0], t[1]) not in skip]
-    if detours or texts:
+    masters = [r for r in MASTER_DETOURS if r.what not in skip]
+    if detours or texts or masters:
         chunks = gff.read_gff(bytes(out))
+        for r in masters:
+            key = ("MAS ", r.script)
+            code = chunks.get(key, b"")
+            fixed = scriptfixes.repaired(r.script, code, [r], SEQUEL_LONGEST)
+            if fixed == code:
+                raise RavagerError(f"{SCRIPT_FILE}'s master {r.script} does not fit {r.what}")
+            added[key] = fixed
+            done.append(r.what)
         for number in sorted({r.script for r in detours} | {t[0] for t in texts}):
             key = ("GPL ", number)
             code = chunks.get(key)
@@ -679,6 +772,23 @@ def scenery(chunks):
     and the fallen miner (MAS 57 gives only this body GPL 273's look)."""
     from . import dataitems
     made = {}
+    # Danya already has her own giant record. Use Helmine's figure.
+    if ("RDFF", 216) in chunks and ("OJFF", 216) not in chunks and ("OJFF", 9) in chunks:
+        made["OJFF", 216] = chunks["OJFF", 9]
+    # The Shadow has no inventory. Use its own figure and body, on the
+    # peaceful side used by the area editor. No XP or borrowed equipment.
+    if all((k, 567) in chunks and (k, 455) not in chunks for k in ("OJFF", "RDFF")):
+        from . import game, ravager
+        rows, end = dataitems.records(chunks["RDFF", 567])
+        if len(rows) == 2 and [r.kind for r in rows] == [2, 3]:
+            person, sheet = (bytearray(r.data) for r in rows)
+            person[ravager.creature_field(game.CREATURE_SIDE)] = 1
+            at = ravager.creature_field(game.CREATURE_NAME)
+            person[at:at+16] = b"El's spirit".ljust(16, b"\0")
+            sheet[game.SHEET_XP_VALUE:game.SHEET_XP_VALUE + 4] = bytes(4)
+            rows = [r._replace(data=bytes(buf)) for r, buf in zip(rows, (person, sheet))]
+            made["RDFF", 455] = dataitems.renumbered(dataitems.chunk(rows, end), 455)
+            made["OJFF", 455] = chunks["OJFF", 567]
     for obj, src in ((5001, 1334), (5890, 5891)):
         if any((kind, obj) in chunks or (kind, src) not in chunks for kind in ("OJFF", "RDFF")):
             continue

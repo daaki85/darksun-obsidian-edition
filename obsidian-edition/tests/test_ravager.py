@@ -312,7 +312,7 @@ class TableTests(unittest.TestCase):
             code.extend(bytes(max(0, offset + len(original) - len(code))))
             code[offset:offset + len(original)] = original
         data = build_gff({key: bytes(code) for key, code in chunks.items()})
-        rest = frozenset({r.what for r in ravscripts.SCRIPT_DETOURS} | {ravportraits.SKIP}
+        rest = frozenset({r.what for r in ravscripts.SCRIPT_DETOURS + ravscripts.MASTER_DETOURS} | {ravportraits.SKIP}
                          | {scriptfixes.text_name(t[0], t[1]) for t in ravscripts.TEXT_FIXES})  # (not these tests')
         fixed, done = ravscripts.script_fixed(data, rest)
         self.assertEqual((len(fixed), done), (len(data), list(ravscripts.SCRIPT_FIXES)))
@@ -979,6 +979,9 @@ class GameFileTests(unittest.TestCase):
                 fixed[key] = scriptfixes.repaired(number, fixed.get(key, own[key]), [
                     r for r in ravscripts.SCRIPT_DETOURS if r.script == number] + ravscripts.text_repairs(number, own[key]),
                     ravscripts.SEQUEL_LONGEST)
+            for r in ravscripts.MASTER_DETOURS:
+                key = ("MAS ", r.script)
+                fixed[key] = scriptfixes.repaired(r.script, own[key], [r], ravscripts.SEQUEL_LONGEST)
             from dsloader import festivals  # (three merchants' festival greetings)
             fixed.update(festivals.greeting_chunks(own, fixed, True, longest=ravscripts.SEQUEL_LONGEST))
             faces = {k for k in own if k[0] == "PORT"}  # (made smaller: ravportraits)
@@ -1703,6 +1706,54 @@ class WakeSlips(unittest.TestCase):
                     self.assertIn(op.code, (0x61, 0x67))
             self.assertEqual(rolls, [list(range(4, 10) if nearby else range(8))])
 
+    def test_story_scenes(self):
+        from pathlib import Path
+        from dsloader import gpl, scriptfixes
+        data = (Path(WOTR) / "GPLDATA.GFF").read_bytes()
+        original, _ = gpl.load_scripts(data)
+        fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+        scripts, fields = gpl.load_scripts(fixed)
+        for r in ravscripts.MASTER_DETOURS + ravscripts.SCRIPT_DETOURS:
+            if r.script not in (54, 65, 118, 235):
+                continue
+            with self.subTest(r.what):
+                key = ("MAS " if r in ravscripts.MASTER_DETOURS else "GPL ", r.script)
+                old, new = original[key], scripts[key]
+                self.assertEqual(old[r.at:r.at+len(r.was)], r.was)
+                ops = {o.at: o for o in gpl.decode(new, fields)}
+                self.assertEqual(ops[r.at].code, scriptfixes.JUMP)
+                start = ops[r.at].args[0][1]
+                expected = bytearray(r.now)
+                for place in r.relocate:
+                    target = start + int.from_bytes(expected[place:place+2], "big")
+                    self.assertIn(ops[target].code, (scriptfixes.ELSE, scriptfixes.ENDIF))
+                    expected[place:place+2] = target.to_bytes(2, "big")
+                self.assertEqual(new[start:start+len(expected)], expected)
+                self.assertEqual(ops[start+len(expected)].args, [("n", r.at+len(r.was))])
+                other = old[:r.at] + b"\xff" + old[r.at+1:]
+                self.assertEqual(scriptfixes.repaired(r.script, other, [r]), other)
+        for region, script, speakers in ((54, 235, [-455]), (65, 118, [-214, -216])):
+            with self.subTest(region=region):
+                bindings = [o.args for o in gpl.decode(scripts["MAS ", region], fields)
+                            if o.code == 0x6E and o.args[1] == ("n", script)]
+                self.assertEqual(bindings, [[("n", 1), ("n", script), ("n", speaker)]
+                                            for speaker in speakers])
+        talk = gpl.decode(scripts["GPL ", 235], fields)
+        self.assertEqual(talk[1].args, [("n", 83)])
+        self.assertEqual([o.args[2][1] for o in talk if o.code == 0x22 and o.args[0] == ("n", 44)],
+                         list(range(116, 138)))
+        self.assertFalse(any(o.code in (0x5C, 0x39, 0x25, 0x3A) for o in gpl.walk(talk)))
+        # The new question must test exactly the same two inventory slots
+        # and objects as the two stock demands, in sword-first order.
+        checks = [o.args for o in gpl.walk(talk) if o.code == 0x33]
+        self.assertEqual(checks, [[("n", 32766), 16, 18, [(0, 4, ("n", -item))]]
+                                  for item in (681, 801, 681, 801)])
+        ops = {o.at: o for o in talk}
+        other = ops[0x188].args[0][1]
+        end = ops[0x19A].args[0][1]
+        self.assertEqual([o.args[1] for o in talk if other < o.at < end and o.code == 0x16],
+                         [("var", 14, n) for n in (4, 3, 6, 5)])
+
     def test_wake_object_references(self):
         from pathlib import Path
         from dsloader import dataitems, gff, gpl, scriptchecks
@@ -1717,11 +1768,19 @@ class WakeSlips(unittest.TestCase):
         fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
         made = ravscripts.scenery(objects)
         built = {**objects, **made}
+        self.assertEqual(made["OJFF", 216], objects["OJFF", 9])
+        self.assertNotIn(("RDFF", 216), made)
+        self.assertEqual(made["OJFF", 455], objects["OJFF", 567])
+        for n in (216, 455):
+            rows, _ = dataitems.records(built["RDFF", n])
+            self.assertEqual([r.kind for r in rows], [2, 3])
+            self.assertEqual(int.from_bytes(rows[0].data[6:8], "little", signed=True), -n)
+        self.assertFalse(ravscripts.scenery(built))
         for obj in (5001, 5890):
             item = dataitems.records(built["RDFF", obj])[0][0].data
             self.assertEqual(int.from_bytes(item[:2], "little", signed=True), -obj)
         after = scriptchecks.missing_objects(*gpl.load_scripts(fixed), built)
-        self.assertEqual(set(before) - set(after), {412, 421, 552, 800, 911, 1016, 2205, 4411, 5001, 5042, 5043, 5063, 5890})
+        self.assertEqual(set(before) - set(after), {412, 421, 455, 552, 800, 911, 1016, 2205, 4411, 5001, 5042, 5043, 5063, 5890})
         self.assertFalse(set(after) - set(before))
         self.assertNotIn(("GPL", 74, 0x101E), after[281])
         self.assertNotIn(("GPL", 74, 0x11EA), after[440])

@@ -58,6 +58,20 @@ another map at 64.
 
 ![Selecting a Preserver at double size in Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
+### Use SSI's unused pictures
+
+Open **Objects → Unused SSI art**. Click a picture and then click the
+map. If you have both games, the blue labels show pictures from the
+other one. Use **Add SL** or **Add WotR** to find a missing folder.
+Anyone playing a map with blue imports needs both games.
+
+- Shattered Lands supplies **Cold Campfire**, **Lit Campfire** and
+  **Magic Circle**. Only the lit fire lights up the ground at night.
+  You can walk over all three. Use **Blocking** to keep feet out of the fire.
+- Wake of the Ravager supplies the **Giant**. Place him, select him and
+  press **Edit** to change his name and fighting skills. Use **Scripts**
+  to give him a conversation or make him attack.
+
 ### Paint the Grey Isles
 
 Choose **Ground → Isles tiles** and a [set](art/grey-isles/tiles/README.md).
@@ -86,7 +100,9 @@ night. Each has a cold counterpart.
 
 Under **Talk**, choose **Face** to override the usual face. The captain,
 son, giant chief, elder and ruler are available in either game. Shattered
-Lands also offers its installed portraits 34, 89, 90 and 111 by number.
+Lands also offers portraits 34, 89, 90 and 111. In Wake of the Ravager
+you can choose 9, 13, 38, 53, 78, 85, 114, 148, 171, 172 and 174.
+The numbers belong to the game you are editing, even for a borrowed speaker.
 
 To spring a trap, try this conversation in the script writer. Replace
 `reveal self` with `reveal-ruler self` for the crowned ruler. Both use
@@ -189,6 +205,78 @@ clear The watch
 
 In play, use the eye on the speaker and press the first button to talk.
 Use the eye on the chest and press its third button to open it.
+
+## Make an item
+
+Open **Area scripts**, then **Items** and **New**. Give the item a short
+lowercase key, its stock item number and a name. Start with an item of the
+same kind in the game you are editing. For a Grey's Scale chest piece try
+1033 in Shattered Lands or 813 in Wake. Pick **grey-scale** for both
+picture and worn look. **Keep item** adds the definition to this layout.
+Use **Apply** and save the map.
+
+* Leave a rule blank to keep the original value. The boxes show the
+  limits. Bonus is the item's plus. Dice, sides and damage are the number
+  of damage dice, their sides and their flat adjustment. Classes is the
+  game's equipment permission mask. Slot is the equipment class, for
+  example 1 for a chest piece and 5 for a hand weapon.
+* Picture accepts a local item number, an Isles picture or an item from
+  the other installed game such as **sl/1033**. Borrowing the icon
+  leaves the rules local. Worn look applies to walking and combat.
+* **Edit stock** changes the original item prototype in the build. Leave
+  it off to create a separate item. **Quest** removes the price and the
+  stack flag. Keep quest items out of shop stock.
+* Keep the key stable. The layout uses **@grey** for an item keyed
+  **grey**. The Loader keeps the assigned numbers in its working folder.
+  Keep the layout installed when returning to a save that uses its items.
+
+Select a chest and **Choose loot**, or select **Attack on sight** for
+a foe, or **Merchant** for a shop. Add the item from the list. A friendly
+character's **Gear** page is for appearance only. A foe drops its gear
+after a fight. For a two-handed weapon leave the opposite hand empty.
+Use **Sheet** on a creature placement to change that copy's abilities,
+combat numbers, magic or gear. The class estimates exclude gear, effects
+and monster exceptions. Check the stored numbers beside them.
+
+In a talk, **give @device** gives an item, **if has @device** checks it
+and **take @device** removes it. **Check area** warns about unused
+definitions and quest items that no script checks. For a cache, choose
+**Search once** on scenery. Each successful search runs the actions once.
+For example, with an item keyed **cure** use these lines.
+
+```
+if skill open locks
+message Under the false bottom you find a small vial.
+give @cure
+```
+
+### Locks, switches and services
+
+* To check a quantity in the party's packs use **if count @device >= 1**.
+  Without the @, count reads a quest counter.
+* On a chest, **Choose loot** also offers **Lock**. Leave it blank,
+  choose **skill open locks** or enter a condition such as **has @key**.
+  **Trapped** gives the user a chance to disarm it. Use opens these
+  chests once and hands out the contents directly.
+* Select a local stock door or gate and choose **Door**. Enter an
+  optional condition, for example **if flag Gate**. For a lever choose
+  **Switch**. Use **set Gate** to set the flag or **open 62 47** to
+  target the door at square 62,47. **close** uses the same coordinates.
+  **remove** moves one scripted scenery object off the map. Keep each
+  target on a separate square. Check the door's animation and passage
+  in play before relying on it. The test doors accepted the key but
+  did not visibly swing open.
+* On a creature, **Healer** starts a conversation. Edit the offered
+  price and the **heal 25** action together. The healer checks the
+  party's money first.
+* **Water** lets the party drink on Use. **Fire ring** replaces the
+  placement with the game's resting place. Walk close and Look at it.
+
+Dark Sun uses a single STR score. At 18 the damage adjustment is +4.
+Class flags include 64 for gladiator and 512 for ranger. In Shattered
+Lands, race 9 has undead rules. Monster kind selects one of the game's
+shared sets of properties and resistances. Leave unfamiliar values
+unchanged when copying a creature.
 
 ## Give the watch three blades
 

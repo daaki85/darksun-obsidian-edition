@@ -687,6 +687,11 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 ### Its controls
 
+- To talk twice, check the pointer after the first goodbye. If DS:1440h is 2, Look is
+  already selected. Click the figure and the mouth. Two more right clicks can select
+  Attack (4). Check number 18 after entering the tunnels for El's second opening.
+  [The relic tests](logs/2026-12-18-cut-content.md)
+
 (Shattered Lands' side, in the guide: [Controls](PLAYTESTING.md#controls).)
 
 - **Alt, for "show what can be used"**: the sequel's names need the dice log: `ravload.sh` alone attaches none, so Alt shows
@@ -943,3 +948,7 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (ravfight.py's Q and E) quit the game.
 - **Hit points raised for a test, then a level-up** (logs/2026-11-27-ravager-shinobi-spells.md): the level's hit points
   are worked from the edited ones and can come out negative. Raise them after a level-up, not before.
+
+### Volcano floor checks
+
+From ravager-roost use the Reyhan fixture with flag 478 for Volcano 1 (120,48) beside the disc or (55,74) beside the fire ring. With camera (752,1088), Look at (91,116) and press Space to finish the rest. In Volcano 2 use 442 and (111,7) for the pit. F2, slot 1 and Return reload the Roost. Locate Reyhan visually after loading as the camera can shift. [Captures and script checks](logs/2026-12-18-ravager-floor.md)

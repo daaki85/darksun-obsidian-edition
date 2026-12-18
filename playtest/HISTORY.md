@@ -365,6 +365,12 @@ paused, rule 9). The script now takes the answer (y or n), presses it, clicks th
 away and then puts the arrow back: `chestuse.sh n` and `chestuse.sh y` ("Gerakis smashes at the
 lock, making a lot of noise but little else.") both ended with the walk arrow.
 
+## The camp giant
+
+On 2026-12-18 the party in Wake killed the [camp giant](logs/2026-12-18-unused-ssi-art.md)
+on his first approach. A higher HP and better AC in the layout let him
+finish the attack while the party guarded.
+
 ## Fights and the turn tools
 
 - **"The game jumps its clock to the next event" (2026-11-20).** The Paralyzed-ends play read the
@@ -838,6 +844,10 @@ index](logs/README.md), by date.
   a return from a temporary item probe showed BAD GPL EXIT. Installing the sale dispatch before
   loading worked. The sequel's probe refused even a fresh copy because GPL 140 changed inside
   its long comparison. A shorter checked range worked. Level-up prompts paused both games' XP awards.
+
+- **2026-12-18**. The [restored conversations](logs/2026-12-18-cut-content.md) showed that a
+  menu called directly can fail on Bye when the whole conversation works. Gilal called her own
+  menu again on the second cry. In Wake, cycling from Look twice put the pointer on Attack.
 
 # Moved from the guide's recipes
 

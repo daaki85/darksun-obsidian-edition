@@ -435,7 +435,7 @@ class StoryRepairs(unittest.TestCase):
         cls.objects = gff.read_gff((folder / "SEGOBJEX.GFF").read_bytes())
 
     def test_sites_and_returns(self):
-        for repair in sf.SLIPS + sf._MASTER:
+        for repair in sf.SLIPS + sf.RESTORATIONS + sf._MASTER:
             with self.subTest(repair.what):
                 key = ("MAS " if repair in sf._MASTER else "GPL ", repair.script)
                 before, after = self.original[key], self.fixed[key]
@@ -455,6 +455,44 @@ class StoryRepairs(unittest.TestCase):
                 self.assertEqual(after[at:at + len(expected)], expected)
                 other = before[:repair.at] + b"\xff" + before[repair.at + 1:]
                 self.assertEqual(sf.repaired(repair.script, other, [repair]), other)
+
+    def test_temple_memories(self):
+        # Inspect what each dialogue actually writes, including the two
+        # flags written together when the crystal takes Tristram.
+        for script, site, expected in ((1, 0x53C, [287]), (64, 0xBC5, [660]),
+                                       (163, 0x8C2, [596, 661]), (190, 0x1806, [662])):
+            ops = {o.at: o for o in gpl.decode(self.fixed["GPL ", script], self.fields)}
+            start = ops[site].args[0][1]
+            end = next(at for at in ops if at >= start and ops[at].code == sf.JUMP)
+            self.assertEqual([o.args for at, o in ops.items() if start <= at < end
+                              and o.code == 0x16 and o.args[1][:2] == ("var", 13)],
+                             [[("n", 1), ("var", 13, flag)] for flag in expected])
+        # Only ask where she is if the original name and both capture flags
+        # are clear. Old saves have 596 but lack 661.
+        test = ops[ops[0x161A].args[0][1]]
+        self.assertEqual(test.args, [("expr", ["(", ("var", 141, 3), "or", ("var", 141, 661),
+                                              "or", ("var", 141, 596), ")", "==", ("n", 0)])])
+        for n, site, flag in ((64, 0x625, 287), (190, 0x4CD, 660), (190, 0x4E6, 287), (190, 0x1A20, 662)):
+            self.assertEqual(gpl.op_at(self.fixed["GPL ", n], site, self.fields).args,
+                             [("var", 141, flag)])
+
+    def test_caravan_visitor_and_tribesmen(self):
+        from dsloader import game, dataitems, storyitems
+        new = storyitems.object_chunks(self.objects)
+        self.assertEqual(new["OJFF", 212], self.objects["OJFF", 205])
+        self.assertNotIn(("SCMD", 212), new)
+        rows, _ = dataitems.records(new["RDFF", 212])
+        self.assertEqual([r.kind for r in rows], [2, 4])
+        self.assertEqual(rows[0].data[game.CREATURE_NAME:].split(b"\0")[0], b"Alhena")
+        self.assertEqual(int.from_bytes(rows[0].data[6:8], "little", signed=True), -212)
+        for actor in (212, 241):
+            raw = {**self.objects, **new}["RDFF", actor]
+            self.assertFalse(dataitems.items_of(raw))
+            self.assertEqual(dataitems.records(raw)[0][0].data[game.CREATURE_SIDE], 4)
+        spawns = [o for o in gpl.decode(self.fixed["GPL ", 160], self.fields)
+                  if o.code == 0x25 and o.args[0] == ("n", -241)]
+        self.assertEqual(len(spawns), 3)
+        self.assertEqual(len({tuple(o.args[2:4]) for o in spawns}), 3)
 
     def test_new_objects(self):
         from dsloader import dataitems, icons, storyitems, worldgear

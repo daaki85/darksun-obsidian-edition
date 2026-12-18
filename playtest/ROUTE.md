@@ -277,9 +277,14 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Round 7](logs/2026-12-18-area-items.md), test maps SL 1 and Wake 53,
+  (872,808) in the door test. Look and use the well or fountain to drink.
+  The drink is narration, as at SL well 1332. It gives no jug or waterskin.
+
 - [Borrowed area art](logs/2026-12-17-area-imports.md), 2026-12-17. No usable water,
   jugs or waterskins seen on the new paving at (61,60) or the sand at (76,86).
 - [Grey Isles tests](logs/2026-12-17-area-creatures.md), 2026-12-17. No usable water, jugs or waterskins at the entrances.
+- [SSI art camps](logs/2026-12-18-unused-ssi-art.md), 2026-12-18. No usable water, jugs or waterskins at either test door.
 - [Grey Isles galleries](logs/2026-12-18-grey-isles-assets.md), 2026-12-18. The market jars were scenery. No usable water or waterskins seen.
 - [Borrowed speakers](logs/2026-12-17-area-import-scripts.md), 2026-12-17. No new water
   at the arrival squares. Both chests held a single weapon.
@@ -292,6 +297,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 - [Gladiator trade and award tests](logs/2026-12-18-script-slips.md), 2026-12-18. No new water,
   jugs or waterskins seen at the ssurran camp (region 5, 20,88), fallen Gedron (3, 74,76),
   the pens beside Kalzith or the Harbinger's Roost beside Reyhan.
+
+- [Restored conversations](logs/2026-12-18-cut-content.md), 2026-12-18. No new water, jugs
+  or waterskins identified by the visitors' circle, Ssovan's camp, the pens dialogue probe,
+  Danya's farm, El's landing in the tunnels, the road at (79,4) in region 20 or the Lava Rift entrance at (61,3).
 
 The user's idea (2026-11-10): resting might one day cost water, which would need water and jugs on
 sale or to find in every part of the game. Whenever a play reaches a new area, note in the test log
