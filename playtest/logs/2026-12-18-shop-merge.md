@@ -1,6 +1,9 @@
 # 18 December 2026 · Shop prices after the round 7 merge
 
 DOSBox ran the Loader from #1101 (88006d4e) merged with 7001d8cb.
+I repeated both routes after merging a33a0579. The results were identical.
+The screenshots below are from the second run.
+
 The guard gave the party the Fear Device and 35 ceramics. Both shops
 refused the device and charged exactly 23 for the Taint Cure.
 
@@ -24,7 +27,7 @@ refused the device and charged exactly 23 for the Taint Cure.
    rows 19–23, arriving at (61,60). Go north through the door at row
    57 to area 1. In Wake go west and then north through Tyr's door at
    row 83 to area 53. Both doors lead to (60,50).
-3. Hide the log with L. Look at the guard at (920,808), talk and
+3. If the log is visible, hide it with L. Look at the guard at (920,808), talk and
    choose “Thank you.” Talk to the matriarch to the south. With Gerakis
    or Thy'rokh selected, press S twice. Both logs reported no plain
    gear to sell. Pick up the device and click Sell. Both shops displayed

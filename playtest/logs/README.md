@@ -588,6 +588,7 @@ schedules and diffs a log made or used.
 | [2026-12-18](2026-12-18-area-items.md) | Named items, shop prices, quest resale, two talks, cache, raider and save reload in both games |
 | [2026-12-18](2026-12-18-area-round7-followup.md) | Native doors, fountains, healer, sales, worn gear and rest encounters in both games |
 | [2026-12-18](2026-12-18-cut-content.md) | The returning visitors, temple memories, pens answers, Danya and El in DOSBox |
+| [2026-12-18](2026-12-18-round-2.md) | The genie, 17 answers and Surrakina’s hires in staged DOSBox scenes |
 | [2026-12-18](2026-12-18-grey-isles-assets.md) | Grey Isles in DOSBox, both games at the free slots, night lights, faces and ruler reveal |
 | [2026-12-18](2026-12-18-marked-ruler.md) | Marked doppelganger ruler, two portraits, night and reveal in both games |
 | [2026-12-18](2026-12-18-area-limits.md) | Area editor capacity, draw lists and live records in both games |
