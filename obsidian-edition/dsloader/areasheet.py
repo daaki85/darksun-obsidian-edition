@@ -2,7 +2,7 @@
 import struct
 from typing import NamedTuple
 
-from . import game, ravager, tables
+from . import dataitems, game, kitpages, ravager, tables
 
 
 class Field(NamedTuple):
@@ -52,6 +52,8 @@ def fields():
         out[name] = Field(a, False, 34+i, "B", 1, 25)
         out["base "+name] = Field(a, True, 27+i, "B", 1, 25)
     for i in range(3):
+        if i:
+            out[f"kit {i+1}"] = out["kit"]
         for label, offset, limit in (("class", 33, 19), ("level", 36, 30), ("prior", 63, 30),
                                      ("halves", 43, 12), ("dice", 46, 20), ("sides", 49, 100),
                                      ("bonus", 52, 99)):
@@ -63,6 +65,7 @@ def fields():
     return out
 
 
+KITS = ("kit", "kit 2", "kit 3")
 FIELDS = fields()
 
 
@@ -79,6 +82,15 @@ def maximum(key, rav):
     return FIELDS[key].high
 
 
+def kit_sheet(values, raw):
+    """Project the few fields kitpages needs into SL order, including on Wake."""
+    sheet = bytearray(game.KIT_SHEET+1)
+    sheet[game.KIT_SHEET] = raw
+    sheet[game.SHEET_RACE] = values["race"]
+    sheet[game.SHEET_CLASSES:game.SHEET_CLASSES+3] = bytes(classes(values))
+    return sheet
+
+
 def read(records, rav):
     if len(records) < 2:
         raise ValueError("This creature has no character sheet")
@@ -93,10 +105,38 @@ def read(records, rav):
         if not rav and name == "damage resistance class":
             continue
         result[name], = struct.unpack_from("<"+f.fmt, (s if f.sheet else c).data, f.address(rav))
+    sheet = kit_sheet(result, result["kit"])
+    oldest = kitpages.kit_place(sheet)
+    for i, name in enumerate(KITS):
+        result[name] = 0
+        if oldest is not None and i <= oldest and not game.kit_open(sheet):
+            result[name] = sheet[game.KIT_SHEET] >> (2*(oldest-i)) & 3
     return result
 
 
-def apply(records, rav, changes):
+def classes(values):
+    return tuple(values[f"class {i}"] for i in range(1, 4))
+
+
+def spell_sets(stock):
+    """NPCs select a stock list. Party spell books are separate records."""
+    rav = stock.game == "wotr"
+    lists = {}
+    for (kind, n), chunk in stock.objects.items():
+        if kind != "RDFF":
+            continue
+        try:
+            records, _ = dataitems.records(chunk)
+            values = read(records, rav)
+        except (ValueError, struct.error):
+            continue
+        index = values["spell set"]
+        if index:
+            lists.setdefault(classes(values), {}).setdefault(index, values["name"] or str(n))
+    return lists
+
+
+def apply(records, rav, changes, stock=None):
     if not isinstance(changes, dict) or changes.keys() - FIELDS.keys() - {"name"}:
         raise ValueError("Unknown sheet field")
     values = read(records, rav)
@@ -114,7 +154,24 @@ def apply(records, rav, changes):
         f = FIELDS[key]
         if type(value) is not int or not f.low <= value <= maximum(key, rav):
             raise ValueError(f"{key} must be {f.low} to {maximum(key, rav)}")
-        struct.pack_into("<"+f.fmt, buffers[f.sheet], f.address(rav), value)
+        if key not in KITS:
+            struct.pack_into("<"+f.fmt, buffers[f.sheet], f.address(rav), value)
+    if changes.keys() & set(KITS):
+        at = FIELDS["kit"].address(rav)
+        sheet = kit_sheet(values, buffers[1][at])
+        oldest = kitpages.kit_place(sheet)
+        for i, name in enumerate(KITS):
+            if name not in changes:
+                continue
+            if oldest is None or i > oldest:
+                if changes[name]:
+                    raise ValueError(f"No separate {name} for these classes")
+                continue
+            sheet[game.KIT_SHEET] = kitpages.kit_byte(sheet, i, changes[name])
+        buffers[1][at] = sheet[game.KIT_SHEET]
+    if changes.keys() & {"spell set", "class 1", "class 2", "class 3"} and values["spell set"]:
+        if stock is not None and values["spell set"] not in stock.spell_sets.get(classes(values), {}):
+            raise ValueError("Choose a stock spell set for these classes or 0 for none")
     for key in ("hp", "psp"):
         top = "max "+key
         if changes.keys() & {key, top} and values[key] > values[top]:
@@ -127,7 +184,7 @@ def derived(values):
     """Class baselines, before gear, race, kit, effects or monster overrides."""
     classes = [(values[f"class {i}"], values[f"level {i}"]) for i in range(1, 4)]
     classes = [(c, level) for c, level in classes if c in tables.CLASS_GROUPS and 0 < level <= 30]
-    # Both games' DSUN.EXE DEX table (SL 48CF6h, Wake 4D866h).
+    # Both games' DSUN.EXE DEX table (SL 49156h, Wake 4D866h).
     dex = values["DEX"]
     ac = values["base ac"]
     if 1 <= dex <= 25:
@@ -149,7 +206,7 @@ def derived(values):
 def dialog(editor, actor, chunk):
     import tkinter as tk
     from tkinter import messagebox, ttk
-    from . import dataitems, editormenu
+    from . import editormenu
     records, _ = dataitems.records(chunk)
     rav = editor.stock.game == "wotr"
     original = read(records, rav)
@@ -219,6 +276,11 @@ def dialog(editor, actor, chunk):
         label.pack()
 
     def refresh(*_):
+        try:
+            group = tuple(int(boxes[f"class {i}"].get()) for i in range(1, 4))
+        except ValueError:
+            group = ()
+        boxes["spell set"].configure(values=[0, *sorted(editor.stock.spell_sets.get(group, {}))])
         for key, widget in details.items():
             group = lists.get(key, {}).get(int(boxes[key].get()))
             desc = "List unavailable" if group is None else ", ".join(group) or "None"
@@ -240,7 +302,7 @@ def dialog(editor, actor, chunk):
             values = {k: v.get() if k == "name" else int(v.get()) for k, v in boxes.items()}
             changes = {k: v for k, v in values.items() if v != original[k]}
             equipment = {k: areaeditstory.parse_item(v.get().strip()) for k, v in gear.items() if v.get().strip()}
-            apply(records, rav, changes)
+            apply(records, rav, changes, editor.stock)
         except ValueError as error:
             messagebox.showerror("Check sheet", str(error), parent=window)
             return
@@ -282,13 +344,100 @@ def equipment(gear, objects, scripts, rav):
         raise ValueError("Leave the other hand empty for a two-handed weapon")
 
 
+def outfit(records, rav):
+    """Select a fitted donor by the local sheet, including Wake's shorter header."""
+    from . import classoutfits
+    values = read(records, rav)
+    race = values["race"]
+    figure = 298 + 2*race + int(values["sex"] == 2) if 1 <= race <= 6 else {7: 312, 8: 313}.get(race, 300)
+    sheet = bytearray(71)
+    sheet[game.SHEET_RACE] = race
+    sheet[game.SHEET_CLASSES:game.SHEET_CLASSES+3] = bytes(values[f"class {i}"] for i in range(1, 4))
+    return figure, classoutfits.for_sheet(sheet, classoutfits.MAP_OUTFITS.get(figure)) or "Warrior"
+
+
+def stock_layers(imports, objects, gear, figure, role):
+    """Only the pixels changed by the outfit renderer, never the donor's face or body."""
+    from . import areastory, areaitems, art, ravdress, spritegear, sprites
+    stock = imports.stock
+    rav = stock.game == "wotr"
+    if rav:
+        if not hasattr(imports, "dresser"):
+            try:
+                folder = stock.other.folder
+            except ValueError:
+                return {}
+            imports.dresser = ravdress.Sources.from_files(str(folder), str(stock.folder))
+        sources = imports.dresser
+        if not sources:
+            return {}
+        types = ravdress.gear_types(sources.sl, objects, sources.sl_table, sources.pairs)
+    else:
+        if not hasattr(imports, "dresser"):
+            spritegear.set_palette(art.palette_colours(stock.scripts["PAL ", art.PORTRAIT_PALETTE]))
+            imports.dresser = sprites.Pictures(stock.objects)
+        table = stock.scripts["IT1R", 1]
+        types = {i: (i, table[i*20+8] & 15) for i in range(len(table)//20)}
+    worn, armour = {}, []
+    for slot, obj in gear.items():
+        item = areastory.item(objects, obj)
+        kind = imports.inventory.get(str(obj), {}).get("base", areaitems.word(item, 10))
+        if kind not in types:
+            continue
+        place = game.worn_slot_name(int(slot))
+        if place in sprites.ARMOUR_SLOTS:
+            armour.append(types[kind][0])
+        elif place in sprites.HANDS:
+            worn[sprites.HANDS[place]] = types[kind]
+    if not (worn or armour):
+        return {}
+
+    def render(hands, suit):
+        if rav:
+            return sources.pictures(figure, role, hands, suit)
+        return tuple(imports.dresser.build(figure, combat, hands, suit, role=role) for combat in (False, True))
+
+    result = {}
+    for combat, (plain, dressed) in enumerate(zip(render({}, ()), render(worn, tuple(armour)))):
+        for frame in range(areaitems.word(plain, 4)):
+            before = art.decode_frame(plain, frame)[2]
+            after = art.decode_frame(dressed, frame)[2]
+            result[combat, frame] = [[b if a != b else None for a, b in zip(r, s)] for r, s in zip(before, after)]
+    return result
+
+
+def fit_layer(rows, pixels, slot):
+    """Fit the painted bounds inside the NPC frame. Party banks include extra margins."""
+    cells = [(x, y, p) for y, row in enumerate(pixels) for x, p in enumerate(row) if p]
+    if not cells:
+        return
+    w, h = len(rows[0]), len(rows)
+    xs, ys, _ = zip(*cells)
+    dx, dy = (w-len(pixels[0]))//2, (h-len(pixels))//2
+    if slot == 9:
+        dx = (w-1-min(xs)-max(xs))//2
+        dy = (h*3//4-min(ys)-max(ys))//2
+    elif slot == 10:
+        cells = [(len(pixels[0])-1-x, y, c) for x, y, c in cells]
+        xs = [x for x, _, _ in cells]
+    dx = max(-min(xs), min(dx, w-1-max(xs)))
+    dy = max(-min(ys), min(dy, h-1-max(ys)))
+    for x, y, colour in cells:
+        if x+dx < w and y+dy < h and (slot != 9 or rows[y+dy][x+dx]):
+            rows[y+dy][x+dx] = colour
+
+
 def costume(imports, made, objects, number, gear):
     """Composite the fitted Isles layers on a private copy, retaining the actor's own motion."""
     from . import areaitems, art, sprites
     layers = {int(k): imports.inventory.get(str(n), {}).get("worn") for k, n in gear.items()}
-    if not any(layers.values()):
-        return
     rav = imports.stock.game == "wotr"
+    figure, role = outfit(dataitems.records(made["RDFF", number])[0], rav)
+    variant = "wr" if rav else "sl"
+    native = {k: v for k, v in gear.items() if not layers[int(k)]}
+    rendered = stock_layers(imports, objects, native, figure, role) if native else {}
+    if not rendered and not any(layers.values()):
+        return
     oj = bytearray(made["OJFF", number])
     original = areaitems.word(oj, 12)
     target = imports.allocate(creature=True)
@@ -300,23 +449,21 @@ def costume(imports, made, objects, number, gear):
         frames = []
         for index in range(areaitems.word(bank, 4)):
             w, h, rows = art.decode_frame(bank, index)
+            # Isles use frame 10 for death, where party banks use 13.
+            frame = 13 if combat and index == 10 and areaitems.word(bank, 4) == 11 else index
+            if (combat, frame) in rendered:
+                fit_layer(rows, rendered[combat, frame], None)
             for slot in (9, 3, 10):
                 layer = layers.get(slot)
                 if not layer:
                     continue
                 pose = "combat" if combat else "walk"
-                extra = areaitems.layer_bank("wr" if rav else "sl", f"300/Warrior/{layer}-{pose}.chunk")
-                if not extra or index >= areaitems.word(extra, 4):
-                    continue
-                width, height, pixels = art.decode_frame(extra, index)
-                # Keep feet aligned, without changing the dimensions or SCMD anchors.
-                for y, row in enumerate(pixels):
-                    dy = y + h - height
-                    if 0 <= dy < h:
-                        for x, colour in enumerate(row):
-                            dx = x + (w-width)//2
-                            if colour and 0 <= dx < w and (slot != 9 or rows[dy][dx]):
-                                rows[dy][dx] = colour
+                outfit_name = "Thri-kreen" if figure == 313 else role.replace("/", "-")
+                name = f"{layer}-{pose}.chunk"
+                extra = (areaitems.layer_bank(variant, f"{figure}/{outfit_name}/{name}") or
+                         areaitems.layer_bank(variant, f"300/Warrior/{name}"))
+                if extra and frame < areaitems.word(extra, 4):
+                    fit_layer(rows, art.decode_frame(extra, frame)[2], slot)
             frames.append(rows)
         imports.chunks[tag, target+off] = sprites.encode_frames(frames)
     script = areaitems.word(oj, 14) or original

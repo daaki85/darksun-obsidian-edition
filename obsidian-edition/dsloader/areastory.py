@@ -118,6 +118,48 @@ def item(objects, n):
     return record.data
 
 
+def door_pairs(objects, rav):
+    """The engines recognise only these numbers and find the other leaf by parity.
+    SL DSUN.EXE 62D85h, Wake 69450h and 69698h. Never replace a stock picture or record.
+    """
+    ranges = ((2401, 2949),) if rav else ((2051, 2200), (1131, 1180))
+    for first, last in ranges:
+        for odd in range(first, last, 2):
+            if all((key, n) not in objects for n in (odd, odd+1) for key in ("OJFF", "RDFF")):
+                yield odd
+
+
+def door_numbers(actors, objects, rav):
+    """Match leaves by their stock displacement, independent of placement order."""
+    pairs = door_pairs(objects, rav)
+    leaves = {}
+    for actor in actors:
+        if "door" in actor:
+            x, y, n = actor["at"]
+            if type(n) is not int or ("OJFF", n) not in objects:
+                raise ValueError("Choose a stock door or gate")
+            leaves[x, y, n] = actor["door"]
+    numbers = {}
+    for (x, y, n), rule in leaves.items():
+        if not n % 2:
+            continue
+        pair = next(pairs, None)
+        if pair is None:
+            raise ValueError("No free door pairs left")
+        numbers[x, y, n] = pair
+        if ("OJFF", n+1) in objects:
+            (u, v), (r, t) = (struct.unpack_from(">HH" if rav else "<HH", objects["OJFF", i], 6)
+                               for i in (n, n+1))
+            other = (x+r-u, y+t-v, n+1)
+            if other in leaves:
+                if leaves[other] != rule:
+                    raise ValueError("Use the same lock and actions on both door leaves")
+                numbers[other] = pair+1
+    if leaves.keys() - numbers.keys():
+        raise ValueError("Place the odd-numbered door first and match the stock spacing")
+    return numbers
+
+
 def clone(stock, objects, actor, original, number, custom=False):
     """A private object for this placement, even if the same picture occurs elsewhere."""
     rav = stock.game == "wotr"
@@ -141,7 +183,7 @@ def clone(stock, objects, actor, original, number, custom=False):
         if mode == "door":
             records, end = dataitems.records(rdff)
             body = bytearray(records[0].data)
-            body[16 if rav else 15] |= 1  # start shut even for a normally open stock leaf
+            body[16 if rav else 15] |= 5  # closed and locked so both leaves dispatch Use
             records[0] = records[0]._replace(data=bytes(body))
             rdff = dataitems.chunk(records, end)
         # The donor provides the use behaviour. Keep the original Look name
@@ -193,7 +235,7 @@ def clone(stock, objects, actor, original, number, custom=False):
         from . import areasheet
         if not creature or len(records) < 2:
             raise ValueError("Select a creature with a sheet")
-        areasheet.apply(records, rav, actor["sheet"])
+        areasheet.apply(records, rav, actor["sheet"], stock)
         if any(k != "name" and areasheet.FIELDS[k].sheet for k in actor["sheet"]):
             sheet = bytearray(records[1].data)
             struct.pack_into("<h", sheet, 14 if rav else 16, -number)
@@ -611,7 +653,7 @@ class Story:
             script.when(condition, body, failure)
 
     def rest(self, script, safe=False):
-        if not self.rest_allowed:
+        if not safe and not self.rest_allowed:
             self.notice(script, "You cannot rest here.")
             return
 
@@ -621,7 +663,8 @@ class Story:
         if safe or not self.rest_chance:
             sleep()
         else:
-            self.guarded(script, {"if": {"chance": self.rest_chance}},
+            self.guarded(script, {"if": {"chance": self.rest_chance},
+                                  "unless": {"dead": self.rest_group}},
                          lambda: self.fight(script, self.groups[self.rest_group]), sleep)
 
     def use(self, node, obj, x, y, mode="use"):
@@ -635,6 +678,7 @@ class Story:
                 command(script, 0x4f, 98, kalzith.MORE)
                 command(script, 0x4f, 98, kalzith.CLEAR)
             elif mode == "door":
+                primary = obj if obj % 2 else obj-1
                 def toggle():
                     # Use the clicked object's state, as in Wake GPL 91 and SL GPL 10.
                     if self.stock.game == "wotr":
@@ -643,8 +687,8 @@ class Story:
                         test = ("op", gpl.Op(0, 0x20, [("field", 0x8027, [0]), number(1)]))
                         shut = ["(", test, ")"]
                     script.when(("expr", shut),
-                                lambda: command(script, 0x22, 2, -obj, 0, 1),
-                                lambda: command(script, 0x22, 2, -obj, 1, 1))
+                                lambda: command(script, 0x22, 2, -primary, 0, 1),
+                                lambda: command(script, 0x22, 2, -primary, 1, 1))
                     self.actions(script, node, obj)
                 self.guarded(script, node, toggle, lambda: self.notice(script, "The door is locked."))
             else:
@@ -834,8 +878,7 @@ class Story:
         rav = self.stock.game == "wotr"
         camps = []
         # Action 2 requires native IDs and can also change the adjoining leaf.
-        doors = (n for n in (range(2401, 2949, 2) if rav else range(2051, 2200, 2))
-                 if all((tag, i) not in objects for i in (n, n+1) for tag in ("OJFF", "RDFF")))
+        doors = door_numbers(self.layout.get("actors", []), objects, rav)
         actors = list(self.layout.get("actors", []))
         if not self.rest_allowed:
             # A native ring opens rest in Look before a Use hook can run.
@@ -843,7 +886,7 @@ class Story:
             ring = 1317 if self.stock.game == "wotr" else 1310
             for x, y, _, _, n in entries:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
-                    actors.append({"at": [x, y, ring], "rest": True})
+                    actors.append({"at": [x, y, ring], "rest": "exposed"})
         for actor in actors:
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap")
             x, y, stock_id = actor["at"]
@@ -859,7 +902,7 @@ class Story:
                     raise ValueError("Choose scenery for a camp")
                 # Legacy layouts used this setting to place a native ring.
                 ref = self.imports.refs.get(stock_id) if self.imports else None
-                if self.rest_allowed and actor["rest"] is True and not (isinstance(ref, dict) and
+                if actor["rest"] is True and not (isinstance(ref, dict) and
                         ref.get("art") in ("ssi/cold-campfire", "ssi/lit-campfire", "grey-isles/fire-pit")):
                     entries[i] = (x, y, entry[2], 6, 1317) if self.stock.game == "wotr" else (x, y, entry[2], 14, -1310)
                     continue
@@ -868,9 +911,7 @@ class Story:
             if obj is None:
                 raise ValueError("No object numbers left")
             if "door" in actor:
-                obj = next(doors, None)
-                if obj is None:
-                    raise ValueError("No free door pairs left in the game's door table")
+                obj = doors[x, y, stock_id]
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
             if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.BASES:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
@@ -909,7 +950,21 @@ class Story:
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures))
-            if "door" in actor:
+            if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
+                # The Tyr double gate uses colours missing from regional palettes.
+                from . import areaart
+                oj = bytearray(made["OJFF", obj])
+                pic, = struct.unpack_from("<H", oj, 12)
+                palette = self.stock.region(50)["PAL ", 50]
+                if palette != self.imports.palette:
+                    target = self.imports.allocate()
+                    mapping = areaart.colours(palette, self.imports.palette, False, same_game=True)
+                    self.imports.chunks["BMP ", target] = areaart.picture(objects["BMP ", pic], mapping)
+                    if ("SCMD", pic) in objects:
+                        self.imports.chunks["SCMD", target] = objects["SCMD", pic]
+                    struct.pack_into("<H", oj, 12, target)
+                    made["OJFF", obj] = bytes(oj)
+            if "door" in actor and obj % 2:
                 data = item(made, obj)
                 span = struct.unpack_from("<H", data, 14)[0] if rav else data[14]
                 grid = bytearray(region["GMAP", self.layout["area"]])
@@ -933,7 +988,8 @@ class Story:
                 self.groups.setdefault(words(actor["group"], 40), []).append(obj)
             for mode in ("use", "door", "switch", "water"):
                 if mode in actor:
-                    self.scenery.setdefault((x//areas.SQ, y//areas.SQ), []).append((obj, mode))
+                    target = obj-1 if mode == "door" and not obj % 2 else obj
+                    self.scenery.setdefault((x//areas.SQ, y//areas.SQ), []).append((target, mode))
                     uses.append((actor[mode], obj, x, y, mode))
             if actor.get("mood") in ("talk", "hostile", "merchant"):
                 routines.append((actor, obj))
