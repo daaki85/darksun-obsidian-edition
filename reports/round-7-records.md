@@ -28,8 +28,8 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | Unknown | 13 | 0–0 | – | – |
 | Unknown | 14 | 0–0 | – | – |
 | Unknown | 15 | 0–0 | – | – |
-| Monster kind byte 1 | 16 | 0–129 | 0E | 0–20 |
-| Monster kind byte 2 | 17 | 0–0 | 0F | 0–16 |
+| Monster kind | 16 | 0–129 | 0E | 0–20 |
+| Kind high byte (SL) / resistance class (Wake) | 17 | 0–0 | 0F | 0–16 |
 | Figure index | 18 | 0–13 | 10 | 0–13 |
 | Figure index high byte | 19 | 0–0 | 11 | 0–0 |
 | AC | 1A | 0–254 | 12 | 0–254 |
@@ -111,7 +111,7 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | Level 2 | 25 | 0–9 | 1F | 0–18 |
 | Level 3 | 26 | 0–3 | 20 | 0–7 |
 | Base AC | 27 | 0–254 | 21 | 0–254 |
-| Unknown | 28 | 0–48 | 22 | 0–36 |
+| Base move | 28 | 0–48 | 22 | 0–36 |
 | Magic resistance | 29 | 0–70 | 23 | 0–90 |
 | Half attacks | 2A | 0–5 | 24 | 0–16 |
 | Half attacks 1 | 2B | 0–8 | 25 | 0–16 |
@@ -133,7 +133,7 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | spell | 3B | 7–20 | 35 | 0–17 |
 | Unknown | 3C | 0–19 | – | – |
 | Footprint | 3D | 0–17 | 37 | 0–20 |
-| Unknown | 3E | 0–9 | 38 | 0–11 |
+| Spell set | 3E | 0–9 | 38 | 0–11 |
 | Prior level 1 | 3F | 0–20 | 39 | 0–70 |
 | Prior level 2 | 40 | 0–9 | 3A | 0–18 |
 | Prior level 3 | 41 | 0–3 | 3B | 0–7 |
@@ -141,7 +141,7 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | Kit | 43 | 0–0 | 3D | 0–0 |
 | Unknown | 44 | 0–126 | 3E | 0–231 |
 | Unknown | 45 | 0–0 | 3F | 0–4 |
-| Unknown | 46 | 0–9 | 40 | 0–8 |
+| Psionic set | 46 | 0–9 | 40 | 0–8 |
 | Unknown | – | – | 36 | 0–7 |
 | Unknown | – | – | 41 | 0–0 |
 
@@ -154,12 +154,35 @@ attributes in SL, and only items in Wake. There were no separate spell or
 psionic list records in these NPC prototypes. The tables of spells known
 and memorised on party members cannot simply be appended to one.
 
-SL's +16h kind selects shared properties and damage resistance from the
-executable (monsters.py). Race 9 has the undead rules. The kind differs
-from a private word of immunity flags. Wake has observed values through
-1000h at +0Eh and the two bytes need separate verification. The editor
-preserves them. The kit byte holds a choice within a class. A kit ID from
-the kit catalogue would write a different bit pattern.
+The [AI table offsets](../obsidian-edition/DEVELOPMENT-AREAS.md#npc-spell-selection)
+explain the two selectors. The creature carries current PSP. Its sheet
+carries maximum PSP and the percent magic resistance.
+
+### Special properties
+
+* SL +16h selects a shared property word pair and damage rules. The
+  mapped bits in `dsloader/monsters.py` are 0 and 1 (ignore ground
+  spells), 5 (charm and hold immunity), 9 (ignore entangling terrain and
+  walls), 21 (Wall of Fog immunity) and 31 (fire breath). Hits can add
+  cold (2), paralysis (3), acid (4), poison (13, 14, 15), armour damage
+  with acid (16), corrosion (24) or disease (25). Check the Loader's
+  special cases for shadow drains, tari bites and djinn turns before
+  changing kind. Race 9 invokes undead rules.
+* Wake +0Eh selects kind. +0Fh independently selects one of 18 damage
+  classes. Routine 85052h reads immunity and required weapon enchantment
+  at DS:2588h (mask B000h) and half damage at DS:25ACh for classes 0–6.
+  For example a Giant Skeleton has class 2. The largest observed byte
+  was 16. The reader accepts class 17 too.
+* The editor exposes the selectors, race and resistance. No individually
+  writable copies of the shared bits were identified in the templates.
+  Timed protections belong to live game state. The kit byte holds a
+  choice within a class. A kit catalogue ID would write a different bit
+  pattern.
+
+The remaining unidentified template bytes are SL creature 0E–15, 1E,
+20–21, 38–39 and sheet 0E–0F, 14–17, 3C, 42, 44–45. In Wake they are
+creature 17–18, 1F–20 and sheet 36, 3C, 3E–3F, 41. Preserve them when
+editing a sheet. The ranges above include constant padding too.
 
 The games use one STR byte. STR 18 gives +4 damage in the melee table,
 with no exceptional percentage (game.STR_DAMAGE). The editor exposes

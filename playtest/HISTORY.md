@@ -888,6 +888,10 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-18. The [area service checks](logs/2026-12-18-area-round7-followup.md)
+  found that only native door numbers swing and update passage. A zero
+  price still permitted a sale in Wake. The stock heal depends on the
+  party's powers.
 - 2026-12-18. The [watch quest](logs/2026-12-18-area-quests.md) used
   numeric locals (kind 2) to remember a line number across menu replies.
   Kind 14 only holds a yes or no. Both games saved bit 15, kept the lower

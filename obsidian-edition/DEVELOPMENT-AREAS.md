@@ -573,12 +573,56 @@ search routine because an attached contents list opens even on a failed
 check. Preserve its Look name. The trap uses the SL 2039 action or Wake
 Sorrows GPL 325 action 46 at the user's position.
 
-Door actions follow SL 28 GPL 10 and Wake 58 GPL 91. Resolve switch
-targets after every private object's number is known. Use 22h action 2
-for a door and 5Eh for removal. The test doors ran the key branch but
-passability and visible animation still need checking. Healing uses
-22h action 1 (SL 44 GPL 75, Wake 69 GPL 329) after checking the balance
-and subtracting the fee. Drinking follows the well in SL 11 GPL 177,
-without the local plot action. A fire ring keeps its native identity
-(SL 41 object 1310, Wake 1317). These rings offer local rest. There is
-no area-wide wandering encounter policy in this implementation.
+### Local doors, water, shops and rest
+
+Action 2 of 22h ignores ordinary scripted objects at 20000+. SL checks
+1130–1180 and 2051–2200 (62B66h, 62D85h), Wake checks 2400–2949
+(69450h, 69669h). Both search for the other leaf by toggling between
+an odd number and the next even one. Reserve a free pair per door and
+start with bit 0 set on the item at +0Fh in SL or +10h in Wake.
+The clicked object in SL 28 GPL 10 uses query 20h on field 0. Wake
+58 GPL 91 tests field 8 bit 0 directly. State 0 opens and 1 closes.
+Stock routines 63028h and 69815h change GMAP over the inclusive span
+from item +0Eh (byte in SL, word in Wake). Under 10 extends east,
+otherwise subtract 10 and extend south. SL can reblock the hinge.
+Start those cells at 192. Save before entering a new layout, since
+old saves can still refer to the earlier private numbers.
+
+Water follows SL 11 GPL 177 without the local plot event. Wake 2951
+uses Tyr's BMP 699. Translate from area 50 to the built palette once
+per floor. Preserve the original object for other areas. Quest items
+use the 9999 refusal price. A zero price still offers a sale in Wake.
+
+Healing checks the balance, subtracts the fee and calls 22h action 1,
+as in SL 44 GPL 75 and Wake 69 GPL 329. This calls the rest routine in
+mode 1. It can leave disease in a low-level party or kill a poisoned
+member. See the play log for the party-dependent cure.
+
+The original fire rings (SL 1310, Wake 1317) invoke mode 0 on Look,
+including Wake 6951Ch. Keep their native identity for safe rest.
+Neither region format supplies an encounter list. The area policy
+applies to explicit `rest` actions. Before sleeping, roll random(99)
+against the percentage and issue the existing hunt orders to the named
+group on success. Otherwise action 4 calls the same mode 0 for eight
+hours (SL 7FF82h to 8066Dh, Wake 8C0A0h to 8CA7Ah). No free-standing
+keyboard command is added. The party must reach a scripted spot or talk
+to the speaker. A group consists of placed actors, so its members
+already count toward the layout limits.
+
+### NPC spell selection
+
+The list selectors belong to the attached **sheet**. Class and level
+alone cannot specify a repertoire. The editor reads the installed EXE
+and the local names. It never transfers spell IDs across games.
+
+| Choice | SL | Wake |
+| --- | --- | --- |
+| Spells | +3Eh, 5DAF5h and 5DCBBh. Selector 408h +110h (file 450A0h), seven signed words per row. Row 0 empty, 1–8 populated, 9 zero padding. | +38h, 62259h and 62E84h. Selector 478h +14h (47BD4h), 13 far pointers to word lists ending in FFFFh. |
+| Psionics | +46h, 5A7BDh. Rows 1–9 at 2F0h +1Ch (3D31Ch), ten weighted bytes each. Add 138. | +40h, 5F44Ah. Rows 1–8 via 410h +3 (47A43h), FF-terminated byte lists. Add 235. Row 1 is empty. |
+| PSP | Creature +2, maximum on sheet +0Ch | Same. 5F56Fh checks the selected power's cost against the current points. |
+
+For instance, SL spell set 1 includes Acid Arrow and Wake's includes
+Lightning Bolt. The psionic routines pick an entry at random and test
+the target and range. Repeats change the odds. Changing a list does
+not grant spell slots, change class, or guarantee a cast. For immunities
+and unresolved fields see the [record survey](../reports/round-7-records.md).

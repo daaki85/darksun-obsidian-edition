@@ -93,6 +93,9 @@ def apply_profile(c, s, a, b, rules, values):
         c[0x0e:0x10] = bytes((0, rules.wake_resist))
     struct.pack_into("<H", c, game.CREATURE_PSP, rules.psp)
     struct.pack_into("<H", s, 0x0c, rules.psp)
+    # A donor's AI lists can give a merchant spells or a warrior psionics.
+    # The area author's explicit sheet choices are applied afterwards.
+    s[b(0x3e)] = s[b(0x46)] = 0
     c[a(0x1b)] = s[b(0x28)] = rules.move
     s[b(game.SHEET_MAGIC_RESISTANCE)] = rules.resistance
     s[b(game.SHEET_RACE)] = rules.race

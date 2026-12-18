@@ -224,8 +224,8 @@ Use **Apply** and save the map.
   the other installed game such as **sl/1033**. Borrowing the icon
   leaves the rules local. Worn look applies to walking and combat.
 * **Edit stock** changes the original item prototype in the build. Leave
-  it off to create a separate item. **Quest** removes the price and the
-  stack flag. Keep quest items out of shop stock.
+  it off to create a separate item. **Quest** prevents sale with S or Sell and
+  clears the stack flag. Keep quest items out of shop stock.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working folder.
   Keep the layout installed when returning to a save that uses its items.
@@ -263,14 +263,26 @@ give @cure
   **Switch**. Use **set Gate** to set the flag or **open 62 47** to
   target the door at square 62,47. **close** uses the same coordinates.
   **remove** moves one scripted scenery object off the map. Keep each
-  target on a separate square. Check the door's animation and passage
-  in play before relying on it. The test doors accepted the key but
-  did not visibly swing open.
+  target on a separate square. Leave room for the whole leaf and its hinge.
+  Use the door a second time to close it. Return to Walk after Use.
 * On a creature, **Healer** starts a conversation. Edit the offered
   price and the **heal 25** action together. The healer checks the
-  party's money first.
+  party's money first. The stock service depends on the party's
+  priests to cure disease. Poison can kill during healing.
 * **Water** lets the party drink on Use. **Fire ring** replaces the
   placement with the game's resting place. Walk close and Look at it.
+
+In **Area scripts → Rest**, choose whether the party can rest away from
+a fire ring. Add **rest** to an answer, trigger or switch to offer that
+choice. Set a chance from 0 to 100 and choose a placed group to attack
+instead of letting the party sleep. A peaceful group waits until ordered
+to attack. Fire rings stay safe. **walk 53 50** sends the speaker to
+column 53, row 50.
+
+On **Magic**, pick a spell set and psionic set to see that game's lists.
+Set current and maximum PSP separately. Zero selects no list. The game
+chooses the attack in combat and checks its cost and range. Wake has a
+separate damage resistance class. Spell resistance is a percentage.
 
 Dark Sun uses a single STR score. At 18 the damage adjustment is +4.
 Class flags include 64 for gladiator and 512 for ranger. In Shattered

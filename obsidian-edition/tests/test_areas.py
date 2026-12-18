@@ -155,6 +155,15 @@ class AreaChecks:
         scale = (-4600).to_bytes(2, "little", signed=True)
         self.assertNotIn(scale, pack)
         self.assertNotEqual(self.stock.objects["OJFF", npc], edits["OJFF", 20000])
+        actor.update(mood="talk", talk=[dict(text="Here.", answers=[
+            dict(text="Thanks.", actions=[{"give": gear["9"]}])])])
+        with self.assertRaisesRegex(ValueError, "give away"):
+            build()
+        del actor["talk"]
+        actor.update(mood="merchant", shop=[gear["9"]])
+        with self.assertRaisesRegex(ValueError, "sell their own"):
+            build()
+        del actor["shop"]
         actor["mood"] = "hostile"
         self.assertIn(scale, build()[1])
         gear.update({"3": weapon, "10": weapon})
@@ -247,6 +256,7 @@ class AreaChecks:
             self.assertEqual(values["attacks x2"], sum(values[f"halves {i}"] for i in range(1, 4)))
             self.assertEqual(values["move"], rules.move)
             self.assertEqual(values["psp"], rules.psp)
+            self.assertEqual((values["spell set"], values["psionic set"]), (0, 0))
             self.assertEqual(values["resistance"], rules.resistance)
             self.assertEqual(sizes.size(values["name"], values["race"]), rules.size)
             self.assertEqual(tuple(values[k] for k in values if k.startswith("save ")), rules.saves(rules.level))

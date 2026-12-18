@@ -39,6 +39,7 @@ def fields():
         "ac": Field(c, False, 26, "b", -20, 20),
         "base ac": Field(c, True, 39, "b", -20, 20),
         "move": Field(c, False, 27, "B", 0, 48),
+        "base move": Field(c, True, 40, "B", 0, 48),
         "side": Field(c, False, 29, "B", 0, 7),
         "thac0": Field(c, False, 31, "b", -20, 20),
         "footprint": Field(c, True, 61, "B", 0, 20),
@@ -211,7 +212,9 @@ def dialog(editor, actor, chunk):
             menu.label(pane, f"{key}  {hint}").grid(row=row, column=col*2, sticky="w", padx=6, pady=3)
             initial = actor.get("sheet", {}).get(key, original[key])
             if key in sets:
-                box = boxes[key] = ttk.Combobox(pane, width=8, state="readonly", values=list(range(len(sets[key]))))
+                # Zero disables a repertoire. Keep reserved donor values readable.
+                options = [i for i, names in enumerate(sets[key]) if not i or names]
+                box = boxes[key] = ttk.Combobox(pane, width=8, state="readonly", values=options)
                 box.set(initial)
             else:
                 box = boxes[key] = menu.entry(pane, 15 if not f else 10)
