@@ -785,6 +785,13 @@ The view moves only once a walking figure has gone off the screen. **Always on.*
 view and the pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-view-in-fights). **Both games.**
 
+### Looking round in the enemies' turns
+
+Drag the map or scroll it at the screen's edge while an enemy acts; the view then stays where you put
+it until **Space** or your party's next turn. **Always on.** More: [the map, the view and the
+pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#looking-round-in-the-enemies-turns). **Both games.**
+
 ### The pointer in scenes, and where it starts
 
 A pointer and a click to skip in the game's scenes, and a pointer that starts in the middle and moves

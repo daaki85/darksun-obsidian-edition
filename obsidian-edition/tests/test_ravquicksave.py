@@ -633,7 +633,7 @@ class PatchTests(unittest.TestCase):
         self.assertIn("call save_tick", scroll[:scroll.index("iret")])
         self.assertIn("inc word [cs:main_ticks]", scroll[:scroll.index("iret")])
         ours = src[src.index("\nour_key:"):]
-        self.assertIn("call qs_key", ours[:300])
+        self.assertIn("call qs_key", ours[:500])
 
     def test_page_sites(self):
         """MORE SAVES' sites in the window's overlay: none on a far call's fixed-up segment."""

@@ -1351,6 +1351,12 @@ PATCHES: Tuple[Patch, ...] = (
     # (SL's pace_pass and pace_draw: PACE_PASS 233, PACE_DRAW 234): the map frame's two far calls' offsets,
     # their relocated segments left in place for the helper to read.
     Patch("camera_still", 0x200B7, bytes.fromhex("8b1e6d42"), _site(230, 4)),
+    # Free look in a foe's turn (DSCLOG's FREE_LOOK: DSCLOG2's FL_WAIT 179, FL_VIEW 187): the game's
+    # handling of one event, after its redraw (2F65Dh, "mov ax,[bp-2]"), the map dragged or scrolled there
+    # while a foe acts; its test of a creature in the middle of the view (1DE9Dh), "in it" while the player
+    # has moved the view, so a turn's scroll to the foe is left out (CAMERA_WALK's walk too).
+    Patch("free_look_wait", 0x2F65D, bytes.fromhex("8b46fe"), _site(179, 3)),
+    Patch("free_look_view", 0x1DE9D, bytes.fromhex("8b56068bda"), _site(187, 5)),
     Patch("party_spread", 0x70DA6, bytes.fromhex("c606fa1300"), _site(231, 5)),
     Patch("party_gather", 0x6A823, bytes.fromhex("c606fa1300"), _site(232, 5)),
     # The party walking in formation (SL's formation_room, formation_in, formation_out: DSCLOG2's FORMATION_SITE
