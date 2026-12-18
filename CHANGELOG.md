@@ -98,7 +98,7 @@ Kings' (28th at most).
 **New: thieves' illusions past 20th, and more for the Shinobi** (branch `claude/thief-illusions`, #1063; Daaki's
 phase 3 of the high-level spells plan): in Wake of the Ravager, with AD&D's tables, a thief with no preserver or
 wizard class casts Dragon Kings' illusions from 21st: the rogues' slots, cast at its thief level less 14, from 14
-spells of 1st to 7th level, one learnt a level up and from scrolls. The Shinobi past 20th has slots of its own (up to
+spells of 1st to 7th level (an ordinary thief's slots stop at 6th level up to the 28th-level cap), one learnt a level up and from scrolls. The Shinobi past 20th has slots of its own (up to
 7 7 7 7 6 5 3) and casts at its thief level less 5 with no most; its list gains Fear and Rainbow Pattern (both games),
 Summon Shadow and Mass Invisibility (the sequel's). An Elementalist's least slot at the 8th to 10th levels now waits
 for a cleric's own first (20th, 23rd, 26th; it came at 15th, 17th and 19th). Played in both games.
