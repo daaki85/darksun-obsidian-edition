@@ -63,6 +63,22 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: the original games' script slips** (#1075, branch `codex/script-slips`, Codex's; findings by ElWardoLoco
+of the Preserver Engine; the Loader's script and object copies only, helpers unchanged):
+
+**Shattered Lands.** The Mayor of Gedron and the Lava Rift hermit pay the promised XP.
+Arant can accept 7,000 ceramic. Selling Karas and his men pays the agreed price and leaves Gedron
+undefended. The village keeps its record of Wyrmias. The Blind One's advice helps with Balkazar's
+guards on a return visit. Two failed checks can destroy Tynan's diary. The prisoner, the dome's
+thri-kreen, surrender and closing doors by Strength use the intended rolls. Teaquetzl's trader
+can give brigandine leg armour. The Announcer's money box, quirri feathers and temple Helm +1 appear.
+
+**Wake of the Ravager.** Beating the yuan-ti pays 125,000 XP each and clearing rubble pays 3,500.
+The ore car, fire elementals, Sultan's guard, psurlons and kartangs appear where expected.
+Alhena drops her armour, the chest and miner use real coins, and the bird and companions remember
+earlier choices. Corrected a state check and restored the empty rack, the crossing for the Verini
+children and missing bodies, including the miner in the hole.
+
 **Fixed: six findings from Codex's review** (#1079, branch `claude/codex-issues-1068-1078`; issues #1068, #1069,
 #1070, #1071, #1073 and #1078): a Loader tool's item write outside a pass is refused while the game's item or creature
 table is still null, as in a pass (#1078); `guestmem.undone_on_error` makes no write after a short read of the old

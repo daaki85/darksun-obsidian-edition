@@ -241,3 +241,147 @@ def game_scripts() -> str:
         return (find_file(folder, "GPLDATA.GFF") or "") if folder else ""
     except OSError:
         return ""
+
+
+# Review the game files offline. Keep this separate from find(), which runs
+# while playing and needs only the ability checks.
+class Slip(NamedTuple):
+    script: str
+    at: int
+    kind: str
+
+
+def _award(ops, index, by_at, amount):
+    """Follow straight-line code and Loader detours to the next award.
+    Wake's large awards start by loading a total, then pay in chunks."""
+    prior = ops[index - 2] if index > 1 else None
+    total = (gpl._number(prior.args[0]) if prior and prior.code == 0x16
+             and prior.args[1] == ("var", 5, 0) else None)
+    seen = set()
+    while index < len(ops) and index not in seen:
+        seen.add(index)
+        op = ops[index]
+        index += 1
+        if op.code in (0x15, 0x31):
+            break
+        if op.code == 0x64:
+            index = by_at.get(op.args[0][1], len(ops))
+        if op.code == 0x16 and op.args[1] == ("var", 5, 0):
+            total = gpl._number(op.args[0])
+        if op.code == 0x21:
+            paid = gpl._number(op.args[1])
+            if total == amount and (paid == 30000 or op.args[1] == ("var", 133, 0)):
+                return True
+            while paid is not None and index < len(ops) and ops[index].code == 0x21:
+                more = gpl._number(ops[index].args[1])
+                if more is None or ops[index].args[0] != op.args[0]:
+                    break
+                paid += more
+                index += 1
+            return paid == amount
+    return False
+
+
+def slips(scripts, field_types, wake=False, *, include_reviewed=False):
+    """Suspicious instructions in either game's GPL and MAS chunks, at original
+    command offsets. A decode failure is an error, never a clean result."""
+    import re
+    awards = re.compile(r"\b(\d[\d,]*)\s*(?:exp(?:erience)?|xp)\b", re.I)
+    found = []
+    for (kind, number), code in sorted(scripts.items()):
+        if kind not in gpl.SCRIPT_TYPES:
+            continue
+        name = f"{kind.strip()} {number}"
+        ops = gpl.decode(code, field_types)
+        by_at = {op.at: i for i, op in enumerate(ops)}
+        for i, op in enumerate(ops):
+            if op.code == 0x18 and i + 2 < len(ops):
+                branch, body = ops[i + 1:i + 3]
+                if branch.code == 0x3E and branch.args[0] == ("n", body.at):
+                    found.append(Slip(name, op.at, "empty"))
+                if branch.code in (0x3E, 0x63) and body.code == 0x18 and gpl.encode_op(op) == gpl.encode_op(body):
+                    found.append(Slip(name, op.at, "repeat"))
+            if op.code == 0x16:
+                value, dest = op.args
+                tokens = _bare(_tokens(value) or [])
+                if len(tokens) == 3 and tokens[1] in ("|", "^", "&") and isinstance(tokens[0], tuple):
+                    src = tokens[0]
+                    if dest[:2] in (("var", 7), ("var", 2)) and src[:2] == ("var", dest[1] + 128):
+                        if src[2] != dest[2] and tokens[1] != "&":
+                            found.append(Slip(name, op.at, "source"))
+                        if src[2] == dest[2] and tokens[1] == "&":
+                            found.append(Slip(name, op.at, "mask"))
+            if op.code == 0x4F:
+                for line in gpl.strings(op.args):
+                    for match in awards.finditer(line):
+                        if not _award(ops, i + 1, by_at, int(match[1].replace(",", ""))):
+                            found.append(Slip(name, op.at, "xp"))
+            for nested in gpl.walk(op):
+                if nested.code == RANDOM and any(t in COMPARISONS for t in _tokens(nested.args[0]) or []):
+                    found.append(Slip(name, op.at, "random"))
+    reviewed = WAKE_REVIEWED if wake else SL_REVIEWED
+    return [s for s in found if include_reviewed or s not in reviewed]
+
+
+SL_REVIEWED = {
+    ("GPL 10", 0xA7, "empty"): "Both actor identity arms end immediately. There is no action to recover.",
+    ("GPL 28", 0x270, "empty"): "The count of object 14 gates nothing. The following flags stand alone.",
+    ("GPL 85", 0x74E, "empty"): "Unused proximity test. The next check has its own target, 1184.",
+}
+WAKE_REVIEWED = {
+    ("GPL 1", 0xE1B, "empty"): "Only the ELSE runs the switch effect while bit 4 is clear.",
+    ("GPL 1", 0xEC2, "empty"): "Only the ELSE runs the switch effect while bit 32 is clear.",
+    ("GPL 40", 0xF7C, "empty"): "Unused distance check for 139 before the unconditional state read.",
+    ("GPL 46", 0x1F6D, "empty"): "Distance to 445 does not gate the separate field 25 read.",
+    ("GPL 46", 0x2052, "empty"): "Matching unused distance check before writing field 25.",
+    ("GPL 59", 0x279, "empty"): "Neither distance test selects an action before the trigger registration.",
+    ("GPL 235", 0x188, "empty"): "Both arms after the spirit's question are blank. Cut dialogue under review.",
+    ("GPL 240", 0x780, "empty"): "The sentence already continues with Firegazer in both cases.",
+    ("GPL 52", 0x280, "repeat"): "Guard and loop condition. The menu can change local flag 0.",
+    ("GPL 242", 0xBF, "repeat"): "Guard and loop condition. The menu can change local flag 10.",
+    ("GPL 32", 0xE42, "mask"): "Extract the top three bits of field 25 before dividing by 32.",
+    ("GPL 40", 0x447, "mask"): "Same three bits. The divisor on the next line needed repair.",
+    ("GPL 48", 0x3BB, "mask"): "Discard the upper bits after inversion before resetting the state to 7.",
+    ("GPL 60", 0x2E9, "source"): "Save the complement separately while rerolling the original.",
+    ("GPL 128", 0x4D1, "mask"): "Test for common bits in the two local values.",
+    **{("GPL 80", at, "repeat"): "Independent coin flips choose among four pairs of coordinates."
+       for at in (0x171C, 0x1773, 0x17CA, 0x1821)},
+}
+
+
+# Object operands, by GPL command. A negative number elsewhere could be a
+# coordinate, arithmetic, a sentinel or just a string index.
+_OBJECT_ARGS = {
+    0x08: (0,), 0x1B: (2,), 0x1C: (2,), 0x25: (0,), 0x2F: (1, 2),
+    0x39: (1, 2), 0x3C: (2,), 0x41: (0,), 0x5C: (1, 2, 3), 0x5E: (0,),
+    **{code: (2,) for code in (0x65, 0x66, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F)},
+    0x70: (0, 1),
+}
+
+
+def missing_objects(scripts, fields, objects):
+    """Wake's absent object numbers and their sites, including request 9
+    transformations and field writes via request 49. Direct assignments to
+    field zero give existing objects new numbers that need no template."""
+    present = {n for kind, n in objects if kind in ("OJFF", "RDFF")}
+    sites = {}
+    for (kind, n), code in scripts.items():
+        if kind not in gpl.SCRIPT_TYPES:
+            continue
+        for op in gpl.walk(gpl.decode(code, fields)):
+            args = op.args
+            if op.code in (0x40, 0x16):
+                dest, value = args if op.code == 0x40 else reversed(args)
+                if dest[0] == "field" and dest[-1] == [0] and value[0] == "n":
+                    present.add(-value[1])
+            refs = [args[i] for i in _OBJECT_ARGS.get(op.code, ())]
+            if op.code == 0x22:
+                request = gpl._number(args[0])
+                if request in (5, 9, 17, 18, 23, 38, 45, 46, 49):
+                    refs.append(args[1])
+                if request in (9, 49):
+                    refs.extend(child.args[0] for child in gpl.walk(op) if child.code == 0x1E)
+            for ref in refs:
+                if ref[0] == "n" and ref[1] < 0:
+                    sites.setdefault(-ref[1], []).append((kind.strip(), n, op.at))
+    return {obj: where for obj, where in sorted(sites.items()) if obj not in present}
