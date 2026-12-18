@@ -88,13 +88,18 @@ case and names a missing one (#1069); DEVELOPMENT-CONTENT counts the three great
 `OBJEX.GFF`'s missing names (#1070); a `tables.py` comment gives the druid's 20th level as 5,500,000 XP (#1071).
 Helpers unchanged.
 
-**Changed: Draj's own customs in the arena's festival lines** (branch `claude/draj-arena-festival-lines`, Shattered
+**Changed: Draj's own customs in the arena's festival lines** (#1077, branch `claude/draj-arena-festival-lines`, Shattered
 Lands; Daaki's ask after ElWardoLoco's Draj notes): the Announcer's festival openings name Draj's customs from the
 books (the Flowery Wars on Highest and Lowest Sun, captives in their pens, the Jaguar Warriors and war drums, the Moon
 Priests' rite for the fields on Zenalia), and the prizes come from House Tsalaxa, the Moon Priests, the noble clans
 and the Master of the Two Moons. The prizes are no longer named, in the arena or in Chahl's line in Teaquetzl
 (Daaki's ask). Wake of the Ravager has no arena: unchanged. Log
 `playtest/logs/2026-12-18-draj-festivals.md`.
+
+**Changed: The Merchants' Calendar** (#1077, same branch; both games; Daaki's pick): the calendar's name, The Calendar of
+Tyr up to now, is the book's own: *The Ivory Triangle* p.7 calls the 375-day calendar of months and festivals the
+Merchants' Calendar, kept by the merchant houses of many cities. The board and window titles, the docs, the
+manual's year picture (`docs/merchants-calendar.png`) and the in-game pictures are renamed; the days are unchanged.
 
 **New: Grey Isles creatures in the area editor** (#1059, branch `codex/area-editor-new-creatures`, Codex's): **Objects →
 Isles art** places #1052's 16 figures (six portraits, nine disguises) in either game, with **Edit** for their stats; a
@@ -569,11 +574,6 @@ the page on show and was not touched. DSCLOG2 now `2c28ef6a`.
 **Docs: a thief's skills in the manual's wide view** (branch `claude/manual-thief-skills`): the
 start page's wide inventory part names the SKILLS column a thief's page gets, with a picture of
 Cilla (Shattered Lands) and Ar'Anda (Wake of the Ravager), 4:3 beside wide (Daaki's ask).
-
-**Changed: The Merchants' Calendar** (same branch; both games; Daaki's pick): the calendar's name, The Calendar of
-Tyr up to now, is the book's own: *The Ivory Triangle* p.7 calls the 375-day calendar of months and festivals the
-Merchants' Calendar, kept by the merchant houses of many cities. The board and window titles, the docs, the
-manual's year picture (`docs/merchants-calendar.png`) and the in-game pictures are renamed; the days are unchanged.
 
 **Docs: the wide view in the manual, and the latest releases** (branch `claude/manual-wide-view`): the start
 page's Dark Sun Recompiled section has a new "The wide view" part (the map, zoom, the inventory and item
