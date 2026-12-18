@@ -122,3 +122,33 @@ class LoadTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SlipTests(unittest.TestCase):
+    def check_install(self, env, wake, expected):
+        from pathlib import Path
+        from dsloader import ravportraits, ravscripts, scriptfixes
+        if not os.environ.get(env):
+            self.skipTest("needs " + env)
+        data = (Path(os.environ[env]) / "GPLDATA.GFF").read_bytes()
+        original, fields = gpl.load_scripts(data)
+        self.assertEqual(set(scriptchecks.slips(original, fields, wake)), expected)
+        if wake:
+            patched, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+            scripts, fields = gpl.load_scripts(patched)
+        else:
+            scripts = original.copy()
+            scripts.update(scriptfixes.script_chunks(original, {}))
+        self.assertEqual(scriptchecks.slips(scripts, fields, wake), [])
+
+    def test_sl(self):
+        self.check_install("DSUN_SL", False, {
+            ("GPL 5", 0x705, "random"), ("GPL 69", 0xF61, "xp"), ("GPL 79", 0x914, "xp"),
+            ("GPL 80", 0x79C, "mask"), ("GPL 84", 0x19A9, "random"), ("GPL 95", 0xF90, "mask"),
+            ("GPL 138", 0x56B, "random"), ("GPL 163", 0x16A, "repeat"), ("GPL 164", 0x266, "random"),
+            ("GPL 215", 0x4AE, "random"), ("GPL 215", 0xF5A, "empty"), ("MAS 3", 0x24F, "source")})
+
+    def test_wake(self):
+        self.check_install("DSUN_WOTR", True, {
+            ("GPL 99", 0x160, "mask"), ("GPL 107", 0x165, "mask"), ("GPL 107", 0x1140, "mask"),
+            ("GPL 245", 0x713, "xp"), ("GPL 324", 0xA0A, "xp")})

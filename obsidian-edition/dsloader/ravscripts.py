@@ -5,6 +5,11 @@ region's master script), mended in the Loader's copy as Shattered Lands' are by 
 - SCRIPT_DETOURS: longer ones, run from after the script's end (scriptfixes.Repair, scriptfixes.repaired);
 - TEXT_FIXES: typos, each command printing one made again (scriptfixes.text_repairs).
 
+ElWardoLoco (Preserver Engine) found the missing yuan-ti XP, short rubble award,
+mine cars, magma and switch elementals, Alhena's armour, the Sultan's guard,
+the psurlon and kartang spawns, the chest and miner's coins, and the masks in
+the bird and companions' dialogue and the three-bit state check.
+
 script_fixed applies them all to GPLDATA.GFF's bytes, with the talk portraits made Shattered Lands' size
 (ravportraits); ravager.write_scripts writes the copy. The reports: reports/ravager-script-bugs-2026-11-28.md
 and reports/ravager-walkthrough-bugs-2026-11-28.md.
@@ -102,6 +107,53 @@ SCRIPT_DETOURS = tuple(
     for script, at, total in ((143, 0xC54, "8201"), (144, 0xAE7, "8202")))
 SCRIPT_FIXES.update({f"vouchers_{script}_take": (script, at, bytes.fromhex("5c7fff910b90"), bytes.fromhex("5c8200910b90"))
                      for script, at in ((143, 0xD5A), (144, 0xC84))})
+
+# As in GPL 322:116h, the total is a long and each individual payment fits
+# a signed word. Both the loop head and the remainder move with the detour.
+_YUAN_TI, _LOOP = scriptfixes.flow(
+    bytes.fromhex("168b0001e8488500"), ("label", "test"), bytes.fromhex("188500d97530"),
+    (0x63, "rest"), bytes.fromhex("5d00dd 217ffe7530 7f85007530"), (scriptfixes.JUMP, "test"),
+    ("label", "rest"), bytes.fromhex("217ffe8500 4f00628602"))
+SCRIPT_DETOURS += (scriptfixes.Repair(245, 0x758, bytes.fromhex("4f00628602"), _YUAN_TI, "yuan_ti_xp", _LOOP),)
+
+# The bird's other clues set bits, and GPL 103 reads bit 256. GPL 107's
+# injury line already requires bit 1. Preserve the other companions' bits
+# there, and use the same stop-following pair as at D97h and E2Ch.
+SLIPS = {
+    "rubble_xp": (324, 0xA2D, "2189250bb8", "2189250dac"),
+    "bird_clue": (99, 0x160, "16e2870edd0100e1870e", "16e2870ede0100e1870e"),
+    "injured_leg": (107, 0x165, "16e28713dd8f01e18713", "16e28713de8f01e18713"),
+    "stop_following": (107, 0x1140, "16e28712dd8f04e18712", "16e28712de8f04e18712"),
+    # Extract bits 5..7 as the same script does at F9Dh.
+    "read_state": (40, 0x451, "16e28203d48f24e18203", "16e28203d48f20e18203"),
+}
+
+
+def _object_sites(script, old, new, sites):
+    """Check the command and all operands up to and including the object.
+    Include lookups, orders and cleanup for the same encounter."""
+    for at, prefix in sites:
+        SLIPS[f"object_{script}_{at:x}"] = (script, at, f"{prefix}91{old:04x}", f"{prefix}91{new:04x}")
+
+
+_object_sites(79, 5043, 5044, [(0xD50, "25"), (0xD63, "25"), (0xD76, "25"), (0xEA7, "5e")])
+# Ordinary hostile fire elementals, like the other volcano encounter in GPL 188.
+_object_sites(187, 412, 423, [(0x5ED, "25"), (0x5FB, "25"), (0x609, "25")])
+_object_sites(1, 421, 423, [(0x9E3, "25"), (0x9F1, "41"), (0x9FA, "25"), (0xA08, "41")])
+# Alhena's worn chain chest piece, a fifth psurlon, and the Sultan's guard
+# (472 already receives hunt, hostility and removal commands in both scripts).
+_object_sites(58, 800, 814, [(0x595, "25")])
+_object_sites(74, 440, 441, [(0x11EA, "25")])
+_object_sites(58, 281, 472, [(0x129, "25")])
+_object_sites(74, 281, 472, [(0x101E, "25")])
+# Keep the second kartang band distinct for the cleanup at CC0h.
+_object_sites(244, 552, 551, [(0xAAF, "25"), (0xABD, "228f12"), (0xAC7, "1b00280017"),
+                              (0xAD1, "3a8925"), (0xCB0, "18e28c808925"), (0xCC0, "5e")])
+# The miner in GPL 283 asks for this denomination or 100 loose ceramic.
+_object_sites(325, 911, 906, [(0x89D, "398f01")])
+_object_sites(283, 911, 906, [(0x3EE, "18e28c398f01")])
+SCRIPT_FIXES.update({name: (n, at, bytes.fromhex(old), bytes.fromhex(new))
+                     for name, (n, at, old, new) in SLIPS.items()})
 
 #   ambush_warning_*: a ranger leading the party never had warning of the Draxans' ambush at the volcano's
 #   pass (GPL 234 at 2BAh) or in the side tunnel (GPL 187 at 12A0h): each runs the tracking roll (GPL 24 at

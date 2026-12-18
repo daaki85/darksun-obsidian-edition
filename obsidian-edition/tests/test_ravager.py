@@ -1643,3 +1643,33 @@ class GameFileTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(WOTR, "needs Wake of the Ravager")
+class WakeSlips(unittest.TestCase):
+    def test_original_and_repaired_commands(self):
+        from pathlib import Path
+        from dsloader import gpl
+        data = (Path(WOTR) / "GPLDATA.GFF").read_bytes()
+        before, fields = gpl.load_scripts(data)
+        fixed, done = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+        after, _ = gpl.load_scripts(fixed)
+        for name, (n, at, old, new) in ravscripts.SLIPS.items():
+            with self.subTest(name):
+                key = ("GPL ", n)
+                self.assertIn(name, done)
+                self.assertEqual(before[key][at:at + len(old)//2].hex(), old)
+                self.assertEqual(after[key][at:at + len(new)//2].hex(), new)
+        key = ("GPL ", 245)
+        self.assertEqual(before[key][0x758:0x75D], bytes.fromhex("4f00628602"))
+        ops = {op.at: op for op in gpl.decode(after[key], fields)}
+        self.assertEqual(ops[0x758].code, 0x64)
+        start = ops[0x758].args[0][1]
+        loop = [op for op in ops.values() if op.at >= start][:10]
+        self.assertEqual(loop[0].args, [("n", 125000), ("var", 5, 0)])
+        self.assertEqual(loop[2].args, [("n", loop[7].at)])
+        self.assertEqual(loop[4].args, [("n", gpl.PARTY), ("n", 30000)])
+        self.assertEqual((loop[5].code, loop[5].args), (0x7F, [("var", 133, 0), ("n", 30000)]))
+        self.assertEqual(loop[6].args, [("n", loop[1].at)])
+        self.assertEqual(loop[7].args, [("n", gpl.PARTY), ("var", 133, 0)])
+        self.assertEqual(loop[9].args, [("n", 0x75D)])
