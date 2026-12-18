@@ -9,6 +9,10 @@ recipe: under its topic, with its date.
 
 ## The guide and the kit
 
+- 2026-12-18. For the [Kraxis upgrade test](logs/2026-12-18-kraxis.md)
+  F1 worked between the old commander's arrival and the first combat turn.
+  Once initiative started, saving was unavailable.
+
 - The first version of the guide and its tools lived in the scratch folder and were lost when the
   container was reclaimed; the guide was written again into the repository on 2026-11-01
   (logs/2026-11-01-sewer-grate.md: "Stopped here to write the playing guide"), with the tools, in

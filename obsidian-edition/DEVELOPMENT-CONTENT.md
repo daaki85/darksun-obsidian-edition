@@ -1598,20 +1598,6 @@ change (`script_buffer` at 73318h; the sequel's longest script is 9,985 bytes).
 
 ## The game's people's gear
 
-**Kraxis (Shattered Lands).** GPL 62 creates object 271 at 1229h. An earlier save gets
-the new pack when this wave appears. An already created commander keeps his saved pack.
-`worldgear` copies item 2605 into his pack. Only the Army Commander with object word
-−271 gets Dragonsbane in slot 3 and the Great Axe in his other hand (`people.py`).
-The inventory screen's half-giant rule is unchanged.
-
-GPL 2 at 0ACCh calls GPL 62 at 0FAAh on win 5,000. This sets the victory stage
-(word 49 to 3 at 1047h) without creating the commander. Both paths run 1675h.
-`kraxis.py` moves the write to battle flag 272 from 048Dh to the commander's arrival.
-The original scripts never read that flag. At 16E5h only the arena route continues
-to the give at 1720h and the drop at 173Ch if the party has no room. Both routes
-reach the genie at 174Bh. No new save bit or script entry number is needed.
-
-
 ([In the bugs fixed](GAME-BUGS.md#who-turns-up-and-how); `people.py`.)
 
 The game makes a person's items in its backpack list (+0Ch) and puts them on only at its first
@@ -1619,6 +1605,20 @@ action in a fight. Verified: [log](../playtest/logs/2026-11-06-npcs-equip.md). K
 "main hand" with Shadowseeker +1 and "off hand" with his obsidian sword. A blow from outside a
 fight is struck before the game starts it: Gerakis's sling shot at Legcrusher hit AC 9 with the
 game's fight still off, which came on only after his alarm call was read.
+
+**Kraxis (Shattered Lands).** The Loader prepares the pack and the ending together.
+If either copy fails or the scripts differ at the patch sites, the game keeps its
+usual reward. Otherwise `worldgear` copies item 2605 into object 271. Only the
+Army Commander with object word −271 and both weapons gets Dragonsbane in slot 3
+and the Great Axe in his other hand. The party's half-giant rule is unchanged.
+
+GPL 62 still sets flag 272 at 048Dh in the first wave. Only the patched spawn
+at 1229h sets flag 396, unused by the game's GPL and MAS scripts. At 16E5h
+that flag sends the party to loot the sword from the body and skips to 174Bh.
+An older save with Kraxis already present keeps his old pack and the give at
+1720h, with the ground fallback at 173Ch. A save before his arrival gets the
+new pack when he appears. Arena win 5,000 (GPL 2 at 0ACCh) reaches GPL 62 at
+0FAAh and sets word 49 to 3 without spawning him, so it keeps the give too.
 
 `People.watch` (from the dice log's item watches, each pass) puts each person's gear on as it comes
 on the map, once each (by creature, name and object; forgotten with a new area or a game loaded),

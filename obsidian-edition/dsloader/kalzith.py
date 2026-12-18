@@ -601,13 +601,16 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
                   vulture: bool = True, ring: bool = True, arms: bool = True,
                   magic: bool = True, cloak: bool = False, tome: bool = False,
                   pens: bool = True, hay: bool = False, champions: bool = False,
-                  lantern_slot: bool = True, commander: bool = False) -> Dict[Tuple[str, int], bytes]:
+                  lantern_slot: bool = True, commander: Optional[bytes] = None) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of GPLDATA: his conversation, and the master script running it (and
     Semyon's, semyon.py; Dinos's and the Trustee's questions, pensasks.py; Alagorn on Kreenfang
     and Shadowseeker, alagorn.py), each part only if switched on (the Options tab's new content)."""
     chunks = read_gff(gpldata)
     from . import itemtables  # the item types and names, the Loader's after the game's (itemtables.py): always
     items = itemtables.chunks(chunks, lantern_slot)
+    if commander:
+        from . import kraxis
+        items[kraxis.KEY] = commander
     if ("MAS ", MASTER) not in chunks:
         return items
     field_types = next((v for k, v in chunks.items() if k[0] == "GPLX"), b"")[gpl.FIELD_TYPES_AT:]
@@ -651,9 +654,6 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     if cloak:  # the Elven Leader gives the Cloak of Elvenkind (elvenleader.py; its object in the
         from . import elvenleader  # objects' copy)
         out.update(elvenleader.script_chunks(chunks, field_types))
-    if commander:
-        from . import kraxis
-        out.update(kraxis.script_chunks(chunks, field_types))
     if tome:  # Father Garyn gives the Tome of Understanding (garyn.py; its object in the objects' copy)
         from . import garyn
         out.update(garyn.script_chunks(chunks, field_types))
@@ -923,7 +923,7 @@ def _write(source: str, dest: str, added) -> None:
 def write_scripts(source: str, dest: str, kalzith: bool = True, semyon: bool = True, vulture: bool = True,
                   ring: bool = True, arms: bool = True, magic: bool = True, cloak: bool = False,
                   tome: bool = False, pens: bool = True, hay: bool = False, champions: bool = False,
-                  lantern_slot: bool = True, commander: bool = False) -> None:
+                  lantern_slot: bool = True, commander: Optional[bytes] = None) -> None:
     """The game's GPLDATA.GFF (SOURCE, only read) with Kalzith's conversation (and the rest of
     the new content switched on), to DEST."""
     _write(source, dest, lambda data: script_chunks(data, kalzith, semyon, vulture, ring, arms, magic, cloak, tome, pens,

@@ -8,6 +8,9 @@ cannot be loaded in a fresh install (2026-11-01).
 
 ## Saves made in a play
 
+- `kraxis-old` (2026-12-18). Shattered Lands. The old Loader has already
+  spawned the commander without Dragonsbane in a shortened wave. Flag 272
+  is set, 396 clear. [Replay](../logs/2026-12-18-kraxis.md#loading-a-battle-from-the-previous-loader).
 - `kraxis` (2026-12-18). Shattered Lands. The ready-made party after a script
   warp from the pens to area 7 at 4,38. Walk west to 1,38 and say Yes for
   Kraxis' wave. The party is low-level. [Test conditions](../logs/2026-12-18-kraxis.md).

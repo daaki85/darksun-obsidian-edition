@@ -61,7 +61,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Fixed** In Shattered Lands, Kraxis fights with Dragonsbane in his right hand and
 his Great Axe +3 in his left. Both can be looted. Winning the war in the arena
-still gives Dragonsbane.
+still gives Dragonsbane. If a saved battle already has Kraxis without the
+sword, the ending still awards it.
 
 ## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
 
