@@ -147,6 +147,48 @@ class FigureFileTests(unittest.TestCase):
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR: the sequel's folder")
 class GameFileTests(unittest.TestCase):
+    def test_rest_fire_keeps_its_footing_and_both_states(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        key = ("BMP ", 648)
+        changes = ravfigures.object_chunks(stock)
+        fire = changes[key]
+        self.assertEqual(frame_count(fire), 2)
+        cold, hot = (sequelicons.decode(fire, i) for i in range(2))
+        for rows, top in ((cold, 12), (hot, 9)):
+            self.assertEqual((len(rows), set(map(len, rows))), (35, {40}))
+            visible = [y for y, row in enumerate(rows) if any(row)]
+            self.assertEqual((visible[0], visible[-1]), (top, 34))
+        self.assertEqual(cold[25:], hot[25:])
+        self.assertTrue(any(20 in row for row in hot))
+        self.assertNotIn(("SCMD", 648), changes)
+        self.assertNotIn(key, ravfigures.object_chunks({**stock, key: b"custom"}))
+
+    def test_volcano_floor_art(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        changes = ravfigures.object_chunks(stock)
+        disc = []
+        for pic in (1341, 2619, 2620, 2634, 1298, 1299, 1300, 1301):
+            key = ("BMP ", pic)
+            before = sequelicons.decode(stock[key], 0)
+            after = sequelicons.decode(changes[key], 0)
+            self.assertEqual(frame_count(changes[key]), 1)
+            self.assertEqual(list(map(len, before)), list(map(len, after)))
+            if pic < 1341:
+                disc.append(after)
+            else:
+                visible = [y for y, row in enumerate(after) if any(row)]
+                self.assertEqual((visible[0], visible[-1]), (8, 39) if pic == 2634 else (6, 33))
+        mosaic = [left + right for left, right in zip(disc[0] + disc[2], disc[1] + disc[3])]
+        self.assertEqual([y for y, row in enumerate(mosaic) if any(row)], list(range(15, 82)))
+        for row in mosaic[15:82]:
+            self.assertTrue(row[59])
+        self.assertTrue(all(mosaic[49]))
+        custom = ravfigures.object_chunks({**stock, ("BMP ", 1299): b"custom", ("BMP ", 2634): b"custom"})
+        for pic in (1298, 1299, 1300, 1301, 2634):
+            self.assertNotIn(("BMP ", pic), custom)
+
     def test_reviewed_furniture_matches_a_single_pass_over_stock(self):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             stock = gff.read_gff(f.read())
