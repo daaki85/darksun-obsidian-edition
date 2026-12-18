@@ -14,7 +14,7 @@ the clock set with `clockset.py` (memory edits; nothing saved).
   the click on the gap hit the panel, and Kurzak's patience ran out ("Help! Somebody sound the alarm!").
   Hiding the panel with L right after the clock lines (before toarena.sh) worked.
 - In the arena (the gate route in ROUTE.md: scroll twice, the gap's click, `viewto.py 504 360`, clicks at
-  (144, 145)) the Announcer opened with the new line, all four lines of his box filled:
+  (144, 145)) the Announcer opened with the new line, five lines, all shown:
   ![opening](img/2026-12-18-draj-festivals-highest-sun.png)
   then the prizes, from the Master of the Two Moons:
   ![prizes](img/2026-12-18-draj-festivals-highest-sun-prizes.png)
