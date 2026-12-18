@@ -780,6 +780,15 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **The sequel's ravclick.py coordinates in the 640x480 window** (2026-11-27): the game's x is the screen's / 2,
   its y the screen's / 2.4 (USE's spell icons at y 58, the portraits at 47/98, 53/112). A killed creature
   leaves the combatants' table at once: a watcher of that table misses its last hit points.
+- **Scrolling in the foes' turns** (2026-12-17, logs/2026-12-17-enemy-turn-view.md, logs/2026-12-17-free-look.md):
+  the game alone scrolls (DS:1408h) on party turns only and each foe's turn puts it back on the foe (21341h);
+  the mod's free look (DSCLOG2's `FL_LOOK`, site 179) moves it in foes' turns too. Its variables are in the
+  helper's segment: INT F5h's vector's segment times 16 plus the label's offset from
+  `tests/test_dsclog_room.build_map('dsclog2.asm')[0]['image']`. The Tyr ambush with G on every party turn is
+  lost in about a minute: start again (ravstart.sh, 3, Return four times, `ravclick.py 160 45`). **ravclick.py can't move the pointer
+  until the mouse is taken**: after ravstart.sh's talk and Return presses it read (158, 99) whatever it was
+  asked; one `xdotool mousemove --window W 320 240 click 1` first (in a foe's turn, where the click does
+  nothing).
 - **R, F10 and Alt in Wake of the Ravager** (logs/2026-11-25-ravager-fight-keys.md): after a
   member's last step the sequel opens its own **END <name>'s MOVE** menu (GUARD, WAIT, END TURN)
   and F10 does nothing while it is up: press Escape first (the menu is a screen up, so it's safe),
