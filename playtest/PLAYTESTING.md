@@ -651,6 +651,12 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
   then Up to the rectangle three rows north. The sequel's transition picture takes Space.
 
+- **[Grey Isles art](logs/2026-12-18-grey-isles-assets.md)**. Walk both ends of a wide
+  gallery before comparing live pictures with ETAB. On entry the list included all rows,
+  but the offscreen pictures only resolved as the party approached. To check a carving
+  against the night tint alone, leave lights out and check the night switch is on and the
+  world light switch off.
+
 - **Testing [area scripts](logs/2026-12-17-area-scripts.md)**. Start from a save made before the
   first visit. Use the eye on the quest giver, then the first Look button. Choose 1. Save and
   reload before touching the orange rectangle. Check word 147 in SAVE 30 for desert.json

@@ -1,7 +1,7 @@
-# Grey Isles creatures
+# Grey Isles art
 
-These original figures ship with the area editor and Loader. The 16 sets,
-nine changes, six talk faces and anchors are unchanged from the approved
+These original figures ship with the area editor and Loader. The original 16 sets,
+nine changes, six talk faces and their anchors are unchanged from the approved
 [art archive](../../../reports/grey-isles-creatures/pictures.zip) in PR #1052.
 Only this directory is needed at run time. Leave the review sheets in reports.
 
@@ -14,9 +14,16 @@ Only this directory is needed at run time. Leave the review sheets in reports.
   The final form uses the doppelganger banks.
 * `anchors.json` gives the foot point of each cropped frame, in pixels from
   the top left. Keep the frame order and anchor order together.
-* The six 32 by 32 talk faces in `sl` serve both games. `wr/talk-map.json`
+* The original six 32 by 32 talk faces in `sl` serve both games. `wr/talk-map.json`
   maps the colour numbers used by those portraits to Ravager colour numbers.
   The Loader adds the frame from the player's own installation.
 
 Layouts refer to a figure by name. The Loader chooses picture numbers and
 reads the base creature's rules from the local game when building a map.
+
+The ruler has its own walking and combat banks. The five additional
+32 by 32 talk faces have separate SL and Wake chunks. See the
+[tiles](tiles/README.md), [equipment](items/README.md) and
+[review sheets](../../../reports/grey-isles-assets/README.md).
+Scenery files are single-frame game pictures. Names in
+`dsloader/islesart.py` determine which pictures the editor offers.

@@ -371,7 +371,7 @@ class Story:
             command(script, 0x08, -obj)
         command(script, 0x35)
 
-    def reveal(self, script, group):
+    def reveal(self, script, group, form):
         # Use a short walk for the transformation. The arrival routine replaces
         # the intermediate figures together before the first combat round.
         finish = kalzith._Script()
@@ -383,7 +383,7 @@ class Story:
             if "change" not in isles.bank(isles.key(ref)):
                 raise ValueError(f"No change sequence for {ref['art']}")
             shape = isles.build(self.imports, ref, change=True)
-            foe = isles.build(self.imports, isles.reference(self.stock, "doppelganger"))
+            foe = isles.build(self.imports, isles.reference(self.stock, form))
             foes.append(foe)
             command(script, 0x5e, -obj, 255, 99, 99, 0)
             command(script, 0x25, -shape, 1, x, y, 6, 0)
@@ -430,15 +430,15 @@ class Story:
                 command(script, 0x21, gpl.PARTY, areas.number(value, 1, 1000000))
             elif key == "leave" and actor and value is True:
                 command(script, 0x5e, -actor, 255, 99, 99, 0)
-            elif key in ("fight", "reveal"):
+            elif key in ("fight", "reveal", "reveal-ruler"):
                 if value == "self" and actor:
                     group = [actor]
                 elif value in self.groups:
                     group = self.groups[value]
                 else:
                     raise ValueError(f"Unknown group {value}")
-                if key == "reveal":
-                    self.reveal(script, group)
+                if key != "fight":
+                    self.reveal(script, group, "ruler" if key == "reveal-ruler" else "doppelganger")
                 else:
                     self.fight(script, group)
             elif key == "move":
@@ -482,7 +482,15 @@ class Story:
         # 63h/64h loop. Every reply returns before we dispatch the next line.
         current = ("var", 0x82, 2)
         script = kalzith._Script()
-        if obj in self.figures:
+        if "face" in actor:
+            face = actor["face"]
+            if face in isles.FACES:
+                face = isles.portrait(self.stock, self.chunks, face)
+            elif (self.stock.game != "sl" or type(face) is not int or
+                  face not in (34, 89, 90, 111) or ("PORT", face) not in self.chunks):
+                raise ValueError("Unknown talk face")
+            command(script, 0x54, face)
+        elif obj in self.figures:
             ref, _, _ = self.figures[obj]
             command(script, 0x54, isles.portrait(self.stock, self.chunks, isles.key(ref)))
         starts = set(greetings(lines))
@@ -596,7 +604,7 @@ class Story:
         candidates = (n for n in range(20000, 30000)
                       if ("OJFF", n) not in objects and ("RDFF", n) not in objects)
         for actor in self.layout.get("actors", []):
-            keys(actor, "at mood group loot talk")
+            keys(actor, "at mood group loot talk face")
             x, y, stock_id = actor["at"]
             matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
             if len(matches) != 1:

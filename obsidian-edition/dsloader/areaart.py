@@ -2,7 +2,7 @@
 import struct
 from functools import cached_property, lru_cache
 
-from . import isles, art, dataitems, game, icons, ravager, ravdress, ravitems, ravshine, ravtransfer, wotrart
+from . import art, dataitems, game, icons, isles, islesart, ravager, ravdress, ravitems, ravshine, ravtransfer, wotrart
 
 TITLES = {"sl": "Shattered Lands", "wotr": "Wake of the Ravager"}
 
@@ -41,7 +41,7 @@ def object_names(stock, resources):
 
 def has_art(value):
     if isinstance(value, dict):
-        return "art" in value or any(has_art(v) for v in value.values())
+        return ("art" in value and "tile" not in value) or any(has_art(v) for v in value.values())
     return isinstance(value, list) and any(has_art(v) for v in value)
 
 
@@ -106,11 +106,14 @@ class Imports:
 
     def resolve(self, value):
         if isinstance(value, dict):
+            if "art" in value and "tile" in value:
+                return value
             if "art" in value:
                 for obj, ref in self.refs.items():
                     if ref == value:
                         return obj
-                obj = isles.build(self, value)
+                name = islesart.scenery(value)
+                obj = islesart.build(self, name) if name else isles.build(self, value)
                 self.refs[obj] = value
                 return obj
             if "object" in value and "game" in value:
