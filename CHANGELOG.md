@@ -63,6 +63,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: six findings from Codex's review** (#1079, branch `claude/codex-issues-1068-1078`; issues #1068, #1069,
+#1070, #1071, #1073 and #1078): a Loader tool's item write outside a pass is refused while the game's item or creature
+table is still null, as in a pass (#1078); `guestmem.undone_on_error` makes no write after a short read of the old
+bytes and puts back a process write that failed part way (#1068); plain paragraphs after the patch notes' lede (the
+Ravager save conversion and backup notice) reach both HTML pages (#1073); `docicons` finds game files whatever their
+case and names a missing one (#1069); DEVELOPMENT-CONTENT counts the three greater Chitinward pieces among the stock
+`OBJEX.GFF`'s missing names (#1070); a `tables.py` comment gives the druid's 20th level as 5,500,000 XP (#1071).
+Helpers unchanged.
+
 **New: Grey Isles creatures in the area editor** (#1059, branch `codex/area-editor-new-creatures`, Codex's): **Objects →
 Isles art** places #1052's 16 figures (six portraits, nine disguises) in either game, with **Edit** for their stats; a
 talk reply can **reveal self** or **reveal Masks** for a group, a short walk before the fight. A layout keeps a bank
