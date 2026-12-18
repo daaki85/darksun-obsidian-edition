@@ -1514,8 +1514,10 @@ The game reads the pointer for its edge scrolling, and DSCLOG drags the map, in 
 (`PROBE_SCROLL`), which runs only in a party member's turn: while a foe acts the game runs the foe's
 turn and its pictures through its handling of events one at a time (SL's `2531:0707h`, the sequel's
 `35A7:0000h`, 2F62Fh), never through that loop. So `FREE_LOOK` (DSCLOG) and `FL_LOOK` (DSCLOG2, in the
-tail) run after that handling's redraw (SL's `2AE45h`, site `FL_WAIT_SITE`; the sequel's `2F65Dh`,
-site 179, over `mov ax,[bp-2]`), in a fight in a foe's turn (whose turn at `DS:4979h` or `426Dh`, 4
+tail) run after that handling's redraw (SL's after the foe's turn's own call of it, over `cmp word
+[1194h],0` at `1A935h`, site `FL_WAIT_SITE`: in `2531:0707h` itself, which every screen's waits run,
+an INT threw Dark Sun Recompiled's creation board out; the sequel's `2F65Dh`, site 179, over
+`mov ax,[bp-2]`), in a fight in a foe's turn (whose turn at `DS:4979h` or `426Dh`, 4
 and up): a drag with the wheel held moves the view as `PROBE_SCROLL`'s does (from the drag's start,
 `CAM0_X`); the pointer within 2 pixels of an edge steps it 16 every other BIOS tick, about the game's
 own pace. Each move goes through the game's centring on a spot (SL's `191F:0281h`; the sequel's

@@ -1,0 +1,22 @@
+# Grey Isles creatures
+
+These original figures ship with the area editor and Loader. The 16 sets,
+nine changes, six talk faces and anchors are unchanged from the approved
+[art archive](../../../reports/grey-isles-creatures/pictures.zip) in PR #1052.
+Only this directory is needed at run time. Leave the review sheets in reports.
+
+* `sl` holds the Shattered Lands pictures. `wr` uses Wake of the Ravager's
+  stable region colours. Each figure has a base and combat bank.
+* Base frames 0–2 stand south, north and east. Walks have four frames per
+  direction from frame 3. Combat has three attack frames per direction,
+  then hit and death. West mirrors east.
+* Each change bank holds four frames for each of those three directions.
+  The final form uses the doppelganger banks.
+* `anchors.json` gives the foot point of each cropped frame, in pixels from
+  the top left. Keep the frame order and anchor order together.
+* The six 32 by 32 talk faces in `sl` serve both games. `wr/talk-map.json`
+  maps the colour numbers used by those portraits to Ravager colour numbers.
+  The Loader adds the frame from the player's own installation.
+
+Layouts refer to a figure by name. The Loader chooses picture numbers and
+reads the base creature's rules from the local game when building a map.

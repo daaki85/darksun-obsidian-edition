@@ -9,13 +9,13 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areas, areastory, gpl, gff, regionmap as art
+from . import areaart, areas, areastory, gpl, gff, isles, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
 
 CROSS = "#78e7ff"
-SHORT = {"sl": "SL", "wotr": "WotR"}
+SHORT = {"sl": "SL", "wotr": "WotR", "isles": "Isles"}
 MODES = ("Ground", "Blocking", "Objects")
 ERRORS = (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error, gff.GffError, gpl.ScriptError, OverflowError, RecursionError)
 
@@ -258,6 +258,7 @@ class Editor:
         self.saved = copy.deepcopy(layout) if path or layout["area"] == layout["source"] else None
         self.history.clear()
         self.selected = None
+        self.islands = None
         self.borrowing = False
         self.donor.set(str(layout["source"]))
         self.mode.set(MODES[0])
@@ -300,9 +301,11 @@ class Editor:
 
     def art_source(self, game):
         try:
-            foreign = game != self.stock.game
+            catalogue = isles.Catalogue(self.stock) if game == "isles" else None
+            foreign = game == self.stock.other_game
             if foreign and not self.other_game():
                 return
+            self.islands = catalogue
             self.borrowing = foreign
             self.donor.set(str(self.numbers(self.stock.other)[0] if foreign else self.layout["source"]))
             self.tools()
@@ -671,13 +674,15 @@ class Editor:
                 self.menu.button(row, text, command, width=152).pack(side="left", expand=True)
         if mode == "Blocking":
             self.borrowing = False
-        self.source = self.stock.other if self.borrowing else self.stock
+        if mode != "Objects":
+            self.islands = None
+        self.source = self.islands or (self.stock.other if self.borrowing else self.stock)
         if mode in ("Ground", "Objects"):
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=2)
-            for game in SHORT:
+            for game in (SHORT if mode == "Objects" else ("sl", "wotr")):
                 self.menu.button(row, SHORT[game] + " art", lambda g=game: self.art_source(g),
-                                 width=152, active=self.source.game == game).pack(side="left", expand=True)
+                                 width=106 if mode == "Objects" else 152, active=self.source.game == game).pack(side="left", expand=True)
         if mode == "Ground" or mode == "Blocking" and self.stock.game == "sl":
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=5)
@@ -742,6 +747,8 @@ class Editor:
     def description(self, n, source=None):
         if source is None:
             ref = self.borrowed.refs.get(abs(n))
+            if ref and "art" in ref:
+                return f"{isles.stats(self.stock, ref)['name']}   |   {ref['art']}"
             source = self.stock.other if ref else self.stock
             if ref:
                 n = ref["object"]
@@ -951,15 +958,16 @@ class Editor:
         if index is not None:
             x, y, z, flags, obj = self.placed[index]
             ref = self.borrowed.refs.get(abs(obj))
-            if bool(ref) != self.borrowing:
-                self.art_source(self.stock.other_game if ref else self.stock.game)
+            game = ("isles" if "art" in ref else ref["game"]) if ref else self.stock.game
+            if self.source.game != game:
+                self.art_source(game)
                 self.selected = index
-            source_id = ref["object"] if ref else abs(obj)
+            source_id = self.islands.ids[isles.key(ref)] if self.islands else ref["object"] if ref else abs(obj)
             self.brush.set(str(source_id))
             self.status.set(f"{self.description(obj)} at {x}, {y}     Height {z}     Flags {flags:#04x}")
             x, y, r = x*self.zoom, y*self.zoom, 7*self.zoom
             self.map.create_oval(x-r, y-r, x+r, y+r, outline="cyan", width=2, tags="selected")
-            name = self.source.names.get(source_id)
+            name = isles.stats(self.stock, ref)["name"] if self.islands else self.source.names.get(source_id)
             if name:
                 label = self.map.create_text(x, y+r+14, text=name, font=("Helvetica", -14, "bold"),
                                              fill=INK, tags="selected")
@@ -998,7 +1006,11 @@ class Editor:
                 n = abs(int(self.brush.get()))
                 if not n:
                     return
-                if self.borrowing:
+                if self.islands:
+                    if n not in self.islands.refs:
+                        raise ValueError
+                    n = self.islands.refs[n]
+                elif self.borrowing:
                     n = {"game": self.source.game, "object": n}
                 elif self.stock.game == "sl":
                     n = -n
@@ -1127,6 +1139,8 @@ class Editor:
             return
         obj = self.placed[self.selected]
         ref = self.borrowed.refs.get(abs(obj[-1]))
+        if ref and "art" in ref:
+            return self.creature_properties(obj, ref)
         label = SHORT[ref["game"]] + " object" if ref else "signed object"
         shown = (*obj[:4], ref["object"] if ref else obj[-1])
         line = self.menu.ask(self.root, "Placement", f"Pixel x, y, height, flags, {label} number",
@@ -1137,6 +1151,43 @@ class Editor:
                 self.replace([x, y, height, flags, dict(ref, object=n) if ref else n])
             except ValueError:
                 messagebox.showerror("Placement", "Use five numbers separated by spaces.")
+
+    def creature_properties(self, obj, ref):
+        window, panel = self.menu.dialog(self.root, "Grey Isles creature")
+        values = isles.stats(self.stock, ref)
+        labels = {"name": "Name (15 letters)", "level": "Level / hit dice", "hp": "Hit points",
+                  "ac": "Armour class", "thac0": "THAC0", "attacks": "Half attacks per round",
+                  "dice": "Damage dice", "sides": "Sides per die", "bonus": "Damage bonus",
+                  "xp": "XP value", "side": "Side"}
+        inputs = {}
+        for i, (key, label) in enumerate(labels.items()):
+            if key in isles.LIMITS:
+                low, high = isles.LIMITS[key]
+                label += f"  ({low} to {high})"
+            self.menu.label(panel, label).grid(row=i, column=0, padx=8, pady=3, sticky="w")
+            widget = inputs[key] = self.menu.entry(panel, 18)
+            widget.insert(0, str(values[key]))
+            widget.grid(row=i, column=1, padx=8)
+        row = len(labels)
+        self.menu.label(panel, "Pixel x, y, height, flags").grid(row=row, column=0, padx=8, sticky="w")
+        position = self.menu.entry(panel, 18)
+        position.insert(0, " ".join(map(str, obj[:4])))
+        position.grid(row=row, column=1, padx=8)
+
+        def apply():
+            try:
+                x, y, height, flags = map(int, position.get().split())
+                edits = {k: v.get() if k == "name" else int(v.get()) for k, v in inputs.items()}
+                stats = isles.stats(self.stock, dict(ref, stats=edits))
+            except ERRORS as e:
+                return messagebox.showerror("Check creature", str(e), parent=window)
+            window.destroy()
+            self.replace([x, y, height, flags, dict(ref, stats=stats)])
+
+        self.menu.button(panel, "Cancel", window.destroy).grid(row=row+1, column=0, pady=8)
+        self.menu.button(panel, "Apply", apply).grid(row=row+1, column=1)
+        self.menu.show(window)
+        inputs["name"].focus_set()
 
 
 if __name__ == "__main__":

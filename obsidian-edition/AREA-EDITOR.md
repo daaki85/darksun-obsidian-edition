@@ -58,6 +58,37 @@ another map at 64.
 
 ![Selecting a Preserver at double size in Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
+### Place a Grey Isles creature
+
+1. Choose **Objects**, then **Isles art**. Both games have the same 16
+   figures. You only need the game you are editing.
+2. Find **Dirssa** and click on open ground. Leave a clear square to the
+   south for his change of shape.
+3. Select him and choose **Edit**. Give him a name and set his level, hit
+   points, armour class, THAC0 and experience value. The limits are beside
+   each box. Two half attacks give one attack per round. For 2d6+3 damage,
+   enter 2 dice, 6 sides and a bonus of 3.
+4. Leave **Side** at its starting value for a friendly conversation. Choose
+   **Apply**. Use **Scripts** to give him something to say. His face appears
+   when the party speaks to him.
+
+To spring a trap, try this conversation in the script writer.
+
+```text
+Line Do you still trust me?
+Answer end Show your true face!
+reveal self
+Answer end Farewell.
+```
+
+Choose the first reply and switch back to the walk pointer to let time
+pass. Dirssa changes into a doppelganger and attacks. The same trick works
+with the warrior, female, chief, patriarch, matriarch, daughter, guard
+and agent. To change several together, give each a group name such as
+**Masks** and use `reveal Masks` in an answer or a map trigger. Put them
+near the party and leave room for them to move. Use a flag to make a
+walk-in trap fire only once.
+
 ### Borrow pictures from the other game
 
 If you own both games, choose **SL art** or **WotR art** in Ground or
