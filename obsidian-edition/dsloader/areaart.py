@@ -108,6 +108,7 @@ class Imports:
         self.refs = {}
         self.ids = {}
         self.figures = {}
+        self.sheets = {}
         self.largest_routine = 0
         self.item_ids = {}
         self.reserved = {}

@@ -116,7 +116,7 @@ def apply_profile(c, s, a, b, rules, values):
             s[b(offset)+2] = value
 
 
-def creature(stock, objects, ref, number):
+def creature(stock, objects, ref, number, sheets=None):
     rows, end = records(stock, ref, objects)
     c, s = (bytearray(r.data) for r in rows)
     rav = stock.game == "wotr"
@@ -141,6 +141,13 @@ def creature(stock, objects, ref, number):
     rules = profile(ref)
     if rules:
         apply_profile(c, s, a, b, rules, values)
+    # Both games intern sheets by the signed entity word, independently
+    # of the creature number. Reusing the donor lets the last one loaded
+    # change all the others' max HP, attacks, saves and defences.
+    identity = number
+    if rules and sheets is not None:
+        identity = sheets.setdefault((rules, tuple(values[k] for k in LIMITS if k != "side")), number)
+    struct.pack_into("<h", s, b(0x10), -identity)
     data = dataitems.chunk([r._replace(data=bytes(buf)) for r, buf in zip(rows, (c, s))], end)
     return dataitems.renumbered(data, number)
 
@@ -215,7 +222,7 @@ def build(imports, ref, change=False):
             imports.chunks[combat] = picture(name, "combat", rav)
     x, y = bank(name)[part][0]
     imports.chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, x, y, pic, 0 if rav else pic)
-    imports.chunks["RDFF", obj] = creature(imports.stock, imports.objects, ref, obj)
+    imports.chunks["RDFF", obj] = creature(imports.stock, imports.objects, ref, obj, imports.sheets)
     return obj
 
 

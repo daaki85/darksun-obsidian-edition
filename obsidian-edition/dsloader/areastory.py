@@ -181,6 +181,10 @@ def clone(stock, objects, actor, original, number, custom=False):
         if not creature or len(records) < 2:
             raise ValueError("Select a creature with a sheet")
         areasheet.apply(records, rav, actor["sheet"])
+        if any(k != "name" and areasheet.FIELDS[k].sheet for k in actor["sheet"]):
+            sheet = bytearray(records[1].data)
+            struct.pack_into("<h", sheet, 14 if rav else 16, -number)
+            records[1] = records[1]._replace(data=bytes(sheet))
     if "shop" in actor:
         records = records[:2]
         data = bytearray(records[0].data)
