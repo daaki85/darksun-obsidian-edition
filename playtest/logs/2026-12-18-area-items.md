@@ -105,3 +105,37 @@ The test also included paired doors and a lever. The SL lever moved
 but left the four test cells at 192. Both leaf records were touched
 together. The Wake leaves from 2485 and 2486 picked up pink. These
 runs did not establish a working gate.
+
+## Gerakis in Grey's Scale
+
+A previous run put item 4600 in slot 9 in both games but the dresser's
+walking and combat pictures matched **zero** of its painted pixels.
+Repacking the object file had dropped the spare room for the live
+dressers. For SL 2466 and 2467 this left 11,413 and 10,280 bytes.
+The outfit needed 12,170 and 11,177. I kept the prepared file's room
+at repack and set both folders in Options for the isolated installations.
+In the previous Wake setup the renderer could not find the second game.
+
+I repeated the nine-placement route from the two early saves, talked
+to the guard and used the keyed chest. Its Look name now says Chest in
+both games. Watch the trap difficulty. In SL it took Gerakis to 0 HP
+and CON regeneration brought him back. In Wake Thy'rokh saved against
+Disintegrate (10 plus 1 against 7). I put the chest piece on Gerakis at
+173,70. In SL I rested at the fire ring before heading east.
+
+| Game | Chest, pack and Look | Walking and combat |
+| --- | --- | --- |
+| SL | [Game screens](../../reports/round-7/sl-equipped.png) | [Walk and turn](../../reports/round-7/sl-equipped.gif) |
+| Wake | [Game screens](../../reports/round-7/wr-equipped.png) | [Walk and turn](../../reports/round-7/wr-equipped.gif) |
+
+With the games running I compared the Loader's object copies with
+308/Gladiator/grey-scale, skipping transparent pixels. SL 2466 and
+Wake BMP 598 matched 129 of 129 pixels across 15 walking frames.
+SL 2467 and Wake CBMP 598 matched 101 of 101 across 14 combat frames.
+The films use the game view at 320 by 200, sampled at 12 fps and
+played at 10. SL cuts from the walk to Gerakis's turn. He missed with
+the bone long sword twice (3 and 8 against 12) and the gythka (13
+against 18). In Wake he rolled 12 against 12, hit AC -4 and killed
+the Raider for 24 (3 + 4 weapon + 2 specialization + 3 Wild Fighting
++ 12 STR). The equipment is subtle at this scale and the figures
+overlap during the fight.

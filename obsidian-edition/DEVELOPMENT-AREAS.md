@@ -586,3 +586,15 @@ and subtracting the fee. Drinking follows the well in SL 11 GPL 177,
 without the local plot action. A fire ring keeps its native identity
 (SL 41 object 1310, Wake 1317). These rings offer local rest. There is
 no area-wide wandering encounter policy in this implementation.
+
+### Keep the room for worn equipment
+
+The last area install step repacks the prepared object file. Preserve
+the space after BMP, CBMP and SCMD records for the two live dressers.
+The length in the GFF index describes the picture alone. The distance
+to the next record includes the room for a replacement. A fresh copy
+with an area installed had given Gerakis only 11,413 and 10,280 bytes
+in SL. Grey's Scale with his starting weapons needed 12,170 and 11,177.
+Without that room the dresser quietly used the plain figure. The same
+problem affects stock equipment. Wake also needs both game directories
+set for live class outfits.

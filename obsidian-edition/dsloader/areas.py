@@ -465,7 +465,10 @@ def _install(folder, dos, game, other_folder):
     writes = []  # (file, data): the scripts last, and all or none of them (PR #1062: a failed script write
     # once left the new map in place without its doorway)
     if objects_changed:
-        writes.append((object_path, gff.write_gff(object_data, objects)))
+        # Dressers rewrite the party banks in place. Packing away the reserved
+        # space silently replaces larger outfits with plain figures.
+        packed_objects = gff.write_gff(object_data, objects, preserve_room=("BMP ", "CBMP", "SCMD"))
+        writes.append((object_path, packed_objects))
     if inventory:
         writes.append((item_path, json.dumps({"reserved": reserved, "active": inventory}).encode()))
     writes.append((marker, json.dumps(list(built)).encode()))
