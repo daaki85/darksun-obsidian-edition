@@ -25422,13 +25422,31 @@ FL_WINDOW_GAP equ DGROUP_SEG - FL_WINDOW_SEG ; (FL_SPACE's: DS less that window 
 KEY_SPACE   equ 0x3920
 fl_wait:
         call if_frame                   ; (interrupts as the caller had them)
-        cmp word [0x1168], 0
-        je .out
-        cmp word [WHOSE_TURN], 4
-        jb .out
+        call fl_foe
+        jne .out
         call free_look
 .out:   mov ax, [bp - 2]
         iret
+
+; FL_FOE: ZF set if a fight is on (the game's own test, the fight's state's +19h: not DS:1168h, which
+; is left 1 out of a fight, so the creation screen's waits once looked round) and a foe acts
+; (WHOSE_TURN 4 on). DS the game's; keeps all but flags.
+fl_foe:
+        push ax
+        push es
+        mov ax, ds
+        sub ax, FIGHT_FROM_DS
+        mov es, ax
+        cmp word [es:0x19], 0
+        pop es
+        pop ax
+        je .no
+        cmp word [WHOSE_TURN], 4
+        jb .no
+        cmp ax, ax
+        ret
+.no:    or sp, sp                       ; (ZF clear: SP is never 0)
+        ret
 
 free_look:                              ; (a foe's turn's wait; DS the game's; keeps all)
         pusha
@@ -25462,10 +25480,8 @@ free_look:                              ; (a foe's turn's wait; DS the game's; k
 fl_hold:
         cmp byte [cs:fl_own], 0
         jne .on
-        cmp word [0x1168], 0
-        je .on
-        cmp word [WHOSE_TURN], 4
-        jb .on
+        call fl_foe
+        jne .on
         cmp byte [cs:fl_free], 0
         je .on
         stc
