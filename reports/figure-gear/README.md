@@ -1,0 +1,78 @@
+# Figure equipment • review draft
+
+Daaki chooses what to keep. These sheets have no Loader changes or import data.
+Each numbered pair shows the current picture on the left and a study on the right,
+first at game size and then at three times that size. The larger views repeat the
+same pixels. The lineups put the studies beside their neighbours on the same floor.
+
+## Shattered Lands
+
+[First comparisons](sl.png) · [78 studies with every frame](sl.md) · [Object records](sl-records.md)
+
+![Wyvern Master, Krikor, Templar, Garyn, Slaver Guard, Kraxis and Chahl](sl-line.png)
+
+- [Kraxis](sl-563-dragonsbane-great-axe.png) and [Chahl](sl-563-long-sword-long-sword.png)
+  share 563. The records here precede the code change. Object 271 has the Great Axe +3.
+  GPL 62 creates Dragonsbane separately. The study adds the sword in his right hand.
+  Chahl has two long swords. Reserve his number for him.
+- Wyvern Master 5 has **two** long swords and a Wyvern Hook as well as the bow and
+  wooden shield. Krikor 16 has a mace. Visitors 207 and 211 share his axe picture.
+  Uskuye 75 carries two long swords. Lt. Kwerin 113 and Warrior 93 carry one each.
+- The gifts change which weapon wins the hand slot. Arant 22 takes Greenbright +2
+  (short sword), Troop Leader 18 takes Linebreaker +2 (polearm), Uzoma 196 takes
+  Emberlash +1 (cahulaks). Slaver Guard 123 has an axe, 128 a sword and clone 2623
+  a trikal +1. Father Garyn 112 needs the staff while Elite Guard 272 keeps a sword.
+- For 980, the Hot Springs Templar 34 has the Searing Blade and Drake Shield,
+  37 has Bloodwrath and leather, 131 has **Glasshewer +2 and wood** as well as two
+  maces. 321 carries a lotulis. The mace and shield version is an alternate.
+- I count **13 creature records with shield types** in this data set. Six carry
+  type 4 leather, five type 16 wood, one type 34 drake leather and one type 141
+  metal (Guardian 216). A carried shield can stay in the pack. Elven Leader 124
+  prefers a gythka +2. His sword and shield are shown as an alternate. Champion
+  2661 has a special hand assignment in champions.py. The shield on the warrens
+  skeleton is on a scenery object. I could not reproduce the count of 15.
+- The weapon is sometimes hidden during steps. For example, compare 563 frames
+  0 and 3. Guard 281 points to 1218, a doorway. I left that one unresolved.
+
+## Wake of the Ravager
+
+[First comparisons](wake.png) · [79 studies with every frame](wake.md) · [Object records](wake-records.md)
+
+![Four options for 2427 and three for 2428](wake-line.png)
+
+- 2427 pairs mace 200, sword 201, axe 202 and cahulaks 203 with one set of fists.
+  Draxan 210 has the +2 sword and +1 shield. **Templar 519** also uses 2427,
+  with mace +1 and shield. 2428 includes the lotulis, polearm, trikal and double spear.
+  Additional Draxans use 2414, 3963 and 3964. Tyrian Soldier 136 has two axes.
+- Ptar 139 shares Beasthead Giant 914 but has a Beast club +2 and shield +1.
+  Giants 451 and 522 carry rocks. The skeleton blades match their longswords well.
+  Tantris 438 and Solurnis 436 need cahulaks +3 and a Staff of Paralysis +2.
+  Prisoner 93 and Jumper 101 have swords but no OJFF to assign here.
+- The records include named swords such as El's Drinker on El 6 and Life Stealer
+  on Raenika 496. Searching for the word “sword” would miss them.
+
+## How to read the check
+
+I checked the supplied summary. The linked tables returned HTTP 403 and the named
+scratch files and PNGs were absent from this checkout. I read OJFF +0Ch for each
+object separately, including clones. I decoded the frame sets and compared contact
+sheets with RDFF items. The record lists include named templates whose combat
+availability is uncertain. They do not establish every possible encounter.
+Stock sellers are excluded. A repeated weapon in a pack is evidence of quantity,
+not proof that a particular AI uses both.
+
+Shattered Lands uses SEGOBJEX with worldgear.data_chunks enabled, GPLDATA NAME
+and names.NAMES, the item type flags and the ordinary people.plan order. The floor
+is RGN03 tile 86. Wake uses doccreatures.rav_mod_chunks and only picture keys in
+the redraw archive. A dash in the frame columns means no corresponding redraw was
+used. The BMP frames precede CBMP. The names come from RESOURCE TEXT 1000,
+one-based, with type, name and plus at 0Ah, 14h and 16h. The floor and map palette
+come from RGN032, tile 69. Wake shield finishes are visual proposals.
+
+These are **pose studies**. I drew the equipment with pixel primitives and placed
+it with pose coordinates. The first group has individual adjustments. The wider
+set uses shared poses and estimated grips. Some weapons still cross a sleeve,
+leave a trace of the old weapon or miss the hand, especially on side views,
+large creatures and two-handed swings. Shooting poses keep their bows. I have
+not verified each grip, bow transition or animation in motion. The study count
+includes alternatives and reference loadouts, not a count of confirmed errors.
