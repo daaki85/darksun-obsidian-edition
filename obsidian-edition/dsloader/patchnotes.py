@@ -45,15 +45,17 @@ def item(text: str, link=None) -> str:
 
 def body(markdown: str, link=None) -> Tuple[str, List[Tuple[str, str]], dict]:
     """The notes' HTML body, their sections [(anchor, title)], and the opening's parts (title,
-    subtitle, lede, download, and the status: the italic notes after the subtitle, such as that the
-    notes can hold changes not yet released). LINK says where a link goes (manual.inline's: the
+    subtitle, lede, download, the status: the italic notes after the subtitle, such as that the
+    notes can hold changes not yet released, and "more": the plain paragraphs after the lede, but
+    for the note that the notes are also this web page). LINK says where a link goes (manual.inline's: the
     manual's copy of the notes sends links to its own pages)."""
     def inline(text: str) -> str:
         return _inline(text, link)
     lines = markdown.splitlines()
     out: List[str] = []
     sections: List[Tuple[str, str]] = []
-    head = {"title": "", "subtitle": "", "lede": "", "download": f"{REPO}/releases/latest", "status": []}
+    head = {"title": "", "subtitle": "", "lede": "", "download": f"{REPO}/releases/latest", "status": [],
+            "more": []}
     skipping = False
     i = 0
     while i < len(lines):
@@ -128,7 +130,9 @@ def body(markdown: str, link=None) -> Tuple[str, List[Tuple[str, str]], dict]:
                     head["status"].append(inline(text[1:-1]))
             elif not head["lede"]:
                 head["lede"] = inline(text)
-            continue  # (a plain paragraph after the lede is the Markdown's own note: the page is that)
+            elif "patch-notes.html" not in text:  # (the Markdown's own note of this page: the page is that)
+                head["more"].append(inline(text))
+            continue
         out.append(f"<p>{inline(text)}</p>")
     if sections:
         out.append("</section>")
@@ -142,6 +146,7 @@ def build() -> str:
     index = "".join(f'<li><a href="#{a}">{inline(t)}</a></li>' for a, t in sections)
     name, _, kind = head["title"].partition(": ")
     status = "".join(f'  <p class="meta">{s}</p>\n' for s in head["status"])
+    more = "".join(f'  <p class="lede">{s}</p>\n' for s in head["more"])
     source = markdown.replace("</", "<\\/")  # (inside a script)
     return f"""<!doctype html>
 <html lang="en">
@@ -159,6 +164,7 @@ def build() -> str:
   <h1>{html.escape(name)}<br>{html.escape(kind)}</h1>
   <div class="meta">{html.escape(head["subtitle"])}</div>
 {status}  <p class="lede">{head["lede"]}</p>
+{more}
   <div class="actions">
     <a class="btn" href="{html.escape(head["download"])}">Download</a>
     <a class="btn ghost" href="{ONLINE}player-guide.html">Player's guide</a>
