@@ -859,6 +859,12 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   the simulated conditions alongside any pictures from a proxy talk.
   [The palace psurlon and Cragg](logs/2026-12-18-round-2.md)
 
+- In Wake, test duplicate actors. A move with a negative template ID
+  moved both warriors in one command. Use variable 40 from the distance
+  check for one individual and 40 after CREATE for the newly made one.
+  Check the sheet ID at +0E as well as the record number when changing XP.
+  [The six hires](logs/2026-12-18-round-2.md#two-warriors-of-each-kind)
+
 - **Talk menus** (WHAT DO YOU SAY?): click the line, or press a number key: 1-5 choose the line at
   once, as the manual says (`xdotool key --window $W 2` chose Kurzak's second line, 5 his Goodbye).
   **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a

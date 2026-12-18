@@ -702,19 +702,20 @@ def _desertion():
     flush = bytes.fromhex("4f00628602 4f00628603")
     yield scriptfixes.Repair(253, 0xC3, flush[:5], flush + b"\x31", "mercenary_talk_end")
     parts = []
-    for hire, runner, portrait in _HIRES:
-        # Distance selects the matching live entity in 40. Check status
-        # before reading its square. Benching the original removes its
-        # orders and makes a second pass a no-op.
+    # RGN037 has two of each hire. Distance selects one in 40.
+    # Removing that instance lets the next pass find the other.
+    # CREATE in turn sets 40 to just the new runner.
+    selected = ("var", 137, 40)
+    for hire, runner, portrait in _HIRES * 2:
         parts.extend((
             _test("(", distance(hire), ")", "<", ("n", 900)), "if",
             _test(("field", 32808, [22]), "==", ("n", 1)), "if",
-            op(0x09, ("var", 137, 40)),
+            op(0x09, selected),
             op(0x16, ("var", 137, 33), ("var", 2, 0)),
             op(0x16, ("var", 137, 34), ("var", 2, 1)),
-            op(0x1D, -hire), op(0x5E, -hire, 255, 20, 20, 0),
+            op(0x1D, selected), op(0x5E, selected, 255, 20, 20, 0),
             op(0x25, -runner, 1, ("var", 130, 0), ("var", 130, 1), 6, 0),
-            op(0x3C, 95, 95, -runner), op(0x1C, 0xB51, 245, -runner, 10),
+            op(0x3C, 95, 95, selected), op(0x1C, 0xB51, 245, selected, 10),
             op(0x54, portrait), op(0x13, 0xF0), flush, "endif", "endif"))
     now, reloc = _code(*parts, b"\x35")
     yield scriptfixes.Repair(253, 0xC8, flush[5:], now, "mercenaries_run", reloc)
@@ -729,9 +730,9 @@ def _finish_retreat(script, at, old, name):
     # party leaves. Clear only runners present on this map. Don't set
     # the looting flag that SSI sets for victorious hires.
     parts = []
-    for _, runner, _ in _HIRES:
-        who = ("n", -runner)
-        distance = ("op", gpl.Op(0, 0x80, [("var", 137, 37), who]))
+    who = ("var", 137, 40)
+    for _, runner, _ in _HIRES * 2:
+        distance = ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -runner)]))
         parts.extend((_test("(", distance, ")", "<", ("n", 900)), "if",
                       gpl.encode_op((0x1D, [who])),
                       gpl.encode_op((0x5E, [who, ("n", 255), ("n", 20), ("n", 20), ("n", 1)])),

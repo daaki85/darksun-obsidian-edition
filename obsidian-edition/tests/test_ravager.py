@@ -1726,13 +1726,13 @@ class WakeSlips(unittest.TestCase):
         ops = gpl.decode(talk[start:], fields)
         def calls(code):
             return [op.args for op in ops if op.code == code]
-        self.assertEqual(calls(0x54), [[("n", p)] for p in (99, 97, 86)])
-        self.assertEqual(calls(0x13), [[("n", 0xF0)]] * 3)
-        self.assertEqual([args[0] for args in calls(0x5E)], [("n", -n) for n in (458, 459, 460)])
-        self.assertEqual([args[0] for args in calls(0x25)], [("n", -n) for n in (231, 232, 233)])
-        self.assertEqual(calls(0x3C), [[("n", 95), ("n", 95), ("n", -n)] for n in (231, 232, 233)])
-        self.assertEqual(calls(0x1C), [[("n", 0xB51), ("n", 245), ("n", -n), ("n", 10)]
-                                       for n in (231, 232, 233)])
+        selected = ("var", 137, 40)
+        self.assertEqual(calls(0x54), [[("n", p)] for p in (99, 97, 86)] * 2)
+        self.assertEqual(calls(0x13), [[("n", 0xF0)]] * 6)
+        self.assertEqual([args[0] for args in calls(0x5E)], [selected] * 6)
+        self.assertEqual([args[0] for args in calls(0x25)], [("n", -n) for n in (231, 232, 233)] * 2)
+        self.assertEqual(calls(0x3C), [[("n", 95), ("n", 95), selected]] * 6)
+        self.assertEqual(calls(0x1C), [[("n", 0xB51), ("n", 245), selected, ("n", 10)]] * 6)
         self.assertFalse(calls(0x21))
 
     def test_story_scenes(self):

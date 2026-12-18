@@ -60,6 +60,9 @@ holds the temple. Check the same five yuan-ti IDs as the victory test at
 245 at 6C2. Losing a hire alone does nothing. A hire that already left
 cannot flee again.
 
+RGN037 places two warriors of each kind. Moving by template ID sends both
+away at once. Check twice per kind, using the individual returned in
+variable 40 by the distance check, then by CREATE.
 On a break, the script checks each standing hire, saves its coordinates,
 cancels its timer and sends it off the map. A peaceful runner takes that
 square, walks towards the same exit and gets the same removal timer.
