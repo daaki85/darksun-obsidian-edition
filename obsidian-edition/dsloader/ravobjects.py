@@ -29,10 +29,12 @@ def free_action_potion(chunks: gff.Chunks) -> gff.Chunks:
         recs, tail = dataitems.records(chunks[("RDFF", POTION_TEMPLATE)])
         value = dataitems.records(chunks[("RDFF", BRAVERY_POTION)])[0][0].data[6:8]
         icon = chunks[("OJFF", POTION_TEMPLATE)]
+        item = bytearray(recs[0].data)
     except (KeyError, IndexError, ValueError, gff.GffError, struct.error):
         return {}
-    item = bytearray(recs[0].data)
-    if len(item) < 0x16 or struct.unpack_from("<h", item, 0)[0] != -POTION_TEMPLATE:
+    # (an altered or short OBJEX.GFF: no template record, or a price under two bytes, which item[6:8] = would
+    # shrink the item with, shifting its second power word; issue #1064)
+    if len(value) != 2 or len(item) < 0x16 or struct.unpack_from("<h", item, 0)[0] != -POTION_TEMPLATE:
         return {}
     struct.pack_into("<h", item, 0, -FREE_ACTION_POTION)
     struct.pack_into("<H", item, 2, FREE_ACTION_POWER)
