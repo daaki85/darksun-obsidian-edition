@@ -263,8 +263,8 @@ give @cure
   **Switch**. Use **set Gate** to set the flag or **open 62 47** to
   target the door at square 62,47. **close** uses the same coordinates.
   **remove** moves one scripted scenery object off the map. Keep each
-  target on a separate square. Use a different door number for each
-  door. Try 2191 in Shattered Lands or 2429 in Wake. Leave room for
+  target on a separate square. Prefer a different door number for each
+  door to save space in the door table. Try 2191 in Shattered Lands or 2429 in Wake. Leave room for
   the door to swing and for the last party member to clear it.
 * On a creature, **Healer** starts a conversation. Edit the offered
   price and the **heal 25** action together. The healer checks the
@@ -279,7 +279,8 @@ give @cure
   group if you want them to wait until the party camps.
 * Mark scenery **Exposed camp** to roll for trouble on Use. A roll of
   100 percent always starts the encounter. **Safe camp** skips the roll.
-  Fire pits and campfires keep their picture. Other safe camps become
+  Use **rest** in a trigger or a conversation for the same roll as an
+  exposed camp. Fire pits and campfires keep their picture. Other safe camps become
   a fire ring. Walk up to a ring and Look at it.
 
 Dark Sun uses a single STR score. At 18 the damage adjustment is +4.

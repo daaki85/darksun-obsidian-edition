@@ -228,7 +228,7 @@ class Stock:
         if borrowed.item_ids or areaart.has_art(layout) or areaart.needs_other(layout, "object"):
             layout = borrowed.resolve(layout)
         if self.game == "wotr":
-            fountains = {row[4] for _, row in layout.get("objects", []) if row and row[4] in (908, 2951)}
+            fountains = {row[4] for _, row in layout.get("objects", []) if row and isinstance(row[4], int) and row[4] in areaart.FOUNTAINS}
             if fountains:
                 def remap(row):
                     return [*row[:-1], borrowed.fountain(row[-1])] if row and row[-1] in fountains else row
@@ -432,7 +432,8 @@ def _install(folder, dos, game, other_folder):
             data = original.read_bytes()
             if areaart.needs_other(layout):
                 stock.other  # Fail this layout before touching either prepared file.
-            if objects is None and (layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
+            if objects is None and (areaart.fountain_placed(layout) or "rest" in layout or
+                                    layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)

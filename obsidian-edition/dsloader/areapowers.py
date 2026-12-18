@@ -7,7 +7,7 @@ from . import game
 def choices(stock, psionic):
     wake = stock.game == "wotr"
     data = stock.files["DSUN.EXE"].read_bytes()
-    header = 0x5200 if wake else 0x5400
+    header = struct.unpack_from("<H", data, 8)[0] * 16
     ds = header + (0x47e0 if wake else game.DGROUP) * 16
 
     def word(at):
@@ -30,7 +30,7 @@ def choices(stock, psionic):
         selector, table, count = (0x410, 3, 8) if psionic else (0x478, 20, 13)
         base = header + 16*word(0x4b080 + selector) + table
     else:
-        selector, table, count = (0x2f0, 28, 9) if psionic else (0x408, 0x110, 10)
+        selector, table, count = (0x2f0, 28, 9) if psionic else (0x408, 0x110, 9)
         base = header + 16*word(0x46770 + selector) + table
     rows = {0: ()}
     for i in range(count):
@@ -47,6 +47,9 @@ def choices(stock, psionic):
             if n >= (34 if psionic else (235 if wake else 138)):
                 raise ValueError("Unrecognised NPC spell list")
             names.append(label(n))
+        else:
+            if wake:
+                raise ValueError("Unterminated NPC power list")
         # Repetitions weight a random choice. Only remove them for display.
         rows[i + int(psionic)] = tuple(dict.fromkeys(names))
     return rows

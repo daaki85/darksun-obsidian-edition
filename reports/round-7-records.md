@@ -246,7 +246,7 @@ the reader knows no extra effect for that entry.
 
 The first mask blocks and the second halves damage (DS:2588h and
 25ACh). The editor shows the effects by name. The stock range is
-0–16. A class applies independently of spell resistance on the sheet.
+0–16. The final mask row (17) is empty. A class applies independently of spell resistance on the sheet.
 
 | Class | Immune | Half damage |
 |---|---|---|

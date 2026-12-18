@@ -109,11 +109,11 @@ def parse(text, talk):
                 value = [name, int(amount)]
             elif key in ("xp", "money", "heal"):
                 value = int(value)
-            elif key in ("move", "open", "close", "remove"):
+            elif key in ("move", "walk", "open", "close", "remove"):
                 value = list(map(int, value.split()))
             elif key in ("reveal", "reveal-ruler") and not value:
                 value = "self"
-            elif key == "leave" and not value:
+            elif key in ("rest", "leave") and not value:
                 value = True
             elif key not in ("set", "clear", "message", "fight", "reveal", "reveal-ruler"):
                 raise ValueError(f"Unknown instruction {row}")
@@ -128,9 +128,9 @@ def instructions(node):
         key, value = next(iter(action.items()))
         if key in ("give", "take"):
             value = item_id(value)
-        if key in ("move", "open", "close", "remove", "add", "sub", "setcount"):
+        if key in ("move", "walk", "open", "close", "remove", "add", "sub", "setcount"):
             value = " ".join(map(str, value))
-        yield key if key == "leave" else f"{key} {value}"
+        yield key if key in ("rest", "leave") else f"{key} {value}"
 
 
 def conversation(lines):
@@ -538,7 +538,7 @@ class StoryDialog:
 
     def rest(self):
         policy = self.data.get("rest", {})
-        allowed = tk.BooleanVar(value=policy.get("allowed", True))
+        allowed = tk.BooleanVar(self.window, value=policy.get("allowed", True))
         row = self.row()
         tk.Checkbutton(row, text="Allow resting", variable=allowed, bg=NIGHT, fg=GOLD,
                        selectcolor=WELL).pack(side="left")
@@ -713,8 +713,8 @@ class StoryDialog:
         return refresh
 
     def writer(self, initial, talk):
-        hint = ("Line text   /   Answer 2 text   /   Answer end text   /   fight self   /   reveal self   /   reveal-ruler self   /   leave" if talk else
-                "message text   /   move area column row   /   fight group   /   reveal group")
+        hint = ("Line text   /   Answer 2 text   /   Answer end text   /   walk X Y   /   rest   /   fight self   /   reveal self   /   reveal-ruler self   /   leave" if talk else
+                "message text   /   move area column row   /   rest   /   fight group   /   reveal group")
         for line in (hint, "if name   /   unless name   /   set name   /   add Hides 1   /   if count Hides >= 3",
                      "if check STR 15   /   if chance 25   /   if class Ranger   /   if race Elf   /   if dead Raiders"):
             tk.Label(self.body, text=line, bg=NIGHT, fg=INK).pack()

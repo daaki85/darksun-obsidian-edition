@@ -574,7 +574,7 @@ check. Preserve its Look name. The trap uses the SL 2039 action or Wake
 Sorrows GPL 325 action 46 at the user's position.
 
 Door actions follow SL 28 GPL 10 and Wake 58 GPL 91. Resolve lever
-targets after all placements. The door keeps its original number. SL's
+targets after all placements. A unique door keeps its original number. SL's
 leaf selection at file 62D43h checks ranges of stock IDs. A private ID
 above 20000 can pass the key test without moving the leaf. Require one
 occurrence of that object. 22h request 2 targets the negative door ID.
@@ -601,7 +601,7 @@ An actor can carry `"rest": true` for a safe camp or
 1317) enter rest in Look before a use hook can intercept it. Replace
 even inherited rings in a closed area. Custom camps use 6Dh and a
 normal eight-hour rest (22h request 4) or the existing group fight.
-The check is once per attempt. The group must exist in this layout.
+A `{"rest": true}` action on a trigger or in a conversation makes the same roll as an exposed camp. The check is once per attempt. The group must exist in this layout.
 No separate per-region rest encounter table was identified. SL's
 MONR is a creature table and is left alone.
 
@@ -615,7 +615,7 @@ locations refer to the DOS releases tested.
 
 | Game | Spells | Psionics |
 |---|---|---|
-| SL | +3E, 0–9. 5DAF5 and 5DD2F read selector 408 offset 110, seven words per row | +46, 1–9. 5A7BD reads selector 2F0 offset 1C, ten weighted bytes per row |
+| SL | +3E, 0–8. 5DAF5 and 5DD2F read selector 408 offset 110, seven words per row | +46, 1–9. 5A7BD reads selector 2F0 offset 1C, ten weighted bytes per row |
 | Wake | +38, 0–12. 62294 reads selector 478 offset 14, pointers to FFFF-terminated words | +40, 1–8. 5F44A reads selector 410 offset 3, pointers to FF-terminated bytes |
 
 Read the player's own spell and power names. Repeats in a list appear
@@ -629,5 +629,4 @@ for the Isles base records and remaining differences.
 
 Wake's script checks a lock flag separately from the visible leaf.
 Each scripted Wake door reserves one automatic saved counter named
-`Door: N` for its open state. A switch and Use share it. A second
-door with that ID is ambiguous, so choose another native stock ID.
+`Door: N` for its open state. A switch and Use share it. When several doors use the same stock object, reserve unused pairs of native door IDs for the extra copies.

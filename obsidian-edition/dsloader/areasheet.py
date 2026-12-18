@@ -24,8 +24,8 @@ def fields():
     out = {
         "race": Field(a, True, 24, "B", 0, 16),
         "monster kind": Field(c, False, 0x16, "B", 0, 41),
-        "resistance class": Field(m, False, 0x17, "B", 0, 16),
-        "spell set": Field(m, True, 0x3e, "B", 0, 9),
+        "damage resistance class": Field(m, False, 0x17, "B", 0, 17),
+        "spell set": Field(m, True, 0x3e, "B", 0, 8),
         "psionic set": Field(m, True, 0x46, "B", 0, 9),
         "sex": Field(a, True, 25, "B", 0, 4),
         "class flags": Field(a, True, game.SHEET_FLAGS, "H", 0, 65535),
@@ -65,6 +65,13 @@ def fields():
 FIELDS = fields()
 
 
+def power_sets(stock):
+    """Stock list IDs, including the empty row 0, in selector order."""
+    from . import areapowers
+    return {key: list(areapowers.choices(stock, key == "psionic set").values())
+            for key in ("spell set", "psionic set")}
+
+
 def maximum(key, rav):
     if rav:
         return {"spell set": 12, "psionic set": 8, "monster kind": 20}.get(key, FIELDS[key].high)
@@ -82,7 +89,7 @@ def read(records, rav):
     at = 33 if rav else 40
     result = {"name": c.data[at:at+16].split(b"\0")[0].decode("cp437")}
     for name, f in FIELDS.items():
-        if not rav and name == "resistance class":
+        if not rav and name == "damage resistance class":
             continue
         result[name], = struct.unpack_from("<"+f.fmt, (s if f.sheet else c).data, f.address(rav))
     return result
@@ -151,12 +158,12 @@ def dialog(editor, actor, chunk):
     tabs.pack()
     boxes = {}
     from . import areapowers
-    defence = "resistance class" if rav else "monster kind"
+    defence = "damage resistance class" if rav else "monster kind"
     lists = {}
     try:
         lists[defence] = areapowers.protections(editor.stock)
-        for key in ("spell set", "psionic set"):
-            lists[key] = areapowers.choices(editor.stock, key == "psionic set")
+        for key, rows in power_sets(editor.stock).items():
+            lists[key] = dict(enumerate(rows))
     except (OSError, ValueError, IndexError, KeyError, struct.error):
         # A different executable must not prevent editing the other fields.
         pass

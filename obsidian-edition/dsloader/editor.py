@@ -526,8 +526,10 @@ class Editor:
             return
         self.borrowed = areaart.Imports(self.stock)
         self.region, extra = self.stock.build(self.layout, borrowed=self.borrowed)
-        self.files = art.Files(chunks=[self.region, extra, self.borrowed.chunks, self.stock.objects])
         n = self.layout["area"]
+        if self.stock.game == "wotr":
+            extra.update(areaart.fountain_art(self.stock, self.region["PAL ", n]))
+        self.files = art.Files(chunks=[self.region, extra, self.borrowed.chunks, self.stock.objects])
         self.pal = self.files.get("PAL ", n)
         self.placed = list(OBJECT.iter_unpack(self.region["ETAB", n]))
         # Keep stock numbers in selection, move, script and save operations.
@@ -879,7 +881,8 @@ class Editor:
             self.ids = sorted(n for k, n in self.source.objects if k == "OJFF" and (
                 not self.borrowing or ("BMP ", struct.unpack_from("<H", self.source.objects[k, n], 12)[0])
                 in self.source.objects))
-            objects = art.Files(chunks=[self.source.objects])
+            local = areaart.fountain_art(self.stock, self.pal) if self.source is self.stock else {}
+            objects = art.Files(chunks=[local, self.source.objects])
             pages = (len(self.ids) + 47) // 48
             self.page.set(max(1, min(pages, self.page.get() + step)))
             self.menu.caption(self.paging, f"{self.page.get()} / {pages}", GOLD)
