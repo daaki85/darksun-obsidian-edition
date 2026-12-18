@@ -93,6 +93,27 @@ A ranger's are the Player's Handbook's there, cast at its level less 7, no highe
 *Without the mod:* the game's own count gave a ranger more from 12th: 3 2 1 at 12th, 3 2 2 at 13th,
 and 3 3 2 with a 4th-level slot at 14th.
 
+**A thief past 20th** casts illusions, as Dragon Kings' rogues do (in Wake of the Ravager, with AD&D's
+class tables; a thief with a preserver class casts as a preserver instead). Its slots by thief level, from
+1st to 7th spell level (a single-class thief stops at 28th, so it never has a 7th-level slot):
+
+| Thief level | Slots |
+|---|---|
+| 21 | 2 1 |
+| 22 | 3 2 1 |
+| 23 | 4 3 2 1 |
+| 24 | 4 4 2 2 |
+| 25 | 5 4 3 2 1 |
+| 26 | 5 5 4 3 2 |
+| 27 | 5 5 5 4 3 1 |
+| 28 | 5 5 5 5 4 2 |
+
+It casts at its thief level less 14 (7th at 21st, 14th at 28th) and learns one spell at each thief level up
+from 21st, and from scrolls after a read languages roll, as [the Shinobi](KITS.md#shinobi) does. Its spells:
+**1st** Color Spray, Wall of Fog, Reflected Image, Spook; **2nd** Invisibility, Mirror Image, Blur; **3rd**
+Blink, Protection from Normal Missiles; **4th** Improved Invisibility, Fear, Rainbow Pattern; **5th** Summon
+Shadow; **7th** Mass Invisibility. Its USE screen has a MAGE list, as a preserver's.
+
 **Clerics and druids** have more for WIS, the game's own rule (the bonus
 slots at 1st, 2nd, 3rd... spell level). They count only at spell levels the
 class level reaches, the 6th-level ones too (AD&D's class tables bring the
@@ -528,8 +549,8 @@ Poison, Slay Living and Harm.
 
 An Elementalist has its second sphere's column too.
 
-*In Wake of the Ravager:* the sequel's own lists, which go higher (to 9th level for a preserver, 7th
-for a priest), with the mod's six wizard spells, its nine 8th and 9th-level ones and its Whirlwind and Restore Youth
+*In Wake of the Ravager:* the sequel's own lists, which go higher (to 10th level for a preserver and a cleric, 7th
+for a druid), with the mod's six wizard spells, its nine 8th and 9th-level ones and its Whirlwind and Restore Youth
 added. A spell
 both games have works as in Shattered Lands; the sequel's own work as the sequel has them.
 
@@ -592,9 +613,49 @@ a 7th level: Confusion, Creeping Doom, Energy Drain, Restore, Sunray, Symbol of 
 | 6 | Blade Barrier, Whirlwind | Heartseeker, Wall of Thorns | Fire Seeds, Sunstroke | Heartseeker, Water of Life |
 | 7 | Conjure Greater Air Elemental, Scirocco, Sunray | Conjure Greater Earth Elemental, Glass Storm | Conjure Greater Fire Elemental, Firestorm, Sunray | Conjure Greater Water Elemental |
 
-The sequel's 10th-level wizard spells (Dome of Invulnerability, Magical Plague, Rift, Wall of Ash) and
-its priest spells of 8th level and up (Reverse Winds, Disruption, Insect Host, Rift) are its monsters'
-alone: no character has slots for them.
+**The highest levels.** A preserver's 10th level and a cleric's 8th to 10th have slots from 20th
+([the table above](#spell-slots)), for the sequel's own spells of those levels. Every one of them has a
+real description on the USE screen (the game had only the spell's name for most):
+
+| Level | Spells |
+|---|---|
+| Preserver 10th | Dome of Invulnerability, Magical Plague, Wall of Ash |
+| Cleric 8th | Reverse Winds (every element) |
+| Cleric 9th | Disruption (air) |
+| Cleric 10th | Insect Host (air) |
+
+- **Dome of Invulnerability**: spells of 1st to 4th level don't reach those under it.
+- **Magical Plague**: each creature in the area that fails a save can't cast spells for a round a level.
+- **Wall of Ash**: a long wall of grey ash where aimed; a creature in it or crossing it saves against death
+  at +6 or dies. Mind the party.
+- **Reverse Winds**: shifting winds over the area for a round a level; every missile shot into, out of or
+  within them is at −5 to hit.
+- **Disruption**: every foe it reaches can't cast spells for the rest of the fight, no save; the caster's
+  side is spared. It reaches out from where it is aimed: aim it at the middle of the fight.
+- **Insect Host**: stinging insects fill the area; each creature in it takes 5 a round and can't cast
+  spells that round.
+
+**Rift** (wizard 10th and priest 10th: undead in the area gain nine times their hit points) is the
+monsters' alone: no character learns it.
+
+*Without the mod:* Magical Plague and Disruption could not be cast anywhere ("out of range"), Wall of Ash
+drew no wall, Reverse Winds and Rift did nothing.
+
+**The sequel's 8th and 9th-level wizard spells the mod puts right** (the others work as the game has them):
+
+- **Bigby's Clenched Fist** summons Bigby's Fist, a fist of force with its own figure, that fights for the
+  caster at its whole level (the game summoned a Magma Golem).
+- **Monster Summoning VI and VII** each roll on their own list of monsters (the game always sent a Magma
+  Golem); IV's and V's rolls that named no monster now name one.
+- **Mordenkainen's Sword** (7th) and **Laeral's Invisible Blade** strike: the game's sword had no attacks.
+- **Incendiary Cloud**: 1d2 fire a round for every 2 caster levels (5d2 at most), half on a save (the game's
+  was 1d4).
+- **Mass Charm** leaves the caster's own side alone.
+- **Level Drain**: the creature loses two levels (−4 to saves, easier to hit); in the game it lost none.
+- **Mordenkainen's Disjunction**: Dispel Magic over a wide area, friend and foe alike (the game's could not
+  be cast anywhere).
+- **Prismatic Sphere**: a barrier of the seven colours where aimed, 10d8 to a creature in it (half on a
+  save), which may be turned to stone or slain (the game's quit to DOS).
 
 **The 6th-level spells** are the mod's, for priests of 11th level and up (with
 the **New spells** switch on), after AD&D's and Wake of the Ravager's. A cleric or druid gets them
