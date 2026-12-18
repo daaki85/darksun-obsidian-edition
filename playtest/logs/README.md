@@ -582,6 +582,7 @@ schedules and diffs a log made or used.
 | [2026-12-17](2026-12-17-grey-isles-colours.md) | Grey Isles doppelganger colours in the slave pens before and after the palette change |
 | [2026-12-17](2026-12-17-wide-look-box-278.md) | Recompiled PR 278's wider monster Look box, both games, against main |
 | [2026-12-18](2026-12-18-area-quests.md) | Packed flags, looped talks and a three-blade quest in both games |
+| [2026-12-18](2026-12-18-script-slips.md) | The gladiator exchange, fallen Gedron, awards, missing items, ore car and fire elementals |
 
 ## files/
 

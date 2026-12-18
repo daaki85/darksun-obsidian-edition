@@ -2774,7 +2774,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     unless ravicons.SKIP is; and the magic items glowing as Shattered Lands' (GLOWS(the copy's chunks so far):
     ravglow's) unless ravglow.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, icons, ravitems
+    from . import ashart, icons, ravitems, ravscripts
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -2900,6 +2900,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if fist:
         new.update(fist)
         done.append("clenched_fist")
+    new.update(ravscripts.scenery({**chunks, **new}))
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)

@@ -834,6 +834,11 @@ index](logs/README.md), by date.
   and both engines play what follows a loop at 77h or at the loop's 99h by when the request falls
   (logs/2026-12-13-recompiled-sound-levels.md).
 
+- **2026-12-18**. [Script slips](logs/2026-12-18-script-slips.md). A live probe replacement and
+  a return from a temporary item probe showed BAD GPL EXIT. Installing the sale dispatch before
+  loading worked. The sequel's probe refused even a fresh copy because GPL 140 changed inside
+  its long comparison. A shorter checked range worked. Level-up prompts paused both games' XP awards.
+
 # Moved from the guide's recipes
 
 History taken out of [PLAYTESTING.md](PLAYTESTING.md)'s recipes on 2026-12-07, under the guide's section

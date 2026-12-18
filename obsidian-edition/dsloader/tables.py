@@ -90,7 +90,7 @@ def priest_thac0(level: int) -> int:
 # and 1,700,000 for 2,400,000 and 2,700,000). AD&D's past 14th: each level the same step more (the
 # druid's Dark Sun's, 500,000 from 16th). Levels 21-30 (DSCLOG2's RAV_XP, past the game's table): the
 # owner's AD&D tables (2026-11-25), each the same step more again; the druid's the hierophant's count
-# on top of 20th's 3,500,000 (6,000,000 at 21st), the gladiator's the ranger's, the psionicist's and the thief's
+# on top of 20th's 5,500,000 (6,000,000 at 21st), the gladiator's the ranger's, the psionicist's and the thief's
 # their own (the thief's Dragon Kings', 2026-12-17: 2,500,000 at 21st to 6,200,000 at 30th).
 def _steps(last: int, step: int, n: int = 6) -> tuple:
     return tuple(last + step * k for k in range(1, n + 1))

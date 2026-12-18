@@ -114,7 +114,8 @@ class ItemGate:
         if self._state == "idle":  # (a write outside a pass: looked at over the wait, not held)
             heads = self._read_heads()
             self.sleep(self.wait)
-            if self._read_heads() != heads:
+            now = self._read_heads()
+            if now != heads or 0 in self._tables(now):  # (a table gone: still being rebuilt)
                 self.refusals += 1
                 raise ItemsBusy("the game's item lists changed")
             return
