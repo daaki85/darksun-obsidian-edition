@@ -63,6 +63,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Dev: `sizes.size`'s docstring** (#1102, branch `claude/sizes-docstring-1095`; issue #1095): it now says the race comes
+first for peoples 1-8, then the name table, as the code does. No change in play.
+
 **Changed: Wake of the Ravager's fire rings and Volcano floor at Shattered Lands' angle** (#1099, branch
 `codex/ravager-volcano-floor`, Codex's art): the rest fire ring (lit and unlit), the glowing pit, the Volcano's engraved
 disc and three floor patch designs are redrawn flat at SL's perspective by `ravfigures.py`, placement unchanged
