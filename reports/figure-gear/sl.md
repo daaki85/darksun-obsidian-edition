@@ -2,6 +2,20 @@
 
 [Findings](README.md) · [Records](sl-records.md)
 
+## What the current pictures show
+
+| Visible equipment across poses | Figure numbers |
+|---|---|
+| Axe | 239, 258, 563 |
+| Sword | 246, 394, 630, 980, 1252, 1484, 1563, 2219 |
+| Staff or pole | 559, 724, 1080, 1179 |
+| Club | 1712, 1742 |
+| Claws | 750 |
+| Gythka-like weapon | 2331 |
+| No clear melee weapon | 48, 150, 154, 195, 280, 384, 424, 924, 987, 1053, 1342, 1610, 1669, 1750, 1781, 2123, 2131, 2319, 2327, 2329 |
+
+## Proposed pictures
+
 | Study | Frames | Objects |
 |---|---:|---|
 | [sl-48-axe](sl-48-axe.png) | 15 | 2562 Magera |

@@ -172,7 +172,7 @@ Numbers before item names are types. Repetitions are separate records. The count
 | 197 | Guard | 424 | 15 | – | 81:Long Sword, 6:Chest Armor |
 | 198 | Slave | 424 | 15 | – | – |
 | 199 | Slave Hunter | 394 | 15 | – | 153:Darts, 81:Long Sword, 6:Chest Armor |
-| 200 | Hototo | 394 | 15 | – | 81:Long Sword, 6:Chest Armor, 7:Arm Armor, 44:Gythka +3+3 |
+| 200 | Hototo | 394 | 15 | – | 81:Long Sword, 6:Chest Armor, 7:Arm Armor, 44:Gythka +3 |
 | 201 | Slave Hunter | 394 | 15 | – | 153:Darts, 81:Long Sword, 6:Chest Armor |
 | 202 | Dagger | 394 | 15 | – | 145:Boots of Speed, 157:Lotulis+1, 81:Long Sword, 6:Chest Armor, 7:Arm Armor |
 | 203 | Seref | 150 | 15 | – | 19:Polearm+1 |

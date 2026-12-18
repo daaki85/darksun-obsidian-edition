@@ -31,12 +31,14 @@ same pixels. The lineups put the studies beside their neighbours on the same flo
   prefers a gythka +2. His sword and shield are shown as an alternate. Champion
   2661 has a special hand assignment in champions.py. The shield on the warrens
   skeleton is on a scenery object. I could not reproduce the count of 15.
+- Mikquetzl 10 has a quarterstaff, but the ordinary hand plan favours
+  Chameleon Gloves. His staff study shows the carried alternative.
 - The weapon is sometimes hidden during steps. For example, compare 563 frames
   0 and 3. Guard 281 points to 1218, a doorway. I left that one unresolved.
 
 ## Wake of the Ravager
 
-[First comparisons](wake.png) · [79 studies with every frame](wake.md) · [Object records](wake-records.md)
+[First comparisons](wake.png) · [95 studies with every frame](wake.md) · [Object records](wake-records.md) · [Additional Wake gifts](wake-gifts.md)
 
 ![Four options for 2427 and three for 2428](wake-line.png)
 
@@ -44,6 +46,9 @@ same pixels. The lineups put the studies beside their neighbours on the same flo
   Draxan 210 has the +2 sword and +1 shield. **Templar 519** also uses 2427,
   with mace +1 and shield. 2428 includes the lotulis, polearm, trikal and double spear.
   Additional Draxans use 2414, 3963 and 3964. Tyrian Soldier 136 has two axes.
+- The separate gift pass changes 18 packs. Senturnis 464 gains a leather shield +3.
+  Draxan 202 gains a short sword +2 alongside the axe, 209 gains a polearm +2
+  and 201 has short swords and a great axe as alternatives.
 - Ptar 139 shares Beasthead Giant 914 but has a Beast club +2 and shield +1.
   Giants 451 and 522 carry rocks. The skeleton blades match their longswords well.
   Tantris 438 and Solurnis 436 need cahulaks +3 and a Staff of Paralysis +2.
@@ -67,7 +72,8 @@ is RGN03 tile 86. Wake uses doccreatures.rav_mod_chunks and only picture keys in
 the redraw archive. A dash in the frame columns means no corresponding redraw was
 used. The BMP frames precede CBMP. The names come from RESOURCE TEXT 1000,
 one-based, with type, name and plus at 0Ah, 14h and 16h. The floor and map palette
-come from RGN032, tile 69. Wake shield finishes are visual proposals.
+come from RGN032, tile 69. For Wake I used leather for type 91 and wood for
+type 92, as in the [item list](../../obsidian-edition/ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel).
 
 These are **pose studies**. I drew the equipment with pixel primitives and placed
 it with pose coordinates. The first group has individual adjustments. The wider
