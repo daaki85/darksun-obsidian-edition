@@ -154,6 +154,7 @@ class Count:
         if turn != self._foes_of or not 0 <= now - self._read_at < AGAIN:  # (read again AGAIN seconds on,
             self._foes, self._read_at = threats(gd, tsr_hdr, turn, enemies), now  # and for each new mover)
             self._foes_of = turn
+            self._key = None  # (the walk map read again too: a square blocked since is out of reach, #1122)
         foes = self._foes
         key = (turn, col, row, points, at, tuple(sorted(foes.items())))
         if key != self._key:

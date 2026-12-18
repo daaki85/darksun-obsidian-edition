@@ -147,6 +147,7 @@ class Rings:
         if not on:
             if self._on is not False:
                 guest.write(tsr_hdr + TSR_RINGS_ON, struct.pack("<H", 0))
+                self._palettes, self._tint = -1, None  # (off now: the next pass on writes ON again even if a write below is refused, #1115)
                 if self._table and any(self._table):
                     guest.write(far + tab_off, bytes(THINGS))  # (none left for the next time they are on)
                     shadows.redraw(gd, tsr_hdr)

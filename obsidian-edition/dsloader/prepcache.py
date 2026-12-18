@@ -138,7 +138,9 @@ def kept(dest: str, made_from: str) -> Tuple[bool, Any]:
     stamp = file_stamp(dest)
     if stamp is None or stamp != record.get("stamp"):
         return False, None
-    return True, record.get("result")
+    if "result" not in record:  # (a record without its writer's result is a miss: built again, #1121; a stored null is kept)
+        return False, None
+    return True, record["result"]
 
 
 def note(dest: str, made_from: str, result: Any = None) -> None:

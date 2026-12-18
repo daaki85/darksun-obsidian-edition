@@ -152,7 +152,7 @@ def chunks(sequel: gff.Chunks, sl_dir: Optional[str], game_dir: Optional[str],
             sl = gff.read_gff(f.read())
         from . import ravitems
         palettes = ravitems.region_palettes(game_dir)
-        if not palettes or PALETTE not in sl or PALETTE not in sequel:
+        if not palettes or any(len(p) < 768 for p in palettes) or PALETTE not in sl or PALETTE not in sequel:  # (#1119)
             return {}
         return made(sequel, sl, palettes, stock)
     except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
