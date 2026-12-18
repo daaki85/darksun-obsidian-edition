@@ -94,6 +94,8 @@ def rosters(game_dir: str) -> list:
 
 def _pref(data: bytes, last: int) -> Optional[int]:
     """Where the roster DATA's PREF chunk is, None without one that reaches its byte LAST."""
+    if data[:4] != b"GFFI":  # (index_places reads no signature: an unreadable roster is left alone, #1120)
+        return None
     places = gff.index_places(data, "PREF")
     if PREF_ID not in places:
         return None

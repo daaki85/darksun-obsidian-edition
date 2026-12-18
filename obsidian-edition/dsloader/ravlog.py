@@ -2107,8 +2107,8 @@ class RavDiceLog(dicelog.DiceLog):
                     self.guest.write(hdr + rings.TSR_RINGS_ON, struct.pack("<H", 1))
                     self._rings_on = 1
             elif table is None and self._gold is not None:  # (Alt let go: the Tab ring's red again)
-                self._gold = None
                 self.guest.write(red_at, rings.red_table(dac(), RED_FIRST, RED_LAST))
+                self._gold = None  # (only once RED is red again: a refused write is tried on the next pass, #1115)
                 self._red_at = changes
             if want != self._ring_tab:
                 self.guest.write(tab_at, want)

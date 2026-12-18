@@ -199,7 +199,7 @@ class Ledger:
             self._slots.clear()
             head = f"── Round {m.group('n')}"
             order = m.group("order")
-            pieces = [Piece(head, RULE)]
+            pieces = [Piece(head, BODY)]  # (the words in body ink: RULE is too faint for text, #1114)
             if order:
                 pieces.append(Piece(DOT + order, BODY))
             pieces.append(Piece(" " + "─" * RULE_TAIL, RULE))
