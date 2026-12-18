@@ -595,7 +595,7 @@ class StoryDialog:
         row = self.row()
         tk.Checkbutton(row, text="Allow resting", variable=allowed, bg=NIGHT, fg=GOLD,
                        selectcolor=WELL).pack(side="left")
-        self.menu.label(self.body, "Safe camps ignore the roll. At exposed camps a group may attack.").pack()
+        self.menu.label(self.body, "Safe camps stay open. At exposed camps a group may attack.").pack()
         row = self.row()
         self.menu.label(row, "Chance %").pack(side="left")
         chance = self.menu.entry(row, 4)

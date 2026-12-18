@@ -127,6 +127,11 @@ class Stock:
         return gff.read_gff(self.files[name].read_bytes())
 
     @cached_property
+    def spell_sets(self):
+        from . import areasheet
+        return areasheet.spell_sets(self)
+
+    @cached_property
     def scripts(self):
         return gff.read_gff(self.files["GPLDATA.GFF"].read_bytes())
 
