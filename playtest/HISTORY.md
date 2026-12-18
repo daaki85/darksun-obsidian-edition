@@ -839,6 +839,10 @@ index](logs/README.md), by date.
   loading worked. The sequel's probe refused even a fresh copy because GPL 140 changed inside
   its long comparison. A shorter checked range worked. Level-up prompts paused both games' XP awards.
 
+- **2026-12-18**. The [restored conversations](logs/2026-12-18-cut-content.md) showed that a
+  menu called directly can fail on Bye when the whole conversation works. Gilal called her own
+  menu again on the second cry. In Wake, cycling from Look twice put the pointer on Attack.
+
 # Moved from the guide's recipes
 
 History taken out of [PLAYTESTING.md](PLAYTESTING.md)'s recipes on 2026-12-07, under the guide's section

@@ -831,6 +831,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Talking
 
+- For a nested talk, enter through the outer script and use the last goodbye. A probe
+  straight to Tristram's inner menu skipped the caller that handles her return.
+  On long menus the number keys pick the visible row after scrolling.
+  [Tristram and the pens](logs/2026-12-18-cut-content.md)
+
 - **Talk menus** (WHAT DO YOU SAY?): click the line, or press a number key: 1-5 choose the line at
   once, as the manual says (`xdotool key --window $W 2` chose Kurzak's second line, 5 his Goodbye).
   **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a
