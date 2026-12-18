@@ -108,10 +108,20 @@ class Imports:
         self.refs = {}
         self.ids = {}
         self.figures = {}
+        self.largest_routine = 0
+        self.item_ids = {}
+        self.reserved = {}
+        self.inventory = {}
+        self.types = {}
+        self.kept = 0
         self.reverse = stock.game == "sl"
 
     def resolve(self, value):
         if isinstance(value, dict):
+            if set(value) == {"item"}:
+                if value["item"] not in self.item_ids:
+                    raise ValueError(f"Unknown area item {value['item']}")
+                return self.item_ids[value["item"]]
             if "art" in value and "tile" in value:
                 return value
             if "art" in value:

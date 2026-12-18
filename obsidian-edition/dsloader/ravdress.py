@@ -216,8 +216,18 @@ class Sources:
         in Shattered Lands' types: worn), the hair greyed for age category STAGE (greyhair.py), in the sequel's
         colours."""
         model = self.model(obj)
-        return tuple(recoloured(self.pics.build(obj, combat, gear or {}, armour, model, obj, stage, role), self.colours)
-                     for combat in (False, True))
+        from . import areaitems, art, sprites
+        native = {k: v for k, v in (gear or {}).items() if not k.startswith("area-")}
+        out = []
+        for combat in (False, True):
+            bank = recoloured(self.pics.build(obj, combat, native, armour, model, obj, stage, role), self.colours)
+            if gear and len(native) < len(gear):
+                frames = [art.decode_frame(bank, i)[2] for i in range(bank[4])]
+                for i, rows in enumerate(frames):
+                    areaitems.overlay(rows, gear, obj, role, combat, i, "wr")
+                bank = sprites.encode_frames(frames)
+            out.append(bank)
+        return tuple(out)
 
     def room(self, obj: int, combat: bool) -> int:
         return int(self.pics.room(obj, combat) * ROOM)
@@ -354,13 +364,16 @@ def item_glow(objects: gff.Chunks, item: bytes) -> int:
     return GLOW_OF[ravshine.COLOUR[run]] if run is not None else sg.BLUE_GLOW
 
 
-def worn(gd, member: int, types: Dict[int, Tuple[int, int]], objects: gff.Chunks):
+def worn(gd, member: int, types: Dict[int, Tuple[int, int]], objects: gff.Chunks, inventory=None):
     """What a party member of the sequel wears, by Shattered Lands' rule (sprites.worn_gear; its item fields
     game.py's, as the dice log has rebound them to the sequel's): each item's type the SL type of TYPES
     (gear_types; a type TYPES hasn't is left out), its glint item_glow's."""
     from . import game, sprites
-    return sprites.worn_gear(gd._worn(member), lambda item, _: types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]),
-                             lambda item: item_glow(objects, item), sequel=True)
+    from . import areaitems
+    items, layers = areaitems.dressed(gd._worn(member), inventory or {}, game.ITEM_SLOT)
+    gear, armour = sprites.worn_gear(items, lambda item, _: types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]),
+                                     lambda item: item_glow(objects, item), sequel=True)
+    return {**gear, **layers}, armour
 
 
 class RavDresser:
@@ -368,6 +381,8 @@ class RavDresser:
     the Loader's OBJEX2.GFF (COPY_FILE), and the game made to load them from there."""
 
     def __init__(self, gd, sources: Sources, copy_file: str):
+        from . import areaitems
+        self.inventory = areaitems.active(copy_file, "wotr")
         self.gd, self.sources, self.copy_file = gd, sources, copy_file
         self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"))  # (the party pictures' places and room)
         self.objects: Dict[int, int] = {}  # party object: its picture
@@ -419,7 +434,8 @@ class RavDresser:
                 if ("BMP ", picture) not in self.copy.places:  # (a copy from before the spares)
                     continue
             taken.add(obj)
-            gear, armour = worn(self.gd, member, self.types, self.copy_objects) if self.types else ({}, ())
+            options = {"inventory": self.inventory} if getattr(self, "inventory", None) else {}
+            gear, armour = worn(self.gd, member, self.types, self.copy_objects, **options) if self.types else ({}, ())
             out[picture] = (member, (obj, self.sources.role(obj, self.gd.sheet(member)), tuple(sorted(gear.items())),
                                      armour, greyhair.stage_of(self.gd, member)))
         return out

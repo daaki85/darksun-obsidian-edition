@@ -74,6 +74,10 @@ def rewards(lines, start):
 
 def check(stock, layout, region):
     results = []
+    placed, checked = set(), set()
+    def note(ref, target):
+        if isinstance(ref, dict) and isinstance(ref.get("item"), str):
+            target.add(ref["item"])
     grid = region["GMAP", layout["area"]]
     door = layout.get("door", {})
     starts, exits = [], set()
@@ -99,6 +103,8 @@ def check(stock, layout, region):
 
     def missing(ref, place, item=True):
         try:
+            if isinstance(ref, dict) and "item" in ref and ref["item"] in layout.get("items", {}):
+                return
             source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
             if item:
                 areastory.item(source.objects, n)
@@ -157,8 +163,18 @@ def check(stock, layout, region):
         pos = (x//16, y//16)
         where = dict(square=pos, actor=i)
         label = f"{pos[0]}, {pos[1]}"
-        for ref in actor.get("loot", []):
+        for ref in actor.get("loot", []) + actor.get("shop", []):
+            note(ref, placed)
             missing(ref, (label, where))
+        for ref in actor.get("gear", {}).values():
+            if actor.get("mood") == "hostile":
+                note(ref, placed)
+            missing(ref, (label, where))
+        if "lock" in actor:
+            nodes.append(({"if": actor["lock"]}, (label, where)))
+        for mode in ("use", "switch", "door"):
+            if mode in actor:
+                nodes.append((actor[mode], (label, where)))
         lines = actor.get("talk", [])
         linked = areastory.reachable(lines)
         for j, line in enumerate(lines, 1):
@@ -170,7 +186,10 @@ def check(stock, layout, region):
                 nodes.append((node, place))
                 for pattern, action in ((r"\b(experience|xp)\b", "xp"),
                                         (r"\d[\d,]*\s*(cp|coins?|ceramics?|pieces|gold)\b", "money")):
-                    if re.search(pattern, node["text"], re.I) and action not in set(rewards(lines, node)):
+                    effects = set(rewards(lines, node))
+                    if action == "money" and "heal" in effects:
+                        continue
+                    if re.search(pattern, node["text"], re.I) and action not in effects:
                         warn(f"Warning: mentions {action} with no {action} action on any path", place)
 
     changes, tested, written, possible = {}, {}, {}, {}
@@ -179,6 +198,8 @@ def check(stock, layout, region):
             for op, arg in action.items():
                 if op in ("give", "take"):
                     missing(arg, place)
+                    if op == "give":
+                        note(arg, placed)
                 if op in ("add", "sub", "setcount"):
                     name, value = arg
                     changes.setdefault(name, set()).add((op, value))
@@ -206,11 +227,20 @@ def check(stock, layout, region):
                 allowed[name] = {v for v in values if COMPARE[op](v, n) != negate}
                 if not allowed[name]:
                     warn(f"Unreachable counter test {name} {op} {n}", place)
+            elif "quantity" in test:
+                missing(test["quantity"][0], place)
+                note(test["quantity"][0], checked)
             elif "has" in test:
                 missing(test["has"], place)
+                note(test["has"], checked)
     for name in sorted(written.keys() - tested.keys()):
         warn(f"{name} changes but is never tested", written[name])
     for name in sorted(tested.keys() - written.keys()):
         if name not in layout.get("external", []) and not any(f"{name} is never set" in r.text for r in results):
             warn(f"{name} is tested but never set", tested[name])
+    for key, spec in layout.get("items", {}).items():
+        if key not in placed and not spec.get("edit"):
+            results.append(Finding(f"Item @{key} is never placed or given"))
+        if spec.get("quest") and key not in checked:
+            results.append(Finding(f"Quest item @{key} is never checked"))
     return results
