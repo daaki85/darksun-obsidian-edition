@@ -2,7 +2,7 @@
 import struct
 from functools import cached_property, lru_cache
 
-from . import art, dataitems, game, icons, isles, islesart, ravager, ravdress, ravitems, ravshine, ravtransfer, wotrart
+from . import art, dataitems, game, icons, isles, islesart, ravager, ravdress, ravitems, ravshine, ravtransfer, ssiart, wotrart
 
 TITLES = {"sl": "Shattered Lands", "wotr": "Wake of the Ravager"}
 
@@ -45,18 +45,24 @@ def has_art(value):
     return isinstance(value, list) and any(has_art(v) for v in value)
 
 
-def needs_other(value, key=None):
+def needs_other(value, key=None, game=None):
     if isinstance(value, dict):
+        game = game or value.get("game")
+        if ssiart.key(value):
+            return key in (None, "object") and ssiart.PICTURES[value["art"]][0] != game
         return ("game" in value and (key is None or key in value) and
-                ("object" in value or "tile" in value)) or any(needs_other(v, key) for v in value.values())
-    return isinstance(value, list) and any(needs_other(v, key) for v in value)
+                ("object" in value or "tile" in value)) or any(needs_other(v, key, game) for v in value.values())
+    return isinstance(value, list) and any(needs_other(v, key, game) for v in value)
 
 
 @lru_cache(maxsize=32)
-def colours(source, target, reverse):
+def colours(source, target, reverse, same_game=False):
     cycling = {p for run, _ in ravshine.SL_RUNS for p in run} if reverse else ravshine.CYCLED
     stable = [(i, c) for i, c in enumerate(art.palette_colours(target)) if i and i not in cycling]
     mapper = ravdress.Colours(art.palette_colours(source), stable, reverse=reverse)
+    if same_game:
+        # Preserve the SL fire cycle and identical regional colours.
+        mapper.cycle = lambda i: i if i in cycling or source[i*3:i*3+3] == target[i*3:i*3+3] else None
     return {i: mapper(i) for i in range(256)}
 
 
@@ -112,8 +118,12 @@ class Imports:
                 for obj, ref in self.refs.items():
                     if ref == value:
                         return obj
-                name = islesart.scenery(value)
-                obj = islesart.build(self, name) if name else isles.build(self, value)
+                if ssiart.key(value):
+                    obj = ssiart.build(self, value)
+                elif name := islesart.scenery(value):
+                    obj = islesart.build(self, name)
+                else:
+                    obj = isles.build(self, value)
                 self.refs[obj] = value
                 return obj
             if "object" in value and "game" in value:

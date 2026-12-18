@@ -58,6 +58,20 @@ another map at 64.
 
 ![Selecting a Preserver at double size in Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
+### Use SSI's unused pictures
+
+Open **Objects → Unused SSI art**. Click a picture and then click the
+map. If you have both games, the blue labels show pictures from the
+other one. Use **Add SL** or **Add WotR** to find a missing folder.
+Anyone playing a map with blue imports needs both games.
+
+- Shattered Lands supplies **Cold Campfire**, **Lit Campfire** and
+  **Magic Circle**. Only the lit fire lights up the ground at night.
+  You can walk over all three. Use **Blocking** to keep feet out of the fire.
+- Wake of the Ravager supplies the **Giant**. Place him, select him and
+  press **Edit** to change his name and fighting skills. Use **Scripts**
+  to give him a conversation or make him attack.
+
 ### Paint the Grey Isles
 
 Choose **Ground → Isles tiles** and a [set](art/grey-isles/tiles/README.md).
@@ -86,7 +100,9 @@ night. Each has a cold counterpart.
 
 Under **Talk**, choose **Face** to override the usual face. The captain,
 son, giant chief, elder and ruler are available in either game. Shattered
-Lands also offers its installed portraits 34, 89, 90 and 111 by number.
+Lands also offers portraits 34, 89, 90 and 111. In Wake of the Ravager
+you can choose 9, 13, 38, 53, 78, 85, 114, 148, 171, 172 and 174.
+The numbers belong to the game you are editing, even for a borrowed speaker.
 
 To spring a trap, try this conversation in the script writer. Replace
 `reveal self` with `reveal-ruler self` for the crowned ruler. Both use

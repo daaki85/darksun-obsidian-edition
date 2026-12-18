@@ -24,6 +24,8 @@ LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20
 
 
 def key(ref):
+    if ref["art"] == "ssi/giant":
+        return "giant"
     name = ref["art"][len("grey-isles/"):]
     if name not in BASES or ref["art"] != "grey-isles/" + name:
         raise ValueError(f"Unknown creature art {ref['art']}")

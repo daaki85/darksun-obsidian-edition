@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: SSI's unused art in the area editor** (#1094, branch `claude/unused-ssi-art`; both games): art the games ship
+but never use can now be placed in your areas: Shattered Lands' campfire (cold, or lit with a light at night) and magic
+circle, Wake of the Ravager's giant 2900 as a creature, and Wake's 11 unused portraits as talk faces. Played in DOSBox
+by day and at 23:00 (log `playtest/logs/2026-12-18-unused-ssi-art.md`). Helpers unchanged.
+
 **New: restored conversations and visitors** (#1083, branch `codex/cut-content-restore`, Codex's; findings by
 ElWardoLoco, Preserver Engine; helpers unchanged).
 In Shattered Lands, Semyon and the Trustee explain the danger to the villages earlier.
