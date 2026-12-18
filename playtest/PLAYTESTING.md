@@ -1248,6 +1248,10 @@ and the exact test parties.
   at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md). Kalzith moves: zoom a shot to find him.
   The game's SELL: an item on the pointer, SELL 265,63, TAKE IT 140,91. Backpack cells on the shop
   screen run down two columns (193,26 and 211,26, 18 apart).
+- [Checking a merchant price](logs/2026-12-18-shop-merge.md) in both games.
+  Capture the refusal within a tenth of a second after releasing Sell.
+  Return the device to the backpack. Record the balance before clicking
+  the first bottle at (253,88). A single click can complete the purchase.
 - **The buyback with and without the Loader** (logs/2026-11-18-audit-fixes-1.md): an item on the
   pointer is DS:179Eh's thing 523 (`ring.Items(gd).things + 523 * 3`); a magic item sold with the
   Loader goes to Kalzith's pack (DSCLOG's queue at the header's +308/+310, its items at +1868,

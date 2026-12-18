@@ -13,6 +13,21 @@ from test_core import build_gff
 
 
 class AreaInstallTests(unittest.TestCase):
+    def test_repack_keeps_room_for_party_outfits(self):
+        import struct
+        for tag in ("BMP ", "CBMP", "SCMD"):
+            with self.subTest(tag=tag):
+                raw = bytearray(build_gff({(tag, 12): bytes(48), ("OJFF", 7): b"next"}))
+                # A small initial picture followed by space reserved for changing gear.
+                index, _, _ = gff.index_places(raw, tag)[12]
+                struct.pack_into("<I", raw, index+4, 8)
+                chunks = gff.read_gff(raw)
+                chunks[tag, 13] = b"new"
+                packed = gff.write_gff(raw, chunks, preserve_room=(tag,))
+                self.assertEqual(gff.read_gff(packed), chunks)
+                self.assertEqual(gff.rooms(packed, tag)[12], 48)
+                self.assertEqual(len(chunks[tag, 12]), 8)
+
     def prepare(self, game, source):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

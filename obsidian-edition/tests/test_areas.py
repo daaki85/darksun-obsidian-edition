@@ -114,6 +114,32 @@ class AreaChecks:
         with self.assertRaisesRegex(ValueError, "Door"):
             build()
 
+    def test_merchant_price_is_local_and_cannot_sell_quest_items(self):
+        from dsloader import areaart, areastory, dataitems
+        npc, gem = (54, 950) if self.game == "wotr" else (105, 1347)
+        stock = dict(name="Taint Cure", base=gem, value=10)
+        actor = dict(at=[240, 300, npc], mood="merchant", shop=[dict(item="cure")], prices=[35])
+        layout = dict(self.layout, actors=[actor], objects=[[None, [240, 300, 0, 0, npc]]],
+                      items={"cure": stock})
+
+        def build():
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            made = areastory.compile_story(imports, region, scripts)
+            pack = [r.data for r in dataitems.records(made["RDFF", 20000])[0] if r.kind == 1]
+            return pack[0][6:8], areastory.item(imports.chunks, 4600)[6:8]
+
+        self.assertEqual(build(), (bytes([35, 0]), bytes([10, 0])))
+        actor["prices"] = [9999]
+        with self.assertRaises(ValueError):
+            build()
+        actor["prices"] = [35]
+        stock["quest"] = True
+        with self.assertRaisesRegex(ValueError, "sale price"):
+            build()
+
     def test_ai_lists_and_private_settings(self):
         from dsloader import areasheet, dataitems
         rav = self.game == "wotr"
@@ -256,6 +282,20 @@ class AreaChecks:
         records, _ = dataitems.records(edits["RDFF", 20001])
         self.assertEqual(areasheet.read(records, rav)["hp"], 32)
         self.assertEqual(areasheet.read(records, rav)["name"], "Foe")
+        before = records[0].data
+        if rav:
+            from dsloader import ravlog
+            key, offset, high = "damage resistance class", ravlog.CREATURE_RESIST, 17
+        else:
+            key, offset, high = "monster kind", 0x16, 41
+            self.assertNotIn("damage resistance class", areasheet.read(records, rav))
+            with self.assertRaises(ValueError):
+                areasheet.apply(records, rav, {"damage resistance class": 1})
+        with self.assertRaises(ValueError):
+            areasheet.apply(records, rav, {key: high + 1})
+        areasheet.apply(records, rav, {key: high})
+        self.assertEqual(records[0].data, before[:offset] + bytes([high]) + before[offset+1:])
+        self.assertEqual(areasheet.read(records, rav)[key], high)
         device = areastory.item(imports.chunks, 4602)
         self.assertEqual(int.from_bytes(device[6:8], "little"), 9999)
         self.assertEqual(next(r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0][1:] if r.kind == 1),

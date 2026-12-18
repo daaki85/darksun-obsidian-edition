@@ -63,6 +63,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: shop prices and item search in the area editor** (#1101, branch `codex/area-shop-prices`, Codex's; both
+games): quest items get 9999 at +6, so both stock shops refuse them as the games do (a zero price had let a shop take
+the device for nothing; rebuild before handing one out, existing inventory records are not rewritten); **Find base**
+searches the game's items, **Find picture** also offers the other game's icons, **Set price** writes a price into one
+copy in a merchant's pack (zero restores the item's value). Fixed on the way: packing areas took the room kept for
+in-place updates of party pictures, so Gerakis in Grey's Scale was drawn plain (12,170 bytes needed, 11,413 left);
+the object repack now keeps that room. Wake of the Ravager needs both games' folders to draw outfits. Log
+`playtest/logs/2026-12-18-area-items.md`. Helpers unchanged.
+
 **New: more of SSI's conversations** (#1093, branch `codex/cut-content-round-2`, Codex's; found by ElWardoLoco,
 Preserver Engine; helpers unchanged; report `reports/2026-12-18-cut-content-round-2.md`).
 In Shattered Lands, tell the palace psurlon and Cragg what you want the genie for.
@@ -77,7 +86,7 @@ cached state going off as soon as the marks are switched off for a refresh (`squ
 
 **New: the area editor's round 7 follow-up** (#1103, branch `codex/area-editor-book-rules`, Codex's; both games):
 Wake's fountain takes the receiving floor's palette; doors open from their native door numbers and let the party
-pass; the healer and shop were checked in play (payment refused when short, HP and disease restored; S and Sell
+pass (a paired-door passage still stays blocked: issue open); the healer and shop were checked in play (payment refused when short, HP and disease restored; S and Sell
 refuse quest items, which now carry the stock refusal price); placed gear shows in motion; Grey Isles creatures take
 their numbers from the Dark Sun books (*Dune Trader*, *Terrors Beyond Tyr*, *City-State of Tyr*). Log
 `playtest/logs/2026-12-18-area-round7-followup.md`. Helpers unchanged.

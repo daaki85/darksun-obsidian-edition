@@ -888,6 +888,10 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-18. In the [merged shop check](logs/2026-12-18-shop-merge.md)
+  the games displayed the device refusal only briefly. A capture just after
+  releasing Sell showed the message. The cure purchase took effect on the
+  first click in both games.
 - 2026-12-18. [Isles sheets and services](logs/2026-12-18-isles-stats.md).
   Kivssan inherited Dirssa's sheet when two private creatures shared a donor.
   Twelve distinct NPC sheets loaded in each game. Private door numbers
