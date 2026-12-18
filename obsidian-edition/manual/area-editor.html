@@ -24,7 +24,7 @@
 <div class="wrap">
   <nav class="index" id="contents" aria-label="Contents">
     <p>On this page</p>
-    <ol><li><a href="#choose-a-free-number">Choose a free number</a></li><li><a href="#paint-and-place-things">Paint and place things</a><ol><li><a href="#paint-the-grey-isles">Paint the Grey Isles</a></li><li><a href="#place-a-grey-isles-creature">Place a Grey Isles creature</a></li><li><a href="#borrow-pictures-from-the-other-game">Borrow pictures from the other game</a></li></ol></li><li><a href="#connect-the-two-maps">Connect the two maps</a></li><li><a href="#bring-the-area-to-life">Bring the area to life</a></li><li><a href="#make-an-item">Make an item</a></li><li><a href="#give-the-watch-three-blades">Give the watch three blades</a></li><li><a href="#save-play-and-share">Save, play and share</a></li></ol>
+    <ol><li><a href="#choose-a-free-number">Choose a free number</a></li><li><a href="#paint-and-place-things">Paint and place things</a><ol><li><a href="#paint-the-grey-isles">Paint the Grey Isles</a></li><li><a href="#place-a-grey-isles-creature">Place a Grey Isles creature</a></li><li><a href="#borrow-pictures-from-the-other-game">Borrow pictures from the other game</a></li></ol></li><li><a href="#connect-the-two-maps">Connect the two maps</a></li><li><a href="#bring-the-area-to-life">Bring the area to life</a></li><li><a href="#make-an-item">Make an item</a><ol><li><a href="#locks-switches-and-services">Locks, switches and services</a></li></ol></li><li><a href="#give-the-watch-three-blades">Give the watch three blades</a></li><li><a href="#save-play-and-share">Save, play and share</a></li></ol>
   </nav>
   <main>
 <section>
@@ -93,6 +93,9 @@ clear The watch</code></pre>
 <pre><code>if skill open locks
 message Under the false bottom you find a small vial.
 give @cure</code></pre>
+<h3 id="locks-switches-and-services">Locks, switches and services</h3>
+<ul><li>To check a quantity in the party's packs use <strong>if count @device &gt;= 1</strong>. Without the @, count reads a quest counter.</li><li>On a chest, <strong>Choose loot</strong> also offers <strong>Lock</strong>. Leave it blank, choose <strong>skill open locks</strong> or enter a condition such as <strong>has @key</strong>. <strong>Trapped</strong> gives the user a chance to disarm it. Use opens these chests once and hands out the contents directly.</li><li>Select a local stock door or gate and choose <strong>Door</strong>. Enter an optional condition, for example <strong>if flag Gate</strong>. For a lever choose <strong>Switch</strong>. Use <strong>set Gate</strong> to set the flag or <strong>open 62 47</strong> to target the door at square 62,47. <strong>close</strong> uses the same coordinates. <strong>remove</strong> moves one scripted scenery object off the map. Keep each target on a separate square. Check the door's animation and passage in play before relying on it. The test doors accepted the key but did not visibly swing open.</li><li>On a creature, <strong>Healer</strong> starts a conversation. Edit the offered price and the <strong>heal 25</strong> action together. The healer checks the party's money first.</li><li><strong>Water</strong> lets the party drink on Use. <strong>Fire ring</strong> replaces the placement with the game's resting place. Walk close and Look at it.</li></ul>
+<p>Dark Sun uses a single STR score. At 18 the damage adjustment is +4. Class flags include 64 for gladiator and 512 for ranger. In Shattered Lands, race 9 has undead rules. Monster kind selects one of the game's shared sets of properties and resistances. Leave unfamiliar values unchanged when copying a creature.</p>
 </section>
 <section>
 <h2 id="give-the-watch-three-blades">Give the watch three blades</h2>

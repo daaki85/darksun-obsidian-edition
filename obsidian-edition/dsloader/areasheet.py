@@ -22,7 +22,8 @@ class Field(NamedTuple):
 def fields():
     a, c, m = "Abilities", "Combat", "Magic"
     out = {
-        "race": Field(a, True, 24, "B", 0, 255),
+        "race": Field(a, True, 24, "B", 0, 16),
+        "monster kind": Field(c, False, 0x16, "B", 0, 41),
         "sex": Field(a, True, 25, "B", 0, 4),
         "class flags": Field(a, True, game.SHEET_FLAGS, "H", 0, 65535),
         "kit": Field(a, True, 67, "B", 0, 3),
@@ -72,6 +73,8 @@ def read(records, rav):
     at = 33 if rav else 40
     result = {"name": c.data[at:at+16].split(b"\0")[0].decode("cp437")}
     for name, f in FIELDS.items():
+        if rav and name == "monster kind":
+            continue
         result[name], = struct.unpack_from("<"+f.fmt, (s if f.sheet else c).data, f.address(rav))
     return result
 
@@ -80,6 +83,8 @@ def apply(records, rav, changes):
     if not isinstance(changes, dict) or changes.keys() - FIELDS.keys() - {"name"}:
         raise ValueError("Unknown sheet field")
     values = read(records, rav)
+    if changes.keys() - values.keys():
+        raise ValueError("Monster kind is only available in Shattered Lands")
     values.update(changes)
     buffers = [bytearray(r.data) for r in records[:2]]
     for key, value in changes.items():
@@ -104,7 +109,7 @@ def apply(records, rav, changes):
 def derived(values):
     """Class baselines, before gear, race, kit, effects or monster overrides."""
     classes = [(values[f"class {i}"], values[f"level {i}"]) for i in range(1, 4)]
-    classes = [(c, level) for c, level in classes if c in tables.CLASS_GROUPS and level]
+    classes = [(c, level) for c, level in classes if c in tables.CLASS_GROUPS and 0 < level <= 30]
     # Both games' DSUN.EXE DEX table (SL 48CF6h, Wake 4D866h).
     dex = values["DEX"]
     ac = values["base ac"]
@@ -139,7 +144,7 @@ def dialog(editor, actor, chunk):
     for title in ("Abilities", "Combat", "Magic"):
         pane = tk.Frame(tabs, bg=editormenu.NIGHT)
         tabs.add(pane, text=title)
-        keys = [k for k, f in FIELDS.items() if f.page == title]
+        keys = [k for k, f in FIELDS.items() if f.page == title and k in original]
         if title == "Abilities":
             keys.insert(0, "name")
         for i, key in enumerate(keys):

@@ -23,6 +23,62 @@ class QuestWordTests(unittest.TestCase):
 
 
 class AreaChecks:
+    def test_key_door_lever_water_and_search(self):
+        from dsloader import areaart, areastory, areaeditstory as ui
+        rav = self.game == "wotr"
+        door, lever, well, junk, gem = (2429, 1337, 2951, 1319, 950) if rav else (2191, 2243, 1332, 2029, 1347)
+        placements, actors = [], []
+        for x, obj, kind, text in [(8, door, "door", "if has @key"),
+                                    (9, lever, "switch", "if count @key >= 1\nopen 8 10"),
+                                    (10, well, "water", ""),
+                                    (11, junk, "use", "if skill open locks\ngive @key")]:
+            node = ui.parse(text, False)
+            self.assertEqual("\n".join(ui.instructions(node)), text)
+            at = [16*x+8, 168, obj]
+            actors.append(dict(at=at, **{kind: node}))
+            placements.append([None, [*at[:2], 0, 0, obj]])
+        layout = dict(self.layout, items={"key": dict(base=gem, name="Key", quest=True)},
+                      actors=actors, objects=placements)
+
+        def build():
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            areastory.compile_story(imports, region, scripts)
+            return scripts
+
+        scripts = build()
+        ops = gpl.decode(scripts["MAS ", self.dst], b"")
+        uses = {o.args[2][1] for o in ops if o.code == 0x6d}
+        self.assertTrue({-20000, -20001, -20002, -20003} <= uses)
+        actors[1]["switch"] = ui.parse("open 10 10", False)
+        with self.assertRaisesRegex(ValueError, "Door"):
+            build()
+
+    def test_locked_chest_fire_ring_and_healer(self):
+        from dsloader import areaart, areastory, areaeditstory as ui, dataitems
+        rav = self.game == "wotr"
+        chest, gem, npc = (2201, 950, 54) if rav else (1063, 1347, 105)
+        talk = ui.parse("Line Heal?\nAnswer end Yes.\nheal 5\nAnswer end No.", True)
+        actors = [dict(at=[200, 300, chest], lock={"has": {"item": "key"}}, trap=True, loot=[gem]),
+                  dict(at=[240, 300, gem], rest=True),
+                  dict(at=[280, 300, npc], mood="talk", talk=talk)]
+        layout = dict(self.layout, items={"key": dict(base=gem, name="Key", quest=True)},
+                      actors=actors, objects=[[None, [*a["at"][:2], 0, 0, a["at"][2]]] for a in actors])
+        imports = areaart.Imports(self.stock)
+        region, _ = self.stock.build(layout, borrowed=imports)
+        scripts = dict(self.stock.scripts)
+        areas.doorway(scripts, layout)
+        made = areastory.compile_story(imports, region, scripts)
+        ring = 1317 if rav else -1310
+        self.assertIn((240, 300, 0, 6 if rav else 14, ring),
+                      areas.OBJECT.iter_unpack(region["ETAB", self.dst]))
+        at = 20 if rav else 18
+        self.assertEqual(areastory.item(made, 20000)[at:at+2],
+                         areastory.item(self.stock.objects, chest)[at:at+2])
+        self.assertFalse(dataitems.items_of(made["RDFF", 20000]))
+
     def test_friendly_gear_is_cosmetic(self):
         from dsloader import areaart, areastory, dataitems
         rav = self.game == "wotr"

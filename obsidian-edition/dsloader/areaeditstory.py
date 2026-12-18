@@ -49,6 +49,8 @@ def parse_test(value):
         return {key: [ability.upper(), int(limit), int(extra[0]) if extra else 0]}
     if key == "count":
         name, op, target = arg.rsplit(None, 2)
+        if name.startswith("@"):
+            return {"quantity": [parse_item(name), op, int(target)]}
         return {key: [name, op, int(target)]}
     return value
 
@@ -63,6 +65,9 @@ def test_text(test):
     key, value = next(iter(test.items()))
     if key == "has":
         value = item_id(value)
+    if key == "quantity":
+        ref, comparison, count = value
+        return f"count {item_id(ref)} {comparison} {count}"
     if key == "count":
         value = " ".join(map(str, value))
     if key == "check":
@@ -102,9 +107,9 @@ def parse(text, talk):
             elif key in ("add", "sub", "setcount"):
                 name, amount = value.rsplit(None, 1)
                 value = [name, int(amount)]
-            elif key in ("xp", "money"):
+            elif key in ("xp", "money", "heal"):
                 value = int(value)
-            elif key == "move":
+            elif key in ("move", "open", "close", "remove"):
                 value = list(map(int, value.split()))
             elif key in ("reveal", "reveal-ruler") and not value:
                 value = "self"
@@ -123,7 +128,7 @@ def instructions(node):
         key, value = next(iter(action.items()))
         if key in ("give", "take"):
             value = item_id(value)
-        if key in ("move", "add", "sub", "setcount"):
+        if key in ("move", "open", "close", "remove", "add", "sub", "setcount"):
             value = " ".join(map(str, value))
         yield key if key == "leave" else f"{key} {value}"
 
@@ -490,6 +495,26 @@ class StoryDialog:
         return f"{item_id(n)}   {stock.names.get(obj, 'Item')}"
 
     def loot(self, actor):
+        if "mood" not in actor:
+            options = self.row()
+            self.menu.label(options, "Lock").pack(side="left")
+            lock = ttk.Combobox(options, values=["", "skill open locks", *(
+                "has @" + key for key in self.data.get("items", {}))], width=24)
+            lock.pack(side="left", padx=6)
+            if "lock" in actor:
+                lock.set(test_text(actor["lock"]))
+            trapped = tk.BooleanVar(options, value=actor.get("trap", False))
+            tk.Checkbutton(options, text="Trapped", variable=trapped, bg=NIGHT, fg=GOLD,
+                           selectcolor=WELL).pack(side="left")
+
+            def save_lock():
+                actor.pop("lock", None)
+                actor.pop("trap", None)
+                if lock.get().strip():
+                    actor["lock"] = parse_test(lock.get().strip())
+                if trapped.get():
+                    actor["trap"] = True
+            self.flush = save_lock
         self.menu.label(self.body, "Game items                            Contents", GOLD).pack()
         lists = self.row()
         source, ids = self.items(lists)
@@ -535,10 +560,15 @@ class StoryDialog:
                     new["sheet"] = actor["sheet"]
                 if actor and "gear" in actor and value not in ("loot", "use"):
                     new["gear"] = actor["gear"]
-                if value == "use":
-                    new["use"] = {}
+                if value == "rest":
+                    new["rest"] = True
+                elif value in ("use", "switch", "door", "water"):
+                    new[value] = {}
                 elif value != "loot":
-                    new["mood"] = value
+                    new["mood"] = "talk" if value == "healer" else value
+                    if value == "healer":
+                        new["talk"] = parse("Line Shall I heal your party for 25 ceramics?\n"
+                                            "Answer end Yes.\nheal 25\nAnswer end No.", True)
                     if actor and actor.get("group"):
                         new["group"] = actor["group"]
                 actors.append(new)
@@ -546,12 +576,14 @@ class StoryDialog:
             self.switch(self.placement)
 
         bar = self.row()
-        choices = [("Search once", "use")]
+        choices = [("Search once", "use"), ("Switch", "switch"), ("Water", "water"), ("Fire ring", "rest")]
+        if self.stock.names.get(number, "").lower() in ("door", "gate"):
+            choices.append(("Door", "door"))
         if kind == 1 or isinstance(at[-1], dict) and at[-1].get("art") == "grey-isles/chest":
             choices.append(("Choose loot", "loot"))
         elif kind == 2:
             choices = [("Peaceful", "peaceful"), ("Talk", "talk"), ("Attack on sight", "hostile"),
-                       ("Merchant", "merchant")]
+                       ("Merchant", "merchant"), ("Healer", "healer")]
         for label, value in choices:
             if actor and (value == actor.get("mood") or value in actor):
                 self.menu.label(bar, label, AMBER).pack(side="left", padx=8)
@@ -560,11 +592,25 @@ class StoryDialog:
         self.button(bar, "Restore stock", lambda: change(None))
         if not actor:
             return
-        if "use" in actor:
-            self.menu.label(self.body, "Once only. Try if skill open locks, if has @key, message, give or set.").pack()
-            text = self.writer("\n".join(instructions(actor["use"])) if actor["use"] else "message You search.", False)
+        if "rest" in actor:
+            self.menu.label(self.body, "The game will put its own fire ring here. Look at it to rest.").pack()
+            return
+        if "water" in actor:
+            self.menu.label(self.body, "Drink here whenever needed. No item is given.").pack()
+            return
+        mode = next((k for k in ("use", "switch", "door") if k in actor), None)
+        if mode:
+            hint = {"use": "Once only. Try if skill open locks, if has @key, message, give or set.",
+                    "switch": "Repeatable. Use open X Y, close X Y or remove X Y with map squares.",
+                    "door": "Opens and closes. Optional if has @key, if flag Gate or if skill open locks."}
+            self.menu.label(self.body, hint[mode]).pack()
+            instructions_text = "\n".join(instructions(actor[mode]))
+            if mode == "use" and not instructions_text:
+                instructions_text = "message You search."
+            text = self.writer(instructions_text, False)
+
             def store_use():
-                actor["use"] = parse(text.get("1.0", "end"), False)
+                actor[mode] = parse(text.get("1.0", "end"), False)
             self.flush = store_use
             return
         if "loot" in actor and not actor.get("mood"):

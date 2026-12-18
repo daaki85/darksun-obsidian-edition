@@ -524,3 +524,22 @@ That is a compiler rule. Both games ship larger scripts.
 
 See the [DOSBox measurements](../playtest/logs/2026-12-18-area-limits.md)
 and [Recompiled assessment](../reports/area-limits/README.md).
+
+### Use scripts and service actors
+
+A lock uses the same condition parser as a greeting. Item quantities use
+the native party query (33h) and compare its result. Plain count names
+remain saved quest counters. A locked or trapped chest uses the one-shot
+search routine because an attached contents list opens even on a failed
+check. Preserve its Look name. The trap uses the SL 2039 action or Wake
+Sorrows GPL 325 action 46 at the user's position.
+
+Door actions follow SL 28 GPL 10 and Wake 58 GPL 91. Resolve switch
+targets after every private object's number is known. Use 22h action 2
+for a door and 5Eh for removal. The test doors ran the key branch but
+passability and visible animation still need checking. Healing uses
+22h action 1 (SL 44 GPL 75, Wake 69 GPL 329) after checking the balance
+and subtracting the fee. Drinking follows the well in SL 11 GPL 177,
+without the local plot action. A fire ring keeps its native identity
+(SL 41 object 1310, Wake 1317). These rings offer local rest. There is
+no area-wide wandering encounter policy in this implementation.

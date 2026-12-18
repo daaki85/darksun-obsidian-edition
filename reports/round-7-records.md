@@ -30,8 +30,8 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | Unknown | 15 | 0–0 | – | – |
 | Monster kind byte 1 | 16 | 0–129 | 0E | 0–20 |
 | Monster kind byte 2 | 17 | 0–0 | 0F | 0–16 |
-| Unknown | 18 | 0–13 | 10 | 0–13 |
-| Unknown | 19 | 0–0 | 11 | 0–0 |
+| Figure index | 18 | 0–13 | 10 | 0–13 |
+| Figure index high byte | 19 | 0–0 | 11 | 0–0 |
 | AC | 1A | 0–254 | 12 | 0–254 |
 | Move | 1B | 0–48 | 13 | 0–36 |
 | Status | 1C | 0–1 | 14 | 0–1 |
@@ -145,3 +145,24 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | Unknown | – | – | 36 | 0–7 |
 | Unknown | – | – | 41 | 0–0 |
 
+
+## Where the other fields live
+
+The root creature links to the character sheet and item lists. A survey
+of every child after the sheet found only items and their type/name
+attributes in SL, and only items in Wake. There were no separate spell or
+psionic list records in these NPC prototypes. The tables of spells known
+and memorised on party members cannot simply be appended to one.
+
+SL's +16h kind selects shared properties and damage resistance from the
+executable (monsters.py). Race 9 has the undead rules. The kind differs
+from a private word of immunity flags. Wake has observed values through
+1000h at +0Eh and the two bytes need separate verification. The editor
+preserves them. The kit byte holds a choice within a class. A kit ID from
+the kit catalogue would write a different bit pattern.
+
+The games use one STR byte. STR 18 gives +4 damage in the melee table,
+with no exceptional percentage (game.STR_DAMAGE). The editor exposes
+SL kinds 0 through 41, the entries of the shared table. Leave special
+stock values 128 and 129 untouched. Class flags include 0040h for a
+gladiator and 0200h for a ranger.

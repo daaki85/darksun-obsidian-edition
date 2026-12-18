@@ -45,3 +45,33 @@ blow was by Gerakis. They do not establish that his fitted layer showed
 in every pose. The test foe carried the harpoon as loot. The sheet Gear
 tab and the skill guard were added after this run. No locked door, rest,
 healing or water claims from these runs.
+
+## Second route with eight placements
+
+| Game | Layout | Screens |
+| --- | --- | --- |
+| SL | [area 1](../../reports/round-7/sl-use.json) | [Use](../../reports/round-7/sl-use.png) |
+| Wake | [area 53](../../reports/round-7/wr-use.json) | [Use](../../reports/round-7/wr-use.png) |
+
+I repeated the doorway route in fresh copies. Eight ETAB rows matched
+eight live object pictures and there were four party members. Read the
+sheets left to right, two pictures per row.
+
+1. The guard has Grey's Scale and a harpoon on the Gear page. The
+   first answer gave the device. On the second visit the greeting with
+   `if count @device >= 1` ran. The guard is small and equipment is hard
+   to distinguish. The test proves the check for one, not a larger stack.
+2. The door refused Use, then accepted the device. I saw no swing in
+   either game. In Wake the lever changed the live door record, still
+   without a visible swing. Passage remains unverified.
+3. I chose the healer's first answer. The party returned to the map.
+   I did not measure the HP or money difference. Use on the well
+   displayed the drinking text. Wake's stock fountain went pink in
+   this palette. I used a crate in the second layout.
+4. With the key, Use on the trapped chest ran the opening line.
+   SL also showed the trap effect. Look called it Junk or Crate in
+   these runs. The writer now retains the chest name and a regression
+   test reads the built records. The last frame shows the camp area.
+   After walking close and using Look, SL time advanced from 1,389
+   to 30,203 including walking, hour 8 to 16. A second rest reached 59,013 at midnight. Wake advanced from
+   295 to 29,095 and on a second rest to 57,895, hour 0.

@@ -234,6 +234,34 @@ message Under the false bottom you find a small vial.
 give @cure
 ```
 
+### Locks, switches and services
+
+* To check a quantity in the party's packs use **if count @device >= 1**.
+  Without the @, count reads a quest counter.
+* On a chest, **Choose loot** also offers **Lock**. Leave it blank,
+  choose **skill open locks** or enter a condition such as **has @key**.
+  **Trapped** gives the user a chance to disarm it. Use opens these
+  chests once and hands out the contents directly.
+* Select a local stock door or gate and choose **Door**. Enter an
+  optional condition, for example **if flag Gate**. For a lever choose
+  **Switch**. Use **set Gate** to set the flag or **open 62 47** to
+  target the door at square 62,47. **close** uses the same coordinates.
+  **remove** moves one scripted scenery object off the map. Keep each
+  target on a separate square. Check the door's animation and passage
+  in play before relying on it. The test doors accepted the key but
+  did not visibly swing open.
+* On a creature, **Healer** starts a conversation. Edit the offered
+  price and the **heal 25** action together. The healer checks the
+  party's money first.
+* **Water** lets the party drink on Use. **Fire ring** replaces the
+  placement with the game's resting place. Walk close and Look at it.
+
+Dark Sun uses a single STR score. At 18 the damage adjustment is +4.
+Class flags include 64 for gladiator and 512 for ranger. In Shattered
+Lands, race 9 has undead rules. Monster kind selects one of the game's
+shared sets of properties and resistances. Leave unfamiliar values
+unchanged when copying a creature.
+
 ## Give the watch three blades
 
 In **Quest flags**, type `Blades` and press **Add counter**. A counter

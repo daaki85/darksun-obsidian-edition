@@ -170,8 +170,11 @@ def check(stock, layout, region):
             if actor.get("mood") == "hostile":
                 note(ref, placed)
             missing(ref, (label, where))
-        if "use" in actor:
-            nodes.append((actor["use"], (label, where)))
+        if "lock" in actor:
+            nodes.append(({"if": actor["lock"]}, (label, where)))
+        for mode in ("use", "switch", "door"):
+            if mode in actor:
+                nodes.append((actor[mode], (label, where)))
         lines = actor.get("talk", [])
         linked = areastory.reachable(lines)
         for j, line in enumerate(lines, 1):
@@ -183,7 +186,10 @@ def check(stock, layout, region):
                 nodes.append((node, place))
                 for pattern, action in ((r"\b(experience|xp)\b", "xp"),
                                         (r"\d[\d,]*\s*(cp|coins?|ceramics?|pieces|gold)\b", "money")):
-                    if re.search(pattern, node["text"], re.I) and action not in set(rewards(lines, node)):
+                    effects = set(rewards(lines, node))
+                    if action == "money" and "heal" in effects:
+                        continue
+                    if re.search(pattern, node["text"], re.I) and action not in effects:
                         warn(f"Warning: mentions {action} with no {action} action on any path", place)
 
     changes, tested, written, possible = {}, {}, {}, {}
@@ -221,6 +227,9 @@ def check(stock, layout, region):
                 allowed[name] = {v for v in values if COMPARE[op](v, n) != negate}
                 if not allowed[name]:
                     warn(f"Unreachable counter test {name} {op} {n}", place)
+            elif "quantity" in test:
+                missing(test["quantity"][0], place)
+                note(test["quantity"][0], checked)
             elif "has" in test:
                 missing(test["has"], place)
                 note(test["has"], checked)
