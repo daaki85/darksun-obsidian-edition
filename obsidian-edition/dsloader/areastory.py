@@ -121,7 +121,7 @@ def item(objects, n):
 def clone(stock, objects, actor, original, number, custom=False):
     """A private object for this placement, even if the same picture occurs elsewhere."""
     rav = stock.game == "wotr"
-    mode = next((k for k in ("use", "switch", "water", "door") if k in actor), None)
+    mode = next((k for k in ("use", "switch", "water", "door", "rest") if k in actor), None)
     if mode:
         if actor.keys() - {"at", mode}:
             raise ValueError("Choose one use for each scenery placement")
@@ -130,8 +130,8 @@ def clone(stock, objects, actor, original, number, custom=False):
         if mode == "door":
             if stock.names.get(original, "").lower() not in ("door", "gate"):
                 raise ValueError("Choose a stock door or gate")
-            donor = original
-        elif mode == "switch":
+            return {}  # Keep the native door ID, its leaf and collision data together.
+        elif mode in ("switch", "rest"):
             donor = 1337 if rav else 2243
         elif mode == "water":
             donor = 2951 if rav else 1332
@@ -140,9 +140,16 @@ def clone(stock, objects, actor, original, number, custom=False):
         rdff = dataitems.renumbered(objects["RDFF", donor], number)
         # The donor provides the use behaviour. Keep the original Look name
         # on named scenery, including chests with a lock or trap.
-        if donor != original and ("RDFF", original) in objects:
+        if mode == "rest" or (donor != original and ("RDFF", original) in objects):
             at = 20 if rav else game.ITEM_NAME
-            name, = struct.unpack_from("<H", item(objects, original), at)
+            if mode == "rest":
+                # A switch supplies Use, but Look should describe the fire.
+                if rav:
+                    name, = struct.unpack_from("<H", item(objects, 1317), at)
+                else:
+                    name = 161  # NAME 1, Fire equipment
+            else:
+                name, = struct.unpack_from("<H", item(objects, original), at)
             if name != 9999:
                 records, end = dataitems.records(rdff)
                 body = bytearray(records[0].data)
@@ -501,7 +508,7 @@ class Story:
                 command(script, 0x16, result, ("var", 7, word))
             elif key in ("add", "sub", "setcount"):
                 name, amount = value
-                if name.startswith("Deaths: ") or name in TALK_WORDS:
+                if name.startswith(("Deaths: ", "Door: ")) or name in TALK_WORDS:
                     raise ValueError("This counter is automatic")
                 self.change_count(script, key, name, amount)
             elif key in ("give", "take"):
@@ -547,7 +554,7 @@ class Story:
                 if key == "remove":
                     command(script, 0x5e, -target, 255, 99, 99, 0)
                 elif mode == "door":
-                    command(script, 0x22, 2, -target, int(key == "open"), 1)
+                    self.door_state(script, target, key == "open")
                 else:
                     raise ValueError("Choose a Door as the target")
             elif key == "move":
@@ -574,6 +581,14 @@ class Story:
         else:
             script.when(condition, body, failure)
 
+    def door_state(self, script, obj, opened):
+        # SL 28 GPL 10 and Wake 58 GPL 91. Zero selects the open leaf.
+        command(script, 0x22, 2, -obj, int(not opened), 1)
+        if self.stock.game == "wotr":
+            # The stock lock flag is independent of the leaf. Both the
+            # lever and the key must update the same saved state.
+            command(script, 0x16, int(opened), ("var", 7, self.automatic(f"Door: {obj}")))
+
     def use(self, node, obj, x, y, mode="use"):
         if mode != "use":
             keys(node, "if unless actions")
@@ -587,10 +602,14 @@ class Story:
             elif mode == "door":
                 def toggle():
                     # SL 28 GPL 10 checks the open state with 20h.
-                    test = ("op", gpl.Op(0, 0x20, [number(-obj), number(1)]))
-                    script.when(("expr", ["(", test, ")"]),
-                                lambda: command(script, 0x22, 2, -obj, 0, 1),
-                                lambda: command(script, 0x22, 2, -obj, 1, 1))
+                    test = ("op", gpl.Op(0, 0x20, [("field", 32807, [0]), number(1)]))
+                    closed = ("expr", ["(", test, ")"])
+                    if self.stock.game == "wotr":
+                        word = self.automatic(f"Door: {obj}")
+                        closed = ("expr", [("var", 0x87, word), "==", number(0)])
+                    script.when(closed,
+                                lambda: self.door_state(script, obj, True),
+                                lambda: self.door_state(script, obj, False))
                     self.actions(script, node, obj)
                 self.guarded(script, node, toggle, lambda: self.notice(script, "The door is locked."))
             else:
@@ -764,11 +783,26 @@ class Story:
         entries = list(areas.OBJECT.iter_unpack(region[placements]))
         made, routines, uses = {}, [], []
         self.scenery = {}
+        rest = self.layout.get("rest", {})
+        keys(rest, "allowed chance group")
+        allowed = rest.get("allowed", True)
+        if type(allowed) is not bool:
+            raise ValueError("Choose whether resting is allowed")
+        chance = areas.number(rest.get("chance", 0), 0, 100)
+        camps = []
         if not all(isinstance(self.layout.get(key, []), list) for key in ("actors", "triggers")):
             raise ValueError("Expected a list of placements and a list of triggers")
         candidates = (n for n in range(20000, 30000)
                       if ("OJFF", n) not in objects and ("RDFF", n) not in objects)
-        for actor in self.layout.get("actors", []):
+        actors = list(self.layout.get("actors", []))
+        if not allowed:
+            # A native ring opens rest in Look before a Use hook can run.
+            # Replace even rings inherited from the template in a no-rest area.
+            ring = 1317 if self.stock.game == "wotr" else 1310
+            for x, y, _, _, n in entries:
+                if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
+                    actors.append({"at": [x, y, ring], "rest": True})
+        for actor in actors:
             keys(actor, "at mood group loot talk face sheet gear shop use switch door water rest lock trap")
             x, y, stock_id = actor["at"]
             matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
@@ -777,18 +811,22 @@ class Story:
             i, = matches
             entry = entries[i]
             if "rest" in actor:
-                if set(actor) != {"at", "rest"} or actor["rest"] is not True:
-                    raise ValueError("Keep a safe rest spot separate from other actions")
+                if set(actor) != {"at", "rest"} or not (actor["rest"] is True or actor["rest"] == "exposed"):
+                    raise ValueError("Keep a rest spot separate from other actions")
                 if ("RDFF", stock_id) in objects and dataitems.records(objects["RDFF", stock_id])[0][0].kind == 2:
-                    raise ValueError("Choose scenery for a fire ring")
-                # Fire rings rest through the game's Look handler, before any use command.
-                entries[i] = (x, y, entry[2], 6, 1317) if self.stock.game == "wotr" else (x, y, entry[2], 14, -1310)
-                continue
+                    raise ValueError("Choose scenery for a camp")
+                # Legacy layouts used this setting to place a native ring.
+                ref = self.imports.refs.get(stock_id) if self.imports else None
+                if allowed and actor["rest"] is True and not (isinstance(ref, dict) and
+                        ref.get("art") in ("ssi/cold-campfire", "ssi/lit-campfire", "grey-isles/fire-pit")):
+                    entries[i] = (x, y, entry[2], 6, 1317) if self.stock.game == "wotr" else (x, y, entry[2], 14, -1310)
+                    continue
+                camps.append((i, actor["rest"] is True))
             obj = next(candidates, None)
             if obj is None:
                 raise ValueError("No object numbers left")
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
-            if "art" in ref and ref["art"].split("/")[-1] in isles.BASES:
+            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.BASES:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
             gear = actor.get("gear", {})
             if gear:
@@ -800,7 +838,7 @@ class Story:
                     actor = dict(actor, loot=actor.get("loot", []) + list(gear.values()))
             source = stock_id
             if "loot" in actor and "mood" not in actor and self.imports:
-                if ref.get("art") == "grey-isles/chest":
+                if isinstance(ref, dict) and ref.get("art") == "grey-isles/chest":
                     source = 2201 if self.stock.game == "wotr" else 1063
                 elif any(n in self.imports.item_ids.values() for n in actor["loot"]):
                     if self.stock.names.get(source, "").lower() != "chest":
@@ -820,6 +858,12 @@ class Story:
                     node["trap"] = actor["trap"]
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
+            if "door" in actor:
+                # The engine recognises pairs of stock object numbers. A
+                # private copy outside those ranges never changes picture.
+                if sum(abs(row[-1]) == source for row in entries) != 1:
+                    raise ValueError("Use a different stock Door for each scripted door")
+                obj = source
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures))
             if gear:
                 areasheet.costume(self.imports, made, objects, obj, gear)
@@ -840,6 +884,21 @@ class Story:
                     uses.append((actor[mode], obj, x, y, mode))
             if actor.get("mood") in ("talk", "hostile", "merchant"):
                 routines.append((actor, obj))
+        if allowed and chance and (not isinstance(rest.get("group"), str) or rest["group"] not in self.groups):
+            raise ValueError("Choose a placed group for rest encounters")
+        for index, safe in camps:
+            script = kalzith._Script()
+            if not allowed:
+                self.notice(script, "You cannot rest here.")
+            else:
+                def sleep():
+                    command(script, 0x22, 4, gpl.PARTY, 8, 0)
+                if safe or not chance:
+                    sleep()
+                else:
+                    self.guarded(script, {"if": {"chance": chance}},
+                                 lambda: self.fight(script, self.groups[rest["group"]]), sleep)
+            self.register(script, 0x6d, -abs(entries[index][-1]))
         for args in uses:
             self.use(*args)
         for actor, obj in routines:

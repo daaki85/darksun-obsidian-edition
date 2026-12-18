@@ -107,7 +107,8 @@ def prepare(imports, layout):
                 else:
                     record[at + (2 if rav and field == "bonus" else 0)] = value & 255
         if spec.get("quest"):
-            put(record, 6, 0)
+            # Zero still gives a zero-coin offer. 9999 is SSI's no-sale marker.
+            put(record, 6, 9999)
         kind = word(record, 10)
         table = imports.objects[ravager.TYPES_CHUNK] if rav else stock.scripts["IT1R", 1]
         size = 15 if rav else 20

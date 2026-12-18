@@ -95,6 +95,10 @@ def apply_profile(c, s, a, b, rules, values):
     struct.pack_into("<H", s, 0x0c, rules.psp)
     c[a(0x1b)] = s[b(0x28)] = rules.move
     s[b(game.SHEET_MAGIC_RESISTANCE)] = rules.resistance
+    # These are selectors, independent of PSP and class. In particular,
+    # do not let a merchant cast from the donor Sage's spell list.
+    s[b(0x3e)] = 0
+    s[b(0x46)] = 9 if rules == islesrules.FLOATER and a is int else 0
     s[b(game.SHEET_RACE)] = rules.race
     s[b(0x1a)] = rules.alignment
     for buf, at in ((c, a(game.CREATURE_ABILITIES)), (s, b(game.SHEET_ABILITIES))):

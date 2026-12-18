@@ -573,12 +573,61 @@ search routine because an attached contents list opens even on a failed
 check. Preserve its Look name. The trap uses the SL 2039 action or Wake
 Sorrows GPL 325 action 46 at the user's position.
 
-Door actions follow SL 28 GPL 10 and Wake 58 GPL 91. Resolve switch
-targets after every private object's number is known. Use 22h action 2
-for a door and 5Eh for removal. The test doors ran the key branch but
-passability and visible animation still need checking. Healing uses
-22h action 1 (SL 44 GPL 75, Wake 69 GPL 329) after checking the balance
-and subtracting the fee. Drinking follows the well in SL 11 GPL 177,
-without the local plot action. A fire ring keeps its native identity
-(SL 41 object 1310, Wake 1317). These rings offer local rest. There is
-no area-wide wandering encounter policy in this implementation.
+Door actions follow SL 28 GPL 10 and Wake 58 GPL 91. Resolve lever
+targets after all placements. The door keeps its original number. SL's
+leaf selection at file 62D43h checks ranges of stock IDs. A private ID
+above 20000 can pass the key test without moving the leaf. Require one
+occurrence of that object. 22h request 2 targets the negative door ID.
+5Eh removes scenery. Wake water objects 2951 and 908 use palettes 50
+and 67 respectively. Remap their BMP through the import palette path,
+keeping the stock ID in the layout and in the editor.
+
+Healing uses 22h request 1 (SL 44 GPL 75, Wake 69 GPL 329) after
+checking the balance and subtracting the fee. The engine runs the
+party's rest cures. SL needs a level 5 cleric or druid for disease
+and a level 7 druid for poison. See the rest loop at 80765h. Drinking
+follows the well in SL 11 GPL 177 without its local plot action.
+Quest items use the native no-sale price 9999. Zero still gives a
+zero-coin offer on the manual Sell button. The S key already excludes
+both values.
+
+### Area rest policy
+
+Use a top-level `"rest": {"allowed": false}` to disable camps, or
+`"rest": {"chance": 25, "group": "Raiders"}` for a one-in-four
+chance at exposed camps. The default is allowed with zero chance.
+An actor can carry `"rest": true` for a safe camp or
+`"rest": "exposed"` to make a check. Native rings (SL 1310, Wake
+1317) enter rest in Look before a use hook can intercept it. Replace
+even inherited rings in a closed area. Custom camps use 6Dh and a
+normal eight-hour rest (22h request 4) or the existing group fight.
+The check is once per attempt. The group must exist in this layout.
+No separate per-region rest encounter table was identified. SL's
+MONR is a creature table and is left alone.
+
+### NPC casting and defences
+
+In a placement's `sheet`, set `"spell set": 1`, `"psionic set": 2`,
+`"psp": 30` and `"max psp": 30` independently. Zero disables a list.
+Classes and levels alone do not select an NPC list. These are selectors
+on the second RDFF record. Offsets below are hexadecimal. The executable
+locations refer to the DOS releases tested.
+
+| Game | Spells | Psionics |
+|---|---|---|
+| SL | +3E, 0–9. 5DAF5 and 5DD2F read selector 408 offset 110, seven words per row | +46, 1–9. 5A7BD reads selector 2F0 offset 1C, ten weighted bytes per row |
+| Wake | +38, 0–12. 62294 reads selector 478 offset 14, pointers to FFFF-terminated words | +40, 1–8. 5F44A reads selector 410 offset 3, pointers to FF-terminated bytes |
+
+Read the player's own spell and power names. Repeats in a list appear
+once in the picker and keep their weight in the game. Empty rows are
+legal. Leave stock lists and party spell slots alone. SL uses
+`monster kind` for properties and resistance together. Wake uses
+`monster kind` at +0E and `resistance class` at +0F independently.
+See [the survey](../reports/round-7-records.md) for the masks and
+unidentified fields. See [book profiles](../reports/grey-isles-stats/README.md)
+for the Isles base records and remaining differences.
+
+Wake's script checks a lock flag separately from the visible leaf.
+Each scripted Wake door reserves one automatic saved counter named
+`Door: N` for its open state. A switch and Use share it. A second
+door with that ID is ambiguous, so choose another native stock ID.

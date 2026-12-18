@@ -229,7 +229,7 @@ class StoryDialog:
         self.flush = None
         self.taken = areastory.reservations(self.stock.game, editor.path)
         for label, page in (("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
-                            ("Triggers", self.triggers), ("Read scripts", self.read)):
+                            ("Triggers", self.triggers), ("Rest", self.rest), ("Read scripts", self.read)):
             self.button(self.tabs, label, lambda p=page: self.switch(p))
         bottom = tk.Frame(panel, bg=NIGHT)
         bottom.pack()
@@ -343,7 +343,7 @@ class StoryDialog:
         def add(counter=False):
             name = field.get().strip()
             if (not name or name in flags or name in counters or
-                    name.startswith("Deaths: ") or name in areastory.TALK_WORDS):
+                    name.startswith(("Deaths: ", "Door: ")) or name in areastory.TALK_WORDS):
                 return messagebox.showerror("Quest", "Use a new name.", parent=self.window)
             if counter:
                 try:
@@ -536,6 +536,36 @@ class StoryDialog:
         self.button(bar, "Remove item", remove)
         source.bind("<Double-Button-1>", lambda e: add())
 
+    def rest(self):
+        policy = self.data.get("rest", {})
+        allowed = tk.BooleanVar(value=policy.get("allowed", True))
+        row = self.row()
+        tk.Checkbutton(row, text="Allow resting", variable=allowed, bg=NIGHT, fg=GOLD,
+                       selectcolor=WELL).pack(side="left")
+        self.menu.label(self.body, "Safe camps ignore the roll. At exposed camps a group may attack.").pack()
+        row = self.row()
+        self.menu.label(row, "Chance %").pack(side="left")
+        chance = self.menu.entry(row, 4)
+        chance.insert(0, str(policy.get("chance", 0)))
+        chance.pack(side="left", padx=6)
+        self.menu.label(row, "Group").pack(side="left")
+        groups = sorted({a["group"] for a in self.data.get("actors", []) if a.get("group")})
+        group = ttk.Combobox(row, values=groups, state="readonly")
+        group.set(policy.get("group", ""))
+        group.pack(side="left", padx=6)
+
+        def save():
+            value = areas.number(int(chance.get()), 0, 100)
+            if allowed.get() and value and not group.get():
+                raise ValueError("Choose a group for the encounter")
+            if not allowed.get():
+                self.data["rest"] = {"allowed": False}
+            elif value:
+                self.data["rest"] = {"chance": value, "group": group.get()}
+            else:
+                self.data.pop("rest", None)
+        self.flush = save
+
     def placement(self):
         if self.editor.selected is None:
             self.menu.label(self.body, "Select a placed object on the map to edit it.").pack(pady=25)
@@ -560,8 +590,8 @@ class StoryDialog:
                     new["sheet"] = actor["sheet"]
                 if actor and "gear" in actor and value not in ("loot", "use"):
                     new["gear"] = actor["gear"]
-                if value == "rest":
-                    new["rest"] = True
+                if value in ("rest", "exposed"):
+                    new["rest"] = True if value == "rest" else "exposed"
                 elif value in ("use", "switch", "door", "water"):
                     new[value] = {}
                 elif value != "loot":
@@ -576,7 +606,7 @@ class StoryDialog:
             self.switch(self.placement)
 
         bar = self.row()
-        choices = [("Search once", "use"), ("Switch", "switch"), ("Water", "water"), ("Fire ring", "rest")]
+        choices = [("Search once", "use"), ("Switch", "switch"), ("Water", "water"), ("Safe camp", "rest"), ("Exposed camp", "exposed")]
         if self.stock.names.get(number, "").lower() in ("door", "gate"):
             choices.append(("Door", "door"))
         if kind == 1 or isinstance(at[-1], dict) and at[-1].get("art") == "grey-isles/chest":
@@ -585,7 +615,8 @@ class StoryDialog:
             choices = [("Peaceful", "peaceful"), ("Talk", "talk"), ("Attack on sight", "hostile"),
                        ("Merchant", "merchant"), ("Healer", "healer")]
         for label, value in choices:
-            if actor and (value == actor.get("mood") or value in actor):
+            if actor and (value == actor.get("mood") or value in actor and actor[value] != "exposed"
+                          or value == "exposed" and actor.get("rest") == "exposed"):
                 self.menu.label(bar, label, AMBER).pack(side="left", padx=8)
             else:
                 self.button(bar, label, lambda v=value: change(v))
@@ -593,7 +624,7 @@ class StoryDialog:
         if not actor:
             return
         if "rest" in actor:
-            self.menu.label(self.body, "The game will put its own fire ring here. Look at it to rest.").pack()
+            self.menu.label(self.body, "Use the camp to rest. Choose the encounter chance on the Rest page.").pack()
             return
         if "water" in actor:
             self.menu.label(self.body, "Drink here whenever needed. No item is given.").pack()

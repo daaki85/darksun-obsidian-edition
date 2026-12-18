@@ -23,6 +23,58 @@ class QuestWordTests(unittest.TestCase):
 
 
 class AreaChecks:
+    def test_shared_power_sets_and_resistances(self):
+        from dsloader import areapowers, areasheet, dataitems
+        rav = self.game == "wotr"
+        records, _ = dataitems.records(self.stock.objects["RDFF", 54 if rav else 105])
+        original = [r.data for r in records]
+        self.assertIn("Magic Missile", areapowers.choices(self.stock, False)[1])
+        self.assertIn("Control Body" if rav else "Psychic Crush",
+                      areapowers.choices(self.stock, True)[8 if rav else 9])
+        self.assertTrue(areapowers.protections(self.stock)[3])
+        sheet = {"spell set": 2, "psionic set": 3, "psp": 30, "max psp": 30,
+                 "resistance class" if rav else "monster kind": 3}
+        areasheet.apply(records, rav, sheet)
+        actual = areasheet.read(records, rav)
+        for k, v in sheet.items():
+            self.assertEqual(v, actual[k])
+        for i, r in enumerate(records):
+            changed = {j for j, (x, y) in enumerate(zip(original[i], r.data)) if x != y}
+            offsets = [{2, 3, 15 if rav else 22}, {12, 13, 56 if rav else 62, 64 if rav else 70}]
+            self.assertFalse(changed - (offsets[i] if i < 2 else set()))
+        with self.assertRaises(ValueError):
+            areasheet.apply(records, rav, {"psionic set": 9 if rav else 10})
+
+    def test_camp_policy(self):
+        from dsloader import areaart, areastory
+        rav = self.game == "wotr"
+        ring, npc = (1317, 54) if rav else (1310, 105)
+        actors = [dict(at=[200, 312, ring], rest="exposed"),
+                  dict(at=[240, 312, npc], group="Hunters", mood="peaceful")]
+        layout = dict(self.layout, actors=actors, objects=[
+            [None, [200, 312, 0, 0, ring]], [None, [240, 312, 0, 0, npc]],
+            [None, [280, 312, 0, 0, ring]]])
+
+        def build(**policy):
+            imp = areaart.Imports(self.stock)
+            region, _ = self.stock.build(dict(layout, rest=policy), borrowed=imp)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            before = set(scripts)
+            areastory.compile_story(imp, region, scripts)
+            requests = [op.args[0][1] for k in scripts.keys()-before if k[0] == "GPL "
+                        for op in gpl.decode(scripts[k], b"") if op.code == 0x22]
+            rings = [r for r in areas.OBJECT.iter_unpack(region["ETAB", self.dst]) if abs(r[-1]) == ring]
+            return sorted(requests), len(rings)
+
+        self.assertEqual(build(allowed=False), ([], 0))
+        self.assertEqual(build(chance=0), ([4], 1))
+        self.assertEqual(build(chance=70, group="Hunters"), ([4, 18], 1))
+        with self.assertRaisesRegex(ValueError, "group"):
+            build(chance=10, group="Missing")
+        actors[0]["rest"] = True
+        self.assertEqual(build(chance=70, group="Hunters"), ([], 2))
+
     def test_key_door_lever_water_and_search(self):
         from dsloader import areaart, areastory, areaeditstory as ui
         rav = self.game == "wotr"
@@ -51,7 +103,7 @@ class AreaChecks:
         scripts = build()
         ops = gpl.decode(scripts["MAS ", self.dst], b"")
         uses = {o.args[2][1] for o in ops if o.code == 0x6d}
-        self.assertTrue({-20000, -20001, -20002, -20003} <= uses)
+        self.assertTrue({-door, -20001, -20002, -20003} <= uses)
         actors[1]["switch"] = ui.parse("open 10 10", False)
         with self.assertRaisesRegex(ValueError, "Door"):
             build()
@@ -141,7 +193,7 @@ class AreaChecks:
         self.assertEqual(areasheet.read(records, rav)["hp"], 32)
         self.assertEqual(areasheet.read(records, rav)["name"], "Foe")
         device = areastory.item(imports.chunks, 4602)
-        self.assertEqual(device[6:8], bytes(2))
+        self.assertEqual(int.from_bytes(device[6:8], "little"), 9999)
         self.assertEqual(next(r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0][1:] if r.kind == 1),
                          (-4601).to_bytes(2, "little", signed=True))
         actors[1]["mood"] = "peaceful"
@@ -1295,3 +1347,22 @@ class SL(AreaChecks, unittest.TestCase):
 
 class WotR(AreaChecks, unittest.TestCase):
     game, example = "wotr", "tyr.json"
+
+    def test_fountain_palette_is_local_and_uses_stay_attached(self):
+        from dsloader import areaart, areastory
+        for area in (56, 58):
+            imp = areaart.Imports(self.stock)
+            actor = {"at": [240, 312, 2951], "water": {}}
+            layout = dict(self.layout, source=area, actors=[actor],
+                          objects=[[None, [240, 312, 0, 0, 2951]]])
+            region, _ = self.stock.build(layout, borrowed=imp)
+            private = imp.fountains[2951]
+            self.assertEqual(imp.layout["actors"][0]["at"][-1], private)
+            self.assertEqual(actor["at"][-1], 2951)
+            self.assertEqual(imp.refs[private], 2951)
+            old = int.from_bytes(self.stock.objects["OJFF", 2951][12:14], "little")
+            self.assertNotEqual(imp.chunks["BMP ", private], self.stock.objects["BMP ", old])
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            changes = areastory.compile_story(imp, region, scripts)
+            self.assertEqual(changes["OJFF", 20000], imp.chunks["OJFF", private])

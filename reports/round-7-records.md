@@ -29,7 +29,7 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | Unknown | 14 | 0–0 | – | – |
 | Unknown | 15 | 0–0 | – | – |
 | Monster kind byte 1 | 16 | 0–129 | 0E | 0–20 |
-| Monster kind byte 2 | 17 | 0–0 | 0F | 0–16 |
+| Kind high byte / Wake resistance class | 17 | 0–0 | 0F | 0–16 |
 | Figure index | 18 | 0–13 | 10 | 0–13 |
 | Figure index high byte | 19 | 0–0 | 11 | 0–0 |
 | AC | 1A | 0–254 | 12 | 0–254 |
@@ -111,7 +111,7 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | Level 2 | 25 | 0–9 | 1F | 0–18 |
 | Level 3 | 26 | 0–3 | 20 | 0–7 |
 | Base AC | 27 | 0–254 | 21 | 0–254 |
-| Unknown | 28 | 0–48 | 22 | 0–36 |
+| Base move | 28 | 0–48 | 22 | 0–36 |
 | Magic resistance | 29 | 0–70 | 23 | 0–90 |
 | Half attacks | 2A | 0–5 | 24 | 0–16 |
 | Half attacks 1 | 2B | 0–8 | 25 | 0–16 |
@@ -131,9 +131,9 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | petrification/polymorph | 39 | 5–18 | 33 | 0–15 |
 | breath weapon | 3A | 4–17 | 34 | 0–17 |
 | spell | 3B | 7–20 | 35 | 0–17 |
-| Unknown | 3C | 0–19 | – | – |
+| SL side restored after combat | 3C | 0–19 | – | – |
 | Footprint | 3D | 0–17 | 37 | 0–20 |
-| Unknown | 3E | 0–9 | 38 | 0–11 |
+| Spell set | 3E | 0–9 | 38 | 0–11 |
 | Prior level 1 | 3F | 0–20 | 39 | 0–70 |
 | Prior level 2 | 40 | 0–9 | 3A | 0–18 |
 | Prior level 3 | 41 | 0–3 | 3B | 0–7 |
@@ -141,7 +141,7 @@ Stock RDFF records only. SL has 291 creatures and 290 attached sheets. Wake has 
 | Kit | 43 | 0–0 | 3D | 0–0 |
 | Unknown | 44 | 0–126 | 3E | 0–231 |
 | Unknown | 45 | 0–0 | 3F | 0–4 |
-| Unknown | 46 | 0–9 | 40 | 0–8 |
+| Psionic set | 46 | 0–9 | 40 | 0–8 |
 | Unknown | – | – | 36 | 0–7 |
 | Unknown | – | – | 41 | 0–0 |
 
@@ -154,15 +154,116 @@ attributes in SL, and only items in Wake. There were no separate spell or
 psionic list records in these NPC prototypes. The tables of spells known
 and memorised on party members cannot simply be appended to one.
 
-SL's +16h kind selects shared properties and damage resistance from the
-executable (monsters.py). Race 9 has the undead rules. The kind differs
-from a private word of immunity flags. Wake has observed values through
-1000h at +0Eh and the two bytes need separate verification. The editor
-preserves them. The kit byte holds a choice within a class. A kit ID from
-the kit catalogue would write a different bit pattern.
+## Controls and limits
+
+SL creature +16h selects a shared property word pair and damage rules.
+Race 9 adds undead protections against mind effects, poison and drain.
+Wake tests kind at +0Eh in combat (5F60Eh), independently of resistance
+class at +0Fh. For either game choose the set on the sheet. No private
+bitmap follows the NPC's name. Keep the kit index within the class.
+Unknown bytes in both tables above are copied without interpretation.
+The list selectors and current and maximum PSP have separate controls.
+See [casting tables](../obsidian-edition/DEVELOPMENT-AREAS.md#npc-casting-and-defences).
 
 The games use one STR byte. STR 18 gives +4 damage in the melee table,
 with no exceptional percentage (game.STR_DAMAGE). The editor exposes
 SL kinds 0 through 41, the entries of the shared table. Leave special
 stock values 128 and 129 untouched. Class flags include 0040h for a
 gladiator and 0200h for a ranger.
+
+### SL property bits and effects
+
+Bits are zero based. The editor selects the kind rather than patching
+the shared properties of every creature of that kind. These are the
+meanings identified by the damage and effect readers in `monsters.py`.
+Keep other bits opaque. Individual immunities can also come from the
+resistance rules associated with the same kind.
+
+| Bits | Stock behaviour |
+|---|---|
+| 0, 1 | Ignore spells left on the ground |
+| 2, 3, 4 | Cold 2d6, paralysis, acid 2d6 respectively on hits |
+| 5 | Cannot be charmed or held |
+| 9 | Ignore holds from Grease, Web, Entangle, Solid Fog, Quicksand and walls |
+| 13, 14, 15 | Poison for 10, 30 or deadly poison respectively |
+| 16 | 20 acid with armour destruction |
+| 21 | Ignore Wall of Fog |
+| 24 | Corrode armour and held weapon |
+| 25 | Chance of disease on hit |
+| 31 | Fire breath, 3d6, save for half |
+
+The table below records effects **with manual rules active** in a DOSBox
+run. Manual rules change some hits, including kind 3, and add kinds 38–40.
+The picker describes the installed base executable. A blank row means
+the reader knows no extra effect for that entry.
+
+| Kind | Resistance row | Effect with manual rules |
+|---|---|---|
+| 0 | 0 |  |
+| 1 | 0 | Can't be charmed or held. |
+| 2 | 2 | Immune to psionic attacks. |
+| 3 | 11 | Only +1 or better weapons hurt it. Its hits also bring deadly poison. |
+| 4 | 0 | Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). |
+| 5 | 1 | Immune to poison. Its hits also bring poison (10 damage). |
+| 6 | 0 | Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). |
+| 7 | 13 | Only +2 or better weapons hurt it. |
+| 8 | 11 | Only +1 or better weapons hurt it. |
+| 9 | 0 | Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). |
+| 10 | 2 | Immune to psionic attacks. Can't be charmed or held. |
+| 11 | 3 | Crushing weapons can't hurt it. Its hits also bring poison (30 damage). |
+| 12 | 10 | Half damage from non-magical weapons. Half damage from psionic attacks. Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). Its hits also bring 20 acid, which can eat a worn piece of armour. |
+| 13 | 4 | Only +1 or better weapons hurt it. Immune to poison, cold, draining. Can't be charmed or held. Not held by Grease, Web, Entangle, Solid Fog, Quicksand or walls. Its hits also bring 1 STR drained (Weakened, 2d4 turns no save). |
+| 14 | 0 |  |
+| 15 | 4 | Only +1 or better weapons hurt it. Immune to poison, cold, draining. Can't be charmed or held. Not held by Grease, Web, Entangle, Solid Fog, Quicksand or walls. Its hits also bring 1 STR drained (Weakened, 2d4 turns no save). |
+| 16 | 0 | Unaffected by Wall of Fog. |
+| 17 | 11 | Only +1 or better weapons hurt it. Its hits also bring deadly poison. |
+| 18 | 11 | Only +1 or better weapons hurt it. |
+| 19 | 9 | Half damage from fire. |
+| 20 | 0 |  |
+| 21 | 5 | Immune to fire, cold. Breathes fire for 3d6 one turn in four (a save halves). |
+| 22 | 7 | Crushing and pointed weapons can't hurt it. Immune to fire, acid. Its hits also bring 2d6 acid. |
+| 23 | 8 | Only +1 or better weapons hurt it. Immune to poison, draining. Can't be charmed or held. |
+| 24 | 0 | Can't be charmed or held. |
+| 25 | 13 | Only +2 or better weapons hurt it. Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). |
+| 26 | 0 | Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). Its hits also bring deadly poison. |
+| 27 | 6 | Immune to fire, cold. Half damage from electricity. Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). Not held by Grease, Web, Entangle, Solid Fog, Quicksand or walls. |
+| 28 | 0 |  |
+| 29 | 0 |  |
+| 30 | 0 |  |
+| 31 | 0 |  |
+| 32 | 15 | Only +2 or better weapons hurt it. Immune to fire. Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). |
+| 33 | 14 | Only +1 or better weapons hurt it. Immune to fire. Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). |
+| 34 | 0 | Can't be charmed or held. Its hits also bring a corroding touch, which can eat a worn piece of armour and the weapon held. |
+| 35 | 13 | Only +2 or better weapons hurt it. Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). |
+| 36 | 11 | Only +1 or better weapons hurt it. Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). |
+| 37 | 13 | Only +2 or better weapons hurt it. Unaffected by spells left on the ground (fogs, clouds, walls, Web, Grease...). Not held by Grease, Web, Entangle, Solid Fog, Quicksand or walls. |
+| 38 | 11 | Only +1 or better weapons hurt it. Breathes fire for 3d6 one turn in four (a save halves). |
+| 39 | 0 | Turns invisible and makes 4 to 7 mirror images of itself at its first turn of a fight. |
+| 40 | 0 | Its hits also bring disease (1 bite in 20). |
+| 41 | 0 |  |
+
+### Wake resistance classes
+
+The first mask blocks and the second halves damage (DS:2588h and
+25ACh). The editor shows the effects by name. The stock range is
+0–16. A class applies independently of spell resistance on the sheet.
+
+| Class | Immune | Half damage |
+|---|---|---|
+| 0 | — | — |
+| 1 | poison | fire, crushing |
+| 2 | poison, fire, cold, crushing, slashing, piercing, acid, electricity, draining, magic, psionic | cold, slashing |
+| 3 | poison, fire, cold, crushing, slashing, piercing, draining, psionic, death | electricity |
+| 4 | fire, crushing | slashing, piercing |
+| 5 | fire, crushing, slashing, piercing | — |
+| 6 | — | fire, cold, electricity |
+| 7 | poison, cold, crushing, slashing, piercing, draining, death | — |
+| 8 | crushing, slashing, piercing | — |
+| 9 | crushing, slashing, piercing, +1 | — |
+| 10 | crushing, slashing, piercing, +1, +2 | — |
+| 11 | poison, crushing, slashing, piercing, draining, psionic, death | — |
+| 12 | fire, crushing, slashing, piercing, +1, +2 | — |
+| 13 | poison, cold, crushing, slashing, piercing, electricity, draining, death | — |
+| 14 | reserved | — |
+| 15 | fire | — |
+| 16 | poison, fire, cold, crushing, slashing, piercing, acid, electricity, draining, magic, psionic, death, +1, +2, reserved, +3 | — |

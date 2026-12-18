@@ -530,6 +530,10 @@ class Editor:
         n = self.layout["area"]
         self.pal = self.files.get("PAL ", n)
         self.placed = list(OBJECT.iter_unpack(self.region["ETAB", n]))
+        # Keep stock numbers in selection, move, script and save operations.
+        if self.borrowed.fountains:
+            originals = {v: k for k, v in self.borrowed.fountains.items()}
+            self.placed = [(*row[:4], originals.get(row[4], row[4])) for row in self.placed]
         shown = self.files
         if "door" not in self.layout:
             self.neighbour = False

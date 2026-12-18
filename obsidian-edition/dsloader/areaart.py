@@ -107,6 +107,7 @@ class Imports:
         self.chunks = {}
         self.refs = {}
         self.ids = {}
+        self.fountains = {}
         self.figures = {}
         self.sheets = {}
         self.largest_routine = 0
@@ -201,6 +202,25 @@ class Imports:
         if obj is None:
             raise ValueError("No free picture numbers for borrowed objects")
         return obj
+
+    def fountain(self, original):
+        """Wake fountains use the regional colours of Tyr and the baths."""
+        area = {2951: 50, 908: 67}[original]
+        source = self.stock.region(area)["PAL ", area]
+        if source == self.palette:
+            return original
+        if original not in self.fountains:
+            obj = self.allocate()
+            oj = bytearray(self.objects["OJFF", original])
+            pic, = struct.unpack_from("<H", oj, 12)
+            mapping = colours(source, self.palette, False, same_game=True)
+            self.chunks["BMP ", obj] = picture(self.objects["BMP ", pic], mapping)
+            struct.pack_into("<H", oj, 12, obj)
+            self.chunks["OJFF", obj] = bytes(oj)
+            self.chunks["RDFF", obj] = dataitems.renumbered(self.objects["RDFF", original], obj)
+            self.fountains[original] = obj
+            self.refs[obj] = original
+        return self.fountains[original]
 
     def copy(self, n):
         other = self.stock.other
