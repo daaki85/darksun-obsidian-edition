@@ -408,3 +408,31 @@ shares a number or writes anything to another layout.
 
 Container contents use the game's item records in RDFF. The layout holds
 only their numbers. Never distribute the generated GFFs.
+
+## Named items and placement sheets
+
+An area's `items` dictionary maps local keys to stock-based definitions.
+`{"item":"grey"}` resolves only in the build. The item editor writes the
+same reference as `@grey` in the script view. A game-specific sidecar
+in dos reserves slots by area and key, including removed keys, and lists
+the active names and fitted layers. Keep this sidecar with a playthrough.
+A different installation needs the same allocation order or the same
+reservations to read saves made with new items.
+
+Slots start at object and icon 4600. Shattered Lands names start at 400.
+Wake fills the existing helper name table downwards from 399 and stops at
+the transferred keepsakes. A modified type uses 170 plus its slot, below
+255. A free object number alone does not guarantee room for another type.
+Neither DOS helper is changed. See [the creature survey](../reports/round-7-records.md)
+for offsets. Edit only recognised fields on a private RDFF. Scripts
+keep using their own engine's native field selectors.
+
+A merchant uses talk registration 6Eh and command 24h on the speaker,
+following SL Jark (area 26, GPL 23) and Wake's Weaponer (GPL 158).
+Shop prices are item values. A cache uses 6Dh like the SL safe and cell
+doors, a saved word for successful use and the existing GPL give command.
+Wake's 2201 is a chest picture on a type 50 object. For loot the build
+uses the contents list representation of Wake crate 5164 (type 58).
+Keep hostile loot in a pack. Appearance-only gear on a friendly placement
+must never add an item record. Fitted NPC art currently uses the human
+warrior layer and needs pose review for other body shapes.

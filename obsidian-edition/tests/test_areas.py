@@ -23,6 +23,37 @@ class QuestWordTests(unittest.TestCase):
 
 
 class AreaChecks:
+    def test_friendly_gear_is_cosmetic(self):
+        from dsloader import areaart, areastory, dataitems
+        rav = self.game == "wotr"
+        npc, base, weapon = (54, 813, 602) if rav else (105, 1033, 1019)
+        gear = {"9": {"item": "grey"}}
+        actor = dict(at=[240, 300, npc], mood="peaceful", gear=gear)
+        layout = dict(self.layout, actors=[actor], objects=[[None, [240, 300, 0, 0, npc]]],
+                      items={"grey": dict(name="Scale", base=base, worn="grey-scale")})
+
+        def build():
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            edits = areastory.compile_story(imports, region, scripts)
+            return edits, [r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0] if r.kind == 1]
+
+        edits, pack = build()
+        scale = (-4600).to_bytes(2, "little", signed=True)
+        self.assertNotIn(scale, pack)
+        self.assertNotEqual(self.stock.objects["OJFF", npc], edits["OJFF", 20000])
+        actor["mood"] = "hostile"
+        self.assertIn(scale, build()[1])
+        gear.update({"3": weapon, "10": weapon})
+        with self.assertRaisesRegex(ValueError, "two-handed"):
+            build()
+        gear.clear()
+        gear["9"] = weapon
+        with self.assertRaisesRegex(ValueError, "does not fit"):
+            build()
+
     def test_named_item_sheet_and_placement(self):
         from dsloader import areaart, areastory, areasheet, dataitems
         rav = self.game == "wotr"
@@ -671,7 +702,7 @@ class AreaChecks:
         self.assertEqual(ui.parse(ui.conversation(npc["talk"]), True), npc["talk"])
         window.select(window.placed.index(tuple(self.layout["objects"][0][1])))
         page = ui.StoryDialog(window, (ValueError,))
-        for tab in (page.flags, page.triggers, page.read):
+        for tab in (page.definitions, page.flags, page.triggers, page.read):
             page.switch(tab)
         page.window.destroy()
         window.replace([100, 150, *self.layout["objects"][0][1][2:]])

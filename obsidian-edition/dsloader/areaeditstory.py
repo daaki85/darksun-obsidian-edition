@@ -40,7 +40,7 @@ def parse_test(value):
         return {key: parse_item(arg)}
     if key == "chance":
         return {key: int(arg)}
-    if key in ("race", "class", "dead"):
+    if key in ("race", "class", "dead", "skill"):
         return {key: arg}
     if key == "check":
         ability, limit, *extra = arg.split()
@@ -57,7 +57,7 @@ def test_text(test):
     if isinstance(test, str):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
-        if key in ("flag", "has", "count", "check", "chance", "race", "class", "dead"):
+        if key in ("flag", "has", "count", "check", "chance", "race", "class", "dead", "skill"):
             return "flag " + test
         return test
     key, value = next(iter(test.items()))
@@ -533,6 +533,8 @@ class StoryDialog:
                 new = {"at": at}
                 if actor and "sheet" in actor:
                     new["sheet"] = actor["sheet"]
+                if actor and "gear" in actor and value not in ("loot", "use"):
+                    new["gear"] = actor["gear"]
                 if value == "use":
                     new["use"] = {}
                 elif value != "loot":
@@ -545,7 +547,7 @@ class StoryDialog:
 
         bar = self.row()
         choices = [("Search once", "use")]
-        if kind == 1:
+        if kind == 1 or isinstance(at[-1], dict) and at[-1].get("art") == "grey-isles/chest":
             choices.append(("Choose loot", "loot"))
         elif kind == 2:
             choices = [("Peaceful", "peaceful"), ("Talk", "talk"), ("Attack on sight", "hostile"),
@@ -559,13 +561,13 @@ class StoryDialog:
         if not actor:
             return
         if "use" in actor:
-            self.menu.label(self.body, "Once only. Use message, give, set and optional if or unless.").pack()
+            self.menu.label(self.body, "Once only. Try if skill open locks, if has @key, message, give or set.").pack()
             text = self.writer("\n".join(instructions(actor["use"])) if actor["use"] else "message You search.", False)
             def store_use():
                 actor["use"] = parse(text.get("1.0", "end"), False)
             self.flush = store_use
             return
-        if kind == 1:
+        if "loot" in actor and not actor.get("mood"):
             return self.loot(actor)
         bar = self.row()
         if len(dataitems.records(record)[0]) >= 2:

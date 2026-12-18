@@ -24,7 +24,7 @@
 <div class="wrap">
   <nav class="index" id="contents" aria-label="Contents">
     <p>On this page</p>
-    <ol><li><a href="#choose-a-free-number">Choose a free number</a></li><li><a href="#paint-and-place-things">Paint and place things</a><ol><li><a href="#paint-the-grey-isles">Paint the Grey Isles</a></li><li><a href="#place-a-grey-isles-creature">Place a Grey Isles creature</a></li><li><a href="#borrow-pictures-from-the-other-game">Borrow pictures from the other game</a></li></ol></li><li><a href="#connect-the-two-maps">Connect the two maps</a></li><li><a href="#bring-the-area-to-life">Bring the area to life</a></li><li><a href="#give-the-watch-three-blades">Give the watch three blades</a></li><li><a href="#save-play-and-share">Save, play and share</a></li></ol>
+    <ol><li><a href="#choose-a-free-number">Choose a free number</a></li><li><a href="#paint-and-place-things">Paint and place things</a><ol><li><a href="#paint-the-grey-isles">Paint the Grey Isles</a></li><li><a href="#place-a-grey-isles-creature">Place a Grey Isles creature</a></li><li><a href="#borrow-pictures-from-the-other-game">Borrow pictures from the other game</a></li></ol></li><li><a href="#connect-the-two-maps">Connect the two maps</a></li><li><a href="#bring-the-area-to-life">Bring the area to life</a></li><li><a href="#make-an-item">Make an item</a></li><li><a href="#give-the-watch-three-blades">Give the watch three blades</a></li><li><a href="#save-play-and-share">Save, play and share</a></li></ol>
   </nav>
   <main>
 <section>
@@ -83,6 +83,16 @@ clear The watch</code></pre>
 <p><img src="../docs/area-editor/trigger.png" alt="A trigger on the street in Wake of the Ravager"></p>
 <ol start="5"><li>Place a chest, select it and open <strong>Scripts</strong> again. Press <strong>Choose loot</strong>, find the weapon by name and press <strong>Add item</strong>, then <strong>Apply</strong>.</li><li>For a fight, select a creature, choose <strong>Attack on sight</strong> and enter a group name. Repeat for a second creature with the same group name. Leave more than five squares between the guards and the entrance so you have time to speak to the quest giver. Choose <strong>Peaceful</strong> for bystanders.</li></ol>
 <p>In play, use the eye on the speaker and press the first button to talk. Use the eye on the chest and press its third button to open it.</p>
+</section>
+<section>
+<h2 id="make-an-item">Make an item</h2>
+<p>Open <strong>Area scripts</strong>, then <strong>Items</strong> and <strong>New</strong>. Give the item a short lowercase key, its stock item number and a name. Start with an item of the same kind in the game you are editing. For a Grey's Scale chest piece try 1033 in Shattered Lands or 813 in Wake. Pick <strong>grey-scale</strong> for both picture and worn look. <strong>Keep item</strong> adds the definition to this layout. Use <strong>Apply</strong> and save the map.</p>
+<ul><li>Leave a rule blank to keep the original value. The boxes show the limits. Bonus is the item's plus. Dice, sides and damage are the number of damage dice, their sides and their flat adjustment. Classes is the game's equipment permission mask. Slot is the equipment class, for example 1 for a chest piece and 5 for a hand weapon.</li><li>Picture accepts a local item number, an Isles picture or an item from the other installed game such as <strong>sl/1033</strong>. Borrowing the icon leaves the rules local. Worn look applies to walking and combat.</li><li><strong>Edit stock</strong> changes the original item prototype in the build. Leave it off to create a separate item. <strong>Quest</strong> removes the price and the stack flag. Keep quest items out of shop stock.</li><li>Keep the key stable. The layout uses <strong>@grey</strong> for an item keyed <strong>grey</strong>. The Loader keeps the assigned numbers in its working folder. Keep the layout installed when returning to a save that uses its items.</li></ul>
+<p>Select a chest and <strong>Choose loot</strong>, or select <strong>Attack on sight</strong> for a foe, or <strong>Merchant</strong> for a shop. Add the item from the list. A friendly character's <strong>Gear</strong> page is for appearance only. A foe drops its gear after a fight. For a two-handed weapon leave the opposite hand empty. Use <strong>Sheet</strong> on a creature placement to change that copy's abilities, combat numbers, magic or gear. The class estimates exclude gear, effects and monster exceptions. Check the stored numbers beside them.</p>
+<p>In a talk, <strong>give @device</strong> gives an item, <strong>if has @device</strong> checks it and <strong>take @device</strong> removes it. <strong>Check area</strong> warns about unused definitions and quest items that no script checks. For a cache, choose <strong>Search once</strong> on scenery. Each successful search runs the actions once. For example, with an item keyed <strong>cure</strong> use these lines.</p>
+<pre><code>if skill open locks
+message Under the false bottom you find a small vial.
+give @cure</code></pre>
 </section>
 <section>
 <h2 id="give-the-watch-three-blades">Give the watch three blades</h2>

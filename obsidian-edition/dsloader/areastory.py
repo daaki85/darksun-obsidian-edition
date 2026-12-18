@@ -128,10 +128,13 @@ def clone(stock, objects, actor, original, number, custom=False):
             raise ValueError("A creature cannot be searched as scenery")
         # Give the scenery a non-container identity. A stock container opens
         # automatically even when its use script fails a check.
-        donor = 950 if rav else 1347
+        donor = 1319 if rav else 2029
         return {("OJFF", number): objects["OJFF", original],
                 ("RDFF", number): dataitems.renumbered(objects["RDFF", donor], number)}
-    records, end = dataitems.records(objects["RDFF", original])
+    source = original
+    if "loot" in actor and ("RDFF", source) not in objects:
+        raise ValueError("Choose an openable chest or a hostile creature")
+    records, end = dataitems.records(objects["RDFF", source])
     first = records[0]
     data = bytearray(first.data)
     creature = first.kind == 2
@@ -166,6 +169,12 @@ def clone(stock, objects, actor, original, number, custom=False):
         if "shop" in actor:
             raise ValueError("Only a creature can open a shop")
         records = [r for r in records if r.level == 1 or r.level == dataitems.ATTRIBUTE and r.of == 0]
+        # Wake 2201 and 5508 look like chests, but are type 50 scenery.
+        # Use the openable crate (5164) list format, keeping the chest name and art.
+        if rav and stock.names.get(original, "").lower() == "chest":
+            body = bytearray(dataitems.records(objects["RDFF", 5164])[0][0].data)
+            body[:2], body[20:22] = data[:2], data[20:22]
+            records = [records[0]._replace(data=bytes(body))]
     result = dataitems.chunk(records, end)
     if "loot" in actor or "shop" in actor:
         loot = actor.get("shop", actor.get("loot"))
@@ -361,6 +370,13 @@ class Story:
             if op not in COMPARISONS:
                 raise ValueError(f"Unknown comparison {op}")
             return [("var", 0x87, self.counters[name]), op, number(areas.number(target, 0, 32767))]
+        if key == "skill":
+            if trigger:
+                raise ValueError("Skill checks need a character using or talking to a thing")
+            if value not in gpl.SKILLS:
+                raise ValueError("Choose a skill from " + ", ".join(gpl.SKILLS))
+            from . import pehtuclchest
+            return ["(", pehtuclchest._skill(gpl.SKILLS.index(value), 0), ")"]
         if key == "chance":
             return ["(", roll(99), ")", "<", number(areas.number(value, 0, 100))]
         if key == "check":
@@ -650,7 +666,7 @@ class Story:
         candidates = (n for n in range(20000, 30000)
                       if ("OJFF", n) not in objects and ("RDFF", n) not in objects)
         for actor in self.layout.get("actors", []):
-            keys(actor, "at mood group loot talk face sheet shop use")
+            keys(actor, "at mood group loot talk face sheet gear shop use")
             x, y, stock_id = actor["at"]
             matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
             if len(matches) != 1:
@@ -663,7 +679,26 @@ class Story:
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
             if "art" in ref and ref["art"].split("/")[-1] in isles.BASES:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
-            made.update(clone(self.stock, objects, actor, stock_id, obj, obj in self.figures))
+            gear = actor.get("gear", {})
+            if gear:
+                from . import areasheet
+                if not self.imports or "mood" not in actor:
+                    raise ValueError("Choose a creature for gear")
+                areasheet.equipment(gear, objects, self.chunks, self.stock.game == "wotr")
+                if actor["mood"] == "hostile":
+                    actor = dict(actor, loot=actor.get("loot", []) + list(gear.values()))
+            source = stock_id
+            if "loot" in actor and "mood" not in actor and self.imports:
+                if ref.get("art") == "grey-isles/chest":
+                    source = 2201 if self.stock.game == "wotr" else 1063
+                elif any(n in self.imports.item_ids.values() for n in actor["loot"]):
+                    if self.stock.names.get(source, "").lower() != "chest":
+                        raise ValueError("Put area items in an openable chest, a shop or on a hostile foe")
+            made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures))
+            if gear:
+                areasheet.costume(self.imports, made, objects, obj, gear)
+            if source != stock_id:
+                made["OJFF", obj] = objects["OJFF", stock_id]
             signed = -obj if self.stock.game == "sl" else obj
             # A new editor placement starts with no draw flags.
             draw = (4 if self.stock.game == "wotr" else 12) | (0 if "loot" in actor and "mood" not in actor else 2)

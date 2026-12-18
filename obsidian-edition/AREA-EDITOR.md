@@ -190,6 +190,50 @@ clear The watch
 In play, use the eye on the speaker and press the first button to talk.
 Use the eye on the chest and press its third button to open it.
 
+## Make an item
+
+Open **Area scripts**, then **Items** and **New**. Give the item a short
+lowercase key, its stock item number and a name. Start with an item of the
+same kind in the game you are editing. For a Grey's Scale chest piece try
+1033 in Shattered Lands or 813 in Wake. Pick **grey-scale** for both
+picture and worn look. **Keep item** adds the definition to this layout.
+Use **Apply** and save the map.
+
+* Leave a rule blank to keep the original value. The boxes show the
+  limits. Bonus is the item's plus. Dice, sides and damage are the number
+  of damage dice, their sides and their flat adjustment. Classes is the
+  game's equipment permission mask. Slot is the equipment class, for
+  example 1 for a chest piece and 5 for a hand weapon.
+* Picture accepts a local item number, an Isles picture or an item from
+  the other installed game such as **sl/1033**. Borrowing the icon
+  leaves the rules local. Worn look applies to walking and combat.
+* **Edit stock** changes the original item prototype in the build. Leave
+  it off to create a separate item. **Quest** removes the price and the
+  stack flag. Keep quest items out of shop stock.
+* Keep the key stable. The layout uses **@grey** for an item keyed
+  **grey**. The Loader keeps the assigned numbers in its working folder.
+  Keep the layout installed when returning to a save that uses its items.
+
+Select a chest and **Choose loot**, or select **Attack on sight** for
+a foe, or **Merchant** for a shop. Add the item from the list. A friendly
+character's **Gear** page is for appearance only. A foe drops its gear
+after a fight. For a two-handed weapon leave the opposite hand empty.
+Use **Sheet** on a creature placement to change that copy's abilities,
+combat numbers, magic or gear. The class estimates exclude gear, effects
+and monster exceptions. Check the stored numbers beside them.
+
+In a talk, **give @device** gives an item, **if has @device** checks it
+and **take @device** removes it. **Check area** warns about unused
+definitions and quest items that no script checks. For a cache, choose
+**Search once** on scenery. Each successful search runs the actions once.
+For example, with an item keyed **cure** use these lines.
+
+```
+if skill open locks
+message Under the false bottom you find a small vial.
+give @cure
+```
+
 ## Give the watch three blades
 
 In **Quest flags**, type `Blades` and press **Add counter**. A counter

@@ -166,6 +166,10 @@ def check(stock, layout, region):
         for ref in actor.get("loot", []) + actor.get("shop", []):
             note(ref, placed)
             missing(ref, (label, where))
+        for ref in actor.get("gear", {}).values():
+            if actor.get("mood") == "hostile":
+                note(ref, placed)
+            missing(ref, (label, where))
         if "use" in actor:
             nodes.append((actor["use"], (label, where)))
         lines = actor.get("talk", [])

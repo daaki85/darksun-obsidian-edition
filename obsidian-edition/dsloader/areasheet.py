@@ -2,7 +2,7 @@
 import struct
 from typing import NamedTuple
 
-from . import game, ravager
+from . import game, ravager, tables
 
 
 class Field(NamedTuple):
@@ -24,6 +24,8 @@ def fields():
     out = {
         "race": Field(a, True, 24, "B", 0, 255),
         "sex": Field(a, True, 25, "B", 0, 4),
+        "class flags": Field(a, True, game.SHEET_FLAGS, "H", 0, 65535),
+        "kit": Field(a, True, 67, "B", 0, 3),
         "alignment": Field(a, True, 26, "B", 0, 9),
         "xp": Field(a, True, 0, "I", 0, 2147483647),
         "award": Field(a, True, 4, "I", 0, 2147483647),
@@ -60,9 +62,13 @@ FIELDS = fields()
 
 
 def read(records, rav):
+    if len(records) < 2:
+        raise ValueError("This creature has no character sheet")
     c, s = records[:2]
     if c.kind != 2 or s.kind != (3 if rav else 4):
         raise ValueError("This placement has no character sheet")
+    if len(c.data) < (49 if rav else 58) or len(s.data) < (66 if rav else 71):
+        raise ValueError("Incomplete creature record or character sheet")
     at = 33 if rav else 40
     result = {"name": c.data[at:at+16].split(b"\0")[0].decode("cp437")}
     for name, f in FIELDS.items():
@@ -95,6 +101,29 @@ def apply(records, rav, changes):
         records[i] = records[i]._replace(data=bytes(buf))
 
 
+def derived(values):
+    """Class baselines, before gear, race, kit, effects or monster overrides."""
+    classes = [(values[f"class {i}"], values[f"level {i}"]) for i in range(1, 4)]
+    classes = [(c, level) for c, level in classes if c in tables.CLASS_GROUPS and level]
+    # Both games' DSUN.EXE DEX table (SL 48CF6h, Wake 4D866h).
+    dex = values["DEX"]
+    ac = values["base ac"]
+    if 1 <= dex <= 25:
+        ac += min(5, max(0, 7-dex)) - min(4, max(0, dex-14)) - int(dex >= 21) - int(dex >= 24)
+    text = f'AC with DEX {ac} (stored {values["ac"]})'
+    if classes:
+        def thac0(c, level):
+            group = tables.CLASS_GROUPS[c]
+            if group == 0:
+                return tables.priest_thac0(level)
+            return 20 - (level-1) // {1: 1, 2: 3, 3: 2}[group]
+        hit = min(thac0(*pair) for pair in classes)
+        saves = tables.class_saves(classes)
+        saved = tuple(values[k] for k in FIELDS if k.startswith("save "))
+        text += f'  THAC0 {hit} (stored {values["thac0"]})\nSaves {saves} (stored {saved})'
+    return text
+
+
 def dialog(editor, actor, chunk):
     import tkinter as tk
     from tkinter import messagebox, ttk
@@ -122,17 +151,126 @@ def dialog(editor, actor, chunk):
             box.insert(0, actor.get("sheet", {}).get(key, original[key]))
             box.grid(row=row, column=col*2+1, padx=4)
 
+    from . import areaeditstory
+    pane = tk.Frame(tabs, bg=editormenu.NIGHT)
+    tabs.add(pane, text="Gear")
+    hostile = actor.get("mood") == "hostile"
+    menu.label(pane, "Drops on defeat" if hostile else "Appearance only. No loot or gifts.").grid(
+        row=0, column=0, columnspan=4, pady=8)
+    menu.label(pane, "Enter an item number or @key. Leave empty for none.").grid(row=1, column=0, columnspan=4)
+    gear = {}
+    for slot, name in enumerate(game.EQUIP_SLOTS):
+        col, row = divmod(slot, 7)
+        menu.label(pane, f"{slot}  {name}").grid(row=row+2, column=col*2, padx=8, pady=4, sticky="w")
+        entry = gear[str(slot)] = menu.entry(pane, 22)
+        entry.grid(row=row+2, column=col*2+1, padx=4)
+        if str(slot) in actor.get("gear", {}):
+            entry.insert(0, areaeditstory.item_id(actor["gear"][str(slot)]))
+
+    baseline = [menu.label(body, " ") for _ in range(2)]
+    for label in baseline:
+        label.pack()
+
+    def refresh(*_):
+        try:
+            lines = derived({k: int(v.get()) for k, v in boxes.items() if k != "name"}).splitlines()
+        except ValueError:
+            lines = ["Enter whole numbers for the sheet"]
+        for label, text in zip(baseline, lines + [" "]):
+            menu.caption(label, text)
+
+    for entry in boxes.values():
+        entry.bind("<KeyRelease>", refresh)
+    refresh()
+
     def save():
         try:
             values = {k: v.get() if k == "name" else int(v.get()) for k, v in boxes.items()}
             changes = {k: v for k, v in values.items() if v != original[k]}
+            equipment = {k: areaeditstory.parse_item(v.get().strip()) for k, v in gear.items() if v.get().strip()}
             apply(records, rav, changes)
         except ValueError as error:
             messagebox.showerror("Check sheet", str(error), parent=window)
             return
+        if equipment:
+            actor["gear"] = equipment
+        else:
+            actor.pop("gear", None)
         actor["sheet"] = changes
         window.destroy()
         editor.window.grab_set()
 
     menu.button(body, "Keep changes", save).pack(pady=5)
     menu.show(window)
+
+
+# Equipment class in IT1R or ALL 4 by the inventory slot byte.
+EQUIPMENT = (3, 11, 12, 5, 9, 2, 10, 6, 7, 1, 5, 9, 8, 4)
+
+
+def equipment(gear, objects, scripts, rav):
+    from . import areastory
+    if not isinstance(gear, dict):
+        raise ValueError("Choose gear by slot number")
+    table = objects[ravager.TYPES_CHUNK] if rav else scripts["IT1R", 1]
+    width = 15 if rav else 20
+    both = False
+    for key, obj in gear.items():
+        if key not in {str(i) for i in range(len(EQUIPMENT))}:
+            raise ValueError("Choose a gear slot from 0 to 13")
+        slot = int(key)
+        record = areastory.item(objects, obj)
+        kind, = struct.unpack_from("<H", record, 10)
+        typ = table[kind*width:(kind+1)*width]
+        if len(typ) != width or typ[5 if rav else 9] != EQUIPMENT[slot]:
+            raise ValueError(f"Item {obj} does not fit the {game.worn_slot_name(slot)} slot")
+        if slot in game.WEAPON_HANDS and typ[11 if rav else 15] & 0x40:
+            both = True
+    if both and "3" in gear and "10" in gear:
+        raise ValueError("Leave the other hand empty for a two-handed weapon")
+
+
+def costume(imports, made, objects, number, gear):
+    """Composite the fitted Isles layers on a private copy, retaining the actor's own motion."""
+    from . import areaitems, art, sprites
+    layers = {int(k): imports.inventory.get(str(n), {}).get("worn") for k, n in gear.items()}
+    if not any(layers.values()):
+        return
+    rav = imports.stock.game == "wotr"
+    oj = bytearray(made["OJFF", number])
+    original = areaitems.word(oj, 12)
+    target = imports.allocate(creature=True)
+    for combat in (False, True):
+        tag, off = ("CBMP", 0) if rav and combat else ("BMP ", int(combat))
+        bank = objects.get((tag, original+off))
+        if not bank:
+            continue
+        frames = []
+        for index in range(areaitems.word(bank, 4)):
+            w, h, rows = art.decode_frame(bank, index)
+            for slot in (9, 3, 10):
+                layer = layers.get(slot)
+                if not layer:
+                    continue
+                pose = "combat" if combat else "walk"
+                extra = areaitems.layer_bank("wr" if rav else "sl", f"300/Warrior/{layer}-{pose}.chunk")
+                if not extra or index >= areaitems.word(extra, 4):
+                    continue
+                width, height, pixels = art.decode_frame(extra, index)
+                # Keep feet aligned, without changing the dimensions or SCMD anchors.
+                for y, row in enumerate(pixels):
+                    dy = y + h - height
+                    if 0 <= dy < h:
+                        for x, colour in enumerate(row):
+                            dx = x + (w-width)//2
+                            if colour and 0 <= dx < w and (slot != 9 or rows[dy][dx]):
+                                rows[dy][dx] = colour
+            frames.append(rows)
+        imports.chunks[tag, target+off] = sprites.encode_frames(frames)
+    script = areaitems.word(oj, 14) or original
+    if ("SCMD", script) in objects:
+        imports.chunks["SCMD", target] = objects["SCMD", script]
+        if not rav:
+            areaitems.put(oj, 14, target)
+    areaitems.put(oj, 12, target)
+    made["OJFF", number] = bytes(oj)
