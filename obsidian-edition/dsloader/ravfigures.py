@@ -235,6 +235,114 @@ def _offsets_mended(group: Tuple[OffsetMend, ...], chunks: gff.Chunks, out: gff.
     return mended
 
 
+# OBJEX 648, shared by both rest objects. Keep the stock foot line and script offsets.
+CAMPFIRE_SHA256 = "c8c32e59f38ddf4b5327fd006d1d343fc614cad582df48b549c6763366caba01"
+
+
+def _rest_fire(chunk: bytes) -> bytes:
+    """Rebuild the stone courses at Shattered Lands 158's pitch. The flame stands upright."""
+    from . import art, sequelicons
+
+    stone = sequelicons.decode(chunk, 0)
+    # Pick the crown, lit face and shadow rows of the individual stones.
+    courses = (0, 2, 3, 5, 6, 8, 10, 11, 13, 15, 17, 19, 20, 22, 24, 25, 27, 28, 29, 30, 31, 33, 34)
+    cold = [[None] * 40 for _ in range(12)] + [stone[y][:] for y in courses]
+    colours = dict(zip("#sdbrhROay", (254, 231, 223, 220, 217, 214, 178, 16, 19, 20)))
+
+    def paint(rows, x, y, pattern):
+        for dy, line in enumerate(pattern):
+            for dx, pixel in enumerate(line):
+                if pixel != ".":
+                    rows[y + dy][x + dx] = colours[pixel]
+
+    paint(cold, 12, 18, (
+        "..###sd#####...",
+        ".#hrd#bd###rb##",
+        "#sdhrd#bd#rhdss#",
+        "#bd#dhrdbrbd#db#",
+        "#hrbd#rhrd#brhd#",
+        "#ddbrhrddrhrdds#",
+        ".#brhd#bd#drbd#",
+        "..#dd##sd#####",
+        ".....####",
+    ))
+    hot = [row[:] for row in cold]
+    paint(hot, 12, 9, (
+        ".........a",
+        "........O",
+        ".....R..O",
+        ".....O..aO...R",
+        ".....aO.Oa...O",
+        "...R.OaOOaO.O",
+        "...O.OaaOya.O..a",
+        ".O..OOyaayaOO.R",
+        ".aO.OayaayaaO.O",
+        "..OaOayaayyaOO",
+        "..OaaayyyyyaaO",
+        "...OayyyyyyaaR",
+        "..ROaayyyyaaO.R",
+        ".a..ROaaaOOR.a",
+        "...R..ORR..O",
+        "......a..R",
+    ))
+    return art.plnr_frames([cold, hot])
+
+
+# Only replace the original Volcano floor art. The disc needs all four stock pieces.
+_VOLCANO_HASHES = {
+    1298: "7cca8ae9969deea5c5bddf20ebfc323dd3824fe0e98b8920ef7890edeb293957",
+    1299: "a5dde3ccb7ab7c26b9fd6331d1778eaff04f71398d419b5dff4e209d61a80a8a",
+    1300: "0dd6cfa3a5ef9d998f862f3170a062469f50e8d9d3760a0da81176be962f00f7",
+    1301: "577b6b8b323119ab6050898b184dd7f68690293e3bf1482ca9195b1e89cc78c3",
+    1341: "e37e2bb8957b72ad3d51ba1af3277a7cc58e30b2b38f6db0a9695443fe6ca179",
+    2619: "e9467ab44c57de96b1870e584e5fb3957ac575a8a9630aff59512e67e79f7319",
+    2620: "fcfdb9049f01a39fbe80e4b332b9e681ea2d9cb06e1ee667f0980b62a627f5d2",
+    2634: "04413614eb1be37f63183077a165090e600b26a0cda899379ede1b07e592ab2a",
+}
+
+
+def _volcano_floor(chunks: gff.Chunks, out: gff.Chunks) -> None:
+    """Project circular floor art at 18:32 while retaining canvas sizes and map centres."""
+    from . import art, sequelicons
+
+    stock = {pic for pic, digest in _VOLCANO_HASHES.items()
+             if ("BMP ", pic) not in out and
+             hashlib.sha256(chunks.get(("BMP ", pic), b"")).hexdigest() == digest}
+
+    def project(rows, depth, start, engraved=False):
+        height, width = len(rows), len(rows[0])
+        result = [[None] * width for _ in rows]
+        for y in range(depth):
+            source = round(y * (height - 1) / (depth - 1))
+            result[start + y] = rows[source][:]
+        if engraved:
+            # Carry thin blue inlays and incised lines across omitted scanlines.
+            for y, row in enumerate(rows):
+                dest = result[start + round(y * (depth - 1) / (height - 1))]
+                for x, colour in enumerate(row):
+                    if (colour in (1, 2, 3, 4, 5, 128, 133, 145, 146, 147, 148, 149, 150, 151)
+                            or (colour in (218, 219) and dest[x] in (59, 60, 212, 213))):
+                        dest[x] = colour
+        return result
+
+    for pic in stock.intersection((1341, 2619, 2620, 2634)):
+        key = ("BMP ", pic)
+        rows = sequelicons.decode(chunks[key], 0)
+        depth = 32 if pic == 2634 else 28
+        out[key] = art.plnr_frames([project(rows, depth, (len(rows) - depth) // 2)])
+
+    disc = (1298, 1299, 1300, 1301)
+    if stock.issuperset(disc):
+        # The join is at (59, 48) in a 119 x 99 mosaic. Keep both seam rows.
+        parts = [sequelicons.decode(chunks["BMP ", pic], 0) for pic in disc]
+        for left in (0, 2):
+            band = [a + b for a, b in zip(parts[left], parts[left + 1])]
+            depth, start = (33, 15) if left == 0 else (34, 0)
+            band = project(band, depth, start, engraved=True)
+            out["BMP ", disc[left]] = art.plnr_frames([[row[:59] for row in band]])
+            out["BMP ", disc[left + 1]] = art.plnr_frames([[row[59:] for row in band]])
+
+
 def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks:
     """The chunks DATA gives OBJEX.GFF's copy: its pictures, and each moved object's record (from CHUNKS,
     the copy's so far) pointing at its new picture, if the game gives it the old one (else left); none
@@ -243,6 +351,10 @@ def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks
     out = _for("OBJEX.GFF", chunks, data)
     if not out:
         return {}
+    _volcano_floor(chunks, out)
+    fire = ("BMP ", 648)
+    if fire not in out and hashlib.sha256(chunks.get(fire, b"")).hexdigest() == CAMPFIRE_SHA256:
+        out[fire] = _rest_fire(chunks[fire])
     for obj, old, new in data["objects"]:
         rec = chunks.get(("OJFF", obj))
         if rec is None or len(rec) < PICTURE + 2:
