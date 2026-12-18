@@ -24,6 +24,9 @@ def fields():
     out = {
         "race": Field(a, True, 24, "B", 0, 16),
         "monster kind": Field(c, False, 0x16, "B", 0, 41),
+        "damage resistance class": Field(m, False, 0x17, "B", 0, 17),
+        "spell set": Field(m, True, 0x3e, "B", 0, 8),
+        "psionic set": Field(m, True, 0x46, "B", 0, 9),
         "sex": Field(a, True, 25, "B", 0, 4),
         "class flags": Field(a, True, game.SHEET_FLAGS, "H", 0, 65535),
         "kit": Field(a, True, 67, "B", 0, 3),
@@ -36,6 +39,7 @@ def fields():
         "ac": Field(c, False, 26, "b", -20, 20),
         "base ac": Field(c, True, 39, "b", -20, 20),
         "move": Field(c, False, 27, "B", 0, 48),
+        "base move": Field(c, True, 40, "B", 0, 48),
         "side": Field(c, False, 29, "B", 0, 7),
         "thac0": Field(c, False, 31, "b", -20, 20),
         "footprint": Field(c, True, 61, "B", 0, 20),
@@ -62,6 +66,19 @@ def fields():
 FIELDS = fields()
 
 
+def power_sets(stock):
+    """Stock list IDs, including the empty row 0, in selector order."""
+    from . import areapowers
+    return {key: list(areapowers.choices(stock, key == "psionic set").values())
+            for key in ("spell set", "psionic set")}
+
+
+def maximum(key, rav):
+    if rav:
+        return {"spell set": 12, "psionic set": 8, "monster kind": 20}.get(key, FIELDS[key].high)
+    return FIELDS[key].high
+
+
 def read(records, rav):
     if len(records) < 2:
         raise ValueError("This creature has no character sheet")
@@ -73,7 +90,7 @@ def read(records, rav):
     at = 33 if rav else 40
     result = {"name": c.data[at:at+16].split(b"\0")[0].decode("cp437")}
     for name, f in FIELDS.items():
-        if rav and name == "monster kind":
+        if not rav and name == "damage resistance class":
             continue
         result[name], = struct.unpack_from("<"+f.fmt, (s if f.sheet else c).data, f.address(rav))
     return result
@@ -84,7 +101,7 @@ def apply(records, rav, changes):
         raise ValueError("Unknown sheet field")
     values = read(records, rav)
     if changes.keys() - values.keys():
-        raise ValueError("Monster kind is only available in Shattered Lands")
+        raise ValueError("Separate resistance classes are only available in Wake")
     values.update(changes)
     buffers = [bytearray(r.data) for r in records[:2]]
     for key, value in changes.items():
@@ -95,8 +112,8 @@ def apply(records, rav, changes):
             buffers[0][at:at+16] = value.encode("cp437").ljust(16, b"\0")
             continue
         f = FIELDS[key]
-        if type(value) is not int or not f.low <= value <= f.high:
-            raise ValueError(f"{key} must be {f.low} to {f.high}")
+        if type(value) is not int or not f.low <= value <= maximum(key, rav):
+            raise ValueError(f"{key} must be {f.low} to {maximum(key, rav)}")
         struct.pack_into("<"+f.fmt, buffers[f.sheet], f.address(rav), value)
     for key in ("hp", "psp"):
         top = "max "+key
@@ -141,6 +158,17 @@ def dialog(editor, actor, chunk):
     tabs = ttk.Notebook(body)
     tabs.pack()
     boxes = {}
+    from . import areapowers
+    defence = "damage resistance class" if rav else "monster kind"
+    lists = {}
+    try:
+        lists[defence] = areapowers.protections(editor.stock)
+        for key, rows in power_sets(editor.stock).items():
+            lists[key] = dict(enumerate(rows))
+    except (OSError, ValueError, IndexError, KeyError, struct.error):
+        # A different executable must not prevent editing the other fields.
+        pass
+    details = {}
     for title in ("Abilities", "Combat", "Magic"):
         pane = tk.Frame(tabs, bg=editormenu.NIGHT)
         tabs.add(pane, text=title)
@@ -150,11 +178,25 @@ def dialog(editor, actor, chunk):
         for i, key in enumerate(keys):
             col, row = divmod(i, 12)
             f = FIELDS.get(key)
-            hint = f"{f.low}..{f.high}" if f else "1..15 letters"
+            hint = f"{f.low}..{maximum(key, rav)}" if f else "1..15 letters"
             menu.label(pane, f"{key}  {hint}").grid(row=row, column=col*2, sticky="w", padx=6, pady=3)
-            box = boxes[key] = menu.entry(pane, 15 if not f else 10)
-            box.insert(0, actor.get("sheet", {}).get(key, original[key]))
+            value = actor.get("sheet", {}).get(key, original[key])
+            if key in (defence, "spell set", "psionic set"):
+                options = list(range(maximum(key, rav)+1))
+                if key != defence and key in lists:
+                    options = [i for i in options if not i or lists[key][i]]
+                box = boxes[key] = ttk.Combobox(pane, width=8, state="readonly", values=options)
+                box.set(value)
+            else:
+                box = boxes[key] = menu.entry(pane, 15 if not f else 10)
+                box.insert(0, value)
             box.grid(row=row, column=col*2+1, padx=4)
+
+        if title == "Magic":
+            for i, key in enumerate(("spell set", "psionic set", defence)):
+                details[key] = tk.Label(pane, bg=editormenu.NIGHT, fg="#ffe0a0", wraplength=440,
+                                        justify="left", anchor="w")
+                details[key].grid(row=i*4, column=2, rowspan=4, padx=10, sticky="w")
 
     from . import areaeditstory
     pane = tk.Frame(tabs, bg=editormenu.NIGHT)
@@ -177,6 +219,10 @@ def dialog(editor, actor, chunk):
         label.pack()
 
     def refresh(*_):
+        for key, widget in details.items():
+            group = lists.get(key, {}).get(int(boxes[key].get()))
+            desc = "List unavailable" if group is None else ", ".join(group) or "None"
+            widget.configure(text=key.title() + " " + boxes[key].get() + "\n" + desc)
         try:
             lines = derived({k: int(v.get()) for k, v in boxes.items() if k != "name"}).splitlines()
         except ValueError:
@@ -186,6 +232,7 @@ def dialog(editor, actor, chunk):
 
     for entry in boxes.values():
         entry.bind("<KeyRelease>", refresh)
+        entry.bind("<<ComboboxSelected>>", refresh)
     refresh()
 
     def save():

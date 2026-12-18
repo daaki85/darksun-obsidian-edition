@@ -277,6 +277,8 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Round 7 follow-up](logs/2026-12-18-area-round7-followup.md), SL 1 and Wake 53. Look at 1048,808 for water. The ring at 872,808 gives safe rest. No loose jugs or skins.
+
 - [Round 7](logs/2026-12-18-area-items.md), test maps SL 1 and Wake 53,
   (872,808) in the door test. Look and use the well or fountain to drink.
   The drink is narration, as at SL well 1332. It gives no jug or waterskin.
@@ -285,6 +287,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   jugs or waterskins seen on the new paving at (61,60) or the sand at (76,86).
 - [Grey Isles tests](logs/2026-12-17-area-creatures.md), 2026-12-17. No usable water, jugs or waterskins at the entrances.
 - [SSI art camps](logs/2026-12-18-unused-ssi-art.md), 2026-12-18. No usable water, jugs or waterskins at either test door.
+- [Book sheets and services](logs/2026-12-18-isles-stats.md), 2026-12-18.
+  In the test maps only, a water point at pixel 1048,808 in area 1 or
+  53 gives drinking narration. No new usable jug or waterskin.
 - [Grey Isles galleries](logs/2026-12-18-grey-isles-assets.md), 2026-12-18. The market jars were scenery. No usable water or waterskins seen.
 - [Borrowed speakers](logs/2026-12-17-area-import-scripts.md), 2026-12-17. No new water
   at the arrival squares. Both chests held a single weapon.

@@ -69,6 +69,20 @@ In Wake of the Ravager, Surrakina's surviving hires can flee El's Temple if she 
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Changed: Wake of the Ravager's fire rings and Volcano floor at Shattered Lands' angle** (#1099, branch
+`codex/ravager-volcano-floor`, Codex's art): the rest fire ring (lit and unlit), the glowing pit, the Volcano's engraved
+disc and three floor patch designs are redrawn flat at SL's perspective by `ravfigures.py`, placement unchanged
+(`tests/test_ravfigures.py`; log `playtest/logs/2026-12-18-ravager-floor.md`; review `reports/ravager-furniture/`).
+Helpers unchanged.
+
+**New: the area editor's round 7** (#1089, branch `codex/area-editor-round-7`, Codex's; both games): new items, NPC
+gear and sheet fields; shops (on the stock Jark and Weaponer patterns), chests, searchable crates, locked doors and
+levers, healers, water to drink and camp rests at a fire ring; foes' gear goes into their loot. **Check area** warns
+at the games' area limits (276 people and things in Shattered Lands, 275 in Wake of the Ravager). Played in both
+games' free slots 1 and 53 (log `playtest/logs/2026-12-18-area-items.md`; byte survey `reports/round-7-records.md`).
+Known gaps, with Codex for a follow-up: a fountain drawn pink on one Wake floor, door pictures that stay shut, the
+healer's HP and payment not yet checked. Helpers unchanged.
+
 **New: SSI's unused art in the area editor** (#1094, branch `claude/unused-ssi-art`; both games): art the games ship
 but never use can now be placed in your areas: Shattered Lands' campfire (cold, or lit with a light at night) and magic
 circle, Wake of the Ravager's giant 2900 as a creature, and Wake's 11 unused portraits as talk faces. Played in DOSBox

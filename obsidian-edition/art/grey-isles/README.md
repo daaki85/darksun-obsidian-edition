@@ -21,7 +21,10 @@ Only this directory is needed at run time. Leave the review sheets in reports.
 Layouts refer to a figure by name. The Loader chooses picture numbers and
 reads the base creature's rules from the local game when building a map.
 
-The ruler has its own walking and combat banks. The five additional
+The ruler uses the common doppelganger’s grey ramp. Its front stance is
+26 × 39 pixels beside the common 21 × 33. Pale raised scars cross the
+chest and arms. A single glint marks the obsidian point in the brow.
+Use the disguise’s face before `reveal-ruler self` and `ruler` for the true form. The five additional
 32 by 32 talk faces have separate SL and Wake chunks. See the
 [tiles](tiles/README.md), [equipment](items/README.md) and
 [review sheets](../../../reports/grey-isles-assets/README.md).
