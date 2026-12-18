@@ -5,7 +5,18 @@ Each numbered pair shows the current picture on the left and a study on the righ
 first at game size and then at three times that size. The larger views repeat the
 same pixels. The lineups put the studies beside their neighbours on the same floor.
 
-## Comparing the strikes
+## Five-pose attacks and party weapons
+
+[All 20 dual attacks](five/README.md) · [All 14 party figures](party/README.md) · [Party off-hand trial](party/dual.gif)
+
+Compare [Kraxis and Chahl](five/sl-command.gif) with [the Draxan and Tyrian Soldier](five/wake-company.gif).
+The extra beat between blows makes the second hand easier to follow in profile.
+From behind, watch the axe travel past the shoulder and down before the return to guard.
+The final lift into guard is still quick. At 160 ms per pose, the longer attack takes
+800 ms against 480 ms for the original, before the guard pause. These are offline review timings.
+The existing three-pose sheets below remain available for comparison.
+
+## Comparing the three-pose strikes
 
 [Rear axe edges on 980, 246 and 2427](axe-edges.gif) ·
 [Two weapons on 2414, 2427 and 2421](wake-dual.gif) ·
@@ -44,12 +55,11 @@ The other entries still pointed to their original steps.
 
 Shattered Lands uses a shared script for these figures, so a longer attack
 would need its own script number to leave other figures alone. Wake uses
-the picture’s own script. The next test would put a transfer of weight
-between the hits and a recovery after the second. In-game timing, sound,
+the picture’s own script. The new [five-pose studies](five/README.md) draw both extra poses. In-game timing, sound,
 hit registration and picture memory still need checking. No test scripts
 or altered banks are included.
 
-### Player weapons at game size
+### First player weapon samples
 
 [Shattered Lands](sl-party-study.png) · [Wake of the Ravager](wake-party-study.png)
 
@@ -59,8 +69,7 @@ use the same grips and angles. The sample uses the human man (2095) and
 mul (2093), without a class outfit, in combat frames 5, 7 and 2. The small
 views are 1× and the large views are 3×. Both games use
 `spritegear.armed`. Wake maps the Shattered Lands party colours through
-`ravdress.Colours`. A full pass would also need to check the materials,
-magic glints, other bodies and region palettes.
+`ravdress.Colours`. The [expanded studies](party/README.md) cover materials, magic glints and the other bodies.
 
 ## First-round motion review
 
