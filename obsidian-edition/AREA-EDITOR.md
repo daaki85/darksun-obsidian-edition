@@ -220,6 +220,8 @@ Use **Apply** and save the map.
   of damage dice, their sides and their flat adjustment. Classes is the
   game's equipment permission mask. Slot is the equipment class, for
   example 1 for a chest piece and 5 for a hand weapon.
+* **Find base** searches the installed game's items by name or number.
+  **Find picture** also searches the other installed game.
 * Picture accepts a local item number, an Isles picture or an item from
   the other installed game such as **sl/1033**. Borrowing the icon
   leaves the rules local. Worn look applies to walking and combat.
@@ -231,7 +233,10 @@ Use **Apply** and save the map.
   Keep the layout installed when returning to a save that uses its items.
 
 Select a chest and **Choose loot**, or select **Attack on sight** for
-a foe, or **Merchant** for a shop. Add the item from the list. A friendly
+a foe, or **Merchant** for a shop. Add the item from the list. Select a
+row in the shop and choose **Set price** to change that copy's value
+in ceramics. Zero restores the item's usual value. The game applies
+its normal trading rules to this amount. A friendly
 character's **Gear** page is for appearance only. A foe drops its gear
 after a fight. For a two-handed weapon leave the opposite hand empty.
 Use **Sheet** on a creature placement to change that copy's abilities,
@@ -288,14 +293,16 @@ row 50. Leave Look mode to let them walk.
 Dark Sun uses a single STR score. At 18 the damage adjustment is +4.
 Class flags include 64 for gladiator and 512 for ranger. In Shattered
 Lands, race 9 has undead rules. Monster kind selects one of the game's
-shared sets of properties and resistances. Leave unfamiliar values
-unchanged when copying a creature.
+shared sets of properties and resistances. In Wake, **Damage resistance class**
+on the Magic tab selects damage immunities and half damage. Copy the
+number from a creature with the defences you want. Class 17 is reserved
+for intellect devourers. Leave unfamiliar values unchanged when copying
+a creature.
 
 On **Sheet → Magic**, pick a spell set or a psionic set to see the
 powers your game offers. Zero means none. Give a psionicist enough
 current and maximum PSP. A list gives the creature choices in combat.
-The game decides what to cast. In Wake you can choose a resistance
-class separately. In Shattered Lands change monster kind under
+The game decides what to cast. In Shattered Lands change monster kind under
 **Combat** and read its effects on **Magic**. Some kinds add attacks
 as well as protections.
 

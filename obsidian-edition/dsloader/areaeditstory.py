@@ -431,7 +431,35 @@ class StoryDialog:
         self.menu.label(self.body, "Blank rules keep the base. Picture also accepts a local number or sl/123 or wotr/123.").pack()
         self.menu.label(self.body, "Use @key in talks. Keep the item here before applying.").pack()
         bar = self.row()
+        def choose(field):
+            window, body = self.menu.dialog(self.window, "Base item" if field == "base" else "Stock picture")
+            lists = tk.Frame(body, bg=NIGHT)
+            lists.pack()
+            source, ids = self.items(lists, stock_only=True, local=field == "base")
+
+            def select(event=None):
+                if not source.curselection():
+                    return
+                ref = ids[source.curselection()[0]]
+                if field == "icon":
+                    controls[field].set(item_id(ref))
+                else:
+                    controls[field].delete(0, "end")
+                    controls[field].insert(0, ref)
+                    if not controls["name"].get():
+                        controls["name"].insert(0, self.stock.names.get(ref, ""))
+                window.destroy()
+
+            source.bind("<Double-Button-1>", select)
+            window.bind("<Return>", select)
+            self.menu.button(body, "Choose", select).pack()
+            self.menu.show(window)
+            self.window.wait_window(window)
+            self.window.grab_set()
+
         self.button(bar, "New", load)
+        self.button(bar, "Find base", lambda: choose("base"))
+        self.button(bar, "Find picture", lambda: choose("icon"))
         self.button(bar, "Keep item", lambda: self.switch_to_item(save))
         self.button(bar, "Remove", remove)
 
@@ -441,7 +469,7 @@ class StoryDialog:
         except self.errors as error:
             messagebox.showerror("Check item", str(error), parent=self.window)
 
-    def items(self, parent):
+    def items(self, parent, stock_only=False, local=False):
         values = []
 
         def include(stock):
@@ -453,7 +481,8 @@ class StoryDialog:
             values.sort(key=lambda n: self.item(n).partition("   ")[2].casefold())
 
         include(self.stock)
-        values.extend({"item": key} for key in self.data.get("items", {}))
+        if not stock_only:
+            values.extend({"item": key} for key in self.data.get("items", {}))
         frame = tk.Frame(parent, bg=NIGHT)
         frame.pack(side="left")
         search = self.menu.entry(frame, 24)
@@ -476,13 +505,14 @@ class StoryDialog:
             except self.errors as error:
                 messagebox.showerror("Cannot open items", str(error), parent=self.window)
 
-        try:
-            other = self.stock.other
-        except (OSError, ValueError):
-            button = self.menu.button(frame, "Add " + self.stock.other_game.upper() + " items", more)
-            button.pack()
-        else:
-            include(other)
+        if not local:
+            try:
+                other = self.stock.other
+            except (OSError, ValueError):
+                button = self.menu.button(frame, "Add " + self.stock.other_game.upper() + " items", more)
+                button.pack()
+            else:
+                include(other)
         search.bind("<KeyRelease>", find)
         find()
         return box, shown
@@ -520,20 +550,43 @@ class StoryDialog:
         source, ids = self.items(lists)
         trade = actor.get("mood") == "merchant"
         loot = actor.setdefault("shop" if trade else "loot", [])
-        contents = self.listing(lists, [self.item(n) for n in loot])
+        prices = actor.get("prices", [None] * len(loot))
+
+        def label(i):
+            text = self.item(loot[i])
+            return f"{prices[i]} cp  {text}" if trade and prices[i] is not None else text
+
+        contents = self.listing(lists, [label(i) for i in range(len(loot))])
 
         def add():
             for i in source.curselection():
                 loot.append(ids[i])
+                prices.append(None)
                 contents.insert("end", self.item(ids[i]))
 
         def remove():
             for i in contents.curselection():
                 loot.pop(i)
+                prices.pop(i)
                 contents.delete(i)
         bar = self.row()
         self.button(bar, "Add item", add)
         self.button(bar, "Remove item", remove)
+        if trade:
+            def set_price():
+                from tkinter import simpledialog
+                for i in contents.curselection():
+                    value = simpledialog.askinteger("Shop price", "Ceramics (1 to 9998, 0 for item value)",
+                                                    parent=self.window, initialvalue=prices[i] or 0,
+                                                    minvalue=0, maxvalue=9998)
+                    if value is None:
+                        return
+                    prices[i] = value or None
+                    actor["prices"] = prices
+                    contents.delete(i)
+                    contents.insert(i, label(i))
+                    contents.selection_set(i)
+            self.button(bar, "Set price", set_price)
         source.bind("<Double-Button-1>", lambda e: add())
 
     def rest(self):
