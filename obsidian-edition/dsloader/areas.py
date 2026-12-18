@@ -227,6 +227,13 @@ class Stock:
             del layout["items"]
         if borrowed.item_ids or areaart.has_art(layout) or areaart.needs_other(layout, "object"):
             layout = borrowed.resolve(layout)
+        if self.game == "wotr":
+            fountains = {row[4] for _, row in layout.get("objects", []) if row and isinstance(row[4], int) and row[4] in areaart.FOUNTAINS}
+            if fountains:
+                def remap(row):
+                    return [*row[:-1], borrowed.fountain(row[-1])] if row and row[-1] in fountains else row
+                layout = dict(layout, objects=[[i, remap(row)] for i, row in layout["objects"]],
+                              actors=[dict(a, at=remap(a["at"])) for a in layout.get("actors", [])])
         borrowed.layout = layout
         if preview:
             art.update(borrowed.chunks)
@@ -425,7 +432,8 @@ def _install(folder, dos, game, other_folder):
             data = original.read_bytes()
             if areaart.needs_other(layout):
                 stock.other  # Fail this layout before touching either prepared file.
-            if objects is None and (layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
+            if objects is None and (areaart.fountain_placed(layout) or "rest" in layout or
+                                    layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
@@ -443,7 +451,7 @@ def _install(folder, dos, game, other_folder):
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             edits = borrowed.chunks
-            if "actors" in layout or "triggers" in layout or borrowed.item_ids:
+            if "actors" in layout or "triggers" in layout or "rest" in layout or borrowed.item_ids:
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
             claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
             arealimits.require_room(arealimits.measure(borrowed, region, trial, edits))

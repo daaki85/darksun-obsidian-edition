@@ -93,8 +93,8 @@ states together use 1,246 bytes against the 1,305 of two-frame BMP 989.
 The states have separate picture numbers so either can be placed.
 Only 8100, 8101 and 8102 light the map. The ruler uses the stock SL
 giant comparison from the earlier figure review, 14,725 bytes walking
-and 10,177 fighting. SL uses 12,387 and 8,302. Wake uses 12,365 and
-8,279. Each change reuses one of the nine existing disguise banks.
+and 10,177 fighting. SL uses 12,083 and 8,199. Wake uses 11,985 and
+8,121. Each change reuses one of the nine existing disguise banks.
 These are encoded picture comparisons. The live 300-picture store
 also depends on other placements, spells and the party.
 

@@ -5,7 +5,7 @@ import re
 import struct
 from pathlib import Path
 
-from . import dataitems, isles, ravager
+from . import dataitems, isles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure")
 WORN = ICONS[:4]
@@ -107,7 +107,7 @@ def prepare(imports, layout):
                 else:
                     record[at + (2 if rav and field == "bonus" else 0)] = value & 255
         if spec.get("quest"):
-            put(record, 6, 0)
+            put(record, 6, prices.NOT_FOR_SALE)
         kind = word(record, 10)
         table = imports.objects[ravager.TYPES_CHUNK] if rav else stock.scripts["IT1R", 1]
         size = 15 if rav else 20

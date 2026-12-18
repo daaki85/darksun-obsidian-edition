@@ -99,6 +99,29 @@ def animation(script, reverse):
     return bytes(out)
 
 
+FOUNTAINS = {2951: 50, 908: 67}
+
+
+def fountain_placed(layout):
+    return layout["game"] == "wotr" and any(
+        row and isinstance(row[-1], int) and row[-1] in FOUNTAINS for _, row in layout.get("objects", []))
+
+
+def fountain_art(stock, palette, original=None):
+    """Remap regional colours for the picker or one placed object."""
+    result = {}
+    if stock.game == "wotr":
+        for obj, area in FOUNTAINS.items():
+            if original is not None and obj != original:
+                continue
+            source = stock.region(area)["PAL ", area]
+            if source != palette:
+                pic, = struct.unpack_from("<H", stock.objects["OJFF", obj], 12)
+                key = ("BMP ", pic)
+                result[key] = picture(stock.objects[key], colours(source, palette, False, same_game=True))
+    return result
+
+
 class Imports:
     """Private numbers live only in the build. Keep refs for editing the sorted ETAB."""
     def __init__(self, stock, objects=None):
@@ -107,7 +130,9 @@ class Imports:
         self.chunks = {}
         self.refs = {}
         self.ids = {}
+        self.fountains = {}
         self.figures = {}
+        self.sheets = {}
         self.largest_routine = 0
         self.item_ids = {}
         self.reserved = {}
@@ -200,6 +225,22 @@ class Imports:
         if obj is None:
             raise ValueError("No free picture numbers for borrowed objects")
         return obj
+
+    def fountain(self, original):
+        """Wake fountains use the regional colours of Tyr and the baths."""
+        if original not in self.fountains:
+            art = fountain_art(self.stock, self.palette, original)
+            if not art:
+                return original
+            obj = self.allocate()
+            oj = bytearray(self.objects["OJFF", original])
+            self.chunks["BMP ", obj], = art.values()
+            struct.pack_into("<H", oj, 12, obj)
+            self.chunks["OJFF", obj] = bytes(oj)
+            self.chunks["RDFF", obj] = dataitems.renumbered(self.objects["RDFF", original], obj)
+            self.fountains[original] = obj
+            self.refs[obj] = original
+        return self.fountains[original]
 
     def copy(self, n):
         other = self.stock.other
