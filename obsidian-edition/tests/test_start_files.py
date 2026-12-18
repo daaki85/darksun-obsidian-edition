@@ -7,10 +7,12 @@ sequel's folder (DSUN_WOTR; with DSUN_SL, Shattered Lands' too, for the new item
 copy with no problem. Without the folders they are skipped (CI has the games only in the tests workflow's
 game-files job, once its secret is set)."""
 
+import json
 import os
 import shutil
 import struct
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 import tempfile
 import unittest
@@ -18,10 +20,47 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, itemtables, launch, lightart, lightslot, ravager, ravitems  # noqa: E402
+from dsloader import areas, dataitems, game, gamepatch, gff, icons, itemtables, launch, lightart, lightslot, ravager, ravitems  # noqa: E402
 
+EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 SL = os.environ.get("DSUN_SL")
 WOTR = os.environ.get("DSUN_WOTR")
+
+
+@contextmanager
+def empty_areas(test, dos, game_id):
+    """Compare with the normal mod copies just before area installation.
+    This includes every MAS doorway, GPL conversation and regional override.
+    """
+    install = areas.install
+    before = {}
+
+    def copies():
+        return {p.name: p.read_bytes() for p in Path(dos).iterdir()
+                if p.suffix.upper() == ".GFF" or p.name.endswith("-areas.json")}
+
+    def checked(*args):
+        before.update(copies())
+        return install(*args)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        active = root / "areas"
+        (active / game_id).mkdir(parents=True)
+        staged = root / "grey-isles" / "areas" / game_id
+        staged.mkdir(parents=True)
+        sample = "desert.json" if game_id == "sl" else "tyr.json"
+        shutil.copyfile(EXAMPLES / sample, staged / "isles-test.json")
+        with mock.patch.object(areas, "LAYOUTS", active), mock.patch.object(
+                areas, "install", side_effect=checked) as called:
+            yield
+            called.assert_called_once()
+            test.assertFalse(areas.LEFT_OUT)
+            test.assertIn("GPLDATA.GFF" if game_id == "sl" else ravager.SCRIPT_COPY, before)
+            after = copies()
+            test.assertEqual(before.keys(), after.keys())
+            for name in before:
+                test.assertTrue(before[name] == after[name], f"Empty areas changed {name}")
 
 
 def check_lantern_fallback(test, source, sequel):
@@ -70,7 +109,7 @@ class ShatteredLandsStartTests(unittest.TestCase):
                     with open(os.path.join(launch.DOS_DIR, name), "rb") as f, \
                             open(os.path.join(dos, name), "wb") as out:
                         out.write(f.read())
-            with mock.patch.object(launch, "DOS_DIR", dos):
+            with mock.patch.object(launch, "DOS_DIR", dos), empty_areas(self, dos, "sl"):
                 problem = launch.prepare_patched_game(SL, dict(launch.SWITCH_DEFAULTS))
             self.assertIsNone(problem)
             self.assertIsNone(launch.left_out_line())
@@ -81,6 +120,37 @@ class ShatteredLandsStartTests(unittest.TestCase):
             self.assertEqual([len(row) for row in gaze], [16] * 16)
             self.assertNotEqual(gaze, turning)
             self.assertTrue(set(sum(gaze, [])) <= set(range(30, 80)) | set(range(128, 223)))
+
+    def test_staged_area_and_doorway_require_active_copy(self):
+        """A private area-20 doorway must disappear again on the next clean start."""
+        self.assertEqual(areas.LAYOUTS, Path(__file__).resolve().parents[1] / "areas")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            active = root / "areas" / "sl" / "test.json"
+            staged = root / "grey-isles" / "areas" / "sl" / "test.json"
+            dos = root / "dos"
+            for folder in (active.parent, staged.parent, dos):
+                folder.mkdir(parents=True)
+            layout = json.loads((EXAMPLES / "desert.json").read_text())
+            layout["door"]["from"] = 20
+            staged.write_text(json.dumps(layout))
+
+            def build(enabled):
+                self.assertIsNone(launch.prepare_patched_game(SL, dict(launch.SWITCH_DEFAULTS)))
+                self.assertIsNone(launch.left_out_line())
+                self.assertEqual((dos / "RGN01.GFF").exists(), enabled)
+                self.assertEqual((dos / "sl-areas.json").exists(), enabled)
+                return gff.read_gff((dos / "GPLDATA.GFF").read_bytes())
+
+            with mock.patch.object(launch, "DOS_DIR", str(dos)), mock.patch.object(areas, "LAYOUTS", active.parent.parent):
+                normal = build(False)
+                shutil.copyfile(staged, active)
+                self.assertNotEqual(build(True)["MAS ", 20], normal["MAS ", 20])
+                active.unlink()
+                restored = build(False)
+                self.assertEqual(restored.keys(), normal.keys())
+                for key in normal:
+                    self.assertTrue(restored[key] == normal[key], key)
 
     def test_occupied_lantern_form(self):
         check_lantern_fallback(self, SL, False)
@@ -101,7 +171,8 @@ class RavagerStartTests(unittest.TestCase):
 
     def test_every_copy_made(self):
         with tempfile.TemporaryDirectory() as dos:
-            problem = ravager.prepare(WOTR, dos, dict(launch.SWITCH_DEFAULTS), SL)
+            with empty_areas(self, dos, "wotr"):
+                problem = ravager.prepare(WOTR, dos, dict(launch.SWITCH_DEFAULTS), SL)
             self.assertIsNone(problem)
             for name in (ravager.PATCHED_EXE, ravager.RESOURCE_COPY, ravager.SCRIPT_COPY, ravager.OBJECTS_COPY):
                 self.assertTrue(os.path.getsize(os.path.join(dos, name)) > 0, name)

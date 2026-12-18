@@ -117,6 +117,31 @@ class Figures(unittest.TestCase):
         self.assertEqual(gd.entry(cf.FIRST + 3), smaller)
         self.assertEqual(gd.entry(cf.END - 1), before[-1])
 
+    def test_a_failed_offsets_write_put_back(self):
+        """Codex #1110: the offsets' write fails after the pictures moved: pictures and offsets put
+        back before the game runs on, so the store is still found and a retry works."""
+        from dsloader.process import ProcessError
+        gd = FakeGame()
+        proc = type("P", (), {"suspend": lambda self: True, "resume": lambda self: None})()
+        gd.guest.proc = proc
+        before, tab = bytes(gd.guest.mem), gd.table()
+        at, real, failed = gd.ds * 16 + cf.FIGURES_TABLE + 4 * (cf.FIRST + 1), gd.guest.write, []
+
+        def write(place, data):
+            if place == at and not failed:
+                failed.append(place)
+                raise ProcessError("refused")
+            real(place, data)
+        gd.guest.write = write
+        with self.assertRaises(ProcessError):
+            cf.Figures(gd).put(0, chunk(99, 700))
+        self.assertEqual(gd.table(), tab)
+        self.assertTrue(bytes(gd.guest.mem) == before)
+        figures = cf.Figures(gd)
+        self.assertTrue(figures.locate())
+        self.assertTrue(figures.put(0, chunk(99, 700)))
+        self.assertEqual(gd.entry(cf.FIRST), chunk(99, 700))
+
     def test_no_room_past_the_handle(self):
         gd = FakeGame()
         self.assertFalse(cf.Figures(gd).put(0, chunk(1, cf.FIGURES_SIZE)))

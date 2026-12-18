@@ -8,6 +8,32 @@ Keep the original game folder intact. The Loader builds the map and any doorways
 its working copy at start-up. Keep game files, pictures extracted from them and
 saved games out of your layout.
 
+## Testing the Grey Isles
+
+Keep the campaign under `obsidian-edition/grey-isles/areas/sl/`. The Loader
+reads only the active `areas/sl/` or `areas/wotr/` for the selected game.
+Both active directories and the separate campaign directory are excluded
+from release and test archives. The editor's `art/grey-isles/` still ships.
+
+Keep the area 20 east exit, Laussa's extra answer, the sage's answer and
+any later changes to stock maps or scripts with the layouts that need
+them. If a hook needs code, run it only for the active layout that asks
+for it. Never attach it to normal startup or to a player setting.
+
+1. Close the game and Loader. Use a private checkout and a disposable
+   save made before visiting the affected maps. Start in
+   `obsidian-edition/`. If `areas/sl/` already exists, move that entire
+   directory somewhere outside `areas/` for the test.
+2. Create `areas/` if needed. Copy the **sl** directory from
+   `grey-isles/areas/` into `areas/`. Check that the JSON files are
+   directly in `areas/sl/`. A checkout with only the staging README
+   has no campaign to activate. Start Shattered Lands with the Loader.
+3. Close the game and Loader. Remove the test copy of `areas/sl/`,
+   restore the original directory if there was one and start the Loader
+   again to refresh its working files. Leave the staged originals in
+   place. Resume the pre-test save because saves can retain doors,
+   objects and script references.
+
 ## Make a first map
 
 1. On Windows, double-click **Area Editor.bat** beside the Loader. The editor uses the

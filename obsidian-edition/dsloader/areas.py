@@ -40,7 +40,8 @@ class Slot(NamedTuple):
         if self.reason:
             return f"Not free in these files ({self.reason})"
         if self.path:
-            return f"Used by {self.path.name} ({self.name})" + (" - needs both games" if self.both else "")
+            title = f" ({self.name})" if self.name else ""
+            return f"Used by {self.path.name}{title}" + (" - needs both games" if self.both else "")
         return "Free"
 
 
@@ -79,7 +80,7 @@ def slots(stock, exclude=None):
         targets = dict.fromkeys(FREE[stock.game], "cannot check GPLDATA.GFF")
     used = {}
     for path, layout in saved_layouts(stock.game, exclude):
-        used.setdefault(layout["area"], (path, layout.get("name") or path.stem, areaart.needs_other(layout)))
+        used.setdefault(layout["area"], (path, layout.get("name") or "", areaart.needs_other(layout)))
     result = []
     for n in sorted(FREE[stock.game]):
         file = stock.filename(n)
