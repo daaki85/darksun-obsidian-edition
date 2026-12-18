@@ -705,7 +705,7 @@ ARENA_REGION = 0x2A  # the arena: where the header says it (anywhere else out of
 
 
 def clock_line(seconds: int, sequel: bool = False) -> str:
-    """The header out of a fight, but in the arena: the game's day on the Calendar of Tyr and time of day,
+    """The header out of a fight, but in the arena: the game's day on the Merchants' Calendar and time of day,
     "16 Fortuary, 14:20", as the light shows it (journal.time_of: the journal and the save names say it the same way)."""
     return journal.time_of(seconds, sequel)  # (SEQUEL: Wake of the Ravager's calendar day)
 

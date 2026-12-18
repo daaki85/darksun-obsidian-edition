@@ -10,7 +10,7 @@
 - [The combat log in the game](#the-combat-log-in-the-game)
   - [What the game allows](#what-the-game-allows)
   - [The panel](#the-panel)
-  - [The Calendar of Tyr from the date](#the-calendar-of-tyr-from-the-date)
+  - [The Merchants' Calendar from the date](#the-merchants-calendar-from-the-date)
 - [Names over figures](#names-over-figures)
 - [THAC0, saves and thief skills](#thac0-saves-and-thief-skills)
 - [The creation screen](#the-creation-screen)
@@ -516,7 +516,7 @@ dice log running:
   of fights the log takes the lines with a roll in them, a birthday's and a festival's
   (`Log.add(rolls_only=True)`, `combatlog.BIRTHDAY`, `combatlog.FESTIVAL`). The level and size are saved in the settings
   (`combat_log_level`, `combat_log_size`). Out of a fight the header says the
-  game's day and time of day (`clock_line`: `16 Fortuary, 14:20` from `GameData.game_time`, the day of the Calendar of Tyr's year,
+  game's day and time of day (`clock_line`: `16 Fortuary, 14:20` from `GameData.game_time`, the day of the Merchants' Calendar's year,
   `tyrcalendar`, the clock's 0 at 08:00 of the game's opening day, `tyrcalendar.START_DAY` (15 Macro; the sequel's 15 Octavus), `game.CLOCK_START`; highest and lowest sun by name, `tyrcalendar.today_name`; as the light has it; the save names use
   the same, `journal.time_of`, an autosave's area that would keep fewer than `quicksave.ROOM_LEAST` letters dropping
   the hour; the journal's headings add the year, `journal.date_heading`), but in the arena (region 2Ah, `combatlog.ARENA_REGION`), once it has
@@ -529,9 +529,9 @@ dice log running:
   allows neither in a fight. DOSBox's window size doesn't matter (it is drawn
   into the game's screen).
 
-### The Calendar of Tyr from the date
+### The Merchants' Calendar from the date
 
-([In the player's page](PLAYING-WITH-THE-MOD.md#the-calendar-of-tyr).) Both games. A press on the
+([In the player's page](PLAYING-WITH-THE-MOD.md#the-merchants-calendar).) Both games. A press on the
 header's date (from `HEADER_X` to `Panel.date_end`) sets `Panel.calendar_requested` when the button
 is let go, so DSCLOG sees the release before Tk takes the focus; the dice log's pass then opens the
 calendar (`calendarscreen.show`) with the map up and no fight, after the item gate has let go (a pause

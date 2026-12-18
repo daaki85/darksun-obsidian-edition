@@ -1,4 +1,4 @@
-"""Festivals of the Calendar of Tyr in the game (Daaki's, 2026-12-16): the day's festival in a game number
+"""Festivals of the Merchants' Calendar in the game (Daaki's, 2026-12-16): the day's festival in a game number
 the scripts read, and Shattered Lands' arena on a festival day.
 
 - The day (tyrcalendar.festival): the three five-day festivals and highest and lowest sun. The dice log

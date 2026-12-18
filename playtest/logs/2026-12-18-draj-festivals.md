@@ -37,3 +37,16 @@ letters, which fits). Wake of the Ravager has no arena, and its festival words a
   (the same steps): "In honour of Zenalia, the noble clans have sent our gladiators prizes!"
   ![unnamed](img/2026-12-18-draj-festivals-zenalia-prizes-unnamed.png)
   Chahl's line ("The village has left you gifts for it in your hut.") was not played.
+
+## The calendar renamed: The Merchants' Calendar (Daaki's pick, the same day)
+
+- The Ivory Triangle p.7 names the calendar the Merchants' Calendar (kept by the merchant houses of many
+  cities; the Shom calendar in Nibenay, the Wavir calendar in Balic). Board and window titles, the docs,
+  and the manual's year picture (`calendarpic.py`, now `docs/merchants-calendar.png`) renamed.
+- New in-game shots, the recipe in RESEARCH-PICTURES.md: `sewers-worshipper`, the dice log restarted under
+  `/usr/bin/python3.12` (remove `dice.owner` with the old pid file, or session.py refuses), `clockset.py
+  1353540` then `1353660`, L, `click.py 154 126`: the board opened on 1 Dessalia, titled THE MERCHANTS'
+  CALENDAR. Wake of the Ravager (`ravload.sh ravager-roost`, its own dice log under python3.12, `--sequel
+  --pid`, `ravclick.py 154 126`): 1 Assalia, the same title. Both saved as the manual's
+  `docs/calendar-in-game-sl.png` and `docs/calendar-in-game-ravager.png`.
+

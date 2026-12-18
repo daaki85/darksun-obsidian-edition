@@ -3137,7 +3137,7 @@ class DiceLog:
             pass
 
     def _festival_pass(self) -> List[str]:
-        """ "Today is 1 Dessalia, the first day of the festival.": once for each day of the Calendar of Tyr
+        """ "Today is 1 Dessalia, the first day of the festival.": once for each day of the Merchants' Calendar
         that keeps a festival (tyrcalendar.festival_line), the first look on it, the clock passing into it or
         a game loaded on it; nothing on the creation screen (no clock). Each look keeps the game's number
         festivals.NUMBER at the day's festival, for the scripts (festivals.mark)."""

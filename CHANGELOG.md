@@ -545,6 +545,11 @@ the page on show and was not touched. DSCLOG2 now `2c28ef6a`.
 start page's wide inventory part names the SKILLS column a thief's page gets, with a picture of
 Cilla (Shattered Lands) and Ar'Anda (Wake of the Ravager), 4:3 beside wide (Daaki's ask).
 
+**Changed: The Merchants' Calendar** (same branch; both games; Daaki's pick): the calendar's name, The Calendar of
+Tyr up to now, is the book's own: *The Ivory Triangle* p.7 calls the 375-day calendar of months and festivals the
+Merchants' Calendar, kept by the merchant houses of many cities. The board and window titles, the docs, the
+manual's year picture (`docs/merchants-calendar.png`) and the in-game pictures are renamed; the days are unchanged.
+
 **Docs: the wide view in the manual, and the latest releases** (branch `claude/manual-wide-view`): the start
 page's Dark Sun Recompiled section has a new "The wide view" part (the map, zoom, the inventory and item
 parchment, the creation board's panel and pick buttons, the other screens), with pictures from both games
