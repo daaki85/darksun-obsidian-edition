@@ -74,7 +74,7 @@ class TablesTests(unittest.TestCase):
                          {"cleric": (2925000, 4950000), "druid": (6000000, 10500000), "fighter": (3250000, 5500000),
                           "gladiator": (3900000, 6600000), "preserver": (4125000, 7500000),
                           "psionicist": (3300000, 7000000), "ranger": (3900000, 6600000),
-                          "thief": (2420000, 4400000)})
+                          "thief": (2500000, 6200000)})
         asm = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
                                 "dsclog2.asm")).read()
         fixes = re.findall(r"^\s+XP_FIX (\d+), (\d+), (\d+)", asm, re.M)
@@ -84,10 +84,14 @@ class TablesTests(unittest.TestCase):
 
     def test_ravager_slots(self):
         """The Player's Handbook's to 20th level, the owner's to 30th; DSCLOG2's RAV_SLOTS the same."""
-        self.assertEqual([tables.rav_slots(11, 20, s) for s in range(1, 10)], [5, 5, 5, 5, 5, 4, 3, 3, 2])
-        self.assertEqual([tables.rav_slots(1, 20, s) for s in range(1, 10)], [9, 9, 9, 8, 7, 5, 2, 0, 0])
-        self.assertEqual([tables.rav_slots(11, 25, s) for s in range(1, 10)], [5] * 9)
-        self.assertEqual([tables.rav_slots(11, 30, s) for s in range(1, 10)], [7, 7, 7, 7, 7, 7, 7, 6, 6])
+        self.assertEqual([tables.rav_slots(11, 20, s) for s in range(1, 11)], [5, 5, 5, 5, 5, 4, 3, 3, 2, 1])
+        self.assertEqual([tables.rav_slots(1, 20, s) for s in range(1, 11)], [9, 9, 9, 8, 7, 5, 2, 1, 0, 0])
+        self.assertEqual([tables.rav_slots(11, 25, s) for s in range(1, 11)], [5] * 9 + [2])
+        self.assertEqual([tables.rav_slots(11, 30, s) for s in range(1, 11)], [7, 7, 7, 7, 7, 7, 7, 6, 6, 4])
+        # (Dragon Kings', the owner's 2026-12-17: a cleric's 8th-10th, a preserver's 10th from 20th)
+        self.assertEqual([tables.rav_slots(1, 30, s) for s in (8, 9, 10)], [4, 3, 3])
+        self.assertEqual([tables.rav_slots(1, 25, s) for s in (8, 9, 10)], [3, 2, 0])
+        self.assertEqual([tables.rav_slots(5, 30, s) for s in (8, 9, 10)], [0, 0, 0])  # (a druid: none)
         self.assertEqual([tables.rav_slots(1, 21, s) for s in range(1, 8)], [9, 9, 9, 9, 8, 6, 2])
         self.assertEqual([tables.rav_slots(1, 30, s) for s in range(1, 8)], [9, 9, 9, 9, 9, 9, 8])
         self.assertEqual(tables.rav_slots(1, 35, 7), 8)
@@ -103,7 +107,7 @@ class TablesTests(unittest.TestCase):
         body = asm[asm.index("\nrav_slots:"):]
         rows = [tuple(int(n) for n in line.split(";")[0].replace("db", "").split(","))
                 for line in body.splitlines()[2:92]]
-        want = [(r + (0,) * 9)[:9] for r in tables.RAV_PRIEST_SLOTS + tables.RAV_WIZARD_SLOTS
+        want = [(r + (0,) * 10)[:10] for r in tables.RAV_PRIEST_SLOTS + tables.RAV_WIZARD_SLOTS
                 + tables.RAV_RANGER_SLOTS]
         self.assertEqual(rows, want)
         self.assertIn("DRUID_SLOT_LEVELS equ 15", asm)  # (ADND_SLOTS: a druid's rows stop at 15th's)
@@ -271,7 +275,7 @@ class GuideSlotTests(unittest.TestCase):
         self.assertEqual(header, ["Level", "Cleric", "Druid", "Preserver", "Ranger"])
         self.assertEqual([r[0] for r in rows], [str(n) for n in range(11, tables.RAV_SLOT_LEVELS + 1)])
         classes = (self.CLERIC, self.DRUID, self.PRESERVER, self.RANGER)
-        slots = lambda cls, level: [tables.rav_slots(cls, level, s) for s in range(1, 10)]
+        slots = lambda cls, level: [tables.rav_slots(cls, level, s) for s in range(1, 11)]
         for row in rows:
             level = int(row[0])
             for name, cell, cls in zip(header[1:], row[1:], classes):

@@ -63,6 +63,34 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: every spell of the sequel's highest levels works** (branch `claude/spells-all-levels-review`, #1022; phase
+1): real descriptions for the 21 spells that had only a name or another spell's text; Bigby's Clenched Fist summons
+its own fist, Monster Summoning VI and VII their own monsters, Mordenkainen's Sword and Laeral's Blade strike,
+Incendiary Cloud's damage grows with the caster, Mass Charm spares the caster's side, Level Drain drains, and
+Disjunction, Magical Plague and Disruption can be cast; Prismatic Sphere no longer quits the game; Wall of Ash raises
+its wall; Reverse Winds puts missiles at -5, Disruption stops foes casting for the fight, Rift strengthens the undead.
+Report `reports/spells-all-levels-review.md`; plays in `playtest/logs/2026-12-17-*`.
+
+**New: Dragon Kings' spell slots past 20th, and the thief's XP** (branch `claude/high-level-slots-dk`, #1053; phase
+2): in Wake of the Ravager a preserver gets 10th-level slots and a cleric 8th to 10th from 20th, by Dragon Kings'
+tables (a druid's stop at 7th); a preserver's level up offers the 10th-level spells but Rift, the monsters'; Reverse
+Winds is every elemental cleric's, Disruption and Insect Host the air clerics'. A thief's XP past 20th is Dragon
+Kings' (28th at most).
+
+**New: thieves' illusions past 20th, and more for the Shinobi** (branch `claude/thief-illusions`, #1063; Daaki's
+phase 3 of the high-level spells plan): in Wake of the Ravager, with AD&D's tables, a thief with no preserver or
+wizard class casts Dragon Kings' illusions from 21st: the rogues' slots, cast at its thief level less 14, from 14
+spells of 1st to 7th level, one learnt a level up and from scrolls. The Shinobi past 20th has slots of its own (up to
+7 7 7 7 6 5 3) and casts at its thief level less 5 with no most; its list gains Fear and Rainbow Pattern (both games),
+Summon Shadow and Mass Invisibility (the sequel's). An Elementalist's least slot at the 8th to 10th levels now waits
+for a cleric's own first (20th, 23rd, 26th; it came at 15th, 17th and 19th). Played in both games.
+
+**Docs** (#1063, phase 4): the magic page's slots and highest-level spells, the Shinobi and the kits' slot table past
+20th, characters past 20th.
+
+**Helpers after the spell work** (#1022, #1053, #1063): DSCLOG `dcf658f4`, DSCLOG2 `c237afa3`; Dark Sun Recompiled
+needs their entry lists.
+
 **New: free look in the enemies' turns, Space snaps back** (#1058, branch `claude/enemy-turn-free-look`; Daaki's
 choice): while a foe acts, the screen's edge and a wheel drag move the view, and once moved it stays put through the
 foes' turns (a shot or blow may still show where it lands, then the view goes back). **Space** in a foe's turn puts the
