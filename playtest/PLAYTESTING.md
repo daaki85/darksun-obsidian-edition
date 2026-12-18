@@ -660,6 +660,35 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   Sight (1Bh) can give hunt orders (08h) at a chosen range. Check which creatures actually
   turn hostile. In Recompiled use the executable built with the matching helper images.
 
+- **[Packed flags and the watch quest](logs/2026-12-18-area-quests.md)**.
+  Use either the [flag layouts](areas/flags/) or the `-watch.json` examples
+  in [stories](areas/stories/), one layout per destination. Enter as above.
+  1. In the flag layouts, talk to the druid or thief. Light the beacon,
+     then speak again and put it out. The old word stays at 1. The next
+     word changes from 8001h to 8000h. Save, close the gate and check
+     that the gate replies vanish. Reload. Check the dark beacon and
+     open gate. Step north until the message appears.
+  2. In the watch layouts, accept and hand in one gythka. Take one from
+     the rack if necessary. The script can take an equipped weapon, so
+     use a test party. Leave the talk and save. Return, hand in another
+     and reload. Read three little-endian words from SAVE 30 at 294 in
+     SL or SAVE 31 at 302 in Ravager. Expect 1, 1, 0 again.
+  3. Check the changed greeting. Hand in two more blades. Try the gate
+     and choose Fight. Click the raider with the attack pointer. After
+     victory the words should be 8001h, 3, 1. Walk through columns 60–62
+     at row 58 in SL or 75–77 at row 84 in Ravager. Check the message.
+     The door just north also lets you return for another pass.
+  4. For a split conversation make 128 lines, each with a link to line
+     1, the next line, line 128 and an end. Use numeric locals for a
+     single chunk. For multiple chunks, check that both automatic talk
+     counters appear in the layout. Calls across chunks have fresh locals.
+     Put sixteen set actions on line 128. Take the last link and the first
+     link twice. End, save and reload. The shared flag word should be FFFFh.
+  5. For stacked tests on a trigger, compare the first party member's race
+     and class, add `if chance 100` and `if check STR 1 +20`, and show a
+     message. Use one rectangle with four conditions. Putting several
+     triggers on the same rectangle can hide all but the last one.
+
 - **[Grey Isles creatures and script actions](logs/2026-12-17-area-creatures.md)**.
   In a private setup use [these two layouts](areas/isles/) in place of the earlier
   examples. Keep only one layout per destination. Enter from 2 or 50 using the
