@@ -63,6 +63,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Fixed: a creation figure after a refused write** (#1113, branch `claude/creation-figure-rollback`; issue #1110;
+Shattered Lands): `Figures.put` saves the moved pictures and their offsets first, and a failed write puts both back
+before the game runs on, so the store is still found and a retry works (`tests/test_creationfigure.py`).
+
 **New: shop prices and item search in the area editor** (#1101, branch `codex/area-shop-prices`, Codex's; both
 games): quest items get 9999 at +6, so both stock shops refuse them as the games do (a zero price had let a shop take
 the device for nothing; rebuild before handing one out, existing inventory records are not rewritten); **Find base**
