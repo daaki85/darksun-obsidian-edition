@@ -139,3 +139,11 @@ against 18). In Wake he rolled 12 against 12, hit AC -4 and killed
 the Raider for 24 (3 + 4 weapon + 2 specialization + 3 Wild Fighting
 + 12 STR). The equipment is subtle at this scale and the figures
 overlap during the fight.
+
+[Raider and harpoon](../../reports/round-7/raider.png) shows SL Look
+and the detailed combat readout above the Wake corpse inventory and
+the weapon's Look box. In SL the level 9 Raider had 4/4 HP, AC 4,
+THAC0 19 and the +1 Bone Harpoon. The detailed readout also reported
+one attack per round and half damage from fire. In Wake the corpse
+contained the two-handed +1 Bone Harpoon. The bright pink door posts
+behind the inventory are a palette problem in this test area.
