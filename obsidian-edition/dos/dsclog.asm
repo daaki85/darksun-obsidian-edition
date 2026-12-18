@@ -17046,7 +17046,7 @@ reach_line:
 ; infravision, the target unlit, the dead of night under the open sky). DS the line test's.
 PK_ICON_SITE equ NS_IMAGE + 150
 RACE_SAVE_SITE equ NS_IMAGE + 151 ; 79F3Dh: a dwarf's or halfling's racial bonus on a save (RACE_SAVE)
-FL_WAIT_SITE equ NS_IMAGE + 152  ; 2AE45h: a foe's turn's wait for an event (FREE_LOOK)
+FL_WAIT_SITE equ NS_IMAGE + 152  ; 1A935h: a foe's turn's wait for an event (FREE_LOOK)
 FL_THING_SITE equ NS_IMAGE + 153 ; 1E7F2h: the view centred on a thing (FL_HOLD)
 FL_STEP_SITE equ NS_IMAGE + 154  ; 278FBh: the view stepped toward a spot (FL_HOLD)
 FL_VIEW_SITE equ NS_IMAGE + 155  ; 1AC7Dh: the game's test of a thing in the view (FL_HOLD)
@@ -25409,9 +25409,12 @@ centre_on:                              ; the view's top left to (AX, SI), drawn
 ; centring on whose turn it is and its following of a walker (FL_HOLD). Its centring on a spot stays
 ; on (a shot or a spell's flight is drawn only in the view, and its loop waits for it there: a foe's
 ; turn went on for ever, 2026-12-17); the view then goes back to where the player left it (FL_CAM_X)
-; at the next pass. The pass: the game's handling of one event (2531:0707h, DSUN.EXE 2AE17h), after
-; its redraw, "mov ax,[bp-2]" (2AE45h, FL_WAIT_SITE; a foe's turn runs its events there, not in the
-; wait for one): the replaced, flags kept, interrupts as the caller had them.
+; at the next pass. The pass: after a foe's turn's handling of one event and its redraw (its call of
+; 2531:0707h at 1A92Dh, from 16B4:0412 in DOSBox, the only one in foes' turns), its
+; "cmp word [1194h],0" (1A935h, FL_WAIT_SITE): the replaced (its flags written into the frame's),
+; interrupts as the caller had them in a foe's turn alone. (That pass is the main loop's, run on every
+; screen: on Dark Sun Recompiled an INT in 2531:0707h itself, or interrupts let on at this one out of a
+; fight, left the creation board's pick windows deaf to the mouse, 2026-12-18.)
 ; DS the game's there. A drag goes on from where the last one put the view (CAM0_X), one move a BIOS
 ; tick at most; the edge's steps are 16 every FL_EDGE_TICKS ticks, about the game's own pace.
 FL_EDGE_TICKS equ 2
@@ -25422,14 +25425,42 @@ FL_WINDOW_SEG equ 0x3F8C              ; (3F8C:0000, a far pointer: the game's wi
 FL_WINDOW_GAP equ DGROUP_SEG - FL_WINDOW_SEG ; (FL_SPACE's: DS less that window pointer's segment)
 KEY_SPACE   equ 0x3920
 fl_wait:
-        call if_frame                   ; (interrupts as the caller had them)
-        cmp word [0x1168], 0
-        je .out
-        cmp word [WHOSE_TURN], 4
-        jb .out
+        call fl_foe                     ; (out of a foe's turn interrupts stay off: this pass is the main
+        jne .out                        ;   loop's, every screen's, and on Dark Sun Recompiled a tick let in
+        call if_frame                   ;   here left the creation board's pick windows deaf, 2026-12-18)
         call free_look
-.out:   mov ax, [bp - 2]
+.out:   push bp
+        push ax
+        mov bp, sp
+        cmp word [0x1194], 0            ; (the replaced: its flags into the frame's)
+        pushf
+        pop ax
+        and ax, 0x08D5                  ; (OF SF ZF AF PF CF)
+        and word [bp + 8], ~0x08D5
+        or [bp + 8], ax
+        pop ax
+        pop bp
         iret
+
+; FL_FOE: ZF set if a fight is on (the game's own test, the fight's state's +19h: not DS:1168h, which
+; is left 1 out of a fight, so the creation screen's waits once looked round) and a foe acts
+; (WHOSE_TURN 4 on). DS the game's; keeps all but flags.
+fl_foe:
+        push ax
+        push es
+        mov ax, ds
+        sub ax, FIGHT_FROM_DS
+        mov es, ax
+        cmp word [es:0x19], 0
+        pop es
+        pop ax
+        je .no
+        cmp word [WHOSE_TURN], 4
+        jb .no
+        cmp ax, ax
+        ret
+.no:    or sp, sp                       ; (ZF clear: SP is never 0)
+        ret
 
 free_look:                              ; (a foe's turn's wait; DS the game's; keeps all)
         pusha
@@ -25463,10 +25494,8 @@ free_look:                              ; (a foe's turn's wait; DS the game's; k
 fl_hold:
         cmp byte [cs:fl_own], 0
         jne .on
-        cmp word [0x1168], 0
-        je .on
-        cmp word [WHOSE_TURN], 4
-        jb .on
+        call fl_foe
+        jne .on
         cmp byte [cs:fl_free], 0
         je .on
         stc

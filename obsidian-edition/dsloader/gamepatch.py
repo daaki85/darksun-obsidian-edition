@@ -1238,10 +1238,12 @@ PATCHES = (
     # (79F3Dh, up to the CON adjustment's "push di"; DSCLOG's RACE_SAVE, which goes on to it or past it).
     # Found by the Preserver Engine (its DwarfSaveBonusByGroup)
     # FREE_LOOK: in a fight, while a foe acts, the map dragged with the wheel held or scrolled at the screen's
-    # edge, from the game's wait for an event (2531:083C: "mov di,ax / or di,di" after its queue's read); once
-    # moved so, the game's own moves of the view held till Space or a party member's turn (its centring on a
-    # thing, 191F:01FF, and on a spot, 191F:0281; its step toward a spot, 2191:0BE3: DSCLOG's FL_HOLD)
-    Patch("free_look_wait", 0x2AE45, bytes.fromhex("8b46fe"), _site(FL_WAIT_SITE, 3)),
+    # edge, from a pass after the foe turn's own call of the game's event dispatch (2531:0707, called at 1A92Dh:
+    # its "cmp word [1194h],0" at 1A935h); once moved so, the game's own moves of the view held till Space or a
+    # party member's turn (its centring on whose turn it is, 191F:01FF, and its step toward a spot, 2191:0BE3:
+    # DSCLOG's FL_HOLD); its centring on a spot, 191F:0281, left alone so a shot finishes its flight, and the
+    # view goes back after
+    Patch("free_look_wait", 0x1A935, bytes.fromhex("833e941100"), _site(FL_WAIT_SITE, 5)),
     Patch("free_look_thing", 0x1E7F2, bytes.fromhex("8b56068bda"), _site(FL_THING_SITE, 5)),
     Patch("free_look_step", 0x278FB, bytes.fromhex("8b7606"), _site(FL_STEP_SITE, 3)),
     Patch("free_look_view", 0x1AC7D, bytes.fromhex("8b56068bda"), _site(FL_VIEW_SITE, 5)),

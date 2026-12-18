@@ -2,7 +2,7 @@
 import struct
 from functools import cached_property, lru_cache
 
-from . import art, dataitems, game, icons, ravager, ravdress, ravitems, ravshine, ravtransfer, wotrart
+from . import isles, art, dataitems, game, icons, ravager, ravdress, ravitems, ravshine, ravtransfer, wotrart
 
 TITLES = {"sl": "Shattered Lands", "wotr": "Wake of the Ravager"}
 
@@ -37,6 +37,12 @@ def object_names(stock, resources):
         if text and text.isprintable():
             result[obj] = text
     return result
+
+
+def has_art(value):
+    if isinstance(value, dict):
+        return "art" in value or any(has_art(v) for v in value.values())
+    return isinstance(value, list) and any(has_art(v) for v in value)
 
 
 def needs_other(value, key=None):
@@ -95,10 +101,18 @@ class Imports:
         self.chunks = {}
         self.refs = {}
         self.ids = {}
+        self.figures = {}
         self.reverse = stock.game == "sl"
 
     def resolve(self, value):
         if isinstance(value, dict):
+            if "art" in value:
+                for obj, ref in self.refs.items():
+                    if ref == value:
+                        return obj
+                obj = isles.build(self, value)
+                self.refs[obj] = value
+                return obj
             if "object" in value and "game" in value:
                 n = value["object"]
                 if (value["game"] != self.stock.other.game or type(n) is not int or
@@ -149,19 +163,24 @@ class Imports:
         records[0] = root._replace(data=bytes(data))
         self.chunks["RDFF", obj] = dataitems.renumbered(dataitems.chunk(records, end), obj)
 
-    def copy(self, n):
-        other = self.stock.other
+    def allocate(self, creature=False):
         if self.objects is None:
             self.objects = self.stock.objects
         # Allocate room for SL's adjacent combat picture. Leave 20000+ to scripted actors.
         # Both engines search RESOURCE before the object file (BMP 12000 is a menu frame).
-        obj = next((i for i in range(12000, 20000, 2)
+        candidates = range(5000, 8000, 2) if creature else range(12000, 20000, 2)
+        obj = next((i for i in candidates
                     if all((kind, j) not in self.stock.resources and (kind, j) not in self.objects
                            and (kind, j) not in self.chunks
                            for kind, j in (("OJFF", i), ("RDFF", i), ("BMP ", i),
                                            ("BMP ", i+1), ("CBMP", i), ("SCMD", i)))), None)
         if obj is None:
             raise ValueError("No free picture numbers for borrowed objects")
+        return obj
+
+    def copy(self, n):
+        other = self.stock.other
+        obj = self.allocate()
         oj = bytearray(other.objects["OJFF", n])
         pic, script = struct.unpack_from("<HH", oj, 12)
         mapping = self.stock.mapping(self.palette)

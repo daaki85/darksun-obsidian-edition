@@ -575,6 +575,7 @@ schedules and diffs a log made or used.
 | [2026-12-17](2026-12-17-free-look.md) | Free look in the enemies' turns played in both games: edge, drag and Space; the faults found on the way |
 | [2026-12-17](2026-12-17-spell-icons.md) | Gaze Reflection and Spell Immunity on the two USE screens |
 | [2026-12-17](2026-12-17-area-imports.md) | DOSBox, borrowed tiles and objects in both directions and two picture-number conflicts |
+| [2026-12-17](2026-12-17-area-creatures.md) | Grey Isles creatures, the reveal and script actions in both games |
 | [2026-12-17](2026-12-17-area-import-scripts.md) | Borrowed speakers, treasure and foes in DOSBox |
 | [2026-12-17](2026-12-17-area-scripts.md) | Conversations, loot, saved quest numbers and group fights in the two example areas |
 | [2026-12-17](2026-12-17-area-editor.md) | New areas in both games, walking in, saving, loading and walking out in DOSBox and Recompiled wide view |

@@ -2,7 +2,7 @@
 import struct
 from functools import lru_cache
 
-from . import (areas, celgor, dataitems, festivals, gpl, haysneak, journal, kalzith,
+from . import (areas, celgor, dataitems, festivals, gpl, haysneak, isles, journal, kalzith,
                ravgear, ravlog, ravscripts, scriptfixes)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
@@ -76,7 +76,7 @@ def item(objects, n):
     return record.data
 
 
-def clone(stock, objects, actor, original, number):
+def clone(stock, objects, actor, original, number, custom=False):
     """A private object for this placement, even if the same picture occurs elsewhere."""
     rav = stock.game == "wotr"
     records, end = dataitems.records(objects["RDFF", original])
@@ -90,7 +90,8 @@ def clone(stock, objects, actor, original, number):
             raise ValueError("Choose peaceful, talk or hostile for a creature")
         if (mood == "talk") != bool(actor.get("talk")):
             raise ValueError("Only a talking creature needs a conversation")
-        data[0x15 if rav else 0x1d] = 1 if rav else 4
+        if not custom:
+            data[0x15 if rav else 0x1d] = 1 if rav else 4
     elif first.kind != dataitems.ITEM or "loot" not in actor or "talk" in actor or "mood" in actor:
         raise ValueError("Choose a container for loot or a creature for conversation")
     records[0] = first._replace(data=bytes(data))
@@ -130,11 +131,13 @@ def compile_story(borrowed, region, chunks):
     objects = borrowed.objects
     if borrowed.chunks:
         objects = {**objects, **borrowed.chunks}
-    return Story(borrowed.stock, borrowed.layout, chunks).build(region, objects)
+    return Story(borrowed.stock, borrowed.layout, chunks, borrowed).build(region, objects)
 
 
 class Story:
-    def __init__(self, stock, layout, chunks):
+    def __init__(self, stock, layout, chunks, imports=None):
+        self.imports = imports
+        self.figures = {}
         self.stock = stock
         self.layout = layout
         self.flags = layout.get("flags", {})
@@ -143,16 +146,21 @@ class Story:
         self.master = ("MAS ", layout["area"])
         self.foe = 7 if stock.game == "wotr" else 2
 
-    def register(self, script, kind, *args):
+    def routine(self, script):
         # Each routine starts just after 19h. Appending a chunk leaves all old
         # branch offsets alone. A saved talk or trigger refers to the GPLI row.
-        index = 1 + max(i for k, i in self.chunks if k == "GPL ")
+        # Emitting a talk answer can itself register a reveal callback.
         data = b"\x19" + script.bytes(base=1)
+        index = 1 + max(i for k, i in self.chunks if k == "GPL ")
         if len(data) > 8192 or index > 32767:
             raise ValueError("Area script too large")
         gpl.decode(data, b"")
         self.chunks["GPL ", index] = data
         self.chunks[kalzith.ENTRIES] = kalzith.with_entry(self.chunks[kalzith.ENTRIES], index)
+        return index
+
+    def register(self, script, kind, *args):
+        index = self.routine(script)
         if kind == 0x6a:
             hook = areas._command(kind, *args, 1, index, 0)
         else:
@@ -172,6 +180,37 @@ class Story:
             if key in node:
                 return ("expr", [("var", 0x87, self.flags[node[key]]), "==", number(value)])
         return kalzith.ALWAYS
+
+    def fight(self, script, group):
+        for obj in group:
+            command(script, 0x22, 18, -obj, self.foe, 0)
+            command(script, 0x08, -obj)
+        command(script, 0x35)
+
+    def reveal(self, script, group):
+        # Use a short walk for the transformation. The arrival routine replaces
+        # the intermediate figures together before the first combat round.
+        finish = kalzith._Script()
+        foes = []
+        for obj in group:
+            if obj not in self.figures:
+                raise ValueError("Reveal needs a Grey Isles disguise")
+            ref, x, y = self.figures[obj]
+            if "change" not in isles.bank(isles.key(ref)):
+                raise ValueError(f"No change sequence for {ref['art']}")
+            shape = isles.build(self.imports, ref, change=True)
+            foe = isles.build(self.imports, isles.reference(self.stock, "doppelganger"))
+            foes.append(foe)
+            command(script, 0x5e, -obj, 255, 99, 99, 0)
+            command(script, 0x25, -shape, 1, x, y, 6, 0)
+            if self.stock.game == "sl":
+                command(script, 0x40, ("field", shape, [75]), 8)
+            command(script, 0x3c, x, y+1 if y < areas.ROWS-1 else y-1, -shape)
+            command(finish, 0x6f, 0, 0, -shape)
+            command(finish, 0x5e, -shape, 255, 99, 99, 0)
+            command(finish, 0x25, -foe, 1, x, y, 6, 0)
+        self.fight(finish, foes)
+        command(script, 0x6f, 1, self.routine(finish), -shape)
 
     def actions(self, script, node, actor=None):
         actions = node.get("actions", [])
@@ -195,17 +234,17 @@ class Story:
                 command(script, 0x21, gpl.PARTY, areas.number(value, 1, 1000000))
             elif key == "leave" and actor and value is True:
                 command(script, 0x5e, -actor, 255, 99, 99, 0)
-            elif key == "fight":
+            elif key in ("fight", "reveal"):
                 if value == "self" and actor:
                     group = [actor]
                 elif value in self.groups:
                     group = self.groups[value]
                 else:
                     raise ValueError(f"Unknown group {value}")
-                for obj in group:
-                    command(script, 0x22, 18, -obj, self.foe, 0)
-                    command(script, 0x08, -obj)
-                command(script, 0x35)
+                if key == "reveal":
+                    self.reveal(script, group)
+                else:
+                    self.fight(script, group)
             elif key == "move":
                 area, x, y = value
                 areas.square(x, y)
@@ -276,6 +315,9 @@ class Story:
 
         if depth(1, []) > 8 or len(depths) != len(lines):
             raise ValueError("Link all lines from the first and end each path within eight lines")
+        if obj in self.figures:
+            ref, _, _ = self.figures[obj]
+            command(script, 0x54, isles.portrait(self.stock, self.chunks, isles.key(ref)))
         script.call("line 1")
         for i, node in enumerate(lines, 1):
             script.sub(f"line {i}", lambda node=node: self.guarded(script, node, lambda: line(node)))
@@ -303,7 +345,10 @@ class Story:
             obj = next(candidates, None)
             if obj is None:
                 raise ValueError("No object numbers left")
-            made.update(clone(self.stock, objects, actor, stock_id, obj))
+            ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
+            if "art" in ref:
+                self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
+            made.update(clone(self.stock, objects, actor, stock_id, obj, obj in self.figures))
             signed = -obj if self.stock.game == "sl" else obj
             # A new editor placement starts with no draw flags.
             draw = (4 if self.stock.game == "wotr" else 12) | (0 if "loot" in actor else 2)

@@ -63,6 +63,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: Grey Isles creatures in the area editor** (#1059, branch `codex/area-editor-new-creatures`, Codex's): **Objects →
+Isles art** places #1052's 16 figures (six portraits, nine disguises) in either game, with **Edit** for their stats; a
+talk reply can **reveal self** or **reveal Masks** for a group, a short walk before the fight. A layout keeps a bank
+name, a base number and stat overrides; only the Loader's working copy gets the game records, and missing art leaves
+the layout out (named in "Started without"). Helpers unchanged. Log `playtest/logs/2026-12-17-area-creatures.md`.
+
+**Fixed: free look only in a real fight** (#1065, branch `claude/free-look-fight-test`, Shattered Lands): #1058 told a
+fight by DS:1168h, which the game leaves at 1 out of a fight, so the creation screen's waits could run free look and
+move the hidden map. It now uses the game's own fight test (the fight state's +19h, as DSCLOG2 does), and `fl_wait`
+tests for a foe's turn before letting interrupts on (a tick there left Recompiled's PICK A PSIONIC POWER window deaf to
+the mouse). DSCLOG `e803e61c` (DSCLOG2 `c237afa3` unchanged); Dark Sun Recompiled's lists: its #279.
+
 **Fixed: three findings from Codex's review** (#1066, branch `claude/codex-review-fixes`; issues #1064, #1061 and
 Codex's PR 1062): Wake of the Ravager's Free Action potion rebuild leaves an altered or short `OBJEX.GFF` alone instead
 of writing into it (`tests/test_ravobjects_short.py`); the area editor's installs check again at launch that an area
@@ -94,8 +106,8 @@ for a cleric's own first (20th, 23rd, 26th; it came at 15th, 17th and 19th). Pla
 **Docs** (#1063, phase 4): the magic page's slots and highest-level spells, the Shinobi and the kits' slot table past
 20th, characters past 20th.
 
-**Helpers after the spell work** (#1022, #1053, #1063): DSCLOG `dcf658f4`, DSCLOG2 `c237afa3`; Dark Sun Recompiled
-needs their entry lists.
+**Helpers after the spell work** (#1022, #1053, #1063): DSCLOG `dcf658f4`, DSCLOG2 `c237afa3` (Dark Sun Recompiled's
+lists: its #282; #1065 then made DSCLOG `e803e61c`).
 
 **New: free look in the enemies' turns, Space snaps back** (#1058, branch `claude/enemy-turn-free-look`; Daaki's
 choice): while a foe acts, the screen's edge and a wheel drag move the view, and once moved it stays put through the
