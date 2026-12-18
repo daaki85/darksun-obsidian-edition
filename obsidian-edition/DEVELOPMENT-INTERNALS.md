@@ -1074,7 +1074,8 @@ lets the game go after it) or the pass does. Anything changed:
 `ItemsBusy` (a `ValueError`), none of the pass's item writes are made, and the
 next pass tries again. A process that can't be paused gets the same look with
 the writes right after it. A write outside a pass (a tool's) has the lists
-looked at over the wait first, without pausing. The Loader lets the game go if
+looked at over the wait first, without pausing, and is refused the same way if
+they changed or either table is null at the end of it; the next try starts afresh. The Loader lets the game go if
 it exits mid-pass (`atexit`).
 
 **Short holds.** The game stands still for as long as the Loader works with it held, so the work done then is kept to

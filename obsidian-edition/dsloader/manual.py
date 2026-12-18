@@ -532,7 +532,7 @@ def _changes(source: str) -> str:
     with open(os.path.join(ROOT, source), encoding="utf-8") as f:
         content, sections, head = patchnotes.body(f.read(), link)
     opening = "".join([f'<p class="meta">{html.escape(head["subtitle"])}</p>']
-                      + [f'<p class="meta">{s}</p>' for s in head["status"]] + [f'<p>{head["lede"]}</p>'])
+                      + [f'<p class="meta">{s}</p>' for s in head["status"]] + [f'<p>{p}</p>' for p in [head["lede"]] + head["more"]])
     return _page("changes.html", source, _heading(head["title"]), opening,
                  _index([(a, t, []) for a, t in sections], link), content, "In these notes")
 
