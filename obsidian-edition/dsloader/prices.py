@@ -2,7 +2,7 @@
 PROBE_PRICE, PROBE_PRICE_EAX, SELL_PRICE): buying costs less for the party leader's CHA, and
 selling pays 60% of an item's price (the game pays all of it, which with the discount would let
 anything bought be sold at a profit). The game's own prices take no account of CHA. On a festival day
-of the Calendar of Tyr (festivals.py) buying costs FESTIVAL_STEPS more steps less, 40% off the most."""
+of the Merchants' Calendar (festivals.py) buying costs FESTIVAL_STEPS more steps less, 40% off the most."""
 
 NOT_FOR_SALE = 9999  # (the game's price for what a shop won't deal in)
 CHA_FIRST, CHA_LAST = 18, 25  # (5% off at CHA 18, 5% more for each point to 40% at 25)

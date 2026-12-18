@@ -591,7 +591,7 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 - **A turn with nothing in reach stalls `toturn.sh`** (logs/2026-11-26-sl-saves-scout.md): its E for a
   turn that stays up opened Ester's Effects screen in the slave pens' ambush and the turns stopped there;
   close the screen (Escape, a screen being up) and end the turn by hand.
-- **Calendar of Tyr.** On the map with the docked log showing a date, use
+- **Merchants' Calendar.** On the map with the docked log showing a date, use
   `python3 click.py 154 126` (Ravager uses `ravclick.py`). The Loader gives the calendar
   focus before pausing DOSBox so the pointer can leave the game window. Grab the whole
   display for a picture. Left, Right, Home and Escape browse, return to today and close.

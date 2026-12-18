@@ -792,7 +792,7 @@ night_off  dw night_on          ; +1901 offset of NIGHT in the tail: the Loader'
 fire_suns  db 0                 ; +1903 the Loader's (daynight.fire_bits): bit N while party member N is
                                 ;      a fire priest with the sun on it, its priest spells a level
                                 ;      higher (SKY_LEVEL; DAY AND NIGHT); bit 7 (FESTIVAL_DAY) on a
-                                ;      festival day of the Calendar of Tyr (festivals.py: CHA_PRICE)
+                                ;      festival day of the Merchants' Calendar (festivals.py: CHA_PRICE)
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the

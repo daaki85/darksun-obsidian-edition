@@ -1023,7 +1023,7 @@ ef_mod_lines dw 0               ; +2136 Effects screen lines named by Enlarge's 
                                 ;      Reflected Image's name (EF_CHARGES' EC_MOD and EC_REFLECT, counted; its
                                 ;      charges count in EF_CHARGE_LINES too)
 night_off  dw night_on          ; +2138 offset of NIGHT_ON in the tail (+1834's), NIGHT_TAB after it: the Loader's
-festival_day dw 0               ; +2140 the Loader's: 1 on a festival day of the Calendar of Tyr (festivals.py):
+festival_day dw 0               ; +2140 the Loader's: 1 on a festival day of the Merchants' Calendar (festivals.py):
                                 ;      CHA_PRICE's FESTIVAL_STEPS more off, 40% the most
 rw_off     dw rw_now            ; +2142 offset of RW_NOW in the tail, RW_LAST after it (Reverse Winds' creatures:
                                 ;      RavDiceLog's "Reverse Winds" -5 on a missile's swing, RW_SWING's)

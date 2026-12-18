@@ -389,11 +389,12 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
 - **The inventory panel's picture**: I opens the inventory; the panel is `shot.sh`'s x 230-319, y
   0-199, scaled 2x (`convert -crop 90x200+230+0 +repage -scale 200%`). A class can be tried in
   memory ([a class in memory](RESEARCH-MEMORY.md#the-party-and-the-maps-people)); never save after.
-- **The Calendar of Tyr** (`docs/calendar-of-tyr.png`): drawn, not grabbed: `python3 calendarpic.py` from
+- **The Merchants' Calendar** (`docs/merchants-calendar.png`): drawn, not grabbed: `python3 calendarpic.py` from
   `dsloader.tyrcalendar`'s months, then `convert ... -dither None -colors 64 PNG8:` (run it again if the months change).
 - **The calendar in game** (`docs/calendar-in-game-sl.png`, `docs/calendar-in-game-ravager.png`, 2026-12-16):
   `sewers-worshipper` (SL) and `ravager-roost` (`ravload.sh`), the dice log restarted under `/usr/bin/python3.12`
-  (Tk; for the sequel `-m dsloader dicelog --pid RAVPID`, writable), `clockset.py 1353540` then `1353660` (`--sequel
+  (Tk; kill the old one by its pid, then remove `dice.pid` and `dice.owner`, or `session.py start` refuses;
+  for the sequel `-m dsloader dicelog --pid RAVPID`, writable), `clockset.py 1353540` then `1353660` (`--sequel
   --pid` in Ravager) for 1 Dessalia / 1 Assalia, L shows the log if hidden, then a 0.3 s press on the date at game
   (154,126) (`ravclick.py` in the sequel). Grab `import -window root` (the board fills 1024x768 at 3x: crop
   32,84-992,684), shrink 3x nearest (exact) and scale to 640x400. Escape closes it.

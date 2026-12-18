@@ -61,10 +61,10 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `restrict.py` | class restrictions: what a character's classes may not equip | [RULES: class restrictions](DEVELOPMENT-RULES.md#class-restrictions) |
 | `tables.py` | AD&D's class tables: XP, priests' THAC0, spell slots | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
 | `aging.py` | ages and magical aging | [RULES: ages](DEVELOPMENT-RULES.md#ages-and-magical-aging) |
-| `tyrcalendar.py` | the Calendar of Tyr: year names, months, each character's birthday and birth year | [RULES: natural aging](DEVELOPMENT-RULES.md#natural-aging) |
-| `calendarboard.py` | the Calendar of Tyr's pages (each month, today marked), drawn from the player's copy of the game, for the paused game and Dark Sun Recompiled's own window | [SCREENS: the Calendar of Tyr](DEVELOPMENT-SCREENS.md#the-calendar-of-tyr-from-the-date) |
-| `calendarscreen.py` | the calendar opened from a click on the combat log's date: the game paused under it, or the pages handed to Dark Sun Recompiled | [SCREENS: the Calendar of Tyr](DEVELOPMENT-SCREENS.md#the-calendar-of-tyr-from-the-date) |
-| `festivals.py` | the Calendar of Tyr's festivals: the day's festival in a game number, Shattered Lands' arena on a festival day (its words in the Loader's script 225, twice the purses, the first year's prizes, the king's gifts) | [CONTENT: festivals](DEVELOPMENT-CONTENT.md#festivals) |
+| `tyrcalendar.py` | the Merchants' Calendar: year names, months, each character's birthday and birth year | [RULES: natural aging](DEVELOPMENT-RULES.md#natural-aging) |
+| `calendarboard.py` | the Merchants' Calendar's pages (each month, today marked), drawn from the player's copy of the game, for the paused game and Dark Sun Recompiled's own window | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
+| `calendarscreen.py` | the calendar opened from a click on the combat log's date: the game paused under it, or the pages handed to Dark Sun Recompiled | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
+| `festivals.py` | the Merchants' Calendar's festivals: the day's festival in a game number, Shattered Lands' arena on a festival day (its words in the Loader's script 225, twice the purses, the first year's prizes, the king's gifts) | [CONTENT: festivals](DEVELOPMENT-CONTENT.md#festivals) |
 | `greyhair.py` | grey hair on the map figures as they age | [RULES: grey hair](DEVELOPMENT-RULES.md#grey-hair-on-the-map) |
 | `cahulaks.py` | the cahulaks' tangle, and who is too big for it | [RULES: cahulaks](DEVELOPMENT-RULES.md#cahulaks) |
 | `intlearn.py` | a preserver's INT and the spells it learns | [RULES: preservers' INT](DEVELOPMENT-RULES.md#preservers-int) |

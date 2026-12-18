@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
+
+Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+
+**Fixed: the original games' script slips** (#1075, branch `codex/script-slips`, Codex's; findings by ElWardoLoco
+of the Preserver Engine; the Loader's script and object copies only, helpers unchanged):
+
 **Shattered Lands.** The Mayor of Gedron and the Lava Rift hermit pay the promised XP.
 Arant can accept 7,000 ceramic. Selling Karas and his men pays the agreed price and leaves Gedron
 undefended. The village keeps its record of Wyrmias. The Blind One's advice helps with Balkazar's
@@ -72,11 +79,22 @@ Alhena drops her armour, the chest and miner use real coins, and the bird and co
 earlier choices. Corrected a state check and restored the empty rack, the crossing for the Verini
 children and missing bodies, including the miner in the hole.
 
-Findings by ElWardoLoco (Preserver Engine).
+**Fixed: six findings from Codex's review** (#1079, branch `claude/codex-issues-1068-1078`; issues #1068, #1069,
+#1070, #1071, #1073 and #1078): a Loader tool's item write outside a pass is refused while the game's item or creature
+table is still null, as in a pass (#1078); `guestmem.undone_on_error` makes no write after a short read of the old
+bytes and puts back a process write that failed part way (#1068); plain paragraphs after the patch notes' lede (the
+Ravager save conversion and backup notice) reach both HTML pages (#1073); `docicons` finds game files whatever their
+case and names a missing one (#1069); DEVELOPMENT-CONTENT counts the three greater Chitinward pieces among the stock
+`OBJEX.GFF`'s missing names (#1070); a `tables.py` comment gives the druid's 20th level as 5,500,000 XP (#1071).
+Helpers unchanged.
 
-## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
-
-Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+**Changed: Draj's own customs in the arena's festival lines** (branch `claude/draj-arena-festival-lines`, Shattered
+Lands; Daaki's ask after ElWardoLoco's Draj notes): the Announcer's festival openings name Draj's customs from the
+books (the Flowery Wars on Highest and Lowest Sun, captives in their pens, the Jaguar Warriors and war drums, the Moon
+Priests' rite for the fields on Zenalia), and the prizes come from House Tsalaxa, the Moon Priests, the noble clans
+and the Master of the Two Moons. The prizes are no longer named, in the arena or in Chahl's line in Teaquetzl
+(Daaki's ask). Wake of the Ravager has no arena: unchanged. Log
+`playtest/logs/2026-12-18-draj-festivals.md`.
 
 **New: Grey Isles creatures in the area editor** (#1059, branch `codex/area-editor-new-creatures`, Codex's): **Objects →
 Isles art** places #1052's 16 figures (six portraits, nine disguises) in either game, with **Edit** for their stats; a
@@ -551,6 +569,11 @@ the page on show and was not touched. DSCLOG2 now `2c28ef6a`.
 **Docs: a thief's skills in the manual's wide view** (branch `claude/manual-thief-skills`): the
 start page's wide inventory part names the SKILLS column a thief's page gets, with a picture of
 Cilla (Shattered Lands) and Ar'Anda (Wake of the Ravager), 4:3 beside wide (Daaki's ask).
+
+**Changed: The Merchants' Calendar** (same branch; both games; Daaki's pick): the calendar's name, The Calendar of
+Tyr up to now, is the book's own: *The Ivory Triangle* p.7 calls the 375-day calendar of months and festivals the
+Merchants' Calendar, kept by the merchant houses of many cities. The board and window titles, the docs, the
+manual's year picture (`docs/merchants-calendar.png`) and the in-game pictures are renamed; the days are unchanged.
 
 **Docs: the wide view in the manual, and the latest releases** (branch `claude/manual-wide-view`): the start
 page's Dark Sun Recompiled section has a new "The wide view" part (the map, zoom, the inventory and item

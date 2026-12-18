@@ -68,7 +68,7 @@ def publish(log):
         day, year = birth or ("", "")
         born.append(struct.pack("<24s40s", day.encode("cp437", "replace")[:23], year.encode("cp437", "replace")[:39]))
     # (DSS1: the four rows and the natural attacks' THAC0; then each row's birthday and the year it was born
-    # in, the Calendar of Tyr's (tyrcalendar), for the inventory's Born lines: a program that reads less
+    # in, the Merchants' Calendar's (tyrcalendar), for the inventory's Born lines: a program that reads less
     # reads the rest as before)
     data = b"DSS1" + b"".join(records) + struct.pack("<8b", *natural) + b"".join(born)
     if data != _last and _write(path, data):

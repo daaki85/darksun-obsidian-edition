@@ -21,7 +21,7 @@ DOSBox](README.md#dosbox-x-or-gogs-dosbox).
   [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
   screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
-- [The Calendar of Tyr](#the-calendar-of-tyr), [day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
+- [The Merchants' Calendar](#the-merchants-calendar), [day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
   [no manual check](#no-manual-check)
 
 ## The combat log on the map
@@ -36,11 +36,11 @@ left it.
   colours have that reads at 4.5:1 or better on the panel (WCAG AA). The font is a small one of the
   Loader's: 7 lines where the game's own font fits 6.
 - **Its top line.** In a fight, the round and who is still to act (`Round 2: Gerakis, then Cermak,
-  Cilla`). Out of one, the day on the Calendar of Tyr and the hour on the game's own clock (`16 Fortuary,
+  Cilla`). Out of one, the day on the Merchants' Calendar and the hour on the game's own clock (`16 Fortuary,
   14:20`; it starts at 08:00 on 15 Macro, Wake of the Ravager's on 15 Octavus, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
   fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
   escaped Draj.
-- **Click the date** to open the Calendar of Tyr. Game time stops until you choose **Done** or
+- **Click the date** to open the Merchants' Calendar. Game time stops until you choose **Done** or
   press **Esc**. **Prev** and **Next** (left and right arrows) browse the twelve months of this
   year. **Today** (Home) returns to the current date. The five days of Dessalia, Assalia and
   Zenalia appear on the band below the preceding months. Highest Sun and Lowest Sun have gold
@@ -379,11 +379,11 @@ are the same.
 
 ![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
 
-## The Calendar of Tyr
+## The Merchants' Calendar
 
 The mod dates the game's days on Athas's calendar. Both games, always on.
 
-![The 375 days of the Calendar of Tyr on torn parchment. Each row shows four 30-day months above a band of five festival days. Dominary, Sedulous, Fortuary and Macro precede Dessalia (days 121–125). Fifthover, Hexameron, Morrow and Octavus precede Assalia (246–250). Thaumast, Anabasis, Hoard and Flagstaad precede Zenalia (371–375). Red marks the starts of Shattered Lands on 15 Macro (day 105) in the Year of Priest's Defiance and Wake of the Ravager on 15 Octavus (day 230) in Wind's Reverence.](docs/calendar-of-tyr.png)
+![The 375 days of the Merchants' Calendar on torn parchment. Each row shows four 30-day months above a band of five festival days. Dominary, Sedulous, Fortuary and Macro precede Dessalia (days 121–125). Fifthover, Hexameron, Morrow and Octavus precede Assalia (246–250). Thaumast, Anabasis, Hoard and Flagstaad precede Zenalia (371–375). Red marks the starts of Shattered Lands on 15 Macro (day 105) in the Year of Priest's Defiance and Wake of the Ravager on 15 Octavus (day 230) in Wind's Reverence.](docs/merchants-calendar.png)
 
 - **The year** has 375 days: twelve months of 30 days, with a festival of 5 days after every fourth month.
   Dominary, Sedulous, Fortuary, Macro, *Dessalia*; Fifthover, Hexameron, Morrow, Octavus, *Assalia*;
@@ -405,16 +405,18 @@ The mod dates the game's days on Athas's calendar. Both games, always on.
 
 The calendar as it opens from the combat log's date, on the first day of a festival in each game:
 
-![The Calendar of Tyr open in Shattered Lands, on torn parchment over grey stone. The title reads Year of Priest's Defiance. Macro's 30 days fill the left side. On the right, a red sun seal stands over TODAY: 1 Dessalia, Day 121 of 375, 00:01. The Dessalia band below the month has day 1 marked in red and reads Today. Prev, Today, Next and Done buttons run along the bottom.](docs/calendar-in-game-sl.png)
+![The Merchants' Calendar open in Shattered Lands, on torn parchment over grey stone. The title reads Year of Priest's Defiance. Macro's 30 days fill the left side. On the right, a red sun seal stands over TODAY: 1 Dessalia, Day 121 of 375, 00:01. The Dessalia band below the month has day 1 marked in red and reads Today. Prev, Today, Next and Done buttons run along the bottom.](docs/calendar-in-game-sl.png)
 
 ![The same calendar in Wake of the Ravager, a year later: Year of Wind's Reverence, Octavus's 30 days, and TODAY: 1 Assalia, Day 246 of 375, 00:01, with day 1 of the Assalia band marked in red.](docs/calendar-in-game-ravager.png)
 
-The months and festivals are Nibenay's calendar from *The Ivory Triangle* (TSR, 1993), and the year
-names come from the Dark Sun boxed set (TSR, 1991).
+The months and festivals are the Merchants' Calendar from *The Ivory Triangle* (TSR, 1993, p.7): the
+merchant houses keep it in many cities beside each city's own calendar, named after the city's largest
+house (the Shom calendar in Nibenay, the Wavir calendar in Balic). The year names come from the Dark Sun
+boxed set (TSR, 1991).
 
 ### Festivals
 
-The Calendar of Tyr keeps five festivals: the three five-day festivals (Dessalia, Assalia and Zenalia),
+The Merchants' Calendar keeps five festivals: the three five-day festivals (Dessalia, Assalia and Zenalia),
 Highest Sun (the year's first day) and Lowest Sun (its middle). The first comes 16 days in (about 48
 rests): Dessalia in Shattered Lands, Assalia in Wake of the Ravager. The dice log and the combat log
 tell each festival day, and the date in the log and the save names shows it. Shops take 10% more off on a
@@ -449,8 +451,8 @@ Chahl and the prizes are Shattered Lands' alone (the sequel has neither arena no
 
 ## Day and night
 
-The game's clock starts a new game at **08:00** on its first day of [the Calendar of
-Tyr](#the-calendar-of-tyr) (15 Macro in Shattered Lands, 15 Octavus in Wake of the Ravager), and the
+The game's clock starts a new game at **08:00** on its first day of [the Merchants'
+Calendar](#the-merchants-calendar) (15 Macro in Shattered Lands, 15 Octavus in Wake of the Ravager), and the
 light counts from there. With **Day and night** on
 (the Options tab's **In the game** section, on by default; it takes effect at once):
 

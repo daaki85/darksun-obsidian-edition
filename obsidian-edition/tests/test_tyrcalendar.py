@@ -1,4 +1,4 @@
-"""The Calendar of Tyr (dsloader.tyrcalendar): the year names of a king's age, the months and festivals, the
+"""The Merchants' Calendar (dsloader.tyrcalendar): the year names of a king's age, the months and festivals, the
 birthday each character has from name and race, and the wide sheet file's Born tail (widesheet.publish)."""
 import os
 import struct

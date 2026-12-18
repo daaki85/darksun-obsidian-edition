@@ -52,7 +52,7 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 
 ## What's new
 
-**Obsidian Edition 2.21.6** is out. It brings the Calendar of Tyr to both games: your characters have birthdays,
+**Obsidian Edition 2.21.6** is out. It brings the Merchants' Calendar to both games: your characters have birthdays,
 merchants greet you on festival days and shops lower their prices, and a click on the date in the combat log opens the year.
 Kalzith is gone, from old saves too (the pens' defiler is Celgor, only if he won the opening show),
 and the Loader has a new stone look with fewer tabs ([release notes](release-notes/v2.21.6.md)).
@@ -96,7 +96,7 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   Defense, the Chitinward, the torch, the Hooded Lantern and the Eternal Light
   Coin, and, with Claude, of the sequel's own items redrawn; the sequel's talk
   faces touched up; the weapon specialty window's crossed swords; Celgor's
-  figure and face; the Calendar of Tyr's picture; and the Loader's carved stone
+  figure and face; the Merchants' Calendar's picture; and the Loader's carved stone
   look (its controls, borders, silver name plates and connection light).
 - **Reviews and bug reports:** Codex also reviews the pull requests and files
   issues: dozens of the Loader's and the dice log's fixes come from its

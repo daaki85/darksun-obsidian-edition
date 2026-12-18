@@ -93,7 +93,7 @@ What the scores do:
   | Shops ask | full price | 5% less | 10% less | 15% less | 20% less | 25% less | 30% less | 35% less | 40% less |
   | On a festival day | 10% less | 15% less | 20% less | 25% less | 30% less | 35% less | 40% less | 40% less | 40% less |
 
-  Each figure is off the item's own price: a festival day of the Calendar of Tyr
+  Each figure is off the item's own price: a festival day of the Merchants' Calendar
   ([festivals](PLAYING-WITH-THE-MOD.md#festivals)) adds 10 to the percentage off, 40% the most.
   Shops pay 60% of an item's price when you sell, so nothing can be bought and sold back at a
   profit. A magical item you sell (a plus or a power, and the Eternal Light Coin) stays in the
@@ -213,10 +213,10 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
   it sees them, and the dice log shows the roll (`Cermak is 22 (a human: 15 + 1d8 = [7]); middle-aged
   at 40.`). The dice go by the character's name, race and scores, so the roll comes out the same each
   time until a save keeps it; loading that save again doesn't change it.
-- **Each character has a birthday** on the Calendar of Tyr (Athas's year of 375 days: twelve months of 30
+- **Each character has a birthday** on the Merchants' Calendar (Athas's year of 375 days: twelve months of 30
   days and three festivals of 5), the same day every time for the same name and race, and is a year older
   on it (`16 Fortuary is Gerakis's birthday: Gerakis is 35.`): a party that rests 5000 times (8 hours each) is only 4 or 5
-  years older ([the Calendar of Tyr](PLAYING-WITH-THE-MOD.md#the-calendar-of-tyr): when each game begins). The birthday and the year the character was born
+  years older ([the Merchants' Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar): when each game begins). The birthday and the year the character was born
   show on Recompiled's wide inventory (`Born 16 Fortuary`, the year under it) and in the Characters
   tab; the birthday line shows in the combat log too. A birthday counts while the Loader watches the clock run; one
   passed with the game run without the Loader, or inside a jump of the clock of more than 2 days, is
