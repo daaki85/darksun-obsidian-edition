@@ -2,7 +2,7 @@
 
 A character's starting age is its race's (Table 7: a base and dice), the dice rolled on the creation
 screen (DSCLOG's CR_AGE, each roll of the die; DONE puts it in the sheet), or the first time the
-Loader sees one without an age (the game's own party, one from before ages: give_ages). It grows a year on each birthday the game's clock passes (tyrcalendar.birthday: a day of Athas's 375-day year, the Calendar of Tyr's, from its name and race), and magic changes it
+Loader sees one without an age (the game's own party, one from before ages: give_ages). It grows a year on each birthday the game's clock passes (tyrcalendar.birthday: a day of Athas's 375-day year, the Merchants' Calendar's, from its name and race), and magic changes it
 (Haste: a year; Restore Youth: back). On reaching
 middle, old and venerable age (Table 8) its scores change, once and for good, the changes adding
 up; on reaching its race's maximum age (a base and dice, its own roll kept secret: the same each
@@ -272,7 +272,7 @@ def _a(race: int) -> str:
 # the game's clock (game time, in seconds since the game began) passes while the Loader watches
 # (birthdays: from one steady look to the next), put in the stored age with its score changes as it
 # happens, so a save keeps both. Up to 2.21.5 the whole party aged together each time the clock passed
-# another year (365 days to 2.21.5, OLD_YEAR; then 375, Athas's year: the Calendar of Tyr, the Dark Sun
+# another year (365 days to 2.21.5, OLD_YEAR; then 375, Athas's year: the Merchants' Calendar, the Dark Sun
 # boxed set's). Shattered Lands still counts the clock's years in its flags (natural_years_due), and both
 # count those years as lived (natural_years, Restore Youth's floor), never as magic's; a save counted on
 # the old year may hold more of them than its clock now gives (kept: no year counted twice).

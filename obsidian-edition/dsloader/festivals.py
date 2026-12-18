@@ -1,4 +1,4 @@
-"""Festivals of the Calendar of Tyr in the game (Daaki's, 2026-12-16): the day's festival in a game number
+"""Festivals of the Merchants' Calendar in the game (Daaki's, 2026-12-16): the day's festival in a game number
 the scripts read, and Shattered Lands' arena on a festival day.
 
 - The day (tyrcalendar.festival): the three five-day festivals and highest and lowest sun. The dice log
@@ -82,23 +82,28 @@ DO_ACTION, ACTION_PURSES = gpl.DO_ACTION, 16
 LEADER, AT_X, AT_Y = ("var", 137, 37), ("var", 137, 33), ("var", 137, 34)
 GIFTS = (-30001, -2271)  # (the game's own: El's Drinker +2 and the Bone Gythka +3, as its 1,000th visit makes them)
 
-OPENING = {  # (what the Announcer says first on a festival day, by KINDS' value)
-    1: "Citizens of Draj! Today is Highest Sun, the first day of the year, and the city keeps the "
-       "festival! Our gladiators fight to honour the sun at its height.",
-    2: "Citizens of Draj! Today is Dessalia, and the city keeps the festival! Feast your eyes on our "
-       "gladiators, and cheer them well.",
-    3: "Citizens of Draj! Today is Lowest Sun, the middle of the year, and the city keeps the festival! "
-       "Our gladiators fight to call the sun back.",
-    4: "Citizens of Draj! Today is Assalia, and the city keeps the festival! Feast your eyes on our "
-       "gladiators, and cheer them well.",
-    5: "Citizens of Draj! Today is Zenalia, the year's last festival, and the city keeps it with blood! "
-       "Feast your eyes on our gladiators.",
+OPENING = {  # (what the Announcer says first on a festival day, by KINDS' value; Draj's own customs, as the
+    # books give them: the Flowery Wars twice a year outside the Golden Moon Gate, winners gaining feathers and
+    # losers losing them (Veiled Alliance pp.40-41); captives in wooden pens along the red-brick road on fight
+    # days, the Jaguar Warriors the arena's champions, war chants on drums (Gladiator's Handbook pp.57-58); the
+    # Moon Priests' yearly fertility rites (Veiled Alliance p.40), the king tearing out captives' hearts at
+    # rites (Earth, Air, Fire and Water p.54); his titles Father of Life, Master of the Two Moons (1991 set p.68))
+    1: "Citizens of Draj! Today is Highest Sun, and this morning the Flowery Wars were fought outside the "
+       "Golden Moon Gate. Let our new-feathered warriors see how gladiators fight!",
+    2: "Citizens of Draj! Today is Dessalia, and the captives wait in their pens along the red-brick road. "
+       "Judge them well, and feast your eyes on our gladiators!",
+    3: "Citizens of Draj! Today is Lowest Sun, and the Flowery Wars were fought again at the Golden Moon Gate. "
+       "Those who lost their feathers, watch our gladiators and learn!",
+    4: "Citizens of Draj! Today is Assalia! Beat the war drums, for our gladiators fight before the Jaguar "
+       "Warriors, the champions of this arena!",
+    5: "Citizens of Draj! Today is Zenalia, and the Moon Priests keep the rite for the fields. Hearts for the "
+       "Father of Life, and blood on the sand for us!",
 }
 FESTIVAL_CROWD = "It is a festival day, and the crowd throws down twice the money it would. "
 THOUSAND = ("This day is very special. Let's have a round of applause for the one thousandth fight of our "
             "gladiators. King Tectuktitlay himself will honour these brave souls at the city's next festival!")
-KING_GIFTS = ("And on this festival day, as he promised for their thousandth fight, King Tectuktitlay "
-              "himself has sent gifts for these brave souls.")
+KING_GIFTS = ("And on this festival day, as he promised for their thousandth fight, King Tectuktitlay, Father "
+              "of Life and Master of the Two Moons, has sent gifts for these brave souls.")
 
 
 def _is(kind: int) -> Tuple:
@@ -129,16 +134,12 @@ HELM_OBJECT = 2756  # (the Leather Helm +1's own object: the game's leather helm
 LEATHER_HELM = 1021
 PRIZES = {2: (DUNESONG, HELM_OBJECT), 3: (DOUBLE_SPEAR_1, CLOAK_OF_PROTECTION), 4: (ELVEN_CLOAK, ELVEN_BOOTS),
           5: (MACE_2, ELS_SHIELD), 1: (GREAT_SWORD_2, BRACERS_AC5)}
-PRIZE_WORDS = {
-    2: "In honour of Dessalia, the merchant houses have sent our gladiators prizes: Dunesong, a fine bow, "
-       "and a Leather Helm +1!",
-    3: "In honour of Lowest Sun, the templars have sent our gladiators prizes: a Double Spear +1 and a "
-       "Cloak of Protection!",
-    4: "In honour of Assalia, a band of elves has paid for our gladiators' prizes: a Cloak of Elvenkind "
-       "and Boots of Elvenkind!",
-    5: "In honour of Zenalia, the nobles have sent our gladiators prizes: a Mace +2 and El's Shield!",
-    1: "In honour of Highest Sun, the king has sent our gladiators prizes: a Great Sword +2 and "
-       "Bracers of Defense!",
+PRIZE_WORDS = {  # (the prizes unnamed: the party finds them at its feet; Daaki, 2026-12-18)
+    2: "In honour of Dessalia, House Tsalaxa has sent our gladiators prizes!",
+    3: "In honour of Lowest Sun, the Moon Priests have sent our gladiators prizes!",
+    4: "In honour of Assalia, a band of elves has paid for our gladiators' prizes!",
+    5: "In honour of Zenalia, the noble clans have sent our gladiators prizes!",
+    1: "In honour of Highest Sun, the Master of the Two Moons has sent our gladiators prizes!",
 }
 
 
@@ -335,12 +336,8 @@ VILLAGE_WORDS = {  # (Chahl's words on a festival day, by KINDS' value)
     4: "Today is Assalia, and all Teaquetzl keeps the festival. ",
     5: "Today is Zenalia, the year's last festival, and all Teaquetzl keeps it. ",
 }
-VILLAGE_GIFTS = {  # (and when the festival's prizes are due)
-    2: "The village has left you gifts for it in your hut: Dunesong, a fine bow, and a Leather Helm +1.",
-    3: "The village has left you gifts for it in your hut: a Double Spear +1 and a Cloak of Protection.",
-    4: "The village has left you gifts for it in your hut: a Cloak of Elvenkind and Boots of Elvenkind.",
-    5: "The village has left you gifts for it in your hut: a Mace +2 and El's Shield.",
-    1: "The village has left you gifts for it in your hut: a Great Sword +2 and Bracers of Defense.",
+VILLAGE_GIFTS = {  # (and when the festival's prizes are due; unnamed, as the arena's)
+    kind: "The village has left you gifts for it in your hut." for kind in (1, 2, 3, 4, 5)
 }
 
 

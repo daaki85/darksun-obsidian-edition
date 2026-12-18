@@ -224,7 +224,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   `arenatrip.sh`'s last walk can stop short ((488, 216), (488, 392)): walk to (504, 360) again first;
   the click at (144, 145) started the bout with the view at (328, 288) as well as at (352, 256)
   (logs/2026-12-04-kreen-bodies-cleared.md). **Hide the combat log panel first** (`panel.sh hide`): shown by
-  default, it covers both clicks (toarena.sh's gap too: it now hides it; logs/2026-12-08-chitinward-spread.md). Bodies stay through every bout of a visit and go as the
+  default, it covers both clicks (toarena.sh's gap too: it now hides it; logs/2026-12-08-chitinward-spread.md). **A taller panel isn't seen**: after a
+  clock jump's two festival lines its frame sat at about y 145, `panel.sh` read it as hidden, and the gap's click hit
+  the panel until Kurzak's patience ran out (2026-12-18): press L yourself right after the jump, check a grab, then run
+  toarena.sh (logs/2026-12-18-draj-festivals.md). Bodies stay through every bout of a visit and go as the
   party leaves the arena (the game drops them on an area change): `bodywatch.py` logs them.
 - **Scar's trip from a save**: the arena's gate (488, 200); `viewto.py 500 380`, then clicks at
   screen (144, 140) (the gap, to 488, 424) and (150, 185) (the platform, 488, 472) with the walk

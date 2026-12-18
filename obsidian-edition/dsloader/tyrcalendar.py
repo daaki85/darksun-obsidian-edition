@@ -1,4 +1,4 @@
-"""The Calendar of Tyr: the game's clock as an Athasian date, and each character's birthday.
+"""The Merchants' Calendar: the game's clock as an Athasian date, and each character's birthday.
 
 Athas's year is 375 days (the Dark Sun boxed set, 1991): three seasons of 125 days, the first day
 highest sun. Years are named, not numbered: a king's age of 77 years, each year a pair of names from

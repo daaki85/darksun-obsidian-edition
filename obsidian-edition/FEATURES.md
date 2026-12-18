@@ -36,7 +36,7 @@ can't be turned off, even by an older settings file that has it unticked.
 - [New content](#new-content)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
-- [Day and night](#day-and-night), [the Calendar of Tyr](#the-calendar-of-tyr)
+- [Day and night](#day-and-night), [the Merchants' Calendar](#the-merchants-calendar)
 - [Picture and music](#picture-and-music)
 - [Dark Sun Recompiled](#dark-sun-recompiled)
 - [Wake of the Ravager](#wake-of-the-ravager)
@@ -205,7 +205,7 @@ throws](PLAYER-GUIDE.md#saving-throws). How it works: [DEVELOPMENT-RULES.md](htt
 
 #### Ages and magical aging
 
-Each party member has an age from the Dark Sun rules' tables and a birthday on the Calendar of Tyr
+Each party member has an age from the Dark Sun rules' tables and a birthday on the Merchants' Calendar
 (Athas's year of 375 days), and grows a year older on it; middle, old and venerable age change the
 scores, the hair greys, and old age kills. **Haste** ages a year, after a system shock roll. The age
 shows on the creation screen, the inventory panel and the Characters tab; the birthday and the year the
@@ -556,7 +556,7 @@ bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
 
 ### Festivals
 
-The Calendar of Tyr's festival days (Dessalia, Assalia and Zenalia, five days each, and Highest Sun and
+The Merchants' Calendar's festival days (Dessalia, Assalia and Zenalia, five days each, and Highest Sun and
 Lowest Sun): shops ask 10% less, and a few merchants wish the party a happy festival; in Shattered Lands'
 arena the crowd throws twice the purses, and each festival of the game's first year brings two prizes,
 from the arena or left in the party's hut in Teaquetzl. **Always on** (no switch). More:
@@ -593,12 +593,12 @@ the game, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night)
 lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights). **Both games.**
 
-## The Calendar of Tyr
+## The Merchants' Calendar
 
 The game's days are dated on Athas's calendar: a year of 375 days (twelve months and three festivals),
 years named rather than numbered, and a birthday for each character. The date shows in the combat log's
-header, the save names and the Journal; click the date in the combat log to pause and see the whole year. Always on. More: [the Calendar of
-Tyr](PLAYING-WITH-THE-MOD.md#the-calendar-of-tyr), [ages](CHARACTERS.md#ages), [festivals](#festivals). How it works:
+header, the save names and the Journal; click the date in the combat log to pause and see the whole year. Always on. More: [the Merchants'
+Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), [ages](CHARACTERS.md#ages), [festivals](#festivals). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#natural-aging). **Both games.**
 
 ## Picture and music

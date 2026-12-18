@@ -1,4 +1,4 @@
-"""Calendar of Tyr pages for the paused DOSBox overlay and Recompiled's SDL window.
+"""Merchants' Calendar pages for the paused DOSBox overlay and Recompiled's SDL window.
 
 Both displays take RGB rows. Read the character board, parchment, palette and
 type from the player's installation. No image library or shipped bitmaps.
@@ -150,7 +150,7 @@ class Board:
                 if i in (2, 5, 6, 11):
                     self.span(u - r - 1, u + r//2, y - height + i, SHADOW)
         self.rule(x - 140, x + 140, y)
-        self.text(x, y - 24, "THE CALENDAR OF TYR")
+        self.text(x, y - 24, "THE MERCHANTS' CALENDAR")
         self.text(x, y - 12, "Year of " + year, INK)
 
     def seal(self, x, y):

@@ -47,7 +47,7 @@ def show(log):
     native = freeze.is_recompiled(guest.read)
     folder = ravlog.wotr_folder(log.game_dir) if gd.sequel else launch.find_game_dir(log.game_dir, native)
     if not folder:
-        raise FileNotFoundError("Cannot find the game folder for the Calendar of Tyr")
+        raise FileNotFoundError("Cannot find the game folder for the Merchants' Calendar")
     if native and _session and proc.pid == _pid:
         path = Path(_session.name) / "calendar"
         if path.exists():
@@ -180,7 +180,7 @@ def display(wide):
     import tkinter as tk
     window = tk.Toplevel() if tk._default_root is not None else tk.Tk()
     try:
-        window.title("The Calendar of Tyr")
+        window.title("The Merchants' Calendar")
         window.configure(bg="black")
         sw, sh = window.winfo_screenwidth(), window.winfo_screenheight()
         window.geometry(f"{sw}x{sh}+0+0")
