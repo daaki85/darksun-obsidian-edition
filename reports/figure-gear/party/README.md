@@ -1,11 +1,13 @@
 # Party weapons
 
+[Player dual attacks in all three views](../paired/README.md) · [Kraxis’s revised rear swing](../paired/kraxis.gif)
+
 [Shattered Lands motion](sl.gif) · [Wake motion](wake.gif) · [Five-pose trial](dual.gif)
 
 [Shattered Lands detail](sl-detail.png) · [Wake detail](wake-detail.png)
 
 The detail sheets pair the current weapon on the left with the study on the right at 3×.
-The motion samples show four party members per game at 1× and 3×. They follow the walk and attack order of script 174 with the feet aligned to the floor for comparison. The separate profile trial redraws the arms of a mul with sword and dagger and a human with two axes. Its middle column keeps the existing player motion. Only the last column adds a separate off-hand blow. The original and three-pose columns wait in guard while it finishes.
+The motion samples show four party members per game at 1× and 3×. They follow the walk and attack order of script 174 with the feet aligned to the floor for comparison. The earlier two-figure profile trial redraws the arms of a mul with sword and dagger and a human with two axes. Its middle column keeps the existing player motion. Only the last column adds a separate off-hand blow. The original and three-pose columns wait in guard while it finishes.
 
 Each sheet below shows 34 equipment combinations at 1× on the base outfit. The upper strip is current and the lower strip is the study. Read across for 15 walking pictures and 14 combat pictures, including shots, recoil and the fallen pose. Some poses deliberately match, including where gear is hidden. Open the full image to see the individual pixels.
 

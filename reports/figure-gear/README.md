@@ -1,5 +1,7 @@
 # Figure equipment • review draft
 
+[Player dual attacks in all three views](paired/README.md) · [Kraxis’s revised rear swing](paired/kraxis.gif)
+
 Daaki chooses what to keep. These sheets have no Loader changes or import data.
 Each numbered pair shows the current picture on the left and a study on the right,
 first at game size and then at three times that size. The larger views repeat the
@@ -12,7 +14,7 @@ same pixels. The lineups put the studies beside their neighbours on the same flo
 Compare [Kraxis and Chahl](five/sl-command.gif) with [the Draxan and Tyrian Soldier](five/wake-company.gif).
 The extra beat between blows makes the second hand easier to follow in profile.
 From behind, watch the axe travel past the shoulder and down before the return to guard.
-The final lift into guard is still quick. At 160 ms per pose, the longer attack takes
+Kraxis now bends the elbow earlier on the return. At 160 ms per pose, the longer attack takes
 800 ms against 480 ms for the original, before the guard pause. These are offline review timings.
 The existing three-pose sheets below remain available for comparison.
 
