@@ -853,6 +853,12 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   On long menus the number keys pick the visible row after scrolling.
   [Tristram and the pens](logs/2026-12-18-cut-content.md)
 
+- When testing a reply that ends with 15h, use a local 13h call inside
+  the target script. Calling that reply directly from a different script
+  can skip its return or leave the dialogue open. Record the entry and
+  the simulated conditions alongside any pictures from a proxy talk.
+  [The palace psurlon and Cragg](logs/2026-12-18-round-2.md)
+
 - **Talk menus** (WHAT DO YOU SAY?): click the line, or press a number key: 1-5 choose the line at
   once, as the manual says (`xdotool key --window $W 2` chose Kurzak's second line, 5 his Goodbye).
   **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a
