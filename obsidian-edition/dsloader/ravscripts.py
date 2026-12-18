@@ -13,6 +13,7 @@ empty weapon rack and the missing bodies after the blind man, the sick
 halflings and Ikibod die, the Verini crossing and the fallen miner. The
 switch now keeps its encounter roll, and GPL 123's reinforcements use the
 same kartang as GPL 244's second band.
+- Surrakina's surviving hires can break and run in El's Temple.
 - Danya returns from hunting, Gilad can point her out and she describes the climb.
 - El's shadow appears in the tunnels and asks about the sword and shield.
 
@@ -667,6 +668,87 @@ def _spirit():
 SCRIPT_DETOURS += tuple(_danya()) + tuple(_spirit())
 
 
+# GPL 246 starts Surrakina's attack at 96h (554) and sends 460 to
+# (95,95), then away at GPL 245:B51. Use that exit for all three.
+_HIRES = ((458, 231, 99), (459, 232, 97), (460, 233, 86))
+
+
+def _desertion():
+    def op(code, *args):
+        return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
+
+    def distance(actor):
+        return ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -actor)]))
+
+    # MAS 55's four hit triggers share this entry. Only the loss of
+    # Surrakina during the assault can break the company. Ordinary hits,
+    # including those on her hires, still run the original reaction.
+    old = bytes.fromhex("18b180260100d7b180250100")
+    fallen = _test("(", ("field", 32807, [0]), "==", ("n", -10), ")", "and",
+                   "(", ("field", 32807, [22]), ">", ("n", 2), ")", "and", ("var", 141, 554))
+    # GPL 245:6C2 rewards the party once all five enemies are gone.
+    opponents = []
+    for enemy in (433, 434, 467, 432, 6):
+        if opponents:
+            opponents.append("or")
+        opponents.extend(("(", "(", distance(enemy), ")", "<", ("n", 900), ")"))
+    now, reloc = _code(fallen, "if", _test(*opponents), "if",
+                       op(0x14, 0xC8, 253), b"\x35", "endif", "endif", old)
+    yield scriptfixes.Repair(246, 0xD8, old, now, "surrakina_falls", reloc)
+
+    # The ordinary talk ends at C3. Move both flushes together and
+    # use the second one's old entry as the hit handler's destination.
+    # SSI's random speech at F0 ends in a local RETURN.
+    flush = bytes.fromhex("4f00628602 4f00628603")
+    yield scriptfixes.Repair(253, 0xC3, flush[:5], flush + b"\x31", "mercenary_talk_end")
+    parts = []
+    for hire, runner, portrait in _HIRES:
+        # Distance selects the matching live entity in 40. Check status
+        # before reading its square. Benching the original removes its
+        # orders and makes a second pass a no-op.
+        parts.extend((
+            _test("(", distance(hire), ")", "<", ("n", 900)), "if",
+            _test(("field", 32808, [22]), "==", ("n", 1)), "if",
+            op(0x09, ("var", 137, 40)),
+            op(0x16, ("var", 137, 33), ("var", 2, 0)),
+            op(0x16, ("var", 137, 34), ("var", 2, 1)),
+            op(0x1D, -hire), op(0x5E, -hire, 255, 20, 20, 0),
+            op(0x25, -runner, 1, ("var", 130, 0), ("var", 130, 1), 6, 0),
+            op(0x3C, 95, 95, -runner), op(0x1C, 0xB51, 245, -runner, 10),
+            op(0x54, portrait), op(0x13, 0xF0), flush, "endif", "endif"))
+    now, reloc = _code(*parts, b"\x35")
+    yield scriptfixes.Repair(253, 0xC8, flush[5:], now, "mercenaries_run", reloc)
+    old = bytes.fromhex("18e2b180270100db9100e7e1d5e2b180270100dc9100e9e1")
+    # Keep SSI's negative literals (91h), exchanging only the bounds.
+    now = bytes.fromhex("18e2b180270100db9100e9e1d5e2b180270100dc9100e7e1")
+    yield scriptfixes.Repair(253, 0x36, old, now, "mercenary_range")
+
+
+def _finish_retreat(script, at, old, name):
+    # Timers can still be pending when the last yuan-ti dies or the
+    # party leaves. Clear only runners present on this map. Don't set
+    # the looting flag that SSI sets for victorious hires.
+    parts = []
+    for _, runner, _ in _HIRES:
+        who = ("n", -runner)
+        distance = ("op", gpl.Op(0, 0x80, [("var", 137, 37), who]))
+        parts.extend((_test("(", distance, ")", "<", ("n", 900)), "if",
+                      gpl.encode_op((0x1D, [who])),
+                      gpl.encode_op((0x5E, [who, ("n", 255), ("n", 20), ("n", 20), ("n", 1)])),
+                      "endif"))
+    now, reloc = _code(*parts, old)
+    return scriptfixes.Repair(script, at, old, now, name, reloc)
+
+
+SCRIPT_DETOURS += tuple(_desertion()) + (
+    _finish_retreat(245, 0x762, bytes.fromhex("18e28c8089259101cae1da0384"), "deserters_after_victory"),)
+_HIRE_TALKS = bytes.fromhex("6e000100fd9101ca6e000100fd9101cb6e000100fd9101cc")
+_RUNNER_TALKS = b"".join(gpl.encode_op((0x6E, [("n", 1), ("n", 253), ("n", -runner)]))
+                         for _, runner, _ in _HIRES)
+_RETURN = _finish_retreat(55, 0x5B, _HIRE_TALKS, "deserters_on_return")
+MASTER_DETOURS += (_RETURN._replace(now=_RETURN.now + _RUNNER_TALKS),)
+
+
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
     from . import festivals
@@ -772,6 +854,29 @@ def scenery(chunks):
     and the fallen miner (MAS 57 gives only this body GPL 273's look)."""
     from . import dataitems
     made = {}
+    # The fleeing versions are peaceful, have no items and lack only a
+    # picture. They must not award the original warrior's XP a second time.
+    from . import game
+    for hire, runner, _ in _HIRES:
+        if (("OJFF", runner) in chunks or ("OJFF", hire) not in chunks
+                or ("RDFF", runner) not in chunks):
+            continue
+        rows, end = dataitems.records(chunks["RDFF", runner])
+        if [r.kind for r in rows] != [2, 3]:
+            continue
+        sheet = bytearray(rows[1].data)
+        sheet[game.SHEET_XP_VALUE:game.SHEET_XP_VALUE + 4] = bytes(4)
+        # The runtime also matches sheets by the signed ID at +0E.
+        # Sharing the warrior's ID zeros his XP during a partial retreat.
+        # The GOG records end at number 105 and ID -7113.
+        number = 107 if runner == 233 else 106
+        sheet[14:16] = (-7114 if runner != 233 else -7115).to_bytes(2, "little", signed=True)
+        creature = bytearray(rows[0].data)
+        creature[4:6] = number.to_bytes(2, "little")
+        made["RDFF", runner] = dataitems.chunk([
+            rows[0]._replace(data=bytes(creature)),
+            rows[1]._replace(number=number, data=bytes(sheet))], end)
+        made["OJFF", runner] = chunks["OJFF", hire]
     # Danya already has her own giant record. Use Helmine's figure.
     if ("RDFF", 216) in chunks and ("OJFF", 216) not in chunks and ("OJFF", 9) in chunks:
         made["OJFF", 216] = chunks["OJFF", 9]

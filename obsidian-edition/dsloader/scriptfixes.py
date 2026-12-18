@@ -55,6 +55,10 @@ ElWardoLoco (Preserver Engine) found these:
   Gedron's master script preserves the villagers' state when the village falls.
 - Semyon, Dinos, Gilal, the Trustee and the pens door regain their missing answers.
 - A'poss, Zeefram and Tristram have their follow-ups. Tynan remembers what was learned.
+- The palace psurlon and Cragg ask why the party seeks the genie.
+- The Wind Druid, Tidzio, Mehtar, Chaya, Uskuye, Egrus, the Tari, Theofil,
+  Ssovan, Dominy, the First Folk, the Outcast, Kalinin, Demothi and a slave
+  regain questions and replies.
 - Ssovan's tribe appears when his vision comes true.
 - Tynan's diary repeats the failed roll, sparing the book every time.
 
@@ -317,7 +321,7 @@ SLIPS = (
     Repair(164, 0x266, bytes.fromhex("188c52e28f05e1da8f02"), bytes.fromhex("18e28c528f05e1da8f02"),
            "Dome: roll for the thri-kreen before comparing"),
     Repair(215, 0x4AE, bytes.fromhex("18e28c528f04d98f02e1"), _BLUFF, "Balkazar's guards: surrender roll"),
-    Repair(215, 0xF5A, bytes.fromhex("188d2a3e0f6067"), bytes.fromhex("168d2a8e1b6161"),
+    Repair(215, 0xF5A, bytes.fromhex("188d2a3e0f6067"), bytes.fromhex("16e28d2ae18e1b"),
            "Blind One: open the return bluff with his advice"),
     # The inner ELSE destroys the diary. Keep the original first roll (0..20)
     # and take the section-only branch on a successful fresh d20 against DEX.
@@ -371,7 +375,89 @@ def _tribe():
     return Repair(160, 0x2C6, was, now, "Ssovan: tribesmen return from the hunt")
 
 
+def _after(script, at, was, extra, what):
+    return Repair(script, at, was, was + extra, what)
+
+
+def _known(local, global_flag):
+    """Copy an existing story flag to a menu choice on this visit."""
+    return gpl.encode_op((0x16, [("var", 141, global_flag), ("var", 14, local)]))
+
+
+def _keep_choice(script, at, local, what):
+    # MENU returns here *after* running the answer. Preserve the flag set
+    # by that answer until its follow-up consumes it or exits the dialogue.
+    keep = gpl.encode_op((0x16, [("var", 142, local), ("var", 14, local)]))
+    return Repair(script, at, _flag(local, 0), keep, what)
+
+
+def _new_ruler():
+    # The prince is here for trade. GPL 202:171 checks whether the queen
+    # (-40) is dead. His presence alone doesn't establish succession.
+    once = bytes.fromhex("7a877c8f02")
+    now, relocate = flow(once, bytes.fromhex("18e28c0f910028e1d98f02"), (IF, "end"),
+                         _flag(25), ("label", "end"), bytes([ENDIF]))
+    return Repair(196, 0x15A7, once, now, "First Folk: the new ruler", relocate)
+
+
+def _genie():
+    # The outer question loops, but "Who sent you?" is a single MENU.
+    # 403 is Dwyer's introduction (claiming he sent you is a bluff).
+    # 402 is the gate psurlon's actual request. Dwyer's follow-up replaces
+    # both senders with the two purposes, so ask it on the inner menu.
+    yield _after(167, 0xB2, _flag(2), _known(5, 403) + _known(6, 402),
+                 "Palace: name a sender already met")
+    yield _after(167, 0x4F9, _flag(8), bytes.fromhex("6403fa"),
+                 "Palace: answer why Dwyer sent you")
+    # Finish the curse reply at the same decision as handing it over.
+    yield _after(167, 0x588, bytes.fromhex("4f00739205e9a30f45883cefea835eedfdd703"),
+                 bytes.fromhex("13067c"), "Palace: proceed or refuse after the curse")
+
+    # The second refusal sets 4, but both "proceed" paths skipped it
+    # and returned to "Why are you here?" after granting passage.
+    ask = bytes.fromhex("18e28c38e1")
+    yield Repair(167, 0x6DB, ask, _flag(4) + ask, "Palace: leave after agreeing to proceed")
+
+    # Learn of the buried city from the gate, Dwyer or Cragg's history.
+    # Claiming the genie for the psurlons already clears 15 at 814.
+    purpose = ("expr", [("var", 141, 402), "or", ("var", 141, 403), "or", ("var", 142, 24)])
+    yield _after(168, 0x34D, _flag(10), gpl.encode_op((0x16, [purpose, ("var", 14, 15)])),
+                 "Cragg: free the city")
+    # SSI ends the opening with 7 but the purpose loop watches 14.
+    # Preserve 613 and set the same refusal/reconsideration state as 76B.
+    # Acceptance already sets 611 and the outer script remembers it in 614.
+    yield _after(168, 0x100F, _flag(613, local=False), _flag(612, local=False) + _flag(14),
+                 "Cragg: refuse the psurlons")
+    yield _after(168, 0x10D2, _flag(611, local=False), _flag(14),
+                 "Cragg: finish the coffin bargain")
+
+
+MORE_ANSWERS = (
+    *_genie(),
+    _answers(12, 0xFBC, (15, 0), "Wind Druid: the riding hook", 20),
+    Repair(34, 0x134, _flag(2, 0), _flag(2), "Tidzio: introduce the party over dinner"),
+    _answers(37, 0x4B7, (6, 0), "Mehtar: the villagers' fate", 8),
+    # 19 means the apology has been heard. It used to be required
+    # to offer it at all. Don't offer it again on the two rebukes.
+    Repair(39, 0xCD1, bytes.fromhex("188e13"), bytes.fromhex("188e13d78f00"), "Chaya: offer friendship"),
+    Repair(39, 0x1044, bytes.fromhex("188e13"), bytes.fromhex("188e13d78f00"), "Chaya: consume the apology"),
+    Repair(39, 0x1114, bytes.fromhex("188e13"), bytes.fromhex("188e13d78f00"), "Chaya: no repeated apology"),
+    _keep_choice(43, 0x41D, 5, "Uskuye: keep the criticism"),
+    _keep_choice(201, 0xD94, 22, "Outcast: who kills the folk"),
+    _answers(107, 0x7B1, (0, 0), "Egrus: why here", 7),
+    _answers(115, 0x223, (0, 1), "Tari: decline the first grain trade", 8),
+    _answers(153, 0x1FF, (3, 1), "Theofil: give his name", 4),
+    _answers(160, 0x199A, (1, 0), "Ssovan: the dust devil after his vision", 35),
+    _answers(189, 0x1902, (13, 0), "Dominy: caravans at the well", 19),
+    _new_ruler(),
+    _answers(208, 0xCEB, (16, 1), "Kalinin: missing women", 17),
+    _answers(214, 0xA86, (11, 1), "Demothi: the wagon train", 15),
+    _answers(216, 0x48A, (4, 1), "Slave: offer help after seeing the whip", 6),
+)
+
+
 RESTORATIONS = (
+    *MORE_ANSWERS,
     _prisoner(), _tribe(),
     _answers(138, 0x808, (4, 1), "Shout from the side with a handle", 7),
     _answers(139, 0x5BC, (7, 1), "Dinos: escapes", 16),
