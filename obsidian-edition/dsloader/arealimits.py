@@ -86,6 +86,7 @@ def measure(borrowed, region, chunks, edits):
     ops = gpl.decode(chunks["MAS ", area], b"")
     # Conditional stock creates are potential additions, not guaranteed.
     creates = [abs(op.args[0][1]) for op in ops if op.code == 0x25 and op.args[0][0] == "n"]
+    sheets = set()
     pictures = {}
     if game == "sl":
         for i in range(area*100, area*100+31):
@@ -99,6 +100,10 @@ def measure(borrowed, region, chunks, edits):
         for obj in placed.union(creates):
             rd = objects.get(("RDFF", obj))
             kind = dataitems.HEADER.unpack_from(rd)[2] if rd else None
+            if kind == 2 and obj in placed and len(rd) > dataitems.HEADER.size:
+                records, _ = dataitems.records(rd)
+                if len(records) > 1 and records[1].kind == (3 if game == "wotr" else 4):
+                    sheets.add(struct.unpack_from("<h", records[1].data, 14 if game == "wotr" else 16)[0])
             oj = objects.get(("OJFF", obj))
             if not oj:
                 continue
@@ -143,4 +148,8 @@ def measure(borrowed, region, chunks, edits):
         travel = 80 if game == "sl" else 39
         usage.append(Usage(f"Doorway GPL {travel} (bytes)", len(chunks["GPL ", travel]), 11774))
     usage.append(Usage("Largest new GPL (bytes)", borrowed.largest_routine, 8192))
+    # DOSBox in both games loaded sheets 16 down to 5 for a party
+    # of four. Count identities, not ETAB rows. Distant actors may
+    # never meet, so this is advisory.
+    usage.append(Usage("Distinct NPC sheets (whole map)", len(sheets), 12, False))
     return usage

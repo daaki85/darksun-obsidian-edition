@@ -1296,6 +1296,10 @@ class Editor:
     def creature_properties(self, obj, ref):
         window, panel = self.menu.dialog(self.root, "Creature stats")
         values = isles.stats(self.stock, ref)
+        rules = isles.profile(ref)
+        if rules and len(rules.strikes) > 1:
+            self.menu.label(panel, "Last attack does 1d4 at the default rate.").grid(
+                row=13, columnspan=2, padx=8, pady=4)
         labels = {"name": "Name (15 letters)", "level": "Level / hit dice", "hp": "Hit points",
                   "ac": "Armour class", "thac0": "THAC0", "attacks": "Half attacks per round",
                   "dice": "Damage dice", "sides": "Sides per die", "bonus": "Damage bonus",

@@ -227,6 +227,37 @@ class AreaChecks:
             additions.append([None, [64+i*24, 112, 0, 0, ref]])
         return dict(self.layout, objects=additions)
 
+    def test_isles_book_sheets(self):
+        import struct
+        from dsloader import areaart, areasheet, dataitems, isles, islesrules, sizes
+        layout = self.isles_layout()
+        imports = areaart.Imports(self.stock)
+        region, art = self.stock.build(layout, borrowed=imports)
+        rav = self.game == "wotr"
+        identities = {}
+        self.assertEqual(set(isles.BASES), set(islesrules.PROFILES))
+        for n, ref in imports.refs.items():
+            name = isles.key(ref)
+            rules = isles.profile(ref)
+            records, _ = dataitems.records(imports.chunks["RDFF", n])
+            values = areasheet.read(records, rav)
+            ident, = struct.unpack_from("<h", records[1].data, 14 if rav else 16)
+            self.assertEqual(identities.setdefault(ident, rules), rules)
+            self.assertEqual(values["max hp"], rules.hp)
+            self.assertEqual(values["attacks x2"], sum(values[f"halves {i}"] for i in range(1, 4)))
+            self.assertEqual(values["move"], rules.move)
+            self.assertEqual(values["psp"], rules.psp)
+            self.assertEqual(values["resistance"], rules.resistance)
+            self.assertEqual(sizes.size(values["name"], values["race"]), rules.size)
+            self.assertEqual(tuple(values[k] for k in values if k.startswith("save ")), rules.saves(rules.level))
+            if name in ("doppelganger", "ruler", "erdlu"):
+                self.assertEqual([values[k+" 3"] for k in ("halves", "dice", "sides", "bonus")], [2, 1, 4, 0])
+        self.assertEqual(len(identities), 13)
+        self.assertEqual(islesrules.FLOATER.psp, 90)
+        self.assertEqual(islesrules.MASK.saves(6), (8, 10, 9, 9, 11))
+        self.assertEqual(islesrules.GIANT.hp, 63)
+        self.assertIsNone(isles.profile({"art": "ssi/giant"}))
+
     def test_isles_banks_and_reveals(self):
         import struct
         from dsloader import areaart, areastory, dataitems, isles

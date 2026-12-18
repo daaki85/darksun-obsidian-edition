@@ -4,7 +4,7 @@ import struct
 from functools import lru_cache
 from pathlib import Path
 
-from . import art, dataitems, game, ravager, ravdress, ravportraits
+from . import art, dataitems, game, islesrules, ravager, ravdress, ravportraits
 
 ROOT = Path(__file__).resolve().parents[1] / "art" / "grey-isles"
 # Object numbers, not picture numbers. SL object 84 wears picture 280.
@@ -47,6 +47,11 @@ def records(stock, ref, objects):
     return rows[:2], end
 
 
+def profile(ref):
+    # The unrelated SSI giant shares a template, not the island giant's rules.
+    return None if ref["art"] == "ssi/giant" else islesrules.PROFILES[key(ref)]
+
+
 def stats(stock, ref):
     """Attacks are counted in half attacks, including a native 3/2 rate."""
     rows, _ = records(stock, ref, stock.objects)
@@ -61,6 +66,9 @@ def stats(stock, ref):
                dice=s[b(game.SHEET_NATURAL_COUNT)], sides=s[b(game.SHEET_NATURAL_SIDES)],
                bonus=struct.unpack_from("b", s, b(game.SHEET_NATURAL_BONUS))[0],
                xp=struct.unpack_from("<I", s, game.SHEET_XP_VALUE)[0], side=1 if rav else 4)
+    rules = profile(ref)
+    if rules:
+        out.update(rules.defaults())
     edits = ref.get("stats", {})
     if not isinstance(edits, dict) or set(edits) - out.keys():
         raise ValueError("Unknown creature stats")
@@ -77,7 +85,38 @@ def stats(stock, ref):
     return out
 
 
-def creature(stock, objects, ref, number):
+def apply_profile(c, s, a, b, rules, values):
+    """Replace donor defences and class data in both copies of the stats."""
+    if a is int:
+        struct.pack_into("<H", c, 0x16, rules.sl_kind)
+    else:
+        c[0x0e:0x10] = bytes((0, rules.wake_resist))
+    struct.pack_into("<H", c, game.CREATURE_PSP, rules.psp)
+    struct.pack_into("<H", s, 0x0c, rules.psp)
+    c[a(0x1b)] = s[b(0x28)] = rules.move
+    s[b(game.SHEET_MAGIC_RESISTANCE)] = rules.resistance
+    s[b(game.SHEET_RACE)] = rules.race
+    s[b(0x1a)] = rules.alignment
+    for buf, at in ((c, a(game.CREATURE_ABILITIES)), (s, b(game.SHEET_ABILITIES))):
+        buf[at:at+6] = bytes(rules.abilities)
+    struct.pack_into("<H", s, b(game.SHEET_FLAGS), 8 if rules.profession == 6 else 32)
+    for offset, value in ((game.SHEET_CLASSES, rules.profession), (game.SHEET_LEVELS, values["level"]),
+                          (game.SHEET_LEVELS_BEFORE, values["level"])):
+        at = b(offset)
+        s[at:at+3] = bytes((value, 0, 0))
+    at = b(game.SHEET_SAVES)
+    s[at:at+5] = bytes(rules.saves(values["level"]))
+    # A renamed creature keeps its different bite or claw. An explicit
+    # change of attack rate instead uses the editor's single damage set.
+    if len(rules.strikes) == 2 and values["attacks"] == rules.defaults()["attacks"]:
+        s[b(game.SHEET_NATURAL_HALVES)] = 2 * rules.strikes[0][0]
+        n, dice, sides, bonus = rules.strikes[1]
+        for offset, value in ((game.SHEET_NATURAL_HALVES, n*2), (game.SHEET_NATURAL_COUNT, dice),
+                              (game.SHEET_NATURAL_SIDES, sides), (game.SHEET_NATURAL_BONUS, bonus)):
+            s[b(offset)+2] = value
+
+
+def creature(stock, objects, ref, number, sheets=None):
     rows, end = records(stock, ref, objects)
     c, s = (bytearray(r.data) for r in rows)
     rav = stock.game == "wotr"
@@ -99,6 +138,16 @@ def creature(stock, objects, ref, number):
     for offset, k in ((game.SHEET_NATURAL_HALVES, "attacks"), (game.SHEET_NATURAL_COUNT, "dice"),
                       (game.SHEET_NATURAL_SIDES, "sides"), (game.SHEET_NATURAL_BONUS, "bonus")):
         s[b(offset):b(offset)+3] = bytes([values[k] & 255, 0, 0])
+    rules = profile(ref)
+    if rules:
+        apply_profile(c, s, a, b, rules, values)
+    # Both games intern sheets by the signed entity word, independently
+    # of the creature number. Reusing the donor lets the last one loaded
+    # change all the others' max HP, attacks, saves and defences.
+    identity = number
+    if rules and sheets is not None:
+        identity = sheets.setdefault((rules, tuple(values[k] for k in LIMITS if k != "side")), number)
+    struct.pack_into("<h", s, b(0x10), -identity)
     data = dataitems.chunk([r._replace(data=bytes(buf)) for r, buf in zip(rows, (c, s))], end)
     return dataitems.renumbered(data, number)
 
@@ -173,7 +222,7 @@ def build(imports, ref, change=False):
             imports.chunks[combat] = picture(name, "combat", rav)
     x, y = bank(name)[part][0]
     imports.chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, x, y, pic, 0 if rav else pic)
-    imports.chunks["RDFF", obj] = creature(imports.stock, imports.objects, ref, obj)
+    imports.chunks["RDFF", obj] = creature(imports.stock, imports.objects, ref, obj, imports.sheets)
     return obj
 
 
