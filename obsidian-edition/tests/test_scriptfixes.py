@@ -99,7 +99,7 @@ class RepairTests(unittest.TestCase):
     def test_lengthened_checks_read_through_the_character_record(self):
         # .71 before race, sex or the flags word, where the game read them from the combat record
         for r in sf.REPAIRS:
-            if len(r.now) > len(r.was) and r.script in (31, 42, 80, 203):
+            if len(r.now) > len(r.was) and (r.script in (31, 42, 203) or (r.script, r.at) == (80, 0x8D7)):
                 self.assertIn(bytes.fromhex("80250247"), r.now)
                 self.assertNotIn(bytes.fromhex("802501"), r.now)
 
@@ -239,10 +239,6 @@ class FountainTests(unittest.TestCase):
         after = [o for o in ops if o.at > start]
         self.assertEqual((after[0].code, after[0].args), (sf.IF, [("n", 0x1081)]))
         self.assertEqual((after[1].code, after[1].args), (sf.JUMP, [("n", 0xFD0)]))
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 OBJECTS = os.environ.get("DSUN_OBJECTS")
@@ -425,3 +421,64 @@ class TextTests(unittest.TestCase):
         r, = [r for r in sf.text_repairs(sf.TEXT_FIXES, 123, scripts[("GPL ", 123)], types, strict=True) if r.at == 0x969]
         self.assertEqual(len(r.now), len(r.was))
         self.assertIn("high warrens? ", "".join(gpl.strings(gpl.op_at(r.now, 0, types))))
+
+
+@unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")
+class StoryRepairs(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from pathlib import Path
+        from dsloader import gff
+        folder = Path(os.environ["DSUN_SL"])
+        cls.original, cls.fields = gpl.load_scripts((folder / "GPLDATA.GFF").read_bytes())
+        cls.fixed = sf.script_chunks(cls.original, {})
+        cls.objects = gff.read_gff((folder / "SEGOBJEX.GFF").read_bytes())
+
+    def test_sites_and_returns(self):
+        for repair in sf.SLIPS + sf._MASTER:
+            with self.subTest(repair.what):
+                key = ("MAS " if repair in sf._MASTER else "GPL ", repair.script)
+                before, after = self.original[key], self.fixed[key]
+                at = repair.at
+                self.assertEqual(before[at:at + len(repair.was)], repair.was)
+                expected = bytearray(repair.now)
+                by_at = {op.at: op for op in gpl.decode(after, self.fields)}
+                if len(expected) > len(repair.was):
+                    self.assertEqual(by_at[at].code, sf.JUMP)
+                    at = by_at[at].args[0][1]
+                    for i in repair.relocate:
+                        target = at + int.from_bytes(expected[i:i + 2], "big")
+                        self.assertIn(by_at[target].code, (sf.ELSE, sf.ENDIF))
+                        expected[i:i + 2] = target.to_bytes(2, "big")
+                    back = by_at[at + len(expected)]
+                    self.assertEqual((back.code, back.args), (sf.JUMP, [("n", repair.at + len(repair.was))]))
+                self.assertEqual(after[at:at + len(expected)], expected)
+                other = before[:repair.at] + b"\xff" + before[repair.at + 1:]
+                self.assertEqual(sf.repaired(repair.script, other, [repair]), other)
+
+    def test_new_objects(self):
+        from dsloader import dataitems, icons, storyitems, worldgear
+        new = storyitems.object_chunks(self.objects)
+        built = {**self.objects, **new}
+        for obj in (1067, 1269, 2643):
+            for kind in ("OJFF", "RDFF"):
+                self.assertNotIn((kind, obj), self.objects)
+                self.assertIn((kind, obj), new)
+            pic = int.from_bytes(new["OJFF", obj][12:14], "little")
+            self.assertTrue(icons.decode(built["BMP ", pic]))
+            item = worldgear.game_object_item(built, obj)
+            self.assertEqual(int.from_bytes(item[:2], "little", signed=True), -obj)
+        self.assertFalse(storyitems.object_chunks(built))
+        money = dataitems.items_of(new["RDFF", 1067])
+        self.assertEqual(sum(int.from_bytes(it[6:8], "little") for it in money), 500)
+        self.assertTrue(all(it[:2] == (-1387).to_bytes(2, "little", signed=True) for it in money))
+        feather = worldgear.game_object_item(built, 1269)
+        self.assertEqual((feather[6], feather[18]), (5, 47))
+        helm = worldgear.game_object_item(built, 2643)
+        self.assertEqual((helm[10], helm[18], helm[20]), (109, 6, 1))
+        self.assertEqual(helm[14:16], bytes(2))
+        self.assertEqual(sum(it[:2] == helm[:2] for it in dataitems.items_of(built["RDFF", 1205])), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

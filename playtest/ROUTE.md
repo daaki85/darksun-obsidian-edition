@@ -288,6 +288,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 - [Area editor tests](logs/2026-12-17-area-editor.md), 2026-12-17. No usable water, jugs or waterskins
   seen beside the doorway at (61, 60) in SL areas 2 and 1 or (76, 86) in Ravager areas 50 and 53.
 
+- [Gladiator trade and award tests](logs/2026-12-18-script-slips.md), 2026-12-18. No new water,
+  jugs or waterskins seen at the ssurran camp (region 5, 20,88), fallen Gedron (3, 74,76),
+  the pens beside Kalzith or the Harbinger's Roost beside Reyhan.
+
 The user's idea (2026-11-10): resting might one day cost water, which would need water and jugs on
 sale or to find in every part of the game. Whenever a play reaches a new area, note in the test log
 and here where water, jugs or waterskins are (a shop, a well, a body, a chest), with the region and

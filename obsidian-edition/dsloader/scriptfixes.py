@@ -46,6 +46,15 @@ as it is).
   mumble again, and the reply stayed, so the talk could go round in circles; now the reply goes
   and he pleads for water.
 
+ElWardoLoco (Preserver Engine) found these:
+- Gedron's Mayor and the Lava Rift hermit announce 4,000 XP without paying it.
+- Arant's 7,000 offer, the prisoner's talk, closing a door by Strength and the dome's
+  thri-kreen and the guards' surrender compare inside the random command. The Blind One's advice opens the return bluff.
+- Teaquetzl's trader rolls a missing piece of armour. The Announcer drops a box he never carried.
+- Both compound exits forget the gladiators' sale. The ssurrans now pay once and leave.
+  Gedron's master script preserves the villagers' state when the village falls.
+- Tynan's diary repeats the failed roll, sparing the book every time.
+
 (The OpenDS fix that starts the final battle's stages without their pause is left out: with the
 game's clock running, the stage gate waits its window out as it should.)
 """
@@ -241,7 +250,85 @@ MIRLON_SENT = 137
 # "Uuunh.... I'm so thirsty... help me!" in his portrait's window (the game's PRINT at script 5's 6D8h)
 PRISONER_NAME_NOW = ("168f008e06" "4f00739205abd7aeed0b972e5c824a7da839ef41d3469e5cfa795cb9720d19767041b72a1400c0")
 
-REPAIRS = (
+# Gedron consumes bit 8 on arrival. Keep the debt separately in the next unused
+# Karas bit, even if the party visits Gedron before collecting. Fighting Karas
+# also sets 8, so only a peaceful exit with the offer accepted earns the price.
+SOLD = 2048
+_KARAS = ("var", 135, 51)
+
+
+def _karas(op, mask):
+    return gpl.encode_op((0x16, [("expr", ["(", _KARAS, op, ("n", mask), ")"]), ("var", 7, 51)]))
+
+
+def _sell():
+    agreed = gpl.encode_op((TEST, [("expr", [
+        "(", ("var", 141, 358), ")", "and", "(", "(", _KARAS, "&", ("n", 9), ")", "==", ("n", 1), ")"])]))
+    # Both exits already test 1024 and XOR it away immediately afterwards.
+    return flow(agreed, (IF, "gone"), _karas("|", SOLD), ("label", "gone"), bytes([ENDIF]), _karas("|", 8))
+
+
+def _payment():
+    def tell(line):
+        return gpl.encode_op((PRINT, [("n", 115), ("str", line)]))
+
+    owed = gpl.encode_op((TEST, [("expr", ["(", _KARAS, "&", ("n", SOLD), ")", ">", ("n", 0)])]))
+    bought = bytes.fromhex("18cd0165")
+    return flow(owed, (IF, "normal"), _karas("^", SOLD),
+                tell("We have the gladiators. Here are your 5,000 ceramic pieces."),
+                bytes.fromhex("0c1388"),  # add money
+                bought + bytes.fromhex("d78f00"), (IF, "paid"),
+                tell(" Take the statue piece, too."),
+                # GPL 88:99h, get the party leader's square and drop one piece.
+                bytes.fromhex("098925 259107db8f01892189228f068f00 168f01cd0165"),
+                ("label", "paid"), bytes([ENDIF]),
+                # End the talk, close the death counter (E39h), send the band to Limbo.
+                say(("var", 134, 2), ("var", 134, 3)),
+                bytes.fromhex("1600ff874a 168f00cd0166 5e91005400ff8f638f638f00 31"),
+                ("label", "normal"), bytes([ENDIF]), bought)
+
+
+_SALE, _SALE_ADDR = _sell()
+_PAY, _PAY_ADDR = _payment()
+_MASTER = (Repair(3, 0x24F, bytes.fromhex("16e28733de0100e18734"), bytes.fromhex("16e28734de0100e18734"),
+                  "Gedron: keep Wyrmias's state when the village falls"),)
+
+# The guards share the surrender roll between meetings. Only the return menu's
+# missing answer (local flag 27, on with the advice) adds two to the roll.
+_BLUFF = gpl.encode_op((TEST, [("expr", [
+    "(", ("op", gpl.Op(0, 0x52, [("n", 4)])), ")", "+", "(", ("var", 142, 27), "*", ("n", 2), ")",
+    ">", ("n", 2)])]))
+
+SLIPS = (
+    # Insert the awards just after the print, retaining the following command.
+    Repair(69, 0xF94, bytes.fromhex("168f018d89"), bytes.fromhex("217ffe0fa0 168f018d89"), "Gedron alliance XP"),
+    Repair(79, 0x940, bytes.fromhex("4f00628602"), bytes.fromhex("217ffe0fa0 4f00628602"), "Lava Rift hermit XP"),
+    Repair(84, 0x19A9, bytes.fromhex("18e28c528f09da8f03e1"), bytes.fromhex("18e28c528f09e1da8f03"),
+           "Arant: accept 7,000 three times in ten"),
+    Repair(138, 0x56B, bytes.fromhex("188c528f1eda8203"), bytes.fromhex("18e28c528f1ee1da8203"),
+           "Strength to close the door"),
+    Repair(185, 0x664, bytes.fromhex("398f018927910408270f"), bytes.fromhex("398f018927910428270f"),
+           "Teaquetzl trader: brigandine leg armour"),
+    Repair(5, 0x705, bytes.fromhex("18e28c528f01da8f01e1"), bytes.fromhex("18e28c528f01e1da8f01"),
+           "Prisoner: roll before comparing"),
+    Repair(164, 0x266, bytes.fromhex("188c52e28f05e1da8f02"), bytes.fromhex("18e28c528f05e1da8f02"),
+           "Dome: roll for the thri-kreen before comparing"),
+    Repair(215, 0x4AE, bytes.fromhex("18e28c528f04d98f02e1"), _BLUFF, "Balkazar's guards: surrender roll"),
+    Repair(215, 0xF5A, bytes.fromhex("188d2a3e0f6067"), bytes.fromhex("168d2a8e1b6161"),
+           "Blind One: open the return bluff with his advice"),
+    # The inner ELSE destroys the diary. Keep the original first roll (0..20)
+    # and take the section-only branch on a successful fresh d20 against DEX.
+    Repair(163, 0x176, bytes.fromhex("18b180260118da8200"), bytes.fromhex("18e28c528f13e1dab180260118"),
+           "Tynan: a second chance to save the diary"),
+    Repair(80, 0x79C, bytes.fromhex("16e28733dd8f08e18733"), _SALE, "Karas: compound exit", _SALE_ADDR),
+    Repair(95, 0xF90, bytes.fromhex("16e28733dd8f08e18733"), _SALE, "Karas: other exit", _SALE_ADDR),
+    Repair(88, 0x22, bytes.fromhex("18cd0165"), _PAY, "Ssurrans: pay for the gladiators once", _PAY_ADDR),
+    # DROP only releases a carried item. The Announcer has no box in his inventory.
+    Repair(108, 0x6FF, bytes.fromhex("2f8f0191042b91005b"), bytes.fromhex("0991005b 2591042b8f01892189228f068f00"),
+           "Announcer: place the money box at his feet"),
+)
+
+REPAIRS = SLIPS + (
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),
@@ -552,6 +639,11 @@ def _longest() -> int:
 def script_chunks(chunks, out: Dict[Tuple[str, int], bytes]) -> Dict[Tuple[str, int], bytes]:
     """The repaired scripts, each from OUT (the Loader's changes so far) or else CHUNKS (the game's)."""
     changed: Dict[Tuple[str, int], bytes] = {}
+    for r in _MASTER:
+        key = ("MAS ", r.script)
+        code = out.get(key, chunks.get(key))
+        if code is not None and (fixed := repaired(r.script, code, [r])) != code:
+            changed[key] = fixed
     for script in sorted({r.script for r in REPAIRS} | {t[0] for t in TEXT_FIXES}):
         key = ("GPL ", script)
         code = out.get(key, chunks.get(key))

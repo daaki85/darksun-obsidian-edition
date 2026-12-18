@@ -59,6 +59,21 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Shattered Lands.** The Mayor of Gedron and the Lava Rift hermit pay the promised XP.
+Arant can accept 7,000 ceramic. Selling Karas and his men pays the agreed price and leaves Gedron
+undefended. The village keeps its record of Wyrmias. The Blind One's advice helps with Balkazar's
+guards on a return visit. Two failed checks can destroy Tynan's diary. The prisoner, the dome's
+thri-kreen, surrender and closing doors by Strength use the intended rolls. Teaquetzl's trader
+can give brigandine leg armour. The Announcer's money box, quirri feathers and temple Helm +1 appear.
+
+**Wake of the Ravager.** Beating the yuan-ti pays 125,000 XP each and clearing rubble pays 3,500.
+The ore car, fire elementals, Sultan's guard, psurlons and kartangs appear where expected.
+Alhena drops her armour, the chest and miner use real coins, and the bird and companions remember
+earlier choices. Corrected a state check and restored the empty rack, the crossing for the Verini
+children and missing bodies, including the miner in the hole.
+
+Findings by ElWardoLoco (Preserver Engine).
+
 ## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
