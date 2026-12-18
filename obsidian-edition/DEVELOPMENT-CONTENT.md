@@ -578,9 +578,10 @@ have to send out Legcrusher", "I had to send Legcrusher after you"), case 4 (766
 "I'm glad you listened to Legcrusher": he found them, then died) and his answer to
 "Who is the half-giant?" (F29h), and Dinos's warning (script 139 at 218h, "before he
 sends out Legcrusher") ask first
-whether Legcrusher (object 326) is on the map: `80h` from Kurzak (29) to him
-under 999, as the game's own scripts ask whether someone has died or gone
-(Dinos of Gilal, script 139). There, the game's lines; gone, Kurzak's own. The
+whether saved flag 797 is set: the Loader sets it once it sees Legcrusher (object 326)
+dead. Not set, the game's lines; set, Kurzak's own for the missing trainer. Legcrusher
+being off the map alone (before Kurzak sends him out, or after he fetches the party)
+changes nothing. The fountain scene's own check of where he is still applies. The
 first line of each becomes a jump (64h, the rest 67h filler never reached) to
 code after the script's end that says one or the other and jumps back past the
 game's lines, as `pensasks.py` does; the scripts do the rest as the game has
