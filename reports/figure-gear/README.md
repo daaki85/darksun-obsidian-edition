@@ -7,19 +7,33 @@ same pixels. The lineups put the studies beside their neighbours on the same flo
 
 ## Comparing the strikes
 
+[Rear axe edges on 980, 246 and 2427](axe-edges.gif) ·
+[Two weapons on 2414, 2427 and 2421](wake-dual.gif) ·
+
 [Garyn, Kraxis and Chahl](sl-swing.gif) · [Draxans 2427 and 2428](wake-swing.gif)
 
-These loops show the source, the [previous draft](https://github.com/daaki85/darksun-obsidian-edition/tree/4f14501086e1729e8fa402156e98bb3889aff0b3/reports/figure-gear)
+These loops show the source, the [previous draft](https://github.com/daaki85/darksun-obsidian-edition/tree/b0e277f050a38b4d1ace24360cec61349c5fccd4/reports/figure-gear)
 and this revision together at 3×. The small figure at left shows the revision
-at 1×. Each direction plays twice. All three columns use the same script
+at 1×. Each direction plays twice in the strike loops. The rear view repeats the axe swing three times. All three columns use the same script
 positions, frame order and 180 ms review interval. The original column for
 Wake shows the mod’s redraws.
 
-Watch the side strike. Garyn raises the leading end of the staff beside his
-hood and drives that end forward. Kraxis raises the axe as Dragonsbane
-extends, then cuts with the axe as the sword drops. Chahl follows with a
-second thrust. The Draxan draws the sword elbow back early. The mace swings
-down and the axe finishes closer to vertical.
+**Recovery.** Watch the last side pose before the feet settle. Garyn pulls
+the butt of the staff back to his hip and levels the shaft. The Draxans bend
+the elbow on the return. The axe still has a quick return from the inward
+cut, particularly in the rear view. All the comparisons keep the same number
+of frames as the source.
+
+**Axe edge.** Follow the bright curved edge on the way in. The right hand is
+on the viewer’s right in the rear guard. The cutting edge faces inward.
+The Templar and Slaver Guard lift the haft to clear their heads.
+
+**Off hand.** The two-weapon studies use the second attack pose for the
+right-hand hit and the third for the left. Watch the right arm pull back
+as the left extends. The pictures show both blows within one cycle.
+They do not change attack rolls or select a hand in the game. In Merzol’s
+study the attack drawings use the corresponding swing poses from the same
+bank in place of the extra ready poses in figure 1669.
 
 ## First-round motion review
 
@@ -41,7 +55,7 @@ above the proposals at game size.
 | Wyvern Master and Templars | The shield sits on the left forearm. Its edge shows behind the body in profile. The wood and leather read most clearly facing forward. |
 | Krikor and Slaver Guard | The mace has a short flanged head. The axe has a single cutting edge. Both follow the hand through the strike. The mace head is harder to read against the floor. |
 | Garyn | The hands keep their order along the staff. Watch the lower hand guide the side strike. The rear grip disappears behind the cloak for part of the walk. |
-| Kraxis and Chahl | The right hand leads the cut. The left follows as the right arm lowers. Both weapons should stay visible beyond the shoulder in profile. |
+| Kraxis and Chahl | The right hand leads the cut. The left follows as the right arm draws back. Both weapons should stay visible beyond the shoulder in profile. |
 | Draxan 2427 | The mace and axe finish lower than the sword in profile. The shortened front strike shows the weapon pointing toward the viewer. The return to guard is still quick. |
 | Draxan 2428 | Both hands turn the long shaft. Check the lower end of the lotulis as the lead hand rises. The wider view keeps both tips on screen. |
 
