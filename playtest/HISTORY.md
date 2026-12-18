@@ -873,6 +873,10 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-18. The [watch quest](logs/2026-12-18-area-quests.md) used
+  numeric locals (kind 2) to remember a line number across menu replies.
+  Kind 14 only holds a yes or no. Both games saved bit 15, kept the lower
+  bits separate and ran a 65h handler after the raider died.
 - 2026-12-17. The [Grey Isles tests](logs/2026-12-17-area-creatures.md) showed
   that the eye pauses the change walk. A talk that creates a callback must
   reserve separate script numbers for the two. A Shadow base leaves the

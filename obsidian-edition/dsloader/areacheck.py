@@ -1,0 +1,212 @@
+"""Advisory checks on a layout. Never change the layout or allocate save words."""
+import operator
+import re
+from dataclasses import dataclass
+
+from . import areas, areastory, dataitems
+
+COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
+           ">=": operator.ge, "<=": operator.le}
+
+
+@dataclass(frozen=True)
+class Finding:
+    text: str
+    square: tuple = ()
+    actor: int = None
+    line: int = None
+    trigger: int = None
+    neighbour: bool = False
+
+
+def walkable(grid, x, y):
+    if not (0 <= x < areas.COLS and 0 <= y < areas.ROWS):
+        return False
+    v = grid[y*areas.COLS + x]
+    return v < 192 and not 64 <= v < 96
+
+
+def flood(grid, starts, exits):
+    reached = set()
+    todo = list(starts)
+    while todo:
+        x, y = todo.pop()
+        if (x, y) in reached or not walkable(grid, x, y):
+            continue
+        reached.add((x, y))
+        if (x, y) not in exits:
+            todo.extend(((x+1, y), (x-1, y), (x, y+1), (x, y-1)))
+    return reached
+
+
+def squares(rect):
+    x, y, w, h = rect
+    return {(i, j) for i in range(max(0, x), min(areas.COLS, x+w))
+            for j in range(max(0, y), min(areas.ROWS, y+h))}
+
+
+def counts(changes):
+    """Overestimate possible totals. A repeatable action may run any number of times."""
+    seen = {0}
+    todo = [0]
+    while todo:
+        n = todo.pop()
+        for op, k in changes:
+            v = k if op == "setcount" else max(0, min(32767, n + (k if op == "add" else -k)))
+            if v not in seen:
+                seen.add(v)
+                todo.append(v)
+    return seen
+
+
+def rewards(lines, start):
+    todo = [start]
+    seen = set()
+    while todo:
+        node = todo.pop()
+        yield from (key for action in node.get("actions", []) for key in action)
+        todo.extend(node.get("answers", []))
+        target = node.get("next")
+        if target and target not in seen and 1 <= target <= len(lines):
+            seen.add(target)
+            todo.append(lines[target-1])
+
+
+def check(stock, layout, region):
+    results = []
+    grid = region["GMAP", layout["area"]]
+    door = layout.get("door", {})
+    starts, exits = [], set()
+    for point, side in (("enter", "inside"), ("leave", "outside")):
+        if not door:
+            break
+        other = point == "leave"
+        if not door.get(point) or not door.get(side):
+            results.append(Finding(f"Doorway missing {point} or {side}"))
+            continue
+        x, y = door[point]
+        cells = squares(door[side])
+        here = stock.region(door["from"])["GMAP", door["from"]] if other else grid
+        if (x, y) in cells or not walkable(here, x, y):
+            reason = "inside a door" if (x, y) in cells else "blocked"
+            results.append(Finding(f"Arrival {point} at {x}, {y} is {reason}", (x, y), neighbour=other))
+        if not other:
+            starts.append((x, y))
+            exits = cells
+    reached = flood(grid, starts, exits) if starts else None
+    if reached is not None and exits and not exits & reached:
+        results.append(Finding("No path back to the doorway", tuple(door["inside"][:2])))
+
+    def missing(ref, place, item=True):
+        try:
+            source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
+            if item:
+                areastory.item(source.objects, n)
+            elif ("OJFF", n) not in source.objects:
+                raise ValueError()
+        except (ValueError, OSError, TypeError, IndexError, KeyError):
+            warn(f"Missing {'item' if item else 'object'} {ref}", place)
+
+    def warn(message, place):
+        label, where = place
+        results.append(Finding(f"{label}  {message}", **where))
+
+    # Stock scenery includes hundreds of deliberately inaccessible walls.
+    # Check new/moved creatures and containers, plus stock placements the
+    # author gave a script, once per square.
+    placements = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])}
+    for _, record in layout.get("objects", []):
+        if not record:
+            continue
+        x, y, _, _, ref = record
+        if isinstance(ref, dict) and "art" in ref:
+            placements.add((x, y))
+            continue
+        missing(ref, (f"At {x//16}, {y//16}", dict(square=(x//16, y//16))), False)
+        try:
+            source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
+            if dataitems.records(source.objects["RDFF", n])[0][0].kind in (1, 2):
+                placements.add((x, y))
+        except (ValueError, OSError, TypeError, IndexError, KeyError):
+            pass
+    if reached is not None:
+        for x, y in sorted(placements):
+            pos = (x//16, y//16)
+            if pos not in reached:
+                results.append(Finding(f"At {pos[0]}, {pos[1]}  No path to placement", pos))
+
+    nodes = []
+    for i, trigger in enumerate(layout.get("triggers", [])):
+        rect = trigger["rect"]
+        x, y, w, h = rect
+        place = (f"Trigger at {x}, {y}", dict(square=(x, y), trigger=i))
+        cells = squares(rect)
+        if not cells or len(cells) != w*h:
+            warn("Outside the map", place)
+        elif not any(walkable(grid, *cell) for cell in cells):
+            warn("All squares blocked", place)
+        elif reached is not None and not reached & cells:
+            warn("No path to trigger", place)
+        nodes.append((trigger, place))
+    for i, actor in enumerate(layout.get("actors", [])):
+        x, y, obj = actor["at"]
+        pos = (x//16, y//16)
+        where = dict(square=pos, actor=i)
+        label = f"{pos[0]}, {pos[1]}"
+        for ref in actor.get("loot", []):
+            missing(ref, (label, where))
+        lines = actor.get("talk", [])
+        linked = areastory.reachable(lines)
+        for j, line in enumerate(lines, 1):
+            for k, node in enumerate([line, *line.get("answers", [])]):
+                caption = f"{label}  Line {j}" + (f" answer {k}" if k else "")
+                place = (caption, dict(where, line=j))
+                if not k and j not in linked:
+                    warn("No path to this line", place)
+                nodes.append((node, place))
+                for pattern, action in ((r"\b(experience|xp)\b", "xp"),
+                                        (r"\d[\d,]*\s*(cp|coins?|ceramics?|pieces|gold)\b", "money")):
+                    if re.search(pattern, node["text"], re.I) and action not in set(rewards(lines, node)):
+                        warn(f"Warning: mentions {action} with no {action} action on any path", place)
+
+    changes, tested, written, possible = {}, {}, {}, {}
+    for node, place in nodes:
+        for action in node.get("actions", []):
+            for op, arg in action.items():
+                if op in ("give", "take"):
+                    missing(arg, place)
+                if op in ("add", "sub", "setcount"):
+                    name, value = arg
+                    changes.setdefault(name, set()).add((op, value))
+                    written[name] = place
+                if op in ("set", "clear"):
+                    written[arg] = place
+                    if op == "set":
+                        possible[arg] = True
+    totals = {name: counts(actions) for name, actions in changes.items()}
+    for node, place in nodes:
+        required = {}
+        allowed = {}
+        for negate, test in areastory.conditions(node):
+            if isinstance(test, str):
+                tested[test] = place
+                if test in required and required[test] != negate:
+                    warn(f"Contradictory tests for {test}", place)
+                required[test] = negate
+                if not negate and test not in possible and test not in layout.get("external", []):
+                    warn(f"Cannot run, {test} is never set", place)
+            elif "count" in test:
+                name, op, n = test["count"]
+                tested[name] = place
+                values = allowed.get(name, totals.get(name, {0}))
+                allowed[name] = {v for v in values if COMPARE[op](v, n) != negate}
+                if not allowed[name]:
+                    warn(f"Unreachable counter test {name} {op} {n}", place)
+            elif "has" in test:
+                missing(test["has"], place)
+    for name in sorted(written.keys() - tested.keys()):
+        warn(f"{name} changes but is never tested", written[name])
+    for name in sorted(tested.keys() - written.keys()):
+        if name not in layout.get("external", []) and not any(f"{name} is never set" in r.text for r in results):
+            warn(f"{name} is tested but never set", tested[name])
+    return results

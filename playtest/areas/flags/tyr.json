@@ -62,11 +62,11 @@
   "flags": {
     "The watch": 151,
     "Beacon": {
-      "word": 152,
+      "number": 152,
       "bit": 0
     },
     "Gate": {
-      "word": 152,
+      "number": 152,
       "bit": 15
     }
   },

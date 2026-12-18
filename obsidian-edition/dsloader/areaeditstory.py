@@ -20,6 +20,53 @@ def item_id(value):
     return str(value)
 
 
+def parse_item(value):
+    if "/" in value:
+        game, obj = value.split("/", 1)
+        return {"game": game.lower(), "object": int(obj)}
+    return int(value)
+
+
+def parse_test(value):
+    key, _, arg = value.partition(" ")
+    key = key.lower()
+    if key == "flag":
+        return arg
+    if key == "has":
+        return {key: parse_item(arg)}
+    if key == "chance":
+        return {key: int(arg)}
+    if key in ("race", "class", "dead"):
+        return {key: arg}
+    if key == "check":
+        ability, limit, *extra = arg.split()
+        if len(extra) > 1:
+            raise ValueError("Use check STR 15 or check STR 15 +2")
+        return {key: [ability.upper(), int(limit), int(extra[0]) if extra else 0]}
+    if key == "count":
+        name, op, target = arg.rsplit(None, 2)
+        return {key: [name, op, int(target)]}
+    return value
+
+
+def test_text(test):
+    if isinstance(test, str):
+        # Preserve old flag names beginning with a newly reserved word.
+        key = test.partition(" ")[0].lower()
+        if key in ("flag", "has", "count", "check", "chance", "race", "class", "dead"):
+            return "flag " + test
+        return test
+    key, value = next(iter(test.items()))
+    if key == "has":
+        value = item_id(value)
+    if key == "count":
+        value = " ".join(map(str, value))
+    if key == "check":
+        ability, limit, bonus = value
+        value = f"{ability} {limit}" + (f" {bonus:+}" if bonus else "")
+    return f"{key} {value}"
+
+
 def parse(text, talk):
     lines, node = [], None if talk else {}
     for row in text.splitlines():
@@ -39,14 +86,19 @@ def parse(text, talk):
                 node["next"] = int(target)
             lines[-1].setdefault("answers", []).append(node)
         elif key in ("if", "unless"):
-            if "if" in node or "unless" in node:
-                raise ValueError("Use one condition per line, reply or trigger.")
-            node[key] = value
+            test = parse_test(value)
+            if key in node:
+                previous = node[key]
+                node[key] = (previous if isinstance(previous, list) else [previous]) + [test]
+            else:
+                node[key] = test
         else:
-            if key in ("give", "take") and "/" in value:
-                game, obj = value.split("/", 1)
-                value = {"game": game.lower(), "object": int(obj)}
-            elif key in ("xp", "money", "give", "take"):
+            if key in ("give", "take"):
+                value = parse_item(value)
+            elif key in ("add", "sub", "setcount"):
+                name, amount = value.rsplit(None, 1)
+                value = [name, int(amount)]
+            elif key in ("xp", "money"):
                 value = int(value)
             elif key == "move":
                 value = list(map(int, value.split()))
@@ -61,14 +113,13 @@ def parse(text, talk):
 
 
 def instructions(node):
-    for key in ("if", "unless"):
-        if key in node:
-            yield key + " " + node[key]
+    for negate, test in areastory.conditions(node):
+        yield ("unless " if negate else "if ") + test_text(test)
     for action in node.get("actions", []):
         key, value = next(iter(action.items()))
         if key in ("give", "take"):
             value = item_id(value)
-        if key == "move":
+        if key in ("move", "add", "sub", "setcount"):
             value = " ".join(map(str, value))
         yield key if key == "leave" else f"{key} {value}"
 
@@ -173,6 +224,7 @@ class StoryDialog:
             self.button(self.tabs, label, lambda p=page: self.switch(p))
         bottom = tk.Frame(panel, bg=NIGHT)
         bottom.pack()
+        self.button(bottom, "Check area", lambda: editor.check_area(self))
         self.button(bottom, "Apply", lambda: self.switch(self.apply))
         self.button(bottom, "Cancel", self.window.destroy)
         self.switch(self.placement)
@@ -205,8 +257,10 @@ class StoryDialog:
         region, _ = self.stock.build(self.data, borrowed=borrowed)
         chunks = dict(self.stock.scripts)
         areas.doorway(chunks, self.data)
-        areastory.validate_flags(self.stock, self.data.get("flags", {}), self.taken)
-        areastory.compile_story(borrowed, region, chunks)
+        areastory.validate_flags(self.stock, self.data.get("flags", {}), self.taken, self.data.get("counters", {}))
+        areastory.compile_story(borrowed, region, chunks, self.taken)
+        if "counters" in borrowed.layout:
+            self.data["counters"] = borrowed.layout["counters"]
         if self.editor.layout != self.data:
             self.editor.before()
             self.editor.layout = self.data
@@ -228,22 +282,76 @@ class StoryDialog:
 
     def flags(self):
         flags = self.data.setdefault("flags", {})
-        available = areastory.pool(self.stock)
-        used = {**self.taken, **{n: name for name, n in flags.items()}}
-        self.menu.label(self.body, "Saved numbers unused by stock scripts", GOLD).pack()
-        self.listing(self.row(), [f"{i}    {used.get(i, 'Free')}" for i in available], 50)
+        counters = self.data.get("counters", {})
+        claims = areastory.validate_flags(self.stock, flags, self.taken, counters)
+        free = areastory.free_flags(self.stock, {**self.taken, **claims})
+        self.menu.label(self.body, f"Quest flags available: {len(free)}", GOLD).pack()
+        rows = []
+        names = []
+        for word in areastory.pool(self.stock):
+            if word in self.taken:
+                rows.append(f"{word}    Other layout    {self.taken[word]}")
+                names.append(None)
+                continue
+            entries = [claims.get((word, bit)) for bit in range(16)]
+            if len(set(entries)) == 1:
+                name = entries[0]
+                if name in counters:
+                    continue
+                rows.append(f"{word}    " + (f"Whole number    {name}" if name else "16 free bits"))
+                names.append(name)
+            else:
+                for bit, name in enumerate(entries):
+                    rows.append(f"{word}    Bit {bit}    {name or 'Free'}")
+                    names.append(name)
+        listing = self.listing(self.row(), rows, 56, 9)
+        if flags:
+            listing.see(names.index(next(reversed(flags))))
+        external = self.data.get("external", [])
+
+        def toggle():
+            if listing.curselection():
+                name = names[listing.curselection()[0]]
+                if name:
+                    if name in external:
+                        external.remove(name)
+                    else:
+                        external.append(name)
+                    self.data["external"] = external
+                    self.switch(self.flags)
+        self.button(self.row(), "Toggle set by another layout", toggle)
+        for i, name in enumerate(names):
+            if name in external:
+                listing.delete(i)
+                listing.insert(i, rows[i] + "  (external)")
+                listing.itemconfig(i, fg=AMBER)
+        self.menu.label(self.body, "Counters", GOLD).pack()
+        self.listing(self.row(), [f"{word}    {name}" for name, word in counters.items()], 56, 4)
         bar = self.row()
         field = self.menu.entry(bar, 25)
         field.pack(side="left")
 
-        def add():
+        def add(counter=False):
             name = field.get().strip()
-            number = next((n for n in available if n not in used), None)
-            if not name or name in flags or number is None:
-                return messagebox.showerror("Quest flag", "Use a new name and a free number.", parent=self.window)
-            flags[name] = number
+            if (not name or name in flags or name in counters or
+                    name.startswith("Deaths: ") or name in areastory.TALK_WORDS):
+                return messagebox.showerror("Quest", "Use a new name.", parent=self.window)
+            if counter:
+                try:
+                    word = areastory.free_counter(self.stock, self.taken, claims)
+                except ValueError as error:
+                    return messagebox.showerror("Quest", str(error), parent=self.window)
+                self.data.setdefault("counters", {})[name] = word
+            elif free:
+                word, bit = free[0]
+                flags[name] = {"number": word, "bit": bit}
+            else:
+                return messagebox.showerror("Quest", "No free quest flags remain.", parent=self.window)
             self.switch(self.flags)
         self.button(bar, "Add flag", add)
+        self.button(bar, "Add counter", lambda: add(True))
+        field.bind("<Return>", lambda event: add())
+        field.focus_set()
 
     def items(self, parent):
         values = []
@@ -373,16 +481,56 @@ class StoryDialog:
                 actor["talk"] = parse(text.get("1.0", "end"), True)
         self.flush = store
 
+    def jump(self, line):
+        if 1 <= line <= len(self.line_rows):
+            at = f"{self.line_rows[line-1]}.0"
+            self.text.mark_set("insert", at)
+            self.text.see(at)
+            self.text.focus_set()
+
+    def outline(self, parent, text):
+        self.text = text
+        box = self.listing(parent, [], 22, 12)
+        scroll = ttk.Scrollbar(box.master, orient="horizontal", command=box.xview)
+        box.configure(xscrollcommand=scroll.set)
+        scroll.pack(fill="x")
+        box.bind("<<ListboxSelect>>", lambda e: self.jump(box.curselection()[0]+1) if box.curselection() else None)
+
+        def refresh(event=None):
+            raw = text.get("1.0", "end")
+            self.line_rows = [i for i, row in enumerate(raw.splitlines(), 1)
+                              if row.strip().lower().startswith("line ")]
+            box.delete(0, "end")
+            try:
+                lines = parse(raw, True)
+                linked = areastory.reachable(lines)
+            except ValueError:
+                box.insert("end", "Check instructions")
+                return
+            for i, node in enumerate(lines, 1):
+                targets = ", ".join(str(a.get("next", "end")) for a in node.get("answers", []))
+                box.insert("end", f"{i}  >  {targets or 'end'}" if i in linked else f"{i}  Unlinked")
+                if i not in linked:
+                    box.itemconfigure(i-1, fg=AMBER)
+        text.bind("<KeyRelease>", refresh)
+        refresh()
+        return refresh
+
     def writer(self, initial, talk):
         hint = ("Line text   /   Answer 2 text   /   Answer end text   /   fight self   /   reveal self   /   leave" if talk else
                 "message text   /   move area column row   /   fight group   /   reveal group")
-        for line in (hint, "if name   /   unless name   /   set name   /   clear name   /   xp 50   /   money 10"):
+        for line in (hint, "if name   /   unless name   /   set name   /   add Hides 1   /   if count Hides >= 3",
+                     "if check STR 15   /   if chance 25   /   if class Ranger   /   if race Elf   /   if dead Raiders"):
             tk.Label(self.body, text=line, bg=NIGHT, fg=INK).pack()
         bar = self.row()
-        text = tk.Text(bar, width=55, height=12, wrap="word", bg=WELL, fg=GOLD, insertbackground=INK)
-        text.pack(side="left")
+        text = tk.Text(bar, width=45 if talk else 55, height=12, wrap="word", bg=WELL, fg=GOLD, insertbackground=INK)
+        scroll = ttk.Scrollbar(bar, command=text.yview)
+        text.configure(yscrollcommand=scroll.set)
+        text.pack(side="left", fill="y")
+        scroll.pack(side="left", fill="y")
         text.insert("1.0", initial)
         if talk:
+            refresh = self.outline(bar, text)
             items, ids = self.items(bar)
             bar = self.row()
 
@@ -390,9 +538,11 @@ class StoryDialog:
                 for i in items.curselection():
                     text.insert("insert lineend", f"\n{key} {item_id(ids[i])}")
                     text.focus_set()
+                    refresh()
             self.menu.label(bar, "Add below current line").pack(side="left")
             self.button(bar, "Give item", lambda: insert("give"))
             self.button(bar, "Take item", lambda: insert("take"))
+            self.button(bar, "If held", lambda: insert("if has"))
         return text
 
     def triggers(self, index=0):

@@ -24,7 +24,7 @@
 <div class="wrap">
   <nav class="index" id="contents" aria-label="Contents">
     <p>On this page</p>
-    <ol><li><a href="#choose-a-free-number">Choose a free number</a></li><li><a href="#paint-and-place-things">Paint and place things</a><ol><li><a href="#place-a-grey-isles-creature">Place a Grey Isles creature</a></li><li><a href="#borrow-pictures-from-the-other-game">Borrow pictures from the other game</a></li></ol></li><li><a href="#connect-the-two-maps">Connect the two maps</a></li><li><a href="#bring-the-area-to-life">Bring the area to life</a></li><li><a href="#save-play-and-share">Save, play and share</a></li></ol>
+    <ol><li><a href="#choose-a-free-number">Choose a free number</a></li><li><a href="#paint-and-place-things">Paint and place things</a><ol><li><a href="#place-a-grey-isles-creature">Place a Grey Isles creature</a></li><li><a href="#borrow-pictures-from-the-other-game">Borrow pictures from the other game</a></li></ol></li><li><a href="#connect-the-two-maps">Connect the two maps</a></li><li><a href="#bring-the-area-to-life">Bring the area to life</a></li><li><a href="#give-the-watch-three-blades">Give the watch three blades</a></li><li><a href="#save-play-and-share">Save, play and share</a></li></ol>
   </nav>
   <main>
 <section>
@@ -63,7 +63,7 @@ Answer end Farewell.</code></pre>
 <section>
 <h2 id="bring-the-area-to-life">Bring the area to life</h2>
 <p>A new area starts without the original story. To try a short quest, put a creature beside the entrance. Leave the arrival square clear.</p>
-<ol><li>Select the creature in <strong>Objects</strong> and press <strong>Scripts</strong>. In <strong>Quest flags</strong>, type <code>The watch</code> and press <strong>Add flag</strong>. The editor gives it an unused number. The game remembers it when you save.</li><li>Choose <strong>Placement</strong>, then <strong>Talk</strong>. Replace the sample with the following lines. Keep each instruction on its own line.</li></ol>
+<ol><li>Select the creature in <strong>Objects</strong> and press <strong>Scripts</strong>. In <strong>Quest flags</strong>, type <code>The watch</code> and press <strong>Add flag</strong>. The editor picks a free bit and shows how many flags are left. Each saved number can hold 16 flags. Older flags marked <strong>Whole number</strong> still work and keep their own number. Leave them in place so your saves remember the right choices.</li><li>Choose <strong>Placement</strong>, then <strong>Talk</strong>. Replace the sample with the following lines. Keep each instruction on its own line.</li></ol>
 <pre><code>Line Raiders approach. Will you guard the north passage?
 Answer 2 I will take the watch.
 set The watch
@@ -79,6 +79,29 @@ clear The watch</code></pre>
 <p><img src="../docs/area-editor/trigger.png" alt="A trigger on the street in Wake of the Ravager"></p>
 <ol start="5"><li>Place a chest, select it and open <strong>Scripts</strong> again. Press <strong>Choose loot</strong>, find the weapon by name and press <strong>Add item</strong>, then <strong>Apply</strong>.</li><li>For a fight, select a creature, choose <strong>Attack on sight</strong> and enter a group name. Repeat for a second creature with the same group name. Leave more than five squares between the guards and the entrance so you have time to speak to the quest giver. Choose <strong>Peaceful</strong> for bystanders.</li></ol>
 <p>In play, use the eye on the speaker and press the first button to talk. Use the eye on the chest and press its third button to open it.</p>
+</section>
+<section>
+<h2 id="give-the-watch-three-blades">Give the watch three blades</h2>
+<p>In <strong>Quest flags</strong>, type <code>Blades</code> and press <strong>Add counter</strong>. A counter uses one whole saved number. It starts at zero. Add a flag called <code>Open</code> with <strong>Add flag</strong>. Open <strong>Talk</strong> and try this conversation in Shattered Lands. In Wake of the Ravager, replace both occurrences of <code>1011</code> with <code>615</code>. Both numbers name a gythka. Use <strong>If held</strong> to insert the number of another item from the list.</p>
+<pre><code>Line Thanks for opening the gate!
+if Open
+
+Line Can you arm three guards?
+Answer 2 Here is a blade.
+if has 1011
+if count Blades &lt; 3
+take 1011
+add Blades 1
+Answer 3 Let me try the gate.
+if count Blades &gt;= 3
+Answer end I'll come back.
+
+Line You lift the gate.
+if check STR 15 +2
+set Open</code></pre>
+<p>The first greeting is for the party that opened the gate. Everyone else starts at line 2. The two tests below the first answer must both pass. Handing over a blade takes it from the party and brings the menu back. After three blades the guard offers the gate. The speaker needs at least 15 Strength. Then a roll of 1 to 20 must come up at or below their Strength plus two. If they fail, talk again to try again.</p>
+<p>The list beside the text shows each line and where its answers go. Click a line to edit it. You can write up to 128 lines with up to eight answers each. For a message after a fight, put <code>if dead Raiders</code> above the message on a trigger. Give every enemy in that fight the group name <code>Raiders</code>. The editor adds a counter for their deaths.</p>
+<p>Press <strong>Check area</strong> before playing. Click a finding to visit its square or open its script. Look for blocked paths, missing items, replies you can't reach and rewards you promised but forgot to give. These are clues. A warning about a reward won't stop you saving. If another layout sets a flag, select it in <strong>Quest flags</strong> and press <strong>Toggle set by another layout</strong> to silence the warning. This only marks the flag for the checker.</p>
 </section>
 <section>
 <h2 id="save-play-and-share">Save, play and share</h2>
