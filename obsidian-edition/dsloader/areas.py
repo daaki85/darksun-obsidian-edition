@@ -369,6 +369,9 @@ def _install(folder, dos, game, other_folder):
     objects = object_data = None
     objects_changed = False
     taken, built = {}, {}
+    # The game's files as they are now: a slot that was free at Save can have been filled since (a region
+    # added, or a script moving the party there; PR #1062), so it is checked again here.
+    not_free = {s.number: s.reason for s in slots(stock) if s.reason}
     for path in paths:
         # each layout on a copy of the scripts: one that fails leaves no half-made doorway behind
         trial = dict(chunks)
@@ -377,6 +380,8 @@ def _install(folder, dos, game, other_folder):
             src, dst = layout["source"], layout["area"]
             if dst in built:
                 raise ValueError(f"it repeats area {dst}")
+            if dst in FREE[game] and dst in not_free:
+                raise ValueError(f"area {dst} is not free in these files ({not_free[dst]})")
             name = stock.filename(number(src, 1, 255))
             override = dos / stock.filename(src, True)
             original = override if src == dst and name in normal and override.exists() else stock.files[name]
@@ -413,13 +418,30 @@ def _install(folder, dos, game, other_folder):
     if not built:
         return
     packed = gff.write_gff(raw, chunks)
+    writes = []  # (file, data): the scripts last, and all or none of them (PR #1062: a failed script write
+    # once left the new map in place without its doorway)
     if objects_changed:
-        packed_objects = gff.write_gff(object_data, objects)
-        prepcache.forget(str(object_path))
-        gff.write_atomic(str(object_path), packed_objects)
-    gff.write_atomic(str(marker), json.dumps(list(built)).encode())
-    for n, data in built.items():
-        gff.write_atomic(str(dos / stock.filename(n, True)), data)
-    if game == "wotr":
-        prepcache.forget(str(scripts))
-    gff.write_atomic(str(scripts), packed)
+        writes.append((object_path, gff.write_gff(object_data, objects)))
+    writes.append((marker, json.dumps(list(built)).encode()))
+    writes += [(dos / stock.filename(n, True), data) for n, data in built.items()]
+    writes.append((scripts, packed))
+    before = [(f, f.read_bytes() if f.exists() else None) for f, _ in writes]
+    done = []
+    try:
+        for f, data in writes:
+            if f == object_path or (f == scripts and game == "wotr"):
+                prepcache.forget(str(f))
+            gff.write_atomic(str(f), data)
+            done.append(f)
+    except OSError:
+        for f, old in before:
+            if f not in done:
+                continue
+            try:  # back as it was: an override that was there before stays, a new one goes
+                if old is None:
+                    f.unlink(missing_ok=True)
+                else:
+                    gff.write_atomic(str(f), old)
+            except OSError:
+                pass
+        raise

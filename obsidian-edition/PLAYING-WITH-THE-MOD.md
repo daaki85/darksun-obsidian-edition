@@ -165,7 +165,16 @@ switching windows can't leave them up.
   in DOSBox: the game draws a 320 by 200 screen at one scale, built into its drawing code. Dark Sun
   Recompiled's [wide view](README.md#the-wide-view) draws more of the map around it, and its mouse
   wheel [zooms](README.md#zoom).
-- **The view in fights** moves only once a walking figure has gone off the screen, to bring it back.
+- **Looking round in the enemies' turns.** While an enemy acts you can drag the map (the wheel
+  pressed) or scroll it at the screen's edge, as in your own turns. Once you have moved it, the view
+  stays where you put it: the game no longer jumps it to each enemy as its turn starts or follows a
+  walking enemy. A blow, a shot or a spell is still shown where it happens, and the view then goes
+  back to where you left it. **Space** puts the view back on the enemy acting, and the game moves it
+  again as before; your party's next turn does the same. *Without the mod:* the map stayed locked
+  while enemies acted (the drag and the screen's edge did nothing until your next turn), and the view
+  went to each enemy in turn.
+- **The view in fights** moves only once a walking figure has gone off the screen, to bring it back
+  (not at all in an enemy's turn once you have moved the view: above).
   *Without the mod:* it moved after a figure as soon as it came near the screen's edge, a step at a
   time, so the view drifted after every figure that walked. Out of fights the view follows the party
   as the game has it.

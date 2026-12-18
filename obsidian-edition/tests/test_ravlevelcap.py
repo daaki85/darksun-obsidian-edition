@@ -34,7 +34,7 @@ FIGHTER, PRESERVER, PSIONICIST, THIEF, CLERIC = 9, 11, 12, 17, 1
 def expected_levels():
     """The owner's (2026-11-25): the highest level of each class alone, of two and of three."""
     return {"cleric": (30, 20, 16), "druid": (20, 14, 14), "fighter": (30, 19, 15), "gladiator": (26, 17, 14),
-            "preserver": (25, 17, 15), "psionicist": (27, 19, 16), "ranger": (26, 17, 14), "thief": (30, 22, 18)}
+            "preserver": (25, 17, 15), "psionicist": (27, 19, 16), "ranger": (26, 17, 14), "thief": (28, 22, 18)}
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
@@ -125,9 +125,9 @@ class LevelCapTests(unittest.TestCase):
                                          ravager.level_room(classes, levels, False, slot))
 
     def test_single_past_twenty(self):
-        """One class goes on to its highest (the owner's, 2026-11-25: no stop at 20th; 30th at most); three
+        """One class goes on to its highest (the owner's, 2026-11-25: no stop at 20th; 30th at most), a thief 28th on Dragon Kings' XP; three
         stop at the owner's levels."""
-        for cls, row, most in ((FIGHTER, "fighter", 30), (THIEF, "thief", 30), (11, "preserver", 25),
+        for cls, row, most in ((FIGHTER, "fighter", 30), (THIEF, "thief", 28), (11, "preserver", 25),
                                (5, "druid", 20), (12, "psionicist", 27), (13, "ranger", 26)):
             for level in range(15, most):
                 self.assertTrue(self.level_up(ELF, (cls, 0, 0), (level, 0, 0), 0), (row, level))
@@ -264,14 +264,21 @@ class LevelCapTests(unittest.TestCase):
         self.call(mu, "priest_thac0", eax=0, ecx=0)
         self.assertEqual(struct.unpack("<h", mu.mem_read(SS * 16 + BP - 2, 2))[0], 12)
 
+    def test_slots_shown_to_tenth(self):
+        """USE's SPELLS LEFT (the dice log's slots_lines, from game.spell_slots): the sequel's spell levels
+        1-10 (the owner's Dragon Kings tables, 2026-12-17: a 30th-level cleric's 8th-10th were cast with no
+        line; the rest's loop, the Loader's slots_tenth, refills all ten)."""
+        from dsloader import ravlog
+        self.assertEqual(ravlog.layout()["SPELL_LEVELS"], 10)
+
     def test_spell_pick_most(self):
-        """PICK_MOST (the owner's, 2026-11-26: no 10th-level wizard slots): a preserver's CHOOSE A SPELL at a
-        level up stops at 9th with the rule: PICK_ANY's level, PICK_PAGE's first page, PICK_TOP's last; without
-        it the game's 10th (level / 2 from 20th)."""
-        for rules, most in ((ON, 9), (0, 10)):
+        """PICK_MOST (the owner's, 2026-12-17: Dragon Kings' 10th-level wizard slots, in place of 2026-11-26's
+        none): a preserver's CHOOSE A SPELL at a level up goes to 10th with the rule (PICK_ANY's level,
+        PICK_PAGE's first page, PICK_TOP's last), as the game's own (level / 2 from 20th)."""
+        for rules, most in ((ON, 10), (0, 10)):
             mu = self.machine(rules)
             self.call(mu, "pick_any", eax=21, esi=0)
-            self.assertEqual(struct.unpack("<h", mu.mem_read(SS * 16 + BP - 2, 2))[0], 9 if rules else 21)
+            self.assertEqual(struct.unpack("<h", mu.mem_read(SS * 16 + BP - 2, 2))[0], 10 if rules else 21)
             mu = self.machine(rules)
             self.call(mu, "pick_page", eax=10)
             self.assertEqual(mu.mem_read(GAME_DS * 16 + 0x43EC, 1)[0], most)
