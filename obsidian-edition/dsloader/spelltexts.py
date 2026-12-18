@@ -83,6 +83,8 @@ MANUAL_TEXTS: Dict[int, str] = {
     # bestow_curse_until_removed, remove_curse_ends_curse, dispel_skips_curse, bless_keeps_curse)
     105: "BESTOW CURSE:  A -1 penalty to attacks on one creature unless it saves. It lasts until "
          "remove curse ends it: dispel magic does not.",
+    104: "REMOVE CURSE:  Ends a curse on one creature, a curse or bestow curse spell's: the only "
+         "spell that does.",
     109: "BLOOD FLOW:  Heals 2 to 12 pts of damage. If used to injure, the target is stunned for "
          "up to 4 rounds unless it saves.",
     57: "CHAOS:  Affects 1 to 4 creatures plus 1 per caster level: only warriors and the very "
