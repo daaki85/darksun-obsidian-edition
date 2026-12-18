@@ -512,7 +512,10 @@ toward 255. Imports reuse abandoned numbers and the builder refuses
 an extra distinct tile before a byte can wrap. The trigger initializers
 at 1A7E9 and 1CDC6 build one common pool (SAVE 37 and 38).
 A talk, use, death or sight hook can leave no room for a rectangle.
-The check counts registration instructions in both compiled masters,
+The global MAS 99 takes 16 slots in SL and 33 in Wake on entry.
+The allocators at D00F and F614 return FFFFh when the list is empty.
+In the DOSBox stress test only 184 and 167 of 200 requested area
+rectangles registered. The check counts MAS 99 and each compiled master,
 including each end of the doorway. Conditional registrations can
 overestimate simultaneous use and callbacks can register more later.
 The script allocator at 9F24 or CB78 rejects a request at least as

@@ -45,8 +45,28 @@ in Wake. Those include BMP 6 (425 bytes) or 357 (634 bytes).
 SL included 25 WALL banks totalling 9,917 bytes. The dense SL run
 instead had 34 slots and 81,506 bytes, including four stale outfits.
 Wake had 5 and 34,378 again. I read the script arena size in both
-games as 11,776. I did not run overflow experiments on the picture
-directory, store, triggers, scripts or tile numbers.
+games as 11,776. The following separate runs used scratch copies of the built files.
+
+## Stressing registration and art
+
+I used all tile numbers from 1 through 255 in the ground map, duplicating
+TILE 1 where a chunk was missing. Both games entered the area. I appended
+199 new rectangles to the one doorway in each master. Counting script
+numbers at +2 in the 200 live records gave 184 for script 80 and 167 for
+script 39 respectively. The other records matched the registrations in
+MAS 99. Wake's free head at load+3C13:032D was FFFFh. In a second Wake
+run with exactly 167 rectangles and the master padded after its end with
+31h to 11,774 bytes, all 167 registered.
+
+I gave every placement a distinct copy of its picture, with zero padding
+after the frames. SL with 271 banks of 2,650 bytes reached 300 slots.
+The last end offset was 761,759. That is beyond the allocation, so a
+cache end reading alone cannot prove a successful write. In Wake, 270
+banks of 4,440 bytes left 270 resolved records but only the four party
+pictures in the cache. The sampled scenery slots read FFFFh with both
+ordinary and shared flags. This probe could not establish Wake's exact
+picture failure threshold. I did not verify eviction and reload of
+each bank, script overflow or a wrapped tile in DOSBox.
 
 ## Editor evidence
 

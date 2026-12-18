@@ -73,9 +73,13 @@ game. The cost of changing the layout of guest memory dominates.
 
 ## Saves and editor contract
 
-SAVE 1 holds 10,240 or 11,840 bytes (320 live records). SAVE 3 is
-1,572 bytes in both samples. SAVE 8 is the variable draw list (3,320
-and 7,000 bytes in the starting saves). SAVE 37/38 holds 2,600 bytes
+The dword size tables start at 3EA20 (SL) and 44580 (Wake).
+SAVE 1 holds 10,240 or 11,840 bytes (320 live records). SAVE 3 holds
+1,572 bytes, matching 524 three-byte links. The first four triples
+in both saves are kind 2 with indices 0–3. Initialization clears
+624h bytes at 6AF90/73C14. SAVE 8 is the variable draw list (3,320
+and 7,000 bytes in the starting saves). Its full-size entries at
+3EA3C/4459C are replaced with count × 8 at 68CCB/7077D. SAVE 37/38 holds 2,600 bytes
 of triggers. Preserve per-area kept objects and timer identities in
 DARKRUN/DARKSAVE, links to inventories, draw indices and GPLI entry
 numbers. Picture pixels and the directory are recreated on entry.

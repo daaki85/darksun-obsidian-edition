@@ -41,7 +41,8 @@ class AreaLimits(unittest.TestCase):
                 region = {("ETAB", 1): areas.OBJECT.pack(32, 32, 0, 14, -20000)*2,
                           ("RMAP", 1): bytes([0, 5, 5, 12])}
                 hook = areas._command(0x6a, 0, 0, 1, 1, 1, 80, 0)
-                chunks = {("MAS ", 1): hook * 200 + areas._command(0x6e, 1, 80, -1) + b"\x31"}
+                chunks = {("MAS ", 1): hook * 200 + b"\x31",
+                          ("MAS ", 99): areas._command(0x6e, 1, 80, -1) + b"\x31"}
                 usage = arealimits.measure(imports, region, chunks, edits)
                 slots, size = arealimits.BASE_CACHE[game]
                 self.assertEqual([u.used for u in usage[:6]], [6, 6, 2, slots+2, size+501, 201])
