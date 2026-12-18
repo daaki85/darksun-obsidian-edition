@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.21.6](#pull-request-919-merged-2026-12-17) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -59,19 +59,27 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**New: thieves' illusions past 20th, and more for the Shinobi** (branch `claude/thief-illusions`, #1063; Daaki's
-phase 3 of the high-level spells plan): in Wake of the Ravager, with AD&D's tables, a thief with no preserver or
-wizard class casts Dragon Kings' illusions from 21st: the rogues' slots, cast at its thief level less 14, from 14
-spells of 1st to 7th level, one learnt a level up and from scrolls. The Shinobi past 20th has slots of its own (up to
-7 7 7 7 6 5 3) and casts at its thief level less 5 with no most; its list gains Fear and Rainbow Pattern (both games),
-Summon Shadow and Mass Invisibility (the sequel's). An Elementalist's least slot at the 8th to 10th levels now waits
-for a cleric's own first (20th, 23rd, 26th; it came at 15th, 17th and 19th). Played in both games.
+## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
 
-**New: Dragon Kings' spell slots past 20th, and the thief's XP** (branch `claude/high-level-slots-dk`, #1053; phase
-2): in Wake of the Ravager a preserver gets 10th-level slots and a cleric 8th to 10th from 20th, by Dragon Kings'
-tables (a druid's stop at 7th); a preserver's level up offers the 10th-level spells but Rift, the monsters'; Reverse
-Winds is every elemental cleric's, Disruption and Insect Host the air clerics'. A thief's XP past 20th is Dragon
-Kings' (28th at most).
+Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+
+**New: Grey Isles creatures in the area editor** (#1059, branch `codex/area-editor-new-creatures`, Codex's): **Objects →
+Isles art** places #1052's 16 figures (six portraits, nine disguises) in either game, with **Edit** for their stats; a
+talk reply can **reveal self** or **reveal Masks** for a group, a short walk before the fight. A layout keeps a bank
+name, a base number and stat overrides; only the Loader's working copy gets the game records, and missing art leaves
+the layout out (named in "Started without"). Helpers unchanged. Log `playtest/logs/2026-12-17-area-creatures.md`.
+
+**Fixed: free look only in a real fight** (#1065, branch `claude/free-look-fight-test`, Shattered Lands): #1058 told a
+fight by DS:1168h, which the game leaves at 1 out of a fight, so the creation screen's waits could run free look and
+move the hidden map. It now uses the game's own fight test (the fight state's +19h, as DSCLOG2 does), and `fl_wait`
+tests for a foe's turn before letting interrupts on (a tick there left Recompiled's PICK A PSIONIC POWER window deaf to
+the mouse). DSCLOG `e803e61c` (DSCLOG2 `c237afa3` unchanged); Dark Sun Recompiled's lists: its #279.
+
+**Fixed: three findings from Codex's review** (#1066, branch `claude/codex-review-fixes`; issues #1064, #1061 and
+Codex's PR 1062): Wake of the Ravager's Free Action potion rebuild leaves an altered or short `OBJEX.GFF` alone instead
+of writing into it (`tests/test_ravobjects_short.py`); the area editor's installs check again at launch that an area
+number is still free, and write their files all together or not at all; the developer docs give the icons' right
+sizes. The helpers are unchanged.
 
 **Fixed: every spell of the sequel's highest levels works** (branch `claude/spells-all-levels-review`, #1022; phase
 1): real descriptions for the 21 spells that had only a name or another spell's text; Bigby's Clenched Fist summons
@@ -81,30 +89,82 @@ Disjunction, Magical Plague and Disruption can be cast; Prismatic Sphere no long
 its wall; Reverse Winds puts missiles at -5, Disruption stops foes casting for the fight, Rift strengthens the undead.
 Report `reports/spells-all-levels-review.md`; plays in `playtest/logs/2026-12-17-*`.
 
+**New: Dragon Kings' spell slots past 20th, and the thief's XP** (branch `claude/high-level-slots-dk`, #1053; phase
+2): in Wake of the Ravager a preserver gets 10th-level slots and a cleric 8th to 10th from 20th, by Dragon Kings'
+tables (a druid's stop at 7th); a preserver's level up offers the 10th-level spells but Rift, the monsters'; Reverse
+Winds is every elemental cleric's, Disruption and Insect Host the air clerics'. A thief's XP past 20th is Dragon
+Kings' (28th at most).
+
+**New: thieves' illusions past 20th, and more for the Shinobi** (branch `claude/thief-illusions`, #1063; Daaki's
+phase 3 of the high-level spells plan): in Wake of the Ravager, with AD&D's tables, a thief with no preserver or
+wizard class casts Dragon Kings' illusions from 21st: the rogues' slots, cast at its thief level less 14, from 14
+spells of 1st to 7th level (an ordinary thief's slots stop at 6th level up to the 28th-level cap), one learnt a level up and from scrolls. The Shinobi past 20th has slots of its own (up to
+7 7 7 7 6 5 3) and casts at its thief level less 5 with no most; its list gains Fear and Rainbow Pattern (both games),
+Summon Shadow and Mass Invisibility (the sequel's). An Elementalist's least slot at the 8th to 10th levels now waits
+for a cleric's own first (20th, 23rd, 26th; it came at 15th, 17th and 19th). Played in both games.
+
 **Docs** (#1063, phase 4): the magic page's slots and highest-level spells, the Shinobi and the kits' slot table past
 20th, characters past 20th.
 
-**Changed: fewer `.bat` files** (branch `claude/trim-bat-files`; Daaki's review of the `.bat` files):
+**Helpers after the spell work** (#1022, #1053, #1063): DSCLOG `dcf658f4`, DSCLOG2 `c237afa3` (Dark Sun Recompiled's
+lists: its #282; #1065 then made DSCLOG `e803e61c`).
+
+**New: free look in the enemies' turns, Space snaps back** (#1058, branch `claude/enemy-turn-free-look`; Daaki's
+choice): while a foe acts, the screen's edge and a wheel drag move the view, and once moved it stays put through the
+foes' turns (a shot or blow may still show where it lands, then the view goes back). **Space** in a foe's turn puts the
+view on the foe acting and hands the camera back to the game. Shattered Lands: DSCLOG sites 152-155 (`free_look`,
+`fl_plan_far`); Wake of the Ravager: DSCLOG2 sites 179 and 187 (`fl_look`), `camera_walk` holds the walk drift. Both
+helpers change: DSCLOG `746e3cf0`, DSCLOG2 `414db2e8` (Dark Sun Recompiled's lists: its #279). Played in DOSBox and on
+Recompiled, both games (`playtest/logs/2026-12-17-free-look.md`). Carries #1048's guide notes.
+
+**Dev: the wide look box played** (#1060): `playtest/logs/2026-12-17-wide-look-box-278.md`. Log only.
+
+**New: the area editor and script writer** (#1041, with #1051; Codex's, for the Grey Isles expansion): `Area Editor.bat`
+(`dsloader/editor.py`, `editormenu.py`, `areaart.py`) edits a map from either game's own pictures (borrowing the other
+game's tiles and object pictures where a layout asks) and joins it to the world with two-way doors; the script writer
+adds talk, encounters, loot, quest flags and sight or rectangle triggers. Layouts are JSON; `dsloader/areas.py` builds
+each on a copy of the scripts at the Loader's start, and leaves out (naming it in "Started without") one that fails
+instead of stopping the start. Both helpers change for the new regions (COPY rows for every region; DSCLOG2 opens the
+`RGN0xx2` copies): DSCLOG `e04ea710`, DSCLOG2 `10e20c0f`, so Dark Sun Recompiled needs their entry lists. Docs:
+`AREA-EDITOR.md` (manual page *Make your own area*), `DEVELOPMENT-AREAS.md`.
+
+**Dev: a test for one summon at a time in Wake of the Ravager** (#1029, Codex's): `tests/test_rav_summon_guard.py`.
+Test only.
+
+**Changed: fewer `.bat` files** (#1057, branch `claude/trim-bat-files`; Daaki's review of the `.bat` files):
 `Start Game with Dice Log.bat` and `Play Wake of the Ravager.bat` are gone, as they only did what the Loader's
 **Play Shattered Lands** and **Play Wake of the Ravager** buttons do. The two that start a game with no Loader window
 are renamed for what sets them apart: `Play Shattered Lands (no Loader window).bat` and `Play Wake of the Ravager (no
 Loader window).bat` (were `Play Dark Sun (in-game rolls).bat` and `Play Wake of the Ravager (in-game rolls).bat`;
 every way of starting has the in-game rolls). The docs, the manual and their message boxes' titles follow.
 
-**Fixed: shadows and see-through figures after a restart** (branch `claude/reattach-shadows-ghosts`; Codex's #1049):
+**Dev: the Grey Isles art bank** (#1052, Codex's): creature figures, disguise reveals and six talk portraits for a
+future Grey Isles area, with per-game palettes and review sheets, all under `reports/grey-isles-creatures/`. Nothing
+in the games uses them yet, and nothing of it ships.
+
+**New: Gaze Reflection and Spell Immunity with icons of their own** (#1055, branch `codex/spell-icons`, Codex's): on
+the USE screen Gaze Reflection shared Minor Spell Turning's icon and Serten's Spell Immunity shared Spell Turning's. Now
+Gaze Reflection shows a mirrored eye and Spell Immunity a blue shield, each drawn on its old icon's stone (Shattered
+Lands' SEGOBJEX copy, Wake of the Ravager's RESOURC2.GFF; the Turning icons unchanged). Played in both games
+(`playtest/logs/2026-12-17-spell-icons.md`).
+
+**Dev: the hit chance test checks the Golden Girdle of Urnst with real sword types** (#1056, Codex's #1054). Test
+only.
+
+**Fixed: shadows and see-through figures after a restart** (#1050, branch `claude/reattach-shadows-ghosts`; Codex's #1049):
 after the game was started again inside the same DOSBox, the dice log kept the last game's shadows and see-through
 figures, which write only what changed since they last wrote. The new DSCLOG's switches, left 0, were never set: no
 shadows, and an invisible member could be drawn solid. Attaching now makes both afresh, as it does the dust and the
 rings (Wake of the Ravager's own ghosts were already made again; its shadows are made afresh the same way).
 `tests/test_codex_1049.py`.
 
-**Fixed: the manual's search opens what was typed** (branch `claude/manual-search-enter`; Codex's #1046): an edit and
+**Fixed: the manual's search opens what was typed** (#1047, branch `claude/manual-search-enter`; Codex's #1046): an edit and
 Enter within the box's 120 ms wait opened a result of the search shown before the edit (`gythka` up, `bracers of
 defense` typed: the gythka's section). Enter now makes the results again when they were made for another search, and
 keeps the one picked with the arrows when the search is the same. `tests/test_codex_1046.py` (Chromium with its clock
 held, `tests/manual_search_enter.js`; skipped without node and Playwright).
 
-**New: search in the manual, and its pages in menus** (branch `claude/manual-search`; Daaki's asks): the bar's nineteen
+**New: search in the manual, and its pages in menus** (#1042, branch `claude/manual-search`; Daaki's asks): the bar's nineteen
 page links are now four drop-down menus (Getting started, Rules and play, Wake of the Ravager, Spoilers; the page on
 show's menu marked; one open at a time, Escape or a click elsewhere closes it), and a search box under them (or
 **/**) finds words anywhere in the manual's nineteen pages as they are typed. Each result names its page and section
@@ -113,20 +173,24 @@ there. It runs in the page from `manual/search.js` (`dsloader/manualsearch.py` r
 section and puts them before `manualsearch.js`), so it works opened from the disk by the Loader's **Help** button as
 online, and sends nothing anywhere. `tests/test_manual_search.py`.
 
-**Fixed: a Battle Dancer's starting bow comes with its arrows** (branch `claude/battle-dancer-arrows`; Codex's #1039):
+**Docs: the GFF free list and header** (#1044, branch `claude/gff-free-list`): DEVELOPMENT-INTERNALS and `gff.py`'s
+comments describe a save's GFF layout: the 28-byte header, the table of contents ending in a free list of holes, and old bytes after it. Docs and
+comments only.
+
+**Fixed: Put a save in a slot keeps every earlier backup** (#1038, branch `claude/replaced-backup-name`; Codex's #1036): the
+"Replaced - ..." copy of the save a restore replaces took the first name `os.path.exists` called free, and that is
+false on a disk error too, so an earlier backup whose details couldn't be read was written over. Now a name is free
+only when it is known not to be there (a link going nowhere counts as taken); any other error stops the restore, the
+slot and every backup as they were, and the Loader shows it. Both games. `tests/test_codex_1036.py`.
+
+**Fixed: a Battle Dancer's starting bow comes with its arrows** (#1040, branch `claude/battle-dancer-arrows`; Codex's #1039):
 with kits and Fuller starting gear on, the bow was given with one free item record past the game's reserve, the arrows
 were then refused, and every later pass found a missile weapon and gave nothing, so the Dancer had no arrows even once
 room came back. Now the bow is given only with room for both, and taken back if its arrows are refused all the same,
 so a later pass gives the two together. Both games (`startgear.fill`). DEVELOPMENT-CHARACTERS.md names the Battle
 Dancer's bow and every missile kind that counts. `tests/test_codex_1039.py`.
 
-**Fixed: Put a save in a slot keeps every earlier backup** (branch `claude/replaced-backup-name`; Codex's #1036): the
-"Replaced - ..." copy of the save a restore replaces took the first name `os.path.exists` called free, and that is
-false on a disk error too, so an earlier backup whose details couldn't be read was written over. Now a name is free
-only when it is known not to be there (a link going nowhere counts as taken); any other error stops the restore, the
-slot and every backup as they were, and the Loader shows it. Both games. `tests/test_codex_1036.py`.
-
-**Fixed: no item list made from a damaged free object list** (branch `claude/free-object-cycle`; Codex's #1035): the
+**Fixed: no item list made from a damaged free object list** (#1037, branch `claude/free-object-cycle`; Codex's #1035): the
 Loader made a new item list for a creature (a backpack list in `npcitems`, a worn one in `pickpocket`; Kalzith's stock
 and Semyon's list use the same check) after checking only how many objects were free. A damaged free object list, an
 object naming itself or an earlier one as the next, handed out the same object again: two creatures got the same item
@@ -136,7 +200,7 @@ objects in the pens, 135 in Wake of the Ravager), so play is unchanged. `tests/t
 damage, both ways a list is made, both games' layouts); the tests' fake games end their free object lists as the game
 does.
 
-**Fixed: two developer tools refuse what they can't use** (branch `claude/codex-import-layout-checks`; Codex's
+**Fixed: two developer tools refuse what they can't use** (#1034, branch `claude/codex-import-layout-checks`; Codex's
 #1031, #1033, #1032): `python -m dsloader.inventoryart import` refuses a class outside 1-8 (or a figure outside
 its list) before reading or writing anything; class 0 or 9 used to rewrite the garment archive with a broken or
 miskeyed layer. The Memory tools' Reload layout refuses a sheet link Assign can't use (no match, a match that
@@ -144,38 +208,39 @@ isn't three numbers, a link to an unknown record, or one the sequel's layout los
 and saying why; Assign used to raise. And `icons.py`'s notes give the bracers' six tiers and the cloak's real
 colours. Test: `tests/test_codex_1031_1033.py`.
 
-**Fixed: a thri-kreen's chatkcha kept on a refused move** (branch `claude/keep-chatkcha-refused`; Codex's #1028): in
+**Fixed: a thri-kreen's chatkcha kept on a refused move** (#1030, branch `claude/keep-chatkcha-refused`; Codex's #1028): in
 Wake of the Ravager, a new warrior's first missile pick (a thri-kreen's sling) made the weapon in the missile slot
 the new +1 weapon when that weapon couldn't go into the backpack (no free cell, or the item list at its reserve),
 so the chatkcha +1 was lost. Now nothing changes then and a later pass moves it and gives the new weapon, as a
 shield that can't move (#855). Test: `tests/test_codex_1028.py`.
 
-**Dev: two notes put right** (branch `claude/playtest-zombie-quest-count`; Codex's #1021, #1024): the playtest
+**Dev: two notes put right** (#1026, branch `claude/playtest-zombie-quest-count`; Codex's #1021, #1024): the playtest
 guide no longer tells a tester to kill a `<defunct>` DOSBox with -9 (it has already exited; its parent reaps it)
 apart from restarting a wedged Xvfb, and `questdraft.SEQUEL`'s comment no longer says 93 of Wake of the Ravager's
 350 scripts are left out: all 350 decode, as `test_ravquests` checks.
 
-**Fixed: the Sunking Crown stays gold as an elf ages** (branch `claude/crown-stays-gold`; Codex's #1018): the
+**Fixed: the Sunking Crown stays gold as an elf ages** (#1025, branch `claude/crown-stays-gold`; Codex's #1018): the
 crown's gold shares colours with elven hair, and hair aging greyed the hair's places after the gear was drawn, so on
 an old elf or half-elf part of the crown turned grey. Now the pixels a helm (and its sparkle) is drawn on are left
 out of the hair greyed, also where the helm's colour matched the hair under it; the hair showing still greys. Both
 games (the sequel's party pictures are made the same way). Tests: `tests/test_greyhair_crown.py` (Codex's, from PR
 #1020, and one more).
 
-**Dev: the multiclass kit groups' comments** (branch `claude/kit-group-comments`; Codex's #1015): `kitpages.py`'s
+**Docs: the Healer's and the Poisoner's kit texts** (#1023, branch `claude/athas-kit-texts`): CHARACTERS names the
+Poisoner's Forest Ridge (the jungle beyond the Ringing Mountains, named at last), and the Healer walks the caravan roads and city gates tending the dying
+instead of serving before the temples (Daaki's pick); the halfling race line stays as it was. Dark Sun Recompiled's
+wide creation panel reads these words from CHARACTERS (`creationinfo.py`).
+
+**Dev: the multiclass kit groups' comments** (#1017, branch `claude/kit-group-comments`; Codex's #1015): `kitpages.py`'s
 docstrings and DSCLOG's comments still gave the multiclass groups as 9-13 and pairs of classes; they are 9-19,
 one of them three classes (the thri-kreen Wasteland Seer). Comments only: DSCLOG assembles the same (4d90d285).
 
-**Fixed: outfit pictures written into a new copy** (branch `claude/outfit-copy-stamp`; Codex's #1011): an
+**Fixed: outfit pictures written into a new copy** (#1014, branch `claude/outfit-copy-stamp`; Codex's #1011): an
 outfit update wrote its pictures at the places it had read, even when the Loader had since put a new copy of
 the objects file there with another layout, so other pictures were overwritten and the update counted as done.
 Now the file opened must be the one those places came from (its time, size and file number); else nothing is
 written and the next update reads the new copy. Both games (Shattered Lands' SEGOBJEX copy, Wake of the
 Ravager's OBJEX2.GFF). Test: `tests/test_codex_1011.py`.
-
-## Pull request #919 ([merged 2026-12-17](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
-
-Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
 **Docs: an editorial pass for clearer player pages** (#1013, branch `claude/editorial-review-pass`; Daaki's editorial review): the README and patch notes open with what the mod does; the Loader page names who does what, what named saves keep, and when the AC breakdown shows dashes; the dice log says to untick Show details to hide the working; Ravager's save conversion gives the `.42H` copy's lifetime and the cost of converting back before the command; night fighting, EXIT at creation and at a level up, the Seeker's slots (now a table), spell immunities, festival prizes and Celgor's page put the condition first. Contributor and playtest pages open with their routes.
 
