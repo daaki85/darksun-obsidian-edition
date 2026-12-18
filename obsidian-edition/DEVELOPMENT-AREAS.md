@@ -458,11 +458,17 @@ the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.
 Neither DOS helper is changed. See [the creature survey](../reports/round-7-records.md)
 for offsets. Edit only recognised fields on a private RDFF. Scripts
-keep using their own engine's native field selectors.
+keep using their own engine's native field selectors. Wake's resistance
+class at +0Fh selects immunity and half-damage masks (ravlog.resist_masks).
+Keep +0Eh intact and leave class 17 to ravobjects.DEVOURER_CLASS.
 
 A merchant uses talk registration 6Eh and command 24h on the speaker,
 following SL Jark (area 26, GPL 23) and Wake's Weaponer (GPL 158).
-Shop prices are item values. A cache uses 6Dh like the SL safe and cell
+Optional `prices` entries correspond to the merchant's `shop` entries.
+Null keeps the usual value. A number from 1 to 9998 replaces the word
+at +6 on that pack copy. Quest items use prices.NOT_FOR_SALE (9999).
+Both shops accepted an item worth zero and removed it from the pack.
+A cache uses 6Dh like the SL safe and cell
 doors, a saved word for successful use and the existing GPL give command.
 Wake's 2201 is a chest picture on a type 50 object. For loot the build
 uses the contents list representation of Wake crate 5164 (type 58).
@@ -590,8 +596,7 @@ old saves can still refer to the earlier private numbers.
 
 Water follows SL 11 GPL 177 without the local plot event. Wake 2951
 uses Tyr's BMP 699. Translate from area 50 to the built palette once
-per floor. Preserve the original object for other areas. Quest items
-use the 9999 refusal price. A zero price still offers a sale in Wake.
+per floor. Preserve the original object for other areas.
 
 Healing checks the balance, subtracts the fee and calls 22h action 1,
 as in SL 44 GPL 75 and Wake 69 GPL 329. This calls the rest routine in
@@ -648,3 +653,15 @@ Lightning Bolt. The psionic routines pick an entry at random and test
 the target and range. Repeats change the odds. Changing a list does
 not grant spell slots, change class, or guarantee a cast. For immunities
 and unresolved fields see the [record survey](../reports/round-7-records.md).
+
+### Keep the room for worn equipment
+
+The last area install step repacks the prepared object file. Preserve
+the space after BMP, CBMP and SCMD records for the two live dressers.
+The length in the GFF index describes the picture alone. The distance
+to the next record includes the room for a replacement. A fresh copy
+with an area installed had given Gerakis only 11,413 and 10,280 bytes
+in SL. Grey's Scale with his starting weapons needed 12,170 and 11,177.
+Without that room the dresser quietly used the plain figure. The same
+problem affects stock equipment. Wake also needs both game directories
+set for live class outfits.

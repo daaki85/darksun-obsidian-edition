@@ -83,12 +83,13 @@ def read_gff(data: bytes) -> Chunks:
     return chunks
 
 
-def write_gff(template: bytes, chunks: Chunks) -> bytes:
+def write_gff(template: bytes, chunks: Chunks, *, preserve_room=()) -> bytes:
     """Repack a region or script file, including any new ids and resized chunks.
 
     Keep the template's type order, physical order, header flags and choice of
     direct or ranged indexes. Rebuild GFFI chunks and the TOC from scratch.
-    Unused space and the free list in resource files needn't survive packing.
+    For types in preserve_room retain capacity for in-place updates, without
+    including padding in the indexed length. Other unused space is discarded.
     """
     if template[:4] != b"GFFI":
         raise GffError("Missing GFFI signature")
@@ -127,9 +128,14 @@ def write_gff(template: bytes, chunks: Chunks) -> bytes:
 
     old = {(kind, n): offset for kind in kinds if kind != "GFFI"
            for n, (_, offset, _) in index_places(template, kind).items()}
+    if preserve_room:
+        starts = sorted(set(old.values()) | {toc, len(template)})
+        capacity = {start: end - start for start, end in zip(starts, starts[1:])}
     keys = (key for key in chunks if key[0] != "GFFI")
     for key in sorted(keys, key=lambda k: old.get(k, len(template))):
         put(key, chunks[key])
+        if key[0] in preserve_room and key in old:
+            out.extend(bytes(max(0, capacity.get(old[key], 0) - len(chunks[key]))))
     for kind, index in sorted(ranged.items(), key=lambda pair: pair[1]):
         numbers = ids[kind]
         put(("GFFI", index), struct.pack("<I", len(numbers)) +

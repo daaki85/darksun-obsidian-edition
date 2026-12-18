@@ -107,6 +107,7 @@ def prepare(imports, layout):
                 else:
                     record[at + (2 if rav and field == "bonus" else 0)] = value & 255
         if spec.get("quest"):
+            # Both games accept a zero-price sale and take the item.
             put(record, 6, prices.NOT_FOR_SALE)
         kind = word(record, 10)
         table = imports.objects[ravager.TYPES_CHUNK] if rav else stock.scripts["IT1R", 1]
