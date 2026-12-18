@@ -1178,7 +1178,8 @@ Trikal's, fast Darts' and Great Axe's pictures (OBJEX.GFF's BMP 3531, 2390, 3898
 magic Great Axe's (2239, a gem in its head) for the game's own Great Axe +3
 (object 1018), as a picture of its own (2727, the object pointed at it: the
 game's 2084 is Soulcrusher's too, a hand axe). Most are `0FFh "PLNR"`; some are `0FFh "PLAN"`: the same header and
-colour map, the pixels plain codes of that many bits, code 0 none. Each colour of
+colour map, the pixels plain codes of that many bits, code 0 none. The trikal's (3899) is neither: it is the
+game's ordinary run-length frame (`art.decode_frame`). Each colour of
 the sequel's palette (RESOURCE.GFF's PAL 1000) is sorted by kind
 (`sequelicons.kind_of`): wood goes to the Quarterstaff's red-browns, steel to the
 item's own material (the obsidian, metal, stone or bone blade's greys of the
@@ -1194,8 +1195,8 @@ clerics' Obsidian Lotulis +1 and Bone Great Sword +1 in their sphere's fire and 
 longer than the sequel's (which draws it its long sword's size), so it stands
 bigger than the long sword. Not the javelin: the sequel's is black steel end to
 end, a black stick in the game's colours. Without the sequel the Loader's own
-drawings stay (`icons.double_spear_icon`, `trikal_icon` and `darts_icon`, drawn
-at the sequel's sizes: 36, 33 and 17 by 16). The tall ones (the double spear,
+drawings stay (`icons.double_spear_icon`, `trikal_icon` and `darts_icon`, the Loader's
+fallback sizes: 36 by 36, 33 by 33 and 17 by 16; the sequel's own pictures are 38 by 39, 31 by 29 and 15 by 11). The tall ones (the double spear,
 trikal, great axes, darts and the Great Axe +3's 2727) have their item-box
 copies in `BOX_TALL`, and DSCLOG's `box_tall` lists the same.
 
