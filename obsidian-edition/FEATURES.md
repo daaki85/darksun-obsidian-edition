@@ -24,7 +24,7 @@ developers** box starts off, and **Restore defaults** leaves it); untick one and
 is back from then on, but what a saved game already has (people met, items given) stays in it. Each
 one's label, default, choices and when it takes effect are in the Loader's page's [Options tab at a
 glance](LOADER.md#the-options-tab-at-a-glance). The switches count in games started from the Loader or
-its `.bat` files (**Play Dark Sun (in-game rolls)** uses the Options as last set). What is always on
+its `.bat` files (**Play Shattered Lands (no Loader window)** uses the Options as last set). What is always on
 can't be turned off, even by an older settings file that has it unticked.
 
 ## Contents
@@ -784,6 +784,13 @@ the pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it w
 The view moves only once a walking figure has gone off the screen. **Always on.** More: [the map, the
 view and the pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-view-in-fights). **Both games.**
+
+### Looking round in the enemies' turns
+
+Drag the map or scroll it at the screen's edge while an enemy acts; the view then stays where you put
+it until **Space** or your party's next turn. **Always on.** More: [the map, the view and the
+pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#looking-round-in-the-enemies-turns). **Both games.**
 
 ### The pointer in scenes, and where it starts
 

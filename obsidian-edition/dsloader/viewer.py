@@ -1276,7 +1276,7 @@ class Viewer:
                         else f"Connected to the game (process {self.guest.proc.pid})")
 
     def start_game(self) -> None:
-        """Start Shattered Lands with the dice log, as "Start Game with Dice Log.bat" does; the
+        """Start Shattered Lands with the dice log, as `launch` does; the
         Loader attaches to it once DOSBox is up. The game folder is the remembered one, or asked
         for (and then remembered)."""
         if self.guest or (self.dosbox and self.dosbox.poll() is None):

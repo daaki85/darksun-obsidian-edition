@@ -28,6 +28,8 @@ without it, where that helps.
 there too, unless an *In Wake of the Ravager* line under it says what differs (most often the levels
 past Shattered Lands' cap: [the higher levels](CHARACTERS.md#in-wake-of-the-ravager)).
 
+[Make your own area](AREA-EDITOR.md) and connect it to a map in either game.
+
 These four pages hold the rules in full. The [features page](FEATURES.md) is the catalogue (each change in
 a few lines, its switch, and a link here); the [Kits](KITS.md) and [Weapon specs](WEAPON-SPECS.md)
 pages have their numbers.

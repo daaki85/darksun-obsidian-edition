@@ -58,10 +58,10 @@ class ManualPagesTests(unittest.TestCase):
                 self.assertIn("obsidian-edition/" + name, sources, f"{name} has no page in manual.PAGES")
 
     def test_every_page(self):
-        """The nineteen pages, the start page first, each from its Markdown, each with the bar of all
-        nineteen (itself marked) and its own index; the spoiler pages marked so in the bar."""
+        """The twenty pages, the start page first, each from its Markdown, each with the bar of all
+        twenty (itself marked) and its own index; the spoiler pages marked so in the bar."""
         self.assertEqual(manual.PAGES[0][0], "index.html")
-        self.assertEqual(len(manual.PAGES), 19)
+        self.assertEqual(len(manual.PAGES), 20)
         for page, source, name, _ in manual.PAGES:
             self.assertTrue(os.path.exists(os.path.join(manual.ROOT, source)), source)
             html = self.pages[page]
@@ -128,6 +128,8 @@ class ManualPagesTests(unittest.TestCase):
         guide, start = self.pages["player-guide.html"], self.pages["index.html"]
         self.assertIn('href="kits.html#', guide)
         self.assertIn('href="index.html#running-it-windows"', guide)
+        for page in (start, guide):
+            self.assertIn('href="area-editor.html"', page.split("</nav>", 1)[1])
         self.assertIn('href="player-guide.html#glossary"', start)
         self.assertIn('href="changes.html"', start)  # (the patch notes, by their GitHub address)
         self.assertIn('href="items.html#every-magic-item"', self.pages["changes.html"])

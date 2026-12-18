@@ -17045,6 +17045,10 @@ reach_line:
 ; infravision, the target unlit, the dead of night under the open sky). DS the line test's.
 PK_ICON_SITE equ NS_IMAGE + 150
 RACE_SAVE_SITE equ NS_IMAGE + 151 ; 79F3Dh: a dwarf's or halfling's racial bonus on a save (RACE_SAVE)
+FL_WAIT_SITE equ NS_IMAGE + 152  ; 2AE45h: a foe's turn's wait for an event (FREE_LOOK)
+FL_THING_SITE equ NS_IMAGE + 153 ; 1E7F2h: the view centred on a thing (FL_HOLD)
+FL_STEP_SITE equ NS_IMAGE + 154  ; 278FBh: the view stepped toward a spot (FL_HOLD)
+FL_VIEW_SITE equ NS_IMAGE + 155  ; 1AC7Dh: the game's test of a thing in the view (FL_HOLD)
 LINE_SITE    equ NS_IMAGE + 149   ; 0DEBAh: the line test's clear line (UNSEEN)
 unseen:
         call if_frame           ; (it calls the game: interrupts as the caller had them)
@@ -21017,6 +21021,10 @@ site_tab:
         site LINE_SITE, unseen
         site PK_ICON_SITE, pk_icon
         site RACE_SAVE_SITE, race_save
+        site FL_WAIT_SITE, fl_wait
+        site FL_THING_SITE, fl_thing
+        site FL_STEP_SITE, fl_step
+        site FL_VIEW_SITE, fl_view
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -25205,6 +25213,7 @@ probe_scroll:
 .masked:
         call a20_check
         inc word [cs:main_ticks]
+        mov byte [cs:fl_free], 0        ; (a party member's turn, or no fight: FREE_LOOK's view the game's)
         mov byte [cs:va_done], 0        ; (the view not drawn again yet in this pass: VIEW_AGAIN)
         pushf
         cli                             ; (drawing: DRAW_MASKED)
@@ -25383,12 +25392,133 @@ centre_on:                              ; the view's top left to (AX, SI), drawn
         push si
         add ax, 160
         push ax
+        inc byte [cs:fl_own]            ; (DSCLOG's own: never held still by FREE_LOOK)
         call far [cs:centre]
+        dec byte [cs:fl_own]
         add sp, 6
         pop bx
         pop dx
         pop cx
         ret
+
+; FREE_LOOK: in a fight, while a foe acts, the map is dragged with the wheel held and scrolls with the
+; pointer at the screen's edge, as in a party member's turn (the game reads neither then: its main
+; loop, PROBE_SCROLL, waits till the party's turn). Once the view is moved so (FL_FREE), the game's own
+; moves of it stay off till Space (FL_SNAP: the view on whoever acts) or a party member's turn: its
+; centring on whose turn it is and its following of a walker (FL_HOLD). Its centring on a spot stays
+; on (a shot or a spell's flight is drawn only in the view, and its loop waits for it there: a foe's
+; turn went on for ever, 2026-12-17); the view then goes back to where the player left it (FL_CAM_X)
+; at the next pass. The pass: the game's handling of one event (2531:0707h, DSUN.EXE 2AE17h), after
+; its redraw, "mov ax,[bp-2]" (2AE45h, FL_WAIT_SITE; a foe's turn runs its events there, not in the
+; wait for one): the replaced, flags kept, interrupts as the caller had them.
+; DS the game's there. A drag goes on from where the last one put the view (CAM0_X), one move a BIOS
+; tick at most; the edge's steps are 16 every FL_EDGE_TICKS ticks, about the game's own pace.
+FL_EDGE_TICKS equ 2
+FL_TURN_SEG equ 0x0AC0                ; (the segment of the routines centring the view on whose turn it
+                                        ;   is, DSUN.EXE 1B400h, 1B8BAh, 1CDFEh, 1DB8Bh: FL_THING holds theirs alone)
+FL_WINDOW_SEG equ 0x3F8C              ; (3F8C:0000, a far pointer: the game's window waited on in a foe's
+                                        ;   turn, 0 with none; its wait at 2531:083Ch)
+FL_WINDOW_GAP equ DGROUP_SEG - FL_WINDOW_SEG ; (FL_SPACE's: DS less that window pointer's segment)
+KEY_SPACE   equ 0x3920
+fl_wait:
+        call if_frame                   ; (interrupts as the caller had them)
+        cmp word [0x1168], 0
+        je .out
+        cmp word [WHOSE_TURN], 4
+        jb .out
+        call free_look
+.out:   mov ax, [bp - 2]
+        iret
+
+free_look:                              ; (a foe's turn's wait; DS the game's; keeps all)
+        pusha
+        call tail_go                    ; (what to do: FL_PLAN_FAR)
+        dw fl_plan_far
+        jcxz .out
+        mov di, [CAM_X]
+        mov bp, [CAM_Y]
+        pushf
+        cli                             ; (drawing: DRAW_MASKED)
+        call pan_to                     ; (keeps CX)
+        popf
+        loop .look
+        mov byte [cs:fl_free], 0        ; (Space: the view on whoever acts, the game's again)
+        jmp .out
+.look:  cmp di, [CAM_X]
+        jne .moved
+        cmp bp, [CAM_Y]
+        je .out
+.moved: mov byte [cs:fl_free], 1
+        mov ax, [CAM_X]                 ; (where the player left it)
+        mov [cs:fl_cam_x], ax
+        mov ax, [CAM_Y]
+        mov [cs:fl_cam_y], ax
+.out:   popa
+        ret
+
+; FL_HOLD: CF set if the game's move of the view is to be left out (FL_FREE, a foe acting, not
+; DSCLOG's own). The main loop ends FL_FREE (PROBE_SCROLL: a party member's turn, or no fight; a
+; guard's blow in a foe's turn sets whose turn it is for a moment). DS the game's; keeps all but flags.
+fl_hold:
+        cmp byte [cs:fl_own], 0
+        jne .on
+        cmp word [0x1168], 0
+        je .on
+        cmp word [WHOSE_TURN], 4
+        jb .on
+        cmp byte [cs:fl_free], 0
+        je .on
+        stc
+        ret
+.on:    clc
+        ret
+
+; FL_VIEW: the game's test of a thing in the view (0AC0:AC7A, "mov dx,[bp+6] / mov bx,dx" at 1AC7Dh,
+; FL_VIEW_SITE; 1 if in it), held (FL_HOLD): 1 (0AC0:ACC0, "mov ax,1"), so nothing the game does waits
+; for its own centring, held too, to bring whoever acts into the view (a foe's turn went on drawing
+; ; for ever, 2026-12-17). FL_THING, FL_STEP: the game's routines moving the view, near their start:
+; centring it on a thing (191F:01FF, "mov dx,[bp+6] / mov bx,dx" at 1E7F2h, FL_THING_SITE) and
+; stepping it toward a spot (2191:0BE3, "mov si,[bp+6]" at 278FBh, FL_STEP_SITE): the replaced, then,
+; held (FL_HOLD), on to the routine's end with nothing moved (191F:027F; 2191:0D39, "xor ax,ax": not
+; moved, so nothing drawn). The centring on a thing is held only when a turn's start asks for it
+; (FL_TURN_SEG): a blow's or a spell's (the overlays', 15 calls) then waits for the thing to be drawn
+; (the sequel's did: its foe's turn went on for ever, 2026-12-17). BP the routine's.
+fl_thing:
+        mov dx, [bp + 6]
+        mov bx, dx
+        push word 0x027F - 0x0207       ; (191F:0207, after the site, on to 027F)
+        push ax                         ; (the routine's caller in segment FL_TURN_SEG: a turn's, not a
+        mov ax, ds                      ;  blow's or a spell's. By its address, not its segment word:
+        sub ax, DGROUP_SEG - FL_TURN_SEG ; Dark Sun Recompiled numbers each routine from its own segment)
+        neg ax
+        add ax, [bp + 4]
+        cmp ax, 0x1000
+        jae .not
+        shl ax, 4
+        add ax, [bp + 2]
+        jc .not
+        pop ax
+        jmp fl_go
+.not:   pop ax
+        add sp, 2
+        iret
+fl_step:
+        mov si, [bp + 6]
+        push word 0x0D39 - 0x0BEE       ; (2191:0BEE, after the site, on to 0D39)
+        jmp fl_go
+fl_view:                                ; (the game's test of a thing in the view: "in it" while held)
+        mov dx, [bp + 6]
+        mov bx, dx
+        push word 0xACC0 - 0xAC82       ; (0AC0:AC82, after the site, on to ACC0)
+        SHARED_fl_go
+
+fl_cam_x dw 0
+fl_cam_y dw 0
+fl_free db 0                    ; 1: the view moved by the player in a foe's turn (FREE_LOOK)
+fl_snap db 0                    ; 1: Space pressed then (OUR_KEY): the view back on whoever acts
+fl_own  db 0                    ; (DSCLOG's own move of the view under way)
+fl_tick dw 0                    ; (the BIOS tick of FREE_LOOK's last move)
+fl_ds   dw 0                    ; (the game's DS, as FREE_LOOK last ran in a foe's turn)
 
 ; DUST (DUST_ON): a figure walking raises puffs of dust behind it, which spread, rise a little and
 ; fade away in about a second (DUST_LIFE ticks of the BIOS clock). Each is drawn on the floor as the
@@ -26929,6 +27059,8 @@ overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
         cmp ax, KEY_NONE                ; (MAP_KEY's O)
         je .took
+        call fl_space
+        jc .took
         call loot_key
         call sell_key
         call qs_key
@@ -26966,6 +27098,10 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         ret
 .no:    clc
         ret
+
+; FL_SPACE: (OUR_KEY's) Space while the player has moved the view in a foe's turn (FL_FREE, FREE_LOOK
+; run within the last tick or two): FL_SNAP, and CF set (taken from the game); else CF clear. Keeps all.
+        SHARED_fl_space
 
 ; QS_KEY: (OUR_KEY's) the Loader's quick save key or quick load key (QS_KEYS) with the map's main
 ; loop run within the last BIOS tick or two (no window, talk or menu waiting on keys): counted in
@@ -28634,19 +28770,17 @@ copies:
         COPY 'RESOURCE.GFF', resources_on
         COPY 'GPLDATA.GFF', scripts_on
         COPY 'RGN29.GFF', region_on
-        COPY 'RGN1C.GFF', others_on   ; (a Castle Guard of its own: worldgear.py)
-        COPY 'RGN1E.GFF', others_on   ; (an Undermountain miner of its own)
-        COPY 'RGN08.GFF', others_on   ; (a Magera of their own, Drakejaw's)
-        COPY 'RGN28.GFF', others_on   ; (a skeleton of its own, Gutterward's)
-        COPY 'RGN06.GFF', others_on   ; (a thri-kreen of its own, Skycutter's)
-        COPY 'RGN26.GFF', others_on   ; (Wake of the Ravager's magic weapons, each on one of a group:
-        COPY 'RGN14.GFF', others_on   ;   worldgear.RAVAGER_MAGIC; the Fields, the Elven Slavers, the
-        COPY 'RGN23.GFF', others_on   ;   Hot Springs, the Silt Sea Ssurans, the Lower Castle, the
-        COPY 'RGN05.GFF', others_on   ;   Ssuran Ruins, the Captured Gladiators, the Wyrm School)
-        COPY 'RGN1D.GFF', others_on
-        COPY 'RGN0F.GFF', others_on
-        COPY 'RGN04.GFF', others_on
-        COPY 'RGN0D.GFF', others_on
+        ; Every playable region can have a layout. Keep the pens' own flag above.
+%assign area_id 1
+%rep 45
+%if area_id != 29h
+%substr high_digit '0123456789ABCDEF' (area_id >> 4) + 1
+%substr low_digit  '0123456789ABCDEF' (area_id & 15) + 1
+%strcat region_name 'RGN' high_digit low_digit '.GFF'
+        COPY region_name, others_on
+%endif
+%assign area_id area_id + 1
+%endrep
         db 0
 ; the kits' names (KIT_NAME_PTR, KIT_OF_SHEET, DK_ASK's rows), read through TAIL_SEG
 %include "kit_names_table.inc"
@@ -30404,6 +30538,98 @@ dust_build_far:
         SHARED_dust_build dust_build_t, gs, cs
 
 %include "inventory_light.inc"
+
+fl_plan_far:                            ; (FREE_LOOK's, through TAIL_GO; DS the game's) CX 0: nothing
+        push es                         ;   to do; 1: Space, the view to (AX, SI), on whoever acts,
+        push bx                         ;   FL_FREE to end; 2: the view to (AX, SI). Keeps the rest.
+        push dx
+        xor cx, cx
+        mov es, cx
+        mov bx, [es:0x46C]              ; (the BIOS tick)
+        mov ax, ds                      ; (a window of the game's up, as the party's defeat: its
+        sub ax, DGROUP_SEG - FL_WINDOW_SEG ;   picture, not the map's, and the game's on it alone,
+        mov es, ax                      ;   Space too)
+        mov ax, [es:0]
+        or ax, [es:2]
+        jnz .out
+        mov [gs:fl_ds], ds              ; (for FL_SPACE's look at the window)
+        cmp byte [gs:fl_snap], 0
+        je .drag
+        mov byte [gs:fl_snap], 0
+        mov bx, [WHOSE_TURN]            ; (its thing's place less half the screen, as the game's
+        shl bx, 5                       ;   own centring on it, 191F:01FF)
+        mov ax, [bx + 0x669D]
+        sub ax, 160
+        mov si, [bx + 0x669F]
+        sub si, 100
+        inc cx
+        jmp .out
+.drag:  cmp bx, [gs:fl_tick]
+        je .none                        ; (one move a tick)
+        mov cx, [gs:mp_x]
+        mov dx, [gs:mp_y]
+        cmp byte [gs:drag], 2
+        jne .edge
+        mov [gs:fl_tick], bx
+        cmp byte [gs:drag_new], 0
+        je .follow
+        mov byte [gs:drag_new], 0
+        mov ax, [CAM_X]
+        mov [gs:cam0_x], ax
+        mov ax, [CAM_Y]
+        mov [gs:cam0_y], ax
+.follow:
+        mov ax, [gs:cam0_x]             ; (as PROBE_SCROLL's drag)
+        sub ax, cx
+        add ax, [gs:drag_x]
+        mov si, [gs:cam0_y]
+        sub si, dx
+        add si, [gs:drag_y]
+        jmp .pan
+.edge:  mov ax, bx
+        sub ax, [gs:fl_tick]
+        cmp ax, FL_EDGE_TICKS
+        mov ax, 0                       ; (AX, SI: the step across and down)
+        mov si, ax
+        jb .none
+        cmp cx, 2
+        jge .right
+        mov ax, -16
+.right: cmp cx, 317
+        jle .up
+        mov ax, 16
+.up:    cmp dx, 2
+        jge .down
+        mov si, -16
+.down:  cmp dx, 197
+        jle .step
+        mov si, 16
+.step:  mov cx, ax
+        or cx, si
+        jz .none
+        mov [gs:fl_tick], bx
+        cmp byte [gs:fl_free], 0        ; (from where the player left it: a shot's centring since
+        je .cam                         ;   undone)
+        add ax, [gs:fl_cam_x]
+        add si, [gs:fl_cam_y]
+        jmp .pan
+.cam:   add ax, [CAM_X]
+        add si, [CAM_Y]
+.pan:   mov cx, 2
+        jmp .out
+.none:  xor cx, cx                      ; (the view back where the player left it)
+        cmp byte [gs:fl_free], 0
+        je .out
+        mov ax, [gs:fl_cam_x]
+        mov si, [gs:fl_cam_y]
+        cmp ax, [CAM_X]
+        jne .pan
+        cmp si, [CAM_Y]
+        jne .pan
+.out:   pop dx
+        pop bx
+        pop es
+        retf
 
 reach_caller_far:                 ; (REACH_CALLER, through TAIL_GO)
         call reach_caller_t

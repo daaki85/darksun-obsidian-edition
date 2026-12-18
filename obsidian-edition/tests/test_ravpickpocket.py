@@ -122,7 +122,7 @@ class HelperTests(unittest.TestCase):
         for number, routine in ((180, "pp_show"), (181, "pp_click"), (182, "pp_lit"), (183, "pp_arm"),
                                 (184, "pp_text"), (185, "pp_info"), (186, "pp_hand")):
             self.assertEqual(struct.unpack_from("<H", self.image, table + 2 * number)[0], self.sym[routine], number)
-        for number in (130, 179, 187, 189):
+        for number in (130, 188, 189):
             self.assertEqual(struct.unpack_from("<H", self.image, table + 2 * number)[0], self.sym["site_none"])
         self.assertLess(self.sym["pick_text"], self.sym["resident_end"])
         self.assertEqual(dicelog.PICK_BUTTON, 2)

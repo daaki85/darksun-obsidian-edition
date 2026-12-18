@@ -311,6 +311,11 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   or two, then grep `dsun.log` for `no function` (2026-11-30: AOO_BARE's visit, found that way). **Rest once too** (`resthere.sh`, the Roost's ring in the sequel): the first rest on the program crashed it on
   RP_PASS's calls into the game (2026-11-30, logs/2026-11-30-recompiled-ranger-rest.md; the build now seeds those).
   `restvars.py` reads DOSBox only: on the program read the dice log's "At rest:" lines.
+- **A helper that sends the game elsewhere** (2026-12-17, logs/2026-12-17-free-look.md): the program numbers each
+  routine's code from the routine's own segment (SL's in-view test 0AC0:AC7A runs as 1627:000A), so an INT
+  handler that writes a game offset as the way back (`mov word [bp+..], 0xACC0`) sends it nowhere, and a
+  caller's segment word on the stack is not the game's. Add a step to the INT's way back, and tell callers
+  apart by segment * 16 + offset.
 - **Its sound**: `PT_AUDIO=FILE` records it (49,716 Hz), and since 2026-12-13 it is as loud as DOSBox 0.74,
   sound for sound: [the sounds' recipes](RESEARCH-PICTURES.md#sounds).
 - **Started by hand** (no Loader, no dice log: a quick look at the intro), run `dsun --game GAME --cd
@@ -333,6 +338,12 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   writes vanished at the next pass and reads stood still (the game clock, DSCLOG's counters and the BIOS ticks looked
   frozen; the map never darkened at night). On an older build set `DS_WIDE=0`; to tell, `hostbase.connect(pid).base`
   equal to gdb's `info variables ^memory$` address (plus 0x40 or so) is the copy (2026-12-05).
+- **A monster's Look box on the wide view, both games** (2026-12-17, logs/2026-12-17-wide-look-box-278.md): at 1920x1080,
+  SL's `fountain-user` fight has the Templar at window ~1250,860 once L hides the log panel (the guards right of game x 288
+  show the no-go sign). In the sequel from `ravager-after-ambush`, `ravgo.py` and the arrow keys left the party where it
+  stood on the program: walk clicks north into the alley, then at the window's east edge, meet Tyr's thugs (2, Space).
+  A long description needs defences: SL `foeset.py N race=9` (undead), the sequel's creature +0Fh set to 2. To compare
+  with `main`, build its runtime into a copy (`git checkout origin/main -- runtime tests`, `ninja dsun`) and swap it in.
 - **A window over the wide map, by hand at 960x540** (2026-12-05, logs/2026-12-05-recompiled-look-box.md): with
   the window made 960x540 (`xdotool windowsize`), `pointer.py` and `click.py` stall (`timeout` them): drive the
   mouse with `xdotool mousemove --window W X Y` and `click 1/3/4` (4, the wheel up, zooms the map in: four

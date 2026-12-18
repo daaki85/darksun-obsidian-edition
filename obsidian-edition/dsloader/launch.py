@@ -1029,6 +1029,9 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             _remove_override(os.path.join(DOS_DIR, kalzith.SCRIPTS_FILE))
         LEFT_OUT.append(f"the new scripts: Celgor, Semyon, the new people's talk ({kalzith.SCRIPTS_FILE}: {e})"
                         + gifts_too + items_too)
+    from . import areas
+    areas.install(game_dir, DOS_DIR, "sl")  # (a layout that can't be built is left out, not a stopped start)
+    LEFT_OUT.extend(areas.LEFT_OUT)
     # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
     pointer = os.path.join(DOS_DIR, scenepointer.POINTER_FILE)
     if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
@@ -1770,9 +1773,11 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
     copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume).
     Raises LaunchError for a copy or a file that can't be made."""
     from . import ravager
+    from . import areas
     problem = ravager.prepare(game_dir, DOS_DIR, settings, find_game_dir())
     if problem:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
+    LEFT_OUT.extend(areas.LEFT_OUT)  # (the new areas' layouts that couldn't be built: told, the game starts)
     try:
         ravager.widen_files(game_dir)
     except OSError as e:
