@@ -6,6 +6,8 @@ Kraxis finishes the cut on a downward diagonal. His left elbow then folds to lif
 
 ## Player attacks
 
+[Rear view before and after](rear-review.gif) compares the original attack with the previous and revised five poses. In the revised attack the left hand comes up beside the head and turns inward. The right elbow folds toward the hip. The back and cloak cover the parts of the arms that reach forward.
+
 Each loop shows the side, front and rear. Each direction plays sword and dagger first, then twin axes. The small figure repeats the five-pose study at game size. The still sheets show every new pose plus guard at 1×.
 
 | Base figures | Shattered Lands | Wake of the Ravager |
