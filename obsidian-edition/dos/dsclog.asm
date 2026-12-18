@@ -25411,8 +25411,9 @@ centre_on:                              ; the view's top left to (AX, SI), drawn
 ; at the next pass. The pass: after a foe's turn's handling of one event and its redraw (its call of
 ; 2531:0707h at 1A92Dh, from 16B4:0412 in DOSBox, the only one in foes' turns), its
 ; "cmp word [1194h],0" (1A935h, FL_WAIT_SITE): the replaced (its flags written into the frame's),
-; interrupts as the caller had them. (Not in 2531:0707h itself, which every screen's waits run: on Dark
-; Sun Recompiled an INT there threw the creation board's pick windows out, 2026-12-18.)
+; interrupts as the caller had them in a foe's turn alone. (That pass is the main loop's, run on every
+; screen: on Dark Sun Recompiled an INT in 2531:0707h itself, or interrupts let on at this one out of a
+; fight, left the creation board's pick windows deaf to the mouse, 2026-12-18.)
 ; DS the game's there. A drag goes on from where the last one put the view (CAM0_X), one move a BIOS
 ; tick at most; the edge's steps are 16 every FL_EDGE_TICKS ticks, about the game's own pace.
 FL_EDGE_TICKS equ 2
@@ -25423,9 +25424,9 @@ FL_WINDOW_SEG equ 0x3F8C              ; (3F8C:0000, a far pointer: the game's wi
 FL_WINDOW_GAP equ DGROUP_SEG - FL_WINDOW_SEG ; (FL_SPACE's: DS less that window pointer's segment)
 KEY_SPACE   equ 0x3920
 fl_wait:
-        call if_frame                   ; (interrupts as the caller had them)
-        call fl_foe
-        jne .out
+        call fl_foe                     ; (out of a foe's turn interrupts stay off: this pass is the main
+        jne .out                        ;   loop's, every screen's, and on Dark Sun Recompiled a tick let in
+        call if_frame                   ;   here left the creation board's pick windows deaf, 2026-12-18)
         call free_look
 .out:   push bp
         push ax
