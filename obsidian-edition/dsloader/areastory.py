@@ -2,7 +2,7 @@
 import struct
 from functools import lru_cache
 
-from . import (areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, journal, kalzith,
+from . import (areaart, areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, journal, kalzith,
                ravgear, ravlog, ravscripts, scriptfixes)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
@@ -138,6 +138,12 @@ def clone(stock, objects, actor, original, number, custom=False):
         else:
             donor = 1319 if rav else 2029
         rdff = dataitems.renumbered(objects["RDFF", donor], number)
+        if mode == "door":
+            records, end = dataitems.records(rdff)
+            body = bytearray(records[0].data)
+            body[16 if rav else 15] |= 1  # start shut even for a normally open stock leaf
+            records[0] = records[0]._replace(data=bytes(body))
+            rdff = dataitems.chunk(records, end)
         # The donor provides the use behaviour. Keep the original Look name
         # on named scenery, including chests with a lock or trap.
         if donor != original and ("RDFF", original) in objects:
@@ -181,7 +187,8 @@ def clone(stock, objects, actor, original, number, custom=False):
         if not creature or len(records) < 2:
             raise ValueError("Select a creature with a sheet")
         areasheet.apply(records, rav, actor["sheet"])
-    if "shop" in actor:
+    if "shop" in actor or creature and actor.get("gear") and actor.get("mood") != "hostile":
+        # Discard the donor's pack too. Friendly costumes are pixels only.
         records = records[:2]
         data = bytearray(records[0].data)
         for offset in game.CREATURE_ITEM_LISTS:
@@ -298,6 +305,7 @@ class Story:
         self.layout = layout
         self.flags = layout.get("flags", {})
         self.groups = {}
+        self.worn = {}
         self.watched = set()
         self.counters = layout.get("counters", {})
         self.chunks = chunks
@@ -503,6 +511,8 @@ class Story:
             elif key in ("give", "take"):
                 item(self.objects, value)
                 if key == "give":
+                    if value in self.worn.get(actor, ()):
+                        raise ValueError("Friendly creatures cannot give away their worn gear")
                     command(script, 0x39, 1, -value, kalzith.ACTOR, 9999)
                 else:
                     command(script, 0x5c, 1, -value, gpl.PARTY, 9999)
@@ -520,6 +530,21 @@ class Story:
                 command(script, 0x0c, areas.number(value, 1, 32767))
             elif key == "xp":
                 command(script, 0x21, gpl.PARTY, areas.number(value, 1, 1000000))
+            elif key == "rest" and value is True:
+                if not self.rest_allowed:
+                    self.notice(script, "You cannot rest here.")
+                else:
+                    def sleep():
+                        command(script, 0x22, 4, gpl.PARTY, 8, 0)
+                    if self.rest_chance:
+                        test = self.condition({"if": {"chance": self.rest_chance}})
+                        script.when(test, lambda: self.fight(script, self.groups[self.rest_group]), sleep)
+                    else:
+                        sleep()
+            elif key == "walk" and actor:
+                x, y = value
+                areas.square(x, y)
+                command(script, 0x3c, x, y, -actor)
             elif key == "leave" and actor and value is True:
                 command(script, 0x5e, -actor, 255, 99, 99, 0)
             elif key in ("fight", "reveal", "reveal-ruler"):
@@ -543,7 +568,7 @@ class Story:
                 if key == "remove":
                     command(script, 0x5e, -target, 255, 99, 99, 0)
                 elif mode == "door":
-                    command(script, 0x22, 2, -target, int(key == "open"), 1)
+                    command(script, 0x22, 2, -target, int(key == "close"), 1)
                 else:
                     raise ValueError("Choose a Door as the target")
             elif key == "move":
@@ -582,9 +607,13 @@ class Story:
                 command(script, 0x4f, 98, kalzith.CLEAR)
             elif mode == "door":
                 def toggle():
-                    # SL 28 GPL 10 checks the open state with 20h.
-                    test = ("op", gpl.Op(0, 0x20, [number(-obj), number(1)]))
-                    script.when(("expr", ["(", test, ")"]),
+                    # Use the clicked object's state, as in Wake GPL 91 and SL GPL 10.
+                    if self.stock.game == "wotr":
+                        shut = ["(", ("field", 0x8027, [8]), "&", number(1), ")", ">", number(0)]
+                    else:
+                        test = ("op", gpl.Op(0, 0x20, [("field", 0x8027, [0]), number(1)]))
+                        shut = ["(", test, ")"]
+                    script.when(("expr", shut),
                                 lambda: command(script, 0x22, 2, -obj, 0, 1),
                                 lambda: command(script, 0x22, 2, -obj, 1, 1))
                     self.actions(script, node, obj)
@@ -760,10 +789,24 @@ class Story:
         entries = list(areas.OBJECT.iter_unpack(region[placements]))
         made, routines, uses = {}, [], []
         self.scenery = {}
+        policy = self.layout.get("rest", {})
+        keys(policy, "allowed chance group")
+        self.rest_allowed = policy.get("allowed", True)
+        self.rest_chance = areas.number(policy.get("chance", 0), 0, 100)
+        self.rest_group = policy.get("group", "")
+        if type(self.rest_allowed) is not bool or not isinstance(self.rest_group, str):
+            raise ValueError("Choose whether resting is allowed and name a wandering group")
+        if self.rest_chance and not self.rest_allowed:
+            raise ValueError("Allow rest before adding a rest encounter")
         if not all(isinstance(self.layout.get(key, []), list) for key in ("actors", "triggers")):
             raise ValueError("Expected a list of placements and a list of triggers")
         candidates = (n for n in range(20000, 30000)
                       if ("OJFF", n) not in objects and ("RDFF", n) not in objects)
+        # Action 2 ignores ordinary private IDs. It also changes the adjoining
+        # leaf (odd ID + 1), so leave the other half of each pair empty.
+        rav = self.stock.game == "wotr"
+        doors = (n for n in (range(2401, 2949, 2) if rav else range(2051, 2200, 2))
+                 if all((tag, i) not in objects for i in (n, n+1) for tag in ("OJFF", "RDFF")))
         for actor in self.layout.get("actors", []):
             keys(actor, "at mood group loot talk face sheet gear shop use switch door water rest lock trap")
             x, y, stock_id = actor["at"]
@@ -783,6 +826,10 @@ class Story:
             obj = next(candidates, None)
             if obj is None:
                 raise ValueError("No object numbers left")
+            if "door" in actor:
+                obj = next(doors, None)
+                if obj is None:
+                    raise ValueError("No free door pairs left in the game's door table")
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
             if "art" in ref and ref["art"].split("/")[-1] in isles.BASES:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
@@ -792,6 +839,10 @@ class Story:
                 if not self.imports or "mood" not in actor:
                     raise ValueError("Choose a creature for gear")
                 areasheet.equipment(gear, objects, self.chunks, self.stock.game == "wotr")
+                if actor["mood"] != "hostile":
+                    self.worn[obj] = set(gear.values())
+                    if self.worn[obj].intersection(actor.get("shop", [])):
+                        raise ValueError("Merchants cannot sell their own worn gear")
                 if actor["mood"] == "hostile":
                     actor = dict(actor, loot=actor.get("loot", []) + list(gear.values()))
             source = stock_id
@@ -817,6 +868,15 @@ class Story:
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures))
+            if "door" in actor:
+                data = item(made, obj)
+                span = struct.unpack_from("<H", data, 14)[0] if rav else data[14]
+                grid = bytearray(region["GMAP", self.layout["area"]])
+                for step in range(span % 10 + 1):
+                    col, row = x//areas.SQ, y//areas.SQ
+                    grid[areas.square(col if span >= 10 else col+step,
+                                      row+step if span >= 10 else row)] = 192
+                region["GMAP", self.layout["area"]] = bytes(grid)
             if gear:
                 areasheet.costume(self.imports, made, objects, obj, gear)
             if source != stock_id:
@@ -836,6 +896,8 @@ class Story:
                     uses.append((actor[mode], obj, x, y, mode))
             if actor.get("mood") in ("talk", "hostile", "merchant"):
                 routines.append((actor, obj))
+        if self.rest_chance and self.rest_group not in self.groups:
+            raise ValueError("Choose a placed group for wandering foes")
         for args in uses:
             self.use(*args)
         for actor, obj in routines:
@@ -868,5 +930,21 @@ class Story:
             index = self.routine(script)
             for obj in self.groups[group]:
                 self.append(areas._command(0x65, 1, index, -obj))
+        if self.imports and areaart.fountain_placed(self.layout):
+            # Share one translated bank between all copies on this floor.
+            for bitmap in areaart.fountain_art(self.stock, self.imports.palette).values():
+                pic = self.imports.allocate()
+                self.imports.chunks["BMP ", pic] = bitmap
+                source = areaart.TYR_FOUNTAIN
+                oj = bytearray(objects["OJFF", source])
+                struct.pack_into("<H", oj, 12, pic)
+                for i, row in enumerate(entries):
+                    n = row[-1]
+                    if n == source:
+                        made["RDFF", pic] = dataitems.renumbered(objects["RDFF", source], pic)
+                        entries[i] = (*row[:4], pic)
+                        n = pic
+                    if n == pic or made.get(("OJFF", n)) == objects["OJFF", source]:
+                        made["OJFF", n] = bytes(oj)
         region[placements] = b"".join(areas.OBJECT.pack(*e) for e in entries)
         return made

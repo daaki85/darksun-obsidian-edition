@@ -425,7 +425,7 @@ def _install(folder, dos, game, other_folder):
             data = original.read_bytes()
             if areaart.needs_other(layout):
                 stock.other  # Fail this layout before touching either prepared file.
-            if objects is None and (layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
+            if objects is None and (areaart.fountain_placed(layout) or layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
@@ -443,7 +443,8 @@ def _install(folder, dos, game, other_folder):
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             edits = borrowed.chunks
-            if "actors" in layout or "triggers" in layout or borrowed.item_ids:
+            if (layout.keys() & {"actors", "triggers", "rest"} or borrowed.item_ids or
+                    areaart.fountain_placed(layout)):
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
             claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
             arealimits.require_room(arealimits.measure(borrowed, region, trial, edits))

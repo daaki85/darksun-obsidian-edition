@@ -99,6 +99,27 @@ def animation(script, reverse):
     return bytes(out)
 
 
+TYR_FOUNTAIN = 2951
+
+
+def fountain_placed(layout):
+    return layout["game"] == "wotr" and any(
+        row and row[-1] == TYR_FOUNTAIN for _, row in layout.get("objects", []))
+
+
+def fountain_art(stock, palette):
+    """Tyr uses colours reserved as magenta padding on other floors."""
+    if stock.game != "wotr":
+        return {}
+    source = stock.region(50)["PAL ", 50]
+    if source == palette:
+        return {}
+    obj = stock.objects["OJFF", TYR_FOUNTAIN]
+    pic, = struct.unpack_from("<H", obj, 12)
+    mapping = colours(source, palette, False, same_game=True)
+    return {("BMP ", pic): picture(stock.objects["BMP ", pic], mapping)}
+
+
 class Imports:
     """Private numbers live only in the build. Keep refs for editing the sorted ETAB."""
     def __init__(self, stock, objects=None):

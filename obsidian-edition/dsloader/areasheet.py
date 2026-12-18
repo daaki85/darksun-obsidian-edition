@@ -22,6 +22,9 @@ class Field(NamedTuple):
 def fields():
     a, c, m = "Abilities", "Combat", "Magic"
     out = {
+        "spell set": Field(m, True, 0x3e, "B", 0, 8),
+        "psionic set": Field(m, True, 0x46, "B", 0, 9),
+        "damage resistance class": Field(m, False, 0x17, "B", 0, 17),
         "race": Field(a, True, 24, "B", 0, 16),
         "monster kind": Field(c, False, 0x16, "B", 0, 41),
         "sex": Field(a, True, 25, "B", 0, 4),
@@ -62,6 +65,59 @@ def fields():
 FIELDS = fields()
 
 
+def power_sets(stock):
+    """Read the stock AI's lists in selection order. Repeated powers weight a roll."""
+    from . import ravlog
+    exe = stock.files["DSUN.EXE"].read_bytes()
+    start = 16 * struct.unpack_from("<H", exe, 8)[0]
+    spells, powers = [], []
+    if stock.game == "wotr":
+        def table(address, count, width):
+            result = []
+            for off, seg in struct.iter_unpack("<HH", exe[address:address + 4*count]):
+                pos = start + 16*seg + off
+                row = []
+                for _ in range(64):
+                    n, = struct.unpack_from("<b" if width == 1 else "<h", exe, pos)
+                    if n == -1:
+                        break
+                    record = stock.resources["DATA", n + (ravlog.RAV_PSIONIC_FIRST if width == 1 else 0)]
+                    row.append(game.title(record[32:64].split(b"\0")[0].decode("latin1").strip()))
+                    pos += width
+                else:
+                    raise ValueError("Unterminated NPC power list")
+                result.append(row)
+            return result
+        spells = table(0x47BD4, 13, 2)
+        powers = [[]] + table(0x47A43, 8, 1)
+    else:
+        ds = start + 16*0x4356
+        names = exe[ds+game.SPELL_NAMES:ds+game.SPELL_NAMES_END].split(b"\0")
+        powers.append([])
+        for row in struct.iter_unpack("<10B", exe[0x3D31C:0x3D376]):
+            powers.append([game.title(names[i].decode("cp437")) for i in row])
+        for row in struct.iter_unpack("<7h", exe[0x450A0:0x4511E]):
+            spells.append([])
+            for n in row:
+                if n < 1:
+                    continue
+                off = start + game.SPELL_INFO_OFF + (n-1)*game.SPELL_INFO_SIZE
+                ptr, = struct.unpack_from("<H", exe, off+5)
+                spells[-1].append(game.title(exe[ds+ptr:ds+ptr+48].split(b"\0")[0].decode("cp437")))
+    return {"spell set": spells, "psionic set": powers}
+
+
+def field_for(name, rav):
+    f = FIELDS[name]
+    if rav and name == "monster kind":
+        return f._replace(high=20)
+    if rav and name == "spell set":
+        return f._replace(high=12)
+    if rav and name == "psionic set":
+        return f._replace(high=8)
+    return f
+
+
 def read(records, rav):
     if len(records) < 2:
         raise ValueError("This creature has no character sheet")
@@ -73,7 +129,7 @@ def read(records, rav):
     at = 33 if rav else 40
     result = {"name": c.data[at:at+16].split(b"\0")[0].decode("cp437")}
     for name, f in FIELDS.items():
-        if rav and name == "monster kind":
+        if not rav and name == "damage resistance class":
             continue
         result[name], = struct.unpack_from("<"+f.fmt, (s if f.sheet else c).data, f.address(rav))
     return result
@@ -84,7 +140,7 @@ def apply(records, rav, changes):
         raise ValueError("Unknown sheet field")
     values = read(records, rav)
     if changes.keys() - values.keys():
-        raise ValueError("Monster kind is only available in Shattered Lands")
+        raise ValueError("Separate resistance classes are only available in Wake")
     values.update(changes)
     buffers = [bytearray(r.data) for r in records[:2]]
     for key, value in changes.items():
@@ -94,7 +150,7 @@ def apply(records, rav, changes):
             at = 33 if rav else 40
             buffers[0][at:at+16] = value.encode("cp437").ljust(16, b"\0")
             continue
-        f = FIELDS[key]
+        f = field_for(key, rav)
         if type(value) is not int or not f.low <= value <= f.high:
             raise ValueError(f"{key} must be {f.low} to {f.high}")
         struct.pack_into("<"+f.fmt, buffers[f.sheet], f.address(rav), value)
@@ -141,6 +197,7 @@ def dialog(editor, actor, chunk):
     tabs = ttk.Notebook(body)
     tabs.pack()
     boxes = {}
+    sets = power_sets(editor.stock)
     for title in ("Abilities", "Combat", "Magic"):
         pane = tk.Frame(tabs, bg=editormenu.NIGHT)
         tabs.add(pane, text=title)
@@ -149,12 +206,31 @@ def dialog(editor, actor, chunk):
             keys.insert(0, "name")
         for i, key in enumerate(keys):
             col, row = divmod(i, 12)
-            f = FIELDS.get(key)
+            f = field_for(key, rav) if key in FIELDS else None
             hint = f"{f.low}..{f.high}" if f else "1..15 letters"
             menu.label(pane, f"{key}  {hint}").grid(row=row, column=col*2, sticky="w", padx=6, pady=3)
-            box = boxes[key] = menu.entry(pane, 15 if not f else 10)
-            box.insert(0, actor.get("sheet", {}).get(key, original[key]))
+            initial = actor.get("sheet", {}).get(key, original[key])
+            if key in sets:
+                box = boxes[key] = ttk.Combobox(pane, width=8, state="readonly", values=list(range(len(sets[key]))))
+                box.set(initial)
+            else:
+                box = boxes[key] = menu.entry(pane, 15 if not f else 10)
+                box.insert(0, initial)
             box.grid(row=row, column=col*2+1, padx=4)
+
+    summary = tk.Label(pane, bg=editormenu.NIGHT, fg=editormenu.INK, justify="left", wraplength=540)
+    summary.grid(row=12, column=0, columnspan=4, pady=6)
+
+    def show_sets(*_):
+        lines = []
+        for key, choices in sets.items():
+            index = int(boxes[key].get())
+            names = ", ".join(choices[index]) or "None" if index < len(choices) else "Reserved stock value"
+            lines.append(f"{key.title()} {index}  {names}")
+        summary.configure(text="\n".join(lines))
+    for key in sets:
+        boxes[key].bind("<<ComboboxSelected>>", show_sets)
+    show_sets()
 
     from . import areaeditstory
     pane = tk.Frame(tabs, bg=editormenu.NIGHT)

@@ -51,10 +51,65 @@ class AreaChecks:
         scripts = build()
         ops = gpl.decode(scripts["MAS ", self.dst], b"")
         uses = {o.args[2][1] for o in ops if o.code == 0x6d}
-        self.assertTrue({-20000, -20001, -20002, -20003} <= uses)
+        self.assertTrue({-20001, -20002, -20003} <= uses)
+        leaf, = uses - {-20001, -20002, -20003}
+        self.assertIn(-leaf, range(2401, 2949, 2) if rav else range(2051, 2200, 2))
+        # The lever opens that exact leaf, state zero in both games.
+        routine = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20001)
+        action, = [o for o in gpl.decode(scripts["GPL ", routine], b"") if o.code == gpl.DO_ACTION]
+        self.assertEqual([n for _, n in action.args], [2, leaf, 0, 1])
         actors[1]["switch"] = ui.parse("open 10 10", False)
         with self.assertRaisesRegex(ValueError, "Door"):
             build()
+
+    def test_ai_lists_and_private_settings(self):
+        from dsloader import areasheet, dataitems
+        rav = self.game == "wotr"
+        sets = areasheet.power_sets(self.stock)
+        self.assertEqual(len(sets["spell set"]), 13 if rav else 9)
+        self.assertEqual(len(sets["psionic set"]), 9 if rav else 10)
+        self.assertIn("Magic Missile", sets["spell set"][1])
+        self.assertIn("Id Insinuation", sets["psionic set"][2 if rav else 1])
+        records, _ = dataitems.records(self.stock.objects["RDFF", 54 if rav else 105])
+        before = [r.data for r in records]
+        changes = {"psionic set": 2, "spell set": 1, "psp": 40, "max psp": 42, "monster kind": 3}
+        if rav:
+            changes["damage resistance class"] = 2
+        areasheet.apply(records, rav, changes)
+        updated = areasheet.read(records, rav)
+        self.assertEqual(changes, {k: updated[k] for k in changes})
+        for i, rec in enumerate(records):
+            touched = {j for j, pair in enumerate(zip(before[i], rec.data)) if pair[0] != pair[1]}
+            allowed = ({2, 3, 14, 15} if rav else {2, 3, 22},
+                       {12, 13, 56, 64} if rav else {12, 13, 62, 70})
+            self.assertTrue(touched <= (allowed[i] if i < 2 else set()))
+        for key, choices in sets.items():
+            with self.assertRaises(ValueError):
+                areasheet.apply(records, rav, {key: len(choices)})
+
+    def test_rest_policy(self):
+        from dsloader import areaart, areastory, areaeditstory as ui
+        npc = 54 if self.game == "wotr" else 105
+        layout = dict(self.layout, actors=[dict(at=[240, 300, npc], mood="peaceful", group="Raiders")],
+                      objects=[[None, [240, 300, 0, 0, npc]]],
+                      triggers=[dict(ui.parse("rest", False), rect=[8, 8, 1, 1])])
+
+        def build(**policy):
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(dict(layout, rest=policy), borrowed=imports)
+            chunks = dict(self.stock.scripts)
+            areas.doorway(chunks, layout)
+            areastory.compile_story(imports, region, chunks)
+            routine = max(n for k, n in chunks if k == "GPL ")
+            return gpl.decode(chunks["GPL ", routine], b"")
+
+        self.assertFalse(any(o.code == 34 for o in build(allowed=False)))
+        actions = [o.args for o in build(chance=25, group="Raiders") if o.code == 34]
+        self.assertEqual([a[0][1] for a in actions], [18, 4])
+        self.assertEqual([a[1] for a in actions[-1]], [4, gpl.PARTY, 8, 0])
+        for policy in (dict(chance=101), dict(chance=1), dict(allowed=False, chance=1)):
+            with self.assertRaises(ValueError):
+                build(**policy)
 
     def test_locked_chest_fire_ring_and_healer(self):
         from dsloader import areaart, areastory, areaeditstory as ui, dataitems
@@ -141,7 +196,7 @@ class AreaChecks:
         self.assertEqual(areasheet.read(records, rav)["hp"], 32)
         self.assertEqual(areasheet.read(records, rav)["name"], "Foe")
         device = areastory.item(imports.chunks, 4602)
-        self.assertEqual(device[6:8], bytes(2))
+        self.assertEqual(int.from_bytes(device[6:8], "little"), 9999)
         self.assertEqual(next(r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0][1:] if r.kind == 1),
                          (-4601).to_bytes(2, "little", signed=True))
         actors[1]["mood"] = "peaceful"

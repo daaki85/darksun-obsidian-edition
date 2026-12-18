@@ -109,11 +109,11 @@ def parse(text, talk):
                 value = [name, int(amount)]
             elif key in ("xp", "money", "heal"):
                 value = int(value)
-            elif key in ("move", "open", "close", "remove"):
+            elif key in ("move", "walk", "open", "close", "remove"):
                 value = list(map(int, value.split()))
             elif key in ("reveal", "reveal-ruler") and not value:
                 value = "self"
-            elif key == "leave" and not value:
+            elif key in ("rest", "leave") and not value:
                 value = True
             elif key not in ("set", "clear", "message", "fight", "reveal", "reveal-ruler"):
                 raise ValueError(f"Unknown instruction {row}")
@@ -128,9 +128,9 @@ def instructions(node):
         key, value = next(iter(action.items()))
         if key in ("give", "take"):
             value = item_id(value)
-        if key in ("move", "open", "close", "remove", "add", "sub", "setcount"):
+        if key in ("move", "walk", "open", "close", "remove", "add", "sub", "setcount"):
             value = " ".join(map(str, value))
-        yield key if key == "leave" else f"{key} {value}"
+        yield key if key in ("rest", "leave") else f"{key} {value}"
 
 
 def conversation(lines):
@@ -229,7 +229,7 @@ class StoryDialog:
         self.flush = None
         self.taken = areastory.reservations(self.stock.game, editor.path)
         for label, page in (("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
-                            ("Triggers", self.triggers), ("Read scripts", self.read)):
+                            ("Triggers", self.triggers), ("Rest", self.rest), ("Read scripts", self.read)):
             self.button(self.tabs, label, lambda p=page: self.switch(p))
         bottom = tk.Frame(panel, bg=NIGHT)
         bottom.pack()
@@ -682,8 +682,8 @@ class StoryDialog:
         return refresh
 
     def writer(self, initial, talk):
-        hint = ("Line text   /   Answer 2 text   /   Answer end text   /   fight self   /   reveal self   /   reveal-ruler self   /   leave" if talk else
-                "message text   /   move area column row   /   fight group   /   reveal group")
+        hint = ("Line text   /   Answer 2 text   /   Answer end text   /   walk X Y   /   rest   /   fight self   /   reveal self   /   reveal-ruler self   /   leave" if talk else
+                "message text   /   move area column row   /   rest   /   fight group   /   reveal group")
         for line in (hint, "if name   /   unless name   /   set name   /   add Hides 1   /   if count Hides >= 3",
                      "if check STR 15   /   if chance 25   /   if class Ranger   /   if race Elf   /   if dead Raiders"):
             tk.Label(self.body, text=line, bg=NIGHT, fg=INK).pack()
@@ -709,6 +709,27 @@ class StoryDialog:
             self.button(bar, "Take item", lambda: insert("take"))
             self.button(bar, "If held", lambda: insert("if has"))
         return text
+
+    def rest(self):
+        policy = self.data.get("rest", {})
+        allowed = tk.BooleanVar(self.window, value=policy.get("allowed", True))
+        ttk.Checkbutton(self.row(), text="Allow rest away from a fire ring", variable=allowed).pack()
+        self.menu.label(self.body, "Use the rest command in a conversation, switch or trigger.").pack()
+        self.menu.label(self.body, "Fire rings always give safe rest. A wandering group interrupts normal rest.").pack()
+        bar = self.row()
+        self.menu.label(bar, "Encounter chance (%)").pack(side="left")
+        chance = self.menu.entry(bar, 4)
+        chance.insert(0, policy.get("chance", 0))
+        chance.pack(side="left", padx=8)
+        self.menu.label(bar, "Wandering group").pack(side="left")
+        groups = sorted({a["group"] for a in self.data.get("actors", []) if a.get("group")})
+        group = ttk.Combobox(bar, values=["", *groups], state="readonly")
+        group.set(policy.get("group", ""))
+        group.pack(side="left")
+
+        def save():
+            self.data["rest"] = dict(allowed=allowed.get(), chance=int(chance.get()), group=group.get())
+        self.flush = save
 
     def triggers(self, index=0):
         rows = self.data.setdefault("triggers", [])
