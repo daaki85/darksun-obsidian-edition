@@ -467,7 +467,7 @@ no cap on the years magic adds). Verified in play (no log kept).
 
 ### Natural aging
 
-Each character ages on a birthday of the Calendar of Tyr (`tyrcalendar`: the year 375 days, `YEAR_DAYS`;
+Each character ages on a birthday of the Merchants' Calendar (`tyrcalendar`: the year 375 days, `YEAR_DAYS`;
 twelve months of 30 days and the festivals Dessalia, Assalia and Zenalia of 5; a king's age of 77 years named
 from the boxed set's 11 endlean and 7 seofean; the months and festivals from the Ivory Triangle's calendar,
 TSR 1993). The day comes from the name and race alone (`birthday`: a 16-bit sum, seed 5459h + race x 257, x 31

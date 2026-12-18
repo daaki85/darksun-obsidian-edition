@@ -1,4 +1,4 @@
-"""Draw the manual's Calendar of Tyr. Run with DS_GAME pointing to Shattered Lands.
+"""Draw the manual's Merchants' Calendar. Run with DS_GAME pointing to Shattered Lands.
 
     DS_GAME=/tmp/playtest/inst python3 playtest/calendarpic.py [OUT]
 
@@ -106,7 +106,7 @@ def calendar(font, cal):
     def diamond(x, y, r, color):
         draw.polygon([(x - r, y), (x, y - r), (x + r, y), (x, y + r)], color)
 
-    label(260, 15, "The Calendar of Tyr", DARK, EDGE[1], 2)
+    label(260, 15, "The Merchants' Calendar", DARK, EDGE[1], 2)
     label(260, 36, f"{cal.YEAR_DAYS} days", DARK)
     for x in (222, 298):
         diamond(x, 40, 3, INK)
@@ -161,7 +161,7 @@ def calendar(font, cal):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("out", nargs="?", default=MOD / "docs/calendar-of-tyr.png")
+    parser.add_argument("out", nargs="?", default=MOD / "docs/merchants-calendar.png")
     parser.add_argument("--calendar", help="path to another version of dsloader/tyrcalendar.py")
     args = parser.parse_args()
     if args.calendar:

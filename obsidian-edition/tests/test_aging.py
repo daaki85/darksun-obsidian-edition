@@ -331,7 +331,7 @@ class PartyTests(unittest.TestCase):
         self.assertEqual((aging.counted_years(self.g), aging.age_of(self.g.sheet(0))), (4, 23))
 
     def test_athas_year_is_375_days(self):
-        """Athas's year, the Calendar of Tyr's: 375 days, so day 370 is still the first year, and a
+        """Athas's year, the Merchants' Calendar's: 375 days, so day 370 is still the first year, and a
         save counted on the old 365-day year (2 years at 740 days) keeps its 2, aging no one."""
         self.assertEqual(aging.YEAR, 375 * 86400)
         self.g.game_time = lambda: 370 * 86400

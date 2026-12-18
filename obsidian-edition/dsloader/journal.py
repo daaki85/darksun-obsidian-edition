@@ -66,7 +66,7 @@ def day_of(clock: Optional[int]) -> Optional[int]:
 
 
 def time_of(clock: Optional[int], sequel: bool = False) -> str:
-    """ "3 Dominary, 14:20": the day on the Calendar of Tyr (tyrcalendar.today_name, the year left out; SEQUEL
+    """ "3 Dominary, 14:20": the day on the Merchants' Calendar (tyrcalendar.today_name, the year left out; SEQUEL
     for Wake of the Ravager's, which opens on another day) and the time of day the light shows
     (game.CLOCK_START: the clock's 0 is 08:00 of the opening day), as the combat log's header
     (combatlog.clock_line) and the save names, or "" with no clock."""
@@ -79,7 +79,7 @@ def time_of(clock: Optional[int], sequel: bool = False) -> str:
 
 
 def date_heading(clock: Optional[int], game_name: Optional[str] = None) -> str:
-    """ "3 Dominary, Priest's Defiance": a Journal heading's day on the Calendar of Tyr, the year the game's
+    """ "3 Dominary, Priest's Defiance": a Journal heading's day on the Merchants' Calendar, the year the game's
     (quests.WOTR a year on from Shattered Lands), or "" with no clock."""
     from . import tyrcalendar
     return tyrcalendar.date_text(clock, game_name == quests.WOTR)
