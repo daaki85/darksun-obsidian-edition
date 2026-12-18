@@ -12,8 +12,8 @@ floors with installed palettes. The night views use the mod's outdoor
 midnight table, cycle exclusions and light tables, including the warm
 torch and cool coin bands. The outdoor treatment is a contrast test.
 An interior can receive the game’s warmer indoor tint. The editor
-captures below show both layouts at 2×. Only the editor captures are
-screenshots. There was no live DOSBox playthrough.
+captures below show both layouts at 2×. For the separate DOSBox runs,
+see the [play log and live captures](../../playtest/logs/2026-12-18-grey-isles-assets.md).
 
 ## Shattered Lands
 
