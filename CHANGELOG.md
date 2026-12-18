@@ -63,6 +63,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Changed: Draj's own customs in the arena's festival lines** (branch `claude/draj-arena-festival-lines`, Shattered
+Lands; Daaki's ask after ElWardoLoco's Draj notes): the Announcer's festival openings name Draj's customs from the
+books (the Flowery Wars on Highest and Lowest Sun, captives in their pens, the Jaguar Warriors and war drums, the Moon
+Priests' rite for the fields on Zenalia), and the prizes come from House Tsalaxa, the Moon Priests, the noble clans
+and the Master of the Two Moons. Teaquetzl's lines stay. Wake of the Ravager has no arena: unchanged. Log
+`playtest/logs/2026-12-18-draj-festivals.md`.
+
 **New: Grey Isles creatures in the area editor** (#1059, branch `codex/area-editor-new-creatures`, Codex's): **Objects →
 Isles art** places #1052's 16 figures (six portraits, nine disguises) in either game, with **Edit** for their stats; a
 talk reply can **reveal self** or **reveal Masks** for a group, a short walk before the fight. A layout keeps a bank
