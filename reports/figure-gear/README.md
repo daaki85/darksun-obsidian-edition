@@ -9,7 +9,9 @@ same pixels. The lineups put the studies beside their neighbours on the same flo
 
 [Wyvern Master, Krikor and two Templars](sl-shields.gif) ·
 [Garyn, Slaver Guard, Kraxis and Chahl](sl-weapons.gif) ·
-[Draxans](wake-draxans.gif)
+[Draxan 2427](wake-draxans.gif) ·
+[Draxan 2428 with two-handed weapons](wake-polearms.gif) ·
+[Draxans 2412, 2414, 3963 and 3964](wake-company.gif)
 
 The loops put the original on the left and the proposal on the right. Each pair
 runs through the same script steps with the same anchor. I held the floor still
@@ -22,9 +24,10 @@ above the proposals at game size.
 |---|---|
 | Wyvern Master and Templars | The shield sits on the left forearm. Its edge shows behind the body in profile. The wood and leather read most clearly facing forward. |
 | Krikor and Slaver Guard | The mace has a short flanged head. The axe has a single cutting edge. Both follow the hand through the strike. The mace head is harder to read against the floor. |
-| Garyn | Two hands travel together on the staff. The overhead grip and recovery look stiffer than the original one-handed swing. |
-| Kraxis and Chahl | The second weapon stays with the other arm. Compare the axe head with Chahl’s second blade on the side step. Their silhouettes overlap more on the turn than the original single axe. |
-| Draxan 2427 | The sword is clearest against the patterned floor. The axe and mace are easiest to tell apart at full extension. The punch still gives the weapon a quick recovery. |
+| Garyn | Both elbows rise to clear the hood. Watch the lower hand guide the staff through the side strike. The rear grip disappears behind the cloak for part of the walk. |
+| Kraxis and Chahl | The right hand leads the cut. The left draws back as the torso reaches forward. Watch the gap between the axe and the trailing foot. Chahl makes the same move with his second sword. |
+| Draxan 2427 | The mace and axe finish lower than the sword in profile. The shortened front strike shows the weapon pointing toward the viewer. The return to guard is still quick. |
+| Draxan 2428 | Both hands turn the long shaft. Check the lower end of the lotulis as the lead hand rises. The wider view keeps both tips on screen. |
 
 **Correction to the first draft.** The first-round Shattered Lands objects
 select script 2 at OJFF +0Eh. Its steps with flag 20h use the next BMP.
@@ -107,8 +110,9 @@ type 92, as in the [item list](../../obsidian-edition/ITEMS-RAVAGER.md#shields-a
 I compared the source and proposed poses at game size on the two floors.
 The 78 and 95 sheets include alternatives and reference loadouts. They cover
 2,007 and 3,022 frame pairs respectively. Bow poses retain their original pixels.
-The front swings of the armed Shattered Lands figures are reflected around
-the script anchor for a right-hand lead. The game also mirrors directions,
+Garyn, Kraxis and Chahl keep the source body orientation. Their arms, wrists
+and grips were redrawn around the original foot positions. Some other studies
+reflect the front swing around the script anchor for a right-hand lead. The game also mirrors directions,
 so one picture alone cannot establish handedness in every direction.
 
 The first-round loops are review renders. No pictures have been installed
