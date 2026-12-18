@@ -124,7 +124,8 @@ class AreaChecks:
     def test_isles_talk_and_ruler(self):
         from dsloader import areaart, areastory, isles
         ref = isles.reference(self.stock, "dirssa")
-        for face in (*isles.EXTRA_FACES, *((34, 89, 90, 111) if self.game == "sl" else ())):
+        ports = (34, 89, 90, 111) if self.game == "sl" else (9, 13, 38, 53, 78, 85, 114, 148, 171, 172, 174)
+        for face in (*isles.EXTRA_FACES, *ports):
             actor = dict(at=[64, 112, ref], mood="talk", face=face,
                          talk=[dict(text="Enough.", actions=[{"reveal-ruler": "self"}])])
             layout = dict(self.layout, actors=[actor], objects=[[None, [64, 112, 0, 0, ref]]])
@@ -724,6 +725,90 @@ class AreaChecks:
             self.skipTest("Needs both games")
         self.stock.other_folder = folder
         return json.loads((EXAMPLES / "imports" / self.example).read_text())
+
+    def test_unused_ssi_art(self):
+        import struct
+        from dsloader import areaart, art, dataitems, game, ravager, ssiart, worldlights
+        self.borrowed_layout()
+        stock = self.stock
+        original = dict(stock.objects)
+        edits = []
+        for i, (name, (source, _, _)) in enumerate(ssiart.PICTURES.items()):
+            ref = {"art": name}
+            if name == "ssi/giant":
+                ref["stats"] = {"name": "Gatekeeper", "hp": 77}
+            edits.append([None, [64+i*48, 112, 0, 0, ref]])
+            single = dict(game=self.game, objects=[edits[-1]])
+            self.assertEqual(areaart.needs_other(single), source != self.game)
+            self.assertFalse(areaart.needs_other(single, "tile"))
+        layout = dict(self.layout, objects=edits)
+        saved = json.dumps(layout)
+        imports = areaart.Imports(stock)
+        region, _ = stock.build(layout, borrowed=imports)
+        self.assertEqual(json.dumps(layout), saved)
+        self.assertEqual(stock.objects, original)
+        chunks = imports.chunks
+        rows = {abs(r[-1]): r for r in areas.OBJECT.iter_unpack(region["ETAB", self.dst])}
+        sl = self.game == "sl"
+        lights = worldlights.SL if sl else worldlights.RAV
+        self.assertEqual(len(imports.refs), 4)
+        for obj, ref in imports.refs.items():
+            name = ref["art"]
+            if sl:
+                self.assertTrue(rows[obj][3] & 8)
+            pic, script = struct.unpack_from("<HH", chunks["OJFF", obj], 12)
+            self.assertEqual(pic in lights, name == "ssi/lit-campfire")
+            if name != "ssi/giant":
+                self.assertEqual(art.decode_frame(chunks["BMP ", pic])[:2], {
+                    "ssi/cold-campfire": (32, 18), "ssi/lit-campfire": (32, 32),
+                    "ssi/magic-circle": (47, 47)}[name])
+                continue
+            c = dataitems.records(chunks["RDFF", obj])[0][0].data
+            offset = game.CREATURE_NAME if sl else ravager.creature_field(game.CREATURE_NAME)
+            self.assertEqual(c[offset:offset+11], b"Gatekeeper\0")
+            self.assertEqual(struct.unpack_from("<h", c)[0], 77)
+            self.assertEqual(script, pic if sl else 0)
+            motion = chunks["SCMD", pic]
+            banks = [chunks["BMP ", pic], chunks[("BMP ", pic+1) if sl else ("CBMP", pic)]]
+            for direction in range(0, 32, 8):
+                for slot in (direction, direction+1, direction+4, direction+7):
+                    step, = struct.unpack_from("<H", motion, 2*slot)
+                    while True:
+                        frame, _, flags = struct.unpack_from("<BBB", motion, 72+step*8)
+                        self.assertLess(frame, struct.unpack_from("<H", banks[bool(flags & 32)], 4)[0])
+                        if flags & 2:
+                            break
+                        step += 1
+
+    def test_ssi_picker_one_installation(self):
+        from dsloader import areaart, ssiart
+        stock = self.stock
+        with tempfile.TemporaryDirectory() as tmp:
+            stock.other_folder = tmp
+            imports = areaart.Imports(stock)
+            stock.build(self.layout, borrowed=imports)
+            picker = ssiart.Catalogue(stock, imports.palette, self.dst)
+            local = {"ssi/giant"} if self.game == "wotr" else {
+                "ssi/cold-campfire", "ssi/lit-campfire", "ssi/magic-circle"}
+            self.assertEqual(set(picker.ids), local)
+            missing = "ssi/giant" if self.game == "sl" else "ssi/lit-campfire"
+            with self.assertRaisesRegex(ValueError, "Needs "):
+                stock.build(dict(self.layout, objects=[[None, [32, 32, 0, 0, {"art": missing}]]]))
+
+    def test_unused_picker(self):
+        from types import SimpleNamespace
+        self.borrowed_layout()
+        window = self.editor_window()
+        window.switch("Objects")
+        window.art_source("ssi")
+        self.assertEqual(set(window.source.names.values()), {"Giant", "Cold Campfire", "Lit Campfire", "Magic Circle"})
+        for x, query in ((4, "Giant"), (70, "Lit Campfire")):
+            window.brush.set(query)
+            window.find()
+            window.press(SimpleNamespace(x=x, y=4))
+            self.assertIn(query, window.status.get())
+        window.switch("Ground")
+        self.assertEqual(window.source, self.stock)
 
     def test_borrow_art(self):
         from dsloader import areaart, dataitems

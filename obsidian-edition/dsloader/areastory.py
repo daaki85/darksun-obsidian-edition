@@ -2,7 +2,7 @@
 import struct
 from functools import lru_cache
 
-from . import (areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, journal, kalzith,
+from . import (areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, journal, kalzith,
                ravgear, ravlog, ravscripts, scriptfixes)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
@@ -486,8 +486,8 @@ class Story:
             face = actor["face"]
             if face in isles.FACES:
                 face = isles.portrait(self.stock, self.chunks, face)
-            elif (self.stock.game != "sl" or type(face) is not int or
-                  face not in (34, 89, 90, 111) or ("PORT", face) not in self.chunks):
+            elif (type(face) is not int or face not in ssiart.FACES[self.stock.game]
+                   or ("PORT", face) not in self.chunks):
                 raise ValueError("Unknown talk face")
             command(script, 0x54, face)
         elif obj in self.figures:
