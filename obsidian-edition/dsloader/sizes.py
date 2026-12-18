@@ -5,7 +5,7 @@ are the mod's guesses, for checking. The creature size rule goes by them (below)
 
 from typing import Dict, Optional
 
-from . import game
+from . import game, islesrules
 
 SIZE_NAMES = {"T": "tiny", "S": "small", "M": "man-sized", "L": "large", "H": "huge", "G": "gargantuan"}
 
@@ -73,11 +73,14 @@ RAV_SHILLELAGH_TYPE, RAV_HAMMER_TYPE = 90, 95  # (the sequel's item types: Shill
 TABLE = NAMES  # (the names' table in force: RAV_NAMES while the sequel's dice log is attached)
 
 
+ISLES = {name.title(): rules.size for name, rules in islesrules.PROFILES.items()}
+
+
 def size(name: str, race: int) -> str:
     """A creature's size letter: its name's, else its race's (a people's), else "M"."""
     if not 1 <= race <= 8 and name in TABLE:
         return TABLE[name]
-    return RACES.get(race, TABLE.get(name, "M"))
+    return RACES.get(race, TABLE.get(name, ISLES.get(name, "M")))
 
 
 def _race(sheet: bytes) -> int:

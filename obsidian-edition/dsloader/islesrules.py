@@ -1,0 +1,76 @@
+"""Grey Isles defaults, AD&D 2e. See reports/grey-isles-stats for sources,
+conversion notes and abilities that need more than a creature record.
+"""
+from dataclasses import dataclass
+
+from . import tables
+
+
+@dataclass(frozen=True)
+class Profile:
+    level: int
+    hp: int
+    ac: int
+    thac0: int
+    move: int
+    size: str
+    xp: int
+    # Per set: full attacks, dice, sides, bonus. SSI stores attacks in halves.
+    strikes: tuple
+    alignment: int = 5  # neutral
+    race: int = 12     # monster, not a PC race or elemental
+    # The games use a fighter sheet for monsters. The earth druid is class 6.
+    profession: int = 9
+    abilities: tuple = (12,) * 6  # unmodified attacks, as on SL's ssurran sheet
+    psp: int = 0
+    resistance: int = 0
+    sl_kind: int = 0
+    wake_resist: int = 0
+    save_as: int = 0
+
+    def defaults(self):
+        _, dice, sides, bonus = self.strikes[0]
+        return dict(level=self.level, hp=self.hp, ac=self.ac, thac0=self.thac0, xp=self.xp,
+                    attacks=2 * sum(hit[0] for hit in self.strikes), dice=dice, sides=sides, bonus=bonus)
+
+    def saves(self, level):
+        return tables.class_saves([(self.profession, self.save_as or level)])
+
+
+# No individual HP printed: average d8s, rounding down once.
+def average(hd):
+    return hd * 9 // 2
+
+
+# Terrors Beyond Tyr pp.75, 103, 84. The two shapes use the Monstrous
+# Manual p.60 doppleganger's explicit fighter-10 saving throw exception.
+MASK = Profile(6, average(6), 6, 15, 12, "L", 975, ((2, 2, 4, 2), (1, 1, 4, 0)),
+               alignment=9, save_as=10)
+SSURRAN = Profile(3, average(3), 4, 17, 12, "M", 270, ((1, 1, 8, 4),), alignment=2, sl_kind=19)
+CHIEF = Profile(8, average(8), 4, 13, 12, "M", 975, SSURRAN.strikes, alignment=2, sl_kind=19)
+RAAIG = Profile(8, average(8), 0, 13, 9, "M", 3000, ((1, 1, 8, 0),), alignment=2, race=9,
+                resistance=50, sl_kind=17, wake_resist=9)
+
+# City-State of Tyr pp.26, 67 and Dune Trader p.95. Use printed NPC
+# THAC0 and abilities. XP where omitted follows DMG p.47, tables 31-32.
+IBL = Profile(3, 15, 10, 18, 12, "M", 65, ((1, 1, 6, 0),), race=1, abilities=(14, 10, 14, 10, 14, 13))
+VES = Profile(1, 7, 10, 20, 12, "M", 15, ((1, 1, 2, 0),), race=1, alignment=4,
+              abilities=(7, 14, 12, 10, 13, 16))
+WAVIR = Profile(5, 30, 6, 16, 12, "M", 175, ((1, 1, 6, 0),), race=1)
+CROSSBOW = Profile(5, 30, 6, 16, 12, "M", 270, ((1, 1, 4, 0),), race=1)
+DRUID = Profile(9, 47, 6, 16, 12, "M", 2000, ((1, 1, 6, 0),), race=1, profession=6,
+                abilities=(14, 12, 18, 18, 13, 15))
+
+# Terrors of the Desert, Floater sheet (PDF 45). Revised Wanderer's
+# Chronicle pp.127-128 and 123. Dune Trader p.84 (pack kank).
+FLOATER = Profile(3, average(3), 8, 17, 12, "S", 420, ((6, 1, 4, 0),), psp=90)
+GIANT = Profile(14, average(14), 4, 7, 15, "H", 6000, ((1, 2, 8, 8),), alignment=6)
+KANK = Profile(2, 10, 5, 19, 15, "L", 35, ((1, 1, 6, 0),))
+ERDLU = Profile(3, average(3), 7, 17, 18, "M", 65, ((1, 1, 6, 0), (1, 1, 4, 0)))
+
+PROFILES = {
+    "doppelganger": MASK, "ruler": MASK, "dirssa": SSURRAN, "female": SSURRAN,
+    "warrior": SSURRAN, "chief": CHIEF, "kivssan": RAAIG, "patriarch": IBL,
+    "matriarch": VES, "daughter": VES, "guard": WAVIR, "agent": CROSSBOW, "druid": DRUID,
+    "floater": FLOATER, "giant": GIANT, "kank": KANK, "erdlu": ERDLU,
+}
