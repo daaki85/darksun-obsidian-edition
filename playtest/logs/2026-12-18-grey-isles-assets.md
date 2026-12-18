@@ -5,7 +5,31 @@ checkout. The Loader sources at the integration commit matched the eventual
 merge a03c38a4. I used private installations, disabled saves and made no
 changes to the stock areas in place.
 
-## Entering the galleries
+## Market and maze retest
+
+The views below are the revised art at game size, day on the left and
+23:00 on the right. The full galleries and combat GIFs later in this log
+record the earlier art.
+
+![Shattered Lands](../../reports/grey-isles-assets/live/sl-carvings.png)
+
+![Wake of the Ravager](../../reports/grey-isles-assets/live/wr-carvings.png)
+
+I repeated the doorway routes below with a smaller layout centred on
+(60,50). The only two ETAB rows were the stalls at (894,763) and
+(1040,763). Both live lists had six rows and both stall pictures matched.
+I hid the panel with L and moved the pointer clear of the awnings.
+
+The repeated fanged mask on the left and the fork on the right replace
+the circular carvings. Each uses tiles 13–16 of its own set, laid in
+reading order. The small eyes mark walls and the slashes mark the floor.
+At 23:00 the night switch was on and the local lights switch off in both
+games. The eyes, mask and cuts stayed visible. Wake kept the fruit
+awning teal and the pottery awning red under the warm tint. I restored
+1350 seconds in SL and 319 in Wake, then quit without saving.
+The jars in the earlier run were decorative. No drinking water here.
+
+## Original gallery runs
 
 * Shattered Lands, pens-after-arena. In the private save I linked the exit
   at (106,19) to the return to area 2, then went right twice into 2 and up

@@ -1,5 +1,17 @@
 # Grey Isles art review
 
+## Market and maze in DOSBox
+
+Day on the left and 23:00 on the right, with no local lights.
+The two masks use the maze bank. The forked mark uses the ruins bank.
+The awnings use teal for fruit and red for pottery.
+
+![Shattered Lands](live/sl-carvings.png)
+
+![Wake of the Ravager](live/wr-carvings.png)
+
+## Full banks
+
 Each row shows the same scene at 09:00 and 00:00. The strip along its
 foot contains every tile in catalogue order. Read from the top down for
 the shore, Green Age tunnel, market, merchant house, tribe, Druid, ruins,
@@ -56,8 +68,8 @@ with Wake floors use installed tiles 138–150 from 51 and 240–246 from
 
 A tile is 16 × 16. Each game has nine banks of twenty unique tiles.
 A region can address 255 nonzero numbers. Repeated stamps share one
-number. The installed SL gallery references 151, or 171 with Wake floors.
-Wake references 163 and retains its stock zero chunk. Each tile bank
+number. The installed SL gallery references 157, or 177 with Wake floors.
+Wake references 169 and retains its stock zero chunk. Each tile bank
 uses existing colours only, so the free palette requirement is zero
 out of 256 entries. The counts below are distinct destination indices
 used by all twenty tiles after mapping, excluding scenery and figures.
@@ -70,8 +82,8 @@ used by all twenty tiles after mapping, excluding scenery and figures.
 | House | 9 → 36 | 21 | 21 |
 | Tribe | 7 → 16 | 19 | 23 |
 | Druid | 35 → 24 | 15 | 17 |
-| Ruins | 6 → 37 | 12 | 11 |
-| Maze | 6 → 12 | 14 | 13 |
+| Ruins | 6 → 37 | 13 | 12 |
+| Maze | 6 → 12 | 17 | 16 |
 | Giants | 35 → 25 | 12 | 15 |
 
 The largest single scenery chunk is the lodge, 3,053 / 3,378 bytes

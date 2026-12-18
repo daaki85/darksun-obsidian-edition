@@ -35,6 +35,9 @@ Use 1–4 for ground, 5–8 for detail or another surface and 9–12 for walls
 and fences. Lay 13–16 in a two by two square, top left to bottom right,
 for the entrance, cave-in, gate, hearth, stone circle, sigil or giant slab.
 The house has planks here. Tiles 17–20 give rotated edges or dock boards.
+In the maze, 13–16 form a fanged mask. In the ruins they form the forked
+curse mark. Use the smaller eye on 10 or 12 for a marked maze wall,
+and 7 for claw marks on the floor.
 
 For the merchant house you can also choose installed Wake art, region 51
 tiles 138–179 or region 65 tiles 240–246. See the
