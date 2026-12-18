@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**More of SSI's conversations** (found by ElWardoLoco, Preserver Engine).
+In Shattered Lands, tell the palace psurlon and Cragg what you want the genie for.
+Ask about the wyvern hook, Ssovan's totem, Teaquetzl's well and the wagon train.
+The Blind One's advice now lets you finish bluffing the guards on your return.
+In Wake of the Ravager, Surrakina's surviving hires can flee El's Temple if she falls.
+
 ## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).

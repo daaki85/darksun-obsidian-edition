@@ -456,6 +456,58 @@ class StoryRepairs(unittest.TestCase):
                 other = before[:repair.at] + b"\xff" + before[repair.at + 1:]
                 self.assertEqual(sf.repaired(repair.script, other, [repair]), other)
 
+    def test_return_bluff(self):
+        # No END SWITCH in the advice arm. Its assignment stands alone
+        # and SSI's follow-up enables both challenges on the next menu.
+        guard = self.fixed["GPL ", 215]
+        self.assertEqual(guard[0xF5A:0xF62], bytes.fromhex("16e28d2ae18e1b67"))
+        self.assertEqual(guard[0x1211:0x121B], bytes.fromhex("168f018e05168f018e1c"))
+        self.assertEqual(sum(r.script == 215 and r.at == 0x4AE for r in sf.REPAIRS), 1)
+
+    def test_cragg_history_before_the_bargain(self):
+        code = self.fixed["GPL ", 168]
+        for at, flag, value in ((0x1261, 34, 1), (0x140F, 34, 0), (0x1D1D, 37, 1)):
+            self.assertEqual(gpl.op_at(code, at, self.fields).args, [("n", value), ("var", 14, flag)])
+        start = gpl.op_at(code, 0x34D, self.fields).args[0][1]
+        assignment = gpl.op_at(code, start + 5, self.fields)
+        self.assertEqual(assignment.args[1], ("var", 14, 15))
+        self.assertEqual(assignment.args[0], ("expr", [
+            ("var", 141, 402), "or", ("var", 141, 403), "or", "(", ("var", 142, 37), "and",
+            "(", ("var", 142, 34), "==", ("n", 0), ")", ")"]))
+
+    def test_genie_endings(self):
+        for at, flags in ((0x100F, [613, 612, 14]), (0x10D2, [611, 14])):
+            code = self.fixed["GPL ", 168]
+            start = gpl.op_at(code, at, self.fields).args[0][1]
+            writes = gpl.decode(code[start:start + 6 * (len(flags) - 1) + 5], self.fields)
+            self.assertEqual([o.args for o in writes], [
+                [("n", 1), ("var", 13 if flag > 14 else 14, flag)] for flag in flags])
+        code = self.fixed["GPL ", 167]
+        start = gpl.op_at(code, 0xB2, self.fields).args[0][1]
+        self.assertEqual(code[start:start+17], bytes.fromhex("168f018e02 16cd01938e05 16cd01928e06"))
+        start = gpl.op_at(code, 0x4F9, self.fields).args[0][1]
+        self.assertEqual(code[start:start+8], bytes.fromhex("168f018e08 6403fa"))
+
+    def test_scattered_replies(self):
+        # Check the target of each original reply and its actual condition.
+        for number, menu, flag, target in (
+                (12, 0x75D, 20, 0xFC2), (34, 0x143, 2, 0x1D6),
+                (37, 0x15C, 8, 0x709), (39, 0xCE6, 12, 0xE2A),
+                (43, 0x268, 5, 0x4C4), (107, 0x5E4, 7, 0x8A0),
+                (115, 0x269, 8, 0x490), (153, 0x20D, 4, 0x391),
+                (160, 0x1771, 35, 0x1A9D), (189, 0x10D2, 19, 0x1908),
+                (196, 0x1621, 25, 0x1707), (201, 0xB86, 22, 0x103D),
+                (208, 0xD36, 17, 0xF5F), (214, 0x2BF, 15, 0xDAD),
+                (215, 0xF62, 27, 0x11E3), (215, 0x101C, 28, 0x121C),
+                (216, 0x2B4, 6, 0x4D3)):
+            with self.subTest(number=number, flag=flag):
+                code = self.fixed["GPL ", number]
+                replies = gpl.op_at(code, menu, self.fields).args[0]["replies"]
+                self.assertIn((("var", 142, flag), ("n", target)),
+                              [(r["if"], r["goto"]) for r in replies])
+                self.assertIn(("var", 14, flag), [o.args[1] for o in gpl.decode(code, self.fields)
+                                                  if o.code == 0x16 and o.args[0] != ("n", 0)])
+
     def test_temple_memories(self):
         # Inspect what each dialogue actually writes, including the two
         # flags written together when the crystal takes Tristram.

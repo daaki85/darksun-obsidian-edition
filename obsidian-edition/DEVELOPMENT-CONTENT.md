@@ -410,6 +410,14 @@ on her return are new.
 | Temple conversations | Zeefram can describe all three people. A'poss accepts an introduction and a question about the princess. Ask Tristram to follow and she explains why she needs carrying. |
 | Danya | MAS 65 checks 301 on entry. Give 216 Helmine's figure and use GPL 118 for both spouses. The hunter points out the narrow tunnel and climb. The exits stay the same. |
 | El | MAS 54 places 455 near the landing while a relic remains unclaimed. GPL 235 uses portrait 83 and speech 116–137. The party's items 681 and 801 enable the demand. Flags 522 and 523 describe prior handovers. GPL 235 moves no items. |
+| The genie | Tell the palace psurlon who sent you. Cragg distinguishes wanting to lift the curse yourself from giving the genie to the psurlons. His coffin bargain and his refusal both have return visits. |
+| Village conversations | Ask the Wind Druid about the hook, give Tidzio your name, challenge Mehtar and Uskuye, make peace with Chaya and ask Egrus why he is there. |
+| Travellers and leaders | Decline the Tari's grain offer, ask the templar's name and question Ssovan about the dust devil. Dominy explains his concern for the well. Ask Demothi about the wagon train and answer Kalinin about the missing women. |
+| The First Folk and the Outcast | Tell the First Folk of Darkhold's new ruler after the queen dies. Ask the Outcast about the spider killings. |
+| Balkazar's guards and slave | The Blind One's advice opens the return bluff and a second challenge. After the slave's whip gesture, ask where to find the leader. |
+| El's Temple | If Surrakina falls while the yuan-ti still fight, the surviving hires can break ranks. Their fleeing figures carry no equipment or kill award. |
+
+[Reply offsets, conditions and tests](../reports/2026-12-18-cut-content-round-2.md)
 
 
 **The price of Gedron's defenders.** The cluebook's Gedron route (pp. 69–78, especially p. 74)

@@ -885,6 +885,25 @@ and the exact test parties.
   On long menus the number keys pick the visible row after scrolling.
   [Tristram and the pens](logs/2026-12-18-cut-content.md)
 
+- When testing a reply that ends with 15h, use a local 13h call inside
+  the target script. Calling that reply directly from a different script
+  can skip its return or leave the dialogue open. Record the entry and
+  the simulated conditions alongside any pictures from a proxy talk.
+  Check how far the last arrow actually scrolls. In Cragg's history
+  menu the dice log listed twelve choices, including one twice. Only
+  the first ten were accessible until I used up two entries.
+  [The palace psurlon and Cragg](logs/2026-12-18-round-2.md)
+
+- In Wake, test duplicate actors. A move with a negative template ID
+  moved both warriors in one command. Use variable 40 from the distance
+  check for one individual and 40 after CREATE for the newly made one.
+  Check the sheet ID at +0E as well as the record number when changing XP.
+  When creating a group, read the party's coordinates again with 09h
+  before each relative placement. Consecutive CREATEs can change the
+  origin. Verify the object positions and count survivors after combat,
+  even if the speech for each one played.
+  [The six hires](logs/2026-12-18-round-2.md#two-warriors-of-each-kind)
+
 - **Talk menus** (WHAT DO YOU SAY?): click the line, or press a number key: 1-5 choose the line at
   once, as the manual says (`xdotool key --window $W 2` chose Kurzak's second line, 5 his Goodbye).
   **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a
