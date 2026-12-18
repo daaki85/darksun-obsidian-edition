@@ -90,14 +90,7 @@
         {
           "art": "grey-isles/warrior",
           "stats": {
-            "hp": 1,
-            "ac": 10,
-            "level": 1,
-            "name": "Raider",
-            "attacks": 1,
-            "dice": 1,
-            "sides": 1,
-            "thac0": 20
+            "name": "Raider"
           }
         }
       ]
@@ -254,14 +247,7 @@
         {
           "art": "grey-isles/warrior",
           "stats": {
-            "hp": 1,
-            "ac": 10,
-            "level": 1,
-            "name": "Raider",
-            "attacks": 1,
-            "dice": 1,
-            "sides": 1,
-            "thac0": 20
+            "name": "Raider"
           }
         }
       ],
