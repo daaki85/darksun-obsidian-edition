@@ -39,6 +39,10 @@ game. The cost of changing the layout of guest memory dominates.
   21BEE/25583, distance, object lookup, range checks, movement, picking
   and cache pinning. Wake also resolves all 20h references at 281FC.
   Keep the pointer and effect indices beyond the moved dynamic pool.
+  Map table clears at 23382 and 89469 pass packed fill/size arguments
+  FFFFh and 2800h or 2E40h. Both will need new sizes. The thing links
+  start at load+3972:0C36 or load+3F49:0C33. Initialize their new
+  length at 6AF90 or 73C14.
 * Move tables to separate guest segments or translate all indexed
   accesses to checked host arrays. In-place growth overwrites other DS
   data. Audit near pointers passed through registers, bulk copies, and
@@ -55,7 +59,9 @@ game. The cost of changing the layout of guest memory dominates.
 * SL uses load+3E60:0000, count DS:1F84. Wake uses load+42A2:0CA8,
   count DS:265D. Relocate all 16-byte entries, including resets at
   23752/893FD, allocation at 26009/2A5E7, increments at 2612F/2A760,
-  and the other count and constant users in the inventory. Preserve
+  and the other count and constant users in the inventory. Replace
+  the 12C0h-byte bulk fills at 23394 and 2372A in SL and 893D5
+  and 8947B in Wake. A 600-entry table takes 2580h bytes. Preserve
   FFFEh stale and FFFFh absent. Slot references live at thing +0Fh
   or +10h and in SL's 31 wall records at DS:574E. Update the helpers'
   PIC_FULL hooks, CACHE_MOST, CACHE_GAP, CACHE_BASE and gap search,

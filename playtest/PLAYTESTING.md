@@ -661,6 +661,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   When checking triggers, include MAS 99 before counting a region's
   registrations. It takes 16 records in SL and 33 in Wake. Check the
   free head at load+3781:032D or load+3C13:032D for FFFFh.
+  Check picture slots again after walking. Wake resolved 270 live
+  indices before caching any of their banks. For a store-size reading
+  match the handle ID to its directory entry before reading +4.
+  The cache end can exceed the size even when the figures look right.
 
 - **[Grey Isles art](logs/2026-12-18-grey-isles-assets.md)**. Walk both ends of a wide
   gallery before comparing live pictures with ETAB. On entry the list included all rows,

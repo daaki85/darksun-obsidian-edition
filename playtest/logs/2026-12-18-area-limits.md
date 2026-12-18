@@ -54,18 +54,22 @@ TILE 1 where a chunk was missing. Both games entered the area. I appended
 199 new rectangles to the one doorway in each master. Counting script
 numbers at +2 in the 200 live records gave 184 for script 80 and 167 for
 script 39 respectively. The other records matched the registrations in
-MAS 99. Wake's free head at load+3C13:032D was FFFFh. In a second Wake
-run with exactly 167 rectangles and the master padded after its end with
-31h to 11,774 bytes, all 167 registered.
+MAS 99. Wake's free head at load+3C13:032D was FFFFh. I then tried exactly
+184 or 167 rectangles with each master padded after its end with
+31h to 11,774 bytes. All requested rectangles registered in each game.
 
 I gave every placement a distinct copy of its picture, with zero padding
 after the frames. SL with 271 banks of 2,650 bytes reached 300 slots.
 The last end offset was 761,759. That is beyond the allocation, so a
 cache end reading alone cannot prove a successful write. In Wake, 270
 banks of 4,440 bytes left 270 resolved records but only the four party
-pictures in the cache. The sampled scenery slots read FFFFh with both
-ordinary and shared flags. This probe could not establish Wake's exact
-picture failure threshold. I did not verify eviction and reload of
+pictures in the cache at first. The sampled scenery slots read FFFFh
+with both ordinary and shared flags. On the shared run I pressed Up
+twice and read the same table again. There were now 274 slots. Picture
+14000 had slot 4 and the store end reached 1,230,801. I matched the
+handle ID to its directory record in each game. The live sizes were
+741,376 bytes at DS:47FE in SL and 1,192,800 at DS:3EF0 in Wake
+(handle zero in both runs). I did not verify eviction and reload of
 each bank, script overflow or a wrapped tile in DOSBox.
 
 ## Editor evidence
@@ -81,3 +85,11 @@ a refusal.
 | Wake live | [274](../../reports/area-limits/wotr-dense-under.png) | [276](../../reports/area-limits/wotr-dense-over.png) |
 | SL draw | [1,249](../../reports/area-limits/sl-under.png) | [1,251](../../reports/area-limits/sl-over.png) |
 | Wake draw | [1,499](../../reports/area-limits/wotr-under.png) | [1,501](../../reports/area-limits/wotr-over.png) |
+
+In the final Wake run I added 40 more private scenery banks west of the
+original 270 and used shorter chunks. The draw list held 314 rows.
+The directory reached 300 entries and stayed there after walking left.
+I counted 296 private pictures and the four party banks 598, 3917, 25
+and 599. Every currently resolved scenery record still had a slot.
+An absent bank from another part of the map need not mean a missing
+figure on the current screen.
