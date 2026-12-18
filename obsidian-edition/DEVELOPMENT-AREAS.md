@@ -436,3 +436,91 @@ uses the contents list representation of Wake crate 5164 (type 58).
 Keep hostile loot in a pack. Appearance-only gear on a friendly placement
 must never add an item record. Fitted NPC art currently uses the human
 warrior layer and needs pose review for other body shapes.
+
+## Check area and DOS limits
+
+Check area counts the built map, after deletions, imports and replacement
+sheets. At 90% it warns. Above a limit it reports an error. Save refuses
+hard errors. At launch Install skips that file and its doorway together
+and gives the reason in the Loader's list of omitted areas. All addresses
+below are hexadecimal file offsets in the stock DSUN.EXE unless marked DS
+or relative to the load segment.
+
+| Resource | Shattered Lands | Wake of the Ravager |
+|---|---|---|
+| Draw list including four party members | 1,250 rows, far DS:6690, count DS:1F72 | 1,500 rows, far DS:67B7, count DS:264E |
+| Ordinary live records | 48–319 at DS:6694, stride 32 | 48–318 at DS:67BB, stride 37 |
+| Picture directory | 300 × 16 at load+3E60:0000, count DS:1F84 | 300 × 16 at load+42A2:0CA8, count DS:265D |
+| Picture store | 741,376 bytes, handle DS:4C33 | 1,192,800 bytes, handle DS:45A2 |
+| Trigger pool | 200 × 13, far DS:42CC | 200 × 13, far DS:40C0 |
+
+**ETAB and map things.** Every eight-byte placement takes a draw row.
+The area reads at 68BA8 and 7064F request 10,000 and 12,000 bytes.
+SL scans flag 08h at 68F09. Wake stops at object zero or 1,500 at
+892D7–892E4. Party insertions at 23812 and 270A9 can return FFFFh on
+a full list. Leave four rows free, so at most 1,246 or 1,496 placements.
+A full SL buffer also risks a scan past its end. Scripted additions
+need room too. Check area shows possible literal Create instructions
+in a stock master separately because quest state controls which run.
+
+The distance loop's 320 covers several uses. At 6AFA4–6AFDF and
+73C28–73C63 the games set up the free lists. The party occupies 0–3,
+4–47 are for combatants, and 320–519 are a separate dynamic pool used
+for such things as carried items. A peaceful creature can use an ordinary
+record and move to a combatant number later (21BEE and 25583).
+Scenery, doors, ground items and creatures all compete for ordinary
+records when brought into view. Wake propagates flag 20h to matching
+object numbers at 892F9 and shares their live index at 281FC–28232.
+Each copy still takes a draw row.
+
+The editor slides a 320 × 200 view over the feet of every placement.
+It reports the highest simultaneous demand plus four against 276 or
+275. This is a density check. Actual occupancy also depends on the
+route. Both engines keep records outside the view (23783, 2701A,
+65 pixels horizontally and 64 vertically), can reclaim distant entries
+(242AC, 27D09) and can leave a row unresolved when allocation fails.
+The empty-list result is 270Fh at 1FCC7 and 23288. A crowded border,
+moving actors or a scripted spawn can still cause trouble. In SL area
+40 the 359 rows are 222 without RDFF, 104 items and 33 creatures.
+The busiest view needs 34 plus the party. Counting every row as a
+permanent live record would reject the sewers.
+
+**Pictures.** Count each distinct picture bank once. OJFF+12 gives the
+walk or scenery BMP. Its encoded length includes all frames. Creature
+combat uses the following BMP in SL and CBMP of the same number in
+Wake. The check includes private banks and transformations, and SL
+WALL chunks (up to 31, slot table DS:574E). Worn layers are composited
+into a party bank. They change its size without requiring individual
+slots. The sample parties contribute five slots and 42,729 bytes in SL
+(including one stale outfit) and four slots and 33,744 bytes in Wake.
+Changing gear can leave more stale slots. A different party, a fight,
+walking a different route or an unvisited room changes the total.
+Only the placed base banks, walls and four party slots are required
+for the hard slot check. The hard byte check uses the base banks and
+walls alone. Extra combat banks and sample outfit sizes are estimates.
+
+The allocations are at 60D9B and 67441. Directory checks at 26009 and
+2A5E7 can leave a picture without a slot and therefore invisible.
+Both helpers can reuse unreferenced slots. An exhausted store can
+leave a picture visible until eviction, then fail to reload it. The
+writes at 26123 and 2A754 do not provide reliable overflow feedback.
+An area transition resets the cache.
+
+**Tiles, triggers and scripts.** RMAP and MAP use one byte per square.
+Zero clears a square. Only distinct nonzero numbers still in use count
+toward 255. Imports reuse abandoned numbers and the builder refuses
+an extra distinct tile before a byte can wrap. The trigger initializers
+at 1A7E9 and 1CDC6 build one common pool (SAVE 37 and 38).
+A talk, use, death or sight hook can leave no room for a rectangle.
+The check counts registration instructions in both compiled masters,
+including each end of the doorway. Conditional registrations can
+overestimate simultaneous use and callbacks can register more later.
+The script allocator at 9F24 or CB78 rejects a request at least as
+large as the arena. Both DOSBox runs gave 11,776 bytes at load+3781:0313
+or load+3C13:0313. With the extra byte requested at 9DD7 and CA36 that
+leaves 11,774 bytes for a single script. Nested scripts share space.
+The editor also limits each generated GPL routine to 8,192 bytes.
+That is a compiler rule. Both games ship larger scripts.
+
+See the [DOSBox measurements](../playtest/logs/2026-12-18-area-limits.md)
+and [Recompiled assessment](../reports/area-limits/README.md).

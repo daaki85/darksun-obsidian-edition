@@ -42,6 +42,24 @@ class AreaInstallTests(unittest.TestCase):
         (folder / stock.filename(source)).write_bytes(region)
         return folder, dos, layouts / "edit.json", copy
 
+    def test_dense_layout_refused_before_writing_map_or_door(self):
+        for game, source, dest, count in (("sl", 2, 1, 273), ("wotr", 50, 53, 272)):
+            with self.subTest(game=game):
+                folder, dos, path, scripts = self.prepare(game, source)
+                objects = "SEGOBJEX.GFF" if game == "sl" else "OBJEX.GFF"
+                (folder / objects).write_bytes(build_gff({("OJFF", 123): bytes(16)}))
+                (folder / "RESOURCE.GFF").write_bytes(build_gff({("BMP ", 0): bytes(20)}))
+                before = scripts.read_bytes()
+                door = dict(outside=[1, 1, 1, 1], inside=[2, 2, 1, 1], enter=[4, 4], leave=[5, 5])
+                door["from"] = source
+                rows = [[None, [i, 32, 0, 0, 123]] for i in range(count)]
+                path.write_text(json.dumps(dict(game=game, version=1, source=source,
+                                                area=dest, objects=rows, door=door)))
+                self.assertIsNone(areas.install(folder, dos, game))
+                self.assertIn("Map things", areas.LEFT_OUT[0])
+                self.assertFalse((dos / areas.Stock(folder, game).filename(dest, True)).exists())
+                self.assertEqual(scripts.read_bytes(), before)
+
     def test_slot_occupied_after_save(self):
         for game, source, dest in (("sl", 2, 1), ("wotr", 50, 53)):
             for occupied in (False, True):
