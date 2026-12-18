@@ -63,6 +63,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: Grey Isles art for the area editor** (#1076, branch `codex/grey-isles-assets`, Codex's; both games):
+**Ground → Isles tiles** offers nine tile sets; **Objects → Isles art** adds the doppelganger ruler and 23 scenery
+choices (the Green Age tunnel, psionic orbs, the fear maze, the device and cure among them; blocking follows the
+object's base unless the grid is painted); **Talk → Face** offers five new faces and four installed Shattered Lands
+portraits (34, 89, 90, 111); `reveal-ruler self` plays the disguise's change and ends as the crowned ruler. Eight
+item icons and worn layers are ready for a later item editor. No item definitions, story maps, music or quests are
+installed. Played in both games' free areas 1 and 53 (log `playtest/logs/2026-12-18-grey-isles-assets.md`; review
+`reports/grey-isles-assets/README.md`). Helpers unchanged.
+
 **New: the area editor's round 6** (#1072, branch `claude/packed-quest-flags`, Codex's): the editor packs 16 flags
 into a saved number, a layout owning a whole number from its first bit (stock scripts, Loader words, counters and older
 whole-number flags left out: up to 752 flags in Shattered Lands, 656 in Wake of the Ravager); older assignments keep
