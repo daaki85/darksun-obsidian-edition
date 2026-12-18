@@ -1111,9 +1111,10 @@ switch of its own).
   spell's name or a charge over that figure, or to any of them when no slot is free. Asked for
   again with the same text it writes nothing.
 - **The pass** (`DiceLog._hover_pass`, every pass beside `_usable_key`): with the pointer off every
-  enemy, four small reads (9 microseconds measured); resting on one, 16; the prediction is made
-  again only when the attacker, the enemy, the pointer's mode or either one's feet changed, or
-  `AGAIN` (0.5 s) has passed (755 microseconds).
+  enemy, four small reads (9 microseconds measured); resting on one, 16. A prediction on show is
+  reused for up to `AGAIN` (0.5 s) while the attacker, the enemy, the pointer's mode and both
+  one's feet stay the same; making it costs 755 microseconds. If no odds are to be had, the label
+  is taken off and the next pass that may show one tries again, without waiting.
 - **A label taken off was left on the screen** (found here, with "Miss" as with this label): in a
   still scene DSCLOG's `LABEL_ERASE` showed for one frame and the label was back until something
   else drew the view. `Labels.took_off` now tells the dice log when a label has been taken off,
