@@ -76,6 +76,9 @@ class ReleaseTests(unittest.TestCase):
         left = [n for n in names
                 if re.match(r"(DEVELOPMENT[A-Z-]*\.md|tests/|docs/viewer\.png|dsloader/questdraft\.py)", n)]
         self.assertEqual(left, [])
+        # These are root directories. The editor still needs art/grey-isles.
+        self.assertFalse([n for n in names if n.startswith(("areas/", "grey-isles/"))])
+        self.assertTrue(any(n.startswith("art/grey-isles/") for n in names))
         self.assertIn("dsloader/quests.py", names)  # (the quest table itself ships)
         self.assertEqual(importers_of("questdraft"), [])
         for kept in ("README.md", "LOADER.md", "PLAYER-GUIDE.md", "CHARACTERS.md", "MAGIC.md", "PLAYING-WITH-THE-MOD.md", "FEATURES.md", "KITS.md", "ITEMS-RAVAGER.md", "manual/index.html",

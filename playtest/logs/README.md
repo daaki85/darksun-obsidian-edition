@@ -587,6 +587,7 @@ schedules and diffs a log made or used.
 | [2026-12-18](2026-12-18-shop-merge.md) | Both shops refused the Fear Device and charged 23 for a cure worth 1 |
 | [2026-12-18](2026-12-18-area-items.md) | Named items, shop prices, quest resale, two talks, cache, raider and save reload in both games |
 | [2026-12-18](2026-12-18-area-round7-followup.md) | Native doors, fountains, healer, sales, worn gear and rest encounters in both games |
+| [2026-12-18](2026-12-18-isles-isolation.md) | Staged content, area 20 doorway and clean restart in the Loader |
 | [2026-12-18](2026-12-18-cut-content.md) | The returning visitors, temple memories, pens answers, Danya and El in DOSBox |
 | [2026-12-18](2026-12-18-round-2.md) | The genie, 17 answers and Surrakina’s hires in staged DOSBox scenes |
 | [2026-12-18](2026-12-18-grey-isles-assets.md) | Grey Isles in DOSBox, both games at the free slots, night lights, faces and ruler reveal |
