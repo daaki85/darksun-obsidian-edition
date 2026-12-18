@@ -585,7 +585,11 @@ Action 2 of 22h ignores ordinary scripted objects at 20000+. SL checks
 1130–1180 and 2051–2200 (62B66h, 62D85h), Wake checks 2400–2949
 (69450h, 69669h). Both search for the other leaf by toggling between
 an odd number and the next even one. Reserve a free pair per door and
-start with bit 0 set on the item at +0Fh in SL or +10h in Wake.
+set bits 0 and 2 on the item at +0Fh in SL or +10h in Wake. Closed
+and locked makes Use dispatch the key check. Match leaves by the
+difference in their stock OJFF positions. Both use the primary
+leaf for movement and share a lock. Only the primary stamps GMAP.
+The pair 2485/2486 needs the palette from Tyr (50) in Wake.
 The clicked object in SL 28 GPL 10 uses query 20h on field 0. Wake
 58 GPL 91 tests field 8 bit 0 directly. State 0 opens and 1 closes.
 Stock routines 63028h and 69815h change GMAP over the inclusive span
@@ -622,8 +626,9 @@ chance at exposed camps. The default is allowed with zero chance.
 An actor can carry `"rest": true` for a safe camp or
 `"rest": "exposed"` to make a check. Native rings (SL 1310, Wake
 1317) enter rest in Look before a use hook can intercept it. Replace
-even inherited rings in a closed area. Custom camps use 6Dh and a
+even inherited rings in a closed area. Explicit safe camps stay open. Custom camps use 6Dh and a
 normal eight-hour rest (22h request 4) or the existing group fight.
+The death counter prevents a defeated group interrupting again.
 A `{"rest": true}` action on a trigger or in a conversation makes the same roll as an exposed camp. The check is once per attempt. The group must exist in this layout.
 No separate per-region rest encounter table was identified. SL's
 MONR is a creature table and is left alone.
@@ -653,6 +658,14 @@ Lightning Bolt. The psionic routines pick an entry at random and test
 the target and range. Repeats change the odds. Changing a list does
 not grant spell slots, change class, or guarantee a cast. For immunities
 and unresolved fields see the [record survey](../reports/round-7-records.md).
+
+Spell set validation uses the three class bytes together. Keep special
+selectors on unedited donors. A kit change writes two bits for one
+class, preserving the other choices and the top two bits.
+For stock gear, compare the same party outfit with and without the
+items. Fit the changed pixels inside each private NPC frame. For
+Isles layers use the corresponding race and class, with party combat
+frame 13 for death in eleven-frame banks.
 
 ### Keep the room for worn equipment
 

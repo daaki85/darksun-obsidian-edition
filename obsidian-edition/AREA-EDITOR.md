@@ -270,6 +270,11 @@ give @cure
   **remove** moves one scripted scenery object off the map. Keep each
   target on a separate square. Use the door a second time to close it. Try 2191 in Shattered Lands or 2429 in Wake. Leave room for
   the door to swing and for the last party member to clear it.
+  For a double gate, place the odd leaf on the left and give both
+  leaves the same condition and actions. Use **2191** and **2192**
+  48 pixels apart in SL, or **2485** and **2486** 29 pixels apart
+  in Wake. Keep both feet at the same height. Target either leaf
+  from a switch.
 * On a creature, **Healer** starts a conversation. Edit the offered
   price and the **heal 25** action together. The healer checks the
   party's money first. Healing uses the game's full rest. A cure can
@@ -278,11 +283,11 @@ give @cure
 * **Water** lets the party drink on Use. Wake's fountains take their
   colours from the floor you are editing.
 * Choose **Rest** in Scripts. Turn off **Allow resting** to close the
-  camps. For a chance of an attack, place the foes, give them a group
+  ordinary camps. Explicit safe camps remain open. For a chance of an attack, place the foes, give them a group
   name, choose that group and enter a percentage. Use a peaceful
   group if you want them to wait until the party camps.
 * Mark scenery **Exposed camp** to roll for trouble on Use. A roll of
-  100 percent always starts the encounter. **Safe camp** skips the roll.
+  100 percent starts the encounter until the group is defeated. **Safe camp** skips the roll.
   Use **rest** in a trigger or a conversation for the same roll as an
   exposed camp. Fire pits and campfires keep their picture. Other safe camps become
   a fire ring. Walk up to a ring and Look at it.
@@ -305,6 +310,14 @@ current and maximum PSP. A list gives the creature choices in combat.
 The game decides what to cast. In Shattered Lands change monster kind under
 **Combat** and read its effects on **Magic**. Some kinds add attacks
 as well as protections.
+
+Choose classes first. The spell menu offers the sets found on stock
+creatures with the same classes in this game. Clear a previous set
+with zero if you change classes. Kit, Kit 2 and Kit 3 select choices
+within the corresponding classes. Leave unused choices at zero.
+Gear uses a matching party outfit as a guide. Inspect weapons and
+armour in play, especially on creatures with unusual proportions.
+Wake needs the linked SL installation for stock outfit layers.
 
 ## Give the watch three blades
 

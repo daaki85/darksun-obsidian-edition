@@ -73,6 +73,7 @@ class AreaChecks:
         with self.assertRaisesRegex(ValueError, "group"):
             build(chance=10, group="Missing")
         actors[0]["rest"] = True
+        self.assertEqual(build(allowed=False), ([], 1))
         self.assertEqual(build(chance=70, group="Hunters"), ([], 2))
 
     def test_key_door_lever_water_and_search(self):
@@ -178,7 +179,10 @@ class AreaChecks:
             chunks = dict(self.stock.scripts)
             areas.doorway(chunks, layout)
             areastory.compile_story(imports, region, chunks)
-            routine = max(n for k, n in chunks if k == "GPL ")
+            master = gpl.decode(chunks["MAS ", self.dst], b"")
+            if policy.get("chance"):
+                self.assertIn(0x65, {o.code for o in master})
+            routine = next(o.args[5][1] for o in master if o.code == 0x6a and o.args[0][1] == 8)
             return gpl.decode(chunks["GPL ", routine], b"")
 
         self.assertFalse(any(o.code == 34 for o in build(allowed=False)))
@@ -251,6 +255,91 @@ class AreaChecks:
         gear["9"] = weapon
         with self.assertRaisesRegex(ValueError, "does not fit"):
             build()
+
+    def test_stock_weapon_layers(self):
+        from dsloader import areaart, areasheet
+        rav = self.game == "wotr"
+        if rav:
+            self.stock.other_folder = os.getenv("DSUN_SL")
+            if not self.stock.other_folder:
+                self.skipTest("Wake outfit rendering needs both games")
+        layers = areasheet.stock_layers(areaart.Imports(self.stock), self.stock.objects,
+                                        {"3": 602 if rav else 1019}, 300, "Warrior")
+        for combat, count in ((False, 15), (True, 14)):
+            poses = [layers[combat, i] for i in range(count)]
+            self.assertTrue(any(pixel for pose in poses for row in pose for pixel in row))
+
+    def test_weapon_fits_narrow_pose(self):
+        from dsloader import areasheet
+        pose = [[None]*4 for _ in range(5)]
+        areasheet.fit_layer(pose, [[None]*15 + [9]], 3)
+        self.assertEqual(pose[2][3], 9)
+
+    def test_door_pairing(self):
+        from dsloader import areastory
+        rav = self.game == "wotr"
+        first, width = (2485, 29) if rav else (2191, 48)
+        actors = [dict(at=[x+i*width, 762, first+i], door={})
+                  for i in (1, 0) for x in (500, 900)]
+        def numbers():
+            return areastory.door_numbers(actors, self.stock.objects, rav)
+        result = numbers()
+        self.assertEqual(len(set(result.values())), 4)
+        for x in (500, 900):
+            self.assertEqual(result[x, 762, first]+1, result[x+width, 762, first+1])
+        actors[0]["door"] = {"if": {"chance": 5}}
+        with self.assertRaisesRegex(ValueError, "same lock"):
+            numbers()
+        actors[0]["at"][1] += 60
+        with self.assertRaisesRegex(ValueError, "spacing"):
+            numbers()
+
+    def test_switch_targets_primary_from_right_leaf(self):
+        from dsloader import areaart, areastory
+        rav = self.game == "wotr"
+        first, width, lever = (2485, 29, 1337) if rav else (2191, 48, 2243)
+        right = 500 + width
+        actors = [dict(at=[right, 762, first+1], door={}), dict(at=[500, 762, first], door={}),
+                  dict(at=[400, 762, lever], switch={"actions": [{"open": [right//16, 47]}]})]
+        layout = dict(self.layout, actors=actors,
+                      objects=[[None, [x, y, 0, 0, n]] for x, y, n in (a["at"] for a in actors)])
+        imports = areaart.Imports(self.stock)
+        region, _ = self.stock.build(layout, borrowed=imports)
+        scripts = dict(self.stock.scripts)
+        areas.doorway(scripts, layout)
+        made = areastory.compile_story(imports, region, scripts)
+        primary = next(areastory.door_pairs(self.stock.objects, rav))
+        self.assertIn(("RDFF", primary+1), made)
+        uses = [o for o in gpl.decode(scripts["MAS ", self.dst], b"") if o.code == 0x6d]
+        self.assertEqual({o.args[2][1] for o in uses}, {-primary, -primary-1, -20002})
+        for use in uses:
+            ops = gpl.decode(scripts["GPL ", use.args[1][1]], b"")
+            targets = [o.args[1][1] for o in ops if o.code == gpl.DO_ACTION]
+            self.assertEqual(set(targets), {-primary})
+
+    def test_stock_magic(self):
+        from dsloader import areasheet, dataitems
+        rav = self.game == "wotr"
+        records, _ = dataitems.records(self.stock.objects["RDFF", 54 if rav else 105])
+        fields = {"class 1": 18, "class 2": 0, "class 3": 0, "spell set": 3 if rav else 1}
+        areasheet.apply(records, rav, fields, self.stock)
+        values = areasheet.read(records, rav)
+        self.assertEqual(fields, {key: values[key] for key in fields})
+        with self.assertRaisesRegex(ValueError, "spell set"):
+            areasheet.apply(records, rav, {"class 1": 1}, self.stock)
+
+    def test_dual_kit_order(self):
+        from dsloader import areasheet, dataitems
+        rav = self.game == "wotr"
+        records, _ = dataitems.records(self.stock.objects["RDFF", 54 if rav else 105])
+        fields = {"race": 1, "class 1": 9, "class 2": 11, "class 3": 12,
+                  "kit": 3, "kit 2": 2, "kit 3": 1}
+        areasheet.apply(records, rav, fields)
+        at = areasheet.FIELDS["kit"].address(rav)
+        self.assertEqual(records[1].data[at] & 63, 57)
+        areasheet.apply(records, rav, {"kit 2": 1})
+        self.assertEqual(records[1].data[at] & 63, 53)
+        self.assertEqual(areasheet.read(records, rav)["kit"], 3)
 
     def test_named_item_sheet_and_placement(self):
         from dsloader import areaart, areastory, areasheet, dataitems
