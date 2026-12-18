@@ -121,6 +121,16 @@ def item(objects, n):
 def clone(stock, objects, actor, original, number, custom=False):
     """A private object for this placement, even if the same picture occurs elsewhere."""
     rav = stock.game == "wotr"
+    if "use" in actor:
+        if actor.keys() - {"at", "use"}:
+            raise ValueError("Use a separate object for a search or a switch")
+        if ("RDFF", original) in objects and dataitems.records(objects["RDFF", original])[0][0].kind == 2:
+            raise ValueError("A creature cannot be searched as scenery")
+        # Give the scenery a non-container identity. A stock container opens
+        # automatically even when its use script fails a check.
+        donor = 950 if rav else 1347
+        return {("OJFF", number): objects["OJFF", original],
+                ("RDFF", number): dataitems.renumbered(objects["RDFF", donor], number)}
     records, end = dataitems.records(objects["RDFF", original])
     first = records[0]
     data = bytearray(first.data)
@@ -128,7 +138,11 @@ def clone(stock, objects, actor, original, number, custom=False):
     struct.pack_into("<h", data, 6 if creature else 0, -number)
     if creature:
         mood = actor.get("mood", "peaceful")
-        if mood not in ("peaceful", "talk", "hostile") or "loot" in actor:
+        if "loot" in actor and mood != "hostile":
+            raise ValueError("Friendly creatures cannot carry loot. Choose a hostile foe or a chest.")
+        if ("shop" in actor) != (mood == "merchant"):
+            raise ValueError("Only merchants can have shop stock")
+        if mood not in ("peaceful", "talk", "hostile", "merchant"):
             raise ValueError("Choose peaceful, talk or hostile for a creature")
         if (mood == "talk") != bool(actor.get("talk")):
             raise ValueError("Only a talking creature needs a conversation")
@@ -137,15 +151,31 @@ def clone(stock, objects, actor, original, number, custom=False):
     elif first.kind != dataitems.ITEM or "loot" not in actor or "talk" in actor or "mood" in actor:
         raise ValueError("Choose a container for loot or a creature for conversation")
     records[0] = first._replace(data=bytes(data))
+    if "sheet" in actor:
+        from . import areasheet
+        if not creature or len(records) < 2:
+            raise ValueError("Select a creature with a sheet")
+        areasheet.apply(records, rav, actor["sheet"])
+    if "shop" in actor:
+        records = records[:2]
+        data = bytearray(records[0].data)
+        for offset in game.CREATURE_ITEM_LISTS:
+            struct.pack_into("<H", data, offset, 9999 if rav else 0)
+        records[0] = records[0]._replace(data=bytes(data))
     if not creature:
+        if "shop" in actor:
+            raise ValueError("Only a creature can open a shop")
         records = [r for r in records if r.level == 1 or r.level == dataitems.ATTRIBUTE and r.of == 0]
     result = dataitems.chunk(records, end)
-    if not creature:
-        loot = actor["loot"]
+    if "loot" in actor or "shop" in actor:
+        loot = actor.get("shop", actor.get("loot"))
         if not isinstance(loot, list) or len(loot) > 40:
             raise ValueError("Choose up to 40 items")
         add = ravgear.with_pack_items if rav else dataitems.with_items
-        result = add(result, [item(objects, n) for n in loot])
+        items = [item(objects, n) for n in loot]
+        if "shop" in actor and any(not 0 < struct.unpack_from("<H", it, 6)[0] < 9999 for it in items):
+            raise ValueError("Shop items need a sale price between 1 and 9998")
+        result = add(result, items)
     return {("OJFF", number): objects["OJFF", original], ("RDFF", number): result}
 
 
@@ -170,6 +200,9 @@ def keys(data, allowed):
 
 def compile_story(borrowed, region, chunks, taken=None):
     """Resolve actor anchors, items and ETAB against the same private object numbers."""
+    if borrowed.item_ids:
+        from . import areaitems
+        areaitems.finish(borrowed, chunks)
     objects = borrowed.objects
     if borrowed.chunks:
         objects = {**objects, **borrowed.chunks}
@@ -461,6 +494,19 @@ class Story:
         else:
             script.when(condition, body)
 
+    def use(self, node, obj, x, y):
+        keys(node, "if unless actions")
+        if not node.get("actions"):
+            raise ValueError("A searchable object needs a message or loot")
+        script = kalzith._Script()
+        word = self.automatic(f"Used {x} {y}")
+        def found():
+            command(script, 0x16, 1, ("var", 7, word))
+            self.actions(script, node, obj)
+        script.when(("expr", [("var", 0x87, word), "==", number(0)]),
+                    lambda: self.guarded(script, node, found))
+        self.register(script, 0x6d, -obj)
+
     def talk(self, actor, obj):
         lines = actor["talk"]
         if not isinstance(lines, list) or not 1 <= len(lines) <= 128:
@@ -604,7 +650,7 @@ class Story:
         candidates = (n for n in range(20000, 30000)
                       if ("OJFF", n) not in objects and ("RDFF", n) not in objects)
         for actor in self.layout.get("actors", []):
-            keys(actor, "at mood group loot talk face")
+            keys(actor, "at mood group loot talk face sheet shop use")
             x, y, stock_id = actor["at"]
             matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
             if len(matches) != 1:
@@ -615,22 +661,28 @@ class Story:
             if obj is None:
                 raise ValueError("No object numbers left")
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
-            if "art" in ref:
+            if "art" in ref and ref["art"].split("/")[-1] in isles.BASES:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
             made.update(clone(self.stock, objects, actor, stock_id, obj, obj in self.figures))
             signed = -obj if self.stock.game == "sl" else obj
             # A new editor placement starts with no draw flags.
-            draw = (4 if self.stock.game == "wotr" else 12) | (0 if "loot" in actor else 2)
+            draw = (4 if self.stock.game == "wotr" else 12) | (0 if "loot" in actor and "mood" not in actor else 2)
             flags = entry[3] if entry[3] & 0x7f else entry[3] | draw
             entries[i] = (*entry[:3], flags, signed)
             if "group" in actor:
-                if "loot" in actor or actor["group"] == "self":
+                if "mood" not in actor or actor["group"] == "self":
                     raise ValueError("Use a group name for creatures only")
                 self.groups.setdefault(words(actor["group"], 40), []).append(obj)
-            if actor.get("mood") in ("talk", "hostile"):
+            if "use" in actor:
+                self.use(actor["use"], obj, x, y)
+            if actor.get("mood") in ("talk", "hostile", "merchant"):
                 routines.append((actor, obj))
         for actor, obj in routines:
-            if actor["mood"] == "talk":
+            if actor["mood"] == "merchant":
+                script = kalzith._Script()
+                command(script, 0x24, kalzith.SPEAKER)
+                self.register(script, 0x6e, -obj)
+            elif actor["mood"] == "talk":
                 self.talk(actor, obj)
             else:
                 # Hunt orders at map load bring guards across the whole map.

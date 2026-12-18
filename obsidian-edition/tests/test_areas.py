@@ -23,6 +23,51 @@ class QuestWordTests(unittest.TestCase):
 
 
 class AreaChecks:
+    def test_named_item_sheet_and_placement(self):
+        from dsloader import areaart, areastory, areasheet, dataitems
+        rav = self.game == "wotr"
+        base, gem, chest, foe = (813, 950, 2201, 54) if rav else (1033, 1347, 1063, 105)
+        original = self.stock.objects["RDFF", foe]
+        items = {"grey": dict(name="Grey's Scale", base=base, worn="grey-scale", icon="grey-scale",
+                              bonus=2, weight=45),
+                 "device": dict(name="Device", base=gem, icon="device", quest=True)}
+        actors = [dict(at=[200, 300, chest], loot=[dict(item="grey")]),
+                  dict(at=[240, 300, foe], mood="hostile", sheet={"name": "Foe", "max hp": 32, "hp": 32},
+                       loot=[dict(item="device")])]
+        layout = dict(self.layout, items=items, actors=actors,
+                      objects=[[None, [*a["at"][:2], 0, 0, a["at"][2]]] for a in actors])
+
+        def build():
+            imports = areaart.Imports(self.stock)
+            imports.reserved = {"old/record": 0}
+            region, _ = self.stock.build(layout, borrowed=imports)
+            chunks = dict(self.stock.scripts)
+            areas.doorway(chunks, layout)
+            edits = areastory.compile_story(imports, region, chunks)
+            return imports, edits
+
+        imports, edits = build()
+        self.assertEqual(imports.item_ids, {"grey": 4601, "device": 4602})
+        self.assertEqual(actors[0]["loot"], [{"item": "grey"}])
+        self.assertEqual(original, self.stock.objects["RDFF", foe])
+        records, _ = dataitems.records(edits["RDFF", 20001])
+        self.assertEqual(areasheet.read(records, rav)["hp"], 32)
+        self.assertEqual(areasheet.read(records, rav)["name"], "Foe")
+        device = areastory.item(imports.chunks, 4602)
+        self.assertEqual(device[6:8], bytes(2))
+        self.assertEqual(next(r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0][1:] if r.kind == 1),
+                         (-4601).to_bytes(2, "little", signed=True))
+        actors[1]["mood"] = "peaceful"
+        with self.assertRaisesRegex(ValueError, "Friendly"):
+            build()
+        actors[1]["mood"] = "hostile"
+        actors[1]["sheet"]["hp"] = 33
+        with self.assertRaisesRegex(ValueError, "exceeds"):
+            build()
+        items["grey"]["weight"] = 65536
+        with self.assertRaisesRegex(ValueError, "weight"):
+            build()
+
     def setUp(self):
         folder = os.getenv("DSUN_" + self.game.upper())
         if not folder:

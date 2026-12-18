@@ -348,6 +348,10 @@ class Pictures:
             roles = classoutfits.FITTED_ROLES[classoutfits.FITTED_RACES[model]]
             eligible = eligible and role in roles.values()
         costumes = classoutfits.frames(role, combat, layers) if eligible else None
+        extra = {k: v for k, v in gear.items() if k.startswith("area-")}
+        if extra:
+            from . import areaitems
+            gear = {k: v for k, v in gear.items() if k not in extra}
         for f, rows in enumerate(frames):
             if only is not None and f != only:
                 continue
@@ -370,6 +374,8 @@ class Pictures:
                         hair |= halfelf._hair(rows)
                 dressed = greyhair.aged(dressed, hair - helm, greyhair.look(model, figure), stage, PAD)
             out.append(trimmed(sg.steadied(dressed, rows, PAD), combat))
+            if extra:
+                areaitems.overlay(out[-1], extra, figure, role, combat, f, "sl")
         return encode_frames(out)
 
     def room(self, obj: int, combat: bool) -> int:
@@ -457,7 +463,7 @@ def item_glow(chunks, item) -> int:
         return sg.BLUE_GLOW
 
 
-def worn(gd: GameData, member: int, chunks=None) -> Tuple[Dict[str, Tuple[int, ...]], Tuple[int, ...]]:
+def worn(gd: GameData, member: int, chunks=None, inventory=None) -> Tuple[Dict[str, Tuple[int, ...]], Tuple[int, ...]]:
     """What a party member wears, as spritegear takes it (worn_gear's), each item's type its own and its
     material its type record's. With the objects file's CHUNKS, each magic one glows in the colours nearest
     its icon's (item_glow); without, the fire's. One of the Loader's weapons spritegear colours as its icon
@@ -468,7 +474,10 @@ def worn(gd: GameData, member: int, chunks=None) -> Tuple[Dict[str, Tuple[int, .
         return (struct.unpack_from("<H", item, game.ITEM_TYPE)[0],
                 typ[0x08] & 0x0F if len(typ) == game.ITEM_TYPE_SIZE else 4)
     glow = (lambda item: item_glow(chunks, item)) if chunks is not None else (lambda item: sg.FIRE_GLOW)
-    return worn_gear(gd._worn(member), read, glow, which)
+    from . import areaitems
+    items, layers = areaitems.dressed(gd._worn(member), inventory or {}, game.ITEM_SLOT)
+    gear, armour = worn_gear(items, read, glow, which)
+    return {**gear, **layers}, armour
 
 
 def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda item: None,
@@ -544,6 +553,8 @@ class Dresser:
         sg.set_palette(palette)
         self.gd = gd
         self.copy_file = copy_file
+        from . import areaitems
+        self.inventory = areaitems.active(copy_file, "sl")
         self.items = self.pics.chunks  # (where item_glow finds an item's object and icon)
         if copy_file:  # the Loader's own items and icons are only in its copy (worldgear, icons)
             try:
@@ -697,6 +708,9 @@ class Dresser:
                 _resume(proc)
         return done
 
+    def _area_items(self):
+        return {"inventory": self.inventory} if getattr(self, "inventory", None) else {}
+
     def _room_for(self, size: int, slots: int = 2) -> bool:
         """Whether the game's store and table of pictures have room for SLOTS more pictures of
         SIZE bytes in all, with STORE_SPARE and SLOTS_SPARE left over (STORE_SIZE)."""
@@ -800,7 +814,9 @@ class Dresser:
         for obj, (member, figure) in self.objects().items():
             if not pair_free(self.pics.chunks, obj):
                 continue  # (its numbers another's in this copy of the game: no pictures of ours there, #867)
-            outfit = worn(self.gd, member, self.items) if on else ({}, ())
+            outfit = ({}, ())
+            if on:
+                outfit = worn(self.gd, member, self.items, **self._area_items())
             model = self.pics.model(figure)
             stage = greyhair.stage_of(self.gd, member) if on else 0
             role = None

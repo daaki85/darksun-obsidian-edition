@@ -219,7 +219,12 @@ class Stock:
         preview = borrowed is None
         borrowed = borrowed or areaart.Imports(self)
         borrowed.palette = palette
-        if areaart.has_art(layout) or areaart.needs_other(layout, "object"):
+        if layout.get("items"):
+            from . import areaitems
+            areaitems.prepare(borrowed, layout)
+            layout = dict(layout)
+            del layout["items"]
+        if borrowed.item_ids or areaart.has_art(layout) or areaart.needs_other(layout, "object"):
             layout = borrowed.resolve(layout)
         borrowed.layout = layout
         if preview:
@@ -269,6 +274,8 @@ class Stock:
                 number(x, 0, COLS * SQ - 1)
                 number(y, 0, ROWS * SQ - 1)
                 number(flags, 0, 255)
+                if abs(obj) in borrowed.item_ids.values():
+                    raise ValueError("Place an area item in a chest or on a hostile foe, not on the ground")
                 if number(obj, -32767, 32767) in borrowed.refs:
                     if not flags & 0x7f and ("RDFF", obj) in borrowed.chunks:
                         kind = dataitems.HEADER.unpack_from(borrowed.chunks["RDFF", obj])[2]
@@ -369,10 +376,16 @@ def _install(folder, dos, game, other_folder):
     from . import areastory, icons, prepcache, ravager, worldgear
     paths = sorted((LAYOUTS / game).glob("*.json"))
     marker = dos / (game + "-areas.json")
-    if not paths and not marker.exists():
-        return
+    from . import areaitems, ravitems
+    item_path = dos / (game + "-area-items.json")
+    book = areaitems.read(dos, game)
+    reserved, inventory = book.get("reserved", {}), {}
     if Path(folder).resolve() == dos.resolve():
         raise ValueError("The game folder must be separate from the Loader's dos folder")
+    if book.get("active"):
+        gff.write_atomic(str(item_path), json.dumps({"reserved": reserved}).encode())
+    if not paths and not marker.exists():
+        return
     stock = Stock(folder, game, other_folder)
     # Normal overrides have already been refreshed or removed by the Loader.
     normal = (set(ravager.region_copies()) if game == "wotr" else
@@ -411,11 +424,15 @@ def _install(folder, dos, game, other_folder):
             data = original.read_bytes()
             if areaart.needs_other(layout):
                 stock.other  # Fail this layout before touching either prepared file.
-            if objects is None and (layout.get("actors") or areaart.has_art(layout) or
+            if objects is None and (layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
             borrowed = areaart.Imports(stock, objects)
+            borrowed.reserved = dict(reserved)
+            borrowed.inventory = dict(inventory)
+            if game == "wotr" and layout.get("items"):
+                borrowed.kept = len(ravager.read_added(str(dos)).get(ravitems.NAMES_CHUNK, b"").splitlines())
             region, art = stock.build(layout, gff.read_gff(data), borrowed)
             if game == "sl" and src != dst:
                 for w in range(31):
@@ -425,7 +442,7 @@ def _install(folder, dos, game, other_folder):
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             edits = borrowed.chunks
-            if "actors" in layout or "triggers" in layout:
+            if "actors" in layout or "triggers" in layout or borrowed.item_ids:
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
             claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
             made = gff.write_gff(data, region)
@@ -437,6 +454,7 @@ def _install(folder, dos, game, other_folder):
         if edits:
             objects.update(edits)
             objects_changed = True
+        reserved, inventory = borrowed.reserved, borrowed.inventory
         built[dst] = made
         chunks = trial
     if not built:
@@ -446,6 +464,8 @@ def _install(folder, dos, game, other_folder):
     # once left the new map in place without its doorway)
     if objects_changed:
         writes.append((object_path, gff.write_gff(object_data, objects)))
+    if inventory:
+        writes.append((item_path, json.dumps({"reserved": reserved, "active": inventory}).encode()))
     writes.append((marker, json.dumps(list(built)).encode()))
     writes += [(dos / stock.filename(n, True), data) for n, data in built.items()]
     writes.append((scripts, packed))
