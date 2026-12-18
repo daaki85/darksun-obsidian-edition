@@ -1806,8 +1806,8 @@ class RavDiceLog(dicelog.DiceLog):
         names = bytearray(ravager.item_names([n for n in kept.split(b"\n") if n]))
         from . import areaitems
         for spec in areaitems.read(launch.DOS_DIR, "wotr").get("active", {}).values():
-            at = (ravager.RAV_NAMES_FIRST - 1 - spec["slot"] - ravager.NAMES_GAME) * ravager.NAME_KEPT
-            names[at:at+ravager.NAME_KEPT] = spec["name"].encode("ascii").ljust(ravager.NAME_KEPT, b"\0")
+            offset = (ravager.RAV_NAMES_FIRST - 1 - spec["slot"] - ravager.NAMES_GAME) * ravager.NAME_KEPT
+            names[offset:offset+ravager.NAME_KEPT] = spec["name"].encode("ascii").ljust(ravager.NAME_KEPT, b"\0")
         names = bytes(names)
         if self.game is not None:
             self.game.mod_names = names  # (the dice log's names for them too: RavGameData.item_name)
