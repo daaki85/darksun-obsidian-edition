@@ -59,14 +59,24 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Fixed: the area editor.** In Shattered Lands a placement added in the editor, or a
-borrowed or Grey Isles thing with no rules record, was written without flag 08h. The
-game stops reading an area's things at the first such row, so it and everything after
-it never appeared. The Loader now sets 08h on every SL placement it writes.
-
 ## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+
+**New: the area editor's round 6** (#1072, branch `claude/packed-quest-flags`, Codex's): the editor packs 16 flags
+into a saved number, a layout owning a whole number from its first bit (stock scripts, Loader words, counters and older
+whole-number flags left out: up to 752 flags in Shattered Lands, 656 in Wake of the Ravager); older assignments keep
+their reads and writes, so no save conversion. Conversations can loop, pick a greeting and run to 128 lines (split
+talks keep two saved numbers per layout). Lines, answers and triggers can test party items, counts, dead groups, d20
+rolls, chance, class and race. **Check area** visits the square or opens the script for each warning (an unlinked
+line, a missing reward, an impossible condition, identical trigger rectangles hiding an earlier event); warnings
+don't stop a save. The flag toggle is "Suppress never-set warning" (Codex's review). Played in both games: log
+`playtest/logs/2026-12-18-area-quests.md`. Helpers unchanged.
+
+**Fixed: Shattered Lands placements from the area editor** (#1085, branch `claude/sl-placement-flags`): In Shattered Lands a placement added in the editor, or a
+borrowed or Grey Isles thing with no rules record, was written without flag 08h. The
+game stops reading an area's things at the first such row, so it and everything after
+it never appeared. The Loader now sets 08h on every SL placement it writes.
 
 **Fixed: the original games' script slips** (#1075, branch `codex/script-slips`, Codex's; findings by ElWardoLoco
 of the Preserver Engine; the Loader's script and object copies only, helpers unchanged):
