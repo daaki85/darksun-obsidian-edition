@@ -369,7 +369,12 @@ class AreaChecks:
         self.assertEqual(result["TILE", a], chunk)
         self.assertEqual(result["GMAP", dst][-1], 192)
         objects = list(areas.OBJECT.iter_unpack(result["ETAB", dst]))
-        self.assertEqual(objects, sorted(original[2:] + [tuple(placed), (52, 50, 2, 0, obj)], key=lambda o: o[1]))
+        mark = 8 if self.game == "sl" else 0
+        placed[3] |= mark
+        self.assertEqual(objects, sorted(original[2:] + [tuple(placed), (52, 50, 2, mark, obj)], key=lambda o: o[1]))
+        if self.game == "sl":
+            # SL stops reading an area's things at the first row without 08h.
+            self.assertTrue(all(o[3] & 8 for o in objects))
         if self.game == "wotr":
             self.assertEqual(result["RNME", dst], b"Tyr Gardens\0")
             self.assertEqual(result["PAL ", dst][126:129], bytes([31, 0, 8]))
@@ -387,6 +392,9 @@ class AreaChecks:
         region, _ = stock.build(layout)
         raw = stock.files[stock.filename(src)].read_bytes()
         result = gff.read_gff(gff.write_gff(raw, region))
+        if self.game == "sl":
+            moved[3] |= 8
+            added[3] |= 8
         self.assertEqual(result["ETAB", src], areas.OBJECT.pack(*moved) + original[8:] + areas.OBJECT.pack(*added))
 
     def test_all_templates_and_free_slots(self):
@@ -713,7 +721,7 @@ class AreaChecks:
             window.press(first)
             window.release(last)
             window.mirror()
-            self.assertEqual(window.placed[window.selected][:4], (41, 5, 0, 128))
+            self.assertEqual(window.placed[window.selected][:4], (41, 5, 0, 136 if self.game == "sl" else 128))
             window.delete()
             self.assertEqual(len(window.placed), count)
             window.undo()
