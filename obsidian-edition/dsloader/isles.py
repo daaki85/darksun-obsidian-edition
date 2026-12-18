@@ -9,13 +9,15 @@ from . import art, dataitems, game, ravager, ravdress, ravportraits
 ROOT = Path(__file__).resolve().parents[1] / "art" / "grey-isles"
 # Object numbers, not picture numbers. SL object 84 wears picture 280.
 BASES = {
+    "ruler": (84, 432),
     "doppelganger": (84, 432), "dirssa": (84, 432), "warrior": (84, 432),
     "female": (84, 432), "chief": (84, 432), "patriarch": (78, 131),
     "matriarch": (118, 132), "daughter": (118, 111), "guard": (105, 54),
     "agent": (105, 60), "druid": (17, 11), "kivssan": (84, 432),
     "floater": (177, 422), "giant": (308, 370), "kank": (149, 403), "erdlu": (159, 415),
 }
-FACES = ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan")
+EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler")
+FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan")
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
           "attacks": (1, 12), "dice": (1, 20), "sides": (1, 100), "bonus": (-99, 99),
           "xp": (0, 2147483647), "side": (0, 7)}
@@ -181,7 +183,8 @@ def portrait(stock, chunks, name):
         template = next(v for (k, n), v in chunks.items() if k == "PORT")
         border = ravportraits._rows(template)
         width, height = len(border[0]), len(border)
-        mapped = mapped_face(face)
+        mapped = (art.decode_frame((ROOT / "wr" / name / "talk.chunk").read_bytes())[2]
+                  if name in EXTRA_FACES else mapped_face(face))
         inside = (32, 32) if width == ravportraits.WIDTH else (56, 58)
         for y in range(inside[1]):
             for x in range(inside[0]):

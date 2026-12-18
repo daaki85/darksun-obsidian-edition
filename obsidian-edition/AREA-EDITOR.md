@@ -58,9 +58,21 @@ another map at 64.
 
 ![Selecting a Preserver at double size in Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
+### Paint the Grey Isles
+
+Choose **Ground → Isles tiles** and a [set](art/grey-isles/tiles/README.md).
+Right-click a painted square to return to its set. Use **Blocking** for
+walls and impassable ground.
+
+Under **Objects → Isles art**, scenery marked **(blocks)** adds a solid
+row along its base. Moving or removing the object moves or removes this
+row. Explicit **Blocking** edits take precedence. **Cleared** adds no
+barrier. Use **Lit Brazier**, **Lit Fire Pit** or **Lit Orb** for light at
+night. Each has a cold counterpart.
+
 ### Place a Grey Isles creature
 
-1. Choose **Objects**, then **Isles art**. Both games have the same 16
+1. Choose **Objects**, then **Isles art**. Both games have the same 17
    figures. You only need the game you are editing.
 2. Find **Dirssa** and click on open ground. Leave a clear square to the
    south for his change of shape.
@@ -72,7 +84,13 @@ another map at 64.
    **Apply**. Use **Scripts** to give him something to say. His face appears
    when the party speaks to him.
 
-To spring a trap, try this conversation in the script writer.
+Under **Talk**, choose **Face** to override the usual face. The captain,
+son, giant chief, elder and ruler are available in either game. Shattered
+Lands also offers its installed portraits 34, 89, 90 and 111 by number.
+
+To spring a trap, try this conversation in the script writer. Replace
+`reveal self` with `reveal-ruler self` for the crowned ruler. Both use
+the selected disguise's change sequence.
 
 ```text
 Line Do you still trust me?
