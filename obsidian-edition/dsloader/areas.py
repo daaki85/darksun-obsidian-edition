@@ -258,6 +258,10 @@ class Stock:
                 elif ("OJFF", abs(obj)) not in self.objects:
                     raise ValueError(f"Unknown object {obj}")
                 number(height, -128, 127)
+                if self.game == "sl" and not record[3] & 8:
+                    # Every stock SL row has 08h. The game stops reading an
+                    # area's things at the first row without it.
+                    record = [*record[:3], record[3] | 8, record[4]]
             if index is None:
                 if record is None:
                     raise ValueError("An added placement needs an object")

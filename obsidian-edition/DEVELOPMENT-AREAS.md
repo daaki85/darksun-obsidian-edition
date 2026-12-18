@@ -177,7 +177,9 @@ the local wall number, stock area and stock wall number, both wall numbers
 starting at 1. An `objects` entry pairs a zero-based stock placement index
 with `[x, y, height, flags, object]`. A null index adds a placement and a null
 record deletes one. New maps use drawing order. Existing maps keep the
-original order and put additions at the end. Wake of the
+original order and put additions at the end. In Shattered Lands the Loader sets
+flag 08h on every placement it writes: every stock row has it, and the game stops
+reading an area's things at the first row without it. Wake of the
 Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
 with colour components from 0 to 63.
 
