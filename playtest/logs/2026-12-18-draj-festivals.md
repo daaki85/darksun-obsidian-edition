@@ -30,3 +30,10 @@ the clock set with `clockset.py` (memory edits; nothing saved).
 
 Not played: Dessalia, Lowest Sun and Assalia (shorter lines than Highest Sun's, the longest at 172
 letters, which fits). Wake of the Ravager has no arena, and its festival words are unchanged.
+
+## The prizes unnamed (Daaki's ask, the same day)
+
+- The arena's prize lines and Chahl's line in Teaquetzl no longer name the items. Replayed 1 Zenalia
+  (the same steps): "In honour of Zenalia, the noble clans have sent our gladiators prizes!"
+  ![unnamed](img/2026-12-18-draj-festivals-zenalia-prizes-unnamed.png)
+  Chahl's line ("The village has left you gifts for it in your hut.") was not played.

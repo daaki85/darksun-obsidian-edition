@@ -67,7 +67,8 @@ Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 Lands; Daaki's ask after ElWardoLoco's Draj notes): the Announcer's festival openings name Draj's customs from the
 books (the Flowery Wars on Highest and Lowest Sun, captives in their pens, the Jaguar Warriors and war drums, the Moon
 Priests' rite for the fields on Zenalia), and the prizes come from House Tsalaxa, the Moon Priests, the noble clans
-and the Master of the Two Moons. Teaquetzl's lines stay. Wake of the Ravager has no arena: unchanged. Log
+and the Master of the Two Moons. The prizes are no longer named, in the arena or in Chahl's line in Teaquetzl
+(Daaki's ask). Wake of the Ravager has no arena: unchanged. Log
 `playtest/logs/2026-12-18-draj-festivals.md`.
 
 **New: Grey Isles creatures in the area editor** (#1059, branch `codex/area-editor-new-creatures`, Codex's): **Objects →
