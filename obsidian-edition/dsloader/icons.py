@@ -1522,6 +1522,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None) 
     from . import worldgear
     items = worldgear.data_chunks(chunks, on or {})
     added.update(items)
+    from . import storyitems
+    added.update(storyitems.object_chunks({**chunks, **added}))
     from . import festivals  # (the arena's festival prizes, each an object of its own)
     added.update(festivals.object_chunks({**chunks, **added}))
     from . import defaultparty

@@ -9,7 +9,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areas, areastory, gpl, gff, isles, islesart, regionmap as art
+from . import areaart, areacheck, areas, areastory, gpl, gff, isles, islesart, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
@@ -79,11 +79,12 @@ class Editor:
         for label, command in (("Game folder", self.folder), ("Open area", self.open_area),
                                ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load),
                                ("Save", self.save), ("Save as", lambda: self.save(True)),
-                               ("Undo", self.undo), ("Doorway", self.door), ("Scripts", self.scripts)):
+                               ("Undo", self.undo), ("Doorway", self.door), ("Scripts", self.scripts),
+                               ("Check area", self.check_area)):
             menu.button(bar, label, command, active=label == "Save").grid(row=0, column=len(bar.winfo_children()))
         buttons = bar.winfo_children()
         def wrap(event):
-            columns = 5 if event.width < sum(b.winfo_reqwidth() for b in buttons) else len(buttons)
+            columns = 6 if event.width < sum(b.winfo_reqwidth() for b in buttons) else len(buttons)
             if getattr(bar, "columns", None) == columns:
                 return
             bar.columns = columns
@@ -410,6 +411,64 @@ class Editor:
             except ERRORS as e:
                 messagebox.showerror("Cannot open layout", str(e))
 
+    def check_area(self, dialog=None):
+        if not self.layout:
+            self.status.set("Open an area first.")
+            return
+        try:
+            if dialog and dialog.flush:
+                dialog.flush()
+            layout = dialog.data if dialog else self.layout
+            issues = areacheck.check(self.stock, layout, self.region)
+        except ERRORS as error:
+            messagebox.showerror("Check area", str(error))
+            return
+        window, panel = self.menu.dialog(self.root, "Check area")
+        self.menu.label(panel, f"{len(issues)} findings    Click a row to visit it" if issues
+                        else "No problems found", GOLD).pack(pady=6)
+        body = tk.Frame(panel, bg=NIGHT)
+        body.pack()
+        listing = StoryDialog.listing(body, [issue.text for issue in issues], 88, 16)
+
+        def visit(event):
+            if not issues:
+                return
+            issue = issues[listing.nearest(event.y)]
+            window.destroy()
+            if not issue.square:
+                if not dialog:
+                    self.door()
+                return
+            if self.neighbour != issue.neighbour:
+                self.flip()
+            if issue.actor is not None:
+                self.switch("Objects")
+                at = layout["actors"][issue.actor]["at"]
+                self.select(next((i for i, row in enumerate(self.placed)
+                                  if anchor(row, self.borrowed.refs) == at), None))
+            x, y = issue.square
+            self.map.xview_moveto(((x+.5)*SQ - self.map.winfo_width()/self.zoom/2) / art.W)
+            self.map.yview_moveto(((y+.5)*SQ - self.map.winfo_height()/self.zoom/2) / art.H)
+            size = SQ*self.zoom
+            self.map.create_rectangle(x*size, y*size, (x+1)*size, (y+1)*size,
+                                      outline=GOLD, width=3, tags="finding")
+            self.status.set(issue.text)
+            if issue.actor is not None or issue.trigger is not None:
+                page = dialog or StoryDialog(self, ERRORS)
+                if dialog and issue.actor is not None:
+                    page.switch(page.placement)
+                if issue.trigger is not None:
+                    page.switch(lambda: page.triggers(issue.trigger))
+                elif issue.line:
+                    page.jump(issue.line)
+        self.map.delete("finding")
+        listing.bind("<ButtonRelease-1>", visit)
+        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        if dialog:
+            window.bind("<Destroy>", lambda e: dialog.window.grab_set() if e.widget == window else None)
+        self.menu.show(window)
+        return window
+
     def scripts(self):
         if self.layout and not self.neighbour:
             StoryDialog(self, ERRORS)
@@ -437,9 +496,11 @@ class Editor:
             if path.suffix.lower() != ".json":
                 raise ValueError("Save a .json layout")
             areas.check_slot(self.stock, self.layout, path)
-            areastory.validate_flags(self.stock, self.layout.get("flags", {}),
-                                     areastory.reservations(self.stock.game, path))
-            areastory.compile_story(borrowed, region, chunks)
+            taken = areastory.reservations(self.stock.game, path)
+            areastory.validate_flags(self.stock, self.layout.get("flags", {}), taken, self.layout.get("counters", {}))
+            areastory.compile_story(borrowed, region, chunks, taken)
+            if "counters" in borrowed.layout:
+                self.layout["counters"] = borrowed.layout["counters"]
             gff.write_atomic(str(path), (json.dumps(self.layout, separators=(",", ":")) + "\n").encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
             self.status.set(f"Saved {path}")

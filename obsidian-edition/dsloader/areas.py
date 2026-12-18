@@ -277,6 +277,10 @@ class Stock:
                 elif ("OJFF", abs(obj)) not in self.objects:
                     raise ValueError(f"Unknown object {obj}")
                 number(height, -128, 127)
+                if self.game == "sl" and not record[3] & 8:
+                    # Every stock SL row has 08h. The game stops reading an
+                    # area's things at the first row without it.
+                    record = [*record[:3], record[3] | 8, record[4]]
             if index is None:
                 if record is None:
                     raise ValueError("An added placement needs an object")
@@ -419,16 +423,17 @@ def _install(folder, dos, game, other_folder):
             trial.update(art)
             doorway(trial, layout)
             flags = layout.get("flags", {})
-            areastory.validate_flags(stock, flags, taken)
+            areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             edits = borrowed.chunks
             if "actors" in layout or "triggers" in layout:
-                edits.update(areastory.compile_story(borrowed, region, trial))
+                edits.update(areastory.compile_story(borrowed, region, trial, taken))
+            claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
             made = gff.write_gff(data, region)
         except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
                 OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
             LEFT_OUT.append(f"the area in {path.name} ({e})")
             continue
-        taken.update(dict.fromkeys(flags.values(), path.name))
+        taken.update({word: path.name for word, bit in claims})
         if edits:
             objects.update(edits)
             objects_changed = True

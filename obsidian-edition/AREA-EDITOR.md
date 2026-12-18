@@ -143,8 +143,10 @@ A new area starts without the original story. To try a short quest, put a
 creature beside the entrance. Leave the arrival square clear.
 
 1. Select the creature in **Objects** and press **Scripts**. In **Quest flags**,
-   type `The watch` and press **Add flag**. The editor gives it an unused
-   number. The game remembers it when you save.
+   type `The watch` and press **Add flag**. The editor picks a free bit
+   and shows how many flags are left. Each saved number can hold 16 flags.
+   Older flags marked **Whole number** still work and keep their own number.
+   Leave them in place so your saves remember the right choices.
 2. Choose **Placement**, then **Talk**. Replace the sample with the following
    lines. Keep each instruction on its own line.
 
@@ -187,6 +189,56 @@ clear The watch
 
 In play, use the eye on the speaker and press the first button to talk.
 Use the eye on the chest and press its third button to open it.
+
+## Give the watch three blades
+
+In **Quest flags**, type `Blades` and press **Add counter**. A counter
+uses one whole saved number. It starts at zero. Add a flag called `Open`
+with **Add flag**. Open **Talk** and try this conversation in Shattered
+Lands. In Wake of the Ravager, replace both occurrences of `1011` with
+`615`. Both numbers name a gythka. Use **If held** to insert the number
+of another item from the list.
+
+```
+Line Thanks for opening the gate!
+if Open
+
+Line Can you arm three guards?
+Answer 2 Here is a blade.
+if has 1011
+if count Blades < 3
+take 1011
+add Blades 1
+Answer 3 Let me try the gate.
+if count Blades >= 3
+Answer end I'll come back.
+
+Line You lift the gate.
+if check STR 15 +2
+set Open
+```
+
+The first greeting is for the party that opened the gate. Everyone else
+starts at line 2. The two tests below the first answer must both pass.
+Handing over a blade takes it from the party and brings the menu back.
+After three blades the guard offers the gate. The speaker needs at least
+15 Strength. Then a roll of 1 to 20 must come up at or below their
+Strength plus two. If they fail, talk again to try again.
+
+The list beside the text shows each line and where its answers go.
+Click a line to edit it. You can write up to 128 lines with up to eight
+answers each. For a message after a fight, put `if dead Raiders` above
+the message on a trigger. Give every enemy in that fight the group
+name `Raiders`. The editor adds a counter for their deaths.
+
+Press **Check area** before playing. Click a finding to visit its square
+or open its script. Look for blocked paths, missing items, replies you
+can't reach and rewards you promised but forgot to give. These are clues.
+A warning about a reward won't stop you saving. To silence the warning
+that a flag is never set, select it in **Quest flags** and press
+**Suppress never-set warning**. This only marks the flag for the checker.
+Two layouts cannot share a saved number, even if their flags have the
+same name.
 
 ## Save, play and share
 

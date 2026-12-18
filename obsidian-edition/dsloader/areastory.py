@@ -2,7 +2,7 @@
 import struct
 from functools import lru_cache
 
-from . import (areas, celgor, dataitems, festivals, gpl, haysneak, isles, journal, kalzith,
+from . import (areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, journal, kalzith,
                ravgear, ravlog, ravscripts, scriptfixes)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
@@ -45,27 +45,69 @@ def pool(stock):
     return _pool(path, info.st_mtime_ns, info.st_size, stock.game)
 
 
+def location(value):
+    """Old layouts own the whole word. Keep those writes and comparisons unchanged."""
+    if type(value) is int:
+        return value, None
+    if (isinstance(value, dict) and value.keys() == {"number", "bit"} and
+            type(value["number"]) is int and type(value["bit"]) is int and 0 <= value["bit"] < 16):
+        return value["number"], value["bit"]
+    raise ValueError(f"Expected a saved number or a word and bit (0 to 15), got {value}")
+
+
+def slots(value):
+    word, bit = location(value)
+    return [(word, i) for i in (range(16) if bit is None else (bit,))]
+
+
 def reservations(game, exclude=None):
     result = {}
     for path, data in areas.saved_layouts(game, exclude):
-        flags = data.get("flags")
-        if isinstance(flags, dict):
-            for name, n in flags.items():
-                if type(n) is int:
-                    result[n] = f"{path.name} ({name})"
+        for table in ("flags", "counters"):
+            values = data.get(table)
+            if isinstance(values, dict):
+                for name, value in values.items():
+                    try:
+                        word, _ = location(value)
+                    except ValueError:
+                        continue  # The Loader reports malformed layouts separately.
+                    result[word] = f"{path.name} ({name})"
     return result
 
 
-def validate_flags(stock, flags, taken):
-    if not isinstance(flags, dict):
-        raise ValueError("Expected named flags")
-    seen = set()
-    for name, n in flags.items():
-        if not isinstance(name, str) or not name.strip() or type(n) is not int or n not in pool(stock) or n in seen:
-            raise ValueError(f"Invalid or repeated quest number {n} for {name}")
-        if n in taken:
-            raise ValueError(f"Quest number {n} is already used by {taken[n]}")
-        seen.add(n)
+def validate_flags(stock, flags, taken, counters=None):
+    """Other layouts own entire words. Only flags of this layout can share."""
+    counters = {} if counters is None else counters
+    if not isinstance(flags, dict) or not isinstance(counters, dict):
+        raise ValueError("Expected named flags and counters")
+    if flags.keys() & counters.keys():
+        raise ValueError("Use different names for flags and counters")
+    claims = {}
+    available = pool(stock) if flags or counters else ()
+    for name, value in {**flags, **counters}.items():
+        word, bit = location(value)
+        if (not isinstance(name, str) or not name.strip() or word not in available
+                or (name in counters and bit is not None)):
+            raise ValueError(f"Invalid quest number {word} for {name}")
+        for slot in slots(value):
+            conflict = claims.get(slot) or taken.get(word)
+            if conflict:
+                raise ValueError(f"Quest number {word}, bit {slot[1]} for {name} is already used by {conflict}")
+            claims[slot] = name
+    return claims
+
+
+def free_flags(stock, used):
+    """Fill partial words of this layout before claiming another number."""
+    partial = {key[0] for key in used if isinstance(key, tuple)}
+    available = sorted(pool(stock), key=lambda n: n not in partial)
+    return [(word, bit) for word in available for bit in range(16)
+            if (word, bit) not in used and word not in used]
+
+
+def flag_mask(bit):
+    # Use signed word literals even for bit 15. Its complement is +32767.
+    return -32768 if bit == 15 else 1 << bit
 
 
 def item(objects, n):
@@ -126,31 +168,94 @@ def keys(data, allowed):
         raise ValueError(f"Expected only {allowed}")
 
 
-def compile_story(borrowed, region, chunks):
+def compile_story(borrowed, region, chunks, taken=None):
     """Resolve actor anchors, items and ETAB against the same private object numbers."""
     objects = borrowed.objects
     if borrowed.chunks:
         objects = {**objects, **borrowed.chunks}
-    return Story(borrowed.stock, borrowed.layout, chunks, borrowed).build(region, objects)
+    return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
+
+
+TALK_WORDS = ("Talk: next line", "Talk: current line")
+COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
+
+
+def roll(maximum):
+    return ("op", gpl.Op(0, 0x52, [number(maximum)]))
+
+
+def conditions(node):
+    for key in ("if", "unless"):
+        if key not in node:
+            continue
+        value = node[key]
+        if not value:
+            raise ValueError(f"Empty {key} condition")
+        for test in value if isinstance(value, list) else [value]:
+            yield key == "unless", test
+
+
+def death_counter(group):
+    return "Deaths: " + group
+
+
+def free_counter(stock, taken, claims):
+    occupied = set(taken) | {word for word, bit in claims}
+    for word in pool(stock):
+        if word not in occupied:
+            return word
+    raise ValueError("No whole number left for a counter")
+
+
+def greetings(lines):
+    for i, node in enumerate(lines, 1):
+        yield i
+        if not list(conditions(node)):
+            break
+
+
+def reachable(lines):
+    pending = list(greetings(lines))
+    seen = set()
+    while pending:
+        i = pending.pop()
+        if i not in seen and 1 <= i <= len(lines):
+            seen.add(i)
+            pending.extend(a["next"] for a in lines[i-1].get("answers", []) if "next" in a)
+    return seen
 
 
 class Story:
-    def __init__(self, stock, layout, chunks, imports=None):
+    def __init__(self, stock, layout, chunks, imports=None, taken=None):
         self.imports = imports
+        self.taken = taken or {}
         self.figures = {}
         self.stock = stock
         self.layout = layout
         self.flags = layout.get("flags", {})
         self.groups = {}
+        self.watched = set()
+        self.counters = layout.get("counters", {})
         self.chunks = chunks
         self.master = ("MAS ", layout["area"])
         self.foe = 7 if stock.game == "wotr" else 2
 
-    def routine(self, script):
+    def automatic(self, name):
+        if name not in self.counters:
+            # Hand-written layouts may omit generated counters. Avoid the
+            # declared words of later files as well as earlier installations.
+            used = {**reservations(self.stock.game), **self.taken}
+            claims = validate_flags(self.stock, self.flags, {}, self.counters)
+            word = free_counter(self.stock, used, claims)
+            self.counters[name] = word
+            self.layout["counters"] = self.counters
+        return self.counters[name]
+
+    def routine(self, script, end=True, variables=None):
         # Each routine starts just after 19h. Appending a chunk leaves all old
         # branch offsets alone. A saved talk or trigger refers to the GPLI row.
         # Emitting a talk answer can itself register a reveal callback.
-        data = b"\x19" + script.bytes(base=1)
+        data = b"\x19" + script.bytes(base=1, end=end, variables=variables)
         index = 1 + max(i for k, i in self.chunks if k == "GPL ")
         if len(data) > 8192 or index > 32767:
             raise ValueError("Area script too large")
@@ -173,13 +278,92 @@ class Story:
             raise ValueError("Area script needs an end")
         self.chunks[self.master] = data[:-1] + hook + data[-1:]
 
-    def condition(self, node):
-        if "if" in node and "unless" in node:
-            raise ValueError("Choose one flag condition")
-        for key, value in (("if", 1), ("unless", 0)):
-            if key in node:
-                return ("expr", [("var", 0x87, self.flags[node[key]]), "==", number(value)])
-        return kalzith.ALWAYS
+    def condition(self, node, trigger=False):
+        tests = []
+        for negate, test in conditions(node):
+            if isinstance(test, str):
+                word, bit = location(self.flags[test])
+                read = ("var", 0x87, word)
+                if bit is None:
+                    parts = [read, "==", number(int(not negate))]
+                else:
+                    parts = ["(", read, "&", number(flag_mask(bit)), ")",
+                             "==" if negate else "!=", number(0)]
+            else:
+                parts = self.predicate(test, trigger)
+                if negate:
+                    parts = ["(", *parts, ")", "==", number(0)]
+            tests.append(parts)
+        if not tests:
+            return kalzith.ALWAYS
+        if len(tests) == 1:
+            return ("expr", tests[0])
+        parts = []
+        for test in tests:
+            if parts:
+                parts.append("and")
+            parts.extend(["(", *test, ")"])
+        return ("expr", parts)
+
+    def predicate(self, test, trigger):
+        if not isinstance(test, dict) or len(test) != 1:
+            raise ValueError("Expected one test")
+        key, value = next(iter(test.items()))
+        rav = self.stock.game == "wotr"
+        actor = 0 if trigger else 0x8025
+        if key == "has":
+            item(self.objects, value)
+            items, all_items, field = (16, 18, 0) if rav else (77, 80, 72)
+            query = [number(gpl.PARTY), items, all_items, [(field, 4, number(-value))]]
+            return ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
+        if key in ("count", "dead"):
+            if key == "dead":
+                if value not in self.groups:
+                    raise ValueError(f"Unknown group {value}")
+                name, op, target = death_counter(value), ">=", len(self.groups[value])
+                self.automatic(name)
+                self.watched.add(value)
+            else:
+                name, op, target = value
+            if op not in COMPARISONS:
+                raise ValueError(f"Unknown comparison {op}")
+            return [("var", 0x87, self.counters[name]), op, number(areas.number(target, 0, 32767))]
+        if key == "chance":
+            return ["(", roll(99), ")", "<", number(areas.number(value, 0, 100))]
+        if key == "check":
+            ability, limit, bonus = value
+            field = (26 if rav else 23) + gpl.ABILITIES.index(ability.upper())
+            score = ("field", actor, [field])
+            areas.number(bonus, -20, 20)
+            areas.number(limit, 0, 25)
+            target = ["(", score, "+", number(bonus), ")"] if bonus else [score]
+            return ["(", score, ">=", number(limit), ")", "and", "(",
+                    "(", "(", roll(19), ")", "+", number(1), ")", "<=", *target, ")"]
+        if key in ("class", "race"):
+            names = game.CREATION_CLASS_NAMES if key == "class" else game.RACE_NAMES
+            match = next((i for i, label in names.items() if label.casefold() == value.casefold()), None)
+            if not match:
+                raise ValueError(f"Unknown {key} {value}")
+            sheet = 15 if rav else 71
+            if key == "race":
+                return [("field", actor, [sheet, 41 if rav else 20]), "==", number(match)]
+            # Clerics have a bit for each element. Other classes have one each.
+            mask = 15 if match == 1 else 1 << (match + 2)
+            return ["(", ("field", actor, [sheet, 40 if rav else 17]), "&", number(mask), ")", ">", number(0)]
+        raise ValueError(f"Unknown test {key}")
+
+    def change_count(self, script, key, name, amount):
+        areas.number(amount, 0, 32767)
+        word = self.counters[name]
+        dest = ("var", 7, word)
+        if key == "setcount":
+            command(script, 0x16, amount, dest)
+            return
+        read = ("var", 0x87, word)
+        op, comparison, limit, cap = ("+", "<=", 32767-amount, 32767) if key == "add" else ("-", ">=", amount, 0)
+        script.when(("expr", [read, comparison, number(limit)]),
+                    lambda: command(script, 0x16, ("expr", [read, op, number(amount)]), dest),
+                    lambda: command(script, 0x16, cap, dest))
 
     def fight(self, script, group):
         for obj in group:
@@ -221,7 +405,19 @@ class Story:
                 raise ValueError("Each action needs one command")
             key, value = next(iter(action.items()))
             if key in ("set", "clear"):
-                command(script, 0x16, int(key == "set"), ("var", 7, self.flags[value]))
+                word, bit = location(self.flags[value])
+                setting = key == "set"
+                result = int(setting)
+                if bit is not None:
+                    mask = flag_mask(bit)
+                    result = ("expr", [("var", 0x87, word), "|" if setting else "&",
+                                       number(mask if setting else ~mask)])
+                command(script, 0x16, result, ("var", 7, word))
+            elif key in ("add", "sub", "setcount"):
+                name, amount = value
+                if name.startswith("Deaths: ") or name in TALK_WORDS:
+                    raise ValueError("This counter is automatic")
+                self.change_count(script, key, name, amount)
             elif key in ("give", "take"):
                 item(self.objects, value)
                 if key == "give":
@@ -259,7 +455,7 @@ class Story:
                 raise ValueError(f"Unknown or misplaced action {key}")
 
     def guarded(self, script, node, body):
-        condition = self.condition(node)
+        condition = self.condition(node, "rect" in node)
         if condition == kalzith.ALWAYS:
             body()
         else:
@@ -267,54 +463,25 @@ class Story:
 
     def talk(self, actor, obj):
         lines = actor["talk"]
-        if not isinstance(lines, list) or not 1 <= len(lines) <= 32:
-            raise ValueError("Use 1 to 32 lines")
+        if not isinstance(lines, list) or not 1 <= len(lines) <= 128:
+            raise ValueError("Use 1 to 128 lines")
+        for i, node in enumerate(lines, 1):
+            keys(node, "text answers if unless actions")
+            answers = node.get("answers", [])
+            if not isinstance(answers, list) or len(answers) > 8:
+                raise ValueError(f"Line {i} needs a list of up to eight answers")
+            for answer in answers:
+                keys(answer, "text next if unless actions")
+                if "next" in answer:
+                    areas.number(answer["next"], 1, len(lines))
+        missing = set(range(1, len(lines)+1)) - reachable(lines)
+        if missing:
+            raise ValueError(f"No route to line {min(missing)} from the greetings")
+
+        # DONE (flag 1) ends a single menu. Numeric local 2 drives the outer
+        # 63h/64h loop. Every reply returns before we dispatch the next line.
+        current = ("var", 0x82, 2)
         script = kalzith._Script()
-
-        def reply(answer):
-            def body():
-                self.actions(script, answer, obj)
-                if answer.get("next"):
-                    script.call(f"line {areas.number(answer['next'], 1, len(lines))}")
-                script.leave()
-            body.leaves = True
-            return body
-
-        def line(node):
-            script.say(words(node["text"]))
-            self.actions(script, node, obj)
-            replies = []
-            for answer in node.get("answers", []):
-                replies.append((words(answer["text"], 52), reply(answer), self.condition(answer)))
-            if replies:
-                if not any(test == kalzith.ALWAYS for _, _, test in replies):
-                    replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))
-                script.menu(replies)
-            else:
-                script.page()
-
-        depths = {}
-
-        def depth(index, path):
-            if index in path:
-                raise ValueError("A conversation cannot loop")
-            if index not in depths:
-                node = lines[index-1]
-                keys(node, "text answers if unless actions")
-                answers = node.get("answers", [])
-                if not isinstance(answers, list) or len(answers) > 8:
-                    raise ValueError("Use a list of up to eight answers")
-                children = []
-                for answer in answers:
-                    keys(answer, "text next if unless actions")
-                    if "next" in answer:
-                        target = areas.number(answer["next"], 1, len(lines))
-                        children.append(depth(target, path + [index]))
-                depths[index] = 1 + max(children, default=0)
-            return depths[index]
-
-        if depth(1, []) > 8 or len(depths) != len(lines):
-            raise ValueError("Link all lines from the first and end each path within eight lines")
         if "face" in actor:
             face = actor["face"]
             if face in isles.FACES:
@@ -326,10 +493,104 @@ class Story:
         elif obj in self.figures:
             ref, _, _ = self.figures[obj]
             command(script, 0x54, isles.portrait(self.stock, self.chunks, isles.key(ref)))
-        script.call("line 1")
+        starts = set(greetings(lines))
+        command(script, 0x16, 129, ("var", 2, 2))
+        script.label("dispatch")
+        command(script, 0x18, ("expr", [current, "!=", number(0)]))
+        command(script, 0x63, ("label", "finished"))
+
+        dispatch = ("var", 0x82, 3)
+        command(script, 0x16, current, ("var", 2, 3))
+        command(script, 0x16, 0, ("var", 2, 2))
+
+        def write_line(part, i, node):
+            def reply(answer):
+                def body():
+                    self.actions(part, answer, obj)
+                    command(part, 0x16, answer.get("next", 0), ("var", 2, 2))
+                    part.leave()
+                body.leaves = True
+                return body
+
+            def say():
+                command(part, 0x16, 0, ("var", 2, 3))
+                part.say(words(node["text"]))
+                self.actions(part, node, obj)
+                replies = [(words(a["text"], 52), reply(a), self.condition(a))
+                           for a in node.get("answers", [])]
+                if replies:
+                    if not any(test == kalzith.ALWAYS for _, _, test in replies):
+                        replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))
+                    part.menu(replies)
+                else:
+                    part.page()
+
+            test = [dispatch, "==", number(i)]
+            if i in starts:
+                test = ["(", *test, ")", "or", "(", dispatch, "==", number(129), ")"]
+            part.when(("expr", test), lambda: self.guarded(part, node, say))
+
+        # Assemble each line once, including its replies. Keep a short talk
+        # together. Longer ones use 14h calls to bounded groups of lines.
+        parts = []
+        label_count = 0
         for i, node in enumerate(lines, 1):
-            script.sub(f"line {i}", lambda node=node: self.guarded(script, node, lambda: line(node)))
-        self.register(script, 0x6e, -obj)
+            part = kalzith._Script()
+            # Label names must stay unique after concatenating the lines.
+            part._n = label_count
+            try:
+                write_line(part, i, node)
+                body = len(part.items)
+                size = len(part.bytes(end=False))
+                label_count = part._n
+            except (ValueError, KeyError, OverflowError, gpl.ScriptError) as e:
+                raise ValueError(f"Line {i}: {e}") from e
+            if size > 8189:
+                raise ValueError(f"Line {i} is too large. Move some actions to another line.")
+            parts.append((part.items[:body], part.items[body:], size))
+
+        def finish():
+            command(script, 0x64, ("label", "dispatch"))
+            script.label("finished")
+            script.op(0x31)
+
+        variables = {}
+        if sum(size for _, _, size in parts) < 8100:
+            for body, _, _ in parts:
+                script.items.extend(body)
+            finish()
+            for _, replies, _ in parts:
+                script.items.extend(replies)
+        else:
+            # Each 14h call has fresh locals. Use two checked global
+            # words for this layout only, reused across all its long talks.
+            try:
+                for local, name in enumerate(TALK_WORDS, 2):
+                    word = self.automatic(name)
+                    for read in (0, 0x80):
+                        variables["var", read | 2, local] = ("var", read | 7, word)
+            except ValueError as error:
+                raise ValueError(f"Line {len(lines)}: long talks need two free saved numbers") from error
+            start = 0
+            while start < len(parts):
+                group = kalzith._Script()
+                replies = []
+                size = 0
+                end = start
+                while end < len(parts) and size + parts[end][2] <= 8189:
+                    body, subs, length = parts[end]
+                    group.items.extend(body)
+                    replies.extend(subs)
+                    end += 1
+                    size += length
+                group.op(0x19)
+                group.items.extend(replies)
+                index = self.routine(group, variables=variables)
+                script.when(("expr", [dispatch, ">", number(0)]),
+                            lambda: command(script, 0x14, 1, index))
+                start = end
+            finish()
+        self.append(areas._command(0x6e, 1, self.routine(script, end=False, variables=variables), -obj))
 
     def build(self, region, objects):
         if objects is None:
@@ -388,5 +649,11 @@ class Story:
             script = kalzith._Script()
             self.guarded(script, trigger, lambda: self.actions(script, trigger))
             self.register(script, 0x6a, x, y, w, h)
+        for group in sorted(self.watched):
+            script = kalzith._Script()
+            self.change_count(script, "add", death_counter(group), 1)
+            index = self.routine(script)
+            for obj in self.groups[group]:
+                self.append(areas._command(0x65, 1, index, -obj))
         region[placements] = b"".join(areas.OBJECT.pack(*e) for e in entries)
         return made

@@ -591,7 +591,7 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 - **A turn with nothing in reach stalls `toturn.sh`** (logs/2026-11-26-sl-saves-scout.md): its E for a
   turn that stays up opened Ester's Effects screen in the slave pens' ambush and the turns stopped there;
   close the screen (Escape, a screen being up) and end the turn by hand.
-- **Calendar of Tyr.** On the map with the docked log showing a date, use
+- **Merchants' Calendar.** On the map with the docked log showing a date, use
   `python3 click.py 154 126` (Ravager uses `ravclick.py`). The Loader gives the calendar
   focus before pausing DOSBox so the pointer can leave the game window. Grab the whole
   display for a picture. Left, Right, Home and Escape browse, return to today and close.
@@ -659,6 +659,35 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   Approach the rectangle a step at a time to keep from going through the nearby door.
   Sight (1Bh) can give hunt orders (08h) at a chosen range. Check which creatures actually
   turn hostile. In Recompiled use the executable built with the matching helper images.
+
+- **[Packed flags and the watch quest](logs/2026-12-18-area-quests.md)**.
+  Use either the [flag layouts](areas/flags/) or the `-watch.json` examples
+  in [stories](areas/stories/), one layout per destination. Enter as above.
+  1. In the flag layouts, talk to the druid or thief. Light the beacon,
+     then speak again and put it out. The old word stays at 1. The next
+     word changes from 8001h to 8000h. Save, close the gate and check
+     that the gate replies vanish. Reload. Check the dark beacon and
+     open gate. Step north until the message appears.
+  2. In the watch layouts, accept and hand in one gythka. Take one from
+     the rack if necessary. The script can take an equipped weapon, so
+     use a test party. Leave the talk and save. Return, hand in another
+     and reload. Read three little-endian words from SAVE 30 at 294 in
+     SL or SAVE 31 at 302 in Ravager. Expect 1, 1, 0 again.
+  3. Check the changed greeting. Hand in two more blades. Try the gate
+     and choose Fight. Click the raider with the attack pointer. After
+     victory the words should be 8001h, 3, 1. Walk through columns 60–62
+     at row 58 in SL or 75–77 at row 84 in Ravager. Check the message.
+     The door just north also lets you return for another pass.
+  4. For a split conversation make 128 lines, each with a link to line
+     1, the next line, line 128 and an end. Use numeric locals for a
+     single chunk. For multiple chunks, check that both automatic talk
+     counters appear in the layout. Calls across chunks have fresh locals.
+     Put sixteen set actions on line 128. Take the last link and the first
+     link twice. End, save and reload. The shared flag word should be FFFFh.
+  5. For stacked tests on a trigger, compare the first party member's race
+     and class, add `if chance 100` and `if check STR 1 +20`, and show a
+     message. Use one rectangle with four conditions. Putting several
+     triggers on the same rectangle can hide all but the last one.
 
 - **[Grey Isles creatures and script actions](logs/2026-12-17-area-creatures.md)**.
   In a private setup use [these two layouts](areas/isles/) in place of the earlier
@@ -839,6 +868,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   down (the sequel's 044Ch; its menu's first line 6321h). Kurzak's talk paged down once reads 1; with the
   Loader's `menu_page` a new talk opens at 0 (the game alone kept the old page).
 - Kalzith's talk and shop, and another speaker's talk put on him for a test: [Kalzith](ROUTE.md#kalzith).
+- [Probing the gladiator exchange](logs/2026-12-18-script-slips.md). Put the temporary Kalzith
+  dispatch into the copy with `PT_AFTER_PREPARE` before the load. Start a fresh load for each jump.
+  In the pens the mouth on Kalzith's Look box was at (165,86) or (182,117) depending on the camera.
+  Use the third button to open a money box. A press on each stack collects 100. Read XP only after
+  completing each level-up choice. The party's bonuses and class shares apply to scripted awards.
 - **A script's part run from a talk, with no walk there** (2026-11-30, logs/2026-11-30-read-languages-writing.md):
   `kalprobe.py HEX` (SL, Kalzith's talk from `selling-junk-user`) and `ravprobe.py HEX` (the sequel, Reyhan's)
   put script commands in the talk; a call, `14h` with the place and the script (`gpl.encode_op((0x14, [('n',

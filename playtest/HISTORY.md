@@ -834,6 +834,11 @@ index](logs/README.md), by date.
   and both engines play what follows a loop at 77h or at the loop's 99h by when the request falls
   (logs/2026-12-13-recompiled-sound-levels.md).
 
+- **2026-12-18**. [Script slips](logs/2026-12-18-script-slips.md). A live probe replacement and
+  a return from a temporary item probe showed BAD GPL EXIT. Installing the sale dispatch before
+  loading worked. The sequel's probe refused even a fresh copy because GPL 140 changed inside
+  its long comparison. A shorter checked range worked. Level-up prompts paused both games' XP awards.
+
 # Moved from the guide's recipes
 
 History taken out of [PLAYTESTING.md](PLAYTESTING.md)'s recipes on 2026-12-07, under the guide's section
@@ -873,6 +878,10 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-18. The [watch quest](logs/2026-12-18-area-quests.md) used
+  numeric locals (kind 2) to remember a line number across menu replies.
+  Kind 14 only holds a yes or no. Both games saved bit 15, kept the lower
+  bits separate and ran a 65h handler after the raider died.
 - 2026-12-17. The [Grey Isles tests](logs/2026-12-17-area-creatures.md) showed
   that the eye pauses the change walk. A talk that creates a callback must
   reserve separate script numbers for the two. A Shadow base leaves the

@@ -181,7 +181,9 @@ the local wall number, stock area and stock wall number, both wall numbers
 starting at 1. An `objects` entry pairs a zero-based stock placement index
 with `[x, y, height, flags, object]`. A null index adds a placement and a null
 record deletes one. New maps use drawing order. Existing maps keep the
-original order and put additions at the end. Wake of the
+original order and put additions at the end. In Shattered Lands the Loader sets
+flag 08h on every placement it writes: every stock row has it, and the game stops
+reading an area's things at the first row without it. Wake of the
 Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
 with colour components from 0 to 63.
 
@@ -212,10 +214,9 @@ The view reads the installed game and cannot change it.
 
 ### What goes in a layout
 
-- **Quest flags** adds a name to `flags`, a table of names and saved numbers.
-  The editor picks the first available number. Stick with the same spelling
-  and capitalisation in instructions. You can see the numbers other layouts
-  use here too.
+- **Quest flags** adds a name to `flags`. The editor picks the first free
+  bit and shows which bits other layouts use. Stick with the same spelling
+  and capitalisation in instructions.
 - **Placement** applies to the selected creature or container in Objects mode.
   Each entry in `actors` has `at` equal to the feet's pixel x, pixel y and
   positive stock object number in a three-element array. Moving the placement
@@ -226,8 +227,8 @@ The view reads the installed game and cannot change it.
   `text` and can have `answers`. Each answer has `text` and optionally
   `next`, the line number starting at 1. Omit `next` to end. A line without
   answers waits for a click and ends. Use printable English keyboard characters,
-  up to 240 characters in a line and 52 in an answer. Keep paths to eight
-  lines or fewer, with no loops, up to 32 lines and eight answers per line.
+  up to 240 characters in a line and 52 in an answer. Use up to 128 lines and eight
+  answers per line. Answers can return to earlier lines.
 - A chest, body or other container has a `loot` list of stock item numbers.
   This replaces its contents. Use the search field above the item list to
   find an item by name or number. When both games are installed, the list
@@ -257,8 +258,8 @@ a way out when all answers are conditional.
 
 | Instruction | Effect |
 | --- | --- |
-| `if The watch` or `unless The watch` | Run when the flag is set or clear, respectively. Pick one condition. |
-| `set The watch`, `clear The watch` | Set the saved number to 1 or 0. |
+| `if The watch` or `unless The watch` | Run when the flag is set or clear, respectively. All conditions must hold. |
+| `set The watch`, `clear The watch` | Turn just this flag on or off. |
 | `give 1011`, `take 1011` | Give one item to the character talking, or take one from the party. Use a local number or a reference such as `give sl/1011` in Ravager. |
 | `money 10`, `xp 50` | Give ceramic pieces or party experience. |
 | `fight self`, `fight Raiders` | Fight the speaker or everyone in the named group. A trigger needs a group. |
@@ -267,7 +268,7 @@ a way out when all answers are conditional.
 | `message The path is clear.` | Show a message and wait for a click. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
 
-In JSON, a condition is an `if` or `unless` property naming the flag.
+In JSON, a flag condition uses its name as the value of `if` or `unless`.
 Actions run in order. Each is an object with one key, such as
 `{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.
 
@@ -282,20 +283,114 @@ end command. Existing code keeps its offsets. Keep the same set and order
 of layout files and scripts while using saves from that area. Changing the
 order can change object and entry numbers.
 
-All 808 Shattered Lands bit flags are spoken for. Each named quest uses one
-of the 200 saved global numbers as a boolean. The editor scans reads and
+### Sharing saved numbers
+
+All 808 native Shattered Lands bit flags are spoken for. In both games
+we use 16 bits per saved global number (word). The editor scans reads and
 writes in every installed MAS and GPL script, including tests in answers.
-It also excludes the Loader's numbers, including the four haysneak words 190–193. The
-candidate ranges are 147–189 and 194–197 in SL (SAVE 30), 151–159 and
-166–197 in Ravager (SAVE 31). A layout keeps its assigned numbers. The
-Loader rejects a conflict and names the file. If two authors chose the same
-number independently, assign a free one in the JSON before starting the
-new campaign. Keep a backup of earlier saves.
+It also excludes the Loader's numbers, including the four haysneak words
+190–193. With stock files and no layouts installed, SL has 752 places in
+words 147–189 and 194–197 (SAVE 30). Ravager has 656 in words 151–159 and
+166–197 (SAVE 31).
+
+Here is part of the [SL test layout](../playtest/areas/flags/desert.json).
+
+```json
+{"flags": {"The watch": 147, "Beacon": {"number": 148, "bit": 0}, "Gate": {"number": 148, "bit": 15}}}
+```
+
+An integer keeps the original whole word and the same GPL assignments
+and comparisons to 1 and 0. There is no conversion of old layouts or saves.
+New flags use bits 0 through 15. Command 16h writes `word | mask` to set
+a bit or `word & ~mask` to clear it. Conditions compare `(word & mask)`
+to zero, using inequality for `if` and equality for `unless`. The top bit
+uses the signed literal −32768. Its clear mask is 32767. See SL GPL 80
+at 79Ch and 81Ch (word 51 AND 8 and OR 512) and Ravager GPL 1 at 415h
+and 48Fh (word 9 AND 8 and OR 8).
+
+A layout owns the entire word as soon as it uses one bit. Only flags in
+the same layout can share it. The editor checks again on save. At start-up the first
+layout that builds in filename order keeps its places. The Loader names
+any conflicting file in **Started without**. If two authors picked the
+same word, give the new flag a free place before starting a campaign.
+Keep the original assignments and files for existing saves.
+
+### Quest tests and counters
+
+Stack `if` and `unless` rows to require every test. In JSON each key accepts
+one test or a list. A string still names a flag. For example, an answer
+can have `"if": [{"has":1011},{"count":["Blades","<",3]}], "unless":"Ready"`.
+A borrowed item works in a test too, as in
+`{"has":{"game":"sl","object":1011}}`. The inventory query uses the same
+private object number as `give` and `take`.
+
+| Editor | JSON test or action | Shattered Lands example | Ravager example |
+| --- | --- | --- | --- |
+| if has 1011 | `{"has":1011}` | GPL 71 at 14Fh, party query 33h with 77, 80, field 72 | GPL 10 at D2Dh with 16, 18, field 0 |
+| if count Blades >= 3 | `{"count":["Blades",">=",3]}` | GPL 17 at 6CDh | GPL 101 at 353h |
+| add Blades 1 | `{"add":["Blades",1]}` | GPL 2 at 21A3h adds to a global value | GPL 45 at 2E8h |
+| if dead Raiders | `{"dead":"Raiders"}` | GPL 2 at 1708h calls GPL 3 on death | GPL 8 at 1Eh registers a death handler |
+| if check STR 15 +2 | `{"check":["STR",15,2]}` | GPL 69 at 11D5h, random(19) + 1 against INT minus 10 | GPL 137 at 7A4h, random(19) + 3 against INT |
+| if chance 25 | `{"chance":25}` | GPL 17 at A5Eh, random(99) below 70 | GPL 9 at 197h, below 50 |
+| if class Ranger | `{"class":"Ranger"}` | GPL 69 at 115Fh, field 71 then 17 for class bits | GPL 11 at E6Fh, fields 15 and 40 |
+| if race Elf | `{"race":"Elf"}` | GPL 44 at 2F9h, fields 71 and 20 | GPL 89 at 84Eh, fields 15 and 41 |
+
+Declare `"counters":{"Blades":148,"Deaths: Raiders":149}` alongside
+`flags`. Each counter owns a whole word. Use `add`, `sub` and `setcount`
+with a name and an amount from 0 to 32767. Arithmetic stops at either
+limit. Compare with `==`, `!=`, `>=`, `<=`, `>` or `<`. For `dead` the
+editor reserves the group's death counter on Apply. Each member gets a
+65h handler that increments it. Keep group names and members stable while
+using a save. Only deaths recorded since the layout was installed count.
+
+The number after STR, DEX, CON, INT, WIS or CHA is the minimum score
+before any modifier. A d20 must then come up at or below the score plus
+the signed modifier (zero if omitted). The character is the speaker in a
+talk and the first party member in a trigger. `chance` takes 0 to 100.
+
+### Talks and checks
+
+The opening lines are tried in order through the first unconditional
+line. The first passing greeting runs. A direct answer link to a line with
+a failed test ends the talk. The outline lists destinations in answer
+order. Revisit an earlier line with `Answer 2`, for example.
+
+SL GPL 1 at 113h and Ravager GPL 2 at 424h put a menu (48h) between a
+63h exit and a 64h jump back. The editor uses that shape for the outer
+loop too. A reply leaves the next line in numeric local 2, then returns.
+Local 3 selects the line this turn. Kind 14 is for yes/no locals only.
+Over 8,192 bytes, the compiler groups complete lines in separate scripts
+called with 14h. No reply calls the next line recursively. Each call has
+its own locals. For a split talk the editor therefore reserves two whole
+numbers in `counters`, named `Talk: next line` and `Talk: current line`.
+All long conversations in one layout use the same pair. Leave these
+and the automatic death counters in place when editing a saved layout.
+When typing a flag name that begins with a test word, use `if flag Has a
+blade` to keep the word “Has” as part of the name.
+
+The Shattered Lands log recognises an acting character's random ability
+check at an unambiguous script offset. The Ravager log lacks that probe.
+A menu can test an answer more than once, so put a roll on the line the
+answer leads to if you want one throw per attempt.
+
+**Check area** starts at the entry square, stops at exit squares and
+checks placements, triggers and both arrivals. Two triggers on the same
+rectangle can hide one another. Combine their conditions and actions or
+move one of them. The checker follows answer links
+when looking for promised rewards. For counters it tries repeatable
+actions, so a reachable total can still be impossible in play if a quest
+only allows an action once. Mark externally supplied flags with
+`"external":["Orders"]`. This only suppresses a warning. It never
+shares a number or writes anything to another layout.
 
 | GPL command in hex | Use |
 | --- | --- |
 | 19, 31 | Begin and end a routine. |
-| 13, 15 | Call a line or answer and return. |
+| 14, 19 | Call another chunk of a long talk and return. |
+| 15 | Return from a reply. |
+| 33 | Look for an item carried by the party. |
+| 52 | Draw a random number from zero through the argument. |
+| 65 | Run an action when a creature dies. |
 | 16 | Set a saved number (variable 7, read as 87h) or a local menu variable. |
 | 18, 3E, 3F, 67 | Test a condition, skip a branch, handle an alternative and end the test. |
 | 48, 63, 64 | Offer replies and run the reply loop until an answer ends it. |

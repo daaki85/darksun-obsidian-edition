@@ -24,7 +24,7 @@
 <div class="wrap">
   <nav class="index" id="contents" aria-label="Contents">
     <p>On this page</p>
-    <ol><li><a href="#choose-a-free-number">Choose a free number</a></li><li><a href="#paint-and-place-things">Paint and place things</a><ol><li><a href="#place-a-grey-isles-creature">Place a Grey Isles creature</a></li><li><a href="#borrow-pictures-from-the-other-game">Borrow pictures from the other game</a></li></ol></li><li><a href="#connect-the-two-maps">Connect the two maps</a></li><li><a href="#bring-the-area-to-life">Bring the area to life</a></li><li><a href="#save-play-and-share">Save, play and share</a></li></ol>
+    <ol><li><a href="#choose-a-free-number">Choose a free number</a></li><li><a href="#paint-and-place-things">Paint and place things</a><ol><li><a href="#paint-the-grey-isles">Paint the Grey Isles</a></li><li><a href="#place-a-grey-isles-creature">Place a Grey Isles creature</a></li><li><a href="#borrow-pictures-from-the-other-game">Borrow pictures from the other game</a></li></ol></li><li><a href="#connect-the-two-maps">Connect the two maps</a></li><li><a href="#bring-the-area-to-life">Bring the area to life</a></li><li><a href="#give-the-watch-three-blades">Give the watch three blades</a></li><li><a href="#save-play-and-share">Save, play and share</a></li></ol>
   </nav>
   <main>
 <section>
@@ -41,9 +41,13 @@
 <p><img src="../docs/area-editor/sl-ground-1x.png" alt="Borrowing tiles in Shattered Lands"></p>
 <ul><li>In <strong>Blocking</strong>, paint <strong>0</strong> for open ground, <strong>64</strong> for a solid object or <strong>192</strong> to block a square. The key shows the colours. Right-click an existing square to copy its setting. Leave a clear path to the door.</li><li>In <strong>Objects</strong>, enter part of a name or a number and press <strong>Find</strong>. Click a picture and then click clear ground to place it. Drag a creature or object to move it. Select it for <strong>Mirror</strong>, <strong>Edit</strong> or <strong>Delete</strong>. Use <strong>Undo</strong> or Ctrl+Z if you make a mistake.</li></ul>
 <p><img src="../docs/area-editor/wotr-objects-2x.png" alt="Selecting a Preserver at double size in Wake of the Ravager"></p>
+<h3 id="paint-the-grey-isles">Paint the Grey Isles</h3>
+<p>Choose <strong>Ground → Isles tiles</strong> and a <a href="https://github.com/daaki85/darksun-obsidian-edition/blob/v2.21.6/obsidian-edition/art/grey-isles/tiles/README.md">set</a>. Right-click a painted square to return to its set. Use <strong>Blocking</strong> for walls and impassable ground.</p>
+<p>Under <strong>Objects → Isles art</strong>, scenery marked <strong>(blocks)</strong> adds a solid row along its base. Moving or removing the object moves or removes this row. Explicit <strong>Blocking</strong> edits take precedence. <strong>Cleared</strong> adds no barrier. Use <strong>Lit Brazier</strong>, <strong>Lit Fire Pit</strong> or <strong>Lit Orb</strong> for light at night. Each has a cold counterpart.</p>
 <h3 id="place-a-grey-isles-creature">Place a Grey Isles creature</h3>
-<ol><li>Choose <strong>Objects</strong>, then <strong>Isles art</strong>. Both games have the same 16 figures. You only need the game you are editing.</li><li>Find <strong>Dirssa</strong> and click on open ground. Leave a clear square to the south for his change of shape.</li><li>Select him and choose <strong>Edit</strong>. Give him a name and set his level, hit points, armour class, THAC0 and experience value. The limits are beside each box. Two half attacks give one attack per round. For 2d6+3 damage, enter 2 dice, 6 sides and a bonus of 3.</li><li>Leave <strong>Side</strong> at its starting value for a friendly conversation. Choose <strong>Apply</strong>. Use <strong>Scripts</strong> to give him something to say. His face appears when the party speaks to him.</li></ol>
-<p>To spring a trap, try this conversation in the script writer.</p>
+<ol><li>Choose <strong>Objects</strong>, then <strong>Isles art</strong>. Both games have the same 17 figures. You only need the game you are editing.</li><li>Find <strong>Dirssa</strong> and click on open ground. Leave a clear square to the south for his change of shape.</li><li>Select him and choose <strong>Edit</strong>. Give him a name and set his level, hit points, armour class, THAC0 and experience value. The limits are beside each box. Two half attacks give one attack per round. For 2d6+3 damage, enter 2 dice, 6 sides and a bonus of 3.</li><li>Leave <strong>Side</strong> at its starting value for a friendly conversation. Choose <strong>Apply</strong>. Use <strong>Scripts</strong> to give him something to say. His face appears when the party speaks to him.</li></ol>
+<p>Under <strong>Talk</strong>, choose <strong>Face</strong> to override the usual face. The captain, son, giant chief, elder and ruler are available in either game. Shattered Lands also offers its installed portraits 34, 89, 90 and 111 by number.</p>
+<p>To spring a trap, try this conversation in the script writer. Replace <code>reveal self</code> with <code>reveal-ruler self</code> for the crowned ruler. Both use the selected disguise's change sequence.</p>
 <pre><code>Line Do you still trust me?
 Answer end Show your true face!
 reveal self
@@ -63,7 +67,7 @@ Answer end Farewell.</code></pre>
 <section>
 <h2 id="bring-the-area-to-life">Bring the area to life</h2>
 <p>A new area starts without the original story. To try a short quest, put a creature beside the entrance. Leave the arrival square clear.</p>
-<ol><li>Select the creature in <strong>Objects</strong> and press <strong>Scripts</strong>. In <strong>Quest flags</strong>, type <code>The watch</code> and press <strong>Add flag</strong>. The editor gives it an unused number. The game remembers it when you save.</li><li>Choose <strong>Placement</strong>, then <strong>Talk</strong>. Replace the sample with the following lines. Keep each instruction on its own line.</li></ol>
+<ol><li>Select the creature in <strong>Objects</strong> and press <strong>Scripts</strong>. In <strong>Quest flags</strong>, type <code>The watch</code> and press <strong>Add flag</strong>. The editor picks a free bit and shows how many flags are left. Each saved number can hold 16 flags. Older flags marked <strong>Whole number</strong> still work and keep their own number. Leave them in place so your saves remember the right choices.</li><li>Choose <strong>Placement</strong>, then <strong>Talk</strong>. Replace the sample with the following lines. Keep each instruction on its own line.</li></ol>
 <pre><code>Line Raiders approach. Will you guard the north passage?
 Answer 2 I will take the watch.
 set The watch
@@ -79,6 +83,29 @@ clear The watch</code></pre>
 <p><img src="../docs/area-editor/trigger.png" alt="A trigger on the street in Wake of the Ravager"></p>
 <ol start="5"><li>Place a chest, select it and open <strong>Scripts</strong> again. Press <strong>Choose loot</strong>, find the weapon by name and press <strong>Add item</strong>, then <strong>Apply</strong>.</li><li>For a fight, select a creature, choose <strong>Attack on sight</strong> and enter a group name. Repeat for a second creature with the same group name. Leave more than five squares between the guards and the entrance so you have time to speak to the quest giver. Choose <strong>Peaceful</strong> for bystanders.</li></ol>
 <p>In play, use the eye on the speaker and press the first button to talk. Use the eye on the chest and press its third button to open it.</p>
+</section>
+<section>
+<h2 id="give-the-watch-three-blades">Give the watch three blades</h2>
+<p>In <strong>Quest flags</strong>, type <code>Blades</code> and press <strong>Add counter</strong>. A counter uses one whole saved number. It starts at zero. Add a flag called <code>Open</code> with <strong>Add flag</strong>. Open <strong>Talk</strong> and try this conversation in Shattered Lands. In Wake of the Ravager, replace both occurrences of <code>1011</code> with <code>615</code>. Both numbers name a gythka. Use <strong>If held</strong> to insert the number of another item from the list.</p>
+<pre><code>Line Thanks for opening the gate!
+if Open
+
+Line Can you arm three guards?
+Answer 2 Here is a blade.
+if has 1011
+if count Blades &lt; 3
+take 1011
+add Blades 1
+Answer 3 Let me try the gate.
+if count Blades &gt;= 3
+Answer end I'll come back.
+
+Line You lift the gate.
+if check STR 15 +2
+set Open</code></pre>
+<p>The first greeting is for the party that opened the gate. Everyone else starts at line 2. The two tests below the first answer must both pass. Handing over a blade takes it from the party and brings the menu back. After three blades the guard offers the gate. The speaker needs at least 15 Strength. Then a roll of 1 to 20 must come up at or below their Strength plus two. If they fail, talk again to try again.</p>
+<p>The list beside the text shows each line and where its answers go. Click a line to edit it. You can write up to 128 lines with up to eight answers each. For a message after a fight, put <code>if dead Raiders</code> above the message on a trigger. Give every enemy in that fight the group name <code>Raiders</code>. The editor adds a counter for their deaths.</p>
+<p>Press <strong>Check area</strong> before playing. Click a finding to visit its square or open its script. Look for blocked paths, missing items, replies you can't reach and rewards you promised but forgot to give. These are clues. A warning about a reward won't stop you saving. To silence the warning that a flag is never set, select it in <strong>Quest flags</strong> and press <strong>Suppress never-set warning</strong>. This only marks the flag for the checker. Two layouts cannot share a saved number, even if their flags have the same name.</p>
 </section>
 <section>
 <h2 id="save-play-and-share">Save, play and share</h2>
