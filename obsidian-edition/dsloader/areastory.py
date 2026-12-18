@@ -130,8 +130,6 @@ def clone(stock, objects, actor, original, number, custom=False):
         if mode == "door":
             if stock.names.get(original, "").lower() not in ("door", "gate"):
                 raise ValueError("Choose a stock door or gate")
-            if original == number:
-                return {}  # Keep the native leaf and collision data together.
             donor = original
         elif mode in ("switch", "rest"):
             donor = 1337 if rav else 2243
@@ -518,7 +516,7 @@ class Story:
                 command(script, 0x16, result, ("var", 7, word))
             elif key in ("add", "sub", "setcount"):
                 name, amount = value
-                if name.startswith(("Deaths: ", "Door: ")) or name in TALK_WORDS:
+                if name.startswith("Deaths: ") or name in TALK_WORDS:
                     raise ValueError("This counter is automatic")
                 self.change_count(script, key, name, amount)
             elif key in ("give", "take"):
@@ -574,7 +572,7 @@ class Story:
                 if key == "remove":
                     command(script, 0x5e, -target, 255, 99, 99, 0)
                 elif mode == "door":
-                    self.door_state(script, target, key == "open")
+                    command(script, 0x22, 2, -target, int(key == "close"), 1)
                 else:
                     raise ValueError("Choose a Door as the target")
             elif key == "move":
@@ -615,14 +613,6 @@ class Story:
             self.guarded(script, {"if": {"chance": self.rest_chance}},
                          lambda: self.fight(script, self.groups[self.rest_group]), sleep)
 
-    def door_state(self, script, obj, opened):
-        # SL 28 GPL 10 and Wake 58 GPL 91. Zero selects the open leaf.
-        command(script, 0x22, 2, -obj, int(not opened), 1)
-        if self.stock.game == "wotr":
-            # The stock lock flag is independent of the leaf. Both the
-            # lever and the key must update the same saved state.
-            command(script, 0x16, int(opened), ("var", 7, self.automatic(f"Door: {obj}")))
-
     def use(self, node, obj, x, y, mode="use"):
         if mode != "use":
             keys(node, "if unless actions")
@@ -635,15 +625,15 @@ class Story:
                 command(script, 0x4f, 98, kalzith.CLEAR)
             elif mode == "door":
                 def toggle():
-                    # SL 28 GPL 10 checks the open state with 20h.
-                    test = ("op", gpl.Op(0, 0x20, [("field", 32807, [0]), number(1)]))
-                    closed = ("expr", ["(", test, ")"])
+                    # Use the clicked object's state, as in Wake GPL 91 and SL GPL 10.
                     if self.stock.game == "wotr":
-                        word = self.automatic(f"Door: {obj}")
-                        closed = ("expr", [("var", 0x87, word), "==", number(0)])
-                    script.when(closed,
-                                lambda: self.door_state(script, obj, True),
-                                lambda: self.door_state(script, obj, False))
+                        shut = ["(", ("field", 0x8027, [8]), "&", number(1), ")", ">", number(0)]
+                    else:
+                        test = ("op", gpl.Op(0, 0x20, [("field", 0x8027, [0]), number(1)]))
+                        shut = ["(", test, ")"]
+                    script.when(("expr", shut),
+                                lambda: command(script, 0x22, 2, -obj, 0, 1),
+                                lambda: command(script, 0x22, 2, -obj, 1, 1))
                     self.actions(script, node, obj)
                 self.guarded(script, node, toggle, lambda: self.notice(script, "The door is locked."))
             else:
@@ -832,7 +822,7 @@ class Story:
                       if ("OJFF", n) not in objects and ("RDFF", n) not in objects)
         rav = self.stock.game == "wotr"
         camps = []
-        # Repeated doors need separate pairs in the native door range.
+        # Action 2 requires native IDs and can also change the adjoining leaf.
         doors = (n for n in (range(2401, 2949, 2) if rav else range(2051, 2200, 2))
                  if all((tag, i) not in objects for i in (n, n+1) for tag in ("OJFF", "RDFF")))
         actors = list(self.layout.get("actors", []))
@@ -867,8 +857,7 @@ class Story:
             if obj is None:
                 raise ValueError("No object numbers left")
             if "door" in actor:
-                unique = sum(abs(row[-1]) == stock_id for row in entries) == 1
-                obj = stock_id if unique else next(doors, None)
+                obj = next(doors, None)
                 if obj is None:
                     raise ValueError("No free door pairs left in the game's door table")
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
@@ -910,7 +899,7 @@ class Story:
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures))
             if "door" in actor:
-                data = item(objects if obj == source else made, obj)
+                data = item(made, obj)
                 span = struct.unpack_from("<H", data, 14)[0] if rav else data[14]
                 grid = bytearray(region["GMAP", self.layout["area"]])
                 for step in range(span % 10 + 1):

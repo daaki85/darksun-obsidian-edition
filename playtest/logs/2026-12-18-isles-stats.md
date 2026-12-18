@@ -48,7 +48,10 @@ Give the warrior a harpoon and group Raiders. The water point at
   the leaf changed and the party went north. The SL leader reached
   1000,728 and Wake's reached 1016,744. The lever also moved the same
   leaf without a key. SL Use closed it again. Wake's lock bit and
-  leaf state did not agree, so the layout now remembers the leaf.
+  leaf state did not agree with my initial test of bit 1. A temporary
+  saved counter verified opening and closing. The combined version uses
+  the native bit 0 test and private leaf pairs verified in the
+  [parallel run](2026-12-18-area-round7-followup.md), freeing that counter.
 * Choose Yes at the healer. SL refused a party at 0. For the disease
   test put an untimed effect on member zero (SL 13, Wake 27) as
   addeffect.py does. SL test HP 7, with the existing two druids'

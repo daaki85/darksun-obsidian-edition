@@ -224,8 +224,8 @@ Use **Apply** and save the map.
   the other installed game such as **sl/1033**. Borrowing the icon
   leaves the rules local. Worn look applies to walking and combat.
 * **Edit stock** changes the original item prototype in the build. Leave
-  it off to create a separate item. **Quest** keeps the item out of both ordinary sales and
-  the **S** shortcut. It also stops the item stacking. Keep quest items out of shop stock.
+  it off to create a separate item. **Quest** prevents sale with S or Sell and
+  clears the stack flag. Keep quest items out of shop stock.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working folder.
   Keep the layout installed when returning to a save that uses its items.
@@ -263,14 +263,13 @@ give @cure
   **Switch**. Use **set Gate** to set the flag or **open 62 47** to
   target the door at square 62,47. **close** uses the same coordinates.
   **remove** moves one scripted scenery object off the map. Keep each
-  target on a separate square. Prefer a different door number for each
-  door to save space in the door table. Try 2191 in Shattered Lands or 2429 in Wake. Leave room for
+  target on a separate square. Use the door a second time to close it. Try 2191 in Shattered Lands or 2429 in Wake. Leave room for
   the door to swing and for the last party member to clear it.
 * On a creature, **Healer** starts a conversation. Edit the offered
   price and the **heal 25** action together. The healer checks the
   party's money first. Healing uses the game's full rest. A cure can
   depend on who is in the party. In Shattered Lands a fifth-level
-  priest can cure disease during rest.
+  priest can cure disease during rest. Poison can kill during healing.
 * **Water** lets the party drink on Use. Wake's fountains take their
   colours from the floor you are editing.
 * Choose **Rest** in Scripts. Turn off **Allow resting** to close the
@@ -282,6 +281,9 @@ give @cure
   Use **rest** in a trigger or a conversation for the same roll as an
   exposed camp. Fire pits and campfires keep their picture. Other safe camps become
   a fire ring. Walk up to a ring and Look at it.
+
+In a conversation **walk 53 50** sends the speaker to column 53,
+row 50. Leave Look mode to let them walk.
 
 Dark Sun uses a single STR score. At 18 the damage adjustment is +4.
 Class flags include 64 for gladiator and 512 for ranger. In Shattered

@@ -154,16 +154,35 @@ attributes in SL, and only items in Wake. There were no separate spell or
 psionic list records in these NPC prototypes. The tables of spells known
 and memorised on party members cannot simply be appended to one.
 
-## Controls and limits
+The [AI table offsets](../obsidian-edition/DEVELOPMENT-AREAS.md#npc-spell-selection)
+explain the two selectors. The creature carries current PSP. Its sheet
+carries maximum PSP and the percent magic resistance.
 
-SL creature +16h selects a shared property word pair and damage rules.
-Race 9 adds undead protections against mind effects, poison and drain.
-Wake tests kind at +0Eh in combat (5F60Eh), independently of resistance
-class at +0Fh. For either game choose the set on the sheet. No private
-bitmap follows the NPC's name. Keep the kit index within the class.
-Unknown bytes in both tables above are copied without interpretation.
-The list selectors and current and maximum PSP have separate controls.
-See [casting tables](../obsidian-edition/DEVELOPMENT-AREAS.md#npc-casting-and-defences).
+### Special properties
+
+* SL +16h selects a shared property word pair and damage rules. The
+  mapped bits in `dsloader/monsters.py` are 0 and 1 (ignore ground
+  spells), 5 (charm and hold immunity), 9 (ignore entangling terrain and
+  walls), 21 (Wall of Fog immunity) and 31 (fire breath). Hits can add
+  cold (2), paralysis (3), acid (4), poison (13, 14, 15), armour damage
+  with acid (16), corrosion (24) or disease (25). Check the Loader's
+  special cases for shadow drains, tari bites and djinn turns before
+  changing kind. Race 9 invokes undead rules.
+* Wake +0Eh selects kind. +0Fh independently selects one of 18 damage
+  classes. Routine 85052h reads immunity and required weapon enchantment
+  at DS:2588h (mask B000h) and half damage at DS:25ACh for classes 0–6.
+  For example a Giant Skeleton has class 2. The largest observed byte
+  was 16. The reader accepts class 17 too.
+* The editor exposes the selectors, race and resistance. No individually
+  writable copies of the shared bits were identified in the templates.
+  Timed protections belong to live game state. The kit byte holds a
+  choice within a class. A kit catalogue ID would write a different bit
+  pattern.
+
+The remaining unidentified template bytes are SL creature 0E–15, 1E,
+20–21, 38–39 and sheet 0E–0F, 14–17, 42, 44–45. In Wake they are
+creature 17–18, 1F–20 and sheet 36, 3C, 3E–3F, 41. Preserve them when
+editing a sheet. The ranges above include constant padding too.
 
 The games use one STR byte. STR 18 gives +4 damage in the melee table,
 with no exceptional percentage (game.STR_DAMAGE). The editor exposes

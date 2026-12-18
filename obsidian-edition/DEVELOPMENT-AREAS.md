@@ -573,23 +573,41 @@ search routine because an attached contents list opens even on a failed
 check. Preserve its Look name. The trap uses the SL 2039 action or Wake
 Sorrows GPL 325 action 46 at the user's position.
 
-Door actions follow SL 28 GPL 10 and Wake 58 GPL 91. Resolve lever
-targets after all placements. A unique door keeps its original number. SL's
-leaf selection at file 62D43h checks ranges of stock IDs. A private ID
-above 20000 can pass the key test without moving the leaf. Require one
-occurrence of that object. 22h request 2 targets the negative door ID.
-5Eh removes scenery. Wake water objects 2951 and 908 use palettes 50
-and 67 respectively. Remap their BMP through the import palette path,
-keeping the stock ID in the layout and in the editor.
+### Local doors, water, shops and rest
 
-Healing uses 22h request 1 (SL 44 GPL 75, Wake 69 GPL 329) after
-checking the balance and subtracting the fee. The engine runs the
-party's rest cures. SL needs a level 5 cleric or druid for disease
-and a level 7 druid for poison. See the rest loop at 80765h. Drinking
-follows the well in SL 11 GPL 177 without its local plot action.
-Quest items use the native no-sale price 9999. Zero still gives a
-zero-coin offer on the manual Sell button. The S key already excludes
-both values.
+Action 2 of 22h ignores ordinary scripted objects at 20000+. SL checks
+1130–1180 and 2051–2200 (62B66h, 62D85h), Wake checks 2400–2949
+(69450h, 69669h). Both search for the other leaf by toggling between
+an odd number and the next even one. Reserve a free pair per door and
+start with bit 0 set on the item at +0Fh in SL or +10h in Wake.
+The clicked object in SL 28 GPL 10 uses query 20h on field 0. Wake
+58 GPL 91 tests field 8 bit 0 directly. State 0 opens and 1 closes.
+Stock routines 63028h and 69815h change GMAP over the inclusive span
+from item +0Eh (byte in SL, word in Wake). Under 10 extends east,
+otherwise subtract 10 and extend south. SL can reblock the hinge.
+Start those cells at 192. Save before entering a new layout, since
+old saves can still refer to the earlier private numbers.
+
+Water follows SL 11 GPL 177 without the local plot event. Wake 2951
+uses Tyr's BMP 699. Translate from area 50 to the built palette once
+per floor. Preserve the original object for other areas. Quest items
+use the 9999 refusal price. A zero price still offers a sale in Wake.
+
+Healing checks the balance, subtracts the fee and calls 22h action 1,
+as in SL 44 GPL 75 and Wake 69 GPL 329. This calls the rest routine in
+mode 1. It can leave disease in a low-level party or kill a poisoned
+member. See the play log for the party-dependent cure.
+
+The original fire rings (SL 1310, Wake 1317) invoke mode 0 on Look,
+including Wake 6951Ch. Keep their native identity for safe rest.
+Neither region format supplies an encounter list. The area policy
+applies to explicit `rest` actions. Before sleeping, roll random(99)
+against the percentage and issue the existing hunt orders to the named
+group on success. Otherwise action 4 calls the same mode 0 for eight
+hours (SL 7FF82h to 8066Dh, Wake 8C0A0h to 8CA7Ah). No free-standing
+keyboard command is added. The party must reach a scripted spot or talk
+to the speaker. A group consists of placed actors, so its members
+already count toward the layout limits.
 
 ### Area rest policy
 
@@ -605,28 +623,28 @@ A `{"rest": true}` action on a trigger or in a conversation makes the same roll 
 No separate per-region rest encounter table was identified. SL's
 MONR is a creature table and is left alone.
 
-### NPC casting and defences
+### NPC spell selection
 
-In a placement's `sheet`, set `"spell set": 1`, `"psionic set": 2`,
-`"psp": 30` and `"max psp": 30` independently. Zero disables a list.
-Classes and levels alone do not select an NPC list. These are selectors
-on the second RDFF record. Offsets below are hexadecimal. The executable
-locations refer to the DOS releases tested.
+On a placement use `"sheet": {"spell set": 1, "psionic set": 2, "psp": 30, "max psp": 30}`.
+SL selects resistance through `monster kind`. Wake has a separate
+`damage resistance class`. Empty sets stay readable on donors.
+SL floaters use psionic set 9 for Psychic Crush. Other book templates
+clear inherited lists. See [book profiles](../reports/grey-isles-stats/README.md)
+for abilities that the shared lists cannot match.
 
-| Game | Spells | Psionics |
-|---|---|---|
-| SL | +3E, 0–8. 5DAF5 and 5DD2F read selector 408 offset 110, seven words per row | +46, 1–9. 5A7BD reads selector 2F0 offset 1C, ten weighted bytes per row |
-| Wake | +38, 0–12. 62294 reads selector 478 offset 14, pointers to FFFF-terminated words | +40, 1–8. 5F44A reads selector 410 offset 3, pointers to FF-terminated bytes |
 
-Read the player's own spell and power names. Repeats in a list appear
-once in the picker and keep their weight in the game. Empty rows are
-legal. Leave stock lists and party spell slots alone. SL uses
-`monster kind` for properties and resistance together. Wake uses
-`monster kind` at +0E and `resistance class` at +0F independently.
-See [the survey](../reports/round-7-records.md) for the masks and
-unidentified fields. See [book profiles](../reports/grey-isles-stats/README.md)
-for the Isles base records and remaining differences.
+The list selectors belong to the attached **sheet**. Class and level
+alone cannot specify a repertoire. The editor reads the installed EXE
+and the local names. It never transfers spell IDs across games.
 
-Wake's script checks a lock flag separately from the visible leaf.
-Each scripted Wake door reserves one automatic saved counter named
-`Door: N` for its open state. A switch and Use share it. When several doors use the same stock object, reserve unused pairs of native door IDs for the extra copies.
+| Choice | SL | Wake |
+| --- | --- | --- |
+| Spells | +3Eh, 5DAF5h and 5DCBBh. Selector 408h +110h (file 450A0h), seven signed words per row. Row 0 empty, 1–8 populated, 9 zero padding. | +38h, 62259h and 62E84h. Selector 478h +14h (47BD4h), 13 far pointers to word lists ending in FFFFh. |
+| Psionics | +46h, 5A7BDh. Rows 1–9 at 2F0h +1Ch (3D31Ch), ten weighted bytes each. Add 138. | +40h, 5F44Ah. Rows 1–8 via 410h +3 (47A43h), FF-terminated byte lists. Add 235. Row 1 is empty. |
+| PSP | Creature +2, maximum on sheet +0Ch | Same. 5F56Fh checks the selected power's cost against the current points. |
+
+For instance, SL spell set 1 includes Acid Arrow and Wake's includes
+Lightning Bolt. The psionic routines pick an entry at random and test
+the target and range. Repeats change the odds. Changing a list does
+not grant spell slots, change class, or guarantee a cast. For immunities
+and unresolved fields see the [record survey](../reports/round-7-records.md).

@@ -39,6 +39,7 @@ def fields():
         "ac": Field(c, False, 26, "b", -20, 20),
         "base ac": Field(c, True, 39, "b", -20, 20),
         "move": Field(c, False, 27, "B", 0, 48),
+        "base move": Field(c, True, 40, "B", 0, 48),
         "side": Field(c, False, 29, "B", 0, 7),
         "thac0": Field(c, False, 31, "b", -20, 20),
         "footprint": Field(c, True, 61, "B", 0, 20),
@@ -181,8 +182,10 @@ def dialog(editor, actor, chunk):
             menu.label(pane, f"{key}  {hint}").grid(row=row, column=col*2, sticky="w", padx=6, pady=3)
             value = actor.get("sheet", {}).get(key, original[key])
             if key in (defence, "spell set", "psionic set"):
-                box = boxes[key] = ttk.Combobox(pane, width=8, state="readonly",
-                                               values=list(range(maximum(key, rav)+1)))
+                options = list(range(maximum(key, rav)+1))
+                if key != defence and key in lists:
+                    options = [i for i in options if not i or lists[key][i]]
+                box = boxes[key] = ttk.Combobox(pane, width=8, state="readonly", values=options)
                 box.set(value)
             else:
                 box = boxes[key] = menu.entry(pane, 15 if not f else 10)

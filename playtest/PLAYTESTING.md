@@ -523,6 +523,24 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Controls
 
+### Round 7 test maps
+
+Use [these placements](../reports/round-7/follow-up/) on SL 1 and Wake
+53. The first camera is 808,704. Look at the guard (112,90), click the
+mouth and take the device. The guard walks west. Recheck the camera
+after a talk. Use the key on 1000,760 or pull the lever at 920,760.
+Walk north through column 63. The hinge can stay blocked. Get everyone
+past the door before using it again from the far side.
+
+The healer at 968,760 offers a paid service or scripted rest. Check
+both HP and the active effects before and after. SL needs a capable
+party caster for disease. To force an encounter, set the chance to
+100 and choose a peaceful group within sight. Look at the fire ring
+for the safe alternative. At 904,856 pick the member with the spare
+weapon, S, Take It, then S again and try ordinary Sell on the device.
+See the [play log](logs/2026-12-18-area-round7-followup.md) for prices
+and the exact test parties.
+
 - **Clicks**: `python3 click.py X Y [left|right|none]` in game pixels (320x200). DOSBox captures
   the mouse, so the tool moves it relatively until the game's own pointer reads X,Y. Plain
   `xdotool mousedown/up` clicks where the pointer already is (fine for dismissing a message).
