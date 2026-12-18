@@ -5118,7 +5118,14 @@ el_sphere:                          ; ([BP+2] the game's AX, +4 the INT's IP, CS
         mov es, ax
         mov ax, [es:bx + FIGHTERS_OFF + 1]
         call kit_sheet
-        cmp byte [bp + 2], 0
+        cmp word [bp + 0x0A], RIFT_PRIEST
+        jne .kits                   ; (the priests' Rift, the cosmos's: never a party member's, RIFT_CUT's)
+        cmp ax, 4
+        jae .kits
+        mov byte [bp + 2], 0
+        inc word [cs:rift_cuts]
+        jmp .out
+.kits:  cmp byte [bp + 2], 0
         jne .bar                    ; (the game's yes: a kit may bar it)
         call el_own_second
         jnc .cosmos
@@ -5989,6 +5996,7 @@ pick_list:
         mov es, ax
         mov si, [es:USE_WHO_OFF]
         call ns_page_add                    ; (the new spells: NEW SPELLS)
+        call rift_cut                       ; (the monsters' Rift: never a player's)
         call sh_page_cut                    ; (a Shinobi's: its own alone, THE SHINOBI'S SPELLS)
         jc .out
         test word [cs:rules_hi], RULE_HI_INT
@@ -6005,6 +6013,40 @@ pick_list:
         pop cx
         pop ax
 .ret:   iret
+; RIFT_CUT (PICK_LIST's; ES:NS_PAGE the page's words, DI their count): the wizards' Rift (RIFT_WIZARD, a
+; 10th-level spell, Dragon Kings': it gives undead hit points, the monsters' spell; the owner's, 2026-12-17:
+; never a player's) taken off CHOOSE A SPELL's page, the rest moved up, DI one fewer. Others kept.
+RIFT_WIZARD equ 113
+RIFT_PRIEST equ 234
+rift_cut:
+        push ax
+        push bx
+        push cx
+        mov ax, di
+        shl ax, 1
+        xor bx, bx
+.each:  cmp bx, ax
+        jae .done
+        cmp word [es:bx + NS_PAGE], RIFT_WIZARD
+        je .cut
+        add bx, 2
+        jmp .each
+.cut:   push bx
+.move:  mov cx, [es:bx + NS_PAGE + 2]
+        mov [es:bx + NS_PAGE], cx
+        add bx, 2
+        cmp bx, ax
+        jb .move
+        pop bx
+        dec di
+        sub ax, 2
+        inc word [cs:rift_cuts]
+        jmp .each
+.done:  pop cx
+        pop bx
+        pop ax
+        ret
+rift_cuts dw 0
 ; PICK_PAGE: INT VEC_PICK_PAGE replaces "mov [43ECh],al" (93487h; 3 bytes: INT + NOP) where CHOOSE A
 ; SPELL opens on the highest spell level the reader (USE_WHO's) casts (AL, 698h:39h's): with the rule,
 ; the highest of them its INT has room in (PICK_ROOM; AL kept if none), so the first page isn't an empty
@@ -14105,7 +14147,7 @@ scholar_made dw 0                       ; (... and a new Scholar's: CR_SCHOLAR)
 ; tables' (KIT_TABLE); then the Veiled Robe's (VEILED_SLOT).
 SLOT_CALL   equ 0x62A10 - 0x62896       ; (the routine, from the INT's way back)
 SLOT_LEVELS equ 30                      ; (class levels in RAV_SLOTS; more are the 30th's)
-SLOT_SPELLS equ 9                       ; (spell levels in a row)
+SLOT_SPELLS equ 10                      ; (spell levels in a row: a wizard's 10th, a cleric's 8th-10th, Dragon Kings')
 adnd_slots:
         push bp
         mov bp, sp                      ; +2 the way back, +4 CS, +6 flags; +8 the class, +0Ah the
@@ -14405,102 +14447,102 @@ veiled_slot:
         inc word [cs:veiled_count]
 .ret:   ret
 veiled_count dw 0
-; by class level 1-30, the slots at spell levels 1-9 (tables.RAV_PRIEST_SLOTS, RAV_WIZARD_SLOTS,
+; by class level 1-30, the slots at spell levels 1-10 (tables.RAV_PRIEST_SLOTS, RAV_WIZARD_SLOTS,
 ; RAV_RANGER_SLOTS)
 
 RANGER_LAST  equ 16
 section tail
 rav_slots:
-        db 1, 0, 0, 0, 0, 0, 0, 0, 0    ; priests (clerics, druids): 1
-        db 2, 0, 0, 0, 0, 0, 0, 0, 0
-        db 2, 1, 0, 0, 0, 0, 0, 0, 0
-        db 3, 2, 0, 0, 0, 0, 0, 0, 0
-        db 3, 3, 1, 0, 0, 0, 0, 0, 0    ; 5
-        db 3, 3, 2, 0, 0, 0, 0, 0, 0
-        db 3, 3, 2, 1, 0, 0, 0, 0, 0
-        db 3, 3, 3, 2, 0, 0, 0, 0, 0
-        db 4, 4, 3, 2, 1, 0, 0, 0, 0
-        db 4, 4, 3, 3, 2, 0, 0, 0, 0    ; 10
-        db 5, 4, 4, 3, 2, 1, 0, 0, 0
-        db 6, 5, 5, 3, 2, 2, 0, 0, 0
-        db 6, 6, 6, 4, 2, 2, 0, 0, 0
-        db 6, 6, 6, 5, 3, 2, 1, 0, 0
-        db 6, 6, 6, 6, 4, 2, 1, 0, 0    ; 15
-        db 7, 7, 7, 6, 4, 3, 1, 0, 0
-        db 7, 7, 7, 7, 5, 3, 2, 0, 0
-        db 8, 8, 8, 8, 6, 4, 2, 0, 0
-        db 9, 9, 8, 8, 6, 4, 2, 0, 0
-        db 9, 9, 9, 8, 7, 5, 2, 0, 0    ; 20
-        db 9, 9, 9, 9, 8, 6, 2, 0, 0
-        db 9, 9, 9, 9, 9, 6, 3, 0, 0
-        db 9, 9, 9, 9, 9, 7, 3, 0, 0
-        db 9, 9, 9, 9, 9, 8, 3, 0, 0
-        db 9, 9, 9, 9, 9, 8, 4, 0, 0    ; 25
-        db 9, 9, 9, 9, 9, 9, 4, 0, 0
-        db 9, 9, 9, 9, 9, 9, 5, 0, 0
-        db 9, 9, 9, 9, 9, 9, 6, 0, 0
-        db 9, 9, 9, 9, 9, 9, 7, 0, 0
-        db 9, 9, 9, 9, 9, 9, 8, 0, 0    ; 30
-        db 1, 0, 0, 0, 0, 0, 0, 0, 0    ; wizards (preservers): 1
-        db 2, 0, 0, 0, 0, 0, 0, 0, 0
-        db 2, 1, 0, 0, 0, 0, 0, 0, 0
-        db 3, 2, 0, 0, 0, 0, 0, 0, 0
-        db 4, 2, 1, 0, 0, 0, 0, 0, 0    ; 5
-        db 4, 2, 2, 0, 0, 0, 0, 0, 0
-        db 4, 3, 2, 1, 0, 0, 0, 0, 0
-        db 4, 3, 3, 2, 0, 0, 0, 0, 0
-        db 4, 3, 3, 2, 1, 0, 0, 0, 0
-        db 4, 4, 3, 2, 2, 0, 0, 0, 0    ; 10
-        db 4, 4, 4, 3, 3, 0, 0, 0, 0
-        db 4, 4, 4, 4, 4, 1, 0, 0, 0
-        db 5, 5, 5, 4, 4, 2, 0, 0, 0
-        db 5, 5, 5, 4, 4, 2, 1, 0, 0
-        db 5, 5, 5, 5, 5, 2, 1, 0, 0    ; 15
-        db 5, 5, 5, 5, 5, 3, 2, 1, 0
-        db 5, 5, 5, 5, 5, 3, 3, 2, 0
-        db 5, 5, 5, 5, 5, 3, 3, 2, 1
-        db 5, 5, 5, 5, 5, 3, 3, 3, 1
-        db 5, 5, 5, 5, 5, 4, 3, 3, 2    ; 20
-        db 5, 5, 5, 5, 5, 4, 4, 4, 2
-        db 5, 5, 5, 5, 5, 5, 4, 4, 3
-        db 5, 5, 5, 5, 5, 5, 5, 5, 3
-        db 5, 5, 5, 5, 5, 5, 5, 5, 4
-        db 5, 5, 5, 5, 5, 5, 5, 5, 5    ; 25
-        db 6, 6, 6, 6, 5, 5, 5, 5, 5
-        db 6, 6, 6, 6, 6, 6, 6, 5, 5
-        db 6, 6, 6, 6, 6, 6, 6, 6, 6
-        db 7, 7, 7, 7, 6, 6, 6, 6, 6
-        db 7, 7, 7, 7, 7, 7, 7, 6, 6    ; 30
-        db 0, 0, 0, 0, 0, 0, 0, 0, 0    ; rangers (AD&D's; the game's formula gives 3 2 1 at 12th, 3 2 2 at 13th, 3 3 2 at 14th): 1
-        db 0, 0, 0, 0, 0, 0, 0, 0, 0
-        db 0, 0, 0, 0, 0, 0, 0, 0, 0
-        db 0, 0, 0, 0, 0, 0, 0, 0, 0
-        db 0, 0, 0, 0, 0, 0, 0, 0, 0    ; 5
-        db 0, 0, 0, 0, 0, 0, 0, 0, 0
-        db 0, 0, 0, 0, 0, 0, 0, 0, 0
-        db 1, 0, 0, 0, 0, 0, 0, 0, 0
-        db 2, 0, 0, 0, 0, 0, 0, 0, 0
-        db 2, 1, 0, 0, 0, 0, 0, 0, 0    ; 10
-        db 2, 2, 0, 0, 0, 0, 0, 0, 0
-        db 2, 2, 1, 0, 0, 0, 0, 0, 0
-        db 3, 2, 1, 0, 0, 0, 0, 0, 0
-        db 3, 2, 2, 0, 0, 0, 0, 0, 0
-        db 3, 3, 2, 0, 0, 0, 0, 0, 0    ; 15
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0    ; 20
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0    ; 25
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0
-        db 3, 3, 3, 0, 0, 0, 0, 0, 0    ; 30
+        db 1, 0, 0, 0, 0, 0, 0, 0, 0, 0  ; priests (clerics, druids): 1
+        db 2, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        db 2, 1, 0, 0, 0, 0, 0, 0, 0, 0
+        db 3, 2, 0, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 1, 0, 0, 0, 0, 0, 0, 0  ; 5
+        db 3, 3, 2, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 2, 1, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 2, 0, 0, 0, 0, 0, 0
+        db 4, 4, 3, 2, 1, 0, 0, 0, 0, 0
+        db 4, 4, 3, 3, 2, 0, 0, 0, 0, 0  ; 10
+        db 5, 4, 4, 3, 2, 1, 0, 0, 0, 0
+        db 6, 5, 5, 3, 2, 2, 0, 0, 0, 0
+        db 6, 6, 6, 4, 2, 2, 0, 0, 0, 0
+        db 6, 6, 6, 5, 3, 2, 1, 0, 0, 0
+        db 6, 6, 6, 6, 4, 2, 1, 0, 0, 0  ; 15
+        db 7, 7, 7, 6, 4, 3, 1, 0, 0, 0
+        db 7, 7, 7, 7, 5, 3, 2, 0, 0, 0
+        db 8, 8, 8, 8, 6, 4, 2, 0, 0, 0
+        db 9, 9, 8, 8, 6, 4, 2, 0, 0, 0
+        db 9, 9, 9, 8, 7, 5, 2, 1, 0, 0  ; 20
+        db 9, 9, 9, 9, 8, 6, 2, 1, 0, 0
+        db 9, 9, 9, 9, 9, 6, 3, 2, 0, 0
+        db 9, 9, 9, 9, 9, 7, 3, 2, 1, 0
+        db 9, 9, 9, 9, 9, 8, 3, 2, 2, 0
+        db 9, 9, 9, 9, 9, 8, 4, 3, 2, 0  ; 25
+        db 9, 9, 9, 9, 9, 9, 4, 3, 2, 1
+        db 9, 9, 9, 9, 9, 9, 5, 4, 2, 1
+        db 9, 9, 9, 9, 9, 9, 6, 4, 3, 1
+        db 9, 9, 9, 9, 9, 9, 7, 4, 3, 2
+        db 9, 9, 9, 9, 9, 9, 8, 4, 3, 3  ; 30
+        db 1, 0, 0, 0, 0, 0, 0, 0, 0, 0  ; wizards (preservers): 1
+        db 2, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        db 2, 1, 0, 0, 0, 0, 0, 0, 0, 0
+        db 3, 2, 0, 0, 0, 0, 0, 0, 0, 0
+        db 4, 2, 1, 0, 0, 0, 0, 0, 0, 0  ; 5
+        db 4, 2, 2, 0, 0, 0, 0, 0, 0, 0
+        db 4, 3, 2, 1, 0, 0, 0, 0, 0, 0
+        db 4, 3, 3, 2, 0, 0, 0, 0, 0, 0
+        db 4, 3, 3, 2, 1, 0, 0, 0, 0, 0
+        db 4, 4, 3, 2, 2, 0, 0, 0, 0, 0  ; 10
+        db 4, 4, 4, 3, 3, 0, 0, 0, 0, 0
+        db 4, 4, 4, 4, 4, 1, 0, 0, 0, 0
+        db 5, 5, 5, 4, 4, 2, 0, 0, 0, 0
+        db 5, 5, 5, 4, 4, 2, 1, 0, 0, 0
+        db 5, 5, 5, 5, 5, 2, 1, 0, 0, 0  ; 15
+        db 5, 5, 5, 5, 5, 3, 2, 1, 0, 0
+        db 5, 5, 5, 5, 5, 3, 3, 2, 0, 0
+        db 5, 5, 5, 5, 5, 3, 3, 2, 1, 0
+        db 5, 5, 5, 5, 5, 3, 3, 3, 1, 0
+        db 5, 5, 5, 5, 5, 4, 3, 3, 2, 1  ; 20
+        db 5, 5, 5, 5, 5, 4, 4, 4, 2, 1
+        db 5, 5, 5, 5, 5, 5, 4, 4, 3, 1
+        db 5, 5, 5, 5, 5, 5, 5, 5, 3, 2
+        db 5, 5, 5, 5, 5, 5, 5, 5, 4, 2
+        db 5, 5, 5, 5, 5, 5, 5, 5, 5, 2  ; 25
+        db 6, 6, 6, 6, 5, 5, 5, 5, 5, 3
+        db 6, 6, 6, 6, 6, 6, 6, 5, 5, 3
+        db 6, 6, 6, 6, 6, 6, 6, 6, 6, 3
+        db 7, 7, 7, 7, 6, 6, 6, 6, 6, 4
+        db 7, 7, 7, 7, 7, 7, 7, 6, 6, 4  ; 30
+        db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0  ; rangers (AD&D's; the game's formula gives 3 2 1 at 12th, 3 2 2 at 13th, 3 3 2 at 14th): 1
+        db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0  ; 5
+        db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        db 1, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        db 2, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        db 2, 1, 0, 0, 0, 0, 0, 0, 0, 0  ; 10
+        db 2, 2, 0, 0, 0, 0, 0, 0, 0, 0
+        db 2, 2, 1, 0, 0, 0, 0, 0, 0, 0
+        db 3, 2, 1, 0, 0, 0, 0, 0, 0, 0
+        db 3, 2, 2, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 2, 0, 0, 0, 0, 0, 0, 0  ; 15
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0  ; 20
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0  ; 25
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0
+        db 3, 3, 3, 0, 0, 0, 0, 0, 0, 0  ; 30
 section image
 ; CON AS IN AD&D: DSCLOG's REGEN_SITE and CON_SAVE (RULE_HI_CON, the second rules word's 1024), the
 ; sequel's routines SL's:
@@ -29009,7 +29051,7 @@ psi_click:
 ; level up from 20th, where the game opens on level / 2, never offers the sequel's four 10th-level spells,
 ; 111-114, Dome of Invulnerability, Magical Plague, Rift, Wall of Ash: monsters' only), else 0 (none).
 ; Others kept.
-WIZ_PICK_MOST equ 9
+WIZ_PICK_MOST equ 10                    ; (Dragon Kings' 10th level, the owner's 2026-12-17; Rift cut: RIFT_CUT)
 pick_most:
         mov al, [cs:cr_cap]
         or al, al
@@ -29290,7 +29332,7 @@ rav_xp:
         dd 0, 2500, 5000, 10000, 20000, 40000, 60000, 90000, 135000, 250000, 375000, 750000, 1125000, 1500000, 1875000, 2250000, 2625000, 3000000, 3375000, 3750000, 4125000, 4500000, 4875000, 5250000, 5625000, 6000000, 6375000, 6750000, 7125000, 7500000 ; preserver
         dd 0, 2200, 4400, 8800, 16500, 30000, 55000, 100000, 200000, 400000, 600000, 800000, 1000000, 1200000, 1500000, 1800000, 2100000, 2400000, 2700000, 3000000, 3300000, 3600000, 4000000, 4400000, 4800000, 5200000, 5600000, 6000000, 6500000, 7000000 ; psionicist
         dd 0, 2250, 4500, 9000, 18000, 36000, 75000, 150000, 300000, 600000, 900000, 1200000, 1500000, 1800000, 2100000, 2400000, 2700000, 3000000, 3300000, 3600000, 3900000, 4200000, 4500000, 4800000, 5100000, 5400000, 5700000, 6000000, 6300000, 6600000 ; ranger
-        dd 0, 1250, 2500, 5000, 10000, 20000, 40000, 70000, 110000, 160000, 220000, 440000, 660000, 880000, 1100000, 1320000, 1540000, 1760000, 1980000, 2200000, 2420000, 2640000, 2860000, 3080000, 3300000, 3520000, 3740000, 3960000, 4180000, 4400000 ; thief
+        dd 0, 1250, 2500, 5000, 10000, 20000, 40000, 70000, 110000, 160000, 220000, 440000, 660000, 880000, 1100000, 1320000, 1540000, 1760000, 1980000, 2200000, 2500000, 2800000, 3150000, 3500000, 3900000, 4300000, 4750000, 5200000, 5700000, 6200000 ; thief (21st-30th Dragon Kings')
 section image
 ;
 ; LV_ORDINAL (site 118, "level_ordinal"): "mov ax,2B7Eh" (959D3h; 3 bytes) in the level up's message ("%Fs is

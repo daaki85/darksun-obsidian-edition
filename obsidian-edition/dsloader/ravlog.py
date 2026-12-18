@@ -180,8 +180,10 @@ ADDRESSES: Dict[str, object] = {
     # the difficulty, a DS word (monsters' to hit: the set-up's "mov ax,[143Ah] / dec ax", 5C9C9h; SL's 11AEh)
     "DIFFICULTY": 0x143A,
     # spell slots left: a member's 22h bytes from DS:446Ah, a wizard level L at +L-1, a priest's from
-    # +0Bh (each level's byte at SLOTS_LEFT + level, as SL's); the slot rules each SL's + 0Ch (ravds)
-    "SLOTS_LEFT": {"Wizard": 0x4469, "Priest": 0x4474}, "SLOTS_STRIDE": 0x22,
+    # +0Bh (each level's byte at SLOTS_LEFT + level, as SL's); the slot rules each SL's + 0Ch (ravds); spell
+    # levels 1-10 (Dragon Kings' past 20th: a wizard's 10th, a cleric's 8th-10th; the rest's loop, the Loader's
+    # slots_tenth, fills the tenth byte), so USE's SPELLS LEFT has a line for each
+    "SLOTS_LEFT": {"Wizard": 0x4469, "Priest": 0x4474}, "SLOTS_STRIDE": 0x22, "SPELL_LEVELS": 10,
     "SLOT_CLASS_RULES": 0x0670, "SLOT_RULES": 0x0684,
     # the thief skills' table (base, race, DEX limits, the armour penalty): its bytes at the sequel's
     # file offset 49BB0h, the load + 449Bh:0 (SL's 3FAAh)
