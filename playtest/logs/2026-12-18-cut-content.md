@@ -27,3 +27,77 @@ ravprobe.py includes another Loader repair. Checked the 240 bytes starting at GP
 - The first trial square for El overlapped existing activity. After moving him to (35,80), entered the Yuan-ti Tunnels at (33,80). Used Look then the mouth. With neither item he demanded his possessions and answered how he died. His portrait was 83. The demand question was absent. On trying to talk again I cycled the pointer into Attack and started combat. Reloaded.
 - With DOSBox sound off, used ravsetitem.py in memory, items 173 and 174, to test both relics, then just the shield, then just the sword, speaking to the same spirit through Look each time. Both gave the sword answer first. Shield alone gave the shield answer. Sword alone gave the sword answer. Both were still in the party's hands after the first goodbye. No combat on the repeat talks. GPL 235 has no transfer. GPL 236 and 252 handle those elsewhere.
 - With DOSBox sound on through the dummy device, loaded with 522 set. Number 18 was zero after entry. He threatened the party. Set the live number to 10. At the next meeting he asked for the other relic. With 522 he sought the shield and the party could ask about the sword. With 523 instead, he sought the sword and the party could ask about the shield. The stream of life follow-up appeared. Checked the 22 speech calls in the decoded copy. This did not test audible playback of every recording.
+
+## Follow-up checks
+
+- Reloaded after Gilal's menu change. Her second cry returned to the remaining questions. Goodbye closed the conversation. The next talk went straight to her headache.
+- From the caravan gate, walked the entire way from (74,90) to the circle at (75,16). Saw one Alhena at (73,30), then at (75,15). Moved aside, used Look at her feet, spoke and asked her name. She said she was going home to Cedrilte.
+- In a separate island check, Gilad walked from (31,37) towards the swarm. His work routine changes him to 49. For both checks of his reply, held his schedule still with number 76 at 5. With 301 clear, Danya was absent and asking about reaching the drakes opened the hunting reply. Entered with 301 set in a separate run. Both spouses were at home. Scrolled down twice and asked about her. Gilad pointed to the crops.
+
+## DOSBox screenshots
+
+The pens, arena and temple dialogues below use the temporary speaker in the pens.
+The other screens show the people in their own regions. All are window captures.
+
+### Alhena
+
+![Alhena (honour)](img/2026-12-18-restorations/honour.png)
+![Alhena (alhena name)](img/2026-12-18-restorations/alhena-name.png)
+
+### Temple memories
+
+![Temple memories (guard only)](img/2026-12-18-restorations/guard-only.png)
+![Temple memories (aposs only2)](img/2026-12-18-restorations/aposs-only2.png)
+![Temple memories (tynan met)](img/2026-12-18-restorations/tynan-met.png)
+![Temple memories (enter crystal)](img/2026-12-18-restorations/enter-crystal.png)
+![Temple memories (find tristram)](img/2026-12-18-restorations/find-tristram.png)
+![Temple memories (tynan captured)](img/2026-12-18-restorations/tynan-captured.png)
+
+### Ssovan’s tribe
+
+![Ssovan’s tribe (tribe)](img/2026-12-18-restorations/tribe.png)
+![Ssovan’s tribe (ssovan again)](img/2026-12-18-restorations/ssovan-again.png)
+
+### Uniting the villages
+
+![Uniting the villages (semyon)](img/2026-12-18-restorations/semyon.png)
+![Uniting the villages (quest)](img/2026-12-18-restorations/quest.png)
+![Uniting the villages (lucky)](img/2026-12-18-restorations/lucky.png)
+![Uniting the villages (trust group)](img/2026-12-18-restorations/trust-group.png)
+![Uniting the villages (alliance)](img/2026-12-18-restorations/alliance.png)
+
+### Life in the pens
+
+![Life in the pens (dinos why)](img/2026-12-18-restorations/dinos-why.png)
+![Life in the pens (others)](img/2026-12-18-restorations/others.png)
+![Life in the pens (trust2)](img/2026-12-18-restorations/trust2.png)
+![Life in the pens (lost pens)](img/2026-12-18-restorations/lost-pens.png)
+![Life in the pens (gilal fixed)](img/2026-12-18-restorations/gilal-fixed.png)
+![Life in the pens (gilal once)](img/2026-12-18-restorations/gilal-once.png)
+![Life in the pens (door)](img/2026-12-18-restorations/door.png)
+![Life in the pens (door shout)](img/2026-12-18-restorations/door-shout.png)
+
+### Temple conversations
+
+![Temple conversations (betrayal)](img/2026-12-18-restorations/betrayal.png)
+![Temple conversations (zeefram)](img/2026-12-18-restorations/zeefram.png)
+![Temple conversations (tristram new)](img/2026-12-18-restorations/tristram-new.png)
+![Temple conversations (why stay)](img/2026-12-18-restorations/why-stay.png)
+
+### Danya
+
+![Danya (hunting)](img/2026-12-18-restorations/hunting.png)
+![Danya (gilad here)](img/2026-12-18-restorations/gilad-here.png)
+![Danya (danya)](img/2026-12-18-restorations/danya.png)
+![Danya (tunnel)](img/2026-12-18-restorations/tunnel.png)
+![Danya (drakes)](img/2026-12-18-restorations/drakes.png)
+
+### El’s spirit
+
+![El’s spirit (elcheck)](img/2026-12-18-restorations/elcheck.png)
+![El’s spirit (spirit)](img/2026-12-18-restorations/spirit.png)
+![El’s spirit (both demand)](img/2026-12-18-restorations/both-demand.png)
+![El’s spirit (shield ask)](img/2026-12-18-restorations/shield-ask.png)
+![El’s spirit (sword only)](img/2026-12-18-restorations/sword-only.png)
+![El’s spirit (relic1)](img/2026-12-18-restorations/relic1.png)
+![El’s spirit (relic2)](img/2026-12-18-restorations/relic2.png)
