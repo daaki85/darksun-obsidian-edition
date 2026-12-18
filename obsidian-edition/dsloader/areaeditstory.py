@@ -50,9 +50,11 @@ def parse(text, talk):
                 value = int(value)
             elif key == "move":
                 value = list(map(int, value.split()))
+            elif key == "reveal" and not value:
+                value = "self"
             elif key == "leave" and not value:
                 value = True
-            elif key not in ("set", "clear", "message", "fight"):
+            elif key not in ("set", "clear", "message", "fight", "reveal"):
                 raise ValueError(f"Unknown instruction {row}")
             node.setdefault("actions", []).append({key: value})
     return lines if talk else node
@@ -372,8 +374,8 @@ class StoryDialog:
         self.flush = store
 
     def writer(self, initial, talk):
-        hint = ("Line text   /   Answer 2 text   /   Answer end text   /   fight self   /   leave" if talk else
-                "message text   /   move area column row   /   fight group")
+        hint = ("Line text   /   Answer 2 text   /   Answer end text   /   fight self   /   reveal self   /   leave" if talk else
+                "message text   /   move area column row   /   fight group   /   reveal group")
         for line in (hint, "if name   /   unless name   /   set name   /   clear name   /   xp 50   /   money 10"):
             tk.Label(self.body, text=line, bg=NIGHT, fg=INK).pack()
         bar = self.row()

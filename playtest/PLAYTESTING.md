@@ -660,6 +660,27 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   Sight (1Bh) can give hunt orders (08h) at a chosen range. Check which creatures actually
   turn hostile. In Recompiled use the executable built with the matching helper images.
 
+- **[Grey Isles creatures and script actions](logs/2026-12-17-area-creatures.md)**.
+  In a private setup use [these two layouts](areas/isles/) in place of the earlier
+  examples. Keep only one layout per destination. Enter from 2 or 50 using the
+  same doors as the area tests. All 16 figures stand around the entrance.
+  1. Look at Dirssa two squares east of the arrival point. Click the lips and
+     continue past any description. Check his face. Choose **Pay me first**.
+     Check ceramics (+25), XP (400 before class splits and bonuses) and one
+     extra Gythka. Choose **Take back the blade**. Check the party item count
+     is back where it started. Talk again. The payment reply should be gone
+     because **unless paid** hides it.
+  2. Save inside after the payment. Load that save separately for each remaining
+     answer. **Lead us home** goes to 2 or 50, **Leave us** removes Dirssa,
+     **Fight me** starts a fight with him. Click the words, since the flag
+     changes the reply numbers. In Ravager use Tab, disk, Save or Load.
+  3. Choose **Show your true face**. Right-click on bare ground to return to
+     Walk. Watch the change and the attack. A stuck eye pointer pauses orders.
+     Decode the talk and follow 6Fh. Its script must differ from the talk.
+  4. Choose **Call the herd**. Guard with G on party turns. Watch the giant
+     and kank advance. Read SL's `slotcount.py` and Ravager's `ravdress`
+     cache before and during combat. Start outside again if scripts change.
+
 - **Walking**: `python3 walkto.py X Y` (map units). Screen = map - camera, 1 unit a pixel; the
   camera scrolls in steps and does NOT keep the leader centred, so work from the camera, never the
   screen centre. **The view can stop scrolling** with the leader at an edge, so nothing beyond it
