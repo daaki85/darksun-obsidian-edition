@@ -1059,6 +1059,14 @@ class GameFileTests(unittest.TestCase):
                         self.assertEqual(r.data, types[r.number * 15:(r.number + 1) * 15], (k, r.number))
             for k in sheets:
                 old, new = dataitems.records(weighed.get(k, own[k]))[0], dataitems.records(objs[k])[0]
+                if k in {("RDFF", 231), ("RDFF", 232), ("RDFF", 233)}:
+                    # The zero-XP copies have their own sheet numbers.
+                    number = 107 if k[1] == 233 else 106
+                    old[0] = old[0]._replace(data=old[0].data[:4] + struct.pack("<H", number) + old[0].data[6:])
+                    data = bytearray(old[1].data)
+                    struct.pack_into("<I", data, 4, 0)
+                    struct.pack_into("<h", data, 14, -7115 if k[1] == 233 else -7114)
+                    old[1] = old[1]._replace(number=number, data=bytes(data))
                 self.assertEqual([r._replace(data=r.data[:ravager.GAME_SHEET_SIZE]) for r in new], old)
                 self.assertEqual({len(r.data) for r in new if r.kind == ravager.SHEET_KIND}, {ravager.SHEET_SIZE})
                 self.assertFalse(any(any(r.data[ravager.GAME_SHEET_SIZE:]) for r in new))
@@ -1706,6 +1714,44 @@ class WakeSlips(unittest.TestCase):
                     self.assertIn(op.code, (0x61, 0x67))
             self.assertEqual(rolls, [list(range(4, 10) if nearby else range(8))])
 
+    def test_hires(self):
+        from pathlib import Path
+        from dsloader import gpl
+        data = (Path(WOTR) / "GPLDATA.GFF").read_bytes()
+        fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+        scripts, fields = gpl.load_scripts(fixed)
+        talk = scripts["GPL ", 253]
+        self.assertEqual(talk[0x36:0x4E], bytes.fromhex("18e2b180270100db9100e9e1d5e2b180270100dc9100e7e1"))
+        start = gpl.op_at(talk, 0xC8, fields).args[0][1]
+        ops = gpl.decode(talk[start:], fields)
+        def calls(code):
+            return [op.args for op in ops if op.code == code]
+        selected = ("var", 137, 40)
+        self.assertEqual(calls(0x54), [[("n", p)] for p in (99, 97, 86)] * 2)
+        self.assertEqual(calls(0x13), [[("n", 0xF0)]] * 6)
+        self.assertEqual([args[0] for args in calls(0x5E)], [selected] * 6)
+        self.assertEqual([args[0] for args in calls(0x25)], [("n", -n) for n in (231, 232, 233)] * 2)
+        self.assertEqual(calls(0x3C), [[("n", 95), ("n", 95), selected]] * 6)
+        self.assertEqual(calls(0x1C), [[("n", 0xB51), ("n", 245), selected, ("n", 10)]] * 6)
+        self.assertFalse(calls(0x21))
+
+    def test_retreat_timer(self):
+        from pathlib import Path
+        from dsloader import gpl
+        data = (Path(WOTR) / "GPLDATA.GFF").read_bytes()
+        fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+        scripts, fields = gpl.load_scripts(fixed)
+        code = scripts["GPL ", 245]
+        start = gpl.op_at(code, 0xB51, fields).args[0][1]
+        actor = ("field", 32806, [0])
+        self.assertEqual(gpl.op_at(code, start, fields).args, [("expr", [
+            "(", actor, ">=", ("n", -233), ")", "and", "(", actor, "<=", ("n", -231), ")"])])
+        branch = gpl.decode(code[start:], fields)
+        end = branch[1].args[0][1]
+        self.assertEqual(code[end-1:end+1], bytes.fromhex("3167"))
+        self.assertEqual(code[end+1:end+15], bytes.fromhex("1d89265e892600ff8f148f148f01"))
+        self.assertEqual(sum(o.code == 0x5E and o.at < end-start for o in branch), 6)
+
     def test_story_scenes(self):
         from pathlib import Path
         from dsloader import gpl, scriptfixes
@@ -1714,12 +1760,17 @@ class WakeSlips(unittest.TestCase):
         fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
         scripts, fields = gpl.load_scripts(fixed)
         for r in ravscripts.MASTER_DETOURS + ravscripts.SCRIPT_DETOURS:
-            if r.script not in (54, 65, 118, 235):
+            if r.script not in (54, 55, 65, 118, 235, 246, 253) and not r.what.startswith("deserters_"):
                 continue
             with self.subTest(r.what):
                 key = ("MAS " if r in ravscripts.MASTER_DETOURS else "GPL ", r.script)
                 old, new = original[key], scripts[key]
                 self.assertEqual(old[r.at:r.at+len(r.was)], r.was)
+                if len(r.now) == len(r.was):
+                    self.assertEqual(new[r.at:r.at+len(r.now)], r.now)
+                    other = old[:r.at] + b"\xff" + old[r.at+1:]
+                    self.assertEqual(scriptfixes.repaired(r.script, other, [r]), other)
+                    continue
                 ops = {o.at: o for o in gpl.decode(new, fields)}
                 self.assertEqual(ops[r.at].code, scriptfixes.JUMP)
                 start = ops[r.at].args[0][1]
@@ -1732,7 +1783,8 @@ class WakeSlips(unittest.TestCase):
                 self.assertEqual(ops[start+len(expected)].args, [("n", r.at+len(r.was))])
                 other = old[:r.at] + b"\xff" + old[r.at+1:]
                 self.assertEqual(scriptfixes.repaired(r.script, other, [r]), other)
-        for region, script, speakers in ((54, 235, [-455]), (65, 118, [-214, -216])):
+        for region, script, speakers in ((54, 235, [-455]), (65, 118, [-214, -216]),
+                                         (55, 253, [-458, -459, -460, -231, -232, -233])):
             with self.subTest(region=region):
                 bindings = [o.args for o in gpl.decode(scripts["MAS ", region], fields)
                             if o.code == 0x6E and o.args[1] == ("n", script)]
@@ -1768,6 +1820,18 @@ class WakeSlips(unittest.TestCase):
         fixed, _ = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
         made = ravscripts.scenery(objects)
         built = {**objects, **made}
+        sheets = [r for (kind, _), chunk in objects.items() if kind == "RDFF"
+                  for r in dataitems.records(chunk)[0] if r.kind == ravager.SHEET_KIND]
+        for hire, runner in ((458, 231), (459, 232), (460, 233)):
+            with self.subTest(runner=runner):
+                self.assertEqual(made["OJFF", runner], objects["OJFF", hire])
+                rows, _ = dataitems.records(made["RDFF", runner])
+                self.assertEqual([r.kind for r in rows], [2, 3])
+                self.assertEqual(rows[0].data[ravager.creature_field(game.CREATURE_SIDE)], 1)
+                self.assertNotIn(rows[1].number, {s.number for s in sheets})
+                self.assertNotIn(rows[1].data[14:16], {s.data[14:16] for s in sheets})
+                self.assertEqual(struct.unpack_from("<H", rows[0].data, game.CREATURE_SHEET_INDEX)[0], rows[1].number)
+                self.assertEqual(rows[1].data[game.SHEET_XP_VALUE:game.SHEET_XP_VALUE + 4], bytes(4))
         self.assertEqual(made["OJFF", 216], objects["OJFF", 9])
         self.assertNotIn(("RDFF", 216), made)
         self.assertEqual(made["OJFF", 455], objects["OJFF", 567])

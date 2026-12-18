@@ -235,13 +235,18 @@ says, in brackets, where each is met.
 her near the crops after Gilad mentions her. She uses Helmine's figure. **El's spirit** in
 the Yuan-ti Tunnels uses the Shadow figure and speaks with El's recorded voice.
 
+**Surrakina's hires** keep their Wake figures when they flee El's Temple.
+Fleeing Humans 231 and 232 use warriors 458 and 459 (figures 2419 and 2462,
+portraits 99 and 97). Fleeing Dwarf 233 uses warrior 460 (figure 2422,
+portrait 86). All three leave without loot or an XP award.
+
 Every creature [the sequel](RAVAGER.md) defines (its OBJEX.GFF), each with its figure as the mod draws it
 standing and facing you (the pose its animation script stands in, in Tyr's colours): the **Drawn** column
 says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
 Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
 are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
 out, and so are the leftovers it defines but never places (no object record, on no map: Jhathar, Jumper, a
-halfling Prisoner and the two Fleeing ones). A name in two rows is two kinds of creature, each with its own figure, and a
+halfling Prisoner). A name in two rows is two kinds of creature, each with its own figure, and a
 name met in both games is a different creature in each (its own figure and numbers), so it is in each
 game's tables. Names are the sequel's own, cut short as it has them ("Grt Air Elem").
 

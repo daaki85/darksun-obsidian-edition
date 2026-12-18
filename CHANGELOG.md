@@ -63,6 +63,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: more of SSI's conversations** (#1093, branch `codex/cut-content-round-2`, Codex's; found by ElWardoLoco,
+Preserver Engine; helpers unchanged; report `reports/2026-12-18-cut-content-round-2.md`).
+In Shattered Lands, tell the palace psurlon and Cragg what you want the genie for.
+Ask about the wyvern hook, Ssovan's totem, Teaquetzl's well and the wagon train.
+The Blind One's advice now lets you finish bluffing the guards on your return.
+In Wake of the Ravager, Surrakina's surviving hires can flee El's Temple if she falls.
+
 **Fixed: two findings from Codex's review** (#1106, branch `claude/codex-issues-1104-1105`; issues #1104 and #1105):
 a bulk-loot rollback whose look at a saved place fails writes the saved bytes all the same, in reverse order, so the
 body keeps its items (`loot._loot_writes`); the fight's square marks are drawn again after a refused map write, the
