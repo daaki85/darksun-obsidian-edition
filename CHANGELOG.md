@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
+
+Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+
+**Fixed: the original games' script slips** (#1075, branch `codex/script-slips`, Codex's; findings by ElWardoLoco
+of the Preserver Engine; the Loader's script and object copies only, helpers unchanged):
+
 **Shattered Lands.** The Mayor of Gedron and the Lava Rift hermit pay the promised XP.
 Arant can accept 7,000 ceramic. Selling Karas and his men pays the agreed price and leaves Gedron
 undefended. The village keeps its record of Wyrmias. The Blind One's advice helps with Balkazar's
@@ -71,12 +78,6 @@ The ore car, fire elementals, Sultan's guard, psurlons and kartangs appear where
 Alhena drops her armour, the chest and miner use real coins, and the bird and companions remember
 earlier choices. Corrected a state check and restored the empty rack, the crossing for the Verini
 children and missing bodies, including the miner in the hole.
-
-Findings by ElWardoLoco (Preserver Engine).
-
-## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
-
-Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
 **Fixed: six findings from Codex's review** (#1079, branch `claude/codex-issues-1068-1078`; issues #1068, #1069,
 #1070, #1071, #1073 and #1078): a Loader tool's item write outside a pass is refused while the game's item or creature
