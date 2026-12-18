@@ -23,6 +23,58 @@ class QuestWordTests(unittest.TestCase):
 
 
 class AreaChecks:
+    def test_shared_power_sets_and_resistances(self):
+        from dsloader import areapowers, areasheet, dataitems
+        rav = self.game == "wotr"
+        records, _ = dataitems.records(self.stock.objects["RDFF", 54 if rav else 105])
+        original = [r.data for r in records]
+        self.assertIn("Magic Missile", areapowers.choices(self.stock, False)[1])
+        self.assertIn("Control Body" if rav else "Psychic Crush",
+                      areapowers.choices(self.stock, True)[8 if rav else 9])
+        self.assertTrue(areapowers.protections(self.stock)[3])
+        sheet = {"spell set": 2, "psionic set": 3, "psp": 30, "max psp": 30,
+                 "damage resistance class" if rav else "monster kind": 3}
+        areasheet.apply(records, rav, sheet)
+        actual = areasheet.read(records, rav)
+        for k, v in sheet.items():
+            self.assertEqual(v, actual[k])
+        for i, r in enumerate(records):
+            changed = {j for j, (x, y) in enumerate(zip(original[i], r.data)) if x != y}
+            offsets = [{2, 3, 15 if rav else 22}, {12, 13, 56 if rav else 62, 64 if rav else 70}]
+            self.assertFalse(changed - (offsets[i] if i < 2 else set()))
+        with self.assertRaises(ValueError):
+            areasheet.apply(records, rav, {"psionic set": 9 if rav else 10})
+
+    def test_camp_policy(self):
+        from dsloader import areaart, areastory
+        rav = self.game == "wotr"
+        ring, npc = (1317, 54) if rav else (1310, 105)
+        actors = [dict(at=[200, 312, ring], rest="exposed"),
+                  dict(at=[240, 312, npc], group="Hunters", mood="peaceful")]
+        layout = dict(self.layout, actors=actors, objects=[
+            [None, [200, 312, 0, 0, ring]], [None, [240, 312, 0, 0, npc]],
+            [None, [280, 312, 0, 0, ring]]])
+
+        def build(**policy):
+            imp = areaart.Imports(self.stock)
+            region, _ = self.stock.build(dict(layout, rest=policy), borrowed=imp)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            before = set(scripts)
+            areastory.compile_story(imp, region, scripts)
+            requests = [op.args[0][1] for k in scripts.keys()-before if k[0] == "GPL "
+                        for op in gpl.decode(scripts[k], b"") if op.code == 0x22]
+            rings = [r for r in areas.OBJECT.iter_unpack(region["ETAB", self.dst]) if abs(r[-1]) == ring]
+            return sorted(requests), len(rings)
+
+        self.assertEqual(build(allowed=False), ([], 0))
+        self.assertEqual(build(chance=0), ([4], 1))
+        self.assertEqual(build(chance=70, group="Hunters"), ([4, 18], 1))
+        with self.assertRaisesRegex(ValueError, "group"):
+            build(chance=10, group="Missing")
+        actors[0]["rest"] = True
+        self.assertEqual(build(chance=70, group="Hunters"), ([], 2))
+
     def test_key_door_lever_water_and_search(self):
         from dsloader import areaart, areastory, areaeditstory as ui
         rav = self.game == "wotr"
@@ -51,7 +103,13 @@ class AreaChecks:
         scripts = build()
         ops = gpl.decode(scripts["MAS ", self.dst], b"")
         uses = {o.args[2][1] for o in ops if o.code == 0x6d}
-        self.assertTrue({-20000, -20001, -20002, -20003} <= uses)
+        self.assertTrue({-20001, -20002, -20003} <= uses)
+        leaf, = uses - {-20001, -20002, -20003}
+        self.assertIn(-leaf, range(2401, 2949, 2) if rav else range(2051, 2200, 2))
+        # The lever opens that exact leaf, state zero in both games.
+        routine = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20001)
+        action, = [o for o in gpl.decode(scripts["GPL ", routine], b"") if o.code == gpl.DO_ACTION]
+        self.assertEqual([n for _, n in action.args], [2, leaf, 0, 1])
         actors[1]["switch"] = ui.parse("open 10 10", False)
         with self.assertRaisesRegex(ValueError, "Door"):
             build()
@@ -81,6 +139,55 @@ class AreaChecks:
         stock["quest"] = True
         with self.assertRaisesRegex(ValueError, "sale price"):
             build()
+
+    def test_ai_lists_and_private_settings(self):
+        from dsloader import areasheet, dataitems
+        rav = self.game == "wotr"
+        sets = areasheet.power_sets(self.stock)
+        self.assertEqual(len(sets["spell set"]), 13 if rav else 9)
+        self.assertEqual(len(sets["psionic set"]), 9 if rav else 10)
+        self.assertIn("Magic Missile", sets["spell set"][1])
+        self.assertIn("Id Insinuation", sets["psionic set"][2 if rav else 1])
+        records, _ = dataitems.records(self.stock.objects["RDFF", 54 if rav else 105])
+        before = [r.data for r in records]
+        changes = {"psionic set": 2, "spell set": 1, "psp": 40, "max psp": 42, "monster kind": 3}
+        if rav:
+            changes["damage resistance class"] = 2
+        areasheet.apply(records, rav, changes)
+        updated = areasheet.read(records, rav)
+        self.assertEqual(changes, {k: updated[k] for k in changes})
+        for i, rec in enumerate(records):
+            touched = {j for j, pair in enumerate(zip(before[i], rec.data)) if pair[0] != pair[1]}
+            allowed = ({2, 3, 14, 15} if rav else {2, 3, 22},
+                       {12, 13, 56, 64} if rav else {12, 13, 62, 70})
+            self.assertTrue(touched <= (allowed[i] if i < 2 else set()))
+        for key, choices in sets.items():
+            with self.assertRaises(ValueError):
+                areasheet.apply(records, rav, {key: len(choices)})
+
+    def test_rest_policy(self):
+        from dsloader import areaart, areastory, areaeditstory as ui
+        npc = 54 if self.game == "wotr" else 105
+        layout = dict(self.layout, actors=[dict(at=[240, 300, npc], mood="peaceful", group="Raiders")],
+                      objects=[[None, [240, 300, 0, 0, npc]]],
+                      triggers=[dict(ui.parse("rest", False), rect=[8, 8, 1, 1])])
+
+        def build(**policy):
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(dict(layout, rest=policy), borrowed=imports)
+            chunks = dict(self.stock.scripts)
+            areas.doorway(chunks, layout)
+            areastory.compile_story(imports, region, chunks)
+            routine = max(n for k, n in chunks if k == "GPL ")
+            return gpl.decode(chunks["GPL ", routine], b"")
+
+        self.assertFalse(any(o.code == 34 for o in build(allowed=False)))
+        actions = [o.args for o in build(chance=25, group="Raiders") if o.code == 34]
+        self.assertEqual([a[0][1] for a in actions], [18, 4])
+        self.assertEqual([a[1] for a in actions[-1]], [4, gpl.PARTY, 8, 0])
+        for policy in (dict(chance=101), dict(chance=1), dict(allowed=False, chance=1)):
+            with self.assertRaises(ValueError):
+                build(**policy)
 
     def test_locked_chest_fire_ring_and_healer(self):
         from dsloader import areaart, areastory, areaeditstory as ui, dataitems
@@ -126,6 +233,15 @@ class AreaChecks:
         scale = (-4600).to_bytes(2, "little", signed=True)
         self.assertNotIn(scale, pack)
         self.assertNotEqual(self.stock.objects["OJFF", npc], edits["OJFF", 20000])
+        actor.update(mood="talk", talk=[dict(text="Here.", answers=[
+            dict(text="Thanks.", actions=[{"give": gear["9"]}])])])
+        with self.assertRaisesRegex(ValueError, "give away"):
+            build()
+        del actor["talk"]
+        actor.update(mood="merchant", shop=[gear["9"]])
+        with self.assertRaisesRegex(ValueError, "sell their own"):
+            build()
+        del actor["shop"]
         actor["mood"] = "hostile"
         self.assertIn(scale, build()[1])
         gear.update({"3": weapon, "10": weapon})
@@ -169,12 +285,12 @@ class AreaChecks:
         before = records[0].data
         if rav:
             from dsloader import ravlog
-            key, other, offset, high = "resist class", "monster kind", ravlog.CREATURE_RESIST, 16
+            key, offset, high = "damage resistance class", ravlog.CREATURE_RESIST, 17
         else:
-            key, other, offset, high = "monster kind", "resist class", 0x16, 41
-        self.assertNotIn(other, areasheet.read(records, rav))
-        with self.assertRaises(ValueError):
-            areasheet.apply(records, rav, {other: 1})
+            key, offset, high = "monster kind", 0x16, 41
+            self.assertNotIn("damage resistance class", areasheet.read(records, rav))
+            with self.assertRaises(ValueError):
+                areasheet.apply(records, rav, {"damage resistance class": 1})
         with self.assertRaises(ValueError):
             areasheet.apply(records, rav, {key: high + 1})
         areasheet.apply(records, rav, {key: high})
@@ -211,6 +327,39 @@ class AreaChecks:
             ref = isles.reference(self.stock, name)
             additions.append([None, [64+i*24, 112, 0, 0, ref]])
         return dict(self.layout, objects=additions)
+
+    def test_isles_book_sheets(self):
+        import struct
+        from dsloader import areaart, areasheet, dataitems, isles, islesrules, sizes
+        layout = self.isles_layout()
+        imports = areaart.Imports(self.stock)
+        region, art = self.stock.build(layout, borrowed=imports)
+        rav = self.game == "wotr"
+        identities = {}
+        self.assertEqual(set(isles.BASES), set(islesrules.PROFILES))
+        for n, ref in imports.refs.items():
+            name = isles.key(ref)
+            rules = isles.profile(ref)
+            records, _ = dataitems.records(imports.chunks["RDFF", n])
+            values = areasheet.read(records, rav)
+            ident, = struct.unpack_from("<h", records[1].data, 14 if rav else 16)
+            self.assertEqual(identities.setdefault(ident, rules), rules)
+            self.assertEqual(values["max hp"], rules.hp)
+            self.assertEqual(values["attacks x2"], sum(values[f"halves {i}"] for i in range(1, 4)))
+            self.assertEqual(values["move"], rules.move)
+            self.assertEqual(values["psp"], rules.psp)
+            self.assertEqual((values["spell set"], values["psionic set"]),
+                             (0, 9 if rules == islesrules.FLOATER and not rav else 0))
+            self.assertEqual(values["resistance"], rules.resistance)
+            self.assertEqual(sizes.size(values["name"], values["race"]), rules.size)
+            self.assertEqual(tuple(values[k] for k in values if k.startswith("save ")), rules.saves(rules.level))
+            if name in ("doppelganger", "ruler", "erdlu"):
+                self.assertEqual([values[k+" 3"] for k in ("halves", "dice", "sides", "bonus")], [2, 1, 4, 0])
+        self.assertEqual(len(identities), 13)
+        self.assertEqual(islesrules.FLOATER.psp, 90)
+        self.assertEqual(islesrules.MASK.saves(6), (8, 10, 9, 9, 11))
+        self.assertEqual(islesrules.GIANT.hp, 63)
+        self.assertIsNone(isles.profile({"art": "ssi/giant"}))
 
     def test_isles_banks_and_reveals(self):
         import struct
@@ -1304,3 +1453,22 @@ class SL(AreaChecks, unittest.TestCase):
 
 class WotR(AreaChecks, unittest.TestCase):
     game, example = "wotr", "tyr.json"
+
+    def test_fountain_palette_is_local_and_uses_stay_attached(self):
+        from dsloader import areaart, areastory
+        for area in (56, 58):
+            imp = areaart.Imports(self.stock)
+            actor = {"at": [240, 312, 2951], "water": {}}
+            layout = dict(self.layout, source=area, actors=[actor],
+                          objects=[[None, [240, 312, 0, 0, 2951]]])
+            region, _ = self.stock.build(layout, borrowed=imp)
+            private = imp.fountains[2951]
+            self.assertEqual(imp.layout["actors"][0]["at"][-1], private)
+            self.assertEqual(actor["at"][-1], 2951)
+            self.assertEqual(imp.refs[private], 2951)
+            old = int.from_bytes(self.stock.objects["OJFF", 2951][12:14], "little")
+            self.assertNotEqual(imp.chunks["BMP ", private], self.stock.objects["BMP ", old])
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            changes = areastory.compile_story(imp, region, scripts)
+            self.assertEqual(changes["OJFF", 20000], imp.chunks["OJFF", private])

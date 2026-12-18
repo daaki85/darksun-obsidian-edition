@@ -1,0 +1,62 @@
+# Grey Isles creature ledger
+
+All sources are **AD&D second edition**. Each combat cell gives **HD or level / HP / AC / THAC0 · attacks × damage · XP**.
+The two old columns are what a fresh placement read from the installations before this change.
+The new column applies in both games. The crowned ruler is the later costume.
+
+| Figure | Source and page | Old SL | Old Wake | New | MV / size | Saves |
+|---|---|---|---|---|---|---|
+| Doppelganger | TBT 75 + MM 60 | 6/30/4/15 · 1×1d8+4 · 420 | 10/70/0/11 · 2×1d10+1 · 3000 | 6/27/6/15 · 2×2d4+2, 1×1d4 · 975 | 12 / L | 8/10/9/9/11 |
+| Ruler | TBT 75 + MM 60 | 6/30/4/15 · 1×1d8+4 · 420 | 10/70/0/11 · 2×1d10+1 · 3000 | 6/27/6/15 · 2×2d4+2, 1×1d4 · 975 | 12 / L | 8/10/9/9/11 |
+| Dirssa | TBT 103 | 6/30/4/15 · 1×1d8+4 · 420 | 10/70/0/11 · 2×1d10+1 · 3000 | 3/13/4/17 · 1×1d8+4 · 270 | 12 / M | 13/15/14/16/16 |
+| Female | TBT 103 | 6/30/4/15 · 1×1d8+4 · 420 | 10/70/0/11 · 2×1d10+1 · 3000 | 3/13/4/17 · 1×1d8+4 · 270 | 12 / M | 13/15/14/16/16 |
+| Warrior | TBT 103 | 6/30/4/15 · 1×1d8+4 · 420 | 10/70/0/11 · 2×1d10+1 · 3000 | 3/13/4/17 · 1×1d8+4 · 270 | 12 / M | 13/15/14/16/16 |
+| Chief | TBT 103 | 6/30/4/15 · 1×1d8+4 · 420 | 10/70/0/11 · 2×1d10+1 · 3000 | 8/36/4/13 · 1×1d8+4 · 975 | 12 / M | 10/12/11/12/13 |
+| Kivssan | TBT 84 | 6/30/4/15 · 1×1d8+4 · 420 | 10/70/0/11 · 2×1d10+1 · 3000 | 8/36/0/13 · 1×1d8 · 3000 | 9 / M | 10/12/11/12/13 |
+| Patriarch | Tyr 26 | 9/18/10/18 · 1×1d2 · 2000 | 3/21/10/18 · 1×1d2 · 120 | 3/15/10/18 · 1×1d6 · 65 | 12 / M | 13/15/14/16/16 |
+| Matriarch | Tyr 26 | 6/12/10/19 · 1×1d2 · 1000 | 3/21/10/18 · 1×1d2 · 120 | 1/7/10/20 · 1×1d2 · 15 | 12 / M | 14/16/15/17/17 |
+| Daughter | Tyr 26 | 6/12/10/19 · 1×1d2 · 1000 | 3/21/10/18 · 1×1d2 · 120 | 1/7/10/20 · 1×1d2 · 15 | 12 / M | 14/16/15/17/17 |
+| Guard | DT 95 | 5/25/10/16 · 1×1d2 · 270 | 10/50/6/10 · 4×1d6+1 · 4000 | 5/30/6/16 · 1×1d6 · 175 | 12 / M | 11/13/12/13/14 |
+| Agent | DT 95 | 5/25/10/16 · 1×1d2 · 270 | 12/45/6/15 · 1×1d2 · 6000 | 5/30/6/16 · 1×1d4 · 270 | 12 / M | 11/13/12/13/14 |
+| Druid | Tyr 67 | 3/12/10/20 · 1×1d2 · 175 | 9/24/6/18 · 1×1d2 · 3000 | 9/47/6/16 · 1×1d6 · 2000 | 12 / M | 7/11/10/13/12 |
+| Floater | MC12 Floater PDF 45 | 12/60/2/9 · 1×2d10 · 7000 | 12/60/2/9 · 1×2d10 · 7000 | 3/13/8/17 · 6×1d4 · 420 | 12 / S | 13/15/14/16/16 |
+| Giant | WC 127–128 | 3/48/10/18 · 1.5×1d1 · 4000 | 14/90/10/7 · 1×1d2 · 8000 | 14/63/4/7 · 1×2d8+8 · 6000 | 15 / H | 5/7/6/5/8 |
+| Kank | DT 84 | 6/40/2/13 · 4×3d6 · 4000 | 8/50/2/11 · 2×3d4 · 4000 | 2/10/5/19 · 1×1d6 · 35 | 15 / L | 14/16/15/17/17 |
+| Erdlu | WC 123 | 8/40/-5/13 · 2×1d4+7 · 37000 | 25/170/-2/5 · 1×3d10 · 34000 | 3/13/7/17 · 1×1d6, 1×1d4 · 65 | 18 / M | 13/15/14/16/16 |
+
+### Sources and conversion
+
+* **TBT** is *Dark Sun Monstrous Compendium Appendix II, Terrors Beyond Tyr*. Printed pages 75, 84 and 103 are PDF pages 76, 85 and 104.
+* **MM** is the *Monstrous Manual*, “Doppleganger”, PDF 63. Athas has no doppelganger entry. The pakubrazi supplies the physical creature. Only gaps such as its special saves use the core monster.
+* **Tyr** is DSS1 *City-State of Tyr*, PDF 27 and 68. **DT** is DSS2 *Dune Trader*, PDF 85 and 96. Individual names here describe models, not an assertion that an Isles character appears in a sourcebook.
+* **MC12** is the unnumbered *Dark Sun Monstrous Compendium Appendix, Terrors of the Desert*. **WC** is the revised campaign setting's *The Wanderer's Chronicle*, PDF 125–126 and 129–130.
+* The *Dungeon Master's Guide* (TSR 2100), pp. 47, 53 and 65, tables 31–32, 37–39 and 46, supplies the XP, attack and saving throw rules. Keep printed HP. Otherwise average all d8s, dropping a final half point. Use HD as level for monsters. Use printed THAC0 where available, including the NPCs' class values. The chief uses the 8 HD monster row. Saves run in death, wand, petrification, breath and spell order. Use warrior saves at HD unless the entry specifies a different level, priest saves for the druid. No MR or PSP except Kivssan's 50% and the floater's 90 PSP.
+* For NPCs without XP, use the DMG table at HD 1 and 3 for the merchants, level 5 for the spear guard, 6 for the crossbow guard (+1 for missiles) and 12 for the druid (9, +2 for higher spells and +1 for high intelligence). These are the values of the printed models. The game does not yet give the agent ranged AI or the druid a spell selection.
+* A stock object supplies record structure. The normal monster abilities of 12 in SL's ssurran template serve as unmodified rolls where the book already includes bonuses. Adding giant strength to the listed damage a second time would double count it. Size is the Loader's lookup by race and name. A custom name can lose that lookup. The editor counts half attacks. At the printed rate the last attack of the erdlu and both masks has its own damage set. Changing the rate explicitly switches to a single damage set.
+
+### Models, encounters and remaining work
+
+| Model | Encounter and treasure | Rules in the game and open work |
+|---|---|---|
+| Pakubrazi, both masks | 1d4, B and R | Use the armoured body, two claws and bite. The scripted reveal handles disguise. SL kind 24 blocks charm and hold. Open in both games are sleep immunity, ESP, surprise, free changes, climbing, flight 18 D, torso AC 9, armed THAC0 14 and bite drain (1d2 CON each round, death at zero, recover one per day, 5% taint per point and involuntary changes). Wake still needs charm immunity. |
+| Dirssa, female and warrior | Ordinary lawful neutral ssurran, 5–30, R and S | Use the claw. SL kind 19 halves fire. Wake's half-fire sets also change unrelated damage. Exact half fire in Wake and the desperate bite (1d4+4) in both remain open. |
+| Chief | Leader in a band of at least 20, same treasure | Use the 8 HD shaman. At ten include a full-HP shaman with priest level 3. At twenty the band has two 5 HD subleaders with priest level 3, a priest level 6 leader and a 50% chance of 1d3 full-HP guards. Priest casting is open. |
+| Kivssan | Raaig as the model for the chief's spirit, 1d4, E and V | Minimum HD, AC 0 and unarmed touch. Race 9 gives undead defences. SL kind 8 and Wake resistance 9 require +1 weapons. Open are the 6 HD exception, materialisation, invisibility, flight 18 B, guardian warning and tongues, disease on touch, precise paralysis, holy water and raise dead rules. |
+| Patriarch, matriarch, daughter | Ibl and Ves B'juk, one household, no random hoard specified | Use the two adult merchant sheets. The adult daughter uses Ves as well. No special attacks listed. |
+| Guard and agent | Wavir warriors, patrol of ten, no treasure type | The spear and crossbow profiles use the printed weapon dice as innate attacks. A gear picture alone does not supply range or ammunition. |
+| Druid | G'rshun, one keeper, no treasure type | Earth druid. Open are Cosmos and Earth spells with minor Water (4/4/3/2/1), concealment, speech with plants and animals and survival on guarded land. |
+| Floater | 2d4, nil | Six tentacles and the PSP pool. SL set 9 supplies Psychic Crush. Wake has no matching isolated list. Open are flight 12 B over obstacles, paralysis on a failed poison save for 2d6 turns, fourfold fire damage and 75% ignition/explosion (1d8 in melee range, breath save halves), esperweed and the remaining printed psionics. Those include life draining, double pain, mind over body, flesh armor, chameleon power, displacement, psionic blast, psychic crush, mind blank, intellect fortress, life detection, aversion and contact. |
+| Island giant | Desert giant, 1d6+4, J each and I in lair | Revised desert column for Silt Sea islanders, including the club bonus and no psionics. Open are thrown rocks (2d10), spears (3d10) and wading. |
+| Kank | 5–10 pack animals, nil | Use the caravan mount with its printed HP. The soldier's poison does not apply. WC p.124 describes the full hive of 50–500. |
+| Erdlu | Herd of 50–500, nil | Beak followed by one rake. No listed special attack. Show a herd across several views within the engine limits. |
+
+### Treasure and placement
+
+Use the original *Dark Sun Campaign Setting*, Rules Book pp. 49, 73–74 (PDF 51, 75–76). Ten bits make a ceramic, a silver piece makes ten ceramics and a gold piece makes 100 ceramics. Pool fractions before converting to whole coins. Roll lair columns independently once per lair. Keep a record of the rolls and the conversion to local gems, weapons, armour, potions, scrolls or equivalent usable items.
+
+* B has 25% each for 400–4,000 bits, 100–1,000 ceramics and 10–100 silver, 30% each for 5–50 gold and 1–8 gems, and 10% for magic arms or armour.
+* E has 25% each for 2,000–12,000 bits, 1,000–4,000 ceramics and 300–1,800 silver, 30% for 200–1,200 gold, 15% for 1–12 gems and 25% for three magic items plus a scroll.
+* I has 30% for 100–600 silver, 10% for 10–100 gold, 65% for 2–12 gems and 15% for one magic item.
+* J gives 2–12 bits. R gives 2–16 silver, 10–40 gold and 3–18 gems. S gives 1–8 potions. V gives two magic items.
+
+The demonstrations are isolated combat checks, not published encounters. There is no Act 1 encounter layout in this branch to populate. Do not attach a whole lair's treasure to every copy of an actor. Place the results on fought foes, in accessible chests or in usable shops. Keep friendly costume items out of loot. For coins use a one-time reward tied to the encounter.

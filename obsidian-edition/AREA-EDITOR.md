@@ -226,8 +226,8 @@ Use **Apply** and save the map.
   the other installed game such as **sl/1033**. Borrowing the icon
   leaves the rules local. Worn look applies to walking and combat.
 * **Edit stock** changes the original item prototype in the build. Leave
-  it off to create a separate item. **Quest** removes the price and the
-  stack flag. Keep quest items out of shop stock.
+  it off to create a separate item. **Quest** prevents sale with S or Sell and
+  clears the stack flag. Keep quest items out of shop stock.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working folder.
   Keep the layout installed when returning to a save that uses its items.
@@ -268,23 +268,43 @@ give @cure
   **Switch**. Use **set Gate** to set the flag or **open 62 47** to
   target the door at square 62,47. **close** uses the same coordinates.
   **remove** moves one scripted scenery object off the map. Keep each
-  target on a separate square. Check the door's animation and passage
-  in play before relying on it. The test doors accepted the key but
-  did not visibly swing open.
+  target on a separate square. Use the door a second time to close it. Try 2191 in Shattered Lands or 2429 in Wake. Leave room for
+  the door to swing and for the last party member to clear it.
 * On a creature, **Healer** starts a conversation. Edit the offered
   price and the **heal 25** action together. The healer checks the
-  party's money first.
-* **Water** lets the party drink on Use. **Fire ring** replaces the
-  placement with the game's resting place. Walk close and Look at it.
+  party's money first. Healing uses the game's full rest. A cure can
+  depend on who is in the party. In Shattered Lands a fifth-level
+  priest can cure disease during rest. Poison can kill during healing.
+* **Water** lets the party drink on Use. Wake's fountains take their
+  colours from the floor you are editing.
+* Choose **Rest** in Scripts. Turn off **Allow resting** to close the
+  camps. For a chance of an attack, place the foes, give them a group
+  name, choose that group and enter a percentage. Use a peaceful
+  group if you want them to wait until the party camps.
+* Mark scenery **Exposed camp** to roll for trouble on Use. A roll of
+  100 percent always starts the encounter. **Safe camp** skips the roll.
+  Use **rest** in a trigger or a conversation for the same roll as an
+  exposed camp. Fire pits and campfires keep their picture. Other safe camps become
+  a fire ring. Walk up to a ring and Look at it.
+
+In a conversation **walk 53 50** sends the speaker to column 53,
+row 50. Leave Look mode to let them walk.
 
 Dark Sun uses a single STR score. At 18 the damage adjustment is +4.
 Class flags include 64 for gladiator and 512 for ranger. In Shattered
 Lands, race 9 has undead rules. Monster kind selects one of the game's
-shared sets of properties and resistances. In Wake, **Resist class**
+shared sets of properties and resistances. In Wake, **Damage resistance class**
 on the Magic tab selects damage immunities and half damage. Copy the
 number from a creature with the defences you want. Class 17 is reserved
 for intellect devourers. Leave unfamiliar values unchanged when copying
 a creature.
+
+On **Sheet → Magic**, pick a spell set or a psionic set to see the
+powers your game offers. Zero means none. Give a psionicist enough
+current and maximum PSP. A list gives the creature choices in combat.
+The game decides what to cast. In Shattered Lands change monster kind under
+**Combat** and read its effects on **Magic**. Some kinds add attacks
+as well as protections.
 
 ## Give the watch three blades
 

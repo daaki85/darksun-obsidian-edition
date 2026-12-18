@@ -277,6 +277,8 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Round 7 follow-up](logs/2026-12-18-area-round7-followup.md), SL 1 and Wake 53. Look at 1048,808 for water. The ring at 872,808 gives safe rest. No loose jugs or skins.
+
 - [Round 7](logs/2026-12-18-area-items.md), test maps SL 1 and Wake 53,
   (872,808) in the door test. Look and use the well or fountain to drink.
   The drink is narration, as at SL well 1332. It gives no jug or waterskin.
@@ -285,6 +287,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   jugs or waterskins seen on the new paving at (61,60) or the sand at (76,86).
 - [Grey Isles tests](logs/2026-12-17-area-creatures.md), 2026-12-17. No usable water, jugs or waterskins at the entrances.
 - [SSI art camps](logs/2026-12-18-unused-ssi-art.md), 2026-12-18. No usable water, jugs or waterskins at either test door.
+- [Book sheets and services](logs/2026-12-18-isles-stats.md), 2026-12-18.
+  In the test maps only, a water point at pixel 1048,808 in area 1 or
+  53 gives drinking narration. No new usable jug or waterskin.
 - [Grey Isles galleries](logs/2026-12-18-grey-isles-assets.md), 2026-12-18. The market jars were scenery. No usable water or waterskins seen.
 - [Borrowed speakers](logs/2026-12-17-area-import-scripts.md), 2026-12-17. No new water
   at the arrival squares. Both chests held a single weapon.
@@ -301,6 +306,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 - [Restored conversations](logs/2026-12-18-cut-content.md), 2026-12-18. No new water, jugs
   or waterskins identified by the visitors' circle, Ssovan's camp, the pens dialogue probe,
   Danya's farm, El's landing in the tunnels, the road at (79,4) in region 20 or the Lava Rift entrance at (61,3).
+
+- [Shop check](logs/2026-12-18-shop-merge.md), 2026-12-18. The test layouts
+  in SL 1 and Wake 53 have a water crate at (65,50). The matriarch at
+  (57,53) sells only the cure.
 
 The user's idea (2026-11-10): resting might one day cost water, which would need water and jugs on
 sale or to find in every part of the game. Whenever a play reaches a new area, note in the test log

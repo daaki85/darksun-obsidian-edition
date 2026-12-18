@@ -164,6 +164,20 @@ Run these in order, from `playtest/`, at the start of every test and again after
 7. **Start the test log** in the work folder ([rule 1](#1-the-rules)): what is under test, the
    build, the save, and from here each step and what was seen.
 
+### Check new creature sheets and services
+
+Use the [Isles trials](logs/2026-12-18-isles-stats.md) for the layout
+and route. Test at most twelve distinct NPC sheets together with a
+four-person party. Look at each before combat. Different HP maxima on
+otherwise identical donors expose sheet collisions. Leave Look before
+waiting for an actor to walk. G guards the current fighter. After F9
+and Return, wait for the map and read the camera again. A talk or a
+load can shift it by one to three squares. L hides the log over a
+merchant. Test S twice, then drag the quest item onto Sell as well.
+A refusal prints I COULDN'T SELL THAT in the log. After a healer
+answer wait for THE PARTY RESTS to finish before reading HP and effects.
+The fee is deducted before the healing animation.
+
 ## 3. After a play
 
 **After every play, add everything learned to this guide** (the user's standing instruction):
@@ -508,6 +522,24 @@ that call them are the shared game's. The whole recipe (building DOSBox-X, the t
 sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in-dosbox-x).
 
 ## Controls
+
+### Round 7 test maps
+
+Use [these placements](../reports/round-7/follow-up/) on SL 1 and Wake
+53. The first camera is 808,704. Look at the guard (112,90), click the
+mouth and take the device. The guard walks west. Recheck the camera
+after a talk. Use the key on 1000,760 or pull the lever at 920,760.
+Walk north through column 63. The hinge can stay blocked. Get everyone
+past the door before using it again from the far side.
+
+The healer at 968,760 offers a paid service or scripted rest. Check
+both HP and the active effects before and after. SL needs a capable
+party caster for disease. To force an encounter, set the chance to
+100 and choose a peaceful group within sight. Look at the fire ring
+for the safe alternative. At 904,856 pick the member with the spare
+weapon, S, Take It, then S again and try ordinary Sell on the device.
+See the [play log](logs/2026-12-18-area-round7-followup.md) for prices
+and the exact test parties.
 
 - **Clicks**: `python3 click.py X Y [left|right|none]` in game pixels (320x200). DOSBox captures
   the mouse, so the tool moves it relatively until the game's own pointer reads X,Y. Plain
@@ -1197,6 +1229,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md). Kalzith moves: zoom a shot to find him.
   The game's SELL: an item on the pointer, SELL 265,63, TAKE IT 140,91. Backpack cells on the shop
   screen run down two columns (193,26 and 211,26, 18 apart).
+- [Checking a merchant price](logs/2026-12-18-shop-merge.md) in both games.
+  Capture the refusal within a tenth of a second after releasing Sell.
+  Return the device to the backpack. Record the balance before clicking
+  the first bottle at (253,88). A single click can complete the purchase.
 - **The buyback with and without the Loader** (logs/2026-11-18-audit-fixes-1.md): an item on the
   pointer is DS:179Eh's thing 523 (`ring.Items(gd).things + 523 * 3`); a magic item sold with the
   Loader goes to Kalzith's pack (DSCLOG's queue at the header's +308/+310, its items at +1868,
