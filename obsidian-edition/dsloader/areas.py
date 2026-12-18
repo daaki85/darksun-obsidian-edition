@@ -5,7 +5,7 @@ from functools import cached_property, lru_cache
 from typing import NamedTuple, Optional
 from pathlib import Path
 
-from . import areaart, dataitems, gff, gpl, kalzith
+from . import areaart, dataitems, gff, gpl, islesart, kalzith
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 SLOTS = {"sl": set(range(1, 46)), "wotr": {1, *range(50, 70)}}
@@ -162,6 +162,12 @@ class Stock:
         for edit in layout.get("tiles", []):
             if len(edit) == 3:
                 x, y, ref = edit
+                if isinstance(ref, dict) and set(ref) == {"art", "tile"}:
+                    donor = islesart.DONORS.get(ref["art"].removeprefix("grey-isles/"))
+                    if not donor or not ref["art"].startswith("grey-isles/"):
+                        raise ValueError("Unknown Isles tile set")
+                    yield x, y, donor, ref["tile"]
+                    continue
                 if ref["game"] != self.other_game or len(ref) != 3:
                     raise ValueError("Expected a tile from the other game")
                 yield x, y, -number(ref["area"], 1, 255), ref["tile"]
@@ -170,6 +176,8 @@ class Stock:
                 yield x, y, number(a, 1, 255), t
 
     def tile(self, a, t, palette):
+        if a >= 256:
+            return islesart.tile(self.game, a, t, palette)
         source = self.other if a < 0 else self
         chunk = source.region(abs(a))["TILE", number(t, 1 if source.game == "sl" else 0, 255)]
         return areaart.picture(chunk, self.mapping(palette, -a)) if a < 0 else chunk
@@ -238,6 +246,17 @@ class Stock:
             ground[i] = t
         region[self.ground, src] = bytes(ground)
         grid = bytearray(region["GMAP", src])
+        # Recompute the footprint on every build so a move or deletion leaves no
+        # invisible barrier. Explicit grid strokes can open a passage through it.
+        for _, placement in layout.get("objects", []):
+            if placement is None:
+                continue
+            x, y, _, _, obj = placement
+            name = islesart.scenery(borrowed.refs.get(abs(obj)))
+            if name and name != "cleared":
+                width = struct.unpack_from("<h", borrowed.chunks["OJFF", abs(obj)], 2)[0] * 2
+                for col in range(max(0, (x-width//2+4)//SQ), min(COLS, (x+width//2-4)//SQ+1)):
+                    grid[square(col, y//SQ)] = 64
         for x, y, value in layout.get("grid", []):
             grid[square(x, y)] = number(value, 0, 255)
         region["GMAP", src] = bytes(grid)
