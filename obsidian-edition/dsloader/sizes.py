@@ -74,7 +74,8 @@ TABLE = NAMES  # (the names' table in force: RAV_NAMES while the sequel's dice l
 
 
 def size(name: str, race: int) -> str:
-    """A creature's size letter: its name's, else its race's (a people's), else "M"."""
+    """A creature's size letter: for peoples (races 1-8) their race's; otherwise its name's in the
+    game's table in force (TABLE), else "M" (#1095: a human Guard is M, a race-12 Guard L)."""
     if not 1 <= race <= 8 and name in TABLE:
         return TABLE[name]
     return RACES.get(race, TABLE.get(name, "M"))
