@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the area editor.** In Shattered Lands a placement added in the editor, or a
+borrowed or Grey Isles thing with no rules record, was written without flag 08h. The
+game stops reading an area's things at the first such row, so it and everything after
+it never appeared. The Loader now sets 08h on every SL placement it writes.
+
 ## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
