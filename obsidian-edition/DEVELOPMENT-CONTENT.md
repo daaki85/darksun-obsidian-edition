@@ -974,7 +974,10 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
 - **The area's key.** An area entry (selector 3D0h, 18 bytes, +0 the key spell) acts as its key spell,
   not the caster's: an area spell copying another's area casts the template. `WW_SETUP` copies each
   template entry (`HS_AREAS`) into an unused slot (4Ch-4Fh, 57h) with its key the new spell (and Volcanic
-  Circle's size 2 by 2), as for Whirlwind; the record's +17h names the slot (`ravhigh.AREAS`).
+  Circle's size 2 by 2), as for Whirlwind; the record's +17h names the slot (`ravhigh.AREAS`). The same rows mend the game's own broken areas in their own places, whatever the new spells' switch: Prismatic Sphere's (3Dh), Disjunction's (3Bh), Magical Plague's (40h) and Wall of Ash's (42h).
+  Wall of Ash uses Wall of Fire's placement with object 8434, a charcoal ridge with eight frames of drifting
+  ash from `ashart.py`. `WW_DRAW` selects a frame per tile. While the wall is visible, `WA_TICK` requests
+  a map refresh every four BIOS ticks.
 - **Own rules.** Iron Body (effect 117, `HS_IRON_*`): `DV_HIT` (in the tail, so by `SEG_CALL`) takes a
   blow below +3 or lightning to 0 and fire to half; `NS_ABILITY` STR 20. Immunity to Undeath (effect 118,
   Prayer's area, so a foe in it gets the effect too): `PROT_SAVE`'s `HS_WARD_SAVE` +20 for one not a foe
@@ -1175,7 +1178,8 @@ Trikal's, fast Darts' and Great Axe's pictures (OBJEX.GFF's BMP 3531, 2390, 3898
 magic Great Axe's (2239, a gem in its head) for the game's own Great Axe +3
 (object 1018), as a picture of its own (2727, the object pointed at it: the
 game's 2084 is Soulcrusher's too, a hand axe). Most are `0FFh "PLNR"`; some are `0FFh "PLAN"`: the same header and
-colour map, the pixels plain codes of that many bits, code 0 none. Each colour of
+colour map, the pixels plain codes of that many bits, code 0 none. The trikal's (3899) is neither: it is the
+game's ordinary run-length frame (`art.decode_frame`). Each colour of
 the sequel's palette (RESOURCE.GFF's PAL 1000) is sorted by kind
 (`sequelicons.kind_of`): wood goes to the Quarterstaff's red-browns, steel to the
 item's own material (the obsidian, metal, stone or bone blade's greys of the
@@ -1191,8 +1195,8 @@ clerics' Obsidian Lotulis +1 and Bone Great Sword +1 in their sphere's fire and 
 longer than the sequel's (which draws it its long sword's size), so it stands
 bigger than the long sword. Not the javelin: the sequel's is black steel end to
 end, a black stick in the game's colours. Without the sequel the Loader's own
-drawings stay (`icons.double_spear_icon`, `trikal_icon` and `darts_icon`, drawn
-at the sequel's sizes: 36, 33 and 17 by 16). The tall ones (the double spear,
+drawings stay (`icons.double_spear_icon`, `trikal_icon` and `darts_icon`, the Loader's
+fallback sizes: 36 by 36, 33 by 33 and 17 by 16; the sequel's own pictures are 38 by 39, 31 by 29 and 15 by 11). The tall ones (the double spear,
 trikal, great axes, darts and the Great Axe +3's 2727) have their item-box
 copies in `BOX_TALL`, and DSCLOG's `box_tall` lists the same.
 
