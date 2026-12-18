@@ -59,16 +59,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Restored conversations and visitors** (findings by ElWardoLoco, Preserver Engine).
+## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
+
+Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+
+**New: restored conversations and visitors** (#1083, branch `codex/cut-content-restore`, Codex's; findings by
+ElWardoLoco, Preserver Engine; helpers unchanged).
 In Shattered Lands, Semyon and the Trustee explain the danger to the villages earlier.
 The pens and temple have more answers, and the temple remembers what the party has learned.
 Ssovan's tribe joins him in the salt flats. Alhena visits the peaceful caravan after victory.
 In Wake of the Ravager, Danya returns from hunting with advice about the drakes and El's
 spirit speaks in the Yuan-ti Tunnels.
 
-## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
+**Fixed: two findings from Codex's review** (#1090, branch `claude/codex-issues-1082-1087`; issues #1082 and #1087):
+`heapcheck.Watch` reads the overlay and see-through words each until they read whole, apart, so a failed read of one
+neither loses nor repeats the other's dice-log warning (`tests/test_codex_1082.py`); DEVELOPMENT-CONTENT says Kurzak's
+and Dinos's lines turn on saved flag 797 (Legcrusher seen dead), not a distance test.
 
-Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
+**Dev: a second calendar click while Recompiled's page is pending** (#1067, branch `codex/review-tests`, Codex's): a
+test only.
 
 **New: Grey Isles art for the area editor** (#1076, branch `codex/grey-isles-assets`, Codex's; both games):
 **Ground → Isles tiles** offers nine tile sets; **Objects → Isles art** adds the doppelganger ruler and 23 scenery
