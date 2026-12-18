@@ -63,6 +63,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: double gates, stock gear on people, spell sets and safe camps in the area editor** (#1108, branch
+`codex/round7-paired-gates`, Codex's; both games): a double gate takes one native pair of leaves, matched by stock
+spacing with the same lock on each side, and both leaves and their levers move the whole gate (SL area 28 GPL 10 and
+Wake 58 GPL 91 as models); the party passes once it opens. People can wear stock gear, fitted from the outfit
+renderer and the Isles layers to their own frames, apart from their loot (Wake's stock layers need the linked SL
+install; the fit on non-party bodies is approximate). New spell picks are limited to sets seen for the same stock
+class mix. A safe camp stays open where ordinary rest is forbidden, and a cleared group no longer breaks later rests.
+Manual rebuilt. Log `playtest/logs/2026-12-18-paired-gates.md`. Helpers unchanged.
+
 **Changed: Free areas and New from fit a 1024 x 768 screen** (#1111, branch `codex/editor-screen-1097`, Codex's; issue
 #1097; both games): the area editor's two lists keep their title and buttons in place and scroll whole rows in the
 room left; the wheel works over labels and Open buttons; long rows keep both ends with an ellipsis in the middle,
@@ -101,7 +110,7 @@ cached state going off as soon as the marks are switched off for a refresh (`squ
 
 **New: the area editor's round 7 follow-up** (#1103, branch `codex/area-editor-book-rules`, Codex's; both games):
 Wake's fountain takes the receiving floor's palette; doors open from their native door numbers and let the party
-pass (a paired-door passage still stays blocked: issue open); the healer and shop were checked in play (payment refused when short, HP and disease restored; S and Sell
+pass (a double gate's passage was still blocked: opened by #1108); the healer and shop were checked in play (payment refused when short, HP and disease restored; S and Sell
 refuse quest items, which now carry the stock refusal price); placed gear shows in motion; Grey Isles creatures take
 their numbers from the Dark Sun books (*Dune Trader*, *Terrors Beyond Tyr*, *City-State of Tyr*). Log
 `playtest/logs/2026-12-18-area-round7-followup.md`. Helpers unchanged.

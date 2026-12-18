@@ -1390,3 +1390,12 @@ the Loader's window in the container, video for a trailer) is in
   logs/2026-11-27-outfit-screenshots.md): the Loader dresses the figures live, so a game started
   without it shows the copy's older looks. Every picture of the party
   comes from a game the kit started (start.sh, loadsave.sh, picstart.sh) or the window attached.
+
+### Testing a double gate
+
+Use the [paired gate layouts and saved starts](logs/2026-12-18-paired-gates.md).
+Keep scenery clear of both leaves. Verify the six GMAP bytes at
+47 × 128 + 61 while the party stands south of the gate. A script can
+run with no change to passability. Close the gate after trying the
+key, then test the lever and walk through. Record party positions
+as well as the grid. An occupied cell can read 96.
