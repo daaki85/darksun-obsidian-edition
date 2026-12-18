@@ -70,6 +70,21 @@ spirit speaks in the Yuan-ti Tunnels.
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**New: the area editor's round 6** (#1072, branch `claude/packed-quest-flags`, Codex's): the editor packs 16 flags
+into a saved number, a layout owning a whole number from its first bit (stock scripts, Loader words, counters and older
+whole-number flags left out: up to 752 flags in Shattered Lands, 656 in Wake of the Ravager); older assignments keep
+their reads and writes, so no save conversion. Conversations can loop, pick a greeting and run to 128 lines (split
+talks keep two saved numbers per layout). Lines, answers and triggers can test party items, counts, dead groups, d20
+rolls, chance, class and race. **Check area** visits the square or opens the script for each warning (an unlinked
+line, a missing reward, an impossible condition, identical trigger rectangles hiding an earlier event); warnings
+don't stop a save. The flag toggle is "Suppress never-set warning" (Codex's review). Played in both games: log
+`playtest/logs/2026-12-18-area-quests.md`. Helpers unchanged.
+
+**Fixed: Shattered Lands placements from the area editor** (#1085, branch `claude/sl-placement-flags`): In Shattered Lands a placement added in the editor, or a
+borrowed or Grey Isles thing with no rules record, was written without flag 08h. The
+game stops reading an area's things at the first such row, so it and everything after
+it never appeared. The Loader now sets 08h on every SL placement it writes.
+
 **Fixed: the original games' script slips** (#1075, branch `codex/script-slips`, Codex's; findings by ElWardoLoco
 of the Preserver Engine; the Loader's script and object copies only, helpers unchanged):
 
@@ -95,13 +110,18 @@ case and names a missing one (#1069); DEVELOPMENT-CONTENT counts the three great
 `OBJEX.GFF`'s missing names (#1070); a `tables.py` comment gives the druid's 20th level as 5,500,000 XP (#1071).
 Helpers unchanged.
 
-**Changed: Draj's own customs in the arena's festival lines** (branch `claude/draj-arena-festival-lines`, Shattered
+**Changed: Draj's own customs in the arena's festival lines** (#1077, branch `claude/draj-arena-festival-lines`, Shattered
 Lands; Daaki's ask after ElWardoLoco's Draj notes): the Announcer's festival openings name Draj's customs from the
 books (the Flowery Wars on Highest and Lowest Sun, captives in their pens, the Jaguar Warriors and war drums, the Moon
 Priests' rite for the fields on Zenalia), and the prizes come from House Tsalaxa, the Moon Priests, the noble clans
 and the Master of the Two Moons. The prizes are no longer named, in the arena or in Chahl's line in Teaquetzl
 (Daaki's ask). Wake of the Ravager has no arena: unchanged. Log
 `playtest/logs/2026-12-18-draj-festivals.md`.
+
+**Changed: The Merchants' Calendar** (#1077, same branch; both games; Daaki's pick): the calendar's name, The Calendar of
+Tyr up to now, is the book's own: *The Ivory Triangle* p.7 calls the 375-day calendar of months and festivals the
+Merchants' Calendar, kept by the merchant houses of many cities. The board and window titles, the docs, the
+manual's year picture (`docs/merchants-calendar.png`) and the in-game pictures are renamed; the days are unchanged.
 
 **New: Grey Isles creatures in the area editor** (#1059, branch `codex/area-editor-new-creatures`, Codex's): **Objects →
 Isles art** places #1052's 16 figures (six portraits, nine disguises) in either game, with **Edit** for their stats; a
@@ -576,11 +596,6 @@ the page on show and was not touched. DSCLOG2 now `2c28ef6a`.
 **Docs: a thief's skills in the manual's wide view** (branch `claude/manual-thief-skills`): the
 start page's wide inventory part names the SKILLS column a thief's page gets, with a picture of
 Cilla (Shattered Lands) and Ar'Anda (Wake of the Ravager), 4:3 beside wide (Daaki's ask).
-
-**Changed: The Merchants' Calendar** (same branch; both games; Daaki's pick): the calendar's name, The Calendar of
-Tyr up to now, is the book's own: *The Ivory Triangle* p.7 calls the 375-day calendar of months and festivals the
-Merchants' Calendar, kept by the merchant houses of many cities. The board and window titles, the docs, the
-manual's year picture (`docs/merchants-calendar.png`) and the in-game pictures are renamed; the days are unchanged.
 
 **Docs: the wide view in the manual, and the latest releases** (branch `claude/manual-wide-view`): the start
 page's Dark Sun Recompiled section has a new "The wide view" part (the map, zoom, the inventory and item

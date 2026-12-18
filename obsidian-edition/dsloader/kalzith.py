@@ -313,7 +313,7 @@ class _Script:
         """(In a reply:) leave the menu once the reply is done (and any menu it went through)."""
         self.set(DONE, 1)
 
-    def bytes(self, base: int = 0, end: bool = True) -> bytes:
+    def bytes(self, base: int = 0, end: bool = True, variables=None) -> bytes:
         """The script; BASE: where in its script it goes (a piece of another's), with END its own
         end (31h) and subroutines after it."""
         if end:
@@ -332,6 +332,10 @@ class _Script:
                 self.op(0x15)
 
         def fill(x, at):
+            # A split area talk promotes the two numeric locals shared
+            # across 14h calls. Resolve them before measuring label offsets.
+            if variables and isinstance(x, tuple) and x and x[0] == "var":
+                return variables.get(x, x)
             if isinstance(x, tuple) and x and x[0] == "label":
                 return ("n", at[x[1]])
             if isinstance(x, gpl.Op):

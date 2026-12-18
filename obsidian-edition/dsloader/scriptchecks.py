@@ -202,7 +202,16 @@ def _shift(tokens: list) -> int:
 
 def describe(check: Check, roll: int, ability: int, who: str) -> List[str]:
     """The dice log's line: who checked what, the roll as its die, what it needed and the result."""
-    shift = _shift(check.expr)
+    # Area talks can require a minimum before the d20 comparison. Keep
+    # the minimum in the outcome but describe the die from the second test.
+    comparison = _bare(check.expr)
+    minimum = ""
+    if (len(comparison) > 7 and comparison[0] == "(" and _ability_of(comparison[1]) is not None
+            and comparison[2] == ">=" and comparison[3][0] == "n" and comparison[4:6] == [")", "and"]
+            and any(_is_random(t) for t in comparison[6:])):
+        minimum = f", minimum {comparison[3][1]}"
+        comparison = comparison[6:]
+    shift = _shift(comparison)
     low, high = shift, check.most + shift
     die = f"d{high}" if low == 1 else f"{low}-{high}"
     # the outcome the ability favours: the condition's value with the best score and the lowest roll
@@ -222,10 +231,10 @@ def describe(check: Check, roll: int, ability: int, who: str) -> List[str]:
         need = f"needs {made[0]} or more"
     else:
         need = "needs " + ", ".join(map(str, made))
-    side = next((s for s in _sides(check.expr) if any(_ability_of(t) is not None for t in s)), [])
+    side = next((s for s in _sides(comparison) if any(_ability_of(t) is not None for t in s)), [])
     name = ABILITIES[check.ability]
     return [f"{who} {name} check: {die} = {roll + shift}, {need} "
-            f"({_text(side, check.ability, ability)}) -> {'success' if success else 'failure'}"]
+            f"({_text(side, check.ability, ability)}{minimum}) -> {'success' if success else 'failure'}"]
 
 
 def default_path() -> str:
