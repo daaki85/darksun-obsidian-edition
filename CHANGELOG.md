@@ -63,6 +63,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.6 ([release notes](release-notes/v2.21.6.md)).
 
+**Changed: Wake of the Ravager's fire rings and Volcano floor at Shattered Lands' angle** (#1099, branch
+`codex/ravager-volcano-floor`, Codex's art): the rest fire ring (lit and unlit), the glowing pit, the Volcano's engraved
+disc and three floor patch designs are redrawn flat at SL's perspective by `ravfigures.py`, placement unchanged
+(`tests/test_ravfigures.py`; log `playtest/logs/2026-12-18-ravager-floor.md`; review `reports/ravager-furniture/`).
+Helpers unchanged.
+
 **New: the area editor's round 7** (#1089, branch `codex/area-editor-round-7`, Codex's; both games): new items, NPC
 gear and sheet fields; shops (on the stock Jark and Weaponer patterns), chests, searchable crates, locked doors and
 levers, healers, water to drink and camp rests at a fire ring; foes' gear goes into their loot. **Check area** warns
