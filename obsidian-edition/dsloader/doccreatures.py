@@ -127,6 +127,10 @@ Hold Person on a big foe.
 
 ## Shattered Lands
 
+**Alhena** visits the Elven Caravan after the victory. She uses Katura's figure.
+Three **Tribesmen** join Ssovan in the salt flats after his vision, using the game's own
+Tribesman figure.
+
 Who is too big for the cahulaks is the mod's call: half-giants and anything large or bigger can't be
 tangled (nor anyone Enlarged, while the spell lasts), nor anything with nothing a rope could hold, nor
 two the mod keeps from being tangled by name (the Sand Howler and the Strine). Names are the game's own,
@@ -298,12 +302,16 @@ def rav_redrawn(c: RavCreature, chunks, mod, data: Optional[dict] = None) -> boo
 
 RAV_INTRO = """## Wake of the Ravager
 
+**Danya**, Gilad's wife, comes back from hunting on a later visit to the island. Look for
+her near the crops after Gilad mentions her. She uses Helmine's figure. **El's spirit** in
+the Yuan-ti Tunnels uses the Shadow figure and speaks with El's recorded voice.
+
 Every creature [the sequel](RAVAGER.md) defines (its OBJEX.GFF), each with its figure as the mod draws it
 standing and facing you (the pose its animation script stands in, in Tyr's colours): the **Drawn** column
 says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
 Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
 are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
-out, and so are the leftovers it defines but never places (no object record, on no map: Danya, Jhathar, Jumper, a
+out, and so are the leftovers it defines but never places (no object record, on no map: Jhathar, Jumper, a
 halfling Prisoner and the two Fleeing ones). A name in two rows is two kinds of creature, each with its own figure, and a
 name met in both games is a different creature in each (its own figure and numbers), so it is in each
 game's tables. Names are the sequel's own, cut short as it has them ("Grt Air Elem").
