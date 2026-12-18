@@ -418,9 +418,11 @@ def _genie():
     ask = bytes.fromhex("18e28c38e1")
     yield Repair(167, 0x6DB, ask, _flag(4) + ask, "Palace: leave after agreeing to proceed")
 
-    # Learn of the buried city from the gate, Dwyer or Cragg's history.
-    # Claiming the genie for the psurlons already clears 15 at 814.
-    purpose = ("expr", [("var", 141, 402), "or", ("var", 141, 403), "or", ("var", 142, 24)])
+    # The history menu sets 34 on entry. Only the burial question
+    # clears it (140F), and leaving the menu sets 37 (1D1D).
+    # Claiming the genie for the psurlons still clears 15 at 814.
+    purpose = ("expr", [("var", 141, 402), "or", ("var", 141, 403), "or",
+                        "(", ("var", 142, 37), "and", "(", ("var", 142, 34), "==", ("n", 0), ")", ")"])
     yield _after(168, 0x34D, _flag(10), gpl.encode_op((0x16, [purpose, ("var", 14, 15)])),
                  "Cragg: free the city")
     # SSI ends the opening with 7 but the purpose loop watches 14.

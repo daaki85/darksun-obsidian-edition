@@ -857,6 +857,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   the target script. Calling that reply directly from a different script
   can skip its return or leave the dialogue open. Record the entry and
   the simulated conditions alongside any pictures from a proxy talk.
+  Check how far the last arrow actually scrolls. In Cragg's history
+  menu the dice log listed twelve choices, including one twice. Only
+  the first ten were accessible until I used up two entries.
   [The palace psurlon and Cragg](logs/2026-12-18-round-2.md)
 
 - In Wake, test duplicate actors. A move with a negative template ID

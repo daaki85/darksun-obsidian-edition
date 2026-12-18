@@ -464,6 +464,17 @@ class StoryRepairs(unittest.TestCase):
         self.assertEqual(guard[0x1211:0x121B], bytes.fromhex("168f018e05168f018e1c"))
         self.assertEqual(sum(r.script == 215 and r.at == 0x4AE for r in sf.REPAIRS), 1)
 
+    def test_cragg_history_before_the_bargain(self):
+        code = self.fixed["GPL ", 168]
+        for at, flag, value in ((0x1261, 34, 1), (0x140F, 34, 0), (0x1D1D, 37, 1)):
+            self.assertEqual(gpl.op_at(code, at, self.fields).args, [("n", value), ("var", 14, flag)])
+        start = gpl.op_at(code, 0x34D, self.fields).args[0][1]
+        assignment = gpl.op_at(code, start + 5, self.fields)
+        self.assertEqual(assignment.args[1], ("var", 14, 15))
+        self.assertEqual(assignment.args[0], ("expr", [
+            ("var", 141, 402), "or", ("var", 141, 403), "or", "(", ("var", 142, 37), "and",
+            "(", ("var", 142, 34), "==", ("n", 0), ")", ")"]))
+
     def test_genie_endings(self):
         for at, flags in ((0x100F, [613, 612, 14]), (0x10D2, [611, 14])):
             code = self.fixed["GPL ", 168]

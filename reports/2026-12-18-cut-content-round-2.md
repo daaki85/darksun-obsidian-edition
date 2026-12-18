@@ -17,7 +17,7 @@ One of them opens a second question. Several answers share a reply.
 | 167 at 4FF | “The psurlon at the front gate sent me.” L6 never came on. The gate psurlon sets F402 at 103 at 8F1. His request leads straight to the question about killing Cragg. |
 | 167 at 545 | “To release the palace from Cragg's curse.” Naming Dwyer sets L7, but 3FA asked only once. Ask again after 4F9 with both senders removed. After the answer, use the same decision as the other offer at 5B9 to release the people. |
 | 167 at 67C | “To give it to you.” L8 had the same problem. This answer already shares the question about killing Cragg. No bottle changes hands here. |
-| 168 at EEA | “I want to release the city from this curse.” L15 was cleared but never set. Set it on entry to the purpose menu after F402, F403 or Cragg's history (L24). SSI still removes the choice if the party commits to a different purpose. |
+| 168 at EEA | “I want to release the city from this curse.” L15 was cleared but never set. Set it on entry to the purpose menu after F402, F403 or asking Cragg why the city was buried (140F clears L34, 1D1D sets L37 on leaving). SSI still removes the choice if the party commits to a different purpose. |
 | 168 at F95 | “With the genie, the psurlons would do it.” The nested menu at F2A needed EEA. Cragg's refusal set F613 and ended the opening, but left the purpose menu running. Keep F613 and also set F612 for reconsideration and L14 to leave that menu. |
 | 168 at 1016 | “I'd use it myself.” Same missing entry. Cragg sets F611 and asks for his body in a coffin. Exit on L14 so his outer script records F614 and asks about the body on return. |
 
