@@ -90,28 +90,40 @@ class Menu:
         self.caption(widget, text, colour)
         return widget
 
-    def wrapped(self, parent, text, colour, width):
-        """Wrap the game's proportional font, even inside a long filename."""
-        lines = []
-        while text:
-            pixels = 0
-            for i, ch in enumerate(text):
-                pixels += 2 * self.font.glyph(ch)[0]
-                if pixels > width:
-                    cut = text.rfind(" ", 0, i+1)
-                    if cut <= 0:
-                        cut = max(1, i)
-                    break
-            else:
-                cut = len(text)
-            lines.append(text[:cut])
-            text = text[cut:].lstrip()
-        if len(lines) == 1:
-            return self.label(parent, lines[0], colour)
-        box = tk.Frame(parent, bg=NIGHT)
-        for line in lines:
-            self.label(box, line, colour).pack(anchor="w", pady=1)
-        return box
+    def shortened(self, parent, text, colour, width):
+        """Fit a row to the game font. Hover shows the original, including Unicode."""
+        widths = [2 * self.font.glyph(ch)[0] for ch in text]
+        if sum(widths) <= width:
+            return self.label(parent, text, colour)
+        # Keep the extension and the "needs both games" warning visible.
+        left, right = 0, len(text)
+        room = width - 6 * self.font.glyph(".")[0]
+        while left < right and room >= widths[right-1] and room > width*2//3:
+            right -= 1
+            room -= widths[right]
+        while left < right and room >= widths[left]:
+            room -= widths[left]
+            left += 1
+        label = self.label(parent, text[:left] + "..." + text[right:], colour)
+        tip = tk.Toplevel(label, bg=EDGE)
+        tip.withdraw()
+        tip.overrideredirect(True)
+        tk.Label(tip, text=text, bg=WELL, fg=INK, font=("Helvetica", -15),
+                 wraplength=width, justify="left", padx=6, pady=4).pack(padx=1, pady=1)
+
+        def hover(event):
+            tip.update_idletasks()
+            x = min(label.winfo_rootx(), label.winfo_screenwidth()-tip.winfo_reqwidth())
+            y = label.winfo_rooty() + label.winfo_height()
+            if y + tip.winfo_reqheight() > label.winfo_screenheight():
+                y = label.winfo_rooty() - tip.winfo_reqheight()
+            tip.geometry(f"+{max(0, x)}+{max(0, y)}")
+            tip.deiconify()
+            tip.lift()
+
+        label.bind("<Enter>", hover)
+        label.bind("<Leave>", lambda e: tip.withdraw())
+        return label
 
     def caption(self, widget, text, colour=INK):
         widget.picture = ImageTk.PhotoImage(self.text(text, colour))
@@ -151,12 +163,19 @@ class Menu:
         return window, body
 
     @staticmethod
+    def available_height(window):
+        return window.winfo_screenheight() - 88
+
+    @staticmethod
     def show(window):
         root = window.master
         window.update_idletasks()
-        x = root.winfo_rootx() + (root.winfo_width() - window.winfo_reqwidth()) // 2
-        y = root.winfo_rooty() + (root.winfo_height() - window.winfo_reqheight()) // 2
-        window.geometry(f"+{max(0, x)}+{max(0, y)}")
+        # Leave space for window decorations and a desktop taskbar.
+        right, bottom = window.winfo_screenwidth()-12, window.winfo_screenheight()-48
+        w, h = min(window.winfo_reqwidth(), right-12), min(window.winfo_reqheight(), Menu.available_height(window))
+        x = root.winfo_rootx() + (root.winfo_width() - w) // 2
+        y = root.winfo_rooty() + (root.winfo_height() - h) // 2
+        window.geometry(f"{w}x{h}+{max(12, min(x, right-w))}+{max(40, min(y, bottom-h))}")
         window.grab_set()
 
     def ask(self, root, title, prompt, initial, choices=None):

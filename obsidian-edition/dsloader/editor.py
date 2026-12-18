@@ -372,20 +372,26 @@ class Editor:
             window.destroy()
             self.start(self.stock, dict(game=self.stock.game, source=source, area=n, version=1))
 
+        row_height = 44
+        canvas = tk.Canvas(panel, bg=NIGHT, highlightthickness=0, width=1, height=1)
+        canvas.grid(row=1, column=0)
+        listing = tk.Frame(canvas, bg=NIGHT)
+        canvas.create_window(0, 0, anchor="nw", window=listing)
         for i, slot in enumerate(rows, 1):
+            listing.rowconfigure(i, minsize=row_height)
             colour = "#a19ab0" if choosing and not slot.free else INK
-            label = self.menu.label(panel, str(slot.number), GOLD if slot.free else colour)
+            label = self.menu.label(listing, str(slot.number), GOLD if slot.free else colour)
             label.grid(row=i, column=0, padx=14, pady=4)
-            state = self.menu.wrapped(panel, slot.state, colour, min(850, window.winfo_screenwidth()-235))
+            state = self.menu.shortened(listing, slot.state, colour, min(850, window.winfo_screenwidth()-235))
             state.grid(row=i, column=1, sticky="w", padx=8)
             if slot.free and choosing:
                 for widget in (label, state):
                     widget.configure(cursor="hand2")
                     widget.bind("<Button-1>", lambda e, n=slot.number: choose(n))
             if slot.path and not choosing:
-                self.menu.button(panel, "Open", lambda p=slot.path: open_layout(p)).grid(row=i, column=2)
+                self.menu.button(listing, "Open", lambda p=slot.path: open_layout(p)).grid(row=i, column=2)
         bottom = tk.Frame(panel, bg=NIGHT)
-        bottom.grid(row=len(rows)+1, column=0, columnspan=3, pady=(10, 0))
+        bottom.grid(row=2, column=0, columnspan=3, pady=(10, 0))
         if choosing and free:
             self.menu.label(bottom, "Area").pack(side="left")
             field = self.menu.entry(bottom, 4, value)
@@ -395,6 +401,21 @@ class Editor:
         elif not free:
             self.menu.label(bottom, "No free areas", AMBER).pack(side="left", padx=10)
         self.menu.button(bottom, "Close", window.destroy).pack(side="left")
+        # Measure the title and action bar separately from the scrollable rows.
+        window.update_idletasks()
+        w, h = listing.winfo_reqwidth(), listing.winfo_reqheight()
+        room = self.menu.available_height(window) - window.winfo_reqheight()
+        height = min(h, max(1, room//row_height)*row_height)
+        canvas.configure(width=w, height=height, scrollregion=(0, 0, w, h), yscrollincrement=row_height)
+        if h > height:
+            bar = ttk.Scrollbar(panel, command=canvas.yview)
+            bar.grid(row=1, column=1, sticky="ns")
+            canvas.configure(yscrollcommand=bar.set)
+            # Toplevel bindings also receive wheel events over labels and Open.
+            window.bind("<MouseWheel>", lambda e: canvas.yview_scroll(-1 if e.delta > 0 else 1, "units"))
+            if self.x11:
+                window.bind("<Button-4>", lambda e: canvas.yview_scroll(-1, "units"))
+                window.bind("<Button-5>", lambda e: canvas.yview_scroll(1, "units"))
         self.menu.show(window)
 
     def new(self):
