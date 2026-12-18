@@ -1272,6 +1272,11 @@ class AreaChecks:
             self.assertEqual([s.number for s in used], [self.dst])
             self.assertIn(self.example, used[0].state)
             self.assertEqual(used[0].path, path)
+            unnamed = dict(self.layout)
+            unnamed.pop("name", None)
+            path.write_text(json.dumps(unnamed))
+            slot = next(s for s in areas.slots(self.stock) if s.path == path)
+            self.assertEqual(slot.state.count(path.stem), 1)
             areas.check_slot(self.stock, self.layout, path)
             with self.assertRaisesRegex(ValueError, self.example):
                 areas.check_slot(self.stock, self.layout, folder / "second.json")
@@ -1325,6 +1330,37 @@ class AreaChecks:
         window.start(self.stock, self.layout)
         root.update_idletasks()
         return window
+
+    def test_slot_dialog_scroll(self):
+        import tkinter as tk
+        editor = self.editor_window()
+        root = editor.root
+        root.update()
+        rows = [areas.Slot(n, "", Path("a"*120 + ".json"), "") for n in range(30)]
+        rows.append(areas.Slot(31, "", None, ""))
+        with patch.object(areas, "slots", return_value=rows):
+            for source in (None, self.src):
+                editor.free_areas(source)
+                root.update()
+                dialog = root.grab_current()
+                panel, = dialog.winfo_children()
+                body = panel.winfo_children()[-1]
+                canvas, = body.grid_slaves(row=1, column=0)
+                bar, = body.grid_slaves(row=2)
+                y = bar.winfo_rooty()
+                self.assertLessEqual(y + bar.winfo_height(), root.winfo_screenheight())
+                self.assertLessEqual(dialog.winfo_rootx()+dialog.winfo_width(), root.winfo_screenwidth())
+                listing, = canvas.winfo_children()
+                row, = listing.grid_slaves(row=1, column=1)
+                row.event_generate("<MouseWheel>", delta=-120)
+                root.update()
+                self.assertGreater(canvas.yview()[0], 0)
+                canvas.yview_moveto(1)
+                root.update()
+                self.assertEqual(bar.winfo_rooty(), y)
+                actions = [w["text"] for w in bar.winfo_children() if isinstance(w, tk.Button)]
+                self.assertEqual(actions, ["Close"] if source is None else ["Create", "Close"])
+                dialog.destroy()
 
     def test_zoom_pan_and_status(self):
         from types import SimpleNamespace

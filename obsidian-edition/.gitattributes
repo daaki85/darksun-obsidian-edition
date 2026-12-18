@@ -14,3 +14,7 @@ docs/viewer.png export-ignore
 /dsloader/questdraft.py export-ignore
 /dsloader/docoutfits.py export-ignore
 /docs/class-outfits export-ignore
+
+# No campaign staging files or active playtest layouts in either release archive.
+/grey-isles export-ignore
+/areas export-ignore
