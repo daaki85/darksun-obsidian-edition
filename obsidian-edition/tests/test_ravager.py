@@ -1670,6 +1670,39 @@ class WakeSlips(unittest.TestCase):
         self.assertEqual(loop[7].args, [("n", gpl.PARTY), ("var", 133, 0)])
         self.assertEqual(loop[9].args, [("n", 0x75D)])
 
+    def test_switch_roll_survives_when_all_three_creatures_are_far(self):
+        from pathlib import Path
+        from dsloader import gpl, scriptchecks
+        fixed, _ = ravscripts.script_fixed((Path(WOTR) / "GPLDATA.GFF").read_bytes(), skip={ravportraits.SKIP})
+        scripts, fields = gpl.load_scripts(fixed)
+        ops = gpl.decode(scripts["GPL ", 1], fields)
+        by_at = {op.at: i for i, op in enumerate(ops)}
+        # Follow the switch's three distance tests through to the selection.
+        # A nearby creature takes one fallback, otherwise keep the full roll.
+        for nearby in (None, -423, -523, -428):
+            i = by_at[0x948]
+            rolls = []
+            while i < by_at[0x9B4]:
+                op = ops[i]
+                i += 1
+                if op.code == 0x18:
+                    distance, = [child for child in gpl.walk(op) if child.code == 0x80]
+                    far = distance.args[1] != ("n", nearby)
+                elif op.code in (0x3E, 0x3F):
+                    target = by_at[op.args[0][1]]
+                    self.assertGreaterEqual(target, i)
+                    self.assertIn(ops[target].code, (0x3F, 0x67))
+                    if op.code == 0x3F or not far:
+                        i = target + 1
+                elif op.code == 0x16:
+                    self.assertEqual(op.args[1], ("var", 2, 3))
+                    rand, = [child for child in gpl.walk(op) if child.code == 0x52]
+                    rolls.append([scriptchecks.evaluate(op.args[0][1], r, 0)
+                                  for r in range(rand.args[0][1] + 1)])
+                else:
+                    self.assertIn(op.code, (0x61, 0x67))
+            self.assertEqual(rolls, [list(range(4, 10) if nearby else range(8))])
+
     def test_wake_object_references(self):
         from pathlib import Path
         from dsloader import dataitems, gff, gpl, scriptchecks
@@ -1688,10 +1721,16 @@ class WakeSlips(unittest.TestCase):
             item = dataitems.records(built["RDFF", obj])[0][0].data
             self.assertEqual(int.from_bytes(item[:2], "little", signed=True), -obj)
         after = scriptchecks.missing_objects(*gpl.load_scripts(fixed), built)
-        self.assertEqual(set(before) - set(after), {412, 421, 800, 911, 1016, 2205, 4411, 5001, 5042, 5043, 5063, 5890})
+        self.assertEqual(set(before) - set(after), {412, 421, 552, 800, 911, 1016, 2205, 4411, 5001, 5042, 5043, 5063, 5890})
         self.assertFalse(set(after) - set(before))
-        self.assertFalse(any(op[0] == "GPL" and op[1] in (74, 244) and op[2] in (0x101E, 0x11EA, 0xAAF)
-                             for obj in (281, 440, 552) for op in after[obj]))
+        self.assertNotIn(("GPL", 74, 0x101E), after[281])
+        self.assertNotIn(("GPL", 74, 0x11EA), after[440])
+        scripts, fields = gpl.load_scripts(fixed)
+        for at in (0x404, 0x431):
+            select = gpl.op_at(scripts["GPL ", 123], at, fields)
+            self.assertEqual(select.args[1], ("var", 2, 4))
+            number, = [child for child in gpl.walk(select) if child.code == 0x1E]
+            self.assertEqual(number.args, [("n", -551)])
 
 
 if __name__ == "__main__":

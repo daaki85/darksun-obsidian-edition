@@ -350,7 +350,7 @@ Three missing objects found by ElWardoLoco (Preserver Engine) use the game's exi
 | Item | Value in ceramic | Where to find it |
 |---|---:|---|
 | Announcer's money box (1067) | 500 inside | Spare the defeated Announcer. Open the coin heap at his feet for five sacks of 100. |
-| Feather (1269) | 5 | Hit the arena quirri for two feathers. The nests recognise them. |
+| Feather (1269) | 5 | Hit the arena quirri for two feathers. One nest also holds a feather with the magical fruit. |
 | Helm +1 (2643) | 4,000 | Chest 1205 in the Subterranean Temple holds one. It uses the game's helm picture. |
 
 What the mod's [new items](FEATURES.md#new-items) cost, the armour that needs saying more of,
