@@ -300,6 +300,10 @@ def ac_limit_fixed(original: bytes) -> bytes:
 PSI_DEF_SITE = NS_IMAGE + 148  # (a psionic defence: a party member's defence modes, DSCLOG's PSI_DEFEND)
 LINE_SITE = NS_IMAGE + 149  # (the line test's clear line: no shot at an unseen target in starlight, DSCLOG's UNSEEN)
 RACE_SAVE_SITE = NS_IMAGE + 151  # (the save modifiers' racial bonus: Dark Sun's dwarves and halflings, DSCLOG's RACE_SAVE)
+FL_WAIT_SITE = NS_IMAGE + 152  # (a foe's turn's wait for an event: the map dragged or scrolled then, DSCLOG's FREE_LOOK)
+FL_THING_SITE = NS_IMAGE + 153  # (the view centred on a thing: held while the player looks round, DSCLOG's FL_HOLD)
+FL_STEP_SITE = NS_IMAGE + 154  # (the view stepped toward a spot: the same)
+FL_VIEW_SITE = NS_IMAGE + 155  # (the game's test of a thing in the view: "in it" while held)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
 # table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
 # and on) never take one: they were 199-210 until PSI_DEF_SITE took 199, and the inventory's opening
@@ -1233,6 +1237,14 @@ PATCHES = (
     # x 2 / 7 on the paralysis/poison/death save alone: its "cmp word [bp+12h],1 / jnz" and the race's sum
     # (79F3Dh, up to the CON adjustment's "push di"; DSCLOG's RACE_SAVE, which goes on to it or past it).
     # Found by the Preserver Engine (its DwarfSaveBonusByGroup)
+    # FREE_LOOK: in a fight, while a foe acts, the map dragged with the wheel held or scrolled at the screen's
+    # edge, from the game's wait for an event (2531:083C: "mov di,ax / or di,di" after its queue's read); once
+    # moved so, the game's own moves of the view held till Space or a party member's turn (its centring on a
+    # thing, 191F:01FF, and on a spot, 191F:0281; its step toward a spot, 2191:0BE3: DSCLOG's FL_HOLD)
+    Patch("free_look_wait", 0x2AE45, bytes.fromhex("8b46fe"), _site(FL_WAIT_SITE, 3)),
+    Patch("free_look_thing", 0x1E7F2, bytes.fromhex("8b56068bda"), _site(FL_THING_SITE, 5)),
+    Patch("free_look_step", 0x278FB, bytes.fromhex("8b7606"), _site(FL_STEP_SITE, 3)),
+    Patch("free_look_view", 0x1AC7D, bytes.fromhex("8b56068bda"), _site(FL_VIEW_SITE, 5)),
     Patch("race_save", 0x79F3D, bytes.fromhex("837e1201752cc45ef226807f1802740726807f18067512c45ef6268a4724"
                                              "98d1e0bb070099f7fb03f0"), _site(RACE_SAVE_SITE, 41)),
     *(Patch(f"area_table_{n}", offset, bytes.fromhex("b8813c8ec0268a870200"),

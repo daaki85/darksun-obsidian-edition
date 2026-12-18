@@ -2339,3 +2339,47 @@ race_bonus:
 .got:   mov al, ah
         ret
 %endmacro
+
+; FL_GO: (FREE_LOOK's sites) how far on the routine's end lies from the INT's way back, pushed: held
+; (FL_HOLD), the INT goes back that much further on. (A step, not an address: Dark Sun Recompiled
+; numbers a routine's code from its own segment, so the INT's way back there is not the game's.)
+%macro SHARED_fl_go 0
+fl_go:  call fl_hold
+        jnc .on
+        push bp
+        mov bp, sp
+        push ax
+        mov ax, [bp + 2]                ; (the step on to the routine's end)
+        add [bp + 4], ax                ; (the INT's way back)
+        pop ax
+        pop bp
+.on:    add sp, 2
+        iret
+%endmacro
+
+; FL_SPACE: (OUR_KEY's) Space with the view moved in a foe's turn (FL_FREE) and no window of the game's
+; up (its pointer, FL_WINDOW_GAP below the game's DS as the last pass had it, FL_DS): FL_SNAP and CF
+; set, the next pass moving the view; else CF clear. (Not "a pass just run": in a foe's blow or walk
+; the game reads keys between passes seconds apart, and Space was mostly lost.) Registers kept.
+%macro SHARED_fl_space 0
+fl_space:
+        cmp ax, KEY_SPACE
+        jne .no
+        cmp byte [cs:fl_free], 0
+        je .no
+        push ax
+        push es
+        mov ax, [cs:fl_ds]
+        sub ax, FL_WINDOW_GAP
+        mov es, ax
+        mov ax, [es:0]
+        or ax, [es:2]
+        pop es
+        pop ax
+        jnz .no
+        mov byte [cs:fl_snap], 1
+        stc
+        ret
+.no:    clc
+        ret
+%endmacro

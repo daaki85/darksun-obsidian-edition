@@ -6747,7 +6747,7 @@ site_table:
         dw pk_icon                          ; 176 SITE_PK_ICON (34389h: compact weapon grid)
         dw race_save                        ; 177 SITE_RACE_SAVE (83A56h: the save modifiers' racial bonus: Dark Sun's dwarves and halflings)
         dw race_poison                      ; 178 SITE_RACE_POISON (8E067h: ... the poison check's)
-        dw site_none                        ; 179 (none here)
+        dw fl_wait                          ; 179 SITE_FL_WAIT (2F65Dh: an event handled, after its redraw: FREE_LOOK in a foe's turn)
         dw pp_show                          ; 180 SITE_PP_SHOW (97AF4h: the USE screen's Turn Undead button shown: a thief's purse)
         dw pp_click                         ; 181 SITE_PP_CLICK (97623h: ... let go of: the thief's as pressed)
         dw pp_lit                           ; 182 SITE_PP_LIT (9767Bh: ... the screen closed: the menu button's icon as it was)
@@ -6755,7 +6755,7 @@ site_table:
         dw pp_text                          ; 184 SITE_PP_TEXT (975CBh, 97702h: ... its name under the screen: PICK POCKETS)
         dw pp_info                          ; 185 SITE_PP_INFO (97716h: ... a right click: no spell's description for the purse)
         dw pp_hand                          ; 186 SITE_PP_HAND (630F8h: a click on the map with the talk pointer: the pick)
-        dw site_none                        ; 187 (none here)
+        dw fl_view                          ; 187 SITE_FL_VIEW (1DE9Dh: a creature in the middle of the view: "in it" while FL_HOLD)
         dw site_none                        ; 188 (none here)
         dw site_none                        ; 189 (none here)
         dw shinobi_mage                     ; 190 SITE_SHINOBI_MAGE (627D6h: the slot routine's "casts wizard spells": a Shinobi's thief class)
@@ -22461,6 +22461,8 @@ camera_walk:
         mov bp, sp
         push ax
         push es
+        call fl_hold
+        jc .keep                        ; (the player's view in a foe's turn: FREE_LOOK)
         mov ax, ds
         sub ax, FS_SEG_GAP
         mov es, ax
@@ -22476,7 +22478,7 @@ camera_walk:
         dec ax
         cmp ax, 199
         jae .game                       ; (off it up or down)
-        add word [bp + 2], 0x2019B - 0x200BA  ; (the INT's way back, 200BAh: to the routine's end)
+.keep:  add word [bp + 2], 0x2019B - 0x200BA  ; (the INT's way back, 200BAh: to the routine's end)
 .game:  pop es
         pop ax
         pop bp
@@ -22786,6 +22788,7 @@ probe_scroll:
         push es
         mov byte [cs:va_done], 0
         inc word [cs:main_ticks]
+        mov byte [cs:fl_free], 0        ; (a party member's turn, or no fight: FREE_LOOK's view the game's)
         pushf
         cli                             ; (drawing)
         call panel_tick
@@ -24536,6 +24539,8 @@ int16:
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
         cmp ax, KEY_NONE                ; (MAP_KEY's O)
         je .took
+        call fl_space                   ; (Space in a foe's turn, the view moved: FREE_LOOK)
+        jc .took
         call loot_key                   ; (T and S made Escape: LOOT AND SELL KEYS)
         call sell_key
         call qs_key                     ; (the Loader's quick save and quick load keys: QUICK SAVES)
@@ -26447,6 +26452,228 @@ pan_tick:
 pan_x_done dw 0
 pan_y_done dw 0
 pan_moves  dw 0                 ; (the view moved by PAN, counted: ravtab.py)
+
+; FREE_LOOK (DSCLOG's): in a fight, while a foe acts, the map is dragged with the wheel held and scrolls
+; with the pointer at the screen's edge, as in a party member's turn (the game reads neither then: its
+; main loop, PROBE_SCROLL, waits till the party's turn). Once the view is moved so (FL_FREE), the game's
+; own moves of it stay off till Space (FL_SNAP: the view on whoever acts) or a party member's turn: its
+; scroll to whose turn it is (21341h: only when the creature is out of the middle of the view, which
+; FL_VIEW answers "in it") and its following of a walker (CAMERA_WALK). Its centring on a creature or a
+; spot stays on (a blow, a shot or a spell's flight is drawn only in the view, and waited for there);
+; the view then goes back to where the player left it (FL_CAM_X) at the next pass. The pass: the game's
+; handling of one event (35A7:0000h, 2F62Fh, SL's 2531:0707h), after its redraw, "mov ax,[bp-2]"
+; (2F65Dh, site 179; a foe's turn runs its events there): the replaced, interrupts as the caller had
+; them; the work in the tail (FL_LOOK). A window of the game's up over it (the party's defeat: the far
+; pointer at 4499:0000h, SL's 3F8C:0000h, not 0) and nothing is done.
+FL_WINDOW_GAP equ DGROUP - 0x4499       ; (DS less the segment of the game's window waited on)
+FL_EDGE_TICKS equ 2
+KEY_SPACE   equ 0x3920
+FL_THINGS   equ 0x67C5                  ; (DS: a creature's feet on the map, x and y, 25h bytes each)
+fl_wait:
+        call kp_if_frame                ; (interrupts as the caller had them)
+        push word fl_look
+        call tail_call
+        mov ax, [bp - 2]                ; (the replaced)
+        iret
+
+; FL_HOLD: CF set if the game's move of the view is to be left out (FL_FREE, a foe acting). The main
+; loop ends FL_FREE (PROBE_SCROLL: a party member's turn, or no fight; a guard's blow in a foe's turn
+; sets whose turn it is for a moment). DS the game's; keeps all but flags.
+fl_hold:
+        push ax
+        push es
+        mov ax, ds
+        sub ax, FS_SEG_GAP
+        mov es, ax
+        cmp word [es:0x19], 0           ; (a fight on: the fight state's +19h)
+        pop es
+        pop ax
+        je .on
+        cmp word [WHOSE_TURN], 4
+        jb .on
+        cmp byte [cs:fl_free], 0
+        je .on
+        stc
+        ret
+.on:    clc
+        ret
+
+; FL_VIEW (site 187): the game's test of a creature in the middle of the view (18C9:000A, "mov dx,[bp+6]
+; / mov bx,dx" at 1DE9Dh; 1 if in it), held (FL_HOLD): 1 (18C9:0058, "mov ax,1"), so a turn's scroll to
+; whoever acts (21341h, its call alone: the overlays' eight ask before a blow or a spell, which then waits
+; for the creature to be drawn) is left out. The replaced, then that. BP the routine's. Its centring on a
+; creature (1C5F:018C) is not held either: a blow's (239C7h) waits so (a foe's turn went on for ever,
+; 2026-12-17).
+fl_view:
+        mov dx, [bp + 6]
+        mov bx, dx
+        push ax                         ; (its caller the turn's scroll, 18C9:34E3, after 21370h: by its
+        mov ax, ds                      ;  address, not its segment word, which Dark Sun Recompiled
+        sub ax, DGROUP - 0x18C9         ;  numbers from each routine's own segment)
+        neg ax
+        add ax, [bp + 4]
+        cmp ax, 0x1000
+        jae .game
+        shl ax, 4
+        add ax, [bp + 2]
+        jc .game
+        cmp ax, 0x34E3
+        jne .game
+        pop ax
+        push word 0x0058 - 0x0012       ; (18C9:0012, after the site, on to 0058)
+        jmp fl_go
+.game:  pop ax
+        iret
+        SHARED_fl_go
+
+; FL_SPACE: (OUR_KEY's) Space with the view moved in a foe's turn (FL_FREE) and no window of the
+; game's waiting on keys: FL_SNAP set (the next pass moves the view) and CF set (taken from the game);
+; else CF clear. Registers kept.
+        SHARED_fl_space
+fl_free  db 0                   ; 1: the view moved by the player in a foe's turn (FREE_LOOK)
+fl_snap  db 0                   ; 1: Space pressed then (FL_SPACE): the view back on whoever acts
+fl_tick  dw 0                   ; (the BIOS tick of the last drag or edge step)
+fl_ds    dw 0                   ; (the game's DS, as the last pass in a foe's turn had it)
+fl_cam_x dw 0                   ; (where the player left the view)
+fl_cam_y dw 0
+section tail
+fl_look:                                ; (FL_WAIT's, the tail's: TAIL_CALL, GS the segment; DS the game's)
+        pusha
+        push es
+        push gs
+        call seg_gs
+        mov ax, ds
+        sub ax, FS_SEG_GAP
+        mov es, ax
+        cmp word [es:0x19], 0
+        je .out                         ; (no fight)
+        cmp word [WHOSE_TURN], 4
+        jb .out                         ; (a party member's turn: the game's)
+        mov ax, ds
+        sub ax, FL_WINDOW_GAP
+        mov es, ax
+        mov ax, [es:0]
+        or ax, [es:2]
+        jnz .out                        ; (a window of the game's up)
+        cmp byte [gs:lbl_busy], 0
+        jne .out
+        cmp byte [gs:vga_busy], 0
+        jne .out
+        xor ax, ax
+        mov es, ax
+        mov bx, [es:0x46C]              ; (the BIOS tick)
+        mov [gs:fl_ds], ds              ; (for FL_SPACE's look at the window)
+        xor dx, dx                      ; (DL 1: Space's)
+        cmp byte [gs:fl_snap], 0
+        je .drag
+        mov byte [gs:fl_snap], 0
+        inc dx
+        mov si, [WHOSE_TURN]            ; (its feet less half the screen, as the game's own centring on
+        imul si, si, 0x25               ;   it, 1C5F:018C)
+        mov ax, [si + FL_THINGS]
+        sub ax, 160
+        mov si, [si + FL_THINGS + 2]
+        sub si, 100
+        jmp .pan
+.drag:  cmp bx, [gs:fl_tick]
+        je .back                        ; (one move a tick)
+        mov cx, [gs:mp_x]
+        mov di, [gs:mp_y]
+        cmp byte [gs:drag], 2
+        jne .edge
+        mov [gs:fl_tick], bx
+        cmp byte [gs:drag_new], 0
+        je .follow
+        mov byte [gs:drag_new], 0
+        mov ax, [CAM_X]
+        mov [gs:cam0_x], ax
+        mov ax, [CAM_Y]
+        mov [gs:cam0_y], ax
+.follow:
+        mov ax, [gs:cam0_x]             ; (as DRAG_MOUSE)
+        sub ax, cx
+        add ax, [gs:drag_x]
+        mov si, [gs:cam0_y]
+        sub si, di
+        add si, [gs:drag_y]
+        jmp .pan
+.edge:  mov ax, bx
+        sub ax, [gs:fl_tick]
+        cmp ax, FL_EDGE_TICKS
+        mov ax, 0                       ; (AX, SI: the step across and down)
+        mov si, ax
+        jb .back
+        cmp cx, 2
+        jge .right
+        mov ax, -16
+.right: cmp cx, 317
+        jle .up
+        mov ax, 16
+.up:    cmp di, 2
+        jge .down
+        mov si, -16
+.down:  cmp di, 197
+        jle .step
+        mov si, 16
+.step:  mov cx, ax
+        or cx, si
+        jz .back
+        mov [gs:fl_tick], bx
+        cmp byte [gs:fl_free], 0        ; (from where the player left it: a shot's centring since
+        je .cam                         ;   undone)
+        add ax, [gs:fl_cam_x]
+        add si, [gs:fl_cam_y]
+        jmp .pan
+.cam:   add ax, [CAM_X]
+        add si, [CAM_Y]
+        jmp .pan
+.back:  cmp byte [gs:fl_free], 0        ; (the view back where the player left it)
+        je .out
+        mov ax, [gs:fl_cam_x]
+        mov si, [gs:fl_cam_y]
+.pan:   or ax, ax                       ; (the game's centring keeps it inside the map)
+        jns .xok
+        xor ax, ax
+.xok:   or si, si
+        jns .yok
+        xor si, si
+.yok:   and ax, 0xFFF8                  ; (as the game keeps it)
+        and si, 0xFFF8
+        cmp ax, [CAM_X]
+        jne .go
+        cmp si, [CAM_Y]
+        je .done
+.go:    mov bx, ds
+        sub bx, DGROUP - CENTRE_SEG
+        mov [gs:centre + 2], bx
+        push dx                         ; (DL kept: the game's routine changes DX)
+        pushf
+        cli                             ; (drawing)
+        push word 1
+        add si, 100
+        push si
+        add ax, 160
+        push ax
+        call far [gs:centre]
+        add sp, 6
+        popf
+        pop dx
+        or dl, dl
+        jnz .done
+        mov byte [gs:fl_free], 1        ; (where the player left it)
+        mov ax, [CAM_X]
+        mov [gs:fl_cam_x], ax
+        mov ax, [CAM_Y]
+        mov [gs:fl_cam_y], ax
+        jmp .out
+.done:  or dl, dl
+        jz .out
+        mov byte [gs:fl_free], 0        ; (Space: the game's view again)
+.out:   pop gs
+        pop es
+        popa
+        ret
+section image
 
 ; PROBE_HIT (site 77): "push bp / mov bp,sp / sub sp,0Eh" (6 bytes: the site and 3 NOPs) at the start of
 ; the routine that finds the thing under the pointer (29DBDh: camera x, y, pointer x, y; the thing, or
