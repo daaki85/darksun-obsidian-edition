@@ -75,3 +75,33 @@ sheets left to right, two pictures per row.
    After walking close and using Look, SL time advanced from 1,389
    to 30,203 including walking, hour 8 to 16. A second rest reached 59,013 at midnight. Wake advanced from
    295 to 29,095 and on a second rest to 57,895, hour 0.
+
+## Per-shop prices and the device
+
+I repeated both routes with nine placements and a guard offering
+the device and 35 ceramics. The patriarch at 968,760 now opens a shop.
+The cure is worth 1 and its individual shop entry is 17. With the
+standard settings the price under the bottle was 17 in both games.
+SL went from 35 to 18, Wake from 5,035 to 5,018. I put the cure in
+the backpack and pressed S. The stock screen stayed up, showed
+"Nothing to sell" and the dice logs said Gerakis and Thy'rokh had no
+plain gear to sell. The cure and the device remained.
+
+I then picked up the device and pressed Sell. Both games offered zero
+and took the device when I accepted. Setting a price of zero in the
+quest item's record in #1089 had been wrong. I changed the word at +6
+to the games' refusal value 9999 and started fresh processes from the
+same earlier saves.
+
+This time both screens showed "I COULDN'T SELL THAT" with Fear Device
+still on the pointer. The last frame on each sheet is from this run.
+The other three show the asking price, purchase and S test above.
+
+| SL | Wake |
+| --- | --- |
+| ![SL shop](../../reports/round-7/sl-shop.png) | ![Wake shop](../../reports/round-7/wr-shop.png) |
+
+The test also included paired doors and a lever. The SL lever moved
+but left the four test cells at 192. Both leaf records were touched
+together. The Wake leaves from 2485 and 2486 picked up pink. These
+runs did not establish a working gate.

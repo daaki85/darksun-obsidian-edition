@@ -462,7 +462,11 @@ keep using their own engine's native field selectors.
 
 A merchant uses talk registration 6Eh and command 24h on the speaker,
 following SL Jark (area 26, GPL 23) and Wake's Weaponer (GPL 158).
-Shop prices are item values. A cache uses 6Dh like the SL safe and cell
+Optional `prices` entries correspond to the merchant's `shop` entries.
+Null keeps the usual value. A number from 1 to 9998 replaces the word
+at +6 on that pack copy. Quest items use prices.NOT_FOR_SALE (9999).
+Both shops accepted an item worth zero and removed it from the pack.
+A cache uses 6Dh like the SL safe and cell
 doors, a saved word for successful use and the existing GPL give command.
 Wake's 2201 is a chest picture on a type 50 object. For loot the build
 uses the contents list representation of Wake crate 5164 (type 58).

@@ -167,7 +167,7 @@ class AreaChecks:
         self.assertEqual(areasheet.read(records, rav)["hp"], 32)
         self.assertEqual(areasheet.read(records, rav)["name"], "Foe")
         device = areastory.item(imports.chunks, 4602)
-        self.assertEqual(device[6:8], bytes(2))
+        self.assertEqual(int.from_bytes(device[6:8], "little"), 9999)
         self.assertEqual(next(r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0][1:] if r.kind == 1),
                          (-4601).to_bytes(2, "little", signed=True))
         actors[1]["mood"] = "peaceful"
