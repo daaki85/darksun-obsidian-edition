@@ -13,8 +13,8 @@ same pixels. The lineups put the studies beside their neighbours on the same flo
 
 Compare [Kraxis and Chahl](five/sl-command.gif) with [the Draxan and Tyrian Soldier](five/wake-company.gif).
 The extra beat between blows makes the second hand easier to follow in profile.
-From behind, watch the axe travel past the shoulder and down before the return to guard.
-Kraxis now bends the elbow earlier on the return. At 160 ms per pose, the longer attack takes
+From behind, follow the right elbow through the first strike, then the left hand past the shoulder.
+The arms pass behind the back as they reach forward. At 160 ms per pose, the longer attack takes
 800 ms against 480 ms for the original, before the guard pause. These are offline review timings.
 The existing three-pose sheets below remain available for comparison.
 
