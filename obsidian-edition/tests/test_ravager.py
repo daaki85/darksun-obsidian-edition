@@ -1732,6 +1732,12 @@ class WakeSlips(unittest.TestCase):
                 self.assertEqual(ops[start+len(expected)].args, [("n", r.at+len(r.was))])
                 other = old[:r.at] + b"\xff" + old[r.at+1:]
                 self.assertEqual(scriptfixes.repaired(r.script, other, [r]), other)
+        for region, script, speakers in ((54, 235, [-455]), (65, 118, [-214, -216])):
+            with self.subTest(region=region):
+                bindings = [o.args for o in gpl.decode(scripts["MAS ", region], fields)
+                            if o.code == 0x6E and o.args[1] == ("n", script)]
+                self.assertEqual(bindings, [[("n", 1), ("n", script), ("n", speaker)]
+                                            for speaker in speakers])
         talk = gpl.decode(scripts["GPL ", 235], fields)
         self.assertEqual(talk[1].args, [("n", 83)])
         self.assertEqual([o.args[2][1] for o in talk if o.code == 0x22 and o.args[0] == ("n", 44)],

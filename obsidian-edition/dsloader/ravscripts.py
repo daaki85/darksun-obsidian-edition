@@ -590,9 +590,12 @@ def _arrive(region, at, original, actor, x, y, gate, script, name):
     was = bytes.fromhex(original)
     distance = ("op", gpl.Op(0, 0x80, [("var", 137, 37), ("n", -actor)]))
     spawn = gpl.encode_op((0x25, [("n", a) for a in (-actor, 1, x, y, 6, 0)]))
-    talk = gpl.encode_op((0x6E, [("n", a) for a in (1, script, -actor)]))
+    # SSI encodes -455 as 91 01 C7, the writer as 90 FE 39. Keep the
+    # original binding and only append a different speaker (Danya).
+    binding = [("n", a) for a in (1, script, -actor)]
+    extra = b"" if gpl.op_at(was, 0, b"").args == binding else gpl.encode_op((0x6E, binding))
     now, places = _code(gate, "if", _test("(", distance, ")", "==", ("n", 999)), "if",
-                        spawn, "endif", "endif", was, talk if talk != was else b"")
+                        spawn, "endif", "endif", was, extra)
     return scriptfixes.Repair(region, at, was, now, name, places)
 
 
