@@ -23,6 +23,138 @@ class QuestWordTests(unittest.TestCase):
 
 
 class AreaChecks:
+    def test_key_door_lever_water_and_search(self):
+        from dsloader import areaart, areastory, areaeditstory as ui
+        rav = self.game == "wotr"
+        door, lever, well, junk, gem = (2429, 1337, 2951, 1319, 950) if rav else (2191, 2243, 1332, 2029, 1347)
+        placements, actors = [], []
+        for x, obj, kind, text in [(8, door, "door", "if has @key"),
+                                    (9, lever, "switch", "if count @key >= 1\nopen 8 10"),
+                                    (10, well, "water", ""),
+                                    (11, junk, "use", "if skill open locks\ngive @key")]:
+            node = ui.parse(text, False)
+            self.assertEqual("\n".join(ui.instructions(node)), text)
+            at = [16*x+8, 168, obj]
+            actors.append(dict(at=at, **{kind: node}))
+            placements.append([None, [*at[:2], 0, 0, obj]])
+        layout = dict(self.layout, items={"key": dict(base=gem, name="Key", quest=True)},
+                      actors=actors, objects=placements)
+
+        def build():
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            areastory.compile_story(imports, region, scripts)
+            return scripts
+
+        scripts = build()
+        ops = gpl.decode(scripts["MAS ", self.dst], b"")
+        uses = {o.args[2][1] for o in ops if o.code == 0x6d}
+        self.assertTrue({-20000, -20001, -20002, -20003} <= uses)
+        actors[1]["switch"] = ui.parse("open 10 10", False)
+        with self.assertRaisesRegex(ValueError, "Door"):
+            build()
+
+    def test_locked_chest_fire_ring_and_healer(self):
+        from dsloader import areaart, areastory, areaeditstory as ui, dataitems
+        rav = self.game == "wotr"
+        chest, gem, npc = (2201, 950, 54) if rav else (1063, 1347, 105)
+        talk = ui.parse("Line Heal?\nAnswer end Yes.\nheal 5\nAnswer end No.", True)
+        actors = [dict(at=[200, 300, chest], lock={"has": {"item": "key"}}, trap=True, loot=[gem]),
+                  dict(at=[240, 300, gem], rest=True),
+                  dict(at=[280, 300, npc], mood="talk", talk=talk)]
+        layout = dict(self.layout, items={"key": dict(base=gem, name="Key", quest=True)},
+                      actors=actors, objects=[[None, [*a["at"][:2], 0, 0, a["at"][2]]] for a in actors])
+        imports = areaart.Imports(self.stock)
+        region, _ = self.stock.build(layout, borrowed=imports)
+        scripts = dict(self.stock.scripts)
+        areas.doorway(scripts, layout)
+        made = areastory.compile_story(imports, region, scripts)
+        ring = 1317 if rav else -1310
+        self.assertIn((240, 300, 0, 6 if rav else 14, ring),
+                      areas.OBJECT.iter_unpack(region["ETAB", self.dst]))
+        at = 20 if rav else 18
+        self.assertEqual(areastory.item(made, 20000)[at:at+2],
+                         areastory.item(self.stock.objects, chest)[at:at+2])
+        self.assertFalse(dataitems.items_of(made["RDFF", 20000]))
+
+    def test_friendly_gear_is_cosmetic(self):
+        from dsloader import areaart, areastory, dataitems
+        rav = self.game == "wotr"
+        npc, base, weapon = (54, 813, 602) if rav else (105, 1033, 1019)
+        gear = {"9": {"item": "grey"}}
+        actor = dict(at=[240, 300, npc], mood="peaceful", gear=gear)
+        layout = dict(self.layout, actors=[actor], objects=[[None, [240, 300, 0, 0, npc]]],
+                      items={"grey": dict(name="Scale", base=base, worn="grey-scale")})
+
+        def build():
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            edits = areastory.compile_story(imports, region, scripts)
+            return edits, [r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0] if r.kind == 1]
+
+        edits, pack = build()
+        scale = (-4600).to_bytes(2, "little", signed=True)
+        self.assertNotIn(scale, pack)
+        self.assertNotEqual(self.stock.objects["OJFF", npc], edits["OJFF", 20000])
+        actor["mood"] = "hostile"
+        self.assertIn(scale, build()[1])
+        gear.update({"3": weapon, "10": weapon})
+        with self.assertRaisesRegex(ValueError, "two-handed"):
+            build()
+        gear.clear()
+        gear["9"] = weapon
+        with self.assertRaisesRegex(ValueError, "does not fit"):
+            build()
+
+    def test_named_item_sheet_and_placement(self):
+        from dsloader import areaart, areastory, areasheet, dataitems
+        rav = self.game == "wotr"
+        base, gem, chest, foe = (813, 950, 2201, 54) if rav else (1033, 1347, 1063, 105)
+        original = self.stock.objects["RDFF", foe]
+        items = {"grey": dict(name="Grey's Scale", base=base, worn="grey-scale", icon="grey-scale",
+                              bonus=2, weight=45),
+                 "device": dict(name="Device", base=gem, icon="device", quest=True)}
+        actors = [dict(at=[200, 300, chest], loot=[dict(item="grey")]),
+                  dict(at=[240, 300, foe], mood="hostile", sheet={"name": "Foe", "max hp": 32, "hp": 32},
+                       loot=[dict(item="device")])]
+        layout = dict(self.layout, items=items, actors=actors,
+                      objects=[[None, [*a["at"][:2], 0, 0, a["at"][2]]] for a in actors])
+
+        def build():
+            imports = areaart.Imports(self.stock)
+            imports.reserved = {"old/record": 0}
+            region, _ = self.stock.build(layout, borrowed=imports)
+            chunks = dict(self.stock.scripts)
+            areas.doorway(chunks, layout)
+            edits = areastory.compile_story(imports, region, chunks)
+            return imports, edits
+
+        imports, edits = build()
+        self.assertEqual(imports.item_ids, {"grey": 4601, "device": 4602})
+        self.assertEqual(actors[0]["loot"], [{"item": "grey"}])
+        self.assertEqual(original, self.stock.objects["RDFF", foe])
+        records, _ = dataitems.records(edits["RDFF", 20001])
+        self.assertEqual(areasheet.read(records, rav)["hp"], 32)
+        self.assertEqual(areasheet.read(records, rav)["name"], "Foe")
+        device = areastory.item(imports.chunks, 4602)
+        self.assertEqual(device[6:8], bytes(2))
+        self.assertEqual(next(r.data[:2] for r in dataitems.records(edits["RDFF", 20000])[0][1:] if r.kind == 1),
+                         (-4601).to_bytes(2, "little", signed=True))
+        actors[1]["mood"] = "peaceful"
+        with self.assertRaisesRegex(ValueError, "Friendly"):
+            build()
+        actors[1]["mood"] = "hostile"
+        actors[1]["sheet"]["hp"] = 33
+        with self.assertRaisesRegex(ValueError, "exceeds"):
+            build()
+        items["grey"]["weight"] = 65536
+        with self.assertRaisesRegex(ValueError, "weight"):
+            build()
+
     def setUp(self):
         folder = os.getenv("DSUN_" + self.game.upper())
         if not folder:
@@ -627,7 +759,7 @@ class AreaChecks:
         self.assertEqual(ui.parse(ui.conversation(npc["talk"]), True), npc["talk"])
         window.select(window.placed.index(tuple(self.layout["objects"][0][1])))
         page = ui.StoryDialog(window, (ValueError,))
-        for tab in (page.flags, page.triggers, page.read):
+        for tab in (page.definitions, page.flags, page.triggers, page.read):
             page.switch(tab)
         page.window.destroy()
         window.replace([100, 150, *self.layout["objects"][0][1][2:]])

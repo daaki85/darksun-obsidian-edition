@@ -9,7 +9,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, areas, areastory, gpl, gff, isles, islesart, ssiart, regionmap as art
+from . import areaart, areacheck, arealimits, areas, areastory, gpl, gff, isles, islesart, ssiart, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
@@ -425,12 +425,22 @@ class Editor:
         except ERRORS as error:
             messagebox.showerror("Check area", str(error))
             return
+        try:
+            usage = arealimits.preview(self.stock, layout)
+        except ERRORS as error:
+            # Keep navigable findings even while the story is incomplete.
+            usage = []
+            issues.append(areacheck.Finding(f"Cannot measure area  {error}"))
         window, panel = self.menu.dialog(self.root, "Check area")
+        for row in usage:
+            self.menu.label(panel, str(row), AMBER if row.level else INK).pack(anchor="w", padx=12)
+        if usage:
+            self.menu.label(panel, "Picture estimates include a sample party and combat banks.", GOLD).pack(pady=4)
         self.menu.label(panel, f"{len(issues)} findings    Click a row to visit it" if issues
-                        else "No problems found", GOLD).pack(pady=6)
+                        else "No other findings", GOLD).pack(pady=6)
         body = tk.Frame(panel, bg=NIGHT)
         body.pack()
-        listing = StoryDialog.listing(body, [issue.text for issue in issues], 88, 16)
+        listing = StoryDialog.listing(body, [issue.text for issue in issues], 88, 10)
 
         def visit(event):
             if not issues:
@@ -482,8 +492,9 @@ class Editor:
             return
         try:
             borrowed = areaart.Imports(self.stock)
-            region, _ = self.stock.build(self.layout, borrowed=borrowed)
+            region, art_chunks = self.stock.build(self.layout, borrowed=borrowed)
             chunks = dict(self.stock.scripts)
+            chunks.update(art_chunks)
             areas.doorway(chunks, self.layout)
             path = self.path
             if not path or choose:
@@ -500,7 +511,8 @@ class Editor:
             areas.check_slot(self.stock, self.layout, path)
             taken = areastory.reservations(self.stock.game, path)
             areastory.validate_flags(self.stock, self.layout.get("flags", {}), taken, self.layout.get("counters", {}))
-            areastory.compile_story(borrowed, region, chunks, taken)
+            edits = areastory.compile_story(borrowed, region, chunks, taken)
+            arealimits.require_room(arealimits.measure(borrowed, region, chunks, edits))
             if "counters" in borrowed.layout:
                 self.layout["counters"] = borrowed.layout["counters"]
             gff.write_atomic(str(path), (json.dumps(self.layout, separators=(",", ":")) + "\n").encode())

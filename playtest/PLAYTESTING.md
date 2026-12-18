@@ -651,6 +651,21 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
   then Up to the rectangle three rows north. The sequel's transition picture takes Space.
 
+- **[Area capacity](logs/2026-12-18-area-limits.md)**. Count the eight-byte draw
+  rows at far DS:6690 (Wake 67B7) using DS:1F72 (Wake 264E), including
+  the four party indices. For a density test also count distinct live
+  indices at +6. A negative word can be an offscreen object awaiting
+  resolution. Wake flag 20h shares a record across repeated placements.
+  Check the ordinary free head at DS:4D74 (Wake 56F1). A value of 9999
+  and an unresolved row in view together identify exhaustion.
+  When checking triggers, include MAS 99 before counting a region's
+  registrations. It takes 16 records in SL and 33 in Wake. Check the
+  free head at load+3781:032D or load+3C13:032D for FFFFh.
+  Check picture slots again after walking. Wake resolved 270 live
+  indices before caching any of their banks. For a store-size reading
+  match the handle ID to its directory entry before reading +4.
+  The cache end can exceed the size even when the figures look right.
+
 - **[Grey Isles art](logs/2026-12-18-grey-isles-assets.md)**. Walk both ends of a wide
   gallery before comparing live pictures with ETAB. On entry the list included all rows,
   but the offscreen pictures only resolved as the party approached. To check a carving

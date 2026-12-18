@@ -277,6 +277,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Round 7](logs/2026-12-18-area-items.md), test maps SL 1 and Wake 53,
+  (872,808) in the door test. Look and use the well or fountain to drink.
+  The drink is narration, as at SL well 1332. It gives no jug or waterskin.
+
 - [Borrowed area art](logs/2026-12-17-area-imports.md), 2026-12-17. No usable water,
   jugs or waterskins seen on the new paving at (61,60) or the sand at (76,86).
 - [Grey Isles tests](logs/2026-12-17-area-creatures.md), 2026-12-17. No usable water, jugs or waterskins at the entrances.
