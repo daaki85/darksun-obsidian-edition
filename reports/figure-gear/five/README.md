@@ -1,6 +1,6 @@
 # Dual attacks
 
-[Player dual attacks in all three views](../paired/README.md) · [Kraxis’s revised rear swing](../paired/kraxis.gif)
+[Kraxis’s revised rear swing](../paired/kraxis.gif)
 
 Rear attacks only · [Kraxis and Chahl](sl-rear.gif) · [Draxan, Templar and Tyrian Soldier](wake-rear.gif)
 

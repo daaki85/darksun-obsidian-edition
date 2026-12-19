@@ -1,14 +1,14 @@
-# Figure equipment • review draft
+# NPC equipment • review draft
 
 ## Review the revised attacks
 
 - [Kraxis, Chahl and Kurzak](five/sl-command.gif) and [the Draxans and Tyrian Soldier](five/wake-company.gif). Watch the feet through the second strike and the elbow on the way back to guard. The [short Wake loop](five/wake-rear.gif) uses the same seven rear frames.
 - [Wyvern Master, Krikor and Templars](sl-shields.gif), [Garyn, the Slaver Guard and the commanders](sl-weapons.gif), [2427](wake-draxans.gif) and [polearms](wake-polearms.gif). Compare the hand on the haft with the smaller view at game size.
-- [All 14 player bodies](paired/README.md), [four dressed comparisons in all three directions](paired/outfits/sample.gif) and [the profile trial](party/dual.gif). The middle column holds guard while the longer attack finishes.
+- [Kraxis’s rear axe recovery](paired/README.md) shows the previous and revised poses.
 
 Each pair shows the source on the left and the proposal on the right. The 3× view enlarges the same pixels shown at 1×. The [Shattered Lands](sl-line.png) and [Wake](wake-line.png) lineups use their own floor tiles.
 
-The [offline generator and rebuild instructions](https://github.com/daaki85/darksun-obsidian-edition/tree/576f3ac6d9715bad0dcc5af4122bcba76b123101/tools/figure_gear) are on a separate branch. The generator uses the original review drawings at f03ec825 as inputs. The two runs produced identical files for all 255 stills and 34 loops. The reach check covers the new NPC poses in 41 equipment studies. Party redraws use each body’s resting arm measurements. These checks cover the drawn joints, so a hand hidden by clothing or a weapon still needs a visual check.
+The [offline generator and rebuild instructions](https://github.com/daaki85/darksun-obsidian-edition/tree/576f3ac6d9715bad0dcc5af4122bcba76b123101/tools/figure_gear) are on a separate branch. The generator uses the original review drawings at f03ec825 as inputs. That revision also generates retired party studies. Keep only the NPC pictures listed here. The reach check covers the new NPC poses in 41 equipment studies. These checks cover the drawn joints, so a hand hidden by clothing or a weapon still needs a visual check.
 
 ## Before import
 
@@ -23,9 +23,9 @@ These are drawing trials. No sheets are imported. Keep this draft out of the rel
 - Guard 281 points to BMP 1218, a doorway. Which combat picture belongs to this record?
 - The Shattered Lands inventory pass found 13 shield carriers. The original survey counted 15. Which two records account for the difference?
 
-## Five-pose attacks and party weapons
+## Five-pose NPC attacks
 
-[All 20 dual attacks](five/README.md) · [All 14 party figures](party/README.md) · [Party off-hand trial](party/dual.gif)
+[All 20 dual attacks](five/README.md)
 
 Compare [Kraxis and Chahl](five/sl-command.gif) with [the Draxan and Tyrian Soldier](five/wake-company.gif).
 The extra beat between blows makes the second hand easier to follow in profile.
@@ -64,18 +64,6 @@ would need its own script number to leave other figures alone. Wake uses
 the picture’s own script. The new [five-pose studies](five/README.md) draw both extra poses. In-game timing, sound,
 hit registration and picture memory still need checking. No test scripts
 or altered banks are included.
-
-### First player weapon samples
-
-[Shattered Lands](sl-party-study.png) · [Wake of the Ravager](wake-party-study.png)
-
-These small studies compare the current party weapon renderer with a
-brighter metal edge, a darker haft and a clearer head or point. Both sides
-use the same grips and angles. The sample uses the human man (2095) and
-mul (2093), without a class outfit, in combat frames 5, 7 and 2. The small
-views are 1× and the large views are 3×. Both games use
-`spritegear.armed`. Wake maps the Shattered Lands party colours through
-`ravdress.Colours`. The [expanded studies](party/README.md) cover materials, magic glints and the other bodies.
 
 ## First-round motion review
 
