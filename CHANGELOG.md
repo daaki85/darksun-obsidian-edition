@@ -13,7 +13,51 @@ and the DEVELOPMENT pages, and research in `reports/`. The longer entries below
 were written before this rule and are kept as they are.
 
 **Headings.** Work on the branch `obsidian-edition` not yet merged to `main` is
-under "## Unreleased (branch `obsidian-edition`)
+under "## Unreleased (branch `obsidian-edition`)"; when its pull request is
+merged, that heading becomes "## Pull request #N (merged DATE)", with "merged
+DATE" a link to the pull request. A release's entry starts with the line
+"Obsidian Edition X", its release notes linked after it in brackets.
+
+**Sections**, each a bold line: **New**, **Changed**, **Fixed**, **Docs** (the
+documentation) and **Dev** (tests, tools, the playtest kit, the build). A label
+may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
+where the changes came from, in brackets.
+
+Releases, newest first (2.20.0 and older in the archive):
+[2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+(#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
+[2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
+(#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
+[2.14.1](CHANGELOG-archive.md#pull-request-88-merged-2026-11-08) (#88), [2.14.0](CHANGELOG-archive.md#pull-request-87-merged-2026-11-07)
+(#86 and #87), [2.13.4](CHANGELOG-archive.md#pull-request-85-merged-2026-11-02) (#85),
+[2.13.3](CHANGELOG-archive.md#pull-request-84-merged-2026-10-31) (#84), [2.13.2](CHANGELOG-archive.md#pull-request-83-merged-2026-10-30)
+(#83), [2.13.1](CHANGELOG-archive.md#pull-request-82-merged-2026-10-30) (#82),
+[2.13.0](CHANGELOG-archive.md#pull-request-81-merged-2026-10-30) (#81), [2.12.5](CHANGELOG-archive.md#pull-request-80-merged-2026-10-30)
+(#80), [2.12.4](CHANGELOG-archive.md#pull-request-79-merged-2026-10-29) (#79),
+[2.12.3](CHANGELOG-archive.md#pull-request-76-merged-2026-10-29) (#76), [2.12.2](CHANGELOG-archive.md#pull-request-75-merged-2026-10-29)
+(#75), [2.12.1](CHANGELOG-archive.md#pull-request-74-merged-2026-10-27) (#74),
+[2.12.0](CHANGELOG-archive.md#pull-request-73-merged-2026-10-27) (#73),
+[2.11.0](CHANGELOG-archive.md#pull-request-69-merged-2026-10-26) (#69),
+[2.10.0](CHANGELOG-archive.md#pull-request-67-merged-2026-10-26) (#67),
+[2.9.0](CHANGELOG-archive.md#pull-request-63-merged-2026-10-26) (#63),
+[2.8.0](CHANGELOG-archive.md#pull-request-61-merged-2026-10-25) (#61),
+[2.7.2](CHANGELOG-archive.md#pull-request-59-merged-2026-10-24) (#59),
+[2.7.1](CHANGELOG-archive.md#pull-request-58-merged-2026-10-23) (#58),
+[2.7.0](CHANGELOG-archive.md#pull-request-56-merged-2026-10-23) (#56),
+[2.6.0](CHANGELOG-archive.md#pull-request-54-merged-2026-10-21) (#54),
+[2.5.0](CHANGELOG-archive.md#pull-request-51-merged-2026-10-19) (#51),
+[2.4.0](CHANGELOG-archive.md#pull-request-50-merged-2026-10-16) (#50),
+[2.3.0](CHANGELOG-archive.md#pull-request-47-merged-2026-10-15) (#47),
+[2.2.1](CHANGELOG-archive.md#pull-request-43-merged-2026-10-14) (#43),
+[2.2.0](CHANGELOG-archive.md#pull-request-42-merged-2026-10-14) (#42),
+[2.1.1](CHANGELOG-archive.md#pull-request-37-merged-2026-10-10) (#37),
+[2.1.0](CHANGELOG-archive.md#pull-request-36-merged-2026-10-09) (#36),
+[2.0.0](CHANGELOG-archive.md#pull-request-33-merged-2026-10-09) (#33),
+[1.2.0](CHANGELOG-archive.md#pull-request-30-merged-2026-10-08) (#30),
+[1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
+[1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
+
+## Unreleased (branch `obsidian-edition`)
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 
