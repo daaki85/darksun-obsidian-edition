@@ -345,6 +345,79 @@ def rounds_pauses(script: bytes, field_types: bytes, original: Optional[bytes] =
     return bytes(out)
 
 
+# His key, picked in his talk (script 146: the roll, "You find a key!", flag KEY_STOLEN set and his
+# talk's local PICKED), changes hands only as the talk ends: back from its menus, the talk gives it
+# to the thief (39h), drops it at the thief's feet if there's no room (25h, 5Ch), and gives the
+# 250 XP. "How can I get to Dinos?" ends the talk another way: "Would you like to meet Dinos?", and
+# a yes sets him off to open Dinos's door (his rounds' script from ROUNDS_AT) and ends the talk
+# there (31h). So a key picked and then the way to Dinos asked in the same talk stayed in his
+# pocket, the XP was never given, and KEY_STOLEN set kept his pocket out of reach for good. The
+# Loader's copy gives the key (the talk's own end, rebuilt) before he sets off; and in a talk with
+# KEY_STOLEN set while he still carries the key (a game the bug already caught), KEY_STOLEN is
+# cleared first, so his pocket can be picked again.
+PICKED, TO_DINOS, SELF = 14, 52, kalzith.SPEAKER  # (SELF: the one talked to, the Trustee)
+GIVE, CALL_SUB, END, IF, ENDIF = 0x39, 0x13, 0x31, 0x3E, 0x67
+STILL_CARRIED = ("expr", _is(KEY_STOLEN) + ["and", "(", ("op", (0x33, [SELF, 77, 80, [(72, 4, ("n", KEY))]])), ")"])
+
+
+def _has_op(arg, code: int) -> bool:
+    if isinstance(arg, gpl.Op):
+        return arg.code == code or any(_has_op(a, code) for a in arg.args)
+    if isinstance(arg, (list, tuple)):
+        return any(_has_op(a, code) for a in arg)
+    return False
+
+
+def key_kept(script: bytes, field_types: bytes, original: Optional[bytes] = None) -> bytes:
+    """SCRIPT (the Trustee's talk) with a picked key given before he sets off for Dinos's door, and
+    KEY_STOLEN cleared in a talk while he still carries it; unchanged if the talk isn't as the
+    game has it (or already done). ORIGINAL: the game's script, as for with_asks."""
+    original = original or script
+    ops = gpl.decode(original, field_types)
+    picked = ("expr", [("var", LOCAL, PICKED), "==", ("n", 1)])
+    h = next((i for i, o in enumerate(ops[:-11]) if o.code == TEST and o.args[0] == picked
+              and ops[i + 1].code == IF and ops[i + 2].code == TEST and _has_op(ops[i + 2].args, GIVE)), None)
+    if h is None or h < 4:
+        return script
+    given = ops[h:h + 11]  # (the test, the give or the drop, the XP, the two ends of "if")
+    if [o.code for o in given] != [TEST, IF, TEST, IF, 0x09, 0x25, 0x5C, ENDIF, SET, CALL, ENDIF]:
+        return script
+    talk = ops[h - 4]  # (the talk's menus, called; back from them, the end of an "if", the window's two lines)
+    if talk.code != CALL_SUB or ops[h - 3].code != ENDIF or ops[h - 2].code != 0x4F or ops[h - 1].code != 0x4F:
+        return script
+    off = ("n", ROUNDS_AT), ("n", ROUNDS_SCRIPT)
+    d = next((i for i, o in enumerate(ops[2:-1], 2) if o.code == CALL and tuple(o.args) == off
+              and ops[i + 1].code == END and ops[i - 1].code == SET
+              and ops[i - 1].args == [("n", 1), ("var", 13, TO_DINOS)] and ops[i - 2].code == 0x4F), None)
+    if d is None:
+        return script
+    line = ops[d - 2]  # (the window's line just before he sets off: the jump goes over it)
+    for o in (talk, line):
+        end = ops[ops.index(o) + 1].at
+        if script[o.at:end] != original[o.at:end]:
+            return script  # (done, or something else put over it)
+
+    s = _Script()
+    s.label("talk")
+    s.when(STILL_CARRIED, lambda: s.flag(KEY_STOLEN, 0))
+    s.op(CALL_SUB, *talk.args)
+    s.op(GOTO, ("n", ops[h - 3].at))
+    s.label("to dinos")
+    s.op(line.code, *line.args)
+    s.flag(TO_DINOS, 1)
+    s.when(given[0].args[0], lambda: (
+        s.when(given[2].args[0], lambda: [s.op(o.code, *o.args) for o in given[4:7]]),
+        s.op(given[8].code, *given[8].args), s.op(given[9].code, *given[9].args)))
+    s.op(CALL, *off)
+    s.op(END)
+    added = s.bytes(base=len(script), end=False)
+    out = bytearray(script) + added
+    if len(out) > LONGEST:
+        return script
+    gpl.put_jumps(out, original, field_types, [(talk.at, s.at["talk"]), (line.at, s.at["to dinos"])])
+    return bytes(out)
+
+
 def script_chunks(chunks, field_types: bytes, vulture: bool = True) -> dict:
     """For the Loader's copy of GPLDATA: Dinos's and the Trustee's talks with the questions (the
     vulture's only with the vulture quest on), the Trustee's busy line said once (his rounds going
@@ -363,7 +436,7 @@ def script_chunks(chunks, field_types: bytes, vulture: bool = True) -> dict:
     key = ("GPL ", TRUSTEE_SCRIPT)
     if key in chunks:
         script = out.get(key, chunks[key])
-        changed = busy_once(script, field_types, chunks[key])
+        changed = key_kept(busy_once(script, field_types, chunks[key]), field_types, chunks[key])
         if changed != script:
             out[key] = changed
     key = ("GPL ", ROUNDS_SCRIPT)

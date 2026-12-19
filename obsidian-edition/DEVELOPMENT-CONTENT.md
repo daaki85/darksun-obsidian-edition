@@ -649,6 +649,19 @@ are 1's and 5's (`rounds_pauses`): each case's value changed in place, its first
 command a jump to code after the script's end that sets the corner before it
 (0's for 1, 4's for 5) and goes on to the next case. Verified in play (no log kept).
 
+The key picked in his talk (script 146: the roll, "You find a key!", flag 55 and the talk's local 14
+set) changes hands only after the talk's menus return (the call at 94h): the window's two lines, then
+at A2h, with local 14 set, a give to the one talking (39h), the key dropped at their feet if that
+fails (25h, 5Ch), and 250 XP (GPL 74 at 171). A yes to "Would you like to meet Dinos?" (his
+"How can I get to Dinos?") sets flag 52, calls his rounds from 3767 to open Dinos's door and ends the
+talk there (31h), so a key picked earlier in the same talk stayed in his pocket, with flag 55 set:
+no pick offered again, no XP. In the Loader's copy (`key_kept`) the line before that call jumps to
+code after the script's end that says it, sets flag 52, gives the key and the XP as the talk's end
+does (a copy of A2h-E7h), then calls his rounds and ends; and the call to the menus jumps to code
+that first clears flag 55 when it is set while he still carries the key (33h on the one talked to,
+`kalzith.SPEAKER`), so a game the bug already caught can pick him again. Verified in play:
+[log](../playtest/logs/2026-12-19-trustee-key-dinos.md). Tests: `KeyKeptTests`.
+
 ## New spells (wizard and 6th-level priest)
 
 ([In the features page](FEATURES.md#new-wizard-spells), and

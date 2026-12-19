@@ -949,6 +949,12 @@ and the exact test parties.
   find a key!", then Goodbye hands it over (GIVE at 0ABh, to the one talking; at his feet if that
   fails) with 250 XP. The key's icon (picture 2161, 12 x 5) is a faint grey key on the grey cell,
   near invisible at the game's size: hover the cell for "SLAVEPEN KEY" (logs/2026-11-08-trustee-key.md).
+  The game's own talk gave the key only on Goodbye: "How can I get to Dinos?" and Yes in the same talk
+  left it with him (fixed, `pensasks.key_kept`: the key and XP before he sets off). To catch him fast
+  for a test: `pointer.py look` (he stops), `whereis.py Trustee`, `teleport.py X+20 Y X-160 Y-110`,
+  then his figure at (160, 98) and the Look box's talk button at (182, 130); the party isn't drawn
+  until it walks, but the talk's 4-square test reads the written place and offers the pick. His menu
+  scrolls: Down three times, and the pick line is 4, Goodbye 5 (logs/2026-12-19-trustee-key-dinos.md).
 - **Picking a pocket:** U, the thief's portrait (Cilla 108,108), the purse under the spell counts
   (157,145, a slow press: the USE screen closes), then the talk pointer on the person. The result
   is a narration box with a Continue line (click it, 30,157). From `pens-after-scar`
