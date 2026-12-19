@@ -227,7 +227,7 @@ Numbers before item names are types. Repetitions are separate records. The first
 | 266 | Zombie | 1118 | 15 | 9 | – |
 | 267 | Lazy guard | 246 | 15 | 12 | 81:Long Sword, 6:Chest Armor, 7:Arm Armor, 1:Bow, 62:Arrows, 62:Arrows |
 | 269 | Slig | 2076 | 15 | 9 | – |
-| 271 | Army Commander | 563 | 15 | 9 | 2:Great Axe+3, 57:Chain Chest Armor, 58:Chain Arm Armor, 59:Chain Leg Armor, 62:Arrows, 62:Arrows, 62:Arrows, 1:Bow |
+| 271 | Army Commander | 563 | 15 | 9 | 47:Dragonsbane+4 (new spawn with #1118), 2:Great Axe+3, 57:Chain Chest Armor, 58:Chain Arm Armor, 59:Chain Leg Armor, 62:Arrows, 62:Arrows, 62:Arrows, 1:Bow |
 | 272 | Elite Guard | 630 | 15 | 12 | 152:Javelin, 62:Arrows, 62:Arrows, 63:Long Sword, 15:Scale Chest Armor, 55:Scale Arm Armor, 56:Scale Leg Armor |
 | 276 | Screamer Beetle | 2079 | 15 | 9 | – |
 | 277 | Dagolar Slime | 1667 | 5 | 3 | – |

@@ -4,11 +4,11 @@
 
 Rear attacks only · [Kraxis and Chahl](sl-rear.gif) · [Draxan, Templar and Tyrian Soldier](wake-rear.gif)
 
-The five-pose rear attacks previously spread both elbows and brought the second weapon across the visible back. In all 20 variants the right elbow now rises under the wrist, then folds toward the ribs as the left weapon comes up and turns inward. The torso covers the reaching arms. The middle column preserves the earlier three-pose draft for comparison.
+The five-pose rear attacks previously spread both elbows and brought the second weapon across the visible back. In all 20 variants the right elbow now rises under the wrist, then folds toward the ribs as the left weapon comes up and turns inward. The torso covers the reaching arms. The short rear loops repeat the final seven frames of the corresponding full comparisons.
 
 Each full loop plays the side, front and rear attacks. Each step takes 160 ms. The first two columns stay in guard for two extra steps so all three versions start together. The small view shows the five-pose version at game size. Wake’s original column uses the mod’s redraws.
 
-The middle column uses the three poses from the previous review. The last column adds a weight shift before the second blow and a recovery before guard. The two Templars use gift options.
+The middle column uses the corrected three-pose attack. The last column adds a weight shift before the second blow and a recovery before guard. The two Templars use gift options.
 
 | Game | Figures | Comparisons |
 |---|---|---|

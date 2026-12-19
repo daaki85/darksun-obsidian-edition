@@ -1,19 +1,27 @@
 # Figure equipment • review draft
 
-## Review after the grip changes
+## Review the revised attacks
 
-- [Shattered Lands walk and attacks](sl-shields.gif) and [the lineup at 1× and 3×](sl-line.png). Follow Krikor's raised fist up the handle to the studded head. The Wyvern Master and Templars carry their shields on the opposite arm.
-- [Garyn, the Slaver Guard, Kraxis and Chahl](sl-weapons.gif) and [the dual attacks](five/sl-command.gif). The sword starts where the axe was on figure 563. Garyn keeps both hands on the staff.
-- [Wake 2427](wake-draxans.gif) and [the Draxan lineup](wake-line.png). Compare the mace, sword and axe against the patterned floor.
-- Party axes and great axes in [Shattered Lands](party/sl-detail.png) and [Wake](party/wake-detail.png). The second row shows the filled blades and bright cutting edges.
+- [Kraxis, Chahl and Kurzak](five/sl-command.gif) and [the Draxans and Tyrian Soldier](five/wake-company.gif). Watch the feet through the second strike and the elbow on the way back to guard. The [short Wake loop](five/wake-rear.gif) uses the same seven rear frames.
+- [Wyvern Master, Krikor and Templars](sl-shields.gif), [Garyn, the Slaver Guard and the commanders](sl-weapons.gif), [2427](wake-draxans.gif) and [polearms](wake-polearms.gif). Compare the hand on the haft with the smaller view at game size.
+- [All 14 player bodies](paired/README.md), [four dressed comparisons in all three directions](paired/outfits/sample.gif) and [the profile trial](party/dual.gif). The middle column holds guard while the longer attack finishes.
 
+Each pair shows the source on the left and the proposal on the right. The 3× view enlarges the same pixels shown at 1×. The [Shattered Lands](sl-line.png) and [Wake](wake-line.png) lineups use their own floor tiles.
 
-[Player dual attacks in all three views](paired/README.md) · [Kraxis’s revised rear swing](paired/kraxis.gif)
+The [offline generator and rebuild instructions](https://github.com/daaki85/darksun-obsidian-edition/tree/576f3ac6/tools/figure_gear) are on a separate branch. The generator uses the original review drawings at f03ec825 as inputs. The two runs produced identical files for all 255 stills and 34 loops. The reach check covers the new NPC poses in 41 equipment studies. Party redraws use each body’s resting arm measurements. These checks cover the drawn joints, so a hand hidden by clothing or a weapon still needs a visual check.
 
-Daaki chooses what to keep. These sheets have no Loader changes or import data.
-Each numbered pair shows the current picture on the left and a study on the right,
-first at game size and then at three times that size. The larger views repeat the
-same pixels. The lineups put the studies beside their neighbours on the same floor.
+## Before import
+
+These are drawing trials. No sheets are imported. Keep this draft out of the release branch. After Daaki chooses a figure, prepare a separate change with only the selected frames or documentation crops.
+
+- Check the main weapon in the figure's right hand and the shield or second weapon on the left. In the front guard the right hand appears on screen left. In the rear guard it appears on screen right. Make an eight-facing sheet for each selection, including the engine's mirrored views. The three source views here cannot establish how every mirror will play.
+- At 160 ms per step, five poses take 800 ms versus 480 ms for three poses, before the guard pause. The first-round comparisons use 180 ms per step. These are review speeds.
+- Shattered Lands shares script 2. Give a longer attack its own script number. Check available picture memory, script space, hit registration, impact sounds and the timing of the return to guard in both games. Recheck costume masks on the extra frames.
+
+## Open questions
+
+- Guard 281 points to BMP 1218, a doorway. Which combat picture belongs to this record?
+- The Shattered Lands inventory pass found 13 shield carriers. The original survey counted 15. Which two records account for the difference?
 
 ## Five-pose attacks and party weapons
 
@@ -32,30 +40,18 @@ The existing three-pose sheets below remain available for comparison.
 [Two weapons on 2414, 2427 and 2421](wake-dual.gif) ·
 [Garyn, Kraxis and Chahl](sl-swing.gif) · [Draxans 2427 and 2428](wake-swing.gif)
 
-These loops show the source, the [previous draft](https://github.com/daaki85/darksun-obsidian-edition/tree/05ca5097b841cf0d7b551fa635d1afa147cc7252/reports/figure-gear)
+These loops show the source, the [previous draft](https://github.com/daaki85/darksun-obsidian-edition/tree/f03ec8256463dd434a3b4760fc4e0b488d9161de/reports/figure-gear)
 and this revision together at 3×. The small figure at left shows the revision
-at 1×. Each attack plays once per direction in these loops. All three columns use the same script
-positions, frame order and 180 ms review interval. The original column for
+at 1×. Each attack plays once per direction in these loops. The columns use the same frame order and 180 ms interval. The stills and loops centre the figures on the floor for comparison. The original column for
 Wake shows the mod’s redraws.
 
-**Recovery.** Watch the axe head after the inward cut. In the previous
-draft it stayed out to the left until the figure snapped back to guard.
-Now the elbow bends and the haft comes upright in the third pose.
-The blade still faces inward. The guard and Templar lift the haft to
-clear their heads. Garyn’s row is unchanged in this pass.
+**Recovery.** The rear axe wind-up starts outside the helmet. The haft comes down on the same side. Garyn raises the staff above the hood and carries its upper end behind the shoulder in profile.
 
-**Off hand.** In profile the left hand prepares the second blow near the
-shoulder as the right reaches full extension. The right forearm then folds
-back to the waist while the left strikes. This shortens the path back to
-guard, especially for Chahl’s swords. The heavier weapons still have only
-one step to settle after the second hit. These are drawing choices for a
-single swing cycle. They do not affect attack rolls. Merzol’s attack drawings
-use the corresponding swing poses from the same bank in place of the extra
-ready poses in figure 1669.
+**Off hand.** In profile, the second hand waits above and behind the lead grip. In front, the second hand reaches across the chest while the first drops toward the hip. From behind, the torso hides part of the weapon as the elbow comes forward. The shorter sequence still has only one step to return from the second cut to guard.
 
 ### Could the off hand have more time?
 
-The comparison pictures keep the source frame counts and animation scripts.
+The three-pose comparisons keep the source attack counts.
 A separate in-memory format check tried two additional drawings in the side
 attack of Shattered Lands 563 and Wake 2414 and 2427. The test used copies of
 two existing poses as placeholders. The picture banks encoded and decoded
@@ -102,7 +98,7 @@ above the proposals at game size.
 | Krikor and Slaver Guard | The mace has a dark rim, bright studs and a longer visible shaft. The axe has a single cutting edge. Both follow the hand through the strike. |
 | Garyn | The hands keep their order along the staff. Watch the lower hand guide the side strike. The rear grip disappears behind the cloak for part of the walk. |
 | Kraxis and Chahl | The right hand leads the cut. The left follows as the right arm draws back. Both weapons should stay visible beyond the shoulder in profile. |
-| Draxan 2427 | The front swing starts from the raised hand on screen right and finishes across the body. The return to guard is still quick. |
+| Draxan 2427 | The front swing starts from the raised hand on screen left and finishes across the body. The return to guard is still quick. |
 | Draxan 2428 | Both hands turn the long shaft. Check the lower end of the lotulis as the lead hand rises. The wider view keeps both tips on screen. |
 
 **Correction to the first draft.** The first-round Shattered Lands objects
@@ -120,8 +116,7 @@ then returns to BMP 2. Frame numbers here start at zero.
 ![Wyvern Master, Krikor, Templar, Garyn, Slaver Guard, Kraxis and Chahl](sl-line.png)
 
 - [Kraxis](sl-563-dragonsbane-great-axe.png) and [Chahl](sl-563-long-sword-long-sword.png)
-  share 563. The records here precede the code change. Object 271 has the Great Axe +3.
-  GPL 62 creates Dragonsbane separately. The study adds the sword in his right hand.
+  share picture 563. [PR #1118](https://github.com/daaki85/darksun-obsidian-edition/pull/1118) gives object 271 Dragonsbane +4 in the right hand and the Great Axe +3 in the left when the revised commander spawns.
   Chahl has two long swords. Reserve his number for him.
 - Wyvern Master 5 has **two** long swords and a Wyvern Hook as well as the bow and
   wooden shield. Krikor 16 has a mace. Visitors 207 and 211 share his axe picture.
@@ -141,8 +136,7 @@ then returns to BMP 2. Frame numbers here start at zero.
   skeleton is on a scenery object. I could not reproduce the count of 15.
 - Mikquetzl 10 has a quarterstaff, but the ordinary hand plan favours
   Chameleon Gloves. His staff study shows the carried alternative.
-- The weapon is sometimes hidden during steps. For example, compare 563 frames
-  0 and 3. Guard 281 points to 1218, a doorway. I left that one unresolved.
+- A cloak can hide a grip in the rear view. Check the elbow as well as the weapon tip.
 
 ## Wake of the Ravager
 
@@ -187,9 +181,7 @@ I compared the source and proposed poses at game size on the two floors.
 The 78 and 95 sheets include alternatives and reference loadouts. They cover
 2,007 and 3,022 frame pairs respectively. Bow poses retain their original pixels.
 The first-round figures keep the source body orientation. Their arms, wrists
-and grips were redrawn around the original foot positions. Some other studies
-reflect the front swing around the script anchor for a right-hand lead. The game also mirrors directions,
-so one picture alone cannot establish handedness in every direction.
+and grips were redrawn around the original foot positions. The catalogue also contains earlier equipment alternatives. Verify any selection against the eight engine facings before use.
 
 The first-round loops are review renders. No pictures have been installed
 or played in the Loader. The remaining studies use shared poses where the

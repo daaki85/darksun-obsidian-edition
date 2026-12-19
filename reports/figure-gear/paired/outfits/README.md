@@ -2,7 +2,7 @@
 
 [Four animated comparisons](sample.gif) · [All base figures](../README.md)
 
-The animation shows a Ranger and Gladiator in Shattered Lands and a Cleric/Fighter and Fighter in Wake. Each direction plays sword and dagger, then two axes. The first two columns wait in guard while the third finishes its attack.
+The animation shows a Ranger and Gladiator in Shattered Lands and a Cleric/Fighter and Fighter in Wake. Side, front and rear each play sword and dagger, then two axes. The first two columns wait in guard while the third finishes its attack.
 
 The sheets show the three revised poses at game size for each of 291 body and outfit combinations in each game. Read each group from left to right for the weight shift, contact and recovery. Both weapon pairs appear on every outfit to check the drawing, regardless of equipment rules. Thri-kreen use their own body without a separate class layer.
 
