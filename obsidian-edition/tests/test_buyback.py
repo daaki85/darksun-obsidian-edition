@@ -67,6 +67,34 @@ class BuybackTests(unittest.TestCase):
         b.watch(self.gd, HDR)  # (a later pass)
         self.assertEqual(self.chain(BAG), [40, 41])
 
+    def test_a_refused_write_puts_the_sale_back(self):
+        """#1135: the write publishing the merchant's new list head refused: the pointer's thing still
+        holds the item, the sale stays queued, and the next pass moves it once."""
+        from dsloader.guestmem import WriteRefused
+        guest = self.gd.guest
+        b = buyback.Buyback()
+        b.watch(self.gd, HDR)
+        self.sell(1, SOLD, MERCHANT)
+        before = bytes(self.m)
+        write, head = guest.write, THINGS + BAG * 3 + 1
+
+        def refusing(addr, data):
+            if addr == head:
+                raise WriteRefused("refused")
+            write(addr, data)
+        guest.write = refusing
+        try:
+            with self.assertRaises(WriteRefused):
+                b.watch(self.gd, HDR)
+        finally:
+            guest.write = write
+        self.assertEqual(bytes(self.m), before)
+        b.watch(self.gd, HDR)
+        self.assertEqual(self.chain(BAG), [40, 41])
+        self.assertEqual(struct.unpack_from("<H", self.m, HDR + buyback.SOLD_ITEMS)[0], buyback.DONE)
+        b.watch(self.gd, HDR)
+        self.assertEqual(self.chain(BAG), [40, 41])
+
     def test_gate_covers_the_pointers_thing(self):
         """A write to the pointer's thing (523, past the 520 objects) is one to the item lists."""
         from dsloader import itemgate
