@@ -1,4 +1,4 @@
-"""The Loader's own game flags (DEVELOPMENT-INTERNALS.md's The Loader's game flags): each module's in 756-807,
+"""The Loader's own game flags (DEVELOPMENT-INTERNALS.md's The Loader's game flags): each module's at 396 or in 756-807,
 the 808 a save keeps, and no two modules sharing one."""
 
 import importlib
@@ -12,6 +12,7 @@ from dsloader import game
 
 # (module, its flag constants: the table's)
 FLAGS = {
+    "kraxis": ["FLAG"],
     "semyon": ["TOLD", "SHIPPED", "FOUND", "PLACED", "MET", "LEFT", "DIED", "CLEARED", "SETTLED", "ESCAPING"],
     "kalzith": ["MET", "FRIENDLY", "COLD", "STOCKED", "DIED", "LOOTED", "DRESSED", "SOLD_OUT"],
     "champions": ["KING", "FOUGHT"],
@@ -44,7 +45,10 @@ class FlagRangeTests(unittest.TestCase):
         named = [(f"{name}.{c}", getattr(importlib.import_module("dsloader." + name), c))
                  for name, constants in FLAGS.items() for c in constants]
         for label, n in named + _ranges():
-            self.assertTrue(756 <= n < game.FLAG_COUNT, f"{label} = {n}")
+            if label == "kraxis.FLAG":
+                self.assertEqual(n, 396)
+            else:
+                self.assertTrue(756 <= n < game.FLAG_COUNT, f"{label} = {n}")
             self.assertNotIn(n, seen, f"{label} = {n}, also {seen.get(n)}")
             seen[n] = label
 

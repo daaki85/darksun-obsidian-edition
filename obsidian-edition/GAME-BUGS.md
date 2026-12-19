@@ -193,6 +193,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 
 | Bug | The game | With the Loader | In Wake of the Ravager |
 |---|---|---|---|
+| Kraxis never held the sword the ending calls his | The ending created Dragonsbane after the fight. | He fights with Dragonsbane and his Great Axe +3. Loot both from his body. The arena victory still gives the sword. | No Kraxis. |
 | **Gedron's alliance** (ElWardoLoco, Preserver Engine) | The Mayor announced 4,000 XP without giving them | The party receives 4,000 XP | Shattered Lands' alone |
 | **Lava Rift hermit** (ElWardoLoco, Preserver Engine) | Only one ending paid its reward | Killing the hermit also pays the announced 4,000 XP | Shattered Lands' alone |
 | **Arant's price** (ElWardoLoco, Preserver Engine) | The roll for 7,000 ceramic always failed | He accepts three times in ten | Shattered Lands' alone |

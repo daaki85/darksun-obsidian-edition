@@ -9,7 +9,7 @@ of Nibenay"): twelve months of 30 days, and three festivals of 5 days between th
 
 Shattered Lands opens on 15 Macro of the Year of Priest's Defiance (the 190th king's age, its 26th
 year: the year Kalak died, the Free Year 1), Wake of the Ravager on 15 Octavus a year later (Wind's
-Reverence): midway through a season each, a festival 16 days ahead (Daaki's pick, 2026-12-16; neither
+Reverence): late in a season each, 16 days before the next festival (Daaki's pick, 2026-12-16; neither
 game names a date). The clock's 0 is 08:00 of that first day (game.CLOCK_START); a day begins at
 midnight.
 
@@ -18,7 +18,7 @@ year's first day) and lowest sun (its middle, day 188).
 
 A character's birthday is a day of the year worked out from its name and race (birthday: a 16-bit
 hash), so it is the same each time and needs no room in the save. It ages a year each time the
-clock passes that day (aging.birthdays_passed).
+clock passes that day (birthdays_passed, here; aging.py calls it).
 """
 
 from typing import Optional, Tuple

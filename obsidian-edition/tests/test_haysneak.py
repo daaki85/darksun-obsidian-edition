@@ -150,6 +150,18 @@ class LoaderTests(unittest.TestCase):
         self.gd.put(h.HIDE_ROLL, 25)  # (d100 26: one over)
         self.assertEqual(self.sneak.watch(self.gd)[0][-6:], "> seen")
 
+    def test_a_loaded_saves_zeros_are_no_rolls(self):
+        """#1124: a save restored with its four words all 0 (no need written, so the script rolled
+        nothing): nothing told, the words cleared and the needs written again."""
+        self.sneak.watch(self.gd)
+        for n in (h.HIDE_ROLL, h.QUIET_ROLL, h.HIDE_NEED, h.QUIET_NEED):
+            self.gd.put(n, 0)
+        self.assertEqual(self.sneak.watch(self.gd), [])
+        self.assertEqual((self.gd.number(h.HIDE_ROLL), self.gd.number(h.QUIET_ROLL)), (h.NONE, h.NONE))
+        self.assertEqual((self.gd.number(h.HIDE_NEED), self.gd.number(h.QUIET_NEED)), (25, 33))
+        self.gd.put(h.HIDE_ROLL, 0)  # (armed again: a 0 is a real d100 of 1)
+        self.assertEqual(self.sneak.watch(self.gd)[0][-8:], "> hidden")
+
     def test_other_region(self):
         self.gd._region = 0x2A
         self.assertEqual(self.sneak.watch(self.gd), [])

@@ -62,7 +62,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/kreenfang.png) | Bone | ***Kreenfang*** | a gythka +1 (2d4+1) | carried by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/cahulaks-plus2.png) | Bone | ***Cahulaks +2*** | +2; casts Cause Light Wounds on a hit (the game's Cahulaks +1, made +2) | the Elven Caravan's buried chest (Kel's caravan), with the Boots of Elvenkind |
 | ![](docs/items/cahulaks-plus1.png) | Bone | ***Cahulaks +1*** | +1 | carried by **Legcrusher**, the pens' half-giant monster trainer, in place of his two clubs (the mod's) |
-| ![](docs/items/dragonsbane.png) | Metal | Dragonsbane | +4 | Kraxis' sword, taken from his body after the final battle against Draj's army |
+| ![](docs/items/dragonsbane.png) | Metal | Dragonsbane | +4 | Kraxis wields it in his right hand. Loot it from his body, or receive it at victory if the arena wins ended the war |
 | ![](docs/items/els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch | the safe in Gedron, with 2,000 ceramic pieces; and King Tectuktitlay's gift for the arena's [1000th trip](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights), at the [festival](PLAYING-WITH-THE-MOD.md#festivals) after it |
 | ![](docs/items/dags-dagger.png) | Metal | Dag's Dagger | +3, CHA +1 | Dagolar |
 | ![](docs/items/galefang.png) | Metal | ***Galefang*** | a metal dagger +2 an **air cleric** can wield | carried by the **Rogue Shaman**, with his Shaman Followers |
@@ -70,7 +70,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | a short sword +1 (1d6+1): whoever wields it, in either hand, sees the invisible | wielded by **Kurzak**, the pens' guard leader; a thief can lift it (200 XP, once a game); in Wake of the Ravager, **Ar'Anda**'s ([the sequel's items](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel)) |
 | ![](docs/items/soulcrusher.png) | Metal | Soulcrusher | +1 | Kel |
 | ![](docs/items/axe-plus1.png) | Metal | Axe +1 | +1 | hidden in a sewer hole in the Tari's warrens; or made at Teaquetzl's forge from the Meteor Metal and the Metal Rod |
-| ![](docs/items/great-axe-plus3.png) | Metal | Great Axe +3 | +3 (the game gave its type no material: metal with the Loader) | the Army Commander |
+| ![](docs/items/great-axe-plus3.png) | Metal | Great Axe +3 | +3 (the game gave its type no material: metal with the Loader) | Kraxis, the Army Commander, wields it in his left hand. Another is Cragg's reward at the mausoleum |
 | ![](docs/items/headsman.png) | Metal | ***Headsman*** | a metal great axe +2 | in the arena **Announcer**'s stash, with his Stoneskin scroll, rings and gems |
 | ![](docs/items/linebreaker.png) | Metal | ***Linebreaker*** | a metal polearm +2; its reach as any polearm's ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | carried by the **Troop Leader** |
 | ![](docs/items/ironwhirl.png) | Metal | ***Ironwhirl*** | a metal cahulaks +2 (two-handed) | on the **weapon rack** of the Subterranean Temple beneath Teaquetzl, with the Mace +2 and a metal axe |

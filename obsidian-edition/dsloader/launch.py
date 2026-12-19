@@ -946,14 +946,18 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             gamepatch.write_patched(source, exe, skip if lantern_slot else skip | gamepatch.LANTERN_PATCHES)
         except (gamepatch.PatchError, OSError) as e:
             return str(e)
+    from . import kraxis
+    pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
     try:
         objects = find_file(game_dir, icons.OBJECTS_FILE)
         if objects:
             dest = os.path.join(DOS_DIR, icons.OBJECTS_FILE)
+            pair = kraxis.prepare(objects, find_file(game_dir, kalzith.SCRIPTS_FILE))
             objects_ok, new_objects, kalzith_object = prepcache.built(
-                dest, prepcache.key(made_from, icons.OBJECTS_FILE, on),
-                lambda: icons.write_objects(objects, dest, on))
+                dest, prepcache.key(made_from, icons.OBJECTS_FILE, on, bool(pair)),
+                lambda: icons.write_objects(objects, dest, on, commander=pair[0]) if pair else
+                icons.write_objects(objects, dest, on))
             new_objects = tuple(new_objects)  # (a kept copy's, as its record has it: a list)
             icons._palette(objects)  # (the party's pictures' palette, which the build sets: a kept copy too)
             if not objects_ok:  # (not written, though nothing raised: said, not dropped unseen)
@@ -998,7 +1002,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         on["magic_arms"] and objects_ok, on["world_magic"] and objects_ok,
         worldgear.ELVEN_CLOAK_OBJECT in new_objects, tome.TOME_OBJECT in new_objects,
         on["pens_gear"] and objects_ok, worldgear.HAYNEEDLE_OBJECT in new_objects,
-        champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot))]  # (Alagorn knows
+        champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot, commander=pair[1] if objects_ok and pair else None))]  # (Alagorn knows
     # the weapons by their own pictures; the Elven Leader gives the cloak, Father Garyn the tome and
     # Merzol's hay stash Hayneedle, of its own object)
     if with_kalzith:
@@ -1016,6 +1020,17 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         gifts_too = f"; with it the gifts placed in {kalzith.REGION_FILE}" if pens_clones else ""
         for name in (kalzith.SCRIPTS_FILE, kalzith.REGION_FILE):  # (all or nothing: the game's own)
             _remove_override(os.path.join(DOS_DIR, name))
+        # The fallback has the original ending. Rebuild without the sword
+        # even if only the last region failed after GPLDATA was written.
+        if objects_ok and pair:
+            dest = os.path.join(DOS_DIR, icons.OBJECTS_FILE)
+            prepcache.forget(dest)
+            try:
+                if not icons.write_objects(objects, dest, on)[0]:
+                    _remove_override(dest)
+            except (gff.GffError, OSError, KeyError, struct.error, ValueError, IndexError):
+                _remove_override(dest)
+                LEFT_OUT.append("the new items, people and icons (could not restore the original commander)")
         # ... but the item types and names, which the Loader's items need (itemtables.py), in a copy
         # of their own if they can be
         items_too = ""

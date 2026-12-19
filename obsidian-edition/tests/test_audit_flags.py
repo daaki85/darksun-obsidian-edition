@@ -133,6 +133,13 @@ class GameScriptsTests(unittest.TestCase):
         cls.field_types = next((v for k, v in cls.chunks.items() if k[0] == "GPLX"), b"")[gpl.FIELD_TYPES_AT:]
         cls.copy = kalzith.script_chunks(cls.data, True, True, True, True, True, True, True, True, True, True, True)
 
+    def test_commander_flag_free_before_patching(self):
+        from dsloader import kraxis
+        for chunks in (self.chunks, self.copy):
+            for key, data in chunks.items():
+                if key[0] in gpl.SCRIPT_TYPES:
+                    self.assertNotIn(kraxis.FLAG, _flags_in(gpl.decode(data, self.field_types)), key)
+
     def test_free_locals(self):
         """FREE_LOCALS are the game's scripts': a trial menu of TRIAL items keeps the rest in flags."""
         for script in (alagorn.SCRIPT, alagorn.OTHER_SCRIPT):

@@ -1360,11 +1360,12 @@ the pass had lost the sequel's flush).
 
 ### The Loader's game flags
 
-The game's script flags (read with var 141, set with var 13) run to 755; the
-Loader keeps its own state in the numbers past them, so a save keeps it too:
+The game's script flags (read with var 141, set with var 13) run to 755. The
+Loader uses a gap at 396 and the flags above 755 to keep its state in saves.
 
 | Flags | What |
 |---|---|
+| 396 | Kraxis appeared with Dragonsbane (Shattered Lands, `kraxis.py`) |
 | 756-758 | Semyon's shipment: told of, Thornwall put on the rack, a party member carrying it (`semyon.py`) |
 | 759 | a party member killed Scar in the arena (the champions' bout due) |
 | 760-763 | the pens' defiler: met, friendly, cold, his scrolls and gear given (`kalzith.py`) |

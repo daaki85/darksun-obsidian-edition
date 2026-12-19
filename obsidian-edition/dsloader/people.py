@@ -41,7 +41,8 @@ TRIES = 3  # (passes a person is tried again when a move found no list: then lef
 SEEN = 128  # (creature records looked at: as champions.SEEN)
 
 
-def plan(items: Sequence[Tuple[int, bytes, bytes]], taken: Set[int], both_held: bool = False) -> List[Tuple[int, int]]:
+def plan(items: Sequence[Tuple[int, bytes, bytes]], taken: Set[int], both_held: bool = False,
+         commander: bool = False) -> List[Tuple[int, int]]:
     """(item, slot) for each of a person's backpack ITEMS ((item, record, its type's record)) that
     goes on, into slots not in TAKEN, as the game would put them. BOTH_HELD: what is in the right
     hand already takes both hands (nothing then goes in the left)."""
@@ -70,6 +71,17 @@ def plan(items: Sequence[Tuple[int, bytes, bytes]], taken: Set[int], both_held: 
     melee.sort()
     two = lambda item: bool(types[item][TYPE_HANDS] & TWO_HANDED)
     both = both_held  # (the right hand's weapon takes both hands: nothing in the left)
+    if commander and not both and free(LEFT) and free(RIGHT):
+        sword = axe = None
+        for item, data, _ in items:
+            kind = struct.unpack_from("<H", data, game.ITEM_TYPE)[0]
+            name = struct.unpack_from("<H", data, game.ITEM_NAME)[0]
+            if name == 300 and data[game.ITEM_PLUS] == 4:
+                sword = item
+            if kind == 2 and data[game.ITEM_PLUS] == 3:
+                axe = item
+        if sword is not None and axe is not None:
+            return out + [(sword, RIGHT), (axe, LEFT)]
     if melee and free(RIGHT):
         # (with the left hand already filled, a shield or a weapon, a two-hander isn't taken up)
         best = next((item for _, _, item in melee if not (LEFT in taken and two(item))), None)
@@ -144,4 +156,8 @@ class People:
         both_held = any(len(t) > TYPE_HANDS and t[TYPE_HANDS] & TWO_HANDED for t in right)
         pack = [(item, data, gd.item_type_record(data)) for item, data in it.chain(lists[2], inside=False)
                 if struct.unpack_from("<H", data, game.ITEM_TYPE)[0] < game.NO_ITEM]
-        return plan(pack, taken, both_held)
+        from .champions import CREATURE_OBJECT
+        from .kraxis import OBJECT
+        commander = (struct.unpack_from("<h", rec, CREATURE_OBJECT)[0] == -OBJECT
+                     and rec[game.CREATURE_NAME:game.CREATURE_NAME + 16].split(b"\0", 1)[0] == b"Army Commander")
+        return plan(pack, taken, both_held, commander)
