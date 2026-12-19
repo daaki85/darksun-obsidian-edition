@@ -13,6 +13,8 @@ devil", "Grt Air Elem" and the like)."""
 import struct
 from typing import Optional
 
+from . import game
+
 TSR_FAR_SEG = 142  # DSCLOG's header: its far block's segment
 TSR_BIG = 1840     # ... BIG's offset in it
 MAP_COUNT = 520    # (combatants: map things, a bit each)
@@ -45,11 +47,14 @@ BIG_NAMES = SHAPELESS | UNTANGLED  # (by name whatever the size; the large by si
 RAV_BIG_NAMES = BIG_NAMES | RAV_SHAPELESS  # (the sequel's: DSCLOG2's UNTANGLED)
 
 
-def why_not(name: str, race: int = 0) -> str:
-    """Why a creature (NAME, its sheet's RACE) can't be tangled, or "" if it can."""
+def why_not(name: str, race: int = 0, party: bool = False) -> str:
+    """Why a creature (NAME, its sheet's RACE) can't be tangled, or "" if it can. A PARTY member's name
+    is the player's choice: never a monster's (a human named Shadow is tangled as any, #1141)."""
     from . import sizes
     if race == 5:  # (game.RACE_HALF_GIANT: DSCLOG's own test)
         return "too big (a half-giant)"
+    if party:
+        name = ""
     if name in SHAPELESS or name in RAV_SHAPELESS:
         return "nothing to tangle"
     if sizes.size(name, race) in "LHG":
@@ -68,7 +73,7 @@ def big_table(gd) -> bytes:
             continue
         sheet = gd.sheet(creature)
         race = sheet[0x18] if len(sheet) > 0x18 else 0  # (game.SHEET_RACE)
-        if why_not(gd.creature_name(creature), race):
+        if why_not(gd.creature_name(creature), race, party=creature < game.PARTY_SIZE):
             out[combatant // 8] |= 1 << (combatant % 8)
     return bytes(out)
 
@@ -82,7 +87,7 @@ def untangled_table(gd) -> bytes:
     (the large and the half-giants are IS_LARGE's)."""
     out = bytearray(BIG_BYTES)
     for combatant, creature in gd.combatants().items():
-        if 0 <= combatant < MAP_COUNT and gd.creature_name(creature) in RAV_BIG_NAMES:
+        if 0 <= combatant < MAP_COUNT and creature >= game.PARTY_SIZE and gd.creature_name(creature) in RAV_BIG_NAMES:  # (#1141)
             out[combatant // 8] |= 1 << (combatant % 8)
     return bytes(out)
 

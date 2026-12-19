@@ -92,9 +92,11 @@ def chunks(objects: gff.Chunks, palette, sl_runs: Optional[Dict[int, Iterable[Tu
         if len({ravshine.COLOUR[r] for r in runs}) != 1:
             continue  # (Shattered Lands items of two colours in one picture: left as it is)
         run = runs[0]
-        rows = sequelicons.decode(objects[("BMP ", icon)])
+        done.add(icon)  # (seen to, even one that can't be read: not tried again below)
+        rows = _decoded(objects, icon)
+        if rows is None:
+            continue
         new = matched(rows, run, palette)
-        done.add(icon)
         if new != rows:
             out[("BMP ", icon)] = icons.encode(new)
     for obj in sorted(magic):
@@ -102,10 +104,19 @@ def chunks(objects: gff.Chunks, palette, sl_runs: Optional[Dict[int, Iterable[Tu
         if icon is None or icon in done:
             continue
         done.add(icon)
-        rows = sequelicons.decode(objects[("BMP ", icon)])
-        if 0 < ravshine.cycled(rows) < SHINE_LEAST:
+        rows = _decoded(objects, icon)
+        if rows is not None and 0 < ravshine.cycled(rows) < SHINE_LEAST:
             out[("BMP ", icon)] = icons.encode(ravicons.shine(rows, ravshine.run_of(rows), palette))
     return out
+
+
+def _decoded(objects: gff.Chunks, icon: int):
+    """Picture ICON's rows; None if it can't be read (left as it is: the others still matched, #1145)."""
+    from . import sequelicons
+    try:
+        return sequelicons.decode(objects[("BMP ", icon)])
+    except (KeyError, ValueError, IndexError, StopIteration, struct.error):
+        return None
 
 
 def sl_runs(sl_objects: gff.Chunks, pairs: Dict[int, int]) -> Dict[int, list]:

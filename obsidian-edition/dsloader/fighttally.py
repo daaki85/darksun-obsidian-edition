@@ -23,7 +23,7 @@ ROUND = re.compile(r"Rounds? (?P<first>\d+)(?:-(?P<last>\d+))?\b")
 ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?: from behind| BACKSTAB| unseen)?(?: with .+?)?: d20 = .*"
                     r"-> (?P<result>HIT|miss)$")
 HIT_FOR = re.compile(r"  (?P<who>.+?) hits (?P<target>.+?) for (?P<n>\d+): ")
-TAKES = re.compile(r"  (?P<who>.+?) takes (?P<n>\d+) from (?P<what>.+?)(?:,| \(|$)")
+TAKES = re.compile(r"  (?P<who>.+?) takes (?P<n>\d+) from (?P<what>.+?)(?:,| \(| and \d+ from the hit|$)")  # (#1140)
 KILLED = re.compile(r"(?P<who>.+) is killed$")
 SAVE_VS = re.compile(r".+?'s saving throw vs (?P<what>.+?): ")
 SPELL_ATTACK = re.compile(r"(?P<who>.+?)'s (?P<what>.+?) at .+?: (?:touch )?attack d20 = ")
