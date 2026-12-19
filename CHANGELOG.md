@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed** In both games, the people you fight now show their own weapons
+and shields in the reviewed figures. Kraxis carries his sword and axe, Chahl
+takes two swords and the Draxans carry different weapons even when they
+share a face. Attacks take the same time. Party weapons work as before.
+
 **Fixed** In Shattered Lands, Kraxis fights with Dragonsbane in his right hand and
 his Great Axe +3 in his left. Both can be looted. Winning the war in the arena
 still gives Dragonsbane. If a saved battle already has Kraxis without the

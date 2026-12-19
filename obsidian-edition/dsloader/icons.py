@@ -1534,6 +1534,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     if commander is not None:
         from . import kraxis
         added["RDFF", kraxis.OBJECT] = commander
+    from . import npcgear
+    added.update(npcgear.object_chunks({**chunks, **added}))
     out = with_chunks(data, added, room)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return True, tuple(sorted(n for (k, n) in items if k == "RDFF" and ("RDFF", n) not in chunks)), \

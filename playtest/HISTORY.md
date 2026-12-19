@@ -892,6 +892,10 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-19. In the [NPC equipment check](logs/2026-12-19-npc-gear.md)
+  the full first wave killed the test party before Kraxis could swing.
+  Keeping just one guard with him let the log show all three attacks.
+
 - 2026-12-19. [SL slot 32](logs/2026-12-19-walls.md) had 30 WALL banks
   left over from the empty slot. The editor counted them until it used
   the Loader's replacement step.
