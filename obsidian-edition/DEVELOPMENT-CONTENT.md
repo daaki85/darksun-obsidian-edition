@@ -1606,6 +1606,20 @@ action in a fight. Verified: [log](../playtest/logs/2026-11-06-npcs-equip.md). K
 fight is struck before the game starts it: Gerakis's sling shot at Legcrusher hit AC 9 with the
 game's fight still off, which came on only after his alarm call was read.
 
+**Kraxis (Shattered Lands).** The Loader prepares the pack and the ending together.
+If either copy fails or the scripts differ at the patch sites, the game keeps its
+usual reward. Otherwise `worldgear` copies item 2605 into object 271. Only the
+Army Commander with object word −271 and both weapons gets Dragonsbane in slot 3
+and the Great Axe in his other hand. The party's half-giant rule is unchanged.
+
+GPL 62 still sets flag 272 at 048Dh in the first wave. Only the patched spawn
+at 1229h sets flag 396, unused by the game's GPL and MAS scripts. At 16E5h
+that flag sends the party to loot the sword from the body and skips to 174Bh.
+An older save with Kraxis already present keeps his old pack and the give at
+1720h, with the ground fallback at 173Ch. A save before his arrival gets the
+new pack when he appears. Arena win 5,000 (GPL 2 at 0ACCh) reaches GPL 62 at
+0FAAh and sets word 49 to 3 without spawning him, so it keeps the give too.
+
 `People.watch` (from the dice log's item watches, each pass) puts each person's gear on as it comes
 on the map, once each (by creature, name and object; forgotten with a new area or a game loaded),
 the champions left to `champions.Gear`, the party to the player: `plan` sorts the backpack by its

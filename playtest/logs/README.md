@@ -597,6 +597,7 @@ schedules and diffs a log made or used.
 | [2026-12-18](2026-12-18-unused-ssi-art.md) | SSI campfires, circle, giant and talk faces in both games by day and at 23:00 |
 | [2026-12-18](2026-12-18-ravager-floor.md) | Ravager rest, forced lit frame, engraved disc, glowing pit and three patch designs |
 | [2026-12-18](2026-12-18-isles-stats.md) | Book sheets in Look and combat, doors, fountains, cures, sales and rest in both games |
+| [2026-12-18](2026-12-18-kraxis.md) | Kraxis uses both weapons, drops both and the arena victory still awards Dragonsbane |
 
 ## files/
 

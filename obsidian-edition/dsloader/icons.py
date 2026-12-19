@@ -1475,7 +1475,8 @@ def _palette(source: str) -> None:
         pass
 
 
-def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None) -> Tuple[bool, Tuple[int, ...], bool]:
+def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
+                  commander: Optional[bytes] = None) -> Tuple[bool, Tuple[int, ...], bool]:
     """The game's SEGOBJEX.GFF (SOURCE, only read) with the Loader's icons, and its new items
     in their people's and chests' objects (the content switched ON: dataitems.py), to DEST.
     Returns: that the copy was written (True; a failure raises); the objects added for items
@@ -1530,6 +1531,9 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None) 
     added.update(defaultparty.figure_chunks(chunks, {**chunks, **added}))  # (Cilla, an elf, drawn as one)
     from . import monsters  # (the Styr, the Djinn and the Tari as the manual describes them)
     added.update(monsters.object_chunks({**chunks, **added}))
+    if commander is not None:
+        from . import kraxis
+        added["RDFF", kraxis.OBJECT] = commander
     out = with_chunks(data, added, room)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return True, tuple(sorted(n for (k, n) in items if k == "RDFF" and ("RDFF", n) not in chunks)), \

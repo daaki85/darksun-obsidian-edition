@@ -255,6 +255,15 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
 
 ## Loading and saving
 
+- **Kraxis.** `sh loadsave.sh kraxis`, then `python3 click.py 24 104` with
+  the camera at 0,512. Answer Yes. For the separate arena ending set
+  `python3 gameflags.py n49=3` before the click with saving disabled.
+  The party starts with flag 270 set and 272 clear. The first wave sets
+  272 and the new commander sets 396. Use `sh loadsave.sh kraxis-old` for
+  the commander saved without the sword. Check 272 is set and 396 clear.
+  Wait until after the movie to read item labels. See the
+  [play log](logs/2026-12-18-kraxis.md) for the shorter two-foe test.
+
 - **Loading**: the title (two clicks), then the main menu: START GAME, CREATE CHARACTERS, LOAD
   SAVED GAME (170, 109), EXIT TO DOS; the LOAD screen lists the slots (click one at 100, 46), then
   LOAD (253, 46). `loadsave.sh` does it. Loading by hand in a DOSBox of your own, check a shot that

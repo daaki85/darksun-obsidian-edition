@@ -277,6 +277,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+The [Kraxis test](logs/2026-12-18-kraxis.md) covered only the west edge of
+area 7 and part of the battlefield in area 10. No confirmed water on that route.
+
 - [Round 7 follow-up](logs/2026-12-18-area-round7-followup.md), SL 1 and Wake 53. Look at 1048,808 for water. The ring at 872,808 gives safe rest. No loose jugs or skins.
 
 - [Round 7](logs/2026-12-18-area-items.md), test maps SL 1 and Wake 53,
