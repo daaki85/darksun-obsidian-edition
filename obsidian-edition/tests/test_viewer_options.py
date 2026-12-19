@@ -300,6 +300,13 @@ class OptionsTests(unittest.TestCase):
         v.recompiled_wide.set(True)
         v._recompiled_wide_chosen()
         self.assertFalse(any(w.instate(["disabled"]) for w in v.wide_controls))
+        v.recompiled_wide.set(False)  # (Restore defaults puts the wide view back on: its controls come back too)
+        v._recompiled_wide_chosen()
+        from unittest import mock
+        with mock.patch.object(viewer.messagebox, "askyesno", return_value=True):
+            v.restore_defaults()
+        self.assertTrue(v.recompiled_wide.get())
+        self.assertFalse(any(w.instate(["disabled"]) for w in v.wide_controls))
 
     def test_a_stored_engine_the_loader_doesnt_know_is_gogs(self):
         with open(launch.SETTINGS, "w") as f:

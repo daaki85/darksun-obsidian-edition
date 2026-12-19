@@ -1044,6 +1044,7 @@ class Viewer:
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide):
             var.set(True)
         self.recompiled_full_log.set(False)
+        self._wide_controls_state()  # (the wide view on again: its controls with it; a variable set here runs no command)
         self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
         self.recompiled_rim.set(self._labelled(RIM_CHOICES, ""))
         self.combat_log_level.set(dicelog.combat_log_level({}))
