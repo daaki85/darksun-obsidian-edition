@@ -17121,7 +17121,8 @@ unseen:
 ; - a weapon's hit on it rolls AD&D's dice for large targets (SIZE_DICE, at the swing site: the
 ;   attack call's dice, set once a call, [BP-0Eh] the count, [BP-10h] the sides, [BP-12h] the bonus):
 ;   by the weapon's kind (LARGE_DICE: the game's dice are AD&D's small and man-sized ones), Spiritual
-;   Hammer's 1d4+1 1d4; and Shillelagh's 2d4 (the game's, AD&D's large) 1d6+1 on a smaller one;
+;   Hammer's 1d4+1 1d4; Shillelagh's 2d4 (the game's, AD&D's large) 1d6+1 on a smaller one; and
+;   Body Weaponry's unarmed 2d4 (the first set's, [BP+1Ah] 0) a broadsword's 1d6+1 on a large one;
 ; - Hold Person (30, the priests' 86), Charm Person (2) and Charm Person or Mammal (82) on a person
 ;   don't take: its save made (SIZE_SPARED, in SAVE_SUM). The dice log says why (sizes.py).
 SHILLELAGH_TYPE equ 28
@@ -17178,7 +17179,7 @@ size_dice:                          ; (CAH_SWING's: the call's first swing with 
         cmp ax, [bp - 0x0A]
         jne .done                   ; (the call's first swing only: the dice set once a call)
         cmp word [bp + 0x12], 0
-        jl .done                    ; (a natural attack: its own damage)
+        jl .body                    ; (a natural attack: its own damage, Body Weaponry's aside)
         mov bx, [bp + 0x14]
         mov ax, [TARGET]
         call is_large
@@ -17215,6 +17216,23 @@ size_dice:                          ; (CAH_SWING's: the call's first swing with 
         mov ax, [bp - 0x10]
         call next_die
         mov [bp - 0x10], ax
+        jmp .done
+.body:  cmp word [bp + 0x1A], 0     ; (Body Weaponry's arm, the first set's 2d4 (NS_CLAW's way on):
+        jne .done                   ;   a broadsword's 1d6+1 on a large target, the bonus kept)
+        cmp word [bp - 0x0E], 2
+        jne .done
+        cmp word [bp - 0x10], 4
+        jne .done
+        mov ax, [bp + 0x18]
+        mov cl, BODY_EFFECT
+        call ns_has
+        jne .done
+        mov ax, [TARGET]
+        call is_large
+        jnc .done
+        mov word [bp - 0x0E], 1
+        mov word [bp - 0x10], 6
+        inc word [bp - 0x12]
 .done:  popa
         ret
 size_spared:                        ; (SAVE_SUM's: AX the save's sum) SAVE_MOST for Hold or Charm
@@ -19925,6 +19943,7 @@ CLAW_EFFECT  equ 6
 FOG_EFFECT   equ 27
 MIRROR_EFFECT equ 25            ; (the game's Mirror Images: Reflected Image's too)
 ENLARGE_EFFECT equ 16           ; (the game's Enlarged)
+BODY_EFFECT  equ 62            ; (the game's Body Weaponry: its arm a broadsword, NS_FIST and SIZE_DICE)
 BARKSKIN_EFFECT equ 57          ; (the armour spells, in STATS_ARMOUR's order)
 FLESH_ARMOR_EFFECT equ 59
 VESTMENTS_EFFECT equ 60
@@ -23349,9 +23368,9 @@ ns_hit:
 ; and [BP-0Ch] set only once for them). A party member's natural attack starts with no plus and no
 ; magic, as the game gives it none. With Erdlu Claw's effect on the attacker, a natural attack of
 ; the first set (fists; a thri-kreen's claws, not its bite, set 2) is +1 to hit and at least a +1
-; weapon. Its talons, and a thri-kreen of the party's claws and bite,
-; cut: a natural attack of either is slashing, not crushing (monsters' own as the game has them).
-; Then that compare.
+; weapon. Its talons, Body Weaponry's arm (effect 62, the first set: the broadsword its description
+; names), and a thri-kreen of the party's claws and bite, cut: a natural attack of any of them is
+; slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside). Then that compare.
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
 PARTY_COUNT  equ 4             ; (game.PARTY_SIZE)
@@ -23368,16 +23387,20 @@ ns_fist:
 .set:   cmp word [bp - 0x22], 0         ; (the talons: the first set's alone)
         jne .kreen
         test byte [cs:rules], RULE_NEW_SPELLS
-        jz .kreen
+        jz .body
         mov ax, si
         mov cl, CLAW_EFFECT
         call ns_has
-        jne .kreen
+        jne .body
         inc word [bp - 8]
         cmp word [bp - 0x0C], 1
         jge .claws
         mov word [bp - 0x0C], 1
         jmp .claws
+.body:  mov ax, si                      ; (Body Weaponry's arm: a broadsword's blade)
+        mov cl, BODY_EFFECT
+        call ns_has
+        je .claws
 .kreen: cmp si, PARTY_COUNT     ; (the party's combatants are their creatures)
         jae .test
         mov ax, si

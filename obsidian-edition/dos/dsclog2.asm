@@ -20658,7 +20658,7 @@ size_dice:
         cmp ax, [bp - 0x0C]
         jne .done                   ; (the call's first swing only: the dice set once a call)
         cmp word [bp + 0x12], NO_ITEM
-        jae .done                   ; (a natural attack: its own damage)
+        jae .body                   ; (a natural attack: its own damage, Body Weaponry's aside)
         mov bx, [bp + 0x14]
         mov ax, [TARGET]
         call is_large
@@ -20715,6 +20715,25 @@ size_dice:
         pop fs
         add [bp - 0x14], ax
         call spec_grand_die
+        jmp .done
+.body:  mov bx, [bp]                ; (Body Weaponry's arm, the first set's 2d4 (NS_CLAW's way on): a
+        cmp byte [ss:bx + NS_NATURAL_SET], 0 ; broadsword's 1d6+1 on a large target, the bonus kept, SL's)
+        jne .done
+        cmp word [bp - 0x10], 2
+        jne .done
+        cmp word [bp - 0x12], 4
+        jne .done
+        mov ax, [bp + 0x18]
+        mov cl, BODY_EFFECT
+        call has_effect
+        jne .done
+        mov ax, [TARGET]
+        call is_large
+        jnc .done
+        inc word [cs:large_hits]
+        mov word [bp - 0x10], 1
+        mov word [bp - 0x12], 6
+        inc word [bp - 0x14]
 .done:  popa
 .ret:   ret
 size_spared:                        ; (PROBE_SAVE's) a save's total 101 for Hold or Charm Person on a
@@ -32010,16 +32029,28 @@ section image
 ; KREEN_CLAWS (site 244, "kreen_claws"; the thri-kreen's part of DSCLOG's NS_FIST): "cmp word [bp-0Ch],0"
 ; (5C86Dh, SL's 58226h; 4 bytes) in the melee attack routine (5C5E1h, SL's 58019h: SI the attacker; [BP-2]
 ; the weapon's item, -1 for a natural attack; [BP-0Ch] its magic; [BP-12h] the attacker's sheet; [BP-14h]
-; the hit's damage kinds, the game's crushing (8) for any natural attack). A thri-kreen of the party's
-; claws and bite cut: a natural attack of one is slashing, not crushing (monsters' own as the game has
-; them), so a creature crushing weapons can't hurt is no longer safe from them. Then that compare, its
-; flags kept (RETF 2).
+; the hit's damage kinds, the game's crushing (8) for any natural attack; [BP-20h] the set of natural
+; attacks, 0-2). A thri-kreen of the party's claws and bite cut, and Body Weaponry's arm (the sequel's
+; effect 14, the first set: the broadsword its description names, SL's NS_FIST): a natural attack of one
+; is slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside), so a creature
+; crushing weapons can't hurt is no longer safe from them. Then that compare, its flags kept (RETF 2).
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
+BODY_EFFECT  equ 14                     ; (the sequel's Body Weaponry: its effect names' order, SIZE_DICE's too)
 kreen_claws:
         cmp word [bp - 2], -1
         jne .test
-        cmp si, 4                       ; (the party's combatants: 0-3)
+        cmp word [bp - 0x20], 0         ; (Body Weaponry's arm, the first set: a broadsword's blade)
+        jne .kreen
+        push ax
+        push cx
+        mov ax, si
+        mov cl, BODY_EFFECT
+        call has_effect
+        pop cx
+        pop ax
+        je .cut
+.kreen: cmp si, 4                       ; (the party's combatants: 0-3)
         jae .test
         push es
         push bx
@@ -32032,7 +32063,7 @@ kreen_claws:
         pop bx
         pop es
         jne .test
-        test word [bp - 0x14], DMG_CRUSHING
+.cut:   test word [bp - 0x14], DMG_CRUSHING
         jz .test
         and word [bp - 0x14], ~DMG_CRUSHING
         or word [bp - 0x14], DMG_SLASHING

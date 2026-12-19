@@ -4408,6 +4408,11 @@ class DiceLog:
         own = bonus - extra - kit - material
         natural = self._last_natural[1] if not weapon and self._last_natural \
             and self._last_natural[0] == attacker else "weapon"  # (a thri-kreen's bite's +1)
+        # Body Weaponry's arm on a large target: a broadsword's 1d6+1 for its 2d4 (DSCLOG's SIZE_DICE)
+        body_large = not weapon and (count, sides) == (1, 6) and any(
+            x.owner == e.parent_arg(0x18) and x.id == game.BODY_WEAPONRY_EFFECT for x in g.effects())
+        if body_large:
+            natural = "Body Weaponry"
         steps = f"{count}d{sides} = {faces_text}" + (f" {signed(own)} {natural}" if own else "") \
             + (f" {signed(material)} {MATERIALS[weapon.material].lower()}" if material else "") \
             + (f" {signed(extra)} {specialize.SKILL_NAMES[skill]}" if extra else "") \
@@ -4426,6 +4431,8 @@ class DiceLog:
                    else "a target smaller than large)")
         elif grand:
             steps += " (grand mastery)"
+        elif body_large:
+            steps += " (1d6+1 for 2d4: Body Weaponry on a large target)"
         if sum(faces) + bonus < 1:
             steps += " (raised to the minimum of 1)"
         dice = sum(faces)  # (the weapon's dice: Enlarge's and a backstab's with their rules)
