@@ -152,7 +152,8 @@ class HaySneak:
             gd.guest.write(numbers + 2 * n, struct.pack("<h", value))
         out = []
         hide_roll, quiet_roll = read(HIDE_ROLL), read(QUIET_ROLL)
-        if self.told is not None and (0 <= hide_roll <= 99 or 0 <= quiet_roll <= 99):
+        armed = read(HIDE_NEED) > 0  # (the script rolls only on a positive need: a loaded save's zeros are no rolls, #1124)
+        if armed and self.told is not None and (0 <= hide_roll <= 99 or 0 <= quiet_roll <= 99):
             member, hide, why, quiet, note = self.told
             who = gd.creature_name(member)
             if 0 <= hide_roll <= 99:
