@@ -59,6 +59,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the area editor.** Area Editor.bat installs Pillow for the user when it is
+missing, as the launchers install Python, and shows the command only if that fails.
+
 **Changed** In both games, the people you fight now show their own weapons
 and shields in the reviewed figures. Kraxis carries his sword and axe, Chahl
 takes two swords and the Draxans carry different weapons even when they

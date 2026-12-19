@@ -11,8 +11,10 @@ layout file, and the Loader makes a playable copy when you start the game.
 
 ## Choose a free number
 
-1. Double-click **Area Editor.bat** beside the Loader. If it asks for Pillow,
-   run the command it shows in a Windows command prompt and try again.
+1. Double-click **Area Editor.bat** beside the Loader. The first time, it
+   installs Pillow, the picture library the editor needs, which takes a
+   minute and needs the internet. If that fails, it shows a command to run
+   yourself.
 2. Choose the original game folder, the one with the files that start with
    `RGN`. The editor opens **Free areas**. You can bring this list back from
    the top bar, or use **Game folder** to change games.
