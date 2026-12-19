@@ -302,7 +302,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 
 - **[Fixed]** **Pehtucl's ambush** sent every guard in the pens; **Kurzak's door** could stand open and bar the way; Kurzak still called for a dead **Legcrusher**, and took a party that asked to fight off to **Pehtucl** once Mirlon had his gem.
 - **[Fixed]** The arena's **tied-up prisoner** asked "I... I... who are you?", but telling him your name only made him mumble again and kept it in his menu, so the talk went round in circles; now he pleads for water.
-- **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded.
+- **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded. A key picked from his pocket, followed by the way to Dinos in the same talk, stayed with him and his pocket could not be tried again.
 - **[Fixed]** **Alagorn** told two items wrong, and showed an empty clothes menu.
 - **[Fixed]** The **sewer grate**'s hack, a ranger's **tracking** at the Wagon Train, the **Rebel Mindhome**'s repeated award, the **messenger** and the **Draj serf** (found by yuan-ti and OpenDS).
 - **[Fixed]** Lines that depend on the speaker's **race, sex or class** read the wrong record; script bugs in **Darkhold**, the **Lava Rifts** and **Linara**'s talk; 32 **typos** in the text.

@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the game** (Shattered Lands) A thief who picked the **Trustee's** key and then asked him the way to
+Dinos in the same talk never got it: his talk hands the key over (and gives the 250 XP) only when it ends
+with Goodbye, and the yes to "Would you like to meet Dinos?" ends it another way, so he kept the key and
+his pocket was out of reach for good. The key and the XP now come before he sets off, and in a game
+already caught he can be picked again while he still carries it (`pensasks.key_kept`; played: both cases).
+
 **Changed: the area editor.** Area Editor.bat installs Pillow for the user when it is
 missing, as the launchers install Python, and shows the command only if that fails.
 
