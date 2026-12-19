@@ -17,6 +17,7 @@ KIND_REPLY, KIND_PORTRAIT, KIND_TEXT, KIND_SHOW_REPLIES, KIND_CLEAR = 0, 1, 2, 3
 KIND_MESSAGE = 16  # a message box
 RECORD_MARK = 0xFE
 HEADER = 10  # mark, kind, dword, word, length
+LONGEST = 400  # the most text a helper puts in one record (dsclog.asm, dsclog2.asm)
 BUTTONS = {"END", "CLOSE", "MORE"}  # the window's buttons, sent like text
 IDLE_SECONDS = 1.5  # a dialogue without END is shown after this long
 
@@ -32,8 +33,10 @@ class TextRecord(NamedTuple):
     text: str
 
 
-def parse_records(data: bytes) -> List[TextRecord]:
-    """Records from a stretch of the text buffer that starts at a record."""
+def parse_records(data: bytes, cut: bool = False) -> List[TextRecord]:
+    """Records from a stretch of the text buffer that starts at a record; with CUT (an overrun: the
+    stretch may start inside one), an FE whose length no helper writes is no record's mark, and the
+    search goes on to the first real one (#1130)."""
     out = []
     i = 0
     while i + HEADER <= len(data):
@@ -42,6 +45,9 @@ def parse_records(data: bytes) -> List[TextRecord]:
             continue
         kind = data[i + 1]
         pointer, value, length = struct.unpack_from("<IHH", data, i + 2)
+        if cut and not out and length > LONGEST:
+            i += 1
+            continue
         text = data[i + HEADER:i + HEADER + length]
         if len(text) < length:
             break
@@ -75,14 +81,15 @@ class TextBuffer:
         new = (pos - self.pos) & 0xFFFF
         if not new:
             return []
-        if new > self.size:  # more than the buffer holds came in: keep what's left
+        cut = new > self.size
+        if cut:  # more than the buffer holds came in: keep what's left
             self.missed += new - self.size
             new = self.size
         start = (pos - new) % self.size
         ring = self.read(self._buffer(), self.size)
         data = ring[start:start + new] + (ring[:start + new - self.size] if start + new > self.size else b"")
         self.pos = pos
-        return parse_records(data)
+        return parse_records(data, cut)
 
 
 @dataclass
