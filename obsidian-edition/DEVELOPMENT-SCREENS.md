@@ -1067,9 +1067,8 @@ Tests: `tests/test_hitchance.py`. Verified: [log](../playtest/logs/2026-11-17-hi
 `dsloader/hover.py`, the Loader's alone again: a label's slot is all it writes. Setting `hit_hover`
 (`DiceLog.hit_hover`), its own: it works with `hit_chance` and "Names over figures" off. The count of
 attacks of opportunity over the member whose turn it is (`aoo.Count`, "2 attacks of opportunity" with
-the walk arrow on a square) is drawn in the same pass and is under the same setting: with `hit_hover`
-off neither shows, which the switch's label and the guide say (the owner's choice, 2026-12-13: no
-switch of its own).
+the walk arrow on a square) is drawn in the same pass, under a setting of its own, `aoo_count`
+(`DiceLog.aoo_count`; under `hit_hover` from 2026-12-13 until the owner gave it a box, 2026-12-19).
 
 - **Which enemy: the game's own answer.** Every pass of the map's loop the game lights up the
   thing under the pointer (`DSUN.EXE` 1E126h, called with 270Fh for "the pointer's": it colours a
@@ -1203,11 +1202,11 @@ squares in the floor pass.
   120; a frame a second. Before the pass passed over what is outside the clip, and with the marks
   made again at every step, the same walk was 131 against 156.
 
-- **R shows and hides them** (`DiceLog._squares_key`, every pass): with the switch on (`squares`),
-  the map up (`DS:0BC9h` 1) and a fight on, R or Shift+R flips `squares_shown` (settings.json,
+- **R shows and hides them** (`DiceLog._squares_key`, every pass; no switch since 2026-12-19, `squares` is in
+  `game.ALWAYS_ON`, `DiceLog.show_squares` stays for the tests): the map up (`DS:0BC9h` 1) and a fight on, R or Shift+R flips `squares_shown` (settings.json,
   off by default: `dicelog.SQUARES_SHOWN`, user's choice 2026-11-29), DSCLOG's marks are written at once, a line goes to the dice log and a word
   floats over the member whose turn it is (`_float`: with "Names over figures" on). The marks are
-  drawn while both `squares` and `squares_shown` are on. **The key costs DSCLOG nothing**
+  drawn while `squares_shown` is on. **The key costs DSCLOG nothing**
   (`dsloader/keywatch.py`): DOSBox's keyboard handler puts every key into the BIOS keyboard
   buffer in the game's memory (sixteen words from 0040:001Eh, the tail at 0040:001Ch), and the
   game reads its keys through INT 16h, which leaves the words where they were; the keys pressed
@@ -1366,7 +1365,7 @@ isn't 0, whatever the thing is and however many) and the four floating labels
   cost as much with one ring on screen (16.5 and 120), which is why only the
   view's are marked. A bounds test in `RING_PASS` before its points would take
   most of the rings' share.
-- Switch: `show_usable` (on).
+- No switch since 2026-12-19: nothing shows until Alt is held (`show_usable` is in `game.ALWAYS_ON`).
 
 Tests: `tests/test_usable.py` (what is marked on a made-up map: people, foes, doors, containers,
 bodies, items, things with a trigger; not the party, the dead, secret doors or scenery; the

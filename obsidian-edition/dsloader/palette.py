@@ -35,6 +35,7 @@ AMBER = "#FFA600"  # dialogue text
 YELLOW = "#E7EB18"  # the character screen's numbers
 PSI_BLUE = "#86ABFF"
 GREEN = "#8FD16A"
+GREYED = "#7D7D96"  # a control greyed out (disabled): dimmer than any text that can be used
 MUTED = "#B4B4C8"  # misses: quieter than the rest, still 4.5:1 on the dark stone
 DETAIL = "#C8C8D8"
 # Arena rock and sand

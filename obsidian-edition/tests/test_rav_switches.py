@@ -637,18 +637,6 @@ class ShowUsableTests(SwitchTests):
         play.tick(labels.NAME_FOR)
         self.assertEqual(play.labels(), {})
 
-    def test_off_alt_marks_nothing(self):
-        play = self.start(show_usable=False)
-        play.leave_fight()
-        play.view_redrawn()
-        play.hold_alt()
-        play.tick()
-        self.assertEqual(play.marked(), set())
-        self.assertEqual(play.guest.read(FAR * 16 + RING_TAB, rings.THINGS), bytes(rings.THINGS))
-        self.assertEqual(play.labels(), {})
-        self.assertEqual(play.ring_colours(), play.red())  # (never gold)
-        self.assertFalse(play.view_redrawn())
-
     def test_switched_off_with_alt_held(self):
         """The box unticked while Alt is down: the rings and the names go as if it were let go."""
         play = self.start()

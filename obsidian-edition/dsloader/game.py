@@ -445,7 +445,8 @@ RULE_SETTINGS_GONE = (("spell_save", RULE_SPELL_SAVE), ("stealth", RULE_STEALTH)
 ALWAYS_ON = frozenset([key for key, _ in RULE_SETTINGS_GONE] + [
     "combat_log", "spells_manual", "spell_to_hit", "roll_store", "stealth_gear", "pickpockets",
     "elf_looks", "cilla_elf", "show_gear", "shadows", "dust", "see_through", "targeting", "scroll_map",
-    "camera_still", "scene_pointer", "mouse_start", "party_spread", "effects_kept"])
+    "camera_still", "scene_pointer", "mouse_start", "party_spread", "effects_kept",
+    "squares", "show_usable"])  # (the last two each wait on a key, R or Alt: no box since 2026-12-19)
 ALWAYS_ON_OLD_NAMES = ("no_doubled_save", "buyback", "backstab_dice", "two_weapons")
 
 

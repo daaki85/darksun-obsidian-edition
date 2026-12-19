@@ -136,8 +136,8 @@ walk is over.
   until its own next turn, and not while helpless, Paralyzed or Afraid. A character's blow is one
   swing, a monster's its whole set of attacks, and it costs the striker nothing of its own turn. A
   walker or shooter felled by a blow stops there. R's crosses are red where a walk draws blows, and
-  with the walk arrow on one, "2 attacks of opportunity" floats over the member (the count is under the
-  Options tab's *The chance to hit under the pointer*: with that box unticked it does not show either).
+  with the walk arrow on one, "2 attacks of opportunity" floats over the member (the
+  Options tab's *Attacks of opportunity before a walk* turns the count off).
   The dice log says each: `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)`, then
   the blow.
 - **GUARD** (the END MOVE menu, or **G**) works as in the game, beside attacks of opportunity: the

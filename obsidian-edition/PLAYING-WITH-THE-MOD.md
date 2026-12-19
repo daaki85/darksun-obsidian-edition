@@ -454,7 +454,7 @@ Chahl and the prizes are Shattered Lands' alone (the sequel has neither arena no
 The game's clock starts a new game at **08:00** on its first day of [the Merchants'
 Calendar](#the-merchants-calendar) (15 Macro in Shattered Lands, 15 Octavus in Wake of the Ravager), and the
 light counts from there. With **Day and night** on
-(the Options tab's **In the game** section, on by default; it takes effect at once):
+(the Options tab's **On the map** section, on by default; it takes effect at once):
 
 - **Outdoors**, streets and open ground follow the game clock. Dawn and dusk bring warmer colours,
   and the night sky turns the ground blue.
@@ -489,7 +489,7 @@ With **Day and night** off, every hour is day. Both games.
 
 ## Game speed
 
-The Options tab's **Game speed** gives DOSBox more of the computer's time than GOG's settings, and
+The game speed, in the Options tab's **DOSBox** section, gives DOSBox more of the computer's time than GOG's settings, and
 runs it DOSBox's faster way, which costs the computer less. From the next start:
 
 | Choice | |

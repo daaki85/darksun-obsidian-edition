@@ -275,7 +275,7 @@ loading](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 The game runs in an emulator of an old PC. GOG's release comes with one, DOSBox 0.74. The mod runs
 it in a newer one, [DOSBox-X](https://dosbox-x.com), whenever there is one, and in GOG's DOSBox
-otherwise. Choose in the Options tab's **Engine** section,
+otherwise. Choose in the Options tab's **DOSBox** section,
 from the next start. A third way needs no emulator: [Dark Sun Recompiled](#dark-sun-recompiled),
 started in place of DOSBox when it is found and no engine is chosen there ([which engine
 starts](#which-engine-starts)). Switching engines changes where Shattered Lands' saves are read:
@@ -286,7 +286,7 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
   version 2) and `SOURCE.txt`, which says where its source is (a copy of it is beside the mod's
   download).
 - **On Linux and macOS** install DOSBox-X yourself, and point the Loader to its program with
-  **Choose the DOSBox-X program...** in the **Engine** section; the tab then says which version it
+  **Choose the DOSBox-X program...** in the **DOSBox** section; the tab then says which version it
   found. It needs **DOSBox-X 2025.01.01 or later**: an older one is refused, with the reason, and
   isn't used by default. So is an **OS-free** build (DOSBox-X's downloads with "osfree" in their
   name, on a release page of their own): it has no DOS of its own, so it can't run the game. On
@@ -303,11 +303,11 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
 
 | What you do | What starts |
 |---|---|
-| Press **OBSIDIAN EDITION** in Dark Sun Recompiled's own window, or start `launch --recompiled PROGRAM` | That program, for this start, whatever the **Engine** section says. Its path is remembered. |
-| Choose **DOSBox-X** or **DOSBox 0.74, which comes with the game** in the **Engine** section, then press **Play** | That emulator, even when Dark Sun Recompiled is found. |
+| Press **OBSIDIAN EDITION** in Dark Sun Recompiled's own window, or start `launch --recompiled PROGRAM` | That program, for this start, whatever the **DOSBox** section says. Its path is remembered. |
+| Choose **DOSBox-X** or **DOSBox 0.74, which comes with the game** in the **DOSBox** section, then press **Play** | That emulator, even when Dark Sun Recompiled is found. |
 | Press **Play** with no engine chosen (the default) | The first of these that the Loader finds: 1. Dark Sun Recompiled, at its remembered path or in or beside this folder (for Wake of the Ravager, only a program that has the sequel or can build it); 2. a DOSBox-X that works; 3. GOG's DOSBox. |
 | Start `launch --dosbox` | DOSBox from then on: Dark Sun Recompiled isn't looked for until `--recompiled` names it again. |
-| Press **Restore defaults** | The **Engine** section's choice is cleared, so the default row applies again. A choice made with `--recompiled` or `--dosbox` is kept. |
+| Press **Restore defaults** | The **DOSBox** section's engine choice is cleared, so the default row applies again. A choice made with `--recompiled` or `--dosbox` is kept. |
 
 The line at the head of the Options tab's **Dark Sun Recompiled** section says whether the next start
 is on it. The dice log says which engine runs as the game starts.
@@ -325,7 +325,7 @@ is on it. The dice log says which engine runs as the game starts.
   root, no setting, and **Play Shattered Lands** works on Linux with only the game's folder.
 - **Music without a synthesizer set up outside.** DOSBox-X has a synthesizer of its own
   (FluidSynth). Give it a soundfont, a `.sf2` file of instrument sounds that you have, with **Choose
-  a soundfont file...** in the **Picture and music** section (**No soundfont** forgets it), and it
+  a soundfont file...** in the **DOSBox** section (**No soundfont** forgets it), and it
   plays the game's music through it. The Loader comes with no soundfont. A **Music device** chosen
   there goes before the soundfont. With neither, DOSBox-X uses its own default, which on Linux
   usually means no music.
@@ -355,12 +355,12 @@ pictures, and the three game speeds, each set to walk as it does on GOG's DOSBox
 - A DOSBox-X in a sandbox (a Flatpak, a Snap, the Steam Deck's) may not reach the Loader's memory
   file; untried.
 
-If DOSBox-X doesn't work for you, choose **DOSBox 0.74, which comes with the game** in the Options tab's **Engine**
+If DOSBox-X doesn't work for you, choose **DOSBox 0.74, which comes with the game** in the Options tab's **DOSBox**
 section, and [tell us what happened](#reporting-a-problem).
 
 ### The picture
 
-The Options tab's **Picture and music** section has two choices for DOSBox, both from the next start,
+The Options tab's **DOSBox** section has two choices for DOSBox, both from the next start,
 in either engine; where DOSBox-X draws or plays them differently, the table above says how.
 
 **Picture** is how DOSBox draws the game's 320x200 picture larger, in a [game
@@ -421,7 +421,7 @@ program of its own, with the mod's patched game and helper built in.
 **Installing it.** Unzip its `darksun-recompiled-windows-x64.zip` into this folder (so that
 `recompiled\dsun.exe`, or `dsun.exe` itself, is here) or into its own `darksun-recompiled...` folder
 next to this one. From then on the Loader starts it instead of DOSBox, with the dice log and the
-Loader's window as usual, unless an engine is chosen in the Options tab's **Engine** section
+Loader's window as usual, unless an engine is chosen in the Options tab's **DOSBox** section
 (**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
 starts](#which-engine-starts)). The dice log says
 which one runs as the game starts. The game's own `DSUN.EXE` is never taken for it. A program
@@ -803,7 +803,7 @@ doing help (see [Reporting a problem](#reporting-a-problem)):
   it, and if it gets low with the map up, the dice log warns you: save and
   restart the game soon, as a fresh start has all of it back.
 - **DOSBox-X is untried on macOS** ([what has been tried](#what-has-been-tried)). If the game won't
-  start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's **Engine**
+  start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's **DOSBox**
   section and tell us what happened.
 
 ### Crash, freeze and item reports

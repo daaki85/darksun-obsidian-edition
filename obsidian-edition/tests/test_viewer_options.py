@@ -258,8 +258,9 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(dosboxx.engine({}), "dosbox-x")
 
     def test_engine_fixed_in_a_window_recompiled_opened(self):
-        """Opened from Dark Sun Recompiled's picker (launch.RECOMPILED_NOW: both games start on it): the engine's
-        choices and the DOSBox-X button greyed, and a line says why; a window opened on its own has them."""
+        """Opened from Dark Sun Recompiled's picker (launch.RECOMPILED_NOW: both games start on it): the whole DOSBox
+        section greyed (the engine's choices, the DOSBox-X button, the speeds, the pictures, the music device and the
+        soundfont's buttons: Recompiled reads none of them), and a line says why; a window opened on its own has them."""
         def widgets(frame):
             out = []
             for w in frame.winfo_children():
@@ -268,7 +269,7 @@ class OptionsTests(unittest.TestCase):
 
         def engine_part(v):
             body = widgets(v.sections["engine"].body)  # (not its header, which opens it)
-            return ([w for w in body if isinstance(w, (tk.ttk.Radiobutton, tk.ttk.Button))],
+            return ([w for w in body if isinstance(w, (tk.ttk.Radiobutton, tk.ttk.Button, tk.ttk.Entry))],
                     [w.cget("text") for w in body if isinstance(w, tk.ttk.Label)])
         controls, texts = engine_part(self.viewer)
         self.assertTrue(controls)
@@ -286,6 +287,26 @@ class OptionsTests(unittest.TestCase):
         self.assertTrue(controls)
         self.assertTrue(all(w.instate(["disabled"]) for w in controls))
         self.assertIn(viewer.RECOMPILED_ENGINE_NOTE, texts)
+
+    def test_wide_views_own_controls_greyed_with_it_off(self):
+        """Smooth scrolling, the zoom and the sequel's map edge do nothing without the wide view: greyed while it
+        is off, back once it is on again."""
+        v = self.viewer
+        self.assertEqual(len(v.wide_controls), 3)
+        self.assertFalse(any(w.instate(["disabled"]) for w in v.wide_controls))
+        v.recompiled_wide.set(False)
+        v._recompiled_wide_chosen()
+        self.assertTrue(all(w.instate(["disabled"]) for w in v.wide_controls))
+        v.recompiled_wide.set(True)
+        v._recompiled_wide_chosen()
+        self.assertFalse(any(w.instate(["disabled"]) for w in v.wide_controls))
+        v.recompiled_wide.set(False)  # (Restore defaults puts the wide view back on: its controls come back too)
+        v._recompiled_wide_chosen()
+        from unittest import mock
+        with mock.patch.object(viewer.messagebox, "askyesno", return_value=True):
+            v.restore_defaults()
+        self.assertTrue(v.recompiled_wide.get())
+        self.assertFalse(any(w.instate(["disabled"]) for w in v.wide_controls))
 
     def test_a_stored_engine_the_loader_doesnt_know_is_gogs(self):
         with open(launch.SETTINGS, "w") as f:
@@ -901,26 +922,32 @@ class RememberedTests(unittest.TestCase):
         self.assertGreater(len(v.sections), 2)
         self.assertEqual(set(self.arrows(v).values()), {closed})
         v.sections["rules"].header.invoke()
-        v.sections["speed"].header.invoke()
-        self.assertEqual(self.shown(v), ["rules", "speed"])
-        self.assertEqual(self.saved()["options_open"], ["rules", "speed"])
+        v.sections["saves"].header.invoke()
+        self.assertEqual(self.shown(v), ["rules", "saves"])
+        self.assertEqual(self.saved()["options_open"], ["rules", "saves"])
         v = self.open()
-        self.assertEqual(self.shown(v), ["rules", "speed"])
-        self.assertEqual(self.arrows(v), {key: opened if key in ("rules", "speed") else closed for key in v.sections})
+        self.assertEqual(self.shown(v), ["rules", "saves"])
+        self.assertEqual(self.arrows(v), {key: opened if key in ("rules", "saves") else closed for key in v.sections})
         v.sections["rules"].header.invoke()
-        self.assertEqual(self.shown(v), ["speed"])
-        self.assertEqual(self.saved()["options_open"], ["speed"])
+        self.assertEqual(self.shown(v), ["saves"])
+        self.assertEqual(self.saved()["options_open"], ["saves"])
         v = self.open()
-        self.assertEqual(self.shown(v), ["speed"])
+        self.assertEqual(self.shown(v), ["saves"])
         self.assertEqual(self.arrows(v)["rules"], closed)
 
     def test_open_sections_saved_by_another_version(self):
         """A list naming a section this Loader has no more opens the ones it has; anything but a list (a file
         changed by hand) opens none, and the window still comes up."""
-        launch.save_settings({"options_open": ["picture", "a section since gone"]})
-        self.assertEqual(self.shown(self.open()), ["picture"])
+        launch.save_settings({"options_open": ["saves", "a section since gone"]})
+        self.assertEqual(self.shown(self.open()), ["saves"])
         launch.save_settings({"options_open": "picture"})
         self.assertEqual(self.shown(self.open()), [])
+
+    def test_merged_sections_open_the_one_they_went_into(self):
+        """Game speed and Picture and music went into DOSBox (key "engine"), More character customization into
+        Rules and characters (key "rules"): one remembered open opens the section it is in now."""
+        launch.save_settings({"options_open": ["picture", "custom"]})
+        self.assertEqual(sorted(self.shown(self.open())), ["engine", "rules"])
 
 
 if __name__ == "__main__":

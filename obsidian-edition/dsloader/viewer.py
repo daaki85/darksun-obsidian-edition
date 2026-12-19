@@ -53,6 +53,9 @@ RECOMPILED_ENGINE_NOTE = ("This window was opened from Dark Sun Recompiled, so t
 RAVAGER_MUSIC = " Shattered Lands only: Wake of the Ravager's music is its CD's audio, not MIDI."
 # settings.json's key for the Options tab's developer switch (All fields and Memory tools shown)
 DEVELOPER_TABS = "developer_tabs"
+# the Options tab's sections merged into another (2026-12-19): {old key: the key of the one it went into}
+MERGED_SECTIONS = {"speed": "engine", "picture": "engine", "custom": "rules"}
+AOO_COUNT = launch.AOO_COUNT  # (the attacks of opportunity a walk draws, a box of its own since 2026-12-19)
 # the Journal tab with the journal switched off: this session's talk only
 JOURNAL_NOT_KEPT = ("The journal isn't kept (Keep a journal, above), so this is only what was said since the Loader "
                     "started.")
@@ -386,6 +389,8 @@ class Viewer:
         self.sections: Dict[str, theme.Section] = {}
         opened = settings.get("options_open", [])
         opened = opened if isinstance(opened, list) else []
+        # (sections merged 2026-12-19: one remembered open opens the one it went into)
+        opened = [MERGED_SECTIONS.get(key, key) if isinstance(key, str) else key for key in opened]
 
         def section(key: str, title: str) -> ttk.Frame:
             """A section that opens and closes (closed until opened; remembered)."""
@@ -399,7 +404,7 @@ class Viewer:
                          "says \"from the next start\" waits until the game is started again.", wraplength=460)
         note.pack(anchor="w", pady=(0, 8))
         options.bind("<Configure>", lambda e: note.configure(wraplength=max(200, e.width - 60)), add="+")
-        in_game = section("in_game", "In the game")
+        in_game = section("in_game", "In fights")
         # long lines wrap to the window (as with larger text) instead of running out of it
         options.bind("<Configure>", lambda e: [ttk.Style().configure(
             kind, wraplength=max(200, e.width - 60)) for kind in ("TCheckbutton", "TRadiobutton")], add="+")
@@ -425,11 +430,10 @@ class Viewer:
                         variable=self.floating_names, command=self._options_changed).pack(anchor="w")
         # the red ring under the enemy chosen with Tab (rings.py; choosing one is always on: targeting.py)
         self.ring_mode = tk.StringVar(value=rings.mode(settings))
-        ttk.Label(in_game, text="A red ring on the ground in a fight:").pack(anchor="w", pady=(4, 0))
-        for value, text in ((rings.OFF, "... none"),
-                            (rings.ONLY_CHOSEN, "... under the enemy chosen with Tab")):
-            ttk.Radiobutton(in_game, text=text, value=value, variable=self.ring_mode,
-                            command=self._options_changed).pack(anchor="w", padx=(20, 0))
+        # (one box: its "every enemy" choice is gone, rings.mode)
+        ttk.Checkbutton(in_game, text="A red ring on the ground under the enemy chosen with Tab",
+                        variable=self.ring_mode, onvalue=rings.ONLY_CHOSEN, offvalue=rings.OFF,
+                        command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # what the d20 must show to hit the chosen enemy (hitchance.py)
         self.hit_chance = tk.BooleanVar(value=settings.get("hit_chance", True) is not False)
         ttk.Checkbutton(in_game, text="The chance to hit: with an enemy chosen with Tab, what the d20 must show to hit "
@@ -438,31 +442,34 @@ class Viewer:
         # ... and over the enemy the game's pointer is on (hover.py)
         self.hit_hover = tk.BooleanVar(value=settings.get("hit_hover", True) is not False)
         ttk.Checkbutton(in_game, text="The chance to hit under the pointer: in a fight, with the pointer over an enemy, "
-                        "what the d20 must show and the chance float over it; with the walk arrow on a square, the "
-                        "attacks of opportunity the walk draws float over the member whose turn it is",
+                        "what the d20 must show and the chance float over it",
                         variable=self.hit_hover, command=self._options_changed).pack(anchor="w", pady=(4, 0))
-        # the squares the party member whose turn it is can still walk to (squares.py)
-        self.show_squares = tk.BooleanVar(value=settings.get("squares", True) is not False)
-        ttk.Checkbutton(in_game, text="Squares in reach: in a fight, a small cross on each square the party member "
-                        "whose turn it is can still walk to (hidden until R shows them in a fight)",
-                        variable=self.show_squares, command=self._options_changed).pack(anchor="w", pady=(4, 0))
-        # the map's colours following the hour under the open sky (nighttint.py)
-        self.night_tint = tk.BooleanVar(value=settings.get("night_tint", True) is not False)
-        ttk.Checkbutton(in_game, text="Day and night: outdoor colours follow the clock, rooms dim at night, "
-                        "and carried lights and fires light the map",
-                        variable=self.night_tint, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+        # ... and the attacks of opportunity a walk draws, over the walker (aoo.Count)
+        self.aoo_count = tk.BooleanVar(value=settings.get(AOO_COUNT, True) is not False)
+        ttk.Checkbutton(in_game, text="Attacks of opportunity before a walk: in a fight, with the walk arrow on a square, "
+                        "how many attacks of opportunity the walk there draws floats over the party member whose turn it is",
+                        variable=self.aoo_count, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # F10 after the last step: the move taken back can be walked again (moveback.py)
         self.move_back = tk.BooleanVar(value=settings.get("move_back", True) is not False)
         ttk.Checkbutton(in_game, text="F10 takes a whole move back: after the last step too, the party member can "
                         "walk again (the game's F10 puts it back but lets it walk no more)",
                         variable=self.move_back, command=self._options_changed).pack(anchor="w", pady=(4, 0))
-        # gold rings and names for what a click does something with, while Alt is held (usable.py)
-        self.show_usable = tk.BooleanVar(value=settings.get("show_usable", True) is not False)
-        ttk.Checkbutton(in_game, text="Showing what can be used: hold Alt on the map, out of a fight",
-                        variable=self.show_usable, command=self._options_changed).pack(anchor="w", pady=(4, 0))
-        # the rule changes that keep a switch (game.RULE_SETTINGS; the rest are always on: game.ALWAYS_ON)
-        rules = section("rules", "Rule changes")
-        custom = section("custom", "More character customization")
+        # (the squares in reach and Alt's marks of what can be used have no box: each waits on its own
+        # key, R or Alt, so they are always on: game.ALWAYS_ON)
+        # the map itself: its colours by the hour, and its pace (from the next start: launch.CONTENT)
+        on_map = section("map", "On the map")
+        # the map's colours following the hour under the open sky (nighttint.py)
+        self.night_tint = tk.BooleanVar(value=settings.get("night_tint", True) is not False)
+        ttk.Checkbutton(on_map, text="Day and night: outdoor colours follow the clock, rooms dim at night, "
+                        "and carried lights and fires light the map",
+                        variable=self.night_tint, command=self._options_changed).pack(anchor="w")
+        self.steady_pace = tk.BooleanVar(value=settings.get("steady_pace", True) is not False)
+        ttk.Checkbutton(on_map, text="Steady pace: walking at full speed on the map whatever is drawn (a picture skipped "
+                        "rather than the party slowed), from the next start", variable=self.steady_pace,
+                        command=self._options_changed).pack(anchor="w", pady=(4, 0))
+        # the rule changes that keep a switch (game.RULE_SETTINGS; the rest are always on: game.ALWAYS_ON),
+        # with the character creation's kits and starting gear
+        rules = section("rules", "Rules and characters")
         # the Loader's own content: people, a quest and items in the game, and the new spells. Some
         # are written into the game's files when it is started; what a save already has stays
         new = section("new_content", "New content")
@@ -477,7 +484,7 @@ class Viewer:
                   wraplength=460).pack(anchor="w")
         options.bind("<Configure>", lambda e, label=new.winfo_children()[-1]: label.configure(
             wraplength=max(200, e.width - 60)), add="+")
-        where = {"kits": custom, "new_spells": new}
+        where = {"new_spells": new}
         # one switch for each of game.RULE_SETTINGS
         self.rule_vars: Dict[str, tk.BooleanVar] = {}
         # (in the order FEATURES.md has them, each opening with its name there; "New spells" stands for
@@ -500,7 +507,7 @@ class Viewer:
                             command=self._options_changed).pack(anchor="w", pady=(4 if parent.winfo_children()[:-1] else 0, 0))
 
         self.starting_gear = tk.BooleanVar(value=bool(settings.get("starting_gear", True)))
-        ttk.Checkbutton(custom, text="Fuller starting gear: new characters (and the game's own party) also get a weapon "
+        ttk.Checkbutton(rules, text="Fuller starting gear: new characters (and the game's own party) also get a weapon "
                         "they can use, a sling, and leather armour where they may wear it",
                         variable=self.starting_gear, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
@@ -520,7 +527,10 @@ class Viewer:
 
         # what runs the game: DOSBox-X (dosboxx.py: the mod's own copy on Windows, or the player's),
         # or GOG's DOSBox 0.74
-        motor = section("engine", "Engine (from the next start)")
+        # (one section for all DOSBox reads: the engine, its speed, its picture and its music; Dark Sun
+        # Recompiled reads none of them, so they are greyed out in a window opened from it)
+        motor = section("engine", "DOSBox (from the next start)")
+        ttk.Label(motor, text="Engine", font="LedgerHeading").pack(anchor="w")
         self.engine = tk.StringVar(value=dosboxx.engine(settings))
         engine_controls = []
         for value, text in ((dosboxx.DOSBOX_X, "DOSBox-X (the default when there is one: it comes with the mod "
@@ -541,10 +551,8 @@ class Viewer:
         engine_controls.append(choose_x)
         wrapped = [found_x]
         if launch.RECOMPILED_NOW is not None:  # (opened from Dark Sun Recompiled's picker: its program starts every
-            for control in engine_controls:    #  game here, Shattered Lands and the sequel alike: launch.recompiled_now)
-                control.state(["disabled"])
             on_recompiled = ttk.Label(motor, text=RECOMPILED_ENGINE_NOTE, style="Status.TLabel", wraplength=460,
-                                      justify="left")
+                                      justify="left")  # (game here, Shattered Lands and the sequel alike: launch.recompiled_now)
             on_recompiled.pack(anchor="w", pady=(4, 0))
             wrapped.append(on_recompiled)
         about_x = ttk.Label(motor, text="DOSBox-X gives the mod more memory to work with than GOG's DOSBox. The "
@@ -558,7 +566,8 @@ class Viewer:
         motor.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
                                              for label in (*wrapped, about_x)], add="+")
         # the game's speed (DOSBox's CPU)
-        pace = section("speed", "Game speed (from the next start)")
+        pace = motor
+        ttk.Label(pace, text="Game speed", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
         speed = settings.get("cycles", launch.DEFAULT_SPEED)
         speed = launch.SPEEDS[-1] if speed == launch.FASTEST_BEFORE else speed
         self.game_speed = tk.StringVar(value=str(speed if speed in launch.SPEEDS or speed == launch.GOG_SPEED
@@ -567,14 +576,13 @@ class Viewer:
                             ("20000", "Faster: for an older PC (fewer pictures a second with the whole party in view)"),
                             ("35000", "Fastest: the whole party walks at full speed, nearly every picture "
                                       "shown (the default)")):
-            ttk.Radiobutton(pace, text=text, value=value, variable=self.game_speed,
-                            command=self._speed_chosen).pack(anchor="w")
-        self.steady_pace = tk.BooleanVar(value=settings.get("steady_pace", True) is not False)
-        ttk.Checkbutton(pace, text="Steady pace: walking at full speed on the map whatever is drawn (a picture skipped "
-                        "rather than the party slowed)", variable=self.steady_pace,
-                        command=self._options_changed).pack(anchor="w", pady=(4, 0))
+            radio = ttk.Radiobutton(pace, text=text, value=value, variable=self.game_speed,
+                                    command=self._speed_chosen)
+            radio.pack(anchor="w")
+            engine_controls.append(radio)
         # how DOSBox draws the game larger, and where it sends the music (launch.display_lines, midiout.py)
-        look = section("picture", "Picture and music (from the next start)")
+        look = motor
+        ttk.Label(look, text="Picture", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
         chosen = settings.get("picture", launch.DEFAULT_PICTURE)
         self.picture = tk.StringVar(value=chosen if chosen in launch.PICTURES else launch.DEFAULT_PICTURE)
         for value, text in ((launch.PLAIN, "Plain: every pixel of the game as a block (the default)"),
@@ -583,12 +591,15 @@ class Viewer:
                             (launch.TV, "TV: a dimmed line under each row of the picture, softer than scanlines"),
                             (launch.SHARP, "Sharp: hard-edged pixels at any size, the stretching left unsmoothed "
                                            "(DOSBox's OpenGL)")):
-            ttk.Radiobutton(look, text=text, value=value, variable=self.picture,
-                            command=self._picture_chosen).pack(anchor="w")
+            radio = ttk.Radiobutton(look, text=text, value=value, variable=self.picture,
+                                    command=self._picture_chosen)
+            radio.pack(anchor="w")
+            engine_controls.append(radio)
         ttk.Label(look, text="A Single game window is always plain: there is nothing to draw larger.",
                   style="Status.TLabel").pack(anchor="w", pady=(2, 0))
+        ttk.Label(look, text="Music", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
         music = ttk.Frame(look)
-        music.pack(anchor="w", fill="x", pady=(8, 0))
+        music.pack(anchor="w", fill="x", pady=(2, 0))
         ttk.Label(music, text="Music device").pack(side="left")
         device = midiout.setting(settings)
         self.midi_names = midiout.devices()  # (Windows' MIDI outputs by name; None where they can't be read)
@@ -605,6 +616,7 @@ class Viewer:
             hint = ("Windows' default, or one of its MIDI devices: a software synthesizer with a soundfont, or an "
                     "MT-32 driver, that you have installed." + RAVAGER_MUSIC)
         self.midi_box.pack(side="left", padx=(6, 0))
+        engine_controls.append(self.midi_box)
         self.midi_box.bind("<Return>", lambda _e: self._midi_chosen())
         self.midi_box.bind("<FocusOut>", lambda _e: self._midi_chosen())
         about_midi = ttk.Label(look, text=hint, style="Status.TLabel", wraplength=460, justify="left")
@@ -615,14 +627,19 @@ class Viewer:
         font = ttk.Frame(look)
         font.pack(anchor="w", fill="x", pady=(8, 0))
         ttk.Label(font, text="Soundfont file (DOSBox-X only)").pack(side="left")
-        ttk.Button(font, text="Choose a soundfont file...", command=self.choose_soundfont).pack(side="left", padx=(6, 0))
-        ttk.Button(font, text="No soundfont", command=self.no_soundfont).pack(side="left", padx=(6, 0))
+        for text, command in (("Choose a soundfont file...", self.choose_soundfont), ("No soundfont", self.no_soundfont)):
+            button = ttk.Button(font, text=text, command=command)
+            button.pack(side="left", padx=(6, 0))
+            engine_controls.append(button)
         self.soundfont_status = tk.StringVar(value=self._soundfont_line())
         about_font = ttk.Label(look, textvariable=self.soundfont_status, style="Status.TLabel", wraplength=460,
                                justify="left")
         about_font.pack(anchor="w", pady=(2, 0))
         look.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
                                             for label in (about_midi, about_font)], add="+")
+        if launch.RECOMPILED_NOW is not None:  # (none of these reach Dark Sun Recompiled: RECOMPILED_ENGINE_NOTE)
+            for control in engine_controls:
+                control.state(["disabled"])
         # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
         # wide view, the wide map's glide and zoom, Ravager's rim rate, the MT-32's ROMs, the GUS patches
         # and the full log
@@ -636,8 +653,10 @@ class Viewer:
                         "game's own 4:3 picture throughout)", variable=self.recompiled_wide,
                         command=self._recompiled_wide_chosen).pack(anchor="w", pady=(6, 0))
         self.recompiled_glide = tk.BooleanVar(value=settings.get(launch.GLIDE_SETTING) is not False)
-        ttk.Checkbutton(part, text="Smooth scrolling: the wide map glides between the game's scroll steps",
-                        variable=self.recompiled_glide, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+        glide = ttk.Checkbutton(part, text="Smooth scrolling: the wide map glides between the game's scroll steps",
+                                variable=self.recompiled_glide, command=self._options_changed)
+        glide.pack(anchor="w", pady=(4, 0))
+        self.wide_controls: List[tk.Widget] = [glide]  # (greyed out with the wide view off: _wide_controls_state)
         self.recompiled_zoom = self._choice_row(part, "Map zoom at the start", ZOOM_CHOICES,
                                                 settings.get(launch.ZOOM_SETTING))
         about_zoom = ttk.Label(part, text="The mouse wheel still zooms the wide map from 2x to 5x while playing.",
@@ -681,6 +700,7 @@ class Viewer:
                         command=self._options_changed).pack(anchor="w", pady=(8, 0))
         part.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20)) for label in
                                             (on_found, about_zoom, about_rim, about_mt32, about_gus)], add="+")
+        self._wide_controls_state()
         # Wake of the Ravager, for the 6th-level priest spells' icons and pictures (wotrart.py)
         ravager = section("ravager", "Wake of the Ravager (optional)")
         self.wotr_status = tk.StringVar(value=self._wotr_status())
@@ -814,6 +834,8 @@ class Viewer:
         box = ttk.Combobox(row, textvariable=var, state="readonly", width=26, values=list(choices))
         box.pack(side="left", padx=(6, 0))
         box.bind("<<ComboboxSelected>>", lambda _e: self._options_changed())
+        if hasattr(self, "wide_controls"):  # (the zoom and the rim: the wide view's own, _wide_controls_state)
+            self.wide_controls.append(box)
         return var
 
     def _recompiled_line(self, settings: dict) -> str:
@@ -822,7 +844,7 @@ class Viewer:
             return ("The next start is on Dark Sun Recompiled. These switches are for it alone, in both games; "
                     "DOSBox and DOSBox-X don't read them.")
         if launch.recompiled_program(settings) is not None:
-            return ("Dark Sun Recompiled is found, but the Engine section starts the games in DOSBox: these "
+            return ("Dark Sun Recompiled is found, but the DOSBox section starts the games in DOSBox: these "
                     "switches wait until a game starts on Dark Sun Recompiled.")
         return ("Dark Sun Recompiled isn't found beside the mod: these switches wait until a game starts on it "
                 "(from its own window's Obsidian Edition buttons).")
@@ -830,7 +852,17 @@ class Viewer:
     def _recompiled_wide_chosen(self) -> None:
         """The wide view on or off: saved, and the Game window list made again (16:9 or 4:3 sizes)."""
         self._options_changed()
+        self._wide_controls_state()
         self._refresh_window_choices()
+
+    def _wide_controls_state(self) -> None:
+        """The wide view's own controls (smooth scrolling, the zoom, the sequel's map edge) greyed out
+        while the wide view is off: they do nothing then."""
+        for control in self.wide_controls:
+            if isinstance(control, ttk.Combobox):
+                control.state(["!disabled", "readonly"] if self.recompiled_wide.get() else ["disabled"])
+            else:
+                control.state(["!disabled"] if self.recompiled_wide.get() else ["disabled"])
 
     def _mt32_chosen(self, path: str, what: str) -> None:
         if self._save_settings({launch.MT32_SETTING: path}):
@@ -1008,10 +1040,11 @@ class Viewer:
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
             var.set(True)
         for var in (self.monster_info, self.floating_names, self.starting_gear, self.steady_pace,
-                    self.hit_chance, self.hit_hover, self.show_squares, self.night_tint, self.move_back, self.show_usable, self.quick_save, self.autosave,
+                    self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide):
             var.set(True)
         self.recompiled_full_log.set(False)
+        self._wide_controls_state()  # (the wide view on again: its controls with it; a variable set here runs no command)
         self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
         self.recompiled_rim.set(self._labelled(RIM_CHOICES, ""))
         self.combat_log_level.set(dicelog.combat_log_level({}))
@@ -1713,10 +1746,9 @@ class Viewer:
                 self.dice.ring_mode = self.ring_mode.get()
                 self.dice.hit_chance = self.hit_chance.get()
                 self.dice.hit_hover = self.hit_hover.get()
-                self.dice.show_squares = self.show_squares.get()
+                self.dice.aoo_count = self.aoo_count.get()
                 self.dice.night_tint = self.night_tint.get()
                 self.dice.move_back = self.move_back.get()
-                self.dice.show_usable = self.show_usable.get()
                 self.dice.quicksave.keys = self.quick_save.get()
                 self.dice.quicksave.auto = self.autosave.get()
                 self.dice.vulture_on = self.content_vars["vulture"].get()
@@ -1909,7 +1941,7 @@ class Viewer:
         values = {"monster_info": self.monster_info.get(), "floating_names": self.floating_names.get(),
                   "combat_log_level": self.combat_log_level.get(), "starting_gear": self.starting_gear.get(),
                   "rings": self.ring_mode.get(), "steady_pace": self.steady_pace.get(),
-                  "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), "squares": self.show_squares.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(), "show_usable": self.show_usable.get(), "quick_save": self.quick_save.get(),
+                  "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), AOO_COUNT: self.aoo_count.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(), "quick_save": self.quick_save.get(),
                   "autosave": self.autosave.get(), "picture": self.picture.get(), "sl_interface": self.sl_interface.get(),
                   dosboxx.SETTING: self.engine.get(),
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
@@ -1959,10 +1991,9 @@ class Viewer:
             self.dice.ring_mode = self.ring_mode.get()
             self.dice.hit_chance = self.hit_chance.get()
             self.dice.hit_hover = self.hit_hover.get()
-            self.dice.show_squares = self.show_squares.get()
+            self.dice.aoo_count = self.aoo_count.get()
             self.dice.night_tint = self.night_tint.get()
             self.dice.move_back = self.move_back.get()
-            self.dice.show_usable = self.show_usable.get()
             self.dice.quicksave.keys = self.quick_save.get()
             self.dice.quicksave.auto = self.autosave.get()
             self.dice.vulture_on = self.content_vars["vulture"].get()
