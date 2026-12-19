@@ -515,7 +515,7 @@ class Editor:
             borrowed = areaart.Imports(self.stock)
             region, art_chunks = self.stock.build(self.layout, borrowed=borrowed)
             chunks = dict(self.stock.scripts)
-            chunks.update(art_chunks)
+            areas.apply_art(chunks, self.layout, art_chunks)
             areas.doorway(chunks, self.layout)
             path = self.path
             if not path or choose:

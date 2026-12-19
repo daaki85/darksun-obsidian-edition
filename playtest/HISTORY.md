@@ -892,6 +892,9 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-19. [SL slot 32](logs/2026-12-19-walls.md) had 30 WALL banks
+  left over from the empty slot. The editor counted them until it used
+  the Loader's replacement step.
 - 2026-12-18. In the [merged shop check](logs/2026-12-18-shop-merge.md)
   the games displayed the device refusal only briefly. A capture just after
   releasing Sell showed the message. The cure purchase took effect on the

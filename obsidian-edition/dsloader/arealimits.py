@@ -45,7 +45,7 @@ def preview(stock, layout):
     borrowed = areaart.Imports(stock)
     region, art = stock.build(layout, borrowed=borrowed)
     chunks = dict(stock.scripts)
-    chunks.update(art)
+    areas.apply_art(chunks, layout, art)
     areas.doorway(chunks, layout)
     edits = areastory.compile_story(borrowed, region, chunks)
     return measure(borrowed, region, chunks, edits)
