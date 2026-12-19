@@ -135,12 +135,12 @@ class ItemRows(unittest.TestCase):
         self.assertIn("One more attack a round with the off head", row[3])
 
     def test_pack_names(self):
-        """The vulture's blurb says what it is for while the cooked vulture switch is on."""
+        """The vulture's blurb hints at a meal while the cooked vulture switch is on."""
         self.assertEqual(widesheet._worn_key(bytes(20), "Shovel"), "shovel")
         self.assertEqual(widesheet._worn_key(bytes(20), "Vulture"), "vulture meal")
         with mock.patch.object(widesheet, "VULTURE_MEAL", False):
             self.assertEqual(widesheet._worn_key(bytes(20), "Vulture"), "vulture")
-        self.assertIn("Dinos", widesheet.BLURBS["vulture meal"])
+        self.assertIn("cook", widesheet.BLURBS["vulture meal"])
 
     def test_sequel_things(self):
         """The sequel's story things by name; a thing marked for the hands is gloves only by its name; a
