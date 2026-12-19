@@ -310,6 +310,9 @@ area 7 and part of the battlefield in area 10. No confirmed water on that route.
   or waterskins identified by the visitors' circle, Ssovan's camp, the pens dialogue probe,
   Danya's farm, El's landing in the tunnels, the road at (79,4) in region 20 or the Lava Rift entrance at (61,3).
 
+- [SL slot 32](logs/2026-12-19-walls.md), 2026-12-19. No water, jugs or
+  waterskins seen near (50,50) in either test copy of area 38.
+
 - [Shop check](logs/2026-12-18-shop-merge.md), 2026-12-18. The test layouts
   in SL 1 and Wake 53 have a water crate at (65,50). The matriarch at
   (57,53) sells only the cure.

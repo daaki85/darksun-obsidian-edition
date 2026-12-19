@@ -1575,6 +1575,48 @@ class AreaChecks:
 class SL(AreaChecks, unittest.TestCase):
     game, example = "sl", "desert.json"
 
+    def test_copied_wall_budget_matches_installed_files(self):
+        from dsloader import areaart, arealimits
+        stock = self.stock
+        # Area 38 and slot 12 have no walls. Slot 32 starts with 30 banks.
+        # Choose small distinct scenery banks to isolate the picture limit.
+        scenery = {}
+        for (kind, obj), record in stock.objects.items():
+            if kind == "OJFF" and ("RDFF", obj) not in stock.objects and 0 < obj < 32768:
+                pic = int.from_bytes(record[12:14], "little")
+                if ("BMP ", pic) in stock.objects:
+                    scenery.setdefault(pic, obj)
+        smallest = sorted(scenery, key=lambda pic: (len(stock.objects["BMP ", pic]), pic))[:267]
+        rows = [[i, None] for i in range(len(stock.region(38)["ETAB", 38]) // areas.OBJECT.size)]
+        rows.extend([None, [64 + i % 20 * 48, 64 + i // 20 * 48, 0, 0, -scenery[pic]]]
+                    for i, pic in enumerate(smallest))
+
+        for objects, count in (([], 53), (rows, 272)):
+            with self.subTest(pictures=count), tempfile.TemporaryDirectory() as tmp, patch.object(
+                    areas, "LAYOUTS", Path(tmp)):
+                dos = Path(tmp)
+                (dos / "sl").mkdir()
+                scripts = dos / kalzith.SCRIPTS_FILE
+                scripts.write_bytes(stock.files["GPLDATA.GFF"].read_bytes())
+                layouts = [dict(version=1, game="sl", source=38, area=n, objects=objects) for n in (12, 32)]
+                expected = arealimits.preview(stock, layouts[0])[3:5]
+                self.assertEqual(expected[0].used, count)
+                for layout in layouts:
+                    usage = arealimits.preview(stock, layout)
+                    self.assertEqual(usage[3:5], expected)
+                    arealimits.require_room(usage)
+                    (dos / "sl" / f"{layout['area']}.json").write_text(json.dumps(layout))
+
+                self.assertIsNone(areas.install(stock.folder, dos, "sl"))
+                self.assertFalse(areas.LEFT_OUT)
+                chunks = gff.read_gff(scripts.read_bytes())
+                for layout in layouts:
+                    n = layout["area"]
+                    region = gff.read_gff((dos / stock.filename(n, True)).read_bytes())
+                    imports = areaart.Imports(stock)
+                    imports.layout = layout
+                    self.assertEqual(arealimits.measure(imports, region, chunks, {})[3:5], expected)
+
 
 class WotR(AreaChecks, unittest.TestCase):
     game, example = "wotr", "tyr.json"

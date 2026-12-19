@@ -68,6 +68,17 @@ class AreaLimits(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "Draw list"):
                             arealimits.require_room(usage)
 
+    def test_only_sl_copies_replace_the_destination_wall_set(self):
+        for game, src in (("sl", 38), ("sl", 32), ("wotr", 50)):
+            with self.subTest(game=game, source=src):
+                dst = 53 if game == "wotr" else 32
+                first = dst * 100
+                chunks = {("WALL", first + w): b"old" for w in range(32)}
+                areas.apply_art(chunks, dict(game=game, source=src, area=dst), {("WALL", first): b"new"})
+                self.assertEqual(chunks["WALL", first], b"new")
+                self.assertEqual(chunks["WALL", first + 31], b"old")
+                self.assertEqual(len(chunks), 2 if game == "sl" and src != dst else 32)
+
     def test_wall_banks_and_store_overflow(self):
         for game in ("sl", "wotr"):
             with self.subTest(game=game):

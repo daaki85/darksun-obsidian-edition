@@ -532,6 +532,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Controls
 
+For [SL scenery tests](logs/2026-12-19-walls.md), use negative stock
+object numbers as the editor does. Slot 32 loads RGN20.GFF. Compare
+Check area with the WALL banks at 3200–3230 in the built GPLDATA.GFF.
+
 ### Round 7 test maps
 
 Use [these placements](../reports/round-7/follow-up/) on SL 1 and Wake
