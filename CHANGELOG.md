@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -59,21 +59,23 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Fixed: the game** (Shattered Lands) A thief who picked the **Trustee's** key and then asked him the way to
+## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
+
+Obsidian Edition 2.21.7 ([release notes](release-notes/v2.21.7.md)).
+
+**Changed: item blurbs in the world's voice** (#1152, branch `claude/lore-item-blurbs`; both games, the wide item
+parchment): the cooked vulture's blurb told the player what to do with it ("carry it to Dinos, the pens' cook"); it and
+39 other story things (9 in Shattered Lands, 31 in Wake of the Ravager) now say what the thing is, never who wants it,
+where to sell it or how a quest uses it. With the cooked vulture switch on, its line still hints at a meal. Text only
+(`widesheet.py`'s table); `tests/test_widesheet_items.py` checks every blurb fits its 128-byte field.
+
+**Fixed: the game** (#1153, branch `claude/trustee-key-dinos`; Shattered Lands) A thief who picked the **Trustee's** key and then asked him the way to
 Dinos in the same talk never got it: his talk hands the key over (and gives the 250 XP) only when it ends
 with Goodbye, and the yes to "Would you like to meet Dinos?" ends it another way, so he kept the key and
 his pocket was out of reach for good. The key and the XP now come before he sets off, and in a game
 already caught he can be picked again while he still carries it (`pensasks.key_kept`; played: both cases).
 
-**Changed: the area editor.** Area Editor.bat installs Pillow for the user when it is
-missing, as the launchers install Python, and shows the command only if that fails.
-
-**Changed** In both games, the people you fight now show their own weapons
-and shields in the reviewed figures. Kraxis carries his sword and axe, Chahl
-takes two swords and the Draxans carry different weapons even when they
-share a face. Attacks take the same time. Party weapons work as before.
-
-**Changed** The Loader's Options tab is tidier. **In the game** is split into **In fights** and
+**Changed** (#1151, branch `claude/loader-options-tidy`) The Loader's Options tab is tidier. **In the game** is split into **In fights** and
 **On the map** (Steady pace moved there from Game speed, as it works on Dark Sun Recompiled too).
 **Rule changes** and **More character customization** are one section, **Rules and characters**.
 **Engine**, **Game speed** and **Picture and music** are one section, **DOSBox**, and in a Loader
@@ -86,10 +88,65 @@ or Alt, asked for it, so both are always on. A section remembered open in an old
 one it went into. Docs: LOADER (the Options table), FEATURES, README, PLAYER-GUIDE,
 PLAYING-WITH-THE-MOD, DEVELOPMENT-SCREENS.
 
-**Fixed** In Shattered Lands, Kraxis fights with Dragonsbane in his right hand and
+**Changed: the area editor** (#1148, branch `claude/editor-pillow-install`). Area Editor.bat installs Pillow for the user when it is
+missing, as the launchers install Python, and shows the command only if that fails.
+
+**Changed** (#1137, branch `claude/npc-gear`; play log on Dark Sun Recompiled #1150) In both games, the people you fight now show their own weapons
+and shields in the reviewed figures. Kraxis carries his sword and axe, Chahl
+takes two swords and the Draxans carry different weapons even when they
+share a face. Attacks take the same time. Party weapons work as before.
+
+**Fixed: seven findings from Codex's review** (#1147, branch `claude/codex-issues-1140-1146`; issues #1140-#1146): the
+fight summary credits a spell's damage to its caster when a weapon hit lands in the same HP sample (both games); a
+party member named like a monster (a human called Shadow) gets the cahulaks' petrification save like anyone else (both
+games); the shop's S sale is undone whole when a write is refused, item and purse as they were (both games); the music
+device field outside Windows is read whole, so a bad entry keeps the saved port; Wake's item shine leaves an icon that
+another object shows, and its glow matching leaves a picture it can't decode; at INT or WIS 18 a level-0 power is named
+in the dice log's immunity line ("immune to Graft Weapon"). Tests `tests/test_codex_1140_1146.py`, `test_cahulaks.py`.
+
+**Fixed: three findings from Codex's review** (#1138, branch `claude/codex-issues-1133-1136`; issues #1133, #1135,
+#1136): a save window an older Loader gave four buttons gets its QUICK button (both games); a refused write during a
+Shattered Lands buyback puts every earlier write back and the sale is kept for the next pass, once; a defiler's scroll
+is given inside the undo guard, so a refused write no longer uses up a free item record, and the spell won is kept
+for the next pass while the defiler is still in the fight (both games).
+
+**Fixed: Check area and Save counted discarded wall pictures** (#1132, branch `codex/area-wall-counts`, Codex's; issue
+#1128; Shattered Lands): a copy of an area into a slot that still held wall pictures (slot 32 has 30) was charged for
+them, though the Loader drops them, so Save refused at 302 of 300 pictures. Preview, **Check area**, Save and the
+install now share `areas.apply_art`, which clears the slot's wall keys for a Shattered Lands copy. Played in DOSBox:
+log `playtest/logs/2026-12-19-walls.md`.
+
+**Fixed: the text log after an overrun** (#1131, branch `claude/codex-issue-1130`; issue #1130; both games): after the
+helpers' text buffer overran, a byte inside a record that looked like a record's start stopped the parse and dropped
+every whole message after it; it is now passed over until the first real record (`tests/test_textlog.py`).
+
+**Fixed: hay sneak rolls after a load, and the calendar's notes** (#1127, branch `claude/codex-issues-1124-1126`;
+issues #1124, #1126; Shattered Lands): a save restored with Merzol's hay-sneak words at 0 no longer logs two d100s of 1
+("the hay searched unseen"); dice log only. `tyrcalendar`'s notes give the openings' place in the season right; dates
+unchanged.
+
+**Fixed: seven findings from Codex's review** (#1123, branch `claude/codex-issues-1114-1122`; issues #1114-#1116,
+#1119-#1122): the readable dice log's "Round N" words use body ink; Shattered Lands' Alt rings drop the cached palette
+as soon as drawing stops, so a refused write can't leave them hidden, and Wake's go red again before the gold is
+forgotten; Wake keeps its own interface colours when a region palette is short; a roster without its GFFI signature is
+never rewritten by the volume setting; a PREPCACHE.JSON record with no `result` builds the copy again; the walk warning
+re-reads the walk map with the threats, so a square blocked since drops the warning. Docs: hover.py,
+DEVELOPMENT-SCREENS.md (a prediction is reused for up to half a second).
+
+**Fixed** (#1118, branch `fix/kraxis`) In Shattered Lands, Kraxis fights with Dragonsbane in his right hand and
 his Great Axe +3 in his left. Both can be looted. Winning the war in the arena
 still gives Dragonsbane. If a saved battle already has Kraxis without the
 sword, the ending still awards it.
+
+**Dev: Codex's regression tests** (#1096, #1125, #1129, #1134, #1139, branch `codex/review-tests`, Codex's): item
+removal keeps the RDFF links and nested items (`test_dataitems_remove.py`); the walk warning goes when a destination
+becomes blocked and comes back when it opens (`test_aoo_walk_map.py`); every one of the 375 birthdays rolls over at
+midnight in both games, New Year included (`test_calendar_midnight.py`); the Alt rings come back after refused writes
+(`test_ring_retry.py`); a defiler's scroll is given once after refused writes, through both games' inventory layouts
+(`test_defilerscrolls.py`). Tests only.
+
+**Dev: the NPC weapons on Dark Sun Recompiled** (#1150, branch `claude/npc-gear-recompiled-check`): play log and
+pictures for #1137 in both games (`playtest/`). No code.
 
 ## Pull request #919 ([merged 2026-12-18](https://github.com/daaki85/darksun-obsidian-edition/pull/919))
 
