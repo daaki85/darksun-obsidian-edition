@@ -13,7 +13,7 @@ from tkinter import font as tkfont
 from tkinter import ttk
 from typing import Tuple
 
-from .palette import (LEDGER_COLOURS, AMBER, BUTTON, BUTTON_LIT, DARK, DEEP, EDGE_LIT, FOCUS, GREEN, LOG_COLOURS,  # noqa: F401
+from .palette import (LEDGER_COLOURS, AMBER, GREYED, BUTTON, BUTTON_LIT, DARK, DEEP, EDGE_LIT, FOCUS, GREEN, LOG_COLOURS,  # noqa: F401
                       MONSTER_COLOUR, NAME, PALE, PARTY_COLOURS, PANEL, PSI_BLUE, ROCK, SAND, SHADOW, STONE,
                       SLATE, SILVER_INSET, SUNLIGHT, CARD_PSI, CARD_STATUS, YELLOW, EMBER)  # (GREEN and the colours for the logs: the viewer's, from here)
 
@@ -184,17 +184,17 @@ def apply(root: tk.Tk) -> None:
     style.configure("TButton", padding=(5, 2), width=-1, font="TkDefaultFont", **bevel)
     style.configure("Play.TButton", font=heading, padding=(10, 4), foreground="#FFF2CD")
     style.map("TButton", background=[("pressed", DEEP), ("active", STONE)],
-              foreground=[("pressed", YELLOW), ("active", YELLOW)],
+              foreground=[("disabled", GREYED), ("pressed", YELLOW), ("active", YELLOW)],
               lightcolor=[("pressed", SHADOW)], darkcolor=[("pressed", EDGE_LIT)])
     for kind in ("TCheckbutton", "TRadiobutton"):
         style.configure(kind, background=DARK, foreground=PALE, indicatorbackground=DEEP,
                         indicatorforeground=YELLOW, focuscolor=FOCUS)
-        style.map(kind, background=[("active", STONE)], foreground=[("active", YELLOW)],
-                  indicatorbackground=[("active", DARK)])
+        style.map(kind, background=[("active", STONE)], foreground=[("disabled", GREYED), ("active", YELLOW)],
+                  indicatorbackground=[("active", DARK)], indicatorforeground=[("disabled", GREYED)])
     style.configure("TEntry", fieldbackground=DEEP, foreground=YELLOW, insertcolor=PALE)
     style.configure("TCombobox", fieldbackground=DEEP, foreground=YELLOW, background=BUTTON,
                     arrowcolor=PALE)
-    style.map("TCombobox", fieldbackground=[("readonly", DEEP)], foreground=[("readonly", YELLOW)],
+    style.map("TCombobox", fieldbackground=[("readonly", DEEP)], foreground=[("disabled", GREYED), ("readonly", YELLOW)],
               selectbackground=[("readonly", DEEP)], selectforeground=[("readonly", YELLOW)])
     root.option_add("*TCombobox*Listbox.background", DEEP)
     root.option_add("*TCombobox*Listbox.foreground", YELLOW)

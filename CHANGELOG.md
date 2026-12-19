@@ -67,6 +67,19 @@ and shields in the reviewed figures. Kraxis carries his sword and axe, Chahl
 takes two swords and the Draxans carry different weapons even when they
 share a face. Attacks take the same time. Party weapons work as before.
 
+**Changed** The Loader's Options tab is tidier. **In the game** is split into **In fights** and
+**On the map** (Steady pace moved there from Game speed, as it works on Dark Sun Recompiled too).
+**Rule changes** and **More character customization** are one section, **Rules and characters**.
+**Engine**, **Game speed** and **Picture and music** are one section, **DOSBox**, and in a Loader
+window opened from Dark Sun Recompiled all of it is greyed out, as Recompiled reads none of it. With
+the wide view off, Smooth scrolling, the map zoom and Wake of the Ravager's map edge are greyed out.
+The red ring is one tick box. The count of attacks of opportunity a walk draws has a box of its own,
+*Attacks of opportunity before a walk* (it was under *The chance to hit under the pointer*). The
+boxes *Squares in reach* and *Showing what can be used* are gone: each showed only while its key, R
+or Alt, asked for it, so both are always on. A section remembered open in an older Loader opens the
+one it went into. Docs: LOADER (the Options table), FEATURES, README, PLAYER-GUIDE,
+PLAYING-WITH-THE-MOD, DEVELOPMENT-SCREENS.
+
 **Fixed** In Shattered Lands, Kraxis fights with Dragonsbane in his right hand and
 his Great Axe +3 in his left. Both can be looted. Winning the war in the arena
 still gives Dragonsbane. If a saved battle already has Kraxis without the

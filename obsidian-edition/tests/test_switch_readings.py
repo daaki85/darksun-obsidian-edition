@@ -94,7 +94,7 @@ class PlainValueTests(unittest.TestCase):
             for key in launch.SWITCH_KEYS:
                 self.assertIs(settings[key], on, key)
             log = alone(settings)
-            for key, read in (("hit_chance", log.hit_chance), ("squares", log.show_squares),
+            for key, read in (("hit_chance", log.hit_chance), ("move_back", log.move_back),
                               ("vulture", log.vulture_on), ("monster_info", log.monster_info),
                               ("quick_save", log.quicksave.keys)):
                 self.assertIs(read, on, (key, value))
@@ -148,8 +148,8 @@ class BoxTests(unittest.TestCase):
         env = launch.recompiled_switches_env(settings, {})
         log_reads = {"monster_info": log.monster_info, "floating_names": log.floating_names,
                      "starting_gear": log.starting_gear, "hit_chance": log.hit_chance, "hit_hover": log.hit_hover,
-                     "squares": log.show_squares, "night_tint": log.night_tint, "move_back": log.move_back,
-                     "show_usable": log.show_usable, "quick_save": log.quicksave.keys,
+                     "aoo_count": log.aoo_count, "night_tint": log.night_tint, "move_back": log.move_back,
+                     "quick_save": log.quicksave.keys,
                      "autosave": log.quicksave.auto, "vulture": log.vulture_on,
                      "defiler_scrolls": log.defiler_scrolls, launch.NEW_ITEMS: log.arena_ring,
                      "journal": log.journal is not None}

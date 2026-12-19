@@ -47,8 +47,8 @@ can't be turned off, even by an older settings file that has it unticked.
 
 ## In the game
 
-The Options tab's **In the game** section: the combat log (always on, with its level), the red ring's
-choice (under [choosing an enemy](#choosing-an-enemy-tab-enter-and-the-rings)), [day and
+The Options tab's **In fights** and **On the map** sections: the combat log (always on, with its level), the red ring
+(under [choosing an enemy](#choosing-an-enemy-tab-enter-and-the-rings)), [day and
 night](#day-and-night) and the switches below. All take effect at once. More the game's screens show,
 with no switch: [always on](#always-on).
 
@@ -78,16 +78,16 @@ figures](PLAYING-WITH-THE-MOD.md#names-over-figures). How it works:
 
 What the d20 must show to hit an enemy, and the chance, before the swing: for one chosen with Tab, in
 the dice log and the combat log's header, and over one under the pointer. **Switches:** *The chance to
-hit* and *The chance to hit under the pointer* (the second also shows, over the member whose turn it is,
-the [attacks of opportunity](#attacks-of-opportunity) a walk to the square under the walk arrow draws). Rules: [the chance shown before the
+hit* and *The chance to hit under the pointer*; *Attacks of opportunity before a walk* shows, over the member whose
+turn it is, the [attacks of opportunity](#attacks-of-opportunity) a walk to the square under the walk arrow draws. Rules: [the chance shown before the
 swing](PLAYER-GUIDE.md#the-chance-shown-before-the-swing). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-swing). **Both games.**
 
 ### Squares in reach
 
 In a fight, **R** puts a small cross on each square the party member whose turn it is can still walk
-to, a red one where the walk draws [attacks of opportunity](#attacks-of-opportunity). **Switch:**
-*Squares in reach*. Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight),
+to, a red one where the walk draws [attacks of opportunity](#attacks-of-opportunity), and R again hides them.
+No switch: nothing shows until R is pressed. Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight),
 [the game's](HOW-THE-GAME-WORKS.md#moving-in-a-fight). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#squares-in-reach). **Both games.**
 
@@ -101,7 +101,7 @@ too. A held or stuck member stays put (always on). **Switch:** *F10 takes a whol
 ### Showing what can be used: Alt
 
 Hold **Alt** on the map, out of a fight: a gold ring under everything a click does something with,
-and the names of the four nearest the pointer. **Switch:** *Showing what can be used*. More:
+and the names of the four nearest the pointer. No switch: nothing shows until Alt is held. More:
 [Alt](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt). **Both games.**
 
@@ -109,7 +109,7 @@ and the names of the four nearest the pointer. **Switch:** *Showing what can be 
 
 The game's rules brought closer to AD&D's, in three groups: [characters](#characters), [weapons and
 armour](#weapons-and-armour) and [magic](#magic). **Most are always on**, with no switch; three keep
-one in the Options tab's **Rule changes** section: [hit dice](#hit-dice-the-better-of-two),
+one in the Options tab's **Rules and characters** section: [hit dice](#hit-dice-the-better-of-two),
 [half-giants' two-handed weapons](#half-giants-two-handed-weapons) and [helms give AC
 1](#helms-give-ac-1). Untick one and the game's own rule is back at once. [How the game
 works](HOW-THE-GAME-WORKS.md) has what the game does without them, and the player's guide the rules
@@ -326,8 +326,8 @@ beside it, or attacks bare-handed (*Player's Option: Combat & Tactics*), for the
 alike. Casting is safe. The [squares in reach](#squares-in-reach) show where a walk draws blows. GUARD works as in
 the game, beside the rule: a member on Guard strikes the first enemy that steps up to it.
 
-**Always on** (no switch; the count a walk would draw, shown over the member before the click, is under
-*The chance to hit under the pointer*). Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
+**Always on** (no switch; the count a walk would draw, shown over the member before the click, has one:
+*Attacks of opportunity before a walk*). Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#attacks-of-opportunity). **Both games.**
 
 #### Rings and cloaks of protection
@@ -427,7 +427,7 @@ rests](HOW-THE-GAME-WORKS.md#resting). How it works: [DEVELOPMENT-RULES.md](http
 ## More character customization
 
 More choices for each character. [Kits](#kits) and [fuller starting gear](#fuller-starting-gear)
-have switches, in the Options tab's **More character customization** section; [weapon
+have switches, in the Options tab's **Rules and characters** section; [weapon
 specialization](#weapon-specialization) and [STORE and RECALL](#store-and-recall-on-the-creation-screen)
 are always on. The picks every new character makes at DONE are [always on](#preservers-first-spells)
 too.
@@ -576,8 +576,8 @@ DOSBox](README.md#dosbox-x-or-gogs-dosbox). How it works:
 ## Game speed
 
 Three speeds for DOSBox (As the game ships, Faster and Fastest), and **Steady pace**, which skips a picture rather than
-slow the walking party. **Switches** (Game speed, from the next start): *As the game ships*, *Faster*,
-*Fastest* (the default), and *Steady pace*. More: [game speed](PLAYING-WITH-THE-MOD.md#game-speed),
+slow the walking party. **Switches** (from the next start): *As the game ships*, *Faster* and
+*Fastest* (the default) in the DOSBox section, and *Steady pace* in On the map. More: [game speed](PLAYING-WITH-THE-MOD.md#game-speed),
 [the cycles in each engine](PLAYING-WITH-THE-MOD.md#speed-presets-by-engine),
 [suggested system requirements](README.md#suggested-system-requirements). How it works, with the
 measurements:
@@ -604,7 +604,7 @@ Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), [ages](CHARACTERS.md#
 ## Picture and music
 
 How DOSBox draws the picture larger (Plain, Scanlines, TV or Sharp) and where it sends the music.
-**Switches** (Picture and music, from the next start): *Plain*, *Scanlines*, *TV* or *Sharp*; *Music
+**Switches** (the DOSBox section, from the next start): *Plain*, *Scanlines*, *TV* or *Sharp*; *Music
 device*; and, for DOSBox-X, **Choose a soundfont file...** and **No soundfont**. More: [the
 picture](README.md#the-picture), [the music device](README.md#the-music-device). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#picture-and-music). **Both games.**
