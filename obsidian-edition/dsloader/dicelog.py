@@ -2295,10 +2295,10 @@ class DiceLog:
             self._marks(now)
 
     def _squares_key(self, now: float) -> List[str]:
-        """Every pass: R on the map in a fight shows or hides the squares in reach (the Options
-        tab's switch on), as L does the combat log's panel: remembered (the settings'
-        squares_shown), said in the dice log and over the member whose turn it is. The key is
-        read from the BIOS keyboard buffer (keywatch.py): the game has no use for R."""
+        """Every pass: R on the map in a fight shows or hides the squares in reach, as L does
+        the combat log's panel: remembered (the settings' squares_shown), said in the dice log
+        and over the member whose turn it is. The key is read from the BIOS keyboard buffer
+        (keywatch.py): the game has no use for R."""
         if self.game is None:
             return []
         pressed = self._keys.pressed(self.game.guest, (keywatch.KEY_R, keywatch.KEY_SHIFT_R), now)
