@@ -15,6 +15,10 @@ were written before this rule and are kept as they are.
 **Headings.** Work on the branch `obsidian-edition` not yet merged to `main` is
 under "## Unreleased (branch `obsidian-edition`)
 
+## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
+
+Obsidian Edition 2.21.7 ([release notes](release-notes/v2.21.7.md)).
+
 **Fixed: the game** (#1153, branch `claude/trustee-key-dinos`; Shattered Lands) A thief who picked the **Trustee's** key and then asked him the way to
 Dinos in the same talk never got it: his talk hands the key over (and gives the 250 XP) only when it ends
 with Goodbye, and the yes to "Would you like to meet Dinos?" ends it another way, so he kept the key and
