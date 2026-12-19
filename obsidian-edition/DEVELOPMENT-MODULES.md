@@ -108,6 +108,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `npclights.py` | the people who carry a light, by the region's placement number and stock object | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `dataitems.py` | the new items written into the game's objects (SEGOBJEX) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
+| `npcgear.py`, `npcloadouts.py` | weapon and shield pictures by creature and pack in both games (`npcgear.zip`) | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
 | `npcitems.py` | the Loader's items on people in the slave pens | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `arms.py` | two plain weapons made magic | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `ring.py` | the Ring +1 on the arena's prisoner; the item-list helpers the other modules use (`Items`, `unlink`, `free`, a list emptied given back: `release_list`, `mend_empty_lists`) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items); [INTERNALS: the save and records](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
@@ -125,7 +126,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `celgor.py` | Celgor in the arena's opening show (stronger, his win told, his walk to the pens) and in the slave pens | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `celgorart.py` | Celgor's own map figure (pictures 3150, 3151) and talk portrait (121), Codex's pictures | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `semyon.py` | Semyon in the slave pens after his fight | [CONTENT: Semyon](DEVELOPMENT-CONTENT.md#semyon) |
-| `pensasks.py` | Dinos and the Trustee asked about Celgor and Semyon; the Trustee's script fixes | [CONTENT: Dinos and the Trustee](DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them) |
+| `pensasks.py` | Dinos and the Trustee asked about Celgor and Semyon; the Trustee's script fixes (his rounds, his busy line, his key before the way to Dinos) | [CONTENT: Dinos and the Trustee](DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them) |
 | `champions.py` | the champions' bout after Scar | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
 | `bodyart.py` | the dead Tohr-kreen champion's picture | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
 | `vulture.py` | the cooked vulture, a meal at last | [CONTENT: the cooked vulture](DEVELOPMENT-CONTENT.md#the-cooked-vulture) |

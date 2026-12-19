@@ -1018,6 +1018,11 @@ class GameFileTests(unittest.TestCase):
             from dsloader import ravfigures
             figures = ravfigures.object_chunks(own)  # (the redrawn figures: their pictures and moved objects)
             self.assertTrue(figures)
+            from dsloader import npcgear
+            equipment = npcgear.object_chunks({**own, **figures}, wake=True)
+            self.assertEqual(struct.unpack_from("<H", objs["OJFF", 200], 12)[0], 7472)
+            self.assertTrue(equipment)
+            figures.update(equipment)
             for k, chunk in figures.items():
                 self.assertEqual(objs[k], chunk, k)
             from dsloader import ravicons

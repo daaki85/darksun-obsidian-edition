@@ -67,6 +67,14 @@ class WindowTests(unittest.TestCase):
             self.assertEqual(item[4:16], b"BUTN" + struct.pack("<IHH", cid, savepages.BUTTON_X, y))
         self.assertEqual(savepages.window_with_buttons(window), window)  # (once)
 
+    def test_a_four_page_window_gets_quick_alone(self):
+        """#1133: a window an older Loader gave the four PAGE buttons gets QUICK, once."""
+        four = savepages.window_with_buttons(fake_window(), savepages.SHATTERED._replace(pages=savepages.SHATTERED.pages[:4]))
+        self.assertEqual(struct.unpack_from("<H", four, savepages.WIND_COUNT)[0], 18)
+        five = savepages.window_with_buttons(four)
+        self.assertEqual(five, savepages.window_with_buttons(fake_window()))
+        self.assertEqual(savepages.window_with_buttons(five), five)
+
     def test_the_quick_page_has_its_button(self):
         """The fifth page (quicksave.py's SAVQ files): QUICK, button 819h (DSCLOG's PAGE1_ID + 4),
         under PAGE 4."""

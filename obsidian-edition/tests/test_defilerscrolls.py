@@ -21,6 +21,19 @@ def creature(name: bytes, hp: int = 20, status: int = 1, obj: int = 0) -> bytes:
     return bytes(rec)
 
 
+class FakeGuest:
+    """Memory for the writes a scroll's giving makes (undone_on_error puts them back on a refusal)."""
+
+    def __init__(self):
+        self.mem = bytearray(256)
+
+    def read(self, at, n):
+        return bytes(self.mem[at:at + n])
+
+    def write(self, at, data):
+        self.mem[at:at + len(data)] = data
+
+
 class FakeGame:
     """Creatures after the party: 4 a Defiler, 5 a Slig, 6 Kalzith, 7 a dead Dark Spider, 8 a Dark
     Spider, 9 one of Scar's henchmen; their sheets' classes (18 the defilers': the henchman's
@@ -35,6 +48,7 @@ class FakeGame:
             creature(b"Henchman", obj=229)]
         self.table = b"".join(recs)
         self.classes = {4: 18, 5: 0, 6: 18, 7: 18, 8: 18, 9: 18}
+        self.guest = FakeGuest()
 
     def in_combat(self):
         return self.fighting
@@ -104,6 +118,33 @@ class DefilerScrollTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<H", self.given[0][1], kalzith.ITEM_SPELL)[0], 37)
         w.watch(self.gd, False, roll=lambda: 1, choose=lambda pool: 9)  # (rolled: not again)
         self.assertEqual(w.given, [("Defiler", "Hold Person")])
+
+    def test_a_refused_write_is_put_back_and_given_later(self):
+        """#1136: the scroll's write refused part way: what was written before it put back (the free
+        record not taken for nothing), and the same spell given on the next pass with no new roll;
+        a fight's end forgets it."""
+        from dsloader.guestmem import WriteRefused
+        refuse = [True]
+
+        def add_to(gd, index, rec, slot=None):
+            gd.guest.write(0, b"\x3d\x00")  # (FREE_ITEMS moved on: 61)
+            if refuse[0]:
+                raise WriteRefused("refused")
+            self.given.append((index, rec))
+            return True
+        rolls = []
+        w = Watch()
+        with mock.patch.object(ds.npcitems, "add_to", add_to):
+            with self.assertRaises(WriteRefused):
+                w.watch(self.gd, False, roll=lambda: rolls.append(1) or 1, choose=lambda pool: 36)
+            self.assertEqual(bytes(self.gd.guest.mem[:2]), bytes(2))
+            self.assertEqual(w.given, [])
+            refuse[0] = False
+            w.watch(self.gd, False, roll=lambda: rolls.append(1) or 1, choose=lambda pool: 9)
+        self.assertEqual(w.given[0], ("Defiler", "Hold Person"))  # (the spell won first)
+        self.assertEqual(len([g for g in w.given if g[0] == "Defiler"]), 1)
+        self.assertEqual(len(rolls), 2)  # (Defiler once, then the Dark Spider: no second roll for it)
+        self.assertEqual(w.pending, {})
 
     def test_defilers_by_object(self):
         """Only the game's defiler objects: every roll a scroll, the henchman still none."""

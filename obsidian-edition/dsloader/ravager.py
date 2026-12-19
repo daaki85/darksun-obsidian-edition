@@ -2880,6 +2880,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(ravfigures.SKIP)
+            from . import npcgear
+            new.update(npcgear.object_chunks({**chunks, **new}, wake=True))
     room: Dict[Tuple[str, int], int] = {}
     if party is not None and ravdress.SKIP not in skip:  # (after the figures: their moved pictures)
         made, room = party({**chunks, **new})

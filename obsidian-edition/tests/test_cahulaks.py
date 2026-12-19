@@ -43,18 +43,33 @@ class LoaderTests(unittest.TestCase):
         monster Guard, not a human one), shapeless, or kept from it; a half-giant too."""
         names = ["Cermak", "Bulette", "Slig", "Tyrian Slime", "Wyvern", "Djinn", "Guard", "Guard", "Gerakis", "Xorn"]
         races = [1, 12, 14, 12, 13, 14, 12, 1, 5, 12]
+        p = game.PARTY_SIZE  # (all past the party: a party member's name is never a monster's, #1141)
+
         class Gd:
             def combatants(self):
-                return {0: 0, 5: 1, 9: 2, 300: 3, 519: 4, 520: 5, 30: 6, 31: 7, 1: 8, 40: 9}
+                return {c: n + p for c, n in {0: 0, 5: 1, 9: 2, 300: 3, 519: 4, 520: 5, 30: 6, 31: 7, 1: 8, 40: 9}.items()}
             def creature_name(self, creature):
-                return names[creature]
+                return names[creature - p]
             def sheet(self, creature):
-                return bytes(0x18) + bytes([races[creature]]) + bytes(0x2E)
+                return bytes(0x18) + bytes([races[creature - p]]) + bytes(0x2E)
         table = cahulaks.big_table(Gd())
         self.assertEqual(len(table), cahulaks.BIG_BYTES)
         bits = {n for n in range(cahulaks.MAP_COUNT) if table[n // 8] >> (n % 8) & 1}
         self.assertEqual(bits, {5, 300, 519, 30, 1, 40})  # (520: past the map things)
         self.assertTrue(cahulaks.UNTANGLED.isdisjoint(cahulaks.SHAPELESS))
+
+    def test_a_party_member_named_as_a_monster(self):
+        """#1141: a human party member named Shadow (creature 0) gets no bit; the monster Shadow does."""
+        class Gd:
+            def combatants(self):
+                return {20: 0, 21: game.PARTY_SIZE}
+            def creature_name(self, creature):
+                return "Shadow"
+            def sheet(self, creature):
+                return bytes(0x18) + bytes([1 if creature == 0 else 9]) + bytes(0x2E)
+        for table in (cahulaks.big_table(Gd()), cahulaks.untangled_table(Gd())):
+            bits = {n for n in range(cahulaks.MAP_COUNT) if table[n // 8] >> (n % 8) & 1}
+            self.assertEqual(bits, {21})
 
     def test_shadows_shapeless(self):
         """The Shadow and the greater shadows, the same kind of being, have nothing to tangle."""

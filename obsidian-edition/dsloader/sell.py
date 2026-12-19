@@ -20,7 +20,7 @@ again. The dice log says what went and for how much, with the purse's sound."""
 import struct
 from typing import Dict, List, Tuple
 
-from . import game, pickpocket, prices, restrict, ring
+from . import game, guestmem, pickpocket, prices, restrict, ring
 from .game import GameData
 
 TSR_SELL_SEQ, TSR_SELL_MEMBER, TSR_SELL_MERCHANT, TSR_SHOP_AT = 1852, 1854, 1856, 1858  # (DSCLOG's header)
@@ -125,14 +125,11 @@ def sell(gd: GameData, member: int) -> Tuple[List[str], int]:
     for item, rec in goods_now:
         paid = price(gd, rec)
         name = gd.item_label(rec, gd.item_type_record(rec))
-        # each item paid for before it leaves, and the pay taken back if it can't: a failed write
-        # never leaves a thing gone unpaid (ChatGPT's review, 2026-11-11)
-        gd.add_money(paid)
-        try:
+        # each item paid for before it leaves, and every write put back if one is refused: a failed
+        # write never leaves a thing gone unpaid (ChatGPT's review, 2026-11-11), nor half unlinked (#1142)
+        with guestmem.undone_on_error(gd.guest):
+            gd.add_money(paid)
             gone = ring.unlink(gd, ring.Items(gd), item, f"sold: {name}", empty=True)
-        except Exception:
-            gd.add_money(-paid)
-            raise
         if not gone:
             gd.add_money(-paid)
             continue

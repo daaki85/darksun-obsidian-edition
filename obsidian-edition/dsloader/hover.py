@@ -24,8 +24,9 @@ same figure takes its place and it never takes theirs).
   panel (the game's finder knows nothing of the panel: it answers with the enemy behind it, and
   a click there is the panel's).
 - The cost: a pass with the pointer off every enemy reads four small pieces of the game's memory;
-  the prediction is worked out again only when the attacker, the enemy, the pointer's mode or
-  either one's place has changed, or AGAIN seconds have passed (an effect may have come or gone).
+  a prediction on show is reused for up to AGAIN seconds while the attacker, the enemy, the
+  pointer's mode and both places stay the same (an effect may have come or gone by then). If no
+  odds are to be had, the label is taken off and the next pass that may show one tries again.
 """
 
 import struct

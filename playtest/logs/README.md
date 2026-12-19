@@ -594,9 +594,14 @@ schedules and diffs a log made or used.
 | [2026-12-18](2026-12-18-grey-isles-assets.md) | Grey Isles in DOSBox, both games at the free slots, night lights, faces and ruler reveal |
 | [2026-12-18](2026-12-18-marked-ruler.md) | Marked doppelganger ruler, two portraits, night and reveal in both games |
 | [2026-12-18](2026-12-18-area-limits.md) | Area editor capacity, draw lists and live records in both games |
+| [2026-12-19](2026-12-19-trustee-key-dinos.md) | The Trustee's key picked and the way to Dinos asked in the same talk, and a game already caught |
 | [2026-12-18](2026-12-18-unused-ssi-art.md) | SSI campfires, circle, giant and talk faces in both games by day and at 23:00 |
 | [2026-12-18](2026-12-18-ravager-floor.md) | Ravager rest, forced lit frame, engraved disc, glowing pit and three patch designs |
 | [2026-12-18](2026-12-18-isles-stats.md) | Book sheets in Look and combat, doors, fountains, cures, sales and rest in both games |
+| [2026-12-18](2026-12-18-kraxis.md) | Kraxis uses both weapons, drops both and the arena victory still awards Dragonsbane |
+| [2026-12-19](2026-12-19-walls.md) | Check area, Save and DOSBox in two copies of SL 38 in slot 32 |
+| [2026-12-19](2026-12-19-npc-gear.md) | Kraxis and the Draxans with their weapons in DOSBox |
+| [2026-12-19](2026-12-19-npc-gear-recompiled.md) | Kraxis and the Draxans with their weapons on Dark Sun Recompiled |
 
 ## files/
 

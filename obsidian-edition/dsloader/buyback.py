@@ -17,7 +17,7 @@ where it is). Anything else sold is gone, as in the game.
 import struct
 from typing import List, Optional
 
-from . import game, itemgate, npcitems, pickpocket, ring
+from . import game, guestmem, itemgate, npcitems, pickpocket, ring
 
 SOLD_SEQ, SOLD_Q, SOLD_SLOTS = 308, 310, 4  # (DSCLOG's header)
 SOLD_ITEMS = 1868  # (each entry's item, DSCLOG's SOLD_ITEMS: DONE once the Loader has seen to it)
@@ -104,15 +104,16 @@ class Buyback:
                 if items[slot] == DONE:
                     continue
                 thing, merchant = struct.unpack("<HH", gd.guest.read(hdr + SOLD_Q + slot * 4, 4))
-                busy = False
-                try:
-                    self.keep(gd, thing, merchant, items[slot])
-                except itemgate.ItemsBusy:  # (nothing moved: this one and those after, a later pass)
-                    busy = True
+                done = struct.pack("<H", DONE)
+                try:  # (a write refused part way: every one before it put back, #1135)
+                    with guestmem.undone_on_error(gd.guest):
+                        self.keep(gd, thing, merchant, items[slot])
+                except (itemgate.ItemsBusy, guestmem.WriteRefused, guestmem.ProcessError):
+                    raise  # (nothing moved: this one and those after, a later pass)
+                except Exception:  # (any other failure: put back, and seen to, not tried every pass)
+                    gd.guest.write(hdr + SOLD_ITEMS + slot * 2, done)
                     raise
-                finally:  # (else seen to, even a sale that failed part way: not tried every pass)
-                    if not busy:
-                        gd.guest.write(hdr + SOLD_ITEMS + slot * 2, struct.pack("<H", DONE))
+                gd.guest.write(hdr + SOLD_ITEMS + slot * 2, done)  # (seen to only once its items are moved)
             self.seen = seq
         finally:
             itemgate.release(gd)

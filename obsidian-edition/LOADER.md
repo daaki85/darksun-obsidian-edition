@@ -42,7 +42,7 @@ a glance](#the-options-tab-at-a-glance), below, lists every switch with its defa
 takes effect. **Restore defaults**, at the bottom of the tab, asks first, then sets every switch back
 but those under **For developers**.
 
-![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
+![The Options tab with every section open: In fights (the combat log's level, the Look box, names over figures, the red ring, the two chances to hit, the attacks of opportunity before a walk, F10's move back), On the map (day and night, steady pace), Rules and characters (hit dice, half-giants' two-handed weapons, helms, kits, fuller starting gear), New content, DOSBox (the engine with DOSBox-X found and chosen, the game speed, the picture and the music), Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
 
 *An example. The paths, the DOSBox-X version and what the tab says it found are those of the PC it
 was taken on, and differ on yours. The defaults are in the table below.*
@@ -251,33 +251,36 @@ settings](#settings-restore-defaults-leaves-alone).
 Most of the mod has no switch and is always on ([always on](FEATURES.md#always-on) lists it). Those
 parts are on even when a settings file from an older Loader has their old switch unticked.
 
-**In the game**
+**In fights**
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | The combat log in the game (L on the map shows and hides it): ... at the least: what came of each attack and spell / ... in short: each roll, what it needed and the damage / ... in detail, as in the log | in short | at once | [Combat log](FEATURES.md#the-combat-log-in-the-game) |
 | What hurts a monster (the Look box): Look at one in a fight for its hit points, AC, THAC0 and defences; closing the box shows the rest in a window | on | at once | [Look box](FEATURES.md#what-hurts-a-monster-the-look-box) |
 | Names over figures: a spell's name over its caster, "Miss" over whoever an attack missed, a used charge ("Armor: 7 left") over its owner, and the arrows left over a party archer after each shot | on | at once | [Names](FEATURES.md#names-over-figures) |
-| A red ring on the ground in a fight: ... none / ... under the enemy chosen with Tab | under the enemy | at once | [Rings](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) |
+| A red ring on the ground under the enemy chosen with Tab | on | at once | [Rings](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) |
 | The chance to hit: with an enemy chosen with Tab, what the d20 must show to hit it and the chance, in the dice log and the combat log's header | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
-| The chance to hit under the pointer: in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it; with the walk arrow on a square, the attacks of opportunity the walk draws float over the member whose turn it is | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
-| Squares in reach: in a fight, a small cross on each square the party member whose turn it is can still walk to (hidden until R shows them in a fight) | on | at once | [Squares](FEATURES.md#squares-in-reach) |
-| Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once | [Day and night](FEATURES.md#day-and-night) |
+| The chance to hit under the pointer: in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
+| Attacks of opportunity before a walk: in a fight, with the walk arrow on a square, how many attacks of opportunity the walk there draws floats over the party member whose turn it is | on | at once | [Attacks of opportunity](FEATURES.md#attacks-of-opportunity) |
 | F10 takes a whole move back: after the last step too, the party member can walk again (the game's F10 puts it back but lets it walk no more) | on | at once | [F10](FEATURES.md#f10-takes-a-whole-move-back) |
-| Showing what can be used: hold Alt on the map, out of a fight | on | at once | [Alt](FEATURES.md#showing-what-can-be-used-alt) |
 
-**Rule changes**
+The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [showing what can be used](FEATURES.md#showing-what-can-be-used-alt)
+(**Alt** on the map) have no box: each shows only while its key asks for it.
+
+**On the map**
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once | [Day and night](FEATURES.md#day-and-night) |
+| Steady pace: walking at full speed on the map whatever is drawn (a picture skipped rather than the party slowed), from the next start | on | next start | [Game speed](FEATURES.md#game-speed) |
+
+**Rules and characters**
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | Hit dice: the better of two, each die rolled twice at creation and at every level (every character) | on | at once | [Hit dice](FEATURES.md#hit-dice-the-better-of-two) |
 | Half-giants' two-handed weapons: a half-giant wields one in one hand, a shield or a light weapon in the other | on | at once | [Half-giants](FEATURES.md#half-giants-two-handed-weapons) |
 | Helms give AC 1 (the game's helms give none) | on | at once | [Helms](FEATURES.md#helms-give-ac-1) |
-
-**More character customization**
-
-| Loader label | Default | Takes effect | More |
-|---|---|---|---|
 | Kits: three for each class and some for multiclass characters, one a character, each giving something and costing something (chosen on the creation panel's KIT page, or after DUAL by a human with none) | on | new characters, and a human's DUAL | [Kits](FEATURES.md#kits); [every kit](KITS.md) |
 | Fuller starting gear: new characters (and the game's own party) also get a weapon they can use, a sling, and leather armour where they may wear it | on | new characters (the game's own party: in a new game) | [Starting gear](FEATURES.md#fuller-starting-gear) |
 
@@ -295,24 +298,14 @@ once; in Wake of the Ravager the new spells from its next start.")
 | Defilers' scrolls: a defiler in a fight carries a scroll of a random preserver spell one time in 20, dropped where it dies | on | at once | [Scrolls](FEATURES.md#defilers-scrolls) (spoilers) |
 | New items, magical and mundane: weapons, armour and other gear on the game's people, in its shops and chests, and the champions' arena bout after Scar's death | on | first visit (each item's area) | [New items](FEATURES.md#new-items) (spoilers); [player guide](PLAYER-GUIDE.md#new-items) |
 
-**Engine (from the next start)**
+**DOSBox (from the next start)**: the engine, its speed, its picture and its music. Dark Sun
+Recompiled reads none of them, so in a Loader window opened from it they are greyed out.
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: DOSBox-X when there is one, else GOG's DOSBox; Dark Sun Recompiled goes first when it is found | next start | [Engine](README.md#dosbox-x-or-gogs-dosbox); [which engine starts](README.md#which-engine-starts) |
 | Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](README.md#dosbox-x-or-gogs-dosbox) |
-
-**Game speed (from the next start)**
-
-| Loader label | Default | Takes effect | More |
-|---|---|---|---|
 | As the game ships (walking can be choppy with shadows and dust) / Faster: for an older PC (fewer pictures a second with the whole party in view) / Fastest: the whole party walks at full speed, nearly every picture shown (the default) | Fastest | next start | [Game speed](FEATURES.md#game-speed) |
-| Steady pace: walking at full speed on the map whatever is drawn (a picture skipped rather than the party slowed) | on | next start | [Game speed](FEATURES.md#game-speed) |
-
-**Picture and music (from the next start)**
-
-| Loader label | Default | Takes effect | More |
-|---|---|---|---|
 | Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture](README.md#the-picture) |
 | Music device | Windows' default | next start | [Music](README.md#the-music-device) |
 | Choose a soundfont file... | (a button) |  | DOSBox-X only; **No soundfont** forgets it: [Why DOSBox-X](README.md#why-dosbox-x) |
@@ -321,7 +314,7 @@ once; in Wake of the Ravager the new spells from its next start.")
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
+| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on (off: Smooth scrolling, the zoom and the map edge greyed out) | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
 | Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
 | Map zoom at the start | the last one used | next start | 2x to 5x: [Recompiled](README.md#its-switches-on-the-options-tab) |
 | Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](README.md#its-switches-on-the-options-tab) |

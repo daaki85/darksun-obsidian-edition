@@ -649,6 +649,19 @@ are 1's and 5's (`rounds_pauses`): each case's value changed in place, its first
 command a jump to code after the script's end that sets the corner before it
 (0's for 1, 4's for 5) and goes on to the next case. Verified in play (no log kept).
 
+The key picked in his talk (script 146: the roll, "You find a key!", flag 55 and the talk's local 14
+set) changes hands only after the talk's menus return (the call at 94h): the window's two lines, then
+at A2h, with local 14 set, a give to the one talking (39h), the key dropped at their feet if that
+fails (25h, 5Ch), and 250 XP (GPL 74 at 171). A yes to "Would you like to meet Dinos?" (his
+"How can I get to Dinos?") sets flag 52, calls his rounds from 3767 to open Dinos's door and ends the
+talk there (31h), so a key picked earlier in the same talk stayed in his pocket, with flag 55 set:
+no pick offered again, no XP. In the Loader's copy (`key_kept`) the line before that call jumps to
+code after the script's end that says it, sets flag 52, gives the key and the XP as the talk's end
+does (a copy of A2h-E7h), then calls his rounds and ends; and the call to the menus jumps to code
+that first clears flag 55 when it is set while he still carries the key (33h on the one talked to,
+`kalzith.SPEAKER`), so a game the bug already caught can pick him again. Verified in play:
+[log](../playtest/logs/2026-12-19-trustee-key-dinos.md). Tests: `KeyKeptTests`.
+
 ## New spells (wizard and 6th-level priest)
 
 ([In the features page](FEATURES.md#new-wizard-spells), and
@@ -1605,6 +1618,39 @@ action in a fight. Verified: [log](../playtest/logs/2026-11-06-npcs-equip.md). K
 "main hand" with Shadowseeker +1 and "off hand" with his obsidian sword. A blow from outside a
 fight is struck before the game starts it: Gerakis's sling shot at Legcrusher hit AC 9 with the
 game's fight still off, which came on only after his alarm call was read.
+
+**Kraxis (Shattered Lands).** The Loader prepares the pack and the ending together.
+If either copy fails or the scripts differ at the patch sites, the game keeps its
+usual reward. Otherwise `worldgear` copies item 2605 into object 271. Only the
+Army Commander with object word −271 and both weapons gets Dragonsbane in slot 3
+and the Great Axe in his other hand. The party's half-giant rule is unchanged.
+
+GPL 62 still sets flag 272 at 048Dh in the first wave. Only the patched spawn
+at 1229h sets flag 396, unused by the game's GPL and MAS scripts. At 16E5h
+that flag sends the party to loot the sword from the body and skips to 174Bh.
+An older save with Kraxis already present keeps his old pack and the give at
+1720h, with the ground fallback at 173Ch. A save before his arrival gets the
+new pack when he appears. Arena win 5,000 (GPL 2 at 0ACCh) reaches GPL 62 at
+0FAAh and sets word 49 to 3 without spawning him, so it keeps the give too.
+
+**Weapons on the figures.** After the gifts and any change to Kraxis' pack,
+`npcgear.py` makes separate pictures for the people in `npcloadouts.py`.
+For Wake it works only after `ravfigures` supplies the redraws. Each object
+uses the first entry whose item types are in its pack, counting duplicates.
+An empty tuple is the usual outfit. The choice is made when the Loader builds
+the object file. It does not follow later changes to a backpack or change a
+picture already stored on a saved map. Party equipment still uses the game's
+own drawing routine.
+
+The [studies](https://github.com/daaki85/darksun-obsidian-edition/pull/1117)
+supply 78 Shattered Lands and 95 Wake variants. `npcgear.zip` holds the changed
+pixels in frame order. Its index identifies each source by picture, script
+and SHA-256 digests. A different source or an occupied destination leaves
+that figure alone. Numbers start at 7400 in each game. Shattered Lands uses
+the next BMP for combat where needed, Wake the CBMP of the same number.
+A private SCMD keeps the original steps and times. Only the drawing offsets
+change to allow for a weapon reaching outside the old frame. See the
+[DOSBox checks](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-12-19-npc-gear.md).
 
 `People.watch` (from the dice log's item watches, each pass) puts each person's gear on as it comes
 on the map, once each (by creature, name and object; forgotten with a new area or a game loaded),

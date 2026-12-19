@@ -9,6 +9,10 @@ recipe: under its topic, with its date.
 
 ## The guide and the kit
 
+- 2026-12-18. For the [Kraxis upgrade test](logs/2026-12-18-kraxis.md)
+  F1 worked between the old commander's arrival and the first combat turn.
+  Once initiative started, saving was unavailable.
+
 - The first version of the guide and its tools lived in the scratch folder and were lost when the
   container was reclaimed; the guide was written again into the repository on 2026-11-01
   (logs/2026-11-01-sewer-grate.md: "Stopped here to write the playing guide"), with the tools, in
@@ -888,6 +892,13 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-19. In the [NPC equipment check](logs/2026-12-19-npc-gear.md)
+  the full first wave killed the test party before Kraxis could swing.
+  Keeping just one guard with him let the log show all three attacks.
+
+- 2026-12-19. [SL slot 32](logs/2026-12-19-walls.md) had 30 WALL banks
+  left over from the empty slot. The editor counted them until it used
+  the Loader's replacement step.
 - 2026-12-18. In the [merged shop check](logs/2026-12-18-shop-merge.md)
   the games displayed the device refusal only briefly. A capture just after
   releasing Sell showed the message. The cure purchase took effect on the

@@ -946,14 +946,18 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             gamepatch.write_patched(source, exe, skip if lantern_slot else skip | gamepatch.LANTERN_PATCHES)
         except (gamepatch.PatchError, OSError) as e:
             return str(e)
+    from . import kraxis
+    pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
     try:
         objects = find_file(game_dir, icons.OBJECTS_FILE)
         if objects:
             dest = os.path.join(DOS_DIR, icons.OBJECTS_FILE)
+            pair = kraxis.prepare(objects, find_file(game_dir, kalzith.SCRIPTS_FILE))
             objects_ok, new_objects, kalzith_object = prepcache.built(
-                dest, prepcache.key(made_from, icons.OBJECTS_FILE, on),
-                lambda: icons.write_objects(objects, dest, on))
+                dest, prepcache.key(made_from, icons.OBJECTS_FILE, on, bool(pair)),
+                lambda: icons.write_objects(objects, dest, on, commander=pair[0]) if pair else
+                icons.write_objects(objects, dest, on))
             new_objects = tuple(new_objects)  # (a kept copy's, as its record has it: a list)
             icons._palette(objects)  # (the party's pictures' palette, which the build sets: a kept copy too)
             if not objects_ok:  # (not written, though nothing raised: said, not dropped unseen)
@@ -998,7 +1002,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         on["magic_arms"] and objects_ok, on["world_magic"] and objects_ok,
         worldgear.ELVEN_CLOAK_OBJECT in new_objects, tome.TOME_OBJECT in new_objects,
         on["pens_gear"] and objects_ok, worldgear.HAYNEEDLE_OBJECT in new_objects,
-        champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot))]  # (Alagorn knows
+        champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot, commander=pair[1] if objects_ok and pair else None))]  # (Alagorn knows
     # the weapons by their own pictures; the Elven Leader gives the cloak, Father Garyn the tome and
     # Merzol's hay stash Hayneedle, of its own object)
     if with_kalzith:
@@ -1016,6 +1020,17 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         gifts_too = f"; with it the gifts placed in {kalzith.REGION_FILE}" if pens_clones else ""
         for name in (kalzith.SCRIPTS_FILE, kalzith.REGION_FILE):  # (all or nothing: the game's own)
             _remove_override(os.path.join(DOS_DIR, name))
+        # The fallback has the original ending. Rebuild without the sword
+        # even if only the last region failed after GPLDATA was written.
+        if objects_ok and pair:
+            dest = os.path.join(DOS_DIR, icons.OBJECTS_FILE)
+            prepcache.forget(dest)
+            try:
+                if not icons.write_objects(objects, dest, on)[0]:
+                    _remove_override(dest)
+            except (gff.GffError, OSError, KeyError, struct.error, ValueError, IndexError):
+                _remove_override(dest)
+                LEFT_OUT.append("the new items, people and icons (could not restore the original commander)")
         # ... but the item types and names, which the Loader's items need (itemtables.py), in a copy
         # of their own if they can be
         items_too = ""
@@ -1613,9 +1628,11 @@ def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
     return out
 
 
+# the Options tab's box for the attacks of opportunity a walk draws (aoo.Count; until 2026-12-19 under hit_hover)
+AOO_COUNT = "aoo_count"
 # The Options tab's switches and their defaults (what a key missing from settings.json means)
 SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear": True, "rings": "chosen",
-                   "hit_chance": True, "hit_hover": True, "squares": True, "night_tint": True, "move_back": True, "show_usable": True, "quick_save": True, "autosave": True,
+                   "hit_chance": True, "hit_hover": True, AOO_COUNT: True, "night_tint": True, "move_back": True, "quick_save": True, "autosave": True,
                    "cycles": DEFAULT_SPEED, "picture": DEFAULT_PICTURE, midiout.SETTING: midiout.DEFAULT,
                    dosboxx.SETTING: None,  # (none chosen: DOSBox-X when one is found, else GOG's: dosboxx.engine)
                    "combat_log_level": "short", "defiler_scrolls": True, NEW_ITEMS: True,  # (combat_log_level: combatlog.SHORT, the panel's level unless chosen)

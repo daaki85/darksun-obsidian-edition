@@ -74,7 +74,10 @@ def smoke(temp, games):
     (pil / "__init__.py").write_text("raise ImportError('no Pillow')")
     result = subprocess.run(command, env=env, cwd=temp, input="\n", capture_output=True,
                             text=True, timeout=60)
-    assert result.returncode == 1 and "pip install Pillow" in result.stdout
+    # The launcher tries to install Pillow; the shadowing package keeps the import failing,
+    # so it must end on the fallback command.
+    assert result.returncode == 1 and "Installing it now" in result.stdout
+    assert "pip install Pillow" in result.stdout
     shutil.rmtree(pil)
     shutil.copy(__file__, temp / "windows_editor.py")
     (temp / "sitecustomize.py").write_text(HOOK)

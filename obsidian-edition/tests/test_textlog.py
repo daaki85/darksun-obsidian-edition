@@ -33,6 +33,28 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(tb.poll(), [TextRecord(KIND_MESSAGE, 0, 0, "NO PATH FROM HERE")])
         self.assertEqual(tb.poll(), [])
 
+    def test_an_overrun_finds_the_first_whole_record(self):
+        """#1130: two bytes lost from the first record bare an FE in its pointer, with a length no
+        helper writes: that is no mark, and the twenty whole records after it are all read."""
+        mem = bytearray(0x4000)
+        hdr, buf, size = 0x100, 0x1000, 2048
+        struct.pack_into("<HHH", mem, hdr + 126, 0, buf - hdr, size)
+        tb = TextBuffer(lambda a, n: bytes(mem[a:a + n]), hdr)
+        stream = record(KIND_MESSAGE, "AB" + "x" * 38, pointer=0x300002FE)
+        stream += b"".join(record(KIND_MESSAGE, f"{n:02d}" + "y" * 88) for n in range(20))
+        self.assertEqual(len(stream), size + 2)
+        for i, b in enumerate(stream):
+            mem[buf + i % size] = b
+        struct.pack_into("<H", mem, hdr + 126, len(stream) % 0x10000)
+        got = tb.poll()
+        self.assertEqual(tb.missed, 2)
+        self.assertEqual([r.text[:2] for r in got], [f"{n:02d}" for n in range(20)])
+
+    def test_a_cut_record_too_short_still_stops(self):
+        whole = record(KIND_TEXT, "z" * 30)
+        self.assertEqual(parse_records(whole[:-5], cut=True), [])
+        self.assertEqual(parse_records(whole, cut=True), [TextRecord(KIND_TEXT, 0, 0, "z" * 30)])
+
 
 class DialogueTests(unittest.TestCase):
     def test_pieces_make_one_entry_per_window(self):

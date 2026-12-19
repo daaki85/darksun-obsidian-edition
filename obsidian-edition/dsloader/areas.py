@@ -318,6 +318,15 @@ class Stock:
         return {(k, i if k in ("GFFI", "TILE") else dst): v for (k, i), v in region.items()}, art
 
 
+def apply_art(chunks, layout, art):
+    """A new SL map replaces the slot's entire wall set, including unused banks."""
+    dst = layout["area"]
+    if layout["game"] == "sl" and layout["source"] != dst:
+        for w in range(31):
+            chunks.pop(("WALL", dst * 100 + w), None)
+    chunks.update(art)
+
+
 def _command(code, *args):
     return gpl.encode_op((code, [("n", arg) for arg in args]))
 
@@ -449,10 +458,7 @@ def _install(folder, dos, game, other_folder):
             if game == "wotr" and layout.get("items"):
                 borrowed.kept = len(ravager.read_added(str(dos)).get(ravitems.NAMES_CHUNK, b"").splitlines())
             region, art = stock.build(layout, gff.read_gff(data), borrowed)
-            if game == "sl" and src != dst:
-                for w in range(31):
-                    trial.pop(("WALL", dst * 100 + w), None)
-            trial.update(art)
+            apply_art(trial, layout, art)
             doorway(trial, layout)
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))

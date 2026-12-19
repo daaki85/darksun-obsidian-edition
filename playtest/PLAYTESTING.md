@@ -255,6 +255,15 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
 
 ## Loading and saving
 
+- **Kraxis.** `sh loadsave.sh kraxis`, then `python3 click.py 24 104` with
+  the camera at 0,512. Answer Yes. For the separate arena ending set
+  `python3 gameflags.py n49=3` before the click with saving disabled.
+  The party starts with flag 270 set and 272 clear. The first wave sets
+  272 and the new commander sets 396. Use `sh loadsave.sh kraxis-old` for
+  the commander saved without the sword. Check 272 is set and 396 clear.
+  Wait until after the movie to read item labels. See the
+  [play log](logs/2026-12-18-kraxis.md) for the shorter two-foe test.
+
 - **Loading**: the title (two clicks), then the main menu: START GAME, CREATE CHARACTERS, LOAD
   SAVED GAME (170, 109), EXIT TO DOS; the LOAD screen lists the slots (click one at 100, 46), then
   LOAD (253, 46). `loadsave.sh` does it. Loading by hand in a DOSBox of your own, check a shot that
@@ -522,6 +531,10 @@ that call them are the shared game's. The whole recipe (building DOSBox-X, the t
 sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in-dosbox-x).
 
 ## Controls
+
+For [SL scenery tests](logs/2026-12-19-walls.md), use negative stock
+object numbers as the editor does. Slot 32 loads RGN20.GFF. Compare
+Check area with the WALL banks at 3200–3230 in the built GPLDATA.GFF.
 
 ### Round 7 test maps
 
@@ -936,6 +949,12 @@ and the exact test parties.
   find a key!", then Goodbye hands it over (GIVE at 0ABh, to the one talking; at his feet if that
   fails) with 250 XP. The key's icon (picture 2161, 12 x 5) is a faint grey key on the grey cell,
   near invisible at the game's size: hover the cell for "SLAVEPEN KEY" (logs/2026-11-08-trustee-key.md).
+  The game's own talk gave the key only on Goodbye: "How can I get to Dinos?" and Yes in the same talk
+  left it with him (fixed, `pensasks.key_kept`: the key and XP before he sets off). To catch him fast
+  for a test: `pointer.py look` (he stops), `whereis.py Trustee`, `teleport.py X+20 Y X-160 Y-110`,
+  then his figure at (160, 98) and the Look box's talk button at (182, 130); the party isn't drawn
+  until it walks, but the talk's 4-square test reads the written place and offers the pick. His menu
+  scrolls: Down three times, and the pick line is 4, Goodbye 5 (logs/2026-12-19-trustee-key-dinos.md).
 - **Picking a pocket:** U, the thief's portrait (Cilla 108,108), the purse under the spell counts
   (157,145, a slow press: the USE screen closes), then the talk pointer on the person. The result
   is a narration box with a Continue line (click it, 30,157). From `pens-after-scar`

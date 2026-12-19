@@ -1,6 +1,6 @@
 # Obsidian Edition: Changes from the Original Game
 
-*A Dark Sun: Shattered Lands mod · Current version 2.21.6 · What the mod adds and changes, and its main bug fixes*
+*A Dark Sun: Shattered Lands mod · Current version 2.21.7 · What the mod adds and changes, and its main bug fixes*
 
 Obsidian Edition is a free mod for the GOG release of Dark Sun: Shattered Lands. It brings the rules closer to AD&D 2nd Edition and shows every roll the game keeps hidden. You can tell your party apart on the map by the clothes and gear they wear. The mod adds kits, weapons, magic items and people to Athas, and fixes bugs left over since 1993. Start the game through the Loader: it loads the mod with your options and logs every roll as it happens. The new content and a few rules have a switch.
 
@@ -8,7 +8,7 @@ The Loader patches copies of the program, and your saves stay where they are. Wa
 
 **Download:** https://github.com/daaki85/darksun-obsidian-edition/releases/latest
 
-*These notes describe version 2.21.6; on GitHub they also hold any later change not yet in a release. For what a version changed from the one before, read its [release notes](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/release-notes). To find the pull request behind a change, see the [changelog](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CHANGELOG.md).*
+*These notes describe version 2.21.7; on GitHub they also hold any later change not yet in a release. For what a version changed from the one before, read its [release notes](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/release-notes). To find the pull request behind a change, see the [changelog](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CHANGELOG.md).*
 
 Each release also has these notes as a web page, [`patch-notes.html`](https://github.com/daaki85/darksun-obsidian-edition/releases/latest/download/patch-notes.html), with a button that copies them as Markdown for forums.
 
@@ -164,6 +164,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 - **[Changed]** **Magic items glow alike in both games**: an item both games have shines in Shattered Lands' colour in each (the sequel's Mace +2, Gythka +3 and Dragonsbane the water's blue, not fire), what the party brings across shines (it lay still), the mod's magic weapons shimmer there too, and magic items whose glint was a pixel or two shine as the rest ([icons](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#magic-items-icons)).
 - **[Changed]** **Softer glows**: a magic item's glow lights at most 15% of its icon, in sparks along it, as the original games' own glows do, not the whole blade or head; Chill Arrows shine ice blue and Vampiric Arrows violet.
 - **[New]** Elves have pointed ears, half-elves no longer look like humans, and hair greys with age ([elves and half-elves](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#elves-and-half-elves)).
+- **[Changed]** The people you fight show their own weapons and shields in the reviewed figures (both games): Kraxis his sword and axe, Chahl two swords, and people who share a face can carry different weapons.
 - **[New]** Every figure casts a soft shadow, walkers kick up dust, and the hidden and invisible are drawn half see-through ([shadows](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#shadows)).
 - **[New]** The 6th-level priest spells that stay on the map have pictures of their own, some from Wake of the Ravager when installed ([spells on the ground](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#spells-on-the-ground)).
 
@@ -302,11 +303,12 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 
 - **[Fixed]** **Pehtucl's ambush** sent every guard in the pens; **Kurzak's door** could stand open and bar the way; Kurzak still called for a dead **Legcrusher**, and took a party that asked to fight off to **Pehtucl** once Mirlon had his gem.
 - **[Fixed]** The arena's **tied-up prisoner** asked "I... I... who are you?", but telling him your name only made him mumble again and kept it in his menu, so the talk went round in circles; now he pleads for water.
-- **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded.
+- **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded. A key picked from his pocket, followed by the way to Dinos in the same talk, stayed with him and his pocket could not be tried again.
 - **[Fixed]** **Alagorn** told two items wrong, and showed an empty clothes menu.
 - **[Fixed]** The **sewer grate**'s hack, a ranger's **tracking** at the Wagon Train, the **Rebel Mindhome**'s repeated award, the **messenger** and the **Draj serf** (found by yuan-ti and OpenDS).
 - **[Fixed]** Lines that depend on the speaker's **race, sex or class** read the wrong record; script bugs in **Darkhold**, the **Lava Rifts** and **Linara**'s talk; 32 **typos** in the text.
 - **[Fixed]** Cilla, an elf, was drawn with the half-elf woman's figure.
+- **[Fixed]** **Kraxis** never held **Dragonsbane**, the sword the ending calls his (it was made after the fight); now he fights with it and his Great Axe +3, and both can be looted.
 
 **Wake of the Ravager's own bugs** (the sequel started from the Loader)
 

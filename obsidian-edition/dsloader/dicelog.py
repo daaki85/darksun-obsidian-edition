@@ -689,7 +689,8 @@ class DiceLog:
         self._dust = dust.Dust()  # dust raised by walkers on sand and dirt (dust.py)
         self.ring_mode = rings.ONLY_CHOSEN  # a ring in a fight: off, or the chosen enemy's (rings.py)
         self._rings = rings.Rings()
-        self.show_squares = True  # the squares a party member can still walk to, marked in a fight (squares.py)
+        self.show_squares = True  # the squares a party member can still walk to, marked in a fight (squares.py; no
+        #                           switch since 2026-12-19, R shows and hides them: kept for the tests)
         self.night_tint = True  # the map's colours following the hour under the open sky (nighttint.py)
         self._night = nighttint.NightTint(floor_map=self._region_map)
         self.squares_shown = SQUARES_SHOWN  # ... shown with R in a fight, or hidden (the settings' squares_shown)
@@ -703,10 +704,11 @@ class DiceLog:
         self.ac_gap: Dict[int, int] = {}  # creature index -> the game's AC for it less attack_ac's, when last attacked
         self.pierced: Dict[int, int] = {}  # combatant -> its wounds from the gythka's piercing hits this fight (MANUAL_PIERCE)
         self._chance_seen: Tuple[Optional[tuple], float, str] = (None, 0.0, "")  # (the header's, kept a moment)
-        self.show_usable = True  # Alt held on the map marks what can be used (usable.py)
+        self.show_usable = True  # Alt held on the map marks what can be used (usable.py; no switch since 2026-12-19)
         self._usable = usable.Usable()
         self.hit_hover = True  # the chance to hit over the enemy under the pointer (hover.py)
         self._hover = hover.Hover()
+        self.aoo_count = True  # ... and the attacks of opportunity a walk draws over the walker (aoo.Count)
         self._aoo_count = aoo.Count()
         self._foes: List[int] = []  # the fight's enemies as _drawn last found them (rings.enemies)
         self._targeting = targeting.Targeting()  # Tab chooses an enemy in a fight, Enter attacks it (targeting.py)
@@ -1223,14 +1225,13 @@ class DiceLog:
         self.defiler_scrolls = settings.get("defiler_scrolls", True) is not False
         self.ring_mode = rings.mode(settings)
         self.hit_chance = settings.get("hit_chance", True) is not False
-        self.show_squares = settings.get("squares", True) is not False
         self.night_tint = settings.get("night_tint", True) is not False  # (stealth.CLOCK with it)
         self.squares_shown = settings.get("squares_shown", SQUARES_SHOWN) is True
         self.move_back = settings.get("move_back", True) is not False
         self.quicksave.keys = settings.get("quick_save", True) is not False
         self.quicksave.auto = settings.get("autosave", True) is not False
-        self.show_usable = settings.get("show_usable", True) is not False
         self.hit_hover = settings.get("hit_hover", True) is not False
+        self.aoo_count = settings.get("aoo_count", True) is not False
         self.load_picked(settings.get("pickpocketed", []), known=picked_known)
         self.rules = game.rules_from_settings(settings)
 
@@ -2294,10 +2295,10 @@ class DiceLog:
             self._marks(now)
 
     def _squares_key(self, now: float) -> List[str]:
-        """Every pass: R on the map in a fight shows or hides the squares in reach (the Options
-        tab's switch on), as L does the combat log's panel: remembered (the settings'
-        squares_shown), said in the dice log and over the member whose turn it is. The key is
-        read from the BIOS keyboard buffer (keywatch.py): the game has no use for R."""
+        """Every pass: R on the map in a fight shows or hides the squares in reach, as L does
+        the combat log's panel: remembered (the settings' squares_shown), said in the dice log
+        and over the member whose turn it is. The key is read from the BIOS keyboard buffer
+        (keywatch.py): the game has no use for R."""
         if self.game is None:
             return []
         pressed = self._keys.pressed(self.game.guest, (keywatch.KEY_R, keywatch.KEY_SHIFT_R), now)
@@ -2328,12 +2329,12 @@ class DiceLog:
         at _drawn's next look."""
         if self.tsr_hdr is None or self.game is None:
             return
-        if self.hit_hover and self._labels.font is None and not self._labels_font_tried:
+        if (self.hit_hover or self.aoo_count) and self._labels.font is None and not self._labels_font_tried:
             self._labels_font_tried = True
             self._labels.font = _game_font(self.game_dir)
         self._hover.update(self.game, self.tsr_hdr, self.hit_hover, now, self._labels,
                            lambda: self._foes, self._predict)
-        self._aoo_count.update(self.game, self.tsr_hdr, self.hit_hover, now, self._labels, self._foes,
+        self._aoo_count.update(self.game, self.tsr_hdr, self.aoo_count, now, self._labels, self._foes,
                                self._hover.thing is not None)  # (the attacks of opportunity a walk draws)
         self._labels_gone()
 
