@@ -62,6 +62,11 @@ Releases, newest first (2.20.0 and older in the archive):
 **Changed: the area editor.** Area Editor.bat installs Pillow for the user when it is
 missing, as the launchers install Python, and shows the command only if that fails.
 
+**Changed** In both games, the people you fight now show their own weapons
+and shields in the reviewed figures. Kraxis carries his sword and axe, Chahl
+takes two swords and the Draxans carry different weapons even when they
+share a face. Attacks take the same time. Party weapons work as before.
+
 **Fixed** In Shattered Lands, Kraxis fights with Dragonsbane in his right hand and
 his Great Axe +3 in his left. Both can be looted. Winning the war in the arena
 still gives Dragonsbane. If a saved battle already has Kraxis without the

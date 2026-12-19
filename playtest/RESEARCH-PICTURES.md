@@ -663,6 +663,16 @@ Recipes that use pictures to look into the game rather than to make a docs pictu
   (solid pale dashes, Recompiled). On Recompiled point `rav.pid` at the program for `ravdice.py` (the Loader makes the
   dust's table: no dice log, no dust), and walk on dirt (Tyr's yards, the house east of `ravager-after-ambush`'s start).
 
+### Check a weapon on a live opponent
+
+Use the [Kraxis and Tyr checks](logs/2026-12-19-npc-gear.md). For a map
+entry i, read the two little-endian words for picture and object together.
+In Shattered Lands the entry starts at DS:6694h + 32 × i and the words
+are at +24 and +26 decimal. In Wake use DS:67BBh + 37 × i and +25 and +27.
+Match the picture to the Loader's OJFF +12 and the weapon to the dice log.
+In the final battle start grabbing the window **before** dismissing
+“Without another word”. The commander can take the first turn.
+
 ### The map at night and the lights
 
 - **The map at night** (logs/2026-11-30-night-tint.md): `nightprobe.py HOUR` writes the night pass's table for that hour

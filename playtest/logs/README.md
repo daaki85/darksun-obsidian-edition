@@ -599,6 +599,7 @@ schedules and diffs a log made or used.
 | [2026-12-18](2026-12-18-isles-stats.md) | Book sheets in Look and combat, doors, fountains, cures, sales and rest in both games |
 | [2026-12-18](2026-12-18-kraxis.md) | Kraxis uses both weapons, drops both and the arena victory still awards Dragonsbane |
 | [2026-12-19](2026-12-19-walls.md) | Check area, Save and DOSBox in two copies of SL 38 in slot 32 |
+| [2026-12-19](2026-12-19-npc-gear.md) | Kraxis and the Draxans with their weapons in DOSBox |
 
 ## files/
 

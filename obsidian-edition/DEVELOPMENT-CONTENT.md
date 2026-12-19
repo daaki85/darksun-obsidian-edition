@@ -1620,6 +1620,25 @@ An older save with Kraxis already present keeps his old pack and the give at
 new pack when he appears. Arena win 5,000 (GPL 2 at 0ACCh) reaches GPL 62 at
 0FAAh and sets word 49 to 3 without spawning him, so it keeps the give too.
 
+**Weapons on the figures.** After the gifts and any change to Kraxis' pack,
+`npcgear.py` makes separate pictures for the people in `npcloadouts.py`.
+For Wake it works only after `ravfigures` supplies the redraws. Each object
+uses the first entry whose item types are in its pack, counting duplicates.
+An empty tuple is the usual outfit. The choice is made when the Loader builds
+the object file. It does not follow later changes to a backpack or change a
+picture already stored on a saved map. Party equipment still uses the game's
+own drawing routine.
+
+The [studies](https://github.com/daaki85/darksun-obsidian-edition/pull/1117)
+supply 78 Shattered Lands and 95 Wake variants. `npcgear.zip` holds the changed
+pixels in frame order. Its index identifies each source by picture, script
+and SHA-256 digests. A different source or an occupied destination leaves
+that figure alone. Numbers start at 7400 in each game. Shattered Lands uses
+the next BMP for combat where needed, Wake the CBMP of the same number.
+A private SCMD keeps the original steps and times. Only the drawing offsets
+change to allow for a weapon reaching outside the old frame. See the
+[DOSBox checks](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-12-19-npc-gear.md).
+
 `People.watch` (from the dice log's item watches, each pass) puts each person's gear on as it comes
 on the map, once each (by creature, name and object; forgotten with a new area or a game loaded),
 the champions left to `champions.Gear`, the party to the player: `plan` sorts the backpack by its
