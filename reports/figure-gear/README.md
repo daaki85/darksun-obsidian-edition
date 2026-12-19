@@ -8,7 +8,7 @@
 
 Each pair shows the source on the left and the proposal on the right. The 3× view enlarges the same pixels shown at 1×. The [Shattered Lands](sl-line.png) and [Wake](wake-line.png) lineups use their own floor tiles.
 
-The [offline generator and rebuild instructions](https://github.com/daaki85/darksun-obsidian-edition/tree/576f3ac6/tools/figure_gear) are on a separate branch. The generator uses the original review drawings at f03ec825 as inputs. The two runs produced identical files for all 255 stills and 34 loops. The reach check covers the new NPC poses in 41 equipment studies. Party redraws use each body’s resting arm measurements. These checks cover the drawn joints, so a hand hidden by clothing or a weapon still needs a visual check.
+The [offline generator and rebuild instructions](https://github.com/daaki85/darksun-obsidian-edition/tree/576f3ac6d9715bad0dcc5af4122bcba76b123101/tools/figure_gear) are on a separate branch. The generator uses the original review drawings at f03ec825 as inputs. The two runs produced identical files for all 255 stills and 34 loops. The reach check covers the new NPC poses in 41 equipment studies. Party redraws use each body’s resting arm measurements. These checks cover the drawn joints, so a hand hidden by clothing or a weapon still needs a visual check.
 
 ## Before import
 
