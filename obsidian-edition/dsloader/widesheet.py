@@ -285,7 +285,7 @@ BLURBS = {
     "conch": "A great sea shell, given as a pledge; its call carries far across the silt.",
     "cork": "A cork as big as a shield, made to stop up a burrow.",
     "crowbar": "An iron bar for prying things open or loose.",
-    "plank": "A loose plank, long and sound: rare wood on treeless Athas.",
+    "plank": "A loose plank, long and sound. Good timber is scarce in the wastelands.",
     "half flute": "One half of a flute snapped in two; alone, it plays no tune.",
     "flute": "A wind instrument, a pipe of reed, wood or bone played by blowing across it; its tune holds a "
              "strange power.",
