@@ -29,6 +29,7 @@ PAGE_Y = (70, 90, 110, 130, 150)  # under EXIT (y 50), 20 apart as LOAD/SAVE (30
 BUTTON_X = 231
 FONT_ID = 100
 WIND_COUNT = 243  # the window's word: how many items it has
+ITEMS_AT = 0x105  # the window's first item
 ITEM_SIZE = 30  # an item, from 105h: room for its chunk's address (the game's), its type, id, x,
                 # y, then nothing
 TEXT_TOP = 2  # the font's top row (its letters a row lower, as EXIT's: rows 3 to 10)
@@ -119,14 +120,22 @@ def _button(exit_button: bytes, new_id: int, look: Look = SHATTERED) -> bytes:
 
 
 def window_with_buttons(window: bytes, look: Look = SHATTERED) -> bytes:
-    """The window with the page buttons put in after its items (unchanged if they are there)."""
-    if any(struct.pack("<I", cid) in window for cid in look.pages):
+    """The window with the page buttons put in after its items: each one its items lack (a window an
+    older Loader gave four, without QUICK: QUICK alone, #1133; unchanged with all of them there)."""
+    count = struct.unpack_from("<H", window, WIND_COUNT)[0]
+    there = set()
+    for k in range(count):
+        item = window[ITEMS_AT + k * ITEM_SIZE:ITEMS_AT + (k + 1) * ITEM_SIZE]
+        if len(item) == ITEM_SIZE and item[4:8] == b"BUTN":
+            there.add(struct.unpack_from("<I", item, 8)[0])
+    missing = [(cid, y) for cid, y in zip(look.pages, PAGE_Y) if cid not in there]
+    if not missing:
         return window
     items = b"".join(bytes(4) + b"BUTN" + struct.pack("<IHH", cid, BUTTON_X, y) + bytes(ITEM_SIZE - 16)
-                     for cid, y in zip(look.pages, PAGE_Y))
+                     for cid, y in missing)
     out = bytearray(window + items)
     struct.pack_into("<I", out, 4, len(out))
-    struct.pack_into("<H", out, WIND_COUNT, struct.unpack_from("<H", window, WIND_COUNT)[0] + len(look.pages))
+    struct.pack_into("<H", out, WIND_COUNT, count + len(missing))
     return bytes(out)
 
 

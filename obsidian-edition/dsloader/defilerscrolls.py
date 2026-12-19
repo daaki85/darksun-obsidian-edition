@@ -79,12 +79,14 @@ class DefilerScrolls:
         self.rolled: Set[Tuple[int, int, bytes]] = set()  # (area, creature, name) rolled for
         self.defilers: dict = {}  # (area, creature, name) -> whether its sheet is a defiler's
         self.given: List[Tuple[str, str]] = []  # (defiler, spell) given a scroll, for tests
+        self.pending: dict = {}  # (area, creature, name) -> the spell won but not yet given (a refused write: #1136)
 
     def reset(self) -> None:
         """Forget the rolls (a game was loaded)."""
         self.rolled.clear()
         self.defilers.clear()
         self.given.clear()
+        self.pending.clear()
 
     def _is_defiler(self, gd, index: int, key) -> bool:
         if key not in self.defilers:
@@ -110,6 +112,7 @@ class DefilerScrolls:
             # a new one in the same place under the same name too, as the arena's)
             self.rolled.clear()
             self.defilers.clear()
+            self.pending.clear()
             return []
         roll = roll or (lambda: random.randint(1, 100))
         choose = choose or random.choice
@@ -124,6 +127,10 @@ class DefilerScrolls:
             if struct.unpack_from("<h", rec, 0)[0] <= 0 or rec[game.CREATURE_STATUS] in DEAD_STATUS:
                 continue
             key = (area, index, name)
+            if key in self.pending:  # (won before, its scroll refused part way: given now, no new roll)
+                itemgate.hold(gd)
+                self._give(gd, index, key, name.decode("cp437", "replace"))
+                continue
             if key in self.rolled or not self._is_defiler(gd, index, key):
                 continue
             who = name.decode("cp437", "replace")
@@ -136,7 +143,18 @@ class DefilerScrolls:
                 continue
             pool = spells(gd.spell_level, new_spells)
             if pool:
-                spell = choose(pool)
-                if npcitems.add_to(gd, index, scroll(spell, gd.spell_level(spell))):
-                    self.given.append((who, gd.spell_name(spell)))
+                self.pending[key] = choose(pool)
+                self._give(gd, index, key, who)
         return []  # (the log keeps quiet: what a defiler carries is found on its body)
+
+    def _give(self, gd, index: int, key, who: str) -> None:
+        """The scroll of the spell PENDING for KEY into the defiler's pack. A write refused part way:
+        those before it put back (no free record taken for nothing) and the spell kept for the next
+        pass; otherwise the spell is no longer pending, given or (no room) not."""
+        from . import guestmem
+        spell = self.pending[key]
+        with guestmem.undone_on_error(gd.guest):
+            ok = npcitems.add_to(gd, index, scroll(spell, gd.spell_level(spell)))
+        del self.pending[key]
+        if ok:
+            self.given.append((who, gd.spell_name(spell)))
