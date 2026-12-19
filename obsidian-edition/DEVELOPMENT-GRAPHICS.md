@@ -59,11 +59,13 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   di,di / jz" at 2F7BEh) don't. DSCLOG2's SHOP_LOOP (site 82, already there for S) and SHOP_SHINE (site
   163, `shop_shine`: the jump made by moving the way back 4Ah, as the site's INT returns past its byte)
   call SHINE_TURN; header `shine_turns` +1982 counts the turns. **Twelve of the sequel's magic items had
-  no pixel in a cycled run** (a survey of OBJEX.GFF's item records with a plus or a power): the Loader's
+  fewer than three pixels in a cycled run** (eight none; objects 733, 853, 30010 and 30012 two, one, two and
+  two: a survey of OBJEX.GFF's item records with a plus or a power): the Loader's
   copy of OBJEX.GFF (`ravager.objects_fixed`, step `item_shine`) has their icons, each its object's own,
-  with every other pixel of their blade, metal or brightest shades in a run (`dsloader/ravshine.py`: the
-  weapons and the Amulet's gold the fire's, the Toothed Club green, the Chatchka violet, the Boots green,
-  the rest the water's blue-greys), written in Shattered Lands' kind of picture, which the sequel draws as its own. Saved games
+  with every other pixel of their blade, metal or brightest shades in a run (`dsloader/ravshine.py`:
+  Dragonsbane and the Chatchka +1 the water's blue, as in Shattered Lands; the Toothed Club and the Boots
+  green; the Amulet's gold the fire's; the rest the water's blue-greys; an icon another object shows too,
+  as modified files may have it, left as it is), written in Shattered Lands' kind of picture, which the sequel draws as its own. Saved games
   shine too (the icons are read from the copy). `RAV_SKIP=item_shine` (`playtest/ravstart.sh`) leaves them
   out: the control. Played:
   [log](../playtest/logs/2026-11-26-ravager-shine.md).

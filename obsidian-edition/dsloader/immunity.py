@@ -17,7 +17,8 @@ Englobed (Minor Globe of Invulnerability) against spells of the 1st to 3rd level
 wizards' and priests' spells below 8Ah) and Disintegrate (139); then 7A1BFh: Free Action or
 Protection from Paralysis against a spell that paralyses or slows (the record's effect, +19h, 34 or
 47), a mind-affecting spell (the record's +11h word, bits 26h) against WIS 19 and more (immune to its
-level when it is at most WIS - 18: AD&D's high WIS), an illusion (bit 8) against INT the same way,
+level when it is at most WIS - 18: AD&D's high WIS; a power of level 0 in the game's table, as Graft
+Weapon or Disintegrate, at 18 already, and named so in the line), an illusion (bit 8) against INT the same way,
 the undead against mind-affecting spells, draining (the record's kinds, +1Ah, 100h) and poison (1),
 a fire cleric of the 5th
 level against fire (kinds 2), and Graft Weapon on one who has a grafted weapon already. Played in
@@ -109,6 +110,8 @@ def reason(gd, spell: int, target: int) -> Optional[str]:
     for bit, index, what in ((MIND, 4, "mind-affecting spells"), (ILLUSION, 3, "illusions")):
         score = _score(gd, creature, index)
         if flags & bit and counted <= score - HIGH_SCORE:
+            if score - HIGH_SCORE < 1:  # (a power of level 0 in the game's table, at 18: named, #1146)
+                return f"has {game.ABILITY_NAMES[index]} {score}: immune to {name}"
             return (f"has {game.ABILITY_NAMES[index]} {score}: immune to {what} of the "
                     f"{_ordinal(score - HIGH_SCORE)} level or lower")
     if undead:

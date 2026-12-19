@@ -1877,7 +1877,8 @@ class Viewer:
 
     def _midi_value(self) -> Optional[midiout.Device]:
         """The music device the box shows; None when what was typed is no device."""
-        return midiout.from_label(self.midi_device.get())
+        text = self.midi_device.get()  # (a field elsewhere: what was typed, read whole, #1143)
+        return midiout.parse(text) if self.midi_names is None else midiout.from_label(text)
 
     def _show_midi(self, device: midiout.Device) -> None:
         """DEVICE in the music device's box (a list of names on Windows, a field elsewhere)."""

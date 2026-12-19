@@ -3,10 +3,12 @@
 The sequel cycles colours 1-31 of its palette in five runs: 1-5 a bright blue (BLUE), 6-10 pink and
 violet (VIOLET), 11-15 green (GREEN), 16-23 the fire (FIRE) and 24-31 the water's blue-greys (WATER).
 Its magic items' icons have a few pixels in one of them, so they shine in the inventory, a shop and on
-the ground; twelve have none or one or two (a survey of its OBJEX.GFF's item records with a plus or a
+the ground; twelve have fewer than three (eight none, the Chatchka, the Amulet and the Ioun Stone two,
+the scale armour one: a survey of its OBJEX.GFF's item records with a plus or a
 power, 2026-11-26), so they lie still beside the others. The Loader gives them the shine (SHINE): every
 other pixel of their blade, metal, gem or brightest shades in a cycled run, as icons.SHINE does for
-Shattered Lands' twenty. Each is its object's own icon (no other object shows it), changed in place in
+Shattered Lands' twenty. Each is its object's own icon in the stock files (one another object shows too,
+as modified files may have it, is left as it is, #1144), changed in place in
 the Loader's copy of OBJEX.GFF (ravager.objects_fixed): so saved games shine too. Read from the player's
 own OBJEX.GFF: nothing from the sequel is in the repository.
 """
@@ -138,9 +140,10 @@ def chunks(objects: gff.Chunks) -> gff.Chunks:
     (another release's picture), or not there, is left as it is."""
     from . import sequelicons
     out: gff.Chunks = {}
+    users = collections.Counter(icon_of(objects, obj) for kind, obj in objects if kind == "OJFF")
     for s in SHINE:
         icon = icon_of(objects, s.obj)
-        if icon is None:
+        if icon is None or users[icon] > 1:  # (an icon another object shows too, in modified files: left, #1144)
             continue
         rows = sequelicons.decode(objects[("BMP ", icon)])
         if not any(p in s.colours for r in rows for p in r):

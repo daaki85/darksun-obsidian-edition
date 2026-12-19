@@ -40,8 +40,9 @@ def parse(value: object) -> Optional[Device]:
     text = value.strip()
     if text.lower() in ("", DEFAULT):
         return DEFAULT
-    if text.isascii() and text.isdigit():
-        return int(text) if int(text) <= MOST else None
+    if text.isascii() and text.isdigit():  # (its length bounded first: a huge one is no int to Python, #1143)
+        digits = text.lstrip("0") or "0"
+        return int(digits) if len(digits) <= len(str(MOST)) and int(digits) <= MOST else None
     port = _PORT.match(text) if text.isascii() else None
     return f"{int(port.group(1))}:{int(port.group(2))}" if port else None
 
