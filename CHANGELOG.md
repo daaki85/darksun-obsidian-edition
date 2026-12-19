@@ -63,6 +63,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.7 ([release notes](release-notes/v2.21.7.md)).
 
+**Changed: item blurbs in the world's voice** (#1152, branch `claude/lore-item-blurbs`; both games, the wide item
+parchment): the cooked vulture's blurb told the player what to do with it ("carry it to Dinos, the pens' cook"); it and
+39 other story things (9 in Shattered Lands, 31 in Wake of the Ravager) now say what the thing is, never who wants it,
+where to sell it or how a quest uses it. With the cooked vulture switch on, its line still hints at a meal. Text only
+(`widesheet.py`'s table); `tests/test_widesheet_items.py` checks every blurb fits its 128-byte field.
+
 **Fixed: the game** (#1153, branch `claude/trustee-key-dinos`; Shattered Lands) A thief who picked the **Trustee's** key and then asked him the way to
 Dinos in the same talk never got it: his talk hands the key over (and gives the 250 XP) only when it ends
 with Goodbye, and the yes to "Would you like to meet Dinos?" ends it another way, so he kept the key and
