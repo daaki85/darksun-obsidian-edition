@@ -873,6 +873,11 @@ PATCHES = (
     # shared with the damage formula, made 1: it was 2; its damage stays none)
     Patch("ironskin_charges", 0x43014, bytes.fromhex("6100"), bytes.fromhex("1001")),
     Patch("ironskin_per_level", 0x4302D, bytes.fromhex("02"), bytes.fromhex("01")),
+    # Psychic Crush (160): a save stops all its 1d8, as the Complete Psionics Handbook (p.76) has it, not half
+    Patch("psychic_crush_negates", 0x43382, bytes.fromhex("40"), bytes.fromhex("c0")),
+    # Entangle (73): the plants hold a creature that fails its save for 1 turn (10 rounds), the Player's
+    # Handbook's (p.200), not 1 round: its time's dice 1d1 made 10d1
+    Patch("entangle_turn", 0x42894, bytes.fromhex("11"), bytes.fromhex("1a")),
     # Turn Pebble to Boulder (53): 3d6+8 (11-26), not 6d6
     Patch("pebble_damage", 0x4262C, bytes.fromhex("003106"), bytes.fromhex("081f06")),
     # Melf's Minute Meteors (33): five globes of 1d4, each its own cast and landing (each rolling
@@ -1820,7 +1825,7 @@ SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curs
                  "bless_keeps_curse",
                  "flaming_sphere_negates", "solid_fog_time",
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
-                 "quicksand_no_save", "pebble_damage", "ironskin_charges", "ironskin_per_level",
+                 "quicksand_no_save", "psychic_crush_negates", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",
                  "classless_save_level", "color_spray_level", "hold_undead_level",
                  "free_action_stuck", "free_action_loop", "free_action_word", "remove_paralysis_word",

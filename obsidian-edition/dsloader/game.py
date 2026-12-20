@@ -872,7 +872,7 @@ EFFECT_RULES = {
     31: "magic resistance halved",
     32: "+75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...)",
     61: "unarmed attacks do at least 1d10",
-    62: "unarmed attacks do 2d4 (the arm is the weapon)",
+    62: "unarmed attacks cut for 2d4, 1d6+1 on a large target (the arm a broadsword)",
 }
 # Effects that change a rule already listed above, from the same code
 EFFECT_RULES[8] += "; can't cast spells that need sight"

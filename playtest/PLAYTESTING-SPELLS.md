@@ -83,6 +83,14 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   GAME then a map click walks the caster instead. A caster hit before its turn can also fail to
   cast with its icons plain: try again the next round. Archers doing it turn after turn:
   [paralyze them](PLAYTESTING-FIGHTS.md#foes-in-a-test-fight).
+- **Spell weapons (Shillelagh, Flame Blade, Spiritual Hammer)** need an empty hand: in Shattered
+  Lands the hands are item slots 3 and 10 (`itemedit.py 2 3 slot=22`, `2 10 slot=23`); in the sequel a
+  readied chatkcha or bow in slot 2 also stops the cast ("Failed, missile weapon in hand"): move it to
+  the pack on the inventory screen (U, then VIEW INVENTORY; `ravitems.py --unhand` leaves it readied).
+  The spell's weapon then sits in slot 2 and can't be moved while it lasts. The sequel's USE screen
+  names a spell in its bottom bar while the pointer rests on its icon (`ravclick.py X Y none`). A foe
+  made undead for a test: its sheet's race 9 (`ravfoeset.py N race=9`; SL's `setmem`). See
+  [logs/2026-12-20-body-weaponry.md](logs/2026-12-20-body-weaponry.md).
 - **Cancelling an aim**: a right-click while aiming cancels, and passes the turn. **Escape
   while aiming** cancels the aim but opens EXIT GAME? (CANCEL 125,116), and that CANCEL leaves the
   aim up (the next map click casts at it). Escape on the USE screen is safer. Hold Person's pointer

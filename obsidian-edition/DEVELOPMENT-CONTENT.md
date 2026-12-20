@@ -900,6 +900,14 @@ count DS:1E24h), moving the rest down.
   applies Body Weaponry (2d4) and Animal Affinity (at least 1d10) to the first
   attack after `NS_CLAW`, changing the dice but not the bonus: with the claw,
   2d4+1 and 1d10+1, as the description says.
+- Body Weaponry's arm is the broadsword its description names (the *Arms and
+  Equipment Guide*: 2d4, 1d6+1 against large, slashing). `NS_FIST` makes the
+  first set's natural attack slashing when the attacker has its effect (62; the
+  sequel's 14, in DSCLOG2's `KREEN_CLAWS`), and `SIZE_DICE` (the creature size
+  rule's swing hook) turns that set's 2d4 ([BP+1Ah] 0 in 5883Ah; the sequel's
+  set from the melee routine's [BP-20h]) into 1d6, the bonus 1 up, against a
+  target `IS_LARGE` counts large. The description (SPIN 151, the sequel's 248)
+  is `spelltexts.MANUAL_TEXTS`', shared by `ravtexts.SHARED`.
 - Fogbolt puts effect 27 (unused) on a creature that fails its save. In the
   routine adding up an attack's to-hit adjustments from effects (7C3E9h,
   `NS_HIT` at 7C430h, beside the target's Blur), it takes 3 off for a fogged
