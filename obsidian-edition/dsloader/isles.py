@@ -191,12 +191,14 @@ def motion(name, rav, change=False):
 
     def sequence(slot, frames, dx=0, dy=0):
         slots[slot] = len(steps) // 8
+        # Each facing has eight slots. +1 walks straight, +7 walks
+        # diagonally. +5 is a hit reaction and must stay in place.
+        walking = slot % 8 in (1, 7)
         for i, (part, frame) in enumerate(frames):
             x, y = points[part][frame]
             flags = (4 if dx < 0 else 0) | (32 if part == "combat" else 0)
             if i == len(frames)-1:
                 flags |= 2
-            walking = slot % 4 == 1
             steps.extend(struct.pack("<BBBbbBBB", frame, 7 if walking else 0, flags,
                                      dx*4 if walking else 0, dy*4 if walking else 0, x, y, 0))
 

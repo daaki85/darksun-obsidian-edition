@@ -677,6 +677,12 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   For the shore, stand at (64,46) in 1 and compare clock 14400
   with 54000. Step off and back for the eight floaters. Restore
   the clock before stopping.
+- **[Tunnel figure motion](logs/2026-12-20-isles-stride.md)**.
+  On the return hunt above, frame the fork at camera (424,680).
+  Record before stepping east twice and south twice from (36,43).
+  Compare the feet against the paving during the approach. Check the
+  rear legs stay planted when the claws reach, then check the return
+  to stance. Inspect the Watcher over the gray paving before talking.
 - **[Wash and locker route](logs/2026-12-20-isles-rewards.md)**.
   Use a fresh save. In 19 check word 153 for an entry attempt and
   bit 1 of word 151 for soldiers. A miss lasts until exit. Return

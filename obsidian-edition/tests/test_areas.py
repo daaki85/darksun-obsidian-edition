@@ -506,6 +506,44 @@ class AreaChecks:
             w, h, _ = art.decode_frame(walker, i)
             self.assertLessEqual(max(w, h), 34)
 
+    def test_isles_motion_advances_only_during_walks(self):
+        import struct
+        from dsloader import isles
+        # In each group of eight SCMD slots the diagonal leads into
+        # the next cardinal direction. One walk cycle crosses a tile.
+        walks = {1: (0, -4), 7: (4, -4), 9: (4, 0), 15: (4, 4),
+                 17: (0, 4), 23: (-4, 4), 25: (-4, 0), 31: (-4, -4)}
+        for name, change in (("wall-walker", False), ("dirssa", True)):
+            data = isles.motion(name, self.game == "wotr", change)
+            offsets = struct.unpack_from("<36H", data)
+            steps = list(struct.iter_unpack("<BBBbb3x", data[72:]))
+            required = set(walks)
+            if not change:
+                required.update(range(4, 32, 8))
+            for slot, start in enumerate(offsets):
+                if slot and start in (0, 0xffff):
+                    self.assertNotIn(slot, required)
+                    continue
+                with self.subTest(name=name, slot=slot):
+                    cycle = []
+                    for frame, speed, flags, x, y in steps[start:]:
+                        self.assertEqual((x, y), walks.get(slot, (0, 0)))
+                        self.assertEqual(speed, 7 if slot in walks else 0)
+                        if slot in walks:
+                            self.assertEqual(bool(flags & 4), walks[slot][0] < 0)
+                        cycle.append((bool(flags & 32), frame))
+                        if flags & 2:
+                            break
+                    else:
+                        self.fail("Unterminated animation")
+                    if slot in walks:
+                        self.assertEqual(len(cycle), 4)
+                        self.assertEqual(len(set(cycle)), 4)
+                    elif slot % 8 == 4:
+                        facing = (1, 2, 0, 2)[slot // 8]
+                        self.assertEqual(cycle, [(True, facing*3 + i) for i in range(3)]
+                                         + [(False, facing)])
+
     def test_wall_walker_motion(self):
         from dsloader import art, isles
         for part, count in (("base", 15), ("combat", 11)):
