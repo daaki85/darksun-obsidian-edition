@@ -4240,36 +4240,10 @@ probe_view_dam:
 ; a weapon with no plus (the item's +14h; a power alone doesn't spare it) whose type isn't marked
 ; 80h (a club's, a staff's) does 2 less in wood and 1 less in bone, stone or obsidian (the type's
 ; +8, low nibble; Dark Sun's weaker materials). The item [BP-0Ah]. DS the game's; all kept.
-view_material:
-        cmp word [bp - 0x0A], 0
-        jl .ret
-        push ax
-        push bx
-        push es
-        mov ax, [bp - 0x0A]
-        imul ax, ax, 0x15
-        les bx, [0x165D]
-        add bx, ax
-        cmp byte [es:bx + 0x14], 0
-        jne .out                ; (a plus: none)
-        mov ax, [es:bx + 0x0A]
-        imul ax, ax, 0x14
-        les bx, [0x1669]
-        add bx, ax
-        mov al, [es:bx + 8]
-        test al, 0x80
-        jnz .out
-        and al, 0x0F
-        cmp al, 3
-        ja .out                 ; (metal, leather)
-        dec word [bp - 0x0E]
-        or al, al
-        jnz .out
-        dec word [bp - 0x0E]    ; (wood: 2)
-.out:   pop es
-        pop bx
-        pop ax
-.ret:   ret
+view_material:                          ; (the tail's: VIEW_MATERIAL_FAR, room in the segment, 2026-12-20)
+        call tail_go
+        dw view_material_far
+        ret
 
 ; BOOTS OF SPEED (dsloader/worldgear.py's, on Dagger, the White Sand Outlaws' chief; the user's
 ; item, 2026-11-09): worn on the feet (FOOT_SLOT), the EXTRA_TYPES' SPEED_BOOTS (the game's
@@ -31059,6 +31033,40 @@ ns_effect_spell_t:
         pop dx
         pop bx
         ret
+; VIEW_MATERIAL_FAR: VIEW_MATERIAL's work (the segment's stub), through TAIL_GO.
+view_material_far:
+        call .run
+        retf
+.run:
+        cmp word [bp - 0x0A], 0
+        jl .ret
+        push ax
+        push bx
+        push es
+        mov ax, [bp - 0x0A]
+        imul ax, ax, 0x15
+        les bx, [0x165D]
+        add bx, ax
+        cmp byte [es:bx + 0x14], 0
+        jne .out                ; (a plus: none)
+        mov ax, [es:bx + 0x0A]
+        imul ax, ax, 0x14
+        les bx, [0x1669]
+        add bx, ax
+        mov al, [es:bx + 8]
+        test al, 0x80
+        jnz .out
+        and al, 0x0F
+        cmp al, 3
+        ja .out                 ; (metal, leather)
+        dec word [bp - 0x0E]
+        or al, al
+        jnz .out
+        dec word [bp - 0x0E]    ; (wood: 2)
+.out:   pop es
+        pop bx
+        pop ax
+.ret:   ret
 ; SEEKER_SLOTS and JUSTIFIER_SLOTS (the tail's: the slot routine's kit rows read them; kits.SEEKER_SLOTS and
 ; JUSTIFIER_SLOTS the same)
 seeker_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0

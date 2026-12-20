@@ -10962,15 +10962,27 @@ plain_arrow:
 .out:   iret
 melee_arrows dw 0
 ; WC_ARCHER: AX the level the hit's spell ([BP-18h]) is cast at by combatant DI with item SI, carry set
-; for none (a plain arrow). All else kept.
+; for none (a plain arrow). All else kept. The work is the tail's
+; (WC_ARCHER_T, through TAIL_CALL: room in the segment, 2026-12-20); its data stays here.
 wc_archer:
+        push word wc_archer_t
+        call tail_call
+        ret
+section tail
+wc_archer_t:                            ; (WC_ARCHER, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push bx
         push cx
         push dx
         push si
         push di
         push es
-        mov [cs:wc_archer_is], di
+        mov [gs:wc_archer_is], di
         mov ax, [bp - 0x18]
         cmp si, NO_ITEM
         jae .six
@@ -10983,13 +10995,13 @@ wc_archer:
         je .six                         ; (the weapon's own spell, not its ammunition's: 308h:[7])
         mov cx, WC_ARROWS
         mov di, wc_arrows
-.arrow: cmp al, [cs:di]
+.arrow: cmp al, [gs:di]
         je .archer
         inc di
         loop .arrow
         jmp .six
 .archer:
-        mov bx, [cs:wc_archer_is]
+        mov bx, [gs:wc_archer_is]
         cmp bx, 400
         jae .six
         imul bx, bx, 3
@@ -11019,7 +11031,7 @@ wc_archer:
         stc
         jmp .out
 .got:   mov al, [es:bx + SHEET_LEVELS]
-        inc word [cs:arrows_cast]
+        inc word [gs:arrows_cast]
         jmp .least
 .foe:   mov dl, [es:bx + SHEET_LEVELS]
         cmp dl, al
@@ -11027,7 +11039,7 @@ wc_archer:
         mov al, dl
 .next:  inc bx
         loop .foe
-        inc word [cs:arrows_foe]
+        inc word [gs:arrows_foe]
 .least: or ax, ax
         jnz .ok
         inc ax
@@ -11041,6 +11053,7 @@ wc_archer:
         pop cx
         pop bx
         ret
+section image
 arrows_plain dw 0
 arrows_cast  dw 0                         ; (a party preserver's, counted for a look in play)
 arrows_foe   dw 0                         ; (anyone else's)
@@ -23308,7 +23321,19 @@ edge_mouse:
         pop bp
         ret
         SHARED_edge_hold 0
-        SHARED_edge_test edge_test, cs, ret
+edge_test:                              ; (EDGE_TEST: the tail's, through TAIL_CALL, as DSCLOG's EDGE_TEST_FAR;
+        push word edge_test_t           ;  room in the segment, 2026-12-20)
+        call tail_call
+        ret
+section tail
+edge_test_t:                            ; (GS the segment; its answer in CF, kept on the way back)
+        push gs
+        call seg_gs
+        call edge_test_run
+        pop gs
+        ret
+        SHARED_edge_test edge_test_run, gs, ret
+section image
 
 ; MOUSE_INIT (site 170): "or ax,ax / jnz" (39F0Bh; 4 bytes, SL's 356F5h) as the game starts, just after it
 ; resets the mouse driver (AX 0: none): the pointer made to move as far up and down as across
