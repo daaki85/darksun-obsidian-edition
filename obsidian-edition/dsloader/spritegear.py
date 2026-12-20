@@ -1548,6 +1548,10 @@ def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, T
     pose = _EquipmentFrame(rows, model, frame, combat, pad, own, costume, registered)
     robe, fabric = _draw_worn(pose, out, parts, weapons, armour, cloak, helm)
     _draw_carried(pose, out, parts, weapons, fabric, outfit_bow)
+    from . import spriterelease
+    layer = outfit_layer(model, own)
+    if costume and combat and frame in sp.BOW_FRAMES and layer in spriterelease.GRIPS and "missile" in weapons:
+        spriterelease.release(out, layer, frame, weapons["missile"], costume, pad)
     return finish_robe(out, robe)
 
 
