@@ -2154,7 +2154,7 @@
       "switch": {
         "actions": [
           {
-            "message": "These shreds belong to floaters. They drift over the shore after dusk. Travel in daylight, or wait by the fire in the Far Sands."
+            "message": "You recognize bits of a floater's skin. They'll be over the shore by dark!"
           }
         ],
         "if": [
@@ -2182,7 +2182,7 @@
       "switch": {
         "actions": [
           {
-            "message": "The twin marks from the lookout point east along the ridge. Below, a skimmer lies on its side. One locker still clings to the deck."
+            "message": "You spot a wrecked skimmer below the ridge. There's still a locker on deck!"
           }
         ]
       }
@@ -2198,7 +2198,7 @@
       "switch": {
         "actions": [
           {
-            "message": "A strip of hide hangs from the towrope. Two rows of teeth have pierced it. Someone scratched a halfling ward against sickness around the bite. The rope leads to a locker."
+            "message": "You find a scrap of hide tied to the towrope. Someone's cut a halfling sign against sickness around a bite mark."
           }
         ]
       }
@@ -2214,13 +2214,13 @@
       "use": {
         "actions": [
           {
-            "message": "The catch lifts. Beneath a coil of rope lies a great axe. The steel edge has taken no rust."
+            "message": "You lift a coil of rope and find a great axe. There's not a speck of rust on it!"
           },
           {
             "give": 1018
           }
         ],
-        "pick": "Locked. A skimmer is cut into the keyhole.",
+        "pick": "It's locked. You see a tiny skimmer carved above the keyhole.",
         "if": {
           "has": {
             "item": "skimmer-key"

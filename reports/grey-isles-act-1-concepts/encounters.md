@@ -9,15 +9,23 @@ class checks below are optional.
 Laussa describes her former tribe in Shattered Lands GPL 78 at
 `0428h`. At `0667h–06B4h` she describes a collapsed tunnel between
 the merchants' isle and a cliff by the Silt Sea. Her account leaves
-the last crossing open. The tally stick, broken runner, bell and lamp
-keeper's recollection are new writing for Act 1. So are the bites
-on the hide, the travellers who forgot a name and the Druid's search
-for Grey's Scale. The sage's separate
-account of the Druid's son in GPL 212 at `0DF7h–0E7Dh` remains for later.
+the last crossing open. The sage (GPL 212 at `0DF7h`) identifies the
+Druid of the Grey Isles as the enchanter of Grey Scale. The Watcher
+points to that same deed. The sage's account of the Druid's son
+remains for later.
+
+*Polyhedron* 80, p. 2, “The Grey Isles Await Across A Silt Sea”,
+describes the wilderness tunnel and the infiltration. The last sledge,
+the broken runner, the bell, the bite on the hide and the sickness
+sign are story clues written for this route. The sign is a mark on
+one traveller's belongings. It establishes no general halfling custom.
+The Green Age lamps and their makers come from the Act 1 brief.
+For the lamp keeper, brood guard and other creatures, see the
+[AD&D 2e sources](../grey-isles-stats/README.md#act-1-on-the-sl-shore).
 
 | Where | What to try |
 |---|---|
-| Far Sands lookout (42,17) | Sight along the mark toward the pair of stones on the Cliff. Look down to spot the abandoned tents. |
+| Far Sands lookout (42,17) | Look east at the two arches and down at the tent. |
 | Camp (34,70) | Search the crate for a Hooded Lantern, a Skimmer Key and a warning about dusk. The fire at (38,72) is safe for rest. |
 | Cliff high trail (35,22) | Follow the marks to see the wreck below. |
 | Skimmer (53,54) | Examine the marked hide on the towrope beside the locker at (56,53). The party can bring the key or try Open Locks. |
@@ -56,7 +64,7 @@ to the Watcher. Ability checks roll a d20 against that character's score.
 | Thief | Try Open Locks at the wreck without the key. Failure leaves the locker intact. |
 | Psionicist | Hear the bell through the lamp in the broken hall (52,16). |
 | Preserver | Read the lamp count at (59,52) with Intelligence. |
-| Cleric | Recognise the Watcher's vow with Wisdom and ask about the return journey. |
+| Cleric | Recognize the Watcher's vow with Wisdom and ask about the traders. |
 
 ## Loot and switches
 

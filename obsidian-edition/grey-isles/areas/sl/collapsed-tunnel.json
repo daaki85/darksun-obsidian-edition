@@ -1968,23 +1968,23 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "I felt the last blow through the soles of my feet. It has been a long time since the stones lay still.",
+          "text": "You killed it! For once you big folk have done me a favor. Now get out of my light!",
           "answers": [
             {
               "text": "Who are you?",
               "next": 3
             },
             {
-              "text": "Can we get through?",
-              "next": 4
+              "text": "Can we get to the Grey Isles?",
+              "next": 9
             },
             {
-              "text": "Why is there a boat carved in the floor?",
+              "text": "Why carve a boat in the floor?",
               "next": 5,
               "if": "Paving"
             },
             {
-              "text": "What vow keeps you here?",
+              "text": "What did you swear to do?",
               "next": 6,
               "if": [
                 {
@@ -1998,60 +1998,94 @@
                   ]
                 }
               ]
+            },
+            {
+              "text": "Goodbye."
             }
           ],
           "if": "Stone stirred"
         },
         {
-          "text": "Keep back! The earth still moves. Strike it with an enchanted blade before it brings the roof down."
+          "text": "Get back! That thing will bring the roof down on us!"
         },
         {
-          "text": "I kept the lamps for my kin. We lit them with a thought. When a load reached the far end, the keeper there rang a bell.",
+          "text": "I keep the lamps. My kin lit them with a thought. When a load reached the isle, the keeper there rang a bell.",
           "answers": [
             {
-              "text": "When did you last hear it?",
+              "text": "When did the bell last ring?",
               "next": 4
+            },
+            {
+              "text": "Goodbye."
             }
           ]
         },
         {
-          "text": "I knew every face on the last sledge to the merchants' isle. I held my lamp up close. Not one of them knew my name.",
+          "text": "Just as the roof fell in! The last sledge had reached the merchants' isle. There hasn't been a sound since.",
           "answers": [
             {
-              "text": "Did the sledge reach the isle?",
+              "text": "Who was on the sledge?",
               "next": 7
+            },
+            {
+              "text": "Goodbye."
             }
           ]
         },
         {
-          "text": "The boat marked the way for traders. On the last run they hauled a sledge with a broken runner. You can still feel the gouge under your feet.",
+          "text": "So the traders would know which way to go! See that rut? The last sledge through here had a broken runner.",
           "answers": [
             {
-              "text": "Did they make it across?",
+              "text": "When did it reach the isle?",
               "next": 4
+            },
+            {
+              "text": "Goodbye."
             }
           ]
         },
         {
-          "text": "I promised to keep a light for the return journey. If you reach the isle, tell the keeper on the other shore that I heard the bell.",
+          "text": "I swore I'd keep a lamp lit for my kin. Those traders swore they'd be back by dark!",
           "answers": [
             {
-              "text": "What happened that day?",
-              "next": 4
+              "text": "Which traders?",
+              "next": 7
+            },
+            {
+              "text": "Goodbye."
             }
           ]
         },
         {
-          "text": "Aye. The bell rang once. Then the roof came down. Only the folk on the isle can lift the bar at the far end.",
+          "text": "Traders I've known all my life. I held my lamp right up to their faces. Not one of them knew my name!",
           "answers": [
             {
-              "text": "Who might know a way in?",
+              "text": "Who could open the tunnel?",
               "next": 8
+            },
+            {
+              "text": "Goodbye."
             }
           ]
         },
         {
-          "text": "Ask the Druid of the Grey Isles. He came this way once, looking for a piece of Grey's Scale. He knew the old roads even then."
+          "text": "Ask the Druid of the Grey Isles. He enchanted the Grey Scale. A few rocks shouldn't give him much trouble!"
+        },
+        {
+          "text": "No. The roof fell in behind the last sledge. You'll have to clear the tunnel from the isle.",
+          "answers": [
+            {
+              "text": "Who was on that sledge?",
+              "next": 7
+            },
+            {
+              "text": "Who could clear it?",
+              "next": 8
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
         }
       ]
     },
@@ -2066,7 +2100,7 @@
       "use": {
         "actions": [
           {
-            "message": "You find a dry torch and a tally stick. Five notches, then a little boat. The same boat is carved into the paving at the fork."
+            "message": "You find a torch and a tally stick. There's a boat cut into the stick, just like the one at the fork."
           },
           {
             "give": 1233
@@ -2085,7 +2119,7 @@
       "switch": {
         "actions": [
           {
-            "message": "For a moment a bell rings in your mind. A voice calls the last load across. Then comes the grinding of stone."
+            "message": "You hear a bell in your mind. A voice calls out, 'Last load!'"
           }
         ],
         "if": [
@@ -2106,7 +2140,7 @@
       "switch": {
         "actions": [
           {
-            "message": "The strokes are a count of lamps. The fifth marks the last turn east. Beyond it, a boat stands for the merchants' isle."
+            "message": "You count the marks on the lamp. At the fifth lamp, the road turns east."
           }
         ],
         "if": [
@@ -2186,7 +2220,7 @@
           "set": "At the lamps"
         },
         {
-          "message": "Outside it is night. Here each orb brightens in time with your thoughts."
+          "message": "It's dark outside. As you enter, the lamps flare up!"
         }
       ]
     },
@@ -2203,7 +2237,7 @@
           "set": "At the sign"
         },
         {
-          "message": "A warning cut into the fallen lintel reads, \"Dig no deeper here. The roof rests on this stone. Clear the road from the isle.\""
+          "message": "You find a warning carved in the rock. 'Dig from the isle or you'll bring the roof down!'"
         }
       ]
     },
@@ -2285,7 +2319,7 @@
           "set": "Paving"
         },
         {
-          "message": "A little boat is cut into the paving. Deep grooves from laden sledges run past it toward the lamps."
+          "message": "You see a boat carved in the floor. Deep ruts lead past it toward the lamps."
         }
       ]
     },

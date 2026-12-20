@@ -35,8 +35,9 @@ For play, copy all four JSON files together as described in the guide.
   lamp fragments past the fork, through the broken hall and south.
   Bring enchanted weapons (+2 or better). Defeat the earth elemental
   where the passage turns east at (63,59). Look at the Old Watcher
-  at (91,64) and choose the lips. Ask about the far end and the Druid.
-  The boat carving at (25,65) opens a question about the last crossing.
+  at (91,64) and choose the lips. Ask who he is to hear
+  about the bell, or ask about the road, the traders and the Druid.
+  The boat carving at (25,65) opens a question about the sledge rut.
   Take the northeast passage to the sign at (109,32). The road
   beyond the fall stays closed in Act 1. Go back to the south
   threshold at (14,96), then west across both outdoor maps.

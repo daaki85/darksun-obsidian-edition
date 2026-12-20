@@ -303,8 +303,9 @@ class _Script:
         self.label(loop)
         self.op(0x18, ("expr", [("var", 0x8E, DONE), "==", ("n", 0)]))
         self.op(0x63, ("label", out))
+        # SSI indents the questions but leaves the way out at the margin.
         self.op(0x48, {"before": [], "title": TITLE, "replies": [
-            {"text": ("str", f"  {text}"), "goto": ("label", name), "if": shown, "before": [], "after": []}
+            {"text": ("str", text if text == "Goodbye." else f"  {text}"), "goto": ("label", name), "if": shown, "before": [], "after": []}
             for (text, _, _), shown, name in zip(replies, conditions, names)]})
         self.op(0x64, ("label", loop))
         self.label(out)

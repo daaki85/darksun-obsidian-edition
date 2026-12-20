@@ -90,3 +90,31 @@ No new water sources. No saves kept. The party's class levels alone
 do not reproduce the spells, HP or equipment of a developed party.
 The thief route was played in the [earlier run](2026-12-20-isles-rewards.md).
 This run tested the key and the new reward.
+
+## Dialogue at 320 by 240
+
+I replayed the revised lines in fresh copies. To keep Laussa and
+Algernon still I skipped the wandering registrations at MAS 10 +86h
+and MAS 7 +4Ah in the test copies only. Laussa gave directions in
+four lines. Both of Algernon's menus opened the same answer about
+the lamps. Space returned to a working menu each time.
+
+For the new Watcher wording I started at (93,62) with the boat and
+crossing bits set in the disposable save (word 152 = 12). The fight
+tests above started with that word at zero. The menu showed the boat
+question. The questions were indented and Goodbye was flush left.
+I asked about the Grey Isles, the last sledge and the tunnel. The
+Watcher recognized the traders and named the Druid who enchanted
+the Grey Scale. I tested the new warning separately from (105,32).
+It appeared at (109,32) and again after stepping west and back.
+
+I repeated the camp to wreck walk with the new text. The crate
+warning, the marked hide and the axe each fit one box. The inventory
+held the key, Hooded Lantern and Metal Great Axe +3 together.
+
+At 23:00 I stepped from (12,42) onto (13,42) in the Far Sands.
+The moonlight message appeared once. I moved to (13,40) without
+another box, stepped east and returned to see it again. In the tunnel
+I entered the lamp strip at (14,87), moved west to (12,87), stepped
+north and returned. Again the message appeared only on entry and
+return. At (25,65) the carved boat appeared and word 152 held 4.

@@ -39,22 +39,22 @@
     {
       "menu": 78,
       "beside": "Who are you?",
-      "question": "Where is the old tunnel to the Grey Isles?",
-      "answer": "East of the elven pens, follow the stones across the Far Sands. A trail runs along the cliff to a black arch. If you see lights drifting over the silt, get off the shore!"
+      "question": "Where is the tunnel to the Grey Isles?",
+      "answer": "East of the elven pens, unscaled one. Follow the stones to the black arch in the cliff. Leave the shore before dark or you will be prey!"
     },
     {
       "menu": 211,
       "beside": "Do you know anything about this area?",
       "script": 212,
-      "question": "Who set lights in the cliff by the Sea of Silt?",
-      "answer": "Halfling hands shaped those orbs in the Green Age. Their light comes from the mind. The Druid of the Grey Isles might know how the passage came to fall."
+      "question": "Who put the lights in the tunnel?",
+      "answer": "The halflings did. They used their minds to light the lamps in the Green Age. Ask the Druid of the Grey Isles about the tunnel."
     },
     {
       "menu": 211,
       "beside": "Tell me about this area.",
       "script": 212,
-      "question": "Who set lights in the cliff by the Sea of Silt?",
-      "answer": "Halfling hands shaped those orbs in the Green Age. Their light comes from the mind. The Druid of the Grey Isles might know how the passage came to fall."
+      "question": "Who put the lights in the tunnel?",
+      "answer": "The halflings did. They used their minds to light the lamps in the Green Age. Ask the Druid of the Grey Isles about the tunnel."
     }
   ],
   "tiles": [
@@ -2300,7 +2300,7 @@
       "switch": {
         "actions": [
           {
-            "message": "Kank tracks circle a clutch of eggs in the southern wash. The soldiers will tear apart anything that comes near. Take the high trail."
+            "message": "You spot kank tracks leading south to the wash. If there are eggs down there, the soldiers won't let you near them!"
           }
         ],
         "if": [
@@ -2328,7 +2328,7 @@
       "switch": {
         "actions": [
           {
-            "message": "Two arches are cut into the stone. Looking east along the groove, you can make out their twins on the cliff. Below you, a tent flaps in the wind."
+            "message": "You spot two arches on the cliff to the east. Below you, a tent flaps in the wind."
           }
         ]
       }
@@ -2354,7 +2354,7 @@
       "use": {
         "actions": [
           {
-            "message": "A key stamped with a skimmer hangs from a leather thong. A scrap of sailcloth is wrapped around a light. Across it someone has scrawled, \"Off the shore before dusk!\""
+            "message": "You find a light and a key stamped with a skimmer. Someone's scrawled a warning on the wrapping -- 'Get off the shore before dark!'"
           },
           {
             "give": {
@@ -2485,7 +2485,7 @@
           "set": "At the stones"
         },
         {
-          "message": "Moonlight catches on the next pair of stones. Beyond them the wind carries a smell of salt."
+          "message": "You see two more stones in the moonlight. You can smell the salt now."
         }
       ]
     },

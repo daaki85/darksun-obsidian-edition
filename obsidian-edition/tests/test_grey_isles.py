@@ -18,6 +18,43 @@ STAGED = MOD / "grey-isles" / "areas" / "sl"
 SL = os.environ.get("DSUN_SL")
 
 
+class TextTests(unittest.TestCase):
+    def test_act_one_text_fits_the_original_boxes(self):
+        import re
+
+        def box(text, limit=170):
+            self.assertTrue(text.isascii() and text.isprintable(), text)
+            self.assertLessEqual(len(text), limit, text)
+            self.assertNotIn('"', text)
+            self.assertNotIn("!!", text)
+            for sentence in re.split(r"[.!?]", text):
+                self.assertLessEqual(len(sentence.split()), 15, text)
+
+        for path in STAGED.glob("*.json"):
+            layout = json.loads(path.read_bytes())
+            for hook in layout.get("questions", []):
+                box(hook["question"], 45)  # Two spaces added by areaanswers.
+                box(hook["answer"])
+            nodes = list(layout.get("triggers", []))
+            for actor in layout.get("actors", []):
+                nodes.extend(actor[key] for key in ("use", "switch") if key in actor)
+                for line in actor.get("talk", []):
+                    box(line["text"])
+                    nodes.append(line)
+                    replies = line.get("answers", [])
+                    if replies:
+                        self.assertEqual(replies[-1], {"text": "Goodbye."})
+                    for reply in replies:
+                        box(reply["text"], 45)
+                        nodes.append(reply)
+            for node in nodes:
+                if "pick" in node:
+                    box(node["pick"])
+                for action in node.get("actions", []):
+                    if "message" in action:
+                        box(action["message"])
+
+
 class ClockTests(unittest.TestCase):
     def test_marker_and_hour_boundaries(self):
         memory = bytearray(512)
