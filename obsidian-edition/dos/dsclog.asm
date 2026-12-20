@@ -16452,6 +16452,7 @@ cah_two:
 cah_swing:
         mov word [bp - 4], 0
         call size_dice          ; (the creature size rule: a large target's dice, the call's first swing)
+        call spell_blades       ; (the Flame Blade on an undead, the Spiritual Hammer's plus: the first swing)
         cmp word [bp + 0x12], 0     ; (no item: a natural attack, its [BP+14h] never set)
         jl .out
         cmp word [bp + 0x16], 1
@@ -17127,24 +17128,6 @@ unseen:
 ;   don't take: its save made (SIZE_SPARED, in SAVE_SUM). The dice log says why (sizes.py).
 SHILLELAGH_TYPE equ 28
 HAMMER_TYPE  equ 30
-large_dice   db 1, 12, 0            ; long sword: 1d12
-             db 1, 3, 0             ; club: 1d3
-             db 1, 3, 0             ; dagger: 1d3
-             db 1, 8, 0             ; short sword: 1d8
-             db 1, 6, -1            ; mace: 1d6 (1d6+1)
-             db 1, 10, 0            ; axe: 1d10 (the battle axe's: Player's Option: Skills & Powers)
-             db 2, 8, 0             ; great axe: 2d8
-             db 2, 4, -1            ; pick: 2d4 (1d6+1: the footman's pick, Skills & Powers)
-             db 0, 0, 0             ; quarterstaff: 1d6
-             db 2, 6, 0             ; polearm: 2d6
-             db 1, 10, 0            ; gythka: 1d10 (the Dark Sun weapons guide's 2d4/1d10)
-             db 0, 0, 0             ; cahulaks: 1d6
-             db 1, 4, 0             ; chatkcha: 1d4+2 (1d6+2: the +2 against any size)
-             db 0, 0, 0, 0, 0, 0, 0, 0, 0 ; bow, sling, staff sling: as small
-             db 3, 6, 0             ; two-handed sword: 3d6
-             db 1, 12, 0            ; lotulis: 1d12 (the Dark Sun weapons guide's 1d10/1d12)
-             db 0, 0, 0, 0, 0, 0, 0, 0, 0 ; double spear, trikal, javelin: as small
-             db 1, 2, 0             ; darts: 1d2
 is_large:                           ; CF if combatant AX is large (see SIZE). DS the game's; all kept.
         pusha
         push es
@@ -17201,14 +17184,17 @@ size_dice:                          ; (CAH_SWING's: the call's first swing with 
         jz .done
         dec si
         imul si, si, 3
-        movzx ax, byte [cs:si + large_dice]
+        push es
+        mov es, [cs:tail_seg]       ; (LARGE_DICE: the tail's)
+        movzx ax, byte [es:si + large_dice]
+        movzx cx, byte [es:si + large_dice + 1]
+        movsx dx, byte [es:si + large_dice + 2]
+        pop es
         or ax, ax
         jz .done
         mov [bp - 0x0E], ax
-        movzx ax, byte [cs:si + large_dice + 1]
-        mov [bp - 0x10], ax
-        movsx ax, byte [cs:si + large_dice + 2]
-        add [bp - 0x12], ax
+        mov [bp - 0x10], cx
+        add [bp - 0x12], dx
         call spec_of                ; (a grand master's: the next greater die, as its own dice's
                                     ;   at PROBE_SPEC_DAMAGE, which these replace)
         cmp dl, SPEC_GRAND
@@ -17234,6 +17220,56 @@ size_dice:                          ; (CAH_SWING's: the call's first swing with 
         mov word [bp - 0x10], 6
         inc word [bp - 0x12]
 .done:  popa
+        ret
+; SPELL_BLADES (CAH_SWING's, the call's first swing with an item): the spells' weapons as the Player's
+; Handbook has them. The Flame Blade (type 29) does 2 more to an undead target (race 9; p.205: 1d4+4, 7-10
+; on undead). The Spiritual Hammer (type 30) is +1 to hit and damage for every 6 levels of its wielder (the
+; caster), or part of 6, +3 at most (p.207): the game's item is +1, so 1 more from 7th level and 2 from
+; 13th, the bonus [BP-12h] raised and the THAC0 [BP+0Ah] lowered.
+; All kept.
+FLAME_TYPE   equ 29
+HAMMER_EVERY equ 6
+HAMMER_MOST  equ 3
+spell_blades:
+        pusha
+        push es
+        mov ax, [bp - 0x14]
+        cmp ax, [bp - 0x0A]
+        jne .done                   ; (the call's first swing only)
+        cmp word [bp + 0x12], 0
+        jl .done
+        cmp word [bp + 0x14], FLAME_TYPE
+        je .flame
+        cmp word [bp + 0x14], HAMMER_TYPE
+        jne .done
+        mov ax, [bp + 0x18]
+        call combatant_creature
+        jc .done
+        call creature_sheet
+        call sheet_level
+        movzx ax, al
+        dec ax                      ; (the item's own +1 the first 6 levels': 1 more at 7, 2 at 13)
+        js .done
+        mov cl, HAMMER_EVERY
+        div cl
+        movzx ax, al
+        or ax, ax
+        jz .done
+        cmp ax, HAMMER_MOST - 1
+        jbe .plus
+        mov ax, HAMMER_MOST - 1
+.plus:  add [bp - 0x12], ax
+        sub [bp + 0x0A], ax
+        jmp .done
+.flame: mov ax, [TARGET]
+        call combatant_creature
+        jc .done
+        call creature_sheet
+        cmp byte [es:bx + 0x18], UNDEAD_RACE
+        jne .done
+        add word [bp - 0x12], 2
+.done:  pop es
+        popa
         ret
 size_spared:                        ; (SAVE_SUM's: AX the save's sum) SAVE_MOST for Hold or Charm
         push bx                     ;   Person on a large target ([BP+6]; spell [BP+0Ah])
@@ -31025,6 +31061,26 @@ ns_effect_spell_t:
         pop dx
         pop bx
         ret
+; LARGE_DICE (the tail's: SIZE_DICE and SL_CHANGE read it): a weapon kind's dice against a large target
+; (count, sides, the bonus's change; zeros: its own)
+large_dice   db 1, 12, 0            ; long sword: 1d12
+             db 1, 3, 0             ; club: 1d3
+             db 1, 3, 0             ; dagger: 1d3
+             db 1, 8, 0             ; short sword: 1d8
+             db 1, 6, -1            ; mace: 1d6 (1d6+1)
+             db 1, 10, 0            ; axe: 1d10 (the battle axe's: Player's Option: Skills & Powers)
+             db 2, 8, 0             ; great axe: 2d8
+             db 2, 4, -1            ; pick: 2d4 (1d6+1: the footman's pick, Skills & Powers)
+             db 0, 0, 0             ; quarterstaff: 1d6
+             db 2, 6, 0             ; polearm: 2d6
+             db 1, 10, 0            ; gythka: 1d10 (the Dark Sun weapons guide's 2d4/1d10)
+             db 0, 0, 0             ; cahulaks: 1d6
+             db 1, 4, 0             ; chatkcha: 1d4+2 (1d6+2: the +2 against any size)
+             db 0, 0, 0, 0, 0, 0, 0, 0, 0 ; bow, sling, staff sling: as small
+             db 3, 6, 0             ; two-handed sword: 3d6
+             db 1, 12, 0            ; lotulis: 1d12 (the Dark Sun weapons guide's 1d10/1d12)
+             db 0, 0, 0, 0, 0, 0, 0, 0, 0 ; double spear, trikal, javelin: as small
+             db 1, 2, 0             ; darts: 1d2
 sl_change_far:                    ; (SL_CHANGE, through TAIL_GO)
         call sl_change_t
         retf
@@ -31041,10 +31097,10 @@ sl_change_t:
         jz .none
         dec bx
         imul bx, bx, 3
-        mov ax, [gs:bx + large_dice]
+        mov ax, [cs:bx + large_dice]
         or al, al
         jz .none
-        mov dl, [gs:bx + large_dice + 2]
+        mov dl, [cs:bx + large_dice + 2]
 .ok:    pop bx
         clc
         ret

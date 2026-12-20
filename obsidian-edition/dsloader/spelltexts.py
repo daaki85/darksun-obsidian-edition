@@ -99,6 +99,22 @@ MANUAL_TEXTS: Dict[int, str] = {
     # (the claws cut: DSCLOG's NS_FIST makes them slashing, the Complete Psionics Handbook's animal attack)
     145: "ANIMAL AFFINITY:  The psionicist briefly grows claws: unarmed attacks cut for 1 to 10 pts of "
          "damage. No use while holding a weapon.",
+    # (the Player's Handbook's spells' weapons, p.205 and p.207: DSCLOG's SPELL_BLADES)
+    86: "FLAME BLADE:  A blade of fire in an empty hand, used like a sword: 5 to 8 pts of fire damage, "
+        "7 to 10 against undead.",
+    90: "SPIRITUAL HAMMER:  A magic hammer in an empty hand: 2 to 5 pts of damage (1 to 4 against large "
+        "creatures), +1 to hit and damage per 6 caster levels, +3 at most.",
+    # (the Player's Handbook's turn, p.200: the record's 10 rounds)
+    74: "ENTANGLE:  Plants sprout and hold fast those in the area who fail their save: they cannot move "
+        "for 10 rounds.",
+    # (what the game does: an Insect Swarm creature fights on the caster's side)
+    107: "SUMMON INSECTS:  Summons a swarm of insects that fights on the caster's side for 1 round per "
+         "level.",
+    # (a save stops it all: the Complete Psionics Handbook, p.76)
+    161: "PSYCHIC CRUSH:  An attack on another's mind: 1 to 8 pts of damage unless the target saves.",
+    # (what the game does: Afraid on a failed save, no spells for a round)
+    133: "INSECT PLAGUE:  A swarm of insects: those in it who fail their save flee in fear for 2 rounds "
+         "per level, and no one in it can cast spells for a round.",
     # (what the game does, and the Complete Psionics Handbook's: the maker uses no other power, anyone
     # else in it must beat the static)
     171: "SYNAPTIC STATIC:  Others nearby must beat the psionicist in a contest to use psionics. The "

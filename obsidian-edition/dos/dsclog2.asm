@@ -19448,6 +19448,7 @@ cah_two:
 cah_swing:
         mov word [bp - 4], 0
         call size_dice                  ; (the creature size rule: a large target's dice, the call's first swing)
+        call spell_blades               ; (the Flame Blade on an undead, the Spiritual Hammer's plus: the first swing)
         call stink_swing                ; (the stinkpots: a nauseated attacker's -2, the stinkpot's 1d3)
         cmp word [bp + 0x16], 1
         jg .out
@@ -19472,6 +19473,71 @@ cah_swing:
 .pop:   pop ax
 .out:   call pierce_swing               ; (the gythka's piercing attack, and a pierced target's AC: every swing)
         iret
+; SPELL_BLADES (CAH_SWING's, the call's first swing with an item; DSCLOG's): the spells' weapons as the
+; Player's Handbook has them. The Flameblade (type 47) does 2 more to an undead target (p.205); the Spiritual
+; Hammer (type 95) is +1 to hit and damage for every 6 levels of its wielder, or part of 6, +3 at most
+; (p.207): the game's item is +1, so 1 more from 7th level and 2 from 13th, the bonus [BP-14h] raised and
+; the THAC0 [BP+0Ah] lowered. All kept.
+FLAMEBLADE_TYPE equ 47
+HAMMER_EVERY    equ 6
+HAMMER_MOST     equ 3
+spell_blades:
+        pusha
+        push es
+        mov ax, [bp - 0x16]
+        cmp ax, [bp - 0x0C]
+        jne .done                   ; (the call's first swing only)
+        cmp word [bp + 0x12], NO_ITEM
+        jae .done
+        cmp word [bp + 0x14], FLAMEBLADE_TYPE
+        je .flame
+        cmp word [bp + 0x14], HAMMER_TYPE
+        jne .done
+        mov ax, [bp + 0x18]
+        call bl_sheet
+        jc .done
+        xor ax, ax                  ; (its best level)
+        mov cx, 3
+.level: cmp al, [es:di + SHEET_LEVELS]
+        jae .next
+        mov al, [es:di + SHEET_LEVELS]
+.next:  inc di
+        loop .level
+        dec ax                      ; (the item's own +1 the first 6 levels': 1 more at 7, 2 at 13)
+        js .done
+        mov cl, HAMMER_EVERY
+        div cl
+        movzx ax, al
+        or ax, ax
+        jz .done
+        cmp ax, HAMMER_MOST - 1
+        jbe .plus
+        mov ax, HAMMER_MOST - 1
+.plus:  add [bp - 0x14], ax
+        sub [bp + 0x0A], ax
+        jmp .done
+.flame: mov ax, [TARGET]
+        call bl_sheet
+        jc .done
+        cmp byte [es:di + SHEET_RACE], RACE_UNDEAD
+        jne .done
+        add word [bp - 0x14], 2
+.done:  pop es
+        popa
+        ret
+; BL_SHEET: ES:DI the sheet of combatant AX, CF if it has none. AX, SI changed.
+bl_sheet:
+        call fighter_creature
+        jc .out
+        imul si, ax, CREATURE_SIZE
+        les di, [CREATURES_PTR]
+        add di, si
+        mov si, [es:di + 4]
+        imul si, si, SHEET_SIZE
+        les di, [SHEETS_PTR]
+        add di, si
+        clc
+.out:   ret
 cah_extra dw 0
 cah_who   dw -1
 cah_count dw 0                  ; (rounds given the off head's attack, for a look in play)

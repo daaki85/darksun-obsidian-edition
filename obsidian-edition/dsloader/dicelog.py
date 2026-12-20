@@ -4406,6 +4406,12 @@ class DiceLog:
         material = MATERIAL_DAMAGE.get(weapon.material, 0) if weapon and weapon.sides and not weapon.plus \
             and not weapon.nonmagical_flag else 0
         own = bonus - extra - kit - material
+        # the spells' weapons as the Player's Handbook has them (DSCLOG's SPELL_BLADES): the Flame Blade's
+        # 2 more on an undead, the Spiritual Hammer's 1 more from 7th level and 2 from 13th (its own +1 the first)
+        blade, blade_name = sizes.blade_bonus(e.parent_arg(0x14), g.sheet(attacker) if weapon else b"",
+                                              g.sheet(g.combatant_creature(e.glob[0])) if weapon
+                                              and g.combatant_creature(e.glob[0]) is not None else b"")
+        own -= blade
         natural = self._last_natural[1] if not weapon and self._last_natural \
             and self._last_natural[0] == attacker else "weapon"  # (a thri-kreen's bite's +1)
         # Body Weaponry's arm on a large target: a broadsword's 1d6+1 for its 2d4 (DSCLOG's SIZE_DICE)
@@ -4416,7 +4422,8 @@ class DiceLog:
         steps = f"{count}d{sides} = {faces_text}" + (f" {signed(own)} {natural}" if own else "") \
             + (f" {signed(material)} {MATERIALS[weapon.material].lower()}" if material else "") \
             + (f" {signed(extra)} {specialize.SKILL_NAMES[skill]}" if extra else "") \
-            + (f" {signed(kit)} {kit_name}" if kit else "")
+            + (f" {signed(kit)} {kit_name}" if kit else "") \
+            + (f" {signed(blade)} {blade_name}" if blade else "")
         grand = skill == specialize.GRAND
         own_dice = (weapon.count, weapon.sides) if weapon and weapon.sides else None
         if own_dice and grand and (count, sides) == (own_dice[0], specialize.next_die(own_dice[1])):
