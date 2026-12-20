@@ -1267,10 +1267,14 @@ class Editor:
                 items.pop(key)
             else:
                 items[key if key is not None else -1-i] = value
-        keys = list(items)
-        if src != self.layout["area"]:
-            keys.sort(key=lambda k: items[k][1])
-        key = keys[self.selected]
+
+        def placement_keys():
+            # Match the stable Y sort in Stock.build, starting in ETAB insertion order.
+            if src != self.layout["area"]:
+                return sorted(items, key=lambda k: items[k][1])
+            return list(items)
+
+        key = placement_keys()[self.selected]
         if key >= 0:
             change(edits, [key], record)
         elif record is None:
@@ -1279,7 +1283,8 @@ class Editor:
             edits[-1-key][1] = record
         self.selected = None
         if self.commit() and record:
-            self.select(self.nearest(*record[:2]))
+            items[key] = record
+            self.select(placement_keys().index(key))
 
     def delete(self):
         if self.selected is not None:

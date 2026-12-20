@@ -694,7 +694,11 @@ class StoryDialog:
             text = self.writer(instructions_text, False)
 
             def store_use():
-                actor[mode] = parse(text.get("1.0", "end"), False)
+                edited = parse(text.get("1.0", "end"), False)
+                node = actor[mode]
+                for key in ("if", "unless", "actions"):
+                    node.pop(key, None)
+                node.update(edited)
             self.flush = store_use
             return
         if "loot" in actor and not actor.get("mood"):

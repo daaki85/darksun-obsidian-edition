@@ -604,10 +604,12 @@ schedules and diffs a log made or used.
 | [2026-12-19](2026-12-19-trustee-key-dinos.md) | The Trustee's key picked and the way to Dinos asked in the same talk, and a game already caught |
 | [2026-12-19](2026-12-19-walls.md) | Check area, Save and DOSBox in two copies of SL 38 in slot 32 |
 | [2026-12-19](2026-12-19-npc-gear.md) | Kraxis and the Draxans with their weapons in DOSBox |
+| [2026-12-19](2026-12-19-calendar-click.md) | The calendar opened from the combat log's date in both games and in Recompiled's wide view |
 | [2026-12-19](2026-12-19-npc-gear-recompiled.md) | Kraxis and the Draxans with their weapons on Dark Sun Recompiled |
 | [2026-12-19](2026-12-19-loader-options-tidy.md) | The Options tab tidied (nine sections) and docs/options.png retaken; no game played |
 | [2026-12-20](2026-12-20-isles-tunnel.md) | From the Elven Slavers to the collapsed tunnel and back, night floaters, Laussa and the sage |
 | [2026-12-20](2026-12-20-isles-crossing.md) | Both ways through the Elven Slavers ridge, the rebuilt Far Sands, Cliff and Collapsed Tunnel |
+| [2026-12-20](2026-12-20-party-weapons.md) | Party bows, javelins, shield and magical blades in both games |
 
 ## files/
 

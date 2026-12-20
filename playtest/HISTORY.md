@@ -897,6 +897,11 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-20. The [party weapons check](logs/2026-12-20-party-weapons.md)
+  found that outfitlive.py looked up Lex as an elf. Using layer 307 gave his
+  Fighter/Preserver outfit and both pictures matched with his shield off and on.
+  The Tyr javelin hit next to Gerakis. The live pictures matched even when
+  the other combatants hid the weapon.
 - 2026-12-19. In the [NPC equipment check](logs/2026-12-19-npc-gear.md)
   the full first wave killed the test party before Kraxis could swing.
   Keeping just one guard with him let the log show all three attacks.

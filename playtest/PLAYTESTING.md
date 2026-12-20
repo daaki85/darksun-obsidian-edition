@@ -370,8 +370,10 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   (`spritegear.set_palette`, which the tool now does): without it the steady-colour remap is skipped on the
   tool's side and every dressed figure reads "as built [False, False]"
   ([2026-11-28](logs/2026-11-28-outfit-colours.md)).
-  For a half-elf (306, 307) it prints "role None" and False: its role lookup predates the half-elves; build
-  with the role named to compare ([2026-12-12](logs/2026-12-12-hoods-and-caps.md)). In the sequel,
+  Half-elves now use 306 and 307 for the class lookup. In a crowded Tyr fight, check both
+  banks in OBJEX2.GFF against `Sources.pictures` for the gear in `RavDresser.wanted()`.
+  The ordinary javelin uses the close attack. In SL move the pointer off the combat log
+  before pressing L to hide it ([party weapons](logs/2026-12-20-party-weapons.md)). In the sequel,
   `ravinvfig.py FIG C1 C2 C3 [RACE]` changes the member named `$WHO`'s figure and classes live and the dresser redraws them within its pass.
 - **Pixel checks** go through `pixmatch.py` (colours within 3, a row either way, for the
   recompiled program); it uses PIL, or ImageMagick where PIL is broken ("cannot import name
@@ -1360,6 +1362,15 @@ tools, and where each is described:
 - **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
   the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
   `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.
+- **The calendar from the date, played** (2026-12-19, logs/2026-12-19-calendar-click.md): restart the dice log with
+  `DISPLAY` exported, or Tk fails and the log says "The calendar needs Tk" under python3.12 too. A click on the date in
+  the expanded panel is game (160, 127) in both games (`click.py`, `ravclick.py`); a click on the header's `-` folds the
+  panel to one line at y 191 (`+` at 312, 191). DONE on the full-screen Tk window is root (852, 636), NEXT (630, 636).
+  **Recompiled's own calendar** needs the Loader's mailbox in the dice log's process: start_recomp.sh with
+  `DS_CALENDAR=FILE` (FILE holding `?`; the program writes `W`), then the dice log run in a script that sets
+  `calendarscreen._session` (an object whose `name` is FILE's folder) and `_pid` before `__main__.main(['dicelog', ...])`.
+  FILE reads `TYR1` while the calendar is up and `W` again after Done. The window made 960x540, the date is window
+  (560, 361); NEXT (588, 495), DONE (805, 495).
 - **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
   with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
   makes the second sure to run.
