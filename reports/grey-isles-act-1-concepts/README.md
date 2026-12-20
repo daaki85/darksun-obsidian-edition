@@ -26,7 +26,7 @@ Coordinates count from zero at the upper left. The arrival points below are prop
 | --- | --- | --- |
 | A · 20 and 19 | Leave 20 at column 126, rows 28–46. Enter the Far Sands near (3, 40). | Leave by the west pass. Arrive in 20 at (123, 40) facing the new cut. |
 | B · 19 and 1 | Both banks frame rows 50–61. Continue east along row 56 to (3, 56) on the Cliff. | Follow the pale channel west to (124, 56) in the Far Sands. |
-| C · 1 and 22 | Enter the northward arch near (103, 21). Arrive inside at (14, 94), facing up the stairs. | Leave through columns 12–16 on the south wall. Return to (103, 24) below the arch. |
+| C · 1 and 22 | Enter the northward arch near (103, 21). Arrive inside at (14, 94), heading north over sand. | Leave through columns 12–16 on the south wall. Return to (103, 24) below the arch. |
 
 I checked the proposed pass against the stock grid in memory. All 19 trigger squares connected to the desert and the return point. On the other three drawings I traced the connected terrain in both directions and checked the entry and return points. The final blocking, party movement and encounter triggers still need testing in a disposable install after review.
 
@@ -60,19 +60,43 @@ Here the upper shelf and lower bank carry across the boundary from 19. The high 
 
 ## 22 · The Collapsed Tunnel
 
-| Proposed interior | Shattered Lands 28 · Rooms and galleries |
+**Where does it lead?** The Green Age halflings used this road to reach the Grey Isles. In [the current dialogue](../../obsidian-edition/grey-isles/areas/sl/collapsed-tunnel.json), the Old Watcher kept the lamps lit and sent the children on when he heard the roof crack. The eastern road disappears under the fall at **08**. The sign there reserves the onward passage for a later act. Act 1 has one usable doorway, the south arch back to the Cliff. The exact landing beyond the fall is still undecided.
+
+**Why go in?** [Laussa points the way and the sage identifies the lights](../../obsidian-edition/grey-isles/areas/sl/far-sands.json). The player can follow those clues, find the surviving lamps, hear the Watcher's account and see what stopped the crossing. There is no rubble-clearing puzzle in this act.
+
+| New concept | Shattered Lands 40 · Sewers |
 | --- | --- |
-| [![The lit halls and the sealed eastern end](tunnel.png)](tunnel.png) | [![Area 28](stock-28.png)](stock-28.png) |
-| **Shattered Lands 30 · Rock passages** | **Shattered Lands 31 · Surface ruins** |
-| [![Area 30](stock-30.png)](stock-30.png) | [![Area 31](stock-31.png)](stock-31.png) |
+| [![Sand, a rock spur, five lamps and the buried east road](tunnel.png)](tunnel.png) | [![Sewers, the main drain and the Tari passages](stock-40.png)](stock-40.png) |
+| **30 · Darkhold** | **28 · Rooms and galleries** |
+| [![Rock passages at Darkhold](stock-30.png)](stock-30.png) | [![Separate rooms and dark space in area 28](stock-28.png)](stock-28.png) |
+| **43 · Sandy passages** | **31 · Surface ruins** |
+| [![Area 43 with tan floors and broken sight lines](stock-43.png)](stock-43.png) | [![Remains of buildings in area 31](stock-31.png)](stock-31.png) |
 
-[Numbered route](tunnel-route.png) · [Current playable map](../../playtest/logs/img/2026-12-20-isles/map-collapsed-tunnel.png)
+[Numbered route](tunnel-route.png) · [Earlier concept](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/c59f71d40d6bc07be58f81bee2fccd61b60c989b/reports/grey-isles-act-1-concepts/tunnel.png) · [Current playable map](../../playtest/logs/img/2026-12-20-isles/map-collapsed-tunnel.png)
 
-Area 28 leaves much of the map dark. Furniture along the walls gives each room a purpose. Area 30 compresses the passages, breaks sight lines with corners and groups debris in pockets. Area 31 shows how broken pillars, bones and low walls can suggest the remains of a building.
+### How the route reads
 
-The approach continues north from the arch, up the southern stair and through the entrance hall to the gallery at **02**. An octagonal floor pattern connects the orb hall at **03** to the Old Watcher's smaller hall at **07**. The first room teaches the player to follow the blue lamps. Broken stair and storage branches put rubble, jars and crates away from the main path. The fall at **09** spans the full passage. There is no route into Act 2.
+* **01–03.** Windblown sand continues north from the Cliff. Two passages wind around a rock spur and meet again before the first surviving lamps. Short stretches of paving and a snapped pillar hint at the buried road.
+* **04–06.** Two orbs light a broken floor pattern. One survives at the bend above the buried stores, where pots and a crate sit against a wall. Two more flank the Old Watcher. The side passages end in rock.
+* **07–08.** Beyond the Watcher, straight wall fragments make the old road recognisable again. The marker stands just before the roof fall. Rubble covers the full width of the paving. The way back is south through **01**.
 
-**Review choice.** The halls are more spacious than the interiors in 28 and 30. Narrowing the connecting passages would make the orb chamber feel larger by contrast. The drawn floor inlays, cliff edges, arch and lighting are visual proposals. Their exact appearance still needs a tile and palette check.
+### What the stock dungeons show
+
+The sewers are region 40 in decimal, or 28h in the [play notes](../../playtest/ROUTE.md). Area 28 is a different map. The broad sewer drain is easy to follow, while the lower passages have many short turns, grates and heaps of debris. The tunnel uses the same contrast between open and tight ground. Its fork rejoins, so players returning from the collapse can take the other side.
+
+Darkhold has frequent bends, rock projections and objects tucked into niches. Area 28 separates distant rooms with darkness. Area 43 shows how plain sand can carry the eye between landmarks. Here those choices keep the first stretch dark and rough. As in the surface ruins of 31, fragments of a structure tell the player where it used to stand.
+
+The drawing has **3,276 connected floor squares**. Of those, 1,014 retain paving and 2,262 are bare ground, about 69%. The earlier concept had 4,240 connected squares. The surviving lamp groups and the Watcher's hall are intentionally easier to see across than the lower sewer passages.
+
+| Map | Connected squares | Share with three squares of clearance |
+| --- | ---: | ---: |
+| Sewers (40) | 4,936 | 4% |
+| Darkhold (30) | 3,137 | 9% |
+| Rooms and galleries (28) | 2,695 | 10% |
+| Sandy passages (43) | 5,183 | 8% |
+| Tunnel concept (22) | 3,276 | 24% |
+
+For clearance I counted centres where every square within a three-square radius belongs to the same connected patch. This compares roominess, including the effect of the big chambers. Stock measurements use the game's blocking grid. The drawing has no object blocking yet. It has a single connected floor, an opening at columns 12–16 on the south edge and no path through the fall. Passage in the engine, the lighting and picture limits still need a build after review.
 
 ## What the measurements cover
 
@@ -92,6 +116,8 @@ For the placement comparison I counted scenery with an anchor inside the map and
 | 2 | 439 | 404 | 240 |
 | 28 | 152 | 119 | 8 |
 | 30 | 201 | 150 | 19 |
+| 40 | 222 | 190 | 44 |
+| 43 | 235 | 165 | 18 |
 | 31 | 332 | 298 | 142 |
 
-This is why the outdoor drawings repeat a few kinds of plants in clusters, while the tunnel puts different objects together according to the room. The drawing counts include hand-placed props and plants, excluding characters, terrain and labels. They are separate from the game's object records, draw rows and distinct pictures. The five original images are full editor screenshots. The proposed pass, revised maps and combined overview are review drawings.
+This is why the outdoor drawings repeat a few kinds of plants in clusters, while the tunnel puts different objects together according to the room. The drawing counts include hand-placed props and plants, excluding characters, terrain and labels. They are separate from the game's object records, draw rows and distinct pictures. The seven original images are full editor screenshots. The proposed pass, revised maps and combined overview are review drawings.
