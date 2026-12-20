@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Party weapons in both games.** Characters in class outfits now show the missile they fire
+instead of drawing a bow for every shot. Melee weapons and shields have clearer heads, edges
+and materials. The figures keep their movements, attack timing and magical glints.
+
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 
 Obsidian Edition 2.21.7 ([release notes](release-notes/v2.21.7.md)).

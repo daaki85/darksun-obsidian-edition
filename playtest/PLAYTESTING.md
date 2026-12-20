@@ -385,8 +385,10 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   (`spritegear.set_palette`, which the tool now does): without it the steady-colour remap is skipped on the
   tool's side and every dressed figure reads "as built [False, False]"
   ([2026-11-28](logs/2026-11-28-outfit-colours.md)).
-  For a half-elf (306, 307) it prints "role None" and False: its role lookup predates the half-elves; build
-  with the role named to compare ([2026-12-12](logs/2026-12-12-hoods-and-caps.md)). In the sequel,
+  Half-elves now use 306 and 307 for the class lookup. In a crowded Tyr fight, check both
+  banks in OBJEX2.GFF against `Sources.pictures` for the gear in `RavDresser.wanted()`.
+  The ordinary javelin uses the close attack. In SL move the pointer off the combat log
+  before pressing L to hide it ([party weapons](logs/2026-12-20-party-weapons.md)). In the sequel,
   `ravinvfig.py FIG C1 C2 C3 [RACE]` changes the member named `$WHO`'s figure and classes live and the dresser redraws them within its pass.
 - **Pixel checks** go through `pixmatch.py` (colours within 3, a row either way, for the
   recompiled program); it uses PIL, or ImageMagick where PIL is broken ("cannot import name
