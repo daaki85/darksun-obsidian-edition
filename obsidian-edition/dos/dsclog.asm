@@ -297,8 +297,9 @@ swap_on    dw 0                 ; +190 the Loader sets 1 to have the next dialog
 swap_seq   dw 0                 ; +192 counted up when it has been
 swap_off   dw swap_match        ; +194 offset of SWAP_MATCH (SWAP_SIZE bytes, NUL-terminated),
                                 ;      then SWAP_TEXT (TSIZE_SWAP bytes)
-names_off  dw 0                 ; +196 (unused: the names past the game's own are in the Loader's copy
-                                ;      of GPLDATA since the seventh memory pass, dsloader/itemtables.py)
+thing_gone dw 0                 ; +196 the Loader sets a thing's number to have it taken off the map
+                                ;      (THING_GONE; 0: none). Until 2026-12-20 NAMES_OFF, unused since
+                                ;      the seventh memory pass (the names are in the Loader's GPLDATA)
 names_count dw NAMES_EXTRA      ; +198 how many names there are past the game's own
 names_ptr  dd 0                 ; +200 the game's name table, as last loaded with them (0: not yet)
 stealth    dw 0                 ; +204 the Loader sets bit N when party member N is hidden and
@@ -1718,6 +1719,26 @@ S_CLOSE   equ 0x1F11            ; DS: "CLOSE"
 TURN_WAIT equ 7                 ; timer ticks (55 ms each) the Loader has to answer
 
 PICK_WAIT equ 9                 ; timer ticks the Loader has to answer (PROBE_USE_ITEM)
+
+; THING_OFF: the thing the Loader named in THING_GONE taken off the map, by the routine the game's
+; scripts take one off with (GPL 5Eh to region 255, DSUN.EXE 6AA8Fh: the thing's map entry, at +1 of
+; its 32 bytes from DS:6694h, given to 1DF3h:0909h with 1 and 0L): the pens' defiler of a game saved
+; in the slave pens before he left them (celgor.gone_on_load). DS the game's; AX, BX changed.
+OFF_SEG   equ 0x1DF3            ; (DSUN.EXE segment, less the load segment)
+OFF_OFF   equ 0x0909
+THING_MAP equ 0x6695
+thing_off:
+        xor bx, bx
+        xchg bx, [cs:thing_gone]
+        or bx, bx
+        jz .ret
+        shl bx, 5
+        push dword 0
+        push word 1
+        push word [bx + THING_MAP]
+        game_far OFF_SEG - DGROUP_SEG, OFF_OFF
+        add sp, 8
+.ret:   ret
 
 ; GIVE_XP: the XP the Loader asked for with PICK_TEXT (XP_WHO, XP_AMOUNT), given by the routine
 ; the game's scripts give one person XP with (GPL 21h; it sees to a level gained), and the sound
@@ -25225,6 +25246,7 @@ probe_scroll:
         call save_tick
         call stink_sides                ; (the rule switched since: the staff sling's dice)
         call target_click
+        call thing_off
         pushf
         cli                             ; (drawing: DRAW_MASKED)
         cmp word [cs:view_redraw], 0
@@ -25262,6 +25284,7 @@ probe_scroll:
         jmp .wheel
 .read_done:
         popf
+        call edge_hold                  ; (the panel off while the game scrolls at the edge)
 .wheel: mov ax, [cs:pan_x]              ; the Loader's
         sub ax, [cs:pan_x_done]
         mov si, [cs:pan_y]
@@ -25311,6 +25334,11 @@ probe_scroll:
         push word [cs:s_resume + 2]
         push word [cs:s_resume]
         iret
+
+; EDGE_HOLD (PROBE_SCROLL: CX and DX the pointer just read): the panel off while the game scrolls the map
+; at the screen's edge (1CAACh: x 0 or 13Eh and more, y 0 or C7h and more; 1B249h moves the view and
+; draws it), SHARED_edge_hold; its reading, EDGE_TEST_FAR, is in the tail.
+        SHARED_edge_hold 1
 
 ; A20_CHECK (PROBE_SCROLL, each pass of the map's main loop): with the far block in the HMA
 ; (FAR_SEG FFFFh), A20 still on as FAR_INIT left it, FFFFh:0010h not 0000h:0000h (FAR_INIT's test:
@@ -26108,7 +26136,9 @@ panel_tick:
         mov byte [cs:panel_shown], 0
         call view_again                 ; (the view under it drawn again)
 .ret:   ret
-.on:    mov ax, [CAM_X]                 ; the view moved by the game's own scrolling (at the edge,
+.on:    cmp byte [cs:edge_held], EH_HOLD ; (off while the game scrolls at the edge: EDGE_HOLD)
+        je .off
+        mov ax, [CAM_X]                 ; the view moved by the game's own scrolling (at the edge,
         xchg ax, [cs:panel_cx]          ;   following who walks): that copies the screen as it is,
         cmp ax, [cs:panel_cx]           ;   the panel too, and draws only what comes into view, so
         mov ax, [CAM_Y]                 ;   copies of the panel stayed on the map. The view drawn
@@ -29437,6 +29467,8 @@ build_dark_far:                     ; (BUILD_DARK, through TAIL_GO)
         pop ds
         clc
         retf
+; EDGE_TEST_FAR: EDGE_HOLD's reading (SHARED_edge_test), through TAIL_GO.
+        SHARED_edge_test edge_test_far, gs, retf
 missile_rate_far:                     ; (MISSILE_RATE, through TAIL_GO)
         cmp dl, SPEC_PLAIN
         jbe .ret                ; (a kind not chosen: the weapon's own rate, as AD&D)

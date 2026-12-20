@@ -31,6 +31,10 @@ right, from the first start. **L** on the map hides it, and **L** again shows it
 of one, whenever you want to read back. It never waits for a click, and stays shown or hidden as you
 left it.
 
+- **While the map scrolls at the screen's edge** (DOSBox and DOSBox-X) the panel steps aside, and comes back
+  as soon as the pointer leaves the edge or the map can scroll no further. Dark Sun Recompiled keeps it
+  shown: it draws the panel over the picture, so the scroll never copies it.
+
 - **Its look.** The Loader's colours: hits green, misses grey, damage amber, saving throws blue. The
   party's names are in their colours and the monsters' in red. Each is the nearest the area's
   colours have that reads at 4.5:1 or better on the panel (WCAG AA). The font is a small one of the

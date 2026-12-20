@@ -365,7 +365,7 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   from `obsidian-edition/` instead (2026-12-09, logs/2026-12-09-wide-effects-read-lang.md). At 1920x1080, E on the map
   opens the Effects screen; its portraits are at window 510,320, 765,320, 510,620 and 765,620, and its inventory icon is at 535,900.
 - **A shop on the wide view, both games** (2026-12-12, logs/2026-12-12-wide-shop-shelf.md): at 1920x1080 (Xvfb
-  1920x1200) the clicks are the window's own: from `selling-junk-user` Kalzith is at window (905, 405) (the eye, his
+  1920x1200) the clicks are the window's own: from `selling-junk-celgor` (`selling-junk-user` has no pens' defiler since 2026-12-20) he is at window (905, 405) (the eye, his
   Look box, the lips at 990,470, then 1, two text-box clicks, 1, one click); from `ravager-after-ambush` `ravgo.py y
   1224 x 296 y 936 PID` reaches Notaku (window 930,285; the Look box's first button at 1134,372; 3, 1, 3, 2).
   `DS_WIDE_SHOP_TRACE=1` writes `[shop] ... ready=1` and a `[shop-offer]` line a good once the wide MERCHANT shelf

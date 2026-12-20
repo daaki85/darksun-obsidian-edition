@@ -454,3 +454,68 @@ class OutcomeKeptTests(unittest.TestCase):
         show.outcome = celgor.WON
         show.reset()
         self.assertIsNone(show.outcome)
+
+
+class GoneOnLoadTests(unittest.TestCase):
+    """A game saved in the pens with their defiler still to go (RESULT UNDECIDED or LOST): his thing named
+    to DSCLOG's THING_GONE, and RESULT as the pens' master script leaves it once he is gone (Daaki's,
+    2026-12-20: no Kalzith at the load)."""
+
+    HDR, NUMBERS = 0x1000, 0x8000
+
+    def _gd(self, result, things, area=celgor.PENS):
+        mem = bytearray(0x10000)
+        struct.pack_into("<h", mem, self.NUMBERS + celgor.RESULT * 2, result)
+        gd = _Gd({}, fighting=False, area=area, numbers={celgor.RESULT: result})
+        gd.things = dict(things)
+        gd.combatants = lambda: {t: c for t, (c, _) in gd.things.items()}
+        gd.creature = lambda c: next((r for cc, r in gd.things.values() if cc == c), bytes(game.CREATURE_SIZE))
+        gd.guest = types.SimpleNamespace(read=lambda at, n: bytes(mem[at:at + n]),
+                                         write=lambda at, data: mem.__setitem__(slice(at, at + len(data)), data))
+        gd.mem = mem
+        return gd
+
+    def _thing_gone(self, gd):
+        return struct.unpack_from("<H", gd.mem, self.HDR + celgor.TSR_THING_GONE)[0]
+
+    def _result(self, gd):
+        return struct.unpack_from("<h", gd.mem, self.NUMBERS + celgor.RESULT * 2)[0]
+
+    def test_old_game(self):
+        show = celgor.Show()
+        gd = self._gd(celgor.UNDECIDED, {220: (33, _rec(kalzith.OBJECT, b"Kalzith"))})
+        with mock.patch.object(game, "numbers_pointer", lambda g: self.NUMBERS):
+            self.assertTrue(show.gone_on_load(gd, self.HDR))
+            self.assertEqual(self._thing_gone(gd), 220)
+            self.assertFalse(show.gone_on_load(gd, self.HDR))  # (asked already: DSCLOG hasn't taken it yet)
+            self.assertEqual(self._result(gd), celgor.UNDECIDED)
+            gd.mem[self.HDR + celgor.TSR_THING_GONE:self.HDR + celgor.TSR_THING_GONE + 2] = bytes(2)
+            del gd.things[220]  # (DSCLOG took it off the map)
+            self.assertTrue(show.gone_on_load(gd, self.HDR))
+            self.assertEqual(self._result(gd), celgor.OLD_GONE)
+
+    def test_celgor_died(self):
+        show = celgor.Show()
+        gd = self._gd(celgor.LOST, {220: (33, _rec(kalzith.OBJECT, b"Kalzith"))})
+        with mock.patch.object(game, "numbers_pointer", lambda g: self.NUMBERS):
+            show.gone_on_load(gd, self.HDR)
+            del gd.things[220]
+            show.gone_on_load(gd, self.HDR)
+            self.assertEqual(self._result(gd), celgor.LOST_GONE)
+
+    def test_not_seen_yet(self):
+        """No thing of his (the map not read in yet) and none asked: RESULT kept, so the master script
+        still takes him away as the party comes."""
+        show = celgor.Show()
+        gd = self._gd(celgor.UNDECIDED, {})
+        with mock.patch.object(game, "numbers_pointer", lambda g: self.NUMBERS):
+            self.assertFalse(show.gone_on_load(gd, self.HDR))
+        self.assertEqual(self._result(gd), celgor.UNDECIDED)
+
+    def test_left_alone(self):
+        """Celgor the pens' defiler (GONE), another area, or no helper: nothing written."""
+        for result, area, hdr in ((celgor.GONE, celgor.PENS, self.HDR), (celgor.UNDECIDED, celgor.AREA, self.HDR),
+                                  (celgor.UNDECIDED, celgor.PENS, None)):
+            gd = self._gd(result, {220: (33, _rec(kalzith.OBJECT, b"Celgor"))}, area=area)
+            self.assertFalse(celgor.Show().gone_on_load(gd, hdr))
+            self.assertEqual(self._thing_gone(gd), 0)

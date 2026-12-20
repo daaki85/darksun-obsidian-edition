@@ -59,6 +59,28 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The combat log steps aside while the map scrolls at the edge** (branch `claude/log-edge-scroll`). In DOSBox and
+DOSBox-X the panel's border could show twice or more for a frame at each step of an edge scroll (the game slides the
+screen, panel and all, before the helper puts it back). The panel now goes off at the first step and comes back when
+the pointer leaves the edge or the map stops (DSCLOG and DSCLOG2's `EDGE_HOLD`). Dark Sun Recompiled draws the panel
+itself and keeps it shown. Both games.
+
+**Area editor: Search once at a shared spot, and Check Area's death counts** (branch `claude/area-search-deaths-check`).
+Two Search once objects placed at the same spot each keep their own used counter, so searching one no longer
+uses up the other (#1176); a lone search keeps the counter name older saves use. Check Area counts the death
+count a `dead` test registers, so a trigger testing `Deaths: Raiders` is no longer called unreachable (#1189).
+**Fixed: an unlit lamp no longer lights a target at night** (branch `claude/unlit-wick-night-penalty`, #1162). The
+Loader took any map light whose picture was loaded as lighting the people beside it, while the helpers draw only
+lights on the game's draw list. A lamp the game had taken out of the area drew no light but still waived the
+moonlight or starlight penalty for an attack on someone beside it. The Loader now uses the helpers' rule, in both
+games. The draw list holds the whole area, so panning the view changes nothing (played in both games).
+
+**No Kalzith in a game saved in the slave pens** (branch `claude/kalzith-gone-on-load`). A game from before the arena's
+opening show was the Loader's, saved inside the slave pens, still had Kalzith in his pen until the party next came
+in, since a load runs none of the pens' scripts. He is now taken off the map as such a game loads, by the game's own
+routine (DSCLOG's new `THING_OFF`), and the game's number 138 set as the pens' script would. Shattered Lands only:
+Wake of the Ravager never had him.
+
 **Party shields in both games.** Wood and leather use subdued browns with a small highlight
 on the boss. Metal shields keep their brighter finish.
 

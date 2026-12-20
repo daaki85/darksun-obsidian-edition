@@ -634,6 +634,13 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   the map ([the fault it checks](HISTORY.md#from-the-guide-controls)). Load
   `pens-after-arena` each time: its view starts where a left and a right scroll both have room. Wake of the Ravager: [its panel](RESEARCH-RAVAGER.md#its-controls). The Loader's wheel (Windows only) can be stood in for by writing 1 to
   DSCLOG's `panel_new` with the pointer on the map ([log](logs/2026-12-01-log-panel-edge-scroll.md)).
+  Since 2026-12-20 the panel goes off at the first edge-scroll step and comes back when the pointer leaves the
+  edge or the view stands still there (the map's end; `EDGE_HOLD`): a doubled or striped border while scrolling
+  is the fault that fixed. To see it, record the window (`import -window` every 15 ms) while `click.py 319 120
+  none`, the middle, `click.py 0 120 none` (Ravager: `ravclick.py`), and count the frames with border-grey
+  columns just left of the panel's left edge (x 112-135 at 320x240, y 145-235): 0 in every frame now, up to
+  12 columns in about 1 frame in 8 before, in DOSBox 0.74 and DOSBox-X alike
+  ([log](logs/2026-12-20-log-panel-edge-hold.md)).
 - **The panel's buttons** (measured 2026-11-17, logs/2026-11-17-ingame-doc-checks.md): the
   header's buttons are on the same x docked and expanded, at y 122-131 docked (centre 127) and
   70-79 expanded (centre 74): **L** 245-254 (hides the panel, as the key does), the level chip
@@ -984,7 +991,7 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   Use the third button to open a money box. A press on each stack collects 100. Read XP only after
   completing each level-up choice. The party's bonuses and class shares apply to scripted awards.
 - **A script's part run from a talk, with no walk there** (2026-11-30, logs/2026-11-30-read-languages-writing.md):
-  `kalprobe.py HEX` (SL, Kalzith's talk from `selling-junk-user`) and `ravprobe.py HEX` (the sequel, Reyhan's)
+  `kalprobe.py HEX` (SL, the pens' defiler's talk from `selling-junk-celgor`) and `ravprobe.py HEX` (the sequel, Reyhan's)
   put script commands in the talk; a call, `14h` with the place and the script (`gpl.encode_op((0x14, [('n',
   PLACE), ('n', SCRIPT)]))`), runs a region's USE or look part as the one talking (the leader: the sequel's
   number keys 1-4 pick it). SL reads the talk afresh each time; **the sequel keeps a talk once run**, so a
@@ -1296,7 +1303,7 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   +2. To sell one, a party item made one in memory (count and price written; `setitem.py ITEM 62` in SL);
   to buy one, one of Kalzith's items made one before `openshop.sh` (the list is drawn as the shop opens).
   SL's list: the third row's left item at 254,136; the sequel's MORE at 272,164.
-- **Shop and pocket tools**: `openshop.sh` (Kalzith's shop from `selling-junk-user`, finding him
+- **Shop and pocket tools**: `openshop.sh` (the pens' defiler's shop from `selling-junk-celgor`, finding him
   from memory), `pocket.sh X Y NAME` ([picking a pocket](#talking)), `carried.py NAME` (what someone
   carries, with name numbers).
 - **A lock barred until a level** (logs/2026-11-11-lock-retry.md): Pehtucl's chest with a
@@ -1357,8 +1364,8 @@ tools, and where each is described:
 - **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
   with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
   makes the second sure to run.
-- **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-user`, `kalprobe.py
-  5e7ffe000b003e00258f00` and Kalzith's Talk move the party to region 0Bh before the council hall; flags 135=1
+- **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-celgor`, `kalprobe.py
+  5e7ffe000b003e00258f00` and the pens' defiler's Talk move the party to region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further

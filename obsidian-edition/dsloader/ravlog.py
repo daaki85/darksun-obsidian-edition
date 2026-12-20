@@ -1797,10 +1797,10 @@ class RavDiceLog(dicelog.DiceLog):
     def _write_item_names(self) -> None:
         """The mod's item names into DSCLOG2's ITEM_NAMES (its header's +196 in the tail, +198), if it has
         them."""
-        at = self._tail_at(ravager.TSR_NAMES_OFF)
+        at = self._tail_at(ravager.RAV_TSR_NAMES_OFF)
         if at is None:
             return
-        count, = struct.unpack("<H", self.guest.read(self.tsr_hdr + ravager.TSR_NAMES_OFF + 2, 2))
+        count, = struct.unpack("<H", self.guest.read(self.tsr_hdr + ravager.RAV_TSR_NAMES_OFF + 2, 2))
         from . import launch, ravitems
         kept = ravager.read_added(launch.DOS_DIR).get(ravitems.NAMES_CHUNK, b"")
         names = bytearray(ravager.item_names([n for n in kept.split(b"\n") if n]))

@@ -208,6 +208,21 @@ def check(stock, layout, region):
                     written[arg] = place
                     if op == "set":
                         possible[arg] = True
+    # A dead test makes the compiler count each death in that group
+    # (Story.watched), so the counter can rise by one per death (issue #1189).
+    watched = {}
+    for node, place in nodes:
+        for _, test in areastory.conditions(node):
+            if isinstance(test, dict) and isinstance(test.get("dead"), str):
+                watched.setdefault(test["dead"], place)
+    rest = layout.get("rest", {})
+    if isinstance(rest, dict) and rest.get("chance") and rest.get("group") and rest.get("allowed", True):
+        watched.setdefault(rest["group"], ("Resting", {}))
+    for group, place in watched.items():
+        name = areastory.death_counter(group)
+        changes.setdefault(name, set()).add(("add", 1))
+        written.setdefault(name, place)
+        tested.setdefault(name, place)
     totals = {name: counts(actions) for name, actions in changes.items()}
     for node, place in nodes:
         required = {}
