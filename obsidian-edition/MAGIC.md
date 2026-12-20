@@ -305,8 +305,9 @@ limits:
     caster level. Unarmed attacks, a thri-kreen's claws but not its bite, do
     1d6+1 where that's better, are +1 to hit and count as a +1 magical edged
     weapon (a thri-kreen's claws and bite cut even without it). With Body Weaponry or
-    Animal Affinity, their dice are +1 (2d4+1, 1d10+1); those powers, as the
-    game has them, change only the first of a creature's natural attacks.
+    Animal Affinity, their dice are +1 (2d4+1, 1d10+1; Body Weaponry's 1d6+2 on
+    a large target); those powers, as the game has them, change only the first
+    of a creature's natural attacks.
   - **Fogbolt** (1st level): a dark grey bolt of clinging fog at one creature
     in a clear line, for 2d4 rounds unless it saves: −3 to its attacks, +2 to
     attacks on it.

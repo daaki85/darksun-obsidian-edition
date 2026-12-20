@@ -81,6 +81,11 @@ in, since a load runs none of the pens' scripts. He is now taken off the map as 
 routine (DSCLOG's new `THING_OFF`), and the game's number 138 set as the pens' script would. Shattered Lands only:
 Wake of the Ravager never had him.
 
+**Body Weaponry as a broadsword, both games** (branch `claude/body-weaponry-broadsword`). The power's own text
+says the arm is "equivalent to a broadsword", but it only made unarmed blows 2d4, crushing. Now they cut, and do
+the *Arms and Equipment Guide*'s 1d6+1 to a large target (the creature size rule's): DSCLOG's `NS_FIST` and
+`SIZE_DICE`, DSCLOG2's `KREEN_CLAWS` and `SIZE_DICE`, the dice log's note, and a description saying so in both games.
+
 **Party shields in both games.** Wood and leather use subdued browns with a small highlight
 on the boss. Metal shields keep their brighter finish.
 

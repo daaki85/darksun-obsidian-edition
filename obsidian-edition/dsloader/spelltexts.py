@@ -92,6 +92,10 @@ MANUAL_TEXTS: Dict[int, str] = {
     29: "FLAME ARROW:  One arrow for every 5 levels of caster, each aimed on its own: 1 to 6 pts "
         "of damage plus 4 to 24 pts of fire damage.",
     152: "CELL ADJUSTMENT:  Heals 1 to 4 pts of damage and cures diseases.",
+    # (the game's "equivalent to a broadsword": DSCLOG's NS_FIST and SIZE_DICE make it one, the Arms and
+    # Equipment Guide's 2d4 slashing, 1d6+1 against a large target)
+    151: "BODY WEAPONRY:  One arm becomes a blade like a broadsword: unarmed attacks cut for 2d4, or 1d6+1 "
+         "against large creatures. No use while holding a weapon.",
 }
 
 # Creature size as in AD&D (game.RULE_SIZE): the person spells don't take on a large target. And the

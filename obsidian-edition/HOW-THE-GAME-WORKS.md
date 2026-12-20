@@ -733,7 +733,10 @@ their own:
   (with the manual's spells: 30% + 1% a caster level off instead).
 - **Body Weaponry** makes unarmed attacks 2d4; **Animal Affinity** at least
   1d10. Only the first of a creature's natural attacks: a thri-kreen's four
-  claws, not its bite.
+  claws, not its bite. **With the Loader**, Body Weaponry's arm is the
+  broadsword its description names (the *Arms and Equipment Guide*'s 2d4,
+  1d6+1 against a large creature, slashing): its blows cut, and do 1d6+1 to a
+  large target.
 - Monsters use them too: the Screamer Beetle's special attack is Psychic
   Crush (1d8, save vs paralysis/poison/death for half).
 
@@ -756,7 +759,7 @@ also logs the power check and the PSP spent; a power with a save logs the save.
 | Absorb Disease | takes the target's disease to cure it | takes the disease (the mod's fix: the game also gave 1d6 STR) | the effect |
 | Adrenalin Control | STR + 1 to 6 | STR + 1d6, at most 24 (with the manual's spells not added to Strength's: the bigger counts) | the 1d6 and the STR |
 | Biofeedback | damage −2 and AC −1 | AC −1, and 2 off each blow and any other crushing, edged or pointed damage, leaving 0 of a blow of 2 or less (with the manual's spells at least 1) | "AC −1", and `-2 Biofeedback` on a hit's line |
-| Body Weaponry | the arm as a wood or steel weapon | unarmed attacks 2d4 | the effect |
+| Body Weaponry | the arm as a wood or steel weapon | unarmed attacks 2d4 (with the Loader cutting, 1d6+1 on a large target: a broadsword) | the effect, and `1d6+1 for 2d4` on a large target's hit |
 | Cell Adjustment | heals wounds, cures diseases | heals 2 HP (with the manual's spells 1d4); its record cures disease (Diseased removed) | the HP regained; with the manual's spells the 1d4 and the cure |
 | Displacement | attacks miss the image; AC −2 | AC −2 | the effect |
 | Enhanced Strength | STR up to 24, cost twice the points | STR 24 (a higher one kept), cost (24 − STR) × 2 | the effect and the PSP |

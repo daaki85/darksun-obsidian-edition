@@ -44,6 +44,7 @@ SHARED: Dict[int, int] = {
     211: 204,  # Harm (no save)
     214: 206,  # Wall of Thorns
     215: 210,  # Water of Life (the caster keeps 5)
+    247: 151,  # Body Weaponry (the arm a broadsword: DSCLOG2's KREEN_CLAWS and SIZE_DICE)
 }
 
 # The item box shows 7 lines of about 26 letters (a text of 186 at most, fewer with long words) and prints no "%"
