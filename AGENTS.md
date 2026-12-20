@@ -6,6 +6,13 @@ Branches are deleted by the **Branch cleanup** workflow (`.github/workflows/bran
 
 Follow the repository's [development and playtest instructions](CLAUDE.md).
 
+## Grey Isles plan
+
+The Grey Isles plan (the build plan and each act's design) is kept in the owner's private repository
+`daaki85/darksun-installation-files`, under `grey-isles/`, so the story stays unspoiled. Read it before any Grey Isles
+work here, and when the work or one of the owner's decisions changes the plan, update it there by a pull request
+into that repository's `main`. Never copy the plan into this public repository.
+
 ## Grey Isles encounters
 
 Use the owner's private Dark Sun library as reference only. For every NPC, creature
