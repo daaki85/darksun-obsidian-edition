@@ -59,4 +59,23 @@ Use the original *Dark Sun Campaign Setting*, Rules Book pp. 49, 73–74 (PDF 51
 * I has 30% for 100–600 silver, 10% for 10–100 gold, 65% for 2–12 gems and 15% for one magic item.
 * J gives 2–12 bits. R gives 2–16 silver, 10–40 gold and 3–18 gems. S gives 1–8 potions. V gives two magic items.
 
-The demonstrations are isolated combat checks, not published encounters. There is no Act 1 encounter layout in this branch to populate. Do not attach a whole lair's treasure to every copy of an actor. Place the results on fought foes, in accessible chests or in usable shops. Keep friendly costume items out of loot. For coins use a one-time reward tied to the encounter.
+Do not attach a whole lair's treasure to every copy of an actor. Place the results on fought foes, in accessible chests or in usable shops. Keep friendly costume items out of loot. For coins use a one-time reward tied to the encounter.
+
+## Act 1 on the SL shore
+
+These are the only new encounters. The profile keys are shared with the
+figures above. No stat depends on the test party's level. The two stock
+speakers keep their own sheets.
+
+| Layout and placement | AD&D 2e source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
+|---|---|---|---|---|
+| Cliff 1, Drifters at (61,48), (62,51), (60,52), (59,47) | Dark Sun MC12 *Terrors of the Desert*, Floater leaf, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
+| Tunnel 22, Old Watcher at (58,49) | Dark Sun *Terrors Beyond Tyr*, Raaig, p. 84 | 8 / 36 / 0 / 13 · 1×1d8 · 3000 | 9 / M / 50% / 0 | 10/12/11/12/13 |
+
+Four neutral floaters fall within 2d4 and carry no treasure. The peaceful
+lawful neutral halfling guardian uses the minimum raaig HD, the Kivssan
+figure and face and the raaig profile. One fits 1d4. E and V are guardian
+treasure types. There is no fight reward or gift from this speaker.
+HP and saves follow the conversion above. The **Floater** and **Kivssan**
+rows list every outstanding power and exception for these placements.
+The Far Sands has no placed creatures.

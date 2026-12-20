@@ -125,6 +125,8 @@ def daylight(gd: GameData, combatant: int) -> bool:
     """The thief stands under the open sky: an outdoor map, or open ground on a map with
     buildings (whatever the hour: sunlit adds the clock)."""
     region = gd.region()
+    if region in getattr(gd, "area_sky", {}):
+        return gd.area_sky[region]
     if region in OUTDOORS:
         return True
     floors = INDOOR_TILES.get(region)

@@ -26,13 +26,67 @@ for it. Never attach it to normal startup or to a player setting.
    directory somewhere outside `areas/` for the test.
 2. Create `areas/` if needed. Copy the **sl** directory from
    `grey-isles/areas/` into `areas/`. Check that the JSON files are
-   directly in `areas/sl/`. A checkout with only the staging README
-   has no campaign to activate. Start Shattered Lands with the Loader.
+   directly in `areas/sl/`. Start Shattered Lands with the Loader.
 3. Close the game and Loader. Remove the test copy of `areas/sl/`,
    restore the original directory if there was one and start the Loader
    again to refresh its working files. Leave the staged originals in
    place. Resume the pre-test save because saves can retain doors,
    objects and script references.
+
+For an automated round trip, run the following from `obsidian-edition/`.
+The command copies the required SL files and the campaign into a temporary
+directory. It builds a clean game, adds the campaign, then removes it and
+checks every script chunk against the clean build. It discards the temporary
+directory even if a check fails. It never launches the game or opens a save.
+
+```
+python grey-isles/areas/sl/trial.py "C:/Games/Shattered Lands"
+```
+
+### Linked maps and the clock
+
+* A layout's optional `requires` lists sibling JSON filenames. Names must
+  match exactly. All three route files require each other. One missing or
+  rejected file leaves the whole route out of the working copy, including
+  its doorway and questions. Check **Started without** after a start.
+* `fill` starts the map with one source tile and blocked ground. Tile,
+  placement and blocking edits then apply as usual. Remove unwanted
+  template placements explicitly. List incoming move destinations as
+  `arrivals` pairs so Check area can trace paths even on maps reached only
+  by a script.
+* An SL free slot can request `"sky":"open"` or `"sky":"roofed"`.
+  The optional `night flag` names a whole-word external flag. The installed
+  map marker tells the Loader's clock pass which words to refresh. From
+  18:00 up to 06:00 each reads 1, otherwise 0. The sky controls tint and
+  sun exposure. Time still passes under a roof.
+* On a walk trigger, `{"ambush":"Drifters"}` creates the group's custom
+  creatures with GPL 25h, then uses the ordinary fight orders. Leave the
+  placements peaceful. Guard the trigger with an `unless` flag and set
+  that flag before the ambush. These figures count toward Check area's
+  budget even though they start off the map.
+* SL `questions` identifies a stock menu by GPL number and the text of
+  one existing answer (`beside`). The chosen menu jumps to an extended
+  copy. All existing replies keep their destinations. Each new reply
+  returns with 15h. For the sage both menus are in 211, which calls the
+  new part of 212 with 14h. The script must fit the stock buffer and
+  the original answer must match exactly once.
+
+### Ssurran combat limits
+
+The three natural attack sets on the sheet give a rate and damage for
+every round. A second set would bite every round. Neither game's stock
+on-hit properties or encounter script events expose an extra physical
+strike conditioned on desperation. Tari bites and the damage riders in
+the [record survey](../reports/round-7-records.md#special-properties)
+are fixed effects. The editor retains the 1d8+4 claw. The conditional
+1d4+4 bite in *Terrors Beyond Tyr*, AD&D 2e p. 103, remains open.
+
+SL kind 19 halves fire. Wake's damage routine at 85052h selects shared
+immunity and half-damage masks at DS:2588h and DS:25ACh. The Magic panel
+already offers those classes. Class 1 adds poison immunity to half fire.
+Class 6 halves cold and electricity as well as fire. Neither gives a
+ssurran's exact protection, so the Wake default remains class 0 (normal
+fire damage). Changing a shared mask would affect stock creatures too.
 
 ## Make a first map
 

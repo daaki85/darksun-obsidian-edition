@@ -1,0 +1,134 @@
+"""Private campaign fixtures stay outside the active layouts."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+MOD = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MOD))
+from dsloader import areaart, areacheck, arealimits, areas, areastory, areaweather, game, gff, gpl, icons, kalzith, stealth
+
+STAGED = MOD / "grey-isles" / "areas" / "sl"
+SL = os.environ.get("DSUN_SL")
+
+
+class ClockTests(unittest.TestCase):
+    def test_marker_and_hour_boundaries(self):
+        memory = bytearray(512)
+        guest = SimpleNamespace(read=lambda at, size: memory[at:at+size],
+                                write=lambda at, data: memory.__setitem__(slice(at, at+len(data)), data))
+        gd = SimpleNamespace(guest=guest, region=lambda: 22)
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp, "sl-areas.json")
+            for old in (None, [1, 19]):
+                if old:
+                    marker.write_text(json.dumps(old))
+                areaweather.attach(gd, tmp)
+                self.assertFalse(hasattr(gd, "night_words"))
+            marker.write_text(json.dumps({1: ["open", 148], 22: ["roofed", 149], 20: None}))
+            areaweather.attach(gd, tmp)
+        self.assertEqual(gd.area_sky, {1: True, 22: False})
+        self.assertFalse(stealth.daylight(gd, 0))
+        with patch.object(game, "numbers_pointer", return_value=4):
+            for hour, expected in ((17, 0), (18, 1), (23, 1), (5, 1), (6, 0)):
+                areaweather.mark(gd, hour*3600 - game.CLOCK_START)
+                self.assertEqual(memory[298:306], bytes([0, 0, expected, 0, expected, 0, 0, 0]))
+
+    def test_clock_requires_a_reserved_external_word(self):
+        layout = {"game": "sl", "area": 1, "sky": "open", "night flag": "Night", "flags": {"Night": 148}}
+        with self.assertRaises(ValueError):
+            areaweather.settings(layout)
+        layout["external"] = ["Night"]
+        self.assertEqual(areaweather.settings(layout), ["open", 148])
+        layout["flags"]["Night"] = {"number": 148, "bit": 0}
+        with self.assertRaises(ValueError):
+            areaweather.settings(layout)
+
+
+@unittest.skipUnless(SL and STAGED.is_dir(), "requires the private test tree and Shattered Lands")
+class CampaignTests(unittest.TestCase):
+    def test_route_and_budgets(self):
+        stock = areas.Stock(SL, "sl")
+        layouts = [json.loads(p.read_bytes()) for p in STAGED.glob("*.json")]
+        grids = {l["area"]: stock.build(l)[0]["GMAP", l["area"]] for l in layouts}
+        self.assertEqual(set(grids), {19, 1, 22})
+        for layout in layouts:
+            n = layout["area"]
+            with self.subTest(area=n):
+                region, _ = stock.build(layout)
+                self.assertFalse(areacheck.check(stock, layout, region))
+                for use in arealimits.preview(stock, layout):
+                    self.assertLessEqual(use.used, use.limit, use)
+                for x in range(40, 77 if n == 22 else 79):
+                    self.assertTrue(areacheck.walkable(grids[n], x, 50))
+                for trigger in layout["triggers"]:
+                    for action in trigger["actions"]:
+                        if "move" in action:
+                            dst, x, y = action["move"]
+                            self.assertTrue(areacheck.walkable(grids[dst], x, y))
+                            other = next(l for l in layouts if l["area"] == dst)
+                            self.assertIn([x, y], other["arrivals"])
+
+    def test_four_creates_in_guarded_routine_only(self):
+        stock = areas.Stock(SL, "sl")
+        layout = json.loads((STAGED / "cliff.json").read_bytes())
+        imports = areaart.Imports(stock)
+        region, art = stock.build(layout, borrowed=imports)
+        chunks = dict(stock.scripts)
+        areas.apply_art(chunks, layout, art)
+        areas.doorway(chunks, layout)
+        areastory.compile_story(imports, region, chunks)
+        created = {abs(row[-1]) for row in imports.ambush_rows}
+        self.assertEqual(len(created), 4)
+        for row in areas.OBJECT.iter_unpack(region["ETAB", 1]):
+            self.assertNotIn(abs(row[-1]), created)
+        ops = [op for (kind, n), data in chunks.items() if kind == "GPL " and (kind, n) not in stock.scripts
+               for op in gpl.decode(data, b"")]
+        self.assertEqual([op.code for op in ops].count(0x35), 1)
+        self.assertEqual({abs(op.args[0][1]) for op in ops if op.code == 0x25}, created)
+        trigger = next(t for t in layout["triggers"] if "unless" in t)
+        trigger["actions"].reverse()
+        with self.assertRaisesRegex(ValueError, "Guard the ambush"):
+            arealimits.preview(stock, layout)
+
+    def test_broken_link_omits_the_route_and_both_talks(self):
+        stock = areas.Stock(SL, "sl")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            scripts = dos / kalzith.SCRIPTS_FILE
+            scripts.write_bytes(stock.files["GPLDATA.GFF"].read_bytes())
+            (dos / icons.OBJECTS_FILE).write_bytes(stock.files["SEGOBJEX.GFF"].read_bytes())
+            active = dos / "sl"
+            active.mkdir()
+            for path in STAGED.glob("*.json"):
+                (active / path.name).write_bytes(path.read_bytes())
+            (active / "cliff.json").write_text("{}")
+            other = dict(version=1, game="sl", source=38, area=12)
+            (active / "other.json").write_text(json.dumps(other))
+            with patch.object(areas, "LEFT_OUT", []):
+                self.assertIsNone(areas.install(SL, dos, "sl"))
+                for path in STAGED.glob("*.json"):
+                    self.assertIn(path.name, str(areas.LEFT_OUT))
+            self.assertEqual(json.loads((dos / "sl-areas.json").read_bytes()), [12])
+            final = gff.read_gff(scripts.read_bytes())
+            for key in (("MAS ", 20), ("GPL ", 78), ("GPL ", 211), ("GPL ", 212)):
+                self.assertTrue(final[key] == stock.scripts[key], key)
+
+    def test_disposable_install_leaves_stock_unchanged(self):
+        def files():
+            return {p.name: hashlib.sha256(p.read_bytes()).digest() for p in Path(SL).iterdir() if p.is_file()}
+
+        before = files()
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run([sys.executable, str(STAGED / "trial.py"), SL],
+                                    env=dict(os.environ, TMPDIR=tmp, TEMP=tmp, TMP=tmp),
+                                    capture_output=True, text=True, timeout=180)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(list(Path(tmp).iterdir()))
+        self.assertEqual(files(), before)

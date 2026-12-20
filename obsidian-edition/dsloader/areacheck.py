@@ -80,7 +80,12 @@ def check(stock, layout, region):
             target.add(ref["item"])
     grid = region["GMAP", layout["area"]]
     door = layout.get("door", {})
-    starts, exits = [], set()
+    starts = []
+    for x, y in layout.get("arrivals", []):
+        if not walkable(grid, x, y):
+            results.append(Finding(f"Arrival at {x}, {y} is blocked", (x, y)))
+        starts.append((x, y))
+    exits = set()
     for point, side in (("enter", "inside"), ("leave", "outside")):
         if not door:
             break

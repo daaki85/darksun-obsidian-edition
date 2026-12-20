@@ -133,6 +133,7 @@ class Imports:
         self.fountains = {}
         self.figures = {}
         self.sheets = {}
+        self.ambush_rows = []
         self.largest_routine = 0
         self.item_ids = {}
         self.reserved = {}

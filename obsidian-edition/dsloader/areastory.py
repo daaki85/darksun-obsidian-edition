@@ -365,6 +365,7 @@ class Story:
         self.imports = imports
         self.taken = taken or {}
         self.figures = {}
+        self.ambushes = set()
         self.stock = stock
         self.layout = layout
         self.flags = layout.get("flags", {})
@@ -554,7 +555,7 @@ class Story:
         actions = node.get("actions", [])
         if not isinstance(actions, list) or len(actions) > 64:
             raise ValueError("Use a list of up to 64 actions")
-        for action in actions:
+        for index, action in enumerate(actions):
             if not isinstance(action, dict) or len(action) != 1:
                 raise ValueError("Each action needs one command")
             key, value = next(iter(action.items()))
@@ -604,6 +605,20 @@ class Story:
                 command(script, 0x3c, x, y, -actor)
             elif key == "leave" and actor and value is True:
                 command(script, 0x5e, -actor, 255, 99, 99, 0)
+            elif key == "ambush":
+                group = self.groups.get(value, [])
+                if not group or self.ambushes.intersection(group) or "rect" not in node:
+                    raise ValueError("Choose a unique ambush group on a walk-in trigger")
+                if not any({"set": test} in actions[:index] for neg, test in conditions(node)
+                           if neg and isinstance(test, str)):
+                    raise ValueError("Guard the ambush with an unless flag and set it before the fight")
+                for obj in group:
+                    if obj not in self.figures:
+                        raise ValueError("An ambush needs placed custom figures")
+                    _, x, y = self.figures[obj]
+                    command(script, 0x25, -obj, 1, x, y, 6, 0)
+                self.ambushes.update(group)
+                self.fight(script, group)
             elif key in ("fight", "reveal", "reveal-ruler"):
                 if value == "self" and actor:
                     group = [actor]
@@ -635,6 +650,8 @@ class Story:
                     raise ValueError("Unknown destination")
                 command(script, 0x5e, gpl.PARTY, area, x, y, 0)
             elif key == "message":
+                if self.stock.game == "sl" and "rect" in node:
+                    command(script, 0x54, 0)  # emblem, clear the last talker's portrait
                 self.notice(script, value)
             else:
                 raise ValueError(f"Unknown or misplaced action {key}")
@@ -1031,5 +1048,8 @@ class Story:
             index = self.routine(script)
             for obj in self.groups[group]:
                 self.append(areas._command(0x65, 1, index, -obj))
+        if self.ambushes:
+            self.imports.ambush_rows = [e for e in entries if abs(e[-1]) in self.ambushes]
+            entries = [e for e in entries if abs(e[-1]) not in self.ambushes]
         region[placements] = b"".join(areas.OBJECT.pack(*e) for e in entries)
         return made

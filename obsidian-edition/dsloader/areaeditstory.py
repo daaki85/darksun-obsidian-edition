@@ -115,7 +115,7 @@ def parse(text, talk):
                 value = "self"
             elif key in ("rest", "leave") and not value:
                 value = True
-            elif key not in ("set", "clear", "message", "fight", "reveal", "reveal-ruler"):
+            elif key not in ("set", "clear", "message", "fight", "ambush", "reveal", "reveal-ruler"):
                 raise ValueError(f"Unknown instruction {row}")
             node.setdefault("actions", []).append({key: value})
     return lines if talk else node
