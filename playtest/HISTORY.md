@@ -887,6 +887,11 @@ recipe there states how things work today.
 
 ## From the guide: Walking, the view and doors
 
+- [2026-12-20, the shore](logs/2026-12-20-isles-tunnel.md). A test
+  which filled a roaming registration with bare 61h bytes stopped the
+  area's master with BAD GPL EXIT. Jump over the registration to hold
+  a speaker. The filler bytes belong after the jump.
+
 - 2026-12-17. In the [borrowed art tests](logs/2026-12-17-area-imports.md) a tile
   assigned number zero decoded in the editor but appeared black in Tyr. Both engines drew
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in

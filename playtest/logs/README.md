@@ -602,6 +602,7 @@ schedules and diffs a log made or used.
 | [2026-12-19](2026-12-19-walls.md) | Check area, Save and DOSBox in two copies of SL 38 in slot 32 |
 | [2026-12-19](2026-12-19-npc-gear.md) | Kraxis and the Draxans with their weapons in DOSBox |
 | [2026-12-19](2026-12-19-npc-gear-recompiled.md) | Kraxis and the Draxans with their weapons on Dark Sun Recompiled |
+| [2026-12-20](2026-12-20-isles-tunnel.md) | From the Elven Slavers to the collapsed tunnel and back, night floaters, Laussa and the sage |
 
 ## files/
 

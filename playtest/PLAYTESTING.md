@@ -683,6 +683,21 @@ and the exact test parties.
 
 ## Walking, the view and doors
 
+- **[Private Act 1 route](logs/2026-12-20-isles-tunnel.md)**. Use
+  [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#testing-the-grey-isles)
+  and a save from outside area 20. In 20 walk east across (126,40).
+  Walk east on row 50 in 19 and 1. On 22 look just above the feet at
+  (58,49), talk, then read the sign at column 75. For the return,
+  west on row 50 to column 40 on each map. Drag the view past the
+  leader if the party reaches the edge of the screen. With saves off
+  and PT_NO_EDIT=1, use `clockset.py 54000` and check the panel and
+  script words 147–149. Check both directions into the night fight
+  in fresh copies. Restore the time before stopping. Remove the maps
+  and load a pre-test save to check 20 and Laussa again.
+- For stationary dialogue tests on a throwaway build, use `gpl.put_jumps`
+  from the wandering 6Fh registration to the following instruction.
+  Keep the 6Eh talk registration. See the test log for the two addresses.
+
 - **Testing an [area layout](../obsidian-edition/DEVELOPMENT-AREAS.md)**. Start from a save in a different area
   and enter the neighbour first. Loading a save restores the current area's triggers from SAVE 37 (SL)
   or 38 (Ravager), so it misses a newly added doorway. A rectangle's 13-byte record holds the GPLI number
