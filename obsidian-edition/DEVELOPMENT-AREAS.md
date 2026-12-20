@@ -406,8 +406,14 @@ Declare `"counters":{"Blades":148,"Deaths: Raiders":149}` alongside
 with a name and an amount from 0 to 32767. Arithmetic stops at either
 limit. Compare with `==`, `!=`, `>=`, `<=`, `>` or `<`. For `dead` the
 editor reserves the group's death counter on Apply. Each member gets a
-65h handler that increments it. Keep group names and members stable while
+65h handler that increments it. Check Area counts those increments
+wherever a `dead` test names the group, so a `count` test on
+`Deaths: <group>` is reachable. Keep group names and members stable while
 using a save. Only deaths recorded since the layout was installed count.
+
+A Search once object's counter is `Used <x> <y>`. Searches sharing an
+anchor add their object number (`Used <x> <y> <object>`), which each
+placement's `at` keeps unique.
 
 The number after STR, DEX, CON, INT, WIS or CHA is the minimum score
 before any modifier. A d20 must then come up at or below the score plus

@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Area editor: Search once at a shared spot, and Check Area's death counts** (branch `claude/area-search-deaths-check`).
+Two Search once objects placed at the same spot each keep their own used counter, so searching one no longer
+uses up the other (#1176); a lone search keeps the counter name older saves use. Check Area counts the death
+count a `dead` test registers, so a trigger testing `Deaths: Raiders` is no longer called unreachable (#1189).
+
 **No Kalzith in a game saved in the slave pens** (branch `claude/kalzith-gone-on-load`). A game from before the arena's
 opening show was the Loader's, saved inside the slave pens, still had Kalzith in his pen until the party next came
 in, since a load runs none of the pens' scripts. He is now taken off the map as such a game loads, by the game's own

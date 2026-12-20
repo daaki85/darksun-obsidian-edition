@@ -1106,6 +1106,58 @@ class AreaChecks:
         self.assertTrue(any(a[0][1] == gpl.ACTION_SKILL and a[2][1] == 2 for a in actions))
         self.assertIn(gpl.ACTION_TRAP if self.game == "sl" else 46, [a[0][1] for a in actions])
 
+    def test_searches_at_one_anchor_keep_their_own_counters(self):
+        """Issue #1176: two Search once objects at one anchor each get a counter of their own."""
+        from dsloader import areaart, areastory
+        chest, gem = (1063, 1347) if self.game == "sl" else (2201, 950)
+
+        def words(objects, actors):
+            layout = dict(self.layout, objects=objects, actors=actors)
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            areastory.compile_story(imports, region, scripts)
+            ops = gpl.decode(scripts["MAS ", self.dst], b"")
+            hooks = {o.args[2][1]: o.args[1][1] for o in ops if o.code == 0x6d}
+            used = {obj: {w for k, w in areastory.variables(gpl.decode(scripts["GPL ", routine], b""))
+                          if k == 7} for obj, routine in hooks.items()}
+            return used, imports.layout["counters"]
+
+        search = lambda text: dict(actions=[dict(message=text)])
+        used, counters = words([[None, [200, 300, 0, 0, chest]], [None, [200, 300, 0, 0, gem]]],
+                               [dict(at=[200, 300, chest], use=search("A chest.")),
+                                dict(at=[200, 300, gem], use=search("A gem."))])
+        self.assertEqual(len(used), 2)
+        first, second = used.values()
+        self.assertTrue(first and second)
+        self.assertFalse(first & second)
+        self.assertEqual({f"Used 200 300 {chest}", f"Used 200 300 {gem}"} - counters.keys(), set())
+        # One search at an anchor keeps the name older saves use.
+        _, counters = words([[None, [200, 300, 0, 0, chest]], [None, [280, 300, 0, 0, gem]]],
+                            [dict(at=[200, 300, chest], use=search("A chest.")),
+                             dict(at=[280, 300, gem], use=search("A gem."))])
+        self.assertIn("Used 200 300", counters)
+        self.assertIn("Used 280 300", counters)
+
+    def test_check_area_counts_group_deaths(self):
+        """Issue #1189: a dead test registers a death count that other tests may read."""
+        from dsloader import areacheck
+        layout = self.watch()
+        layout["triggers"][0]["if"] = {"count": ["Deaths: Raiders", ">=", 1]}
+        region, _ = self.stock.build(layout)
+        found = [f.text for f in areacheck.check(self.stock, layout, region)]
+        self.assertFalse([t for t in found if "Deaths: Raiders" in t], found)
+        # A counter name alone, with no dead test, is still reported.
+        for actor in layout["actors"]:
+            for line in actor.get("talk", []):
+                for answer in line.get("answers", []):
+                    for key in ("if", "unless"):
+                        if answer.get(key) == {"dead": "Raiders"}:
+                            del answer[key]
+        found = [f.text for f in areacheck.check(self.stock, layout, region)]
+        self.assertTrue(any("Deaths: Raiders is tested but never set" in t for t in found), found)
+
     def test_move_onto_another_anchor_keeps_selection(self):
         chest, gem = (1063, 1347) if self.game == "sl" else (2201, 950)
         self.layout["objects"] = [[None, [200, 300, 0, 0, chest]],
