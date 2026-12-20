@@ -401,7 +401,17 @@ def doorway(chunks, layout):
         entries = chunks[kalzith.ENTRIES]
         entry = max(i for i, _, _ in kalzith.ENTRY.iter_unpack(entries)) + 1
         chunks[kalzith.ENTRIES] = entries + kalzith.ENTRY.pack(entry, offset, script)
-        chunks["GPL ", script] = body + _command(0x5E, 0x7FFE, target, tx, ty, 0) + b"\x31"
+        travel = b""
+        if side == "outside" and door.get("cleanup"):
+            # SL's west exit from the Elven Slavers runs this before the move.
+            # GPL 99 checks flag 189 itself and needs the old area number.
+            if layout["game"] != "sl" or other != 20:
+                raise ValueError("Encounter cleanup requires the Elven Slavers exit")
+            travel = _command(0x14, 1, 99)
+        if side == "inside" and "encounter" in layout:
+            word = number(layout["flags"][layout["encounter"]["visit"]], 1, 32767)
+            travel = gpl.encode_op((0x16, [("n", 0), ("var", 7, word)]))
+        chunks["GPL ", script] = body + travel + _command(0x5E, 0x7FFE, target, tx, ty, 0) + b"\x31"
 
 
 # what the last install left out, each "the area in FILE (why)": the Loader names them in its

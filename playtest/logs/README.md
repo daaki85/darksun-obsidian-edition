@@ -611,6 +611,7 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-isles-crossing.md) | Both ways through the Elven Slavers ridge, the rebuilt Far Sands, Cliff and Collapsed Tunnel |
 | [2026-12-20](2026-12-20-party-weapons.md) | Party bows, javelins, shield and magical blades in both games |
 | [2026-12-20](2026-12-20-isles-messages.md) | One message per crossing at the tunnel lamps, sign and Far Sands stones |
+| [2026-12-20](2026-12-20-isles-rewards.md) | Pack kanks on entry, camp and skimmer loot, Open Locks and the last crossing |
 
 ## files/
 

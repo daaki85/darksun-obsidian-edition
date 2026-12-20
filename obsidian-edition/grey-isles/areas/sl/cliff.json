@@ -2141,6 +2141,93 @@
       ],
       "mood": "peaceful",
       "group": "Drifters"
+    },
+    {
+      "at": [
+        256,
+        784,
+        {
+          "art": "grey-isles/standing-stones"
+        }
+      ],
+      "switch": {
+        "actions": [
+          {
+            "message": "These shreds belong to floaters. They drift over the shore after dusk. Travel in daylight, or wait by the fire in the Far Sands."
+          }
+        ],
+        "if": [
+          {
+            "class": "Druid"
+          },
+          {
+            "check": [
+              "WIS",
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "at": [
+        560,
+        352,
+        {
+          "art": "grey-isles/obelisk"
+        }
+      ],
+      "switch": {
+        "actions": [
+          {
+            "message": "The twin marks from the lookout point east along the ridge. Below, a skimmer lies on its side. One locker still clings to the deck."
+          }
+        ]
+      }
+    },
+    {
+      "at": [
+        848,
+        864,
+        {
+          "art": "grey-isles/skimmer"
+        }
+      ],
+      "switch": {
+        "actions": [
+          {
+            "message": "A snapped towrope trails into the silt. Scrapes run from the bow to the locker on the east side. A skimmer is stamped on its lid."
+          }
+        ]
+      }
+    },
+    {
+      "at": [
+        896,
+        848,
+        {
+          "art": "grey-isles/crate"
+        }
+      ],
+      "use": {
+        "actions": [
+          {
+            "message": "The catch lifts. Inside lies a staff sling, its leather still soft with oil."
+          },
+          {
+            "give": {
+              "gift": "Windlash"
+            }
+          }
+        ],
+        "pick": "Locked. A skimmer is cut into the keyhole.",
+        "if": {
+          "has": {
+            "item": "skimmer-key"
+          }
+        }
+      }
     }
   ],
   "triggers": [
@@ -2196,5 +2283,7 @@
         }
       ]
     }
-  ]
+  ],
+  "counters": {"Used 896 848": 157},
+  "items": {"skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true}}
 }

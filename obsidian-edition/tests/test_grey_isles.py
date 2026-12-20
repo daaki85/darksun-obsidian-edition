@@ -161,6 +161,91 @@ class CampaignTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Guard the ambush"):
             arealimits.preview(stock, layout)
 
+    def test_far_sands_roll_returns_to_the_master_and_both_exits_reset_the_visit(self):
+        stock = areas.Stock(SL, "sl")
+        layout = json.loads((STAGED / "far-sands.json").read_bytes())
+        imports = areaart.Imports(stock)
+        region, art = stock.build(layout, borrowed=imports)
+        chunks = dict(stock.scripts)
+        areas.apply_art(chunks, layout, art)
+        areas.doorway(chunks, layout)
+        areastory.compile_story(imports, region, chunks)
+        master = gpl.decode(chunks["MAS ", 19], b"")
+        call, = [op for op in master if op.code == 0x14]
+        body = gpl.decode(chunks["GPL ", call.args[1][1]], b"")
+        # 31h here would end MAS before it registered the east crossing.
+        self.assertEqual(body[-1].code, 0x19)
+        visit = layout["flags"]["On watch"]
+        self.assertIn(("var", 135, visit), body[1].args[0][1])
+        self.assertIn(("var", 135, 151), body[1].args[0][1])
+        self.assertEqual(body[3].args, [("n", 1), ("var", 7, visit)])
+        roll = body[4].args[0][1]
+        self.assertEqual((roll[1][1].code, roll[1][1].args), (0x52, [("n", 99)]))
+        self.assertEqual(roll[-2:], ["<", ("n", 35)])
+        created = [abs(op.args[0][1]) for op in body if op.code == 0x25]
+        self.assertEqual(len(set(created)), 5)
+        self.assertEqual(set(created), {abs(r[-1]) for r in imports.ambush_rows})
+        self.assertFalse(set(created) & {abs(r[-1]) for r in areas.OBJECT.iter_unpack(region["ETAB", 19])})
+        self.assertEqual(set(created), {-o.args[2][1] for o in master if o.code == 0x1b})
+        travel = chunks["GPL ", 80][len(stock.scripts["GPL ", 80]):]
+        self.assertTrue(travel.startswith(areas._command(0x14, 1, 99)))
+        for x in (1, 126):
+            hook, = [o for o in master if o.code == 0x6a and o.args[0] == ("n", x)]
+            off, script = (a[1] for a in hook.args[4:6])
+            ops = gpl.decode(chunks["GPL ", script][off:], b"")
+            self.assertEqual(ops[0].args, [("n", 0), ("var", 7, visit)])
+            self.assertEqual(ops[1].code, 0x5e)
+
+    def test_rewards_follow_the_complete_route_and_new_items_switch(self):
+        from dsloader import dataitems, launch, worldgear, prices
+        stock = areas.Stock(SL, "sl")
+        sling = dataitems.placed(worldgear.weapon(*worldgear.STAFF_SLING_1))
+        lamp = dataitems.placed(worldgear.LANTERN_ITEM)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(launch, "DOS_DIR", tmp), \
+                patch.object(areas, "LAYOUTS", STAGED.parent), patch.object(areas, "LEFT_OUT", []):
+            dos = Path(tmp)
+            for p in (MOD / "dos").iterdir():
+                if p.suffix.upper() in (".EXE", ".COM") and p.name.upper() != launch.PATCHED_EXE:
+                    (dos / p.name).write_bytes(p.read_bytes())
+
+            def build(enabled):
+                problem = launch.prepare_patched_game(SL, dict(launch.SWITCH_DEFAULTS, new_items=enabled))
+                self.assertFalse(problem or launch.left_out_line(), problem or launch.left_out_line())
+                return gff.read_gff((dos / icons.OBJECTS_FILE).read_bytes())
+
+            for enabled in (True, False, True):
+                obj = build(enabled)
+                gifts = dataitems.items_of(obj["RDFF", 283])
+                self.assertNotIn(sling, gifts)
+                self.assertEqual(lamp in gifts, enabled)
+                self.assertEqual(worldgear.game_object_item(obj, 2498), sling if enabled else None)
+                saved = json.loads((dos / "sl-area-items.json").read_bytes())
+                key, = (int(i) for i, spec in saved["active"].items() if spec["name"] == "Skimmer Key")
+                self.assertEqual(int.from_bytes(areastory.item(obj, key)[6:8], "little"), prices.NOT_FOR_SALE)
+                scripts, fields = gpl.load_scripts((dos / "GPLDATA.GFF").read_bytes())
+                rewards = [-op.args[1][1] for (k, n), data in scripts.items() if k == "GPL " and (k, n) not in stock.scripts
+                           for op in gpl.decode(data, fields) if op.code == 0x39 and op.args[1][0] == "n"
+                           and -op.args[1][1] in (key, 1233, 2752, 2498, 1016)]
+                self.assertCountEqual(rewards, [key, 1233, 2752 if enabled else 1233, 2498 if enabled else 1016])
+            with patch.object(areas, "LAYOUTS", dos / "removed"):
+                restored = build(True)
+                self.assertIn(sling, dataitems.items_of(restored["RDFF", 283]))
+                self.assertNotIn(("RDFF", 2498), restored)
+
+    def test_editor_round_trips_the_searches_and_story(self):
+        from dsloader import areaeditstory
+        for path in STAGED.glob("*.json"):
+            for actor in json.loads(path.read_bytes()).get("actors", []):
+                if "talk" in actor:
+                    text = areaeditstory.conversation(actor["talk"])
+                    self.assertEqual(areaeditstory.parse(text, True), actor["talk"])
+                if "use" in actor:
+                    node = actor["use"]
+                    text = "\n".join(areaeditstory.instructions(node))
+                    parsed = areaeditstory.parse(text, False)
+                    self.assertEqual(parsed["actions"], node["actions"])
+                    self.assertEqual(parsed.get("if"), node.get("if"))
+
     def test_broken_link_omits_the_route_and_both_talks(self):
         stock = areas.Stock(SL, "sl")
         with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):

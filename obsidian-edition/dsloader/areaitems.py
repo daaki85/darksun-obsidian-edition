@@ -75,8 +75,8 @@ def prepare(imports, layout):
     for key, spec in definitions.items():
         if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", key):
             raise ValueError("Use a short lowercase item key without spaces")
-        areastory.keys(spec, "base name edit icon worn quest " + " ".join((*RULES, *INSTANCE)))
-        for option in ("edit", "quest"):
+        areastory.keys(spec, "base name edit icon worn quest shared " + " ".join((*RULES, *INSTANCE)))
+        for option in ("edit", "quest", "shared"):
             if type(spec.get(option, False)) is not bool:
                 raise ValueError(f"{option} must be true or false")
         base = areas.number(spec["base"], 1, 32767)
@@ -86,11 +86,19 @@ def prepare(imports, layout):
         if worn and worn not in WORN:
             raise ValueError("Unknown equipment layer")
         # 4600..4899 are unused in both stock object and resource picture tables.
-        identity = str(layout["area"]) + "/" + key
+        shared = spec.get("shared")
+        if shared and (not spec.get("quest") or spec.get("edit")):
+            raise ValueError("Share only new quest items")
+        identity = ("shared" if shared else str(layout["area"])) + "/" + key
         slot = imports.reserved.setdefault(identity, len(imports.reserved))
         areas.number(slot, 0, 299)
         number = 4600 + slot
         obj = base if spec.get("edit") else number
+        if shared and str(obj) in imports.inventory:
+            if imports.inventory[str(obj)].get("shared") != spec:
+                raise ValueError(f"Conflicting definitions for shared item {key}")
+            imports.item_ids[key] = obj
+            continue
         if obj in imports.item_ids.values() or str(obj) in imports.inventory:
             raise ValueError(f"Item {obj} is already edited")
         if any((tag, number) in source for source in (imports.objects, stock.resources)
@@ -132,6 +140,8 @@ def prepare(imports, layout):
             if slot_class != (1 if worn in WORN[:2] else 5):
                 raise ValueError("Choose a chest or hand item matching the worn layer")
         imports.inventory[str(obj)] = dict(name=name, worn=worn, base=kind, slot=slot)
+        if shared:
+            imports.inventory[str(obj)]["shared"] = spec
         # Write new type and name indices when the prepared tables are available.
         if typ != table[size*kind:size*(kind+1)]:
             imports.types[obj] = bytes(typ)
@@ -154,6 +164,8 @@ def finish(imports, scripts):
     types = bytearray(source[tag])
     names = bytearray() if rav else bytearray(scripts[itemtables.NAMES_CHUNK])
     for obj in imports.item_ids.values():
+        if ("RDFF", obj) not in imports.chunks:  # shared item already built by another layout
+            continue
         spec = imports.inventory[str(obj)]
         slot = spec["slot"]
         rows, end = dataitems.records(imports.chunks["RDFF", obj])

@@ -7,7 +7,7 @@
   "name": "Collapsed Tunnel",
   "fill": 1,
   "sky": "roofed",
-  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}},
+  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}},
   "external": ["Night"],
   "night flag": "Night",
   "arrivals": [[14, 94]],
@@ -1968,7 +1968,7 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "Step lightly. The little ones once ran this hall from end to end. I can still hear their feet.",
+          "text": "Mind the loose stone. I know the sound it makes just before it gives way.",
           "answers": [
             {
               "text": "Who are you?",
@@ -1977,22 +1977,129 @@
             {
               "text": "Can we get through?",
               "next": 3
+            },
+            {
+              "text": "Why is there a boat carved in the floor?",
+              "next": 4,
+              "if": "Paving"
+            },
+            {
+              "text": "What vow keeps you here?",
+              "next": 5,
+              "if": [
+                {
+                  "class": "Cleric"
+                },
+                {
+                  "check": [
+                    "WIS",
+                    0,
+                    0
+                  ]
+                }
+              ]
             }
           ]
         },
         {
-          "text": "I kept the lamps for my kin, before the water turned to dust. There are few halflings left who remember how to wake them.",
+          "text": "I kept the lamps for my kin. We lit them with a thought. When a load reached the far end, the keeper there rang a bell.",
           "answers": [
             {
-              "text": "What lies beyond the lamps?",
+              "text": "When did you last hear it?",
               "next": 3
             }
           ]
         },
         {
-          "text": "The road to the Grey Isles. I heard the roof crack and sent the children ahead. I have kept watch at the fall ever since."
+          "text": "I remember the last crossing to the merchants' isle. The bell sounded once. Then the roof came down between us. I keep the lamps lit, but the road is sealed."
+        },
+        {
+          "text": "The boat marked the way for traders. On the last run they hauled a sledge with a broken runner. You can still feel the gouge under your feet.",
+          "answers": [
+            {
+              "text": "Did they make it across?",
+              "next": 3
+            }
+          ]
+        },
+        {
+          "text": "I promised to keep a light for the return journey. If you reach the isle, tell the keeper on the other shore that I heard the bell.",
+          "answers": [
+            {
+              "text": "What happened that day?",
+              "next": 3
+            }
+          ]
         }
       ]
+    },
+    {
+      "at": [
+        752,
+        1264,
+        {
+          "art": "grey-isles/crate"
+        }
+      ],
+      "use": {
+        "actions": [
+          {
+            "message": "You find a dry torch and a tally stick. Five notches, then a little boat. The same boat is carved into the paving at the fork."
+          },
+          {
+            "give": 1233
+          }
+        ]
+      }
+    },
+    {
+      "at": [
+        832,
+        256,
+        {
+          "art": "grey-isles/lit-orb"
+        }
+      ],
+      "switch": {
+        "actions": [
+          {
+            "message": "For a moment a bell rings in your mind. A voice calls the last load across. Then comes the grinding of stone."
+          }
+        ],
+        "if": [
+          {
+            "class": "Psionicist"
+          }
+        ]
+      }
+    },
+    {
+      "at": [
+        944,
+        832,
+        {
+          "art": "grey-isles/lit-orb"
+        }
+      ],
+      "switch": {
+        "actions": [
+          {
+            "message": "The strokes are a count of lamps. The fifth marks the last turn east. Beyond it, a boat stands for the merchants' isle."
+          }
+        ],
+        "if": [
+          {
+            "class": "Preserver"
+          },
+          {
+            "check": [
+              "INT",
+              0,
+              0
+            ]
+          }
+        ]
+      }
     }
   ],
   "triggers": [
@@ -2048,11 +2155,89 @@
         }
       ]
     },
-    {"rect": [6, 86, 16, 1], "actions": [{"clear": "At the lamps"}]},
-    {"rect": [6, 88, 16, 1], "actions": [{"clear": "At the lamps"}]},
-    {"rect": [108, 26, 1, 13], "actions": [{"clear": "At the sign"}]},
-    {"rect": [111, 26, 1, 13], "actions": [{"clear": "At the sign"}]},
-    {"rect": [109, 26, 2, 1], "actions": [{"clear": "At the sign"}]}
+    {
+      "rect": [
+        6,
+        86,
+        16,
+        1
+      ],
+      "actions": [
+        {
+          "clear": "At the lamps"
+        }
+      ]
+    },
+    {
+      "rect": [
+        6,
+        88,
+        16,
+        1
+      ],
+      "actions": [
+        {
+          "clear": "At the lamps"
+        }
+      ]
+    },
+    {
+      "rect": [
+        108,
+        26,
+        1,
+        13
+      ],
+      "actions": [
+        {
+          "clear": "At the sign"
+        }
+      ]
+    },
+    {
+      "rect": [
+        111,
+        26,
+        1,
+        13
+      ],
+      "actions": [
+        {
+          "clear": "At the sign"
+        }
+      ]
+    },
+    {
+      "rect": [
+        109,
+        26,
+        2,
+        1
+      ],
+      "actions": [
+        {
+          "clear": "At the sign"
+        }
+      ]
+    },
+    {
+      "rect": [
+        25,
+        63,
+        1,
+        3
+      ],
+      "unless": "Paving",
+      "actions": [
+        {
+          "set": "Paving"
+        },
+        {
+          "message": "A little boat is cut into the paving. Deep grooves from laden sledges run past it toward the lamps."
+        }
+      ]
+    }
   ],
-  "remap tiles": true
+  "remap tiles": true,
+  "counters": {"Used 752 1264": 158}
 }

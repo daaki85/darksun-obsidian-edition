@@ -311,6 +311,36 @@ def compile_story(borrowed, region, chunks, taken=None):
     return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
 
 
+# Optional SL world gifts, with ordinary substitutes for games without new items.
+GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016}
+
+
+def world_gift(imports, name):
+    from . import worldgear
+    if imports.stock.game != "sl" or name not in GIFTS:
+        raise ValueError(f"Unknown world gift {name}")
+    objects = imports.objects
+    if name == "Hooded Lantern":
+        lamp = -struct.unpack_from("<h", worldgear.LANTERN_ITEM)[0]
+        if worldgear.game_object_item(objects, lamp) == dataitems.placed(worldgear.LANTERN_ITEM):
+            return lamp
+        return GIFTS[name]
+    # The Bowyer carries an inline item. Promote that exact instance to a
+    # standalone reward in this trial only. Never strip a similar stock weapon.
+    bowyer = ("RDFF", 283)
+    sling = dataitems.placed(worldgear.weapon(*worldgear.STAFF_SLING_1))
+    base = objects[bowyer]
+    obj = -struct.unpack_from("<h", sling)[0]
+    key = ("RDFF", obj)
+    if key in objects or key in imports.chunks:
+        raise ValueError("Windlash object number already in use")
+    if sling not in dataitems.items_of(base):
+        return GIFTS[name]
+    imports.chunks[bowyer] = dataitems.with_items_removed(base, lambda r: r == sling)
+    imports.chunks[key] = dataitems.item_object(sling, worldgear.header_numbers(objects)[0])
+    return obj
+
+
 TALK_WORDS = ("Talk: next line", "Talk: current line")
 COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
 
@@ -551,7 +581,7 @@ class Story:
         self.fight(finish, foes)
         command(script, 0x6f, 1, self.routine(finish), -shape)
 
-    def actions(self, script, node, actor=None):
+    def actions(self, script, node, actor=None, *, search=False):
         actions = node.get("actions", [])
         if not isinstance(actions, list) or len(actions) > 64:
             raise ValueError("Use a list of up to 64 actions")
@@ -574,7 +604,12 @@ class Story:
                     raise ValueError("This counter is automatic")
                 self.change_count(script, key, name, amount)
             elif key in ("give", "take"):
-                item(self.objects, value)
+                if key == "give" and isinstance(value, dict) and set(value) == {"gift"}:
+                    if not search:
+                        raise ValueError("Put world gifts in a searchable object")
+                    value = world_gift(self.imports, value["gift"])
+                else:
+                    item(self.objects, value)
                 if key == "give":
                     if value in self.worn.get(actor, ()):
                         raise ValueError("Friendly creatures cannot give away their worn gear")
@@ -648,6 +683,8 @@ class Story:
                 areas.square(x, y)
                 if areas.number(area, 1, 255) not in areas.SLOTS[self.stock.game]:
                     raise ValueError("Unknown destination")
+                if area != self.layout["area"] and "encounter" in self.layout:
+                    self.actions(script, {"actions": [{"clear": self.layout["encounter"]["visit"]}]})
                 command(script, 0x5e, gpl.PARTY, area, x, y, 0)
             elif key == "message":
                 if self.stock.game == "sl" and "rect" in node:
@@ -714,7 +751,7 @@ class Story:
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
             return
-        keys(node, "if unless actions trap")
+        keys(node, "if unless actions trap pick")
         if not node.get("actions"):
             raise ValueError("A searchable object needs a message or loot")
         script = kalzith._Script()
@@ -734,10 +771,26 @@ class Story:
                         command(script, gpl.DO_ACTION, 46, kalzith.ACTOR, at, 1120236)
                 script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]),
                             lambda: self.notice(script, "You disarm the trap."), spring)
-            self.actions(script, node, obj)
+            self.actions(script, node, obj, search=True)
+
+        def locked():
+            if node.get("pick"):
+                self.guarded(script, {"if": [{"class": "Thief"}, {"skill": "open locks"}]},
+                             lambda: script.call("found"), lambda: self.notice(script, node["pick"]))
+            else:
+                self.notice(script, "You cannot open it.")
+
+        success = found
+        if node.get("pick"):
+            if not isinstance(node.get("if"), dict) or set(node["if"]) != {"has"} or "unless" in node:
+                raise ValueError("Use pick only with a single key condition")
+            # Both the key and the skill lead to the same one-shot reward.
+            script.sub("found", found)
+
+            def success():
+                script.call("found")
         script.when(("expr", [("var", 0x87, word), "==", number(0)]),
-                    lambda: self.guarded(script, node, found,
-                                         lambda: self.notice(script, "You cannot open it.")))
+                    lambda: self.guarded(script, node, success, locked))
         self.register(script, 0x6d, -obj)
 
     def talk(self, actor, obj):
@@ -870,6 +923,32 @@ class Story:
                 start = end
             finish()
         self.append(areas._command(0x6e, 1, self.routine(script, end=False, variables=variables), -obj))
+
+    def encounter(self, encounter, actors):
+        """Roll once on entry. A miss lasts to the exit, a hit lasts for the campaign."""
+        keys(encounter, "visit appeared chance group")
+        visit, appeared = encounter["visit"], encounter["appeared"]
+        group = self.groups.get(encounter["group"])
+        if (not group or visit == appeared or type(self.flags[visit]) is not int
+                or any(obj not in self.figures for obj in group)
+                or any(a.get("mood") != "hostile" for a in actors if a.get("group") == encounter["group"])):
+            raise ValueError("Use a separate visit word and a hostile group of new figures")
+        self.ambushes.update(group)
+        script = kalzith._Script()
+
+        def spawn():
+            self.actions(script, {"actions": [{"set": appeared}]})
+            for obj in group:
+                _, x, y = self.figures[obj]
+                command(script, 0x25, -obj, 1, x, y, 6, 0)
+
+        def attempt():
+            self.actions(script, {"actions": [{"set": visit}]})
+            self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn)
+
+        self.guarded(script, {"unless": [visit, appeared]}, attempt)
+        script.op(0x19)  # Return to MAS to register sight orders and walk-in triggers.
+        self.append(areas._command(0x14, 1, self.routine(script, end=False)))
 
     def build(self, region, objects):
         if objects is None:
@@ -1018,6 +1097,8 @@ class Story:
             self.register(script, 0x6d, -abs(entries[index][-1]))
         for args in uses:
             self.use(*args)
+        if "encounter" in self.layout:
+            self.encounter(self.layout["encounter"], actors)
         for actor, obj in routines:
             if actor["mood"] == "merchant":
                 script = kalzith._Script()

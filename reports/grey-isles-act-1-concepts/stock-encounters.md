@@ -60,15 +60,13 @@ a defended passage where reinforcements make sense.
 ## Implications for the Isles
 
 Neither GPL 98's area switch nor the separate `MONR 1` table in
-`RESOURCE.GFF` has entries for 19, 1 or 22. Use a local roll and
-authored sites for the [Far Sands proposal](encounters.md#fights-and-rest).
-Leave SSI's shared scripts alone.
+`RESOURCE.GFF` has entries for 19, 1 or 22. The [Far Sands encounter](encounters.md#encounters)
+uses a local roll and five authored sites. SSI's rosters stay intact.
 
-Test the east crossing with a live area 20 encounter before adding
-another group. The [layout doorway](../../obsidian-edition/dsloader/areas.py)
-moves the party directly with command `5Eh`, bypassing the west exit's
-cleanup routine. Check the return for lingering or duplicated foes.
-I have yet to verify this case in play.
+The east doorway explicitly calls GPL 99 before moving the party out
+of area 20. That routine tests flag 189 itself. In DOSBox I crossed with
+189 set and read it clear in the Far Sands.
+See the [play log](../../playtest/logs/2026-12-20-isles-rewards.md).
 
 ## Checking the scripts
 

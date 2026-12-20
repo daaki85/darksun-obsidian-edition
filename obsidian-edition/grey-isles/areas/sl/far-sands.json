@@ -7,7 +7,7 @@
   "name": "Far Sands",
   "fill": 1,
   "sky": "open",
-  "flags": {"Night": 147, "At the stones": {"number": 151, "bit": 0}},
+  "flags": {"Night": 147, "At the stones": {"number": 151, "bit": 0}, "On watch": 153, "Strays": {"number": 151, "bit": 1}},
   "external": ["Night"],
   "night flag": "Night",
   "door": {
@@ -31,7 +31,8 @@
       123,
       40
     ],
-    "from": 20
+    "from": 20,
+    "cleanup": true
   },
   "arrivals": [[124, 56]],
   "questions": [
@@ -2284,9 +2285,151 @@
     [null,[580,212,0,13,-9380]], [null,[602,239,0,141,-9380]], [null,[775,552,0,13,-9367]], [null,[800,574,0,139,-9373]], [null,[1067,1203,0,141,-9380]], [null,[994,513,0,141,-9380]], [null,[1335,913,0,13,-9380]], [null,[1395,933,0,11,-9373]],
     [null,[1369,955,0,141,-9380]], [null,[460,1017,0,139,-9373]], [null,[414,823,0,13,-9367]], [null,[1672,1039,0,13,-9367]], [null,[977,640,0,141,-9367]], [null,[929,614,0,141,-9367]], [null,[1085,1022,0,13,-9367]], [null,[126,841,0,141,-9367]],
     [null,[171,816,0,13,-9367]], [null,[1727,864,0,13,-9383]], [null,[1742,864,0,11,-9373]], [null,[1792,740,0,9,-9362]], [null,[1776,732,0,9,-9362]], [null,[1856,1028,0,9,-9362]], [null,[1892,1016,0,9,-9361]], [null,[1950,960,0,11,-9373]],
-    [null,[1985,832,0,12,-9370]], [null,[1984,692,0,9,-9362]], [null,[1972,680,0,9,-9361]], [null,[1823,960,0,13,-9378]]
+    [null,[1985,832,0,12,-9370]], [null,[1984,692,0,9,-9362]], [null,[1972,680,0,9,-9361]], [null,[1823,960,0,13,-9378]], [null,[968,1192,0,0,{"art":"grey-isles/kank","base":149}]], [null,[1016,1208,0,0,{"art":"grey-isles/kank","base":149}]], [null,[1064,1192,0,0,{"art":"grey-isles/kank","base":149}]], [null,[984,1256,0,0,{"art":"grey-isles/kank","base":149}]],
+    [null,[1048,1256,0,0,{"art":"grey-isles/kank","base":149}]]
   ],
-  "actors": [],
+  "actors": [
+    {
+      "at": [
+        368,
+        688,
+        {
+          "art": "grey-isles/standing-stones"
+        }
+      ],
+      "switch": {
+        "actions": [
+          {
+            "message": "Five sets of kank tracks lead south to the tents. From there the beasts turned east. The high trail stays well clear of them."
+          }
+        ],
+        "if": [
+          {
+            "class": "Ranger"
+          },
+          {
+            "check": [
+              "WIS",
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "at": [
+        672,
+        272,
+        {
+          "art": "grey-isles/obelisk"
+        }
+      ],
+      "switch": {
+        "actions": [
+          {
+            "message": "Two arches are cut into the stone. Looking east along the groove, you can make out their twins on the cliff. Below you, a tent flaps in the wind."
+          }
+        ]
+      }
+    },
+    {
+      "at": [
+        608,
+        1152,
+        {
+          "art": "grey-isles/fire-pit"
+        }
+      ],
+      "rest": true
+    },
+    {
+      "at": [
+        544,
+        1120,
+        {
+          "art": "grey-isles/crate"
+        }
+      ],
+      "use": {
+        "actions": [
+          {
+            "message": "A key stamped with a skimmer hangs from a leather thong. A scrap of sailcloth is wrapped around a light. Across it someone has scrawled, \"Off the shore before dusk!\""
+          },
+          {
+            "give": {
+              "item": "skimmer-key"
+            }
+          },
+          {
+            "give": {
+              "gift": "Hooded Lantern"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [
+        968,
+        1192,
+        {
+          "art": "grey-isles/kank",
+          "base": 149
+        }
+      ],
+      "mood": "hostile",
+      "group": "Pack kanks"
+    },
+    {
+      "at": [
+        1016,
+        1208,
+        {
+          "art": "grey-isles/kank",
+          "base": 149
+        }
+      ],
+      "mood": "hostile",
+      "group": "Pack kanks"
+    },
+    {
+      "at": [
+        1064,
+        1192,
+        {
+          "art": "grey-isles/kank",
+          "base": 149
+        }
+      ],
+      "mood": "hostile",
+      "group": "Pack kanks"
+    },
+    {
+      "at": [
+        984,
+        1256,
+        {
+          "art": "grey-isles/kank",
+          "base": 149
+        }
+      ],
+      "mood": "hostile",
+      "group": "Pack kanks"
+    },
+    {
+      "at": [
+        1048,
+        1256,
+        {
+          "art": "grey-isles/kank",
+          "base": 149
+        }
+      ],
+      "mood": "hostile",
+      "group": "Pack kanks"
+    }
+  ],
   "triggers": [
     {
       "rect": [
@@ -2323,10 +2466,61 @@
         }
       ]
     },
-    {"rect": [12, 27, 1, 28], "actions": [{"clear": "At the stones"}]},
-    {"rect": [14, 27, 1, 28], "actions": [{"clear": "At the stones"}]},
-    {"rect": [13, 27, 1, 1], "actions": [{"clear": "At the stones"}]},
-    {"rect": [13, 54, 1, 1], "actions": [{"clear": "At the stones"}]}
+    {
+      "rect": [
+        12,
+        27,
+        1,
+        28
+      ],
+      "actions": [
+        {
+          "clear": "At the stones"
+        }
+      ]
+    },
+    {
+      "rect": [
+        14,
+        27,
+        1,
+        28
+      ],
+      "actions": [
+        {
+          "clear": "At the stones"
+        }
+      ]
+    },
+    {
+      "rect": [
+        13,
+        27,
+        1,
+        1
+      ],
+      "actions": [
+        {
+          "clear": "At the stones"
+        }
+      ]
+    },
+    {
+      "rect": [
+        13,
+        54,
+        1,
+        1
+      ],
+      "actions": [
+        {
+          "clear": "At the stones"
+        }
+      ]
+    }
   ],
-  "remap tiles": true
+  "remap tiles": true,
+  "encounter": {"visit": "On watch", "appeared": "Strays", "chance": 35, "group": "Pack kanks"},
+  "counters": {"Used 544 1120": 159},
+  "items": {"skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true}}
 }

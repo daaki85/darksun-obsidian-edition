@@ -887,6 +887,11 @@ recipe there states how things work today.
 
 ## From the guide: Walking, the view and doors
 
+- [2026-12-20, pack kanks](logs/2026-12-20-isles-rewards.md).
+  A 31h at the end of the arrival call stopped MAS 19 before it
+  registered the east exit. Use 19h to return from a 14h call.
+  The party could then reach the Cliff on either roll.
+
 - [2026-12-20, the lamp row](logs/2026-12-20-isles-messages.md).
   Walking sideways from (14,87) to (13,87) in the Collapsed Tunnel
   repeated the night message. Guarding the row until the party leaves

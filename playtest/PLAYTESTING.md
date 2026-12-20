@@ -661,6 +661,19 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   script words 147–149. Check both directions into the night fight
   in fresh copies. Restore the time before stopping. Remove the maps
   and load a pre-test save to check 20 and Laussa again.
+- **[Pack kanks and the locker](logs/2026-12-20-isles-rewards.md)**.
+  Use a fresh save. In 19 check word 153 for an entry attempt and
+  bit 1 of word 151 for a pack. A miss lasts until exit. Return
+  from 1 at (1,56) for a fresh attempt. Approach (71,76) from
+  the east on a hit. Fight with PT_NO_EDIT=1 and KEEP_HP=1,
+  leave, return and check (65,76) for duplicates. For the loot
+  stand at (37,71) and use the crate at (34,70). Rest at (38,72).
+  In 1 stand at (56,50) and use (56,53). Pan the crate clear of
+  the calendar strip. Clicking the date opens a separate window
+  and pauses DOSBox. Close the calendar with Escape. Try once
+  without the key and again with Cilla selected for Open Locks.
+  In 22 cross (25,65), look at the Watcher from (93,62) and
+  choose the lips. Ask about the carved boat and the last load.
 - **[Message strips](logs/2026-12-20-isles-messages.md)** fire on each
   square in SL. For one message per crossing, guard it with a flag,
   set the flag before showing the text and clear it on every walkable

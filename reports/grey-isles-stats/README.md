@@ -69,6 +69,7 @@ speakers keep their own sheets.
 
 | Layout and placement | AD&D 2e source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
 |---|---|---|---|---|
+| Far Sands 19, pack kanks at (60,74), (63,75), (66,74), (61,78), (65,78) | Dark Sun DSS2 *Dune Trader*, p. 84 (PDF 85) | 2 / 10 / 5 / 19 · 1×1d6 · 35 each | 15 / L / 0 / 0 | 14/16/15/17/17 |
 | Cliff 1, Drifters at (66,49), (70,51), (74,50), (72,53) | Dark Sun MC12 *Terrors of the Desert*, Floater leaf, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
 | Tunnel 22, Old Watcher at (91,64) | Dark Sun *Terrors Beyond Tyr*, Raaig, p. 84 | 8 / 36 / 0 / 13 · 1×1d8 · 3000 | 9 / M / 50% / 0 | 10/12/11/12/13 |
 
@@ -78,4 +79,11 @@ figure and face and the raaig profile. One fits 1d4. E and V are guardian
 treasure types. There is no fight reward or gift from this speaker.
 HP and saves follow the conversion above. The **Floater** and **Kivssan**
 rows list every outstanding power and exception for these placements.
-The Far Sands has no placed creatures.
+
+Five stray caravan mounts use the low end of the book's 5–10.
+These neutral animals defend themselves on sight in this encounter.
+They use the printed HP and the monster saves above. No treasure,
+special attacks or special defences. They have no soldier venom.
+The tracks, chance of meeting them and defensive
+behaviour are our additions. The engine uses its own morale routines
+rather than a separate roll against the printed 14.

@@ -83,6 +83,34 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   new part of 212 with 14h. The script must fit the stock buffer and
   the original answer must match exactly once.
 
+### Encounters and linked rewards in the staged layouts
+
+The [route notes](../reports/grey-isles-act-1-concepts/encounters.md)
+list the squares and optional checks. These extra fields are authored
+in JSON. Test with a save made before visiting the route.
+
+* `"encounter":{"visit":"On watch","appeared":"Strays","chance":35,"group":"Pack kanks"}`
+  reserves one whole flag for the visit and a separate permanent flag.
+  The area master calls a new routine with 14h. It sets the visit word
+  before rolling and the permanent flag before creating the group
+  with 25h. End this call with 19h so the master continues registering
+  sight orders and walk triggers. Hostile custom placements supply
+  the positions. Both the home doorway and outgoing moves clear the
+  visit word. The [stock survey](../reports/grey-isles-act-1-concepts/stock-encounters.md)
+  explains why the area 20 doorway opts into `"cleanup":true`.
+* Define a new quest item with the same key, identical definition and
+  `"shared":true` in both linked maps. This reserves one object identity
+  regardless of build order. Use `give @skimmer-key` in one and
+  `if has @skimmer-key` in the other. A search with just this condition
+  can set `pick` to the failure message. The alternate Open Locks
+  route calls the same once-only reward routine as the key.
+* The SL search instructions `gift Hooded Lantern` and `gift Windlash`
+  read the prepared world gear. The first uses the existing loose
+  lantern object. The second promotes the Bowyer's exact sling to a
+  loose item and removes it from that merchant in the same trial.
+  With gear or magic off, the corresponding fallback is object 1233
+  or 1016. No campaign layouts are active in an ordinary install.
+
 ### Ssurran combat limits
 
 The three natural attack sets on the sheet give a rate and damage for
