@@ -611,6 +611,7 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-kalzith-gone-on-load.md) | Kalzith gone as an old game saved in the slave pens loads (THING_OFF) |
 | [2026-12-20](2026-12-20-wake-ground.md) | Wake area 68, cleared ground and three zero-bit PLAN pictures |
 | [2026-12-20](2026-12-20-unlit-wick.md) | The draw list holds the whole area in both games; an unlit wick no longer lights a target (#1162) |
+| [2026-12-20](2026-12-20-undrawn-light-night-penalty.md) | A light taken off the draw list by hand, before and after #1193, in both games (issue 1162) |
 
 ## files/
 

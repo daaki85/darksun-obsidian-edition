@@ -41,6 +41,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `doorwatch.py SECONDS` | Kurzak's door and the two who use it, printed at each change (every half second). |
 | `dosboxx_memtest.py DOSBOX-X [normal]` | says whether a second program can read and write DOSBox-X's memory file while DOSBox-X runs, without the game: the check to run on Windows and on macOS, where the mod's DOSBox-X engine is untested. |
 | `dosmem.py [PID]` | DOS memory in any running DOSBox, no helper needed (so either game, modded or not, or Wake of the Ravager): every block of the conventional chain and the upper memory chain (owner's name, size), the largest free... |
+| `drawlights.py [--watch SECONDS]` | which map lights the Loader counts (worldlights.profiles) against the game's draw list, in either game (issue 1162: a fixture the helpers don't draw must not light a target for NIGHT_HIT). |
 | `drawlist.py [all]` | the game's draw list (far pointer DS:6690h, count DS:1F72h; |
 | `dsword.py ADDR [VALUE]` | the game's DS word at ADDR (hex), or set it (memory only). |
 | `dustpuffs.py [SECONDS] [--sl] [--pid PID]` | DUST's live puffs in the running game, each quarter second for SECONDS (5): the BIOS tick, how many puffs are live and their ages in ticks (a puff lives DUST_LIFE, 18). |
@@ -110,7 +111,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `npcgear.py` | every creature on the map now (the game's things that are creatures), with the items in its three lists: +08h worn, +0Ah held (what the Look box lists and the game fights with), +0Ch backpack. |
 | `nullguard.py [PIDFILE]` | the game's null-pointer guard, DS:0000-0005 (four zero bytes, then "Bo" of Borland's copyright, which the C runtime checks as the game quits: "Null pointer assignment"), and the data segment found by the copyright's... |
 | `onfeet.py [--rav] [SECONDS]` | party members (not the leader) resting 0.8 s or more within 16 pixels of a creature's feet on the map, watched for SECONDS (default 5): the check for a member drawn into someone (Reyhan in the Ravager's Roost,... |
-| `openshop.sh` | after `loadsave.sh selling-junk-celgor` (selling-junk-user with n138 at 5 in the save: since 2026-12-20 the Loader takes the pens' defiler off the map as a game with 138 at 0 loads), the pens' defiler's shop (Celgor's): the eye on him (his figure's square found from memory: his feet less 16), Talk, 1, the box... |
+| `openshop.sh` | after `loadsave.sh selling-junk-celgor` (selling-junk-user with n138 at 5 in the save: since 2026-12-20 the Loader takes the pens' defiler off the map as a game with 138 at 0 loads), the pens' defiler's shop... |
 | `orderwatch.py SECONDS` | fight_on and whose turn, with each new dice-log line, timed every 10 ms (which came first: a blow or the fight's start). |
 | `outfitcycle.py MEMBER SLOT N [SECONDS]` | changes MEMBER's outfit N times and prints the picture store after each. |
 | `outfitgame.py OBJECT=OUTFIT[,...]` | the outfit prototype's pictures (prototypes/outfits.py) put into the Loader's copy of SEGOBJEX.GFF, to look at them in the game. |
@@ -260,6 +261,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `turnsetup.py MEMBER LEVEL [COMBATANT=HD ...]` | memory only, never save after (2026-11-09). |
 | `turnwatch.py MEMBER SECONDS` | polls whose turn it is and the member's turn bytes every 5 ms, printing each change with its time. |
 | `underpointer.py X Y` | which map things a click at game pixel X,Y (320x200) would find, by the box test of the game's finder (DSUN.EXE 28852h: the draw list, far pointer DS:6690h, walked from its last entry; |
+| `unlist.py THING \| --restore` | take map thing THING's entries out of the game's draw list (Shattered Lands' far pointer DS:6690h, count DS:1F72h; |
 | `untilturn.sh NAME` | play party turns (Tab + Return) until NAME's turn comes, messages clicked away. |
 | `usable.py [all]` | what the Loader would mark as usable while Alt is held (dsloader/usable.py): each thing's number, kind, name, map place and screen place, those in the view only unless "all"; |
 | `viewto.py X Y` | drag the view (scroll.py, the middle button) until map point X, Y is near the screen's centre, so a far spot can be clicked. |
