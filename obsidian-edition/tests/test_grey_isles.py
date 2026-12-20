@@ -57,7 +57,25 @@ class CampaignTests(unittest.TestCase):
         stock = areas.Stock(SL, "sl")
         layouts = [json.loads(p.read_bytes()) for p in STAGED.glob("*.json")]
         grids = {l["area"]: stock.build(l)[0]["GMAP", l["area"]] for l in layouts}
-        self.assertEqual(set(grids), {19, 1, 22})
+        starts = {20: (95, 40), 19: (3, 40), 1: (3, 56), 22: (14, 94)}
+        self.assertEqual(set(grids), set(starts))
+        # Start on the mainland. Testing the doorway alone misses the ridge
+        # between the party and the small strip of sand east of it.
+        original = stock.region(20)["GMAP", 20]
+        self.assertFalse(areacheck.walkable(original, 110, 40))
+        for x in range(95, 127):
+            self.assertTrue(areacheck.walkable(grids[20], x, 40))
+        door = next(l["door"] for l in layouts if l["area"] == 19)
+        self.assertEqual(door["from"], 20)
+        self.assertEqual(tuple(door["enter"]), starts[19])
+        self.assertEqual(door["outside"][1:], door["inside"][1:])
+        landmarks = {
+            20: areacheck.squares(door["outside"]) | {tuple(door["leave"])},
+            19: areacheck.squares(door["inside"]) | {(43, 20), (37, 65), (126, 56)},
+            1: {(1, 56), (43, 23), (30, 63), (103, 21)},
+            22: {(14, 96), (91, 64), (109, 32)},
+        }
+        moves = set()
         for layout in layouts:
             n = layout["area"]
             with self.subTest(area=n):
@@ -65,15 +83,32 @@ class CampaignTests(unittest.TestCase):
                 self.assertFalse(areacheck.check(stock, layout, region))
                 for use in arealimits.preview(stock, layout):
                     self.assertLessEqual(use.used, use.limit, use)
-                for x in range(40, 77 if n == 22 else 79):
-                    self.assertTrue(areacheck.walkable(grids[n], x, 50))
-                for trigger in layout["triggers"]:
+                path = areacheck.flood(grids[n], [starts[n]], set())
+                self.assertFalse(landmarks[n] - path)
+                for trigger in layout.get("triggers", []):
+                    self.assertTrue(path & areacheck.squares(trigger["rect"]))
                     for action in trigger["actions"]:
                         if "move" in action:
                             dst, x, y = action["move"]
+                            moves.add((n, dst))
                             self.assertTrue(areacheck.walkable(grids[dst], x, y))
                             other = next(l for l in layouts if l["area"] == dst)
                             self.assertIn([x, y], other["arrivals"])
+
+        self.assertEqual(moves, {(19, 1), (1, 19), (1, 22), (22, 1)})
+
+    def test_regional_sand_remap_is_opt_in(self):
+        stock = areas.Stock(SL, "sl")
+        layout = dict(version=1, game="sl", source=20, area=19, tiles=[[0, 0, 2, 12]])
+        original = stock.region(2)["TILE", 12]
+        mapping = areaart.colours(stock.scripts["PAL ", 2], stock.scripts["PAL ", 20],
+                                  True, same_game=True)
+        remapped = areaart.picture(original, mapping)
+        self.assertNotEqual(remapped, original)
+        for expected in (original, remapped):
+            region, _ = stock.build(layout)
+            self.assertEqual(region["TILE", region["RMAP", 19][0]], expected)
+            layout["remap tiles"] = True
 
     def test_four_creates_in_guarded_routine_only(self):
         stock = areas.Stock(SL, "sl")

@@ -277,8 +277,8 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
-- [Staged SL tunnel](logs/2026-12-20-isles-tunnel.md), 19, 1 and 22.
-  No water or waterskins. The jars near (51,52) are scenery.
+- [Staged SL tunnel](logs/2026-12-20-isles-crossing.md), 19, 1 and 22.
+  No water or waterskins. The jars are scenery.
 
 The [Kraxis test](logs/2026-12-18-kraxis.md) covered only the west edge of
 area 7 and part of the battlefield in area 10. No confirmed water on that route.

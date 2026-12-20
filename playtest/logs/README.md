@@ -607,6 +607,7 @@ schedules and diffs a log made or used.
 | [2026-12-19](2026-12-19-npc-gear-recompiled.md) | Kraxis and the Draxans with their weapons on Dark Sun Recompiled |
 | [2026-12-19](2026-12-19-loader-options-tidy.md) | The Options tab tidied (nine sections) and docs/options.png retaken; no game played |
 | [2026-12-20](2026-12-20-isles-tunnel.md) | From the Elven Slavers to the collapsed tunnel and back, night floaters, Laussa and the sage |
+| [2026-12-20](2026-12-20-isles-crossing.md) | Both ways through the Elven Slavers ridge, the rebuilt Far Sands, Cliff and Collapsed Tunnel |
 
 ## files/
 

@@ -36,17 +36,24 @@ for it. Never attach it to normal startup or to a player setting.
 For an automated round trip, run the following from `obsidian-edition/`.
 The command copies the required SL files and the campaign into a temporary
 directory. It builds a clean game, adds the campaign, then removes it and
-checks every script chunk against the clean build. It discards the temporary
+checks area 20’s map override and every script chunk against the clean build. It discards the temporary
 directory even if a check fails. It never launches the game or opens a save.
 
 ```
 python grey-isles/areas/sl/trial.py "C:/Games/Shattered Lands"
 ```
 
+The [Act 1 route](grey-isles/areas/sl/README.md) starts west of the ridge
+in area 20. `elven-pass.json` edits the existing area in place in the
+working copy. It moves scenery by index so existing references still
+point to the same records. The east doorway and both stock questions
+live in `far-sands.json`. The arch in `cliff.json` leads north into
+`collapsed-tunnel.json`. The south entrance is also the way out.
+
 ### Linked maps and the clock
 
 * A layout's optional `requires` lists sibling JSON filenames. Names must
-  match exactly. All three route files require each other. One missing or
+  match exactly. All four route files require each other. One missing or
   rejected file leaves the whole route out of the working copy, including
   its doorway and questions. Check **Started without** after a start.
 * `fill` starts the map with one source tile and blocked ground. Tile,
@@ -54,6 +61,11 @@ python grey-isles/areas/sl/trial.py "C:/Games/Shattered Lands"
   template placements explicitly. List incoming move destinations as
   `arrivals` pairs so Check area can trace paths even on maps reached only
   by a script.
+* SL layouts can opt into `"remap tiles": true`. When a ground tile
+  comes from another SL map with a different palette, the picker and
+  builder translate its colours into the template palette. The Far
+  Sands uses this for the ochre crossing and the tunnel uses it at
+  the mouth. Older layouts keep their original colour indices.
 * An SL free slot can request `"sky":"open"` or `"sky":"roofed"`.
   The optional `night flag` names a whole-word external flag. The installed
   map marker tells the Loader's clock pass which words to refresh. From

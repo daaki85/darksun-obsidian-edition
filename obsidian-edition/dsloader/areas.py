@@ -24,6 +24,12 @@ def square(x, y):
     return number(y, 0, ROWS - 1) * COLS + number(x, 0, COLS - 1)
 
 
+@lru_cache(maxsize=16)
+def regional_colours(source, target):
+    """One mapping per pair of SL palettes, shared by the picker and map."""
+    return areaart.colours(source, target, True, same_game=True)
+
+
 class Slot(NamedTuple):
     number: int
     reason: str
@@ -181,12 +187,18 @@ class Stock:
                 x, y, a, t = edit
                 yield x, y, number(a, 1, 255), t
 
-    def tile(self, a, t, palette):
+    def tile(self, a, t, palette, remap=False):
         if a >= 256:
             return islesart.tile(self.game, a, t, palette)
         source = self.other if a < 0 else self
         chunk = source.region(abs(a))["TILE", number(t, 1 if source.game == "sl" else 0, 255)]
-        return areaart.picture(chunk, self.mapping(palette, -a)) if a < 0 else chunk
+        if a < 0:
+            return areaart.picture(chunk, self.mapping(palette, -a))
+        # SL regional indices can mean pink sand on one map and ochre rock
+        # on the next. Preserve index-based imports for older layouts.
+        if remap and self.game == "sl" and self.scripts["PAL ", a] != palette:
+            return areaart.picture(chunk, regional_colours(self.scripts["PAL ", a], palette))
+        return chunk
 
     def build(self, layout, base=None, borrowed=None):
         """Return the region and preview art. Pass Imports to collect object overrides separately."""
@@ -266,7 +278,7 @@ class Stock:
                     if not available:
                         raise ValueError("No tile numbers left in this area")
                     imports[a, t] = available.pop(0)
-                    region["TILE", imports[a, t]] = self.tile(a, t, palette)
+                    region["TILE", imports[a, t]] = self.tile(a, t, palette, layout.get("remap tiles"))
                 t = imports[a, t]
             else:
                 self.tile(a, t, palette)

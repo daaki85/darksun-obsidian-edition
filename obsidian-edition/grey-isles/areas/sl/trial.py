@@ -35,11 +35,19 @@ def trial(source):
             return gff.read_gff((dos / "GPLDATA.GFF").read_bytes())
 
         with patch.object(launch, "DOS_DIR", str(dos)), patch.object(areas, "LAYOUTS", active.parent):
+            ridge = dos / "RGN14.GFF"
+
+            def ridge_copy():
+                return ridge.read_bytes() if ridge.exists() else None
+
             clean = build()
+            original = ridge_copy()
             shutil.copytree(CAMPAIGN, active)
             campaign = build()
-            if set(json.loads(marker.read_bytes())) != {"19", "1", "22"}:
-                raise RuntimeError("Expected all three Act 1 areas")
+            if set(json.loads(marker.read_bytes())) != {"20", "19", "1", "22"}:
+                raise RuntimeError("Expected the pass and all three Act 1 areas")
+            if ridge_copy() == original or not ridge.exists():
+                raise RuntimeError("Missing pass in area 20")
             regions = [dos / f"RGN{n:02X}.GFF" for n in (19, 1, 22)]
             for n, path in zip((19, 1, 22), regions):
                 if ("GMAP", n) not in gff.read_gff(path.read_bytes()):
@@ -48,7 +56,8 @@ def trial(source):
                 if clean[key] == campaign[key]:
                     raise RuntimeError(f"Missing hook in {key}")
             active.rename(root / "removed")
-            if build() != clean or marker.exists() or any(p.exists() for p in regions):
+            if (build() != clean or ridge_copy() != original or marker.exists()
+                    or any(p.exists() for p in regions)):
                 raise RuntimeError("Removing the campaign did not restore the clean build")
     print("Built 19, 1 and 22. Restored area 20, Laussa and the sage. Removed temporary files.")
 

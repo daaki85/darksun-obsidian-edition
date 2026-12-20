@@ -1,6 +1,6 @@
 # Grey Isles Act 1 for Shattered Lands
 
-The path starts at the east edge of the Elven Slavers (20). It crosses
+The path starts at the east ridge of the Elven Slavers (20). It crosses
 the Far Sands (19) to the Cliff (1) and ends at the cave-in inside the
 Collapsed Tunnel (22). The route is reversible.
 
@@ -13,17 +13,25 @@ See [Testing the Grey Isles](../../../DEVELOPMENT-AREAS.md#testing-the-grey-isle
 
 From the mod directory, check a disposable build with
 `python grey-isles/areas/sl/trial.py "C:/Games/Shattered Lands"`.
-For play, copy the three JSON files together as described in the guide.
+For play, copy all four JSON files together as described in the guide.
 
 * Ask Laussa about the old tunnel or ask the sage about its lights.
   Both additions and the doorway belong to `far-sands.json`.
-* Cross the open east edge of the Elven Slavers at column 126, rows
-  28 through 46. Follow the stones east. Use row 50 through both passes.
-* The Cliff keeps slot 1's shore music. Four floaters hunt there after
-  dusk. The first night crossing of columns 48 through 68 starts the
-  encounter. Defeating them clears the route for this save.
-* In the tunnel, look beside the lamps at (58,49) and talk to the Old
-  Watcher. Read the sign at column 75. Walk west to return to the pens.
+* Walk east from (95,40) through the cut in the ridge. Only
+  `elven-pass.json` opens the ground. Cross column 126 on rows 28–46.
+* In the Far Sands take the northern trail by the ruined lookout or
+  the southern wash past the camp. Both lead to the ochre crossing
+  at the east edge, rows 50–61.
+* On the Cliff climb past the ruins or skirt the wreck to the south.
+  Slot 1 keeps its shore music. Four floaters hunt in the narrows
+  (columns 64–73, rows 38–63) on the first crossing after dark.
+  Defeating them clears the route for this save.
+* Head north through the arch at (103,21). In the tunnel follow the
+  lamp fragments past the fork, through the broken hall and down
+  to the Old Watcher at (91,64). Look at him and choose the lips.
+  Take the northeast passage to the sign at (109,32). The road
+  beyond the fall stays closed in Act 1. Go back to the south
+  threshold at (14,96), then west across both outdoor maps.
 
 The sky follows the clock on the first two maps. In the tunnel the roof
 keeps out the sky tint and the psionic lamps cast blue light at night.

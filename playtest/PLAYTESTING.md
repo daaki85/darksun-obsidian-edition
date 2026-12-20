@@ -646,12 +646,14 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Walking, the view and doors
 
-- **[Private Act 1 route](logs/2026-12-20-isles-tunnel.md)**. Use
+- **[Private Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
   [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#testing-the-grey-isles)
-  and a save from outside area 20. In 20 walk east across (126,40).
-  Walk east on row 50 in 19 and 1. On 22 look just above the feet at
-  (58,49), talk, then read the sign at column 75. For the return,
-  west on row 50 to column 40 on each map. Drag the view past the
+  and a save from outside area 20. Start west of the ridge at (95,40).
+  Walk east to (126,40), through 19 to (126,56), then northeast on 1
+  to the arch at (103,21). Follow the bends on 22 to the Old Watcher
+  at (91,64). Look at his torso and choose the lips. Read the sign
+  at (109,32). Backtrack to (14,96), then west across 1 and 19 to
+  20. Walk back across the cut to (95,40). Drag the view past the
   leader if the party reaches the edge of the screen. With saves off
   and PT_NO_EDIT=1, use `clockset.py 54000` and check the panel and
   script words 147–149. Check both directions into the night fight
