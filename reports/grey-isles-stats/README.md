@@ -63,27 +63,50 @@ Do not attach a whole lair's treasure to every copy of an actor. Place the resul
 
 ## Act 1 on the SL shore
 
-These are the only new encounters. The profile keys are shared with the
-figures above. No stat depends on the test party's level. The two stock
-speakers keep their own sheets.
+All figures below use AD&D 2e. The two stock speakers on the mainland
+keep their own sheets. See the [DOSBox test](../../playtest/logs/2026-12-20-isles-review.md).
 
-| Layout and placement | AD&D 2e source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
+| Layout and placement | Source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
 |---|---|---|---|---|
-| Far Sands 19, pack kanks at (60,74), (63,75), (66,74), (61,78), (65,78) | Dark Sun DSS2 *Dune Trader*, p. 84 (PDF 85) | 2 / 10 / 5 / 19 · 1×1d6 · 35 each | 15 / L / 0 / 0 | 14/16/15/17/17 |
-| Cliff 1, Drifters at (66,49), (70,51), (74,50), (72,53) | Dark Sun MC12 *Terrors of the Desert*, Floater leaf, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
+| Far Sands 19, soldier kanks at (60,74), (63,75), (66,74), (61,78), (65,78) | Dark Sun MC12 *Terrors of the Desert*, Kank, Wild, PDF p. 56 | 3 / 13 / 5 / 17 · 1×1d8 · 175 each | 15 / L / 0 / 0 | 13/15/14/16/16 |
+| Cliff 1, Drifters at (66,49), (70,51), (74,50), (72,53), (66,44), (69,46), (73,45), (67,53) | MC12, Floater, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
+| Tunnel 22, greater earth elemental at (68,59), stock figure 165 | MC12, Elemental and Greater Earth leaves, PDF pp. 34–35, 37 | 14 / 63 / 1 / 7 · 1×4d12 · 10,000 | 9 / L–H / see below / 0 | 5/7/6/5/8 |
 | Tunnel 22, Old Watcher at (91,64) | Dark Sun *Terrors Beyond Tyr*, Raaig, p. 84 | 8 / 36 / 0 / 13 · 1×1d8 · 3000 | 9 / M / 50% / 0 | 10/12/11/12/13 |
 
-Four neutral floaters fall within 2d4 and carry no treasure. The peaceful
-lawful neutral halfling guardian uses the minimum raaig HD, the Kivssan
-figure and face and the raaig profile. One fits 1d4. E and V are guardian
-treasure types. There is no fight reward or gift from this speaker.
-HP and saves follow the conversion above. The **Floater** and **Kivssan**
-rows list every outstanding power and exception for these placements.
+**Wash.** The five on the trail are soldiers guarding eggs at the edge of
+a hive. The book gives 50–500 for a whole hive. Only the guard is on
+the map. Five guards and the 35% entry roll are scenario choices.
+The neutral soldiers use the wild kank's pincer attack. The engine has
+no matching class O paralysis or grapple on a hit of 15+ with ongoing
+1d6 crush and escape. A second unconditional strike would give that
+damage every round. No loot. The editor's default pack mount is unchanged.
 
-Five stray caravan mounts use the low end of the book's 5–10.
-These neutral animals defend themselves on sight in this encounter.
-They use the printed HP and the monster saves above. No treasure,
-special attacks or special defences. They have no soldier venom.
-The tracks, chance of meeting them and defensive
-behaviour are our additions. The engine uses its own morale routines
-rather than a separate roll against the printed 14.
+**Shore.** Eight neutral floaters are the top of 2d4. There is no
+matching poison-save paralysis rider, so the increase is in numbers
+alone. Nil treasure. See **Floater** above for the other gaps.
+
+**Stone.** A solitary neutral greater earth elemental can travel through
+silt and stone. The middle of the three printed profiles (10, 14, 18 HD)
+gives 14d8, averaging 63 HP. Fighter saves follow the same table as above.
+The stock Earth Elemental supplies the large figure, footprint and
+[kind 7](../round-7-records.md#special-properties). SL stops ordinary and
++1 weapons, one step short of the book's +3 minimum. The single MR field
+uses 25% across schools. The book gives 50% against earth priest spells,
+25% against other priest spells and no such protection against wizards.
+The game lacks the precise psionic discipline immunities (telepathy,
+psychometabolism, clairsentience, metapsionics), stone travel, concealment
+and surprise, the daily six-round quake, structural damage and the reduced
+strike against airborne or swimming targets. The walk trigger starts a
+ground fight. No treasure.
+
+**Lamp keeper.** One peaceful lawful neutral halfling raaig fits 1d4.
+He uses the minimum HD, the Kivssan figure and face and the raaig
+profile. E and V are guardian treasure types. No gift or fight reward.
+See **Kivssan** above for the remaining powers. All four use the game's
+morale and collision rules.
+
+**Skimmer locker.** AD&D 2e *Dungeon Master's Guide* (TSR 2100),
+p. 140, tables 108–109, axe and +3 non-sword adjustment. Use SL's
+Metal Great Axe +3 (object 1018) in a locked chest, once. The axe
+can hurt the elemental under either weapon threshold. No merchant or
+creature loses an item.

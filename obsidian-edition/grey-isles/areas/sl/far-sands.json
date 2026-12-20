@@ -7,7 +7,7 @@
   "name": "Far Sands",
   "fill": 1,
   "sky": "open",
-  "flags": {"Night": 147, "At the stones": {"number": 151, "bit": 0}, "On watch": 153, "Strays": {"number": 151, "bit": 1}},
+  "flags": {"Night": 147, "At the stones": {"number": 151, "bit": 0}, "On watch": 153, "Brood guard": {"number": 151, "bit": 1}},
   "external": ["Night"],
   "night flag": "Night",
   "door": {
@@ -2285,8 +2285,8 @@
     [null,[580,212,0,13,-9380]], [null,[602,239,0,141,-9380]], [null,[775,552,0,13,-9367]], [null,[800,574,0,139,-9373]], [null,[1067,1203,0,141,-9380]], [null,[994,513,0,141,-9380]], [null,[1335,913,0,13,-9380]], [null,[1395,933,0,11,-9373]],
     [null,[1369,955,0,141,-9380]], [null,[460,1017,0,139,-9373]], [null,[414,823,0,13,-9367]], [null,[1672,1039,0,13,-9367]], [null,[977,640,0,141,-9367]], [null,[929,614,0,141,-9367]], [null,[1085,1022,0,13,-9367]], [null,[126,841,0,141,-9367]],
     [null,[171,816,0,13,-9367]], [null,[1727,864,0,13,-9383]], [null,[1742,864,0,11,-9373]], [null,[1792,740,0,9,-9362]], [null,[1776,732,0,9,-9362]], [null,[1856,1028,0,9,-9362]], [null,[1892,1016,0,9,-9361]], [null,[1950,960,0,11,-9373]],
-    [null,[1985,832,0,12,-9370]], [null,[1984,692,0,9,-9362]], [null,[1972,680,0,9,-9361]], [null,[1823,960,0,13,-9378]], [null,[968,1192,0,0,{"art":"grey-isles/kank","base":149}]], [null,[1016,1208,0,0,{"art":"grey-isles/kank","base":149}]], [null,[1064,1192,0,0,{"art":"grey-isles/kank","base":149}]], [null,[984,1256,0,0,{"art":"grey-isles/kank","base":149}]],
-    [null,[1048,1256,0,0,{"art":"grey-isles/kank","base":149}]]
+    [null,[1985,832,0,12,-9370]], [null,[1984,692,0,9,-9362]], [null,[1972,680,0,9,-9361]], [null,[1823,960,0,13,-9378]], [null,[968,1192,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[1016,1208,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[1064,1192,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[984,1256,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]],
+    [null,[1048,1256,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]]
   ],
   "actors": [
     {
@@ -2300,7 +2300,7 @@
       "switch": {
         "actions": [
           {
-            "message": "Five sets of kank tracks lead south to the tents. From there the beasts turned east. The high trail stays well clear of them."
+            "message": "Kank tracks circle a clutch of eggs in the southern wash. The soldiers will tear apart anything that comes near. Take the high trail."
           }
         ],
         "if": [
@@ -2375,11 +2375,19 @@
         1192,
         {
           "art": "grey-isles/kank",
-          "base": 149
+          "base": 149,
+          "stats": {
+            "name": "Soldier Kank",
+            "level": 3,
+            "hp": 13,
+            "thac0": 17,
+            "sides": 8,
+            "xp": 175
+          }
         }
       ],
       "mood": "hostile",
-      "group": "Pack kanks"
+      "group": "Soldiers"
     },
     {
       "at": [
@@ -2387,11 +2395,19 @@
         1208,
         {
           "art": "grey-isles/kank",
-          "base": 149
+          "base": 149,
+          "stats": {
+            "name": "Soldier Kank",
+            "level": 3,
+            "hp": 13,
+            "thac0": 17,
+            "sides": 8,
+            "xp": 175
+          }
         }
       ],
       "mood": "hostile",
-      "group": "Pack kanks"
+      "group": "Soldiers"
     },
     {
       "at": [
@@ -2399,11 +2415,19 @@
         1192,
         {
           "art": "grey-isles/kank",
-          "base": 149
+          "base": 149,
+          "stats": {
+            "name": "Soldier Kank",
+            "level": 3,
+            "hp": 13,
+            "thac0": 17,
+            "sides": 8,
+            "xp": 175
+          }
         }
       ],
       "mood": "hostile",
-      "group": "Pack kanks"
+      "group": "Soldiers"
     },
     {
       "at": [
@@ -2411,11 +2435,19 @@
         1256,
         {
           "art": "grey-isles/kank",
-          "base": 149
+          "base": 149,
+          "stats": {
+            "name": "Soldier Kank",
+            "level": 3,
+            "hp": 13,
+            "thac0": 17,
+            "sides": 8,
+            "xp": 175
+          }
         }
       ],
       "mood": "hostile",
-      "group": "Pack kanks"
+      "group": "Soldiers"
     },
     {
       "at": [
@@ -2423,11 +2455,19 @@
         1256,
         {
           "art": "grey-isles/kank",
-          "base": 149
+          "base": 149,
+          "stats": {
+            "name": "Soldier Kank",
+            "level": 3,
+            "hp": 13,
+            "thac0": 17,
+            "sides": 8,
+            "xp": 175
+          }
         }
       ],
       "mood": "hostile",
-      "group": "Pack kanks"
+      "group": "Soldiers"
     }
   ],
   "triggers": [
@@ -2520,7 +2560,7 @@
     }
   ],
   "remap tiles": true,
-  "encounter": {"visit": "On watch", "appeared": "Strays", "chance": 35, "group": "Pack kanks"},
+  "encounter": {"visit": "On watch", "appeared": "Brood guard", "chance": 35, "group": "Soldiers"},
   "counters": {"Used 544 1120": 159},
   "items": {"skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true}}
 }

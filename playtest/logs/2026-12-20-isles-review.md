@@ -1,0 +1,75 @@
+# Grey Isles Act 1 review, Shattered Lands
+
+Three disposable builds with autosave and quick save off. Each starts from
+`pens-after-arena` with existing levels set to 8 in the disposable slot.
+A temporary step in the pens moves the party to each approach. Decode
+the built scripts before crossing. No edits to foes or combat results.
+
+## Crossing in daylight
+
+Entered 22 at (56,53). The party from the arena still had plain weapons.
+For this fight only I set the plus on the two swords, chatkcha and staff
+(items 188, 183, 182, 177) to +3 with itemplus.py. No changes to HP.
+I walked to (61,59) and then (63,59). Combat started on the strip.
+The Earth Elemental had 63 HP, AC 1 and THAC0 7. The first blow hit
+Cilla for 24 (4d12). It struck Cermak for 29 on its next turn.
+Gerakis finished it in round two. The log credited the kill at
+10,000 XP. Both fallen party members came back with one HP.
+I restored all four plus bytes to zero. Word 160 was positive (6)
+after one kill so use the game's group-dead predicate, never equality
+with one. Walked east past (77,65) to (93,62), looked at (91,64)
+and spoke to the Watcher.
+
+## Night on the Cliff
+
+From (61,46) on 1 set the test clock to 54000 (23:00).
+Words 147 to 149 were one and bit 0 of word 150 was clear.
+Stepped onto (64,46). Bit 0 set. foepos.py showed eight floaters,
+13 HP each. This party used the arena equipment unchanged.
+Both fights used PT_NO_EDIT=1 KEEP_HP=1 and fightout.sh, Tab and
+Return on party turns. Four rounds, eight kills, six damage taken.
+The floaters tried Psychic Crush.
+Walked west to (63,46) and back to (65,46). No replacements.
+Restored the clock. The eight took twice as many rounds as the old
+four in the [first route test](2026-12-20-isles-crossing.md), though
+they did little damage in this particular run.
+
+## The Watcher and the fall
+
+After the kill I chose the lips and Continue, then asked if we could
+get through. He remembered the familiar faces, the strangers' silence
+and the last bell. Asked who knew the way. He spoke of the Druid
+and Grey's Scale. Walked north via (93,55), (89,43) and (105,32).
+At (109,32) the lintel warned against digging on this side.
+Stepping back to (108,32) and returning repeated the warning.
+I walked west through the cleared bend to (61,59) without a fight.
+
+## The wreck and the brood guard
+
+Started at (37,71) in 19. The camp crate at (34,70) gave Gerakis the
+Hooded Lantern and Skimmer Key. I walked north past the fork, then east
+via (88,35) to the Cliff doorway at (126,56). At (56,50) pan down,
+Look and Use the skimmer at (53,54) to read the bite clue. The locker
+at (56,53) opened with the key. The item list showed Metal Great Axe +3
+alongside the key and lantern. Right-clicking the axe in Gerakis's pack
+showed +3 and two hands. No change to party equipment for the fight.
+
+The first entry had rolled the soldier guard. I returned through
+(1,56) to 19 and approached from (81,74). They attacked at (71,76).
+I panned west to see all five. foepos.py reported five Soldier Kanks
+with 13 HP each. The log used 175 XP per kill.
+The pincer rolls were 1d8 at THAC0 17 against Cermak. When an
+approach failed with NO PATH FROM HERE, another character could
+reach the target on the following turn.
+
+All five fell in four rounds.
+
+## Repeating the test
+
+Use the [disposable setup](../../obsidian-edition/DEVELOPMENT-AREAS.md#testing-the-grey-isles)
+and a save from before the campaign. These runs used DOSBox 0.74-3
+at 320 by 240. I decoded all scripts after building each copy.
+No new water sources. No saves kept. The party's class levels alone
+do not reproduce the spells, HP or equipment of a developed party.
+The thief route was played in the [earlier run](2026-12-20-isles-rewards.md).
+This run tested the key and the new reward.

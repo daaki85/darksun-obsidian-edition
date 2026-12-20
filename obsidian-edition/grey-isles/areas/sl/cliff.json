@@ -2091,7 +2091,8 @@
     [null,[1939,136,0,138,-9005]], [null,[1950,703,0,141,-9009]], [null,[356,1410,0,138,-9087]], [null,[1159,262,0,137,-9003]], [null,[1112,263,0,137,-9003]], [null,[517,1509,0,10,-9084]], [null,[1890,1068,0,138,-9005]], [null,[963,1365,0,10,-9005]],
     [null,[320,145,0,10,-9084]], [null,[379,140,0,10,-9087]], [null,[410,113,0,138,-9005]], [null,[1821,1448,0,9,-9056]], [null,[1420,156,0,138,-9087]], [null,[1366,135,0,10,-9084]], [null,[1414,113,0,9,-9056]], [null,[1947,1323,0,138,-9005]],
     [null,[1980,571,0,141,-9009]], [null,[1939,375,0,141,-9009]], [null,[19,695,0,9,-9004]], [null,[45,679,0,9,-9004]], [null,[13,711,0,9,-9004]], [null,[34,954,0,13,-9009]], [null,[67,951,0,9,-9004]], [null,[31,804,0,9,-9007]],
-    [null,[19,807,0,9,-9004]], [null,[61,825,0,11,-9014]], [null,[51,807,0,9,-9004]], [null,[1064,792,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1128,824,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1192,808,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1160,856,0,0,{"art":"grey-isles/floater","base":177}]]
+    [null,[19,807,0,9,-9004]], [null,[61,825,0,11,-9014]], [null,[51,807,0,9,-9004]], [null,[1064,792,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1128,824,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1192,808,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1160,856,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1064,712,0,0,{"art":"grey-isles/floater","base":177}]],
+    [null,[1112,744,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1176,728,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1080,856,0,0,{"art":"grey-isles/floater","base":177}]]
   ],
   "actors": [
     {
@@ -2197,7 +2198,7 @@
       "switch": {
         "actions": [
           {
-            "message": "A snapped towrope trails into the silt. Scrapes run from the bow to the locker on the east side. A skimmer is stamped on its lid."
+            "message": "A strip of hide hangs from the towrope. Two rows of teeth have pierced it. Someone scratched a halfling ward against sickness around the bite. The rope leads to a locker."
           }
         ]
       }
@@ -2213,12 +2214,10 @@
       "use": {
         "actions": [
           {
-            "message": "The catch lifts. Inside lies a staff sling, its leather still soft with oil."
+            "message": "The catch lifts. Beneath a coil of rope lies a great axe. The steel edge has taken no rust."
           },
           {
-            "give": {
-              "gift": "Windlash"
-            }
+            "give": 1018
           }
         ],
         "pick": "Locked. A skimmer is cut into the keyhole.",
@@ -2228,6 +2227,54 @@
           }
         }
       }
+    },
+    {
+      "at": [
+        1064,
+        712,
+        {
+          "art": "grey-isles/floater",
+          "base": 177
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Drifters"
+    },
+    {
+      "at": [
+        1112,
+        744,
+        {
+          "art": "grey-isles/floater",
+          "base": 177
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Drifters"
+    },
+    {
+      "at": [
+        1176,
+        728,
+        {
+          "art": "grey-isles/floater",
+          "base": 177
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Drifters"
+    },
+    {
+      "at": [
+        1080,
+        856,
+        {
+          "art": "grey-isles/floater",
+          "base": 177
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Drifters"
     }
   ],
   "triggers": [

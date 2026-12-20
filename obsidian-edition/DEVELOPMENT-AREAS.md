@@ -89,7 +89,7 @@ The [route notes](../reports/grey-isles-act-1-concepts/encounters.md)
 list the squares and optional checks. These extra fields are authored
 in JSON. Test with a save made before visiting the route.
 
-* `"encounter":{"visit":"On watch","appeared":"Strays","chance":35,"group":"Pack kanks"}`
+* `"encounter":{"visit":"On watch","appeared":"Brood guard","chance":35,"group":"Soldiers"}`
   reserves one whole flag for the visit and a separate permanent flag.
   The area master calls a new routine with 14h. It sets the visit word
   before rolling and the permanent flag before creating the group
@@ -109,7 +109,8 @@ in JSON. Test with a save made before visiting the route.
   lantern object. The second promotes the Bowyer's exact sling to a
   loose item and removes it from that merchant in the same trial.
   With gear or magic off, the corresponding fallback is object 1233
-  or 1016. No campaign layouts are active in an ordinary install.
+  or 1016. Act 1 uses only the lantern instruction. The skimmer locker
+  gives stock axe 1018. No campaign layouts are active in an ordinary install.
 
 ### Ssurran combat limits
 

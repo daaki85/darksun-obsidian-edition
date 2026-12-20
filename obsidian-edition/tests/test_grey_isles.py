@@ -139,7 +139,34 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(region["TILE", region["RMAP", 19][0]], expected)
             layout["remap tiles"] = True
 
-    def test_four_creates_in_guarded_routine_only(self):
+    def test_tunnel_crossing_requires_the_elemental(self):
+        from dsloader import areasheet, dataitems
+        stock = areas.Stock(SL, "sl")
+        layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
+        imports = areaart.Imports(stock)
+        region, art = stock.build(layout, borrowed=imports)
+        crossing, = [t for t in layout["triggers"] if {"fight": "Stone"} in t["actions"]]
+        dead = {"dead": "Stone"}
+        self.assertEqual(crossing["unless"], dead)
+        watcher, = [a for a in layout["actors"] if "talk" in a]
+        self.assertEqual(watcher["talk"][0]["if"], dead)
+        self.assertNotIn("answers", watcher["talk"][1])
+        # Stopping at the fight strip must cut off both the Watcher and the fall.
+        path = areacheck.flood(region["GMAP", 22], layout["arrivals"], areacheck.squares(crossing["rect"]))
+        self.assertTrue(path.isdisjoint({(91, 64), (109, 32)}))
+        chunks = dict(stock.scripts)
+        areas.apply_art(chunks, layout, art)
+        areas.doorway(chunks, layout)
+        made = areastory.compile_story(imports, region, chunks)
+        death, = [o for o in gpl.decode(chunks["MAS ", 22], b"") if o.code == 0x65]
+        number = -death.args[2][1]
+        self.assertNotIn(("RDFF", number), stock.objects)
+        sheet = areasheet.read(dataitems.records(made["RDFF", number])[0], False)
+        self.assertEqual([sheet[k] for k in ("level 1", "hp", "ac", "thac0", "award", "move",
+                                             "halves 1", "dice 1", "sides 1", "monster kind")],
+                         [14, 63, 1, 7, 10000, 9, 2, 4, 12, 7])
+
+    def test_eight_creates_in_guarded_routine_only(self):
         stock = areas.Stock(SL, "sl")
         layout = json.loads((STAGED / "cliff.json").read_bytes())
         imports = areaart.Imports(stock)
@@ -149,7 +176,7 @@ class CampaignTests(unittest.TestCase):
         areas.doorway(chunks, layout)
         areastory.compile_story(imports, region, chunks)
         created = {abs(row[-1]) for row in imports.ambush_rows}
-        self.assertEqual(len(created), 4)
+        self.assertEqual(len(created), 8)
         for row in areas.OBJECT.iter_unpack(region["ETAB", 1]):
             self.assertNotIn(abs(row[-1]), created)
         ops = [op for (kind, n), data in chunks.items() if kind == "GPL " and (kind, n) not in stock.scripts
@@ -169,7 +196,7 @@ class CampaignTests(unittest.TestCase):
         chunks = dict(stock.scripts)
         areas.apply_art(chunks, layout, art)
         areas.doorway(chunks, layout)
-        areastory.compile_story(imports, region, chunks)
+        made = areastory.compile_story(imports, region, chunks)
         master = gpl.decode(chunks["MAS ", 19], b"")
         call, = [op for op in master if op.code == 0x14]
         body = gpl.decode(chunks["GPL ", call.args[1][1]], b"")
@@ -183,6 +210,11 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual((roll[1][1].code, roll[1][1].args), (0x52, [("n", 99)]))
         self.assertEqual(roll[-2:], ["<", ("n", 35)])
         created = [abs(op.args[0][1]) for op in body if op.code == 0x25]
+        from dsloader import areasheet, dataitems
+        for n in created:
+            sheet = areasheet.read(dataitems.records(made["RDFF", n])[0], False)
+            self.assertEqual([sheet[k] for k in ("name", "level 1", "hp", "thac0", "sides 1", "award")],
+                             ["Soldier Kank", 3, 13, 17, 8, 175])
         self.assertEqual(len(set(created)), 5)
         self.assertEqual(set(created), {abs(r[-1]) for r in imports.ambush_rows})
         self.assertFalse(set(created) & {abs(r[-1]) for r in areas.OBJECT.iter_unpack(region["ETAB", 19])})
@@ -216,17 +248,18 @@ class CampaignTests(unittest.TestCase):
             for enabled in (True, False, True):
                 obj = build(enabled)
                 gifts = dataitems.items_of(obj["RDFF", 283])
-                self.assertNotIn(sling, gifts)
+                self.assertEqual(sling in gifts, enabled)
                 self.assertEqual(lamp in gifts, enabled)
-                self.assertEqual(worldgear.game_object_item(obj, 2498), sling if enabled else None)
+                self.assertNotIn(("RDFF", 2498), obj)
+                self.assertEqual(areastory.item(obj, 1018)[20], 3)
                 saved = json.loads((dos / "sl-area-items.json").read_bytes())
                 key, = (int(i) for i, spec in saved["active"].items() if spec["name"] == "Skimmer Key")
                 self.assertEqual(int.from_bytes(areastory.item(obj, key)[6:8], "little"), prices.NOT_FOR_SALE)
                 scripts, fields = gpl.load_scripts((dos / "GPLDATA.GFF").read_bytes())
                 rewards = [-op.args[1][1] for (k, n), data in scripts.items() if k == "GPL " and (k, n) not in stock.scripts
                            for op in gpl.decode(data, fields) if op.code == 0x39 and op.args[1][0] == "n"
-                           and -op.args[1][1] in (key, 1233, 2752, 2498, 1016)]
-                self.assertCountEqual(rewards, [key, 1233, 2752 if enabled else 1233, 2498 if enabled else 1016])
+                           and -op.args[1][1] in (key, 1233, 2752, 1018, 2498, 1016)]
+                self.assertCountEqual(rewards, [key, 1233, 2752 if enabled else 1233, 1018])
             with patch.object(areas, "LAYOUTS", dos / "removed"):
                 restored = build(True)
                 self.assertIn(sling, dataitems.items_of(restored["RDFF", 283]))

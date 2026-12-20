@@ -22,17 +22,20 @@ For play, copy all four JSON files together as described in the guide.
 * In the Far Sands take the northern trail by the ruined lookout or
   the southern wash past the camp. Both lead to the ochre crossing
   at the east edge, rows 50–61. On entry there is a 35% chance of five
-  pack kanks in the south. Once they appear there is no replacement pack.
+  soldier kanks guarding a brood in the south. They never respawn.
   Use the crate at (34,70) for the Skimmer Key and a Hooded Lantern.
   Rest at the fire at (38,72).
 * On the Cliff climb past the ruins or skirt the wreck to the south.
-  Use the locker at (56,53) with the key or a thief to find Windlash.
-  Slot 1 keeps its shore music. Four floaters hunt in the narrows
+  Inspect the towrope at (53,54). Use the locker at (56,53) with
+  the key or a thief to find a Metal Great Axe +3.
+  Slot 1 keeps its shore music. Eight floaters hunt in the narrows
   (columns 64–73, rows 38–63) on the first crossing after dark.
   Defeating them clears the route for this save.
 * Head north through the arch at (103,21). In the tunnel follow the
-  lamp fragments past the fork, through the broken hall and down
-  to the Old Watcher at (91,64). Look at him and choose the lips.
+  lamp fragments past the fork, through the broken hall and south.
+  Bring enchanted weapons (+2 or better). Defeat the earth elemental
+  where the passage turns east at (63,59). Look at the Old Watcher
+  at (91,64) and choose the lips. Ask about the far end and the Druid.
   The boat carving at (25,65) opens a question about the last crossing.
   Take the northeast passage to the sign at (109,32). The road
   beyond the fall stays closed in Act 1. Go back to the south
