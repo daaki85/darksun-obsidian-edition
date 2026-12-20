@@ -201,7 +201,7 @@ class CampaignTests(unittest.TestCase):
         # The mesa scrub grows right and down from its anchor. Check every
         # square under the sprite, including the last row of hanging leaves.
         scrub = {9361, 9362}
-        plants = {9366, 9367, 9379, 9382, 9383, 9004, 9007, 9010, 9013,
+        plants = {9366, 9367, 9379, 9382, 9383, 9004, 9007, 9008, 9010, 9013,
                   9014, 9021, 9039, 9049, 9052}
         plateau = {1, 2, 3, 12, 89}
         sand = {10, 11, 21, 22, 70, 71, 77, 78, 85, 86, 87, 88}
@@ -226,6 +226,24 @@ class CampaignTests(unittest.TestCase):
                         base = layout.get("fill", ground[areas.square(i, j)])
                         paint = paints.get((i, j), (src, base))
                         self.assertIn(paint, level if obj in scrub else flat, (name, obj, i, j))
+
+    def test_outdoor_cliffs_taper_into_the_ground(self):
+        stock = areas.Stock(SL, "sl")
+        # Area 2's faces need one more row at their feet. Area 4 has the
+        # dry-land ends for these slopes, including the two rounded corners.
+        faces = {(2, t) for t in (82, 83, 96, 97, 137, 138)}
+        plateau = {(2, t) for t in (12, 13, 22, 23)}
+        for name in ("far-sands", "cliff"):
+            layout = json.loads((STAGED / (name + ".json")).read_bytes())
+            tiles = {(x, y): (area, t) for x, y, area, t in stock.tiles(layout)}
+            for (x, y), tile in tiles.items():
+                if tile in faces:
+                    self.assertNotIn(tiles.get((x, y+1)), plateau, (name, x, y))
+            if name == "far-sands":
+                # Two columns were cut short where the pink ridge meets the wash.
+                for x in (106, 107):
+                    self.assertEqual([tiles[x, y] for y in range(25, 28)],
+                                     [(20, t + x - 106) for t in (53, 63, 72)])
 
     def test_mainland_and_islets_have_a_rock_rim(self):
         shore = json.loads((STAGED / "cliff.json").read_bytes())

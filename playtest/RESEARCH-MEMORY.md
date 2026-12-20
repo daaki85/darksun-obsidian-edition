@@ -125,6 +125,9 @@ raised before stopping.
   In Wake of the Ravager, `ravitems.py N --unhand` moves only the right hand (slot 3): `ravager-after-ambush`'s
   Gerakis holds a second weapon (Longsword +1) in the off hand, so he stays armed and swings both
   (logs/2026-12-01-sequel-aoo-chitinward.md). Move the off hand's weapon too for a bare-handed test.
+  A thri-kreen's readied gythka also stayed in use after `--unhand` (2026-12-20,
+  logs/2026-12-20-body-weaponry.md): move it to the pack on the inventory screen (I, then the hand, then
+  the pack) before the fight instead.
 - **An item turned into another in memory** (a whole record but its link +4, flags +10h and slot
   +11h, so the price comes with it) shows in its box once the portrait is switched away and back.
   `setitem.py ITEM obj=N` takes object N's own item record (Tanelyv's chest piece: `obj=2004`),

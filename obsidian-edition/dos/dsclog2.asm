@@ -133,7 +133,7 @@ world_profiles times 320*2 db 0
 %include "light_sizes.inc"
            LIGHT_SIZE_TABLES
 NAMES_ROOM  equ 162                 ; (ITEM_NAMES: SITE_NAME's)
-NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as DSCLOG's EXTRA_NAMES)
+NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as the Loader's names.NAMES)
 NAME_STORAGE_ROWS equ NAMES_ROOM + 1  ; last name uses two rows; SITE_NAME still rejects index 418
 item_names times NAME_STORAGE_ROWS * NAME_KEPT db 0    ; (first in the tail, zeros in the file though buffers, with
 ; LBL_SLOTS after: the emulator tests' way back, a HLT at CS:FFF0, lands in them, not in a table, as in DSCLOG)
@@ -227,7 +227,7 @@ board_disc db 0                 ; +173 ... 0FFh a psionicist (all three discipli
 board_off  dw board_weapons     ; +174 offset of BOARD_WEAPONS (DSCLOG's): Recompiled's board's WEAPONS
         times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +176 to +195: none of them here yet, zero)
 names_off  dw item_names        ; +196 offset of ITEM_NAMES in the tail (+1834's): the item names past the
-names_count dw NAME_STORAGE_ROWS       ; +198   game's 256 (as DSCLOG's EXTRA_NAMES), NAME_KEPT bytes each,
+names_count dw NAME_STORAGE_ROWS       ; +198   game's 256 (names.NAMES' at ravager.mod_name), NAME_KEPT bytes each,
                                 ;        written by the Loader (dsloader/ravager.item_names)
         times 204 - ($ - hdr) db 0  ; (DSCLOG's fields +200 to +203: none of them here yet, zero)
 stealth    dw 0                 ; +204 the Loader sets bit N when party member N is hidden and unheard
@@ -10962,15 +10962,27 @@ plain_arrow:
 .out:   iret
 melee_arrows dw 0
 ; WC_ARCHER: AX the level the hit's spell ([BP-18h]) is cast at by combatant DI with item SI, carry set
-; for none (a plain arrow). All else kept.
+; for none (a plain arrow). All else kept. The work is the tail's
+; (WC_ARCHER_T, through TAIL_CALL: room in the segment, 2026-12-20); its data stays here.
 wc_archer:
+        push word wc_archer_t
+        call tail_call
+        ret
+section tail
+wc_archer_t:                            ; (WC_ARCHER, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push bx
         push cx
         push dx
         push si
         push di
         push es
-        mov [cs:wc_archer_is], di
+        mov [gs:wc_archer_is], di
         mov ax, [bp - 0x18]
         cmp si, NO_ITEM
         jae .six
@@ -10983,13 +10995,13 @@ wc_archer:
         je .six                         ; (the weapon's own spell, not its ammunition's: 308h:[7])
         mov cx, WC_ARROWS
         mov di, wc_arrows
-.arrow: cmp al, [cs:di]
+.arrow: cmp al, [gs:di]
         je .archer
         inc di
         loop .arrow
         jmp .six
 .archer:
-        mov bx, [cs:wc_archer_is]
+        mov bx, [gs:wc_archer_is]
         cmp bx, 400
         jae .six
         imul bx, bx, 3
@@ -11019,7 +11031,7 @@ wc_archer:
         stc
         jmp .out
 .got:   mov al, [es:bx + SHEET_LEVELS]
-        inc word [cs:arrows_cast]
+        inc word [gs:arrows_cast]
         jmp .least
 .foe:   mov dl, [es:bx + SHEET_LEVELS]
         cmp dl, al
@@ -11027,7 +11039,7 @@ wc_archer:
         mov al, dl
 .next:  inc bx
         loop .foe
-        inc word [cs:arrows_foe]
+        inc word [gs:arrows_foe]
 .least: or ax, ax
         jnz .ok
         inc ax
@@ -11041,6 +11053,7 @@ wc_archer:
         pop cx
         pop bx
         ret
+section image
 arrows_plain dw 0
 arrows_cast  dw 0                         ; (a party preserver's, counted for a look in play)
 arrows_foe   dw 0                         ; (anyone else's)
@@ -19448,6 +19461,7 @@ cah_two:
 cah_swing:
         mov word [bp - 4], 0
         call size_dice                  ; (the creature size rule: a large target's dice, the call's first swing)
+        call spell_blades               ; (the Flame Blade on an undead, the Spiritual Hammer's plus: the first swing)
         call stink_swing                ; (the stinkpots: a nauseated attacker's -2, the stinkpot's 1d3)
         cmp word [bp + 0x16], 1
         jg .out
@@ -19472,6 +19486,71 @@ cah_swing:
 .pop:   pop ax
 .out:   call pierce_swing               ; (the gythka's piercing attack, and a pierced target's AC: every swing)
         iret
+; SPELL_BLADES (CAH_SWING's, the call's first swing with an item; DSCLOG's): the spells' weapons as the
+; Player's Handbook has them. The Flameblade (type 47) does 2 more to an undead target (p.205); the Spiritual
+; Hammer (type 95) is +1 to hit and damage for every 6 levels of its wielder, or part of 6, +3 at most
+; (p.207): the game's item is +1, so 1 more from 7th level and 2 from 13th, the bonus [BP-14h] raised and
+; the THAC0 [BP+0Ah] lowered. All kept.
+FLAMEBLADE_TYPE equ 47
+HAMMER_EVERY    equ 6
+HAMMER_MOST     equ 3
+spell_blades:
+        pusha
+        push es
+        mov ax, [bp - 0x16]
+        cmp ax, [bp - 0x0C]
+        jne .done                   ; (the call's first swing only)
+        cmp word [bp + 0x12], NO_ITEM
+        jae .done
+        cmp word [bp + 0x14], FLAMEBLADE_TYPE
+        je .flame
+        cmp word [bp + 0x14], HAMMER_TYPE
+        jne .done
+        mov ax, [bp + 0x18]
+        call bl_sheet
+        jc .done
+        xor ax, ax                  ; (its best level)
+        mov cx, 3
+.level: cmp al, [es:di + SHEET_LEVELS]
+        jae .next
+        mov al, [es:di + SHEET_LEVELS]
+.next:  inc di
+        loop .level
+        dec ax                      ; (the item's own +1 the first 6 levels': 1 more at 7, 2 at 13)
+        js .done
+        mov cl, HAMMER_EVERY
+        div cl
+        movzx ax, al
+        or ax, ax
+        jz .done
+        cmp ax, HAMMER_MOST - 1
+        jbe .plus
+        mov ax, HAMMER_MOST - 1
+.plus:  add [bp - 0x14], ax
+        sub [bp + 0x0A], ax
+        jmp .done
+.flame: mov ax, [TARGET]
+        call bl_sheet
+        jc .done
+        cmp byte [es:di + SHEET_RACE], RACE_UNDEAD
+        jne .done
+        add word [bp - 0x14], 2
+.done:  pop es
+        popa
+        ret
+; BL_SHEET: ES:DI the sheet of combatant AX, CF if it has none. AX, SI changed.
+bl_sheet:
+        call fighter_creature
+        jc .out
+        imul si, ax, CREATURE_SIZE
+        les di, [CREATURES_PTR]
+        add di, si
+        mov si, [es:di + 4]
+        imul si, si, SHEET_SIZE
+        les di, [SHEETS_PTR]
+        add di, si
+        clc
+.out:   ret
 cah_extra dw 0
 cah_who   dw -1
 cah_count dw 0                  ; (rounds given the off head's attack, for a look in play)
@@ -20658,7 +20737,7 @@ size_dice:
         cmp ax, [bp - 0x0C]
         jne .done                   ; (the call's first swing only: the dice set once a call)
         cmp word [bp + 0x12], NO_ITEM
-        jae .done                   ; (a natural attack: its own damage)
+        jae .body                   ; (a natural attack: its own damage, Body Weaponry's aside)
         mov bx, [bp + 0x14]
         mov ax, [TARGET]
         call is_large
@@ -20715,6 +20794,25 @@ size_dice:
         pop fs
         add [bp - 0x14], ax
         call spec_grand_die
+        jmp .done
+.body:  mov bx, [bp]                ; (Body Weaponry's arm, the first set's 2d4 (NS_CLAW's way on): a
+        cmp byte [ss:bx + NS_NATURAL_SET], 0 ; broadsword's 1d6+1 on a large target, the bonus kept, SL's)
+        jne .done
+        cmp word [bp - 0x10], 2
+        jne .done
+        cmp word [bp - 0x12], 4
+        jne .done
+        mov ax, [bp + 0x18]
+        mov cl, BODY_EFFECT
+        call has_effect
+        jne .done
+        mov ax, [TARGET]
+        call is_large
+        jnc .done
+        inc word [cs:large_hits]
+        mov word [bp - 0x10], 1
+        mov word [bp - 0x12], 6
+        inc word [bp - 0x14]
 .done:  popa
 .ret:   ret
 size_spared:                        ; (PROBE_SAVE's) a save's total 101 for Hold or Charm Person on a
@@ -23223,7 +23321,19 @@ edge_mouse:
         pop bp
         ret
         SHARED_edge_hold 0
-        SHARED_edge_test edge_test, cs, ret
+edge_test:                              ; (EDGE_TEST: the tail's, through TAIL_CALL, as DSCLOG's EDGE_TEST_FAR;
+        push word edge_test_t           ;  room in the segment, 2026-12-20)
+        call tail_call
+        ret
+section tail
+edge_test_t:                            ; (GS the segment; its answer in CF, kept on the way back)
+        push gs
+        call seg_gs
+        call edge_test_run
+        pop gs
+        ret
+        SHARED_edge_test edge_test_run, gs, ret
+section image
 
 ; MOUSE_INIT (site 170): "or ax,ax / jnz" (39F0Bh; 4 bytes, SL's 356F5h) as the game starts, just after it
 ; resets the mouse driver (AX 0: none): the pointer made to move as far up and down as across
@@ -32010,16 +32120,34 @@ section image
 ; KREEN_CLAWS (site 244, "kreen_claws"; the thri-kreen's part of DSCLOG's NS_FIST): "cmp word [bp-0Ch],0"
 ; (5C86Dh, SL's 58226h; 4 bytes) in the melee attack routine (5C5E1h, SL's 58019h: SI the attacker; [BP-2]
 ; the weapon's item, -1 for a natural attack; [BP-0Ch] its magic; [BP-12h] the attacker's sheet; [BP-14h]
-; the hit's damage kinds, the game's crushing (8) for any natural attack). A thri-kreen of the party's
-; claws and bite cut: a natural attack of one is slashing, not crushing (monsters' own as the game has
-; them), so a creature crushing weapons can't hurt is no longer safe from them. Then that compare, its
-; flags kept (RETF 2).
+; the hit's damage kinds, the game's crushing (8) for any natural attack; [BP-20h] the set of natural
+; attacks, 0-2). A thri-kreen of the party's claws and bite cut, and Body Weaponry's arm (the sequel's
+; effect 14, the first set: the broadsword its description names, SL's NS_FIST) and Animal Affinity's claws
+; (effect 3, the first set): a natural attack of one
+; is slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside), so a creature
+; crushing weapons can't hurt is no longer safe from them. Then that compare, its flags kept (RETF 2).
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
+BODY_EFFECT  equ 14                     ; (the sequel's Body Weaponry: its effect names' order, SIZE_DICE's too)
+AFFINITY_EFFECT equ 3                   ; (the sequel's Animal Affinity: its claws)
 kreen_claws:
         cmp word [bp - 2], -1
         jne .test
-        cmp si, 4                       ; (the party's combatants: 0-3)
+        cmp word [bp - 0x20], 0         ; (Body Weaponry's arm, the first set: a broadsword's blade)
+        jne .kreen
+        push ax
+        push cx
+        mov ax, si
+        mov cl, BODY_EFFECT
+        call has_effect
+        je .cut2
+        mov ax, si                      ; (Animal Affinity's claws)
+        mov cl, AFFINITY_EFFECT
+        call has_effect
+.cut2:  pop cx
+        pop ax
+        je .cut
+.kreen: cmp si, 4                       ; (the party's combatants: 0-3)
         jae .test
         push es
         push bx
@@ -32032,7 +32160,7 @@ kreen_claws:
         pop bx
         pop es
         jne .test
-        test word [bp - 0x14], DMG_CRUSHING
+.cut:   test word [bp - 0x14], DMG_CRUSHING
         jz .test
         and word [bp - 0x14], ~DMG_CRUSHING
         or word [bp - 0x14], DMG_SLASHING

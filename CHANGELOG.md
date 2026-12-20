@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: a new item name's steps, both games** (branch `claude/item-name-test-message`, #1203). The item-name test
+and comments sent a contributor to a list DSCLOG no longer has (`EXTRA_NAMES`). They now give the real steps, in
+`names.py`'s docstring: the next entry in `names.NAMES`, `names.EXTRA` and DSCLOG's `NAMES_EXTRA` raised together, the
+helper rebuilt, and in Wake of the Ravager a place of its own in `ravager.mod_name` (the next one falls on the party
+transfer's keepsakes). Comments only in the helpers: both build byte for byte as before.
+
 **Fixed: Show Save leaves out no one named "?" or "-"** (branch `claude/save-leader-mark-search-doc`, #1200). The
 save reader took a party member whose name read as the Loader's own marks for an unknown or unreadable value as an
 empty slot: a leader so named was left off, and a later one was shown with the sheet slot one's place gave, not its
@@ -86,6 +92,18 @@ opening show was the Loader's, saved inside the slave pens, still had Kalzith in
 in, since a load runs none of the pens' scripts. He is now taken off the map as such a game loads, by the game's own
 routine (DSCLOG's new `THING_OFF`), and the game's number 138 set as the pens' script would. Shattered Lands only:
 Wake of the Ravager never had him.
+
+**Body Weaponry as a broadsword, both games** (branch `claude/body-weaponry-broadsword`). The power's own text
+says the arm is "equivalent to a broadsword", but it only made unarmed blows 2d4, crushing. Now they cut, and do
+the *Arms and Equipment Guide*'s 1d6+1 to a large target (the creature size rule's): DSCLOG's `NS_FIST` and
+`SIZE_DICE`, DSCLOG2's `KREEN_CLAWS` and `SIZE_DICE`, the dice log's note, and a description saying so in both games.
+The spells like it, by the books (*Player's Handbook*, *Complete Psionics Handbook*), both games: Animal Affinity's
+claws cut; Flame Blade +2 against undead and Spiritual Hammer +1 for every 6 caster levels (+3 at most), in a new
+`SPELL_BLADES` swing hook, named in the dice log; Entangle holds 10 rounds, not 1; a save takes all of Psychic
+Crush. True descriptions for those and for Synaptic Static, Insect Plague and Summon Insects (Shattered Lands'
+own records; the sequel keeps its texts for those two, its records differ). Played in both games
+(`playtest/logs/2026-12-20-body-weaponry.md`). Left for later: Magical Stone's 2d4 against undead, Insect Plague's
+1 a round (new hooks, and the sequel's helper has no site numbers free), and Dispel Evil.
 
 **Party shields in both games.** Wood and leather use subdued browns with a small highlight
 on the boss. Metal shields keep their brighter finish.

@@ -785,6 +785,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 (Shattered Lands' side, in the guide: [Fights](PLAYTESTING.md#fights).)
 
+- **The fight log panel takes Tab and Return** (2026-12-20, logs/2026-12-20-body-weaponry.md): with the log
+  panel open, press L to hide it before a Tab + Return attack.
+- **A man-sized foe made large for a size test** (2026-12-20): `ravkeys.py effect C 32` gives the foes Enlarged,
+  which the creature size rule counts as large (the Draxans are man-sized in its tables).
 - **A Tab + Return loop in the sequel** (logs/2026-11-25-ravager-blast-log.md)
   must press Q and then E to end a member's turn (Q alone leaves END MOVE up), and
   `ravfight.py fight` doesn't reach foes inside a building (the walk to them stops at the door): `ravfight.py tabfight` is that loop and does.
