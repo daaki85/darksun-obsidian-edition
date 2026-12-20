@@ -1433,8 +1433,9 @@ tools, and where each is described:
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): copy the layouts into
   `obsidian-edition/areas/sl/` (never commit that copy), then from `selling-junk-celgor` run `kalprobe.py` with a
   5Eh move (`5e7ffe` + region, column and row as two bytes each + `8f00`; 16h is the tunnel, 1 the Cliff), the pens'
-  defiler's Talk, and Space at the region's picture. A search gives to the leader, and loses the item if the
-  leader's backpack is full (12): make a member with room leader first (I, the face button).
+  defiler's Talk, and Space at the region's picture. A search gives to the leader. With the leader's backpack full
+  (12) it says so and stays unused (since PR 1210): make a member with room leader (I, the face button at 7,152,
+  Escape). The pens' defiler's Talk: `openshop.sh`'s first steps (its lines 1-16).
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
   the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
   holds it (mode 3) and a slot in the inventory takes it.

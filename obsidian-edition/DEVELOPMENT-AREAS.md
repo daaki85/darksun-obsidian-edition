@@ -127,6 +127,12 @@ in JSON. Test with a save made before visiting the route.
   Act 1 uses the first two at the camp, the circlet in the locker, the
   sword in the rubble at the fall and the lotulis under the jars by the
   wreck. Removing the campaign restores every owner in a fresh build.
+* A search's `give` goes to the one searching, and the game drops it
+  without a word when that backpack is full. So a search counts the
+  party's copies of each item it gives (up to 4, in script locals 4-7)
+  before and after. If any count did not rise, it takes back the rest,
+  leaves the search unused and says "You can't carry any more! You put
+  everything back."
 * A `loot` list also takes `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a

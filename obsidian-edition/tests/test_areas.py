@@ -133,6 +133,11 @@ class AreaChecks:
         uses = {o.args[2][1] for o in ops if o.code == 0x6d}
         self.assertTrue({-20001, -20002, -20003} <= uses)
         leaf, = uses - {-20001, -20002, -20003}
+        # A search's give counts the party's copies first and takes them back if any stayed out (a full pack).
+        search = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20003)
+        found = gpl.decode(scripts["GPL ", search], b"")
+        codes = {o.code for o in gpl.walk(found)}
+        self.assertTrue({0x33, 0x39, 0x5c} <= codes, codes)
         self.assertIn(-leaf, range(2401, 2949, 2) if rav else range(2051, 2200, 2))
         # The lever opens that exact leaf, state zero in both games.
         routine = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20001)

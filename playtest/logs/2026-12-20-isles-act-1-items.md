@@ -38,3 +38,21 @@ A search's gift goes to the leader. With a full backpack (12) it is lost, and th
 holds for Act 1's lantern, Windlash and Arrowbane: they use the same instruction.
 
 No water seen in either spot.
+
+## The fix: a full pack puts everything back
+
+A search now counts the party's copies of each item it gives (the "has" test's query, which matches the item's
+picture: a moved gift keeps its stock weapon's picture), gives them, and counts again. If any count did not rise,
+it takes back what did arrive, leaves the search unused and says "You can't carry any more! You put everything
+back." The first try counted the leader by a script variable, and by the gift's own object number: both read 0, so
+the notice showed even when Cilla got the sword.
+
+From a fresh load and jump to the rubble (113,28):
+
+1. Gerakis leading, his backpack full (12): the find message, then the notice
+   ([picture](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/1fce602300fdd2332bba32e971b021031cdac219/pr-1210/full-pack-notice.png)). Nobody carried a great sword.
+2. Cilla made leader, the same search again: the find message, no notice, and Cilla carried the **Metal Great
+   Sword +2**, once ([picture](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/1fce602300fdd2332bba32e971b021031cdac219/pr-1210/room-sword-once.png)).
+3. A third search: nothing happened, and still one sword.
+
+The lantern, Windlash, Arrowbane and the Cliff's lotulis use the same search code. Nothing was saved.

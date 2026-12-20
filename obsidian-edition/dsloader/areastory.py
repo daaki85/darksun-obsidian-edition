@@ -378,6 +378,11 @@ def fought_groups(node):
     return set()
 
 
+# Script locals for a search's item counts (talks use locals 2 and 3).
+SEARCH_COUNTS = (4, 5, 6, 7)
+FULL_PACK = "You can't carry any more! You put everything back."
+
+
 TALK_WORDS = ("Talk: next line", "Talk: current line")
 COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
 
@@ -439,6 +444,7 @@ class Story:
         self.groups = {}
         self.worn = {}
         self.watched = set()
+        self.search_gives = []
         self.counters = layout.get("counters", {})
         self.chunks = chunks
         self.master = ("MAS ", layout["area"])
@@ -644,12 +650,20 @@ class Story:
                 if key == "give" and isinstance(value, dict) and set(value) == {"gift"}:
                     if not search:
                         raise ValueError("Put world gifts in a searchable object")
-                    value = world_gift(self.imports, value["gift"])
+                    value = self.gift_object(value)
                 else:
                     item(self.objects, value)
                 if key == "give":
                     if value in self.worn.get(actor, ()):
                         raise ValueError("Friendly creatures cannot give away their worn gear")
+                    if search:
+                        # A full pack refuses the item without a word. Count the copies
+                        # the party has (a local each), so found() can tell what arrived.
+                        if len(self.search_gives) >= len(SEARCH_COUNTS):
+                            raise ValueError(f"Give at most {len(SEARCH_COUNTS)} items in one search")
+                        local = SEARCH_COUNTS[len(self.search_gives)]
+                        self.search_gives.append((value, local))
+                        command(script, 0x16, ("expr", self.carried(value)), ("var", 2, local))
                     command(script, 0x39, 1, -value, kalzith.ACTOR, 9999)
                 else:
                     command(script, 0x5c, 1, -value, gpl.PARTY, 9999)
@@ -758,6 +772,36 @@ class Story:
                                   "unless": {"dead": self.rest_group}},
                          lambda: self.fight(script, self.groups[self.rest_group]), sleep)
 
+    def carried(self, value):
+        """How many of object VALUE's items the party carries: the query the "has" test uses (33h).
+        It matches the item's picture, which a moved gift keeps from its stock weapon object."""
+        items, all_items, field = (16, 18, 0) if self.stock.game == "wotr" else (77, 80, 72)
+        from . import worldgear
+        record = None if self.stock.game == "wotr" else worldgear.game_object_item(self.objects, value)
+        picture = struct.unpack_from("<h", record)[0] if record else -value
+        query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture))]]
+        return ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
+
+    def keep_or_return(self, script, word):
+        """After a search: if any item stayed behind (a full pack), take back the rest and leave
+        the search unused, so nothing is lost and nothing comes twice."""
+        gives, self.search_gives = self.search_gives, []
+        if not gives:
+            return
+        missed = []
+        for value, local in gives:
+            if missed:
+                missed.append("or")
+            missed.extend(["(", *self.carried(value), "<=", ("var", 0x82, local), ")"])
+
+        def put_back():
+            for value, local in gives:
+                script.when(("expr", [*self.carried(value), ">", ("var", 0x82, local)]),
+                            lambda value=value: command(script, 0x5c, 1, -value, kalzith.ACTOR, 9999))
+            command(script, 0x16, 0, ("var", 7, word))
+            self.notice(script, FULL_PACK)
+        script.when(("expr", missed), put_back)
+
     def use(self, node, obj, x, y, mode="use", shared=None):
         if mode != "use":
             keys(node, "if unless actions")
@@ -808,7 +852,9 @@ class Story:
                         command(script, gpl.DO_ACTION, 46, kalzith.ACTOR, at, 1120236)
                 script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]),
                             lambda: self.notice(script, "You disarm the trap."), spring)
+            self.search_gives = []
             self.actions(script, node, obj, search=True)
+            self.keep_or_return(script, word)
 
         def locked():
             if node.get("pick"):
