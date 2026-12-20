@@ -41,6 +41,19 @@ class BodyTests(unittest.TestCase):
                                      "Also a web page, [`patch-notes.html`](x/patch-notes.html).\n\n## S\n")
         self.assertEqual(head["more"], ["Saves are converted, after a backup."])
 
+    def test_bold_subheadings_have_their_own_anchors(self):
+        """Codex #1166: a bold line's heading gets an anchor of its own under its section's, so a search
+        result lands on it; the same words under two sections, or twice in one, never share one."""
+        html, sections, _ = patchnotes.body("# T: x\n\n## Wake of the Ravager\n\n**Rules**\n\ntext\n\n"
+                                            "**Quality of life**\n\nmore\n\n**Rules**\n\nagain\n\n## Other\n\n**Rules**\n\n")
+        self.assertEqual(sections[0][0], "wake-of-the-ravager")
+        ids = re.findall(r'<h4 id="([^"]+)">', html)
+        self.assertEqual(ids, ["wake-of-the-ravager-rules", "wake-of-the-ravager-quality-of-life",
+                               "wake-of-the-ravager-rules-2", "other-rules"])
+        from dsloader import manualsearch
+        entries = [anchor for anchor, *_ in manualsearch.sections(f"<main>{html}</main>")]
+        self.assertIn("wake-of-the-ravager-quality-of-life", entries)
+
     def test_the_built_pages_carry_the_warning(self):
         """Codex #1073: both HTML versions show the second opening paragraph as text."""
         import re

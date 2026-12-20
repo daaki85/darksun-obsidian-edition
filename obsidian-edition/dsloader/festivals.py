@@ -183,6 +183,8 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     for obj, item in _prize_items(chunks).items():
         if ("OJFF", obj) not in {**chunks, **out} or ("RDFF", obj) in chunks:
             continue
+        if obj == HELM_OBJECT and ("OJFF", obj) not in out:  # (its number some other object's: not made
+            continue                                           # the helm, its look kept, #1169)
         kind, = struct.unpack_from("<H", item, game.ITEM_TYPE)
         out[("RDFF", obj)] = dataitems.item_object(item, numbers.get(kind, 0))
     return out
