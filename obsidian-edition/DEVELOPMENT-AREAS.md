@@ -98,6 +98,16 @@ in JSON. Test with a save made before visiting the route.
   the positions. Both the home doorway and outgoing moves clear the
   visit word. The [stock survey](../reports/grey-isles-act-1-concepts/stock-encounters.md)
   explains why the area 20 doorway opts into `"cleanup":true`.
+* For scripted exits use
+  `"encounter":{"visit":"Hunt roll","ready":"Hunt ready","repeat_after":"Stone","group":"Hunters","chance":35}`.
+  The first entry spends the visit without rolling. Each outgoing
+  `move` checks every private member of both groups with 80h.
+  A distance of 999 means absent. When all are gone the exit sets
+  the ready flag and clears the visit word. The next entry rolls
+  once. Neither waiting nor crossing the bend makes another roll.
+  SL event 65h can fire on hits, so counting callbacks here would
+  allow a return hunt too early. Use the normal one-shot form
+  for a layout with a stock doorway.
 * Define a new quest item with the same key, identical definition and
   `"shared":true` in both linked maps. This reserves one object identity
   regardless of build order. Use `give @skimmer-key` in one and

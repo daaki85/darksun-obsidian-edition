@@ -70,7 +70,8 @@ keep their own sheets. See the [DOSBox test](../../playtest/logs/2026-12-20-isle
 |---|---|---|---|---|
 | Far Sands 19, soldier kanks at (60,74), (63,75), (66,74), (61,78), (65,78) | Dark Sun MC12 *Terrors of the Desert*, Kank, Wild, PDF p. 56 | 3 / 13 / 5 / 17 · 1×1d8 · 175 each | 15 / L / 0 / 0 | 13/15/14/16/16 |
 | Cliff 1, Drifters at (66,49), (70,51), (74,50), (72,53), (66,44), (69,46), (73,45), (67,53) | MC12, Floater, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
-| Tunnel 22, Wall-Walkers at (67,57) and (70,61), optional pair at (36,53) and (39,50) | Dark Sun *City by the Silt Sea*, monster book pp. 30–31 (PDF 195–196) | 6 / 27 / 3 / 14 · 2×2d6, 1×2d4 · 1,500 each | 9 / M / 0 / 80 | 11/13/12/13/14 |
+| Tunnel 22, greater earth elemental at (68,59), stock figure 165 | MC12, Elemental and Greater Earth leaves, PDF pp. 34–35, 37 | 14 / 63 / 1 / 7 · 1×4d12 · 10,000 | 9 / L–H / see below / 0 | 5/7/6/5/8 |
+| Tunnel 22, wandering Wall-Walkers at (36,53) and (39,50) | Dark Sun *City by the Silt Sea*, monster book pp. 30–31 (PDF 195–196) | 6 / 27 / 3 / 14 · 2×2d6, 1×2d4 · 1,500 each | 9 / M / 0 / 80 | 11/13/12/13/14 |
 | Tunnel 22, Old Watcher at (91,64) | Dark Sun *Terrors Beyond Tyr*, Raaig, p. 84 | 8 / 36 / 0 / 13 · 1×1d8 · 3000 | 9 / M / 50% / 0 | 10/12/11/12/13 |
 
 **Wash.** The five on the trail are soldiers guarding eggs at the edge of
@@ -85,12 +86,12 @@ damage every round. No loot. The editor's default pack mount is unchanged.
 matching poison-save paralysis rider, so the increase is in numbers
 alone. Nil treasure. See **Floater** above for the other gaps.
 
-**[Wall-Walkers](../../playtest/logs/2026-12-20-wall-walker-motion.md).** A pair is the upper end of 1–2. Each lawful evil
+**[Wall-Walkers](../../playtest/logs/2026-12-20-isles-return.md).** A pair is the upper end of 1–2. Each lawful evil
 hunter has 6d8 (27 average HP), the printed THAC0, INT 6 (middle
-of 5–7) and warrior saves for levels 5–6 (DMG table 46). Both
-encounters use this same profile. Each has its own pair, with
-no hive loot. The 35% roll for the fork is a scenario choice.
-The mandatory pair flanks the bend. Each rolls initiative.
+of 5–7) and warrior saves for levels 5–6 (DMG table 46). The
+35% return roll for the fork is a scenario choice. A pair can
+appear only after the elemental falls and the party leaves.
+Survivors prevent a second pair joining them.
 
 The editor builds the new figure on SL record 53 or Wake record
 403. The eight long legs, scales, fangs and hooked tail follow the
@@ -118,8 +119,9 @@ hunters carry nothing and their hive is off the road.
   have no scripted effects here.
 
 **Lamp keeper.** One peaceful lawful neutral halfling raaig fits 1d4.
-He uses the minimum HD, the Kivssan figure and face and the raaig
-profile. E and V are guardian treasure types. No gift or fight reward.
+He uses the minimum HD and the raaig profile. His own face
+and lamp-bearing figure are separate from Kivssan's. The SL
+template is the halfling Visionary (114), with undead defences. E and V are guardian treasure types. No gift or fight reward.
 See **Kivssan** above for the remaining powers. All four use the game's
 morale and collision rules.
 
@@ -132,15 +134,6 @@ During the campaign the item moves from Kel to the locker. The
 camp gets the Bowyer's Windlash +1 and a Hooded Lantern. With
 new items off the locker holds stock Arrows +2 (2274) and the camp
 has a plain staff sling and a torch. Both routes keep the Skimmer Key.
-
-### Retired encounter profile
-
-The greater earth elemental is available for a future optional fight.
-It has no placement, trigger or XP award in Act 1.
-
-| Former placement | Source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
-|---|---|---|---|---|
-| Tunnel 22, greater earth elemental at (68,59), stock figure 165 | MC12, Elemental and Greater Earth leaves, PDF pp. 34–35, 37 | 14 / 63 / 1 / 7 · 1×4d12 · 10,000 | 9 / L–H / see below / 0 | 5/7/6/5/8 |
 
 **Stone.** A solitary neutral greater earth elemental can travel through
 silt and stone. The middle of the three printed profiles (10, 14, 18 HD)

@@ -689,7 +689,7 @@ class Story:
                 if areas.number(area, 1, 255) not in areas.SLOTS[self.stock.game]:
                     raise ValueError("Unknown destination")
                 if area != self.layout["area"] and "encounter" in self.layout:
-                    self.actions(script, {"actions": [{"clear": self.layout["encounter"]["visit"]}]})
+                    self.leave_encounter(script, self.layout["encounter"])
                 command(script, 0x5e, gpl.PARTY, area, x, y, 0)
             elif key == "message":
                 if self.stock.game == "sl" and "rect" in node:
@@ -929,12 +929,41 @@ class Story:
             finish()
         self.append(areas._command(0x6e, 1, self.routine(script, end=False, variables=variables), -obj))
 
+    def leave_encounter(self, script, encounter):
+        """Only rearm a repeat roll when neither group has a survivor."""
+        def reset():
+            self.actions(script, {"actions": [{"clear": encounter["visit"]}]})
+
+        if "repeat_after" not in encounter:
+            reset()
+            return
+        # 65h also fires on resisted hits. On the way out, use SSI's
+        # distance sentinel (999 = absent) for each private actor instead.
+        tests = []
+        for group in (encounter["repeat_after"], encounter["group"]):
+            for obj in self.groups[group]:
+                if tests:
+                    tests.append("and")
+                distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
+                tests.extend(["(", "(", distance, ")", "==", number(999), ")"])
+
+        def rearm():
+            self.actions(script, {"actions": [{"set": encounter["ready"]}]})
+            reset()
+
+        script.when(("expr", tests), rearm)
+
     def encounter(self, encounter, actors):
-        """Roll once on entry. A miss lasts to the exit, a hit lasts for the campaign."""
-        keys(encounter, "visit appeared chance group")
-        visit, appeared = encounter["visit"], encounter["appeared"]
+        """Spend the visit on entry, even before a prerequisite fight."""
+        repeat = "repeat_after" in encounter
+        keys(encounter, "visit ready chance group repeat_after" if repeat else "visit appeared chance group")
+        visit = encounter["visit"]
+        state = encounter["ready" if repeat else "appeared"]
+        if repeat and (encounter["repeat_after"] not in self.groups
+                       or encounter["repeat_after"] == encounter["group"] or "door" in self.layout):
+            raise ValueError("Repeat encounters need a separate guard group and scripted exits")
         group = self.groups.get(encounter["group"])
-        if (not group or visit == appeared or type(self.flags[visit]) is not int
+        if (not group or visit == state or type(self.flags[visit]) is not int
                 or any(obj not in self.figures for obj in group)
                 or any(a.get("mood") != "hostile" for a in actors if a.get("group") == encounter["group"])):
             raise ValueError("Use a separate visit word and a hostile group of new figures")
@@ -942,16 +971,25 @@ class Story:
         script = kalzith._Script()
 
         def spawn():
-            self.actions(script, {"actions": [{"set": appeared}]})
+            if not repeat:
+                self.actions(script, {"actions": [{"set": state}]})
             for obj in group:
                 _, x, y = self.figures[obj]
                 command(script, 0x25, -obj, 1, x, y, 6, 0)
 
-        def attempt():
-            self.actions(script, {"actions": [{"set": visit}]})
+        def roll():
             self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn)
 
-        self.guarded(script, {"unless": [visit, appeared]}, attempt)
+        def attempt():
+            self.actions(script, {"actions": [{"set": visit}]})
+            # Keep the random instruction behind the gate. A combined
+            # GPL expression would still consume a roll on the first visit.
+            if repeat:
+                self.guarded(script, {"if": state}, roll)
+            else:
+                roll()
+
+        self.guarded(script, {"unless": visit if repeat else [visit, state]}, attempt)
         script.op(0x19)  # Return to MAS to register sight orders and walk-in triggers.
         self.append(areas._command(0x14, 1, self.routine(script, end=False)))
 

@@ -70,8 +70,16 @@ also place Tyrian Slimes in groups at 097Eh–098Ch. For a single
 creature example, GPL 119 at 102Eh–103Bh has a conditional 60%
 roll for one Worshipper (63).
 
-The tunnel uses one species and the book's pair size. It takes the
-entry roll from the Far Sands. It has no timed reinforcements.
+The Worshipper roll is inside a loop during Mikquetzl's scene.
+It is the Slig encounter that can repeat. At 0ADFh GPL 120 records
+the clock, at 0A83h it requires more than 180 game seconds, and
+at 0ACFh it clears the timestamp after a spawn. The Slime ambushes
+at the two strips instead set flags 461 and 462.
+
+The tunnel uses the book's pair size and the 35% entry roll.
+It replaces the sewer clock with an exit check. After the
+elemental falls, the next visit can bring hunters. Clear both
+hunters to allow another roll on a later visit.
 
 ## Implications for the Isles
 

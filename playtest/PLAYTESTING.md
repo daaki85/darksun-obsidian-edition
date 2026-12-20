@@ -661,30 +661,22 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   script words 147–149. Check both directions into the night fight
   in fresh copies. Restore the time before stopping. Remove the maps
   and load a pre-test save to check 20 and Laussa again.
-- **[Wall-walkers in motion](logs/2026-12-20-wall-walker-motion.md)**.
-  Enter 22 from a save outside the campaign. Word 154 records
-  the visit. Bit 4 of word 152 means the hunters appeared in
-  the eastern fork at (36,53) and (39,50). Approach from (32,39)
-  via (36,43) to (38,45). Hide the log with L and pan south
-  before passing turns to see them advance. If Tab reports NO
-  PATH FROM HERE by the broken column, walk down column 38 past
-  row 51, then target the hunter again. At the bend, scroll
-  east from (61,59) to see the two stationary guards before
-  crossing. On return walk west from (68,61) to column 65
-  before turning north. Use fresh entries to see both rolls.
-- **[Act 1 combat and rewards](logs/2026-12-20-isles-wall-walkers.md)**.
-  On 22 follow (56,53) to (61,59) and (63,59). Keep the starting
-  weapons and fight with PT_NO_EDIT=1 KEEP_HP=1.
-  Use foepos.py to check for two Wall-Walkers at 27 HP each.
-  Check bit 3 of word 152 on entry to combat. Ordinary weapons
-  work. To see both claw rolls and the bite, pass early party
-  turns with the member's End Turn menu. The [earlier test](logs/2026-12-20-isles-review.md)
-  found that SL event 65h can fire on a resisted hit.
-  Ask the Watcher about the Grey Isles, the last sledge and who
-  lives there. Read the warning at (109,32), return
-  to (61,59) and check for a quiet crossing. In 1 at night approach
-  from (61,46) and step onto (64,46). Check eight floaters with
-  foepos.py and bit 0 of word 150. Cross back after the fight.
+- **[Act 1 guardian and return hunts](logs/2026-12-20-isles-return.md)**.
+  Enter 22 from a pre-campaign save with +2 or better weapons.
+  Set PT_NO_EDIT=1 KEEP_HP=1. Approach (63,59) from (61,59).
+  Check bit 3 of word 152 and one 63 HP Earth Elemental.
+  Defeat it. At (93,62) Look at the Watcher at (91,64), choose the
+  lips and ask about going back. Walk west through the quiet bend.
+  Exit via (14,96). Bit 5 of 152 should set and word 154 clear.
+  Return via (103,21) on the Cliff. Check 154 is 1. On a miss,
+  leave and try again. On a hit, leave the hunters alive for one
+  round trip. Check for the same pair. From (32,39) walk to (36,43),
+  pan south and approach (38,45). Check two Wall-Walkers at 27 HP
+  each. After combat, walk south past the broken column to (36,55)
+  before heading west. Exit and repeat until another pair appears.
+  For the shore, stand at (64,46) in 1 and compare clock 14400
+  with 54000. Step off and back for the eight floaters. Restore
+  the clock before stopping.
 - **[Wash and locker route](logs/2026-12-20-isles-rewards.md)**.
   Use a fresh save. In 19 check word 153 for an entry attempt and
   bit 1 of word 151 for soldiers. A miss lasts until exit. Return

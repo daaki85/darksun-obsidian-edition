@@ -36,3 +36,9 @@ Use the disguise’s face before `reveal-ruler self` and `ruler` for the true fo
 [review sheets](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-assets/README.md).
 Scenery files are single-frame game pictures. Names in
 `dsloader/islesart.py` determine which pictures the editor offers.
+
+The Old Watcher is a separate halfling raaig. His 22-pixel figure
+carries a lamp. Gaps in his robe let the floor show through. Each
+game has its own 32 by 32 portrait palette. Kivssan keeps his
+original face and banks. The smaller wall-walker raises its sting
+above its back and has a 33 by 28 front stance including the claws.

@@ -74,7 +74,7 @@ WALL_WALKER = Profile(6, average(6), 3, 14, 9, "M", 1500, ((2, 2, 6, 0), (1, 2, 
 
 PROFILES = {
     "doppelganger": MASK, "ruler": MASK, "dirssa": SSURRAN, "female": SSURRAN,
-    "warrior": SSURRAN, "chief": CHIEF, "kivssan": RAAIG, "patriarch": IBL,
+    "warrior": SSURRAN, "chief": CHIEF, "kivssan": RAAIG, "watcher": RAAIG, "patriarch": IBL,
     "matriarch": VES, "daughter": VES, "guard": WAVIR, "agent": CROSSBOW, "druid": DRUID,
     "floater": FLOATER, "giant": GIANT, "kank": KANK, "erdlu": ERDLU, "wall-walker": WALL_WALKER,
 }

@@ -490,6 +490,22 @@ class AreaChecks:
         self.assertEqual(islesrules.GIANT.hp, 63)
         self.assertIsNone(isles.profile({"art": "ssi/giant"}))
 
+    def test_lamp_keeper_and_hunter_scale(self):
+        from dsloader import art, isles
+        rav = self.game == "wotr"
+        body = isles.picture("watcher", "base", rav)
+        self.assertNotEqual(body, isles.picture("kivssan", "base", rav))
+        self.assertIn(art.decode_frame(body)[1], range(21, 24))
+        face = (isles.ROOT / ("wr" if rav else "sl") / "watcher" / "talk.chunk").read_bytes()
+        w, h, pixels = art.decode_frame(face)
+        self.assertEqual((w, h), (32, 32))
+        if not rav:
+            self.assertGreaterEqual(len({p for row in pixels for p in row if p}), 30)
+        walker = isles.picture("wall-walker", "base", rav)
+        for i in range(3):
+            w, h, _ = art.decode_frame(walker, i)
+            self.assertLessEqual(max(w, h), 34)
+
     def test_wall_walker_motion(self):
         from dsloader import art, isles
         for part, count in (("base", 15), ("combat", 11)):
@@ -525,7 +541,7 @@ class AreaChecks:
         scripts = dict(self.stock.scripts)
         areas.doorway(scripts, layout)
         areastory.compile_story(imports, region, scripts)
-        self.assertEqual(len(imports.refs), 18)
+        self.assertEqual(len(imports.refs), 19)
         chunks = imports.chunks
         for n, ref in imports.refs.items():
             name = isles.key(ref)

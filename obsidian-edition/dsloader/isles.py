@@ -15,9 +15,9 @@ BASES = {
     "matriarch": (118, 132), "daughter": (118, 111), "guard": (105, 54),
     "agent": (105, 60), "druid": (17, 11), "kivssan": (84, 432),
     "floater": (177, 422), "giant": (308, 370), "kank": (149, 403), "erdlu": (159, 415),
-    "wall-walker": (53, 403),
+    "wall-walker": (53, 403), "watcher": (114, 432),
 }
-EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler")
+EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
 FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan")
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
           "attacks": (1, 12), "dice": (1, 20), "sides": (1, 100), "bonus": (-99, 99),

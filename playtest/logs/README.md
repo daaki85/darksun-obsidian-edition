@@ -616,6 +616,7 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-kalzith-gone-on-load.md) | Kalzith gone as an old game saved in the slave pens loads (THING_OFF) |
 | [2026-12-20](2026-12-20-isles-wall-walkers.md) | Two wall-walker fights, five lamps, the camp sling, Arrowbane and the early route |
 | [2026-12-20](2026-12-20-wall-walker-motion.md) | Wall-walker animation, the random fork and the compulsory pair in SL 22 |
+| [2026-12-20](2026-12-20-isles-return.md) | SL 22 elemental, Old Watcher, repeat fork hunts and the Cliff by day and night |
 | [2026-12-20](2026-12-20-wake-ground.md) | Wake area 68, cleared ground and three zero-bit PLAN pictures |
 
 ## files/

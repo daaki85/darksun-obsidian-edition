@@ -190,15 +190,35 @@ class CampaignTests(unittest.TestCase):
         grid = stock.build(layout)[0]["GMAP", 22]
         self.assertTrue(set(lamps) <= areacheck.flood(grid, layout["arrivals"], set()))
 
-    def test_tunnel_crossing_requires_both_wall_walkers(self):
+    def test_tunnel_rock_and_shore_surface(self):
+        from dsloader import regionmap
+        stock = areas.Stock(SL, "sl")
+        tunnel = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
+        # The void tile is only for the exterior. Every such square
+        # must connect to the outside of the map through other voids.
+        void = {(x, y) for x, y, *tile in tunnel["tiles"] if tile == [28, 1]}
+        edge = [(x, y) for x, y in void if x in (0, 127) or y in (0, 97)]
+        while edge:
+            x, y = edge.pop()
+            if (x, y) in void:
+                void.remove((x, y))
+                edge.extend(((x+1, y), (x-1, y), (x, y+1), (x, y-1)))
+        self.assertFalse(void)
+        shore = json.loads((STAGED / "cliff.json").read_bytes())
+        built, _ = stock.build(shore)
+        tile = built["TILE", built["RMAP", 1][areas.square(64, 46)]]
+        self.assertEqual(tile, stock.region(2)["TILE", 12])
+        self.assertGreater(len(set(regionmap.first_frame(tile).pix.tobytes())), 1)
+
+    def test_one_elemental_then_repeat_hunts(self):
         from dsloader import areasheet, dataitems
         stock = areas.Stock(SL, "sl")
         layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
         imports = areaart.Imports(stock)
         region, art = stock.build(layout, borrowed=imports)
-        crossing, = [t for t in layout["triggers"] if {"fight": "Wall-walkers"} in t["actions"]]
+        crossing, = [t for t in layout["triggers"] if {"fight": "Stone"} in t["actions"]]
         guard = crossing["unless"]
-        self.assertEqual(crossing["actions"], [{"set": guard}, {"fight": "Wall-walkers"}])
+        self.assertEqual(crossing["actions"], [{"set": guard}, {"fight": "Stone"}])
         watcher, = [a for a in layout["actors"] if "talk" in a]
         self.assertEqual(watcher["talk"][0]["if"], guard)
         self.assertNotIn("answers", watcher["talk"][1])
@@ -217,40 +237,60 @@ class CampaignTests(unittest.TestCase):
         ops = gpl.decode(chunks["GPL ", script][off:], b"")
         self.assertLess(next(i for i, o in enumerate(ops) if o.code == 0x16),
                         next(i for i, o in enumerate(ops) if o.code == 0x35))
-        pair = [-o.args[0][1] for o in ops if o.code == 0x08]
-        self.assertEqual(len(pair), 2)
-        self.assertEqual(len(set(pair)), 2)
-        # The optional roll can never create, consume or arm the bend pair.
+        stone, = [-o.args[0][1] for o in ops if o.code == 0x08]
+        self.assertNotIn(("RDFF", stone), stock.objects)
+        sheet = areasheet.read(dataitems.records(made["RDFF", stone])[0], False)
+        self.assertEqual([sheet[k] for k in ("level 1", "hp", "ac", "thac0", "award", "move",
+                                             "halves 1", "dice 1", "sides 1", "monster kind")],
+                         [14, 63, 1, 7, 10000, 9, 2, 4, 12, 7])
+        self.assertEqual(watcher["at"][2]["art"], "grey-isles/watcher")
+        self.assertTrue(any(a["at"] == [1096, 952, 165] for a in layout["actors"]))
+        # The only spawn on a return is the east fork pair.
         call, = [o for o in master if o.code == 0x14]
         roll = gpl.decode(chunks["GPL ", call.args[1][1]], b"")
         visit = layout["flags"]["Hunt roll"]
         self.assertIn(("var", 135, visit), roll[1].args[0][1])
         self.assertEqual(roll[3].args, [("n", 1), ("var", 7, visit)])
-        chance = roll[4].args[0][1]
+        ready = layout["flags"]["Hunt ready"]
+        word, mask = ready["number"], 1 << ready["bit"]
+        self.assertEqual(roll[4].args[0][1], ["(", ("var", 135, word), "&", ("n", mask), ")",
+                                             "!=", ("n", 0)])
+        chance = roll[6].args[0][1]
         self.assertEqual((chance[1][1].code, chance[1][1].args), (0x52, [("n", 99)]))
         self.assertEqual(chance[-2:], ["<", ("n", 35)])
-        self.assertEqual(roll[6].args, [("expr", [("var", 135, 152), "|", ("n", 16)]), ("var", 7, 152)])
+        self.assertEqual([o for o in roll if o.code == 0x16], [roll[3]])
         self.assertEqual(roll[-1].code, 0x19)
         hunters = [-o.args[0][1] for o in roll if o.code == 0x25]
         self.assertEqual(len(hunters), 2)
         self.assertEqual(set(hunters), {abs(r[-1]) for r in imports.ambush_rows})
         self.assertEqual(set(hunters), {-o.args[2][1] for o in master if o.code == 0x1b})
-        self.assertEqual(len(set(pair + hunters)), 4)
+        self.assertEqual(len(set([stone] + hunters)), 3)
         placed = {abs(row[-1]) for row in areas.OBJECT.iter_unpack(region["ETAB", 22])}
-        self.assertTrue(placed.issuperset(pair))
+        self.assertIn(stone, placed)
         self.assertTrue(placed.isdisjoint(hunters))
         exit_hook, = [o for o in master if o.code == 0x6a and o.args[1] == ("n", 96)]
         off, script = (a[1] for a in exit_hook.args[4:6])
         travel = gpl.decode(chunks["GPL ", script][off:], b"")
-        self.assertEqual(travel[0].args, [("n", 0), ("var", 7, visit)])
-        self.assertEqual(travel[1].code, 0x5e)
+        # Leaving before victory, or leaving a hunter alive, cannot
+        # rearm the visit. The move itself is outside this condition.
+        present = travel[0].args[0][1]
+        checks = [p[1] for p in present if isinstance(p, tuple) and p[0] == "op"]
+        self.assertEqual([op.code for op in checks], [0x80]*3)
+        self.assertEqual([-op.args[1][1] for op in checks], [stone] + hunters)
+        self.assertEqual(present.count("and"), 2)
+        self.assertEqual(present.count(("n", 999)), 3)
+        self.assertEqual(travel[2].args, [("expr", [("var", 135, word), "|", ("n", mask)]),
+                                          ("var", 7, word)])
+        self.assertEqual(travel[3].args, [("n", 0), ("var", 7, visit)])
+        self.assertEqual(travel[4].code, 0x67)
+        self.assertEqual(travel[5].code, 0x5e)
 
         from dsloader import isles
-        picture, = {struct.unpack_from("<H", made["OJFF", n], 12)[0] for n in pair + hunters}
+        picture, = {struct.unpack_from("<H", made["OJFF", n], 12)[0] for n in hunters}
         self.assertEqual(imports.chunks["BMP ", picture], isles.picture("wall-walker", "base", False))
         self.assertEqual(imports.chunks["BMP ", picture+1], isles.picture("wall-walker", "combat", False))
         self.assertEqual(imports.chunks["SCMD", picture], isles.motion("wall-walker", False))
-        for number in pair + hunters:
+        for number in hunters:
             self.assertNotIn(("RDFF", number), stock.objects)
             sheet = areasheet.read(dataitems.records(made["RDFF", number])[0], False)
             self.assertEqual([sheet[k] for k in ("name", "level 1", "hp", "ac", "thac0", "award",

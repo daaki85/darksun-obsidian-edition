@@ -47,15 +47,17 @@ Eight floaters hunt on the Cliff. The first crossing of columns 64–73,
 rows 38–63 after dark calls them up. Neither group carries treasure.
 See the [book profiles](../grey-isles-stats/README.md#act-1-on-the-sl-shore).
 
-Two wall-walkers may hunt on the eastern fork of the tunnel.
-Entry rolls 35% for the pair at (36,53) and (39,50). A miss lasts
-until the party leaves. After a success the pair belongs to the
-save, as in the Far Sands. They attack on sight. The western fork
-bypasses them.
+A greater earth elemental guards the bend at (68,59). Crossing
+columns 63–64 on rows 53–64 starts the only compulsory fight.
+Bring +2 or better weapons. The Old Watcher can warn the party
+about the east fork when they ask about going back.
 
-Two more guard the bend at (63,59) on every route to the Old
-Watcher. Crossing the strip starts combat once, regardless of
-what happened at the fork. The Watcher remains peaceful.
+The fork stays quiet until the elemental falls and the party
+leaves. On subsequent visits there is a 35% chance of finding
+two wall-walkers at (36,53) and (39,50). They attack on sight.
+The western fork bypasses them. A surviving hunter keeps the
+next pair away. After both fall, leaving and returning allows
+a fresh roll. Time spent in the tunnel makes no difference.
 
 ## Class opportunities
 
