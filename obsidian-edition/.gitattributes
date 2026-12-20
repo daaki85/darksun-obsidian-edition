@@ -15,6 +15,8 @@ docs/viewer.png export-ignore
 /dsloader/docoutfits.py export-ignore
 /docs/class-outfits export-ignore
 
-# No campaign staging files or active playtest layouts in either release archive.
+# No campaign staging files in either release archive. The Grey Isles' Act 1 layouts in areas/sl ship
+# and play in every Shattered Lands game (Daaki, 2026-12-20); their route notes and trial script don't.
 /grey-isles export-ignore
-/areas export-ignore
+/areas/sl/README.md export-ignore
+/areas/sl/trial.py export-ignore

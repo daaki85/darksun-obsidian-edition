@@ -15,7 +15,7 @@ MOD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MOD))
 from dsloader import areaart, areacheck, arealimits, areas, areastory, areaweather, game, gff, gpl, icons, kalzith, stealth
 
-STAGED = MOD / "grey-isles" / "areas" / "sl"
+STAGED = MOD / "areas" / "sl"  # Act 1 ships and plays (Daaki, 2026-12-20)
 SL = os.environ.get("DSUN_SL")
 
 
