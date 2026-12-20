@@ -98,17 +98,25 @@ def held_pictures(gd, creature: int) -> set:
 
 
 def top_up(gd, creature: int, stock: Dict[int, List[bytes]], mark: Callable[[int], None],
-           add: Optional[Callable] = None) -> List[str]:
-    """CREATURE's missing new items given (ADD: npcitems.add_to), then MARK(creature). Lines for the log."""
-    from . import npcitems
-    add = add or npcitems.add_to
+           add: Optional[Callable] = None, spare: Optional[Callable[[int], bool]] = None) -> List[str]:
+    """CREATURE's missing new items given (ADD: npcitems.add_to), then MARK(creature). Lines for the log.
+    SPARE(n): whether the game's free list can give n item records and keep its reserve (with npcitems'
+    add, ring.Items.spare_items); when it can't, nothing is given and the seller is not marked, so a
+    later look gives the whole batch: a short free list is no full pack, and a seller marked then would
+    never get them (#1160). Only an item that finds no place once the records are there counts as no room."""
+    from . import npcitems, ring
+    if add is None:
+        add = npcitems.add_to
+        if spare is None:
+            spare = lambda n: ring.Items(gd).spare_items(n - 1)  # noqa: E731 (n records, the reserve kept)
     rec = gd.creature(creature)
     obj = -struct.unpack_from("<h", rec, CREATURE_OBJECT)[0]
     have = held_pictures(gd, creature)
+    missing = [item for item in stock.get(obj, ()) if -struct.unpack_from("<h", item, 0)[0] not in have]
+    if missing and spare is not None and not spare(len(missing)):
+        return []  # (not now: the game's free list too short for the batch; not marked, looked at again)
     given, left = 0, 0
-    for item in stock.get(obj, ()):
-        if -struct.unpack_from("<h", item, 0)[0] in have:
-            continue
+    for item in missing:
         if add(gd, creature, item):
             given += 1
         else:

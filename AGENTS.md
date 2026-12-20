@@ -2,7 +2,7 @@
 
 Use `daaki85/darksun-obsidian-edition` for Obsidian Edition mod work, including Wake of the Ravager proposals, comparison images, and playtest reports. The mod's development branch is `obsidian-edition`. Base task branches on `origin/obsidian-edition` and target `obsidian-edition` when opening pull requests. The `main` branch receives releases.
 
-Branches are deleted by the **Branch cleanup** workflow (`.github/workflows/branch-cleanup.yml`): a branch whose pull request is merged (at once), closed unmerged (after two days), or whose tip is already in `obsidian-edition` or `main` (after three days). A branch with an open pull request, or named in the workflow's `KEEP_BRANCHES`, is never touched; one with no pull request and commits of its own is left for the owner. So open a pull request for any branch that should be kept or reviewed, put review pictures on that pull request's branch rather than a branch of their own, and start a new branch instead of pushing to one whose pull request has merged.
+Branches are deleted by the **Branch cleanup** workflow (`.github/workflows/branch-cleanup.yml`): a branch whose pull request is merged (at once), closed unmerged (after two days), or whose tip is already in `obsidian-edition` or `main` (after three days). A branch with an open pull request, or named in the workflow's `KEEP_BRANCHES`, is never touched; one with no pull request and commits of its own is left for the owner. Open a pull request for task work and keep review logs on its branch. Start a new task branch after a merge. The shared `pr-assets` branch below is an exception to the task branch rules.
 
 Follow the repository's [development and playtest instructions](CLAUDE.md).
 
@@ -15,3 +15,29 @@ for models, numbers appearing, treasure and the pakubrazi exception. Prefer an
 Athasian entry. Explain any core fallback. Never tune stats to the party. If a
 source is unavailable, report that on the PR and stop before supplying numbers.
 Publish no book files or extended extracts.
+
+## Pull request images
+
+Use the connected GitHub account `daaki85` for repository operations and uploads.
+Try the integration first. Request browser sign-in only if the integration cannot
+complete the operation and sign-in would resolve the blocker.
+
+Use only review images suitable for public release. Keep private source files and book scans out of this repository.
+
+1. For review screenshots and comparisons, reuse this repository's shared
+   `pr-assets` branch. If missing, create it from `obsidian-edition` on the first upload.
+   Keep review images off task and production branches. Never merge `pr-assets`
+   or open a pull request for it.
+2. Commit PNGs under `pr-<number>/` using descriptive filenames. With the
+   GitHub integration, upload binary data as base64 blobs. Build on the latest
+   asset branch tip, preserve existing files and retry concurrent updates
+   from the new tip without force-pushing.
+3. Fetch each file at the resulting commit and compare its bytes with the
+   original. Embed verified images in the PR description with descriptive
+   alt text. Preserve unrelated text and update existing comparisons in place.
+   Replace the example SHA, number and filename below with the actual values.
+
+   `![Before the fix](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/COMMIT_SHA/pr-123/before.png)`
+
+4. Read back the PR and verify the links. Report any upload or
+   rendering problems.

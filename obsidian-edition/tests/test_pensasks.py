@@ -390,3 +390,98 @@ class CelgorAsksTests(unittest.TestCase):
         """No question or answer names Kalzith (Daaki's, 2026-12-15: Celgor replaced him)."""
         for ask in pensasks.DINOS_ASKS + pensasks.TRUSTEE_ASKS:
             self.assertNotIn("Kalzith", ask.text + ask.answer + ask.dead_answer)
+
+
+def _trustee_like() -> bytes:
+    """The Trustee's talk as the game has it: its menus called, then the window's two lines and
+    the picked key given as the talk ends; and in a menu's reply, the way to Dinos, ending the
+    talk as he sets off."""
+    s = _Script()
+    s.op(0x18, ("expr", [("var", 0x8D, pensasks.TO_DINOS), "==", ("n", 1)]))
+    s.op(0x3E, ("label", "else"))
+    s.op(0x14, ("n", 836), ("n", 147))
+    s.label("else")
+    s.op(0x3F, ("label", "end"))
+    s.op(0x13, ("label", "talk"))
+    s.label("end")
+    s.op(0x67)
+    s.op(0x4F, ("n", 115), ("var", 0x86, 2))
+    s.op(0x4F, ("n", 115), ("var", 0x86, 3))
+    s.op(0x18, ("expr", [("var", 0x8E, pensasks.PICKED), "==", ("n", 1)]))
+    s.op(0x3E, ("label", "end2"))
+    s.op(0x18, ("expr", ["(", ("op", (0x39, [("n", 1), ("n", pensasks.KEY), ("var", 0x89, 37), ("n", -89)])),
+                         ")", "==", ("n", 0)]))
+    s.op(0x3E, ("label", "end3"))
+    s.op(0x09, ("var", 0x89, 38))
+    s.op(0x25, ("n", pensasks.KEY), ("n", 1), ("var", 0x89, 33), ("var", 0x89, 34), ("n", 6), ("n", 0))
+    s.op(0x5C, ("n", 1), ("n", pensasks.KEY), ("n", -89), ("n", 9999))
+    s.label("end3")
+    s.op(0x67)
+    s.op(0x16, ("n", 250), ("var", 7, 16))
+    s.op(0x14, ("n", 171), ("n", 74))
+    s.label("end2")
+    s.op(0x67)
+    s.op(0x31)
+    s.label("talk")
+    s.op(0x16, ("n", 1), ("var", 14, pensasks.PICKED))
+    s.op(0x4F, ("n", 115), ("str", "I have a key. Go south -- I'll be there in a second. "))
+    s.op(0x4F, ("n", 115), ("var", 0x86, 3))
+    s.op(0x16, ("n", 1), ("var", 13, pensasks.TO_DINOS))
+    s.op(0x14, ("n", pensasks.ROUNDS_AT), ("n", pensasks.ROUNDS_SCRIPT))
+    s.op(0x31)
+    s.op(0x15)
+    return s.bytes(end=False)
+
+
+class KeyKeptTests(unittest.TestCase):
+    """A key picked and then the way to Dinos asked in the same talk: given before he sets off;
+    a game already caught (the key stolen, still in his pocket) gets its pick back."""
+
+    def setUp(self):
+        self.script = _trustee_like()
+        self.ops = gpl.decode(self.script, b"")
+        self.out = pensasks.key_kept(self.script, b"")
+        self.talk = next(o for o in self.ops if o.code == 0x13)
+        self.line = next(o for i, o in enumerate(self.ops) if o.code == 0x4F and self.ops[i + 1].code == 0x16
+                         and self.ops[i + 1].args[1] == ("var", 13, pensasks.TO_DINOS))
+
+    def _added(self):
+        return [(o.code, o.args) for o in gpl.decode(self.out[len(self.script):], b"")]
+
+    def test_jumps_over_two_commands(self):
+        self.assertGreater(len(self.out), len(self.script))
+        out_ops = {o.at: o for o in gpl.decode(self.out, b"")}
+        for o in (self.talk, self.line):
+            self.assertEqual(out_ops[o.at].code, 0x64)
+        changed = [i for i in range(len(self.script)) if self.out[i] != self.script[i]]
+        ends = {a.at: b.at for a, b in zip(self.ops, self.ops[1:])}
+        self.assertTrue(all(self.talk.at <= i < ends[self.talk.at] or self.line.at <= i < ends[self.line.at]
+                            for i in changed))
+        self.assertTrue(_ifs_closed(gpl.decode(self.out[len(self.script):], b"")))
+
+    def test_caught_game_cleared(self):
+        added = self._added()
+        self.assertEqual(gpl.encode_op(added[0]), gpl.encode_op((0x18, [pensasks.STILL_CARRIED])))
+        self.assertEqual(added[2], (0x16, [("n", 0), ("var", 13, pensasks.KEY_STOLEN)]))
+        self.assertEqual(added[4], (0x13, self.talk.args))
+        end = next(o for o in self.ops if o.code == 0x67 and o.at > self.talk.at)
+        self.assertEqual(added[5], (0x64, [("n", end.at)]))
+
+    def test_key_given_before_he_sets_off(self):
+        added = self._added()[6:]
+        codes = [c for c, _ in added]
+        self.assertEqual(added[0], (self.line.code, self.line.args))
+        self.assertEqual(added[1], (0x16, [("n", 1), ("var", 13, pensasks.TO_DINOS)]))
+        picked = ("expr", [("var", 0x8E, pensasks.PICKED), "==", ("n", 1)])
+        self.assertEqual(added[2], (0x18, [picked]))  # (the key given, the XP, then he sets off)
+        self.assertIn((0x5C, [("n", 1), ("n", pensasks.KEY), ("n", -89), ("n", 9999)]), added)
+        self.assertIn((0x16, [("n", 250), ("var", 7, 16)]), added)
+        self.assertEqual(added[-2], (0x14, [("n", pensasks.ROUNDS_AT), ("n", pensasks.ROUNDS_SCRIPT)]))
+        self.assertEqual(added[-1], (0x31, []))
+        self.assertLess(codes.index(0x5C), len(codes) - 2)
+
+    def test_once_and_elsewhere(self):
+        self.assertEqual(pensasks.key_kept(self.out, b"", self.script), self.out)
+        self.assertEqual(pensasks.key_kept(_game_like(), b""), _game_like())
+        chunks = {("GPL ", pensasks.TRUSTEE_SCRIPT): self.script}
+        self.assertEqual(pensasks.script_chunks(chunks, b"")[("GPL ", pensasks.TRUSTEE_SCRIPT)], self.out)

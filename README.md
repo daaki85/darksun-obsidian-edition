@@ -52,13 +52,11 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 
 ## What's new
 
-**Obsidian Edition 2.21.6** is out. It brings the Merchants' Calendar to both games: your characters have birthdays,
-merchants greet you on festival days and shops lower their prices, and a click on the date in the combat log opens the year.
-Kalzith is gone, from old saves too (the pens' defiler is Celgor, only if he won the opening show),
-and the Loader has a new stone look with fewer tabs ([release notes](release-notes/v2.21.6.md)).
-**2.21.5** brought weapon specialties a window of their own; Celgor, the opening show's Defiler,
-able to win and become the slave pens' defiler; Wake of the Ravager's dice log reading ability checks, Dispel Magic, Abjure and Turn Undead right;
-with Dark Sun Recompiled 0.2.5, the sound as loud as in DOSBox ([its notes](release-notes/v2.21.5.md)).
+**Obsidian Edition 2.21.7** is out. The people you fight carry their own weapons and shields on the map
+(Kraxis now wields Dragonsbane and his Great Axe, and both can be looted), the Loader's Options tab is tidier,
+and the Trustee no longer keeps a key you picked from him ([release notes](release-notes/v2.21.7.md)).
+**2.21.6** brought the Merchants' Calendar to both games: birthdays, festival days with lower prices, and the year
+a click on the combat log's date away; Kalzith gone from old saves too, and the Loader's stone look ([its notes](release-notes/v2.21.6.md)).
 Every earlier release has its notes in [`release-notes`](release-notes) and on the
 [Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases). Before you update, read
 [Updating](obsidian-edition/README.md#updating): it lists the files to keep.
@@ -142,8 +140,8 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   (new spells). Dark Sun's own: the boxed set (TSR, 1991: the races' ages,
   Athas's year of 375 days and the King's Ages' year names), the *Dark Sun
   Campaign Setting* (TSR, 1995: the dwarves' and halflings' saves), *The
-  Ivory Triangle* (TSR, 1993: the Calendar of Nibenay's months and festivals,
-  for the mod's calendar), *Thri-Kreen of Athas* (the gythka's piercing
+  Ivory Triangle* (TSR, 1993: the Merchants' Calendar's months and festivals,
+  and its name), *Thri-Kreen of Athas* (the gythka's piercing
   attack, the chatkcha's rate), and athas.org's "Dark Sun Races" (which races
   have infravision); [a Dark Sun weapons
   guide](https://www.geocities.ws/danach.geo/guide_1.html) and its

@@ -360,7 +360,7 @@ section, and [tell us what happened](#reporting-a-problem).
 
 ### The picture
 
-The Options tab's **DOSBox** section has two choices for DOSBox, both from the next start,
+The Options tab's **DOSBox** section also has the **Picture** and the **Music** device, both from the next start,
 in either engine; where DOSBox-X draws or plays them differently, the table above says how.
 
 **Picture** is how DOSBox draws the game's 320x200 picture larger, in a [game
@@ -463,8 +463,8 @@ beside this folder. In its picker, a button marked OBSIDIAN EDITION (one for eac
 start to this Loader (`dsloader launch --recompiled`, so that start is on the program whatever engine
 is chosen). The Loader's window opens beside the game with the dice log, and the game runs with your
 saved options, as through **Play** (kits, the rules, the outfits and shadows on the map and the rest,
-as you set them). For that start the Options tab's engine choices are greyed, under a line saying both
-games start on Dark Sun Recompiled. Started without the Loader, the program would have only the
+as you set them). For that start the Options tab's **DOSBox** section (the engine, the speed, the picture and the
+music) is greyed, under a line saying both games start on Dark Sun Recompiled. Started without the Loader, the program would have only the
 mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in

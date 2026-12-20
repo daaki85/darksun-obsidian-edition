@@ -45,6 +45,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 - [People and quests](#people-and-quests)
   - [Scripts that stuck, or ran twice](#scripts-that-stuck-or-ran-twice)
   - [Who is talking: class, race and sex](#who-is-talking-class-race-and-sex)
+  - [Conversations and visitors restored](#conversations-and-visitors-restored)
 - [Rules it got wrong](#rules-it-got-wrong)
 - [In Wake of the Ravager](#in-wake-of-the-ravager)
   - [Shattered Lands' fixes in the sequel](#shattered-lands-fixes-in-the-sequel)
@@ -193,7 +194,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 
 | Bug | The game | With the Loader | In Wake of the Ravager |
 |---|---|---|---|
-| Kraxis never held the sword the ending calls his | The ending created Dragonsbane after the fight. | He fights with Dragonsbane and his Great Axe +3. Loot both from his body. The arena victory still gives the sword. | No Kraxis. |
+| **Kraxis** never held the sword the ending calls his | The ending made Dragonsbane after the fight | He fights with Dragonsbane in his right hand and his Great Axe +3 in his left, and both can be looted from his body; winning the war in the arena still gives the sword, and so does the ending of a battle saved before he had it | Shattered Lands' alone |
 | **Gedron's alliance** (ElWardoLoco, Preserver Engine) | The Mayor announced 4,000 XP without giving them | The party receives 4,000 XP | Shattered Lands' alone |
 | **Lava Rift hermit** (ElWardoLoco, Preserver Engine) | Only one ending paid its reward | Killing the hermit also pays the announced 4,000 XP | Shattered Lands' alone |
 | **Arant's price** (ElWardoLoco, Preserver Engine) | The roll for 7,000 ceramic always failed | He accepts three times in ten | Shattered Lands' alone |
@@ -209,7 +210,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | **Announcer's box** (ElWardoLoco, Preserver Engine) | He promised his money but dropped nothing | Spare him and a box holding 500 ceramic appears at his feet | Shattered Lands' alone |
 | **Quirri feathers** (ElWardoLoco, Preserver Engine) | The arena vulture and a nest gave no feathers | Two feathers fall when the vulture is hit. The nest gives a feather with the fruit | Shattered Lands' alone |
 | **Temple helm** (ElWardoLoco, Preserver Engine) | Chest 1205 named a missing helm | The chest has its Helm +1 | Shattered Lands' alone |
-| **The Trustee** in the slave pens | His rounds' two pauses took their corner from numbers other scripts in the pens change, so he could set off for a spot that doesn't exist and stay busy ("I'd love to talk more...") for good. And his key, picked in his talk by a thief with no room for it, fell at his feet: after each step of his rounds he went back for it ("There it is!") without picking it up, and stalled the same way | The pauses keep a corner of their own, and his busy line starts his rounds again, so one already stuck walks on once talked to; the key stays where it lies, for the party to pick up, and he says the busy line once and walks on; and a save made while he (or anyone on rounds of their own) walked no longer leaves him standing when loaded | Fixed (played: Tyr's pedestrians, one left standing with a walk set walking on) |
+| **The Trustee** in the slave pens | His rounds' two pauses took their corner from numbers other scripts in the pens change, so he could set off for a spot that doesn't exist and stay busy ("I'd love to talk more...") for good. And his key, picked in his talk by a thief with no room for it, fell at his feet: after each step of his rounds he went back for it ("There it is!") without picking it up, and stalled the same way. A key picked in his talk changed hands only when the talk ended with Goodbye: a yes to "Would you like to meet Dinos?" in the same talk ended it another way, so he kept the key, the 250 XP never came, and his pocket was out of reach for good | The pauses keep a corner of their own, and his busy line starts his rounds again, so one already stuck walks on once talked to; the key stays where it lies, for the party to pick up, and he says the busy line once and walks on; and a save made while he (or anyone on rounds of their own) walked no longer leaves him standing when loaded; a picked key and its XP are given before he sets off for Dinos, and in a game already caught his pocket can be picked again while he still carries the key | Fixed (played: Tyr's pedestrians, one left standing with a walk set walking on) |
 | **Kurzak's door** in the slave pens (the entryway to his stop) | It could stand open, both its leaves drawn open, while the map the walkers use still had its doorway shut: the party couldn't step in, and Legcrusher, sent to fetch them, stood still for good (a user's save) | Once its leaves have stood open over a shut doorway for 10 seconds of game time, out of a fight, the doorway opens on that map too; in that save Legcrusher walked through at once | Shattered Lands' alone |
 | **Alagorn's** clothes when the party carries none | He said "no magic clothes", then "Ah, magic clothes", and showed an empty menu: the script's two nested tests for clothes disagreed | The two tests are kept: he says one thing, and the menu matches | Shattered Lands' alone |
 | **Kurzak** calling for **Legcrusher** once the party has killed him (he sends him when they're slow to come to a fight) | Kurzak went on calling for him, greeting the party as if he'd brought them, and speaking of him as still about (Dinos too) | He notices: "Legcrusher? Where has that lump got to? Gladiators! Get up here yourselves!", "I sent Legcrusher after you, and he never came back. You wouldn't know anything about that, would you?", "That was Legcrusher, the monster trainer. He's gone missing."; Dinos says Kurzak will come down himself | Shattered Lands' alone |
@@ -236,6 +237,21 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | The cave guide's "Why don't you go bother someone **your own size**" | Asked "not a dwarf, or not a halfling?", true of everyone, so a dwarf or halfling heard it too | A dwarf or halfling is told to bother "someone else" | Shattered Lands' alone |
 | Lines that depend on the **race or sex** of the one talking to someone | Read from the wrong record, so they always took the party's active member for a man of no race: a halfling was never greeted as a fellow halfling ("Oh, it is a relief to see a fellow halfling") nor named by race in the insult that follows, a woman was told "only a mad man would think of fighting Draj" and of "his purse", a thri-kreen never heard the bell the mastyrial hears near Demothi's camp, nor was told "your help" rather than "the help of any humanoid" | Each reads the active member's own race or sex | The sequel's own such lines mended: [its bugs](#the-sequels-own-bugs) |
 | **Typos** in the text | 32 misspellings in the talk and the story's text ("tommorrow", "curiousity", "destory", "existance", "the sorceror-king's power, he layed", "the high warrrens", "Veilled", "Freindly" and the like) | Spelled right; the dialects, cries and the first letters printed apart left as written | The sequel's own typos mended: [its bugs](#the-sequels-own-bugs) |
+
+### Conversations and visitors restored
+
+SSI's scripts hold people, answers and visits that the games never reached; the Loader's copy of the
+scripts puts them back, in SSI's own lines (found by ElWardoLoco, Preserver Engine):
+
+- **Shattered Lands:** Semyon and the Trustee tell of the danger to the villages earlier; the pens and
+  the temple have more answers, and the temple remembers what the party has learned; Ssovan's tribe
+  joins him in the salt flats; Alhena visits the peaceful caravan after victory; the palace psurlon and
+  Cragg can be told what the party wants the genie for; the wyvern hook, Ssovan's totem, Teaquetzl's well
+  and the wagon train can be asked about; and the Blind One's advice lets the party finish bluffing
+  Balkazar's guards on a return visit.
+- **Wake of the Ravager:** Danya comes back from hunting with advice about the drakes (her advice and
+  Gilad's reply are new lines); El's spirit speaks in the Yuan-ti Tunnels; and if Surrakina falls in El's
+  Temple, her surviving hires can flee.
 
 ## Rules it got wrong
 

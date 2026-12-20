@@ -41,4 +41,4 @@ and 7 for claw marks on the floor.
 
 For the merchant house you can also choose installed Wake art, region 51
 tiles 138–179 or region 65 tiles 240–246. See the
-[optional SL sample](../../../../reports/grey-isles-assets/sl-with-wake.json).
+[optional SL sample](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-assets/sl-with-wake.json).
