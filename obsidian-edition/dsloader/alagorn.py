@@ -88,7 +88,7 @@ ARMS = {
               "no slave could hide from them, not even behind magic."),),
     WEAPONS: (("Kreenfang",
                "Kreenfang! A kreen elder blessed this gythka before the hunt. It strikes truer and "
-               "deeper than any common gythka. Its last owner died with it in hand."),),
+               "deeper than any common gythka. A kreen clutch gives it to its best hunter."),),
 }
 # ... the slave pens' people's and the arena prisoner's (npcitems.py, ring.py): Inixhide, and the
 # rings and cloak of protection, told of as a kind, as the bracers are (one story for all, as the
