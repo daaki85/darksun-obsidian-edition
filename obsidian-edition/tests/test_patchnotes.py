@@ -50,6 +50,12 @@ class BodyTests(unittest.TestCase):
         ids = re.findall(r'<h4 id="([^"]+)">', html)
         self.assertEqual(ids, ["wake-of-the-ravager-rules", "wake-of-the-ravager-quality-of-life",
                                "wake-of-the-ravager-rules-2", "other-rules"])
+        for text in ("## Wake\n\n**Rules**\n\n## Wake Rules\n", "## Wake Rules\n\n## Wake\n\n**Rules**\n"):
+            with self.subTest(text=text):  # (a heading's own anchor kept, whichever comes first)
+                page, _, _ = patchnotes.body("# T: x\n\n" + text)
+                found = re.findall(r'id="([^"]+)"', page)
+                self.assertEqual(len(found), len(set(found)), found)
+                self.assertIn('<section id="wake-rules">', page)
         from dsloader import manualsearch
         entries = [anchor for anchor, *_ in manualsearch.sections(f"<main>{html}</main>")]
         self.assertIn("wake-of-the-ravager-quality-of-life", entries)

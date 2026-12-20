@@ -57,7 +57,9 @@ def body(markdown: str, link=None) -> Tuple[str, List[Tuple[str, str]], dict]:
     head = {"title": "", "subtitle": "", "lede": "", "download": f"{REPO}/releases/latest", "status": [],
             "more": []}
     skipping = False
-    used = set()  # (the anchors given: a bold line's made unique, #1166)
+    # (the anchors given: a bold line's made unique, #1166; every heading's own reserved first, so a bold
+    # line before a heading of the same words never takes that heading's anchor)
+    used = {slug(m.group(1).strip()) for m in re.finditer(r"^#{2,6} (.*)$", markdown, re.M)}
     i = 0
     while i < len(lines):
         line = lines[i]
