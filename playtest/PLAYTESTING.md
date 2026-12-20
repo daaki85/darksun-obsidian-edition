@@ -1034,7 +1034,7 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   Use the third button to open a money box. A press on each stack collects 100. Read XP only after
   completing each level-up choice. The party's bonuses and class shares apply to scripted awards.
 - **A script's part run from a talk, with no walk there** (2026-11-30, logs/2026-11-30-read-languages-writing.md):
-  `kalprobe.py HEX` (SL, Kalzith's talk from `selling-junk-user`) and `ravprobe.py HEX` (the sequel, Reyhan's)
+  `kalprobe.py HEX` (SL, the pens' defiler's talk from `selling-junk-celgor`) and `ravprobe.py HEX` (the sequel, Reyhan's)
   put script commands in the talk; a call, `14h` with the place and the script (`gpl.encode_op((0x14, [('n',
   PLACE), ('n', SCRIPT)]))`), runs a region's USE or look part as the one talking (the leader: the sequel's
   number keys 1-4 pick it). SL reads the talk afresh each time; **the sequel keeps a talk once run**, so a
@@ -1346,7 +1346,7 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   +2. To sell one, a party item made one in memory (count and price written; `setitem.py ITEM 62` in SL);
   to buy one, one of Kalzith's items made one before `openshop.sh` (the list is drawn as the shop opens).
   SL's list: the third row's left item at 254,136; the sequel's MORE at 272,164.
-- **Shop and pocket tools**: `openshop.sh` (Kalzith's shop from `selling-junk-user`, finding him
+- **Shop and pocket tools**: `openshop.sh` (the pens' defiler's shop from `selling-junk-celgor`, finding him
   from memory), `pocket.sh X Y NAME` ([picking a pocket](#talking)), `carried.py NAME` (what someone
   carries, with name numbers).
 - **A lock barred until a level** (logs/2026-11-11-lock-retry.md): Pehtucl's chest with a
@@ -1407,8 +1407,8 @@ tools, and where each is described:
 - **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
   with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
   makes the second sure to run.
-- **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-user`, `kalprobe.py
-  5e7ffe000b003e00258f00` and Kalzith's Talk move the party to region 0Bh before the council hall; flags 135=1
+- **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-celgor`, `kalprobe.py
+  5e7ffe000b003e00258f00` and the pens' defiler's Talk move the party to region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further

@@ -126,7 +126,7 @@ class TableTests(unittest.TestCase):
         exe = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
                                 "DSCLOG2.EXE"), "rb").read()
         image, hdr, tail, _ = helper_parts(exe)
-        off, count = struct.unpack_from("<HH", image, hdr + ravager.TSR_NAMES_OFF)
+        off, count = struct.unpack_from("<HH", image, hdr + ravager.RAV_TSR_NAMES_OFF)
         self.assertEqual(count, ravager.NAME_STORAGE_ROWS)
         self.assertEqual(image[tail + off:tail + off + count * ravager.NAME_KEPT],  # (in the tail)
                          bytes(count * ravager.NAME_KEPT))

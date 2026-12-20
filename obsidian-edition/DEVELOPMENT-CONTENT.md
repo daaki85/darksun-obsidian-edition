@@ -1523,7 +1523,11 @@ Daaki's words), and Dinos's and the Trustee's questions name him
 answered in that talk, #950). With 138 at 2 the
 pens' master script (MAS 41) takes him off their map as the party first comes and sets 138 to 6: no
 defiler, no scroll shop; the dice log doesn't stock him then. A game from before (138 at 0, its show the
-game's own) loses him the same way, 138 then 7 (`celgor.OLD_GONE`; Daaki's, 2026-12-15: no Kalzith anywhere);
+game's own) loses him the same way, 138 then 7 (`celgor.OLD_GONE`; Daaki's, 2026-12-15: no Kalzith anywhere).
+A load runs no master script, so a game saved in the pens with 138 at 0 or 2 had him in his pen until the party
+next came in; the dice log now names his thing to DSCLOG (`THING_GONE`, the header's +196), which takes it off
+the map from the main loop by the game's own routine (`THING_OFF`: the one 5Eh to region 255 calls, DSUN.EXE
+1DF3h:0909h), and once he is gone sets 138 as the script would (`celgor.Show.gone_on_load`; Daaki's, 2026-12-20);
 the dice log stocks him only with 138 at 5 (`kalzith.stock`).
 The code finds him by either name (`kalzith.NAMES`).
 

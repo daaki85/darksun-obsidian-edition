@@ -317,6 +317,20 @@ def weapon(
         stamp((l - 2) * s, pattern, s)
 
 
+def _matte_shield(mat, shade, x, boss):
+    # The weapon ramps end in gold. Keep the rim in the same browns as
+    # the face and reserve one muted highlight for the centre of the boss.
+    if boss:
+        return sg.MATERIAL_COLOURS[mat][2]
+    if shade in (215, 217):
+        return 205
+    if shade in (18, 20, 207):
+        return 204 if mat == 0 else 129
+    if mat == 0:
+        return 205 if x % 3 == 1 else 207  # grain follows the shield as the wrist moves
+    return 205 if shade == 28 else 128
+
+
 def shield(mat, rows, body, hand, facing, colours, behind, scale=1, glint=False, shine=sg.GLINT):
     if mat not in RAMPS:
         mat = 4
@@ -326,7 +340,10 @@ def shield(mat, rows, body, hand, facing, colours, behind, scale=1, glint=False,
         for x, c in enumerate(row):
             if c == before[y][x]:
                 continue
-            if facing == sp.FRONT and (x, y) == (hand[0], round(hand[1] - 2 * scale)) and mat != 4:
+            boss = (x, y) == (hand[0], round(hand[1] - 2 * scale))
+            if mat in (0, 5):
+                row[x] = _matte_shield(mat, c, x - hand[0], boss and facing in (sp.FRONT, sg.SIDE_FAR))
+            elif facing == sp.FRONT and boss and mat != 4:
                 row[x] = colours[2]
             elif glint and c in (215, 217) and (x + y) % 2 == 0:
                 row[x] = shine[(x + y) % len(shine)]
@@ -335,7 +352,7 @@ def shield(mat, rows, body, hand, facing, colours, behind, scale=1, glint=False,
                     (
                         0
                         if c in (18, 207)
-                        else 4 if c == 215 else (1 + x % 3 if mat == 0 else 3 if c in (26, 28) else 2)
+                        else 4 if c == 215 else 3 if c in (26, 28) else 2
                     )
                 ]
 

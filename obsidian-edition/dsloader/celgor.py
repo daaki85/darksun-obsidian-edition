@@ -46,6 +46,7 @@ RESULT = 138  # (the game's number: UNDECIDED, WON, LOST)
 UNDECIDED, WON, LOST = 0, 1, 2
 LOST_GONE = 6  # (LOST, and the pens' defiler taken off their map)
 OLD_GONE = 7  # (a game from before the show was the Loader's: the pens' defiler taken off their map)
+GONE_FROM = {UNDECIDED: OLD_GONE, LOST: LOST_GONE}  # (RESULT as the pens' master script leaves it: pens_part)
 DIED_IN_SHOW = (LOST, LOST_GONE)
 
 DEFILER_CLASS, FIGHTER_CLASS = 18, 9  # (game.CLASS_NAMES' numbers: the sheet's +21h)
@@ -158,6 +159,7 @@ class Show:
         # away for a pass; written once it is back, unless the game decided it already: Codex's #892)
         self.figure_ready = False  # (the game's SEGOBJEX copy has his pictures: own_figure)
         self.request_redraw: Optional[Callable[[], None]] = None  # (the view drawn again: shadows.redraw)
+        self.off_asked = False  # (the pens' defiler of a game saved in the pens named to DSCLOG: gone_on_load)
 
     def reset(self) -> None:
         """A game loaded: forget the fight (its sheet back first, if one is changed)."""
@@ -168,6 +170,7 @@ class Show:
         self.sheets.clear()
         self.fighters = None
         self.outcome = None
+        self.off_asked = False
 
     def _give_back(self, gd) -> None:
         if not self.sheets:
@@ -193,8 +196,9 @@ class Show:
                 rec_r = index
         return celgor, rec_c, rec_r
 
-    def watch(self, gd) -> List[str]:
+    def watch(self, gd, tsr_hdr: Optional[int] = None) -> List[str]:
         rename(gd)
+        self.gone_on_load(gd, tsr_hdr)
         if self.figure_ready and own_figure(gd) and self.request_redraw is not None:
             self.request_redraw()
         if not gd.in_combat():
@@ -239,6 +243,37 @@ class Show:
             return False  # (the table moved or went as it was read: tried again next pass)
         if now == UNDECIDED:
             gd.guest.write(at, struct.pack("<h", value))
+        return True
+
+    def gone_on_load(self, gd, tsr_hdr: Optional[int]) -> bool:
+        """A game saved in the slave pens while the pens' defiler was still to go (RESULT UNDECIDED: a game
+        from before the show was the Loader's; LOST: Celgor died in it): the pens' master script takes him
+        off their map only as the party comes in (pens_part), and a load runs no master script, so he stood
+        in his pen as Kalzith (Daaki's, 2026-12-20: gone at the load). In the pens with RESULT so, his thing
+        is named to DSCLOG (THING_GONE), which takes it off the map from the main loop by the game's own
+        routine, as the script's 5Eh would; once he is gone, RESULT is what the script leaves (OLD_GONE,
+        LOST_GONE), and only then: a map not read in yet (no thing of his) is no sign he went. True when
+        anything was written."""
+        if tsr_hdr is None or gd.region() != PENS:
+            return False
+        now = result(gd)
+        if now not in GONE_FROM:
+            self.off_asked = False
+            return False
+        thing = next((t for t, c in gd.combatants().items() if _object(gd.creature(c)) == KALZITH_OBJECT), None)
+        if thing is not None:
+            if struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_THING_GONE, 2))[0] == 0:
+                gd.guest.write(tsr_hdr + TSR_THING_GONE, struct.pack("<H", thing))
+                self.off_asked = True
+                return True
+            return False
+        if not self.off_asked:
+            return False
+        numbers = game.numbers_pointer(gd)
+        if not numbers:
+            return False
+        gd.guest.write(numbers + RESULT * 2, struct.pack("<h", GONE_FROM[now]))
+        self.off_asked = False
         return True
 
     def _strengthen(self, gd, celgor: int, rec: bytes) -> None:
@@ -547,6 +582,7 @@ def script_chunks(chunks, field_types: bytes, out) -> Dict[Tuple[str, int], byte
 
 PENS = 0x29
 KALZITH_OBJECT = 1000  # (kalzith.OBJECT)
+TSR_THING_GONE = 196  # DSCLOG's THING_GONE: a thing to be taken off the map (Show.gone_on_load)
 
 
 def rename(gd) -> bool:
