@@ -70,3 +70,22 @@ trial builds the route, removes it and compares the area 20 override
 and script chunks with a clean build. Its test hashes the source
 files before and after. The route test checks the stock obstruction,
 row 40, reachable landmarks on both forks and all four maps' budgets.
+
+## Second crossing after dark
+
+After the round trip I walked back through the pass. At (10,42) on
+19 I used clockset.py 54000 for 23:00, resetting the clock for the
+timed pictures. No saves after editing the clock.
+
+* [Moonlight message](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/3e14cdb6cbf444b7f818b2ad86a143ebbc00bc00/pr-1161/stones-night.png)
+  at column 13, [lookout](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/3e14cdb6cbf444b7f818b2ad86a143ebbc00bc00/pr-1161/sands-night.png)
+  and the same east crossing.
+* The [ambush](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/3e14cdb6cbf444b7f818b2ad86a143ebbc00bc00/pr-1161/hunters.png)
+  began at (64,46) in 1. Four floaters rolled initiative. Psychic Crush
+  appeared in the log. PT_NO_EDIT=1 sh fightout.sh finished the fight.
+  [Two rounds, four kills, 93 dealt and seven taken](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/3e14cdb6cbf444b7f818b2ad86a143ebbc00bc00/pr-1161/cliff-night.png).
+* I continued through the arch and saw the [night message](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/3e14cdb6cbf444b7f818b2ad86a143ebbc00bc00/pr-1161/lamps-night.png)
+  at (14,87). Stepping sideways onto (13,87) repeated it. Dismiss the
+  message and go north off that row. Both [lamps in the broken hall](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/3e14cdb6cbf444b7f818b2ad86a143ebbc00bc00/pr-1161/lamp-hall.png)
+  lit the paving. Restored the pre-test clock reading of 2038 and
+  stopped the game without saving.

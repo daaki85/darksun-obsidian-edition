@@ -6,21 +6,28 @@
 
 All four maps face north. The three outdoor maps touch at their edges. The tunnel is a cutaway above the cliff. Its entrance lines up with the arch below, so the dashed vertical line represents a change of map underground. Each full map covers 128 × 98 squares at 16 pixels per square. The three close-ups across the top and the entrance detail on the right are enlarged.
 
-**These are proposals for review.** The playable layouts and the game's terrain are unchanged. The maps below also show the current build and the original references.
+**These are the approved drawings.** For the playable version see the
+[rebuilt overview](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/b2f4e8afcfb7fef0e53e3157bb347f99ebbdc230/pr-1161/crossing-overview.png)
+and the [DOSBox round trip](../../playtest/logs/2026-12-20-isles-crossing.md).
+
+[Elven Slavers](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/b2f4e8afcfb7fef0e53e3157bb347f99ebbdc230/pr-1161/map-elven-pass.png) ·
+[Far Sands](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/b2f4e8afcfb7fef0e53e3157bb347f99ebbdc230/pr-1161/map-far-sands.png) ·
+[Cliff](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/b2f4e8afcfb7fef0e53e3157bb347f99ebbdc230/pr-1161/map-cliff.png) ·
+[Collapsed Tunnel](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/b2f4e8afcfb7fef0e53e3157bb347f99ebbdc230/pr-1161/map-collapsed-tunnel.png)
 
 ## A · Through the Elven Slavers ridge
 
-I previously described area 20's east edge as open. That was only true on the far side of the ridge. The [earlier DOSBox walk](../../playtest/logs/2026-12-20-isles-tunnel.md) began at (122, 40), between the ridge and the trigger. It proved the crossing from there. The player still needs a way to reach that point from the main desert.
+I previously described area 20's east edge as open. That was only true on the far side of the ridge. The [earlier DOSBox walk](../../playtest/logs/2026-12-20-isles-tunnel.md) began at (122, 40), between the ridge and the trigger. It proved the crossing from there. The campaign now opens a pass from the main desert.
 
 | Original Elven Slavers | Proposed pass in the campaign |
 | --- | --- |
 | [![Stock cliff and blocked approach](stock-20.png)](stock-20.png) | [![Same map with a pass cut through the ridge](elven-pass.png)](elven-pass.png) |
 
-Check area's four-direction fill puts (60, 40) and the east trigger at (126, 40) in separate regions of 6,872 and 1,124 squares. On row 40 the eight squares from column 105 through 112 block the route. The red dots mark them. The proposal cuts a sandy pass through this stretch and flares out to the existing trigger. Shrubs stay above the cut, with cacti and rocks below. The far side continues the same pink sand into 19.
+On the stock map, Check area's four-direction fill puts (60, 40) and the east trigger at (126, 40) in separate regions of 6,872 and 1,124 squares. On row 40 the eight squares from column 105 through 112 block the route. The red dots mark them. The proposal cuts a sandy pass through this stretch and flares out to the existing trigger. Shrubs stay above the cut, with cacti and rocks below. The far side continues the same pink sand into 19.
 
 ## Crossings in both directions
 
-Coordinates count from zero at the upper left. The arrival points below are proposals for the later build.
+Coordinates count from zero at the upper left. The rebuilt maps use these arrivals.
 
 | Crossing | Outward trip | Return trip |
 | --- | --- | --- |
@@ -28,7 +35,7 @@ Coordinates count from zero at the upper left. The arrival points below are prop
 | B · 19 and 1 | Both banks frame rows 50–61. Continue east along row 56 to (3, 56) on the Cliff. | Follow the pale channel west to (124, 56) in the Far Sands. |
 | C · 1 and 22 | Enter the northward arch near (103, 21). Arrive inside at (14, 94), heading north over sand. | Leave through columns 12–16 on the south wall. Return to (103, 24) below the arch. |
 
-I checked the proposed pass against the stock grid in memory. All 19 trigger squares connected to the desert and the return point. On the other three drawings I traced the connected terrain in both directions and checked the entry and return points. The final blocking, party movement and encounter triggers still need testing in a disposable install after review.
+I checked the proposed pass against the stock grid in memory. All 19 trigger squares connected to the desert and the return point. On the other three drawings I traced the connected terrain in both directions and checked the entry and return points. The later DOSBox walk crossed all three joins in both directions and started the night fight on the Cliff.
 
 ## 19 · The Far Sands
 
@@ -36,7 +43,7 @@ I checked the proposed pass against the stock grid in memory. All 19 trigger squ
 | --- | --- |
 | [![Two routes around the mesa](far-sands.png)](far-sands.png) | [![Elven Slavers](stock-20.png)](stock-20.png) |
 
-[Numbered route](far-sands-route.png) · [Current playable map](../../playtest/logs/img/2026-12-20-isles/map-far-sands.png)
+[Numbered route](far-sands-route.png) · [Prototype map](../../playtest/logs/img/2026-12-20-isles/map-far-sands.png)
 
 In 20, small plants repeat along the rims, the central dunes interrupt the sand and the fence confines the camp to one corner. Two low shrubs account for 340 of 506 scenery rows. Of those 340, 261 have their anchors on four dark mesa tiles. Of 32 tall cacti of three kinds, 31 stand on the four common sand tiles.
 
@@ -50,7 +57,7 @@ Here a long mesa divides the crossing. The stones at **02** mark the choice betw
 | --- | --- |
 | [![Ochre shelves above the silt](cliff.png)](cliff.png) | [![Silt Sea](stock-2.png)](stock-2.png) |
 
-[Numbered route and night positions](cliff-route.png) · [Current playable map](../../playtest/logs/img/2026-12-20-isles/map-cliff.png)
+[Numbered route and night positions](cliff-route.png) · [Prototype map](../../playtest/logs/img/2026-12-20-isles/map-cliff.png)
 
 In 2 the coastline cuts deep into the land. Tall cacti gather on the shelves, low plants trace the pale channels and the bridge and ruins mark narrow crossings. The two most repeated plants account for 193 of 439 on-map scenery anchors. That concentration leaves large stretches of silt empty.
 
@@ -72,7 +79,7 @@ Here the upper shelf and lower bank carry across the boundary from 19. The high 
 | **43 · Sandy passages** | **31 · Surface ruins** |
 | [![Area 43 with tan floors and broken sight lines](stock-43.png)](stock-43.png) | [![Remains of buildings in area 31](stock-31.png)](stock-31.png) |
 
-[Numbered route](tunnel-route.png) · [Earlier concept](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/c59f71d40d6bc07be58f81bee2fccd61b60c989b/reports/grey-isles-act-1-concepts/tunnel.png) · [Current playable map](../../playtest/logs/img/2026-12-20-isles/map-collapsed-tunnel.png)
+[Numbered route](tunnel-route.png) · [Earlier concept](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/c59f71d40d6bc07be58f81bee2fccd61b60c989b/reports/grey-isles-act-1-concepts/tunnel.png) · [Prototype map](../../playtest/logs/img/2026-12-20-isles/map-collapsed-tunnel.png)
 
 ### How the route reads
 
@@ -100,13 +107,13 @@ For clearance I counted centres where every square within a three-square radius 
 
 ## What the measurements cover
 
-| Map | Current connected squares | Proposed connected terrain | Scenery marks in drawing | Stock connected squares |
+| Map | Prototype connected squares | Proposed connected terrain | Scenery marks in drawing | Stock connected squares |
 | --- | ---: | ---: | ---: | --- |
 | Far Sands | 514 | 5,495 | 494 | 20 · 6,872 |
 | Cliff | 514 | 3,814 | 421 | 2 · 3,180 |
 | Tunnel | 289 | 4,275 | 224 | 28 · 2,695 / 30 · 3,137 / 31 · 7,632 |
 
-For the stock and current maps I used Check area's four-direction fill on the blocking grid and took the largest connected patch. A separate fill on the drawings counts square centres connected to each entrance before blocking by objects. The dashed paths were sampled against those terrain masks. These estimates show how much of the map the design uses. Only a built layout can establish actual passage, picture budgets and gameplay.
+For the stock and prototype maps I used Check area's four-direction fill on the blocking grid and took the largest connected patch. A separate fill on the drawings counts square centres connected to each entrance before blocking by objects. The dashed paths were sampled against those terrain masks. These estimates show how much of the map the design uses. Only a built layout can establish actual passage, picture budgets and gameplay.
 
 For the placement comparison I counted scenery with an anchor inside the map and no matching RDFF record. This excludes actors and many interactive objects. I counted another such anchor within three squares in both axes, excluding the row itself.
 

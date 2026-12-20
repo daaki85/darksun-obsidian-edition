@@ -69,8 +69,8 @@ speakers keep their own sheets.
 
 | Layout and placement | AD&D 2e source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
 |---|---|---|---|---|
-| Cliff 1, Drifters at (61,48), (62,51), (60,52), (59,47) | Dark Sun MC12 *Terrors of the Desert*, Floater leaf, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
-| Tunnel 22, Old Watcher at (58,49) | Dark Sun *Terrors Beyond Tyr*, Raaig, p. 84 | 8 / 36 / 0 / 13 · 1×1d8 · 3000 | 9 / M / 50% / 0 | 10/12/11/12/13 |
+| Cliff 1, Drifters at (66,49), (70,51), (74,50), (72,53) | Dark Sun MC12 *Terrors of the Desert*, Floater leaf, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
+| Tunnel 22, Old Watcher at (91,64) | Dark Sun *Terrors Beyond Tyr*, Raaig, p. 84 | 8 / 36 / 0 / 13 · 1×1d8 · 3000 | 9 / M / 50% / 0 | 10/12/11/12/13 |
 
 Four neutral floaters fall within 2d4 and carry no treasure. The peaceful
 lawful neutral halfling guardian uses the minimum raaig HD, the Kivssan
