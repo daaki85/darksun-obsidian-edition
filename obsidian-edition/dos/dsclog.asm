@@ -25284,6 +25284,7 @@ probe_scroll:
         jmp .wheel
 .read_done:
         popf
+        call edge_hold                  ; (the panel off while the game scrolls at the edge)
 .wheel: mov ax, [cs:pan_x]              ; the Loader's
         sub ax, [cs:pan_x_done]
         mov si, [cs:pan_y]
@@ -25333,6 +25334,11 @@ probe_scroll:
         push word [cs:s_resume + 2]
         push word [cs:s_resume]
         iret
+
+; EDGE_HOLD (PROBE_SCROLL: CX and DX the pointer just read): the panel off while the game scrolls the map
+; at the screen's edge (1CAACh: x 0 or 13Eh and more, y 0 or C7h and more; 1B249h moves the view and
+; draws it), SHARED_edge_hold; its reading, EDGE_TEST_FAR, is in the tail.
+        SHARED_edge_hold 1
 
 ; A20_CHECK (PROBE_SCROLL, each pass of the map's main loop): with the far block in the HMA
 ; (FAR_SEG FFFFh), A20 still on as FAR_INIT left it, FFFFh:0010h not 0000h:0000h (FAR_INIT's test:
@@ -26130,7 +26136,9 @@ panel_tick:
         mov byte [cs:panel_shown], 0
         call view_again                 ; (the view under it drawn again)
 .ret:   ret
-.on:    mov ax, [CAM_X]                 ; the view moved by the game's own scrolling (at the edge,
+.on:    cmp byte [cs:edge_held], EH_HOLD ; (off while the game scrolls at the edge: EDGE_HOLD)
+        je .off
+        mov ax, [CAM_X]                 ; the view moved by the game's own scrolling (at the edge,
         xchg ax, [cs:panel_cx]          ;   following who walks): that copies the screen as it is,
         cmp ax, [cs:panel_cx]           ;   the panel too, and draws only what comes into view, so
         mov ax, [CAM_Y]                 ;   copies of the panel stayed on the map. The view drawn
@@ -29459,6 +29467,8 @@ build_dark_far:                     ; (BUILD_DARK, through TAIL_GO)
         pop ds
         clc
         retf
+; EDGE_TEST_FAR: EDGE_HOLD's reading (SHARED_edge_test), through TAIL_GO.
+        SHARED_edge_test edge_test_far, gs, retf
 missile_rate_far:                     ; (MISSILE_RATE, through TAIL_GO)
         cmp dl, SPEC_PLAIN
         jbe .ret                ; (a kind not chosen: the weapon's own rate, as AD&D)

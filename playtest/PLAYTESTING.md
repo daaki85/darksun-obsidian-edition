@@ -634,6 +634,13 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   the map ([the fault it checks](HISTORY.md#from-the-guide-controls)). Load
   `pens-after-arena` each time: its view starts where a left and a right scroll both have room. Wake of the Ravager: [its panel](RESEARCH-RAVAGER.md#its-controls). The Loader's wheel (Windows only) can be stood in for by writing 1 to
   DSCLOG's `panel_new` with the pointer on the map ([log](logs/2026-12-01-log-panel-edge-scroll.md)).
+  Since 2026-12-20 the panel goes off at the first edge-scroll step and comes back when the pointer leaves the
+  edge or the view stands still there (the map's end; `EDGE_HOLD`): a doubled or striped border while scrolling
+  is the fault that fixed. To see it, record the window (`import -window` every 15 ms) while `click.py 319 120
+  none`, the middle, `click.py 0 120 none` (Ravager: `ravclick.py`), and count the frames with border-grey
+  columns just left of the panel's left edge (x 112-135 at 320x240, y 145-235): 0 in every frame now, up to
+  12 columns in about 1 frame in 8 before, in DOSBox 0.74 and DOSBox-X alike
+  ([log](logs/2026-12-20-log-panel-edge-hold.md)).
 - **The panel's buttons** (measured 2026-11-17, logs/2026-11-17-ingame-doc-checks.md): the
   header's buttons are on the same x docked and expanded, at y 122-131 docked (centre 127) and
   70-79 expanded (centre 74): **L** 245-254 (hides the panel, as the key does), the level chip

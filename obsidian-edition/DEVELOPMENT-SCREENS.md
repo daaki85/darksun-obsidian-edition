@@ -412,7 +412,15 @@ dice log running:
   191F:01FF and 191F:0281, a turn's centring), and `VIEW_MOVED` draws again only where
   the scroll copied the panel to (its place moved by the old view less the new: one
   rectangle, `REDRAW_CLIPPED`), then puts the panel; a copy now shows for 2 frames at
-  most, while the game itself is still drawing. The inline routine's way back
+  most, while the game itself is still drawing. Those frames still showed in the edge scroll (the
+  pointer at x 0 or 13Eh and more, y 0 or C7h and more, which steps the view every pass: a doubled
+  border, the sequel's up to four copies; the user's report, 2026-12-20), so there the panel goes off:
+  `EDGE_HOLD` (`SHARED_edge_hold`, from `PROBE_SCROLL` with the pointer just read) takes it off at the
+  first step (`panel_shown` 0, the view under it drawn again) and `PANEL_TICK` leaves it off while
+  `edge_held` is `EH_HOLD`; the pointer off the edge, or the view still for `EH_TICKS` (4 BIOS ticks)
+  with it there (the map's end, `EH_STOP`), puts it back. Not during a drag, and not where
+  `PORT_HOST_PANEL` (0D5Ah) reads 1: Dark Sun Recompiled draws the panel over the picture itself, and
+  keeps it shown. SL's reading (`EDGE_TEST_FAR`) is in DSCLOG's tail. The inline routine's way back
   (`RESUME`, which the floor's and the rectangle routine's probes also use,
   and which the parts come through) is kept on the stack while the parts are
   drawn: overwritten, the game went on from the wrong place and wrote over its

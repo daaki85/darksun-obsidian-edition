@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The combat log steps aside while the map scrolls at the edge** (branch `claude/log-edge-scroll`). In DOSBox and
+DOSBox-X the panel's border could show twice or more for a frame at each step of an edge scroll (the game slides the
+screen, panel and all, before the helper puts it back). The panel now goes off at the first step and comes back when
+the pointer leaves the edge or the map stops (DSCLOG and DSCLOG2's `EDGE_HOLD`). Dark Sun Recompiled draws the panel
+itself and keeps it shown. Both games.
+
 **No Kalzith in a game saved in the slave pens** (branch `claude/kalzith-gone-on-load`). A game from before the arena's
 opening show was the Loader's, saved inside the slave pens, still had Kalzith in his pen until the party next came
 in, since a load runs none of the pens' scripts. He is now taken off the map as such a game loads, by the game's own
