@@ -166,6 +166,8 @@ def render(files, walls=False, grid=False, tint_alpha=90):
     for r in range(ROWS):
         for c in range(COLS):
             t = ground[r * COLS + c]
+            if t == 0:
+                continue
             if t not in tiles:
                 tiles[t] = first_frame(rgn[('TILE', t)]) if ('TILE', t) in rgn else None
             if tiles[t]:

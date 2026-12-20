@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Area editor: Search once at a shared spot, and Check Area's death counts** (branch `claude/area-search-deaths-check`).
+Two Search once objects placed at the same spot each keep their own used counter, so searching one no longer
+uses up the other (#1176); a lone search keeps the counter name older saves use. Check Area counts the death
+count a `dead` test registers, so a trigger testing `Deaths: Raiders` is no longer called unreachable (#1189).
 **Fixed: an unlit lamp no longer lights a target at night** (branch `claude/unlit-wick-night-penalty`, #1162). The
 Loader took any map light whose picture was loaded as lighting the people beside it, while the helpers draw only
 lights on the game's draw list. A lamp the game had taken out of the area drew no light but still waived the

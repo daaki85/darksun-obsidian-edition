@@ -198,6 +198,8 @@ def decode_packed(chunk: bytes, index: int = 0) -> Tuple[int, int, List[List[Opt
     if chunk[pos:pos + len(PLANAR)] != PLANAR:
         raise ValueError("not the packed form")
     bits = chunk[pos + len(PLANAR)]
+    if bits == 0:
+        return width, height, [[None] * width for _ in range(height)]
     pos += len(PLANAR) + 1
     palette = chunk[pos:pos + (1 << bits)]
     pos += 1 << bits
