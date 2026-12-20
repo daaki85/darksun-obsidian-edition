@@ -123,6 +123,10 @@ class People:
         table = gd.creatures(SEEN)
         size = game.CREATURE_SIZE
         on_map = set(gd.combatants().values())
+        # (one gone from the map forgotten: a newcomer later in its creature slot, the same name and
+        # object, is seen to afresh, not taken for the one dressed before, #1168)
+        self.done = {k for k in self.done if k[0] in on_map}
+        self.tries = {k: n for k, n in self.tries.items() if k[0] in on_map}
         for index in range(game.PARTY_SIZE, len(table) // size):
             rec = table[index * size:(index + 1) * size]
             if index not in on_map or len(rec) < size or champion_of(rec) is not None:

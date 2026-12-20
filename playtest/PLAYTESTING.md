@@ -164,20 +164,6 @@ Run these in order, from `playtest/`, at the start of every test and again after
 7. **Start the test log** in the work folder ([rule 1](#1-the-rules)): what is under test, the
    build, the save, and from here each step and what was seen.
 
-### Check new creature sheets and services
-
-Use the [Isles trials](logs/2026-12-18-isles-stats.md) for the layout
-and route. Test at most twelve distinct NPC sheets together with a
-four-person party. Look at each before combat. Different HP maxima on
-otherwise identical donors expose sheet collisions. Leave Look before
-waiting for an actor to walk. G guards the current fighter. After F9
-and Return, wait for the map and read the camera again. A talk or a
-load can shift it by one to three squares. L hides the log over a
-merchant. Test S twice, then drag the quest item onto Sell as well.
-A refusal prints I COULDN'T SELL THAT in the log. After a healer
-answer wait for THE PARTY RESTS to finish before reading HP and effects.
-The fee is deducted before the healing animation.
-
 ## 3. After a play
 
 **After every play, add everything learned to this guide** (the user's standing instruction):
@@ -254,15 +240,6 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
 `$WORK/dl/rav.exe`), into `$WORK/rav`; it plays in DOSBox by [its recipe](RESEARCH-RAVAGER.md#wake-of-the-ravager).
 
 ## Loading and saving
-
-- **Kraxis.** `sh loadsave.sh kraxis`, then `python3 click.py 24 104` with
-  the camera at 0,512. Answer Yes. For the separate arena ending set
-  `python3 gameflags.py n49=3` before the click with saving disabled.
-  The party starts with flag 270 set and 272 clear. The first wave sets
-  272 and the new commander sets 396. Use `sh loadsave.sh kraxis-old` for
-  the commander saved without the sword. Check 272 is set and 396 clear.
-  Wait until after the movie to read item labels. See the
-  [play log](logs/2026-12-18-kraxis.md) for the shorter two-foe test.
 
 - **Loading**: the title (two clicks), then the main menu: START GAME, CREATE CHARACTERS, LOAD
   SAVED GAME (170, 109), EXIT TO DOS; the LOAD screen lists the slots (click one at 100, 46), then
@@ -353,6 +330,14 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   program](RESEARCH-CODE.md#the-recompiled-program-as-the-target)).
 - **The stock game** (no Loader, no dice log: the game as it shipped, or with OpenDS's darkfix betas):
   [the unchanged game](RESEARCH-CODE.md#the-unchanged-game).
+- **Kraxis.** `sh loadsave.sh kraxis`, then `python3 click.py 24 104` with
+  the camera at 0,512. Answer Yes. For the separate arena ending set
+  `python3 gameflags.py n49=3` before the click with saving disabled.
+  The party starts with flag 270 set and 272 clear. The first wave sets
+  272 and the new commander sets 396. Use `sh loadsave.sh kraxis-old` for
+  the commander saved without the sword. Check 272 is set and 396 clear.
+  Wait until after the movie to read item labels. See the
+  [play log](logs/2026-12-18-kraxis.md) for the shorter two-foe test.
 
 ## Reading the game
 
@@ -533,28 +518,6 @@ that call them are the shared game's. The whole recipe (building DOSBox-X, the t
 sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in-dosbox-x).
 
 ## Controls
-
-For [SL scenery tests](logs/2026-12-19-walls.md), use negative stock
-object numbers as the editor does. Slot 32 loads RGN20.GFF. Compare
-Check area with the WALL banks at 3200–3230 in the built GPLDATA.GFF.
-
-### Round 7 test maps
-
-Use [these placements](../reports/round-7/follow-up/) on SL 1 and Wake
-53. The first camera is 808,704. Look at the guard (112,90), click the
-mouth and take the device. The guard walks west. Recheck the camera
-after a talk. Use the key on 1000,760 or pull the lever at 920,760.
-Walk north through column 63. The hinge can stay blocked. Get everyone
-past the door before using it again from the far side.
-
-The healer at 968,760 offers a paid service or scripted rest. Check
-both HP and the active effects before and after. SL needs a capable
-party caster for disease. To force an encounter, set the chance to
-100 and choose a peaceful group within sight. Look at the fire ring
-for the safe alternative. At 904,856 pick the member with the spare
-weapon, S, Take It, then S again and try ordinary Sell on the device.
-See the [play log](logs/2026-12-18-area-round7-followup.md) for prices
-and the exact test parties.
 
 - **Clicks**: `python3 click.py X Y [left|right|none]` in game pixels (320x200). DOSBox captures
   the mouse, so the tool moves it relatively until the game's own pointer reads X,Y. Plain
@@ -787,6 +750,45 @@ and the exact test parties.
   4. Choose **Call the herd**. Guard with G on party turns. Watch the giant
      and kank advance. Read SL's `slotcount.py` and Ravager's `ravdress`
      cache before and during combat. Start outside again if scripts change.
+
+- **New creature sheets and services.** Use the [Isles trials](logs/2026-12-18-isles-stats.md) for the layout
+  and route. Test at most twelve distinct NPC sheets together with a
+  four-person party. Look at each before combat. Different HP maxima on
+  otherwise identical donors expose sheet collisions. Leave Look before
+  waiting for an actor to walk. G guards the current fighter. After F9
+  and Return, wait for the map and read the camera again. A talk or a
+  load can shift it by one to three squares. L hides the log over a
+  merchant. Test S twice, then drag the quest item onto Sell as well.
+  A refusal prints I COULDN'T SELL THAT in the log. After a healer
+  answer wait for THE PARTY RESTS to finish before reading HP and effects.
+  The fee is deducted before the healing animation.
+
+- **[SL scenery tests](logs/2026-12-19-walls.md).** Use negative stock
+  object numbers as the editor does. Slot 32 loads RGN20.GFF. Compare
+  Check area with the WALL banks at 3200–3230 in the built GPLDATA.GFF.
+
+- **Round 7 test maps.** Use [these placements](../reports/round-7/follow-up/) on SL 1 and Wake
+  53. The first camera is 808,704. Look at the guard (112,90), click the
+  mouth and take the device. The guard walks west. Recheck the camera
+  after a talk. Use the key on 1000,760 or pull the lever at 920,760.
+  Walk north through column 63. The hinge can stay blocked. Get everyone
+  past the door before using it again from the far side.
+
+  The healer at 968,760 offers a paid service or scripted rest. Check
+  both HP and the active effects before and after. SL needs a capable
+  party caster for disease. To force an encounter, set the chance to
+  100 and choose a peaceful group within sight. Look at the fire ring
+  for the safe alternative. At 904,856 pick the member with the spare
+  weapon, S, Take It, then S again and try ordinary Sell on the device.
+  See the [play log](logs/2026-12-18-area-round7-followup.md) for prices
+  and the exact test parties.
+
+- **Testing a double gate.** Use the [paired gate layouts and saved starts](logs/2026-12-18-paired-gates.md).
+  Keep scenery clear of both leaves. Verify the six GMAP bytes at
+  47 × 128 + 61 while the party stands south of the gate. A script can
+  run with no change to passability. Close the gate after trying the
+  key, then test the lever and walk through. Record party positions
+  as well as the grid. An occupied cell can read 96.
 
 - **Walking**: `python3 walkto.py X Y` (map units). Screen = map - camera, 1 unit a pixel; the
   camera scrolls in steps and does NOT keep the leader centred, so work from the camera, never the
@@ -1411,12 +1413,3 @@ the Loader's window in the container, video for a trailer) is in
   logs/2026-11-27-outfit-screenshots.md): the Loader dresses the figures live, so a game started
   without it shows the copy's older looks. Every picture of the party
   comes from a game the kit started (start.sh, loadsave.sh, picstart.sh) or the window attached.
-
-### Testing a double gate
-
-Use the [paired gate layouts and saved starts](logs/2026-12-18-paired-gates.md).
-Keep scenery clear of both leaves. Verify the six GMAP bytes at
-47 × 128 + 61 while the party stands south of the gate. A script can
-run with no change to passability. Close the gate after trying the
-key, then test the lever and walk through. Record party positions
-as well as the grid. An occupied cell can read 96.

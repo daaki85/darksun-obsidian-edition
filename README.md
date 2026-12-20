@@ -140,8 +140,8 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   (new spells). Dark Sun's own: the boxed set (TSR, 1991: the races' ages,
   Athas's year of 375 days and the King's Ages' year names), the *Dark Sun
   Campaign Setting* (TSR, 1995: the dwarves' and halflings' saves), *The
-  Ivory Triangle* (TSR, 1993: the Calendar of Nibenay's months and festivals,
-  for the mod's calendar), *Thri-Kreen of Athas* (the gythka's piercing
+  Ivory Triangle* (TSR, 1993: the Merchants' Calendar's months and festivals,
+  and its name), *Thri-Kreen of Athas* (the gythka's piercing
   attack, the chatkcha's rate), and athas.org's "Dark Sun Races" (which races
   have infravision); [a Dark Sun weapons
   guide](https://www.geocities.ws/danach.geo/guide_1.html) and its

@@ -3,7 +3,7 @@
 Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **Module** column.
 **What it does** is the first line of the docstring each module of `dsloader/` opens with, and
 **Section** links to the notes that explain it. Short names such as RULES stand for the
-`DEVELOPMENT-*.md` pages (INTERNALS, RULES, CHARACTERS, KITS, CONTENT, GRAPHICS and SCREENS).
+`DEVELOPMENT-*.md` pages (INTERNALS, RULES, CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS).
 
 **Core: starting the game, DSCLOG's side, memory**
 
@@ -109,6 +109,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `dataitems.py` | the new items written into the game's objects (SEGOBJEX) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `npcgear.py`, `npcloadouts.py` | weapon and shield pictures by creature and pack in both games (`npcgear.zip`) | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
+| `kraxis.py` | Kraxis' new pack paired with the ending that leaves his sword on the body (flag 396) | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
 | `npcitems.py` | the Loader's items on people in the slave pens | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `arms.py` | two plain weapons made magic | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `ring.py` | the Ring +1 on the arena's prisoner; the item-list helpers the other modules use (`Items`, `unlink`, `free`, a list emptied given back: `release_list`, `mend_empty_lists`) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items); [INTERNALS: the save and records](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
@@ -126,6 +127,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `celgor.py` | Celgor in the arena's opening show (stronger, his win told, his walk to the pens) and in the slave pens | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `celgorart.py` | Celgor's own map figure (pictures 3150, 3151) and talk portrait (121), Codex's pictures | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `semyon.py` | Semyon in the slave pens after his fight | [CONTENT: Semyon](DEVELOPMENT-CONTENT.md#semyon) |
+| `storyitems.py` | missing Shattered Lands objects found by ElWardoLoco (Preserver Engine), built in the Loader's copy only (Katura's record and figure, a quirri feather, the ceramic sacks) | [CONTENT: restored people and answers](DEVELOPMENT-CONTENT.md#restored-people-and-answers) |
 | `pensasks.py` | Dinos and the Trustee asked about Celgor and Semyon; the Trustee's script fixes (his rounds, his busy line, his key before the way to Dinos) | [CONTENT: Dinos and the Trustee](DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them) |
 | `champions.py` | the champions' bout after Scar | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
 | `bodyart.py` | the dead Tohr-kreen champion's picture | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
@@ -213,6 +215,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravarrows.py` | the Spellarcher's spell arrows in the sequel | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
 | `ravspells.py` | the mod's six new wizard spells, Whirlwind and Restore Youth: records, icons and descriptions in RESOURC2.GFF | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `ravhigh.py` | the mod's nine 8th- and 9th-level wizard spells, the sequel's alone: records, icons and descriptions in RESOURC2.GFF (DSCLOG2's HIGH SPELLS) | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
+| `ravfist.py` | Bigby's Clenched Fist's own figure, original pixels in the sequel's palette | [MAGIC: spell lists](MAGIC.md#spell-lists) |
+| `ravtexts.py` | descriptions for the sequel's own spells (SPIN, the spell + 1, in RESOURC2.GFF): Shattered Lands' mended texts where the rules were ported, and the 8th- to 10th-level spells' own | [the spell review](../reports/spells-all-levels-review.md) |
 | `ravquests.py` | the sequel's quests, for the Journal tab | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
 | `ravscripts.py` | the sequel's own script bugs, mended in GPLDAT2.GFF, and Helmine's gift of one Net +1 (`helmine_net`) | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravobjects.py` | the sequel's own slips in its objects (OBJEX.GFF), mended in OBJEX2.GFF | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
@@ -224,12 +228,34 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 | `ravglow.py` | magic items glowing alike in both games | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 
+**The area editor and the Grey Isles**
+
+| Module | What it does | Section |
+|---|---|---|
+| `editor.py` | the area editor's window (`python -m dsloader.editor [game folder]`, `Area Editor.bat`); Pillow only to edit | [AREAS: make a first map](DEVELOPMENT-AREAS.md#make-a-first-map) |
+| `editormenu.py` | the editor's menu, its bitmaps, lettering and textures from the open game | [AREAS: make a first map](DEVELOPMENT-AREAS.md#make-a-first-map) |
+| `areaeditstory.py` | the editor's script pages and their line-by-line editing format | [AREAS: area scripts](DEVELOPMENT-AREAS.md#area-scripts) |
+| `areas.py` | the layouts: the free areas, reading and checking a layout, building the map and its doorway at start-up | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
+| `areastory.py` | compiles a layout's scripts (talks, triggers, loot, flags and counters) to GPL, with no Tk or Pillow at game start | [AREAS: game commands and saves](DEVELOPMENT-AREAS.md#game-commands-and-saves) |
+| `areacheck.py` | Check area's advisory checks on a layout | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
+| `arealimits.py` | the area budgets measured on the compiled region | [AREAS: check area and DOS limits](DEVELOPMENT-AREAS.md#check-area-and-dos-limits) |
+| `areaitems.py` | an area's named items, their build numbers reserved across starts | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
+| `areasheet.py` | the editable fields of a placement's own RDFF | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
+| `areapowers.py` | the NPC casting lists, read from the installed program | [AREAS: NPC spell selection](DEVELOPMENT-AREAS.md#npc-spell-selection) |
+| `areaart.py` | art references resolved against the two installations | [AREAS: borrow pictures from the other game](DEVELOPMENT-AREAS.md#borrow-pictures-from-the-other-game) |
+| `ssiart.py` | SSI's pictures with no stock placement, and the talk faces the editor offers | [AREAS: unused SSI art](DEVELOPMENT-AREAS.md#unused-ssi-art) |
+| `isles.py` | the Grey Isles' figures and their own creature records | [AREAS: Grey Isles creatures](DEVELOPMENT-AREAS.md#grey-isles-creatures) |
+| `islesart.py` | the Grey Isles' scenery and tile banks that ship in `art/grey-isles/` | [the tiles' README](art/grey-isles/tiles/README.md) |
+| `islesrules.py` | the Grey Isles' creature defaults, AD&D second edition | [AREAS: Grey Isles creatures](DEVELOPMENT-AREAS.md#grey-isles-creatures) |
+| `regionmap.py` | a region's ground, walls and objects drawn from the game's files, ported from John Glassmyer's region-tool (the editor's renderer) | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
+
 **Docs generation**
 
 | Module | What it does | Section |
 |---|---|---|
 | `manual.py` | the manual's web pages | [Build](DEVELOPMENT.md#build) |
 | `patchnotes.py` | the patch notes' web page | [Build](DEVELOPMENT.md#build) |
+| `manualsearch.py` | the manual's search: every page's sections and the script that searches them (`manualsearch.js`), written into `manual/search.js` | [Build](DEVELOPMENT.md#build) |
 | `pagefonts.py` | the web pages' fonts, inside the pages | [Build](DEVELOPMENT.md#build) |
 | `docoutfits.py` | generates the outfit and portrait galleries (not in the release zip) | [Generated pages](DEVELOPMENT.md#generated-pages) |
 | `docicons.py` | the items' icons for ITEMS.md | [Generated pages](DEVELOPMENT.md#generated-pages) |

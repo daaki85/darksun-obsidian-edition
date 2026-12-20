@@ -98,8 +98,9 @@ The **Branch cleanup** workflow (`.github/workflows/branch-cleanup.yml`, daily a
 `obsidian-edition`/`main`) deletes a branch once its pull request is merged, two days after one is
 closed unmerged, or three days after its tip is already in a base; it never touches a branch with an
 open pull request or one in its `KEEP_BRANCHES`. A branch with no pull request and commits of its
-own stays: open a pull request for work worth keeping, and keep review pictures and logs on the
-branch of the pull request they belong to, not on a branch of their own. Don't push to a branch
+own stays. Open a pull request for task work and keep review logs on its branch. For review
+pictures, use the shared `pr-assets` branch under [Pull request images](AGENTS.md#pull-request-images).
+This branch is exempt from the task branch naming and pull request rules. Don't push to a branch
 after its pull request is merged: start a new one.
 
 **Shell.** Never `pkill -f` or `pgrep -f | kill` a pattern your own command line contains: it

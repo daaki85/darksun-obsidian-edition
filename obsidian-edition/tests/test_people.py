@@ -5,6 +5,7 @@ import os
 import struct
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -103,6 +104,45 @@ class PlanTests(unittest.TestCase):
     def test_only_one_of_each(self):
         """Two chest armours (one bought, one found): the first worn, the other kept."""
         self.assertEqual(people.plan([(1, item(), CHEST), (2, item(), CHEST)], set()), [(1, people.CHEST)])
+
+
+class WatchFake:
+    """Creature 7 (object 289, "Guard") on the map or not; the region the same throughout."""
+
+    def __init__(self):
+        self.map = {41: 7}
+        rec = bytearray(game.CREATURE_SIZE)
+        struct.pack_into("<h", rec, 0, 10)  # (hit points)
+        struct.pack_into("<h", rec, 0x06, -289)
+        rec[game.CREATURE_NAME:game.CREATURE_NAME + 5] = b"Guard"
+        self.rec = bytes(rec)
+
+    def region(self):
+        return 5
+
+    def combatants(self):
+        return dict(self.map)
+
+    def creatures(self, count):
+        return bytes(game.CREATURE_SIZE) * 7 + self.rec
+
+
+class WatchTests(unittest.TestCase):
+    def test_newcomer_in_a_left_slot_is_dressed(self):
+        """Creature 7 dressed, gone from the map a pass, then a newcomer in slot 7 with the same name and
+        object: its armour put on too, not taken for the first one's (#1168)."""
+        gd, placed, plans = WatchFake(), [], [[(5, 9)], [(6, 9)]]
+        with mock.patch.object(people.People, "moves", side_effect=lambda g, i: plans.pop(0)), \
+                mock.patch.object(people.pickpocket, "place", side_effect=lambda g, i, it, sl: placed.append(it) or True), \
+                mock.patch.object(people.itemgate, "hold"):
+            watcher = people.People()
+            watcher.watch(gd)
+            watcher.watch(gd)  # (seen to: nothing again)
+            gd.map = {}
+            watcher.watch(gd)
+            gd.map = {42: 7}
+            watcher.watch(gd)
+        self.assertEqual(placed, [5, 6])
 
 
 if __name__ == "__main__":
