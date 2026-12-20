@@ -19,6 +19,22 @@ RAV = {**ISLES, **{ssiart.CAMPFIRE + n: (1, 20) for n in (1, *range(50, 70))},
 ELEMENTALS = {1077, 2540, 2557}
 COUNT = game.MAP_THING_COUNT
 EMPTY = bytes(2 * COUNT)
+# The game's draw list (DSCLOG's OBJ_LIST and OBJ_COUNT, DSCLOG2's): a far pointer to 8-byte entries, the
+# thing's number at +6, and how many. It holds every thing placed in the region, on the screen or not
+# (playtest/logs/2026-12-20-unlit-wick.md), so it does not change as the view pans.
+DRAW_LIST = {False: (0x6690, 0x1F72), True: (0x67B7, 0x264E)}
+DRAW_SIZE = 8
+
+
+def listed(gd, ravager) -> Set[int]:
+    """The map things on the game's draw list: the only ones the helpers' WORLD_COLLECT lets shine."""
+    pointer, count_at = DRAW_LIST[bool(ravager)]
+    count, = struct.unpack("<H", gd.guest.read(gd.ds * 16 + count_at, 2))
+    if not count:
+        return set()
+    raw = gd.guest.read(game.far_pointer(gd.guest, gd.ds, pointer), count * DRAW_SIZE)
+    things = (struct.unpack_from("<H", raw, i + 6)[0] for i in range(0, len(raw) - DRAW_SIZE + 1, DRAW_SIZE))
+    return {t for t in things if t < COUNT}
 
 
 def profiles(gd, ravager, *, daytime_sky=None):
@@ -29,7 +45,12 @@ def profiles(gd, ravager, *, daytime_sky=None):
     data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
     npc_rules = npclights.live_rules(gd, ravager, gd.region(), data)
     lights = bytearray(EMPTY)
+    # A thing taken off the draw list (its map record still loaded) is not drawn, so it gives no light
+    # here either: else its pool would waive the dark's penalty round an unlit lamp (issue #1162).
+    drawn = listed(gd, ravager)
     for thing in range(COUNT):
+        if thing not in drawn:
+            continue
         at = thing * size
         # Static fixtures can have flags zero even while the draw list contains them.
         # The native pass checks membership each frame. Reject an unloaded sprite here.

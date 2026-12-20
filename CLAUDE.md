@@ -21,6 +21,13 @@
   start). The tests workflow's `game-files` job runs them too, with the whole suite and both games' files (its
   `INSTALL_FILES_TOKEN` secret is set since 2026-11-29; a pull request from a fork gets no secret, and the job then
   skips, passing): run them here first all the same.
+- **Game text**: every new or changed line a player reads in either game (talk, replies, narration,
+  item notes, messages), Grey Isles or not, follows
+  [the writing style guide](obsidian-edition/grey-isles/WRITING-STYLE.md) and its checklist (the
+  user's rule, 2026-12-20).
+- **Grey Isles plan**: before any Grey Isles work, read the plan in the private repository
+  `daaki85/darksun-installation-files` (`grey-isles/PLAN.md` and each act's design), and update it there by a pull
+  request when the plan changes (the user's ask, 2026-12-20). Never copy it into this public repository.
 - `playtest/` is outside `obsidian-edition/`, so it never ships in a release zip (the zip is that
   folder alone). Keep it that way.
 

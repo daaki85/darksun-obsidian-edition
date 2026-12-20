@@ -1,4 +1,5 @@
 """Exercise the NPC artwork with both games and with mismatched source files."""
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -8,13 +9,22 @@ import unittest
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import art, doccreatures, gff, kraxis, npcgear, npcloadouts, ravgear, worldgear
+from dsloader import art, doccreatures, gff, kraxis, npcgear, npcloadouts, ravgear, sprites, worldgear
 
 SL = os.environ.get("DSUN_SL")
 WAKE = os.environ.get("DSUN_WOTR")
 
 
 class Equipment(unittest.TestCase):
+    def test_incomplete_final_frame(self):
+        bank = sprites.encode_frames([[[1, 2]], [[3, 4]]])
+        edits = struct.pack("<HH", 0, 2) + bytes([0, 0, 5, 1, 0, 6])
+        made, _ = npcgear._bank(bank, BytesIO(edits))
+        self.assertEqual(art.decode_frame(made, 0)[2], [[1, 2]])
+        self.assertEqual(art.decode_frame(made, 1)[2], [[5, 6]])
+        with self.assertRaises(ValueError):
+            npcgear._bank(bank, BytesIO(edits[:-3]))
+
     def test_index(self):
         with zipfile.ZipFile(npcgear.DATA) as archive:
             self.assertIsNone(archive.testzip())

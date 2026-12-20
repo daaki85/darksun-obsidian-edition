@@ -23,7 +23,10 @@ def _bank(bank, edits):
     for i in range(struct.unpack_from("<H", bank, 4)[0]):
         width, height, rows = art.decode_frame(bank, i)
         count, = struct.unpack("<H", edits.read(2))
-        points = list(struct.iter_unpack("<bbB", edits.read(count * 3)))
+        data = edits.read(count * 3)
+        if len(data) != count * 3:
+            raise ValueError(f"Incomplete NPC artwork edits for frame {i}")
+        points = list(struct.iter_unpack("<bbB", data))
         left = max((max(-x, x + 1 - width) for x, y, c in points), default=0)
         top = max((max(0, -y) for x, y, c in points), default=0)
         bottom = max((max(0, y + 1 - height) for x, y, c in points), default=0)

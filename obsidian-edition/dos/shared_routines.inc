@@ -331,6 +331,113 @@ dust_pass:
 .ret:   ret
 %endmacro
 
+; EDGE_HOLD (from the main loop's call for the pointer; CX, DX where it is, as the game reads it; DS the
+; game's; keeps all): the panel taken off while the pointer is at the screen's edge, where the game
+; scrolls the map (x 0 or 13Eh and more, y 0 or C7h and more, in both games). Each step of that scroll
+; slides the screen, the panel with it, before drawing the strip that came into view, and a frame could
+; show between that and the panel's repair (VIEW_MOVED, PANEL_TICK): a stripe or more of the panel's edge
+; beside it (the user's report, 2026-12-20). Off, the slide has no panel to copy. Put again (PANEL_TICK,
+; which leaves it off while EH_HOLD) once the pointer leaves the edge, or the view has stood still
+; EH_STOP ticks with the pointer there (the map's end). Not during a drag (it keeps the pointer off the
+; edges), and only where the helper copies the panel into the screen: Dark Sun Recompiled draws it over
+; the picture itself, so nothing is copied, and its port says so (PORT_HOST_PANEL reads 1; DOSBox's
+; unused port FFh).
+PORT_HOST_PANEL equ 0x0D5A
+EH_HOLD equ 1                   ; (EDGE_HELD: off while the map scrolls)
+EH_STOP equ 2                   ;   (at the edge, the view still: the panel on again)
+EH_TICKS equ 4                  ; (BIOS ticks the view stands still before EH_STOP)
+%macro SHARED_edge_test 3
+; EDGE_TEST (%1; %2 this helper's segment, %3 the way back): EDGE_HOLD's reading of the pointer and the
+; view, with nothing called; CF set when the panel is to go off (EH_HOLD, the scroll starting). All kept.
+%1:
+        pusha
+        push es
+        cmp byte [%2:drag], 0
+        jne .off
+        or cx, cx
+        jz .edge
+        or dx, dx
+        jz .edge
+        cmp cx, 0x13E
+        jge .edge
+        cmp dx, 0xC7
+        jl .off
+.edge:  mov dx, PORT_HOST_PANEL
+        in al, dx
+        cmp al, 1
+        je .off
+        xor ax, ax
+        mov es, ax
+        mov bx, [es:0x46C]              ; (BX: the BIOS tick)
+        mov ax, [CAM_X]
+        mov cx, [CAM_Y]
+        cmp byte [%2:edge_held], 0
+        je .hold
+        cmp ax, [%2:eh_cx]
+        jne .moved
+        cmp cx, [%2:eh_cy]
+        jne .moved
+        mov ax, bx
+        sub ax, [%2:eh_tick]
+        cmp ax, EH_TICKS
+        jb .no
+        mov byte [%2:edge_held], EH_STOP
+        jmp .no
+.moved: cmp byte [%2:edge_held], EH_STOP
+        je .hold
+        mov [%2:eh_cx], ax
+        mov [%2:eh_cy], cx
+        mov [%2:eh_tick], bx
+        jmp .no
+.hold:  mov byte [%2:edge_held], EH_HOLD
+        mov [%2:eh_cx], ax
+        mov [%2:eh_cy], cx
+        mov [%2:eh_tick], bx
+        pop es
+        popa
+        stc
+        %3
+.off:   mov byte [%2:edge_held], 0
+.no:    pop es
+        popa
+        clc
+        %3
+%endmacro
+
+; EDGE_HOLD's part in this segment: EDGE_TEST's answer acted on (VIEW_AGAIN is called from here).
+; %1 0: EDGE_TEST in this segment too (SHARED_edge_test edge_test, cs, ret); 1: EDGE_TEST_FAR in the tail
+; (TAIL_GO).
+%macro SHARED_edge_hold 1
+edge_hold:
+%if %1
+        call tail_go
+        dw edge_test_far
+%else
+        call edge_test
+%endif
+        jnc .ret
+        pusha
+        push es
+        cmp byte [cs:panel_shown], 0
+        je .done
+        call on_map
+        jne .done
+        mov byte [cs:panel_shown], 0
+        pushf
+        cli                             ; (drawing)
+        mov byte [cs:va_done], 0
+        call view_again                 ; (the view under it drawn again)
+        mov byte [cs:va_done], 0
+        popf
+.done:  pop es
+        popa
+.ret:   ret
+edge_held db 0
+eh_cx    dw 0
+eh_cy    dw 0
+eh_tick  dw 0
+%endmacro
+
 %macro SHARED_ef_put 0
 ef_put:
         pusha

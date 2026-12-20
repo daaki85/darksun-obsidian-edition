@@ -619,6 +619,8 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-isles-return.md) | SL 22 elemental, Old Watcher, repeat fork hunts and the Cliff by day and night |
 | [2026-12-20](2026-12-20-isles-stride.md) | SL 22 wall-walker gait, strikes and contrast, and the Watcher's robe |
 | [2026-12-20](2026-12-20-wake-ground.md) | Wake area 68, cleared ground and three zero-bit PLAN pictures |
+| [2026-12-20](2026-12-20-unlit-wick.md) | The draw list holds the whole area in both games; an unlit wick no longer lights a target (#1162) |
+| [2026-12-20](2026-12-20-undrawn-light-night-penalty.md) | A light taken off the draw list by hand, before and after #1193, in both games (issue 1162) |
 
 ## files/
 
@@ -795,3 +797,5 @@ schedules and diffs a log made or used.
 | [2026-12-16-loader-tab-trim-rav-journal.png](files/2026-12-16-loader-tab-trim-rav-journal.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Wake of the Ravager's Journal: Uhubito's talk with his own portrait |
 | [2026-12-16-loader-tab-trim-rav-developer.png](files/2026-12-16-loader-tab-trim-rav-developer.png) | [The Loader's tabs trimmed](2026-12-16-loader-tab-trim.md): Memory tools on the sequel with the developer switch |
 | [2026-12-17-ravager-stock-high-spells-run.sh](files/2026-12-17-ravager-stock-high-spells-run.sh) | [Wake of the Ravager's own high spells](2026-12-17-ravager-stock-high-spells.md): TAG (from playtest/): the 12-06 run for the game's own 8th- and 9th-level wizard spells (92-110; SEQ="92 114" for the 10th), preserver 18, HP 250, the Draxans' fight, her USE screen up |
+| [2026-12-20-unlit-wick-survey.py](files/2026-12-20-unlit-wick-survey.py) | [An unlit wick](2026-12-20-unlit-wick.md): each light fixture's picture slot and draw-list entry in the running SL |
+| [2026-12-20-unlit-wick-ravsurvey.py](files/2026-12-20-unlit-wick-ravsurvey.py) | [The same](2026-12-20-unlit-wick.md): the sequel's draw list against its area's placements |
