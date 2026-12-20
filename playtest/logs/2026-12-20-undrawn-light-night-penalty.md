@@ -6,7 +6,7 @@ a thing on the game's draw list (`WORLD_COLLECT`). A light off the list was then
 the night's -1 (moonlight) or -3 (starlight) for a target beside it. The open question was how the draw list
 behaves in play: if it held only what is on screen, a filter on it would let panning decide a shot. The fix went in as
 #1193 (`worldlights.listed`, the same rule, from the thread on the seven GitHub issues; its read-only survey is
-`2026-12-20-unlit-wick.md`, in #1193); this play made the case by hand in both games and tried the
+[2026-12-20-unlit-wick.md](2026-12-20-unlit-wick.md)); this play made the case by hand in both games and tried the
 same rule on branch `claude/undrawn-light-night-penalty` (closed as its duplicate, #1195). Helpers unchanged (DSCLOG/DSCLOG2 as built on `obsidian-edition`), autosave
 and quick save off, memory edits only, nothing saved.
 
