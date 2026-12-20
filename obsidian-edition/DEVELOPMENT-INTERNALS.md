@@ -1161,9 +1161,10 @@ python -m dsloader next decreased                # also: changed, unchanged, inc
 ```
 
 `find-text` searches as **Locate by name** does (any case unless `--case-sensitive`) and shows
-the whole match with `--context` bytes (64) either side, for the first `--limit` (20) hits. `search`
-takes `--range` (4096 bytes either side of `--near`) and `--limit` (30), as `next` does; a negative
-count is refused. `dump` from below address 0 labels its bytes with the addresses they were read from.
+the whole match with `--context` bytes (64) either side, for the first `--limit` (20) hits. With
+`--near`, `search` looks 4096 bytes either side of the address; `--range` changes that distance. Only
+`search` takes `--near` and `--range`: the window is set when a search starts, and `next` checks the
+addresses it kept. Both show up to 30 matches; `--limit` changes how many. A negative count is refused. `dump` from below address 0 labels its bytes with the addresses they were read from.
 `search` keeps its candidates for `next` in `.dsloader-search.json`, written whole to a file of its own beside it
 and then put in its place, so a write that fails part way keeps the last search, and two saves at once both
 finish (Codex's #787, #793); only the rows printed are walked, not every match (#788). `play` and
