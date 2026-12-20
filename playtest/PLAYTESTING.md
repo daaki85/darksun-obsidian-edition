@@ -1430,6 +1430,11 @@ tools, and where each is described:
   5e7ffe000b003e00258f00` and the pens' defiler's Talk move the party to region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): copy the layouts into
+  `obsidian-edition/areas/sl/` (never commit that copy), then from `selling-junk-celgor` run `kalprobe.py` with a
+  5Eh move (`5e7ffe` + region, column and row as two bytes each + `8f00`; 16h is the tunnel, 1 the Cliff), the pens'
+  defiler's Talk, and Space at the region's picture. A search gives to the leader, and loses the item if the
+  leader's backpack is full (12): make a member with room leader first (I, the face button).
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
   the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
   holds it (mode 3) and a slot in the inventory takes it.
