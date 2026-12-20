@@ -251,6 +251,19 @@ class CampaignTests(unittest.TestCase):
                         k = areas.square(x, y)
                         self.assertTrue(grid[k] & 31 or ground[k] not in (1, 2, 3, 4), (x, y))
 
+    def test_tunnel_paving_has_a_broken_edge_against_rock(self):
+        from dsloader import islesart
+        tunnel = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
+        # Solid cave rock must give way to rubble or worn paving before
+        # meeting the intact floor. Check all chambers, including the pillars.
+        tiles = list(areas.Stock(SL, "sl").tiles(tunnel))
+        rock = {(x, y) for x, y, source, tile in tiles if source == 30 and 1 <= tile <= 25}
+        paving = {(x, y) for x, y, source, tile in tiles
+                  if source == islesart.DONORS["tunnel"] and 1 <= tile <= 16}
+        self.assertTrue(rock and paving)
+        for x, y in paving:
+            self.assertFalse(rock.intersection({(x-1, y), (x+1, y), (x, y-1), (x, y+1)}), (x, y))
+
     def test_tunnel_rock_and_shore_surface(self):
         from dsloader import regionmap
         stock = areas.Stock(SL, "sl")
