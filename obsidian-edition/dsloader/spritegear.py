@@ -362,11 +362,15 @@ def fit_weapon_angle(hand, angle, shape, scale, size, combat, sheathed=False):
 
 def draw_weapon(rows: Rows, body: Rows, hand: sp.Point, angle: float, shape: str, colours: Tuple[int, int, int],
                 behind: bool, scale: float = 1.0, blade: Optional[Tuple[int, int, int]] = None,
-                glint: bool = False, shine: Tuple[int, ...] = GLINT, covered=(), sheath=False) -> None:
+                glint: bool = False, shine: Tuple[int, ...] = GLINT, covered=(), sheath=False, *, detail=None) -> None:
     """SHAPE drawn on ROWS (BODY: the picture without it, for what is in front) from HAND, pointing
     at ANGLE, SCALE times its length; its blade (BLADE_STEPS) in BLADE's colours, if given; with
     GLINT (a magic weapon) its lightest cells in the fire colours the game cycles (a shape with
     none, the staff, every third cell along it)."""
+    if detail is not None:
+        from . import spritemelee
+        return spritemelee.weapon(*detail, rows, body, hand, angle, shape, colours, behind, scale,
+                                  blade, glint, shine, covered, sheath)
     on_blade = BLADE_STEPS.get(shape, lambda step: False)
     pixels = _weapon_pixels(shape, angle, scale)
     light = 2 if any(c == 2 for _, _, _, _, c in pixels) else None
@@ -1547,9 +1551,18 @@ def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, T
     parts = _frame_parts(rows, model, frame, combat, own, costume)
     pose = _EquipmentFrame(rows, model, frame, combat, pad, own, costume, registered)
     robe, fabric = _draw_worn(pose, out, parts, weapons, armour, cloak, helm)
-    _draw_carried(pose, out, parts, weapons, fabric, outfit_bow)
-    from . import spriterelease
+    from . import spritemelee, spriterelease
     layer = outfit_layer(model, own)
+    detailed = costume is not None and layer in spriterelease.GRIPS and (not combat or frame < 9)
+    held = [weapons[h] for h in ("right", "left") if h in weapons and weapons[h][0] in WEAPON_SHAPES]
+    base = [row[:] for row in out] if detailed and held else None
+    original = None
+    if base and any(_magic(item) or (len(item) > 2 and item[2] in BLADE_COLOURS) for item in held):
+        original = [row[:] for row in base]
+        _draw_carried(pose, original, parts, weapons, fabric, outfit_bow)
+    _draw_carried(pose, out, parts, weapons, fabric, outfit_bow, detailed)
+    if base:
+        spritemelee.finish(pose, base, out, original)
     if costume and combat and frame in sp.BOW_FRAMES and layer in spriterelease.GRIPS and "missile" in weapons:
         spriterelease.release(out, layer, frame, weapons["missile"], costume, pad)
     return finish_robe(out, robe)
@@ -1787,8 +1800,10 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak, helm=None):
     return robe, fabric
 
 
-def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow):
+def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow, detailed=False):
     """Draw weapons and shields over or behind the dressed figure according to its pose."""
+    from functools import partial
+    from . import spritemelee
     rows, model, frame, combat, pad, own, costume, registered = pose
     if costume and own is not None:
         k = frame + (sp.WALK_FRAMES if combat else 0)
@@ -1936,6 +1951,9 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow):
         glint = _magic(weapons[hand]) or blade is not None  # (a named blade is magic too)
         shine = _glow(weapons[hand])
         shape = WEAPON_SHAPES.get(item_type)
+        if detailed and combat and item_type == game.JAVELIN_TYPE and weapons.get("missile") == weapons[hand]:
+            shape = POLEARM
+        shield = partial(spritemelee.shield, material) if detailed else draw_shield
         if fitted_hands and model in (*classoutfits.DWARVES, *classoutfits.ELVES, 2095, 2099) and shape == SHIELD and hand == "left":
             centre = hands.get("left") if model in classoutfits.ELVES else shields[frame]
             if centre is None and model in classoutfits.ELVES and not combat and parts.facing == sp.SIDE:
@@ -1951,9 +1969,9 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow):
                 # In profile the far arm is behind the torso, but the swept
                 # hem trails behind the shield. Use the native torso as its occluder.
                 occluder = padded(rows, pad) if far and model == 2095 else body
-                draw_shield(out, occluder, (x + pad, y + pad + 2), facing,
-                            MATERIAL_COLOURS.get(material, MATERIAL_COLOURS[4]),
-                            far or facing == sp.BACK, glint=glint, shine=shine)
+                shield(out, occluder, (x + pad, y + pad + 2), facing,
+                       MATERIAL_COLOURS.get(material, MATERIAL_COLOURS[4]),
+                       far or facing == sp.BACK, glint=glint, shine=shine)
             continue
         side = shape == SHIELD and not combat and parts.facing == sp.SIDE  # (placed by side_shield)
         hip_carry = not combat and shape in HIP_WEAPONS
@@ -2013,7 +2031,7 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow):
             if spot is None and fitted_hands:
                 spot = hands.get(hand)
             if spot is not None:
-                draw_shield(out, body, (spot[0] + pad, spot[1] + pad), SIDE_FAR, colours, True, MODEL_SCALE.get(model, 1.0), glint, shine)
+                shield(out, body, (spot[0] + pad, spot[1] + pad), SIDE_FAR, colours, True, MODEL_SCALE.get(model, 1.0), glint, shine)
         elif shape == SHIELD:
             behind = g[1] or parts.facing == sp.BACK  # (from behind: held in front of the body)
             if pose and hand == "left":
@@ -2035,15 +2053,20 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow):
                     continue
                 hx, hy, hidden = spot
                 behind = behind or hidden
-            draw_shield(out, body, (hx + pad, hy + pad), parts.facing, colours, behind, MODEL_SCALE.get(model, 1.0), glint, shine)
+            shield(out, body, (hx + pad, hy + pad), parts.facing, colours, behind, MODEL_SCALE.get(model, 1.0), glint, shine)
         else:
             X, Y = hx + pad, hy + pad
             angle = fit_weapon_angle((hx, hy), g[0], shape, scale, (len(rows[0]), len(rows)), combat, sheathed)
             if sheathed:
                 draw_hilt(out, body, (X, Y), angle, colours, g[1], hip_cover)
+            detail = None
+            if (detailed and material in spritemelee.RAMPS and item_type != FLAME_BLADE
+                    and item_type not in SPELL_WEAPONS and (combat or shape not in (SWORD, DAGGER, SHORT_SWORD))):
+                detail = (item_type, material, combat, frame, hand == "left", pad, len(rows))
             draw_weapon(out, body, (X, Y), angle, shape, colours, g[1], scale, blade,
                         glint and blade != FLAME and colours != FLAME and item_type not in SPELL_WEAPONS, shine,
-                        hip_cover if sheathed else (), sheath=bool(loops) and sheathed and item_type != FLAME_BLADE)
+                        hip_cover if sheathed else (), sheath=bool(loops) and sheathed and item_type != FLAME_BLADE,
+                        detail=detail)
             if (fitted_hands and (combat or shape in TWO_HANDED) and
                     0 <= Y < len(body) and 0 <= X < len(body[Y]) and body[Y][X] is not None):
                 # The fingers wrap around the handle. Retain the painted grip
