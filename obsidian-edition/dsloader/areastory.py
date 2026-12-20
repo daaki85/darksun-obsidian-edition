@@ -161,7 +161,7 @@ def door_numbers(actors, objects, rav):
     return numbers
 
 
-def clone(stock, objects, actor, original, number, custom=False):
+def clone(stock, objects, actor, original, number, custom=False, foe=False):
     """A private object for this placement, even if the same picture occurs elsewhere."""
     rav = stock.game == "wotr"
     mode = next((k for k in ("use", "switch", "water", "door", "rest") if k in actor), None)
@@ -219,7 +219,8 @@ def clone(stock, objects, actor, original, number, custom=False):
     struct.pack_into("<h", data, 6 if creature else 0, -number)
     if creature:
         mood = actor.get("mood", "peaceful")
-        if "loot" in actor and mood != "hostile":
+        # A waiting guardian is peaceful until a fight instruction names its group.
+        if "loot" in actor and mood != "hostile" and not (foe and mood == "peaceful"):
             raise ValueError("Friendly creatures cannot carry loot. Choose a hostile foe or a chest.")
         if ("shop" in actor) != (mood == "merchant"):
             raise ValueError("Only merchants can have shop stock")
@@ -312,8 +313,20 @@ def compile_story(borrowed, region, chunks, taken=None):
     return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
 
 
-# Optional SL world gifts. Stock substitutes are a torch, staff sling and Arrows +2.
-GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274}
+# Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling or Arrows +2.
+GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274,
+         "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274}
+
+
+def gift_owner(name):
+    """(object, item record) of a moved world gift: the merchant, foe or body that loses it."""
+    from . import worldgear
+    return {"Arrowbane": (107, worldgear.ARROWBANE_ITEM),  # Kel
+            "Windlash": (283, worldgear.weapon(*worldgear.STAFF_SLING_1)),  # the Bowyer
+            "Amulet of Magic Resistance": (107, worldgear.MR_AMULET_ITEM),  # Kel
+            "Great Sword +2": (worldgear.UPPER_CASTLE_BODY, worldgear.weapon(*worldgear.TWOHAND_SWORD_2)),
+            "Lotulis +1": (2624, worldgear.weapon(*worldgear.LOTULIS_1)),  # a Hot Springs Guard's clone
+            }[name]
 
 
 def world_gift(imports, name):
@@ -326,24 +339,43 @@ def world_gift(imports, name):
         if worldgear.game_object_item(objects, lamp) == dataitems.placed(worldgear.LANTERN_ITEM):
             return lamp
         return GIFTS[name]
-    # Promote the merchant's exact inline item, preserving unrelated stock.
-    if name == "Arrowbane":
-        merchant, record = 107, worldgear.ARROWBANE_ITEM  # Kel
-    else:
-        merchant, record = 283, worldgear.weapon(*worldgear.STAFF_SLING_1)  # Bowyer
+    # Promote the owner's exact inline item, preserving unrelated stock.
+    owner_object, record = gift_owner(name)
     reward = dataitems.placed(record)
-    owner = ("RDFF", merchant)
-    base = objects[owner]
-    obj = -struct.unpack_from("<h", reward)[0]
-    key = ("RDFF", obj)
-    if key in objects or key in imports.chunks:
-        raise ValueError(f"{name} object number already in use")
-    if reward not in dataitems.items_of(base):
+    owner = ("RDFF", owner_object)
+    base = imports.chunks.get(owner, objects.get(owner))
+    picture = -struct.unpack_from("<h", reward)[0]
+    if base is None or reward not in dataitems.items_of(base):
         return GIFTS[name]
+
+    def taken(n):
+        return any((kind, n) in objects or (kind, n) in imports.chunks for kind in ("OJFF", "RDFF"))
+    obj = picture
+    if ("RDFF", picture) in objects or ("RDFF", picture) in imports.chunks:
+        if name in ("Arrowbane", "Windlash"):
+            raise ValueError(f"{name} object number already in use")
+        # A weapon shares its picture's object with its kind. Give the gift an object of its
+        # own, counted down from the top of the scripted actors' range, showing that picture.
+        obj = next((n for n in range(29999, 20000, -1) if not taken(n)), None)
+        if obj is None or ("OJFF", picture) not in objects:
+            raise ValueError(f"No object number left for {name}")
+        imports.chunks["OJFF", obj] = objects["OJFF", picture]
     imports.chunks[owner] = dataitems.with_items_removed(base, lambda r: r == reward)
     kind = struct.unpack_from("<H", reward, game.ITEM_TYPE)[0]
-    imports.chunks[key] = dataitems.item_object(reward, worldgear.header_numbers(objects)[kind])
+    imports.chunks["RDFF", obj] = dataitems.item_object(reward, worldgear.header_numbers(objects)[kind])
     return obj
+
+
+def fought_groups(node):
+    """Every group a fight instruction anywhere in NODE turns on the party."""
+    if isinstance(node, dict):
+        found = {node["fight"]} if isinstance(node.get("fight"), str) else set()
+        for value in node.values():
+            found |= fought_groups(value)
+        return found
+    if isinstance(node, list):
+        return set().union(*map(fought_groups, node)) if node else set()
+    return set()
 
 
 TALK_WORDS = ("Talk: next line", "Talk: current line")
@@ -993,6 +1025,17 @@ class Story:
         script.op(0x19)  # Return to MAS to register sight orders and walk-in triggers.
         self.append(areas._command(0x14, 1, self.routine(script, end=False)))
 
+    def gift_object(self, ref):
+        """A world gift in a foe's pack or a chest: its owner loses it as for a search."""
+        keys(ref, "gift")
+        if not self.imports:
+            raise ValueError("World gifts need an area build")
+        n = world_gift(self.imports, ref["gift"])
+        for kind in ("OJFF", "RDFF"):
+            if (kind, n) in self.imports.chunks:
+                self.objects[kind, n] = self.imports.chunks[kind, n]
+        return n
+
     def build(self, region, objects):
         if objects is None:
             objects = self.stock.objects
@@ -1066,6 +1109,9 @@ class Story:
                         raise ValueError("Merchants cannot sell their own worn gear")
                 if actor["mood"] == "hostile":
                     actor = dict(actor, loot=actor.get("loot", []) + list(gear.values()))
+            if any(isinstance(n, dict) and "gift" in n for n in actor.get("loot", [])):
+                actor = dict(actor, loot=[self.gift_object(n) if isinstance(n, dict) and "gift" in n else n
+                                          for n in actor["loot"]])
             source = stock_id
             if "loot" in actor and "mood" not in actor and self.imports:
                 if isinstance(ref, dict) and ref.get("art") == "grey-isles/chest":
@@ -1088,7 +1134,8 @@ class Story:
                     node["trap"] = actor["trap"]
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
-            made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures))
+            made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
+                              actor.get("group") in fought_groups(self.layout)))
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.
                 from . import areaart

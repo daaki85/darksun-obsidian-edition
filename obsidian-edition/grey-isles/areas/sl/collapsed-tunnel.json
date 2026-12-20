@@ -2157,6 +2157,11 @@
       ],
       "mood": "peaceful",
       "group": "Stone",
+      "loot": [
+        {
+          "gift": "Amulet of Magic Resistance"
+        }
+      ],
       "sheet": {
         "level 1": 14,
         "prior 1": 14,
@@ -2207,6 +2212,27 @@
       "group": "Hunters",
       "sheet": {
         "xp": 1500
+      }
+    },
+    {
+      "at": [
+        1816,
+        456,
+        {
+          "art": "grey-isles/collapse"
+        }
+      ],
+      "use": {
+        "actions": [
+          {
+            "message": "You pull stones off the fallen roof. A sledge guard lies crushed underneath. His great sword is still in his hand!"
+          },
+          {
+            "give": {
+              "gift": "Great Sword +2"
+            }
+          }
+        ]
       }
     }
   ],

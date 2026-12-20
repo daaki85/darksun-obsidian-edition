@@ -31,20 +31,23 @@ For play, copy all four JSON files together as described in the guide.
   Inspect the towrope at (53,54). Use the locker at (56,53) with
   the key or a thief to find Arrowbane, the caravan master's
   circlet. With new items off the locker holds Arrows +2.
+  Move the broken jars at (52,56) to find a dead crewman's Lotulis +1.
   Slot 1 keeps its shore music. Eight floaters hunt in the narrows
   (columns 64–73, rows 38–63) on the first crossing after dark.
   Defeating them clears the route for this save.
 * Head north through the arch at (103,21). In the tunnel follow the
   lamp fragments past the fork, through the broken hall and south.
   The greater earth elemental at the bend attacks once at (63,59).
-  Bring +2 or better weapons. After the elemental falls and you
+  Bring +2 or better weapons. It drops Kel's Amulet of Magic Resistance
+  where it dies. After the elemental falls and you
   leave, each return has a 35% chance of a pair of wall-walkers
   on the east fork. Surviving hunters stay and prevent another
   pair from appearing. Take the western path to avoid them.
   Look at the Old Watcher at (91,64) and choose the lips.
   Ask who he is to hear about the bell, or ask about the road, the traders and the islanders.
   The boat carving at (25,65) opens a question about the sledge rut.
-  Take the northeast passage to the sign at (109,32). The road
+  Take the northeast passage to the sign at (109,32). Pull stones off the
+  rubble at (113,28) to find a sledge guard's Great Sword +2. The road
   beyond the fall stays closed in Act 1. Go back to the south
   threshold at (14,96), then west across both outdoor maps.
 

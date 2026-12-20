@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 1 takes three of our magic items** (branch `claude/grey-isles-act-1-items`). Kel's Amulet of Magic
+Resistance goes to the greater earth elemental in the Collapsed Tunnel, which drops it where it dies. The Upper Castle
+skeleton's Great Sword +2 lies under the rubble at the fall, and a Hot Springs Guard's Lotulis +1 lies under the jars
+by the Cliff's wreck. That thins the stock game's loot (Daaki's picks). The area builder's `gift` now moves items off
+foes and bodies as well as merchants, and a `loot` list takes a gift. A peaceful creature may carry loot when a fight
+instruction names its group. Without the Isles each item stays where it was.
+
 **Fixed: Show Save leaves out no one named "?" or "-"** (branch `claude/save-leader-mark-search-doc`, #1200). The
 save reader took a party member whose name read as the Loader's own marks for an unknown or unreadable value as an
 empty slot: a leader so named was left off, and a later one was shown with the sheet slot one's place gave, not its
