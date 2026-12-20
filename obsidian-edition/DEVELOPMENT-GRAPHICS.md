@@ -165,6 +165,24 @@ a copy with more room), `Dresser._check_copy` forgets what it had shown and buil
 plain pictures chosen to fit the old copy's room would otherwise be kept and the outfit never drawn
 (Codex's #846, `tests/test_sprites.py`).
 
+For the party in class outfits, both games use the same fitted equipment before
+Wake converts the palette. `spriterelease.py` replaces the bow in the three
+shooting frames (9–11) for a javelin, dart, chatkcha, sling or staff sling.
+The grip table uses the outfit layer, including the two half-elf layers.
+Real bows keep their original pictures. In Tyr the ordinary javelin (type 59)
+also needs a close attack. `ravdress.Sources.pictures` supplies it to the
+combat drawing only if neither hand has gear. It leaves the inventory alone.
+
+`spritemelee.py` uses the same hand, angle, scale and depth as the earlier
+drawing. A half-giant can still hold a long weapon in either hand. The
+weapon type selects the head even when two types share a grip. On a magical
+weapon or shield the renderer also draws the earlier picture in memory.
+It puts the same cycling colours onto the nearest new surfaces and keeps
+the earlier picture if a glint would have to move more than five pixels.
+The native spell drawings, uncostumed figures and separate thri-kreen art
+stay in place. No movement script or attack length changes.
+See the [DOSBox checks](../playtest/logs/2026-12-20-party-weapons.md).
+
 The game keeps every picture it loads in a table of 300 slots and a store of
 a fixed 741,376 bytes, appends a slot (and the room after the last) for each
 picture number it hasn't got, and gives neither back until an area loads. So

@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Party weapons in both games.** Characters in class outfits now show the missile they fire
+instead of drawing a bow for every shot. Melee weapons and shields have clearer heads, edges
+and materials. The figures keep their movements, attack timing and magical glints.
+
 **Docs: weekly review over #1004-#1156** (branch `claude/docs-review-2026-12-20`). PATCH-NOTES gained the 2.21.6
 changes it never had (looking round in the enemies' turns, the area editor, the restored conversations, script slips
 in both games, spell slots past 20th); the Loader's pages after the Options tidy (#1151: no Squares in reach switch,

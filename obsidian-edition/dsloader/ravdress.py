@@ -218,9 +218,15 @@ class Sources:
         model = self.model(obj)
         from . import areaitems, art, sprites
         native = {k: v for k, v in (gear or {}).items() if not k.startswith("area-")}
+        # The ordinary obsidian javelin uses the melee sequence in Tyr.
+        # Leave real hand weapons alone, and never carry the missile during travel.
+        from . import game
+        close = (native.get("missile", (None,))[0] == game.JAVELIN_TYPE
+                 and not any(slot in gear for slot in ("right", "left", "area-3", "area-10")))
         out = []
         for combat in (False, True):
-            bank = recoloured(self.pics.build(obj, combat, native, armour, model, obj, stage, role), self.colours)
+            held = dict(native, right=native["missile"]) if combat and close else native
+            bank = recoloured(self.pics.build(obj, combat, held, armour, model, obj, stage, role), self.colours)
             if gear and len(native) < len(gear):
                 frames = [art.decode_frame(bank, i)[2] for i in range(bank[4])]
                 for i, rows in enumerate(frames):
