@@ -866,6 +866,8 @@ class DiceLog:
             # (the seed and three captures: the fourth word, +30, is DSCLOG2's HDR_LEN, never written)
             self.guest.write(hdr + TSR_SEED_OFF, struct.pack("<4H", SEED, TARGET_GLOBAL, 0, 0))
             self.game = GameData(self.guest, ds)
+            from . import areaweather, launch
+            areaweather.attach(self.game, launch.DOS_DIR)
             self.game.game_dir = self.game_dir
             if hasattr(self.guest, "item_gate"):  # (the gate is this game's: GameData makes one only
                 old = self.guest.item_gate          # for a guest that has none, so a game started
@@ -3160,6 +3162,9 @@ class DiceLog:
         """festivals.NUMBER at CLOCK's festival (festivals.mark; RavDiceLog: through its read-only guest)."""
         from . import festivals
         festivals.mark(self.game, clock)
+        if getattr(self.game, "night_words", None):
+            from . import areaweather
+            areaweather.mark(self.game, clock)
 
     def _festival_shops(self) -> None:
         """The shops' festival discount (prices.FESTIVAL_STEPS): DSCLOG's FESTIVAL_DAY, FIRE_SUNS' bit 7, which

@@ -484,11 +484,81 @@ class AreaChecks:
             self.assertEqual(tuple(values[k] for k in values if k.startswith("save ")), rules.saves(rules.level))
             if name in ("doppelganger", "ruler", "erdlu"):
                 self.assertEqual([values[k+" 3"] for k in ("halves", "dice", "sides", "bonus")], [2, 1, 4, 0])
-        self.assertEqual(len(identities), 13)
+        self.assertEqual(len(identities), 14)
         self.assertEqual(islesrules.FLOATER.psp, 90)
         self.assertEqual(islesrules.MASK.saves(6), (8, 10, 9, 9, 11))
         self.assertEqual(islesrules.GIANT.hp, 63)
         self.assertIsNone(isles.profile({"art": "ssi/giant"}))
+
+    def test_lamp_keeper_and_hunter_scale(self):
+        from dsloader import art, isles
+        rav = self.game == "wotr"
+        body = isles.picture("watcher", "base", rav)
+        self.assertNotEqual(body, isles.picture("kivssan", "base", rav))
+        self.assertIn(art.decode_frame(body)[1], range(21, 24))
+        face = (isles.ROOT / ("wr" if rav else "sl") / "watcher" / "talk.chunk").read_bytes()
+        w, h, pixels = art.decode_frame(face)
+        self.assertEqual((w, h), (32, 32))
+        if not rav:
+            self.assertGreaterEqual(len({p for row in pixels for p in row if p}), 30)
+        walker = isles.picture("wall-walker", "base", rav)
+        for i in range(3):
+            w, h, _ = art.decode_frame(walker, i)
+            self.assertLessEqual(max(w, h), 34)
+
+    def test_isles_motion_advances_only_during_walks(self):
+        import struct
+        from dsloader import isles
+        # In each group of eight SCMD slots the diagonal leads into
+        # the next cardinal direction. One walk cycle crosses a tile.
+        walks = {1: (0, -4), 7: (4, -4), 9: (4, 0), 15: (4, 4),
+                 17: (0, 4), 23: (-4, 4), 25: (-4, 0), 31: (-4, -4)}
+        for name, change in (("wall-walker", False), ("dirssa", True)):
+            data = isles.motion(name, self.game == "wotr", change)
+            offsets = struct.unpack_from("<36H", data)
+            steps = list(struct.iter_unpack("<BBBbb3x", data[72:]))
+            required = set(walks)
+            if not change:
+                required.update(range(4, 32, 8))
+            for slot, start in enumerate(offsets):
+                if slot and start in (0, 0xffff):
+                    self.assertNotIn(slot, required)
+                    continue
+                with self.subTest(name=name, slot=slot):
+                    cycle = []
+                    for frame, speed, flags, x, y in steps[start:]:
+                        self.assertEqual((x, y), walks.get(slot, (0, 0)))
+                        self.assertEqual(speed, 7 if slot in walks else 0)
+                        if slot in walks:
+                            self.assertEqual(bool(flags & 4), walks[slot][0] < 0)
+                        cycle.append((bool(flags & 32), frame))
+                        if flags & 2:
+                            break
+                    else:
+                        self.fail("Unterminated animation")
+                    if slot in walks:
+                        self.assertEqual(len(cycle), 4)
+                        self.assertEqual(len(set(cycle)), 4)
+                    elif slot % 8 == 4:
+                        facing = (1, 2, 0, 2)[slot // 8]
+                        self.assertEqual(cycle, [(True, facing*3 + i) for i in range(3)]
+                                         + [(False, facing)])
+
+    def test_wall_walker_motion(self):
+        from dsloader import art, isles
+        for part, count in (("base", 15), ("combat", 11)):
+            bank = isles.picture("wall-walker", part, self.game == "wotr")
+            points = isles.bank("wall-walker")[part]
+            self.assertEqual(len(points), count)
+            poses = set()
+            for i, (x, y) in enumerate(points):
+                width, height, rows = art.decode_frame(bank, i)
+                self.assertTrue(0 <= x < width and 0 <= y < height)
+                pixels = {(u-x, v-y): c for v, row in enumerate(rows)
+                          for u, c in enumerate(row) if c is not None}
+                self.assertTrue(pixels)
+                poses.add(frozenset(pixels.items()))
+            self.assertEqual(len(poses), count)
 
     def test_isles_banks_and_reveals(self):
         import struct
@@ -509,7 +579,7 @@ class AreaChecks:
         scripts = dict(self.stock.scripts)
         areas.doorway(scripts, layout)
         areastory.compile_story(imports, region, scripts)
-        self.assertEqual(len(imports.refs), 17)
+        self.assertEqual(len(imports.refs), 19)
         chunks = imports.chunks
         for n, ref in imports.refs.items():
             name = isles.key(ref)
@@ -544,7 +614,9 @@ class AreaChecks:
         layout = dict(self.layout, tiles=[], objects=[], grid=[])
         for name in islesart.SETS:
             donor = islesart.DONORS[name]
-            for t in range(1, 21):
+            count = len(islesart.tiles(self.game, donor)["tiles"])
+            self.assertGreaterEqual(count, 20)
+            for t in range(1, count + 1):
                 layout["tiles"] = [[0, 0, dict(art="grey-isles/" + name, tile=t)]]
                 region, extra = self.stock.build(layout)
                 palette = (extra if self.game == "sl" else region)["PAL ", self.dst]

@@ -193,6 +193,8 @@ class NightTint:
         if region != self._map_region:  # (come into a region: a map it couldn't read before is read again)
             self._map_region = region
             self._map_retry.pop(region, None)
+        if region in getattr(gd, "area_sky", {}):
+            return gd.area_sky[region]
         if region in self.buildings:
             x, y = gd.leader_square() if square is None else square
             if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in self.buildings[region]):

@@ -607,8 +607,17 @@ schedules and diffs a log made or used.
 | [2026-12-19](2026-12-19-calendar-click.md) | The calendar opened from the combat log's date in both games and in Recompiled's wide view |
 | [2026-12-19](2026-12-19-npc-gear-recompiled.md) | Kraxis and the Draxans with their weapons on Dark Sun Recompiled |
 | [2026-12-19](2026-12-19-loader-options-tidy.md) | The Options tab tidied (nine sections) and docs/options.png retaken; no game played |
+| [2026-12-20](2026-12-20-isles-tunnel.md) | From the Elven Slavers to the collapsed tunnel and back, night floaters, Laussa and the sage |
+| [2026-12-20](2026-12-20-isles-crossing.md) | Both ways through the Elven Slavers ridge, the rebuilt Far Sands, Cliff and Collapsed Tunnel |
 | [2026-12-20](2026-12-20-party-weapons.md) | Party bows, javelins, shield and magical blades in both games |
+| [2026-12-20](2026-12-20-isles-messages.md) | One message per crossing at the tunnel lamps, sign and Far Sands stones |
+| [2026-12-20](2026-12-20-isles-rewards.md) | Pack kanks on entry, camp and skimmer loot, Open Locks and the last crossing |
+| [2026-12-20](2026-12-20-isles-review.md) | The tunnel fight, eight floaters, the Watcher, the skimmer axe and soldier kanks |
 | [2026-12-20](2026-12-20-kalzith-gone-on-load.md) | Kalzith gone as an old game saved in the slave pens loads (THING_OFF) |
+| [2026-12-20](2026-12-20-isles-wall-walkers.md) | Two wall-walker fights, five lamps, the camp sling, Arrowbane and the early route |
+| [2026-12-20](2026-12-20-wall-walker-motion.md) | Wall-walker animation, the random fork and the compulsory pair in SL 22 |
+| [2026-12-20](2026-12-20-isles-return.md) | SL 22 elemental, Old Watcher, repeat fork hunts and the Cliff by day and night |
+| [2026-12-20](2026-12-20-isles-stride.md) | SL 22 wall-walker gait, strikes and contrast, and the Watcher's robe |
 | [2026-12-20](2026-12-20-wake-ground.md) | Wake area 68, cleared ground and three zero-bit PLAN pictures |
 | [2026-12-20](2026-12-20-unlit-wick.md) | The draw list holds the whole area in both games; an unlit wick no longer lights a target (#1162) |
 | [2026-12-20](2026-12-20-undrawn-light-night-penalty.md) | A light taken off the draw list by hand, before and after #1193, in both games (issue 1162) |

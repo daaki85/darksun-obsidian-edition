@@ -68,9 +68,13 @@ GIANT = Profile(14, average(14), 4, 7, 15, "H", 6000, ((1, 2, 8, 8),), alignment
 KANK = Profile(2, 10, 5, 19, 15, "L", 35, ((1, 1, 6, 0),))
 ERDLU = Profile(3, average(3), 7, 17, 18, "M", 65, ((1, 1, 6, 0), (1, 1, 4, 0)))
 
+# City by the Silt Sea, monster book pp. 30–31. Two claws and a bite.
+WALL_WALKER = Profile(6, average(6), 3, 14, 9, "M", 1500, ((2, 2, 6, 0), (1, 2, 4, 0)),
+                      alignment=3, abilities=(12, 12, 12, 6, 12, 12), psp=80, sl_kind=27, wake_resist=15)
+
 PROFILES = {
     "doppelganger": MASK, "ruler": MASK, "dirssa": SSURRAN, "female": SSURRAN,
-    "warrior": SSURRAN, "chief": CHIEF, "kivssan": RAAIG, "patriarch": IBL,
+    "warrior": SSURRAN, "chief": CHIEF, "kivssan": RAAIG, "watcher": RAAIG, "patriarch": IBL,
     "matriarch": VES, "daughter": VES, "guard": WAVIR, "agent": CROSSBOW, "druid": DRUID,
-    "floater": FLOATER, "giant": GIANT, "kank": KANK, "erdlu": ERDLU,
+    "floater": FLOATER, "giant": GIANT, "kank": KANK, "erdlu": ERDLU, "wall-walker": WALL_WALKER,
 }

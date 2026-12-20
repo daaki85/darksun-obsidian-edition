@@ -59,4 +59,91 @@ Use the original *Dark Sun Campaign Setting*, Rules Book pp. 49, 73–74 (PDF 51
 * I has 30% for 100–600 silver, 10% for 10–100 gold, 65% for 2–12 gems and 15% for one magic item.
 * J gives 2–12 bits. R gives 2–16 silver, 10–40 gold and 3–18 gems. S gives 1–8 potions. V gives two magic items.
 
-The demonstrations are isolated combat checks, not published encounters. There is no Act 1 encounter layout in this branch to populate. Do not attach a whole lair's treasure to every copy of an actor. Place the results on fought foes, in accessible chests or in usable shops. Keep friendly costume items out of loot. For coins use a one-time reward tied to the encounter.
+Do not attach a whole lair's treasure to every copy of an actor. Place the results on fought foes, in accessible chests or in usable shops. Keep friendly costume items out of loot. For coins use a one-time reward tied to the encounter.
+
+## Act 1 on the SL shore
+
+All figures below use AD&D 2e. The two stock speakers on the mainland
+keep their own sheets. See the [DOSBox test](../../playtest/logs/2026-12-20-isles-review.md).
+
+| Layout and placement | Source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
+|---|---|---|---|---|
+| Far Sands 19, soldier kanks at (60,74), (63,75), (66,74), (61,78), (65,78) | Dark Sun MC12 *Terrors of the Desert*, Kank, Wild, PDF p. 56 | 3 / 13 / 5 / 17 · 1×1d8 · 175 each | 15 / L / 0 / 0 | 13/15/14/16/16 |
+| Cliff 1, Drifters at (66,49), (70,51), (74,50), (72,53), (66,44), (69,46), (73,45), (67,53) | MC12, Floater, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
+| Tunnel 22, greater earth elemental at (68,59), stock figure 165 | MC12, Elemental and Greater Earth leaves, PDF pp. 34–35, 37 | 14 / 63 / 1 / 7 · 1×4d12 · 10,000 | 9 / L–H / see below / 0 | 5/7/6/5/8 |
+| Tunnel 22, wandering Wall-Walkers at (36,53) and (39,50) | Dark Sun *City by the Silt Sea*, monster book pp. 30–31 (PDF 195–196) | 6 / 27 / 3 / 14 · 2×2d6, 1×2d4 · 1,500 each | 9 / M / 0 / 80 | 11/13/12/13/14 |
+| Tunnel 22, Old Watcher at (91,64) | Dark Sun *Terrors Beyond Tyr*, Raaig, p. 84 | 8 / 36 / 0 / 13 · 1×1d8 · 3000 | 9 / M / 50% / 0 | 10/12/11/12/13 |
+
+**Wash.** The five on the trail are soldiers guarding eggs at the edge of
+a hive. The book gives 50–500 for a whole hive. Only the guard is on
+the map. Five guards and the 35% entry roll are scenario choices.
+The neutral soldiers use the wild kank's pincer attack. The engine has
+no matching class O paralysis or grapple on a hit of 15+ with ongoing
+1d6 crush and escape. A second unconditional strike would give that
+damage every round. No loot. The editor's default pack mount is unchanged.
+
+**Shore.** Eight neutral floaters are the top of 2d4. There is no
+matching poison-save paralysis rider, so the increase is in numbers
+alone. Nil treasure. See **Floater** above for the other gaps.
+
+**[Wall-Walkers](../../playtest/logs/2026-12-20-isles-return.md).** A pair is the upper end of 1–2. Each lawful evil
+hunter has 6d8 (27 average HP), the printed THAC0, INT 6 (middle
+of 5–7) and warrior saves for levels 5–6 (DMG table 46). The
+35% return roll for the fork is a scenario choice. A pair can
+appear only after the elemental falls and the party leaves.
+Survivors prevent a second pair joining them.
+
+The editor builds the new figure on SL record 53 or Wake record
+403. The eight long legs, scales, fangs and hooked tail follow the
+illustration on p. 31. The new banks replace the donor's pictures
+only on these placements. Both use a one-square footprint for
+medium size. Two claws and one bite use separate dice groups.
+Wake resistance class 15 gives fire immunity.
+The game cannot enforce alternating strikes or make a lone hunter
+wait for someone to stray. Treasure B belongs to the hive. These
+hunters carry nothing and their hive is off the road.
+
+* [SL kind 27](../round-7-records.md#special-properties) gives fire
+  immunity and lets ordinary weapons hit. It also grants cold immunity,
+  half electrical damage and resistance to ground spells and holds.
+  No stock kind gives just the printed fire immunity.
+* No climb 12, camouflage, ceiling movement or conditional +2 to
+  surprise. The game cannot substitute a harmless sting, a poison
+  save and 1d6 rounds of paralysis for the three attacks, or grant the
+  victim +2 to hit next round. A rider on every damaging hit would
+  give the hunters extra attacks with poison.
+* The printed level 2 psionics have score 11 and 80 PSP. The pool is
+  present. Set 0 avoids unrelated attacks. No matching SL list for
+  feel light, feel sound, shadow form, catfall, chameleon power,
+  contact and mind blank. Tracking prey and the rivalry with kalin
+  have no scripted effects here.
+
+**Lamp keeper.** One peaceful lawful neutral halfling raaig fits 1d4.
+He uses the minimum HD and the raaig profile. His own face
+and lamp-bearing figure are separate from Kivssan's. The SL
+template is the halfling Visionary (114), with undead defences. E and V are guardian treasure types. No gift or fight reward.
+See **Kivssan** above for the remaining powers. All four use the game's
+morale and collision rules.
+
+**Skimmer locker.** [Arrowbane](../../obsidian-edition/ITEMS.md#head)
+is an existing Obsidian Edition item. Alagorn's account links the
+silver circlet to a caravan master. Its protection against ordinary
+missiles fits a trader crossing the shore. It occupies the head slot,
+gives no armor bonus and retains the existing spell and value.
+During the campaign the item moves from Kel to the locker. The
+camp gets the Bowyer's Windlash +1 and a Hooded Lantern. With
+new items off the locker holds stock Arrows +2 (2274) and the camp
+has a plain staff sling and a torch. Both routes keep the Skimmer Key.
+
+**Stone.** A solitary neutral greater earth elemental can travel through
+silt and stone. The middle of the three printed profiles (10, 14, 18 HD)
+gives 14d8, averaging 63 HP. Fighter saves follow the same table as above.
+The stock Earth Elemental supplies the large figure, footprint and
+[kind 7](../round-7-records.md#special-properties). SL stops ordinary and
++1 weapons, one step short of the book's +3 minimum. The single MR field
+uses 25% across schools. The book gives 50% against earth priest spells,
+25% against other priest spells and no such protection against wizards.
+The game lacks the precise psionic discipline immunities (telepathy,
+psychometabolism, clairsentience, metapsionics), stone travel, concealment
+and surprise, the daily six-round quake, structural damage and the reduced
+strike against airborne or swimming targets. No treasure.
