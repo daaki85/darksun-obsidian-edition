@@ -427,9 +427,12 @@ prizes, once a game. The first year is the first 375 days from the opening day's
 clock), so the Highest Sun that begins the next named year counts too. There are two places to get
 them:
 
-- **In the arena.** On a festival day the Announcer opens the visit with the festival, and the crowd
-  throws down twice the purses. The arena's first visit on each festival of the first year gives the
-  gladiators the pair.
+- **In the arena.** On a festival day the Announcer opens the visit with the festival and one of Draj's
+  own customs (the Flowery Wars on Highest and Lowest Sun, the captives in their pens, the Jaguar Warriors
+  and the war drums, the Moon Priests' rite for the fields), and the crowd throws down twice the purses.
+  The arena's first visit on each festival of the first year gives the gladiators the pair, sent by House
+  Tsalaxa, the Moon Priests, a band of elves, the noble clans or the Master of the Two Moons; the
+  Announcer doesn't name them, and they lie at the leader's feet.
 - **In Teaquetzl.** Once the party has a hut there, Chahl names the festival when the party talks to
   him on any festival day. If the arena hasn't already given that festival's prizes, the village leaves
   them in the hut during the first year, in front of the large chests where the council's alliance
@@ -617,11 +620,21 @@ detect invisibility.
 *A backstab from hiding, the clip from the trailer: Cenna goes see-through as she hides, and solid
 with the stab that gives her away.*
 
+**The people's weapons.** Many of the game's people are drawn with the weapons and shields they carry:
+Kraxis with his sword and axe, Chahl with two swords, and Draxans who share a face with different
+weapons (in Wake of the Ravager). Each figure is picked as the Loader starts the game, from what the
+person carries then; an attack takes as long as before. *Without the mod:* people who share a figure
+all looked alike, whatever they carried.
+
 **Magic items' icons.** The game makes most of its magic items' icons shine in the inventory, a shop
 and on the ground, but left some still; the Loader gives those the shine of the others. The mod's
 own magic items shine too, and the named weapons and shields and each tier of Bracers of Defense
 have icons of their own. Which item shines in which colour: [icons and
 names](ITEMS.md#icons-and-names).
+
+**Two spells' icons.** On the USE screen Gaze Reflection has an icon of its own, a mirrored eye (it
+shared Minor Spell Turning's), and in Wake of the Ravager Serten's Spell Immunity a blue shield (it
+shared Spell Turning's).
 
 **Spells on the ground.** With the new spells, the 6th-level priest spells that stay on the map have
 pictures of their own: Blade Barrier's ring of circling blades and Wall of Thorns' tangle (from Wake

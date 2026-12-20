@@ -287,7 +287,8 @@ def kit_label(kit: str) -> str:
 
 def attacks_text(shown: str, hits) -> str:
     """The attacks line: the game's attacks a round, or, with weapon specialization, each ready
-    weapon's where they differ (specialize.attacks)."""
+    weapon's where they differ (specialize.attacks; a weapon of no skill at the sheet's rate, so a
+    sword's 3/2 is not lost beside a bow's own 1, #1167)."""
     from . import specialize
     whole, _, half = shown.partition("/")
     try:
@@ -295,7 +296,7 @@ def attacks_text(shown: str, hits) -> str:
     except ValueError:
         return f"Attacks: {shown} a round"
     each = [(h.name, h.halves if h.halves is not None else specialize.attacks(halves, h.skill)) for h in hits
-            if (h.skill or h.halves is not None) and h.item >= 0]
+            if h.item >= 0]
     if not each or all(n == halves for _, n in each):
         return f"Attacks: {shown} a round"
     return "Attacks: " + ", ".join(f"{halves_text(n)} a round with {name}" if i == 0 else f"{halves_text(n)} with {name}"

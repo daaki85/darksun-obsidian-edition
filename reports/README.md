@@ -63,8 +63,21 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 - [opends-issues-draft-2026-11-18.md](opends-issues-draft-2026-11-18.md): Six issue texts for OpenDS (draft, 2026-11-18)
 - [opends-rules-comparison-2026-11-18.md](opends-rules-comparison-2026-11-18.md): Rule corrections against OpenDS (2026-11-18)
 
+## The area editor and the Grey Isles
+
+- [area-limits/](area-limits/README.md): Raising area limits in Recompiled, a design study, with the addresses
+- [grey-isles-creatures/](grey-isles-creatures/README.md): The Grey Isles' creature art and talk portraits (#1052), with the approved art archive
+- [grey-isles-assets/](grey-isles-assets/README.md): Grey Isles art review: tiles, scenery, equipment and the roster of worn layers
+- [grey-isles-stats/](grey-isles-stats/README.md): Grey Isles creature ledger (AD&D second edition sources and book profiles)
+- [round-7-records.md](round-7-records.md): Round 7 creature record survey (both games' RDFF fields)
+- [area-editor/](area-editor/), [round-7/](round-7/) (the follow-up's layouts and captures), [marked-ruler/](marked-ruler/),
+  [issue-1097/](issue-1097/): the area editor's pictures and test layouts, for the 2026-12-17 to 12-19 play logs
+
 ## Research and plans
 
+- [spells-all-levels-review.md](spells-all-levels-review.md): Every spell, every level: what it should do, its description, its icon, whether it works (in progress, 2026-12-17)
+- [2026-12-18-cut-content-reading.md](2026-12-18-cut-content-reading.md): People and dialogue left out of the two games (18 December 2026), and
+  [2026-12-18-cut-content-round-2.md](2026-12-18-cut-content-round-2.md), the second pass
 - [2026-12-widescreen-pop-in.md](2026-12-widescreen-pop-in.md): Figures appearing inside the widescreen map
 - [modernisation-research-and-plan.md](modernisation-research-and-plan.md): Modernising the game further: research and plan
 - [script-bugs-round-two-2026-11-29.md](script-bugs-round-two-2026-11-29.md): Both games' scripts: a second bug sweep (2026-11-29)
@@ -88,3 +101,4 @@ research is in [archive/](archive/); a folder holds a report's pictures.
   [loader-ember/](loader-ember/) (each with its own README): the Loader's and Dark Sun Recompiled's design reviews,
   16 December 2026
 - [helm-939/](helm-939/): helm bands fitted to half-giant and halfling brows (#939)
+- [manual-search/](manual-search/): the manual's search box (#1042), on a desktop and a phone

@@ -11,7 +11,7 @@ canvas as `sprites.Pictures.build(300, False, {}, (), role="Warrior")`.
 Composite the nontransparent pixels of frame *n* over the matching
 outfit frame *n*, before other equipment. Keep the original foot point.
 Use `combat` for the fighting bank. Slashes inside a class name become
-hyphens. [All 291 combinations](../../../../reports/grey-isles-assets/roster.md)
+hyphens. [All 291 combinations](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-assets/roster.md)
 have walk and combat banks for these four pieces.
 
 * `grey-scale` uses the metal ramp of Grey's Scale with alternating bright scales.

@@ -66,6 +66,15 @@ def things_now(gd: GameData, ident: str) -> List[int]:
     return out
 
 
+def legacy_thing(lock: str) -> Optional[int]:
+    """An older key's bare thing number, or None: ASCII digits only and a real thing (0 to THINGS - 1),
+    so a damaged settings entry takes none of the four places (issue #1158)."""
+    if not lock or len(lock) > 3 or not all("0" <= c <= "9" for c in lock):
+        return None
+    n = int(lock)
+    return n if n < game.THINGS else None
+
+
 def failed_key(gd: GameData, member: int) -> Optional[str]:
     """The key to remember for MEMBER's failure on the lock being used now (None: no lock known)."""
     thing = talk_thing(gd)
@@ -94,7 +103,8 @@ def barred(gd: GameData, tried: Iterable[str], when: Optional[Mapping[str, Optio
             if not (k.startswith(head) and k.endswith(tail)):
                 continue
             lock = k[len(head):-len(tail)]
-            found = [int(lock)] if lock.isdigit() else things_now(gd, lock) if lock.startswith("o") else []
+            found = [legacy_thing(lock)] if legacy_thing(lock) is not None else \
+                things_now(gd, lock) if lock.startswith("o") else []
             for t in found:  # (an older key: the thing number as it was)
                 things.pop(t, None)
                 things[t] = None

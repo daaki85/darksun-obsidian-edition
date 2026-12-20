@@ -568,6 +568,9 @@ schedules and diffs a log made or used.
 | [2026-12-16](2026-12-16-ravager-helper-room.md) | Room in Wake of the Ravager's helper: three routines to its tail, old and new alike in play and in an emulated CPU |
 | [2026-12-16](2026-12-16-loader-tab-trim.md) | The Loader's tabs trimmed: Journal with portraits (the sequel's too), Name speaker, the developer switch, both games |
 | [2026-12-17](2026-12-17-ravager-stock-high-spells.md) | Wake of the Ravager's own 8th to 10th-level wizard spells cast by a player: which work, Disjunction and Magical Plague out of range, Prismatic Sphere quits the game |
+| [2026-12-17](2026-12-17-ravager-summons.md) | Wake of the Ravager's high summons fixed (#1022), played: Bigby's Fist and the rest at the Draxans' fight |
+| [2026-12-17](2026-12-17-ravager-dk-slots.md) | Wake of the Ravager: Dragon Kings' spell slots past 20th, a wizard's 10th level and a cleric's 8th to 10th |
+| [2026-12-17](2026-12-17-thief-illusions.md) | Thieves' illusions past 20th and the Shinobi's, both games |
 | [2026-12-17](2026-12-17-bigby-figure.md) | Bigby's Clenched Fist in Tyr with its own figure, one swing for 5d4 |
 | [2026-12-17](2026-12-17-ravager-ash.md) | Wall of Ash beside the party and across the street in Tyr at 1× and 3× |
 | [2026-12-17](2026-12-17-wake-start-year.md) | Wake's start year tried as Friend's Agitation (put back: Wind's Reverence stays); the Ravager panel's font needs `game_dir` |
@@ -594,14 +597,15 @@ schedules and diffs a log made or used.
 | [2026-12-18](2026-12-18-grey-isles-assets.md) | Grey Isles in DOSBox, both games at the free slots, night lights, faces and ruler reveal |
 | [2026-12-18](2026-12-18-marked-ruler.md) | Marked doppelganger ruler, two portraits, night and reveal in both games |
 | [2026-12-18](2026-12-18-area-limits.md) | Area editor capacity, draw lists and live records in both games |
-| [2026-12-19](2026-12-19-trustee-key-dinos.md) | The Trustee's key picked and the way to Dinos asked in the same talk, and a game already caught |
 | [2026-12-18](2026-12-18-unused-ssi-art.md) | SSI campfires, circle, giant and talk faces in both games by day and at 23:00 |
 | [2026-12-18](2026-12-18-ravager-floor.md) | Ravager rest, forced lit frame, engraved disc, glowing pit and three patch designs |
 | [2026-12-18](2026-12-18-isles-stats.md) | Book sheets in Look and combat, doors, fountains, cures, sales and rest in both games |
 | [2026-12-18](2026-12-18-kraxis.md) | Kraxis uses both weapons, drops both and the arena victory still awards Dragonsbane |
+| [2026-12-19](2026-12-19-trustee-key-dinos.md) | The Trustee's key picked and the way to Dinos asked in the same talk, and a game already caught |
 | [2026-12-19](2026-12-19-walls.md) | Check area, Save and DOSBox in two copies of SL 38 in slot 32 |
 | [2026-12-19](2026-12-19-npc-gear.md) | Kraxis and the Draxans with their weapons in DOSBox |
 | [2026-12-19](2026-12-19-npc-gear-recompiled.md) | Kraxis and the Draxans with their weapons on Dark Sun Recompiled |
+| [2026-12-19](2026-12-19-loader-options-tidy.md) | The Options tab tidied (nine sections) and docs/options.png retaken; no game played |
 | [2026-12-20](2026-12-20-isles-tunnel.md) | From the Elven Slavers to the collapsed tunnel and back, night floaters, Laussa and the sage |
 
 ## files/
