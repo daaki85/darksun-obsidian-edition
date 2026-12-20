@@ -133,7 +133,7 @@ world_profiles times 320*2 db 0
 %include "light_sizes.inc"
            LIGHT_SIZE_TABLES
 NAMES_ROOM  equ 162                 ; (ITEM_NAMES: SITE_NAME's)
-NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as DSCLOG's EXTRA_NAMES)
+NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as the Loader's names.NAMES)
 NAME_STORAGE_ROWS equ NAMES_ROOM + 1  ; last name uses two rows; SITE_NAME still rejects index 418
 item_names times NAME_STORAGE_ROWS * NAME_KEPT db 0    ; (first in the tail, zeros in the file though buffers, with
 ; LBL_SLOTS after: the emulator tests' way back, a HLT at CS:FFF0, lands in them, not in a table, as in DSCLOG)
@@ -227,7 +227,7 @@ board_disc db 0                 ; +173 ... 0FFh a psionicist (all three discipli
 board_off  dw board_weapons     ; +174 offset of BOARD_WEAPONS (DSCLOG's): Recompiled's board's WEAPONS
         times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +176 to +195: none of them here yet, zero)
 names_off  dw item_names        ; +196 offset of ITEM_NAMES in the tail (+1834's): the item names past the
-names_count dw NAME_STORAGE_ROWS       ; +198   game's 256 (as DSCLOG's EXTRA_NAMES), NAME_KEPT bytes each,
+names_count dw NAME_STORAGE_ROWS       ; +198   game's 256 (names.NAMES' at ravager.mod_name), NAME_KEPT bytes each,
                                 ;        written by the Loader (dsloader/ravager.item_names)
         times 204 - ($ - hdr) db 0  ; (DSCLOG's fields +200 to +203: none of them here yet, zero)
 stealth    dw 0                 ; +204 the Loader sets bit N when party member N is hidden and unheard

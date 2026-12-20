@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: a new item name's steps, both games** (branch `claude/item-name-test-message`, #1203). The item-name test
+and comments sent a contributor to a list DSCLOG no longer has (`EXTRA_NAMES`). They now give the real steps, in
+`names.py`'s docstring: the next entry in `names.NAMES`, `names.EXTRA` and DSCLOG's `NAMES_EXTRA` raised together, the
+helper rebuilt, and in Wake of the Ravager a place of its own in `ravager.mod_name` (the next one falls on the party
+transfer's keepsakes). Comments only in the helpers: both build byte for byte as before.
+
 **Fixed: Show Save leaves out no one named "?" or "-"** (branch `claude/save-leader-mark-search-doc`, #1200). The
 save reader took a party member whose name read as the Loader's own marks for an unknown or unreadable value as an
 empty slot: a leader so named was left off, and a later one was shown with the sheet slot one's place gave, not its
