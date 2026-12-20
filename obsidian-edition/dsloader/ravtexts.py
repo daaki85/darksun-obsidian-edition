@@ -61,15 +61,15 @@ OWN: Dict[int, str] = {
         "or use psionics. No save. Lasts 1d4 rounds +1 a level.",
     99: "POWER WORD, BLIND:  Blinds the creatures in a small area, which makes them easier to hit. No saving "
         "throw. Lasts until cured.",
-    100: "PRISMATIC WALL:  A wall of seven colours stands where aimed. One crossing it saves against each "
-         "colour or is hurt, turned to stone or slain.",
+    100: "PRISMATIC WALL:  A wall of seven colors stands where aimed. One crossing it saves against each "
+         "color or is hurt, turned to stone or slain.",
     101: "SERTEN'S SPELL IMMUNITY:  The creature touched gains Spell Immunity, protection against hostile "
          "spells. Lasts 1 round per level.",
     103: "CRYSTAL BRITTLE:  Turns the armor or weapon of the creature touched to brittle crystal: an item that "
          "fails its saving throw is destroyed.",
     104: "LEVEL DRAIN:  The creature touched loses two levels: -4 to saves, easier to hit. Kills one of 1st "
          "level, or of no more levels than 1 + those drained before.",
-    109: "PRISMATIC SPHERE:  A barrier of seven colours rises where aimed. A creature caught in it takes "
+    109: "PRISMATIC SPHERE:  A barrier of seven colors rises where aimed. A creature caught in it takes "
          "10d8, half on a save, and may be turned to stone or slain.",
     105: "METEOR SWARM:  Fiery meteors burst over a wide area: each creature in it takes 10 to 40 pts of fire "
          "damage, half on a saving throw.",
