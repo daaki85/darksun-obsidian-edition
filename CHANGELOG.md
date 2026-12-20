@@ -59,42 +59,86 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Fixed: Show Save leaves out no one named "?" or "-"** (branch `claude/save-leader-mark-search-doc`, #1200). The
+**Fixed** (#1172, branch `claude/codex-issues-1158-1169`; Codex's issues #1158-#1169) An older lock key in
+`settings.json` counts as a thing number only when it is plain digits below the game's count, so a damaged entry bars
+nothing (#1158). F10's three writes (route step, steps left, the walk bit) are all or none after a refused write
+(#1159). A Wake of the Ravager seller gets its new items only when the free list holds the whole batch and its
+reserve, else nothing and a later look gives all of it (#1160). The Characters tab keeps a melee weapon's rate
+beside a bow's with no specialization, "3/2 a round with Sword, 1 with Bow" (#1167). In Shattered Lands a newcomer
+in a gone creature's slot under the same name gets its armour (#1168). The Leather Helm +1's record is made only on
+the object the call made (#1169). Patch notes give a bold subheading its own anchor (#1166); a docstring link (#1164).
+
+**Fixed: thri-kreen bodies** (#1173, branch `claude/thri-kreen-body`; Shattered Lands, Codex's #1157) The champion
+body picture (BMP 2666) was darkened against every palette slot, so 40 of the 45 regional palettes, the Gemfields
+among them, turned some of its pixels grey and magenta. Only the steady slots (`spritegear.STEADY`) are used now:
+the same brown shell in every area.
+
+**Fixed: area editor** (#1174, branch `claude/area-editor-apply-selection`; Codex's #1170, #1171) Apply replaces
+only a node's `if`, `unless` and `actions`, so a placed object's `use.trap` stays; after a move or edit the same
+placement stays selected (a gem dragged onto a chest's spot no longer selects the chest).
+
+**Fixed: area editor** (#1185, branch `claude/area-art-install-kits`; #1178, #1181, #1183) Ground byte 0 is drawn
+as cleared ground in both games, and an imported zero-bit PLAN frame stays clear. Install checks stock slots on
+their own, a malformed picture file is handled alone, and the character sheet checks an explicit kit against the
+class group (0 for none). Played: Wake of the Ravager's area 68 in DOSBox.
+
+**Changed: the mod's game text in the games' style** (#1188, branch `claude/apply-writing-style`, and #1190, branch
+`claude/kreenfang-story`; both games) The 572 new or changed script lines, item blurbs and spell texts were checked
+against the writing style guide (#1186): speech without colons or semicolons, the games' American spelling, the
+festival merchants' line, the sage Alagorn's 38 item stories one box each, and filler cut from his stories and
+Semyon's lines (Kreenfang's story ends on its clutch).
+
+**Fixed: NPC pictures** (#1197, branch `claude/npc-frame-edits`) An NPC picture edit missing part of a pixel
+raises an error, so the Loader keeps the game's own picture rather than a broken one.
+
+**Docs** (#1186, branch `claude/grey-isles-writing-style`; #1198, branch `claude/grey-isles-plan-note`) The writing
+style guide, `obsidian-edition/grey-isles/WRITING-STYLE.md`, drawn from both games' text, with its checklist; it
+covers every line the mod adds to either game (AGENTS.md, CLAUDE.md). AGENTS.md and CLAUDE.md point to the Grey
+Isles plan in the private repository.
+
+**Dev** (#1149, #1177, #1182, #1199 from Codex; #1154, branch `claude/calendar-click-check`; #1196, branch
+`claude/night-light-playtest-tools`) Tests for the shop sale rollback, weapon grips and belt loops across poses,
+and NPC picture choice for paired clubs and Wake outfits; play logs for the calendar opened from the date and the
+undrawn light case in both games.
+
+**Fixed: Show Save leaves out no one named "?" or "-"** (#1202, branch `claude/save-leader-mark-search-doc`, #1200). The
 save reader took a party member whose name read as the Loader's own marks for an unknown or unreadable value as an
 empty slot: a leader so named was left off, and a later one was shown with the sheet slot one's place gave, not its
 own. It now looks at the stored name itself, in both games. **Docs:** DEVELOPMENT-INTERNALS says only `search` takes
 `--near` and `--range`, while both `search` and `next` take `--limit` (#1201).
 
-**The combat log steps aside while the map scrolls at the edge** (branch `claude/log-edge-scroll`). In DOSBox and
+**The combat log steps aside while the map scrolls at the edge** (#1192, branch `claude/log-edge-scroll`). In DOSBox and
 DOSBox-X the panel's border could show twice or more for a frame at each step of an edge scroll (the game slides the
 screen, panel and all, before the helper puts it back). The panel now goes off at the first step and comes back when
 the pointer leaves the edge or the map stops (DSCLOG and DSCLOG2's `EDGE_HOLD`). Dark Sun Recompiled draws the panel
 itself and keeps it shown. Both games.
 
-**Area editor: Search once at a shared spot, and Check Area's death counts** (branch `claude/area-search-deaths-check`).
+**Area editor: Search once at a shared spot, and Check Area's death counts** (#1191, branch `claude/area-search-deaths-check`).
 Two Search once objects placed at the same spot each keep their own used counter, so searching one no longer
 uses up the other (#1176); a lone search keeps the counter name older saves use. Check Area counts the death
 count a `dead` test registers, so a trigger testing `Deaths: Raiders` is no longer called unreachable (#1189).
-**Fixed: an unlit lamp no longer lights a target at night** (branch `claude/unlit-wick-night-penalty`, #1162). The
+
+
+**Fixed: an unlit lamp no longer lights a target at night** (#1193, branch `claude/unlit-wick-night-penalty`, #1162). The
 Loader took any map light whose picture was loaded as lighting the people beside it, while the helpers draw only
 lights on the game's draw list. A lamp the game had taken out of the area drew no light but still waived the
 moonlight or starlight penalty for an attack on someone beside it. The Loader now uses the helpers' rule, in both
 games. The draw list holds the whole area, so panning the view changes nothing (played in both games).
 
-**No Kalzith in a game saved in the slave pens** (branch `claude/kalzith-gone-on-load`). A game from before the arena's
+**No Kalzith in a game saved in the slave pens** (#1184, branch `claude/kalzith-gone-on-load`). A game from before the arena's
 opening show was the Loader's, saved inside the slave pens, still had Kalzith in his pen until the party next came
 in, since a load runs none of the pens' scripts. He is now taken off the map as such a game loads, by the game's own
 routine (DSCLOG's new `THING_OFF`), and the game's number 138 set as the pens' script would. Shattered Lands only:
 Wake of the Ravager never had him.
 
-**Party shields in both games.** Wood and leather use subdued browns with a small highlight
+**Party shields in both games** (#1180, branch `claude/wood-shields`). Wood and leather use subdued browns with a small highlight
 on the boss. Metal shields keep their brighter finish.
 
-**Party weapons in both games.** Characters in class outfits now show the missile they fire
+**Party weapons in both games** (#1163, branch `claude/player-weapon-art`). Characters in class outfits now show the missile they fire
 instead of drawing a bow for every shot. Melee weapons and shields have clearer heads, edges
 and materials. The figures keep their movements, attack timing and magical glints.
 
-**Docs: weekly review over #1004-#1156** (branch `claude/docs-review-2026-12-20`). PATCH-NOTES gained the 2.21.6
+**Docs: weekly review over #1004-#1156** (#1165, branch `claude/docs-review-2026-12-20`). PATCH-NOTES gained the 2.21.6
 changes it never had (looking round in the enemies' turns, the area editor, the restored conversations, script slips
 in both games, spell slots past 20th); the Loader's pages after the Options tidy (#1151: no Squares in reach switch,
 the whole DOSBox section greyed when Recompiled starts the Loader, Day and night under On the map); FEATURES entries

@@ -52,11 +52,11 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 
 ## What's new
 
-**Obsidian Edition 2.21.7** is out. The people you fight carry their own weapons and shields on the map
-(Kraxis now wields Dragonsbane and his Great Axe, and both can be looted), the Loader's Options tab is tidier,
-and the Trustee no longer keeps a key you picked from him ([release notes](release-notes/v2.21.7.md)).
-**2.21.6** brought the Merchants' Calendar to both games: birthdays, festival days with lower prices, and the year
-a click on the combat log's date away; Kalzith gone from old saves too, and the Loader's stone look ([its notes](release-notes/v2.21.6.md)).
+**Obsidian Edition 2.21.8** is out. Your party's figures show the missile they throw or sling, with clearer
+blades and shields, the mod's own lines read in the games' style, and an unlit lamp no longer lights a foe at night
+([release notes](release-notes/v2.21.8.md)).
+**2.21.7** made the people you fight carry their own weapons and shields on the map (Kraxis wields Dragonsbane and
+his Great Axe), tidied the Loader's Options tab and let the Trustee's key be picked ([its notes](release-notes/v2.21.7.md)).
 Every earlier release has its notes in [`release-notes`](release-notes) and on the
 [Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases). Before you update, read
 [Updating](obsidian-edition/README.md#updating): it lists the files to keep.
