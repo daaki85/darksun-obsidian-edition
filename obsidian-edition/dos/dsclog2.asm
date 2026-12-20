@@ -23018,6 +23018,7 @@ probe_scroll:
         sti
 .call:  call far [cs:s_far]
         call drag_mouse                 ; (a drag with the wheel pressed: the view moved, the pointer off the edges)
+        call edge_mouse                 ; (the panel off while the game scrolls at the edge: EDGE_HOLD)
         call panel_mouse                ; (AX the buttons: a press on the panel kept from the game)
         call target_mouse               ; (... Enter's click on the chosen enemy: TARGETING)
         push word [cs:s_fl]
@@ -23203,6 +23204,26 @@ drag_mouse:
         pop bp
         and ax, ~MIDDLE
 .ret:   ret
+
+; EDGE_MOUSE: after the main loop's call for the pointer and DRAG_MOUSE (the far pointers to x and y at
+; [SP+2], [SP+6] past this call's return; DS the game's): EDGE_HOLD with where the pointer is (20230h: the
+; same edges as SL's). Keeps all.
+edge_mouse:
+        push bp
+        mov bp, sp
+        pusha
+        push es
+        les bx, [bp + 4]
+        mov cx, [es:bx]
+        les bx, [bp + 8]
+        mov dx, [es:bx]
+        call edge_hold
+        pop es
+        popa
+        pop bp
+        ret
+        SHARED_edge_hold 0
+        SHARED_edge_test edge_test, cs, ret
 
 ; MOUSE_INIT (site 170): "or ax,ax / jnz" (39F0Bh; 4 bytes, SL's 356F5h) as the game starts, just after it
 ; resets the mouse driver (AX 0: none): the pointer made to move as far up and down as across
@@ -24092,7 +24113,9 @@ panel_tick:
         call view_again                 ; (the view under it drawn again, whole, as SL's: PANEL_ERASE's
                                         ;   rectangle left the panel on screen till a scroll in DOSBox-X)
 .ret:   ret
-.on:    mov ax, [CAM_X]                 ; the view moved by the game's own scrolling: the screen
+.on:    cmp byte [cs:edge_held], EH_HOLD ; (off while the game scrolls at the edge: EDGE_HOLD)
+        je .off
+        mov ax, [CAM_X]                 ; the view moved by the game's own scrolling: the screen
         xchg ax, [cs:panel_cx]          ;   copied, the panel too; that copy drawn over (AX, BX:
         sub ax, [cs:panel_cx]           ;   how far it moved), then the panel put again
         mov bx, [CAM_Y]
