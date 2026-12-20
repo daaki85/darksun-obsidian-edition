@@ -44,7 +44,9 @@ def talk_at(copy: bytes, talk: bytes) -> int:
     if TALK not in places:
         raise SystemExit("no GPL 140 in the script copy")
     start = places[TALK][1]
-    if copy[start + ENTRY + 20:start + ENTRY + 300] != talk[ENTRY + 20:ENTRY + 300]:
+    # (to ENTRY + 240 only: the Loader's own fix of the paid night, ravscripts.SCRIPT_FIXES, changes the talk's
+    #  bytes 294-305, 2026-12-20)
+    if copy[start + ENTRY + 20:start + ENTRY + 240] != talk[ENTRY + 20:ENTRY + 240]:
         raise SystemExit("Reyhan's talk not as the game's in the script copy (already replaced? start the game again)")
     return start + ENTRY
 
