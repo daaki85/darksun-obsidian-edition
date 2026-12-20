@@ -72,6 +72,8 @@ Here the upper shelf and lower bank carry across the boundary from 19. The high 
 
 **Where does it lead?** The Green Age halflings used this road to reach the Grey Isles. In [the current dialogue](../../obsidian-edition/grey-isles/areas/sl/collapsed-tunnel.json), the Old Watcher kept the lamps lit and sent the children on when he heard the roof crack. The eastern road disappears under the fall at **08**. The sign there reserves the onward passage for a later act. Act 1 has one usable doorway, the south arch back to the Cliff. The exact landing beyond the fall is still undecided.
 
+**Story sources.** Laussa describes the collapsed crossing in Shattered Lands. The Watcher's account of sending children ahead was written for Act 1. [What the original dialogue says](encounters.md#the-children-and-the-collapse) includes a separate story about the Druid's son.
+
 **Why go in?** [Laussa points the way and the sage identifies the lights](../../obsidian-edition/grey-isles/areas/sl/far-sands.json). The player can follow those clues, find the surviving lamps, hear the Watcher's account and see what stopped the crossing. There is no rubble-clearing puzzle in this act.
 
 | New concept | Shattered Lands 40 · Sewers |

@@ -24,6 +24,31 @@ difference that matters in play is what makes you stop.
   that the east road is closed. Neither starts a boss fight.
   Laussa and the sage provide leads in their existing locations.
 
+## The children and the collapse
+
+The group of children and the Watcher's decision to send them ahead
+were invented for [his Act 1 dialogue](../../obsidian-edition/grey-isles/areas/sl/collapsed-tunnel.json).
+The footprints, voices and names suggested below are further ideas for
+that story. They have yet to appear in play.
+
+Three separate threads survive in the original Shattered Lands scripts.
+
+* Laussa identifies her former tribe in GPL 78 at `0428h`. At
+  `0667h–06B4h` she describes the collapsed tunnel between the merchants'
+  isle and a cliff by the Silt Sea. She gives no account of who was
+  inside when the roof fell.
+* The sage in GPL 212 at `0DF7h–0E7Dh` says the Druid of the Grey Isles
+  enchanted the Grey Scale for his newborn son. The mother took the
+  child away and the Druid wore the Scale in his memory.
+* Laussa speaks of Ssovan and his children in GPL 78 at `190Eh–1952h`.
+  Ssovan talks about eggs and future hatchlings in GPL 160 at
+  `1D46h–1E0Ah`.
+
+I found no link between either family and the collapse. If we keep the
+story close to the surviving clues, the Watcher can instead remember
+the last crossing to the merchants' isle. The lamps could show which
+way the road ran before it fell.
+
 ## A trail the party can follow
 
 Give the player a question at the first fork. Why did the travellers
@@ -32,7 +57,7 @@ leave their tents and never come back for their gear?
 | Place | What the player can do | What the player learns or finds |
 |---|---|---|
 | Far Sands lookout (42,17) | Examine a bearing cut into the obelisk. | The marks point to the two stones flanking the Cliff arch. From here the party can also spot the tents below. |
-| Far Sands camp (35,69) | Search the packs and check the fire pit. | Find a skimmer crew's abandoned belongings and a warning about crossing at dusk. Make the pit a safe place to rest until daylight. |
+| Far Sands camp (35,69) | Search the packs and check the fire pit. | Find the crew's Hooded Lantern, a locker key and a warning about crossing at dusk. Make the pit a safe place to rest until daylight. |
 | Cliff high trail (35,22) | Match the lookout marks against the stone. | See the wreck below and the way around the silt. A daylight party can investigate before deciding to risk a night crossing. |
 | Cliff wreck (53,54) | Open the lashings and inspect the crates. | Recover the crew's weapon. Scratches show that someone dragged a lamp toward the arch. |
 | Tunnel fork (25,64) | Examine the paving down the shorter side passage. | Small footprints go east. One adult set goes back toward the lamps. Remember the detail for the Watcher. |
@@ -68,18 +93,18 @@ distinguishes the speaker, the character using an object and the party leader.
 
 ## Fights and rest
 
-Keep ordinary walking free of random fights on all three maps. A
-player has to come back the same way. Rolling at each step punishes
-the longer path and lets a player farm the crossing. The first
-night fight already changes the return trip for a party that went
-out in daylight.
+The [stock encounter scripts](stock-encounters.md) suggest a better
+time to roll than waiting for the player to rest. The Elven Slavers
+and Nazca Lines both roll as the area script runs.
 
-* **Far Sands** is the only place I would try a chance encounter
-  later. If the camp still feels deserted after adding the clues,
-  roll once when the player chooses an exposed rest away from the
-  fire. A disturbed camp or a passing traveller could work as well
-  as a fight. Keep the marked fire safe. Any new foe needs a book
-  entry, group size and treasure conversion before placement.
+* **Far Sands.** Try the Nazca Lines' 35% chance once on entry from
+  either direction. Record the attempt even on a miss. Only leaving
+  and returning should give another chance. Once a group appears,
+  keep track of it across visits and retire the encounter on defeat.
+  Pick a site off the arrivals, out of sight of the camp and clear of
+  the safe route. Let a ranger spot tracks and avoid the group.
+  No roll per step or on reload. Check the book entry, group size,
+  treasure and area limits before choosing a foe.
 * **Cliff.** Keep the existing four and telegraph them. No random
   reinforcements or loot on the bodies. The [creature ledger](../grey-isles-stats/README.md#act-1-on-the-sl-shore)
   lists nil treasure for floaters.
@@ -94,18 +119,19 @@ The editor has no roaming encounter table to turn on for these maps.
 
 ## Which treasures to move
 
-Try two Obsidian Edition moves in a fresh private campaign. Keep the
-ordinary game and existing campaign saves out of the experiment.
+Try one equipment find and one weapon move in a fresh private campaign.
+Keep the ordinary game and existing campaign saves out of the experiment.
 
-| Proposed destination | Current source | Why move this one |
+| Proposed destination | Item and source | Reason |
 |---|---|---|
-| Far Sands camp, crate (34,70) | Boots of Elvenkind, buried chest 2293 at Kel's caravan | They suit the abandoned scout's pack. The buried chest still has its cahulaks. Preserve the independent Assalia festival prize. |
+| Far Sands camp, crate (34,70) | An extra [Hooded Lantern](../../obsidian-edition/ITEMS.md#carried-lights) and the skimmer locker key | Any party can light the tunnel with both hands free. Mark the key with the same sign as the wreck. A thief can pick the lock without visiting the camp first. |
 | Cliff wreck, crate (56,53) | Windlash, the Bowyer's staff sling +1 | A ranged weapon fits a skimmer crew. A concrete reason to explore the wreck by day. Leave Dunesong at the Bowyer and in the Dessalia prizes. |
 | Tunnel side chamber (47,79) | No third unique item | Leave a small supply cache and a clue for the Watcher. The guardian keeps his charge and the Grey's Scale chest piece stays for Act 2. |
 
-The boots benefit only thieves and rangers. Put ordinary supplies
-beside them and make the lamp memory accessible through the Watcher
-as well. Leave Mindshard on Maris, Stillwater in Chaya's apology
+Leave the lantern for sale at Melkor's, the Bowyer and the Armor
+Merchant. Leave both sources of the Boots of Elvenkind alone, Kel's
+buried chest and the Assalia prize. Make the lamp memory accessible
+through the Watcher as well. Leave Mindshard on Maris, Stillwater in Chaya's apology
 chest, the Warden's Plate pieces with their existing challenges and
 the Tome of Understanding with Father Garyn. Those places already
 give the items a story or a cost.
