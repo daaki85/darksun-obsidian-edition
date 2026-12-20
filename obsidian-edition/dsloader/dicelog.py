@@ -2047,7 +2047,7 @@ class DiceLog:
             out += self._step(lambda: self.people.watch(self.game))
             if self.kalzith_on:  # (the stronger Celgor of the arena's opening show, and his outcome: celgor.py)
                 self._celgor_figure()
-                out += self._step(lambda: self.celgor.watch(self.game))
+                out += self._step(lambda: self.celgor.watch(self.game, self.tsr_hdr))
             # (Pehtucl's chest a chest again once its lock is picked: pehtuclchest.py)
             out += self._step(lambda: pehtuclchest.watch(self.game))
         finally:

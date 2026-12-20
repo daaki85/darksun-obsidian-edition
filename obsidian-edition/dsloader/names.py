@@ -21,7 +21,7 @@ RING, TOOLS = ring.NAME_ENTRY, tools.NAME_ENTRY  # 0x142, 0x143
 NAMES = {RING: ring.NAME, TOOLS: tools.NAME, **npcitems.NAMES, **arms.NAMES,
          worldgear.BRACERS_NAME: b"Bracers/Defns", **worldgear.NAMES, **tome.NAMES, **robes.NAMES,
          **spellarrows.NAMES, game.FINE_BOW_NAME: spellarrows.FINE_BOW}  # as DSCLOG's EXTRA_NAMES has them
-TSR_NAMES_OFF, TSR_NAMES_COUNT, TSR_NAMES_PTR = 196, 198, 200  # in DSCLOG's header
+TSR_NAMES_COUNT, TSR_NAMES_PTR = 198, 200  # in DSCLOG's header (+196, once NAMES_OFF, is THING_GONE now)
 # the entries earlier versions borrowed: what the game has there, and what they wrote over it
 BORROWED = ((0x95, b"", (b"Ring/Protection", b"Ring +1", b"Ring of Protection")),
             (0x60, b"Rest icon", (b"Thieves' Tools",)))
