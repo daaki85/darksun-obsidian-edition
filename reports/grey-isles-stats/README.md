@@ -70,7 +70,7 @@ keep their own sheets. See the [DOSBox test](../../playtest/logs/2026-12-20-isle
 |---|---|---|---|---|
 | Far Sands 19, soldier kanks at (60,74), (63,75), (66,74), (61,78), (65,78) | Dark Sun MC12 *Terrors of the Desert*, Kank, Wild, PDF p. 56 | 3 / 13 / 5 / 17 · 1×1d8 · 175 each | 15 / L / 0 / 0 | 13/15/14/16/16 |
 | Cliff 1, Drifters at (66,49), (70,51), (74,50), (72,53), (66,44), (69,46), (73,45), (67,53) | MC12, Floater, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
-| Tunnel 22, greater earth elemental at (68,59), stock figure 165 | MC12, Elemental and Greater Earth leaves, PDF pp. 34–35, 37 | 14 / 63 / 1 / 7 · 1×4d12 · 10,000 | 9 / L–H / see below / 0 | 5/7/6/5/8 |
+| Tunnel 22, two Wall-Walkers at (67,57) and (70,61), stock Dark Spider 53 | Dark Sun *City by the Silt Sea*, monster book pp. 30–31 (PDF 195–196) | 6 / 27 / 3 / 14 · 2×2d6, 1×2d4 · 1,500 each | 9 / M / 0 / 80 | 11/13/12/13/14 |
 | Tunnel 22, Old Watcher at (91,64) | Dark Sun *Terrors Beyond Tyr*, Raaig, p. 84 | 8 / 36 / 0 / 13 · 1×1d8 · 3000 | 9 / M / 50% / 0 | 10/12/11/12/13 |
 
 **Wash.** The five on the trail are soldiers guarding eggs at the edge of
@@ -85,6 +85,56 @@ damage every round. No loot. The editor's default pack mount is unchanged.
 matching poison-save paralysis rider, so the increase is in numbers
 alone. Nil treasure. See **Floater** above for the other gaps.
 
+**Wall-Walkers.** A pair is the upper end of 1–2. Each lawful evil
+hunter has 6d8 (27 average HP), the printed THAC0, INT 6 (middle
+of 5–7) and warrior saves for levels 5–6 (DMG table 46). The Dark
+Spider gives the eight-legged figure. The sheet sets a one-square
+footprint for medium size. Two claws and one bite use separate dice
+groups. Their positions flank the passage. Each rolls initiative.
+The game cannot enforce alternating strikes or make a lone hunter
+wait for someone to stray. Treasure B belongs to the hive. These
+hunters carry nothing and their hive is off the road.
+
+* [SL kind 27](../round-7-records.md#special-properties) gives fire
+  immunity and lets ordinary weapons hit. It also grants cold immunity,
+  half electrical damage and resistance to ground spells and holds.
+  No stock kind gives just the printed fire immunity.
+* No climb 12, camouflage, ceiling movement or conditional +2 to
+  surprise. The game cannot substitute a harmless sting, a poison
+  save and 1d6 rounds of paralysis for the three attacks, or grant the
+  victim +2 to hit next round. A rider on every damaging hit would
+  give the hunters extra attacks with poison.
+* The printed level 2 psionics have score 11 and 80 PSP. The pool is
+  present. Set 0 avoids unrelated attacks. No matching SL list for
+  feel light, feel sound, shadow form, catfall, chameleon power,
+  contact and mind blank. Tracking prey and the rivalry with kalin
+  have no scripted effects here.
+
+**Lamp keeper.** One peaceful lawful neutral halfling raaig fits 1d4.
+He uses the minimum HD, the Kivssan figure and face and the raaig
+profile. E and V are guardian treasure types. No gift or fight reward.
+See **Kivssan** above for the remaining powers. All four use the game's
+morale and collision rules.
+
+**Skimmer locker.** [Arrowbane](../../obsidian-edition/ITEMS.md#head)
+is an existing Obsidian Edition item. Alagorn's account links the
+silver circlet to a caravan master. Its protection against ordinary
+missiles fits a trader crossing the shore. It occupies the head slot,
+gives no armor bonus and retains the existing spell and value.
+During the campaign the item moves from Kel to the locker. The
+camp gets the Bowyer's Windlash +1 and a Hooded Lantern. With
+new items off the locker holds stock Arrows +2 (2274) and the camp
+has a plain staff sling and a torch. Both routes keep the Skimmer Key.
+
+### Retired encounter profile
+
+The greater earth elemental is available for a future optional fight.
+It has no placement, trigger or XP award in Act 1.
+
+| Former placement | Source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
+|---|---|---|---|---|
+| Tunnel 22, greater earth elemental at (68,59), stock figure 165 | MC12, Elemental and Greater Earth leaves, PDF pp. 34–35, 37 | 14 / 63 / 1 / 7 · 1×4d12 · 10,000 | 9 / L–H / see below / 0 | 5/7/6/5/8 |
+
 **Stone.** A solitary neutral greater earth elemental can travel through
 silt and stone. The middle of the three printed profiles (10, 14, 18 HD)
 gives 14d8, averaging 63 HP. Fighter saves follow the same table as above.
@@ -96,17 +146,4 @@ uses 25% across schools. The book gives 50% against earth priest spells,
 The game lacks the precise psionic discipline immunities (telepathy,
 psychometabolism, clairsentience, metapsionics), stone travel, concealment
 and surprise, the daily six-round quake, structural damage and the reduced
-strike against airborne or swimming targets. The walk trigger starts a
-ground fight. No treasure.
-
-**Lamp keeper.** One peaceful lawful neutral halfling raaig fits 1d4.
-He uses the minimum HD, the Kivssan figure and face and the raaig
-profile. E and V are guardian treasure types. No gift or fight reward.
-See **Kivssan** above for the remaining powers. All four use the game's
-morale and collision rules.
-
-**Skimmer locker.** AD&D 2e *Dungeon Master's Guide* (TSR 2100),
-p. 140, tables 108–109, axe and +3 non-sword adjustment. Use SL's
-Metal Great Axe +3 (object 1018) in a locked chest, once. The axe
-can hurt the elemental under either weapon threshold. No merchant or
-creature loses an item.
+strike against airborne or swimming targets. No treasure.

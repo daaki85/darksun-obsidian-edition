@@ -311,8 +311,8 @@ def compile_story(borrowed, region, chunks, taken=None):
     return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
 
 
-# Optional SL world gifts, with ordinary substitutes for games without new items.
-GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016}
+# Optional SL world gifts. Stock substitutes are a torch, staff sling and Arrows +2.
+GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274}
 
 
 def world_gift(imports, name):
@@ -325,19 +325,23 @@ def world_gift(imports, name):
         if worldgear.game_object_item(objects, lamp) == dataitems.placed(worldgear.LANTERN_ITEM):
             return lamp
         return GIFTS[name]
-    # The Bowyer carries an inline item. Promote that exact instance to a
-    # standalone reward in this trial only. Never strip a similar stock weapon.
-    bowyer = ("RDFF", 283)
-    sling = dataitems.placed(worldgear.weapon(*worldgear.STAFF_SLING_1))
-    base = objects[bowyer]
-    obj = -struct.unpack_from("<h", sling)[0]
+    # Promote the merchant's exact inline item, preserving unrelated stock.
+    if name == "Arrowbane":
+        merchant, record = 107, worldgear.ARROWBANE_ITEM  # Kel
+    else:
+        merchant, record = 283, worldgear.weapon(*worldgear.STAFF_SLING_1)  # Bowyer
+    reward = dataitems.placed(record)
+    owner = ("RDFF", merchant)
+    base = objects[owner]
+    obj = -struct.unpack_from("<h", reward)[0]
     key = ("RDFF", obj)
     if key in objects or key in imports.chunks:
-        raise ValueError("Windlash object number already in use")
-    if sling not in dataitems.items_of(base):
+        raise ValueError(f"{name} object number already in use")
+    if reward not in dataitems.items_of(base):
         return GIFTS[name]
-    imports.chunks[bowyer] = dataitems.with_items_removed(base, lambda r: r == sling)
-    imports.chunks[key] = dataitems.item_object(sling, worldgear.header_numbers(objects)[0])
+    imports.chunks[owner] = dataitems.with_items_removed(base, lambda r: r == reward)
+    kind = struct.unpack_from("<H", reward, game.ITEM_TYPE)[0]
+    imports.chunks[key] = dataitems.item_object(reward, worldgear.header_numbers(objects)[kind])
     return obj
 
 

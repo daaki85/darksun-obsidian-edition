@@ -70,7 +70,7 @@ Here the upper shelf and lower bank carry across the boundary from 19. The high 
 
 ## 22 · The Collapsed Tunnel
 
-**Where does it lead?** The Green Age halflings used this road to reach the Grey Isles. In [the current dialogue](../../obsidian-edition/grey-isles/areas/sl/collapsed-tunnel.json), the Old Watcher remembers hearing the bell from the merchants' isle just before the roof fell. The eastern road disappears under the fall at **08**. A warning carved in the rock tells travellers to dig from the isle. Act 1 has one usable doorway, the south arch back to the Cliff. The exact landing beyond the fall is still undecided.
+**Where does it lead?** The Green Age halflings used this road to reach the Grey Isles. In [the current dialogue](../../obsidian-edition/grey-isles/areas/sl/collapsed-tunnel.json), the Old Watcher remembers hearing the bell from the merchants' isle just before the roof fell. The eastern road disappears under the fall at **08**. A warning carved in the rock warns travellers against disturbing the stones. Act 1 has one usable doorway, the south arch back to the Cliff. The exact landing beyond the fall is still undecided.
 
 **Story sources.** Laussa describes the collapsed crossing in Shattered Lands. [The last crossing](encounters.md#the-last-crossing) distinguishes her account from the new lamp keeper's story.
 

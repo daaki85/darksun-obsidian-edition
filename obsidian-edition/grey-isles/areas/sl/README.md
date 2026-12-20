@@ -23,20 +23,23 @@ For play, copy all four JSON files together as described in the guide.
   the southern wash past the camp. Both lead to the ochre crossing
   at the east edge, rows 50–61. On entry there is a 35% chance of five
   soldier kanks guarding a brood in the south. They never respawn.
-  Use the crate at (34,70) for the Skimmer Key and a Hooded Lantern.
+  Use the crate at (34,70) for the Skimmer Key, a Hooded Lantern
+  and Windlash +1. With new items off, expect a torch and a plain
+  staff sling with the key.
   Rest at the fire at (38,72).
 * On the Cliff climb past the ruins or skirt the wreck to the south.
   Inspect the towrope at (53,54). Use the locker at (56,53) with
-  the key or a thief to find a Metal Great Axe +3.
+  the key or a thief to find Arrowbane, the caravan master's
+  circlet. With new items off the locker holds Arrows +2.
   Slot 1 keeps its shore music. Eight floaters hunt in the narrows
   (columns 64–73, rows 38–63) on the first crossing after dark.
   Defeating them clears the route for this save.
 * Head north through the arch at (103,21). In the tunnel follow the
   lamp fragments past the fork, through the broken hall and south.
-  Bring enchanted weapons (+2 or better). Defeat the earth elemental
+  Fight the pair of wall-walkers
   where the passage turns east at (63,59). Look at the Old Watcher
   at (91,64) and choose the lips. Ask who he is to hear
-  about the bell, or ask about the road, the traders and the Druid.
+  about the bell, or ask about the road, the traders and the islanders.
   The boat carving at (25,65) opens a question about the sledge rut.
   Take the northeast passage to the sign at (109,32). The road
   beyond the fall stays closed in Act 1. Go back to the south

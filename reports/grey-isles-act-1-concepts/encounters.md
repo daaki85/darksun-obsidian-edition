@@ -47,7 +47,7 @@ Eight floaters hunt on the Cliff. The first crossing of columns 64–73,
 rows 38–63 after dark calls them up. Neither group carries treasure.
 See the [book profiles](../grey-isles-stats/README.md#act-1-on-the-sl-shore).
 
-The bend at (63,59) forces a fight with a greater earth elemental
+The bend at (63,59) forces a fight with two wall-walkers
 before the party can reach the Old Watcher. The strip covers every
 path through the bend. A flag on the strip starts combat once.
 When combat ends the party can walk on and speak to the keeper. The Watcher remains peaceful.
@@ -68,13 +68,21 @@ to the Watcher. Ability checks roll a d20 against that character's score.
 
 ## Loot and switches
 
-The key and [Hooded Lantern](../../obsidian-edition/ITEMS.md#carried-lights)
-can be found once. The lantern leaves the hands free. All merchants
-keep their lanterns. With new items switched off the camp yields a
-torch and the key. The wreck always holds a Metal Great Axe +3.
-The Bowyer keeps Windlash when new items are on. Both sources of
-the Boots of Elvenkind stay in place.
+The camp crate holds the Skimmer Key, a [Hooded Lantern](../../obsidian-edition/ITEMS.md#carried-lights)
+and Windlash +1. In the private campaign the sling moves from the Bowyer.
+With new items off, the camp has the key, a torch and a plain staff sling.
+The locker holds Arrowbane, the silver circlet Alagorn describes as a
+caravan master's protection against arrows. It moves from Kel's stock
+in the private build. With new items off the locker holds Arrows +2.
+Either the key or Open Locks works. The Boots of Elvenkind stay in place.
+
+## Lamps and the fall
+
+Five distinct lit orbs stand at (52,16), (57,20), (59,52), (89,68)
+and (95,59). These are map coordinates. The puzzle order belongs
+to Act 2. The first and third have optional class clues. The fall
+remains sealed and the Watcher leaves the route open to discovery.
 
 The four maps build together. Keep a pre-campaign save for comparisons
-as the game remembers visited chests. No piece of Grey's Scale moves
+as the game remembers visited chests. No piece of Grey Scale moves
 in Act 1.

@@ -2214,10 +2214,10 @@
       "use": {
         "actions": [
           {
-            "message": "You lift a coil of rope and find a great axe. There's not a speck of rust on it!"
+            "message": "You pull a coil of rope out of the locker. There's a bundle wrapped in sailcloth underneath!"
           },
           {
-            "give": 1018
+            "give": {"gift": "Arrowbane"}
           }
         ],
         "pick": "It's locked. You see a tiny skimmer carved above the keyhole.",

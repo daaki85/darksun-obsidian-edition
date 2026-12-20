@@ -661,14 +661,16 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   script words 147–149. Check both directions into the night fight
   in fresh copies. Restore the time before stopping. Remove the maps
   and load a pre-test save to check 20 and Laussa again.
-- **[Act 1 combat and rewards](logs/2026-12-20-isles-review.md)**.
-  On 22 follow (56,53) to (61,59) and (63,59). Use enchanted
-  weapons (+2 or better) and fight with PT_NO_EDIT=1 KEEP_HP=1.
-  Expect a single 63 HP Earth Elemental. Check bit 3 of word 152 is
-  set on entry to combat. SL event 65h fired on a resisted hit in
-  this fight, so avoid using it to count deaths.
-  Ask the Watcher about getting through, the sledge
-  and who might know a way in. Read the warning at (109,32), return
+- **[Act 1 combat and rewards](logs/2026-12-20-isles-wall-walkers.md)**.
+  On 22 follow (56,53) to (61,59) and (63,59). Keep the starting
+  weapons and fight with PT_NO_EDIT=1 KEEP_HP=1.
+  Use foepos.py to check for two Wall-Walkers at 27 HP each.
+  Check bit 3 of word 152 on entry to combat. Ordinary weapons
+  work. To see both claw rolls and the bite, pass early party
+  turns with the member's End Turn menu. The [earlier test](logs/2026-12-20-isles-review.md)
+  found that SL event 65h can fire on a resisted hit.
+  Ask the Watcher about the Grey Isles, the last sledge and who
+  lives there. Read the warning at (109,32), return
   to (61,59) and check for a quiet crossing. In 1 at night approach
   from (61,46) and step onto (64,46). Check eight floaters with
   foepos.py and bit 0 of word 150. Cross back after the fight.
@@ -680,8 +682,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   leave, return and check (65,76) for duplicates. For the loot
   stand at (37,71) and use the crate at (34,70). Rest at (38,72).
   In 1 stand at (56,50). Use the wreck at (53,54) and the locker
-  at (56,53) for the Metal Great Axe +3. Pan the crate clear of
-  the calendar strip. Clicking the date opens a separate window
+  at (56,53) for Arrowbane. With new items enabled, check for
+  Windlash +1 at the camp and the circlet in the locker.
+  Pan the crate clear of the calendar strip. Clicking the date opens a separate window
   and pauses DOSBox. Close the calendar with Escape. Try once
   without the key and again with Cilla selected for Open Locks.
   In 22 cross (25,65), look at the Watcher from (93,62) and

@@ -2354,7 +2354,7 @@
       "use": {
         "actions": [
           {
-            "message": "You find a light and a key stamped with a skimmer. Someone's scrawled a warning on the wrapping -- 'Get off the shore before dark!'"
+            "message": "You find a staff sling, a light and a key stamped with a skimmer. Someone's scrawled a warning on the wrapping -- 'Get off the shore before dark!'"
           },
           {
             "give": {
@@ -2364,6 +2364,11 @@
           {
             "give": {
               "gift": "Hooded Lantern"
+            }
+          },
+          {
+            "give": {
+              "gift": "Windlash"
             }
           }
         ]

@@ -133,6 +133,10 @@ class CampaignTests(unittest.TestCase):
             self.assertTrue(areacheck.walkable(grids[20], x, 40))
         door = next(l["door"] for l in layouts if l["area"] == 19)
         self.assertEqual(door["from"], 20)
+        # Stock GPL 80 +3CCh brings a party from Sand Oasis to (37,94).
+        # They can reach the pass without entering the northern slaver camp.
+        south = areacheck.flood(grids[20], [(37, 94)], {(x, 39) for x in range(128)})
+        self.assertIn((126, 40), south)
         self.assertEqual(tuple(door["enter"]), starts[19])
         self.assertEqual(door["outside"][1:], door["inside"][1:])
         landmarks = {
@@ -176,15 +180,24 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(region["TILE", region["RMAP", 19][0]], expected)
             layout["remap tiles"] = True
 
-    def test_tunnel_crossing_requires_the_elemental(self):
+    def test_five_lamps_are_separate_reachable_objects(self):
+        stock = areas.Stock(SL, "sl")
+        layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
+        lamps = [(row[0] // 16, row[1] // 16) for _, row in layout["objects"]
+                 if row and row[4] == {"art": "grey-isles/lit-orb"}]
+        self.assertCountEqual(lamps, [(52, 16), (57, 20), (59, 52), (89, 68), (95, 59)])
+        grid = stock.build(layout)[0]["GMAP", 22]
+        self.assertTrue(set(lamps) <= areacheck.flood(grid, layout["arrivals"], set()))
+
+    def test_tunnel_crossing_requires_both_wall_walkers(self):
         from dsloader import areasheet, dataitems
         stock = areas.Stock(SL, "sl")
         layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
         imports = areaart.Imports(stock)
         region, art = stock.build(layout, borrowed=imports)
-        crossing, = [t for t in layout["triggers"] if {"fight": "Stone"} in t["actions"]]
+        crossing, = [t for t in layout["triggers"] if {"fight": "Wall-walkers"} in t["actions"]]
         guard = crossing["unless"]
-        self.assertEqual(crossing["actions"], [{"set": guard}, {"fight": "Stone"}])
+        self.assertEqual(crossing["actions"], [{"set": guard}, {"fight": "Wall-walkers"}])
         watcher, = [a for a in layout["actors"] if "talk" in a]
         self.assertEqual(watcher["talk"][0]["if"], guard)
         self.assertNotIn("answers", watcher["talk"][1])
@@ -203,12 +216,19 @@ class CampaignTests(unittest.TestCase):
         ops = gpl.decode(chunks["GPL ", script][off:], b"")
         self.assertLess(next(i for i, o in enumerate(ops) if o.code == 0x16),
                         next(i for i, o in enumerate(ops) if o.code == 0x35))
-        number, = [-o.args[0][1] for o in ops if o.code == 0x08]
-        self.assertNotIn(("RDFF", number), stock.objects)
-        sheet = areasheet.read(dataitems.records(made["RDFF", number])[0], False)
-        self.assertEqual([sheet[k] for k in ("level 1", "hp", "ac", "thac0", "award", "move",
-                                             "halves 1", "dice 1", "sides 1", "monster kind")],
-                         [14, 63, 1, 7, 10000, 9, 2, 4, 12, 7])
+        pair = [-o.args[0][1] for o in ops if o.code == 0x08]
+        self.assertEqual(len(pair), 2)
+        self.assertEqual(len(set(pair)), 2)
+        for number in pair:
+            self.assertNotIn(("RDFF", number), stock.objects)
+            sheet = areasheet.read(dataitems.records(made["RDFF", number])[0], False)
+            self.assertEqual([sheet[k] for k in ("name", "level 1", "hp", "ac", "thac0", "award",
+                                                 "move", "psp", "monster kind", "alignment", "footprint")],
+                             ["Wall-Walker", 6, 27, 3, 14, 1500, 9, 80, 27, 3, 0])
+            self.assertEqual([[sheet[f"{k} {i}"] for k in ("halves", "dice", "sides", "bonus")]
+                              for i in (1, 2)], [[4, 2, 6, 0], [2, 2, 4, 0]])
+            self.assertEqual([sheet["save " + k] for k in ("death", "wand", "petrify", "breath", "spell")],
+                             [11, 13, 12, 13, 14])
 
     def test_eight_creates_in_guarded_routine_only(self):
         stock = areas.Stock(SL, "sl")
@@ -277,6 +297,7 @@ class CampaignTests(unittest.TestCase):
         stock = areas.Stock(SL, "sl")
         sling = dataitems.placed(worldgear.weapon(*worldgear.STAFF_SLING_1))
         lamp = dataitems.placed(worldgear.LANTERN_ITEM)
+        circlet = dataitems.placed(worldgear.ARROWBANE_ITEM)
         with tempfile.TemporaryDirectory() as tmp, patch.object(launch, "DOS_DIR", tmp), \
                 patch.object(areas, "LAYOUTS", STAGED.parent), patch.object(areas, "LEFT_OUT", []):
             dos = Path(tmp)
@@ -292,22 +313,33 @@ class CampaignTests(unittest.TestCase):
             for enabled in (True, False, True):
                 obj = build(enabled)
                 gifts = dataitems.items_of(obj["RDFF", 283])
-                self.assertEqual(sling in gifts, enabled)
+                self.assertNotIn(sling, gifts)
                 self.assertEqual(lamp in gifts, enabled)
-                self.assertNotIn(("RDFF", 2498), obj)
-                self.assertEqual(areastory.item(obj, 1018)[20], 3)
+                self.assertEqual(("RDFF", 2498) in obj, enabled)
+                if enabled:
+                    self.assertEqual(dataitems.placed(areastory.item(obj, 2498)), sling)
                 saved = json.loads((dos / "sl-area-items.json").read_bytes())
                 key, = (int(i) for i, spec in saved["active"].items() if spec["name"] == "Skimmer Key")
                 self.assertEqual(int.from_bytes(areastory.item(obj, key)[6:8], "little"), prices.NOT_FOR_SALE)
+                kel = dataitems.items_of(obj["RDFF", 107])
+                self.assertNotIn(circlet, kel)
+                self.assertEqual(("RDFF", 2514) in obj, enabled)
+                if enabled:
+                    self.assertEqual(dataitems.placed(areastory.item(obj, 2514)), circlet)
+                    self.assertIn(dataitems.placed(worldgear.VEILED_ROBE), kel)
+                    self.assertIn(dataitems.placed(worldgear.MR_AMULET_ITEM), kel)
                 scripts, fields = gpl.load_scripts((dos / "GPLDATA.GFF").read_bytes())
                 rewards = [-op.args[1][1] for (k, n), data in scripts.items() if k == "GPL " and (k, n) not in stock.scripts
                            for op in gpl.decode(data, fields) if op.code == 0x39 and op.args[1][0] == "n"
-                           and -op.args[1][1] in (key, 1233, 2752, 1018, 2498, 1016)]
-                self.assertCountEqual(rewards, [key, 1233, 2752 if enabled else 1233, 1018])
+                           and -op.args[1][1] in (key, 2514, 2274, 1233, 2752, 1018, 2498, 1016)]
+                self.assertCountEqual(rewards, [key, 2514 if enabled else 2274, 1233, 2752 if enabled else 1233,
+                                                 2498 if enabled else 1016])
             with patch.object(areas, "LAYOUTS", dos / "removed"):
                 restored = build(True)
                 self.assertIn(sling, dataitems.items_of(restored["RDFF", 283]))
                 self.assertNotIn(("RDFF", 2498), restored)
+                self.assertIn(circlet, dataitems.items_of(restored["RDFF", 107]))
+                self.assertNotIn(("RDFF", 2514), restored)
 
     def test_editor_round_trips_the_searches_and_story(self):
         from dsloader import areaeditstory

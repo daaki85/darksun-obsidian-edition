@@ -7,7 +7,7 @@
   "name": "Collapsed Tunnel",
   "fill": 1,
   "sky": "roofed",
-  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}, "Stone stirred": {"number": 152, "bit": 3}},
+  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}, "Wall-walkers attacked": {"number": 152, "bit": 3}},
   "external": ["Night"],
   "night flag": "Night",
   "arrivals": [[14, 94]],
@@ -1950,7 +1950,7 @@
     [null,[1515,457,0,13,-10112]], [null,[1734,536,0,13,-10160]], [null,[1797,483,0,139,-10042]], [null,[1783,454,0,13,-10160]], [null,[1759,464,0,141,-10162]], [null,[1779,477,0,11,-9999]], [null,[1869,409,0,13,-10110]], [null,[1920,464,0,12,-10111]],
     [null,[1816,456,0,0,{"art":"grey-isles/collapse"}]], [null,[1889,509,0,13,-10160]], [null,[1853,505,0,13,-10110]], [null,[1872,544,0,12,-10111]], [null,[1825,477,0,13,-10160]], [null,[1816,568,0,0,{"art":"grey-isles/collapse"}]], [null,[1839,576,0,13,-10165]], [null,[1815,560,0,13,-10162]],
     [null,[1824,528,0,13,-10112]], [null,[1824,592,0,13,-10112]], [null,[1901,585,0,13,-10110]], [null,[1888,608,0,13,-10112]], [null,[1919,560,0,13,-10162]], [null,[1792,480,0,13,-10112]], [null,[1865,602,0,13,-10160]], [null,[1872,400,0,13,-10112]],
-    [null,[1759,480,0,13,-10162]], [null,[1464,1032,0,0,{"art":"grey-isles/kivssan","base":84,"stats":{"name":"Old Watcher"}}]], [null,[1096,952,0,0,-165]]
+    [null,[1759,480,0,13,-10162]], [null,[1464,1032,0,0,{"art":"grey-isles/kivssan","base":84,"stats":{"name":"Old Watcher"}}]], [null,[1080,920,0,0,-53]], [null,[1128,984,0,0,-53]]
   ],
   "actors": [
     {
@@ -1968,7 +1968,7 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "You killed it! For once you big folk have done me a favor. Now get out of my light!",
+          "text": "You got past the wall-walkers! Well, don't stand there blocking my light!",
           "answers": [
             {
               "text": "Who are you?",
@@ -2003,10 +2003,10 @@
               "text": "Goodbye."
             }
           ],
-          "if": "Stone stirred"
+          "if": "Wall-walkers attacked"
         },
         {
-          "text": "Get back! That thing will bring the roof down on us!"
+          "text": "Look up, fools! There are wall-walkers on the rocks!"
         },
         {
           "text": "I keep the lamps. My kin lit them with a thought. When a load reached the isle, the keeper there rang a bell.",
@@ -2060,7 +2060,7 @@
           "text": "Traders I've known all my life. I held my lamp right up to their faces. Not one of them knew my name!",
           "answers": [
             {
-              "text": "Who could open the tunnel?",
+              "text": "Who else lives on the isles?",
               "next": 8
             },
             {
@@ -2069,17 +2069,17 @@
           ]
         },
         {
-          "text": "Ask the Druid of the Grey Isles. He enchanted the Grey Scale. A few rocks shouldn't give him much trouble!"
+          "text": "The Druid of the Grey Isles, for one. Ever hear of the Grey Scale? He's the one who enchanted it!"
         },
         {
-          "text": "No. The roof fell in behind the last sledge. You'll have to clear the tunnel from the isle.",
+          "text": "The roof fell in behind the last sledge. You'll have to find another way.",
           "answers": [
             {
               "text": "Who was on that sledge?",
               "next": 7
             },
             {
-              "text": "Who could clear it?",
+              "text": "Who lives on the isles?",
               "next": 8
             },
             {
@@ -2159,32 +2159,96 @@
     },
     {
       "at": [
-        1096,
-        952,
-        165
+        1080,
+        920,
+        53
       ],
       "mood": "peaceful",
-      "group": "Stone",
+      "group": "Wall-walkers",
       "sheet": {
-        "level 1": 14,
-        "prior 1": 14,
-        "hp": 63,
-        "max hp": 63,
-        "rolled hp": 63,
-        "thac0": 7,
-        "ac": 1,
-        "base ac": 1,
+        "name": "Wall-Walker",
+        "level 1": 6,
+        "prior 1": 6,
+        "hp": 27,
+        "max hp": 27,
+        "rolled hp": 27,
+        "thac0": 14,
+        "ac": 3,
+        "base ac": 3,
         "move": 9,
         "base move": 9,
-        "xp": 10000,
-        "award": 10000,
-        "resistance": 25,
-        "sides 1": 12,
-        "save death": 5,
-        "save wand": 7,
-        "save petrify": 6,
-        "save breath": 5,
-        "save spell": 8
+        "xp": 1500,
+        "award": 1500,
+        "alignment": 3,
+        "INT": 6,
+        "base INT": 6,
+        "footprint": 0,
+        "monster kind": 27,
+        "resistance": 0,
+        "psp": 80,
+        "max psp": 80,
+        "attacks x2": 6,
+        "halves 1": 4,
+        "dice 1": 2,
+        "sides 1": 6,
+        "bonus 1": 0,
+        "halves 2": 2,
+        "dice 2": 2,
+        "sides 2": 4,
+        "bonus 2": 0,
+        "bonus 3": 0,
+        "save death": 11,
+        "save wand": 13,
+        "save petrify": 12,
+        "save breath": 13,
+        "save spell": 14
+      }
+    },
+    {
+      "at": [
+        1128,
+        984,
+        53
+      ],
+      "mood": "peaceful",
+      "group": "Wall-walkers",
+      "sheet": {
+        "name": "Wall-Walker",
+        "level 1": 6,
+        "prior 1": 6,
+        "hp": 27,
+        "max hp": 27,
+        "rolled hp": 27,
+        "thac0": 14,
+        "ac": 3,
+        "base ac": 3,
+        "move": 9,
+        "base move": 9,
+        "xp": 1500,
+        "award": 1500,
+        "alignment": 3,
+        "INT": 6,
+        "base INT": 6,
+        "footprint": 0,
+        "monster kind": 27,
+        "resistance": 0,
+        "psp": 80,
+        "max psp": 80,
+        "attacks x2": 6,
+        "halves 1": 4,
+        "dice 1": 2,
+        "sides 1": 6,
+        "bonus 1": 0,
+        "halves 2": 2,
+        "dice 2": 2,
+        "sides 2": 4,
+        "bonus 2": 0,
+        "bonus 3": 0,
+        "save death": 11,
+        "save wand": 13,
+        "save petrify": 12,
+        "save breath": 13,
+        "save spell": 14
       }
     }
   ],
@@ -2237,7 +2301,7 @@
           "set": "At the sign"
         },
         {
-          "message": "You find a warning carved in the rock. 'Dig from the isle or you'll bring the roof down!'"
+          "message": "You find a warning cut into the rock. 'Leave these stones alone or the roof will fall!'"
         }
       ]
     },
@@ -2330,13 +2394,13 @@
         2,
         12
       ],
-      "unless": "Stone stirred",
+      "unless": "Wall-walkers attacked",
       "actions": [
         {
-          "set": "Stone stirred"
+          "set": "Wall-walkers attacked"
         },
         {
-          "fight": "Stone"
+          "fight": "Wall-walkers"
         }
       ]
     }

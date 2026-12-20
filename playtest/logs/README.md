@@ -614,6 +614,7 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-isles-rewards.md) | Pack kanks on entry, camp and skimmer loot, Open Locks and the last crossing |
 | [2026-12-20](2026-12-20-isles-review.md) | The tunnel fight, eight floaters, the Watcher, the skimmer axe and soldier kanks |
 | [2026-12-20](2026-12-20-kalzith-gone-on-load.md) | Kalzith gone as an old game saved in the slave pens loads (THING_OFF) |
+| [2026-12-20](2026-12-20-isles-wall-walkers.md) | Two wall-walker fights, five lamps, the camp sling, Arrowbane and the early route |
 
 ## files/
 

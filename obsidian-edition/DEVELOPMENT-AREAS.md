@@ -104,13 +104,15 @@ in JSON. Test with a save made before visiting the route.
   `if has @skimmer-key` in the other. A search with just this condition
   can set `pick` to the failure message. The alternate Open Locks
   route calls the same once-only reward routine as the key.
-* The SL search instructions `gift Hooded Lantern` and `gift Windlash`
-  read the prepared world gear. The first uses the existing loose
-  lantern object. The second promotes the Bowyer's exact sling to a
-  loose item and removes it from that merchant in the same trial.
-  With gear or magic off, the corresponding fallback is object 1233
-  or 1016. Act 1 uses only the lantern instruction. The skimmer locker
-  gives stock axe 1018. No campaign layouts are active in an ordinary install.
+* The SL search instruction `gift Hooded Lantern` uses the existing
+  loose lantern. `gift Windlash` and `gift Arrowbane` move the matching
+  item from the Bowyer and Kel respectively. They copy the entire
+  item record to a standalone object and remove the original from
+  the merchant in the same build. If new items are off, these give
+  a torch (1233), staff sling (1016) and Arrows +2 (2274) respectively.
+  Act 1 uses the first two at the camp and the circlet in the locker.
+  Removing the campaign restores both merchants in a fresh build.
+  Start from a save made before visiting them to avoid saved inventory.
 
 ### Ssurran combat limits
 
