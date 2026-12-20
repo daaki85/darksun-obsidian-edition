@@ -46,6 +46,11 @@ game.
   orecar rumbles out of the tunnel, coming to rest in front of you." (WotR 79). A single member is
   named at the start: "`<name>` searches for awhile, finally discovering a piece of wood suitable
   for use as a club." (SL 8).
+- **No filler.** Every sentence carries a fact, an order or the speaker's feeling. Cut lines that
+  restate what the game already shows ("It strikes truer than any common dagger" on a +1 dagger),
+  stock tails ("Few shields on Athas are its equal", "Do with that what you will", "Who would have
+  believed it?") and quips added only to round off a box. End a story on its last fact: "Every
+  boss of the Draj low warrens has beaten his way up with it. Churrr was the last."
 - **Speakers' gestures are narration boxes of their own**, one short sentence: "Kurzak glances
   quickly at Mirlon." (SL 141). "Disappointment mars her face as she realizes your purse is as
   empty as hers." (SL 33).
@@ -370,3 +375,5 @@ Goodbye.
 10. Is any lore in it (creature, place, custom) backed by a Dark Sun book, cited book and page in
     the area's notes?
 11. Spelling checked (the originals' slips are not a model)?
+12. Does every sentence earn its place? Cut any that only restates the item's plus, praises the
+    thing in general words or adds a quip to fill the box.
