@@ -85,6 +85,13 @@ Wake of the Ravager never had him.
 says the arm is "equivalent to a broadsword", but it only made unarmed blows 2d4, crushing. Now they cut, and do
 the *Arms and Equipment Guide*'s 1d6+1 to a large target (the creature size rule's): DSCLOG's `NS_FIST` and
 `SIZE_DICE`, DSCLOG2's `KREEN_CLAWS` and `SIZE_DICE`, the dice log's note, and a description saying so in both games.
+The spells like it, by the books (*Player's Handbook*, *Complete Psionics Handbook*), both games: Animal Affinity's
+claws cut; Flame Blade +2 against undead and Spiritual Hammer +1 for every 6 caster levels (+3 at most), in a new
+`SPELL_BLADES` swing hook, named in the dice log; Entangle holds 10 rounds, not 1; a save takes all of Psychic
+Crush. True descriptions for those and for Synaptic Static, Insect Plague and Summon Insects (Shattered Lands'
+own records; the sequel keeps its texts for those two, its records differ). Played in both games
+(`playtest/logs/2026-12-20-body-weaponry.md`). Left for later: Magical Stone's 2d4 against undead, Insect Plague's
+1 a round (new hooks, and the sequel's helper has no site numbers free), and Dispel Evil.
 
 **Party shields in both games.** Wood and leather use subdued browns with a small highlight
 on the boss. Metal shields keep their brighter finish.

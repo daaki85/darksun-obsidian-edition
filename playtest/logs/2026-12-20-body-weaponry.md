@@ -27,3 +27,38 @@ attacks cut for 2d4, or 1d6+1 against a large creature) and carries a new descri
 
 Not seen directly in either game: the damage kind (slashing) of the cut; the code sets it as the
 thri-kreen claws' path does.
+
+## The spells like it, as the books have them (both games)
+
+Daaki's pick on 2026-12-20: the spells that part from the *Player's Handbook* and the *Complete
+Psionics Handbook* made to work as the books say. Dice log excerpts:
+[files/2026-12-20-spells-books-dice.txt](files/2026-12-20-spells-books-dice.txt).
+
+Shattered Lands (Ester, a fire cleric made 13th-14th level, at the arena's Guards and the Templar):
+
+- **Spiritual Hammer**: `Ester hits Templar for 14: 1d4 = [1] +2 weapon +1 Battle Dancer +2 Spiritual
+  Hammer (level 13) +8 STR 20`; the hit needed 8+ against the Tab preview's 10+ (the preview does not
+  count the plus: left as it is).
+- **Flame Blade**: on a living Guard `+4 weapon` only; on the Templar made undead (race 9 in memory)
+  `+2 Flame Blade on undead`.
+- **Entangle**: `Entangle lasts 10 rounds (... dice 10d1)`; effects.py showed Stuck (8 rounds) two
+  rounds on.
+- **Summon Insects**: an Insect Swarm (50 HP) fights on the caster's side: the text now says so.
+- **Psychic Crush**: the guards' psionic defence resisted every try, so a made save was not seen.
+
+Wake of the Ravager (Thy'rokh, `ravlevel.py set 2 5500000 1 3,0,0 20,0,0`, a fire cleric of 20th level;
+the Draxans Paralyzed with `ravkeys.py effect C 69`):
+
+- **Spiritual Hammer**: `Thy'rokh hits Draxan for 11: 1d4 = [1] +1 weapon +2 Spiritual Hammer (level
+  20) +7 STR 19`, needing 8+. A thri-kreen's later off-hand swing with it in the same attack had no
+  plus (the hook works on the call's first swing, as `SIZE_DICE`).
+- **Flame Blade**: the hammer item's type made 47 in memory (the hammer can't leave the hand while the
+  spell lasts), the Draxans' sheet race 9: `Thy'rokh hits Draxan for 15: 1d4 = [2] +4 weapon +2 Flame
+  Blade on undead +7 STR 19`.
+
+Lessons: in Shattered Lands the hands are item slots 3 and 10 (`itemedit.py 2 3 slot=22` empties the
+right hand); a caster hit that round ("YOU WERE HIT", crossed icons) can't cast: cast first in the
+round. In the sequel a readied chatkcha in slot 2 stops a cast with "Failed, missile weapon in hand":
+move it to the pack on the inventory screen (U, then VIEW INVENTORY); the spell's own weapon then
+sits in slot 2 and can't be moved; the USE screen names a spell in its bottom bar while the pointer
+is on its icon.

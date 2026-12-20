@@ -587,7 +587,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Cause Light Wounds | 1d8 | 1d8, no save |
 | Cure Light Wounds | heals 1d8 | heals 1d8 |
 | Curse | −1 to hit; not next to the party; 6 rounds | −1 to hit, no save; ends Bless; 6 rounds, or until Remove Curse ends it (Dispel Magic doesn't) |
-| Entangle | moves very slowly; save for half; 1 turn a level | Stuck (can't move at all) on a failed save, for 1 round |
+| Entangle | moves very slowly; save for half; 1 turn a level | Stuck (can't move at all) on a failed save, for 1 round (with the Loader 10 rounds, the book's turn) |
 | Invisibility to Undead | undead ignore the warded creature; 6 rounds | until it attacks or casts at an enemy; +4 on saves against an undead caster's spells aimed at it |
 | Magical Stone | three stones, 1d4 each, 2d8 against undead | three stones, 1d4 crushing each (seen in DOSBox), no save; its record has nothing more against undead |
 | Protection from Evil | AC and saves +2 against evil; 3 rounds a level | AC −2, +2 on saves against an evil caster; 3 rounds a level |
@@ -598,10 +598,10 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Charm Person or Mammal | fights for the cleric; save; combat only | Charmed on a failed save |
 | Dust Devil | a dust devil fights for the cleric; 2 rounds a level | summons one, 2 rounds a level (none answers in the arena) |
 | Find Traps | traps found; 3 turns | Detect Traps: anyone finds traps for certain; 3 turns |
-| Flame Blade | a blade of fire, 1d4+6; 4 rounds + 1 per 2 levels | a Flame Blade in an empty hand, as Shillelagh |
+| Flame Blade | a blade of fire, 1d4+6; 4 rounds + 1 per 2 levels | a Flame Blade in an empty hand, as Shillelagh: 1d4+4 (the book's), nothing more against undead (with the Loader +2, as the book) |
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; only the peoples human to mul: never a thri-kreen or a monster (no save) |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
-| Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh; 3 + 1 a level rounds |
+| Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; 3 + 1 a level rounds (with the Loader +1 for every 6 caster levels, +3 at most, as the Player's Handbook) |
 | Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](MAGIC.md#the-spells-and-powers-it-changes); the log: the save, the effect and its end |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
@@ -736,7 +736,7 @@ their own:
   claws, not its bite. **With the Loader**, Body Weaponry's arm is the
   broadsword its description names (the *Arms and Equipment Guide*'s 2d4,
   1d6+1 against a large creature, slashing): its blows cut, and do 1d6+1 to a
-  large target.
+  large target; Animal Affinity's claws cut too.
 - Monsters use them too: the Screamer Beetle's special attack is Psychic
   Crush (1d8, save vs paralysis/poison/death for half).
 
@@ -769,7 +769,7 @@ also logs the power check and the PSP spent; a power with a save logs the save.
 | Share Strength | gives STR at 2 for 1 | target + a, user − 2a (a up to 24 − its STR and (the user's STR − 3) / 2) | the effects (not the amount) |
 | Domination | controls the target; combat only | Charmed for 5 rounds on a failed spell save; combat only | the save and the charm |
 | Mass Domination | up to 5 creatures | its record targets one creature, as Domination, for 10 rounds | the save and the charm |
-| Psychic Crush | up to 6 damage | 1d8, half on a save vs paralysis/poison/death; psionic defence first | the defence, save and damage |
+| Psychic Crush | up to 6 damage | 1d8, half on a save vs paralysis/poison/death (with the Loader a save takes it all, as the Complete Psionics Handbook); psionic defence first | the defence, save and damage |
 | Superior Invisibility | unseen; ends if it attacks | Invisible; attacking or casting at an enemy ends it | the effect |
 | Ego Whip | stunned 1d4 rounds | can't attack or cast harmful spells for 1d4 rounds; psionic defence, no save | the defence and the effect |
 | Id Insinuation | paralyzed 1d4 rounds; combat only | Paralyzed 1d4 rounds; psionic defence, no save; combat only | the defence and the effect |

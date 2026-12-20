@@ -791,3 +791,4 @@ schedules and diffs a log made or used.
 | [2026-12-20-unlit-wick-ravsurvey.py](files/2026-12-20-unlit-wick-ravsurvey.py) | [The same](2026-12-20-unlit-wick.md): the sequel's draw list against its area's placements |
 | [2026-12-20-body-weaponry-sl-description.png](files/2026-12-20-body-weaponry-sl-description.png) | [Body Weaponry's arm as a broadsword](2026-12-20-body-weaponry.md): SL's USE-screen box with the new description |
 | [2026-12-20-body-weaponry-rav-dice.txt](files/2026-12-20-body-weaponry-rav-dice.txt) | [Body Weaponry's arm as a broadsword](2026-12-20-body-weaponry.md): the sequel's dice log, 2d4 claws, then 1d6+1 on Enlarged Draxans |
+| [2026-12-20-spells-books-dice.txt](files/2026-12-20-spells-books-dice.txt) | [Body Weaponry's arm as a broadsword](2026-12-20-body-weaponry.md): both games' dice log lines for the spells made as the books have them (Spiritual Hammer, Flame Blade on undead, Entangle, Summon Insects, Psychic Crush) |

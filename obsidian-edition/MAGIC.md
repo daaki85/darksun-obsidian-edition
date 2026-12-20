@@ -281,7 +281,10 @@ limits:
   Gerakis hits Screamer Beetle for 21: 1d8 = [4] -1 bone +2 specialized +3 Wild Fighting +12 STR 24 +1 Enlarge (the dice 4 x110% = 5, level 1)
   ```
 - Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. A weapon
-  spec counts with them as with a club, a long sword and a mace.
+  spec counts with them as with a club, a long sword and a mace. Flame Blade
+  does 2 more to an undead target, and Spiritual Hammer is +1 to hit and damage
+  for every 6 caster levels, +3 at most ([as the books](#spells-and-psionics-as-the-manual-describes-them)); the dice log names
+  each (`+2 Flame Blade on undead`, `+2 Spiritual Hammer (level 13)`).
 - Six **new wizard spells**, from AD&D's *Spells & Magic*, the *Player's Handbook* and the Dark Sun
   books, added to the game's own 69 and learnt like any other (at a level up, as starting spells,
   or from a scroll), with their own icons, descriptions, sounds and Effects screen entries. A
@@ -369,6 +372,17 @@ spell: [How the game works](HOW-THE-GAME-WORKS.md#spells-and-effects).
 | Cell Adjustment (psionic) | heals 2 HP, cures disease | heals 1d4 HP, cures disease |
 | Biofeedback (psionic) | AC −1, and 2 off each blow (and other crushing, edged or pointed damage), leaving 0 of a blow of 2 or less | the same, but at least 1 left |
 | Turn Undead | a d20 against its own number: destroyed or nothing, as often as the priest likes | AD&D's turning table ([the table](#adds-turning-table)): turned undead flee, D destroys, D\* destroys more of the kind, and a priest who fails can't try that undead again in the fight |
+
+**As the AD&D books have them** (the *Player's Handbook* and the *Complete Psionics Handbook*, where
+the game parts from them and the manual says nothing different), in both games:
+
+| Spell | The game | As the books |
+|---|---|---|
+| Flame Blade | 1d4+4, nothing more against undead | 2 more damage against undead (p. 205) |
+| Spiritual Hammer | +1 at any level | +1 to hit and damage for every 6 caster levels, +3 at most (p. 207) |
+| Entangle | holds 1 round | holds 1 turn, 10 rounds (p. 200) |
+| Psychic Crush | 1d8, half on a save | 1d8, nothing on a save (p. 76) |
+| Animal Affinity | claws crushing | claws cutting (p. 50) |
 
 **A monster's level for saves.** A monster with no class (an elemental, a slaad, Mastyrial, the
 Rampager) had level 0 for its saves, so Cloudkill slew it whatever its size, Scare frightened it,
