@@ -53,6 +53,35 @@ class ClockTests(unittest.TestCase):
 
 @unittest.skipUnless(SL and STAGED.is_dir(), "requires the private test tree and Shattered Lands")
 class CampaignTests(unittest.TestCase):
+    def test_messages_reset_only_after_leaving_the_strip(self):
+        stock = areas.Stock(SL, "sl")
+        for name, spots in (("collapsed-tunnel", {(14, 87): "Night", (109, 32): None}),
+                            ("far-sands", {(13, 42): "Night"})):
+            layout = json.loads((STAGED / (name + ".json")).read_bytes())
+            grid = stock.build(layout)[0]["GMAP", layout["area"]]
+            triggers = layout["triggers"]
+            for spot, condition in spots.items():
+                with self.subTest(layout=name, spot=spot):
+                    message, = [t for t in triggers if spot in areacheck.squares(t["rect"])]
+                    self.assertEqual(message.get("if"), condition)
+                    flag = message["unless"]
+                    self.assertEqual(message["actions"][0], {"set": flag})
+                    self.assertIn("message", message["actions"][1])
+                    strip = areacheck.squares(message["rect"])
+                    reset = set()
+                    for t in triggers:
+                        if t["actions"] == [{"clear": flag}]:
+                            self.assertFalse(list(areastory.conditions(t)))
+                            reset.update(areacheck.squares(t["rect"]))
+                    # Include diagonal steps around the ends. Rock closes
+                    # the ends of the lamp row and the foot of the sign.
+                    exits = {(x + dx, y + dy) for x, y in strip
+                             if areacheck.walkable(grid, x, y)
+                             for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                             if areacheck.walkable(grid, x + dx, y + dy)} - strip
+                    self.assertTrue(strip.isdisjoint(reset))
+                    self.assertFalse(exits - reset)
+
     def test_route_and_budgets(self):
         stock = areas.Stock(SL, "sl")
         layouts = [json.loads(p.read_bytes()) for p in STAGED.glob("*.json")]

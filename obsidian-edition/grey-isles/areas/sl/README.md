@@ -33,6 +33,11 @@ For play, copy all four JSON files together as described in the guide.
   beyond the fall stays closed in Act 1. Go back to the south
   threshold at (14,96), then west across both outdoor maps.
 
+The night messages at the stones and lamps and the sign at the fall
+appear once per crossing. Step off the marked ground and return to
+read them again. Use a pre-campaign save when changing layouts.
+A save inside an area keeps its old walk triggers.
+
 The sky follows the clock on the first two maps. In the tunnel the roof
 keeps out the sky tint and the psionic lamps cast blue light at night.
 For the encounters and tabletop differences see the

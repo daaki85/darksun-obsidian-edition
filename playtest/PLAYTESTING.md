@@ -661,6 +661,14 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   script words 147–149. Check both directions into the night fight
   in fresh copies. Restore the time before stopping. Remove the maps
   and load a pre-test save to check 20 and Laussa again.
+- **[Message strips](logs/2026-12-20-isles-messages.md)** fire on each
+  square in SL. For one message per crossing, guard it with a flag,
+  set the flag before showing the text and clear it on every walkable
+  way out, including diagonal steps around the ends. At night in 22
+  cross (14,87), dismiss the lamp text and walk left to (12,87).
+  Expect one log line. Step north to (12,86) and back to read it again.
+  Test both columns of the sign at (109,32) and (110,32). In 19 walk
+  along column 13 from row 42 to 40, then east one step and back.
 - For stationary dialogue tests on a throwaway build, use `gpl.put_jumps`
   from the wandering 6Fh registration to the following instruction.
   Keep the 6Eh talk registration. See the test log for the two addresses.

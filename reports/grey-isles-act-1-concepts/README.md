@@ -1,5 +1,8 @@
 # Grey Isles Act 1 map review
 
+[Encounter, class and treasure proposals](encounters.md) ·
+[Message trigger playtest](../../playtest/logs/2026-12-20-isles-messages.md)
+
 [![All four maps with aligned crossings and enlarged details](overview-preview.jpg)](overview.png)
 
 [Full overview at 7,808 × 3,800](overview.png) · [Area 20 as shipped](stock-20.png) · [Area 20 with the proposed pass](elven-pass.png)

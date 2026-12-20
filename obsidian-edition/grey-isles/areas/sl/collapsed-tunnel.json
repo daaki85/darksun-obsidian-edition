@@ -7,7 +7,7 @@
   "name": "Collapsed Tunnel",
   "fill": 1,
   "sky": "roofed",
-  "flags": {"Night": 149},
+  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}},
   "external": ["Night"],
   "night flag": "Night",
   "arrivals": [[14, 94]],
@@ -2021,7 +2021,11 @@
         1
       ],
       "if": "Night",
+      "unless": "At the lamps",
       "actions": [
+        {
+          "set": "At the lamps"
+        },
         {
           "message": "Outside it is night. Here each orb brightens in time with your thoughts."
         }
@@ -2034,12 +2038,21 @@
         2,
         12
       ],
+      "unless": "At the sign",
       "actions": [
+        {
+          "set": "At the sign"
+        },
         {
           "message": "A sign stands in the rubble. The way to the Grey Isles is sealed. The passage opens in a later act."
         }
       ]
-    }
+    },
+    {"rect": [6, 86, 16, 1], "actions": [{"clear": "At the lamps"}]},
+    {"rect": [6, 88, 16, 1], "actions": [{"clear": "At the lamps"}]},
+    {"rect": [108, 26, 1, 13], "actions": [{"clear": "At the sign"}]},
+    {"rect": [111, 26, 1, 13], "actions": [{"clear": "At the sign"}]},
+    {"rect": [109, 26, 2, 1], "actions": [{"clear": "At the sign"}]}
   ],
   "remap tiles": true
 }

@@ -887,6 +887,11 @@ recipe there states how things work today.
 
 ## From the guide: Walking, the view and doors
 
+- [2026-12-20, the lamp row](logs/2026-12-20-isles-messages.md).
+  Walking sideways from (14,87) to (13,87) in the Collapsed Tunnel
+  repeated the night message. Guarding the row until the party leaves
+  fixed the lamps, the cave-in sign and the Far Sands stones.
+
 - [2026-12-20, the shore](logs/2026-12-20-isles-tunnel.md). A test
   which filled a roaming registration with bare 61h bytes stopped the
   area's master with BAD GPL EXIT. Jump over the registration to hold

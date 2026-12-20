@@ -7,7 +7,7 @@
   "name": "Far Sands",
   "fill": 1,
   "sky": "open",
-  "flags": {"Night": 147},
+  "flags": {"Night": 147, "At the stones": {"number": 151, "bit": 0}},
   "external": ["Night"],
   "night flag": "Night",
   "door": {
@@ -2296,7 +2296,11 @@
         26
       ],
       "if": "Night",
+      "unless": "At the stones",
       "actions": [
+        {
+          "set": "At the stones"
+        },
         {
           "message": "Moonlight catches on the next pair of stones. Beyond them the wind carries a smell of salt."
         }
@@ -2318,7 +2322,11 @@
           ]
         }
       ]
-    }
+    },
+    {"rect": [12, 27, 1, 28], "actions": [{"clear": "At the stones"}]},
+    {"rect": [14, 27, 1, 28], "actions": [{"clear": "At the stones"}]},
+    {"rect": [13, 27, 1, 1], "actions": [{"clear": "At the stones"}]},
+    {"rect": [13, 54, 1, 1], "actions": [{"clear": "At the stones"}]}
   ],
   "remap tiles": true
 }
