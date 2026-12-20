@@ -303,7 +303,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Multiclass hit points](FEATURES.md#multiclass-hit-points) | yes | — |
 | [Hit dice: the better of two](FEATURES.md#hit-dice-the-better-of-two) | yes, the same switch | — |
 | [Scores and hit points as rolled](FEATURES.md#scores-and-hit-points-as-rolled) | yes | — |
-| [AD&D's class tables](FEATURES.md#adds-class-tables) | yes | on to the sequel's higher levels ([the tables](CHARACTERS.md#in-wake-of-the-ravager)) |
+| [AD&D's class tables](FEATURES.md#adds-class-tables) | yes | on to the sequel's higher levels ([the tables](CHARACTERS.md#in-wake-of-the-ravager)); past 20th, Dragon Kings' slots for a preserver's 10th spell level and a cleric's 8th to 10th, and illusions for a thief ([spell slots](MAGIC.md#spell-slots)) |
 | [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | its second saving-throw routine, which names no spell, gives a dwarf's or halfling's bonus on its paralysis/poison/death and rod/staff/wand saves ([dwarves' and halflings' saves](GAME-BUGS.md#saving-throws)) |
 | [Ages and magical aging](FEATURES.md#ages-and-magical-aging) | yes | the party ages between the games ([taking it across](#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greys on the map and in a fight |
 | [Dual-classing as the manual has it](FEATURES.md#dual-classing-as-the-manual-has-it) | yes | — |
@@ -362,11 +362,13 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Reading old writing](FEATURES.md#reading-old-writing) | yes | its own two places: the Pay Schedule and Zydeko's scroll shelf |
 | [Elves and half-elves](FEATURES.md#elves-and-half-elves) | the sequel's own figures | redrawn in Shattered Lands' style ([below](#shattered-lands-look-in-the-sequel)) |
 | [What the party wears](FEATURES.md#what-the-party-wears) | yes | [dressed as in Shattered Lands](#shattered-lands-look-in-the-sequel) |
+| [The people's weapons](FEATURES.md#the-peoples-weapons) | yes | on the sequel's figures as the mod redraws them ([the sequel's figures redrawn](#the-sequels-figures-redrawn)) |
 | [Shadows](FEATURES.md#shadows), [dust](FEATURES.md#dust), [see-through figures](FEATURES.md#see-through-figures) | yes | — |
 | [The sequel redrawn](FEATURES.md#the-sequel-redrawn) | the sequel's own | [the sequel's figures redrawn](#the-sequels-figures-redrawn) |
 | [Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) | yes | without the Loader, Tab opens the sequel's own menu |
 | [Scrolling the map](FEATURES.md#scrolling-the-map) | yes, started from the Loader | the sequel by itself scrolls only at the screen's edge |
 | [The view in fights](FEATURES.md#the-view-in-fights) | yes | — |
+| [Looking round in the enemies' turns](FEATURES.md#looking-round-in-the-enemies-turns) | yes | — |
 | [The pointer in scenes](FEATURES.md#the-pointer-in-scenes-and-where-it-starts) | yes, started from the Loader | in its films and the narrated opening after START GAME, which a click ends ([above](#the-mod-in-the-sequel)) |
 | [The whole party in view](FEATURES.md#the-whole-party-in-view) | yes | — |
 | [Spells on the Effects screen](FEATURES.md#spells-on-the-effects-screen) | yes | — |

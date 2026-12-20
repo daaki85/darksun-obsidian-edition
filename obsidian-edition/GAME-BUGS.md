@@ -45,6 +45,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 - [People and quests](#people-and-quests)
   - [Scripts that stuck, or ran twice](#scripts-that-stuck-or-ran-twice)
   - [Who is talking: class, race and sex](#who-is-talking-class-race-and-sex)
+  - [Conversations and visitors restored](#conversations-and-visitors-restored)
 - [Rules it got wrong](#rules-it-got-wrong)
 - [In Wake of the Ravager](#in-wake-of-the-ravager)
   - [Shattered Lands' fixes in the sequel](#shattered-lands-fixes-in-the-sequel)
@@ -193,7 +194,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 
 | Bug | The game | With the Loader | In Wake of the Ravager |
 |---|---|---|---|
-| Kraxis never held the sword the ending calls his | The ending created Dragonsbane after the fight. | He fights with Dragonsbane and his Great Axe +3. Loot both from his body. The arena victory still gives the sword. | No Kraxis. |
+| **Kraxis** never held the sword the ending calls his | The ending made Dragonsbane after the fight | He fights with Dragonsbane in his right hand and his Great Axe +3 in his left, and both can be looted from his body; winning the war in the arena still gives the sword, and so does the ending of a battle saved before he had it | Shattered Lands' alone |
 | **Gedron's alliance** (ElWardoLoco, Preserver Engine) | The Mayor announced 4,000 XP without giving them | The party receives 4,000 XP | Shattered Lands' alone |
 | **Lava Rift hermit** (ElWardoLoco, Preserver Engine) | Only one ending paid its reward | Killing the hermit also pays the announced 4,000 XP | Shattered Lands' alone |
 | **Arant's price** (ElWardoLoco, Preserver Engine) | The roll for 7,000 ceramic always failed | He accepts three times in ten | Shattered Lands' alone |
@@ -236,6 +237,21 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | The cave guide's "Why don't you go bother someone **your own size**" | Asked "not a dwarf, or not a halfling?", true of everyone, so a dwarf or halfling heard it too | A dwarf or halfling is told to bother "someone else" | Shattered Lands' alone |
 | Lines that depend on the **race or sex** of the one talking to someone | Read from the wrong record, so they always took the party's active member for a man of no race: a halfling was never greeted as a fellow halfling ("Oh, it is a relief to see a fellow halfling") nor named by race in the insult that follows, a woman was told "only a mad man would think of fighting Draj" and of "his purse", a thri-kreen never heard the bell the mastyrial hears near Demothi's camp, nor was told "your help" rather than "the help of any humanoid" | Each reads the active member's own race or sex | The sequel's own such lines mended: [its bugs](#the-sequels-own-bugs) |
 | **Typos** in the text | 32 misspellings in the talk and the story's text ("tommorrow", "curiousity", "destory", "existance", "the sorceror-king's power, he layed", "the high warrrens", "Veilled", "Freindly" and the like) | Spelled right; the dialects, cries and the first letters printed apart left as written | The sequel's own typos mended: [its bugs](#the-sequels-own-bugs) |
+
+### Conversations and visitors restored
+
+SSI's scripts hold people, answers and visits that the games never reached; the Loader's copy of the
+scripts puts them back, in SSI's own lines (found by ElWardoLoco, Preserver Engine):
+
+- **Shattered Lands:** Semyon and the Trustee tell of the danger to the villages earlier; the pens and
+  the temple have more answers, and the temple remembers what the party has learned; Ssovan's tribe
+  joins him in the salt flats; Alhena visits the peaceful caravan after victory; the palace psurlon and
+  Cragg can be told what the party wants the genie for; the wyvern hook, Ssovan's totem, Teaquetzl's well
+  and the wagon train can be asked about; and the Blind One's advice lets the party finish bluffing
+  Balkazar's guards on a return visit.
+- **Wake of the Ravager:** Danya comes back from hunting with advice about the drakes (her advice and
+  Gilad's reply are new lines); El's spirit speaks in the Yuan-ti Tunnels; and if Surrakina falls in El's
+  Temple, her surviving hires can flee.
 
 ## Rules it got wrong
 

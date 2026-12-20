@@ -151,11 +151,13 @@ them (`launch --ravager`).
 | `dsloader/sound-data/` | the samples of the sounds for hiding and picking pockets (`hide.wav`, `pick.wav`), and `make.py`, which made them (`sounds.py`) |
 | `dsloader/pagestyle.css` | the web pages' look, the manual's and the patch notes' |
 | `dos/` | DSCLOG (`dsclog.asm`, built to `DSCLOG.EXE`), `umbplus.asm` (`UMBPLUS.COM`), `gameend.asm` (`GAMEEND.COM`), `least_scores.asm` and its table (assembled into a patch); the Loader writes DSUNLOG.EXE and its copies of the game's files here |
+| `art/` | pictures that ship with the mod, made for it: `art/celgor/` (`celgorart.py`) and `art/grey-isles/`, the area editor's Grey Isles figures, tiles, scenery and worn layers (`isles.py`, `islesart.py`; [its README](art/grey-isles/README.md)) |
+| `grey-isles/`, `areas/` | the Grey Isles campaign's staged layouts, and the active layouts the Loader builds (`areas/sl/`, `areas/wotr/`); neither in the release zip ([Testing the Grey Isles](DEVELOPMENT-AREAS.md#testing-the-grey-isles)) |
 | `layouts/` | the game's memory layout (`shattered_lands.json`), for the Loader's window and Memory tools |
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
 | `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |
-| `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Play Shattered Lands (no Loader window).bat` `play` (no console), `Play Wake of the Ravager (no Loader window).bat` `play --ravager`, `Show Save.bat` `save` on the file dropped on it |
-| `README.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
+| `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Play Shattered Lands (no Loader window).bat` `play` (no console), `Play Wake of the Ravager (no Loader window).bat` `play --ravager`, `Show Save.bat` `save` on the file dropped on it, `Area Editor.bat` the [area editor](DEVELOPMENT-AREAS.md) (`python -m dsloader.editor`; it installs Pillow first if missing) |
+| `README.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `AREA-EDITOR.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
@@ -191,15 +193,16 @@ nasm -f bin -o dos/UMBPLUS.COM dos/umbplus.asm
 
 The web pages are made from Markdown. Edit the Markdown, then run the module:
 
-- **The manual**, `manual/` (`python -m dsloader.manual`): nineteen pages, each from its Markdown, which
+- **The manual**, `manual/` (`python -m dsloader.manual`): twenty pages, each from its Markdown, which
   stays the source and reads the same on GitHub. `index.html`, the start page the Loader's
-  **Help** button opens, is made from `README.md`; then `loader.html`, `player-guide.html`, `characters.html`, `magic.html`,
+  **Help** button opens, is made from `README.md`; then `loader.html`, `player-guide.html`, `area-editor.html`, `characters.html`, `magic.html`,
   `playing-with-the-mod.html`, `features.html`,
   `outfits.html`, `kits.html`, `ravager.html`, `weapon-specs.html`, `items.html`, `items-ravager.html`, `creatures.html`, `people.html`,
   `game-bugs.html`, `dice-log.html`, `how-the-game-works.html` and `changes.html`
   (`../PATCH-NOTES.md`, read by `patchnotes.py`). `manual.PAGES` lists them (every player's page
   of `obsidian-edition/`, the DEVELOPMENT pages aside: `test_manual` checks). Each page has a bar
-  of all nineteen (the spoiler pages marked) and an index
+  of all twenty (the spoiler pages marked), the search box (`manualsearch.py` writes every section's
+  text and the script that searches it, `manualsearch.js`, into `manual/search.js`) and an index
   of its own sections; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
   generator rewrites the links, not the Markdown: a link to another of the pages (`KITS.md#x`,
   `README.md`, `../PATCH-NOTES.md` or its GitHub address) goes to its HTML file with the same
@@ -348,9 +351,10 @@ The release zip is the `obsidian-edition` folder as `git archive` makes it, less
 `obsidian-edition/.gitattributes` marks `export-ignore`: the developer pages (`DEVELOPMENT*.md`),
 `tests/`, `docs/viewer.png`, `docs/class-outfits/` and the developers' tools `dsloader/questdraft.py`
 and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` checks `questdraft`'s), which stay in the repository and are linked from the manual at
-the release's tag (and from the Markdown pages at `obsidian-edition`), and git's own `.gitattributes` and
-`.gitignore`. It holds the player's pages, the manual (whose `changes.html` is the zip's copy of
-the patch notes), the Loader, `dos/`, `layouts/`, `docs/` and the .bat files. The top-level
+the release's tag (and from the Markdown pages at `obsidian-edition`), git's own `.gitattributes` and
+`.gitignore`, and the area layouts (`grey-isles/`, the staged campaign, and `areas/`, the active ones). It holds
+the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
+`layouts/`, `docs/`, `art/` and the .bat files. The top-level
 `patch-notes.html` is not in the zip; it is attached to the release as an asset of its own.
 
 Before it:
@@ -381,6 +385,9 @@ Before it:
    `docs/default-party-gerakis.png`'s Characters cards (the paintings before #733; `docs/dicelog.png` was retaken 2026-12-16);
    `docs/backstab-see-through.gif` and the fountain fight's pictures (`combat-log.png`, `combat-log-live.gif`,
    `combat-log-expanded.png`, `hit-chance-hover.png`): the old Thief hoods, before #752.
+   The Area Editor's `docs/area-editor/sl-ground-1x.png`, `wotr-objects-2x.png` (no **Free areas** or
+   **Scripts** buttons, no Isles or unused SSI art panes), `talk.png` and `trigger.png` (no **Items** button or
+   rest options).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`.
@@ -434,7 +441,7 @@ are in [Command-line mapping tools](DEVELOPMENT-INTERNALS.md#command-line-mappin
 
 ## Module map
 
-The Loader is the `dsloader/` package. Its modules fall into nine groups, each with a table of its own in
+The Loader is the `dsloader/` package. Its modules fall into ten groups, each with a table of its own in
 [the module map](DEVELOPMENT-MODULES.md): each module's first docstring line and the section that explains it.
 
 - Core: starting the game, DSCLOG's side, memory
@@ -445,6 +452,7 @@ The Loader is the `dsloader/` package. Its modules fall into nine groups, each w
 - Graphics and sound
 - UI: controls and the Loader's window
 - Wake of the Ravager: the sequel's side
+- The area editor and the Grey Isles
 - Docs generation
 
 Every module opens with a docstring saying what it does. A new module gets a row there, in its group.

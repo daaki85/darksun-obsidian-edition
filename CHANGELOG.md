@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: weekly review over #1004-#1156** (branch `claude/docs-review-2026-12-20`). PATCH-NOTES gained the 2.21.6
+changes it never had (looking round in the enemies' turns, the area editor, the restored conversations, script slips
+in both games, spell slots past 20th); the Loader's pages after the Options tidy (#1151: no Squares in reach switch,
+the whole DOSBox section greyed when Recompiled starts the Loader, Day and night under On the map); FEATURES entries
+for the area editor and the people's weapons; RAVAGER rows for looking round in the enemies' turns and the people's
+weapons, and the Dragon Kings' slots past 20th; GAME-BUGS' Kraxis row and a section on the restored conversations
+and visitors; the Draj customs and prize senders in Festivals; DEVELOPMENT-MODULES' 21 missing modules (a new area
+editor and Grey Isles group); misplaced area-test blocks in PLAYTESTING put with the other recipes; the reports
+and play-log indexes completed; the Grey Isles art READMEs, which ship, no longer link to reports outside the zip.
+Report: `reports/docs-review-2026-12-20.md`.
+
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 
 Obsidian Edition 2.21.7 ([release notes](release-notes/v2.21.7.md)).
@@ -492,7 +503,7 @@ Ravager's OBJEX2.GFF). Test: `tests/test_codex_1011.py`.
 
 **Docs: Codex's second documentation review** (branch `claude/docs-review-two`): each finding checked against the code. The README's antivirus advice no longer says to allow a detection (a SmartScreen notice isn't one; report a detection); updating names `dos/RAVITEMS.GFF` at the first step; the Loader's engine label is quoted as it reads; Restore defaults leaves For developers alone (LOADER table and heading); the GUS row's fallback (MT-32 before FM, the sequel's CD audio); festival prizes' Where cells and the CHA table's festival row; up to six Kalzith scrolls; transfer button names; the Characters card's birthday; `reports/README.md` lists the newer reports.
 
-**Fix: spell arrows go back to a Spellarcher's stack with room** (branch `claude/arrows-split-stack`, #997), Codex's
+**Fixed: spell arrows go back to a Spellarcher's stack with room** (branch `claude/arrows-split-stack`, #997), Codex's
 #993, both games: the return pass tried only the archer's first stack of that spell, so with it full and the pack full
 the arrows stayed with a member who can't ready them though a second stack had room; `spellarrows._to_archer` takes the
 first stack with room for them all (Codex's `tests/test_stray_stacks.py`, from #996).
@@ -505,16 +516,16 @@ live party card opens as a summary (portrait, HP, PSP, condition, AC, scores, ra
 it (`partyview.py`, `theme.py`). Original GPL v3 artwork (README and manual credit lines); review pictures in
 `reports/loader-ember/` and `reports/loader-character/`.
 
-**Fix: one Ctrl+0 puts the party divider back** (branch `claude/zoom-reset-once`, #994), Codex's test #989, both games:
+**Fixed: one Ctrl+0 puts the party divider back** (branch `claude/zoom-reset-once`, #994), Codex's test #989, both games:
 `Viewer.zoom` measured the widgets before Tk's pending geometry work, so the divider was placed for the old font
 sizes and a second Ctrl+0 moved it again; it runs `update_idletasks` first (`tests/test_party_zoom_reset.py`).
 
-**Fix: one unreadable sequel spell icon no longer replaces all nine** (branch `claude/ravager-icon-one-fails`, #990), Codex's #988,
+**Fixed: one unreadable sequel spell icon no longer replaces all nine** (branch `claude/ravager-icon-one-fails`, #990), Codex's #988,
 Shattered Lands with Wake of the Ravager installed: `wotrart` dropped every picture it took from the sequel when one
 lookup or decode failed, so all nine fell back to tinted Shattered Lands stand-ins. Each icon now falls back alone;
 an unreadable shared resource still falls back whole.
 
-**Fix: Options stays shown when a tall section closes at the bottom; the dice log names a fight slot's new creature** (branch `claude/codex-options-dicelog-name`, #983), Codex's #979 and #980, both games. Closing a section scrolled to the bottom shrank the Options frame wholly above the view, which sends no resize, so the tab went blank: the scroll area now fits again when the frame is unmapped. The tracker kept a combatant slot's cached name while another creature took the slot, so a Defiler's death was logged as the Mountain Stalker's: the name is kept only while the slot holds the same creature.
+**Fixed: Options stays shown when a tall section closes at the bottom; the dice log names a fight slot's new creature** (branch `claude/codex-options-dicelog-name`, #983), Codex's #979 and #980, both games. Closing a section scrolled to the bottom shrank the Options frame wholly above the view, which sends no resize, so the tab went blank: the scroll area now fits again when the frame is unmapped. The tracker kept a combatant slot's cached name while another creature took the slot, so a Defiler's death was logged as the Mountain Stalker's: the name is kept only while the slot holds the same creature.
 
 **Changed: the Loader's character cards framed** (branch `claude/loader-stone-edges`, #982, Codex), both games: stone borders round the party cards, gold name plates, and a connection light by the status line (hollow when not attached, amber during a reported Recompiled build, green when attached). Original GPL v3 artwork (README and manual credit line); before and after pictures in `reports/loader-borders/`.
 
@@ -601,7 +612,7 @@ Tyr section and FEATURES say to click the combat log's date to pause and see the
 combat log to pause and browse the year. Recompiled shows the calendar in its own window, with all three
 festival ranges beside the month in wide view. DOSBox uses the Loader’s full-screen calendar.
 
-**Fix: a surviving NPC's staged light taken back after a short read** (branch `claude/staged-light-short-read`),
+**Fixed: a surviving NPC's staged light taken back after a short read** (branch `claude/staged-light-short-read`),
 Codex's #972, both games: the light put in a hostile NPC's pack for the death pass stayed there for good when the
 first look at the survivor after the fight read its record short (the short record failed the alive test and the
 staging was forgotten). A short read now keeps it for the next whole look.
@@ -614,23 +625,23 @@ CHARTRAN, which turns the mod's items into money bags (Daaki: "a pretty big issu
 `claude/mod-party-transfer`). Played: the picker, the Loader's save choice and report, and the party's Shocking
 Arrows, Ring of Protection and short sword in the sequel where CHARTRAN gave money bags.
 
-**Fix: the Ravager portrait import takes .PNG and .Png from a folder** (branch `claude/portrait-import-case`),
+**Fixed: the Ravager portrait import takes .PNG and .Png from a folder** (branch `claude/portrait-import-case`),
 Codex's #967 (a maintainer tool): on Linux a folder's pictures were taken by a case-sensitive `*.png`, so 13.PNG
 and 14.Png were left out without a word (a zip's were taken). Now any case of `.png` is taken, regular files only.
 
-**Fix: no wound lost to a cut read, and none put on an attack from before a record reset** (branch
+**Fixed: no wound lost to a cut read, and none put on an attack from before a record reset** (branch
 `claude/dice-log-short-snapshot`), Codex's #960 and #961. Both games: one creature record read short took a half-read
 name for a new creature and its HP for the last seen, so the next whole read saw no fall and the wound went unlogged
 (a two-byte read raised IndexError): a short record now tells that pass nothing. The readable log left an earlier
 hit's HP slot open past "its record set anew" (#954), so the next wound filled that old row: the reset line now
 gives that target's slot up and shows as its own row.
 
-**Fix: a save from a lost journal never shows another campaign's dialogue** (branch `claude/journal-next-id`),
+**Fixed: a save from a lost journal never shows another campaign's dialogue** (branch `claude/journal-next-id`),
 Codex's #963, both games: the id of a save's head that the journal file lacked was kept past only in memory, so
 after a Loader restart a new campaign's entry took it and that save showed the new campaign's dialogue. The file now
 keeps the id as a `{"next": N}` line (skipped as no entry by older Loaders), read back before ids are given out.
 
-**Fix: a save slot that can't be checked is never taken for an empty one** (branch `claude/save-slot-unknown`),
+**Fixed: a save slot that can't be checked is never taken for an empty one** (branch `claude/save-slot-unknown`),
 Codex's #957 and #962, both games. "Put a save in a slot" with a game folder that can't be listed (Linux: write
 and search, no read) found no save in an occupied slot, so it asked nothing, kept no "Replaced" copy and wrote over
 it: the slot's save is now found by its name, and a file whose metadata can't be read counts as a save
@@ -638,13 +649,13 @@ it: the slot's save is now found by its name, and a file whose metadata can't be
 date couldn't be read as an empty slot and wrote over it with a slot free: now a free slot is only one with no save,
 and with none free and a date unread nothing is written (the dice log says why).
 
-**Fix: the item watch counts each hand-over once** (branch `claude/itemwatch-one-handover`), Codex's #956, both
+**Fixed: the item watch counts each hand-over once** (branch `claude/itemwatch-one-handover`), Codex's #956, both
 games: two copies of the same item gone and one come back under a new number (handed to another member) left
 no line and no report, as each copy took the one arrival for its own hand-over. Each arrival now stands for one
 hand-over (#883's check kept: an arrival before the item went is none), so the lost copy is reported; a copy
 still whole outside the party takes no arrival (Codex's review).
 
-**Fix: quick keys use the running Recompiled game's own folder** (branch `claude/quick-save-game-folder`), Codex's
+**Fixed: quick keys use the running Recompiled game's own folder** (branch `claude/quick-save-game-folder`), Codex's
 #955, Shattered Lands: attached to a game running as Dark Sun Recompiled with DOSBox chosen for the next start,
 the Loader refused the game folder when it had no bundled DOSBox, so F5 and F9 chose their slot from another
 install found on the drives (F5 could write over slot 1 with slot 5 free) or did nothing. A running Recompiled

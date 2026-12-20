@@ -27,11 +27,11 @@ layout file, and the Loader makes a playable copy when you start the game.
    taken. **Open area** instead keeps the original number, so your changes
    appear in the existing area when you play.
 
-In this Shattered Lands folder the first layout already uses area 1.
+In the picture, a Shattered Lands folder whose first layout already uses area 1.
 
 ![Shattered Lands with desert.json using area 1](docs/area-editor/modal-sl-free.png)
 
-In this Wake of the Ravager folder, Tyr Gardens uses 53. There is room for
+In the next, a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
 another map at 64.
 
 ![Wake of the Ravager with 64 still free](docs/area-editor/modal-wotr-free.png)
@@ -237,7 +237,7 @@ Use **Apply** and save the map.
 Select a chest and **Choose loot**, or select **Attack on sight** for
 a foe, or **Merchant** for a shop. Add the item from the list. Select a
 row in the shop and choose **Set price** to change that copy's value
-in ceramics. Zero restores the item's usual value. The game applies
+in ceramic. Zero restores the item's usual value. The game applies
 its normal trading rules to this amount. A friendly
 character's **Gear** page is for appearance only. A foe drops its gear
 after a fight. For a two-handed weapon leave the opposite hand empty.
