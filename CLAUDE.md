@@ -25,6 +25,9 @@
   item notes, messages), Grey Isles or not, follows
   [the writing style guide](obsidian-edition/grey-isles/WRITING-STYLE.md) and its checklist (the
   user's rule, 2026-12-20).
+- **Grey Isles plan**: before any Grey Isles work, read the plan in the private repository
+  `daaki85/darksun-installation-files` (`grey-isles/PLAN.md` and each act's design), and update it there by a pull
+  request when the plan changes (the user's ask, 2026-12-20). Never copy it into this public repository.
 - `playtest/` is outside `obsidian-edition/`, so it never ships in a release zip (the zip is that
   folder alone). Keep it that way.
 
