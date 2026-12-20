@@ -87,8 +87,8 @@ ARMS = {
               "Shadowseeker! The head guards of the Draj slave pens passed it down. With it in hand, "
               "no slave could hide from them, not even behind magic."),),
     WEAPONS: (("Kreenfang",
-               "Kreenfang! A kreen elder blessed this gythka before the hunt. It strikes truer and "
-               "deeper than any common gythka. Its last owner died with it in hand."),),
+               "Kreenfang! A kreen elder blessed this gythka before the hunt. A kreen clutch gives it "
+               "to its best hunter."),),
 }
 # ... the slave pens' people's and the arena prisoner's (npcitems.py, ring.py): Inixhide, and the
 # rings and cloak of protection, told of as a kind, as the bracers are (one story for all, as the
@@ -117,7 +117,7 @@ MAGIC = {
               "it. It answers a trained mind better than any sword of its kind."),
              ("Stillwater",
               "Stillwater! Carved from the rib of a beast that drank at the last clear pool in the "
-              "Tablelands. It strikes true, and its wielder's thoughts stay calm in a fight."),),
+              "Tablelands. Its wielder's thoughts stay calm in a fight."),),
     WEAPONS: (("Gutterknot",
                "Gutterknot! A knot of agafari root with an iron spike through it. Every boss of the "
                "Draj low warrens has beaten his way up with it. Churrr was the last."),
@@ -126,41 +126,40 @@ MAGIC = {
                "mark. It breaks rock as other picks break earth, and bone more easily still."),
               ("Windlash",
                "Windlash! A desert elf chieftain's son had it made, its cords braided with his own "
-               "hair. Its stones fly farther and strike harder than any other's."),
+               "hair."),
               ("Drakejaw",
-               "Drakejaw! Its head was cut from the jaw of a drake, teeth and all. It bites deeper "
-               "than any common axe, and it never dulls."),
+               "Drakejaw! Its head was cut from the jaw of a drake, teeth and all. Those teeth never "
+               "dull."),
               ("Glasshewer",
                "Glasshewer! Knapped from one flawless block of obsidian. The templars gave it to their "
-               "slavers to cut down runaways. It strikes truer and deeper than any common axe."),
+               "slavers to cut down runaways."),
               ("Headsman",
                "Headsman! True iron, the last axe of the arenas' executioners. It has passed from "
-               "champion to champion since. It strikes truer and harder than any other great axe."),
+               "champion to champion since."),
               ("Galefang",
                "Galefang! The clerics of the air made it for a guardian of their high places. The wind "
-               "sharpens it still. It strikes truer and deeper than any common dagger."),
+               "sharpens it still."),
               ("Linebreaker",
                "Linebreaker! True iron on a long agafari haft, made for a city's gate guards in the "
-               "Green Age. It strikes truer and harder than any common polearm."),
+               "Green Age. Their gate fell all the same."),
               ("Thornwall",
                "Thornwall! A thri-kreen's polearm, its blade a bone hook as long as a man's arm. The "
-               "kreen drag riders from their kanks with them. It strikes truer than any common "
-               "polearm."),
+               "kreen drag riders from their kanks with them."),
               ("Hayneedle",
                "Hayneedle! A slave of the Draj pens carved it from a mekillot's shin, a little each "
-               "night. It strikes truer than any common dagger, and it hides where nothing else would."),
+               "night. It hides where nothing else would."),
               ("Nightsliver",
                "Nightsliver! Black glass from the lava rifts, cooled on a moonless night so the fire "
-               "stayed in it. It strikes truer and deeper than any common dagger."),
+               "stayed in it."),
               ("Dunesong",
                "Dunesong! A desert elf made it of wild kank horn, and its string sings like wind over "
                "the dunes. Its arrows fly true. The elves want it back."),
               ("Skycutter",
                "Skycutter! A thri-kreen's chatkcha of obsidian and crystal, blessed by the clerics of "
-               "the air. It flies truer and cuts deeper than any common chatkcha."),
+               "the air."),
               ("Emberlash",
                "Emberlash! Two blades of fire-mountain glass on a cord of giant's hair. Swung, they "
-               "hiss like embers. It strikes truer than any common cahulaks."),
+               "hiss like embers."),
               ("Ironwhirl",
                "Ironwhirl! True iron, two hooked blades on a chain, forged for the guards of a temple "
                "now under the sand. Whirled, it is a wall no blade gets through."),),
@@ -180,10 +179,10 @@ MAGIC = {
     # the magic shields
     SHIELDS: (("Gutterward",
                "Gutterward! Agafari planks sealed with sewer pitch. A warrens boss carried it until "
-               "the Tari dragged him into the drains. It turns a blow better than any common shield."),
+               "the Tari dragged him into the drains."),
               ("Ironbulwark",
                "Ironbulwark! A whole shield of true iron, from the Green Age. Its weight in metal "
-               "would buy a village today. Few shields on Athas are its equal.")),
+               "would buy a village today.")),
     # the Cloak and Boots of Elvenkind
     CLOTHES: (("Cloak of Elvenkind",
                "A Cloak of Elvenkind! The elves weave them of spider silk and songs for their best "
@@ -202,7 +201,7 @@ MAGIC = {
                "gold still keeps evil from its wearer."),
               ("Ashen Robe",
                "An Ashen Robe! A preserver's robe, stolen by the defiler of the slave pens and grayed "
-               "by the ash of all he drained. Wear it with a clearer conscience than he did."),
+               "by the ash of all he drained."),
               ("Veiled Robe",
                "A robe of the Veiled Alliance! It wards its wearer, steadies the mind against magic, "
                "and holds more of a wizard's spells ready than the wizard alone could.")),

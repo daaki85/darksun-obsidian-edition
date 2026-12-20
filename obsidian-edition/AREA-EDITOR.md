@@ -249,6 +249,7 @@ In a talk, **give @device** gives an item, **if has @device** checks it
 and **take @device** removes it. **Check area** warns about unused
 definitions and quest items that no script checks. For a cache, choose
 **Search once** on scenery. Each successful search runs the actions once.
+Two searches placed at the same spot each keep their own record of use.
 For example, with an item keyed **cure** use these lines.
 
 ```
