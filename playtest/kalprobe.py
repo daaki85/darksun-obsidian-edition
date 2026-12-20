@@ -1,6 +1,6 @@
 # kalprobe.py HEX: a script probe for a test in Shattered Lands, ravprobe.py's twin: Kalzith's talk (GPL 218 from
 # 1, the Loader's script, in obsidian-edition/dos/GPLDATA.GFF) replaced by the script commands HEX, then return and
-# exit. After `sh loadsave.sh selling-junk-user` (Kalzith's pen), the eye on Kalzith and his Look box's Talk run
+# exit. After `sh loadsave.sh selling-junk-celgor` (the pens' defiler, Celgor with 138 at 5: from selling-junk-user, whose 138 at 0 has the Loader take him off the map at the load since 2026-12-20), the eye on him and his Look box's Talk run
 # it, as one of the party's (the leader) talking: `1400c000381531`-style calls (14h: place, script) run another
 # script's part, a region's USE or look included, with no walk there (2026-11-30: the slime book, GPL 56 from
 # C0h, logs/2026-11-30-read-languages-writing.md). The game reads the talk afresh at each talk. Never save after:

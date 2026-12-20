@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**No Kalzith in a game saved in the slave pens** (branch `claude/kalzith-gone-on-load`). A game from before the arena's
+opening show was the Loader's, saved inside the slave pens, still had Kalzith in his pen until the party next came
+in, since a load runs none of the pens' scripts. He is now taken off the map as such a game loads, by the game's own
+routine (DSCLOG's new `THING_OFF`), and the game's number 138 set as the pens' script would. Shattered Lands only:
+Wake of the Ravager never had him.
+
 **Party shields in both games.** Wood and leather use subdued browns with a small highlight
 on the boss. Metal shields keep their brighter finish.
 
