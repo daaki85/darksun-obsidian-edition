@@ -394,46 +394,6 @@ fix). With all 300 taken, four sites (`gamepatch` "pic_full", "pic_place", "pic_
 
 ## The game's script bugs
 
-### Restored people and answers
-
-ElWardoLoco (Preserver Engine) found these missing people and answers. The Loader changes
-its own copies. The talk choices use SSI's original lines. Danya's advice and Gilad's reply
-on her return are new.
-
-| Scene | Connection |
-|---|---|
-| Alhena | Give visitor 212 Katura's unarmed record and figure. GPL 28 still requires victory and a peaceful caravan. GPL 21 checks for her, MAS 26 registers GPL 36 again on entry. |
-| Temple memories | A'poss on betrayal sets 287. Zeefram on Tynan sets 660. Tynan names the gate guard correctly. Tristram’s capture sets 596 and 661 together. The original 596 also works in old saves. Tynan's explanation of the crystal sets 662. |
-| Ssovan | GPL 160 creates three peaceful 241s as the vision state changes from 2 to 3. His next greeting skips that step. |
-| Uniting the villages | After water, Semyon's escape question in the arena opens two answers and their follow-ups. The Trustee discusses the danger in the pens and the Alliance after his rescue. |
-| Life in the pens | Dinos discusses escape and Merzol. Ask Gilal about the pain when it occurs, shout from the handle side of the door and ask the Trustee where to rest. Ask about the other slaves after freeing him. |
-| Temple conversations | Zeefram can describe all three people. A'poss accepts an introduction and a question about the princess. Ask Tristram to follow and she explains why she needs carrying. |
-| Danya | MAS 65 checks 301 on entry. Give 216 Helmine's figure and use GPL 118 for both spouses. The hunter points out the narrow tunnel and climb. The exits stay the same. |
-| El | MAS 54 places 455 near the landing while a relic remains unclaimed. GPL 235 uses portrait 83 and speech 116–137. The party's items 681 and 801 enable the demand. Flags 522 and 523 describe prior handovers. GPL 235 moves no items. |
-| The genie | Tell the palace psurlon who sent you. Cragg distinguishes wanting to lift the curse yourself from giving the genie to the psurlons. His coffin bargain and his refusal both have return visits. |
-| Village conversations | Ask the Wind Druid about the hook, give Tidzio your name, challenge Mehtar and Uskuye, make peace with Chaya and ask Egrus why he is there. |
-| Travellers and leaders | Decline the Tari's grain offer, ask the templar's name and question Ssovan about the dust devil. Dominy explains his concern for the well. Ask Demothi about the wagon train and answer Kalinin about the missing women. |
-| The First Folk and the Outcast | Tell the First Folk of Darkhold's new ruler after the queen dies. Ask the Outcast about the spider killings. |
-| Balkazar's guards and slave | The Blind One's advice opens the return bluff and a second challenge. After the slave's whip gesture, ask where to find the leader. |
-| El's Temple | If Surrakina falls while the yuan-ti still fight, the surviving hires can break ranks. Their fleeing figures carry no equipment or kill award. |
-
-[Reply offsets, conditions and tests](../reports/2026-12-18-cut-content-round-2.md)
-
-
-**The price of Gedron's defenders.** The cluebook's Gedron route (pp. 69–78, especially p. 74)
-takes the party from Arant to the ssurrans for Wyrmias's second statue piece. They sell it for
-25,000 ceramic, or 18,000 after bargaining. The party can also fight for it. A third way survives
-in the offers, Karas's refusal and Gedron's ending. ElWardoLoco (Preserver Engine) traced the gap
-between them. Completing that trade is an interpretation of the unfinished route.
-
-Buy the gladiators, agree to the exchange, insist when Karas refuses, then leave. GPL 80 and 95
-keep the purchase and departure bits in number 51, set 8 and let the next instruction clear 1024.
-The agreed sale also sets 2048, a payment due. Fighting Karas alone earns nothing. GPL 88 checks
-the debt before flag 357, pays 5,000 ceramic and drops the piece only if still owed. The two short
-payment lines are new. The ssurrans leave and the debt clears. When Wyrmias is gone, MAS 3 can
-spend bit 8 and leave Red Slaads in the dead village even if the party has yet to collect.
-That ending now preserves the other bits of number 52.
-
 ([In the bugs fixed](GAME-BUGS.md#people-and-quests).)
 
 How: `dsloader/scriptfixes.py` changes a few bytes in the Loader's copy of the
@@ -661,6 +621,45 @@ does (a copy of A2h-E7h), then calls his rounds and ends; and the call to the me
 that first clears flag 55 when it is set while he still carries the key (33h on the one talked to,
 `kalzith.SPEAKER`), so a game the bug already caught can pick him again. Verified in play:
 [log](../playtest/logs/2026-12-19-trustee-key-dinos.md). Tests: `KeyKeptTests`.
+
+### Restored people and answers
+
+ElWardoLoco (Preserver Engine) found these missing people and answers. The Loader changes
+its own copies. The talk choices use SSI's original lines. Danya's advice and Gilad's reply
+on her return are new.
+
+| Scene | Connection |
+|---|---|
+| Alhena | Give visitor 212 Katura's unarmed record and figure. GPL 28 still requires victory and a peaceful caravan. GPL 21 checks for her, MAS 26 registers GPL 36 again on entry. |
+| Temple memories | A'poss on betrayal sets 287. Zeefram on Tynan sets 660. Tynan names the gate guard correctly. Tristram’s capture sets 596 and 661 together. The original 596 also works in old saves. Tynan's explanation of the crystal sets 662. |
+| Ssovan | GPL 160 creates three peaceful 241s as the vision state changes from 2 to 3. His next greeting skips that step. |
+| Uniting the villages | After water, Semyon's escape question in the arena opens two answers and their follow-ups. The Trustee discusses the danger in the pens and the Alliance after his rescue. |
+| Life in the pens | Dinos discusses escape and Merzol. Ask Gilal about the pain when it occurs, shout from the handle side of the door and ask the Trustee where to rest. Ask about the other slaves after freeing him. |
+| Temple conversations | Zeefram can describe all three people. A'poss accepts an introduction and a question about the princess. Ask Tristram to follow and she explains why she needs carrying. |
+| Danya | MAS 65 checks 301 on entry. Give 216 Helmine's figure and use GPL 118 for both spouses. The hunter points out the narrow tunnel and climb. The exits stay the same. |
+| El | MAS 54 places 455 near the landing while a relic remains unclaimed. GPL 235 uses portrait 83 and speech 116–137. The party's items 681 and 801 enable the demand. Flags 522 and 523 describe prior handovers. GPL 235 moves no items. |
+| The genie | Tell the palace psurlon who sent you. Cragg distinguishes wanting to lift the curse yourself from giving the genie to the psurlons. His coffin bargain and his refusal both have return visits. |
+| Village conversations | Ask the Wind Druid about the hook, give Tidzio your name, challenge Mehtar and Uskuye, make peace with Chaya and ask Egrus why he is there. |
+| Travellers and leaders | Decline the Tari's grain offer, ask the templar's name and question Ssovan about the dust devil. Dominy explains his concern for the well. Ask Demothi about the wagon train and answer Kalinin about the missing women. |
+| The First Folk and the Outcast | Tell the First Folk of Darkhold's new ruler after the queen dies. Ask the Outcast about the spider killings. |
+| Balkazar's guards and slave | The Blind One's advice opens the return bluff and a second challenge. After the slave's whip gesture, ask where to find the leader. |
+| El's Temple | If Surrakina falls while the yuan-ti still fight, the surviving hires can break ranks. Their fleeing figures carry no equipment or kill award. |
+
+[Reply offsets, conditions and tests](../reports/2026-12-18-cut-content-round-2.md)
+
+**The price of Gedron's defenders.** The cluebook's Gedron route (pp. 69–78, especially p. 74)
+takes the party from Arant to the ssurrans for Wyrmias's second statue piece. They sell it for
+25,000 ceramic, or 18,000 after bargaining. The party can also fight for it. A third way survives
+in the offers, Karas's refusal and Gedron's ending. ElWardoLoco (Preserver Engine) traced the gap
+between them. Completing that trade is an interpretation of the unfinished route.
+
+Buy the gladiators, agree to the exchange, insist when Karas refuses, then leave. GPL 80 and 95
+keep the purchase and departure bits in number 51, set 8 and let the next instruction clear 1024.
+The agreed sale also sets 2048, a payment due. Fighting Karas alone earns nothing. GPL 88 checks
+the debt before flag 357, pays 5,000 ceramic and drops the piece only if still owed. The two short
+payment lines are new. The ssurrans leave and the debt clears. When Wyrmias is gone, MAS 3 can
+spend bit 8 and leave Red Slaads in the dead village even if the party has yet to collect.
+That ending now preserves the other bits of number 52.
 
 ## New spells (wizard and 6th-level priest)
 

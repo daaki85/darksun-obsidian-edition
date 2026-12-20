@@ -8,7 +8,7 @@ each change in a line or two. The [player's guide](PLAYER-GUIDE.md), [Characters
 
 Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
 Loader's **Options** tab and its sections, then what is **always on** and the game's bugs it mends. Day
-and night, a switch of the In the game section, is told beside game speed.
+and night, a switch of the On the map section, is told beside game speed.
 
 How to read an entry:
 
@@ -564,6 +564,13 @@ from the arena or left in the party's hut in Teaquetzl. **Always on** (no switch
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#festivals). **Both games** (the arena and the prizes:
 **Shattered Lands only**).
 
+### Make your own area
+
+The **Area Editor** (`Area Editor.bat`) paints a new map from your own copy of the game's pictures, places
+things, people and doorways, and connects it to a map in either game; the Loader builds a playable copy at the
+next start. **Always on** (a tool of its own; no switch). More: [Make your own area](AREA-EDITOR.md). How it
+works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md). **Both games.**
+
 ## The engine: GOG's DOSBox or DOSBox-X
 
 The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Windows; elsewhere your
@@ -588,8 +595,8 @@ measurements:
 Outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map;
 the hour changes some rules too (at night undead hit better, and under the open sky every attack is
 worse, 1 by moonlight and 3 by starlight, unless its attacker has infravision or its target stands in a
-light; by starlight such an attacker can't shoot or throw at a creature in no light). **Switch:** *Day and night* (In
-the game, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
+light; by starlight such an attacker can't shoot or throw at a creature in no light). **Switch:** *Day and night* (On
+the map, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
 lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights). **Both games.**
 
@@ -735,6 +742,12 @@ Class outfits and portraits for each party member, and the gear it carries drawn
 portraits](OUTFITS.md). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears)
 (and where the picture store can't be reached, on Dark Sun Recompiled). **Both games.**
+
+### The people's weapons
+
+Many of the game's people are drawn with the weapons and shields they carry. **Always on.** More: [how
+the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-peoples-gear). **Both games.**
 
 ### Shadows
 

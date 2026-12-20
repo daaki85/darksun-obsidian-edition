@@ -109,7 +109,7 @@ You can drag the other end of the door and the return arrival square there.
 The rest of the neighbour is read-only. **Back** returns to the layout.
 **Undo** works on either side. Save once to keep both ends in the same file.
 
-Two optional [example layouts](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/playtest/areas) are in the source checkout.
+Two optional [example layouts](../playtest/areas/) are in the source checkout.
 Copy just the JSON for your game into its active folder. They leave a patch of
 different ground by the return door.
 
@@ -344,8 +344,8 @@ order can change object and entry numbers.
 
 ### Sharing saved numbers
 
-All 808 native Shattered Lands bit flags are spoken for. In both games
-we use 16 bits per saved global number (word). The editor scans reads and
+All 808 Shattered Lands bit flags (the game's and the Loader's, 0–807) are spoken for. In both games
+the editor uses the 16 bits of a saved global number (word). The editor scans reads and
 writes in every installed MAS and GPL script, including tests in answers.
 It also excludes the Loader's numbers, including the four haysneak words
 190–193. With stock files and no layouts installed, SL has 752 places in
@@ -577,7 +577,7 @@ An area transition resets the cache.
 **Tiles, triggers and scripts.** RMAP and MAP use one byte per square.
 Zero clears a square. Only distinct nonzero numbers still in use count
 toward 255. Imports reuse abandoned numbers and the builder refuses
-an extra distinct tile before a byte can wrap. The trigger initializers
+an extra distinct tile before a byte can wrap. The trigger initialisers
 at 1A7E9 and 1CDC6 build one common pool (SAVE 37 and 38).
 A talk, use, death or sight hook can leave no room for a rectangle.
 The global MAS 99 takes 16 slots in SL and 33 in Wake on entry.
@@ -667,7 +667,6 @@ SL selects resistance through `monster kind`. Wake has a separate
 SL floaters use psionic set 9 for Psychic Crush. Other book templates
 clear inherited lists. See [book profiles](../reports/grey-isles-stats/README.md)
 for abilities that the shared lists cannot match.
-
 
 The list selectors belong to the attached **sheet**. Class and level
 alone cannot specify a repertoire. The editor reads the installed EXE

@@ -2,7 +2,7 @@
 
 These original figures ship with the area editor and Loader. The original 16 sets,
 nine changes, six talk faces and their anchors are unchanged from the approved
-[art archive](../../../reports/grey-isles-creatures/pictures.zip) in PR #1052.
+[art archive](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-creatures/pictures.zip) in PR #1052.
 Only this directory is needed at run time. Leave the review sheets in reports.
 
 * `sl` holds the Shattered Lands pictures. `wr` uses Wake of the Ravager's
@@ -27,6 +27,6 @@ chest and arms. A single glint marks the obsidian point in the brow.
 Use the disguise’s face before `reveal-ruler self` and `ruler` for the true form. The five additional
 32 by 32 talk faces have separate SL and Wake chunks. See the
 [tiles](tiles/README.md), [equipment](items/README.md) and
-[review sheets](../../../reports/grey-isles-assets/README.md).
+[review sheets](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-assets/README.md).
 Scenery files are single-frame game pictures. Names in
 `dsloader/islesart.py` determine which pictures the editor offers.
