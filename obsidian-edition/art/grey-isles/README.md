@@ -23,9 +23,10 @@ reads the base creature's rules from the local game when building a map.
 
 The wall-walker has its own 15 base and 11 combat frames. Four feet
 plant while the other four swing forward. The front legs lift and
-reach as the head strikes. The SL scales use regional browns in the
-Collapsed Tunnel. Wake uses stable palette indices. The front, rear
-and side views share the same ground contact across cropped frames.
+reach as the head strikes. The scales use stable colours in both games.
+Ochre catches the tops of the joints. Brown and gray shadows
+reach the edges of the limbs without a black contour. The front,
+rear and side views share the same ground contact across cropped frames.
 
 The ruler uses the common doppelganger’s grey ramp. Its front stance is
 26 × 39 pixels beside the common 21 × 33. Pale raised scars cross the

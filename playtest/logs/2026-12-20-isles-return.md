@@ -65,4 +65,17 @@ The ten indices in that tile become three at night. Of its
 The diagonal ripples are faint but remain visible.
 
 Check area on 22 counted 31 records, 213 draw rows, 45 pictures
-and 114,676 picture bytes. See PR #1161 for the screenshots.
+and 115,009 picture bytes after the shading change. See PR #1161
+for the screenshots.
+
+## Figure comparison
+
+I counted a visible pixel as an edge if one of its four immediate
+neighbors was transparent or outside the frame. In the south stance
+the old wall-walker had 137 black edge pixels out of 208. The Dark
+Spider had 285 of 402, but the Thri-kreen had 2 of 139, the Dune
+Reaper 3 of 271 and the Slig none of 154. I changed the walker to
+use the colour of the limb at its edge. The same 208 edge pixels
+now include 67 in the dark brown used on the Thri-kreen and Dune
+Reaper. None are black. I checked all 26 poses for each game
+against its area palettes and ran the SL build again from the pens.
