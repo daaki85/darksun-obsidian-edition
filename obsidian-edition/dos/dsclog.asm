@@ -7419,7 +7419,8 @@ probe_slots:
 .row:   sub al, cl
         shl ax, 2
         add bx, ax
-        movzx cx, byte [cs:bx + si]
+        mov es, [cs:tail_seg]           ; (SEEKER_SLOTS: the tail's; ES set again below)
+        movzx cx, byte [es:bx + si]
         jmp .row_out
 .no_row:
         xor cx, cx
@@ -7447,14 +7448,11 @@ probe_slots:
 ; a Seeker's priest slots at spell levels 1 to 4, by level 6 to 16 (and on: kits.SEEKER_SLOTS; The
 ; Complete Ranger's Handbook's table, the owner's Table 51 past 13th): a ranger's, a Shinobi's (by thief
 ; level); a Justifier's at spell levels 1 to 3, by level 10 to 16 (and on: kits.JUSTIFIER_SLOTS, the
-; owner's Table 46)
+; owner's Table 46): the tables themselves are the tail's (SEEKER_SLOTS, by LARGE_DICE)
 SEEKER_FIRST equ 6
 SEEKER_LAST equ 16
-seeker_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0
-             db 3, 2, 1, 0,  3, 2, 2, 0,  3, 3, 2, 1,  3, 3, 3, 1,  4, 4, 3, 1,  4, 4, 3, 2
 JUSTIFIER_FIRST equ 10
 JUSTIFIER_LAST equ 16
-justifier_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0,  2, 2, 2, 0,  3, 2, 2, 0
 
 ; PROBE_SLOT_LEVEL: INT VEC_SLOT_LEVEL replaces "mov al,es:[bx+24h]" (4 bytes: INT + 2 NOPs;
 ; DSUN.EXE 5E1F6h) in the game's spell slot routine, where it takes a class's level (ES:BX the
@@ -31061,6 +31059,11 @@ ns_effect_spell_t:
         pop dx
         pop bx
         ret
+; SEEKER_SLOTS and JUSTIFIER_SLOTS (the tail's: the slot routine's kit rows read them; kits.SEEKER_SLOTS and
+; JUSTIFIER_SLOTS the same)
+seeker_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0
+             db 3, 2, 1, 0,  3, 2, 2, 0,  3, 3, 2, 1,  3, 3, 3, 1,  4, 4, 3, 1,  4, 4, 3, 2
+justifier_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0,  2, 2, 2, 0,  3, 2, 2, 0
 ; LARGE_DICE (the tail's: SIZE_DICE and SL_CHANGE read it): a weapon kind's dice against a large target
 ; (count, sides, the bonus's change; zeros: its own)
 large_dice   db 1, 12, 0            ; long sword: 1d12
