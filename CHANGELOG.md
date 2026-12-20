@@ -59,6 +59,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Party shields in both games.** Wood and leather use subdued browns with a small highlight
+on the boss. Metal shields keep their brighter finish.
+
 **Party weapons in both games.** Characters in class outfits now show the missile they fire
 instead of drawing a bow for every shot. Melee weapons and shields have clearer heads, edges
 and materials. The figures keep their movements, attack timing and magical glints.

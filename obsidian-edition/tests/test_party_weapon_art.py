@@ -41,6 +41,35 @@ class EquipmentArtTests(unittest.TestCase):
                 shots.add(repr(art.decode_frame(new, 11)))
             self.assertEqual(len(shots), 5)
 
+    def test_half_elf_shields_in_both_palettes(self):
+        def banks(gear, wake):
+            if wake:
+                return self.source.pictures(307, "Fighter/Preserver", gear)
+            return [self.picture(gear, 307, "Fighter/Preserver", combat) for combat in (False, True)]
+
+        for wake in (False, True):
+            colours = self.source.colours
+            palette = dict(colours.stable) if wake else {i: colours.sl[i] for i in sg.STEADY}
+            bare = banks({}, wake)
+            for item, highlight in (((16, 0), 206), ((4, 5), 194)):
+                boss = colours(highlight) if wake else highlight
+                geared = banks({"left": item}, wake)
+                for combat, (plain, drawn) in enumerate(zip(bare, geared)):
+                    with self.subTest(wake=wake, item=item, combat=combat):
+                        self.assertEqual(drawn[4], plain[4])
+                        brown = set()
+                        for frame in range(drawn[4]):
+                            a, b = (art.decode_frame(pic, frame)[2] for pic in (plain, drawn))
+                            ink = Counter(y for row, new in zip(a, b)
+                                          for x, y in zip(row, new) if x != y)
+                            self.assertLessEqual(ink.pop(boss, 0), 1)
+                            brown.update(ink)
+                        self.assertGreaterEqual(len(brown), 3)
+                        self.assertLessEqual(max(palette[boss]), 130)
+                        for index in brown:
+                            r, g, b = palette[index]
+                            self.assertTrue(110 >= r > g > b and g >= 24, (index, r, g, b))
+
     def test_shine_colours_and_frame_size(self):
         def shine(rows):
             return Counter(c for row in rows for c in row if c is not None and (1 <= c <= 15 or 240 <= c <= 248))

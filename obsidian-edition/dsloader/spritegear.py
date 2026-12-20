@@ -1953,7 +1953,9 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow, detailed=False)
         shape = WEAPON_SHAPES.get(item_type)
         if detailed and combat and item_type == game.JAVELIN_TYPE and weapons.get("missile") == weapons[hand]:
             shape = POLEARM
-        shield = partial(spritemelee.shield, material) if detailed else draw_shield
+        # The hit pose also shows the shield. Keep its usual weapon and spell effects.
+        matte_hit = costume is not None and combat and frame == 12 and material in (0, 5) and not glint
+        shield = partial(spritemelee.shield, material) if detailed or matte_hit else draw_shield
         if fitted_hands and model in (*classoutfits.DWARVES, *classoutfits.ELVES, 2095, 2099) and shape == SHIELD and hand == "left":
             centre = hands.get("left") if model in classoutfits.ELVES else shields[frame]
             if centre is None and model in classoutfits.ELVES and not combat and parts.facing == sp.SIDE:
