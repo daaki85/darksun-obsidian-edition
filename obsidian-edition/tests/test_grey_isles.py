@@ -227,6 +227,23 @@ class CampaignTests(unittest.TestCase):
                         paint = paints.get((i, j), (src, base))
                         self.assertIn(paint, level if obj in scrub else flat, (name, obj, i, j))
 
+    def test_islets_have_a_rock_rim(self):
+        shore = json.loads((STAGED / "cliff.json").read_bytes())
+        built, _ = areas.Stock(SL, "sl").build(shore)
+        grid, ground = built["GMAP", 1], built["RMAP", 1]
+        # Area 2's dry shelf must never meet open silt directly on an
+        # islet. A rear lip is WALL art drawn over a square of silt.
+        for x0, y0, x1, y1 in ((1, 6, 20, 18), (65, 0, 86, 12), (67, 73, 88, 89),
+                               (101, 67, 118, 83), (48, 86, 65, 97), (117, 83, 127, 97)):
+            shelf = {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)
+                     if ground[areas.square(x, y)] in (12, 13, 22, 23)}
+            self.assertTrue(shelf)
+            for x, y in shelf:
+                for i, j in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)):
+                    if 0 <= i < areas.COLS and 0 <= j < areas.ROWS:
+                        k = areas.square(i, j)
+                        self.assertTrue(grid[k] & 31 or ground[k] not in (1, 2, 3, 4), (i, j))
+
     def test_tunnel_rock_and_shore_surface(self):
         from dsloader import regionmap
         stock = areas.Stock(SL, "sl")
