@@ -614,7 +614,9 @@ class AreaChecks:
         layout = dict(self.layout, tiles=[], objects=[], grid=[])
         for name in islesart.SETS:
             donor = islesart.DONORS[name]
-            for t in range(1, 21):
+            count = len(islesart.tiles(self.game, donor)["tiles"])
+            self.assertGreaterEqual(count, 20)
+            for t in range(1, count + 1):
                 layout["tiles"] = [[0, 0, dict(art="grey-isles/" + name, tile=t)]]
                 region, extra = self.stock.build(layout)
                 palette = (extra if self.game == "sl" else region)["PAL ", self.dst]

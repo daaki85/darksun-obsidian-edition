@@ -161,6 +161,10 @@ class CampaignTests(unittest.TestCase):
                     for action in trigger["actions"]:
                         if "move" in action:
                             dst, x, y = action["move"]
+                            # The entire crossing must be usable, even when
+                            # the bank curves close to the edge of the map.
+                            if {n, dst} == {19, 1}:
+                                self.assertFalse(areacheck.squares(trigger["rect"]) - path)
                             moves.add((n, dst))
                             self.assertTrue(areacheck.walkable(grids[dst], x, y))
                             other = next(l for l in layouts if l["area"] == dst)

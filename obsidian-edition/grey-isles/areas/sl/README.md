@@ -57,3 +57,23 @@ The sky follows the clock on the first two maps. In the tunnel the roof
 keeps out the sky tint and the psionic lamps cast blue light at night.
 For the encounters and tabletop differences see the
 [creature ledger](../../../../reports/grey-isles-stats/README.md#act-1-on-the-sl-shore).
+
+## Terrain references
+
+* Follow a cliff down to the sand in Elven Slavers (20). The face
+  continues through several rows of shadow, loose stones and exposed
+  sand. Keep those columns together, including the bottom row. In the
+  Far Sands the long slopes use the same sequences, such as 5, 15, 25,
+  35, 45, 55 beside 6 through 56. The ridge cut leaves row 40 open.
+* Compare the Cliff to the Silt Sea in areas 2–5. The pale rippled
+  tiles (1–4) mostly mark deep silt. In area 2 only 93 of 3,428 such
+  squares have a clear grid byte. Look for streaks along the shallows,
+  ochre shelves, outlying rocks and coves. On the Cliff the wash leads
+  east to the wreck and the shelf carries the path through the floaters.
+  Keep the shallows and the dry shelf distinct from the open sea.
+* In the tunnel, follow the change from dark rock to the lighter dirt
+  floor in area 30. Break up the edges of the paving where the dirt
+  covers the road. Keep the exterior darkness outside the rock.
+
+See the [tile guide](../../../art/grey-isles/tiles/README.md) for the
+corner pieces. Check the whole width of both crossings after painting.

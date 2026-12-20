@@ -25,7 +25,7 @@ house, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
 and maze. These palettes match the suggested slots exactly. Source 15
 also matches 22 but uses 253 tile numbers before edits.
 
-Each bank contains twenty hex strings of 256 one-byte local colour indices
+Each bank contains at least twenty hex strings of 256 one-byte local colour indices
 in row order. The accompanying RGB table is the artist's swatch list.
 The Loader matches each used colour to the current palette, excluding
 transparent and cycling indices. It writes one TILE per distinct reference
@@ -38,6 +38,22 @@ The house has planks here. Tiles 17–20 give rotated edges or dock boards.
 In the maze, 13–16 form a fanged mask. In the ruins they form the forked
 curse mark. Use the smaller eye on 10 or 12 for a marked maze wall,
 and 7 for claw marks on the floor.
+
+Shore and tunnel also have transition tiles. For each corner covered
+by the first material, add its value to the base number. Use 1 for top
+left, 2 for top right, 4 for bottom left and 8 for bottom right. For
+example, a top edge of rose sand over silt is shore tile 23 (20 + 1 + 2).
+Use a normal ground tile for four matching corners.
+
+| Set | Base | Tiles | First material | Second material |
+| --- | ---: | --- | --- | --- |
+| shore | 20 | 21–34 | Rose sand | Silt |
+| shore | 34 | 35–48 | Far Sands ochre | Silt |
+| shore | 48 | 49–62 | Silt Sea ochre | Silt |
+| tunnel | 20 | 21–34 | Broken paving | Dirt |
+| tunnel | 34 | 35–48 | Entrance sand | Dirt |
+| tunnel | 48 | 49–62 | Cave rock | Exterior darkness |
+| tunnel | 62 | 63–76 | Foot of the rock | Dirt |
 
 For the merchant house you can also choose installed Wake art, region 51
 tiles 138–179 or region 65 tiles 240–246. See the
