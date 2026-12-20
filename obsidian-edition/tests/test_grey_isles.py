@@ -227,22 +227,29 @@ class CampaignTests(unittest.TestCase):
                         paint = paints.get((i, j), (src, base))
                         self.assertIn(paint, level if obj in scrub else flat, (name, obj, i, j))
 
-    def test_islets_have_a_rock_rim(self):
+    def test_mainland_and_islets_have_a_rock_rim(self):
         shore = json.loads((STAGED / "cliff.json").read_bytes())
         built, _ = areas.Stock(SL, "sl").build(shore)
         grid, ground = built["GMAP", 1], built["RMAP", 1]
-        # Area 2's dry shelf must never meet open silt directly on an
-        # islet. A rear lip is WALL art drawn over a square of silt.
-        for x0, y0, x1, y1 in ((1, 6, 20, 18), (65, 0, 86, 12), (67, 73, 88, 89),
-                               (101, 67, 118, 83), (48, 86, 65, 97), (117, 83, 127, 97)):
-            shelf = {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)
-                     if ground[areas.square(x, y)] in (12, 13, 22, 23)}
-            self.assertTrue(shelf)
-            for x, y in shelf:
-                for i, j in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)):
-                    if 0 <= i < areas.COLS and 0 <= j < areas.ROWS:
-                        k = areas.square(i, j)
-                        self.assertTrue(grid[k] & 31 or ground[k] not in (1, 2, 3, 4), (i, j))
+        # The northern route around the floaters still reaches the arch.
+        north = areacheck.flood(grid, [(3, 56)], areacheck.squares([64, 38, 10, 26]))
+        self.assertIn((103, 21), north)
+        # Check the mainland and all six islets. The rear lip is a WALL
+        # drawn over deep silt. The front face is part of the ground.
+        shelf = {12, 13, 22, 23, 51, 52, 67, 68}
+        for x, y in ((11, 10), (74, 4), (77, 80), (108, 73), (56, 93), (124, 90), (28, 80)):
+            self.assertIn(ground[areas.square(x, y)], shelf)
+        # The southern bay and the inlets at the east and north stay open.
+        for x, y in ((55, 65), (107, 58), (68, 26)):
+            self.assertIn(ground[areas.square(x, y)], (1, 2, 3, 4))
+        for j in range(areas.ROWS):
+            for i in range(areas.COLS):
+                if ground[areas.square(i, j)] not in shelf:
+                    continue
+                for x, y in ((i-1, j), (i+1, j), (i, j-1), (i, j+1)):
+                    if 0 <= x < areas.COLS and 0 <= y < areas.ROWS:
+                        k = areas.square(x, y)
+                        self.assertTrue(grid[k] & 31 or ground[k] not in (1, 2, 3, 4), (x, y))
 
     def test_tunnel_rock_and_shore_surface(self):
         from dsloader import regionmap
