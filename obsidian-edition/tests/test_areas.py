@@ -1027,6 +1027,68 @@ class AreaChecks:
             self.assertFalse((dos / self.stock.filename(duplicate["area"], True)).exists())
             self.assertIn("z.json", next(iter(areastory.reservations(self.game).values())))
 
+    def test_apply_search_keeps_trap(self):
+        import tkinter as tk
+        from dsloader import areaart, areaeditstory as ui, areastory
+        chest = 1063 if self.game == "sl" else 2201
+        self.layout["objects"] = [[None, [200, 300, 0, 0, chest]]]
+        self.layout["actors"] = [dict(at=[200, 300, chest],
+                                      use=dict(trap=True, actions=[dict(message="You search.")]))]
+        window = self.editor_window()
+        window.switch("Objects")
+        window.select(next(i for i, row in enumerate(window.placed)
+                           if row[:2] == (200, 300) and row[4] == chest))
+        for message in ("You search.", "You look inside."):
+            with self.subTest(message=message):
+                page = ui.StoryDialog(window, (ValueError,))
+                if message != "You search.":
+                    text, = [w for bar in page.body.winfo_children() for w in bar.winfo_children()
+                             if isinstance(w, tk.Text)]
+                    text.delete("1.0", "end")
+                    text.insert("1.0", "message " + message)
+                page.switch(page.apply)
+                self.assertEqual(window.layout["actors"][0]["use"],
+                                 dict(trap=True, actions=[dict(message=message)]))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            window.path = Path(tmp) / "layout.json"
+            window.save()
+            layout = json.loads(window.path.read_text())
+        imports = areaart.Imports(self.stock)
+        region, _ = self.stock.build(layout, borrowed=imports)
+        scripts = dict(self.stock.scripts)
+        areas.doorway(scripts, layout)
+        areastory.compile_story(imports, region, scripts)
+        ops = gpl.decode(scripts["MAS ", self.dst], b"")
+        routine, = [o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20000]
+        body = gpl.decode(scripts["GPL ", routine], b"")
+        actions = [o.args for o in gpl.walk(body) if o.code == gpl.DO_ACTION]
+        self.assertTrue(any(a[0][1] == gpl.ACTION_SKILL and a[2][1] == 2 for a in actions))
+        self.assertIn(gpl.ACTION_TRAP if self.game == "sl" else 46, [a[0][1] for a in actions])
+
+    def test_move_onto_another_anchor_keeps_selection(self):
+        chest, gem = (1063, 1347) if self.game == "sl" else (2201, 950)
+        self.layout["objects"] = [[None, [200, 300, 0, 0, chest]],
+                                  [None, [280, 300, 0, 0, gem]]]
+        window = self.editor_window()
+        window.switch("Objects")
+        window.select(next(i for i, row in enumerate(window.placed)
+                           if row[:2] == (280, 300) and abs(row[4]) == gem))
+        moved = list(window.placed[window.selected])
+        moved[0] = 200
+        window.replace(moved)
+        self.assertEqual(abs(window.placed[window.selected][4]), gem)
+        window.mirror()
+        moved[3] ^= 128
+        self.assertEqual(list(window.placed[window.selected]), moved)
+        with patch.object(window.menu, "ask", return_value=f"200 299 1 {moved[3]} {gem}") as ask:
+            window.properties()
+        self.assertEqual(ask.call_args.args[-1], " ".join(map(str, moved)))
+        self.assertEqual(window.placed[window.selected], (200, 299, 1, moved[3], gem))
+        window.delete()
+        self.assertEqual([row for key, row in window.layout["objects"] if key is None],
+                         [[200, 300, 0, 0, chest]])
+
     def test_story_pages_and_drag(self):
         from dsloader import areaeditstory as ui
         from types import SimpleNamespace
