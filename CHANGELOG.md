@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: an unlit lamp no longer lights a target at night** (branch `claude/unlit-wick-night-penalty`, #1162). The
+Loader took any map light whose picture was loaded as lighting the people beside it, while the helpers draw only
+lights on the game's draw list. A lamp the game had taken out of the area drew no light but still waived the
+moonlight or starlight penalty for an attack on someone beside it. The Loader now uses the helpers' rule, in both
+games. The draw list holds the whole area, so panning the view changes nothing (played in both games).
+
 **No Kalzith in a game saved in the slave pens** (branch `claude/kalzith-gone-on-load`). A game from before the arena's
 opening show was the Loader's, saved inside the slave pens, still had Kalzith in his pen until the party next came
 in, since a load runs none of the pens' scripts. He is now taken off the map as such a game loads, by the game's own
