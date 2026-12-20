@@ -483,7 +483,7 @@ private object number as `give` and `take`.
 | if has 1011 | `{"has":1011}` | GPL 71 at 14Fh, party query 33h with 77, 80, field 72 | GPL 10 at D2Dh with 16, 18, field 0 |
 | if count Blades >= 3 | `{"count":["Blades",">=",3]}` | GPL 17 at 6CDh | GPL 101 at 353h |
 | add Blades 1 | `{"add":["Blades",1]}` | GPL 2 at 21A3h adds to a global value | GPL 45 at 2E8h |
-| if dead Raiders | `{"dead":"Raiders"}` | GPL 2 at 1708h calls GPL 3 on death | GPL 8 at 1Eh registers a death handler |
+| if dead Raiders | `{"dead":"Raiders"}` | GPL 2 at 1708h calls GPL 3 | GPL 8 at 1Eh registers a death handler |
 | if check STR 15 +2 | `{"check":["STR",15,2]}` | GPL 69 at 11D5h, random(19) + 1 against INT minus 10 | GPL 137 at 7A4h, random(19) + 3 against INT |
 | if chance 25 | `{"chance":25}` | GPL 17 at A5Eh, random(99) below 70 | GPL 9 at 197h, below 50 |
 | if class Ranger | `{"class":"Ranger"}` | GPL 69 at 115Fh, field 71 then 17 for class bits | GPL 11 at E6Fh, fields 15 and 40 |
@@ -495,7 +495,10 @@ with a name and an amount from 0 to 32767. Arithmetic stops at either
 limit. Compare with `==`, `!=`, `>=`, `<=`, `>` or `<`. For `dead` the
 editor reserves the group's death counter on Apply. Each member gets a
 65h handler that increments it. Keep group names and members stable while
-using a save. Only deaths recorded since the layout was installed count.
+using a save. **SL limitation.** In the [tunnel playtest](../playtest/logs/2026-12-20-isles-review.md#why-the-crossing-has-its-own-flag)
+the counter advanced on a hit even at full HP. Do not rely on `dead`
+to prove a kill. For a fight that should start once, set a flag on the
+walk trigger before `fight` and guard the trigger with `unless` that flag.
 
 The number after STR, DEX, CON, INT, WIS or CHA is the minimum score
 before any modifier. A d20 must then come up at or below the score plus

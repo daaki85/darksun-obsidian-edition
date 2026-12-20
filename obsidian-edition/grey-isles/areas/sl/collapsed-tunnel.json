@@ -7,7 +7,7 @@
   "name": "Collapsed Tunnel",
   "fill": 1,
   "sky": "roofed",
-  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}},
+  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}, "Stone stirred": {"number": 152, "bit": 3}},
   "external": ["Night"],
   "night flag": "Night",
   "arrivals": [[14, 94]],
@@ -2000,9 +2000,7 @@
               ]
             }
           ],
-          "if": {
-            "dead": "Stone"
-          }
+          "if": "Stone stirred"
         },
         {
           "text": "Keep back! The earth still moves. Strike it with an enchanted blade before it brings the roof down."
@@ -2298,10 +2296,11 @@
         2,
         12
       ],
-      "unless": {
-        "dead": "Stone"
-      },
+      "unless": "Stone stirred",
       "actions": [
+        {
+          "set": "Stone stirred"
+        },
         {
           "fight": "Stone"
         }
@@ -2309,5 +2308,5 @@
     }
   ],
   "remap tiles": true,
-  "counters": {"Used 752 1264": 158, "Deaths: Stone": 160}
+  "counters": {"Used 752 1264": 158}
 }

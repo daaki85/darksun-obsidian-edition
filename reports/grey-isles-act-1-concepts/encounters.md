@@ -41,8 +41,8 @@ See the [book profiles](../grey-isles-stats/README.md#act-1-on-the-sl-shore).
 
 The bend at (63,59) forces a fight with a greater earth elemental
 before the party can reach the Old Watcher. The strip covers every
-path through the bend. A single death check releases both the passage
-and the conversation. The Watcher remains peaceful.
+path through the bend. A flag on the strip starts combat once.
+When combat ends the party can walk on and speak to the keeper. The Watcher remains peaceful.
 
 ## Class opportunities
 

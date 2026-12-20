@@ -664,8 +664,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 - **[Act 1 combat and rewards](logs/2026-12-20-isles-review.md)**.
   On 22 follow (56,53) to (61,59) and (63,59). Use enchanted
   weapons (+2 or better) and fight with PT_NO_EDIT=1 KEEP_HP=1.
-  Expect a single 63 HP Earth Elemental. Check word 160 is positive
-  after the kill. Ask the Watcher about getting through, the sledge
+  Expect a single 63 HP Earth Elemental. Check bit 3 of word 152 is
+  set on entry to combat. SL event 65h fired on a resisted hit in
+  this fight, so avoid using it to count deaths.
+  Ask the Watcher about getting through, the sledge
   and who might know a way in. Read the warning at (109,32), return
   to (61,59) and check for a quiet crossing. In 1 at night approach
   from (61,46) and step onto (64,46). Check eight floaters with

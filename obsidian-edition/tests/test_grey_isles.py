@@ -146,10 +146,10 @@ class CampaignTests(unittest.TestCase):
         imports = areaart.Imports(stock)
         region, art = stock.build(layout, borrowed=imports)
         crossing, = [t for t in layout["triggers"] if {"fight": "Stone"} in t["actions"]]
-        dead = {"dead": "Stone"}
-        self.assertEqual(crossing["unless"], dead)
+        guard = crossing["unless"]
+        self.assertEqual(crossing["actions"], [{"set": guard}, {"fight": "Stone"}])
         watcher, = [a for a in layout["actors"] if "talk" in a]
-        self.assertEqual(watcher["talk"][0]["if"], dead)
+        self.assertEqual(watcher["talk"][0]["if"], guard)
         self.assertNotIn("answers", watcher["talk"][1])
         # Stopping at the fight strip must cut off both the Watcher and the fall.
         path = areacheck.flood(region["GMAP", 22], layout["arrivals"], areacheck.squares(crossing["rect"]))
@@ -158,8 +158,15 @@ class CampaignTests(unittest.TestCase):
         areas.apply_art(chunks, layout, art)
         areas.doorway(chunks, layout)
         made = areastory.compile_story(imports, region, chunks)
-        death, = [o for o in gpl.decode(chunks["MAS ", 22], b"") if o.code == 0x65]
-        number = -death.args[2][1]
+        master = gpl.decode(chunks["MAS ", 22], b"")
+        # 65h fired even on a resisted hit in DOSBox.
+        self.assertNotIn(0x65, {o.code for o in master})
+        hook, = [o for o in master if o.code == 0x6a and [a[1] for a in o.args[:4]] == crossing["rect"]]
+        off, script = (a[1] for a in hook.args[4:6])
+        ops = gpl.decode(chunks["GPL ", script][off:], b"")
+        self.assertLess(next(i for i, o in enumerate(ops) if o.code == 0x16),
+                        next(i for i, o in enumerate(ops) if o.code == 0x35))
+        number, = [-o.args[0][1] for o in ops if o.code == 0x08]
         self.assertNotIn(("RDFF", number), stock.objects)
         sheet = areasheet.read(dataitems.records(made["RDFF", number])[0], False)
         self.assertEqual([sheet[k] for k in ("level 1", "hp", "ac", "thac0", "award", "move",

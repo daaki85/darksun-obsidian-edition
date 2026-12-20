@@ -1,6 +1,6 @@
 # Grey Isles Act 1 review, Shattered Lands
 
-Three disposable builds with autosave and quick save off. Each starts from
+Three disposable installations with autosave and quick save off. Each starts from
 `pens-after-arena` with existing levels set to 8 in the disposable slot.
 A temporary step in the pens moves the party to each approach. Decode
 the built scripts before crossing. No edits to foes or combat results.
@@ -15,10 +15,27 @@ The Earth Elemental had 63 HP, AC 1 and THAC0 7. The first blow hit
 Cilla for 24 (4d12). It struck Cermak for 29 on its next turn.
 Gerakis finished it in round two. The log credited the kill at
 10,000 XP. Both fallen party members came back with one HP.
-I restored all four plus bytes to zero. Word 160 was positive (6)
-after one kill so use the game's group-dead predicate, never equality
-with one. Walked east past (77,65) to (93,62), looked at (91,64)
-and spoke to the Watcher.
+I restored all four plus bytes to zero. Walked east past (77,65) to
+(93,62), looked at (91,64) and spoke to the Watcher.
+
+## Why the crossing has its own flag
+
+The first build used `unless dead Stone`. Its counter, word 160, was
+six after one kill. I decoded MAS 22 and the only routine writing this
+word, GPL 247. Its 65h handler adds one per call. Repeating the fight
+while sampling the elemental's HP and word 160 showed the first
+increment **while it still had all 63 HP**, after an attack it resisted.
+The counter reached two at 48 HP, three at 37 and four by the end.
+A hit can satisfy this test too early.
+
+The revised map uses bit 3 of word 152. It records the encounter at
+the bend. The game handles combat and the Watcher can speak once
+the party reaches him. I replayed this build from the same starting
+square with the same temporary equipment. The word changed from 0
+to 8 at (63,59) and stayed at 8 as HP fell from 63 to 23 to 7 to
+defeat. The elemental hit Cilla for 29. Gerakis finished the fight in
+round two. Restored the equipment, repeated the conversation as far
+as Grey's Scale and retraced the bend to (61,59). No second fight.
 
 ## Night on the Cliff
 
