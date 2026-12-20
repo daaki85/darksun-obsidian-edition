@@ -194,6 +194,39 @@ class CampaignTests(unittest.TestCase):
         grid = stock.build(layout)[0]["GMAP", 22]
         self.assertTrue(set(lamps) <= areacheck.flood(grid, layout["arrivals"], set()))
 
+    def test_foliage_stays_off_cliff_faces(self):
+        from dsloader import regionmap
+        stock = areas.Stock(SL, "sl")
+        files = regionmap.Files(chunks=[stock.objects])
+        # The mesa scrub grows right and down from its anchor. Check every
+        # square under the sprite, including the last row of hanging leaves.
+        scrub = {9361, 9362}
+        plants = {9366, 9367, 9379, 9382, 9383, 9004, 9007, 9010, 9013,
+                  9014, 9021, 9039, 9049, 9052}
+        plateau = {1, 2, 3, 12, 89}
+        sand = {10, 11, 21, 22, 70, 71, 77, 78, 85, 86, 87, 88}
+        for name in ("elven-pass", "far-sands", "cliff"):
+            layout = json.loads((STAGED / (name + ".json")).read_bytes())
+            src = layout["source"]
+            ground = stock.region(src)["RMAP", src]
+            paints = {(x, y): (area, t) for x, y, area, t in stock.tiles(layout)}
+            level = {(20, t) for t in plateau}
+            flat = level | {(20, t) for t in sand} | {(2, t) for t in (12, 13, 22, 23)}
+            for _, row in layout["objects"]:
+                if not row or not isinstance(row[-1], int):
+                    continue
+                x, y, lift, _, obj = row
+                obj = abs(obj)
+                if obj not in scrub | plants:
+                    continue
+                dx, dy, frame = regionmap.object_frame(files, obj)
+                left, top = x - dx, y - dy - lift
+                for j in range(top // 16, (top + frame.h - 1) // 16 + 1):
+                    for i in range(left // 16, (left + frame.w - 1) // 16 + 1):
+                        base = layout.get("fill", ground[areas.square(i, j)])
+                        paint = paints.get((i, j), (src, base))
+                        self.assertIn(paint, level if obj in scrub else flat, (name, obj, i, j))
+
     def test_tunnel_rock_and_shore_surface(self):
         from dsloader import regionmap
         stock = areas.Stock(SL, "sl")
