@@ -9,7 +9,7 @@ under the Dead Body's own figure.
 import struct
 from typing import List, Optional, Tuple
 
-from . import art
+from . import art, spritegear
 
 Rows = List[List[Optional[int]]]
 TOHR_KREEN, DEAD_BODY = 292, 1101  # (the objects whose pictures are used)
@@ -27,16 +27,15 @@ def _picture_of(chunks, obj: int) -> bytes:
 def _palette(chunks) -> Optional[List[Tuple[int, int, int]]]:
     """The game's palette, as icons.write_objects has set it (spritegear's), else None (the
     picture undarkened, the Dead Body's whole figure under it)."""
-    from . import spritegear
     return list(spritegear._RGB) if len(spritegear._RGB) >= 256 else None
 
 
-def _nearest(colour, palette, avoid=(0,)) -> int:
+def _nearest(colour, palette) -> int:
+    """The closest colour that stays the same wherever a thri-kreen dies."""
     r, g, b = colour
     best, at = None, 0
-    for i, (pr, pg, pb) in enumerate(palette):
-        if i in avoid:
-            continue
+    for i in spritegear.STEADY:
+        pr, pg, pb = palette[i]
         d = (pr - r) ** 2 + (pg - g) ** 2 + (pb - b) ** 2
         if best is None or d < best:
             best, at = d, i
