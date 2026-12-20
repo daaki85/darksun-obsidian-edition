@@ -107,6 +107,38 @@ class MoveBackTests(unittest.TestCase):
         self.assertIsNotNone(self.look())
         self.assertEqual(gd.flags(), FULL)
 
+    def test_a_refused_write_leaves_the_route_as_it_was(self):
+        """Codex #1159: the route's step, its count and the walk bit written together or not at all: a
+        refusal of the count or of the flags (or a flags write cut after a byte) puts back what was
+        written before it, and the next look, the write allowed, gives the walk once."""
+        from dsloader.guestmem import ProcessError
+        for refused, partly in ((1, False), (2, False), (2, True)):
+            with self.subTest(refused=refused, partly=partly):
+                self.setUp()
+                gd = self.gd
+                self.look()
+                gd.last_step()
+                gd.pending()
+                self.look()
+                gd.f10()
+                plain, seen = gd.guest.write, []
+
+                def write(at, data, plain=plain, seen=seen, refused=refused, partly=partly):
+                    seen.append(at)
+                    if len(seen) - 1 == refused:
+                        if partly:
+                            plain(at, data[:1])
+                        raise ProcessError("refused")
+                    plain(at, data)
+                gd.guest.write = write
+                with self.assertRaises(ProcessError):
+                    self.look()
+                self.assertEqual((gd.pending_now(), gd.flags()), ((3, 7), SPENT))
+                del gd.guest.write
+                self.assertEqual(self.look(), "F10: Ester's move taken back (can walk again)")
+                self.assertEqual((gd.pending_now(), gd.flags()), ((0xFF, 0), FULL))
+                self.assertIsNone(self.look())
+
     def test_with_movement_left_is_the_games(self):
         """F10 while some movement is left never cleared the bit: nothing is written."""
         gd = self.gd
