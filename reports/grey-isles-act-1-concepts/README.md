@@ -1,6 +1,34 @@
 # Grey Isles Act 1 map review
 
-These are concept drawings for Shattered Lands. The playable layouts still follow row 50. Each image covers the same 128 × 98 squares at 16 pixels per square. Open a picture for the full 2048 × 1568 view. The numbered drawings show suggested paths in both directions. They also mark the four night positions on the Cliff.
+[![All four maps with aligned crossings and enlarged details](overview-preview.jpg)](overview.png)
+
+[Full overview at 7,808 × 3,800](overview.png) · [Area 20 as shipped](stock-20.png) · [Area 20 with the proposed pass](elven-pass.png)
+
+All four maps face north. The three outdoor maps touch at their edges. The tunnel is a cutaway above the cliff. Its entrance lines up with the arch below, so the dashed vertical line represents a change of map underground. Each full map covers 128 × 98 squares at 16 pixels per square. The three close-ups across the top and the entrance detail on the right are enlarged.
+
+**These are proposals for review.** The playable layouts and the game's terrain are unchanged. The maps below also show the current build and the original references.
+
+## A · Through the Elven Slavers ridge
+
+I previously described area 20's east edge as open. That was only true on the far side of the ridge. The [earlier DOSBox walk](../../playtest/logs/2026-12-20-isles-tunnel.md) began at (122, 40), between the ridge and the trigger. It proved the crossing from there. The player still needs a way to reach that point from the main desert.
+
+| Original Elven Slavers | Proposed pass in the campaign |
+| --- | --- |
+| [![Stock cliff and blocked approach](stock-20.png)](stock-20.png) | [![Same map with a pass cut through the ridge](elven-pass.png)](elven-pass.png) |
+
+Check area's four-direction fill puts (60, 40) and the east trigger at (126, 40) in separate regions of 6,872 and 1,124 squares. On row 40 the eight squares from column 105 through 112 block the route. The red dots mark them. The proposal cuts a sandy pass through this stretch and flares out to the existing trigger. Shrubs stay above the cut, with cacti and rocks below. The far side continues the same pink sand into 19.
+
+## Crossings in both directions
+
+Coordinates count from zero at the upper left. The arrival points below are proposals for the later build.
+
+| Crossing | Outward trip | Return trip |
+| --- | --- | --- |
+| A · 20 and 19 | Leave 20 at column 126, rows 28–46. Enter the Far Sands near (3, 40). | Leave by the west pass. Arrive in 20 at (123, 40) facing the new cut. |
+| B · 19 and 1 | Both banks frame rows 50–61. Continue east along row 56 to (3, 56) on the Cliff. | Follow the pale channel west to (124, 56) in the Far Sands. |
+| C · 1 and 22 | Enter the northward arch near (103, 21). Arrive inside at (14, 94), facing up the stairs. | Leave through columns 12–16 on the south wall. Return to (103, 24) below the arch. |
+
+I checked the proposed pass against the stock grid in memory. All 19 trigger squares connected to the desert and the return point. On the other three drawings I traced the connected terrain in both directions and checked the entry and return points. The final blocking, party movement and encounter triggers still need testing in a disposable install after review.
 
 ## 19 · The Far Sands
 
@@ -12,7 +40,7 @@ These are concept drawings for Shattered Lands. The playable layouts still follo
 
 In 20, small plants repeat along the rims, the central dunes interrupt the sand and the fence confines the camp to one corner. Two low shrubs account for 340 of 506 scenery rows. Of those 340, 261 have their anchors on four dark mesa tiles. Of 32 tall cacti of three kinds, 31 stand on the four common sand tiles.
 
-Here a long mesa divides the crossing. The stones at **02** mark the choice between the two paths. Broken columns at **03** identify the high route. Tents, jars and a cold fire sit together on the bank at **05**, where the wash widens. A trail of ribs along the east bank leads back to the pass. The desert between those groups stays open so a landmark still reads at game scale.
+Here a long mesa divides the crossing. The stones at **02** mark the choice between the two paths. Broken columns at **03** identify the high route. Tents, jars and a cold fire sit together on the bank at **05**, where the wash widens. A trail of ribs leads towards the pass. The sand and rocks gradually turn ochre, and a tongue of silt extends west from the Cliff. The desert between those groups stays open so a landmark still reads at game scale.
 
 **Review choice.** Two routes give the return walk a different view. The long mesa also leaves less usable sand than in 20. Shortening its eastern tip would open up the approach to the pass.
 
@@ -26,7 +54,7 @@ Here a long mesa divides the crossing. The stones at **02** mark the choice betw
 
 In 2 the coastline cuts deep into the land. Tall cacti gather on the shelves, low plants trace the pale channels and the bridge and ruins mark narrow crossings. The two most repeated plants account for 193 of 439 on-map scenery anchors. That concentration leaves large stretches of silt empty.
 
-Here the high path runs under the lookout at **02**. The lower path passes a rib cage and a stranded skimmer with scattered cargo at **04**. Both lead to **05** before the broken columns turn north towards the tunnel. The silt islands give a sense of distance. They have no proposed exits. The cove leaves space for four night floaters and for the party to manoeuvre.
+Here the upper shelf and lower bank carry across the boundary from 19. The high path runs under the lookout at **02**. The lower path passes a rib cage and a stranded skimmer with scattered cargo at **04**. Both lead to **05** before the broken columns turn north towards the tunnel. The silt islands give a sense of distance. They have no proposed exits. The cove leaves space for four night floaters and for the party to manoeuvre.
 
 **Review choice.** Both paths meet before the ambush. Players on the lower path get a close look at the wreck while the upper path gives a longer view of the ridge.
 
@@ -42,7 +70,7 @@ Here the high path runs under the lookout at **02**. The lower path passes a rib
 
 Area 28 leaves much of the map dark. Furniture along the walls gives each room a purpose. Area 30 compresses the passages, breaks sight lines with corners and groups debris in pockets. Area 31 shows how broken pillars, bones and low walls can suggest the remains of a building.
 
-The entrance turns north into the gallery at **02**. An octagonal floor pattern connects the orb hall at **03** to the Old Watcher's smaller hall at **07**. The first room teaches the player to follow the blue lamps. Broken stair and storage branches put rubble, jars and crates away from the main path. The fall at **09** spans the full passage. There is no route into Act 2.
+The approach continues north from the arch, up the southern stair and through the entrance hall to the gallery at **02**. An octagonal floor pattern connects the orb hall at **03** to the Old Watcher's smaller hall at **07**. The first room teaches the player to follow the blue lamps. Broken stair and storage branches put rubble, jars and crates away from the main path. The fall at **09** spans the full passage. There is no route into Act 2.
 
 **Review choice.** The halls are more spacious than the interiors in 28 and 30. Narrowing the connecting passages would make the orb chamber feel larger by contrast. The drawn floor inlays, cliff edges, arch and lighting are visual proposals. Their exact appearance still needs a tile and palette check.
 
@@ -50,11 +78,11 @@ The entrance turns north into the gallery at **02**. An octagonal floor pattern 
 
 | Map | Current connected squares | Proposed connected terrain | Scenery marks in drawing | Stock connected squares |
 | --- | ---: | ---: | ---: | --- |
-| Far Sands | 514 | 5,451 | 483 | 20 · 6,872 |
-| Cliff | 514 | 3,828 | 418 | 2 · 3,180 |
-| Tunnel | 289 | 4,240 | 218 | 28 · 2,695 / 30 · 3,137 / 31 · 7,632 |
+| Far Sands | 514 | 5,495 | 494 | 20 · 6,872 |
+| Cliff | 514 | 3,814 | 421 | 2 · 3,180 |
+| Tunnel | 289 | 4,275 | 224 | 28 · 2,695 / 30 · 3,137 / 31 · 7,632 |
 
-For the stock and current maps I used Check area's four-direction fill on the blocking grid and took the largest connected patch. A separate fill on the drawings counts square centres connected to the west entrance before blocking by objects. The dashed paths were sampled against those terrain masks. These estimates show how much of the map the design uses. Only a built layout can establish actual passage, picture budgets and gameplay.
+For the stock and current maps I used Check area's four-direction fill on the blocking grid and took the largest connected patch. A separate fill on the drawings counts square centres connected to each entrance before blocking by objects. The dashed paths were sampled against those terrain masks. These estimates show how much of the map the design uses. Only a built layout can establish actual passage, picture budgets and gameplay.
 
 For the placement comparison I counted scenery with an anchor inside the map and no matching RDFF record. This excludes actors and many interactive objects. I counted another such anchor within three squares in both axes, excluding the row itself.
 
@@ -66,4 +94,4 @@ For the placement comparison I counted scenery with an anchor inside the map and
 | 30 | 201 | 150 | 19 |
 | 31 | 332 | 298 | 142 |
 
-This is why the outdoor drawings repeat a few kinds of plants in clusters, while the tunnel puts different objects together according to the room. The drawing counts include hand-placed props and plants, excluding characters, terrain and labels. They are separate from the game's object records, draw rows and distinct pictures. The five original images are full editor screenshots. The other six are review drawings, with no changes to the campaign or Loader.
+This is why the outdoor drawings repeat a few kinds of plants in clusters, while the tunnel puts different objects together according to the room. The drawing counts include hand-placed props and plants, excluding characters, terrain and labels. They are separate from the game's object records, draw rows and distinct pictures. The five original images are full editor screenshots. The proposed pass, revised maps and combined overview are review drawings.
