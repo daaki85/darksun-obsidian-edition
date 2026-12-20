@@ -19,6 +19,21 @@ RAV = {**ISLES, **{ssiart.CAMPFIRE + n: (1, 20) for n in (1, *range(50, 70))},
 ELEMENTALS = {1077, 2540, 2557}
 COUNT = game.MAP_THING_COUNT
 EMPTY = bytes(2 * COUNT)
+# The game's draw list: a far pointer, how many entries (8 bytes each: x, y, height, flags, thing), the most read.
+# It holds the whole region, not the view: 415 rows in SL's slave pens and 875 on Wake's Tyr street, the same
+# while the view pans, the party walks and a fight starts and ends (played 2026-12-20, issue 1162).
+DRAW = {False: (0x6690, 0x1F72), True: (0x67B7, 0x264E)}
+DRAW_MOST = 2000
+
+
+def drawn(gd, ravager) -> Set[int]:
+    """The map things on the game's draw list: the only ones the helpers' WORLD_COLLECT can draw a light for."""
+    pointer, counter = DRAW[ravager]
+    count = min(struct.unpack("<H", gd.guest.read(gd.ds * 16 + counter, 2))[0], DRAW_MOST)
+    if not count:
+        return set()
+    raw = gd.guest.read(game.far_pointer(gd.guest, gd.ds, pointer), 8 * count)
+    return {thing for (thing,) in struct.iter_unpack("<6xH", raw[:len(raw) // 8 * 8]) if thing < COUNT}
 
 
 def profiles(gd, ravager, *, daytime_sky=None):
@@ -29,7 +44,13 @@ def profiles(gd, ravager, *, daytime_sky=None):
     data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
     npc_rules = npclights.live_rules(gd, ravager, gd.region(), data)
     lights = bytearray(EMPTY)
+    listed = drawn(gd, ravager)
     for thing in range(COUNT):
+        # A thing off the draw list is not drawn, so it neither shines on the map nor lights a target for
+        # NIGHT_HIT (issue 1162: a wick taken off the list kept lifting the night's -1/-3). The list is the
+        # whole region's, so a light off screen still counts and panning the view decides no shot.
+        if thing not in listed:
+            continue
         at = thing * size
         # Static fixtures can have flags zero even while the draw list contains them.
         # The native pass checks membership each frame. Reject an unloaded sprite here.

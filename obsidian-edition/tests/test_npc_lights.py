@@ -296,6 +296,9 @@ class PlacementTests(unittest.TestCase):
                         self.assertEqual(got, names[rv][obj])
 
     def check_placement(self, rv, area, entity, obj, kind):
+        listed = patch.object(worldlights, 'drawn', return_value=set(range(game.MAP_THING_COUNT)))
+        listed.start()
+        self.addCleanup(listed.stop)
         gd = Mock()
         gd.staged_npc_lights = {}
         gd.ds = 0

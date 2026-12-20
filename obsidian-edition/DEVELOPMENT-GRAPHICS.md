@@ -571,7 +571,11 @@ torch, worn or packed (`relight`); a rest broken by a fight does not.
 **World lights** (`worldlights.py`). Each pass the Loader reads the area's map things in one go and gives each a
 light profile by the picture the game is drawing (`SL`, `RAV`: 1 torch, 2 lantern, 4 a wick, 5 banked coals, and
 the flame's height below the picture's top); an empty wall bracket (picture 140, frame 2) or a cold tripod (532,
-frame 1) stays dark, and a fire elemental (`ELEMENTALS`) only while alive. The helpers draw them as the carried
+frame 1) stays dark, and a fire elemental (`ELEMENTALS`) only while alive. A thing off the game's draw list
+(`drawn`: SL's far pointer DS:6690h, count DS:1F72h; the sequel's DS:67B7h, DS:264Eh) gets no profile, as the
+helpers' `WORLD_COLLECT` walks that list: a light not drawn lights no target either (issue 1162). The list holds the
+whole region in both games, not the view, so where the view stands decides no shot
+(playtest/logs/2026-12-20-undrawn-light-night-penalty.md). The helpers draw them as the carried
 ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights). At night the
 top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot rule `NIGHT_HIT`
 ([CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)); `lit_things` sets it and the light code masks it off.

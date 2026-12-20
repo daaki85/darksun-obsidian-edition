@@ -378,6 +378,47 @@ class LitThingsTests(unittest.TestCase):
         self.assertEqual((marked[0], marked[10], marked[12], marked[14], marked[80]), (0x80, 0x80, 0, 0x80, 1))
         self.assertEqual(worldlights.lit_things(gd, False, worldlights.EMPTY, bytes(4)), set())
 
+    def test_a_light_off_the_draw_list_lights_nobody(self):
+        """Issue 1162: a wick whose map record stays loaded but which the game's draw list no longer holds is not
+        drawn (the helpers' WORLD_COLLECT walks the list), so it gives no profile and lights no target for
+        NIGHT_HIT; put back on the list, it lights the combatant beside it again. Both games."""
+        from dsloader import npclights, worldlights
+        for rv, picture in ((False, 206), (True, 3121)):
+            with self.subTest(rv=rv):
+                layout = npclights.RAV_THING if rv else npclights.SL_THING
+                depth = (worldlights.RAV if rv else worldlights.SL)[picture][1]
+                pointer, counter = worldlights.DRAW[rv]
+                ds, rows = 0x1000, 0x50000
+                mem = bytearray(0x60000)
+                things = ds * 16 + layout.things
+                for thing in range(worldlights.COUNT):
+                    struct.pack_into("<H", mem, things + thing * layout.size + layout.slot, 0xFFFF)
+                wick, fighter = things + 48 * layout.size, things + 7 * layout.size
+                struct.pack_into("<H", mem, wick + layout.slot, 3)
+                struct.pack_into("<H", mem, wick + layout.picture, picture)
+                struct.pack_into("<hh", mem, wick + 3, 1035, 530 - depth)
+                mem[wick + layout.width] = 10
+                struct.pack_into("<hh", mem, fighter + layout.feet, 1040, 538)
+                struct.pack_into("<HH", mem, ds * 16 + pointer, rows & 0xF, rows >> 4)
+
+                def listing(*listed):
+                    for n, thing in enumerate(listed):
+                        struct.pack_into("<hhBBH", mem, rows + 8 * n, 1040, 538, 0, 0, thing)
+                    struct.pack_into("<H", mem, ds * 16 + counter, len(listed))
+                gd = Mock()
+                gd.ds = ds
+                gd.guest.read.side_effect = lambda at, n: bytes(mem[at:at + n])
+                gd.combatants.return_value = {7: 9}
+                with patch.object(npclights, "live_rules", return_value={}):
+                    listing(7, 48)
+                    world = worldlights.profiles(gd, rv)
+                    self.assertEqual(world[96:98], bytes((4, depth)))
+                    self.assertEqual(worldlights.lit_things(gd, rv, world, bytes(4)), {7})
+                    listing(7)
+                    world = worldlights.profiles(gd, rv)
+                    self.assertEqual(world, worldlights.EMPTY)
+                    self.assertEqual(worldlights.lit_things(gd, rv, world, bytes(4)), set())
+
 
 class Memory:
     def __init__(self):

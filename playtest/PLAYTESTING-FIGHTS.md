@@ -229,7 +229,10 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   creatures 31-25); one `xdotool` click into the window first, or `ravclick.py` can't move the pointer.
   **A band's light** (`npclights.SL_BANDS`/`RAV_BANDS`: one in three of a kind's people): the Tyr ambush's three
   Draxans (object 204) give one torch; the warrens' six thugs (`warren-gate`, object 64) two. A bearer gets its
-  profile byte only while on the draw list, so walk up to it before reading (logs/2026-12-09-night-visibility.md).
+  profile byte only once its picture is in the cache (the map thing's slot not FFFFh: the view has come near it since
+  the area loaded), so bring the view to it before reading (logs/2026-12-09-night-visibility.md). The draw list itself
+  holds the whole region in both games; a thing off it gives no light at all (`drawlights.py`, `unlist.py`;
+  logs/2026-12-20-undrawn-light-night-penalty.md).
   **The opening show's Defiler** (`npclights.SL_SHOW`, logs/2026-12-13-opening-defiler-torch.md): creature 6,
   object 296, side 1, while the party's leader stands on side 4 (`rings.SIDE_NEUTRAL`) for the whole show; in the
   arena's own bouts the party is on side 1. If he dies, `bodyitems.py` straight after the show lists his body's

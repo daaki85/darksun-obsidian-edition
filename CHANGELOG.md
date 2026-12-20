@@ -64,6 +64,12 @@ Two Search once objects placed at the same spot each keep their own used counter
 uses up the other (#1176); a lone search keeps the counter name older saves use. Check Area counts the death
 count a `dead` test registers, so a trigger testing `Deaths: Raiders` is no longer called unreachable (#1189).
 
+**A light that isn't drawn no longer lifts the night penalty** (branch `claude/undrawn-light-night-penalty`, issue
+1162). The Loader counted every loaded map light (a wick, a brazier, a bearer's lantern) when it marked who stands in a
+light, while the map draws only those on the game's draw list. A light off the list was dark on the map but still
+took the night's -1 or -3 off an attack at a target beside it. The Loader now counts only lights on the list, which
+holds the whole area in both games, so scrolling the view changes nothing. Both games.
+
 **No Kalzith in a game saved in the slave pens** (branch `claude/kalzith-gone-on-load`). A game from before the arena's
 opening show was the Loader's, saved inside the slave pens, still had Kalzith in his pen until the party next came
 in, since a load runs none of the pens' scripts. He is now taken off the map as such a game loads, by the game's own
