@@ -165,7 +165,10 @@ Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DA
   square (68,94) before the fountain; Legcrusher's fetching speech comes on loading (with the
   Loader's fountain branch: his lines, then a fight with him alone).
 - `selling-junk-user`: the user's save "selling junk" (2026-11-11), for selling the party's mundane
-  items in one go.
+  items in one go. Its number 138 is 0: since 2026-12-20 the Loader takes the pens' defiler off the map at the load.
+- `selling-junk-celgor` (2026-12-20): `selling-junk-user` with the game's number 138 at 5 in the save (its SAVE
+  chunk 30, the 200 global numbers, word 138), so the pens' defiler is there as Celgor (his pen, 1576,888) for
+  `openshop.sh`, `kalprobe.py` and pictures of him ([log](../logs/2026-12-20-kalzith-gone-on-load.md)).
 - `doorway-blocked-user`: the user's save "error doorway blocked" (2026-11-11): the party (leader
   1576,600) in the corridor south of Kurzak's entryway; the door's leaves open but square 99,34
   shut on the walk map, Legcrusher at 1704,328 with his fetching order. With the Loader's

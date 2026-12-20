@@ -380,7 +380,7 @@ WINDOW = 4  # the lines the dialogue window shows
 # The escape's alarm: the game's flag, set as the guards raise it (the arena's breakout, script 3)
 # and tested by the pens' slaves to say so instead of their talk (scripts 142, 146)
 ALARM = 20
-ALARM_FRIENDLY = ("That's the alarm. So it's you breaking out. Go, and go quickly: if they find you "
+ALARM_FRIENDLY = ("That's the alarm. So it's you breaking out. Go, and go quickly! If they find you "
                   "at my cell, I burn with you.")
 ALARM_COLD = "The alarm's for you, isn't it? Good. Run, and let them chase you, not me."
 ALARM_STRANGER = "That's the alarm. Whoever you are, this is no time to talk. Go!"
@@ -445,7 +445,7 @@ def conversation() -> bytes:
         s.say("Hm. Slaves with manners. Rarer than water. Keep your voice down.")
         s.page()
         s.say("I have something you might want. I scribe spells on scraps of hide, at night. A "
-              "preserver could learn from them: the magic on the page doesn't care how you draw your "
+              "preserver could learn from them. The magic on the page doesn't care how you draw your "
               "power.")
         s.page()
         s.say("And I need ceramic for a guard who can look the other way.")
@@ -529,7 +529,7 @@ def conversation() -> bytes:
                lambda: s.say("So you survived the arena as well. I saw you watching as I felled the "
                              "rampager. Guess we've both disappointed the templars now. Do mind the "
                              "dead straw around me. There's little life left for me to drain from it."),
-               lambda: s.say("New faces in the pens. Mind the dust: nothing has grown in here since "
+               lambda: s.say("New faces in the pens. Mind the dust. Nothing has grown in here since "
                              "they put me in. What do you want?"))
         s.flag(MET, 1)
 

@@ -387,7 +387,7 @@ def village_script(script: bytes, field_types: bytes = b"", places: Optional[Dic
 
 # --- The greetings: three merchants in each game, before their welcome (the scripts' own words kept) --------
 
-SHOP_WORDS = "A happy festival to you! For the festival every price of mine is a tenth lower today. "
+SHOP_WORDS = "A happy festival to you! All my prices are a tenth lower today! "
 CITY_WORDS = "A happy festival to you! The whole city keeps it, and the shops sell a tenth cheaper today. "
 TAVERN_WORDS = "A happy festival to you! Drink to it with us. "
 # {sequel: ((script, the welcome's place, its words: the command checked before the jump), the greeting)}; a

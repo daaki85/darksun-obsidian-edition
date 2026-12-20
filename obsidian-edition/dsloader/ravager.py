@@ -185,7 +185,7 @@ NAME_READS = (0x5E496, 0x768A3, 0x7B036, 0x7B081, 0x98CAA, 0x9A227, 0x9A252)
 NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 162, 16
 # The last name (417) spans two storage rows. 418 remains an unnamed item.
 NAME_STORAGE_ROWS = NAMES_ROOM + 1
-TSR_NAMES_OFF, TSR_NAMES_COUNT = 196, 198
+RAV_TSR_NAMES_OFF, TSR_NAMES_COUNT = 196, 198  # (DSCLOG2's NAMES_OFF; DSCLOG's +196 is THING_GONE: RAV_ keeps the header test on DSCLOG's fields)
 # The party transfer's keepsakes' names (ravitems) after the mod's, names.EXTRA (59 since the Chitinward's three,
 # 2026-11-30) of them: at 50 they took the places of the last six, the Ravager weapons' (Great Sword, Lotulis,
 # Double Spear, Trikal, Javelin, Darts), so a Bone Great Sword +1 showed "Long Sword", the first keepsake's
