@@ -315,6 +315,10 @@ The view reads the installed game and cannot change it.
 
 ### Writing lines, replies and actions
 
+Write the words themselves in the games' own voice: [the Grey Isles writing
+style guide](grey-isles/WRITING-STYLE.md) has the sentence lengths, words,
+punctuation, tone for each kind of speaker, box limits and a checklist.
+
 Start a line with `Line` and its text. Use `Answer 2` followed by the reply to
 go to the second line, or `Answer end` and the reply to finish. Put each
 instruction on its own row under the line or answer it belongs to. A trigger
