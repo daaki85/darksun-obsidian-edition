@@ -57,6 +57,22 @@ then chooses between (15,90) and (15,8) according to the leader's
 position. A death callback at `00F7h` rearms the timer. This suits
 a defended passage where reinforcements make sense.
 
+## Underground in the sewers
+
+The sewers have several local rules. A **single kind** of monster
+can mean several individuals. In MAS 40 at 03B3h and 03C2h the
+walk strips at (66,28) and (117,22) call GPL 120 at 0924h. The
+branches at 09A5h and 0A03h call 0A2Bh. That routine checks the
+area state, elapsed time and flags 431 and 432. At 0A68h–0A80h
+it tests a 35% or 75% chance. At 0A97h–0AACh it creates
+`random(3) + 2` Sligs (269), two to five. The same script can
+also place Tyrian Slimes in groups at 097Eh–098Ch. For a single
+creature example, GPL 119 at 102Eh–103Bh has a conditional 60%
+roll for one Worshipper (63).
+
+The tunnel uses one species and the book's pair size. It takes the
+entry roll from the Far Sands. It has no timed reinforcements.
+
 ## Implications for the Isles
 
 Neither GPL 98's area switch nor the separate `MONR 1` table in

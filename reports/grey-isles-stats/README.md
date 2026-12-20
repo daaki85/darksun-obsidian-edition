@@ -70,7 +70,7 @@ keep their own sheets. See the [DOSBox test](../../playtest/logs/2026-12-20-isle
 |---|---|---|---|---|
 | Far Sands 19, soldier kanks at (60,74), (63,75), (66,74), (61,78), (65,78) | Dark Sun MC12 *Terrors of the Desert*, Kank, Wild, PDF p. 56 | 3 / 13 / 5 / 17 · 1×1d8 · 175 each | 15 / L / 0 / 0 | 13/15/14/16/16 |
 | Cliff 1, Drifters at (66,49), (70,51), (74,50), (72,53), (66,44), (69,46), (73,45), (67,53) | MC12, Floater, PDF p. 45 | 3 / 13 / 8 / 17 · 6×1d4 · 420 each | 12 B / S / 0 / 90 | 13/15/14/16/16 |
-| Tunnel 22, two Wall-Walkers at (67,57) and (70,61), stock Dark Spider 53 | Dark Sun *City by the Silt Sea*, monster book pp. 30–31 (PDF 195–196) | 6 / 27 / 3 / 14 · 2×2d6, 1×2d4 · 1,500 each | 9 / M / 0 / 80 | 11/13/12/13/14 |
+| Tunnel 22, Wall-Walkers at (67,57) and (70,61), optional pair at (36,53) and (39,50) | Dark Sun *City by the Silt Sea*, monster book pp. 30–31 (PDF 195–196) | 6 / 27 / 3 / 14 · 2×2d6, 1×2d4 · 1,500 each | 9 / M / 0 / 80 | 11/13/12/13/14 |
 | Tunnel 22, Old Watcher at (91,64) | Dark Sun *Terrors Beyond Tyr*, Raaig, p. 84 | 8 / 36 / 0 / 13 · 1×1d8 · 3000 | 9 / M / 50% / 0 | 10/12/11/12/13 |
 
 **Wash.** The five on the trail are soldiers guarding eggs at the edge of
@@ -85,12 +85,19 @@ damage every round. No loot. The editor's default pack mount is unchanged.
 matching poison-save paralysis rider, so the increase is in numbers
 alone. Nil treasure. See **Floater** above for the other gaps.
 
-**Wall-Walkers.** A pair is the upper end of 1–2. Each lawful evil
+**[Wall-Walkers](../../playtest/logs/2026-12-20-wall-walker-motion.md).** A pair is the upper end of 1–2. Each lawful evil
 hunter has 6d8 (27 average HP), the printed THAC0, INT 6 (middle
-of 5–7) and warrior saves for levels 5–6 (DMG table 46). The Dark
-Spider gives the eight-legged figure. The sheet sets a one-square
-footprint for medium size. Two claws and one bite use separate dice
-groups. Their positions flank the passage. Each rolls initiative.
+of 5–7) and warrior saves for levels 5–6 (DMG table 46). Both
+encounters use this same profile. Each has its own pair, with
+no hive loot. The 35% roll for the fork is a scenario choice.
+The mandatory pair flanks the bend. Each rolls initiative.
+
+The editor builds the new figure on SL record 53 or Wake record
+403. The eight long legs, scales, fangs and hooked tail follow the
+illustration on p. 31. The new banks replace the donor's pictures
+only on these placements. Both use a one-square footprint for
+medium size. Two claws and one bite use separate dice groups.
+Wake resistance class 15 gives fire immunity.
 The game cannot enforce alternating strikes or make a lone hunter
 wait for someone to stray. Treasure B belongs to the hive. These
 hunters carry nothing and their hive is off the road.

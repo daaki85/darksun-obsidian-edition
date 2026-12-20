@@ -444,11 +444,27 @@ class AreaChecks:
             self.assertEqual(tuple(values[k] for k in values if k.startswith("save ")), rules.saves(rules.level))
             if name in ("doppelganger", "ruler", "erdlu"):
                 self.assertEqual([values[k+" 3"] for k in ("halves", "dice", "sides", "bonus")], [2, 1, 4, 0])
-        self.assertEqual(len(identities), 13)
+        self.assertEqual(len(identities), 14)
         self.assertEqual(islesrules.FLOATER.psp, 90)
         self.assertEqual(islesrules.MASK.saves(6), (8, 10, 9, 9, 11))
         self.assertEqual(islesrules.GIANT.hp, 63)
         self.assertIsNone(isles.profile({"art": "ssi/giant"}))
+
+    def test_wall_walker_motion(self):
+        from dsloader import art, isles
+        for part, count in (("base", 15), ("combat", 11)):
+            bank = isles.picture("wall-walker", part, self.game == "wotr")
+            points = isles.bank("wall-walker")[part]
+            self.assertEqual(len(points), count)
+            poses = set()
+            for i, (x, y) in enumerate(points):
+                width, height, rows = art.decode_frame(bank, i)
+                self.assertTrue(0 <= x < width and 0 <= y < height)
+                pixels = {(u-x, v-y): c for v, row in enumerate(rows)
+                          for u, c in enumerate(row) if c is not None}
+                self.assertTrue(pixels)
+                poses.add(frozenset(pixels.items()))
+            self.assertEqual(len(poses), count)
 
     def test_isles_banks_and_reveals(self):
         import struct
@@ -469,7 +485,7 @@ class AreaChecks:
         scripts = dict(self.stock.scripts)
         areas.doorway(scripts, layout)
         areastory.compile_story(imports, region, scripts)
-        self.assertEqual(len(imports.refs), 17)
+        self.assertEqual(len(imports.refs), 18)
         chunks = imports.chunks
         for n, ref in imports.refs.items():
             name = isles.key(ref)

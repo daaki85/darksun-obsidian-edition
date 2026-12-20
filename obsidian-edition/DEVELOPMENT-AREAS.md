@@ -292,7 +292,11 @@ The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
 uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
-and a birdlike monster or their local counterparts. Equipment and stock
+and a birdlike monster or their local counterparts. The wall-walker
+uses the Dark Spider (53) or Umber Hulk (403) as a record template.
+Its own banks show eight legs and a stinger. The attack uses claws
+and fangs. See the [book conversion](../reports/grey-isles-stats/README.md#act-1-on-the-sl-shore).
+Equipment and stock
 plot scripts stay behind. Side is the combat faction. The initial friendly
 settings are 4 in SL and 1 in Ravager. A fight switches to 2 or 7.
 

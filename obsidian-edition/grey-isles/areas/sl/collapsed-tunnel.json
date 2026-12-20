@@ -7,7 +7,8 @@
   "name": "Collapsed Tunnel",
   "fill": 1,
   "sky": "roofed",
-  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}, "Wall-walkers attacked": {"number": 152, "bit": 3}},
+  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}, "Wall-walkers attacked": {"number": 152, "bit": 3}, "Hunt roll": 154, "Hunters": {"number": 152, "bit": 4}},
+  "encounter": {"visit": "Hunt roll", "appeared": "Hunters", "chance": 35, "group": "Hunters"},
   "external": ["Night"],
   "night flag": "Night",
   "arrivals": [[14, 94]],
@@ -1950,7 +1951,8 @@
     [null,[1515,457,0,13,-10112]], [null,[1734,536,0,13,-10160]], [null,[1797,483,0,139,-10042]], [null,[1783,454,0,13,-10160]], [null,[1759,464,0,141,-10162]], [null,[1779,477,0,11,-9999]], [null,[1869,409,0,13,-10110]], [null,[1920,464,0,12,-10111]],
     [null,[1816,456,0,0,{"art":"grey-isles/collapse"}]], [null,[1889,509,0,13,-10160]], [null,[1853,505,0,13,-10110]], [null,[1872,544,0,12,-10111]], [null,[1825,477,0,13,-10160]], [null,[1816,568,0,0,{"art":"grey-isles/collapse"}]], [null,[1839,576,0,13,-10165]], [null,[1815,560,0,13,-10162]],
     [null,[1824,528,0,13,-10112]], [null,[1824,592,0,13,-10112]], [null,[1901,585,0,13,-10110]], [null,[1888,608,0,13,-10112]], [null,[1919,560,0,13,-10162]], [null,[1792,480,0,13,-10112]], [null,[1865,602,0,13,-10160]], [null,[1872,400,0,13,-10112]],
-    [null,[1759,480,0,13,-10162]], [null,[1464,1032,0,0,{"art":"grey-isles/kivssan","base":84,"stats":{"name":"Old Watcher"}}]], [null,[1080,920,0,0,-53]], [null,[1128,984,0,0,-53]]
+    [null,[1759,480,0,13,-10162]], [null,[1464,1032,0,0,{"art":"grey-isles/kivssan","base":84,"stats":{"name":"Old Watcher"}}]], [null,[1080,920,0,0,{"art":"grey-isles/wall-walker","base":53}]], [null,[1128,984,0,0,{"art":"grey-isles/wall-walker","base":53}]],
+    [null,[584,856,0,0,{"art":"grey-isles/wall-walker","base":53}]], [null,[632,808,0,0,{"art":"grey-isles/wall-walker","base":53}]]
   ],
   "actors": [
     {
@@ -2161,94 +2163,60 @@
       "at": [
         1080,
         920,
-        53
+        {
+          "art": "grey-isles/wall-walker",
+          "base": 53
+        }
       ],
       "mood": "peaceful",
       "group": "Wall-walkers",
       "sheet": {
-        "name": "Wall-Walker",
-        "level 1": 6,
-        "prior 1": 6,
-        "hp": 27,
-        "max hp": 27,
-        "rolled hp": 27,
-        "thac0": 14,
-        "ac": 3,
-        "base ac": 3,
-        "move": 9,
-        "base move": 9,
-        "xp": 1500,
-        "award": 1500,
-        "alignment": 3,
-        "INT": 6,
-        "base INT": 6,
-        "footprint": 0,
-        "monster kind": 27,
-        "resistance": 0,
-        "psp": 80,
-        "max psp": 80,
-        "attacks x2": 6,
-        "halves 1": 4,
-        "dice 1": 2,
-        "sides 1": 6,
-        "bonus 1": 0,
-        "halves 2": 2,
-        "dice 2": 2,
-        "sides 2": 4,
-        "bonus 2": 0,
-        "bonus 3": 0,
-        "save death": 11,
-        "save wand": 13,
-        "save petrify": 12,
-        "save breath": 13,
-        "save spell": 14
+        "xp": 1500
       }
     },
     {
       "at": [
         1128,
         984,
-        53
+        {
+          "art": "grey-isles/wall-walker",
+          "base": 53
+        }
       ],
       "mood": "peaceful",
       "group": "Wall-walkers",
       "sheet": {
-        "name": "Wall-Walker",
-        "level 1": 6,
-        "prior 1": 6,
-        "hp": 27,
-        "max hp": 27,
-        "rolled hp": 27,
-        "thac0": 14,
-        "ac": 3,
-        "base ac": 3,
-        "move": 9,
-        "base move": 9,
-        "xp": 1500,
-        "award": 1500,
-        "alignment": 3,
-        "INT": 6,
-        "base INT": 6,
-        "footprint": 0,
-        "monster kind": 27,
-        "resistance": 0,
-        "psp": 80,
-        "max psp": 80,
-        "attacks x2": 6,
-        "halves 1": 4,
-        "dice 1": 2,
-        "sides 1": 6,
-        "bonus 1": 0,
-        "halves 2": 2,
-        "dice 2": 2,
-        "sides 2": 4,
-        "bonus 2": 0,
-        "bonus 3": 0,
-        "save death": 11,
-        "save wand": 13,
-        "save petrify": 12,
-        "save breath": 13,
-        "save spell": 14
+        "xp": 1500
+      }
+    },
+    {
+      "at": [
+        584,
+        856,
+        {
+          "art": "grey-isles/wall-walker",
+          "base": 53
+        }
+      ],
+      "mood": "hostile",
+      "group": "Hunters",
+      "sheet": {
+        "xp": 1500
+      }
+    },
+    {
+      "at": [
+        632,
+        808,
+        {
+          "art": "grey-isles/wall-walker",
+          "base": 53
+        }
+      ],
+      "mood": "hostile",
+      "group": "Hunters",
+      "sheet": {
+        "xp": 1500
       }
     }
   ],

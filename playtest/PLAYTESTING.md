@@ -661,6 +661,17 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   script words 147–149. Check both directions into the night fight
   in fresh copies. Restore the time before stopping. Remove the maps
   and load a pre-test save to check 20 and Laussa again.
+- **[Wall-walkers in motion](logs/2026-12-20-wall-walker-motion.md)**.
+  Enter 22 from a save outside the campaign. Word 154 records
+  the visit. Bit 4 of word 152 means the hunters appeared in
+  the eastern fork at (36,53) and (39,50). Approach from (32,39)
+  via (36,43) to (38,45). Hide the log with L and pan south
+  before passing turns to see them advance. If Tab reports NO
+  PATH FROM HERE by the broken column, walk down column 38 past
+  row 51, then target the hunter again. At the bend, scroll
+  east from (61,59) to see the two stationary guards before
+  crossing. On return walk west from (68,61) to column 65
+  before turning north. Use fresh entries to see both rolls.
 - **[Act 1 combat and rewards](logs/2026-12-20-isles-wall-walkers.md)**.
   On 22 follow (56,53) to (61,59) and (63,59). Keep the starting
   weapons and fight with PT_NO_EDIT=1 KEEP_HP=1.

@@ -15,6 +15,7 @@ BASES = {
     "matriarch": (118, 132), "daughter": (118, 111), "guard": (105, 54),
     "agent": (105, 60), "druid": (17, 11), "kivssan": (84, 432),
     "floater": (177, 422), "giant": (308, 370), "kank": (149, 403), "erdlu": (159, 415),
+    "wall-walker": (53, 403),
 }
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler")
 FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan")
@@ -99,6 +100,8 @@ def apply_profile(c, s, a, b, rules, values):
     # do not let a merchant cast from the donor Sage's spell list.
     s[b(0x3e)] = 0
     s[b(0x46)] = 9 if rules == islesrules.FLOATER and a is int else 0
+    if rules == islesrules.WALL_WALKER:
+        s[b(0x3d)] = 0  # One square, even on SL's larger Dark Spider sheet.
     s[b(game.SHEET_RACE)] = rules.race
     s[b(0x1a)] = rules.alignment
     for buf, at in ((c, a(game.CREATURE_ABILITIES)), (s, b(game.SHEET_ABILITIES))):
@@ -114,10 +117,12 @@ def apply_profile(c, s, a, b, rules, values):
     # change of attack rate instead uses the editor's single damage set.
     if len(rules.strikes) == 2 and values["attacks"] == rules.defaults()["attacks"]:
         s[b(game.SHEET_NATURAL_HALVES)] = 2 * rules.strikes[0][0]
+        # The tunnel pair already uses the second set for the bite.
+        slot = 1 if rules == islesrules.WALL_WALKER else 2
         n, dice, sides, bonus = rules.strikes[1]
         for offset, value in ((game.SHEET_NATURAL_HALVES, n*2), (game.SHEET_NATURAL_COUNT, dice),
                               (game.SHEET_NATURAL_SIDES, sides), (game.SHEET_NATURAL_BONUS, bonus)):
-            s[b(offset)+2] = value
+            s[b(offset)+slot] = value
 
 
 def creature(stock, objects, ref, number, sheets=None):

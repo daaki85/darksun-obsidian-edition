@@ -47,10 +47,15 @@ Eight floaters hunt on the Cliff. The first crossing of columns 64–73,
 rows 38–63 after dark calls them up. Neither group carries treasure.
 See the [book profiles](../grey-isles-stats/README.md#act-1-on-the-sl-shore).
 
-The bend at (63,59) forces a fight with two wall-walkers
-before the party can reach the Old Watcher. The strip covers every
-path through the bend. A flag on the strip starts combat once.
-When combat ends the party can walk on and speak to the keeper. The Watcher remains peaceful.
+Two wall-walkers may hunt on the eastern fork of the tunnel.
+Entry rolls 35% for the pair at (36,53) and (39,50). A miss lasts
+until the party leaves. After a success the pair belongs to the
+save, as in the Far Sands. They attack on sight. The western fork
+bypasses them.
+
+Two more guard the bend at (63,59) on every route to the Old
+Watcher. Crossing the strip starts combat once, regardless of
+what happened at the fork. The Watcher remains peaceful.
 
 ## Class opportunities
 

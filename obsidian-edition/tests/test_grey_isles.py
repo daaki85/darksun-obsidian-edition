@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import struct
 from pathlib import Path
 import subprocess
 import sys
@@ -219,7 +220,37 @@ class CampaignTests(unittest.TestCase):
         pair = [-o.args[0][1] for o in ops if o.code == 0x08]
         self.assertEqual(len(pair), 2)
         self.assertEqual(len(set(pair)), 2)
-        for number in pair:
+        # The optional roll can never create, consume or arm the bend pair.
+        call, = [o for o in master if o.code == 0x14]
+        roll = gpl.decode(chunks["GPL ", call.args[1][1]], b"")
+        visit = layout["flags"]["Hunt roll"]
+        self.assertIn(("var", 135, visit), roll[1].args[0][1])
+        self.assertEqual(roll[3].args, [("n", 1), ("var", 7, visit)])
+        chance = roll[4].args[0][1]
+        self.assertEqual((chance[1][1].code, chance[1][1].args), (0x52, [("n", 99)]))
+        self.assertEqual(chance[-2:], ["<", ("n", 35)])
+        self.assertEqual(roll[6].args, [("expr", [("var", 135, 152), "|", ("n", 16)]), ("var", 7, 152)])
+        self.assertEqual(roll[-1].code, 0x19)
+        hunters = [-o.args[0][1] for o in roll if o.code == 0x25]
+        self.assertEqual(len(hunters), 2)
+        self.assertEqual(set(hunters), {abs(r[-1]) for r in imports.ambush_rows})
+        self.assertEqual(set(hunters), {-o.args[2][1] for o in master if o.code == 0x1b})
+        self.assertEqual(len(set(pair + hunters)), 4)
+        placed = {abs(row[-1]) for row in areas.OBJECT.iter_unpack(region["ETAB", 22])}
+        self.assertTrue(placed.issuperset(pair))
+        self.assertTrue(placed.isdisjoint(hunters))
+        exit_hook, = [o for o in master if o.code == 0x6a and o.args[1] == ("n", 96)]
+        off, script = (a[1] for a in exit_hook.args[4:6])
+        travel = gpl.decode(chunks["GPL ", script][off:], b"")
+        self.assertEqual(travel[0].args, [("n", 0), ("var", 7, visit)])
+        self.assertEqual(travel[1].code, 0x5e)
+
+        from dsloader import isles
+        picture, = {struct.unpack_from("<H", made["OJFF", n], 12)[0] for n in pair + hunters}
+        self.assertEqual(imports.chunks["BMP ", picture], isles.picture("wall-walker", "base", False))
+        self.assertEqual(imports.chunks["BMP ", picture+1], isles.picture("wall-walker", "combat", False))
+        self.assertEqual(imports.chunks["SCMD", picture], isles.motion("wall-walker", False))
+        for number in pair + hunters:
             self.assertNotIn(("RDFF", number), stock.objects)
             sheet = areasheet.read(dataitems.records(made["RDFF", number])[0], False)
             self.assertEqual([sheet[k] for k in ("name", "level 1", "hp", "ac", "thac0", "award",
