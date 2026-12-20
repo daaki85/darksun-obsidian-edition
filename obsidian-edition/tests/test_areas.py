@@ -13,6 +13,33 @@ from dsloader import areas, gff, gpl, kalzith, ravager
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 
 
+class PreviewTests(unittest.TestCase):
+    def test_zero_ground_skips_tile_art(self):
+        from dsloader import icons, regionmap
+        tile = icons.encode([[7] * 16 for _ in range(16)])
+        for kind in ("RMAP", "MAP "):
+            with self.subTest(kind=kind):
+                size = areas.COLS * areas.ROWS
+                region = {(kind, 1): b"\x00\x01" + bytes(size-2), ("GMAP", 1): bytes(size),
+                          ("ETAB", 1): b"", ("PAL ", 1): bytes([63])*768,
+                          ("TILE", 0): tile, ("TILE", 1): tile}
+                image = regionmap.render(regionmap.Files(chunks=[region]))
+                self.assertIsNone(image.crop((0, 0, 16, 16)).getbbox())
+                self.assertEqual(image.getpixel((16, 0)), (252, 252, 252))
+
+    def test_plan_import_matches_picker(self):
+        import struct
+        from dsloader import areaart, art, regionmap
+        for bits, data, opaque in [(0, b"\xfe", 0), (1, b"\x00\xfe\xa0", 2)]:
+            with self.subTest(bits=bits):
+                frame = struct.pack("<HH", 2, 2) + art.PLANAR + bytes([bits]) + data
+                chunk = struct.pack("<IHI", 10 + len(frame), 1, 10) + frame
+                picker = regionmap.first_frame(chunk)
+                copied = regionmap.first_frame(areaart.picture(chunk, {254: 5}))
+                self.assertEqual(picker.mask.tobytes().count(255), opaque)
+                self.assertEqual(copied.mask.tobytes(), picker.mask.tobytes())
+
+
 class QuestWordTests(unittest.TestCase):
     def test_quest_words_exclude_loader_state(self):
         from dsloader import areastory
@@ -327,6 +354,19 @@ class AreaChecks:
         self.assertEqual(fields, {key: values[key] for key in fields})
         with self.assertRaisesRegex(ValueError, "spell set"):
             areasheet.apply(records, rav, {"class 1": 1}, self.stock)
+
+    def test_kit_choices_for_multiclass_groups(self):
+        from dsloader import areasheet, dataitems
+        rav = self.game == "wotr"
+        for race, first, second, last in [(3, 1, 9, 1), (4, 9, 17, 2)]:
+            with self.subTest(race=race):
+                records, _ = dataitems.records(self.stock.objects["RDFF", 54 if rav else 105])
+                fields = {"race": race, "class 1": first, "class 2": second, "class 3": 0, "spell set": 0}
+                for kit in range(last + 1):
+                    areasheet.apply(records, rav, dict(fields, kit=kit))
+                    self.assertEqual(areasheet.read(records, rav)["kit"], kit)
+                with self.assertRaisesRegex(ValueError, "kit .*unavailable"):
+                    areasheet.apply(records, rav, dict(fields, kit=last+1))
 
     def test_dual_kit_order(self):
         from dsloader import areasheet, dataitems
@@ -1082,6 +1122,58 @@ class AreaChecks:
         self.assertTrue(any(a[0][1] == gpl.ACTION_SKILL and a[2][1] == 2 for a in actions))
         self.assertIn(gpl.ACTION_TRAP if self.game == "sl" else 46, [a[0][1] for a in actions])
 
+    def test_searches_at_one_anchor_keep_their_own_counters(self):
+        """Issue #1176: two Search once objects at one anchor each get a counter of their own."""
+        from dsloader import areaart, areastory
+        chest, gem = (1063, 1347) if self.game == "sl" else (2201, 950)
+
+        def words(objects, actors):
+            layout = dict(self.layout, objects=objects, actors=actors)
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            areastory.compile_story(imports, region, scripts)
+            ops = gpl.decode(scripts["MAS ", self.dst], b"")
+            hooks = {o.args[2][1]: o.args[1][1] for o in ops if o.code == 0x6d}
+            used = {obj: {w for k, w in areastory.variables(gpl.decode(scripts["GPL ", routine], b""))
+                          if k == 7} for obj, routine in hooks.items()}
+            return used, imports.layout["counters"]
+
+        search = lambda text: dict(actions=[dict(message=text)])
+        used, counters = words([[None, [200, 300, 0, 0, chest]], [None, [200, 300, 0, 0, gem]]],
+                               [dict(at=[200, 300, chest], use=search("A chest.")),
+                                dict(at=[200, 300, gem], use=search("A gem."))])
+        self.assertEqual(len(used), 2)
+        first, second = used.values()
+        self.assertTrue(first and second)
+        self.assertFalse(first & second)
+        self.assertEqual({f"Used 200 300 {chest}", f"Used 200 300 {gem}"} - counters.keys(), set())
+        # One search at an anchor keeps the name older saves use.
+        _, counters = words([[None, [200, 300, 0, 0, chest]], [None, [280, 300, 0, 0, gem]]],
+                            [dict(at=[200, 300, chest], use=search("A chest.")),
+                             dict(at=[280, 300, gem], use=search("A gem."))])
+        self.assertIn("Used 200 300", counters)
+        self.assertIn("Used 280 300", counters)
+
+    def test_check_area_counts_group_deaths(self):
+        """Issue #1189: a dead test registers a death count that other tests may read."""
+        from dsloader import areacheck
+        layout = self.watch()
+        layout["triggers"][0]["if"] = {"count": ["Deaths: Raiders", ">=", 1]}
+        region, _ = self.stock.build(layout)
+        found = [f.text for f in areacheck.check(self.stock, layout, region)]
+        self.assertFalse([t for t in found if "Deaths: Raiders" in t], found)
+        # A counter name alone, with no dead test, is still reported.
+        for actor in layout["actors"]:
+            for line in actor.get("talk", []):
+                for answer in line.get("answers", []):
+                    for key in ("if", "unless"):
+                        if answer.get(key) == {"dead": "Raiders"}:
+                            del answer[key]
+        found = [f.text for f in areacheck.check(self.stock, layout, region)]
+        self.assertTrue(any("Deaths: Raiders is tested but never set" in t for t in found), found)
+
     def test_move_onto_another_anchor_keeps_selection(self):
         chest, gem = (1063, 1347) if self.game == "sl" else (2201, 950)
         self.layout["objects"] = [[None, [200, 300, 0, 0, chest]],
@@ -1413,13 +1505,30 @@ class AreaChecks:
 
     def test_bad_layout_left_out(self):
         """A layout that can't be built is named in LEFT_OUT and the others still go in: never a stopped start."""
+        rav = self.game == "wotr"
+        dst = 64 if rav else 12
+        self.check_left_out(dict(self.layout, area=7777))
+        for art in ([], {}):
+            with self.subTest(art=art):
+                self.check_left_out(dict(self.layout, area=dst, tiles=[[0, 0, dict(art=art, tile=1)]]))
+                self.assertIn("Tile art must be a string", areas.LEFT_OUT[0])
+        npc = 54 if rav else 105
+        sheet = {"race": 3, "class 1": 1, "class 2": 9, "class 3": 0, "spell set": 0, "kit": 2}
+        self.check_left_out(dict(self.layout, area=dst, objects=[[None, [200, 300, 0, 0, npc]]],
+                                 actors=[dict(at=[200, 300, npc], mood="peaceful", sheet=sheet)]))
+        self.assertIn("kit 2 is unavailable", areas.LEFT_OUT[0])
+
+    def check_left_out(self, broken):
         stock, dst = self.stock, self.dst
         with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
             dos = Path(tmp)
             folder = dos / self.game
             folder.mkdir()
             (folder / self.example).write_text(json.dumps(self.layout))
-            (folder / "0-broken.json").write_text(json.dumps(dict(self.layout, area=7777)))
+            (folder / "0-broken.json").write_text(json.dumps(broken))
+            objects = "OBJEX.GFF" if self.game == "wotr" else "SEGOBJEX.GFF"
+            copy = ravager.OBJECTS_COPY if self.game == "wotr" else objects
+            (dos / copy).write_bytes(stock.files[objects].read_bytes())
             scripts = dos / (ravager.SCRIPT_COPY if self.game == "wotr" else "GPLDATA.GFF")
             scripts.write_bytes(stock.files["GPLDATA.GFF"].read_bytes())
             self.assertIsNone(areas.install(stock.files["GPLDATA.GFF"].parent, dos, self.game))
@@ -1698,6 +1807,21 @@ class SL(AreaChecks, unittest.TestCase):
 
 class WotR(AreaChecks, unittest.TestCase):
     game, example = "wotr", "tyr.json"
+
+    def test_paint_zero_and_import_tile_zero(self):
+        # Use open ground so objects and walls cannot cover either square.
+        x, y = 33, 40
+        self.layout = dict(game="wotr", version=1, source=68, area=68,
+                           tiles=[[x, y, 68, 0], [x+1, y, 61, 0]])
+        window = self.editor_window()
+        at = areas.square(x, y)
+        clear, imported = window.region["MAP ", 68][at:at+2]
+        self.assertEqual(clear, 0)
+        self.assertNotEqual(imported, 0)
+        self.assertEqual(window.region["TILE", imported], self.stock.region(61)["TILE", 0])
+        left, top = x*16, y*16
+        self.assertIsNone(window.bitmap.crop((left, top, left+16, top+16)).getbbox())
+        self.assertIsNotNone(window.bitmap.crop((left+16, top, left+32, top+16)).getbbox())
 
     def test_fountain_palette_is_local_and_uses_stay_attached(self):
         from dsloader import areaart, areastory

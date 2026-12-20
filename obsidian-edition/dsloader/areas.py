@@ -76,7 +76,8 @@ def saved_layouts(game, exclude=None):
             yield path, data
 
 
-def slots(stock, exclude=None):
+def stock_slot_reasons(stock):
+    """Check the installed files independently of any saved layouts."""
     files = {p.name.upper(): p for p in stock.folder.iterdir()}
     try:
         path = files["GPLDATA.GFF"]
@@ -84,15 +85,18 @@ def slots(stock, exclude=None):
         targets = move_targets(path, info.st_mtime_ns, info.st_size)
     except (KeyError, OSError, gff.GffError, gpl.ScriptError, struct.error, IndexError):
         targets = dict.fromkeys(FREE[stock.game], "cannot check GPLDATA.GFF")
+    reasons = {}
+    for n in sorted(FREE[stock.game]):
+        file = stock.filename(n)
+        reasons[n] = file if file in files or file in stock.files else targets.get(n, "")
+    return reasons
+
+
+def slots(stock, exclude=None):
     used = {}
     for path, layout in saved_layouts(stock.game, exclude):
         used.setdefault(layout["area"], (path, layout.get("name") or "", areaart.needs_other(layout)))
-    result = []
-    for n in sorted(FREE[stock.game]):
-        file = stock.filename(n)
-        reason = file if file in files or file in stock.files else targets.get(n, "")
-        result.append(Slot(n, reason, *used.get(n, (None, ""))))
-    return result
+    return [Slot(n, reason, *used.get(n, (None, ""))) for n, reason in stock_slot_reasons(stock).items()]
 
 
 def check_slot(stock, layout, path):
@@ -175,6 +179,8 @@ class Stock:
             if len(edit) == 3:
                 x, y, ref = edit
                 if isinstance(ref, dict) and set(ref) == {"art", "tile"}:
+                    if not isinstance(ref["art"], str):
+                        raise ValueError("Tile art must be a string")
                     donor = islesart.DONORS.get(ref["art"].removeprefix("grey-isles/"))
                     if not donor or not ref["art"].startswith("grey-isles/"):
                         raise ValueError("Unknown Isles tile set")
@@ -469,7 +475,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     taken, built, weather = {}, {}, {}
     # The game's files as they are now: a slot that was free at Save can have been filled since (a region
     # added, or a script moving the party there; PR #1062), so it is checked again here.
-    not_free = {s.number: s.reason for s in slots(stock) if s.reason}
+    reasons = stock_slot_reasons(stock)
     dependencies = {}
     for path in paths:
         # each layout on a copy of the scripts: one that fails leaves no half-made doorway behind
@@ -479,8 +485,8 @@ def _install(folder, dos, game, other_folder, paths=None):
             src, dst = layout["source"], layout["area"]
             if dst in built:
                 raise ValueError(f"it repeats area {dst}")
-            if dst in FREE[game] and dst in not_free:
-                raise ValueError(f"area {dst} is not free in these files ({not_free[dst]})")
+            if reasons.get(dst):
+                raise ValueError(f"area {dst} is not free in these files ({reasons[dst]})")
             name = stock.filename(number(src, 1, 255))
             override = dos / stock.filename(src, True)
             original = override if src == dst and name in normal and override.exists() else stock.files[name]

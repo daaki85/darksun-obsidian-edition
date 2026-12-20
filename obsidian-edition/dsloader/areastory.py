@@ -1,4 +1,5 @@
 """Compile editor descriptions, without depending on Tk or Pillow at game start."""
+import collections
 import struct
 from functools import lru_cache
 
@@ -725,7 +726,7 @@ class Story:
                                   "unless": {"dead": self.rest_group}},
                          lambda: self.fight(script, self.groups[self.rest_group]), sleep)
 
-    def use(self, node, obj, x, y, mode="use"):
+    def use(self, node, obj, x, y, mode="use", shared=None):
         if mode != "use":
             keys(node, "if unless actions")
             script = kalzith._Script()
@@ -759,7 +760,7 @@ class Story:
         if not node.get("actions"):
             raise ValueError("A searchable object needs a message or loot")
         script = kalzith._Script()
-        word = self.automatic(f"Used {x} {y}")
+        word = self.automatic(f"Used {x} {y}" + (f" {shared}" if shared is not None else ""))
         def found():
             command(script, 0x16, 1, ("var", 7, word))
             if node.get("trap"):
@@ -1090,7 +1091,7 @@ class Story:
                 if mode in actor:
                     target = obj-1 if mode == "door" and not obj % 2 else obj
                     self.scenery.setdefault((x//areas.SQ, y//areas.SQ), []).append((target, mode))
-                    uses.append((actor[mode], obj, x, y, mode))
+                    uses.append((actor[mode], obj, x, y, mode, stock_id))
             if actor.get("mood") in ("talk", "hostile", "merchant"):
                 routines.append((actor, obj))
         if self.rest_chance and self.rest_group not in self.groups:
@@ -1099,8 +1100,11 @@ class Story:
             script = kalzith._Script()
             self.rest(script, safe)
             self.register(script, 0x6d, -abs(entries[index][-1]))
-        for args in uses:
-            self.use(*args)
+        # A search's counter is named by its anchor. Searches sharing an anchor
+        # each add their object number, the placement's own key (issue #1176).
+        anchors = collections.Counter((x, y) for _, _, x, y, mode, _ in uses if mode == "use")
+        for node, obj, x, y, mode, stock_id in uses:
+            self.use(node, obj, x, y, mode, stock_id if anchors[x, y] > 1 else None)
         if "encounter" in self.layout:
             self.encounter(self.layout["encounter"], actors)
         for actor, obj in routines:

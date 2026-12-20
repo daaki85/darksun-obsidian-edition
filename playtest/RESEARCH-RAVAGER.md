@@ -417,6 +417,11 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   for that entry plus any preceding print. Set scaler to none for 320×240. In `ravager-roost`,
   `ravlevel.py show` gives partial sums while choices are open. Finish the psionic and spell choices
   (Exit at 200,140 or 203,146, confirm at 110,92) and check CLOSE in `ravtext.py` before comparing.
+- [Checking ground and small objects in area 68](logs/2026-12-20-wake-ground.md).
+  Jump to (33,43) and check the raw draw list before stepping south.
+  Read the final word of each eight-byte entry as signed for direct
+  scenery references. Negative object numbers are skipped by the
+  thing index filter in `ravkeys.py things`.
 - **A script probe** (2026-11-28): `ravprobe.py HEX` puts any commands in Reyhan's talk the way ravjump.py puts the
   move, then return and exit: the game's own interpreter runs them and `ravtext.py` reads back what they print. The
   ore voucher sale was checked that way (460 vouchers given with `39 ...`, the sale's commands copied from GPL 143).

@@ -283,6 +283,8 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   No water or waterskins. The jars are scenery. The
   [safe fire](logs/2026-12-20-isles-rewards.md) at (38,72) in 19
   allows rest. The lantern, key and locker add no water.
+- [Wake area 68](logs/2026-12-20-wake-ground.md), landing at (33,43).
+  No water source, jug or skin visible from there.
 
 The [Kraxis test](logs/2026-12-18-kraxis.md) covered only the west edge of
 area 7 and part of the battlefield in area 10. No confirmed water on that route.

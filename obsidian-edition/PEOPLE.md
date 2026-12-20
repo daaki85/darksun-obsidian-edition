@@ -135,8 +135,7 @@ to break out together, and head for the west exit. In the game, when the alarm g
 his henchmen come along to the slave pens and Semyon is left behind. With the Loader, if he is
 still in the arena, alive and on the party's side, he comes too: he stands beside Scar's men in the
 pens and fights the guards with them. Talked to then, he says: "Scar's gladiators and the Veiled
-Alliance, side by side! Who would have believed it? Stay close to Scar: he knows the way out, and
-I'm right behind you." He isn't made one of the pens' slaves while the escape lasts, and once the
+Alliance, side by side! Stay close to Scar. He knows the way out, and I'm right behind you." He isn't made one of the pens' slaves while the escape lasts, and once the
 party is out through the grate he is gone with everyone else.
 
 ![The slave pens during the escape: Semyon, with his portrait, telling the party to stay close to Scar](docs/semyon-escape.png)

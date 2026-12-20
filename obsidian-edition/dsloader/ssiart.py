@@ -16,8 +16,9 @@ CAMPFIRE = 8103
 
 
 def key(ref):
-    if isinstance(ref, dict) and ref.get("art") in PICTURES:
-        return ref["art"]
+    name = ref.get("art") if isinstance(ref, dict) else None
+    if isinstance(name, str) and name in PICTURES:
+        return name
 
 
 def label(name):

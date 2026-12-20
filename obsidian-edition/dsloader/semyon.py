@@ -227,7 +227,7 @@ def conversation(thornwall: bool = True) -> bytes:
                     "I didn't. After the fight they threw me back in here."), ALWAYS),
                 ("Have you heard anything useful?", reply(
                     "Only the trustee, the head templar and Kurzak carry keys. The trustee keeps "
-                    "his on his belt. Do with that what you will."), ALWAYS)] + tip + [
+                    "his on his belt."), ALWAYS)] + tip + [
                 ("Where was that gem again?", reply(
                     "In one of the grain pots -- the kitchen, the storage room, or near the "
                     "fountain. I can't remember which, so check them all."), ALWAYS),
@@ -237,7 +237,7 @@ def conversation(thornwall: bool = True) -> bytes:
                 ("Farewell.", leaves(farewell), ALWAYS)])
 
     def breaking_out():
-        s.say("Scar's gladiators and the Veiled Alliance, side by side! Who would have believed it? "
+        s.say("Scar's gladiators and the Veiled Alliance, side by side! "
               "Stay close to Scar. He knows the way out, and I'm right behind you.")
         s.page()
 
