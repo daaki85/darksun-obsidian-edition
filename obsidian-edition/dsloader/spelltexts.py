@@ -103,7 +103,7 @@ MANUAL_TEXTS: Dict[int, str] = {
     86: "FLAME BLADE:  A blade of fire in an empty hand, used like a sword: 5 to 8 pts of fire damage, "
         "7 to 10 against undead.",
     90: "SPIRITUAL HAMMER:  A magic hammer in an empty hand: 2 to 5 pts of damage (1 to 4 against large "
-        "creatures), +1 to hit and damage per 6 caster levels, +3 at most.",
+        "ones), +1 to hit and damage per 6 levels, +3 at most.",
     # (the Player's Handbook's turn, p.200: the record's 10 rounds)
     74: "ENTANGLE:  Plants sprout and hold fast those in the area who fail their save: they cannot move "
         "for 10 rounds.",
