@@ -9,6 +9,9 @@ helpers' 64 KB segments were 16 bytes past their test's margin (DSCLOG `kept_end
   `jmp dust_nudge` now carry set back to the stub). 640 bytes freed: `kept_end` 64,624.
 - DSCLOG2: `EF_KINDS` to the tail with an `EF_KIND_TEXT` of its own, `XP_FIXES` to the tail (FS), `WC_ARCHER`,
   `PSI_ASK` and `TOME_READ`'s reading through `TAIL_CALL` (GS the segment). 896 bytes freed: `IMAGE_END` 62,576.
+  PR 1187 (merged the same evening) had moved `WC_ARCHER` the same way, line for line; on top of it this
+  branch frees 720 bytes: `IMAGE_END` 62,656, 832 past `MARGIN`. DSCLOG after the rebase: `kept_end` 64,608,
+  672 past its margin.
 
 ## Old and new side by side (unicorn)
 
@@ -58,6 +61,19 @@ Not played: the tome, the spell arrows and the psionicists' picks (each needs a 
 or the creation screen); their unit tests (`test_ravprotect`'s `test_tome_read` and `test_spell_arrows`,
 `test_ravlevelcap`) and the side-by-side runs above cover them.
 
+## Dark Sun Recompiled
+
+The helpers after the rebase onto 1187 (DSCLOG md5 5c6cf0f8, DSCLOG2 688864f0) built into the program
+(`tools/build_mod.sh`, both games) and converged clean in round 1 each (darksun-recompiled `entries/ds1o-5c6cf0f8`,
+`entries/ds2o-688864f0`). On the program with the Loader's dice log: SL `fountain-user`, the ambush played to its
+end (`fightout.sh`, 11 passes) with Jenna's Effects screen on the way and Whirlwind's tail turn running on every
+pass of the map's loop; Wake `ravager-roost` (`DS_WIDE=0`), Gerakis's Effects screen (TWO-HANDED SWORD, TRIKAL).
+No `no function` in `dsun.log` in either. Not done there: a rest (`resthere.sh`'s ring is at DOSBox's screen
+places, and `loadsave.sh` with `DS_WIDE=0` left SL on an empty VIEW CHARACTER screen) and the sequel's fights.
+![](img/2026-12-20-helper-room-recompiled-wake-effects.png)
+
 Learned: `untilturn.sh` waits out every turn not in `PARTY` (default another party's names): with
 `fountain-user` give `PARTY="Lex|Jenna|Seneca"`. `ravload.sh`'s game had rules 0 (no settings.json in the
-container): a rule's screen needs its bit set for the look.
+container): a rule's screen needs its bit set for the look. On the program, `ravclick.py`'s relative moves
+stick after the first click (the pointer stays where it went): `ravclick_recomp.py` moves it absolutely and works,
+with `DS_WIDE=0`; with the wide view on, neither moved the sequel's pointer.
