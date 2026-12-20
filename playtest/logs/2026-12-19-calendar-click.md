@@ -9,6 +9,6 @@ Daaki asked how to open the calendar, then said a click on the date did nothing 
   the dice log had been restarted without `DISPLAY`, and Tk failed ("The calendar needs Tk").
 - Shattered Lands, Recompiled wide view: with the Loader's mailbox (PLAYTESTING's recipe) the calendar opens in the
   program's own window with the five festivals listed on the right. It opens with the attack pointer too.
-- Not reproduced: Daaki's Windows fault. Waiting on which engine and whether a line shows in the log.
+- Not reproduced here: Daaki's Windows fault. It was found and fixed later the same day in Dark Sun Recompiled #288 (the calendar mailbox read through `SDL_getenv`, which Windows keeps in a short buffer).
 - GIFs: project files `calendar/open-from-date/`.
 - Water: no new area.
