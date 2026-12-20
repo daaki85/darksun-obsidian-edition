@@ -167,6 +167,11 @@ def apply(records, rav, changes, stock=None):
                 if changes[name]:
                     raise ValueError(f"No separate {name} for these classes")
                 continue
+            group = kitpages.sheet_group(sheet) or kitpages.CREATION_CLASS.get(values[f"class {i+1}"])
+            choices = kitpages.KITS.get(group, ())
+            if changes[name] > len(choices):
+                raise ValueError(f"{name} {changes[name]} is unavailable for these classes. "
+                                 f"Choose 0 to {len(choices)}.")
             sheet[game.KIT_SHEET] = kitpages.kit_byte(sheet, i, changes[name])
         buffers[1][at] = sheet[game.KIT_SHEET]
     if changes.keys() & {"spell set", "class 1", "class 2", "class 3"} and values["spell set"]:

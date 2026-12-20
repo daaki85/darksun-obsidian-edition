@@ -892,6 +892,8 @@ recipe there states how things work today.
   the menu frame at RESOURCE BMP 12000 instead of the creature at the same number in
   the object file. Reserving zero and excluding RESOURCE numbers fixed the two displays.
 
+- 2026-12-20. The [area 68 check](logs/2026-12-20-wake-ground.md) showed
+  black ground at MAP zero. Three zero-bit PLAN objects left a solid tile unchanged.
 - 2026-12-20. The [party weapons check](logs/2026-12-20-party-weapons.md)
   found that outfitlive.py looked up Lex as an elf. Using layer 307 gave his
   Fighter/Preserver outfit and both pictures matched with his shield off and on.

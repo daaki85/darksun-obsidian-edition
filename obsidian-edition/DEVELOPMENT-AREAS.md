@@ -140,6 +140,13 @@ Each player supplies both games. The Loader assigns local picture and object
 numbers and maps colours to the new area's palette, including cycling colours.
 Objects use the donor game's default palette (SL 1 or Ravager 50).
 
+Treating zero-bit PLAN frames as clear on import is a consistency choice.
+It keeps the imported mask identical to the picker's. The twelve Wake
+BMPs with zero-bit first frames referenced by stock OJFF records are
+956, 1111, 1126, 1314–1318, 1359, 1360, 1615 and 1616.
+In [area 68 under DOSBox](../playtest/logs/2026-12-20-wake-ground.md),
+objects 2958, 3109 and 3258 left the ground visible.
+
 Ravager has no separate WALL pictures to lend to SL. Place its scenery
 in Objects, then paint the impassable squares in Blocking.
 
@@ -575,7 +582,8 @@ writes at 26123 and 2A754 do not provide reliable overflow feedback.
 An area transition resets the cache.
 
 **Tiles, triggers and scripts.** RMAP and MAP use one byte per square.
-Zero clears a square. Only distinct nonzero numbers still in use count
+Zero clears a square. Wake TILE 0 can still supply art for an
+import assigned a nonzero number. Only distinct nonzero numbers still in use count
 toward 255. Imports reuse abandoned numbers and the builder refuses
 an extra distinct tile before a byte can wrap. The trigger initialisers
 at 1A7E9 and 1CDC6 build one common pool (SAVE 37 and 38).
@@ -687,6 +695,8 @@ and unresolved fields see the [record survey](../reports/round-7-records.md).
 Spell set validation uses the three class bytes together. Keep special
 selectors on unedited donors. A kit change writes two bits for one
 class, preserving the other choices and the top two bits.
+Choose 0 for no kit or a number offered by that class or multiclass
+group in `kitpages.KITS`.
 For stock gear, compare the same party outfit with and without the
 items. Fit the changed pixels inside each private NPC frame. For
 Isles layers use the corresponding race and class, with party combat
