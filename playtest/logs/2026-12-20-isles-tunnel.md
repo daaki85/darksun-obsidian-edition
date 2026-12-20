@@ -13,6 +13,18 @@ used the saved rectangle at (106,19). In each disposable save I pointed
 its SAVE 37 entry at the corresponding prepared GPLI row. Adding extra
 rectangles to MAS 41 alone did not refresh that save's triggers.
 
+## Full maps
+
+These editor screenshots show all 128 × 98 squares, including the blocked
+ground around each route. The 2× views show the editor's trigger outlines.
+The four floaters mark spawn positions. They only appear in play at night.
+
+| Area | Full map, 2048 × 1568 | Playable route at 2× |
+|---|---|---|
+| 19 · Far Sands | [Full map](img/2026-12-20-isles/map-far-sands.png) | [Stones and crossings](img/2026-12-20-isles/route-far-sands.png) |
+| 1 · Cliff | [Full map](img/2026-12-20-isles/map-cliff.png) | [Shore and hunting ground](img/2026-12-20-isles/route-cliff.png) |
+| 22 · Collapsed Tunnel | [Full map](img/2026-12-20-isles/map-collapsed-tunnel.png) | [Lamps and cave-in](img/2026-12-20-isles/route-collapsed-tunnel.png) |
+
 ## Check area
 
 The editor found no other issues. Counts include the four party members.
