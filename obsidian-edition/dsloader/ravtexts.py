@@ -45,6 +45,8 @@ SHARED: Dict[int, int] = {
     214: 206,  # Wall of Thorns
     215: 210,  # Water of Life (the caster keeps 5)
     247: 151,  # Body Weaponry (the arm a broadsword: DSCLOG2's KREEN_CLAWS and SIZE_DICE)
+    241: 145,  # Animal Affinity (the claws cut: DSCLOG2's KREEN_CLAWS)
+    267: 171,  # Synaptic Static (the contest, as the game has it)
 }
 
 # The item box shows 7 lines of about 26 letters (a text of 186 at most, fewer with long words) and prints no "%"

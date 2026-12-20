@@ -19944,6 +19944,7 @@ FOG_EFFECT   equ 27
 MIRROR_EFFECT equ 25            ; (the game's Mirror Images: Reflected Image's too)
 ENLARGE_EFFECT equ 16           ; (the game's Enlarged)
 BODY_EFFECT  equ 62            ; (the game's Body Weaponry: its arm a broadsword, NS_FIST and SIZE_DICE)
+AFFINITY_EFFECT equ 61         ; (the game's Animal Affinity: its claws, NS_FIST)
 BARKSKIN_EFFECT equ 57          ; (the armour spells, in STATS_ARMOUR's order)
 FLESH_ARMOR_EFFECT equ 59
 VESTMENTS_EFFECT equ 60
@@ -23369,7 +23370,8 @@ ns_hit:
 ; magic, as the game gives it none. With Erdlu Claw's effect on the attacker, a natural attack of
 ; the first set (fists; a thri-kreen's claws, not its bite, set 2) is +1 to hit and at least a +1
 ; weapon. Its talons, Body Weaponry's arm (effect 62, the first set: the broadsword its description
-; names), and a thri-kreen of the party's claws and bite, cut: a natural attack of any of them is
+; names), Animal Affinity's claws (effect 61, the first set), and a thri-kreen of the party's claws
+; and bite, cut: a natural attack of any of them is
 ; slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside). Then that compare.
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
@@ -23399,6 +23401,10 @@ ns_fist:
         jmp .claws
 .body:  mov ax, si                      ; (Body Weaponry's arm: a broadsword's blade)
         mov cl, BODY_EFFECT
+        call ns_has
+        je .claws
+        mov ax, si                      ; (Animal Affinity's claws)
+        mov cl, AFFINITY_EFFECT
         call ns_has
         je .claws
 .kreen: cmp si, PARTY_COUNT     ; (the party's combatants are their creatures)

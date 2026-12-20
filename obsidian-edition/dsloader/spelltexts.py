@@ -96,6 +96,13 @@ MANUAL_TEXTS: Dict[int, str] = {
     # Equipment Guide's 2d4 slashing, 1d6+1 against a large target)
     151: "BODY WEAPONRY:  One arm becomes a blade like a broadsword: unarmed attacks cut for 2d4, or 1d6+1 "
          "against large creatures. No use while holding a weapon.",
+    # (the claws cut: DSCLOG's NS_FIST makes them slashing, the Complete Psionics Handbook's animal attack)
+    145: "ANIMAL AFFINITY:  The psionicist briefly grows claws: unarmed attacks cut for 1 to 10 pts of "
+         "damage. No use while holding a weapon.",
+    # (what the game does, and the Complete Psionics Handbook's: the maker uses no other power, anyone
+    # else in it must beat the static)
+    171: "SYNAPTIC STATIC:  Others nearby must beat the psionicist in a contest to use psionics. The "
+         "psionicist can use no other power while it lasts.",
 }
 
 # Creature size as in AD&D (game.RULE_SIZE): the person spells don't take on a large target. And the

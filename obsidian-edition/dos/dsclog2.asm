@@ -32031,12 +32031,14 @@ section image
 ; the weapon's item, -1 for a natural attack; [BP-0Ch] its magic; [BP-12h] the attacker's sheet; [BP-14h]
 ; the hit's damage kinds, the game's crushing (8) for any natural attack; [BP-20h] the set of natural
 ; attacks, 0-2). A thri-kreen of the party's claws and bite cut, and Body Weaponry's arm (the sequel's
-; effect 14, the first set: the broadsword its description names, SL's NS_FIST): a natural attack of one
+; effect 14, the first set: the broadsword its description names, SL's NS_FIST) and Animal Affinity's claws
+; (effect 3, the first set): a natural attack of one
 ; is slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside), so a creature
 ; crushing weapons can't hurt is no longer safe from them. Then that compare, its flags kept (RETF 2).
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
 BODY_EFFECT  equ 14                     ; (the sequel's Body Weaponry: its effect names' order, SIZE_DICE's too)
+AFFINITY_EFFECT equ 3                   ; (the sequel's Animal Affinity: its claws)
 kreen_claws:
         cmp word [bp - 2], -1
         jne .test
@@ -32047,7 +32049,11 @@ kreen_claws:
         mov ax, si
         mov cl, BODY_EFFECT
         call has_effect
-        pop cx
+        je .cut2
+        mov ax, si                      ; (Animal Affinity's claws)
+        mov cl, AFFINITY_EFFECT
+        call has_effect
+.cut2:  pop cx
         pop ax
         je .cut
 .kreen: cmp si, 4                       ; (the party's combatants: 0-3)
