@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.8](#pull-request-1206-merged-2026-12-21) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -58,6 +58,10 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
 ## Unreleased (branch `obsidian-edition`)
+
+## Pull request #1206 ([merged 2026-12-21](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
+
+Obsidian Edition 2.21.8 ([release notes](release-notes/v2.21.8.md)).
 
 **Fixed** (#1172, branch `claude/codex-issues-1158-1169`; Codex's issues #1158-#1169) An older lock key in
 `settings.json` counts as a thing number only when it is plain digits below the game's count, so a damaged entry bars
