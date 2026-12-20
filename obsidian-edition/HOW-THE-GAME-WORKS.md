@@ -589,7 +589,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Curse | −1 to hit; not next to the party; 6 rounds | −1 to hit, no save; ends Bless; 6 rounds, or until Remove Curse ends it (Dispel Magic doesn't) |
 | Entangle | moves very slowly; save for half; 1 turn a level | Stuck (can't move at all) on a failed save, for 1 round (with the Loader 10 rounds, the book's turn) |
 | Invisibility to Undead | undead ignore the warded creature; 6 rounds | until it attacks or casts at an enemy; +4 on saves against an undead caster's spells aimed at it |
-| Magical Stone | three stones, 1d4 each, 2d8 against undead | three stones, 1d4 crushing each (seen in DOSBox), no save; its record has nothing more against undead |
+| Magical Stone | three stones, 1d4 each, 2d8 against undead | three stones, 1d4 crushing each (seen in DOSBox), no save; the damage routine doubles a stone on an undead (2 to 8, as the *Player's Handbook*'s 2d4), in both games, and the dice log says "(doubled: Magical Stone against an undead)" |
 | Protection from Evil | AC and saves +2 against evil; 3 rounds a level | AC −2, +2 on saves against an evil caster; 3 rounds a level |
 | Remove Fear | ends fear | ends Afraid |
 | Shillelagh | a magical club in hand | a Shillelagh in an empty hand (a weapon held: "Failed, weapon in hand"); 4 + 1 a level rounds |

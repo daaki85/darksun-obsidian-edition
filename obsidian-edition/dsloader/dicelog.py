@@ -2802,6 +2802,8 @@ class DiceLog:
                 spell_id, spell_name = self._damage_source(before - hp - hit, killed=hp <= 0)
                 halved = g.damage_halved_by(combatant, spell_id) if spell_id is not None else None
                 halved = f" (halved: {halved})" if halved else ""
+                doubled = g.damage_doubled_by(combatant, spell_id) if spell_id is not None else None
+                halved += f" (doubled: {doubled})" if doubled else ""
                 rolled = self._source_rolled
                 rest = f" (all it had: {rolled} rolled)" \
                     if hp <= 0 and rolled and before - hp - hit not in (rolled, rolled // 2) else ""

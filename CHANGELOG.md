@@ -102,7 +102,7 @@ claws cut; Flame Blade +2 against undead and Spiritual Hammer +1 for every 6 cas
 `SPELL_BLADES` swing hook, named in the dice log; Entangle holds 10 rounds, not 1; a save takes all of Psychic
 Crush. True descriptions for those and for Synaptic Static, Insect Plague and Summon Insects (Shattered Lands'
 own records; the sequel keeps its texts for those two, its records differ). Played in both games
-(`playtest/logs/2026-12-20-body-weaponry.md`). Left for later: Magical Stone's 2d4 against undead, Insect Plague's
+(`playtest/logs/2026-12-20-body-weaponry.md`). Magical Stone needed nothing: both games already double a stone on an undead (2 to 8, the book's 2d4's range). Left for later: Insect Plague's
 1 a round (new hooks, and the sequel's helper has no site numbers free), and Dispel Evil.
 
 **Party shields in both games.** Wood and leather use subdued browns with a small highlight
