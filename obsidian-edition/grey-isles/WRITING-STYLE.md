@@ -1,7 +1,9 @@
-# Writing like the games: a style guide for the Grey Isles
+# Writing like the games: a style guide for the Grey Isles and all new game text
 
 Every line the Grey Isles add (talk, replies, narration, messages, signs, item text) should read
-as if SSI's writers wrote it in 1993. This guide comes from a read of all the text in both games:
+as if SSI's writers wrote it in 1993. The same goes for every other line the Dark Sun projects
+put in either game: the mod's talk, the sage's stories, item notes, festival and shop words, and
+anything Dark Sun Recompiled shows in the games' own boxes (the owner's rule, 2026-12-20). This guide comes from a read of all the text in both games:
 every one of Shattered Lands' 250 scripts and Wake of the Ravager's 350, decoded with
 `dsloader/gpl.py` (each spoken paragraph with the face it is shown under, each narration box,
 each reply menu), the spell texts (RESOURCE.GFF's SPIN chunks), the item and object names and the

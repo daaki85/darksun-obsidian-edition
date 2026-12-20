@@ -6,6 +6,12 @@ Branches are deleted by the **Branch cleanup** workflow (`.github/workflows/bran
 
 Follow the repository's [development and playtest instructions](CLAUDE.md).
 
+## Writing game text
+
+Any new or changed line a player reads in either game (talk, replies, narration, item notes,
+messages, signs), for the Grey Isles or anything else, follows
+[the writing style guide](obsidian-edition/grey-isles/WRITING-STYLE.md) and its checklist.
+
 ## Grey Isles encounters
 
 Use the owner's private Dark Sun library as reference only. For every NPC, creature
