@@ -428,7 +428,7 @@ TEXT_FIXES = (
     # (not a typo: the Sorrows' chests open only for a character of strength 15 or more, GPL 325 at 6B7h, and the
     # lid "remains firmly shut" with no word of why, so a thief who has just disarmed one finds it won't open;
     # the sequel's other tests of strength say so: "isn't quite strong enough", GPL 313)
-    (325, 0x6C3, "The lid remains firmly shut.", "The lid remains firmly shut; it would take someone stronger to lift it."),
+    (325, 0x6C3, "The lid remains firmly shut.", "The lid remains firmly shut -- it would take someone stronger to lift it."),
 )
 
 #   Game-clock timers (the user's, 2026-11-30: the sequel's time kept as Shattered Lands keeps it). The two

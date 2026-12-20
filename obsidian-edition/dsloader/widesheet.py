@@ -170,11 +170,11 @@ BLURBS = {
               "go of.",
     "club": "A stout length of wood, narrow at the grip and heavy at the end: anyone can find one and swing it.",
     "mace": "The club's descendant: a short haft with a heavy head, flanged, spiked or knobbed, for crushing "
-            "through armour.",
+            "through armor.",
     "axe": "A single-edged blade on a stout four-foot haft, held in one hand and swung with the whole body's "
            "weight.",
     "great axe": "A battle axe made big enough for both hands; its long haft puts great force behind every blow.",
-    "pick": "A heavy piercing fluke on a haft: a miner's tool turned weapon, made to punch through armour.",
+    "pick": "A heavy piercing fluke on a haft: a miner's tool turned weapon, made to punch through armor.",
     "quarterstaff": "A plain length of hardwood, six to nine feet long, held in both hands: the humblest weapon, "
                     "and anyone can use it.",
     "polearm": "A blade or hook on a long shaft held in both hands, striking from beyond a sword's reach.",
@@ -192,9 +192,9 @@ BLURBS = {
                   "lasts.",
     "spiritual hammer": "A hammer of pure force called up by the Spiritual Hammer prayer, gone when the spell "
                         "ends.",
-    "rainbow": "A bow of shimmering colour made by the Rainbow spell, gone when the spell ends.",
+    "rainbow": "A bow of shimmering color made by the Rainbow spell, gone when the spell ends.",
     # armour and shields
-    "leather": "Hide of carru, erdlu or mekillot, boiled in oil and shaped to fit: the commonest armour of the "
+    "leather": "Hide of carru, erdlu or mekillot, boiled in oil and shaped to fit: the commonest armor of the "
                "Tyr region.",
     "hide": "The thick hide of a mekillot or an inix: stiff to move in, but its protection makes up for it.",
     "ring": "Leather with rings of bone, chitin or horn stitched onto it; rings of metal are rare and dear.",
@@ -202,7 +202,7 @@ BLURBS = {
                   "plates.",
     "scale": "Leather covered in overlapping scales of erdlu or crodlu hide, or rarely metal, like a scaled "
              "beast's skin.",
-    "chain": "Interlocking metal rings over quilted padding: the commonest metal armour in the markets, and a "
+    "chain": "Interlocking metal rings over quilted padding: the commonest metal armor in the markets, and a "
              "heavy one.",
     "plate": "Shaped metal plates over chain, held by buckles and straps: rare relics, cruel to wear in the "
              "sun.",
@@ -212,18 +212,18 @@ BLURBS = {
     "metal shield": "A shield of metal, a rare thing on Athas, strapped to the forearm and gripped in the hand.",
     "helm": "A helm of hardened hide, bone or chitin; some warriors wear a hollowed-out thri-kreen skull.",
     # other worn things, by where they are worn (and the head's and neck's by name); fruit and gems by name
-    "bracers": "Wrist guards whose magic shields a wearer with no armour as well as armour and a shield would.",
-    "robe": "A loose robe to the ankles, wide-sleeved and belted; its magic guards one who goes without armour.",
-    "girdle": "A broad belt of leather or metal links, buckled at the waist over clothes or armour.",
+    "bracers": "Wrist guards whose magic shields a wearer with no armor as well as armor and a shield would.",
+    "robe": "A loose robe to the ankles, wide-sleeved and belted; its magic guards one who goes without armor.",
+    "girdle": "A broad belt of leather or metal links, buckled at the waist over clothes or armor.",
     "boots": "Footwear of hide or soft leather; magic boots shrink or stretch to fit any foot, a halfling's or a half-giant's.",
     "gloves": "Gloves of thick leather, sewn tight to the hand for a firm grip on a weapon.",
-    "cloak": "A loose, sleeveless cloak, often hooded and pinned at the throat against wind and sand; armour fits "
+    "cloak": "A loose, sleeveless cloak, often hooded and pinned at the throat against wind and sand; armor fits "
              "beneath it.",
     "finger ring": "A ring for the finger. Most magic rings look alike: only wearing one shows what it does.",
     "necklace": "A chain of metal worn at the neck, often set with stones; on Athas any metal makes it precious.",
     "amulet": "A charm hung on a chain at the neck, or pinned to a shirt or cloak; the magic is in the charm, not "
               "the chain.",
-    "circlet": "A band worn about the brow: no armour, so it leaves no room for a helm.",
+    "circlet": "A band worn about the brow: no armor, so it leaves no room for a helm.",
     "ioun stone": "A small enchanted stone that circles its owner's head; caught or carried off, its magic stops.",
     "clothing": "Woven cloth or felt sewn into clothes: light on the skin, and some shade from the sun.",
     "wand": "A slender wand of bone, ivory or wood about a foot long, tipped with metal or stone; each use spends "
@@ -258,7 +258,7 @@ BLURBS = {
     "key": "A key to the locks of the slave pens.",
     "bag": "A small sack or pouch of cloth, leather or burlap; a magic one looks just like any other.",
     "crown": "A crown of precious metal and fine stones, made for a ruler's head; few dare wear one openly.",
-    "gem": "A cut stone, faceted or polished smooth; its worth lies in its size, colour, clearness and cutting.",
+    "gem": "A cut stone, faceted or polished smooth; its worth lies in its size, color, clearness and cutting.",
     "tome": "A magic book that looks like any other work of lore; once studied it is gone, and its reader is "
             "changed.",
     "spellbook": "A book of spells in a wizard's hand; another wizard can learn a spell from it.",
@@ -272,10 +272,10 @@ BLURBS = {
                      "down till the spell ends.",
     # the sequel's story things by their names (RAV_PACK_NAMES), from its walkthroughs: what each thing is, in
     # the world's own voice, never who wants it or how to use it (Daaki, 2026-12-19), giving nothing away
-    "air drake hide": "The hide of an air drake, light and tough: prized in the markets, and by armourers.",
+    "air drake hide": "The hide of an air drake, light and tough: prized in the markets, and by armorers.",
     "fire drake hide": "The hide of a fire drake, tough and proof against heat: prized in the markets.",
     "feyr teeth": "Teeth of slain feyrs, the beasts born of fear: grim trophies that some collectors prize.",
-    "voucher": "A mine's stamped voucher for ore delivered, as good as coin to those who honour it.",
+    "voucher": "A mine's stamped voucher for ore delivered, as good as coin to those who honor it.",
     "ore": "A chunk of ore hacked from a mine; on metal-poor Athas, worth the hauling.",
     "giant skull": "The great skull of a giant, bleached by sun and sand: a curiosity some collectors prize.",
     "rav key": "A key to some lock, worn smooth by its owner's hand.",
@@ -293,7 +293,7 @@ BLURBS = {
     "canvas": "A roll of sail canvas, to catch the wind over the silt.",
     "mast": "A skimmer's mast: a long, costly pole of wood, rare on Athas.",
     "feather fan": "A fan of feathers; the air it stirs tingles with old magic.",
-    "dye": "A pot of cloth dye, its colour deep and rich.",
+    "dye": "A pot of cloth dye, its color deep and rich.",
     "tapestry": "A woven hanging, torn and spoiled, its picture half lost.",
     "coal ember": "A glowing coal from a brazier, still hot enough to start a fire.",
     "thread": "Fine thread unpicked from a shirt.",
@@ -340,7 +340,7 @@ BLURBS = {
     "stick": "A stick of wood, rare enough on Athas to be worth picking up.",
     "hoe": "A farmer's hoe, for the dry fields.",
     "silk": "Layers of silk, bound tight: light to wear, yet they turn a blow.",
-    "armour": "Armour, made to turn blows aside.",
+    "armour": "Armor, made to turn blows aside.",
     "thing": "Something picked up on the way; what it is for, the road ahead may tell.",
     "poison": "A dose of poison: some must be swallowed, some go on a blade, the worst need only touch the skin.",
     "rock": "A chunk of common stone, bigger than a sling stone.",

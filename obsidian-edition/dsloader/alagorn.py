@@ -85,13 +85,13 @@ _log = logging.getLogger(__name__)
 ARMS = {
     SWORDS: (("Shadowseeker",
               "Shadowseeker! The head guards of the Draj slave pens have passed it down, one to the "
-              "next. With it in hand, no slave could hide from them: not in the pens' shadows, not "
+              "next. With it in hand, no slave could hide from them -- not in the pens' shadows, not "
               "behind an illusion, not even made invisible by a friend's magic. Many an escape ended "
               "at its point. Better that it is in your hands now."),),
     WEAPONS: (("Kreenfang",
                "Kreenfang! The tohr-kreen say a gythka's blades are grown, not carved, and a clutch's "
                "elder blessed this one before the hunt. It strikes truer and deeper than any common "
-               "gythka. A kreen does not part with such a weapon while it lives; whoever carried it "
+               "gythka. A kreen does not part with such a weapon while it lives. Whoever carried it "
                "into the arena died with it in hand."),),
 }
 # ... the slave pens' people's and the arena prisoner's (npcitems.py, ring.py): Inixhide, and the
@@ -100,7 +100,7 @@ ARMS = {
 PENS = {
     RINGS: (("Ring of Protection",
              "A Ring of Protection! Every apprentice of the old schools made one as a first work, "
-             "before the sorcerer-kings closed the schools; few are left now. It turns aside a blow "
+             "before the sorcerer-kings closed the schools. Few are left now. It turns aside a blow "
              "that should have landed, and a curse that should have taken hold. The templars take "
              "them from those they arrest, and wear them themselves."),),
     ARMOUR: (("Inixhide",
@@ -109,7 +109,7 @@ PENS = {
               "every trainer since has paid the templars to work a little more strength into it. "
               "Claws and teeth turn on it as on no common leather."),),
     CLOTHES: (("Cloak of Protection",
-               "A Cloak of Protection! Its weave turns aside blades and spells alike: only a little, "
+               "A Cloak of Protection! Its weave turns aside blades and spells alike -- only a little, "
                "but a little is often enough. The tailors who know the craft sell to the templars by "
                "day and to the Veiled Alliance by night, and neither asks the other's business."),),
 }
@@ -117,18 +117,18 @@ PENS = {
 MAGIC = {
     SWORDS: (("Greenbright",
               "Greenbright! True iron, forged in the Green Age, when Athas still had forests and "
-              "smiths who knew more than how to knap stone. It was a long sword once; a thousand "
+              "smiths who knew more than how to knap stone. It was a long sword once. A thousand "
               "years of sharpening have worn it short, and the old enchantment only grew keener "
               "for it. Arant took it from a gladiator who would not kneel. He never fought fair "
               "again, and never needed to."),
              ("Searing Blade",
               "The Searing Blade! No common obsidian, but glass from the heart of a fire-mountain, "
               "knapped short and keen, and the clerics of fire sang their flames into it. Whatever "
-              "it cuts, it burns. The templars of Draj took it from the last of those clerics; the "
+              "it cuts, it burns. The templars of Draj took it from the last of those clerics. The "
               "one at the Hot Springs wore it like a badge, though he never knew the prayers to wake it."),
              ("Mindshard",
-              "Mindshard! A psionicist knapped its blade and would let no hand but hers shape it; "
-              "she held the stone in her mind as she worked, and some of her will stayed in it. It "
+              "Mindshard! A psionicist knapped its blade and would let no hand but hers shape it. "
+              "She held the stone in her mind as she worked, and some of her will stayed in it. It "
               "answers a trained mind better than any sword of its kind, and strikes truer and "
               "deeper. Psionicists hand it down, master to pupil."),
              ("Stillwater",
@@ -141,7 +141,7 @@ MAGIC = {
                "his way up with it and held it until someone beat him down with it in turn. The "
                "warrens say whoever holds it can't be made to kneel. Churrr believed that."),
               ("Deepbiter",
-               "Deepbiter! A dwarf of the Undermountain made it his focus: to dig to the root of "
+               "Deepbiter! A dwarf of the Undermountain made it his focus -- to dig to the root of "
                "the world. He cut its head from a vein of stone no other pick could mark and sang "
                "into it every day of his life. It breaks rock as other picks break earth, and "
                "bone more easily still. His kin kept it after he died, still digging."),
@@ -157,17 +157,17 @@ MAGIC = {
               ("Glasshewer",
                "Glasshewer! Its head was knapped from one flawless block of obsidian, black glass "
                "that holds an edge no stone can match. The templars gave it to their slavers to cut "
-               "down any slave who ran. It strikes truer and deeper than any common axe; the elves "
+               "down any slave who ran. It strikes truer and deeper than any common axe. The elves "
                "it was used on would be glad to see it in other hands."),
               ("Headsman",
                "Headsman! The arenas once kept their own executioners, and this was the last of "
-               "their axes: true iron, forged in the Green Age, heavy enough to end a fight in one "
+               "their axes, true iron, forged in the Green Age, heavy enough to end a fight in one "
                "stroke. It has passed from champion to champion since. It strikes truer and harder "
                "than any other great axe."),
               ("Galefang",
-               "Galefang! The clerics of the air bless few blades; the wind, they say, needs no edge. "
+               "Galefang! The clerics of the air bless few blades. The wind, they say, needs no edge. "
                "This one they made for a cleric who guarded their high places, and the wind sharpens "
-               "it still: it strikes truer and deeper than any common dagger. How a rogue shaman came "
+               "it still. It strikes truer and deeper than any common dagger. How a rogue shaman came "
                "by it, the clerics would dearly like to know."),
               ("Linebreaker",
                "Linebreaker! True iron on a long agafari haft, made in the Green Age for the soldiers "
@@ -191,18 +191,18 @@ MAGIC = {
               ("Dunesong",
                "Dunesong! A desert elf made it from a horn of the wild kank and sinew of a crodlu, "
                "and its string sings when it looses, like wind over the dunes. Its arrows fly true. "
-               "The Bowyer will tell you he bought it from a trader; the elves will tell you "
+               "The Bowyer will tell you he bought it from a trader. The elves will tell you "
                "otherwise."),
               ("Skycutter",
                "Skycutter! A thri-kreen's chatkcha, its blades of obsidian set in a crystal no kreen "
                "will name, and blessed by the clerics of the air. It flies truer and cuts deeper "
-               "than any common chatkcha. The packs of the Gemfields pass it to their best hunter; "
-               "take it, and they will remember you."),
+               "than any common chatkcha. The packs of the Gemfields pass it to their best hunter. "
+               "Take it, and they will remember you."),
               ("Emberlash",
                "Emberlash! Its two blades were knapped from glass a fire-mountain spat out still "
                "glowing, and a cleric of fire bound them to a cord of braided giant's hair while they "
                "cooled. Swung, they hiss like embers. The templars of Draj gave it to the patrol "
-               "captain who kept their mines; it strikes truer than any common cahulaks."),
+               "captain who kept their mines. It strikes truer than any common cahulaks."),
               ("Ironwhirl",
                "Ironwhirl! True iron, two hooked blades on a chain, forged in the Green Age for the "
                "temple guards of a city now under the sand. Whirled, it is a wall no blade gets "
@@ -212,8 +212,8 @@ MAGIC = {
     ARMOUR: (("Warden's Helm",
               "The Warden's Helm! In the Green Age the Wardens kept the iron roads between the "
               "cities, in plate from head to foot. The last of them, Haldren, held the pass below "
-              "Draj alone for a day and a night; that helm kept his courage when nothing else "
-              "could. Dagolar robbed his tomb for it. A coward's trophy: put it on, and fear "
+              "Draj alone for a day and a night. That helm kept his courage when nothing else "
+              "could. Dagolar robbed his tomb for it. A coward's trophy! Put it on, and fear "
               "slides off you."),
              ("Warden's Arms",
               "The Warden's Arms! Haldren's plate was parted when he died, so that no one lord "
@@ -222,13 +222,13 @@ MAGIC = {
               "Serpent Boots can find. True iron, and no stronger arms on Athas."),
              ("Warden's Legs",
               "The Warden's Legs! Haldren's leg pieces went to his squire, who fled east with "
-              "them and died on the plateaus where the wagon trains cross; his chest is there "
+              "them and died on the plateaus where the wagon trains cross. His chest is there "
               "still, and the magera have walked past it for years. Plate fit to march a thousand "
               "miles in, as Haldren marched it."),
              ("Warden's Chest",
               "The Warden's Chest! Haldren's breastplate was quenched in the heart of a fire "
               "elemental, and fire still flinches from whoever wears it. Balkazar kept it in his "
-              "school, a prize he could never wear: it would not sit easy on a defiler. Find the "
+              "school, a prize he could never wear -- it would not sit easy on a defiler. Find the "
               "other three pieces, and the Warden's Plate is whole again for the first time in a "
               "thousand years.")),
     # the magic shields
@@ -239,24 +239,24 @@ MAGIC = {
                "and smells no worse than its last owner did."),
               ("Ironbulwark",
                "Ironbulwark! True iron, a whole shield of it, forged in the Green Age for a city's "
-               "champion: its weight in metal would buy a village today. Balkazar set a Guardian "
+               "champion. Its weight in metal would buy a village today. Balkazar set a Guardian "
                "over his school and armed it with this, and the Guardian never once set it down. "
                "Blows that would fell a mul glance from it. Few shields on Athas are its equal.")),
     # the Cloak and Boots of Elvenkind
     CLOTHES: (("Cloak of Elvenkind",
                "A Cloak of Elvenkind! The elves weave them of spider silk and songs, a "
                "tribe's work of a whole year, and give them only to their best runners. Hood "
-               "up, its wearer all but vanishes: in the open no eye finds them, and under a "
+               "up, its wearer all but vanishes. In the open no eye finds them, and under a "
                "roof hardly more. The Elven Leader must think a great deal of you."),
               ("Boots of Elvenkind",
                "Boots of Elvenkind! Soft as a kank's belly and silent on any ground, dry "
                "leaves and old floors alike. An elf thief of the caravan buried them with his "
-               "loot, meaning to come back; he never did. Their wearer can walk up behind anyone "
+               "loot, meaning to come back. He never did. Their wearer can walk up behind anyone "
                "unheard."),
               ("Bracers of Defense",
-               "Bracers of Defense! A wizard can't wear armour and cast, so the clever ones wear "
-               "these: steel cuffs that ward the whole body as armour would. The better the pair, "
-               "the older it is; the best were made before the sorcerer-kings, and the wizards who "
+               "Bracers of Defense! A wizard can't wear armor and cast, so the clever ones wear "
+               "these -- steel cuffs that ward the whole body as armor would. The better the pair, "
+               "the older it is. The best were made before the sorcerer-kings, and the wizards who "
                "have them guard them jealously, as you must have found."),
               ("Arrowbane",
                "Arrowbane! A silver circlet made for a merchant house's caravan master, who had "
@@ -265,13 +265,13 @@ MAGIC = {
                "more than he lets on."),
               ("Sunking Crown",
                "The Sunking Crown! It was taken from the tomb of a king who ruled before Draj was "
-               "a city, and who claimed the sun's own favour. Its gold still keeps evil from its "
+               "a city, and who claimed the sun's own favor. Its gold still keeps evil from its "
                "wearer. Keldar wore it in the dark of Dagolar's "
-               "tunnels; much good it did him."),
+               "tunnels. Much good it did him."),
               ("Ashen Robe",
                "An Ashen Robe! A preserver of the Veiled Alliance wore this once, woven to turn "
                "a blade and a spell alike. The defiler of the slave pens took it from her, and the ash of "
-               "all he drained has greyed it since. It is a preserver's robe still: wear it with "
+               "all he drained has grayed it since. It is a preserver's robe still. Wear it with "
                "a clearer conscience than he did."),
               ("Veiled Robe",
                "A robe of the Veiled Alliance! The preservers who hide from the templars wear "
@@ -281,7 +281,7 @@ MAGIC = {
     OTHER: (("Tome of Understanding",
              "The Tome of Understanding! Father Garyn gave you this? Then he trusts you more than "
              "most. The water clerics of the villages kept such books from before the sorcerer-kings, "
-             "when learning was not yet a crime. Whoever reads it sees more clearly, for good; then "
+             "when learning was not yet a crime. Whoever reads it sees more clearly, for good. Then "
              "its pages fall blank, and it is only a book."),),
 }
 
