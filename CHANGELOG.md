@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Show Save leaves out no one named "?" or "-"** (branch `claude/save-leader-mark-search-doc`, #1200). The
+save reader took a party member whose name read as the Loader's own marks for an unknown or unreadable value as an
+empty slot: a leader so named was left off, and a later one was shown with the sheet slot one's place gave, not its
+own. It now looks at the stored name itself, in both games. **Docs:** DEVELOPMENT-INTERNALS says only `search` takes
+`--near` and `--range`, while both `search` and `next` take `--limit` (#1201).
+
 **The combat log steps aside while the map scrolls at the edge** (branch `claude/log-edge-scroll`). In DOSBox and
 DOSBox-X the panel's border could show twice or more for a frame at each step of an edge scroll (the game slides the
 screen, panel and all, before the helper puts it back). The panel now goes off at the first step and comes back when

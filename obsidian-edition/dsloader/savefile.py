@@ -1,10 +1,13 @@
-"""Reading the party from a Shattered Lands save file (SAVEnn.SAV).
+"""Reading the party from a save file (SAVEnn.SAV).
 
 The save holds the same structures as memory, so the viewer's layout decodes
 it directly. That makes saves a quick way to check a layout without running
 the game:
-  SAVE chunk 5: the current region's creature table (58-byte records, party first)
-  SAVE chunk 6: the party's character sheets (71-byte records)
+  SAVE chunk 5: the current region's creature table (party first)
+  SAVE chunk 6: the party's character sheets
+In Shattered Lands these are 58-byte creature records and 71-byte sheets (SL_PARTY). A Wake of the
+Ravager save is read in the sequel's layout instead (__main__'s _sequel_party: ravlog.apply_layout, its
+sheets made the Loader's 48h first), so its sizes are game.py's as the sequel sets them.
 """
 
 import struct
@@ -82,8 +85,8 @@ def party_from_chunks(chunks: Chunks, layout: Layout, path: str = "the save") ->
     for slot in range(layout.count):
         layout.clear_slot(slot)
         base = slot * creature.stride
-        name = layout.name.display(mem.read(base, creature.stride), 0)
-        if name and name not in ("?", "-"):
+        # (the stored name itself, not its display: a leader named "?" or "-" is still there, #1200)
+        if layout.name.value(mem.read(base, creature.stride), 0):
             creature.slots[slot] = base
             if sheet is not None:  # the game's own link: the creature's sheet number
                 if len(creatures) < base + creature.stride:
