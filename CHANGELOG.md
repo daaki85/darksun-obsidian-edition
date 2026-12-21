@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Tab and Shift+Tab pressed quickly before the first choice, both games** (branch `claude/tab-batch-garyn-end`,
+#1219). When two or more Tabs reached the Loader between two of its reads, before any enemy was chosen, it chose the
+nearest (or with Shift+Tab the farthest) and dropped the rest, so Enter could attack another enemy than the one
+stepped to. The first press now chooses and the rest step on from it, as single presses do (`targeting.py`; the test
+compares a batch with single presses, 1 to 8 each way).
+
+**Fixed: Father Garyn's tome patch on a script that ends at the pith flag** (#1223). The Loader's patch jumps back to
+the command after the one setting flag 625; a shortened or edited script 174 with none there stopped the Loader with
+an error. Such a script is now left as it is. The game's own script still gets the tome, as before (`garyn.py`).
+
 **Fixed: the Elven Leader's "can't carry" line** (branch `claude/elven-leader-cloak-line`, #1213). When the cloak
 couldn't be carried he said "You can't carry this either, so it waits here with the other", even when the Gythka
 had gone into a pack. Both of the Gythka's outcomes reach the same click, so he now says "You can't carry this
