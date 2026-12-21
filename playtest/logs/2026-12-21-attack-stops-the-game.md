@@ -18,7 +18,7 @@ interrupts off, and the routine gave the game back its flags with `RETF 2` while
 
 ## What was learnt
 
-- **"The game stands still but its music plays on" can mean interrupts are off.** Look for `[IF] LOST` in Recompiled's
+- **A game that stands still after an attack can have its interrupts off.** Look for `[IF] LOST` in Recompiled's
   `dsun.log` first: it names the INT and the address the flags were lost at.
 - **`tests/test_dsclog2_room.py` reads both helpers' sources** and fails on a `RETF 2` that nothing before it covers.
 - **The Tyr thieves' fight from this save**: `python3 ravgo.py y 1224 x 1835 y 1253 x 1841` with the walk pointer, answer
