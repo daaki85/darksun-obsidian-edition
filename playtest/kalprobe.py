@@ -9,9 +9,13 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'obsidian-edition'))
 from dsloader import gff
+import probecheck
 COPY = os.path.join(HERE, '..', 'obsidian-edition', 'dos', 'GPLDATA.GFF')
 TALK, BEGIN = 218, 0x19  # (kalzith.SCRIPT; every script's first byte)
-code = bytes.fromhex(sys.argv[1]) + bytes([0x15, 0x31])
+code = bytes.fromhex(sys.argv[1]) + probecheck.END
+bad = probecheck.problem(code)  # (a number a byte short eats the return: #1234)
+if bad:
+    sys.exit(bad)
 data = bytearray(open(COPY, 'rb').read())
 _, start, size = gff.index_places(bytes(data), 'GPL ')[TALK]
 if data[start] != BEGIN or len(code) >= size - 2:
