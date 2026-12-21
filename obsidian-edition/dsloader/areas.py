@@ -570,7 +570,8 @@ def _install(folder, dos, game, other_folder, paths=None):
             climate = areaweather.settings(layout)
             timed = [obj for obj, ref in borrowed.refs.items() if islesart.scenery(ref) in islesart.TIMED]
             if timed:
-                climate = [*(climate or [None, None]), timed]
+                sky, night, *more = climate or [None, None]
+                climate = [sky, night, timed, *more[1:]]
             made = gff.write_gff(data, region)
         except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
                 OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
