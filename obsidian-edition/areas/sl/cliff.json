@@ -7,7 +7,7 @@
   "name": "Cliff",
   "fill": 1,
   "sky": "open",
-  "flags": {"Night": 148, "Flock": {"number": 150, "bit": 0}, "Found Toma": {"number": 150, "bit": 1}},
+  "flags": {"Night": 148, "Flock": {"number": 150, "bit": 0}, "Found Toma": {"number": 150, "bit": 1}, "Cord given": {"number": 150, "bit": 2}},
   "external": ["Night"],
   "night flag": "Night",
   "arrivals": [[3, 56], [103, 24]],
@@ -2381,21 +2381,46 @@
       "mood": "talk",
       "talk": [
         {
+          "text": "You have my cord. Go! Hadra's waiting.",
+          "if": [
+            "Found Toma",
+            {
+              "has": {
+                "item": "toma-tally"
+              }
+            }
+          ],
+          "unless": "Cord given",
+          "actions": [
+            {
+              "set": "Cord given"
+            }
+          ],
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
           "text": "Tell Hadra not to come. The silt's no place for her.",
           "if": "Found Toma",
           "answers": [
             {
               "text": "What happened on the isle?",
-              "next": 4
+              "next": 5
             },
             {
               "text": "We'll tell Hadra you live.",
-              "next": 7,
-              "unless": {
-                "has": {
-                  "item": "toma-tally"
+              "next": 8,
+              "unless": [
+                "Cord given",
+                {
+                  "has": {
+                    "item": "toma-tally"
+                  }
                 }
-              },
+              ],
               "actions": [
                 {
                   "give": {
@@ -2414,11 +2439,11 @@
           "answers": [
             {
               "text": "Who are you?",
-              "next": 3
+              "next": 4
             },
             {
               "text": "Who weren't real?",
-              "next": 4
+              "next": 5
             },
             {
               "text": "Goodbye."
@@ -2430,7 +2455,7 @@
           "answers": [
             {
               "text": "Did you reach the isle?",
-              "next": 4
+              "next": 5
             },
             {
               "text": "Goodbye."
@@ -2442,7 +2467,7 @@
           "answers": [
             {
               "text": "What did they do?",
-              "next": 5
+              "next": 6
             },
             {
               "text": "Goodbye."
@@ -2454,7 +2479,7 @@
           "answers": [
             {
               "text": "Your arm. Is that the bite?",
-              "next": 6
+              "next": 7
             },
             {
               "text": "Goodbye."
@@ -2466,24 +2491,27 @@
           "answers": [
             {
               "text": "We'll tell Hadra you live.",
-              "next": 7,
-              "if": "Found Toma",
-              "unless": {
-                "has": {
-                  "item": "toma-tally"
+              "next": 8,
+              "unless": [
+                "Cord given",
+                {
+                  "has": {
+                    "item": "toma-tally"
+                  }
                 }
-              },
+              ],
               "actions": [
                 {
                   "give": {
                     "item": "toma-tally"
                   }
                 }
-              ]
+              ],
+              "if": "Found Toma"
             },
             {
               "text": "We'll tell Hadra you live.",
-              "next": 7,
+              "next": 8,
               "unless": "Found Toma",
               "actions": [
                 {
@@ -2508,7 +2536,25 @@
           ]
         },
         {
-          "text": "Take her my tally cord. She'll know it's mine. Tell her not to come after me!"
+          "text": "Take her my tally cord. She'll know it's mine. Tell her not to come after me!",
+          "answers": [
+            {
+              "text": "We'll take it to her.",
+              "if": {
+                "has": {
+                  "item": "toma-tally"
+                }
+              },
+              "actions": [
+                {
+                  "set": "Cord given"
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
         }
       ]
     }
@@ -2522,6 +2568,9 @@
         12
       ],
       "actions": [
+        {
+          "clear": "Flock"
+        },
         {
           "move": [
             19,
@@ -2539,6 +2588,9 @@
         1
       ],
       "actions": [
+        {
+          "clear": "Flock"
+        },
         {
           "move": [
             22,

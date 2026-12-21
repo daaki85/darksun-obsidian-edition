@@ -20,6 +20,24 @@ SL = os.environ.get("DSUN_SL")
 
 
 class TextTests(unittest.TestCase):
+    def test_floaters_come_back_and_toma_gives_one_cord(self):
+        cliff = json.loads((STAGED / "cliff.json").read_bytes())
+        # Both exits rearm the night flock, so a later night's crossing meets it again.
+        exits = [t for t in cliff["triggers"] if any("move" in a for a in t["actions"])]
+        self.assertEqual(len(exits), 2)
+        for trigger in exits:
+            self.assertIn({"clear": "Flock"}, trigger["actions"])
+        # Toma never offers the cord again once the party took it (it may be with Hadra by then).
+        toma, = [a for a in cliff["actors"] if a.get("talk")]
+        offers = [answer for line in toma["talk"] for answer in line.get("answers", [])
+                  if any("give" in action for action in answer.get("actions", []))]
+        self.assertEqual(len(offers), 3)
+        for answer in offers:
+            unless = answer["unless"] if isinstance(answer["unless"], list) else [answer["unless"]]
+            first = {"set": "Found Toma"} in answer["actions"]
+            self.assertIn("Found Toma" if first else "Cord given", unless)
+        self.assertEqual(sum({"set": "Found Toma"} in a["actions"] for a in offers), 1)
+
     def test_act_one_text_fits_the_original_boxes(self):
         import re
 
