@@ -96,6 +96,14 @@ not loaded: the pens' guard sells the word for 100 ceramic, or his key tells it 
 on it (Black Spine pp. 88-89); a dozen ssurran young in the pens can be freed, which brings the captain and four
 guards down on the party and bars the house to it; or the patriarch pays 1,000 for silence.
 
+**Area editor: terrain brushes** (#1245, branch `codex/area-editor-round-8`, Codex's) Ctrl-drag fills a rectangle on
+Ground or Blocking (one Undo takes it back); Isles shore and tunnel brushes match corners along a stroke, with a
+reverse brush for each; **2 x 2 detail** places pictures 13-16 in one click. SL shore solids use 67-72.
+
+**Area editor: working scenery** (#1244, Codex's) The Glyph Door, Hold Bars and Crawl Seal get working Door controls
+in both games; silk, spice and relic stalls can shut at 18:00 and open at 06:00 (the picture only); staged layouts'
+area numbers, flags and counters are reserved in the editor, while the Loader installs active files only.
+
 **Dev: Grey Isles art** (#1252, Codex's art) The Grey Scale helm and four elemental reagents, staged for later acts.
 
 **Docs** (#1253, branch `claude/opends-ledger-answers`) A community note for OpenDS: answers to three open
