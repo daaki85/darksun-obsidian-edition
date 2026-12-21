@@ -32054,6 +32054,7 @@ section image
 ; worn. ZF clear only for a gladiator who wears armour on its arms, legs, head or chest (ARMOUR_WORN: not a
 ; shield, bracers or a robe); RETF 2 keeps the flags for the game's "jz".
 gl_armour:
+        call kp_if_frame        ; (interrupts as the caller had them: RETF 2 keeps these flags)
         test word [es:bx + 0x10], 0x40
         jz .out                         ; not a gladiator (ZF set)
         push es
@@ -32190,6 +32191,7 @@ DMG_SLASHING equ 0x10
 BODY_EFFECT  equ 14                     ; (the sequel's Body Weaponry: its effect names' order, SIZE_DICE's too)
 AFFINITY_EFFECT equ 3                   ; (the sequel's Animal Affinity: its claws)
 kreen_claws:
+        call kp_if_frame        ; (interrupts as the caller had them: RETF 2 keeps these flags)
         cmp word [bp - 2], -1
         jne .test
         cmp word [bp - 0x20], 0         ; (Body Weaponry's arm, the first set: a broadsword's blade)
@@ -32668,6 +32670,7 @@ ammo_cap:
         mov [bp - 0x0A], ax
         iret
 ammo_turn:
+        call kp_if_frame        ; (interrupts as the caller had them: RETF 2 keeps these flags)
         push bx
         cmp byte [cs:aoo_one], 0
         je .any
@@ -32698,6 +32701,7 @@ ammo_turn:
         pop bx
         retf 2
 ammo_okay:
+        call kp_if_frame        ; (interrupts as the caller had them: RETF 2 keeps these flags)
         push ax
         mov ax, [bp - 0x0E]
         cmp ax, [cs:ammo_out]

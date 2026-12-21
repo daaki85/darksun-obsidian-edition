@@ -70,12 +70,13 @@ class GladiatorArmourTests(unittest.TestCase):
         mu.mem_write(SHEETS * 16 + 0x10, struct.pack("<H", 0x40 if gladiator else 0x01))
         mu.mem_write(FIGHTERS * 16 + 0xC33 + thing * 3, struct.pack("<BH", 2, thing))
         sp = 0x7F0  # (INT's frame, the game's flags in it: RETF 2 gives back GL_ARMOUR's own)
-        mu.mem_write(SS * 16 + sp - 6, struct.pack("<HHH", HLT, TSR, 0x2))
+        mu.mem_write(SS * 16 + sp - 6, struct.pack("<HHH", HLT, TSR, 0x202))
         for reg, value in dict(cs=TSR, ds=GDS, es=SHEETS, ss=SS, esp=sp - 6, ebx=0, esi=thing, eflags=0x2).items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
         mu.emu_start(TSR * 16 + self.sym["gl_armour"], TSR * 16 + HLT, count=100000)
         self.assertEqual(mu.reg_read(r.UC_X86_REG_ESP) & 0xFFFF, sp)
         self.assertEqual(mu.reg_read(r.UC_X86_REG_ES), SHEETS)
+        self.assertTrue(mu.reg_read(r.UC_X86_REG_EFLAGS) & 0x200)  # (interrupts back on)
         return not mu.reg_read(r.UC_X86_REG_EFLAGS) & 0x40
 
     def test_a_gladiator_in_armour(self):
@@ -246,7 +247,7 @@ class KreenClawsTests(unittest.TestCase):
         bp = 0x600
         mu.mem_write(SS * 16 + bp - 0x14, struct.pack("<HHHHHHHHHH", kinds, 3, 0, 0, magic & 0xFFFF, 0, 0, 0, 0, item & 0xFFFF))
         sp = 0x7F0
-        mu.mem_write(SS * 16 + sp - 6, struct.pack("<HHH", HLT, TSR, 0x2))
+        mu.mem_write(SS * 16 + sp - 6, struct.pack("<HHH", HLT, TSR, 0x202))
         for reg, value in dict(cs=TSR, ds=GDS, es=0x1234, ss=SS, esp=sp - 6, ebp=bp, esi=si, eax=0x1111,
                                ebx=0x2222, eflags=0x2).items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
@@ -255,6 +256,7 @@ class KreenClawsTests(unittest.TestCase):
                                                              r.UC_X86_REG_BX)], [sp, 0x1234, 0x1111, 0x2222])
         flags = mu.reg_read(r.UC_X86_REG_EFLAGS)
         self.assertEqual(bool(flags & 0x40), magic == 0)
+        self.assertTrue(flags & 0x200)  # (interrupts back on)
         return struct.unpack("<H", bytes(mu.mem_read(SS * 16 + bp - 0x14, 2)))[0]
 
     def test_a_party_kreen_cuts(self):

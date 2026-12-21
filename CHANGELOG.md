@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Wake of the Ravager: the game no longer stops answering after an attack** (branch `claude/ravager-interrupts-back`).
+**Fixed: DSCLOG2**: four of the helper's routines on the way of an attack (the quiver's last arrow, `AMMO_TURN` and
+`AMMO_OKAY`; the gladiator's armour bonus, `GL_ARMOUR`; the thri-kreen's claws, `KREEN_CLAWS`) handed the game its flags
+with `RETF 2` and left the interrupts the INT had turned off as they were. Until something else turned them on again
+the game heard no key and no click: a sword pointer's click on the shopkeeper south of the opening ambush in Tyr stopped
+it for a minute or more. Each now puts them back as the game had them (`KP_IF_FRAME`). A freeze report of 6 December
+from the opening ambush (no timer tick noted) shows the same signs. Shattered Lands' helper had every such routine right.
+**Dev**: `test_dsclog2_room` reads both helpers' sources and fails on a `RETF 2` with nothing before it to turn interrupts
+back on. The helper changed: Recompiled needs new entry lists for it.
+
 **Grey Isles: the greater doppelgangers' mirror images** (branch `claude/grey-isles-mirror-images`).
 **Dev (DSCLOG)**: at its first turn of a fight, a greater doppelganger (kind 24 at THAC0 11 or better: the
 patriarch and Dirssa, plan decision 29) makes 1d4 + 3 mirror images of itself, the way DJINN_TURN does for the
