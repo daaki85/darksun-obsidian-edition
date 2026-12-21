@@ -69,9 +69,10 @@ jobs:
         run: rm -rf "$(cygpath -u "$RUNNER_TEMP")/games" ../install
 
       - name: Tests
+        timeout-minutes: 20
         env:
           DSUN_REQUIRE_NASM: "1"
-        run: python -m unittest discover -s tests
+        run: python -m unittest discover -s tests -v
 
   # The same tests with both games' files, so the ones that read them run too (test_start_files,
   # the Ravager tests, test_icons and the rest: DEVELOPMENT.md's list). The games are not in this
