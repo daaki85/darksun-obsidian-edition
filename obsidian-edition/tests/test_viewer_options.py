@@ -661,6 +661,7 @@ class OptionsTests(unittest.TestCase):
         for module, name, stand_in in (
                 (ravager, "find_dir", lambda sl_dir=None, given=None: found),
                 (launch, "launch", lambda game_dir, what="": started.append(game_dir) or (Running(), None)),
+                (launch, "LEFT_OUT", []),  # (no copies made by the stand-in: no left-out warning box)
                 (viewer.messagebox, "showinfo", lambda *a, **k: shown.append(a)),
                 (viewer.messagebox, "showerror", lambda *a, **k: shown.append(a))):
             real = getattr(module, name)
