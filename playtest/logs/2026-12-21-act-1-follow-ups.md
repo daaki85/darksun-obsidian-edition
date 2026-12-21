@@ -15,18 +15,18 @@ the 5Eh jump to the Cliff by Toma (`5e7ffe0001002f00398f00`). Never saved.
   no-gods rule: "No healing reaches it.")
   ([img](img/2026-12-21-act-1-follow-ups/druid-look.png)).
 
-## The locker, picked
+## The locker, picked (first build: 1,000 to the thief)
 
 - Cilla (preserver/druid/thief) leading, no key: Use on the locker opens it ("You pull a coil of rope...",
   [img](img/2026-12-21-act-1-follow-ups/locker-picked.png)), then "Your thief gains 1,000 experience points!"
   ([img](img/2026-12-21-act-1-follow-ups/thief-xp.png)). The dice log: "XP: Cilla +366" (her three classes share
   it), no XP for the others. The box still shows Toma's face from the talk before (the game keeps the last face).
 
-## Daaki's second round: key shares, thief alone, 200
+## Daaki's second round (earlier build: key 1,000, thief 200)
 
-Daaki (10:49): the key gives shared XP, a thief's skill only the thief, and 1,000 is too much for one thief. Now:
-the locker's key gives the party 1,000; picking it gives the thief 200; the keeper's box gives a thief who disarms
-it 200. The message names the thief in the game's own award wording.
+Daaki (10:49): the key gives shared XP, a thief's skill only the thief, and 1,000 is too much for one thief. In that
+build (superseded: now 100 to each member by key, 250 to the thief) the locker's key gave the party 1,000; picking it gave
+the thief 200; the keeper's box gave a thief who disarms it 200. The message names the thief in the game's own award wording.
 
 - **The locker by key** (`giveobj2.py 2 4600`, Cilla leading): the Look box's Use button (third, green, y 108 when
   the box sits that high; my clicks at y 90 hit the box's edge) opened it: "You pull a coil of rope out of the
