@@ -4633,19 +4633,31 @@
       "actions": [
         {
           "when": {
-            "if": "Night",
+            "if": "Pens freed",
             "actions": [
               {
-                "message": "The gate is barred for the night."
+                "message": "The gate is barred. A guard on the wall shouts, 'No thieves in this house!'"
               }
             ],
             "else": [
               {
-                "move": [
-                  24,
-                  63,
-                  61
-                ]
+                "when": {
+                  "if": "Night",
+                  "actions": [
+                    {
+                      "message": "The gate is barred for the night."
+                    }
+                  ],
+                  "else": [
+                    {
+                      "move": [
+                        24,
+                        63,
+                        61
+                      ]
+                    }
+                  ]
+                }
               }
             ]
           }
@@ -4737,7 +4749,8 @@
     }
   ],
   "shared": {
-    "Hired": "tsalaxa-outpost.json"
+    "Hired": "tsalaxa-outpost.json",
+    "Pens freed": "tsalaxa-outpost.json"
   },
   "counters": {
     "Deaths: Raiders": 167
