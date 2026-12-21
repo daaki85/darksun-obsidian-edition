@@ -575,10 +575,25 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   DSUN=<program>/build/cmake/dsun SDL_RENDER_DRIVER=software`, make the window 1920x1080 (whole pixels: [the
   window](RESEARCH-CODE.md#the-recompiled-program-as-the-target)) and save `import -window` as `PNG8:` (under 256
   colours, the same pixels).
+  **The program's own title bar** (2026-12-21, logs/2026-12-21-wide-pictures-retake.md): the window now has a 28-row
+  stone bar on top and a 5-pixel border on the other sides, so the picture is the window less 10 by 33, at (5,28).
+  For a 1920x1080 picture make the window 1930x1113. On Xvfb's 1920-wide screen it then runs 10 pixels off the right
+  edge, and `import -window` keeps only 1920 columns (the picture's last 5 lost). Move it to x -5 (`xdotool windowmove
+  W -5 0`), grab the root (`import -window root`) and crop `1920x1080+0+28`. For a 960x720 picture make the window
+  970x753 and crop `960x720+5+28`. `xdotool mousemove --window` positions are the window's, so add (5,28) to a picture
+  position. The bar also breaks `loadsave.sh` on the program: its clicks in the 320x240 window land a row up, and
+  LOAD SAVED GAME's click opens CREATE CHARACTERS. Load by window clicks instead: the title's two clicks at the
+  picture's centre, 30 s for the menu, then LOAD SAVED GAME and LOAD (the save is already slot 1) at the menu's game
+  positions (170,109) and (253,49), scaled to the picture's centred 4:3 area. Then start the dice log again.
   - `recompiled-wide-view.png`: `loadsave.sh temple-open`, a click at window (1124,300) walks to Mikquetzl; 1 five
     times and a click on the box: the fight. The log in Short; Tab + Return each party turn (E when Tab keeps
     choosing or says NO PATH FROM HERE) until a round with a worshipper's line with the party in the temple room
-    between the braziers (the fight goes differently each load).
+    between the braziers (the fight goes differently each load). Retaken 2026-12-21 (picture positions; the window
+    as above): press keys only on a party turn (wait for `Cromwell's turn` and the rest in the dice log). Return in a
+    foe's turn opened the game menu, and after it the menu stone stayed lit in flames for a turn. G puts a member on
+    Guard after NO PATH FROM HERE; with no new dice log line after Tab and Return, the END menu is up and E ends the
+    turn. Park the pointer on the panel's bar just after the round's name (1515,710): at (1505,702) it showed the
+    no-go sign over the L button. Grab at the start of each party turn and keep the best (Round 1, Finster's turn).
   - `wide-arena-night-fight.png`: `loadsave.sh arena-celgor-user`, `gameclock.py 23`, `L`, clicks at window
     (1020,660) twice, (1020,800), (1020,900) through the bone gap, then (880,840) twice onto the platform; the
     boxes away (window 1000,180): the bout (a slig and a screamer beetle on 2026-12-08). `L`, the level button
@@ -600,6 +615,25 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   Box-scaled to 960x540 under a 34-row label. Rows: 1692x574, the 4:3 grab at 720x540 (0,33), the wide at 959x541 (733,33),
   labels DejaVu Sans 19 in rgb(236,216,162) on rgb(33,26,20); the inventories two rows 12 apart; saved as PNG8. The
   starting ages are steady now (#942), so the sequel's 4:3 halves had to be retaken with the wide ones (Ar'Anda 23).
+  Retaken 2026-12-21 (`wide-map-*.png`, `wide-zoom.gif`) for the party's weapons in hand (#1163) and skin (#1226), with
+  the window sizes for the title bar above. The labels were copied from the old pictures' top 33 rows (each GIF frame's
+  top 34 rows), so they match the old ones to the pixel. The dice log must be running for the log panel to show: a 4:3
+  grab after it died had none. Both clocks read 15 Macro, 08:21 (SL) and 15 Octavus, 08:04 (the sequel) when grabbed
+  within 20 s of the load. Pointer: SL 4:3 picture (700,416), wide (1400,370); the sequel 4:3 (305,232), wide (900,182).
+- **The manual's wide creation pictures** (`wide-creation-sl.png`; written 2026-12-21, logs/2026-12-21-wide-pictures-retake.md;
+  `wide-creation-ravager.png` and `wide-creation-panels.png` were made the same way on 2026-12-15): the same 1692x574 row
+  as the map pictures. Start with `PT_TARGET=recomp SDL_RENDER_DRIVER=software start_recomp.sh` and
+  `DS_WIDE_CREATION=FILE` exported first (`python3 -c "from dsloader import creationinfo; creationinfo.write('FILE')"`
+  from `obsidian-edition/`): without it the wide board is the 4:3 one. The 4:3 half is a start with `DS_WIDE=0` and the
+  window 970x753. There game (x,y) is window (5 + 3x, 28 + 3.6y), and the creation screen's game positions work as in
+  [the creation screen](PLAYTESTING.md#the-creation-screen). Click the title twice, wait 30 s, then CREATE
+  CHARACTERS (165,92), a right-click on the empty slot (64,52), NEW (110,57), PRESERVER (250,45), KITS (232,138), NO
+  KIT (240,106) on its own (it is marked on the 4:3 board), then BATTLMAGE (240,122). Park the pointer right of DONE
+  (window 941,660) and crop `960x720+5+28`. The wide half is a start of its own with the window 1930x1113 at x -5.
+  In window positions: the slot (514,350) right-click, NEW (760,358), PRESERVER (1090,350), KITS (950,720), BATTLMAGE
+  (1056,657); NO KIT is not marked on the wide board, so no click is needed. Park the pointer at (1262,905), then grab
+  the root and crop `1920x1080+0+28`. SPELLS and WEAPONS sit together at the parchment's right edge (Recompiled c176592).
+  The name and scores are rolled anew each start. Saved as RGB PNG, as before.
 - **The retake for Celgor's figure and face, the weapon window's art and the Options tab's labels**
   (logs/2026-12-15-docs-retakes.md; #861, #797):
   - `celgor-wins.png`: no edit needed (he wins about four shows in five): `start.sh`, then a loop from the title (two

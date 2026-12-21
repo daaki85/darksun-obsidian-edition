@@ -360,7 +360,7 @@ windows as below. A diamond over a button marks its picks all made, and pressing
 that group over. At DONE the board's picks go in by themselves, and any still to make come up as
 below. In the game's own 4:3 view, the picks come after DONE.
 
-![Making a Battle Mage in Shattered Lands, the game's own board beside the wide board with SPELLS and WEAPONS under it](docs/wide-creation-sl.png)
+![Making a Battle Mage in Shattered Lands, the game's own board beside the wide board with SPELLS and WEAPONS side by side under it](docs/wide-creation-sl.png)
 
 **After DONE** come up to three windows, one at a time; each goes once its picks are made, so only
 one shows over the creation screen. *Without the mod:* a closed window's picture stayed on the

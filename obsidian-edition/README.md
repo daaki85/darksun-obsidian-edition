@@ -546,7 +546,7 @@ places to click:
 
 #### Making characters in the wide view
 
-![Making a Battle Mage in Shattered Lands, the game's own board beside the wide board with the kit's panel, SPELLS and WEAPONS](docs/wide-creation-sl.png)
+![Making a Battle Mage in Shattered Lands, the game's own board beside the wide board with the kit's panel, and SPELLS beside WEAPONS](docs/wide-creation-sl.png)
 
 ![Making a Mind Warrior in Wake of the Ravager, the game's own board beside the wide board with the kit's panel, PSIONICS and WEAPONS](docs/wide-creation-ravager.png)
 

@@ -295,3 +295,9 @@ The first pass read only what the merges since 20 December touched. The second p
 `wide-map-sl`, `wide-map-ravager`, `wide-zoom`, `recompiled-wide-view`: need a Recompiled build), and Recompiled's
 `install/11-mod-extract.png` and `12-mod-folder.png` (the 2.21.5 folder; need Windows). `modal-wotr-free.png` still shows
 the dialog's older, smaller look. Tools: `buildcheck.py`'s names-chunk size check is behind the copy's 10050-byte chunk.
+
+**Recompiled's five wide-view pictures** were retaken on a fresh build (`wide-creation-sl` with SPELLS beside WEAPONS,
+`wide-map-sl`, `wide-map-ravager`, `wide-zoom`, `recompiled-wide-view`; log `playtest/logs/2026-12-21-wide-pictures-retake.md`).
+Found: since Recompiled draws its own title bar and border, `start_recomp.sh`'s 320x240 window no longer matches the
+game's pixel positions, so `loadsave.sh` clicks a row too high on Recompiled (RESEARCH-CODE's "the recompiled program as the
+target" still says it matches); `ravload_recomp.sh` still works.
