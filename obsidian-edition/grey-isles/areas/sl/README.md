@@ -136,6 +136,17 @@ For the lamp hooks use the existing two actor anchors and the new
 They do not prescribe a puzzle order. Keep the JSON additions at the end.
 The game scans the built drawing table in increasing y order.
 
+| Area | Place | Object, square or strip |
+| --- | --- | --- |
+| 21 | A. Stair | Arrive (10,13), return (9,9,4,1). Forward strip (9,19,4,1). |
+| 21 | B. Rooms | Centers at columns 29,53,77,101 on row 14. Add (24,0) to move one room east. Arrive at each center column on row 18. West and east strips lie nine columns either side on rows 13–15. North strips span the center column and its two neighbors on row 6. |
+| 21 | B. Marks | West, north, east in order. Room 1 eye, claws, plain. Room 2 plain, eye, claws. Room 3 claws, plain, eye. Room 4 claws, eye, plain. |
+| 21 | C. Cells | Arrive (8,38), leave (52,36,1,5). Two cells open at (24,35) and (44,41). Person at (44,46). The six shut cells are blocked inside. |
+| 21 | D. Pillars | Arrive (65,38), leave (103,37,1,4). Stand at columns 76,83,90,96 on rows 35 and 42. |
+| 21 | E. Chamber | Arrive (26,81), stand (34,81), approach (34,82). Passage (44,80,1,4). |
+| 21 | F. Mirror | Arrive (45,81), switch (67,78), clear (66,78,3,1), leave (66,77,3,1). |
+| 21 | G. Hall | Arrive (67,74). Seat (67,57), ruler (67,59), six places at columns 61,65,69,73 on row 61 and 62,72 on row 58. Exit (65,53,5,1) behind the seat. |
+
 The building references are *Dune Trader*, pp. 17 and 26–27, for
 the living quarters and the house's black banner with yellow eyes.
 The wheeled skimmers follow *Dark Sun Campaign Setting*, revised,
