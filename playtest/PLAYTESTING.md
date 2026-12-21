@@ -751,6 +751,8 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   an explicit walkable grid between the arrival and the talkers. Blocked
   ground can show every picture while Look reports NO LINE OF SIGHT.
   Check the camera and panel after each portrait before clicking the next.
+  Only press L if the log is visible. Opening it over the seated survivor
+  hides the Talk button near the bottom of the screen.
 
 - **[Grey Isles art](logs/2026-12-18-grey-isles-assets.md)**. Walk both ends of a wide
   gallery before comparing live pictures with ETAB. On entry the list included all rows,

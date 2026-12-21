@@ -1,6 +1,6 @@
 # Grey Isles art
 
-These original figures ship with the area editor and Loader. The original 16 sets,
+These figures ship with the area editor and Loader. The original 16 sets,
 nine changes, six talk faces and their anchors are unchanged from the approved
 [art archive](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-creatures/pictures.zip) in PR #1052.
 Only this directory is needed at run time. Leave the review sheets in reports.
@@ -60,7 +60,7 @@ the Shattered Lands face picker.
 | `silt-runner` | 114 | Unarmed, with a string of teeth |
 | `silt-spearman` | 114 | Wooden haft and bone point |
 | `silt-leader` | 84 | Wooden sword and round shield |
-| `salt-trader` | 118 | Wrapped head, blue robe and belt tallies |
+| `salt-trader` | 118 | Wrapped head, dusty indigo robe and belt tallies |
 | `salt-guard` | 105 | Tattooed mul with an obsidian blade |
 | `survivor` | 78 | Seated crewman with a bound arm and rope |
 
