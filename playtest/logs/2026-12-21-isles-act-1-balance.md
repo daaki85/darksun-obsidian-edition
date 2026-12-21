@@ -31,7 +31,7 @@ without the trigger's squares [63,53,2,12] never gets past column 69, so the fig
 |---|---|---|
 | Its own (+1 at best) | 0 of 6 | level 5, 7, 8 twice, 10 twice; 6 to 12 rounds, the elemental at 63 HP in five and 43 in one (poison) |
 | Cromwell's axe made +2 | 0 of 6 | 7, 8 and 10 twice each; 9 to 14 rounds, 7 to 39 HP left |
-| Balthbeorn's cahulaks made +2 | 5 of 5 | 7 twice, 8 twice, 10; 1 or 2 rounds |
+| Balthbeorn's cahulaks made +2 | 6 of 6 | 7, 8 and 10 twice each; 1 or 2 rounds |
 | Both made +2 | 6 of 6 | 5 twice, 7, 8 twice, 10; 1 or 2 rounds, up to 108 damage taken |
 
 ![The party down, the elemental standing](img/2026-12-21-isles-act-1-balance/elemental-wins.png)
@@ -43,7 +43,7 @@ resistance to priests' spells only (Terrors of the Desert, PDF p. 35). With the 
 0 of 2 and 2 of 2.
 
 **Hurt by +1 weapons** (kind 8 in memory): won in 1 round at 5, 7 and 8. The 18 HD version's 81 HP and THAC0 5, also hurt
-by +1: 1 round at 7 and 10. Either change would leave no fight.
+by +1: 1 round at 7 (twice), 8 and 10. Either change would leave no fight.
 
 **Which +2 weapons a party can have by then** (the walkthrough's order and [ITEMS.md](../../obsidian-edition/ITEMS.md), not
 played): Swiftbite in Teaquetzl's house, Glasshewer and the Gythka +2 at the elven slavers' camp on the doorway's own map,
