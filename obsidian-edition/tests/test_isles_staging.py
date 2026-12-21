@@ -75,14 +75,38 @@ class Staging(unittest.TestCase):
         self.assertTrue(all(row[3] & 8 for row in additions))
         self.assertIn((1736, 383), [row[:2] for row in additions])
 
+    def test_open_glyph_copy(self):
+        layout = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        closed, _ = self.stock.build(layout)
+        door, = [row for _, row in layout["objects"]
+                 if row and islesart.scenery(row[-1]) == "glyph-door"]
+        self.assertEqual(door[:2], [1016, 1320])
+        self.assertTrue(door[3] & 8)
+
+        # Test the open state in memory, leaving the staged map locked.
+        door[-1]["art"] = "grey-isles/glyph-open"
+        layout["grid"].append([63, 81, 0])
+        imports = areaart.Imports(self.stock)
+        opened, _ = self.stock.build(layout, borrowed=imports)
+        self.assertEqual(closed["ETAB", 24], opened["ETAB", 24])
+        gate, = [row for row in areas.OBJECT.iter_unpack(opened["ETAB", 24])
+                 if row[:2] == (1016, 1320)]
+        self.assertEqual(islesart.scenery(imports.refs[-gate[-1]]), "glyph-open")
+        expected = bytearray(closed["GMAP", 24])
+        self.assertEqual(expected[areas.square(63, 81)], 64)
+        expected[areas.square(63, 81)] = 0
+        self.assertEqual(opened["GMAP", 24], expected)
+        self.assertIn((63, 85), areacheck.flood(opened["GMAP", 24], [(63, 76)], set()))
+
     def test_scenery_and_routes(self):
         for slug, num, sky, points in (
             ("merchants-isle", 36, "open", [(30, 35), (59, 39), (41, 66), (51, 83), (69, 83),
                                               (63, 30), (88, 41), (126, 57), (72, 44), (121, 57)]),
             ("tribe-village", 16, "open", [(23, 57), (64, 41), (83, 45), (82, 48), (43, 25),
-                                            (60, 52), (69, 55), (12, 59)]),
+                                            (60, 52), (69, 55), (12, 59), (40, 60), (59, 65), (75, 66)]),
             ("tsalaxa-outpost", 24, "roofed", [(63, 64), (63, 26), (63, 34), (54, 14), (74, 14),
-                                               (81, 17), (32, 35), (30, 55), (92, 33), (97, 17), (97, 53)]),
+                                               (81, 17), (32, 35), (30, 55), (92, 33), (97, 17), (97, 53),
+                                               (33, 67), (95, 66)]),
         ):
             path = STAGE / (slug + ".json")
             self.assertFalse((LIVE / path.name).exists())
@@ -123,10 +147,12 @@ class Staging(unittest.TestCase):
                 lane = [107, 55, 21, 5] if num == 36 else [0, 55, 17, 5]
                 self.assertTrue(areacheck.squares(lane) <= route)
                 if num == 36:
+                    self.assertTrue({(63, y) for y in range(32, 54)} <= route)
                     # Every stall needs a customer square, including the relic trader.
-                    for _, row in layout["objects"]:
-                        if row and isinstance(row[-1], dict) and row[-1]["art"].endswith("-stall"):
-                            self.assertIn((row[0] // 16, row[1] // 16 + 1), route)
+                    stalls = {(row[0] // 16, row[1] // 16 + 1) for _, row in layout["objects"]
+                              if row and isinstance(row[-1], dict) and row[-1]["art"].endswith("-stall")}
+                    self.assertEqual(len(stalls), 7)
+                    self.assertTrue(stalls <= route)
                     for rect in ([29, 35, 3, 1], [62, 30, 3, 1], [87, 41, 3, 1]):
                         self.assertTrue(areacheck.squares(rect) <= route)
                     # The ramparts enclose scenery. Enter both buildings via the steps.

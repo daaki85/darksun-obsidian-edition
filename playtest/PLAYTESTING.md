@@ -675,6 +675,22 @@ stays on 24. Walk back up the same steps, then return
 through the warehouse door at (63,73) to 36, re-enter at (88,41)
 and follow the east passage north from (81,76) to the study.
 
+**Act 2 room and stall checks**
+
+For the staged outpost, follow the [glyph instructions](../obsidian-edition/grey-isles/areas/sl/README.md#opening-the-glyph-door-on-24).
+Use a copy and start outside 24. Check the approach at (63,80) with
+the door shut. Build the open copy and walk past the arch to (63,85).
+In the west wing, look at the barracks from (32,35), the captain's
+room from (30,55) and the kitchen from (33,67). Approach the receiving
+desk from (95,66) on the east side. Visit the strongroom at (97,53)
+and then the sickroom at (97,17).
+
+On 36 compare (42,42), (59,42), (63,44), (74,40) and (88,44) at
+11:00 and 23:00. In the second copy use the matching `-stall-shut`
+references. These are manual picture checks. On 16 follow the houses
+from (40,60) through (59,65) to (75,66). Look north from (64,45)
+to check the clear approach to the seat.
+
 - **[Private Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
   [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)
   and a save from outside area 20. Start west of the ridge at (95,40).

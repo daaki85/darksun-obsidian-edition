@@ -157,3 +157,41 @@ The first view on the stair sheet is the editor with the glyph shut.
 The other five are DOSBox with the door opened for the walk. Check
 area counted 35 records in the busiest view including the party,
 298 draw rows, 51 pictures and 91 tiles. It found no other issues.
+
+## Trading groups, households and the outpost rooms
+
+I started at the tunnel again. I used the same paired rectangles and
+the disposable open glyph copy described above. The new staging test
+builds the two door states and checks the art reference, the placement
+table and the single change to the blocking grid.
+
+On 36 I visited the spice, silk and relic sellers from (42,42),
+(49,37) and (59,42). I stood at (63,44), walked to the trader beside
+the warehouse at (74,40) and inspected the yard from (88,44). I used
+a second DOSBox copy with the seven shutters selected at 23:00 to
+compare the stalls and yard with the open market at 11:00. The
+pictures check the two states. No clock script runs in these maps.
+
+I went in through the gate. From the audience rug I visited the
+master, mistress and daughter's rooms at (54,14), (74,14) and (81,17).
+I crossed west to the mess and captain's desk, then reached the kitchen
+at (33,67). I took the guard passage to (40,75) and walked down the
+steps into the pens at (63,85). I came back up and went out through
+the warehouse. I re-entered from the yard and walked to the receiving
+office at (95,66), the study, the stores at (97,53) and the bedside
+at (97,17). I returned to 36 through the gate.
+
+I checked the other three stalls at (70,50), (54,54) and (46,50).
+I took the wade lane east, passed the sinkhole at (11,58) and walked
+between the households at (40,60), (59,65) and (75,66). From (69,55)
+I turned north to (64,45). The seat was visible between the horns
+with an open approach. I went northwest to the grave at (43,27).
+
+I compared the shaman's fire at (82,49) at 11:00 and 23:00, walked
+back past the seat at night and crossed west. I passed the warehouse
+and gate and returned through the stair to (108,27) on 22. I did
+not save after the time edits.
+
+All three closed layouts passed Check area. The busiest view including
+the party, draw rows and estimated pictures were 33 / 311 / 61 on 36,
+35 / 322 / 50 on 24 and 25 / 292 / 64 on 16.
