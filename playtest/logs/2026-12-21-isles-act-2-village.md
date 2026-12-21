@@ -56,10 +56,32 @@ Nothing was saved. Pictures: the `pr-assets` branch, `pr-village/`.
   - "She nods, and runs off toward the house." She then left the map.
   - The narration box keeps her face, as messages in talk do.
 
+## The leftovers (second session)
+
+Each of these was played from a fresh load of `selling-junk-celgor`. Word 164 was set in memory as each case needs.
+
+- **The shaman's thanks.** With Pens freed set (164 = 130):
+  - She says: "Our young came home over the silt. They say unscaled ones opened the cages. Was it you?"
+  - "It was us." gave 1,000 XP (Gerakis +1,100 with his prime bonus; Cilla got hers too). K'ratchek and Cermak went up a level.
+  - Then: "Then the tribe owes you. You are welcome at my fire." Young home was set (172 = 4).
+- **Kept the secret (164 = 258).**
+  - The shaman: "Our hunters saw you go into the warehouse and come out alone. Our young are still in there. I have nothing to say to you."
+  - Dirssa: "Our hunters saw you go into the house's warehouse. You came out without our young. Go, before I gut you."
+- **Failing the blackwash.** Gerakis's Strength was set to 3 in memory (`sheetscore.py 0 str=3`) and Lane found was cleared each time.
+  - The first try still passed (a roll of 1 or 2 does). Three more tries failed: "The silt gives way and drags you under! You claw your way back to the shallows, coughing silt."
+  - Each failure put the party back at (6, 57).
+- **A druid spots it.** The druid bit was added to Gerakis's class flags (`sheetedit.py 0 "flags|=0x130"`). Walking east onto column 8 gave: "The silt to the south is too smooth. A sinkhole! You lead the party around it."
+  - Lane found was set. Walking onto the blackwash afterwards did nothing.
+- **The pens' guard's key** (slice B's leftover).
+  - "Tell us the way in, or else." started the fight, which was played out with `PT_NO_EDIT=1 fightout.sh`.
+  - Walking by his body gave: "A key hangs from the dead guard's belt. 'Salt road' is scratched on its tag." (164 = 24)
+  - Using the glyph door then gave "You say 'salt road', and the glyph goes dark. The door swings open!" (164 = 632)
+- **A thief picks the lock** (slice B's leftover). Know the word only was set (164 = 8, as the shaman gives it), and key 4 made Cilla the leader. She used the door.
+  - On a failed roll: "You say 'salt road', and the glyph goes dark. But the door is still locked."
+  - The game allows one try per thief level, as with every lock. Later tries say she failed this lock at this level.
+  - On a reload, the first roll succeeded: "You pick the lock and say 'salt road'. The glyph goes dark, and the door swings open!" (164 = 632)
+
 ## Not played
 
-- The shaman's thanks when the young come home (Pens freed, 1,000 XP each).
-- The Kept-the-secret lines of Dirssa and the shaman.
-- Her Kivssan and Laussa answers.
-- The blackwash failure and the ranger sighting.
-- The pilot refusing a party the house is hostile to.
+- The Kivssan and Laussa answers of the shaman. They only open talk lines; no flags are set.
+- The pilot refusing a party after the young are freed.
