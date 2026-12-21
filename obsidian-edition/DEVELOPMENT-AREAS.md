@@ -25,6 +25,43 @@ saved games out of your layout.
 - [Area scripts](#area-scripts): the layout's fields, the instructions, saved numbers, tests and counters, the compiled GPL
 - [Named items and placement sheets](#named-items-and-placement-sheets)
 - [Check area and DOS limits](#check-area-and-dos-limits): the limits, use scripts, the overhead map, doors, water, shops and rest, NPC spells, room for worn gear
+- [Terrain brushes](#terrain-brushes) and [floor shadows](#floor-shadows)
+
+## Terrain brushes
+
+In both games, Ctrl-drag paints a rectangle on Ground or Blocking.
+Under Ground → Isles tiles the [brush guide](art/grey-isles/tiles/README.md)
+covers shorelines, tunnel edges and four-tile details. The editor shares
+each painted corner with the other squares that touch it. Only the
+finished tile references or grid bytes enter the layout. Release commits
+the stroke in one step, so the normal build checks can roll back a
+stroke that exhausts the area's tile numbers.
+
+## Floor shadows
+
+See the [brush guide](art/grey-isles/tiles/README.md#floor-shadows).
+An optional layout field records a wall switch, fixed scenery anchors
+in pixels (the same references as an actor), and floor overrides in
+squares. For example, with a tent at 80,100 in Shattered Lands,
+
+```json
+"shadows": {
+  "walls": true,
+  "scenery": [[80, 100, {"art": "grey-isles/tent"}]],
+  "paint": [[6, 7, "west"], [7, 7, "erase"]]
+}
+```
+
+The builder combines the silhouettes and wall masks before applying
+the last override per square (`full`, `west`, `north` or `erase`).
+It recolors the underlying tile once, preserving texture and palette
+cycling. Identical results share a TILE. Ground 0 stays empty. These
+shadows are static in play and leave GMAP and ETAB unchanged.
+
+In Wake, DSCLOG2 WALL_PASS already casts wall shadows. The editor
+previews that pass and the builder leaves its pixels for the helper
+regardless of the player's display setting. The wall switch above
+only applies to Shattered Lands. Neither DOS helper changes.
 
 ## The Grey Isles
 
@@ -922,3 +959,27 @@ in SL. Grey's Scale with his starting weapons needed 12,170 and 11,177.
 Without that room the dresser quietly used the plain figure. The same
 problem affects stock equipment. Wake also needs both game directories
 set for live class outfits.
+
+### Paired scenery in both games
+
+The editor reserves area numbers, flags and counters in both
+`areas/<game>/` and `grey-isles/areas/<game>/`. Installation and the
+Loader's automatic counter allocation only see active layouts.
+An active layout and its staged replacement with the same filename
+in the same game share ownership. Saving under another name has to
+respect the reservations of both files.
+
+Attach a `door` actor to a closed `grey-isles/glyph-door`, `hold-bars`
+or `crawl-seal`. Use its original placement in the layout and target its
+square with `open` and `close`. The importer uses the single-leaf door
+record (1131 in SL, 2421 in Wake), a private odd number and a copy of
+its sequence with frames 0 and 1. The hinge sits one square west of the
+opening. The glyph opening sits one square north of the anchor. The
+posts stay blocked. The fixed scenery variants still work without scripts.
+
+Append `-timed` to `grey-isles/spice-stall`, `silk-stall` or
+`relic-stall` to opt into shutters. A third field in the installed
+area marker lists their picture numbers. The Loader checks the draw
+list, picture, loaded slot and old frame before changing the frame
+byte at dusk and dawn. Collision and shop rules stay unchanged.
+The Wake banks use our original shapes mapped to stable Wake colours.

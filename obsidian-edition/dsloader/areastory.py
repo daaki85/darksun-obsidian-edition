@@ -92,9 +92,9 @@ def slots(value):
     return [(word, i) for i in (range(16) if bit is None else (bit,))]
 
 
-def reservations(game, exclude=None):
+def reservations(game, exclude=None, *, staged=True):
     result = {}
-    for path, data in areas.saved_layouts(game, exclude):
+    for path, data in areas.saved_layouts(game, exclude, staged=staged):
         for table in ("flags", "counters"):
             values = data.get(table)
             if isinstance(values, dict):
@@ -161,7 +161,7 @@ def door_pairs(objects, rav):
                 yield odd
 
 
-def door_numbers(actors, objects, rav):
+def door_numbers(actors, objects, rav, fittings=()):
     """Match leaves by their stock displacement, independent of placement order."""
     pairs = door_pairs(objects, rav)
     leaves = {}
@@ -173,13 +173,13 @@ def door_numbers(actors, objects, rav):
             leaves[x, y, n] = actor["door"]
     numbers = {}
     for (x, y, n), rule in leaves.items():
-        if not n % 2:
+        if not n % 2 and n not in fittings:
             continue
         pair = next(pairs, None)
         if pair is None:
             raise ValueError("No free door pairs left")
         numbers[x, y, n] = pair
-        if ("OJFF", n+1) in objects:
+        if n not in fittings and ("OJFF", n+1) in objects:
             (u, v), (r, t) = (struct.unpack_from(">HH" if rav else "<HH", objects["OJFF", i], 6)
                                for i in (n, n+1))
             other = (x+r-u, y+t-v, n+1)
@@ -492,6 +492,7 @@ class Story:
     def __init__(self, stock, layout, chunks, imports=None, taken=None):
         self.imports = imports
         self.taken = taken or {}
+        self.editing = not getattr(imports, "installing", False)
         self.figures = {}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
@@ -512,7 +513,7 @@ class Story:
         if name not in self.counters:
             # Hand-written layouts may omit generated counters. Avoid the
             # declared words of later files as well as earlier installations.
-            used = {**reservations(self.stock.game), **self.taken}
+            used = {**reservations(self.stock.game, staged=self.editing), **self.taken}
             claims = validate_flags(self.stock, self.flags, {}, self.counters)
             word = free_counter(self.stock, used, claims)
             self.counters[name] = word
@@ -1317,7 +1318,10 @@ class Story:
         rav = self.stock.game == "wotr"
         camps = []
         # Action 2 requires native IDs and can also change the adjoining leaf.
-        doors = door_numbers(self.layout.get("actors", []), objects, rav)
+        fittings = {n: islesart.scenery(ref) for n, ref in self.imports.refs.items()
+                    if islesart.scenery(ref) in islesart.DOORS} if self.imports else {}
+        doors = door_numbers(self.layout.get("actors", []), objects, rav, fittings)
+        shifted = False
         actors = list(self.layout.get("actors", []))
         if not self.rest_allowed:
             # A native ring opens rest in Look before a Use hook can run.
@@ -1372,6 +1376,10 @@ class Story:
                 actor = dict(actor, loot=[self.gift_object(n) if isinstance(n, dict) and "gift" in n else n
                                           for n in actor["loot"]])
             source = stock_id
+            fitting = fittings.get(stock_id) if "door" in actor else None
+            if fitting:
+                # Single leaf, shut on frame zero. Leave stock doors alone.
+                source = 2421 if rav else 1131
             if "loot" in actor and "mood" not in actor and self.imports:
                 if isinstance(ref, dict) and ref.get("art") == "grey-isles/chest":
                     source = 2201 if self.stock.game == "wotr" else 1063
@@ -1409,23 +1417,30 @@ class Story:
                         self.imports.chunks["SCMD", target] = objects["SCMD", pic]
                     struct.pack_into("<H", oj, 12, target)
                     made["OJFF", obj] = bytes(oj)
+            if fitting:
+                # The engine leaves the hinge blocked and clears its eastern
+                # neighbour. The editor and switches target the visible anchor.
+                entry = islesart.door(self.imports, made, objects, obj, source, entry, fitting)
+                shifted |= entry[1] != y
             if "door" in actor and obj % 2:
                 data = item(made, obj)
                 span = struct.unpack_from("<H", data, 14)[0] if rav else data[14]
                 grid = bytearray(region["GMAP", self.layout["area"]])
                 for step in range(span % 10 + 1):
-                    col, row = x//areas.SQ, y//areas.SQ
+                    col, row = entry[0]//areas.SQ, entry[1]//areas.SQ
                     grid[areas.square(col if span >= 10 else col+step,
                                       row+step if span >= 10 else row)] = 192
                 region["GMAP", self.layout["area"]] = bytes(grid)
             if gear:
                 areasheet.costume(self.imports, made, objects, obj, gear)
-            if source != stock_id:
+            if source != stock_id and not fitting:
                 made["OJFF", obj] = objects["OJFF", stock_id]
             signed = -obj if self.stock.game == "sl" else obj
             # A new editor placement starts with no draw flags.
             draw = (4 if self.stock.game == "wotr" else 12) | (0 if "loot" in actor and "mood" not in actor else 2)
             flags = entry[3] if entry[3] & 0x77 else entry[3] | draw
+            if fitting:
+                flags |= draw
             entries[i] = (*entry[:3], flags, signed)
             if "group" in actor:
                 if "mood" not in actor or actor["group"] == "self":
@@ -1484,5 +1499,7 @@ class Story:
         if self.ambushes:
             self.imports.ambush_rows = [e for e in entries if abs(e[-1]) in self.ambushes]
             entries = [e for e in entries if abs(e[-1]) not in self.ambushes]
+        if shifted and self.layout["area"] != self.layout["source"]:
+            entries.sort(key=lambda row: row[1])
         region[placements] = b"".join(areas.OBJECT.pack(*e) for e in entries)
         return made
