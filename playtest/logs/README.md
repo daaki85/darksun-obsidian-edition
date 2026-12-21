@@ -626,6 +626,7 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-helper-segment-room.md) | Room in both helpers' segments: six moves to the tails, old and new side by side, Whirlwind and the Effects screens in play |
 | [2026-12-21](2026-12-21-isles-art.md) | Act 1 runners, salt camp, survivor and three talk portraits in a private SL gallery |
 | [2026-12-21](2026-12-21-isles-people.md) | Act 1 people: Toma's tally cord to Hadra (a full pack now says so), the silt runners by day only, the Journal's Isles quests |
+| [2026-12-21](2026-12-21-toma-goodbye.md) | Toma's one tally cord: the full pack, the retry, and "Goodbye." with no second cord |
 | [2026-12-21](2026-12-21-isles-last-gaps.md) | Act 1's last gaps: floaters back on a later night, M on the outdoor maps, the crushed guard, Toma's one cord |
 
 ## files/

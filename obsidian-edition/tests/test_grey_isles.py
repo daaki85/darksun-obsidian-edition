@@ -38,6 +38,75 @@ class TextTests(unittest.TestCase):
             self.assertIn("Found Toma" if first else "Cord given", unless)
         self.assertEqual(sum({"set": "Found Toma"} in a["actions"] for a in offers), 1)
 
+    def test_no_route_gets_a_second_tally_cord(self):
+        """Walk every talk with Toma and Hadra, with the pack full or not: the party gets one cord (#1230)."""
+        layouts = [json.loads((STAGED / name).read_bytes()) for name in ("cliff.json", "far-sands.json")]
+        toma, hadra = [actor["talk"] for layout in layouts for actor in layout["actors"]
+                       if actor.get("talk") and actor["at"][-1].get("stats", {}).get("name") in ("Toma", "Hadra")]
+
+        def holds(node, state):
+            for negate, test in areastory.conditions(node):
+                if isinstance(test, str):
+                    value = test in state["flags"]
+                else:
+                    self.assertEqual(set(test), {"has"})
+                    self.assertEqual(test["has"], {"item": "toma-tally"})
+                    value = state["cords"] > 0
+                if value == negate:
+                    return False
+            return True
+
+        def act(node, state):
+            for action in node.get("actions", []):
+                (key, value), = action.items()
+                if key == "set":
+                    state["flags"] = state["flags"] | {value}
+                elif key == "give" and value == {"item": "toma-tally"} and not state["full"]:
+                    state["cords"] += 1
+                    state["received"] += 1
+                elif key == "take" and value == {"item": "toma-tally"}:
+                    state["cords"] = 0
+
+        def talks(lines, state):
+            """Every end state of one talk: the game's greeting, then each choice of reply."""
+            start = next(i for i in areastory.greetings(lines) if holds(lines[i - 1], state))
+            pending, ends = [(start, state)], []
+            while pending:
+                i, state = pending.pop()
+                line = lines[i - 1]
+                if not holds(line, state):  # A line's own test also guards a reply's next line.
+                    ends.append(state)
+                    continue
+                state = {**state}
+                act(line, state)
+                answers = [a for a in line.get("answers", []) if holds(a, state)]
+                if not any(not list(areastory.conditions(a)) for a in line.get("answers", [])):
+                    answers.append({})  # The compiler's own Goodbye.
+                if not answers:
+                    ends.append(state)
+                for answer in answers:
+                    after = {**state}
+                    act(answer, after)
+                    (pending if "next" in answer else ends).append((answer["next"], after) if "next" in answer else after)
+            return ends
+
+        def key(state):
+            return (frozenset(state["flags"]), state["cords"], state["full"], state["received"])
+
+        start = {"flags": frozenset(), "cords": 0, "full": False, "received": 0}
+        seen, pending, delivered = {key(start)}, [start], False
+        while pending:
+            state = pending.pop()
+            self.assertLessEqual(state["received"], 1, state)
+            delivered |= "Told Hadra" in state["flags"]
+            for after in talks(toma, state) + talks(hadra, state) + [{**state, "full": not state["full"]}]:
+                if key(after) not in seen:
+                    seen.add(key(after))
+                    pending.append(after)
+        self.assertTrue(delivered)
+        # A full pack at the first offer leaves the cord to take later.
+        self.assertIn((frozenset({"Found Toma", "Cord given"}), 1, False, 1), seen)
+
     def test_act_one_text_fits_the_original_boxes(self):
         import re
 
