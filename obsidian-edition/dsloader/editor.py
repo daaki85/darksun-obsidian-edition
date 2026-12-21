@@ -42,6 +42,8 @@ class Editor:
         self.history = []
         self.mode = tk.StringVar(value=MODES[0])
         self.donor = tk.StringVar()
+        self.show_shadows = True
+        self.shadow_brush = "full"
         self.grid = tk.BooleanVar()
         self.blocks = tk.BooleanVar()
         self.brush = tk.StringVar(value="0")
@@ -81,7 +83,7 @@ class Editor:
                                ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load),
                                ("Save", self.save), ("Save as", lambda: self.save(True)),
                                ("Undo", self.undo), ("Doorway", self.door), ("Scripts", self.scripts),
-                               ("Check area", self.check_area)):
+                               ("Check area", self.check_area), ("Shadows", lambda: self.switch("Shadows"))):
             menu.button(bar, label, command, active=label == "Save").grid(row=0, column=len(bar.winfo_children()))
         buttons = bar.winfo_children()
         def wrap(event):
@@ -564,9 +566,20 @@ class Editor:
         if self.neighbour:
             n = self.layout["door"]["from"]
             shown = art.Files(chunks=[self.stock.region(n), self.stock.objects, self.stock.scripts])
+        elif not self.show_shadows and hasattr(self.borrowed, "lit_ground"):
+            lit = dict(self.region)
+            lit.update(self.borrowed.lit_tiles)
+            lit[self.stock.ground, n] = self.borrowed.lit_ground
+            shown = art.Files(chunks=[lit, *self.files.chunks[1:]])
         self.shown = shown.region()
+        self.ground = self.shown[self.stock.ground, n]
+        if not self.neighbour:
+            self.ground = getattr(self.borrowed, "lit_ground", self.ground)
         self.number = n
-        self.bitmap = art.render(shown, self.blocks.get(), self.grid.get(), tint_alpha=42)
+        self.bitmap = art.render(shown, self.blocks.get(), self.grid.get(), tint_alpha=42,
+                                 wake_shadows=self.show_shadows)
+        if self.mode.get() == "Shadows":
+            self.tools()
         self.refresh_map()
         name = self.shown.get(("RNME", n), b"").rstrip(b"\0").decode("cp437")
         label = "Neighbour" if self.neighbour else "Area"
@@ -676,6 +689,8 @@ class Editor:
             self.layout = self.history.pop()
             brush = self.tool.get()
             self.draw()
+            if self.mode.get() == "Shadows":
+                return
             self.catalogue()
             self.tool.set(brush)
             self.brush_hint()
@@ -764,10 +779,65 @@ class Editor:
             self.status.set("Neighbour preview. Drag the door or arrival square. Switch back to edit terrain.")
         else:
             self.status.set({
+                "Shadows": ("Click fixed scenery to add or remove its shadow." if self.shadow_brush == "scenery"
+                            else "Shadows   |   Drag to shade the floor. Ctrl-drag fills a rectangle."),
                 "Ground": "Ground   |   Drag to paint. Ctrl-drag fills a rectangle. Right-click to sample a tile.",
                 "Blocking": "Blocking   |   Drag to paint a grid byte. Ctrl-drag fills a rectangle. Right-click to sample.",
                 "Objects": "Objects   |   Choose a picture to place it. Click a placement to select or drag to move.",
             }[self.mode.get()])
+
+    def shadow_controls(self):
+        self.listing.delete("all")
+        self.items = []
+        options = self.layout.get("shadows", {})
+
+        def pair(*choices):
+            row = tk.Frame(self.controls, bg=NIGHT)
+            row.pack(fill="x", pady=3)
+            for label, action, active in choices:
+                self.menu.button(row, label, action, width=152, active=active).pack(side="left", expand=True)
+
+        def preview():
+            self.show_shadows = not self.show_shadows
+            self.draw()
+
+        def walls():
+            self.before()
+            self.layout.setdefault("shadows", {})["walls"] = not options.get("walls")
+            self.save_shadows()
+
+        def choose(kind):
+            self.shadow_brush = kind
+            self.tools()
+
+        def text(label, colour=INK):
+            self.menu.label(self.controls, label, colour).pack(pady=3)
+
+        text("Floor shadows", GOLD)
+        pair(("Preview on" if self.show_shadows else "Preview off", preview, self.show_shadows),
+             ("Scenery", lambda: choose("scenery"), self.shadow_brush == "scenery"))
+        if self.menu.rav:
+            text("Wake shades walls in play.", AMBER)
+        else:
+            pair(("Auto walls", walls, options.get("walls", False)))
+        for line in ((("Shade", "full"), ("Erase", "erase")),
+                     (("West half", "west"), ("North half", "north")),
+                     (("Restore", "restore"),)):
+            pair(*[(label, lambda k=kind: choose(k), self.shadow_brush == kind) for label, kind in line])
+        text("Erase cuts out added shadows.")
+        text("Restore follows the objects.")
+        text(f"Scenery selected   {len(options.get('scenery', []))}", AMBER)
+        text(f"Shadow tiles   {getattr(self.borrowed, 'shadow_tiles', 0)}", AMBER)
+        self.hint()
+
+    def save_shadows(self):
+        self.show_shadows = True
+        settings = {k: v for k, v in self.layout["shadows"].items() if v}
+        if settings:
+            self.layout["shadows"] = settings
+        else:
+            del self.layout["shadows"]
+        self.commit()
 
     def tools(self, event=None):
         if not self.stock:
@@ -782,6 +852,9 @@ class Editor:
         self.map.delete("selected")
         self.brush.set("0")
         self.tool.set(terrain.SINGLE)
+        if mode == "Shadows":
+            self.shadow_controls()
+            return
         if self.menu.rav:
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=2)
@@ -915,6 +988,8 @@ class Editor:
         return f"{source.names.get(abs(n), 'Scenery')}   |   {SHORT[source.game]} object {n}"
 
     def catalogue(self, step=0):
+        if self.mode.get() == "Shadows":
+            return self.tools()
         if isinstance(self.collection, ssiart.Catalogue) and self.collection.palette != self.pal:
             self.source = self.collection = ssiart.Catalogue(self.stock, self.pal, self.layout["area"])
         self.listing.delete("all")
@@ -939,7 +1014,7 @@ class Editor:
         elif mode == "Ground":
             if self.collection:
                 self.shapes.configure(values=tuple(terrain.brushes(self.donor.get())))
-                self.items = list(range(1, len(islesart.tiles(self.stock.game, donor)["tiles"])+1))
+                self.items = islesart.tile_numbers(self.stock.game, donor)
             else:
                 self.items = sorted(n for k, n in self.source.region(abs(donor)) if k == "TILE")
             self.tile_sources = [donor] * len(self.items)
@@ -1022,6 +1097,8 @@ class Editor:
             self.highlight(0)
 
     def item_index(self, event):
+        if not self.items:
+            return
         col = event.x // self.width
         row = int(self.listing.canvasy(event.y)) // self.row_height
         index = row * self.columns + col
@@ -1074,7 +1151,7 @@ class Editor:
         x, y = self.point(event)
         if 0 <= x < art.W and 0 <= y < art.H:
             i = areas.square(x//SQ, y//SQ)
-            tile = self.shown[self.stock.ground, self.number][i]
+            tile = self.ground[i]
             block = self.shown["GMAP", self.number][i]
             info = f"Square {x//SQ}, {y//SQ}     Pixel {x}, {y}     Tile {tile}     GMAP {block}"
             key = self.door_at(x, y)
@@ -1118,7 +1195,7 @@ class Editor:
         col, row = x//SQ, y//SQ
         i = areas.square(col, row)
         if self.mode.get() == "Ground":
-            source, tile = self.layout["source"], self.region[self.stock.ground, n][i]
+            source, tile = self.layout["source"], self.ground[i]
             source, tile = self.tile_refs.get((col, row), (source, tile))
             self.sample(source)
             if tile in self.items:
@@ -1128,7 +1205,7 @@ class Editor:
         elif self.mode.get() == "Blocking":
             self.wall = None
             self.brush.set(str(self.region["GMAP", n][i]))
-        else:
+        elif self.mode.get() == "Objects":
             self.select(self.nearest(x, y))
 
     def select(self, index):
@@ -1181,6 +1258,18 @@ class Editor:
             return
         if self.neighbour:
             self.hint()
+            return
+        if self.mode.get() == "Shadows" and self.shadow_brush == "scenery":
+            index = self.nearest(x, y)
+            if index is not None:
+                self.before()
+                at = anchor(self.placed[index], self.borrowed.refs)
+                entries = self.layout.setdefault("shadows", {}).setdefault("scenery", [])
+                if at in entries:
+                    entries.remove(at)
+                else:
+                    entries.append(at)
+                self.save_shadows()
             return
         if self.mode.get() == "Objects":
             index = self.nearest(x, y)
@@ -1257,6 +1346,16 @@ class Editor:
         if self.rectangle or brush == terrain.STAMP:
             x, y, u, v = self.bounds
             cells = ((a, b) for b in range(y, v) for a in range(x, u))
+        if self.mode.get() == "Shadows":
+            settings = self.layout.setdefault("shadows", {})
+            paint = {(x, y): kind for x, y, kind in settings.get("paint", [])}
+            for pos in cells:
+                if self.shadow_brush == "restore":
+                    paint.pop(pos, None)
+                else:
+                    paint[pos] = self.shadow_brush
+            settings["paint"] = [[*pos, kind] for pos, kind in paint.items()]
+            return
         value = areas.number(int(self.brush.get()), 0, 255) if brush == terrain.SINGLE else None
         donor = self.art_area()
         if self.mode.get() == "Blocking":
@@ -1293,7 +1392,10 @@ class Editor:
             except ValueError as e:
                 self.undo()
                 return messagebox.showerror("Brush", str(e))
-            self.commit()
+            if self.mode.get() == "Shadows":
+                self.save_shadows()
+            else:
+                self.commit()
         elif self.selected is not None:
             x, y = self.point(event)
             if (x, y) != (x0, y0):
@@ -1307,8 +1409,14 @@ class Editor:
         self.before()
         if record and type(record[-1]) is int and abs(record[-1]) in self.borrowed.refs:
             record[-1] = self.borrowed.refs[abs(record[-1])]
+        previous = anchor(self.placed[self.selected], self.borrowed.refs)
+        scenery = self.layout.get("shadows", {}).get("scenery", [])
+        if previous in scenery:
+            scenery.remove(previous)
+            if record:
+                scenery.append(anchor(record))
         for actor in self.layout.get("actors", []):
-            if actor["at"] == anchor(self.placed[self.selected], self.borrowed.refs):
+            if actor["at"] == previous:
                 if record is None:
                     self.layout["actors"].remove(actor)
                 else:

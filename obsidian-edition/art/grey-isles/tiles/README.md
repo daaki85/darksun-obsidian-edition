@@ -94,7 +94,7 @@ three intact flagstone courses and 122–124 where dirt breaks through.
 In either game open **Ground → Isles tiles** and choose **shore** or
 **tunnel**. The Brush list offers both directions for each pair above.
 
-1. For a beach, select tile 64 and Ctrl-drag a rectangle of silt.
+1. For a beach, select tile 68 in SL or 64 in Wake and Ctrl-drag a rectangle of silt.
 2. Choose **Rose sand on Silt** and drag the shoreline across it.
    The brush paints sand under the pointer and rounds the edge one
    square beyond it. **Silt on Rose sand** cuts a bay back into the land.
@@ -105,8 +105,32 @@ In either game open **Ground → Isles tiles** and choose **shore** or
 4. Set **Blocking** separately. Ctrl-drag fills a rectangle there too.
    Undo takes back the entire stroke, including the edges.
 
-The solid pairs in the order above are shore 63–68 in both games,
+The solid pairs in the order above are shore 67–72 in SL (63–66 are reserved for cliff rims), shore 63–68 in Wake,
 tunnel 125–132 in Shattered Lands and tunnel 77–84 in Wake. In each
 pair the first number paints the first material. These are full tiles
 made from the uninterrupted corners of our own transition pictures.
 Old numbers stay unchanged.
+
+## Floor shadows
+
+Choose **Shadows** on the button bar. **Preview** lets you compare the
+same spot with the added shade on or off. It doesn't change the layout.
+
+* In Shattered Lands, try **Auto walls** in a room with plain flooring.
+  It casts shade southeast from squares blocked with 192 or higher.
+  Check the edges first. The slave pens already use some darker tiles,
+  and the arena bone wall has shading in the picture itself.
+* Wake of the Ravager has a wall shadow option in the Loader. The
+  editor previews it enabled. Leave it on in play for the same effect.
+* Choose **Scenery** and click a fixed object to cast its shadow. Click
+  again to remove it. The shadow follows moves and mirrors in the editor.
+  Skip things that move or disappear in play.
+* Drag **Shade** across a floor, or Ctrl-drag for a rectangle. Use
+  **West half** or **North half** to taper an end. **Erase** leaves a
+  gap in the added shade. **Restore** removes the brush mark so the
+  square follows the walls and scenery again. Wake still draws its own
+  wall shade. Shading already in the artwork stays in both games.
+
+Each new pattern on a different floor may need another tile number.
+If the map is full, the editor undoes the stroke. Try a shorter shadow
+or fewer kinds of flooring.

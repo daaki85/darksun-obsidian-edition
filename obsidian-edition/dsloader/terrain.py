@@ -43,9 +43,13 @@ def edges(game, bank, brush, cells, edits):
     Bare template tiles can acquire a border. Preserve unrelated hand edits
     outside the stroke. Work against the pre-stroke map so order doesn't matter.
     """
+    cells = set(cells)
     index, foreground = brushes(bank)[brush]
     base = 20 + 14 * index
-    last = 62 if bank == "shore" else (124 if game == "sl" else 76)
+    if bank == "shore":
+        last = 66 if game == "sl" else 62
+    else:
+        last = 124 if game == "sl" else 76
     solid = last + 1 + 2 * index
     numbers = [solid + 1, *range(base + 1, base + 15), solid]
     masks = {n: mask for mask, n in enumerate(numbers)}

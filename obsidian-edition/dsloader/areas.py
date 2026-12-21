@@ -358,6 +358,9 @@ class Stock:
             if src != dst:
                 objects.sort(key=lambda o: o[1])
             region["ETAB", src] = b"".join(OBJECT.pack(*o) for o in objects)
+        if "shadows" in layout:
+            from . import areashadows
+            areashadows.apply(layout["shadows"], region, src, palette, objects, borrowed)
         return {(k, i if k in ("GFFI", "TILE") else dst): v for (k, i), v in region.items()}, art
 
 

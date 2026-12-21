@@ -35,6 +35,32 @@ finished tile references or grid bytes enter the layout. Release commits
 the stroke in one step, so the normal build checks can roll back a
 stroke that exhausts the area's tile numbers.
 
+## Floor shadows
+
+See the [brush guide](art/grey-isles/tiles/README.md#floor-shadows).
+An optional layout field records a wall switch, fixed scenery anchors
+in pixels (the same references as an actor), and floor overrides in
+squares. For example, with a tent at 80,100 in Shattered Lands,
+
+```json
+"shadows": {
+  "walls": true,
+  "scenery": [[80, 100, {"art": "grey-isles/tent"}]],
+  "paint": [[6, 7, "west"], [7, 7, "erase"]]
+}
+```
+
+The builder combines the silhouettes and wall masks before applying
+the last override per square (`full`, `west`, `north` or `erase`).
+It recolors the underlying tile once, preserving texture and palette
+cycling. Identical results share a TILE. Ground 0 stays empty. These
+shadows are static in play and leave GMAP and ETAB unchanged.
+
+In Wake, DSCLOG2 WALL_PASS already casts wall shadows. The editor
+previews that pass and the builder leaves its pixels for the helper
+regardless of the player's display setting. The wall switch above
+only applies to Shattered Lands. Neither DOS helper changes.
+
 ## The Grey Isles
 
 Act 1 of the Grey Isles plays in every Shattered Lands game. Its four

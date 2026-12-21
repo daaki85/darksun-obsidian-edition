@@ -703,9 +703,9 @@ class AreaChecks:
         layout = dict(self.layout, tiles=[], objects=[], grid=[])
         for name in islesart.SETS:
             donor = islesart.DONORS[name]
-            count = len(islesart.tiles(self.game, donor)["tiles"])
-            self.assertGreaterEqual(count, 20)
-            for t in range(1, count + 1):
+            numbers = islesart.tile_numbers(self.game, donor)
+            self.assertGreaterEqual(len(numbers), 20)
+            for t in numbers:
                 layout["tiles"] = [[0, 0, dict(art="grey-isles/" + name, tile=t)]]
                 region, extra = self.stock.build(layout)
                 palette = (extra if self.game == "sl" else region)["PAL ", self.dst]
@@ -1809,6 +1809,57 @@ class AreaChecks:
                 self.assertEqual(actions, ["Close"] if source is None else ["Create", "Close"])
                 dialog.destroy()
 
+    def test_shadow_tiles_in_region(self):
+        from dsloader import areaart, areashadows, gff
+        layout = dict(self.layout, grid=[[x, y, 0] for y in range(6) for x in range(6)],
+                      tiles=[[x, 2, {"art": "grey-isles/shore", "tile": 1}] for x in range(5)])
+        plain, _ = self.stock.build(layout)
+        layout["shadows"] = {"paint": [[2, 2, "full"], [3, 2, "full"], [4, 2, "west"]]}
+        imports = areaart.Imports(self.stock)
+        region, _ = self.stock.build(json.loads(json.dumps(layout)), borrowed=imports)
+        template = self.stock.files[self.stock.filename(self.src)].read_bytes()
+        built = gff.read_gff(gff.write_gff(template, region))
+        self.assertEqual(built["GMAP", self.dst], plain["GMAP", self.dst])
+        self.assertEqual(built["ETAB", self.dst], plain["ETAB", self.dst])
+        ground = built[self.stock.ground, self.dst]
+        self.assertEqual(ground[258], ground[259])
+        self.assertEqual(imports.shadow_tiles, 2)
+        def pixels(i):
+            return areashadows.pixels(built["TILE", ground[i]])
+        lit, dark, west = pixels(257), pixels(258), pixels(260)
+        self.assertNotEqual(lit, dark)
+        self.assertEqual(west, [dark[y][:y+1] + lit[y][y+1:] for y in range(16)])
+
+    def test_editor_shadows(self):
+        from types import SimpleNamespace
+        window = self.editor_window()
+        window.switch("Shadows")
+        window.set_zoom(2, 0, 0)
+        before = json.dumps(window.layout)
+        window.press(SimpleNamespace(x=80, y=80, state=4))
+        window.release(SimpleNamespace(x=144, y=144))
+        self.assertEqual(len(window.layout["shadows"]["paint"]), 9)
+        window.undo()
+        self.assertEqual(json.dumps(window.layout), before)
+        at = [72, 84, {"art": "grey-isles/tent"}]
+        window.layout.setdefault("objects", []).append([None, [72, 84, 0, 0, at[2]]])
+        window.draw()
+        window.shadow_brush = "scenery"
+        window.press(SimpleNamespace(x=144, y=168, state=0))
+        self.assertEqual(window.layout["shadows"]["scenery"], [at])
+        self.assertGreater(window.borrowed.shadow_tiles, 0)
+        window.show_shadows = False
+        window.draw()
+        self.assertEqual(window.shown[self.stock.ground, self.dst], window.borrowed.lit_ground)
+        window.switch("Objects")
+        window.select(window.nearest(72, 84))
+        row = list(window.placed[window.selected])
+        row[0] = 99
+        window.replace(row)
+        self.assertEqual(window.layout["shadows"]["scenery"][0][0], 99)
+        window.replace(None)
+        self.assertFalse(window.layout["shadows"]["scenery"])
+
     def test_terrain_tools(self):
         from dsloader import terrain
         from types import SimpleNamespace
@@ -1823,8 +1874,8 @@ class AreaChecks:
         window.press(start)
         window.drag(end)
         window.release(end)
-        self.assertEqual(window.tile_refs[2, 2], (256, 63))
-        self.assertEqual(window.tile_refs[4, 4], (256, 63))
+        self.assertEqual(window.tile_refs[2, 2], (256, 67 if self.game == "sl" else 63))
+        self.assertEqual(window.tile_refs[4, 4], (256, 67 if self.game == "sl" else 63))
         self.assertEqual(window.tile_refs[1, 1], (256, 28))
         self.assertEqual(window.tile_refs[5, 5], (256, 21))
         window.undo()
