@@ -4371,7 +4371,9 @@
     [null,[1720,600,0,136,-9008]], [null,[1096,920,0,8,-9007]], [null,[1848,520,0,136,-9008]], [null,[504,456,0,8,{"art":"grey-isles/tsalaxa"}]],
     [null,[728,456,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1320,280,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1592,280,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[584,472,0,8,{"art":"grey-isles/lit-brazier"}]],
     [null,[840,472,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1176,488,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1640,648,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[728,1240,0,8,{"art":"grey-isles/olom"}]],
-    [null,[696,1240,0,8,{"art":"grey-isles/driftweed"}]], [null,[1192,1256,0,8,{"art":"grey-isles/driftweed"}]], [null,[1152,704,0,0,{"art":"grey-isles/agent","base":105,"stats":{"name":"House agent"}}]]
+    [null,[696,1240,0,8,{"art":"grey-isles/driftweed"}]], [null,[1192,1256,0,8,{"art":"grey-isles/driftweed"}]], [null,[1152,704,0,0,{"art":"grey-isles/agent","base":105,"stats":{"name":"House agent"}}]], [null,[880,1328,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]],
+    [null,[944,1360,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]], [null,[1008,1328,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]], [null,[1072,1360,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]], [null,[1136,1328,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]],
+    [null,[1008,1376,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider","hp":27,"attacks":4}}]]
   ],
   "actors": [
     {
@@ -4509,6 +4511,98 @@
         }
       ],
       "face": 111
+    },
+    {
+      "at": [
+        880,
+        1328,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran Raider"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Raiders"
+    },
+    {
+      "at": [
+        944,
+        1360,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran Raider"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Raiders"
+    },
+    {
+      "at": [
+        1008,
+        1328,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran Raider"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Raiders"
+    },
+    {
+      "at": [
+        1072,
+        1360,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran Raider"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Raiders"
+    },
+    {
+      "at": [
+        1136,
+        1328,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran Raider"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Raiders"
+    },
+    {
+      "at": [
+        1008,
+        1376,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran Raider",
+            "hp": 27,
+            "attacks": 4
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Raiders"
     }
   ],
   "triggers": [
@@ -4570,11 +4664,66 @@
           "message": "The warehouse doors are barred from inside."
         }
       ]
+    },
+    {
+      "rect": [
+        58,
+        71,
+        6,
+        1
+      ],
+      "if": [
+        "Hired",
+        "Night"
+      ],
+      "unless": "Raid fought",
+      "actions": [
+        {
+          "set": "Raid fought"
+        },
+        {
+          "message": "Shapes climb out of the silt onto the pier. Ssurrans!"
+        },
+        {
+          "ambush": "Raiders"
+        }
+      ]
+    },
+    {
+      "rect": [
+        58,
+        68,
+        6,
+        1
+      ],
+      "if": [
+        "Raid fought",
+        {
+          "dead": "Raiders"
+        }
+      ],
+      "unless": "Heard the raider",
+      "actions": [
+        {
+          "set": "Heard the raider"
+        },
+        {
+          "message": "One raider still breathes. 'Our hatchlings....' it hisses. 'The house keeps them under the floor....'"
+        }
+      ]
     }
   ],
   "flags": {
     "Night": 161,
-    "Agent roll": 162
+    "Agent roll": 162,
+    "Raid fought": {
+      "number": 166,
+      "bit": 0
+    },
+    "Heard the raider": {
+      "number": 166,
+      "bit": 1
+    }
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -4586,5 +4735,11 @@
       "chance": 100,
       "group": "Agent"
     }
-  ]
+  ],
+  "shared": {
+    "Hired": "tsalaxa-outpost.json"
+  },
+  "counters": {
+    "Deaths: Raiders": 167
+  }
 }

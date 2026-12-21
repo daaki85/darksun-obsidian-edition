@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 2: the night raid on the docks; flags shared between maps** (branch `claude/grey-isles-act-2-raid`).
+**Dev**: a layout's new `shared` names flags that another layout it requires owns, so two maps can read and set the same
+bit (the isle reads the outpost's `Hired`, the outpost the isle's `Raid fought`); Check area treats them as set
+elsewhere. Staged, not loaded: once hired, six ssurran raiders climb onto the pier after dark (Terrors Beyond Tyr
+p. 103), a dying raider names the house's secret after the fight, and the patriarch pays 500 ceramic; the captain
+notices (#1249 built the house's people and the offer).
+
 **Playtest kit on Recompiled: the title bar** (branch `claude/recompiled-loadsave-bar`). **Dev**: since Recompiled
 draws its own title bar and grip, the kit's grabs of the program's window took them in, so every pixel check read 28 rows
 off. `start_recomp.sh` and `ravload_recomp.sh` now make the window 330x273 (a 320x240 picture under the bar), and

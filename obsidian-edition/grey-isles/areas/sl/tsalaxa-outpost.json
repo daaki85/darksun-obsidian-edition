@@ -3603,7 +3603,11 @@
       "number": 164,
       "bit": 1
     },
-    "Audience roll": 165
+    "Audience roll": 165,
+    "Paid for the raid": {
+      "number": 164,
+      "bit": 2
+    }
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -3672,8 +3676,8 @@
       "group": "Audience",
       "talk": [
         {
-          "text": "The raiders come after dark. Be at the docks when they do.",
-          "if": "Hired",
+          "text": "You have your ceramic. The house remembers who served it.",
+          "if": "Paid for the raid",
           "answers": [
             {
               "text": "Goodbye."
@@ -3681,12 +3685,46 @@
           ]
         },
         {
+          "text": "So the raiders are dead. Good! Here is what the house promised.",
+          "if": [
+            "Hired",
+            "Raid fought"
+          ],
+          "actions": [
+            {
+              "set": "Paid for the raid"
+            },
+            {
+              "money": 500
+            }
+          ],
+          "answers": [
+            {
+              "text": "What did they want here?",
+              "next": 11
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "The raiders come after dark. Be at the docks when they do.",
+          "if": "Hired",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ],
+          "unless": "Raid fought"
+        },
+        {
           "text": "Have you thought about my offer?",
           "if": "Met the patriarch",
           "answers": [
             {
               "text": "What was the work again?",
-              "next": 5
+              "next": 7
             },
             {
               "text": "Goodbye."
@@ -3703,11 +3741,11 @@
           "answers": [
             {
               "text": "Who are you?",
-              "next": 4
+              "next": 6
             },
             {
               "text": "What kind of work?",
-              "next": 5
+              "next": 7
             },
             {
               "text": "Goodbye."
@@ -3719,7 +3757,7 @@
           "answers": [
             {
               "text": "What kind of work?",
-              "next": 5
+              "next": 7
             },
             {
               "text": "Goodbye."
@@ -3731,7 +3769,7 @@
           "answers": [
             {
               "text": "We'll stop them.",
-              "next": 6,
+              "next": 8,
               "actions": [
                 {
                   "set": "Hired"
@@ -3740,11 +3778,11 @@
             },
             {
               "text": "Why do they raid you?",
-              "next": 7
+              "next": 9
             },
             {
               "text": "How much will you pay?",
-              "next": 8
+              "next": 10
             },
             {
               "text": "Goodbye."
@@ -3764,7 +3802,7 @@
           "answers": [
             {
               "text": "We'll stop them.",
-              "next": 6,
+              "next": 8,
               "actions": [
                 {
                   "set": "Hired"
@@ -3781,13 +3819,21 @@
           "answers": [
             {
               "text": "We'll stop them.",
-              "next": 6,
+              "next": 8,
               "actions": [
                 {
                   "set": "Hired"
                 }
               ]
             },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Plunder, and meat. Ssurrans are no better than animals.",
+          "answers": [
             {
               "text": "Goodbye."
             }
@@ -3906,8 +3952,8 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "So he hired you for the raids. Fine. They come up out of the shallows at night. Keep your torches lit!",
-          "if": "Hired",
+          "text": "So you cleared the docks. Not bad, for hirelings.",
+          "if": "Raid fought",
           "answers": [
             {
               "text": "Goodbye."
@@ -3915,11 +3961,21 @@
           ]
         },
         {
+          "text": "So he hired you for the raids. Fine. They come up out of the shallows at night. Keep your torches lit!",
+          "if": "Hired",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ],
+          "unless": "Raid fought"
+        },
+        {
           "text": "You're not house guards. Keep your hands off your weapons, or I'll have you thrown in the silt.",
           "answers": [
             {
               "text": "Who are you?",
-              "next": 3
+              "next": 4
             },
             {
               "text": "Goodbye."
@@ -3973,5 +4029,8 @@
       ]
     }
   ],
-  "requires": ["merchants-isle.json"]
+  "requires": ["merchants-isle.json"],
+  "shared": {
+    "Raid fought": "merchants-isle.json"
+  }
 }
