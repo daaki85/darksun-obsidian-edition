@@ -1,6 +1,6 @@
 # What to discover on the road to the Grey Isles
 
-[Play the private route](../../obsidian-edition/grey-isles/areas/sl/README.md)
+[Play the route](../../obsidian-edition/areas/sl/README.md)
 from a save made before visiting these areas. All the side paths and
 class checks below are optional.
 
