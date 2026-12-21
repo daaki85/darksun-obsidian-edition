@@ -2287,9 +2287,10 @@
           },
           {
             "give": {"gift": "Arrowbane"}
-          },
-          {"message": "The party gains 1,000 experience points!"}, {"xp": 1000}
+          }
         ],
+        "skill_xp": 250,
+        "key_xp": 100,
         "pick": "It's locked. You see a tiny skimmer carved above the keyhole.",
         "if": {
           "has": {
@@ -2388,7 +2389,29 @@
             "has": {
               "item": "toma-tally"
             }
-          }
+          },
+          "answers": [
+            {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Cleric"
+              }
+            },
+            {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Druid"
+              },
+              "unless": {
+                "class": "Cleric"
+              }
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
         },
         {
           "text": "You have my cord. Go! Hadra's waiting.",
@@ -2438,6 +2461,23 @@
                   }
                 }
               ]
+            },
+            {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Cleric"
+              }
+            },
+            {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Druid"
+              },
+              "unless": {
+                "class": "Cleric"
+              }
             },
             {
               "text": "Goodbye."
@@ -2541,6 +2581,23 @@
               ]
             },
             {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Cleric"
+              }
+            },
+            {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Druid"
+              },
+              "unless": {
+                "class": "Cleric"
+              }
+            },
+            {
               "text": "Goodbye."
             }
           ]
@@ -2565,6 +2622,14 @@
               "text": "Goodbye."
             }
           ]
+        },
+        {
+          "text": "Careful, healer! It's gone gray and hard, like old hide. Nothing I put on it takes.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
         }
       ]
     },
@@ -2584,7 +2649,7 @@
       "group": "Sister",
       "talk": [
         {
-          "text": "He's burning up, and he won't let me near the bite. He says the halflings knew a cure. Find it, traveller!",
+          "text": "He's burning up, and he won't let me near the bite. Find a cure, traveller, before it takes him!",
           "answers": [
             {
               "text": "Where would we look?",
@@ -2596,7 +2661,7 @@
           ]
         },
         {
-          "text": "Halflings walked here before the silt came. Their tunnel runs to the isles. Maybe their healers left something there.",
+          "text": "Ask the lamp keeper in the tunnel. His kin built it, long ago. If anyone knows a cure, he will.",
           "answers": [
             {
               "text": "We'll look for a cure."

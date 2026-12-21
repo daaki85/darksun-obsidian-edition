@@ -7,7 +7,7 @@
   "name": "Far Sands",
   "fill": 1,
   "sky": "open",
-  "flags": {"Night": 147, "At the stones": {"number": 151, "bit": 0}, "On watch": 153, "Brood guard": {"number": 151, "bit": 1}, "Asked about Toma": {"number": 151, "bit": 2}, "Told Hadra": {"number": 151, "bit": 3}, "Raid roll": 155},
+  "flags": {"Night": 147, "At the stones": {"number": 151, "bit": 0}, "On watch": 153, "Asked about Toma": {"number": 151, "bit": 2}, "Told Hadra": {"number": 151, "bit": 3}, "Raid roll": 155},
   "external": ["Night"],
   "night flag": "Night",
   "door": {
@@ -2571,7 +2571,7 @@
           ]
         },
         {
-          "text": "His tally cord! He's alive.... Take our salt money, it's all we have. I'm going to him, whatever he says!",
+          "text": "His tally cord! He's alive.... Take our salt money. It's all we have. I'm going to him, whatever he says!",
           "actions": [
             {
               "take": {
@@ -2898,7 +2898,7 @@
     }
   ],
   "remap tiles": true,
-  "encounter": [{"visit": "On watch", "appeared": "Brood guard", "chance": 35, "group": "Soldiers"}, {"visit": "Raid roll", "every": true, "unless": "Night", "chance": 50, "group": "Runners"}],
+  "encounter": [{"visit": "On watch", "every": true, "chance": 35, "group": "Soldiers"}, {"visit": "Raid roll", "every": true, "unless": "Night", "chance": 50, "group": "Runners"}],
   "counters": {"Used 544 1120": 159},
   "items": {"skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true}, "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true}}
 }
