@@ -672,8 +672,10 @@ east for the warehouse at (63,76). In the disposable copy open the
 glyph picture **and** clear (63,81). Walk down the center of the steps
 from (63,76) to (63,80) and through to (63,85). Check that the party
 stays on 24. Walk back up the same steps, then return
-through the warehouse door at (63,73) to 36, re-enter at (88,41)
-and follow the east passage north from (81,76) to the study.
+east along row 75 to the freight door at (88,76). Re-enter from
+(88,41) on 36 and verify the party arrives at (88,74) beside the
+receiving office. Follow the east passage north to the study. The
+hall exit lies on row 65, eleven rows north of the freight exit.
 
 **Act 2 room and stall checks**
 

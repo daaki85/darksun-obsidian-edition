@@ -127,8 +127,9 @@ class Staging(unittest.TestCase):
             if num == 24:
                 # A party must be able to change wings without tripping either
                 # exterior exit. The third arrival lets Check area see inside the cells.
-                exits = areacheck.squares([60, 64, 7, 1]) | areacheck.squares([61, 73, 5, 1])
-                hall, warehouse, inside = (63, 61), (63, 76), (63, 85)
+                exits = areacheck.squares([61, 65, 5, 1]) | areacheck.squares([86, 76, 5, 1])
+                hall, warehouse, inside = (63, 61), (88, 74), (63, 85)
+                self.assertEqual(layout["arrivals"], [list(hall), list(warehouse), list(inside)])
                 places = {(x, y) for x in (44, 51, 58, 68, 75, 82) for y in (86, 91)}
                 closed = areacheck.flood(g, [hall], exits)
                 self.assertIn(warehouse, closed)
@@ -155,5 +156,18 @@ class Staging(unittest.TestCase):
                     self.assertTrue(stalls <= route)
                     for rect in ([29, 35, 3, 1], [62, 30, 3, 1], [87, 41, 3, 1]):
                         self.assertTrue(areacheck.squares(rect) <= route)
-                    # The ramparts enclose scenery. Enter both buildings via the steps.
-                    self.assertFalse({(63, 21), (87, 34)} & route)
+                    # One continuous roof connects the hall and southeast loading bay.
+                    roof = (areacheck.squares([47, 14, 30, 15])
+                            | areacheck.squares([77, 21, 7, 8])
+                            | areacheck.squares([80, 28, 18, 13]))
+                    self.assertTrue(all(not areacheck.walkable(g, *p) for p in roof))
+                    self.assertFalse(any((row[0] // 16, row[1] // 16) in roof
+                                         and (isinstance(row[-1], int)
+                                              or islesart.scenery(row[-1]) == "tent")
+                                         for _, row in layout["objects"] if row))
+                    # Level ground separates the eaves from the cliff, including
+                    # the back of the hall and the salt cargo side of the bay.
+                    apron = (areacheck.squares([45, 12, 34, 1])
+                             | areacheck.squares([45, 13, 1, 17])
+                             | areacheck.squares([99, 27, 1, 18]))
+                    self.assertTrue(apron <= route, apron - route)

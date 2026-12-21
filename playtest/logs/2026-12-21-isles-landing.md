@@ -18,9 +18,9 @@ rectangle. Coordinates are decimal squares.
 | 22 | 108,24,1,1 | 36 | 30,39 |
 | 36 | 29,35,3,1 | 22 | 108,27 |
 | 36 | 62,30,3,1 | 24 | 63,61 |
-| 24 | 60,64,7,1 | 36 | 63,32 |
-| 36 | 87,41,3,1 | 24 | 63,76 |
-| 24 | 61,73,5,1 | 36 | 88,43 |
+| 24 | 61,65,5,1 | 36 | 63,32 |
+| 36 | 87,41,3,1 | 24 | 88,74 |
+| 24 | 86,76,5,1 | 36 | 88,43 |
 | 36 | 126,55,1,5 | 16 | 6,57 |
 | 16 | 1,55,1,5 | 36 | 121,57 |
 
@@ -195,3 +195,32 @@ not save after the time edits.
 All three closed layouts passed Check area. The busiest view including
 the party, draw rows and estimated pictures were 33 / 311 / 61 on 36,
 35 / 322 / 50 on 24 and 25 / 292 / 64 on 16.
+
+## Two south-facing doors
+
+The table above now gives the revised connections. I started from
+pens-after-arena in the disposable copy. The screen was 320 by 240
+and all 332 scripts decoded. I opened the glyph in that copy only.
+
+I took the crawlway to the stair, passed the relic stall at (59,42)
+and entered the hall from (63,30). From (63,61) I walked north to
+(63,48), east to (81,50) and south to the freight passage at (81,75).
+The loading bay at (88,74) has wooden planks and a step to the south.
+I went out at (88,76) and arrived on the sand at (88,43). Walking
+north through (88,41) took me straight back to (88,74).
+
+From the bay I went west to (63,76), down into the pens at (63,85)
+and back up without leaving the map. The west passage led back to
+the hall. I went south across (63,65) and arrived at (63,32) on 36.
+Both pairs of thresholds are 25 columns and 11 rows apart.
+
+I walked to the pier at (61,71) and crossed the shallows on row 57.
+On 16 I walked past the landing to (64,44) below the seat, then
+retraced the lane. At 23:00 I checked the warehouse from (88,44)
+and gate from (63,33). I went back to daylight and took the stair
+to (108,27) in the tunnel. I restored the clock and made no save.
+There was no new water source.
+
+Check area reported no findings. The busiest view, draw rows and
+estimated pictures were 28 / 267 / 61 on 36, 35 / 327 / 50 on 24
+and 25 / 280 / 64 on 16.

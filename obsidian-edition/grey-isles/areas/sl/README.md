@@ -19,7 +19,11 @@ village out of the active layout directory until their scripts are ready.
 
 ### Where to put the content
 
-The gate and warehouse on 36 have separate entrances to area 24.
+The two tiled roofs on 36 share a covered passage. Both entrances face
+south. In either view the freight threshold is 25 squares east and 11
+south of the hall threshold. Use the loading bay on the east passage
+for the warehouse return. The central warehouse floor at (63,76)
+leads to the pens and must stay clear of exits.
 Keep column 63 clear between the market and gate. The traders set
 up beside the paths, with the relic stall at the edge of the paving.
 The warehouse takes barrels on the west and salt on the east. Keep
@@ -90,12 +94,12 @@ three files.
 | 36 | Outpost | Gate (63,29), entry (62,30,3,1), return (63,32). |
 | 36 | Warehouse | (88,40), entrance (87,41,3,1), return (88,43). |
 | 36 | East shallows | Close (107,55,21,5) in wind. Cross (126,55,1,5), return (121,57). |
-| 24 | Gate and hall | Arrive (63,61), leave (60,64,7,1). Bell (63,25), stand at (63,26). Audience (63,34). |
+| 24 | Gate and hall | Arrive (63,61), leave (61,65,5,1). Bell (63,25), stand at (63,26). Audience (63,34). |
 | 24 | Barracks | Twenty pallets in four rows of five. Muster (32,35), captain (30,55). |
 | 24 | Family | Master (54,14), mistress (74,14), daughter (81,17). Study desk (92,32), stand at (92,33). Strongroom (97,53). |
 | 24 | Sickroom | Empty bed (97,15), bedside (97,17). Replace the pallet with the lying heir when placing him. |
 | 24 | Service rooms | Kitchen (33,67), receiving office (95,66). |
-| 24 | Warehouse | Arrive (63,76), leave (61,73,5,1). West passage (40,75), east passage (81,76). |
+| 24 | Warehouse | Arrive (88,74), leave (86,76,5,1). West passage (40,75), east passage (81,76). |
 | 24 | Pens | Stairs (61,77,5,3). Glyph door (63,82), approach (63,80). Only (63,81) needs opening. Inside (63,85). The twelve places are columns 44, 51, 58, 68, 75 and 82 on both rows 86 and 91. |
 | 16 | West shallows | Close (0,55,17,5). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57). |
 | 16 | Huts | (35,31), (49,32), (90,55), (74,60), (35,60), (44,61), (56,63), (83,64), (63,66), (60,74). Gathering places (60,52) and (69,55). |
