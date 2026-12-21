@@ -163,7 +163,8 @@ MAGIC = {
               ("Ironwhirl",
                "Ironwhirl! True iron, two hooked blades on a chain, forged for the guards of a temple "
                "now under the sand. Whirled, it is a wall no blade gets through."),),
-    # the Warden's Plate, a piece of its story each
+    # the Warden's Plate, a piece of its story each: for a save with pieces from before 2026-12-21, when the set
+    # moved to Wake of the Ravager
     ARMOUR: (("Warden's Helm",
               "The Warden's Helm! The last Warden, Haldren, held the pass below Draj alone in it for "
               "a day and a night. Dagolar robbed his tomb for it. Put it on, and fear slides off you."),

@@ -2828,12 +2828,15 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(name)
+    mended = {k: v for k, v in new.items() if k[0] == "RDFF" and k in chunks}  # (the game's objects as mended so far)
     if added and "transfer_items" not in skip:
         new.update({k: v for k, v in added.items() if k[0] in ravitems.OBJECT_KINDS})
         done.append("transfer_items")
     if gear and "new_items" not in skip and "mod_types" not in skip:
-        made = gear(chunks)  # (a transfer's picture object of the same number is the same picture: kept)
-        new.update({k: v for k, v in made.items() if k not in new})
+        # (the gear goes into the mended objects: Raenika, Fermin and the Runner, whose bracers are the mod's by now,
+        # lost all of theirs up to 2026-12-21; a transfer's picture object of the same number is the same picture: kept)
+        made = gear({**chunks, **mended})
+        new.update({k: v for k, v in made.items() if k not in new or (k in mended and new[k] == mended[k])})
         done.append("new_items")
     if "light_slot" in skip and TYPES_CHUNK in new and "mod_types" not in skip:
         table = bytearray(new[TYPES_CHUNK])

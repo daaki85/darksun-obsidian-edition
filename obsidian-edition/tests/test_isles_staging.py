@@ -212,8 +212,9 @@ class Staging(unittest.TestCase):
             layout = json.loads(path.read_bytes())
             self.assertEqual((layout["area"], layout["sky"]), (num, sky))
             # Act 2's content goes in slice by slice: the landing first (the crossing).
-            # Then the house (slice B): its people, doors and the patriarch's offer.
-            story = {"actors", "triggers"} if slug in ("merchants-isle", "tsalaxa-outpost") else set()
+            # Then the house (slice B): its people, doors and the patriarch's offer; then the village (C).
+            # Acts 3 and 4 add the signet and the relic, given in talk.
+            story = {"actors", "triggers", "items"}
             self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"} - story)
             region, extra = self.stock.build(layout)
             self.assertEqual(self.stock.scripts["PAL ", num], extra["PAL ", num])
@@ -372,8 +373,11 @@ class Crossing(unittest.TestCase):
         isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
         house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
         self.assertEqual(areastory.shared_flags("sl", isle), {"Hired": house["flags"]["Hired"],
-                                                              "Pens freed": house["flags"]["Pens freed"]})
-        self.assertEqual(areastory.shared_flags("sl", house), {"Raid fought": isle["flags"]["Raid fought"]})
+                                                              "Pens freed": house["flags"]["Pens freed"],
+                                                              "Plea heard": house["flags"]["Plea heard"]})
+        self.assertEqual(areastory.shared_flags("sl", house),
+                         {name: isle["flags"][name] for name in ("Raid fought", "Patriarch unmasked", "Hall called",
+                                                                 "Signet given", "Saw a false face")})
         # The owner must be required (built or left out with it) and the name not one of this map's own.
         with self.assertRaisesRegex(ValueError, "required layouts"):
             areastory.shared_flags("sl", dict(isle, requires=["collapsed-tunnel.json"]))
@@ -383,7 +387,8 @@ class Crossing(unittest.TestCase):
             areastory.shared_flags("sl", dict(isle, shared={"Paid": "tsalaxa-outpost.json"}))
         # Six raiders come up at night once hired, a fight started once; the dying raider speaks
         # only after the kills, behind the party (a walk trigger fires in a fight too: played).
-        raid, hiss = isle["triggers"][-2:]
+        raid = next(t for t in isle["triggers"] if any("ambush" in a for a in t["actions"]))
+        hiss = next(t for t in isle["triggers"] if t.get("unless") == "Heard the raider")
         self.assertEqual((raid["if"], raid["unless"], raid["actions"][0], raid["actions"][-1]),
                          (["Hired", "Night"], "Raid fought", {"set": "Raid fought"}, {"ambush": "Raiders"}))
         self.assertEqual(hiss["if"], ["Raid fought", {"dead": "Raiders"}])
@@ -421,7 +426,10 @@ class Crossing(unittest.TestCase):
         guard = next(a for a in actors if a.get("group") == "Pens guard")
         bribe = next(answer for line in guard["talk"] for answer in line.get("answers", [])
                      if answer.get("if") == {"purse": 100})
-        self.assertEqual(bribe["actions"], [{"pay": 100}, {"set": "Know the word"}, {"set": "Lock open"}])
+        self.assertEqual(bribe["actions"], [{"pay": 100}, {"set": "Know the word"}, {"set": "Lock open"},
+                                            {"set": "Guard bribed"}])
+        # Only a bribed guard says he never saw you: the shaman's word sets Know the word too.
+        self.assertEqual(guard["talk"][1]["if"], "Guard bribed")
         # The guard keeps the steps by day; the young are gone for good once freed.
         self.assertIn({"visit": "Watch roll", "every": True, "unless": "Night", "chance": 100,
                        "group": "Pens guard"}, house["encounter"])
@@ -456,6 +464,79 @@ class Crossing(unittest.TestCase):
                                     if op.code == 0x22 and op.args[0] == ("n", 5))
         self.assertEqual(flips[-at[1544, 1080]], 4)
         self.assertEqual(flips[-at[1304, 1096]], 1)
+
+    def test_village_trial_shaman_and_the_plea(self):
+        # Slice C: the wade lane and the pilot reach the village; Dirssa's trial, the shaman's word,
+        # and the plea from the matriarch (kept the secret) or her daughter (freed the young).
+        from dsloader import gpl
+        isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        village = json.loads((STAGE / "tribe-village.json").read_bytes())
+        self.assertIn({"move": [16, 6, 57]}, isle["triggers"][-1]["actions"])
+        self.assertEqual(village["triggers"][0], {"rect": [1, 55, 1, 5], "actions": [{"move": [36, 121, 57]}]})
+        pilot = next(a for a in isle["actors"] if a["at"][2].get("stats", {}).get("name") == "Skimmer Pilot")
+        rides = [answer["actions"] for line in pilot["talk"] for answer in line.get("answers", [])
+                 if "actions" in answer]
+        self.assertTrue(rides and all(r == [{"pay": 20}, {"move": [16, 23, 57]}] for r in rides))
+        messenger = {"visit": "Messenger roll", "every": True, "if": "Pens freed", "unless": "Plea heard",
+                     "chance": 100, "group": "Messenger"}
+        self.assertIn(messenger, isle["encounter"])
+        # A death counter lives under counters: as a flag it crashed the village on entry.
+        self.assertEqual(village["counters"], {"Deaths: Champion": 173})
+        self.assertEqual(house["counters"], {"Deaths: Pens guard": 174})
+        dirssa = next(a for a in village["actors"] if a["at"][2]["art"] == "grey-isles/dirssa")
+        self.assertTrue(any({"fight": "Champion"} in line.get("actions", []) for line in dirssa["talk"]))
+        self.assertTrue(any(line.get("if") == {"dead": "Champion"} for line in dirssa["talk"]))
+        shaman = next(a for a in village["actors"] if a["at"][2]["art"] == "grey-isles/shaman")
+        self.assertTrue(any({"set": "Know the word"} in line.get("actions", []) for line in shaman["talk"]))
+        matriarch = next(a for a in house["actors"] if a["at"][2]["art"] == "grey-isles/matriarch")
+        plea = [answer for line in matriarch["talk"] for answer in line.get("answers", [])
+                if {"set": "Plea heard"} in answer.get("actions", [])]
+        self.assertEqual(len(plea), 1)
+        self.assertEqual(matriarch["talk"][3]["if"], "Kept the secret")
+        region, scripts, _ = self.build(village)
+        self.assertEqual(areacheck.check(self.stock, village, region), [])
+        for layout in (isle, house):
+            region, _, _ = self.build(layout)
+            self.assertEqual(areacheck.check(self.stock, layout, region), [])
+        broken = json.loads(json.dumps(village))
+        broken["flags"]["Deaths: Champion"] = broken.pop("counters")["Deaths: Champion"]
+        with self.assertRaisesRegex(ValueError, "under counters"):
+            self.build(broken)
+
+    def test_night_faces_and_the_unmasking(self):
+        # Acts 3 and 4 (slices 3D and 4A): two guards on the isle by night, a hunter at the
+        # village fire who also watches the lane, Kivssan's spirit; then the matriarch's question
+        # in the hall and the whole tribe before Dirssa unmask the two greater doppelgangers.
+        isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        village = json.loads((STAGE / "tribe-village.json").read_bytes())
+        self.assertIn({"visit": "Dock roll", "every": True, "if": "Night", "unless": "Two guards",
+                       "chance": 100, "group": "Dock masks"}, isle["encounter"])
+        self.assertEqual(village["night flag"], "Night")
+        greater = {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000}
+        patriarch = next(a for a in house["actors"] if a.get("group") == "Audience")
+        dirssa = next(a for a in village["actors"] if a["at"][2]["art"] == "grey-isles/dirssa")
+        for leader, guards in ((patriarch, "Hall masks"), (dirssa, "Chief's guard")):
+            self.assertEqual(leader["unmasked"], greater)
+            # One reveal changes the leader and the guards: two left the first half changed (played).
+            reveals = [a for line in leader["talk"] for a in line.get("actions", []) if "reveal" in a]
+            self.assertEqual(reveals, [{"reveal": ["self", guards]}])
+        # The reward flags and XP wait until the item is in a pack (a full pack refused the relic).
+        for layout, item in ((house, "signet"), (village, "relic")):
+            given = [line for actor in layout["actors"] for line in actor.get("talk", [])
+                     if {"give": {"item": item}} in line.get("actions", [])]
+            self.assertEqual(len(given), 1)
+            self.assertEqual(given[0]["actions"][1]["when"]["if"], {"has": {"item": item}})
+        for layout in (isle, house, village):
+            region, _, _ = self.build(layout)
+            self.assertEqual(areacheck.check(self.stock, layout, region), [])
+
+    def test_editor_writes_a_reveal_of_several(self):
+        from dsloader import areaeditstory
+        lines = areaeditstory.parse("Line Enough!\nreveal self, Hall masks", True)
+        self.assertEqual(lines[0]["actions"], [{"reveal": ["self", "Hall masks"]}])
+        self.assertIn("reveal self, Hall masks", areaeditstory.conversation(lines))
 
     def test_editor_writes_pay_purse_and_group_leave(self):
         from dsloader import areaeditstory

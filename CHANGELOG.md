@@ -59,6 +59,43 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Acts 3 and 4: faces in the night and the unmasking** (branch `claude/grey-isles-night-faces`).
+**Dev**: a `reveal` can name the speaker and a group at once (`{"reveal": ["self", "Hall masks"]}`, `reveal
+self, Hall masks` in the editor): two reveals in one script left the first only half changed. An actor's
+`"unmasked"` gives the stats of its true form. A message in a talk shows with no face and puts the speaker's
+face back after it (it showed under the speaker's portrait). `areacheck` counts an encounter's `if`/`unless` as
+tests and skips "never tested" for names other maps read. Staged, not loaded: by night two house guards on the
+isle stand at the gate and on the pier, and the pier one can't say what the party told the gate one; a hunter
+sits at the village fire while the same hunter watches the lane; caught, they turn into doppelgangers. Kivssan's
+spirit tells how Dirssa came home from the black ruins without the hunting songs. Then the matriarch asks her
+husband, in his hall, what he called their daughter at her birth, and the whole tribe hears Dirssa asked for a
+hunting song: both are greater doppelgangers (9 HD, 65 HP, AC 0, THAC0 11) and change with their guards. The
+matriarch gives the house's signet and the shaman a black relic, each 4,000 XP, once the item is in a pack.
+
+**Grey Isles Act 2: the tribe's village and the matriarch's plea** (branch `claude/grey-isles-act-2-village`).
+**Dev**: the builder refuses a death counter written under `flags` (`"Deaths: X"` goes under `counters`): as a
+flag it crashed the game on entering the map. Staged, not loaded: a skimmer pilot on the house's docks rows the
+party to the tribe's isle for 20 ceramic, or it wades the shallows east of the market; a ranger or druid spots
+the blackwash sinkhole (City by the Silt Sea p. 24), anyone else risks a Strength check or a drag back to the
+shore. Dirssa sneers until the party wins a trial against his champion or frees the young; the shaman tells of
+Kivssan and gives the glyph's word ('salt road'), and thanks a party that frees the young (1,000 XP each).
+Kivssan's grave has a horned stone. The plea ends the act: the matriarch, to a party that kept the house's
+secret, or her daughter at the halfling landing if the young were freed, tells of her son's grey scales and his
+father, the Druid. The outpost's pens guard death counter is pinned to word 174.
+
+**The Warden's Plate moved to Wake of the Ravager** (branch `claude/ravager-wardens-plate`). **Changed**: the plate mail
++1 set is no longer placed in Shattered Lands (Dagolar, the Lower Castle's and the Wagon Train's chests and Balkazar have
+the game's own loot and the mod's other items again) but in the sequel, one piece each on Raenika (the helm), in the
+Underdark's kitchen crate (the arms), on Keign (the legs) and on the Templar who breaks the volcano core's bridge (the
+chest). The same pieces: AC 10 to −2 as a set, Resist Fire and Cloak of Bravery. New games only; pieces a saved game
+holds stay, Alagorn still tells of them, and they cross with the party.
+**Fixed: Wake of the Ravager**: Raenika, Fermin and the Runner carried none of the mod's items: the pass that turns their
+bracers into Bracers of Defense had written their packs first, and the mod's gear left a pack already written alone.
+Raenika has her Ring of Protection +3, Circlet of Clarity, Double Spear +3, Trikal +2 and spellbook, Fermin the Dusk Robe
+and a spellbook, the Runner the Cahulaks +2 and Stone Dagger +3 (new games). **Dev**: `startat.py --long N=V` sets one
+of the scripts' long numbers before the move (the volcano's countdown), and a test reads every carrier's pack in the
+copy the Loader makes.
+
 **Grey Isles Act 2: the pens, the glyph door and the choice** (branch `claude/grey-isles-act-2-pens`).
 **Dev**: the area editor's talk and scripts gain `if purse N` (the party has N ceramic), `pay N` (takes it) and
 `leave GROUP` (a whole group leaves the map); a `switch` on scenery with a second frame no longer flips its picture

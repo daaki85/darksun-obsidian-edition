@@ -4373,7 +4373,8 @@
     [null,[840,472,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1176,488,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1640,648,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[728,1240,0,8,{"art":"grey-isles/olom"}]],
     [null,[696,1240,0,8,{"art":"grey-isles/driftweed"}]], [null,[1192,1256,0,8,{"art":"grey-isles/driftweed"}]], [null,[1152,704,0,0,{"art":"grey-isles/agent","base":105,"stats":{"name":"House agent"}}]], [null,[880,1328,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]],
     [null,[944,1360,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]], [null,[1008,1328,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]], [null,[1072,1360,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]], [null,[1136,1328,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]],
-    [null,[1008,1376,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider","hp":27,"attacks":4}}]]
+    [null,[1008,1376,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider","hp":27,"attacks":4}}]], [null,[512,656,0,0,{"art":"grey-isles/daughter","base":118,"stats":{"name":"Daughter"}}]], [null,[832,1312,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"Skimmer Pilot"}}]], [null,[1056,496,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
+    [null,[992,1264,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]], [null,[960,1296,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]], [null,[1024,1296,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]]
   ],
   "actors": [
     {
@@ -4603,6 +4604,316 @@
       ],
       "mood": "peaceful",
       "group": "Raiders"
+    },
+    {
+      "at": [
+        512,
+        656,
+        {
+          "art": "grey-isles/daughter",
+          "base": 118,
+          "stats": {
+            "name": "Daughter"
+          }
+        }
+      ],
+      "mood": "talk",
+      "group": "Messenger",
+      "talk": [
+        {
+          "text": "Wait! Mother sent me. If the guards see you, they'll kill you.",
+          "answers": [
+            {
+              "text": "  What does she want?",
+              "next": 2
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "It's my brother. Grey scales are growing on his arm. And he burns at night.",
+          "answers": [
+            {
+              "text": "  Go on.",
+              "next": 3
+            }
+          ]
+        },
+        {
+          "text": "Mother told me a secret. He's not Father's son. His real father is the Druid of the isles.",
+          "answers": [
+            {
+              "text": "  Why tell us?",
+              "next": 4
+            }
+          ]
+        },
+        {
+          "text": "You let the young ones go. Mother says you're the only ones who'd care. Please find the Druid, and a cure!",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "actions": [
+                {
+                  "set": "Plea heard"
+                },
+                {
+                  "set": "Let in"
+                },
+                {
+                  "message": "She nods. 'The gate guards will let you in now. Mother saw to it.' She runs off toward the house."
+                },
+                {
+                  "leave": true
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        832,
+        1312,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {
+            "name": "Skimmer Pilot"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "Thieves! Get off my dock before I call the guards!",
+          "if": "Pens freed",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Need a skimmer? Twenty ceramic to the ssurrans' isle. I don't wait, so you walk back.",
+          "answers": [
+            {
+              "text": "  Here's twenty.",
+              "if": {
+                "purse": 20
+              },
+              "actions": [
+                {
+                  "pay": 20
+                },
+                {
+                  "move": [
+                    16,
+                    23,
+                    57
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "  The ssurrans' isle?",
+              "next": 3
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "East, across the shallows. You can wade it when the wind's down. If you know the way.",
+          "answers": [
+            {
+              "text": "  Here's twenty.",
+              "if": {
+                "purse": 20
+              },
+              "actions": [
+                {
+                  "pay": 20
+                },
+                {
+                  "move": [
+                    16,
+                    23,
+                    57
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        1056,
+        496,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {
+            "name": "House Guard"
+          }
+        }
+      ],
+      "mood": "talk",
+      "group": "Gate watch",
+      "talk": [
+        {
+          "text": "Gate's barred till morning. Who are you?",
+          "answers": [
+            {
+              "text": "  Hirelings of the house.",
+              "next": 2,
+              "actions": [
+                {
+                  "set": "Gate guard spoke"
+                }
+              ]
+            },
+            {
+              "text": "  Travellers, looking for a bed.",
+              "next": 3,
+              "actions": [
+                {
+                  "set": "Gate guard spoke"
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Then you know the rules. Nobody goes in after dark.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Try the market at first light. Nobody goes in after dark.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        992,
+        1264,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {
+            "name": "House Guard"
+          }
+        }
+      ],
+      "mood": "talk",
+      "group": "Dock masks",
+      "talk": [
+        {
+          "text": "Move along. There's nothing to see on the pier.",
+          "answers": [
+            {
+              "text": "  Didn't we just see you at the gate?",
+              "if": "Gate guard spoke",
+              "next": 2
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Me? I've been on this pier all night.",
+          "answers": [
+            {
+              "text": "  You asked us who we were.",
+              "next": 3
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Did I? Then you know what you told me.",
+          "answers": [
+            {
+              "text": "  You tell us. What did we say?",
+              "next": 4
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "You said... you said... Bah! Enough!",
+          "actions": [
+            {
+              "set": "Two guards"
+            },
+            {
+              "set": "Saw a false face"
+            },
+            {
+              "reveal": "Dock masks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        960,
+        1296,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {
+            "name": "House Guard"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Dock masks"
+    },
+    {
+      "at": [
+        1024,
+        1296,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {
+            "name": "House Guard"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Dock masks"
     }
   ],
   "triggers": [
@@ -4636,7 +4947,24 @@
             "if": "Pens freed",
             "actions": [
               {
-                "message": "The gate is barred. A guard on the wall shouts, 'No thieves in this house!'"
+                "when": {
+                  "if": "Let in",
+                  "unless": "Night",
+                  "actions": [
+                    {
+                      "move": [
+                        24,
+                        63,
+                        61
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "message": "The gate is barred. A guard on the wall shouts, 'No thieves in this house!'"
+                    }
+                  ]
+                }
               }
             ],
             "else": [
@@ -4723,6 +5051,26 @@
           "message": "One raider still breathes. 'Our hatchlings....' it hisses. 'The house keeps them under the floor....'"
         }
       ]
+    },
+    {
+      "rect": [
+        126,
+        55,
+        1,
+        5
+      ],
+      "actions": [
+        {
+          "message": "You wade out into the shallows, testing the silt with every step."
+        },
+        {
+          "move": [
+            16,
+            6,
+            57
+          ]
+        }
+      ]
     }
   ],
   "flags": {
@@ -4735,9 +5083,72 @@
     "Heard the raider": {
       "number": 166,
       "bit": 1
-    }
+    },
+    "Messenger roll": 171,
+    "Two guards": {
+      "number": 178,
+      "bit": 0
+    },
+    "Two warriors": {
+      "number": 178,
+      "bit": 1
+    },
+    "Kivssan spoke": {
+      "number": 178,
+      "bit": 2
+    },
+    "Patriarch unmasked": {
+      "number": 178,
+      "bit": 3
+    },
+    "Dirssa unmasked": {
+      "number": 178,
+      "bit": 4
+    },
+    "Gate guard spoke": {
+      "number": 178,
+      "bit": 5
+    },
+    "Saw the lane watch": {
+      "number": 178,
+      "bit": 6
+    },
+    "Saw the fire hunter": {
+      "number": 178,
+      "bit": 7
+    },
+    "Hall called": {
+      "number": 178,
+      "bit": 8
+    },
+    "Tribe gathered": {
+      "number": 178,
+      "bit": 9
+    },
+    "Signet given": {
+      "number": 178,
+      "bit": 10
+    },
+    "Relic given": {
+      "number": 178,
+      "bit": 11
+    },
+    "Let in": {
+      "number": 178,
+      "bit": 12
+    },
+    "Grave honored": {
+      "number": 178,
+      "bit": 13
+    },
+    "Saw a false face": {
+      "number": 178,
+      "bit": 14
+    },
+    "Gate roll": 187,
+    "Dock roll": 188
   },
-  "external": ["Night"],
+  "external": ["Night","Saw a false face"],
   "night flag": "Night",
   "encounter": [
     {
@@ -4746,11 +5157,35 @@
       "unless": "Night",
       "chance": 100,
       "group": "Agent"
+    },
+    {
+      "visit": "Messenger roll",
+      "every": true,
+      "if": "Pens freed",
+      "unless": "Plea heard",
+      "chance": 100,
+      "group": "Messenger"
+    },
+    {
+      "visit": "Gate roll",
+      "every": true,
+      "if": "Night",
+      "chance": 100,
+      "group": "Gate watch"
+    },
+    {
+      "visit": "Dock roll",
+      "every": true,
+      "if": "Night",
+      "unless": "Two guards",
+      "chance": 100,
+      "group": "Dock masks"
     }
   ],
   "shared": {
     "Hired": "tsalaxa-outpost.json",
-    "Pens freed": "tsalaxa-outpost.json"
+    "Pens freed": "tsalaxa-outpost.json",
+    "Plea heard": "tsalaxa-outpost.json"
   },
   "counters": {
     "Deaths: Raiders": 167
