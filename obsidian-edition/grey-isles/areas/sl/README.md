@@ -99,6 +99,16 @@ layout let Check area inspect each locked room.
 
 ### Handoff squares
 
+| Area | Place | Object, square or strip |
+| --- | --- | --- |
+| 12 | Sand bar | Mooring (59,94), arrive (64,86), travel (64,87). |
+| 12 | Street | Center (63,70), side paths (58,59) and (69,59). |
+| 12 | Silt yards | West columns 37,39,41,43 and east columns 82,84,86,88 on rows 57 and 61. Eight places per yard. |
+| 12 | Square | Court (51,28,26,18), open except for the obelisk at (63,36). Its base straddles two columns. Approach (63,37). |
+| 12 | Tomb | Fork (45,41), doorway (36,39,2,2). Tomb (37,35), approach (37,36). |
+| 12 | Ember cleft | Vent (93,33), approach (93,34). |
+| 12 | Black door | Steps (60,21,9,3). Switch (64,20), clear (63,20,3,1). Return from below at (64,24). |
+
 All pairs below are zero-based (column, row). Rectangles give the
 northwest square, width and height. An object on a wall can stand over a
 blocked square. Use the adjacent floor for the party. The editor shows
