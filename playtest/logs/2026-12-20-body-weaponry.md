@@ -82,3 +82,27 @@ Lessons: Wake's `ravgo.py` reports "stuck" once the thieves' talk box is up (it 
 `shot.sh` grabs Shattered Lands' window only: for the sequel use `import -window` on DOSBox's window. On Dark Sun
 Recompiled, `resthere.sh`'s coordinates need `DS_WIDE=0` (the wide view moves the ring), and `ravgo.py` and
 `ravfight.py` don't follow the program: walk with `ravclick_recomp.py` clicks and fight with Computer Control.
+## Dust Cloud and Psychic Crush's made save (2026-12-21, Shattered Lands)
+
+From `sh tofight.sh 20` (fountain-user, every foe held, Ester's turn); memory edits, never saved.
+
+- **Dust Cloud blocks a cast through it.** Ester (`spellsetup.py 2=9 115`, priest page 4, first icon)
+  cast Dust Cloud on the Templar: a cloud of copies over the party's end of the street. The live
+  walk map (DS:0556h) then had 71 squares with bit 80h (the sight block) under the copies, rows 86-95,
+  x 53-68, with gaps between them ('.' squares: the block is only under each copy, not the whole
+  area). Lex (`spellsetup.py 0=9 8`), the view dragged east (`viewto.py 1000 1500`), aimed Magic
+  Missile at an Arena Guard beyond the cloud (screen 224,150): "Lex can't cast Magic Missile there: no
+  line of sight". Control: the 71 bits cleared in memory, the same click cast it (25 to the guard).
+  So the cloud blocks a line that crosses one of its squares; a line through a gap, or a target on a
+  square of its own with no block (Ester shot inside the cloud on 2026-12-20), can still be reached.
+- **Psychic Crush's made save does nothing** (`psychic_crush_negates`). Jenna taught it in memory
+  (`setmem.py power=1:22`: power 160 = 138 + 22), the USE screen's discipline button (197,171) once
+  to Telepath (it opens on Metabolic every time), the first icon; one Arena Guard freed of its hold.
+  Fail: "takes 4 from Psychic Crush". Made (d20 13 +2 WIS = 15, needs 13): "saved: no damage (not 1)",
+  its HP still 26.
+- Tricks: the view jumps to whoever acts, so read the target's map place (foepos screen + camera)
+  and `viewto.py` it before each aim.
+- **The sequel's Spiritual Hammer in the off hand**: read in the code, not played. The attack routine
+  runs once for each weapon (its item at [BP+12h]), so the hammer's swings in the off hand are a
+  call of their own: SPELL_BLADES's "the call's first swing" test passes there too, and the plus is
+  given. No change.
