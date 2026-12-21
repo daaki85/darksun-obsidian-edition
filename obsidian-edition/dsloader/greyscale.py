@@ -24,20 +24,20 @@ AC, PLUS = 1, 2  # (each piece's type AC, scale's, and its plus: AC 3)
 ARANT, ARMS_OBJECT, LEGS_OBJECT = 22, 2518, 2531
 # Shattered Lands' item record: its size, type and plus, by its own numbers (game.py's are the sequel's while the
 # Loader has it attached, ravlog.apply_layout; the party's way there reads a save's pieces too, #1254)
-ITEM_SIZE, ITEM_TYPE, ITEM_PLUS = 0x15, 0x0A, 0x14
+SL_ITEM_SIZE, SL_ITEM_TYPE, SL_ITEM_PLUS = 0x15, 0x0A, 0x14
 OBJECTS = (ARANT, ARMS_OBJECT, LEGS_OBJECT)
 
 
 def is_plain(rec: bytes) -> bool:
     """Whether item record REC is a piece of Grey's Scale with no plus (the game's, or a saved game's)."""
-    return len(rec) >= ITEM_SIZE and struct.unpack_from("<H", rec, ITEM_TYPE)[0] in TYPES \
-        and struct.unpack_from("b", rec, ITEM_PLUS)[0] <= 0
+    return len(rec) >= SL_ITEM_SIZE and struct.unpack_from("<H", rec, SL_ITEM_TYPE)[0] in TYPES \
+        and struct.unpack_from("b", rec, SL_ITEM_PLUS)[0] <= 0
 
 
 def plus2(rec: bytes) -> bytes:
     """REC (a piece of Grey's Scale) with its plus."""
     out = bytearray(rec)
-    out[ITEM_PLUS] = PLUS
+    out[SL_ITEM_PLUS] = PLUS
     return bytes(out)
 
 
