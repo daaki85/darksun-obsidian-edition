@@ -461,6 +461,9 @@ class CampaignTests(unittest.TestCase):
         sling = dataitems.placed(worldgear.weapon(*worldgear.STAFF_SLING_1))
         lamp = dataitems.placed(worldgear.LANTERN_ITEM)
         circlet = dataitems.placed(worldgear.ARROWBANE_ITEM)
+        amulet = dataitems.placed(worldgear.MR_AMULET_ITEM)
+        sword = dataitems.placed(worldgear.weapon(*worldgear.TWOHAND_SWORD_2))
+        lotulis = dataitems.placed(worldgear.weapon(*worldgear.LOTULIS_1))
         with tempfile.TemporaryDirectory() as tmp, patch.object(launch, "DOS_DIR", tmp), \
                 patch.object(areas, "LAYOUTS", STAGED.parent), patch.object(areas, "LEFT_OUT", []):
             dos = Path(tmp)
@@ -490,16 +493,31 @@ class CampaignTests(unittest.TestCase):
                 if enabled:
                     self.assertEqual(dataitems.placed(areastory.item(obj, 2514)), circlet)
                     self.assertIn(dataitems.placed(worldgear.VEILED_ROBE), kel)
-                    self.assertIn(dataitems.placed(worldgear.MR_AMULET_ITEM), kel)
+                    # Act 1 takes the amulet, the Upper Castle body's sword and a Hot Springs Guard's lotulis.
+                    self.assertNotIn(amulet, kel)
+                    self.assertNotIn(sword, dataitems.items_of(obj["RDFF", worldgear.UPPER_CASTLE_BODY]))
+                    self.assertNotIn(lotulis, dataitems.items_of(obj["RDFF", 2624]))
+                    carriers = [n for (k, n), data in obj.items() if k == "RDFF" and 20000 <= n < 30000
+                                and dataitems.records(data)[0][0].kind == 2 and amulet in dataitems.items_of(data)]
+                    self.assertEqual(len(carriers), 1)
+                    loose = {dataitems.placed(areastory.item(obj, n)): n for (k, n) in obj
+                             if k == "RDFF" and (k, n) not in stock.objects
+                             and dataitems.records(obj[k, n])[0][0].kind == dataitems.ITEM}
+                    self.assertIn(sword, loose)
+                    self.assertIn(lotulis, loose)
                 scripts, fields = gpl.load_scripts((dos / "GPLDATA.GFF").read_bytes())
                 rewards = [-op.args[1][1] for (k, n), data in scripts.items() if k == "GPL " and (k, n) not in stock.scripts
                            for op in gpl.decode(data, fields) if op.code == 0x39 and op.args[1][0] == "n"
                            and -op.args[1][1] in (key, 2514, 2274, 1233, 2752, 1018, 2498, 1016)]
+                # With new items off the sword and the lotulis searches give Arrows +2 too.
                 self.assertCountEqual(rewards, [key, 2514 if enabled else 2274, 1233, 2752 if enabled else 1233,
-                                                 2498 if enabled else 1016])
+                                                 2498 if enabled else 1016] + ([] if enabled else [2274, 2274]))
             with patch.object(areas, "LAYOUTS", dos / "removed"):
                 restored = build(True)
                 self.assertIn(sling, dataitems.items_of(restored["RDFF", 283]))
+                self.assertIn(amulet, dataitems.items_of(restored["RDFF", 107]))
+                self.assertIn(sword, dataitems.items_of(restored["RDFF", worldgear.UPPER_CASTLE_BODY]))
+                self.assertIn(lotulis, dataitems.items_of(restored["RDFF", 2624]))
                 self.assertNotIn(("RDFF", 2498), restored)
                 self.assertIn(circlet, dataitems.items_of(restored["RDFF", 107]))
                 self.assertNotIn(("RDFF", 2514), restored)

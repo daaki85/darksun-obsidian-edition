@@ -83,6 +83,13 @@ Cliff's inland ledges. #1209 (branch `claude/grey-isles-act-1-playable`) moves t
 `grey-isles/areas/sl` to `areas/sl`, which the Loader builds, so every Shattered Lands game has Act 1; the release
 zip ships them, and `grey-isles/` stays the staging folder for later acts.
 
+**Grey Isles Act 1 takes three of our magic items** (#1210, branch `claude/grey-isles-act-1-items`). Kel's Amulet of Magic
+Resistance goes to the greater earth elemental in the Collapsed Tunnel, which drops it where it dies. The Upper Castle
+skeleton's Great Sword +2 lies under the rubble at the fall, and a Hot Springs Guard's Lotulis +1 lies under the jars
+by the Cliff's wreck. That thins the stock game's loot (Daaki's picks). A search whose finder has a full backpack now puts everything back and stays unused, instead of losing the item. The area builder's `gift` now moves items off
+foes and bodies as well as merchants, and a `loot` list takes a gift. A peaceful creature may carry loot when a fight
+instruction names its group. Without the Isles each item stays where it was.
+
 **Dev** (#1215, branch `claude/spells-books-checks`; #1204 from Codex) Play log: Dust Cloud blocks only the squares
 under its pieces, a made save against Psychic Crush takes no damage, and Wake of the Ravager's off-hand Spiritual Hammer
 gets the first-swing plus (code read). A test of overlapping signed words across saved search refinements.
