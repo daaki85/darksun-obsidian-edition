@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles: the greater doppelgangers' mirror images** (branch `claude/grey-isles-mirror-images`).
+**Dev (DSCLOG)**: at its first turn of a fight, a greater doppelganger (kind 24 at THAC0 11 or better: the
+patriarch and Dirssa, plan decision 29) makes 1d4 + 3 mirror images of itself, the way DJINN_TURN does for the
+manual's djinn, without the djinn's invisibility. The dice log says "makes N mirror images of itself". Staged
+content only, so no player sees it yet. The helper changed: Recompiled needs new entry lists for it.
+
 **Grey Isles Acts 3 and 4: faces in the night and the unmasking** (branch `claude/grey-isles-night-faces`).
 **Dev**: a `reveal` can name the speaker and a group at once (`{"reveal": ["self", "Hall masks"]}`, `reveal
 self, Hall masks` in the editor): two reveals in one script left the first only half changed. An actor's
