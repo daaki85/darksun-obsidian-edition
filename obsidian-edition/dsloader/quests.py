@@ -267,7 +267,7 @@ QUESTS: Tuple[Quest, ...] = (
           "Salt once went to the merchants' isle through an old halfling tunnel east of the elven pens.",
           given=(B(151, 2), B(152, 0)), done=(B(152, 7),), steps=(B(152, 0),), ours=True),
     Quest("isles-toma", "Hadra's brother", ISLES_ROAD,
-          "Toma lives. Hadra has his tally cord to prove it.",
+          "Toma lives, but the bite burns. Hadra went to him, and asks you to find a cure.",
           "Hadra's brother Toma took a skimmer across the silt and hasn't come back.",
           given=(B(151, 2), B(150, 1)), done=(B(151, 3),), steps=(B(150, 1),), ours=True),
 )

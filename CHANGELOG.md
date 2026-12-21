@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 1: Hadra goes to Toma** (branch `claude/grey-isles-hadra-goes`). Once Hadra has her brother's tally
+cord she leaves the Far Sands for the Cliff, whatever he said, and Garr keeps the camp. On the Cliff she waits by Toma
+and asks the party to find a cure for his bite; she points to the halflings, whose tunnel runs to the isles. Toma
+greets the party with "Hadra came anyway." The Journal's "Hadra's brother" ends on her plea. Toma's lines about the
+guards at the dock read plainer, and the invented halfling sign on his bite is gone. Fixed: asking Hadra about Toma a second time sent
+"We found Toma" to the wrong line. **Dev**: an `"every"` encounter's group may be friendly.
+
 **Grey Isles: Toma's one tally cord, the "Goodbye." route** (branch `claude/toma-one-cord-goodbye`). Fixed: taking
 Toma's cord, answering "Goodbye." to "Take her my tally cord" and going straight to Hadra still let him give a second
 cord (Codex's follow-up on #1230). His line now marks the cord taken as soon as the party has it, whatever the reply;
