@@ -62,3 +62,23 @@ round. In the sequel a readied chatkcha in slot 2 stops a cast with "Failed, mis
 move it to the pack on the inventory screen (U, then VIEW INVENTORY); the spell's own weapon then
 sits in slot 2 and can't be moved; the USE screen names a spell in its bottom bar while the pointer
 is on its icon.
+
+## The rest, played (2026-12-20 evening)
+
+- **Magical Stone on undead**: both games already double the stone (Shattered Lands 79C5Ah: spell 4Bh and the
+  sheet's race 9, x2; the sequel 83461h, spell 79h). Played in Shattered Lands: a living Guard took the 2 rolled; with
+  a test hook adding 1d4 on undead, the Guard made undead (race 9 in memory) took 14 from 3 + 4, so the hook was
+  dropped. The dice log now names it: "(doubled: Magical Stone against an undead)".
+- **Insect Plague, Shattered Lands** (Ester taught it with `spellsetup.py 2=9 132`, level 5's third icon at 212,59):
+  each creature's turn in the cloud rolls its save; failed, "takes 1 from Insect Plague" and Afraid; either way
+  No Spell Use for a round. Rounds 1 to 4 for Arena Guards and the Templar.
+- **Insect Plague, Wake of the Ravager** (Terrannus made an air cleric of 20th level: `ravlevel.py set 1 5500000 1
+  1,0,0 20,0,0`, `ravmem.py slots=1:5:3`; level 5's third icon, 214,59; aimed at the thug beside the party, as the
+  thief up the street had NO LINE OF SIGHT): with its record's dice made 1d1 alone, each thief took 1 and was Afraid
+  every round, no save. With Shattered Lands' save byte too (+1Fh A1h): "Thief's saving throw vs Insect Plague
+  (spell) ... failed", 1 damage; "saved", none. Five rounds and more.
+
+Lessons: Wake's `ravgo.py` reports "stuck" once the thieves' talk box is up (it walked there): look at the window.
+`shot.sh` grabs Shattered Lands' window only: for the sequel use `import -window` on DOSBox's window. On Dark Sun
+Recompiled, `resthere.sh`'s coordinates need `DS_WIDE=0` (the wide view moves the ring), and `ravgo.py` and
+`ravfight.py` don't follow the program: walk with `ravclick_recomp.py` clicks and fight with Computer Control.

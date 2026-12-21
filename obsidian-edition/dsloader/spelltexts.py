@@ -113,8 +113,8 @@ MANUAL_TEXTS: Dict[int, str] = {
     # (a save stops it all: the Complete Psionics Handbook, p.76)
     161: "PSYCHIC CRUSH:  An attack on another's mind: 1 to 8 pts of damage unless the target saves.",
     # (what the game does: Afraid on a failed save, no spells for a round)
-    133: "INSECT PLAGUE:  A swarm of insects: those in it who fail their save flee in fear for 2 rounds "
-         "per level, and no one in it can cast spells for a round.",
+    133: "INSECT PLAGUE:  A swarm of insects: each round no one in it can cast spells, and those who "
+         "fail their save take 1 point and flee in fear for 2 rounds per level.",
     # (what the game does, and the Complete Psionics Handbook's: the maker uses no other power, anyone
     # else in it must beat the static)
     171: "SYNAPTIC STATIC:  Others nearby must beat the psionicist in a contest to use psionics. The "

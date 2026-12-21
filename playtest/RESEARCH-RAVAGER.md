@@ -98,7 +98,14 @@ member is from behind and a backstab, as the game makes one. **Tyr's thieves for
 `ravager-after-ambush`, the arrow keys Up 8 and Right 40 (world 1839, 1224), or `ravgo.py y 1224 x 1835 y 1253 x
 1841` (a straight `ravgo.py x 1841 y 1253` can stop against a wall at 1265, 1259; 2026-12-06), answer 2 ("Run along now,
 pip"), Space: two thieves and two thugs; Computer Control for all four on the USE screen in the fight
-(the lower small icon by each box, game 47,52 / 100,52 / 47,112 / 100,112), Escape to close it.
+(the lower small icon by each box, game 47,52 / 100,52 / 47,112 / 100,112), Escape to close it. `ravgo.py` says "stuck" once the thieves'
+talk box is up (it got there): grab the window to see (`shot.sh` is Shattered Lands' window only; `import -window` on
+DOSBox's). **A priest spell for a test** (2026-12-20, logs/2026-12-20-body-weaponry.md): a priest knows every spell its
+sphere allows (the byte a spell at file 478E3h: 1 air, 2 earth, 4 fire, 8 water), so make a member a cleric of the
+spell's element (`ravlevel.py set 1 5500000 1 1,0,0 20,0,0`: Terrannus an air cleric) and give slots (`ravmem.py
+slots=1:5:3`); on his turn U, LEVEL (197,171) four times, Insect Plague the third icon (214,59). The thief up the street
+answers NO LINE OF SIGHT: aim at the thug beside the party (183,72). The dice log is `ravdice.py` (not started by
+`ravload.sh`).
 
 **Items saving against acid in the sequel** (2026-11-22, logs/2026-11-22-ravager-item-saves.md): the acid checks
 (7CEC0h the weapon, 7D02Ah the armour) are reached only from the power handler's switch (656ECh, the power at

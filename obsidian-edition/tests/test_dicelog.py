@@ -1301,6 +1301,23 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log._damage_source(15)[0], fire)  # (a save's half, as before)
         self.assertEqual(log._damage_source(21)[0], ice)  # (not killed: only a match; the other's)
 
+    def test_damage_source_doubled(self):
+        """Magical Stone's roll doubled on an undead (3 rolled, 6 taken) is the stone's, before an
+        older spell's unmatched roll of 6, which stays waiting (Codex's review of PR 1212)."""
+        log = make_game()
+        stone, older = game.MAGICAL_STONE_SPELL, 11
+        log.game.damage_doubled_by = lambda target, spell: \
+            "Magical Stone against an undead" if target == 4 and spell == stone else None
+        log._recent_damage.append((older, 6))
+        log._recent_damage.append((stone, 3))
+        log._spell_cast(stone, 0.0)
+        self.assertEqual(log._damage_source(6, target=4)[0], stone)
+        self.assertEqual(log._source_rolled, 3)
+        self.assertEqual(list(log._recent_damage), [(older, 6)])
+        log._recent_damage.append((stone, 3))
+        self.assertEqual(log._damage_source(6, target=5)[0], older)  # (a living target: no doubling)
+        self.assertEqual(list(log._recent_damage), [(stone, 3)])
+
     def test_abilities(self):
         """An ability score's change is told once it holds at two looks (Remove Curse's STR back)."""
         log = make_game()

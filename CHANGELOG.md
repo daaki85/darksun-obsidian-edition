@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Insect Plague and Magical Stone checked in play, both games** (branch `claude/spells-books-rest`). Insect Plague
+already did 1 a round to a creature in its cloud that fails its save in Shattered Lands (with Afraid; no spells for a
+round either way): its description now says so. The sequel's record had no damage and no save:
+it takes Shattered Lands' 1d1 and save vs spell (`insect_plague_damage`), and Shattered
+Lands' description. Magical Stone needed no change: both games already double a stone on an undead (2 to 8, the
+*Player's Handbook*'s 2d4's range); the dice log now says "(doubled: Magical Stone against an undead)". Played in both
+games (`playtest/logs/2026-12-20-body-weaponry.md`).
+
 **Dev: room in both helpers' segments** (branch `claude/helper-segment-room`). Both helpers' 64 KB segments were
 16 bytes past their test's margin, so the next feature in either would have failed the tests. Tables and routines
 that few callers use moved to the helpers' tails, with no change in play: DSCLOG's new spells' record changes
