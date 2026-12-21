@@ -142,6 +142,9 @@ by the Cliff's wreck. That thins the stock game's loot (Daaki's picks). A search
 foes and bodies as well as merchants, and a `loot` list takes a gift. A peaceful creature may carry loot when a fight
 instruction names its group. Without the Isles each item stays where it was.
 
+**Dev** (#1236, Codex's #1234) The Hadra playtest log's two jump strings had a byte missing; `playtest/probecheck.py`
+makes `kalprobe.py` and `ravprobe.py` refuse a probe whose return and exit would be swallowed.
+
 **Dev** (#1214, branch `codex/review-tests`, Codex's test) `test_names_migration`: old saves' Thieves' Tools are
 renamed through an inventory with two paths to one item and a link back to its container; nothing else changes, and
 a second pass renames nothing.

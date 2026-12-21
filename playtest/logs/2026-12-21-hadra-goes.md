@@ -2,7 +2,8 @@
 
 Under test: branch `claude/grey-isles-hadra-goes`. Daaki's pick: Hadra goes to her brother once she knows he lives,
 and asks the party to find a cure. DOSBox 0.74 with the Loader's patched game, `selling-junk-celgor`, jumps with
-`kalprobe.py` (the Cliff near Toma `5e7ffe 0100 2f00 39 8f00`, the Far Sands camp `5e7ffe 1300 1f00 23 8f00`).
+`kalprobe.py` (the Cliff near Toma `5e7ffe0001002f00398f00`, the Far Sands camp `5e7ffe0013001f00238f00`; written
+here first a byte short, issue #1234).
 Flags set with `gameflags.py` while the jump's talk was open, before Space. Never saved.
 
 ## The Cliff, the cord already delivered
