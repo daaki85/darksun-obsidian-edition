@@ -628,6 +628,7 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-isles-landing.md) | The SL landing, harbor, docks, outpost, pens and wade lane, day and night |
 | [2026-12-21](2026-12-21-skin.md) | Party skin beside the guard in the pens and Reyhan in Tyr |
 | [2026-12-21](2026-12-21-isles-people.md) | Act 1 people: Toma's tally cord to Hadra (a full pack now says so), the silt runners by day only, the Journal's Isles quests |
+| [2026-12-21](2026-12-21-start-here.md) | `startat.py`: the party put in a chosen area and square, both games, DOSBox and the recompiled program; the BAD GPL EXIT at jumps explained |
 | [2026-12-21](2026-12-21-toma-goodbye.md) | Toma's one tally cord: the full pack, the retry, and "Goodbye." with no second cord |
 | [2026-12-21](2026-12-21-isles-last-gaps.md) | Act 1's last gaps: floaters back on a later night, M on the outdoor maps, the crushed guard, Toma's one cord |
 | [2026-12-21](2026-12-21-party-award-pause.md) | Cilla and the party award: no bug, a level-up's spell pick holds the award for the members after it |
