@@ -240,6 +240,23 @@ spider prince), "I hope you're not too sinewy. I hate chewy meat." (WotR 122).
 **The Announcer and crowds.** Big public speech: "Citizens of Draj!" ... "Behold the gift of your
 king Tectuktitlay, vicious defender of Draj -- the gift of battle and death!" (SL 2).
 
+## Talk that sounds like talk
+
+Daaki's rule (2026-12-21): a line must sound like a person saying it out loud, not like tidy prose
+on a page. Read every line aloud before it goes in. Signs of written, not spoken, words:
+
+- **The reply that sounds like a riddle or a label.** People say what happened and ask for help:
+  not "Is there a cure for a bite that burns?" but "Someone's been bitten. Can you help?"
+- **The answer that repeats the question back**, then lectures: not "Hmph. A bite that burns at
+  night? My kin's healers knew that one. What they knew went to the isle with them." but "Do I
+  look like a healer? My people had healers once. They went over to the isle, long ago."
+- **Neat, balanced phrasing** ("What they knew went...", "whatever that is" to round off a box).
+  Talk is looser: "The traders talk about some magic scale he made. The Grey Scale, they call it."
+- **Bookish words in common mouths**: "kin" (say "people", "family"), "keep her back" (say "keep
+  her away from me"), "aye" (say "yes" or answer the question: "I did.").
+- **What the speaker knows and would tell a stranger** (item 13 below): nobody names what they
+  couldn't have seen, passes on words nobody said to them, or states as fact what they only heard.
+
 ## How replies are written
 
 - **The player speaks in short, natural lines in the first person**, mostly questions: two in five
@@ -384,3 +401,6 @@ Goodbye.
     house can't know what happened where none of its people were), passes on words nobody said to
     them, or states as fact what they only heard: hearsay comes as hearsay ("Traders say...").
     Point the party to the person who would know instead.
+14. Read it aloud: does it sound like this person talking, not like writing? No question
+    echoed back, no neat balanced phrasing, no bookish words ("kin", "aye") in a common mouth
+    (see "Talk that sounds like talk").
