@@ -94,6 +94,9 @@ def target(area: str, col, row, sequel: bool):
     want = area.lower().replace('-', ' ')
     found = [l for l in layouts() if (l[5] != 'sl') == sequel
              and (want in l[0].lower() or want in os.path.basename(l[3]).lower().replace('-', ' '))]
+    built = [l for l in found if l[4]]
+    if len(found) > 1 and len(built) == 1 and all(l[1] == built[0][1] for l in found):
+        found = built  # the shipped layout wins over its staged copy (a next act's work on the same area)
     if len(found) != 1:
         sys.exit(f'{area}: {len(found)} layouts match (--list shows them)')
     name, region, arrivals, path, built, _ = found[0]
