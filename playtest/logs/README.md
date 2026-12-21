@@ -636,6 +636,7 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-act-1-follow-ups.md) | Act 1 follow-ups: the brood's kanks come back, a thief's skill XP to the thief, a cleric's or druid's look at Toma's bite |
 | [2026-12-21](2026-12-21-docs-pictures-retake.md) | Docs pictures retaken for the weapons, hoods and gladiator skin: the gythka hand, the fountain fight, Semyon, the sequel's quick saves; panel.sh fixed |
 | [2026-12-21](2026-12-21-wide-pictures-retake.md) | The manual's Recompiled wide-view pictures retaken: SPELLS beside WEAPONS, the party's weapons and skin; the program's title bar |
+| [2026-12-21](2026-12-21-isles-act-2-crossing.md) | Act 2's way over: the Watcher's promise, the five lamps, the seal's open frame, the crawl to the isle and back |
 
 ## files/
 

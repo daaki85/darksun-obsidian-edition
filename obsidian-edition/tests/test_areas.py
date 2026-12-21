@@ -991,6 +991,23 @@ class AreaChecks:
         stores = [op.args[0] for op in gpl.decode(script.bytes(), b"") if op.code == 0x16]
         self.assertEqual(stores, [("expr", [("var", 135, second), "+", ("n", 2)]), ("n", 32767),
                                   ("expr", [("var", 135, second), "-", ("n", 1)]), ("n", 0), ("n", 0)])
+        # A when branch: its own test, then its actions or its else (the tunnel's lamp count).
+        branch = "when if count Blades == 1\n  setcount Blades 2\nelse\n  setcount Blades 0\nend"
+        node = ui.parse(branch, False)
+        self.assertEqual(node, {"actions": [{"when": {"if": {"count": ["Blades", "==", 1]},
+                                                      "actions": [{"setcount": ["Blades", 2]}],
+                                                      "else": [{"setcount": ["Blades", 0]}]}}]})
+        self.assertEqual(ui.parse("\n".join(ui.instructions(node)), False), node)
+        script = kalzith._Script()
+        story.actions(script, node)
+        ops = gpl.decode(script.bytes(), b"")
+        self.assertEqual([op.code for op in ops if op.code in (0x16, 0x18, 0x3E, 0x3F)],
+                         [0x18, 0x3E, 0x16, 0x3F, 0x16])
+        self.assertEqual([op.args[0] for op in ops if op.code == 0x16], [("n", 2), ("n", 0)])
+        for bad, message in (("when\nend", "if or unless"), ("when if Duty\n  give 1011\nend", "outside a when"),
+                             ("when if Duty", "end"), ("else", "inside a when")):
+            with self.assertRaisesRegex(ValueError, message):
+                story.actions(kalzith._Script(), ui.parse(bad, False))
 
     def test_long_loop(self):
         from dsloader import areastory

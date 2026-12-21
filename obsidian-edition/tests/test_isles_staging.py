@@ -1,5 +1,6 @@
 """The staged art can be walked without enlisting any encounters."""
 import json
+import struct
 import os
 import sys
 import unittest
@@ -190,7 +191,9 @@ class Staging(unittest.TestCase):
             self.assertFalse((LIVE / path.name).exists())
             layout = json.loads(path.read_bytes())
             self.assertEqual((layout["area"], layout["sky"]), (num, sky))
-            self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"})
+            # Act 2's content goes in slice by slice: the landing first (the crossing).
+            story = {"actors", "triggers"} if slug == "merchants-isle" else set()
+            self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"} - story)
             region, extra = self.stock.build(layout)
             self.assertEqual(self.stock.scripts["PAL ", num], extra["PAL ", num])
             self.assertEqual(areacheck.check(self.stock, layout, region), [])
@@ -252,3 +255,75 @@ class Staging(unittest.TestCase):
                              | areacheck.squares([24, 6, 1, 23])
                              | areacheck.squares([103, 27, 1, 18]))
                     self.assertTrue(apron <= route, apron - route)
+
+
+@unittest.skipUnless(SL, "needs Shattered Lands")
+class Crossing(unittest.TestCase):
+    """Act 2's way over: the tunnel's lamp count opens the keepers' crawlway to the isle."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.stock = areas.Stock(SL, "sl")
+        cls.live = json.loads((LIVE / "collapsed-tunnel.json").read_bytes())
+        cls.staged = json.loads((STAGE / "collapsed-tunnel.json").read_bytes())
+
+    def test_staged_tunnel_keeps_the_live_map(self):
+        # The staged tunnel replaces the live one when Act 2 ships. Until then
+        # it carries Act 1's map and talk unchanged, plus Act 2's additions.
+        for key in ("tiles", "grid", "objects", "arrivals", "encounter", "source", "area"):
+            self.assertEqual(self.staged[key], self.live[key], key)
+        self.assertEqual(self.staged["requires"], self.live["requires"] + ["merchants-isle.json"])
+        self.assertLessEqual(self.live["flags"].items(), self.staged["flags"].items())
+        self.assertEqual(self.staged["triggers"][:len(self.live["triggers"])], self.live["triggers"])
+        live_talk, staged_talk = self.live["actors"][0]["talk"], self.staged["actors"][0]["talk"]
+        self.assertEqual([line["text"] for line in staged_talk[:len(live_talk)]],
+                         [line["text"] for line in live_talk])
+
+    def build(self, layout):
+        imports = areaart.Imports(self.stock)
+        region, extra = self.stock.build(layout, borrowed=imports)
+        scripts = dict(self.stock.scripts)
+        areas.apply_art(scripts, layout, extra)
+        areas.doorway(scripts, layout)
+        edits = areastory.compile_story(imports, region, scripts, {})
+        return region, scripts, edits
+
+    def test_lamps_open_the_crawlway(self):
+        from dsloader import gpl
+        region, scripts, _ = self.build(self.staged)
+        self.assertEqual(areacheck.check(self.stock, self.staged, region), [])
+        seal = next(-n for x, y, _, _, n in areas.OBJECT.iter_unpack(region["ETAB", 22])
+                    if (x, y) == (1736, 383))
+        added = {n: data for (kind, n), data in scripts.items()
+                 if kind == "GPL " and ("GPL ", n) not in self.stock.scripts}
+        ops = [op for data in added.values() for op in gpl.decode(data, b"")]
+        toggles = [op.args[1] for op in ops if op.code == gpl.DO_ACTION and op.args[0] == ("n", 5)]
+        self.assertEqual(toggles, [("n", -seal)])
+        moves = [op.args for op in ops if op.code == 0x5e and op.args[1] == ("n", 36)]
+        self.assertEqual([[a[1] for a in m[1:4]] for m in moves], [[36, 30, 39]])
+        self.assertIn(("n", 160), [("n", w) for op in ops for k, w in areastory.variables([op])])
+
+    def test_toggled_scenery_gets_a_second_frame_script(self):
+        # 22h 5 plays the object's SCMD slot 34; with no SCMD the picture never
+        # changed (the seal stayed shut in play, 2026-12-21).
+        for name in islesart.TOGGLES:
+            chunks = {}
+            islesart.place(chunks, "sl", name, 9000, 9100)
+            self.assertEqual(struct.unpack_from("<H", chunks["OJFF", 9000], 14)[0], 9100, name)
+            slots = struct.unpack_from("<36H", chunks["SCMD", 9100])
+            self.assertEqual((slots[0], slots[34]), (0, 1), name)
+            art.decode_frame(chunks["BMP ", 9100], 1)  # (the open frame exists)
+        chunks = {}
+        islesart.place(chunks, "sl", "salt-stack", 9000, 9100)
+        self.assertNotIn(("SCMD", 9100), chunks)
+        self.assertEqual(struct.unpack_from("<H", chunks["OJFF", 9000], 14)[0], 0)
+
+    def test_isle_stair_leads_back(self):
+        layout = json.loads((STAGE / "merchants-isle.json").read_bytes())
+        self.assertEqual(layout["requires"], ["collapsed-tunnel.json"])
+        stair, = layout["triggers"]
+        self.assertEqual(stair, {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]})
+        # The landing's words come before the move, in the tunnel: a walk trigger
+        # doesn't fire on the square a party arrives on.
+        crawl = self.staged["triggers"][-1]
+        self.assertEqual(crawl["actions"][-1], {"move": [36] + layout["arrivals"][0]})
