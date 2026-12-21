@@ -19,7 +19,8 @@ layout file, and the Loader makes a playable copy when you start the game.
    `RGN`. The editor opens **Free areas**. You can bring this list back from
    the top bar, or use **Game folder** to change games.
 3. Look for **Free**. A row marked **Used by** names the layout that has
-   that number. Click **Open** on that row to carry on editing it. **Not free
+   that number. **Staged in** marks a work in progress. It reserves the
+   number in the editor and stays out of normal play. Click **Open** on that row to carry on editing it. **Not free
    in these files** means the editor found a map or a move there in the
    game's scripts, or could not check the files. Pick another number.
 4. Close the list. Click **New from**, choose a map to copy and press
@@ -87,9 +88,15 @@ row. Explicit **Blocking** edits take precedence. **Cleared** adds no
 barrier. Use **Lit Brazier**, **Lit Fire Pit** or **Lit Orb** for light at
 night. Each has a cold counterpart.
 
+For a market that closes at night, pick **Spice Stall Timed**, **Silk
+Stall Timed** or **Relic Stall Timed**. The shutters close at 18:00 and
+open at 06:00 when you play through the Loader. This changes the picture
+only. A merchant still needs a script to stop trading.
+
 ### Place a Grey Isles creature
 
-1. Choose **Objects**, then **Isles art**. Both games have the same 19
+1. Choose **Objects**, then **Isles art**. Choose a figure from the list
+   for your game. Both games have the same 19
    figures. You only need the game you are editing.
 2. Find **Dirssa** and click on open ground. Leave a clear square to the
    south for his change of shape.
@@ -267,6 +274,11 @@ give @cure
   choose **skill open locks** or enter a condition such as **has @key**.
   **Trapped** gives the user a chance to disarm it. Use opens these
   chests once and hands out the contents directly.
+* For a working **Glyph Door**, **Hold Bars** or **Crawl Seal**, place the
+  closed picture from **Isles art**. Leave one square on either side for
+  the posts. Keep it unmirrored. Select it and choose **Scripts → Door**.
+  Aim switches at the square you placed it on. The glyph passage opens
+  one square north of that point. The other two open at that point.
 * Select a local stock door or gate and choose **Door**. Enter an
   optional condition, for example **if flag Gate**. For a lever choose
   **Switch**. Use **set Gate** to set the flag or **open 62 47** to

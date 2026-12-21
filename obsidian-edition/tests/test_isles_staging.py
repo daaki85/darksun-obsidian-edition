@@ -45,6 +45,23 @@ class Pictures(unittest.TestCase):
 
 @unittest.skipUnless(SL, "needs Shattered Lands")
 class Staging(unittest.TestCase):
+    def test_tunnel_replacements_share_only_their_own_reservations(self):
+        for folder in (LIVE, STAGE):
+            path = folder / "collapsed-tunnel.json"
+            layout = json.loads(path.read_bytes())
+            with self.subTest(path=path):
+                self.assertEqual(layout["area"], 22)
+                areas.check_slot(self.stock, layout, path)
+                taken = areastory.reservations("sl", path)
+                self.assertNotIn(149, taken)
+                areastory.validate_flags(self.stock, layout["flags"], taken, layout.get("counters", {}))
+        for other in (LIVE / "third.json", STAGE / "other.json", MOD / path.name):
+            with self.subTest(other=other):
+                with self.assertRaisesRegex(ValueError, "collapsed-tunnel.json"):
+                    areas.check_slot(self.stock, layout, other)
+                with self.assertRaisesRegex(ValueError, "collapsed-tunnel.json"):
+                    areastory.validate_flags(self.stock, {"Other": 149}, areastory.reservations("sl", other))
+
     @classmethod
     def setUpClass(cls):
         cls.stock = areas.Stock(SL, "sl")

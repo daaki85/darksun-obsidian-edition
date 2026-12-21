@@ -1121,7 +1121,7 @@ class Editor:
             x, y, r = x*self.zoom, y*self.zoom, 7*self.zoom
             self.map.create_oval(x-r, y-r, x+r, y+r, outline="cyan", width=2, tags="selected")
             name = self.source.names.get(source_id)
-            if self.collection and ("RDFF", abs(obj)) in self.borrowed.chunks:
+            if self.collection and not islesart.scenery(ref) and ("RDFF", abs(obj)) in self.borrowed.chunks:
                 name = isles.stats(self.stock, ref)["name"]
             if name:
                 label = self.map.create_text(x, y+r+14, text=name, font=("Helvetica", -14, "bold"),
@@ -1301,7 +1301,7 @@ class Editor:
             return
         obj = self.placed[self.selected]
         ref = self.borrowed.refs.get(abs(obj[-1]))
-        if ref and "art" in ref and ("RDFF", abs(obj[-1])) not in self.borrowed.chunks:
+        if ref and "art" in ref and (islesart.scenery(ref) or ("RDFF", abs(obj[-1])) not in self.borrowed.chunks):
             line = self.menu.ask(self.root, self.description(obj[-1]),
                                  "Pixel x, y, height, flags", " ".join(map(str, obj[:4])))
             if line is not None:

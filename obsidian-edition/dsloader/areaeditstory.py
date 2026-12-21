@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areasheet, isles, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
 
 
@@ -725,7 +725,8 @@ class StoryDialog:
 
         bar = self.row()
         choices = [("Search once", "use"), ("Switch", "switch"), ("Water", "water"), ("Safe camp", "rest"), ("Exposed camp", "exposed")]
-        if self.stock.names.get(number, "").lower() in ("door", "gate"):
+        if (self.stock.names.get(number, "").lower() in ("door", "gate")
+                or islesart.scenery(at[-1]) in islesart.DOORS):
             choices.append(("Door", "door"))
         if kind == 1 or isinstance(at[-1], dict) and at[-1].get("art") == "grey-isles/chest":
             choices.append(("Choose loot", "loot"))

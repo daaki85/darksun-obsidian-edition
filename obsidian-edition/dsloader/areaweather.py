@@ -1,4 +1,4 @@
-"""Sky and clock for installed SL layouts. No campaign names or slot assignments here."""
+"""Sky and clock for installed layouts. No campaign names or slot assignments here."""
 import json
 import struct
 from pathlib import Path
@@ -26,22 +26,27 @@ def attach(gd, dos):
     """Only the successful install's marker can opt in. Old markers are lists."""
     from . import areas, areastory
     try:
-        data = json.loads((Path(dos) / "sl-areas.json").read_bytes())
+        variant = "wotr" if getattr(gd, "sequel", False) else "sl"
+        data = json.loads((Path(dos) / (variant + "-areas.json")).read_bytes())
         if not isinstance(data, dict):
             return
-        sky, words = {}, set()
+        sky, words, stalls = {}, set(), {}
         for key, row in data.items():
             if row is None:
                 continue
-            kind, word = row
+            kind, word, *extra = row
             n = int(key)
-            if n not in areas.FREE["sl"] or kind not in ("open", "roofed"):
+            if extra and n in areas.SLOTS[variant]:
+                stalls[n] = {p for p in extra[0] if type(p) is int and 12000 <= p < 20000}
+            if variant != "sl" or n not in areas.FREE["sl"] or kind not in ("open", "roofed"):
                 continue
             sky[n] = kind == "open"
             if type(word) is int and word in areastory.POOLS["sl"]:
                 words.add(word)
-        gd.area_sky = sky
-        gd.night_words = words
+        gd.timed_stalls = stalls
+        if variant == "sl":
+            gd.area_sky = sky
+            gd.night_words = words
     except (OSError, TypeError, ValueError):
         return
 
@@ -57,3 +62,34 @@ def mark(gd, clock):
             at = numbers + 2 * word
             if gd.guest.read(at, 2) != night and game.numbers_pointer(gd) == numbers:
                 gd.guest.write(at, night)
+
+
+def shutters(log, clock):
+    """Refresh only the loaded two-frame stalls selected in this installation."""
+    from contextlib import nullcontext
+    from . import npclights, worldlights
+    gd = log.game
+    area = gd.region()
+    pictures = gd.timed_stalls.get(area)
+    if not pictures:
+        return
+    rav = getattr(gd, "sequel", False)
+    layout = npclights.RAV_THING if rav else npclights.SL_THING
+    frame = layout.slot + 2
+    wanted = int(stealth.night_hour(game.hour_of(clock)))
+    base = gd.ds * 16 + layout.things
+    records = gd.guest.read(base, worldlights.COUNT * layout.size)
+    for thing in worldlights.listed(gd, rav):
+        start = thing * layout.size
+        at = base + start
+        row = records[start:start + layout.size]
+        if len(row) != layout.size or row[frame] != 1 - wanted:
+            continue
+        if struct.unpack_from("<H", row, layout.picture)[0] not in pictures:
+            continue
+        if struct.unpack_from("<H", row, layout.slot)[0] == 0xffff:
+            continue
+        if gd.region() != area or gd.guest.read(at, layout.size) != row:
+            return
+        with log._writable([(at + frame, 1)]) if rav else nullcontext():
+            gd.guest.write(at + frame, bytes([wanted]))
