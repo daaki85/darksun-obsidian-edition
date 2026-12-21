@@ -624,6 +624,7 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-unlit-wick.md) | The draw list holds the whole area in both games; an unlit wick no longer lights a target (#1162) |
 | [2026-12-20](2026-12-20-undrawn-light-night-penalty.md) | A light taken off the draw list by hand, before and after #1193, in both games (issue 1162) |
 | [2026-12-20](2026-12-20-helper-segment-room.md) | Room in both helpers' segments: six moves to the tails, old and new side by side, Whirlwind and the Effects screens in play |
+| [2026-12-21](2026-12-21-isles-art.md) | Act 1 runners, salt camp, survivor and three talk portraits in a private SL gallery |
 
 ## files/
 

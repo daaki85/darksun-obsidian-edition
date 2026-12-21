@@ -917,7 +917,7 @@ class Story:
         script = kalzith._Script()
         if "face" in actor:
             face = actor["face"]
-            if face in isles.FACES:
+            if face in isles.faces(self.stock.game):
                 face = isles.portrait(self.stock, self.chunks, face)
             elif (type(face) is not int or face not in ssiart.FACES[self.stock.game]
                    or ("PORT", face) not in self.chunks):
@@ -1159,7 +1159,7 @@ class Story:
             if "door" in actor:
                 obj = doors[x, y, stock_id]
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
-            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.BASES:
+            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.figures(self.stock.game):
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
             gear = actor.get("gear", {})
             if gear:
