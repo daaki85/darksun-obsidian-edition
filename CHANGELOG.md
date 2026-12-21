@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Playtest kit on Recompiled: the title bar** (branch `claude/recompiled-loadsave-bar`). **Dev**: since Recompiled
+draws its own title bar and grip, the kit's grabs of the program's window took them in, so every pixel check read 28 rows
+off. `start_recomp.sh` and `ravload_recomp.sh` now make the window 330x273 (a 320x240 picture under the bar), and
+`grab320` (env.sh), `shot.sh` and `pixmatch.py` cut the frame off; `ravclick_recomp.py` aims inside the picture. Played:
+`loadsave.sh pens-after-arena` and `fountain-user` and `ravload_recomp.sh ravager-after-ambush` on Recompiled.
+
 **Grey Isles Act 1: a style pass** (branch `claude/grey-isles-style-pass`). Every Act 1 line checked against the
 writing guide: Toma says "I did." for an old "Aye.", his dead crewman is no longer "my mate", Hadra's brother went
 "around" the silt, the camp's crate names its hooded lantern instead of "a light", and the Old Watcher's lines on a cure and on the
