@@ -622,6 +622,7 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-wake-ground.md) | Wake area 68, cleared ground and three zero-bit PLAN pictures |
 | [2026-12-20](2026-12-20-unlit-wick.md) | The draw list holds the whole area in both games; an unlit wick no longer lights a target (#1162) |
 | [2026-12-20](2026-12-20-undrawn-light-night-penalty.md) | A light taken off the draw list by hand, before and after #1193, in both games (issue 1162) |
+| [2026-12-20](2026-12-20-helper-segment-room.md) | Room in both helpers' segments: six moves to the tails, old and new side by side, Whirlwind and the Effects screens in play |
 
 ## files/
 
@@ -800,3 +801,11 @@ schedules and diffs a log made or used.
 | [2026-12-17-ravager-stock-high-spells-run.sh](files/2026-12-17-ravager-stock-high-spells-run.sh) | [Wake of the Ravager's own high spells](2026-12-17-ravager-stock-high-spells.md): TAG (from playtest/): the 12-06 run for the game's own 8th- and 9th-level wizard spells (92-110; SEQ="92 114" for the 10th), preserver 18, HP 250, the Draxans' fight, her USE screen up |
 | [2026-12-20-unlit-wick-survey.py](files/2026-12-20-unlit-wick-survey.py) | [An unlit wick](2026-12-20-unlit-wick.md): each light fixture's picture slot and draw-list entry in the running SL |
 | [2026-12-20-unlit-wick-ravsurvey.py](files/2026-12-20-unlit-wick-ravsurvey.py) | [The same](2026-12-20-unlit-wick.md): the sequel's draw list against its area's placements |
+| [2026-12-20-body-weaponry-sl-description.png](files/2026-12-20-body-weaponry-sl-description.png) | [Body Weaponry's arm as a broadsword](2026-12-20-body-weaponry.md): SL's USE-screen box with the new description |
+| [2026-12-20-body-weaponry-rav-dice.txt](files/2026-12-20-body-weaponry-rav-dice.txt) | [Body Weaponry's arm as a broadsword](2026-12-20-body-weaponry.md): the sequel's dice log, 2d4 claws, then 1d6+1 on Enlarged Draxans |
+| [2026-12-20-spells-books-dice.txt](files/2026-12-20-spells-books-dice.txt) | [Body Weaponry's arm as a broadsword](2026-12-20-body-weaponry.md): both games' dice log lines for the spells made as the books have them (Spiritual Hammer, Flame Blade on undead, Entangle, Summon Insects, Psychic Crush) |
+| [2026-12-20-helper-room-equiv-lib.py](files/2026-12-20-helper-room-equiv-lib.py) | [Room in both helpers' segments](2026-12-20-helper-segment-room.md): the side-by-side runner (unicorn), the old helpers' source from a `git archive` of the base |
+| [2026-12-20-helper-room-equiv-sl.py](files/2026-12-20-helper-room-equiv-sl.py) | [The same](2026-12-20-helper-segment-room.md): DSCLOG's WHIRL_TICK, NS_SETUP and EF_KIND_TEXT, old against new |
+| [2026-12-20-helper-room-equiv-rav.py](files/2026-12-20-helper-room-equiv-rav.py) | [The same](2026-12-20-helper-segment-room.md): DSCLOG2's WC_ARCHER, PSI_ASK, TOME_READ and EF_KIND_TEXT, old against new |
+| [2026-12-20-helper-room-setspec.py](files/2026-12-20-helper-room-setspec.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's members' weapon specs written in the packed form (memory only) |
+| [2026-12-20-helper-room-ravrules.py](files/2026-12-20-helper-room-ravrules.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's DSCLOG2 rules word read, or bits set (memory only) |

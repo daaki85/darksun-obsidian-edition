@@ -2799,12 +2799,16 @@ class DiceLog:
                 why = "Out Cold" if was_out_cold else self._paralyzed(combatant)
                 out_cold = f" ({why}: the most the dice can do)" if why else ""
                 also = f" and {hit} from the hit" if hit else ""
-                spell_id, spell_name = self._damage_source(before - hp - hit, killed=hp <= 0)
+                spell_id, spell_name = self._damage_source(before - hp - hit, killed=hp <= 0,
+                                                             target=combatant)
                 halved = g.damage_halved_by(combatant, spell_id) if spell_id is not None else None
                 halved = f" (halved: {halved})" if halved else ""
+                doubled = g.damage_doubled_by(combatant, spell_id) if spell_id is not None else None
+                halved += f" (doubled: {doubled})" if doubled else ""
                 rolled = self._source_rolled
+                whole = (rolled, rolled // 2, 2 * rolled) if doubled and rolled else (rolled, (rolled or 0) // 2)
                 rest = f" (all it had: {rolled} rolled)" \
-                    if hp <= 0 and rolled and before - hp - hit not in (rolled, rolled // 2) else ""
+                    if hp <= 0 and rolled and before - hp - hit not in whole else ""
                 out.append(f"  {who} takes {before - hp - hit} from {spell_name}{halved}{rest}{out_cold}{also}, {left}")
             elif hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
@@ -2973,7 +2977,8 @@ class DiceLog:
             return None
         return monsters.weapon_reason(d) if d is not None else None
 
-    def _damage_source(self, lost: int, killed: bool = False) -> Tuple[Optional[int], str]:
+    def _damage_source(self, lost: int, killed: bool = False,
+                       target: Optional[int] = None) -> Tuple[Optional[int], str]:
         """The spell an HP loss of LOST came from: a recent roll it matches, whole or halved (taken
         off the list), the spell being cast's first, the latest first, else the spell being cast. A
         loss that KILLED is the HP that was left, so any roll as big matches it (a Fireball's 38 on a
@@ -2981,19 +2986,25 @@ class DiceLog:
         2026-12-07). A power's fixed damage (a monster's poisoned hit, a Poisoner's, the rampager's
         acid: no dice, only a flat amount, _fixed_damage) is its own, whole, halved by a save or, one
         that killed, as much as was left; its save the latest: no roll to match (an earlier spell's
-        unmatched roll of 40 read the acid's 20 as "from Fireball", 2026-12-14)."""
+        unmatched roll of 40 read the acid's 20 as "from Fireball", 2026-12-14). A roll the game doubles
+        on TARGET (the combatant hit: Magical Stone against an undead, damage_doubled_by) matches twice
+        its size, before any other spell's: a stone's 3 doubled to 6 once read as an older unmatched 6
+        (Codex's review of PR 1212)."""
         self._source_rolled = None
         fixed = self._fixed_damage(self._spell_id)
         if fixed and (lost in (fixed, fixed // 2) or (killed and lost <= fixed)):
             return self._spell_id, self._spell_name
-        tests = [lambda rolled: lost in (rolled, rolled // 2)]
+        def doubles(spell: int) -> bool:
+            return target is not None and bool(self.game.damage_doubled_by(target, spell))
+        tests = [lambda spell, rolled: lost in (rolled, rolled // 2),
+                 lambda spell, rolled: lost == 2 * rolled and doubles(spell)]
         if killed:
-            tests.append(lambda rolled: lost <= rolled)
+            tests.append(lambda spell, rolled: lost <= (2 * rolled if doubles(spell) else rolled))
         for ours in (True, False):
             for matches in tests:
                 for i in range(len(self._recent_damage) - 1, -1, -1):
                     spell, rolled = self._recent_damage[i]
-                    if (spell == self._spell_id) == ours and matches(rolled):
+                    if (spell == self._spell_id) == ours and matches(spell, rolled):
                         del self._recent_damage[i]
                         self._source_rolled = rolled
                         return spell, self.game.spell_name(spell)
@@ -4411,12 +4422,24 @@ class DiceLog:
         material = MATERIAL_DAMAGE.get(weapon.material, 0) if weapon and weapon.sides and not weapon.plus \
             and not weapon.nonmagical_flag else 0
         own = bonus - extra - kit - material
+        # the spells' weapons as the Player's Handbook has them (DSCLOG's SPELL_BLADES): the Flame Blade's
+        # 2 more on an undead, the Spiritual Hammer's 1 more from 7th level and 2 from 13th (its own +1 the first)
+        blade, blade_name = sizes.blade_bonus(e.parent_arg(0x14), g.sheet(attacker) if weapon else b"",
+                                              g.sheet(g.combatant_creature(e.glob[0])) if weapon
+                                              and g.combatant_creature(e.glob[0]) is not None else b"")
+        own -= blade
         natural = self._last_natural[1] if not weapon and self._last_natural \
             and self._last_natural[0] == attacker else "weapon"  # (a thri-kreen's bite's +1)
+        # Body Weaponry's arm on a large target: a broadsword's 1d6+1 for its 2d4 (DSCLOG's SIZE_DICE)
+        body_large = not weapon and (count, sides) == (1, 6) and any(
+            x.owner == e.parent_arg(0x18) and x.id == game.BODY_WEAPONRY_EFFECT for x in g.effects())
+        if body_large:
+            natural = "Body Weaponry"
         steps = f"{count}d{sides} = {faces_text}" + (f" {signed(own)} {natural}" if own else "") \
             + (f" {signed(material)} {MATERIALS[weapon.material].lower()}" if material else "") \
             + (f" {signed(extra)} {specialize.SKILL_NAMES[skill]}" if extra else "") \
-            + (f" {signed(kit)} {kit_name}" if kit else "")
+            + (f" {signed(kit)} {kit_name}" if kit else "") \
+            + (f" {signed(blade)} {blade_name}" if blade else "")
         grand = skill == specialize.GRAND
         own_dice = (weapon.count, weapon.sides) if weapon and weapon.sides else None
         if own_dice and grand and (count, sides) == (own_dice[0], specialize.next_die(own_dice[1])):
@@ -4431,6 +4454,8 @@ class DiceLog:
                    else "a target smaller than large)")
         elif grand:
             steps += " (grand mastery)"
+        elif body_large:
+            steps += " (1d6+1 for 2d4: Body Weaponry on a large target)"
         if sum(faces) + bonus < 1:
             steps += " (raised to the minimum of 1)"
         dice = sum(faces)  # (the weapon's dice: Enlarge's and a backstab's with their rules)

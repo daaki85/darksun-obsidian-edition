@@ -11,7 +11,7 @@ the approach. The staged pass opens all eight.
 ## Setup
 
 I copied the game and Loader into a disposable directory and copied
-all four [staged layouts](../../obsidian-edition/grey-isles/areas/sl/)
+all four [staged layouts](../../obsidian-edition/areas/sl/)
 to that copy's areas/sl. I turned off quick saves and autosaves.
 I used loadsave.sh pens-after-arena with PT_NO_EDIT=1. In the
 disposable save, before loading, I set the first four sheets' current

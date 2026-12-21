@@ -8,42 +8,42 @@ Keep the original game folder intact. The Loader builds the map and any doorways
 its working copy at start-up. Keep game files, pictures extracted from them and
 saved games out of your layout.
 
-## Testing the Grey Isles
+## The Grey Isles
 
-Keep the campaign under `obsidian-edition/grey-isles/areas/sl/`. The Loader
-reads only the active `areas/sl/` or `areas/wotr/` for the selected game.
-Both active directories and the separate campaign directory are excluded
-from release and test archives. The editor's `art/grey-isles/` still ships.
+Act 1 of the Grey Isles plays in every Shattered Lands game (Daaki, 2026-12-20). Its four
+layouts are in `obsidian-edition/areas/sl/`, the folder the Loader reads for the selected
+game (`areas/wotr/` for Wake of the Ravager), and they ship in the release zip. Their route
+notes (`areas/sl/README.md`) and `trial.py` stay out of the zip, and so does the staging
+folder `obsidian-edition/grey-isles/areas/sl/`, where later acts are built until they are
+ready for play. The editor's `art/grey-isles/` ships too.
 
 Keep the area 20 east exit, Laussa's extra answer, the sage's answer and
 any later changes to stock maps or scripts with the layouts that need
 them. If a hook needs code, run it only for the active layout that asks
-for it. Never attach it to normal startup or to a player setting.
+for it, never for a player setting.
+
+To try a later act before it ships:
 
 1. Close the game and Loader. Use a private checkout and a disposable
-   save made before visiting the affected maps. Start in
-   `obsidian-edition/`. If `areas/sl/` already exists, move that entire
-   directory somewhere outside `areas/` for the test.
-2. Create `areas/` if needed. Copy the **sl** directory from
-   `grey-isles/areas/` into `areas/`. Check that the JSON files are
-   directly in `areas/sl/`. Start Shattered Lands with the Loader.
-3. Close the game and Loader. Remove the test copy of `areas/sl/`,
-   restore the original directory if there was one and start the Loader
-   again to refresh its working files. Leave the staged originals in
-   place. Resume the pre-test save because saves can retain doors,
+   save made before visiting the affected maps. Start in `obsidian-edition/`.
+2. Copy the act's JSON files from `grey-isles/areas/sl/` into `areas/sl/`,
+   beside Act 1's. Start Shattered Lands with the Loader.
+3. Close the game and Loader. Remove the copies from `areas/sl/` and start
+   the Loader again to refresh its working files. Leave the staged originals
+   in place. Resume the pre-test save because saves can retain doors,
    objects and script references.
 
 For an automated round trip, run the following from `obsidian-edition/`.
-The command copies the required SL files and the campaign into a temporary
+The command copies the required SL files and Act 1 into a temporary
 directory. It builds a clean game, adds the campaign, then removes it and
 checks area 20’s map override and every script chunk against the clean build. It discards the temporary
 directory even if a check fails. It never launches the game or opens a save.
 
 ```
-python grey-isles/areas/sl/trial.py "C:/Games/Shattered Lands"
+python areas/sl/trial.py "C:/Games/Shattered Lands"
 ```
 
-The [Act 1 route](grey-isles/areas/sl/README.md) starts west of the ridge
+The [Act 1 route](areas/sl/README.md) starts west of the ridge
 in area 20. `elven-pass.json` edits the existing area in place in the
 working copy. It moves scenery by index so existing references still
 point to the same records. The east doorway and both stock questions

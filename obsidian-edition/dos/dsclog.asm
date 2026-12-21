@@ -4240,36 +4240,10 @@ probe_view_dam:
 ; a weapon with no plus (the item's +14h; a power alone doesn't spare it) whose type isn't marked
 ; 80h (a club's, a staff's) does 2 less in wood and 1 less in bone, stone or obsidian (the type's
 ; +8, low nibble; Dark Sun's weaker materials). The item [BP-0Ah]. DS the game's; all kept.
-view_material:
-        cmp word [bp - 0x0A], 0
-        jl .ret
-        push ax
-        push bx
-        push es
-        mov ax, [bp - 0x0A]
-        imul ax, ax, 0x15
-        les bx, [0x165D]
-        add bx, ax
-        cmp byte [es:bx + 0x14], 0
-        jne .out                ; (a plus: none)
-        mov ax, [es:bx + 0x0A]
-        imul ax, ax, 0x14
-        les bx, [0x1669]
-        add bx, ax
-        mov al, [es:bx + 8]
-        test al, 0x80
-        jnz .out
-        and al, 0x0F
-        cmp al, 3
-        ja .out                 ; (metal, leather)
-        dec word [bp - 0x0E]
-        or al, al
-        jnz .out
-        dec word [bp - 0x0E]    ; (wood: 2)
-.out:   pop es
-        pop bx
-        pop ax
-.ret:   ret
+view_material:                          ; (the tail's: VIEW_MATERIAL_FAR, room in the segment, 2026-12-20)
+        call tail_go
+        dw view_material_far
+        ret
 
 ; BOOTS OF SPEED (dsloader/worldgear.py's, on Dagger, the White Sand Outlaws' chief; the user's
 ; item, 2026-11-09): worn on the feet (FOOT_SLOT), the EXTRA_TYPES' SPEED_BOOTS (the game's
@@ -7419,7 +7393,8 @@ probe_slots:
 .row:   sub al, cl
         shl ax, 2
         add bx, ax
-        movzx cx, byte [cs:bx + si]
+        mov es, [cs:tail_seg]           ; (SEEKER_SLOTS: the tail's; ES set again below)
+        movzx cx, byte [es:bx + si]
         jmp .row_out
 .no_row:
         xor cx, cx
@@ -7447,14 +7422,11 @@ probe_slots:
 ; a Seeker's priest slots at spell levels 1 to 4, by level 6 to 16 (and on: kits.SEEKER_SLOTS; The
 ; Complete Ranger's Handbook's table, the owner's Table 51 past 13th): a ranger's, a Shinobi's (by thief
 ; level); a Justifier's at spell levels 1 to 3, by level 10 to 16 (and on: kits.JUSTIFIER_SLOTS, the
-; owner's Table 46)
+; owner's Table 46): the tables themselves are the tail's (SEEKER_SLOTS, by LARGE_DICE)
 SEEKER_FIRST equ 6
 SEEKER_LAST equ 16
-seeker_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0
-             db 3, 2, 1, 0,  3, 2, 2, 0,  3, 3, 2, 1,  3, 3, 3, 1,  4, 4, 3, 1,  4, 4, 3, 2
 JUSTIFIER_FIRST equ 10
 JUSTIFIER_LAST equ 16
-justifier_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0,  2, 2, 2, 0,  3, 2, 2, 0
 
 ; PROBE_SLOT_LEVEL: INT VEC_SLOT_LEVEL replaces "mov al,es:[bx+24h]" (4 bytes: INT + 2 NOPs;
 ; DSUN.EXE 5E1F6h) in the game's spell slot routine, where it takes a class's level (ES:BX the
@@ -10498,41 +10470,38 @@ ef_skills    dw .s0, .s1, .s2, lv_expert
 .s0     db 'SPECIALIZED IN', 0
 .s1     db 'MASTER OF', 0
 .s2     db 'GRAND MASTER OF', 0
-; EF_KIND_TEXT: CS:SI the name of kind SI (EF_KINDS', one after another). Others kept.
+; EF_KIND_TEXT: CS:SI the name of kind SI (EF_KINDS', one after another, the tail's: copied to
+; EF_KIND_NAME, at most EF_KIND_ROOM - 1 letters, the longest 16). Others kept.
+EF_KIND_ROOM equ 18
+ef_kind_name times EF_KIND_ROOM db 0
 ef_kind_text:
+        push ax
         push cx
+        push di
+        push es
         mov cx, si
+        mov es, [cs:tail_seg]
         mov si, ef_kinds
-        jcxz .ret
+        jcxz .copy
 .z:     inc si
-        cmp byte [cs:si - 1], 0
+        cmp byte [es:si - 1], 0
         jne .z
         loop .z
-.ret:   pop cx
+.copy:  mov di, ef_kind_name
+        mov cx, EF_KIND_ROOM - 1
+.c:     mov al, [es:si]
+        mov [cs:di], al
+        inc si
+        inc di
+        or al, al
+        loopnz .c
+        mov byte [cs:di], 0
+        mov si, ef_kind_name
+        pop es
+        pop di
+        pop cx
+        pop ax
         ret
-ef_kinds:
-.k0     db '  LONG SWORD', 0
-.k1     db '  CLUB', 0
-.k2     db '  DAGGER', 0
-.k3     db '  SHORT SWORD', 0
-.k4     db '  MACE', 0
-.k5     db '  AXE', 0
-.k6     db '  GREAT AXE', 0
-.k7     db '  PICK', 0
-.k8     db '  QUARTERSTAFF', 0
-.k9     db '  POLEARM', 0
-.k10    db '  GYTHKA', 0
-.k11    db '  CAHULAKS', 0
-.k12    db '  CHATKCHA', 0
-.k13    db '  BOW', 0
-.k14    db '  SLING', 0
-.k15    db '  STAFF SLING', 0
-.k16    db '  TWO-HAND SWORD', 0
-.k17    db '  LOTULIS', 0
-.k18    db '  DOUBLE SPEAR', 0
-.k19    db '  TRIKAL', 0
-.k20    db '  JAVELIN', 0
-.k21    db '  DARTS', 0
 
 ; PLAIN_TYPE: SI an item type of kind SI (from 0): the first KIND_OF_TYPE has of it, as good as any
 ; for SPEC_OF_SHEET, which goes by its kind (SPEC_KIND). Others kept.
@@ -13551,78 +13520,10 @@ mouse_mid:
 WHIRL_TICKS  equ 3              ; (6 turns a second)
 WHIRL_FRAMES equ 4              ; (whirlart.FRAMES)
 wt_turned dw 0
-whirl_tick:
-        push di
-        mov di, wt_table
-        mov cx, WT_MAX
-.any:   cmp word [cs:di], 0xFFFF
-        jne .some
-        add di, WT_SIZE
-        loop .any
-        jmp .ret
-.some:  push es
-        xor ax, ax
-        mov es, ax
-        mov ax, [es:BIOS_TICKS]
-        pop es
-        mov [cs:d_now], ax
-        mov dx, ax
-        sub dx, [cs:wt_turned]
-        cmp dx, WHIRL_TICKS
-        jb .ret
-        mov [cs:wt_turned], ax
-        mov di, wt_table
-.each:  mov bx, [cs:di]
-        cmp bx, 0xFFFF
-        je .next
-        shl bx, 5
-        add bx, MAP_THINGS
-        cmp word [bx + 0x1A], WHIRL_OBJECT
-        je .turn
-        mov word [cs:di], 0xFFFF        ; (its area gone, the thing another's)
-        jmp .next
-.turn:  mov al, [bx + 0x11]
-        inc ax
-        cmp al, WHIRL_FRAMES
-        jb .frame
-        xor al, al
-.frame: mov [bx + 0x11], al
-        movzx dx, byte [bx + 7]         ; its picture's rectangle on the map
-        mov ax, [cs:di + 2]
-        sub ax, dx
-        movzx dx, byte [bx + 8]
-        mov cx, [cs:di + 4]
-        sub cx, dx
-        movzx dx, byte [bx + 0x12]
-        add dx, ax
-        movzx si, byte [bx + 0x13]
-        add si, cx
-        cmp byte [cs:d_dirty], 0        ; (with the puffs' and the others', if any)
-        je .set
-        cmp ax, [cs:d_x0]
-        jge .x1
-        mov [cs:d_x0], ax
-.x1:    cmp dx, [cs:d_x1]
-        jle .y0
-        mov [cs:d_x1], dx
-.y0:    cmp cx, [cs:d_y0]
-        jge .y1
-        mov [cs:d_y0], cx
-.y1:    cmp si, [cs:d_y1]
-        jle .next
-        mov [cs:d_y1], si
-        jmp short .next
-.set:   mov [cs:d_x0], ax
-        mov [cs:d_x1], dx
-        mov [cs:d_y0], cx
-        mov [cs:d_y1], si
-        mov byte [cs:d_dirty], 1
-.next:  add di, WT_SIZE
-        cmp di, wt_table + WT_MAX * WT_SIZE
-        jb .each
-        pop di
-        jmp dust_nudge
-.ret:   pop di
+whirl_tick:                             ; (WHIRL_TICK_FAR, through TAIL_GO: carry set, the view to be drawn)
+        call tail_go
+        dw whirl_tick_far
+        jc dust_nudge
         ret
 
 ; WHIRL_CLEAR: WT_TABLE emptied (each round's start, each cast: a thing's number is used again
@@ -16452,6 +16353,7 @@ cah_two:
 cah_swing:
         mov word [bp - 4], 0
         call size_dice          ; (the creature size rule: a large target's dice, the call's first swing)
+        call spell_blades       ; (the Flame Blade on an undead, the Spiritual Hammer's plus: the first swing)
         cmp word [bp + 0x12], 0     ; (no item: a natural attack, its [BP+14h] never set)
         jl .out
         cmp word [bp + 0x16], 1
@@ -17121,29 +17023,12 @@ unseen:
 ; - a weapon's hit on it rolls AD&D's dice for large targets (SIZE_DICE, at the swing site: the
 ;   attack call's dice, set once a call, [BP-0Eh] the count, [BP-10h] the sides, [BP-12h] the bonus):
 ;   by the weapon's kind (LARGE_DICE: the game's dice are AD&D's small and man-sized ones), Spiritual
-;   Hammer's 1d4+1 1d4; and Shillelagh's 2d4 (the game's, AD&D's large) 1d6+1 on a smaller one;
+;   Hammer's 1d4+1 1d4; Shillelagh's 2d4 (the game's, AD&D's large) 1d6+1 on a smaller one; and
+;   Body Weaponry's unarmed 2d4 (the first set's, [BP+1Ah] 0) a broadsword's 1d6+1 on a large one;
 ; - Hold Person (30, the priests' 86), Charm Person (2) and Charm Person or Mammal (82) on a person
 ;   don't take: its save made (SIZE_SPARED, in SAVE_SUM). The dice log says why (sizes.py).
 SHILLELAGH_TYPE equ 28
 HAMMER_TYPE  equ 30
-large_dice   db 1, 12, 0            ; long sword: 1d12
-             db 1, 3, 0             ; club: 1d3
-             db 1, 3, 0             ; dagger: 1d3
-             db 1, 8, 0             ; short sword: 1d8
-             db 1, 6, -1            ; mace: 1d6 (1d6+1)
-             db 1, 10, 0            ; axe: 1d10 (the battle axe's: Player's Option: Skills & Powers)
-             db 2, 8, 0             ; great axe: 2d8
-             db 2, 4, -1            ; pick: 2d4 (1d6+1: the footman's pick, Skills & Powers)
-             db 0, 0, 0             ; quarterstaff: 1d6
-             db 2, 6, 0             ; polearm: 2d6
-             db 1, 10, 0            ; gythka: 1d10 (the Dark Sun weapons guide's 2d4/1d10)
-             db 0, 0, 0             ; cahulaks: 1d6
-             db 1, 4, 0             ; chatkcha: 1d4+2 (1d6+2: the +2 against any size)
-             db 0, 0, 0, 0, 0, 0, 0, 0, 0 ; bow, sling, staff sling: as small
-             db 3, 6, 0             ; two-handed sword: 3d6
-             db 1, 12, 0            ; lotulis: 1d12 (the Dark Sun weapons guide's 1d10/1d12)
-             db 0, 0, 0, 0, 0, 0, 0, 0, 0 ; double spear, trikal, javelin: as small
-             db 1, 2, 0             ; darts: 1d2
 is_large:                           ; CF if combatant AX is large (see SIZE). DS the game's; all kept.
         pusha
         push es
@@ -17178,7 +17063,7 @@ size_dice:                          ; (CAH_SWING's: the call's first swing with 
         cmp ax, [bp - 0x0A]
         jne .done                   ; (the call's first swing only: the dice set once a call)
         cmp word [bp + 0x12], 0
-        jl .done                    ; (a natural attack: its own damage)
+        jl .body                    ; (a natural attack: its own damage, Body Weaponry's aside)
         mov bx, [bp + 0x14]
         mov ax, [TARGET]
         call is_large
@@ -17200,14 +17085,17 @@ size_dice:                          ; (CAH_SWING's: the call's first swing with 
         jz .done
         dec si
         imul si, si, 3
-        movzx ax, byte [cs:si + large_dice]
+        push es
+        mov es, [cs:tail_seg]       ; (LARGE_DICE: the tail's)
+        movzx ax, byte [es:si + large_dice]
+        movzx cx, byte [es:si + large_dice + 1]
+        movsx dx, byte [es:si + large_dice + 2]
+        pop es
         or ax, ax
         jz .done
         mov [bp - 0x0E], ax
-        movzx ax, byte [cs:si + large_dice + 1]
-        mov [bp - 0x10], ax
-        movsx ax, byte [cs:si + large_dice + 2]
-        add [bp - 0x12], ax
+        mov [bp - 0x10], cx
+        add [bp - 0x12], dx
         call spec_of                ; (a grand master's: the next greater die, as its own dice's
                                     ;   at PROBE_SPEC_DAMAGE, which these replace)
         cmp dl, SPEC_GRAND
@@ -17215,7 +17103,74 @@ size_dice:                          ; (CAH_SWING's: the call's first swing with 
         mov ax, [bp - 0x10]
         call next_die
         mov [bp - 0x10], ax
+        jmp .done
+.body:  cmp word [bp + 0x1A], 0     ; (Body Weaponry's arm, the first set's 2d4 (NS_CLAW's way on):
+        jne .done                   ;   a broadsword's 1d6+1 on a large target, the bonus kept)
+        cmp word [bp - 0x0E], 2
+        jne .done
+        cmp word [bp - 0x10], 4
+        jne .done
+        mov ax, [bp + 0x18]
+        mov cl, BODY_EFFECT
+        call ns_has
+        jne .done
+        mov ax, [TARGET]
+        call is_large
+        jnc .done
+        mov word [bp - 0x0E], 1
+        mov word [bp - 0x10], 6
+        inc word [bp - 0x12]
 .done:  popa
+        ret
+; SPELL_BLADES (CAH_SWING's, the call's first swing with an item): the spells' weapons as the Player's
+; Handbook has them. The Flame Blade (type 29) does 2 more to an undead target (race 9; p.205: 1d4+4, 7-10
+; on undead). The Spiritual Hammer (type 30) is +1 to hit and damage for every 6 levels of its wielder (the
+; caster), or part of 6, +3 at most (p.207): the game's item is +1, so 1 more from 7th level and 2 from
+; 13th, the bonus [BP-12h] raised and the THAC0 [BP+0Ah] lowered.
+; All kept.
+FLAME_TYPE   equ 29
+HAMMER_EVERY equ 6
+HAMMER_MOST  equ 3
+spell_blades:
+        pusha
+        push es
+        mov ax, [bp - 0x14]
+        cmp ax, [bp - 0x0A]
+        jne .done                   ; (the call's first swing only)
+        cmp word [bp + 0x12], 0
+        jl .done
+        cmp word [bp + 0x14], FLAME_TYPE
+        je .flame
+        cmp word [bp + 0x14], HAMMER_TYPE
+        jne .done
+        mov ax, [bp + 0x18]
+        call combatant_creature
+        jc .done
+        call creature_sheet
+        call sheet_level
+        movzx ax, al
+        dec ax                      ; (the item's own +1 the first 6 levels': 1 more at 7, 2 at 13)
+        js .done
+        mov cl, HAMMER_EVERY
+        div cl
+        movzx ax, al
+        or ax, ax
+        jz .done
+        cmp ax, HAMMER_MOST - 1
+        jbe .plus
+        mov ax, HAMMER_MOST - 1
+.plus:  add [bp - 0x12], ax
+        sub [bp + 0x0A], ax
+        jmp .done
+.flame: mov ax, [TARGET]
+        call combatant_creature
+        jc .done
+        call creature_sheet
+        cmp byte [es:bx + 0x18], UNDEAD_RACE
+        jne .done
+        add word [bp - 0x12], 2
+.done:  pop es
+        popa
         ret
 size_spared:                        ; (SAVE_SUM's: AX the save's sum) SAVE_MOST for Hold or Charm
         push bx                     ;   Person on a large target ([BP+6]; spell [BP+0Ah])
@@ -19925,6 +19880,8 @@ CLAW_EFFECT  equ 6
 FOG_EFFECT   equ 27
 MIRROR_EFFECT equ 25            ; (the game's Mirror Images: Reflected Image's too)
 ENLARGE_EFFECT equ 16           ; (the game's Enlarged)
+BODY_EFFECT  equ 62            ; (the game's Body Weaponry: its arm a broadsword, NS_FIST and SIZE_DICE)
+AFFINITY_EFFECT equ 61         ; (the game's Animal Affinity: its claws, NS_FIST)
 BARKSKIN_EFFECT equ 57          ; (the armour spells, in STATS_ARMOUR's order)
 FLESH_ARMOR_EFFECT equ 59
 VESTMENTS_EFFECT equ 60
@@ -20100,69 +20057,6 @@ P6_MASKS:    dd COSMOS_MASK, COSMOS_MASK, AIR_MASK, EARTH_MASK, FIRE_MASK ; (Hea
              dd FIRE_MASK, 0x001282AA, 0x00120222, AIR_MASK ; Wall of Thorns, Sunstroke; Fire Seeds;
              dd COSMOS_MASK     ;   Heartseeker, earth and water's; Water of Life, water's; Whirlwind;
                                 ;   Restore Youth, the cosmos's)
-; NS_PATCHES: the records' changes from their templates': the new spell (0 to NS_COUNT - 1), the
-; place, 1 (a byte) or 2 (a word), the value; 0FFh ends them.
-%macro NS_PATCH 4
-        db %1 - NS_FIRST, %2, %3
-        dw %4
-%endmacro
-ns_patches:
-        NS_PATCH FOG_SPELL, 4, 1, 0x42          ; Fogbolt: 2d4 rounds (+4: the dice, sides x 16 + count;
-        NS_PATCH FOG_SPELL, 5, 2, 0             ;   +5 a level's more; +7 the time each counts), not
-        NS_PATCH FOG_SPELL, 7, 2, 60            ;   Charm Person's for ever ...
-        NS_PATCH FOG_SPELL, 0x11, 2, 0x4000     ;   ... nor mind-affecting; Fog Cloud's sound as it's
-        NS_PATCH FOG_SPELL, 0x0F, 1, FOG_CAST_SOUND ; cast (Charm Person's, 75, as it flies)
-        NS_PATCH REFLECT_SPELL, 4, 1, 0x11      ; Reflected Image: one image (Mirror Image's are its
-        NS_PATCH REFLECT_SPELL, 5, 2, 0         ;   "rounds", 1d4 + a level's third, counted down)
-        NS_PATCH SPOOK_SPELL, 4, 1, 0x13        ; Spook: 3 rounds, not Charm Person's for ever ...
-        NS_PATCH SPOOK_SPELL, 5, 2, 0
-        NS_PATCH SPOOK_SPELL, 7, 2, 60          ;   (nothing flies to it, as Charm Person)
-        NS_PATCH SPOOK_SPELL, 0x11, 2, 0x4304   ;   ... and fear's 100h, Cloak of Bravery's +4 (gamepatch brave_fear_*)
-        NS_PATCH FRIENDS_SPELL, 4, 1, 0x41      ; Friends: 1d4 rounds and 1 a level, not Strength's hour
-        NS_PATCH FRIENDS_SPELL, 5, 2, 1         ;   a level (+1Dh's low bits: the levels a "level"
-        NS_PATCH FRIENDS_SPELL, 7, 2, 60        ;   counts, 1) ...
-        NS_PATCH FRIENDS_SPELL, 0x1D, 1, 1
-        NS_PATCH FRIENDS_SPELL, 1, 2, 0xFFFF    ; ... on the caster alone, as Mirror Image
-        NS_PATCH FRIENDS_SPELL, 0x0C, 1, 7
-        ; the 6th-level priest spells (their damage +1Ch-1Eh: a step's dice x 32 + its bonus, the dice x 8
-        ; + the levels a step, the sides; 7 levels a step, so one step, the caster's level held at 10):
-        NS_PATCH HEAL_SPELL, 0x19, 1, 0xF3      ; Heal: disease taken away (Cure Disease's -13), as it heals
-        NS_PATCH HARM_SPELL, 0x19, 1, 13        ; Harm: diseased (Cause Disease's 13, until cured), its
-        NS_PATCH HARM_SPELL, 4, 1, 0x11         ;   damage all but 1d4 (HARM_SITE)
-        NS_PATCH HARM_SPELL, 5, 2, 0
-        NS_PATCH HARM_SPELL, 7, 2, PERMANENT_TIME
-        NS_PATCH BLADE_SPELL, 0x1A, 2, 0x210    ; Blade Barrier: 8d8 edged, a save vs spell (A1h)
-        NS_PATCH BLADE_SPELL, 0x12, 1, 0xC0     ;   for none (+11h's 8000h), its own wall (AREA_NEW)
-        NS_PATCH BLADE_SPELL, 0x1F, 1, 0xA1
-        NS_PATCH BLADE_SPELL, 0x17, 1, AREA_COUNT
-        NS_PATCH BLADE_SPELL, 0x1C, 1, 0
-        NS_PATCH BLADE_SPELL, 0x1D, 1, 0x47
-        NS_PATCH BLADE_SPELL, 0x1E, 1, 8
-        NS_PATCH THORNS_SPELL, 0x1A, 2, 0x220   ; Wall of Thorns: pointed, no save (its damage
-        NS_PATCH THORNS_SPELL, 0x17, 1, AREA_COUNT + 1 ; THORNS_DAMAGE's, 8 + AC), its own wall
-        NS_PATCH THORNS_SPELL, 0x1C, 1, 8
-        NS_PATCH THORNS_SPELL, 0x1D, 1, 0x0F
-        NS_PATCH THORNS_SPELL, 0x1E, 1, 10
-        NS_PATCH SUNSTROKE_SPELL, 0, 1, 4       ; Sunstroke: one creature (+0, the aim: Slay Living's 4), not Hold Person's
-                                                ;   several (10h: the turn waits for more targets)
-        NS_PATCH SEEDS_SPELL, 0x1C, 1, 0        ; Fire Seeds: 8d8 of fire (Flame Strike's 6d8)
-        NS_PATCH SEEDS_SPELL, 0x1D, 1, 0x47
-        NS_PATCH SEEDS_SPELL, 0x1E, 1, 8
-        NS_PATCH SEEDS_SPELL, 0x17, 1, AREA_COUNT + 2 ; (its own picture: the fireball)
-        NS_PATCH WHIRLWIND_SPELL, 0x1A, 2, 0x208 ; Whirlwind: Stinking Cloud's lasting area, 2d8 crushing
-        NS_PATCH WHIRLWIND_SPELL, 0x1F, 1, 0xA1 ;   each round, a save vs spell for half; a failed save
-        NS_PATCH WHIRLWIND_SPELL, 0x19, 1, STUCK_EFFECT ; sweeps the creature off its feet (SWEPT; the
-        NS_PATCH WHIRLWIND_SPELL, 4, 1, 0       ;   effect only a mark, never put on); a round a caster
-        NS_PATCH WHIRLWIND_SPELL, 5, 2, 1       ;   level, as the books have it (no dice, as Blink's), not
-        NS_PATCH WHIRLWIND_SPELL, 0x1C, 1, 0    ;   the cloud's 1d6 (+1Dh: 2 dice, a "level" each level)
-        NS_PATCH WHIRLWIND_SPELL, 0x1D, 1, 0x11
-        NS_PATCH WHIRLWIND_SPELL, 0x1E, 1, 8
-        NS_PATCH WHIRLWIND_SPELL, 0x17, 1, AREA_COUNT + 3 ; (its own picture: the sand storm)
-        NS_PATCH RESTORE_SPELL, 0x1C, 1, 0      ; Restore Youth: Cure Critical Wounds' touch, healing nothing
-        NS_PATCH RESTORE_SPELL, 0x1D, 1, 0      ;   (no handler of its own: its years and system shock
-        NS_PATCH RESTORE_SPELL, 0x1E, 1, 0      ;   are the Loader's, as it is cast: CAST_SITE's record)
-        NS_PATCH RESTORE_SPELL, 0x0F, 1, RESTORE_CAST_SOUND ; (Cure Disease's sound with its cast glow)
-        db 0xFF
 ns_name_at   dw ns_name_grace, ns_name_claw, ns_name_fog, ns_name_reflect, ns_name_spook, ns_name_friends
              dw ns_name_heal, ns_name_harm, ns_name_blade, ns_name_thorns, ns_name_sun, ns_name_seeds
              dw ns_name_heart, ns_name_water, ns_name_whirl, ns_name_restore
@@ -20263,17 +20157,19 @@ ns_setup:
         mov al, [cs:si + ns_effects]
         mov [es:di + 0x19], al
 .patches:
+        push fs
+        mov fs, [cs:tail_seg]   ; (NS_PATCHES: the tail's)
         mov bx, ns_patches      ; (and NS_PATCHES' changes for it)
-.patch: movzx ax, byte [cs:bx]
+.patch: movzx ax, byte [fs:bx]
         cmp al, 0xFF
         je .flight
         cmp ax, si
         jne .skip
-        movzx cx, byte [cs:bx + 1]
+        movzx cx, byte [fs:bx + 1]
         push di
         add di, cx
-        mov ax, [cs:bx + 3]
-        cmp byte [cs:bx + 2], 1
+        mov ax, [fs:bx + 3]
+        cmp byte [fs:bx + 2], 1
         jne .word
         mov [es:di], al
         jmp .put
@@ -20282,6 +20178,7 @@ ns_setup:
 .skip:  add bx, 5
         jmp .patch
 .flight:
+        pop fs
         cmp si, FOG_SPELL - NS_FIRST
         jne .effect
         test byte [cs:ns_state], NS_OBJECTS
@@ -23349,9 +23246,10 @@ ns_hit:
 ; and [BP-0Ch] set only once for them). A party member's natural attack starts with no plus and no
 ; magic, as the game gives it none. With Erdlu Claw's effect on the attacker, a natural attack of
 ; the first set (fists; a thri-kreen's claws, not its bite, set 2) is +1 to hit and at least a +1
-; weapon. Its talons, and a thri-kreen of the party's claws and bite,
-; cut: a natural attack of either is slashing, not crushing (monsters' own as the game has them).
-; Then that compare.
+; weapon. Its talons, Body Weaponry's arm (effect 62, the first set: the broadsword its description
+; names), Animal Affinity's claws (effect 61, the first set), and a thri-kreen of the party's claws
+; and bite, cut: a natural attack of any of them is
+; slashing, not crushing (monsters' own as the game has them, Body Weaponry's aside). Then that compare.
 DMG_CRUSHING equ 0x08
 DMG_SLASHING equ 0x10
 PARTY_COUNT  equ 4             ; (game.PARTY_SIZE)
@@ -23368,16 +23266,24 @@ ns_fist:
 .set:   cmp word [bp - 0x22], 0         ; (the talons: the first set's alone)
         jne .kreen
         test byte [cs:rules], RULE_NEW_SPELLS
-        jz .kreen
+        jz .body
         mov ax, si
         mov cl, CLAW_EFFECT
         call ns_has
-        jne .kreen
+        jne .body
         inc word [bp - 8]
         cmp word [bp - 0x0C], 1
         jge .claws
         mov word [bp - 0x0C], 1
         jmp .claws
+.body:  mov ax, si                      ; (Body Weaponry's arm: a broadsword's blade)
+        mov cl, BODY_EFFECT
+        call ns_has
+        je .claws
+        mov ax, si                      ; (Animal Affinity's claws)
+        mov cl, AFFINITY_EFFECT
+        call ns_has
+        je .claws
 .kreen: cmp si, PARTY_COUNT     ; (the party's combatants are their creatures)
         jae .test
         mov ax, si
@@ -23402,7 +23308,7 @@ ns_fist:
 ; ones the game read have the Loader's: with the game's own file they haven't.
 NAMES_OWN    equ 0x142
 NAME_SIZE    equ 25
-NAMES_EXTRA  equ 61             ; (the Loader's names.EXTRA: test_header_offsets checks)
+NAMES_EXTRA  equ 61             ; (the Loader's names.EXTRA: test_header_offsets checks; a new name: names.py's steps)
 NAMES_PTR    equ 0x166D         ; DS: far pointer to the name table
 
 ; PROBE_NAMES_FILL: INT VEC_NAMES_FILL replaces "add sp,0Ch" (3 bytes: INT + NOP) after the call
@@ -28844,6 +28750,93 @@ copies:
         db 0
 ; the kits' names (KIT_NAME_PTR, KIT_OF_SHEET, DK_ASK's rows), read through TAIL_SEG
 %include "kit_names_table.inc"
+; the Effects screen's weapon kinds' names (EF_KIND_TEXT's), read through TAIL_SEG
+ef_kinds:
+.k0     db '  LONG SWORD', 0
+.k1     db '  CLUB', 0
+.k2     db '  DAGGER', 0
+.k3     db '  SHORT SWORD', 0
+.k4     db '  MACE', 0
+.k5     db '  AXE', 0
+.k6     db '  GREAT AXE', 0
+.k7     db '  PICK', 0
+.k8     db '  QUARTERSTAFF', 0
+.k9     db '  POLEARM', 0
+.k10    db '  GYTHKA', 0
+.k11    db '  CAHULAKS', 0
+.k12    db '  CHATKCHA', 0
+.k13    db '  BOW', 0
+.k14    db '  SLING', 0
+.k15    db '  STAFF SLING', 0
+.k16    db '  TWO-HAND SWORD', 0
+.k17    db '  LOTULIS', 0
+.k18    db '  DOUBLE SPEAR', 0
+.k19    db '  TRIKAL', 0
+.k20    db '  JAVELIN', 0
+.k21    db '  DARTS', 0
+; NS_PATCHES (read through TAIL_SEG by NS_SETUP): the records' changes from their templates': the new spell (0 to NS_COUNT - 1), the
+; place, 1 (a byte) or 2 (a word), the value; 0FFh ends them.
+%macro NS_PATCH 4
+        db %1 - NS_FIRST, %2, %3
+        dw %4
+%endmacro
+ns_patches:
+        NS_PATCH FOG_SPELL, 4, 1, 0x42          ; Fogbolt: 2d4 rounds (+4: the dice, sides x 16 + count;
+        NS_PATCH FOG_SPELL, 5, 2, 0             ;   +5 a level's more; +7 the time each counts), not
+        NS_PATCH FOG_SPELL, 7, 2, 60            ;   Charm Person's for ever ...
+        NS_PATCH FOG_SPELL, 0x11, 2, 0x4000     ;   ... nor mind-affecting; Fog Cloud's sound as it's
+        NS_PATCH FOG_SPELL, 0x0F, 1, FOG_CAST_SOUND ; cast (Charm Person's, 75, as it flies)
+        NS_PATCH REFLECT_SPELL, 4, 1, 0x11      ; Reflected Image: one image (Mirror Image's are its
+        NS_PATCH REFLECT_SPELL, 5, 2, 0         ;   "rounds", 1d4 + a level's third, counted down)
+        NS_PATCH SPOOK_SPELL, 4, 1, 0x13        ; Spook: 3 rounds, not Charm Person's for ever ...
+        NS_PATCH SPOOK_SPELL, 5, 2, 0
+        NS_PATCH SPOOK_SPELL, 7, 2, 60          ;   (nothing flies to it, as Charm Person)
+        NS_PATCH SPOOK_SPELL, 0x11, 2, 0x4304   ;   ... and fear's 100h, Cloak of Bravery's +4 (gamepatch brave_fear_*)
+        NS_PATCH FRIENDS_SPELL, 4, 1, 0x41      ; Friends: 1d4 rounds and 1 a level, not Strength's hour
+        NS_PATCH FRIENDS_SPELL, 5, 2, 1         ;   a level (+1Dh's low bits: the levels a "level"
+        NS_PATCH FRIENDS_SPELL, 7, 2, 60        ;   counts, 1) ...
+        NS_PATCH FRIENDS_SPELL, 0x1D, 1, 1
+        NS_PATCH FRIENDS_SPELL, 1, 2, 0xFFFF    ; ... on the caster alone, as Mirror Image
+        NS_PATCH FRIENDS_SPELL, 0x0C, 1, 7
+        ; the 6th-level priest spells (their damage +1Ch-1Eh: a step's dice x 32 + its bonus, the dice x 8
+        ; + the levels a step, the sides; 7 levels a step, so one step, the caster's level held at 10):
+        NS_PATCH HEAL_SPELL, 0x19, 1, 0xF3      ; Heal: disease taken away (Cure Disease's -13), as it heals
+        NS_PATCH HARM_SPELL, 0x19, 1, 13        ; Harm: diseased (Cause Disease's 13, until cured), its
+        NS_PATCH HARM_SPELL, 4, 1, 0x11         ;   damage all but 1d4 (HARM_SITE)
+        NS_PATCH HARM_SPELL, 5, 2, 0
+        NS_PATCH HARM_SPELL, 7, 2, PERMANENT_TIME
+        NS_PATCH BLADE_SPELL, 0x1A, 2, 0x210    ; Blade Barrier: 8d8 edged, a save vs spell (A1h)
+        NS_PATCH BLADE_SPELL, 0x12, 1, 0xC0     ;   for none (+11h's 8000h), its own wall (AREA_NEW)
+        NS_PATCH BLADE_SPELL, 0x1F, 1, 0xA1
+        NS_PATCH BLADE_SPELL, 0x17, 1, AREA_COUNT
+        NS_PATCH BLADE_SPELL, 0x1C, 1, 0
+        NS_PATCH BLADE_SPELL, 0x1D, 1, 0x47
+        NS_PATCH BLADE_SPELL, 0x1E, 1, 8
+        NS_PATCH THORNS_SPELL, 0x1A, 2, 0x220   ; Wall of Thorns: pointed, no save (its damage
+        NS_PATCH THORNS_SPELL, 0x17, 1, AREA_COUNT + 1 ; THORNS_DAMAGE's, 8 + AC), its own wall
+        NS_PATCH THORNS_SPELL, 0x1C, 1, 8
+        NS_PATCH THORNS_SPELL, 0x1D, 1, 0x0F
+        NS_PATCH THORNS_SPELL, 0x1E, 1, 10
+        NS_PATCH SUNSTROKE_SPELL, 0, 1, 4       ; Sunstroke: one creature (+0, the aim: Slay Living's 4), not Hold Person's
+                                                ;   several (10h: the turn waits for more targets)
+        NS_PATCH SEEDS_SPELL, 0x1C, 1, 0        ; Fire Seeds: 8d8 of fire (Flame Strike's 6d8)
+        NS_PATCH SEEDS_SPELL, 0x1D, 1, 0x47
+        NS_PATCH SEEDS_SPELL, 0x1E, 1, 8
+        NS_PATCH SEEDS_SPELL, 0x17, 1, AREA_COUNT + 2 ; (its own picture: the fireball)
+        NS_PATCH WHIRLWIND_SPELL, 0x1A, 2, 0x208 ; Whirlwind: Stinking Cloud's lasting area, 2d8 crushing
+        NS_PATCH WHIRLWIND_SPELL, 0x1F, 1, 0xA1 ;   each round, a save vs spell for half; a failed save
+        NS_PATCH WHIRLWIND_SPELL, 0x19, 1, STUCK_EFFECT ; sweeps the creature off its feet (SWEPT; the
+        NS_PATCH WHIRLWIND_SPELL, 4, 1, 0       ;   effect only a mark, never put on); a round a caster
+        NS_PATCH WHIRLWIND_SPELL, 5, 2, 1       ;   level, as the books have it (no dice, as Blink's), not
+        NS_PATCH WHIRLWIND_SPELL, 0x1C, 1, 0    ;   the cloud's 1d6 (+1Dh: 2 dice, a "level" each level)
+        NS_PATCH WHIRLWIND_SPELL, 0x1D, 1, 0x11
+        NS_PATCH WHIRLWIND_SPELL, 0x1E, 1, 8
+        NS_PATCH WHIRLWIND_SPELL, 0x17, 1, AREA_COUNT + 3 ; (its own picture: the sand storm)
+        NS_PATCH RESTORE_SPELL, 0x1C, 1, 0      ; Restore Youth: Cure Critical Wounds' touch, healing nothing
+        NS_PATCH RESTORE_SPELL, 0x1D, 1, 0      ;   (no handler of its own: its years and system shock
+        NS_PATCH RESTORE_SPELL, 0x1E, 1, 0      ;   are the Loader's, as it is cast: CAST_SITE's record)
+        NS_PATCH RESTORE_SPELL, 0x0F, 1, RESTORE_CAST_SOUND ; (Cure Disease's sound with its cast glow)
+        db 0xFF
 ; tables only one reader uses, read through TAIL_SEG (the third memory pass)
 adnd_xp dw 0, 30, 60, 120, 260, 550, 1100, 2200, 4500, 9000, 13500, 18000, 22500, 27000  ; cleric
         dw 0, 40, 80, 150, 250, 400, 700, 1200, 1800, 2500, 4000, 6000, 15000, 30000  ; druid
@@ -30996,6 +30989,65 @@ ns_effect_spell_t:
         pop dx
         pop bx
         ret
+; VIEW_MATERIAL_FAR: VIEW_MATERIAL's work (the segment's stub), through TAIL_GO.
+view_material_far:
+        call .run
+        retf
+.run:
+        cmp word [bp - 0x0A], 0
+        jl .ret
+        push ax
+        push bx
+        push es
+        mov ax, [bp - 0x0A]
+        imul ax, ax, 0x15
+        les bx, [0x165D]
+        add bx, ax
+        cmp byte [es:bx + 0x14], 0
+        jne .out                ; (a plus: none)
+        mov ax, [es:bx + 0x0A]
+        imul ax, ax, 0x14
+        les bx, [0x1669]
+        add bx, ax
+        mov al, [es:bx + 8]
+        test al, 0x80
+        jnz .out
+        and al, 0x0F
+        cmp al, 3
+        ja .out                 ; (metal, leather)
+        dec word [bp - 0x0E]
+        or al, al
+        jnz .out
+        dec word [bp - 0x0E]    ; (wood: 2)
+.out:   pop es
+        pop bx
+        pop ax
+.ret:   ret
+; SEEKER_SLOTS and JUSTIFIER_SLOTS (the tail's: the slot routine's kit rows read them; kits.SEEKER_SLOTS and
+; JUSTIFIER_SLOTS the same)
+seeker_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0
+             db 3, 2, 1, 0,  3, 2, 2, 0,  3, 3, 2, 1,  3, 3, 3, 1,  4, 4, 3, 1,  4, 4, 3, 2
+justifier_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0,  2, 2, 2, 0,  3, 2, 2, 0
+; LARGE_DICE (the tail's: SIZE_DICE and SL_CHANGE read it): a weapon kind's dice against a large target
+; (count, sides, the bonus's change; zeros: its own)
+large_dice   db 1, 12, 0            ; long sword: 1d12
+             db 1, 3, 0             ; club: 1d3
+             db 1, 3, 0             ; dagger: 1d3
+             db 1, 8, 0             ; short sword: 1d8
+             db 1, 6, -1            ; mace: 1d6 (1d6+1)
+             db 1, 10, 0            ; axe: 1d10 (the battle axe's: Player's Option: Skills & Powers)
+             db 2, 8, 0             ; great axe: 2d8
+             db 2, 4, -1            ; pick: 2d4 (1d6+1: the footman's pick, Skills & Powers)
+             db 0, 0, 0             ; quarterstaff: 1d6
+             db 2, 6, 0             ; polearm: 2d6
+             db 1, 10, 0            ; gythka: 1d10 (the Dark Sun weapons guide's 2d4/1d10)
+             db 0, 0, 0             ; cahulaks: 1d6
+             db 1, 4, 0             ; chatkcha: 1d4+2 (1d6+2: the +2 against any size)
+             db 0, 0, 0, 0, 0, 0, 0, 0, 0 ; bow, sling, staff sling: as small
+             db 3, 6, 0             ; two-handed sword: 3d6
+             db 1, 12, 0            ; lotulis: 1d12 (the Dark Sun weapons guide's 1d10/1d12)
+             db 0, 0, 0, 0, 0, 0, 0, 0, 0 ; double spear, trikal, javelin: as small
+             db 1, 2, 0             ; darts: 1d2
 sl_change_far:                    ; (SL_CHANGE, through TAIL_GO)
         call sl_change_t
         retf
@@ -31012,10 +31064,10 @@ sl_change_t:
         jz .none
         dec bx
         imul bx, bx, 3
-        mov ax, [gs:bx + large_dice]
+        mov ax, [cs:bx + large_dice]
         or al, al
         jz .none
-        mov dl, [gs:bx + large_dice + 2]
+        mov dl, [cs:bx + large_dice + 2]
 .ok:    pop bx
         clc
         ret
@@ -31327,6 +31379,84 @@ av_heal_t:
 .yes:   pop cx
         pop si
         stc
+        ret
+whirl_tick_far:                   ; (WHIRL_TICK, through TAIL_GO)
+        call whirl_tick_t
+        retf
+whirl_tick_t:
+        push di
+        mov di, wt_table
+        mov cx, WT_MAX
+.any:   cmp word [gs:di], 0xFFFF
+        jne .some
+        add di, WT_SIZE
+        loop .any
+        jmp .ret
+.some:  push es
+        xor ax, ax
+        mov es, ax
+        mov ax, [es:BIOS_TICKS]
+        pop es
+        mov [gs:d_now], ax
+        mov dx, ax
+        sub dx, [gs:wt_turned]
+        cmp dx, WHIRL_TICKS
+        jb .ret
+        mov [gs:wt_turned], ax
+        mov di, wt_table
+.each:  mov bx, [gs:di]
+        cmp bx, 0xFFFF
+        je .next
+        shl bx, 5
+        add bx, MAP_THINGS
+        cmp word [bx + 0x1A], WHIRL_OBJECT
+        je .turn
+        mov word [gs:di], 0xFFFF        ; (its area gone, the thing another's)
+        jmp .next
+.turn:  mov al, [bx + 0x11]
+        inc ax
+        cmp al, WHIRL_FRAMES
+        jb .frame
+        xor al, al
+.frame: mov [bx + 0x11], al
+        movzx dx, byte [bx + 7]         ; its picture's rectangle on the map
+        mov ax, [gs:di + 2]
+        sub ax, dx
+        movzx dx, byte [bx + 8]
+        mov cx, [gs:di + 4]
+        sub cx, dx
+        movzx dx, byte [bx + 0x12]
+        add dx, ax
+        movzx si, byte [bx + 0x13]
+        add si, cx
+        cmp byte [gs:d_dirty], 0        ; (with the puffs' and the others', if any)
+        je .set
+        cmp ax, [gs:d_x0]
+        jge .x1
+        mov [gs:d_x0], ax
+.x1:    cmp dx, [gs:d_x1]
+        jle .y0
+        mov [gs:d_x1], dx
+.y0:    cmp cx, [gs:d_y0]
+        jge .y1
+        mov [gs:d_y0], cx
+.y1:    cmp si, [gs:d_y1]
+        jle .next
+        mov [gs:d_y1], si
+        jmp short .next
+.set:   mov [gs:d_x0], ax
+        mov [gs:d_x1], dx
+        mov [gs:d_y0], cx
+        mov [gs:d_y1], si
+        mov byte [gs:d_dirty], 1
+.next:  add di, WT_SIZE
+        cmp di, wt_table + WT_MAX * WT_SIZE
+        jb .each
+        pop di
+        stc                             ; (DUST_NUDGE next, in the stub)
+        ret
+.ret:   pop di
+        clc
         ret
 aoo_square_far:                   ; (AOO_SQUARE, through TAIL_GO)
         call aoo_square_t

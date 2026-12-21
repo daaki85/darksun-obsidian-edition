@@ -39,11 +39,19 @@ SHARED: Dict[int, int] = {
     158: 105,  # Bestow Curse (-1, until Remove Curse)
     166: 109,  # Blood Flow (a save)
     175: 118,  # Free Action (held fast too)
+    199: 133,  # Insect Plague (its record Shattered Lands' since ravager's insect_plague_damage: 1 a round, a save)
     200: 134,  # Ironskin (a blow a caster level)
     208: 205,  # Blade Barrier
     211: 204,  # Harm (no save)
     214: 206,  # Wall of Thorns
     215: 210,  # Water of Life (the caster keeps 5)
+    247: 151,  # Body Weaponry (the arm a broadsword: DSCLOG2's KREEN_CLAWS and SIZE_DICE)
+    241: 145,  # Animal Affinity (the claws cut: DSCLOG2's KREEN_CLAWS)
+    267: 171,  # Synaptic Static (the contest, as the game has it)
+    134: 86,  # Flame Blade (5 to 8, 7 to 10 on undead: DSCLOG2's SPELL_BLADES)
+    141: 90,  # Spiritual Hammer (its plus by level: DSCLOG2's SPELL_BLADES)
+    119: 74,  # Entangle (10 rounds: the record's fix)
+    257: 161,  # Psychic Crush (nothing on a save)
 }
 
 # The item box shows 7 lines of about 26 letters (a text of 186 at most, fewer with long words) and prints no "%"

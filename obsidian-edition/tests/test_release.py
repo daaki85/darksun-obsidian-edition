@@ -76,8 +76,12 @@ class ReleaseTests(unittest.TestCase):
         left = [n for n in names
                 if re.match(r"(DEVELOPMENT[A-Z-]*\.md|tests/|docs/viewer\.png|dsloader/questdraft\.py)", n)]
         self.assertEqual(left, [])
-        # These are root directories. The editor still needs art/grey-isles.
-        self.assertFalse([n for n in names if n.startswith(("areas/", "grey-isles/"))])
+        # The staging folder stays out; Act 1's four layouts ship (Daaki, 2026-12-20), without their
+        # route notes and trial script. The editor still needs art/grey-isles.
+        self.assertFalse([n for n in names if n.startswith("grey-isles/")])
+        self.assertEqual(sorted(n for n in names if n.startswith("areas/") and not n.endswith("/")),
+                         ["areas/sl/cliff.json", "areas/sl/collapsed-tunnel.json", "areas/sl/elven-pass.json",
+                          "areas/sl/far-sands.json"])
         self.assertTrue(any(n.startswith("art/grey-isles/") for n in names))
         self.assertIn("dsloader/quests.py", names)  # (the quest table itself ships)
         self.assertEqual(importers_of("questdraft"), [])

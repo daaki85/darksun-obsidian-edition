@@ -460,6 +460,13 @@ class AreaChecks:
         if not folder:
             self.skipTest("Needs the game's own folder")
         self.stock = areas.Stock(folder, self.game)
+        # The editor's checks against a game with no layouts of its own: the Grey Isles' Act 1 in
+        # areas/sl plays in every game (Daaki, 2026-12-20) and would hold its areas and quest words.
+        empty = tempfile.TemporaryDirectory()
+        self.addCleanup(empty.cleanup)
+        layouts = patch.object(areas, "LAYOUTS", Path(empty.name))
+        layouts.start()
+        self.addCleanup(layouts.stop)
         self.layout = json.loads((EXAMPLES / self.example).read_text())
         self.src = self.layout["source"]
         self.dst = self.layout["area"]

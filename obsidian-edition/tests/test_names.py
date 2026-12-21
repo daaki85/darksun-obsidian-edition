@@ -82,16 +82,18 @@ class NamesTests(unittest.TestCase):
 
 
 class RoomTests(unittest.TestCase):
-    """The name entries the Loader uses, against the room DSCLOG makes (NAMES_EXTRA, which it counts
-    from its list) and against NAMES: a number past the room would name something else of the
+    """The name entries the Loader uses, against the room DSCLOG makes (NAMES_EXTRA, which it sets
+    to names.EXTRA) and against NAMES: a number past the room would name something else of the
     game's memory, and one of another module's the wrong item."""
 
     def test_names_fit_the_room(self):
-        """Every name the Loader adds is within the room (a new one past it: DSCLOG's list
-        EXTRA_NAMES takes it, which makes the room, and EXTRA here goes up with it)."""
+        """Every name the Loader adds is within the room, one run from names.OWN (a new one past it:
+        names.EXTRA and DSCLOG's NAMES_EXTRA go up together, the steps in names.py's docstring)."""
         self.assertLess(max(names.NAMES), names.OWN + names.EXTRA,
-                        "a name past DSCLOG's room: add it to EXTRA_NAMES and raise names.EXTRA")
-        self.assertEqual(sorted(names.NAMES), list(range(names.OWN, names.OWN + len(names.NAMES))))
+                        "a name past DSCLOG's room: raise names.EXTRA and DSCLOG's NAMES_EXTRA (dos/dsclog.asm)"
+                        " together and rebuild DSCLOG.EXE (names.py's docstring has the steps)")
+        self.assertEqual(sorted(names.NAMES), list(range(names.OWN, names.OWN + len(names.NAMES))),
+                         "names.NAMES' entries are one run from names.OWN: give a new name the next entry")
 
     def test_entries_used_elsewhere_are_their_names(self):
         """The name entries icons and pickpocket test items by are the names NAMES gives them."""

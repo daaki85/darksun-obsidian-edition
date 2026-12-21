@@ -70,11 +70,11 @@ Here the upper shelf and lower bank carry across the boundary from 19. The high 
 
 ## 22 · The Collapsed Tunnel
 
-**Where does it lead?** The Green Age halflings used this road to reach the Grey Isles. In [the current dialogue](../../obsidian-edition/grey-isles/areas/sl/collapsed-tunnel.json), the Old Watcher remembers hearing the bell from the merchants' isle just before the roof fell. The eastern road disappears under the fall at **08**. A warning carved in the rock warns travellers against disturbing the stones. Act 1 has one usable doorway, the south arch back to the Cliff. The exact landing beyond the fall is still undecided.
+**Where does it lead?** The Green Age halflings used this road to reach the Grey Isles. In [the current dialogue](../../obsidian-edition/areas/sl/collapsed-tunnel.json), the Old Watcher remembers hearing the bell from the merchants' isle just before the roof fell. The eastern road disappears under the fall at **08**. A warning carved in the rock warns travellers against disturbing the stones. Act 1 has one usable doorway, the south arch back to the Cliff. The exact landing beyond the fall is still undecided.
 
 **Story sources.** Laussa describes the collapsed crossing in Shattered Lands. [The last crossing](encounters.md#the-last-crossing) distinguishes her account from the new lamp keeper's story.
 
-**Why go in?** [Laussa points the way and the sage identifies the lights](../../obsidian-edition/grey-isles/areas/sl/far-sands.json). The player can follow those clues, find the surviving lamps, hear the Watcher's account and see what stopped the crossing. There is no rubble-clearing puzzle in this act.
+**Why go in?** [Laussa points the way and the sage identifies the lights](../../obsidian-edition/areas/sl/far-sands.json). The player can follow those clues, find the surviving lamps, hear the Watcher's account and see what stopped the crossing. There is no rubble-clearing puzzle in this act.
 
 | New concept | Shattered Lands 40 · Sewers |
 | --- | --- |
