@@ -15,7 +15,7 @@ SCENERY = ("tent", "lodge", "totem", "drying-rack", "fruit-stall", "pottery-stal
 LAMP_SWITCHES = ("lamp-switch-1", "lamp-switch-2", "lamp-switch-3")
 # Allocate from the high end to keep existing object numbers stable.
 RETROFITS = LAMP_SWITCHES + ("crawl-seal", "crawl-open")
-SL_SCENERY = RETROFITS + (
+ACT_TWO = RETROFITS + (
     "salt-stack", "salt-sledge", "tsalaxa", "warehouse", "house-gate",
     "spice-stall", "spice-stall-shut", "silk-stall", "silk-stall-shut",
     "relic-stall", "relic-stall-shut", "moored-skimmer", "halfling-stair",
@@ -24,6 +24,12 @@ SL_SCENERY = RETROFITS + (
     "chief-seat", "kivssan-stone",
     "hall-arch", "freight-arch", "hold-bars", "hold-open", "water-trough",
 )
+# Paired frames in our own banks. The fixed versions stay available.
+DOORS = ("glyph-door", "hold-bars", "crawl-seal")
+STALLS = ("spice-stall", "silk-stall", "relic-stall")
+TIMED = {name + "-timed": name for name in STALLS}
+PAIRED = DOORS + ("glyph-open", "hold-open", "crawl-open") + STALLS + tuple(n + "-shut" for n in STALLS)
+SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED)
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102}
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
 TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall")
@@ -69,7 +75,7 @@ def tile(game, donor, number, palette, alternate=False):
 def scenery(ref):
     if isinstance(ref, dict) and ref.get("art", "").startswith("grey-isles/"):
         name = ref["art"].split("/", 1)[1]
-        if name in SCENERY + SL_SCENERY and len(ref) == 1:
+        if (name in SCENERY + ACT_TWO or name in TIMED) and len(ref) == 1:
             return name
 
 
@@ -78,13 +84,15 @@ def label(name):
 
 
 def place(chunks, game, name, obj, pic):
+    toggle = game == "sl" and name in TOGGLES
+    name = TIMED.get(name, name)
     if name in SL_SCENERY and game != "sl":
         raise ValueError(f"{name} requires Shattered Lands")
     data = (isles.ROOT / "scenery" / variant(game) / (name + ".chunk")).read_bytes()
     width, height = art.decode_frame(data)[:2]
     chunks["BMP ", pic] = data
     script = 0
-    if name in TOGGLES:
+    if toggle:
         script = pic
         chunks["SCMD", script] = toggle_script()
     chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, width//2, height-3, pic, script)
@@ -106,10 +114,35 @@ def build(imports, name):
 
 def catalogue(stock):
     result = isles.Catalogue(stock)
-    names = SCENERY + SL_SCENERY if stock.game == "sl" else SCENERY
+    names = SCENERY + (ACT_TWO if stock.game == "sl" else PAIRED) + tuple(TIMED)
     for i, name in enumerate(names, len(result.ids)+1):
         result.ids[name] = i
         result.names[i] = label(name)
         result.refs[i] = {"art": "grey-isles/" + name}
         place(result.objects, stock.game, name, i, i)
     return result
+
+
+def door(imports, made, objects, obj, donor, entry, name):
+    """Put a two-frame door on the game's one-square hinge and Use sequence."""
+    rav = imports.stock.game == "wotr"
+    x, y, z, flags, original = entry
+    if flags & 128:
+        raise ValueError("Use the unmirrored picture for a working door")
+    # The glyph lintel stands above the foot of the steps.
+    lift = 16 if name == "glyph-door" else 0
+    if x < 16 or y < lift:
+        raise ValueError("Leave room for the hinge beside the door")
+    oj = objects["OJFF", abs(original)]
+    left, top, pic = struct.unpack_from("<hh6xH", oj, 2)
+    dx, dy = left - 16, top - lift
+    bmp, scmd = struct.unpack_from("<HH", objects["OJFF", donor], 12)
+    sequence = bytearray(objects["SCMD", bmp if rav else scmd])
+    # Keep the native slots, end flags and timing. Collapse intermediate
+    # poses to the shut picture until the door is fully open.
+    for i in range(72, len(sequence), 8):
+        sequence[i] = int(sequence[i] == (1 if rav else 3))
+        sequence[i+5:i+7] = bytes((dx, dy))
+    made["SCMD", pic] = bytes(sequence)
+    made["OJFF", obj] = struct.pack("<Hhh6xHH", 16, dx, dy, pic, 0 if rav else pic)
+    return x - 16, y - lift, z, flags, original

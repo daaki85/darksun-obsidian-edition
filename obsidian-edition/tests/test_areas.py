@@ -1707,6 +1707,74 @@ class AreaChecks:
             self.assertIn("0-broken.json", areas.LEFT_OUT[0])
             self.assertTrue((dos / stock.filename(dst, True)).exists())
 
+    def test_staging_reserves_editor_slots_and_words_only(self):
+        from dsloader import areastory
+        with patch.object(areas, "LAYOUTS", areas.LAYOUTS / "areas"):
+            folder = areas.LAYOUTS.parent / "grey-isles" / "areas" / self.game
+            folder.mkdir(parents=True)
+            path = folder / "planned.json"
+            path.write_text(json.dumps(dict(self.layout, flags={"Night": 151}, counters={"Visits": 152})))
+            slot = next(s for s in areas.slots(self.stock) if s.number == self.dst)
+            self.assertIn("Staged in planned.json", slot.state)
+            self.assertFalse(slot.free)
+            self.assertEqual(set(areastory.reservations(self.game)), {151, 152})
+            self.assertFalse(areastory.reservations(self.game, staged=False))
+            self.assertFalse(areastory.reservations(self.game, path))
+            areas.check_slot(self.stock, self.layout, path)
+            with self.assertRaisesRegex(ValueError, "planned.json"):
+                areas.check_slot(self.stock, self.layout, areas.LAYOUTS / self.game / "other.json")
+
+    def test_fitted_doors(self):
+        from dsloader import areaart, areastory, islesart, art
+        import struct
+        catalogue = islesart.catalogue(self.stock)
+        for name in islesart.DOORS:
+            ref = catalogue.refs[catalogue.ids[name]]
+            layout = dict(self.layout, actors=[{"at": [520, 520, ref], "door": {}}],
+                          objects=[[None, [520, 520, 0, 0, ref]]],
+                          triggers=[{"rect": [10, 10, 1, 1], "actions": [{"open": [32, 32]}]}])
+            borrowed = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=borrowed)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            edits = areastory.compile_story(borrowed, region, scripts)
+            x, y, _, _, obj = next(r for r in areas.OBJECT.iter_unpack(region["ETAB", self.dst])
+                                  if ("OJFF", abs(r[-1])) in edits)
+            self.assertEqual((x, y), (504, 504 if name == "glyph-door" else 520))
+            self.assertEqual(region["GMAP", self.dst][areas.square(32, y//16)], 192)
+            left, top, pic = struct.unpack_from("<hh6xH", edits["OJFF", abs(obj)], 2)
+            w, h, _ = art.decode_frame(borrowed.chunks["BMP ", pic], 1)
+            self.assertEqual((x-left, y-top), (520-w//2, 520-h+3))
+            self.assertEqual(set(edits["SCMD", pic][72::8]), {0, 1})
+
+    def test_timed_stalls(self):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        from dsloader import areaart, areaweather, game, islesart, npclights, worldlights, art
+        import struct
+        rav = self.game == "wotr"
+        t = npclights.RAV_THING if rav else npclights.SL_THING
+        catalogue = islesart.catalogue(self.stock)
+        ref = catalogue.refs[catalogue.ids["silk-stall-timed"]]
+        borrowed = areaart.Imports(self.stock)
+        self.stock.build(dict(self.layout, objects=[[None, [520, 520, 0, 0, ref]]]), borrowed=borrowed)
+        pic, = borrowed.refs
+        self.assertNotEqual(*(art.decode_frame(borrowed.chunks["BMP ", pic], f) for f in (0, 1)))
+        memory = bytearray(65536)
+        at = t.things + 6*t.size
+        struct.pack_into("<H", memory, at+t.picture, pic)
+        gd = SimpleNamespace(ds=0, sequel=rav, region=lambda: self.dst,
+                             guest=SimpleNamespace(read=lambda a, n: bytes(memory[a:a+n]),
+                             write=lambda a, b: memory.__setitem__(slice(a, a+len(b)), b)))
+        log = SimpleNamespace(game=gd, _writable=lambda ranges: nullcontext())
+        with tempfile.TemporaryDirectory() as dos, patch.object(worldlights, "listed", return_value={6, 7}):
+            Path(dos, self.game+"-areas.json").write_text(json.dumps({self.dst: [None, None, [pic]]}))
+            areaweather.attach(gd, dos)
+            for hour, expected in [(17, 0), (18, 1), (23, 1), (5, 1), (6, 0)]:
+                areaweather.shutters(log, hour*3600 - game.CLOCK_START)
+                self.assertEqual(memory[at+t.slot+2], expected)
+                self.assertEqual(memory[at+t.size+t.slot+2], 0)
+
     def test_free_areas(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
             rows = areas.slots(self.stock)
@@ -1932,6 +2000,19 @@ class AreaChecks:
 
 class SL(AreaChecks, unittest.TestCase):
     game, example = "sl", "desert.json"
+
+    def test_edit_lamp_switch(self):
+        from dsloader import islesart
+        window = self.editor_window()
+        for name in islesart.LAMP_SWITCHES:
+            ref = {"art": "grey-isles/" + name}
+            window.start(self.stock, dict(self.layout, objects=[[None, [88, 88, 0, 8, ref]]]))
+            window.switch("Objects")
+            window.select(next(i for i, row in enumerate(window.placed)
+                               if window.borrowed.refs.get(abs(row[-1])) == ref))
+            with patch.object(window.menu, "ask", return_value=None) as ask:
+                window.properties()
+                ask.assert_called_once()
 
     def test_copied_wall_budget_matches_installed_files(self):
         from dsloader import areaart, arealimits

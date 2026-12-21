@@ -922,3 +922,27 @@ in SL. Grey's Scale with his starting weapons needed 12,170 and 11,177.
 Without that room the dresser quietly used the plain figure. The same
 problem affects stock equipment. Wake also needs both game directories
 set for live class outfits.
+
+### Paired scenery in both games
+
+The editor reserves area numbers, flags and counters in both
+`areas/<game>/` and `grey-isles/areas/<game>/`. Installation and the
+Loader's automatic counter allocation only see active layouts.
+An active layout and its staged replacement with the same filename
+in the same game share ownership. Saving under another name has to
+respect the reservations of both files.
+
+Attach a `door` actor to a closed `grey-isles/glyph-door`, `hold-bars`
+or `crawl-seal`. Use its original placement in the layout and target its
+square with `open` and `close`. The importer uses the single-leaf door
+record (1131 in SL, 2421 in Wake), a private odd number and a copy of
+its sequence with frames 0 and 1. The hinge sits one square west of the
+opening. The glyph opening sits one square north of the anchor. The
+posts stay blocked. The fixed scenery variants still work without scripts.
+
+Append `-timed` to `grey-isles/spice-stall`, `silk-stall` or
+`relic-stall` to opt into shutters. A third field in the installed
+area marker lists their picture numbers. The Loader checks the draw
+list, picture, loaded slot and old frame before changing the frame
+byte at dusk and dawn. Collision and shop rules stay unchanged.
+The Wake banks use our original shapes mapped to stable Wake colours.
