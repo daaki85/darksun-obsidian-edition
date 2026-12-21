@@ -32,9 +32,10 @@ the hall to the docks.
 | Warehouse and cellar | 75–101 | 20–40 | 55–75 |
 
 The two three-square sills complete the 2,188-square footprint.
-The passage roof overlaps the family wing in this view. It crosses
-the wall on rows 14–17 and joins the roof on rows 12–13. Only rows
-18–19 add floor space between the buildings.
+The passage ridge joins the family roof on rows 12–13, crosses the
+wall on rows 14–17 and runs through the warehouse rim on row 20.
+It meets the warehouse slope on rows 21–22. Only rows 18–19 add
+floor space between the buildings.
 The relic stall stands beside the paving. Barrels go west of the
 warehouse door and salt to the east. Leave space between the two
 wheeled skimmers for the dock encounter.

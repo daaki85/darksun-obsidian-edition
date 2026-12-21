@@ -121,17 +121,17 @@ class Staging(unittest.TestCase):
         self.assertEqual(offsets, [(0, 35), (0, 35)])
         dx, dy = offsets[0]
 
-        # The link passes over the four rows of facade beneath the eaves.
+        # The ridge cuts into both slopes and crosses the four rows of facade.
         # At ground level only rows 18 and 19 bridge the two buildings.
         link = {(x, y) for x, y, bank, t in self.stock.tiles(isle)
-                if bank == islesart.DONORS["house"] and 215 <= t <= 226}
-        self.assertEqual(link, areacheck.squares([86, 12, 4, 8]))
+                if bank == islesart.DONORS["house"] and 215 <= t <= 234}
+        self.assertEqual(link, areacheck.squares([86, 12, 4, 11]))
 
         # Use the installed tile numbers. These two banks provide the roof,
         # facade, passage and sills. All other exterior tiles are landscape.
         ids = {outside["RMAP", 36][areas.square(x, y)]
                for x, y, bank, t in self.stock.tiles(isle)
-               if (bank == islesart.DONORS["house"] and (192 <= t <= 199 or 215 <= t <= 226))
+               if (bank == islesart.DONORS["house"] and (192 <= t <= 199 or 215 <= t <= 234))
                or (bank == islesart.DONORS["market"] and 234 <= t <= 245)}
         shell = {(i % areas.COLS, i // areas.COLS)
                  for i, t in enumerate(outside["RMAP", 36]) if t in ids}

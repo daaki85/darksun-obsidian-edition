@@ -35,10 +35,10 @@ leaves a square corner. The white sand junctions and worn paving
 are in house 144–191 and 202–214. The last eleven tiles join the
 stair ridge and harbor slopes to sand and silt. House 192–199 supplies the roof
 and vent. Use 200–201 for the sleeping mats in the hold. Use 215–218 for the
-north–south passage roof and 219–226 for the two rows where its
-ridge joins the family wing. The red sand junctions are in tribe
-210–250. The market bank keeps its
-original numbers. Choose house for the extra tiles on area 36.
+north–south passage roof. The ridge joins the family wing with 219–226
+and the warehouse with 227–234. The red sand junctions are in tribe
+210–250. The market bank keeps its original numbers. Choose house
+for the extra tiles on area 36.
 
 Each bank contains at least twenty hex strings of 256 one-byte local colour indices
 in row order. The accompanying RGB table is the artist's swatch list.
