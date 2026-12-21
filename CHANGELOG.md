@@ -69,7 +69,9 @@ editor: a pass through the Elven Slavers' east ridge (20), the Far Sands (19), t
 (22), with Laussa's and the sage's new answers about the tunnel, kanks, night floaters, wall-walkers, the greater earth
 elemental and the Old Watcher (a halfling raaig); the Skimmer Key, the caravan locker and Arrowbane. Sky and night words
 by the clock (`areaweather`), linked layouts (`requires`), `trial.py`. #1208 smooths the Far Sands' wash and the
-Cliff's inland ledges.
+Cliff's inland ledges. #1209 (branch `claude/grey-isles-act-1-playable`) moves the four Act 1 layouts from
+`grey-isles/areas/sl` to `areas/sl`, which the Loader builds, so every Shattered Lands game has Act 1; the release
+zip ships them, and `grey-isles/` stays the staging folder for later acts.
 
 **Dev** (#1215, branch `claude/spells-books-checks`; #1204 from Codex) Play log: Dust Cloud blocks only the squares
 under its pieces, a made save against Psychic Crush takes no damage, and Wake of the Ravager's off-hand Spiritual Hammer
