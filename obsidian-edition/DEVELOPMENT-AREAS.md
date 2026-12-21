@@ -105,6 +105,9 @@ in JSON. Test with a save made before visiting the route.
   for a band that hunts by day. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
   sends the silt runners at the salt traders' camp half the days.
+  An `"every"` group may be friendly too, with `"chance":100`: the
+  Cliff's `{"visit":"Sister roll","every":true,"if":"Cord given",...}`
+  puts Hadra by Toma on every visit once she has his cord.
 * For scripted exits use
   `"encounter":{"visit":"Hunt roll","ready":"Hunt ready","repeat_after":"Stone","group":"Hunters","chance":35}`.
   The first entry spends the visit without rolling. Each outgoing
