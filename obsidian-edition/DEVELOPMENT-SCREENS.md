@@ -281,6 +281,12 @@ file, the last game read.
    where the entry claims; a reward told by its message needs its script in
    `SCRIPT_REGIONS`.
 
+**A quest of a built area** (the Grey Isles) has `ours=True` and tests its
+layout's own flags. A layout packs its flags as bits of the free numbers,
+so its conditions are `B(number, bit)` (`("bit", n, bit)`), read from the
+same numbers as `N`. Keep the numbers and bits the same as the layout's
+`flags` (`test_layout_bits` checks them by name).
+
 Tests: `tests/test_quests.py` (the table's shape; open and finished from flags, numbers, steps
 and the journal's rewards; nothing shown of a quest not given; the reading from memory and from
 every save in `playtest/saves`; the last reading kept on disk; the tab on a real window; and with
