@@ -59,6 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Acts 3 and 4: faces in the night and the unmasking** (branch `claude/grey-isles-night-faces`).
+**Dev**: a `reveal` can name the speaker and a group at once (`{"reveal": ["self", "Hall masks"]}`, `reveal
+self, Hall masks` in the editor): two reveals in one script left the first only half changed. An actor's
+`"unmasked"` gives the stats of its true form. A message in a talk shows with no face and puts the speaker's
+face back after it (it showed under the speaker's portrait). `areacheck` counts an encounter's `if`/`unless` as
+tests and skips "never tested" for names other maps read. Staged, not loaded: by night two house guards on the
+isle stand at the gate and on the pier, and the pier one can't say what the party told the gate one; a hunter
+sits at the village fire while the same hunter watches the lane; caught, they turn into doppelgangers. Kivssan's
+spirit tells how Dirssa came home from the black ruins without the hunting songs. Then the matriarch asks her
+husband, in his hall, what he called their daughter at her birth, and the whole tribe hears Dirssa asked for a
+hunting song: both are greater doppelgangers (9 HD, 65 HP, AC 0, THAC0 11) and change with their guards. The
+matriarch gives the house's signet and the shaman a black relic, each 4,000 XP, once the item is in a pack.
+
 **Grey Isles Act 2: the tribe's village and the matriarch's plea** (branch `claude/grey-isles-act-2-village`).
 **Dev**: the builder refuses a death counter written under `flags` (`"Deaths: X"` goes under `counters`): as a
 flag it crashed the game on entering the map. Staged, not loaded: a skimmer pilot on the house's docks rows the

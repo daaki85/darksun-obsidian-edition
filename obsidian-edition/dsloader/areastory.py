@@ -503,6 +503,10 @@ class Story:
         self.groups = {}
         self.worn = {}
         self.watched = set()
+        # A disguise's true form when revealed: stats for the doppelganger made in its place
+        # (the greater doppelgangers who play the patriarch and Dirssa).
+        self.unmasked = {}
+        self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
         self.search_gives = []
         self.counters = layout.get("counters", {})
         self.chunks = chunks
@@ -676,7 +680,10 @@ class Story:
             if "change" not in isles.bank(isles.key(ref)):
                 raise ValueError(f"No change sequence for {ref['art']}")
             shape = isles.build(self.imports, ref, change=True)
-            foe = isles.build(self.imports, isles.reference(self.stock, form))
+            true = isles.reference(self.stock, form)
+            if obj in self.unmasked:
+                true["stats"] = self.unmasked[obj]
+            foe = isles.build(self.imports, true)
             foes.append(foe)
             command(script, 0x5e, -obj, 255, 99, 99, 0)
             command(script, 0x25, -shape, 1, x, y, 6, 0)
@@ -789,12 +796,17 @@ class Story:
                 self.ambushes.update(group)
                 self.fight(script, group)
             elif key in ("fight", "reveal", "reveal-ruler"):
-                if value == "self" and actor:
-                    group = [actor]
-                elif value in self.groups:
-                    group = self.groups[value]
-                else:
-                    raise ValueError(f"Unknown group {value}")
+                # A list names several at once: one reveal must change the speaker and
+                # their guards together, since the game keeps one arrival routine (a
+                # second reveal left Dirssa half changed, 2026-12-21).
+                group = []
+                for name in value if isinstance(value, list) and key != "fight" else [value]:
+                    if name == "self" and actor:
+                        group.append(actor)
+                    elif name in self.groups:
+                        group.extend(self.groups[name])
+                    else:
+                        raise ValueError(f"Unknown group {name}")
                 if key != "fight":
                     self.reveal(script, group, "ruler" if key == "reveal-ruler" else "doppelganger")
                 else:
@@ -855,9 +867,15 @@ class Story:
                             (lambda: self.actions(script, {"actions": otherwise, **walk}, actor, search=search))
                             if otherwise else None)
             elif key == "message":
-                if self.stock.game == "sl" and "rect" in node:
-                    command(script, 0x54, 0)  # emblem, clear the last talker's portrait
+                face = self.talk_face if actor and "rect" not in node else None
+                if self.stock.game == "sl" and ("rect" in node or face is not None):
+                    # Emblem: narration is nobody's line. In a talk, the speaker's face
+                    # comes back for the next line (a hall scene showed the matriarch's
+                    # words under the patriarch's face, 2026-12-21).
+                    command(script, 0x54, 0)
                 self.notice(script, value)
+                if self.stock.game == "sl" and face is not None:
+                    command(script, 0x54, face)
             else:
                 raise ValueError(f"Unknown or misplaced action {key}")
 
@@ -1103,10 +1121,14 @@ class Story:
             elif (type(face) is not int or face not in ssiart.FACES[self.stock.game]
                    or ("PORT", face) not in self.chunks):
                 raise ValueError("Unknown talk face")
-            command(script, 0x54, face)
         elif obj in self.figures:
             ref, _, _ = self.figures[obj]
-            command(script, 0x54, isles.portrait(self.stock, self.chunks, isles.key(ref)))
+            face = isles.portrait(self.stock, self.chunks, isles.key(ref))
+        else:
+            face = None
+        self.talk_face = face
+        if face is not None:
+            command(script, 0x54, face)
         starts = set(greetings(lines))
         command(script, 0x16, 129, ("var", 2, 2))
         script.label("dispatch")
@@ -1334,7 +1356,7 @@ class Story:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
         for actor in actors:
-            keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap")
+            keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked")
             x, y, stock_id = actor["at"]
             matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
             if len(matches) != 1:
@@ -1363,6 +1385,10 @@ class Story:
                 self.toggles.add(obj)
             if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.figures(self.stock.game):
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
+            if "unmasked" in actor:
+                if obj not in self.figures or not isinstance(actor["unmasked"], dict):
+                    raise ValueError("Give a Grey Isles disguise its unmasked stats")
+                self.unmasked[obj] = actor["unmasked"]
             gear = actor.get("gear", {})
             if gear:
                 from . import areasheet
@@ -1476,6 +1502,7 @@ class Story:
                 self.register(script, 0x6e, -obj)
             elif actor["mood"] == "talk":
                 self.talk(actor, obj)
+                self.talk_face = None
             else:
                 # Hunt orders at map load bring guards across the whole map.
                 # Give those orders only when the creature spots the party.

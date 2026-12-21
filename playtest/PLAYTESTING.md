@@ -1034,6 +1034,14 @@ to check the clear approach to the seat.
   absolute path: a helper that changes folder first copies nothing, and the last build stays.
   [The village](logs/2026-12-21-isles-act-2-village.md)
 
+- **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not
+  run the map's opening script again, so a group that rolled no on the way in stays away, and a
+  visit word stays set. Jump to another map and back, or clear the roll's word with `gameflags.py`
+  first. **A level gained in a talk** opens the spell or psionic pick windows over it: pick an icon,
+  EXIT (and EXIT on "You have more"), then the talk goes on. **A talk's gift goes to the character who
+  talks**: with a full pack it is refused ("You can't carry any more!"); press 1-4 on the map to make
+  another member the leader and talk again. [Night faces](logs/2026-12-21-isles-night-faces.md)
+
 - For a nested talk, enter through the outer script and use the last goodbye. A probe
   straight to Tristram's inner menu skipped the caller that handles her return.
   On long menus the number keys pick the visible row after scrolling.
