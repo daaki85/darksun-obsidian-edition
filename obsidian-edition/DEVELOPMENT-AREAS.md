@@ -89,7 +89,7 @@ The [route notes](../reports/grey-isles-act-1-concepts/encounters.md)
 list the squares and optional checks. These extra fields are authored
 in JSON. Test with a save made before visiting the route.
 
-* `"encounter":{"visit":"On watch","appeared":"Brood guard","chance":35,"group":"Soldiers"}`
+* `"encounter":{"visit":"On watch","appeared":"Seen","chance":35,"group":"Soldiers"}`
   reserves one whole flag for the visit and a separate permanent flag.
   The area master calls a new routine with 14h. It sets the visit word
   before rolling and the permanent flag before creating the group
@@ -124,6 +124,14 @@ in JSON. Test with a save made before visiting the route.
   `if has @skimmer-key` in the other. A search with just this condition
   can set `pick` to the failure message. The alternate Open Locks
   route calls the same once-only reward routine as the key.
+* `"skill_xp":N` on a search with `pick` or `"trap":true` pays N XP to
+  the thief alone (21h on the acting character), never the party, and
+  names them ("Cilla gains 250 experience points!"). A thief who picks
+  the lock earns it once the find is kept. On a trap, a thief who opens
+  it rolls their own Remove Traps and earns it; anyone else leaves the
+  trap to the party's best for no XP. A trap with `skill_xp` takes no
+  items (a full pack would pay twice). `"key_xp":N` beside `pick` is the
+  party award (N to each member) when the key opens it.
 * The SL search instruction `gift Hooded Lantern` uses the existing
   loose lantern. `gift Windlash` and `gift Arrowbane` move the matching
   item from the Bowyer and Kel respectively. `gift Amulet of Magic
