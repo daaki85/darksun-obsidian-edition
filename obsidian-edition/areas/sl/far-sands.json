@@ -7,7 +7,7 @@
   "name": "Far Sands",
   "fill": 1,
   "sky": "open",
-  "flags": {"Night": 147, "At the stones": {"number": 151, "bit": 0}, "On watch": 153, "Brood guard": {"number": 151, "bit": 1}},
+  "flags": {"Night": 147, "At the stones": {"number": 151, "bit": 0}, "On watch": 153, "Brood guard": {"number": 151, "bit": 1}, "Asked about Toma": {"number": 151, "bit": 2}, "Told Hadra": {"number": 151, "bit": 3}, "Raid roll": 155},
   "external": ["Night"],
   "night flag": "Night",
   "door": {
@@ -2239,7 +2239,19 @@
     [null,[1030,354,0,13,-9366]], [null,[1066,354,0,13,-9377]], [null,[1013,1401,0,13,-9367]], [null,[989,1397,0,141,-9377]], [null,[31,711,0,141,-9366]], [null,[420,500,0,12,-9370]], [null,[1291,911,0,11,-9373]], [null,[1591,1236,0,139,-9373]],
     [null,[1071,1390,0,11,-9373]], [null,[1807,729,0,139,-9373]], [null,[775,552,0,13,-9367]], [null,[800,574,0,139,-9373]], [null,[1395,933,0,11,-9373]], [null,[460,1017,0,139,-9373]], [null,[398,823,0,13,-9367]], [null,[1592,1007,0,13,-9367]],
     [null,[977,640,0,141,-9367]], [null,[929,614,0,141,-9367]], [null,[1085,1022,0,13,-9367]], [null,[126,841,0,141,-9367]], [null,[171,816,0,13,-9367]], [null,[1737,801,0,13,-9380]], [null,[1743,800,0,13,-9383]], [null,[1726,912,0,11,-9373]],
-    [null,[1950,960,0,11,-9373]], [null,[1985,832,0,12,-9370]], [null,[1807,960,0,13,-9378]], [null,[968,1192,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[1016,1208,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[1064,1192,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[984,1256,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[1048,1256,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]]
+    [null,[1950,960,0,11,-9373]], [null,[1985,832,0,12,-9370]], [null,[1807,960,0,13,-9378]], [null,[968,1192,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[1016,1208,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[1064,1192,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[984,1256,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]], [null,[1048,1256,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]],
+    [null, [432, 480, 0, 0, {"art": "grey-isles/salt-sledge"}]],
+    [null, [496, 464, 0, 0, {"art": "grey-isles/salt-stack"}]],
+    [null, [464, 528, 0, 0, {"art": "grey-isles/salt-trader", "base": 118, "stats": {"name": "Hadra"}}]],
+    [null, [544, 528, 0, 0, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Garr"}}]],
+    [null, [1424, 600, 0, 0, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Leader", "level": 4, "hp": 26, "ac": 5, "thac0": 17, "attacks": 2, "dice": 1, "sides": 8, "xp": 120}}]],
+    [null, [1392, 568, 0, 0, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 2, "hp": 11, "ac": 7, "thac0": 19, "attacks": 2, "dice": 1, "sides": 6, "xp": 35}}]],
+    [null, [1472, 576, 0, 0, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 2, "hp": 11, "ac": 7, "thac0": 19, "attacks": 2, "dice": 1, "sides": 6, "xp": 35}}]],
+    [null, [1456, 640, 0, 0, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "level": 2, "hp": 11, "ac": 7, "thac0": 19, "attacks": 2, "dice": 1, "sides": 6, "xp": 35}}]],
+    [null, [1376, 632, 0, 0, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 2, "hp": 11, "ac": 7, "thac0": 19, "attacks": 6, "dice": 1, "sides": 3, "xp": 35}}]],
+    [null, [1504, 616, 0, 0, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 2, "hp": 11, "ac": 7, "thac0": 19, "attacks": 6, "dice": 1, "sides": 3, "xp": 35}}]],
+    [null, [1408, 680, 0, 0, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 2, "hp": 11, "ac": 7, "thac0": 19, "attacks": 6, "dice": 1, "sides": 3, "xp": 35}}]],
+    [null, [1488, 688, 0, 0, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "level": 2, "hp": 11, "ac": 7, "thac0": 19, "attacks": 6, "dice": 1, "sides": 3, "xp": 35}}]]
   ],
   "actors": [
     {
@@ -2426,6 +2438,362 @@
       ],
       "mood": "hostile",
       "group": "Soldiers"
+    },
+    {
+      "at": [
+        464,
+        528,
+        {
+          "art": "grey-isles/salt-trader",
+          "base": 118,
+          "stats": {
+            "name": "Hadra"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "Toma's alive! I'll wait here for him, whatever he says.",
+          "if": "Told Hadra"
+        },
+        {
+          "text": "Any sign of Toma? His skimmer had a red sail.",
+          "if": "Asked about Toma",
+          "answers": [
+            {
+              "text": "We found Toma. He sent this.",
+              "next": 7,
+              "if": {
+                "has": {
+                  "item": "toma-tally"
+                }
+              }
+            },
+            {
+              "text": "Who buys your salt?",
+              "next": 4
+            },
+            {
+              "text": "What lives out here?",
+              "next": 5
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Salt, traveller? Cut from the flats this morning. Keep your hands off the stack. My guard bites!",
+          "answers": [
+            {
+              "text": "Who are you?",
+              "next": 4
+            },
+            {
+              "text": "Who buys your salt?",
+              "next": 5
+            },
+            {
+              "text": "What lives out here?",
+              "next": 6
+            },
+            {
+              "text": "We found Toma. He sent this.",
+              "next": 8,
+              "if": {
+                "has": {
+                  "item": "toma-tally"
+                }
+              }
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "I'm Hadra. My brother Toma and I haul salt to the merchants' isle. We did, till the tunnel roof fell.",
+          "answers": [
+            {
+              "text": "Where is your brother now?",
+              "next": 7
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "House Tsalaxa, out on the silt. They pay in good ceramic. They buy gladiators too, from the ssurrans near Gedron.",
+          "answers": [
+            {
+              "text": "Who are you?",
+              "next": 4
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Silt runners! Green lizards, all teeth and no sense. They raid the shore by day. At night the floaters come, so we keep the fire high.",
+          "answers": [
+            {
+              "text": "Who are you?",
+              "next": 4
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "He took a skimmer across the silt to find a way round. That was ten days ago....",
+          "answers": [
+            {
+              "text": "We'll look for him.",
+              "next": 9,
+              "actions": [
+                {
+                  "set": "Asked about Toma"
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "His tally cord! Then he's alive.... Here, take our salt money. It's all we have.",
+          "actions": [
+            {
+              "take": {
+                "item": "toma-tally"
+              }
+            },
+            {
+              "set": "Told Hadra"
+            },
+            {
+              "money": 300
+            },
+            {
+              "message": "The party gains 1,500 experience points!"
+            },
+            {
+              "xp": 1500
+            }
+          ]
+        },
+        {
+          "text": "His skimmer had a red sail. If you find him, bring me some sign he lives!"
+        }
+      ]
+    },
+    {
+      "at": [
+        544,
+        528,
+        {
+          "art": "grey-isles/salt-guard",
+          "base": 105,
+          "stats": {
+            "name": "Garr"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "Buy salt or move on. The runners came twice this week. I'm in no mood for strangers."
+        }
+      ]
+    },
+    {
+      "at": [
+        1424,
+        600,
+        {
+          "art": "grey-isles/silt-leader",
+          "base": 84,
+          "stats": {
+            "name": "Runner Leader",
+            "level": 4,
+            "hp": 26,
+            "ac": 5,
+            "thac0": 17,
+            "attacks": 2,
+            "dice": 1,
+            "sides": 8,
+            "xp": 120
+          }
+        }
+      ],
+      "mood": "hostile",
+      "group": "Runners"
+    },
+    {
+      "at": [
+        1392,
+        568,
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {
+            "name": "Silt Runner",
+            "level": 2,
+            "hp": 11,
+            "ac": 7,
+            "thac0": 19,
+            "attacks": 2,
+            "dice": 1,
+            "sides": 6,
+            "xp": 35
+          }
+        }
+      ],
+      "mood": "hostile",
+      "group": "Runners"
+    },
+    {
+      "at": [
+        1472,
+        576,
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {
+            "name": "Silt Runner",
+            "level": 2,
+            "hp": 11,
+            "ac": 7,
+            "thac0": 19,
+            "attacks": 2,
+            "dice": 1,
+            "sides": 6,
+            "xp": 35
+          }
+        }
+      ],
+      "mood": "hostile",
+      "group": "Runners"
+    },
+    {
+      "at": [
+        1456,
+        640,
+        {
+          "art": "grey-isles/silt-spearman",
+          "base": 114,
+          "stats": {
+            "name": "Silt Runner",
+            "level": 2,
+            "hp": 11,
+            "ac": 7,
+            "thac0": 19,
+            "attacks": 2,
+            "dice": 1,
+            "sides": 6,
+            "xp": 35
+          }
+        }
+      ],
+      "mood": "hostile",
+      "group": "Runners"
+    },
+    {
+      "at": [
+        1376,
+        632,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {
+            "name": "Silt Runner",
+            "level": 2,
+            "hp": 11,
+            "ac": 7,
+            "thac0": 19,
+            "attacks": 6,
+            "dice": 1,
+            "sides": 3,
+            "xp": 35
+          }
+        }
+      ],
+      "mood": "hostile",
+      "group": "Runners"
+    },
+    {
+      "at": [
+        1504,
+        616,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {
+            "name": "Silt Runner",
+            "level": 2,
+            "hp": 11,
+            "ac": 7,
+            "thac0": 19,
+            "attacks": 6,
+            "dice": 1,
+            "sides": 3,
+            "xp": 35
+          }
+        }
+      ],
+      "mood": "hostile",
+      "group": "Runners"
+    },
+    {
+      "at": [
+        1408,
+        680,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {
+            "name": "Silt Runner",
+            "level": 2,
+            "hp": 11,
+            "ac": 7,
+            "thac0": 19,
+            "attacks": 6,
+            "dice": 1,
+            "sides": 3,
+            "xp": 35
+          }
+        }
+      ],
+      "mood": "hostile",
+      "group": "Runners"
+    },
+    {
+      "at": [
+        1488,
+        688,
+        {
+          "art": "grey-isles/silt-runner",
+          "base": 114,
+          "stats": {
+            "name": "Silt Runner",
+            "level": 2,
+            "hp": 11,
+            "ac": 7,
+            "thac0": 19,
+            "attacks": 6,
+            "dice": 1,
+            "sides": 3,
+            "xp": 35
+          }
+        }
+      ],
+      "mood": "hostile",
+      "group": "Runners"
     }
   ],
   "triggers": [
@@ -2518,7 +2886,7 @@
     }
   ],
   "remap tiles": true,
-  "encounter": {"visit": "On watch", "appeared": "Brood guard", "chance": 35, "group": "Soldiers"},
+  "encounter": [{"visit": "On watch", "appeared": "Brood guard", "chance": 35, "group": "Soldiers"}, {"visit": "Raid roll", "every": true, "unless": "Night", "chance": 50, "group": "Runners"}],
   "counters": {"Used 544 1120": 159},
-  "items": {"skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true}}
+  "items": {"skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true}, "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true}}
 }

@@ -1444,7 +1444,11 @@ tools, and where each is described:
   5Eh move (`5e7ffe` + region, column and row as two bytes each + `8f00`; 16h is the tunnel, 1 the Cliff), the pens'
   defiler's Talk, and Space at the region's picture. A search gives to the leader. With the leader's backpack full
   (12) it says so and stays unused (since PR 1210): make a member with room leader (I, the face button at 7,152,
-  Escape). The pens' defiler's Talk: `openshop.sh`'s first steps (its lines 1-16).
+  Escape). The pens' defiler's Talk: `openshop.sh`'s first steps (its lines 1-16). A talk's give says "You can't
+  carry any more!" with a full pack (since the Act 1 people PR; logs/2026-12-21-isles-people.md). **At night**:
+  set `clockset.py` to 22:00 after the defiler's Talk opens and before Space (the dice log sets the layout's Night
+  word within seconds); set before the Talk, Celgor's night place breaks the jump. **Walking on an Isles map**:
+  `walkto.py` stalls (the view doesn't follow): drag it with `scroll.py`, then click the map point less the camera.
 - **A jump with kalprobe.py, step by step** (2026-12-21): after `loadsave.sh`, wait a few seconds, then `xdotool
   windowfocus W` and `xdotool mousemove --window W 160 30 click 1`, and check `click.py 60 150 none` reads (60, 149):
   a pointer stuck at its old place means the mouse isn't captured and every click lands there as a walk. Celgor
