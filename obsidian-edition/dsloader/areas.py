@@ -289,6 +289,21 @@ class Stock:
             else:
                 self.tile(a, t, palette)
             ground[i] = t
+        # Use spare TILE slots only after every explicit import has a number.
+        # Alternate along runs, including the second row of a diagonal edge.
+        variants = {}
+        for i, key in edits.items():
+            a, t = key
+            if a < 256 or str(t) not in islesart.tiles(self.game, a).get("alternates", {}):
+                continue
+            y, x = divmod(i, COLS)
+            along = y if edits.get(i - COLS) == key or edits.get(i + COLS) == key else x
+            if along % 2:
+                if key not in variants and available:
+                    variants[key] = available.pop(0)
+                    region["TILE", variants[key]] = islesart.tile(self.game, a, t, palette, alternate=True)
+                if key in variants:
+                    ground[i] = variants[key]
         region[self.ground, src] = bytes(ground)
         grid = bytearray(region["GMAP", src])
         if "fill" in layout:

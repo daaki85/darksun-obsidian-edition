@@ -52,11 +52,11 @@ def tiles(game, donor):
 
 
 @lru_cache(maxsize=512)
-def tile(game, donor, number, palette):
+def tile(game, donor, number, palette, alternate=False):
     bank = tiles(game, donor)
     if not 1 <= number <= len(bank["tiles"]):
         raise ValueError("Unknown Isles tile")
-    indices = bytes.fromhex(bank["tiles"][number-1])
+    indices = bytes.fromhex(bank["alternates"][str(number)] if alternate else bank["tiles"][number-1])
     skip = ravshine.CYCLED if game == "wotr" else {p for run, _ in ravshine.SL_RUNS for p in run}
     choices = [(i, rgb) for i, rgb in enumerate(art.palette_colours(palette)) if i and i not in skip]
     mapping = {}
