@@ -109,3 +109,28 @@ After changing the test clock, check the tint before making a
 comparison. The dock still showed the night lighting immediately
 after the reset to morning. I revisited the pier in daylight.
 The new barrels and pots are scenery. The water notes above stand.
+
+## One-floor outpost
+
+This pass replaces the separate lower landing above. I started again
+in the disposable tunnel copy with the same temporary connections.
+I used the open glyph picture and cleared only (63,81) at the door.
+
+From the landing I entered the gate and arrived at (63,61) on 24.
+I walked north to the bell at (63,29), west to the mess at (30,36)
+and south past the captain at (30,55). The passage through (40,65)
+and (40,75) led to the loading floor at (63,76). The area number
+stayed at 24. I crossed the doorway from (63,79) to (63,85), then
+walked to (44,86), (44,91), (82,91) and (82,86) in the cells.
+
+I went out through the warehouse to (88,43) on 36. I came back in
+and took the east passage from (81,76) past (81,60) to the study
+at (92,34) and the bedside at (97,17). I crossed the hall at row 35
+and walked out through the gate to (63,32) on 36.
+
+Check area found no problems with the closed layout. It counted
+29 records including the party, 353 draw rows and 84 pictures.
+The route test excludes both outside exits during the walk. It checks
+that the shut door blocks all twelve places and that clearing its one
+square makes every walkable tile reachable. The walk tests access,
+leaving the glyph's script to the content pass.

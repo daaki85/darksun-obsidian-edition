@@ -21,9 +21,10 @@ The template supplies the palette. A free destination alone does not select
 the terrain. Paint collision separately with the editor's grid tools.
 
 Use source 2 for the shore, 31 for the tunnel, 9 for the trading isle,
-35 for the outpost, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
+35 for the house bank, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
 and maze. These palettes match the suggested slots exactly. Source 15
-also matches 22 but uses 253 tile numbers before edits.
+also matches 22 but uses 253 tile numbers before edits. The staged
+outpost uses the masonry and palette of source 41 together instead.
 
 Each bank contains at least twenty hex strings of 256 one-byte local colour indices
 in row order. The accompanying RGB table is the artist's swatch list.

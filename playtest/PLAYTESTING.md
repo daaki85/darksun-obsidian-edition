@@ -667,8 +667,11 @@ The wade lane stays on row 57 both ways. For the revised landing,
 stand at (104,57) on 36 and (19,57) on 16 to compare the banks.
 The centre aisle of the hall leads north to the bell. Cross the hall
 on row 35 to reach the barracks to the west or the study to the east.
-For the pens use the separate warehouse entrance on 36. In the
-disposable copy open the glyph picture **and** clear (63,81).
+Take the west passage south through (40,65) to (40,75), then turn
+east for the warehouse at (63,76). In the disposable copy open the
+glyph picture **and** clear (63,81). Walk through to (63,85). Return
+through the warehouse door at (63,73) to 36, re-enter at (88,41)
+and follow the east passage north from (81,76) to the study.
 
 - **[Private Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
   [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)

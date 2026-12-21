@@ -90,7 +90,9 @@ class Staging(unittest.TestCase):
             self.assertEqual((layout["area"], layout["sky"]), (num, sky))
             self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"})
             region, extra = self.stock.build(layout)
-            self.assertEqual(self.stock.scripts["PAL ", num], extra["PAL ", num])
+            # The outpost uses the Slave Pens' masonry and its regional colours together.
+            donor = 41 if num == 24 else num
+            self.assertEqual(self.stock.scripts["PAL ", donor], extra["PAL ", num])
             self.assertEqual(areacheck.check(self.stock, layout, region), [])
             for u in arealimits.preview(self.stock, layout):
                 self.assertLessEqual(u.used, u.limit, u.name)
@@ -101,16 +103,22 @@ class Staging(unittest.TestCase):
                 if row and isinstance(row[-1], dict):
                     self.assertIsNotNone(islesart.scenery(row[-1]))
             if num == 24:
-                stairs = [(63, 76)]
-                below = areacheck.flood(g, stairs, set())
-                self.assertFalse(route & below)
-                self.assertIn((63, 80), below)
-                self.assertNotIn((63, 85), below)
+                # A party must be able to change wings without tripping either
+                # exterior exit. The third arrival lets Check area see inside the cells.
+                exits = areacheck.squares([60, 64, 7, 1]) | areacheck.squares([61, 73, 5, 1])
+                hall, warehouse, inside = (63, 61), (63, 76), (63, 85)
+                places = {(x, y) for x in (44, 51, 58, 68, 75, 82) for y in (86, 91)}
+                closed = areacheck.flood(g, [hall], exits)
+                self.assertIn(warehouse, closed)
+                self.assertIn((63, 80), closed)
+                self.assertTrue(exits | set(points) <= closed)
+                self.assertFalse((places | {inside}) & route)
+                self.assertTrue(places <= areacheck.flood(g, [inside], set()))
                 g[areas.square(63, 81)] = 0
-                opened = areacheck.flood(g, stairs, set())
-                self.assertFalse(route & opened)
-                for x in (44, 51, 58, 68, 75, 82):
-                    self.assertTrue({(x, 86), (x, 91)} <= opened)
+                opened = areacheck.flood(g, [warehouse], exits)
+                self.assertTrue(closed | places | {inside} <= opened)
+                self.assertEqual(opened, {(x, y) for x in range(areas.COLS)
+                                          for y in range(areas.ROWS) if areacheck.walkable(g, x, y)})
             else:
                 lane = [107, 55, 21, 5] if num == 36 else [0, 55, 17, 5]
                 self.assertTrue(areacheck.squares(lane) <= route)
