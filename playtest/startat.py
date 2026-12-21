@@ -11,6 +11,8 @@
 #   python3 startat.py far-sands 29 33 --shot /tmp/playtest/camp.png        (by the salt traders, and a picture)
 #   python3 startat.py 0x0B 62 37                                           (Teaquetzl's council hall, a stock area)
 #   sh ravload.sh ravager-roost; python3 startat.py --rav 0x3C 39 24        (the sequel's mosaic museum)
+#   python3 startat.py --rav 0x3F 63 14 --long 13=14000                     (the Volcano Core, its countdown started:
+#                                                                            without it the volcano erupts in seconds)
 #
 # How (logs/2026-12-21-start-here.md): start.sh, start_recomp.sh, start_dosboxx.sh, ravstart.sh and
 # ravload_recomp.sh put 64 small scripts of the tool's own (GPL 4000-4063) in the Loader's script copy (--prepare)
@@ -66,6 +68,12 @@ def jump(region: int, col: int, row: int) -> bytes:
     """The move (5Eh: the party to REGION at square (COL, ROW)), then exit."""
     assert 0 <= region < 0x100 and 0 <= col < 128 and 0 <= row < 98, (region, col, row)
     return bytes([MOVE]) + number(PARTY) + number(region) + number(col) + number(row) + ZERO + EXIT
+
+
+def set_long(place: int, value: int) -> bytes:
+    """The scripts' long number PLACE made VALUE (16h), before the move."""
+    assert 0 <= place < 0x80, place
+    return bytes([0x16]) + number(value) + bytes([0x8A, place])
 
 
 def layouts():
@@ -202,6 +210,7 @@ def main():
     ap.add_argument('--list', action='store_true', help="the layouts' areas and arrival squares")
     ap.add_argument('--prepare', action='store_true', help="the tool's scripts put in the script copy (the start scripts')")
     ap.add_argument('--shot', metavar='PNG', help='a picture of the game window once there')
+    ap.add_argument('--long', metavar='N=V', help="the scripts' long number N made V first (the sequel's volcano: 13=14000)")
     ap.add_argument('--no-step', action='store_true', help="the triggers put only: the step is the tester's")
     a = ap.parse_args()
     if a.list or not (a.area or a.prepare):
@@ -215,7 +224,7 @@ def main():
         return
     region, col_to, row_to, what = target(a.area, a.col, a.row, a.rav)
     script = next_script(gm)
-    write_jump(gm, script, jump(region, col_to, row_to))
+    write_jump(gm, script, (set_long(*map(int, a.long.split('='))) if a.long else b'') + jump(region, col_to, row_to))
     print(f'{gm.name}: GPL {script} moves the party to {what}, square ({col_to}, {row_to})')
     g, pid, ds, load = attach(gm)
     quiet_saves()

@@ -152,6 +152,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 |---|---|---|---|---|
 | ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3, slowing its wearer while worn: movement 3 less (a human's 12 is 5 with its [arm and leg pieces](#arm-and-leg-armour-in-the-sequel) on too; the Boots win back 6) | the chest north-east of the earth drakes in the Underdark, with its arm and leg pieces *(story)* |
 | ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1 (chain armour's type), STR +1 while worn | carried by **Tantris**, the yuan-ti's leader in El's temple, with its arm and leg pieces (the mod: no one had them) |
+| ![](docs/items/wardens-chest.png) | Metal | ***Warden's Chest*** | plate +1, 4 better, Resist Fire on its wearer while worn ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | carried by the **Templar** who breaks the bridge in the volcano's core (the mod) |
 | ![](docs/items/wotr-chitinward-chest-plus2.png) | none (chitin) | ***Chitinward*** | a thri-kreen's alone ([the Chitinward](ITEMS.md#the-chitinward)): +2, 3 better, Free Action on its wearer while worn | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark, killed for his piece of the tri-key (the mod) |
 | ![](docs/items/wotr-leather-armor-plus3.png) | Leather | Armor +3 | +3 (another +3, with Free Action, and a +1 with Resist Cold) | the plain one the silt giants' (the clue book's Leathers +3 of the Silt Sea Islands) *(story)*; the one of Free Action on the dead team from Urik in the Crypt (the mod: no one had it); the +1 no one has: SSI's transfer meant it for Shattered Lands' Drake Armor, but its pair names an object the sequel lacks (the Loader's transfer brings the Drake Armor itself, leather armour of Resist Cold) |
 
@@ -161,9 +162,11 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 |---|---|---|---|---|---|
 | ![](docs/items/wotr-promeres-arms.png) | Arms | Metal | Promere's Armor | +3, movement 2 less while worn | with the [chest piece](#body-armour-in-the-sequel): north-east of the earth drakes in the Underdark *(story)* |
 | ![](docs/items/wotr-scale-arms-plus1.png) | Arms | Metal | Scale Armor +1 | +1 (chain armour's type); it carries CON +0, which changes nothing | carried by **Tantris** in El's temple, with the [chest piece](#body-armour-in-the-sequel) (the mod: no one had them) |
+| ![](docs/items/wardens-arms.png) | Arms | Metal | ***Warden's Arms*** | plate +1, 3 better ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | the crate in the Underdark's kitchen, with the Pick +2 (the mod) |
 | ![](docs/items/wotr-chitinward-arms-plus2.png) | Arms | none (chitin) | ***Chitinward Arms*** | a thri-kreen's alone: +2, 2 better | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark, killed for his piece of the tri-key (the mod), with the [chest piece](#body-armour-in-the-sequel) |
 | ![](docs/items/wotr-promeres-legs.png) | Legs | Metal | Promere's Armor ("Chain Armor" in the game's data) | +3, movement 2 less while worn | with the [chest piece](#body-armour-in-the-sequel): north-east of the earth drakes in the Underdark *(story)* |
 | ![](docs/items/wotr-scale-legs-plus1.png) | Legs | Metal | Scale Armor +1 | +1 (chain armour's type); it carries CON +0, which changes nothing | carried by **Tantris** in El's temple, with the [chest piece](#body-armour-in-the-sequel) (the mod: no one had them) |
+| ![](docs/items/wardens-legs.png) | Legs | Metal | ***Warden's Legs*** | plate +1, 3 better ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands (the mod) |
 | ![](docs/items/wotr-chitinward-legs-plus2.png) | Legs | none (chitin) | ***Chitinward Legs*** | a thri-kreen's alone: +2, 2 better | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark, killed for his piece of the tri-key (the mod), with the [chest piece](#body-armour-in-the-sequel) |
 
 ### Head in the sequel
@@ -174,6 +177,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 | ![](docs/items/wotr-helm-plus3.png) | Leather | ***Cloud Helm***, Helm +3 (the clue book's "Cloud"; the game's plain name: the mod's) | +3 | in the air drakes' nest in the Clouds, beside the Lyre of the Winds (the clue book's place; the mod: no script dropped it) *(story)* |
 | ![](docs/items/wotr-helm-of-domination.png) | Metal | Helm of Domination | Dominate, cast from the USE screen (12 charges) | carried by **Fermin** in the volcano |
 | ![](docs/items/wotr-helm-gaze-reflection.png) | Metal | Helm | Gaze Reflection on its wearer while worn | only with a party from Shattered Lands: its Helm of Contemplation |
+| ![](docs/items/wardens-helm.png) | Metal | ***Warden's Helm*** | the metal helm +1, 2 better: Cloak of Bravery on its wearer while worn ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | carried by **Raenika** in Kalak's pyramid (the mod) |
 | ![](docs/items/bone-helm.png) | Bone | ***Bone Helm*** | AC 1 | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): sold by the armourers |
 | ![](docs/items/wotr-circlet-of-clarity.png) | none (not armour) | Circlet of Clarity | Synaptic Static; worn on the head, not armour | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
 

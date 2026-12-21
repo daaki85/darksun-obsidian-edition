@@ -70,6 +70,19 @@ Kivssan's grave has a horned stone. The plea ends the act: the matriarch, to a p
 secret, or her daughter at the halfling landing if the young were freed, tells of her son's grey scales and his
 father, the Druid. The outpost's pens guard death counter is pinned to word 174.
 
+**The Warden's Plate moved to Wake of the Ravager** (branch `claude/ravager-wardens-plate`). **Changed**: the plate mail
++1 set is no longer placed in Shattered Lands (Dagolar, the Lower Castle's and the Wagon Train's chests and Balkazar have
+the game's own loot and the mod's other items again) but in the sequel, one piece each on Raenika (the helm), in the
+Underdark's kitchen crate (the arms), on Keign (the legs) and on the Templar who breaks the volcano core's bridge (the
+chest). The same pieces: AC 10 to −2 as a set, Resist Fire and Cloak of Bravery. New games only; pieces a saved game
+holds stay, Alagorn still tells of them, and they cross with the party.
+**Fixed: Wake of the Ravager**: Raenika, Fermin and the Runner carried none of the mod's items: the pass that turns their
+bracers into Bracers of Defense had written their packs first, and the mod's gear left a pack already written alone.
+Raenika has her Ring of Protection +3, Circlet of Clarity, Double Spear +3, Trikal +2 and spellbook, Fermin the Dusk Robe
+and a spellbook, the Runner the Cahulaks +2 and Stone Dagger +3 (new games). **Dev**: `startat.py --long N=V` sets one
+of the scripts' long numbers before the move (the volcano's countdown), and a test reads every carrier's pack in the
+copy the Loader makes.
+
 **Grey Isles Act 2: the pens, the glyph door and the choice** (branch `claude/grey-isles-act-2-pens`).
 **Dev**: the area editor's talk and scripts gain `if purse N` (the party has N ceramic), `pay N` (takes it) and
 `leave GROUP` (a whole group leaves the map); a `switch` on scenery with a second frame no longer flips its picture

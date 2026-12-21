@@ -645,6 +645,7 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-isles-act-2-pens.md) | Act 2's pens: the guard's bribe, the glyph door (a switch no longer flips its picture at every look), the hold, hush money, freeing the young, the warehouse fight, the house's anger |
 | [2026-12-21](2026-12-21-isles-act-2-house.md) | Act 2's house, part 1: the gate by day and night, the patriarch's offer, the family, the captain, the halfling bell; a used thing no longer shows the last talker's face |
 | [2026-12-21](2026-12-21-editor-scenery.md) | Area editor, both games. Walk through the bars and check stall shutters at night and in the morning |
+| [2026-12-21](2026-12-21-ravager-wardens-plate.md) | The Warden's Plate in Wake of the Ravager: each piece found, taken and worn, Raenika's missing mod items, the Volcano Core by `startat.py --long` |
 
 ## files/
 
