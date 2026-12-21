@@ -333,6 +333,36 @@ class Crossing(unittest.TestCase):
                   if kind == "GPL " and ("GPL ", n) not in self.stock.scripts]
         self.assertEqual(sum((op.code, op.args) == (0x54, [("n", 0)]) for op in firsts), 1)
 
+    def test_dock_raid_shares_flags_across_the_two_maps(self):
+        # Slice B, part 2: the isle reads the outpost's Hired, the outpost the isle's Raid fought.
+        isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        self.assertEqual(areastory.shared_flags("sl", isle), {"Hired": house["flags"]["Hired"]})
+        self.assertEqual(areastory.shared_flags("sl", house), {"Raid fought": isle["flags"]["Raid fought"]})
+        # The owner must be required (built or left out with it) and the name not one of this map's own.
+        with self.assertRaisesRegex(ValueError, "required layouts"):
+            areastory.shared_flags("sl", dict(isle, requires=["collapsed-tunnel.json"]))
+        with self.assertRaisesRegex(ValueError, "this layout's own"):
+            areastory.shared_flags("sl", dict(isle, flags=dict(isle["flags"], Hired=170)))
+        with self.assertRaisesRegex(ValueError, "not one of"):
+            areastory.shared_flags("sl", dict(isle, shared={"Paid": "tsalaxa-outpost.json"}))
+        # Six raiders come up at night once hired, a fight started once; the dying raider speaks
+        # only after the kills, behind the party (a walk trigger fires in a fight too: played).
+        raid, hiss = isle["triggers"][-2:]
+        self.assertEqual((raid["if"], raid["unless"], raid["actions"][0], raid["actions"][-1]),
+                         (["Hired", "Night"], "Raid fought", {"set": "Raid fought"}, {"ambush": "Raiders"}))
+        self.assertEqual(hiss["if"], ["Raid fought", {"dead": "Raiders"}])
+        self.assertLess(hiss["rect"][1], raid["rect"][1])
+        self.assertEqual(sum(a.get("group") == "Raiders" for a in isle["actors"]), 6)
+        # The patriarch pays once, after the raid.
+        patriarch = next(a for a in house["actors"] if a.get("group") == "Audience")
+        paid = [line for line in patriarch["talk"] if {"money": 500} in line.get("actions", [])]
+        self.assertEqual([line["if"] for line in paid], [["Hired", "Raid fought"]])
+        self.assertIn({"set": "Paid for the raid"}, paid[0]["actions"])
+        for layout in (isle, house):
+            region, _, _ = self.build(layout)
+            self.assertEqual(areacheck.check(self.stock, layout, region), [])
+
     def test_toggled_scenery_gets_a_second_frame_script(self):
         # 22h 5 plays the object's SCMD slot 34; with no SCMD the picture never
         # changed (the seal stayed shut in play, 2026-12-21).

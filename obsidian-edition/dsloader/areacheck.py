@@ -252,6 +252,8 @@ def check(stock, layout, region):
         written.setdefault(name, place)
         tested.setdefault(name, place)
     totals = {name: counts(actions) for name, actions in changes.items()}
+    # (set somewhere else: by the Loader, or in the layout that owns a shared flag)
+    elsewhere = set(layout.get("external", [])) | set(layout.get("shared", {}))
     for node, place in nodes:
         required = {}
         allowed = {}
@@ -261,7 +263,7 @@ def check(stock, layout, region):
                 if test in required and required[test] != negate:
                     warn(f"Contradictory tests for {test}", place)
                 required[test] = negate
-                if not negate and test not in possible and test not in layout.get("external", []):
+                if not negate and test not in possible and test not in elsewhere:
                     warn(f"Cannot run, {test} is never set", place)
             elif "count" in test:
                 name, op, n = test["count"]
@@ -279,7 +281,7 @@ def check(stock, layout, region):
     for name in sorted(written.keys() - tested.keys()):
         warn(f"{name} changes but is never tested", written[name])
     for name in sorted(tested.keys() - written.keys()):
-        if name not in layout.get("external", []) and not any(f"{name} is never set" in r.text for r in results):
+        if name not in elsewhere and not any(f"{name} is never set" in r.text for r in results):
             warn(f"{name} is tested but never set", tested[name])
     for key, spec in layout.get("items", {}).items():
         if spec.get("shared") and (key in placed or key in checked):

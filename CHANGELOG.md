@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 2: the night raid on the docks; flags shared between maps** (branch `claude/grey-isles-act-2-raid`).
+**Dev**: a layout's new `shared` names flags that another layout it requires owns, so two maps can read and set the same
+bit (the isle reads the outpost's `Hired`, the outpost the isle's `Raid fought`); Check area treats them as set
+elsewhere. Staged, not loaded: once hired, six ssurran raiders climb onto the pier after dark (Terrors Beyond Tyr
+p. 103), a dying raider names the house's secret after the fight, and the patriarch pays 500 ceramic; the captain
+notices (#1249 built the house's people and the offer).
+
 **Grey Isles: no talker's face on a used thing; Act 2's house begun** (branch `claude/grey-isles-act-2-house`).
 Fixed: narration from a thing the party uses (a switch, a search, a water source, a door) showed the last speaker's
 portrait, as Act 1's lamps and boxes did after a talk; it now shows the stone emblem, as a walk trigger's words do.

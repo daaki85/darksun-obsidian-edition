@@ -1524,7 +1524,9 @@ tools, and where each is described:
   `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
   while they are there. A **walk trigger never fires on the square a party arrives on**: words for an arrival go
-  before the move. **Scenery a script switches** (`toggle`, 22h 5) needs an animation script (SCMD slot 34) or its
+  before the move. **A walk trigger does fire in a fight**, when a member steps on it in combat (the Isles' dying
+  raider spoke in round one, 2026-12-21): words for after a fight need `dead` and a rectangle behind the party.
+  `startat.py` moves the party within an area too, so it can stand beside a talker (`startat.py 0x18 41 63`). **Scenery a script switches** (`toggle`, 22h 5) needs an animation script (SCMD slot 34) or its
   picture never changes; `islesart.TOGGLES` gives the Isles' own one. A small switch (the tunnel's lamps) may open
   its Look box only from the bottom of its picture box: try points down its box with the eye. Use is the third
   button. Give `pointer.py` a floor point (`pointer.py look 60 150`).

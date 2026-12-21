@@ -1,4 +1,5 @@
 """Compile editor descriptions, without depending on Tk or Pillow at game start."""
+import json
 import collections
 import struct
 from functools import lru_cache
@@ -54,6 +55,36 @@ def location(value):
             type(value["number"]) is int and type(value["bit"]) is int and 0 <= value["bit"] < 16):
         return value["number"], value["bit"]
     raise ValueError(f"Expected a saved number or a word and bit (0 to 15), got {value}")
+
+
+# A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>).
+STAGED = areas.LAYOUTS.parent / "grey-isles" / "areas"
+
+
+def shared_flags(game, layout):
+    """Flags another layout owns, read and set here by its numbers (`"shared": {"Hired": "outpost.json"}`).
+    The owner must be one this layout requires, so the pair is built, or left out, together. Its file
+    is the live one, or else the staged one (a staged pair is built and checked before it ships)."""
+    shared = layout.get("shared", {})
+    if not isinstance(shared, dict):
+        raise ValueError("Expected shared flags as a name and the layout that owns it")
+    found = {}
+    for name, owner in shared.items():
+        if not isinstance(owner, str) or owner not in layout.get("requires", []):
+            raise ValueError(f"Shared flag {name} needs its owner among the required layouts")
+        if name in layout.get("flags", {}) or name in layout.get("counters", {}):
+            raise ValueError(f"Shared flag {name} is also one of this layout's own")
+        path = next((folder / game / owner for folder in (areas.LAYOUTS, STAGED)
+                     if (folder / game / owner).exists()), areas.LAYOUTS / game / owner)
+        try:
+            flags = json.loads(path.read_text(encoding="utf-8")).get("flags", {})
+        except (OSError, ValueError, AttributeError):
+            raise ValueError(f"Shared flag {name}: cannot read {owner}") from None
+        if name not in flags:
+            raise ValueError(f"Shared flag {name} is not one of {owner}'s flags")
+        location(flags[name])
+        found[name] = flags[name]
+    return found
 
 
 def slots(value):
@@ -465,7 +496,8 @@ class Story:
         self.ambushes = set()
         self.stock = stock
         self.layout = layout
-        self.flags = layout.get("flags", {})
+        # (another layout's flags, by its numbers: the isle's raid reads the outpost's Hired)
+        self.flags = {**shared_flags(stock.game, layout), **layout.get("flags", {})}
         self.groups = {}
         self.worn = {}
         self.watched = set()

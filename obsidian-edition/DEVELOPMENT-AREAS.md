@@ -620,6 +620,22 @@ only allows an action once. Mark externally supplied flags with
 `"external":["Orders"]`. This only suppresses a warning. It never
 shares a number or writes anything to another layout.
 
+To share a flag between two maps, keep it in one layout's `flags` and
+name it in the other's `shared`, with the owning file:
+`"shared":{"Hired":"tsalaxa-outpost.json"}`. The second map reads and sets
+the owner's word and bit, and Check area treats the flag as set
+elsewhere. The owner must be in `requires`, so the two maps are built or
+left out together. The name can't also be one of the map's own flags.
+The builder reads the owner from `areas/<game>`, or from the staging
+folder `grey-isles/areas/<game>` while a later act is staged. The Isles'
+dock raid works this way: the isle reads the outpost's `Hired`, and the
+outpost reads the isle's `Raid fought`.
+
+A walk trigger also fires during a fight, when a party member steps on
+it in combat. For words that belong after a fight (the Isles' dying
+raider), test `dead` for the group as well, and put the rectangle behind
+the party, where it walks only once the fight is over.
+
 | GPL command in hex | Use |
 | --- | --- |
 | 19, 31 | Begin and end a routine. |
