@@ -23,6 +23,15 @@ def sl_pref(music: int, effects: int, top: int) -> bytes:
 
 
 class SfxVolumeTests(unittest.TestCase):
+
+    def setUp(self):
+        # Fake games here: the Grey Isles' Act 1 layouts (areas/sl, built in every Shattered Lands
+        # start) would fail on them and leave "the new areas" in LEFT_OUT for later tests.
+        from pathlib import Path
+        from dsloader import areas
+        p = mock.patch.object(areas, "LAYOUTS", Path(__file__).resolve().parent / "no-layouts")
+        p.start()
+        self.addCleanup(p.stop)
     def folder(self, pref: bytes, cloud: bytes = b"") -> str:
         d = tempfile.mkdtemp()
         self.addCleanup(__import__("shutil").rmtree, d)
