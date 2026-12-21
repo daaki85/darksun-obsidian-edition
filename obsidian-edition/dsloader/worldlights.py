@@ -9,7 +9,7 @@ from . import game, npclights, rings, ssiart
 # Fixed pictures from islesart.LIGHTS. The psionic orb uses the coin's cool light.
 ISLES = {8100: (1, 8), 8101: (1, 9), 8102: (3, 5)}
 SL = {**ISLES, **{ssiart.CAMPFIRE + n: (1, 20) for n in range(1, 46)},
-      8180: (1, 11), 8181: (1, 11),
+      8180: (1, 11), 8181: (1, 11), 8182: (1, 7),
       140: (1, 3), 255: (1, 9), 870: (1, 6), 532: (5, 4), 260: (2, 14),
       206: (4, 3), 208: (4, 2), 790: (4, 7), 882: (4, 3), 1033: (4, 7),
       1705: (4, 1), 1810: (4, 1), 1077: (2, 23)}

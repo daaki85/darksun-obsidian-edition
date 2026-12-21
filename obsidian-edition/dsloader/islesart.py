@@ -35,12 +35,14 @@ OUTER_PAIRS = {
     "device-stand": "device-stand-empty", "mirror-door": "mirror-door-clear",
 }
 OUTER = (*OUTER_PAIRS, *OUTER_PAIRS.values(), "spring-fountain")
-SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED) + OUTER
+LANDSCAPE = ("druid-hut", "conifer", "olive", "grove-stone", "giant-hut", "giant-seat",
+             "boulder-pile", "smoke-vent", "broken-column", "tomb", "tomb-open", "ember-vent", "bone-heap")
+SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED) + OUTER + LANDSCAPE
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
-          "signal-pyre": 8180, "lit-signal-pyre": 8181}
+          "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
 TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall",
-           *OUTER_PAIRS)
+           *OUTER_PAIRS, "tomb")
 
 
 def toggle_script():
@@ -95,7 +97,7 @@ def tile(game, donor, number, palette, alternate=False):
 def scenery(ref):
     if isinstance(ref, dict) and ref.get("art", "").startswith("grey-isles/"):
         name = ref["art"].split("/", 1)[1]
-        if (name in SCENERY + ACT_TWO + OUTER or name in TIMED) and len(ref) == 1:
+        if (name in SCENERY + ACT_TWO + OUTER + LANDSCAPE or name in TIMED) and len(ref) == 1:
             return name
 
 
@@ -137,9 +139,9 @@ def catalogue(stock):
     names = SCENERY + (ACT_TWO if stock.game == "sl" else PAIRED) + tuple(TIMED)
     # Append each generation after the preceding figures AND scenery.
     if stock.game == "sl":
-        names += (*isles.OUTER_FIGURES, *OUTER)
+        names += (*isles.OUTER_FIGURES, *OUTER, *LANDSCAPE, *isles.MORE_FIGURES)
     for i, name in enumerate(names, len(result.ids)+1):
-        if name in isles.OUTER_FIGURES:
+        if name in isles.OUTER_FIGURES or name in isles.MORE_FIGURES:
             result.add_figure(stock, name)
             continue
         result.ids[name] = i
