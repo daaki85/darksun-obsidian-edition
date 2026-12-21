@@ -106,3 +106,21 @@ the closed picture in the editor. For `glyph-door`, `hold-bars` and `crawl-seal`
 the order is closed then open. Use `glyph-open`, `hold-open` or `crawl-open` to
 preview the far side. Opening a passage also requires an accessible
 square. The [handoff](../../grey-isles/areas/sl/README.md) lists them.
+
+## Shattered Lands scenery for the outer isles
+
+Use the first name for scenery that changes in play. Its first picture
+is frame 0 and its second picture is frame 1. The second name places the
+fixed second picture. Opening a passage also needs a grid change.
+
+| Frame 0 | Frame 1 |
+| --- | --- |
+| `bramble-gate` | `bramble-gate-open` |
+| `signal-pyre` | `lit-signal-pyre` |
+| `halfling-bloom` | `halfling-bloom-cut` |
+| `curse-door` | `curse-door-open` |
+| `device-stand` | `device-stand-empty` |
+| `mirror-door` | `mirror-door-clear` |
+
+The spring uses the single picture `spring-fountain`. The figure names
+are `wood-golem` and `silt-spawn`. These names belong to the SL bank.

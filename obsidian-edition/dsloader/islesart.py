@@ -29,10 +29,18 @@ DOORS = ("glyph-door", "hold-bars", "crawl-seal")
 STALLS = ("spice-stall", "silk-stall", "relic-stall")
 TIMED = {name + "-timed": name for name in STALLS}
 PAIRED = DOORS + ("glyph-open", "hold-open", "crawl-open") + STALLS + tuple(n + "-shut" for n in STALLS)
-SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED)
-LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102}
+OUTER_PAIRS = {
+    "bramble-gate": "bramble-gate-open", "signal-pyre": "lit-signal-pyre",
+    "halfling-bloom": "halfling-bloom-cut", "curse-door": "curse-door-open",
+    "device-stand": "device-stand-empty", "mirror-door": "mirror-door-clear",
+}
+OUTER = (*OUTER_PAIRS, *OUTER_PAIRS.values(), "spring-fountain")
+SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED) + OUTER
+LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
+          "signal-pyre": 8180, "lit-signal-pyre": 8181}
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
-TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall")
+TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall",
+           *OUTER_PAIRS)
 
 
 def toggle_script():
@@ -87,7 +95,7 @@ def tile(game, donor, number, palette, alternate=False):
 def scenery(ref):
     if isinstance(ref, dict) and ref.get("art", "").startswith("grey-isles/"):
         name = ref["art"].split("/", 1)[1]
-        if (name in SCENERY + ACT_TWO or name in TIMED) and len(ref) == 1:
+        if (name in SCENERY + ACT_TWO + OUTER or name in TIMED) and len(ref) == 1:
             return name
 
 
@@ -127,7 +135,13 @@ def build(imports, name):
 def catalogue(stock):
     result = isles.Catalogue(stock)
     names = SCENERY + (ACT_TWO if stock.game == "sl" else PAIRED) + tuple(TIMED)
+    # Append each generation after the preceding figures AND scenery.
+    if stock.game == "sl":
+        names += (*isles.OUTER_FIGURES, *OUTER)
     for i, name in enumerate(names, len(result.ids)+1):
+        if name in isles.OUTER_FIGURES:
+            result.add_figure(stock, name)
+            continue
         result.ids[name] = i
         result.names[i] = label(name)
         result.refs[i] = {"art": "grey-isles/" + name}

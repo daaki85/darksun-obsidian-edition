@@ -4,7 +4,7 @@ import struct
 from functools import lru_cache
 from pathlib import Path
 
-from . import art, dataitems, game, islesrules, ravager, ravdress, ravportraits
+from . import art, dataitems, game, icons, islesrules, ravager, ravdress, ravportraits
 
 ROOT = Path(__file__).resolve().parents[1] / "art" / "grey-isles"
 # Object numbers, not picture numbers. SL object 84 wears picture 280.
@@ -21,6 +21,8 @@ BASES = {
 SL_BASES = {"silt-runner": 114, "silt-spearman": 114, "silt-leader": 84,
             "salt-trader": 118, "salt-guard": 105, "survivor": 78,
             "captain": 55, "heir": 78, "shaman": 84, "young": 84, "relic-trader": 284}
+OUTER_FIGURES = {"wood-golem": 35, "silt-spawn": 157}
+SL_BASES.update(OUTER_FIGURES)
 # Figures drawn lying down (the heir on Gilal's pose): placed on a bed, talked to from beside it.
 LYING = ("heir",)
 SL_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
@@ -201,12 +203,21 @@ def bank(name, rav=False):
     return anchors(path, path.stat().st_mtime_ns)[name]
 
 
+# SL shadow and highlight ramp. Clean the old donor colours from hands,
+# heads and fallen limbs without changing any runs, poses or anchors.
+GREY_SKIN = {16: 208, 60: 50, 63: 217, 69: 17, 129: 17, 130: 23, 132: 21, 139: 24,
+             140: 212, 141: 50, 142: 27, 143: 214, 150: 29, 151: 30, 155: 52,
+             158: 17, 188: 208, 189: 17, 196: 22, 199: 30, 204: 17}
+
+
 def picture(name, part, rav):
     path = ROOT / ("wr" if rav else "sl") / name / (part + ".chunk")
     data = path.read_bytes()
     count, = struct.unpack_from("<H", data, 4)
     if count != len(bank(name, rav)[part]):
         raise ValueError(f"Incomplete picture bank for {name}")
+    if not rav and name in ("doppelganger", "ruler"):
+        return icons.recolour_frames(data, GREY_SKIN)
     return data
 
 
@@ -303,13 +314,18 @@ class Catalogue:
 
     def __init__(self, stock):
         self.names, self.objects, self.refs, self.ids = {}, {}, {}, {}
-        for i, name in enumerate(figures(stock.game), 1):
-            self.names[i] = name.title()
-            self.ids[name] = i
-            self.refs[i] = reference(stock, name)
-            self.objects["BMP ", i] = picture(name, "base", stock.game == "wotr")
-            x, y = bank(name, stock.game == "wotr")["base"][0]
-            self.objects["OJFF", i] = struct.pack("<Hhh6xHH", 16, x, y, i, i)
+        for name in figures(stock.game):
+            if name not in OUTER_FIGURES:
+                self.add_figure(stock, name)
+
+    def add_figure(self, stock, name):
+        i = len(self.ids) + 1
+        self.names[i] = name.title()
+        self.ids[name] = i
+        self.refs[i] = reference(stock, name)
+        self.objects["BMP ", i] = picture(name, "base", stock.game == "wotr")
+        x, y = bank(name, stock.game == "wotr")["base"][0]
+        self.objects["OJFF", i] = struct.pack("<Hhh6xHH", 16, x, y, i, i)
 
 
 def lying(ref):
