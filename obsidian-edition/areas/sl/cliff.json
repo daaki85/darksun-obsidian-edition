@@ -2383,7 +2383,7 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "Hadra came anyway. Stubborn as a kank! Keep her back when the bite burns.",
+          "text": "Hadra came anyway. Stubborn as a kank! Keep her away from me when the bite burns.",
           "if": "Cord given",
           "unless": {
             "has": {
@@ -2661,7 +2661,7 @@
           ]
         },
         {
-          "text": "Ask the lamp keeper in the tunnel. His kin built it, long ago. If anyone knows a cure, he will.",
+          "text": "Ask the lamp keeper in the tunnel. His people built it, long ago. If anyone knows a cure, he will.",
           "answers": [
             {
               "text": "We'll look for a cure."
