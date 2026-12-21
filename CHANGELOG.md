@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles: no talker's face on a used thing; Act 2's house begun** (branch `claude/grey-isles-act-2-house`).
+Fixed: narration from a thing the party uses (a switch, a search, a water source, a door) showed the last speaker's
+portrait, as Act 1's lamps and boxes did after a talk; it now shows the stone emblem, as a walk trigger's words do.
+**Dev**: Act 2, still staged and not loaded: the house's gate (barred at night), the house agent in the market, the
+patriarch's offer to stop the night raids, the matriarch, the daughter, the fevered heir, the captain and the halfling
+bell hung in the hall (#1246 built the way over: the Watcher's promise, the five lamps, the crawlway). Check area
+reaches a figure lying on a bed from beside it.
+
 **Grey Isles Act 1: a style pass** (branch `claude/grey-isles-style-pass`). Every Act 1 line checked against the
 writing guide: Toma says "I did." for an old "Aye.", his dead crewman is no longer "my mate", Hadra's brother went
 "around" the silt, the camp's crate names its hooded lantern instead of "a light", and the Old Watcher's lines on a cure and on the

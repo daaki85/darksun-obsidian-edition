@@ -279,6 +279,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Act 2 house](logs/2026-12-21-isles-act-2-house.md), staged 24's hall, family rooms, sickroom and barracks.
+  No water seen; the kitchen and the slave hold's trough not visited.
+
 - [Act 2 crossing](logs/2026-12-21-isles-act-2-crossing.md), staged 22 and 36.
   No water, jug or waterskin by the seal, on the crawl or at the isle's stair.
 

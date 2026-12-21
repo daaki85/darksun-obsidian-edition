@@ -21,6 +21,8 @@ BASES = {
 SL_BASES = {"silt-runner": 114, "silt-spearman": 114, "silt-leader": 84,
             "salt-trader": 118, "salt-guard": 105, "survivor": 78,
             "captain": 55, "heir": 78, "shaman": 84, "young": 84, "relic-trader": 284}
+# Figures drawn lying down (the heir on Gilal's pose): placed on a bed, talked to from beside it.
+LYING = ("heir",)
 SL_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
 FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan")
@@ -308,3 +310,7 @@ class Catalogue:
             self.objects["BMP ", i] = picture(name, "base", stock.game == "wotr")
             x, y = bank(name, stock.game == "wotr")["base"][0]
             self.objects["OJFF", i] = struct.pack("<Hhh6xHH", 16, x, y, i, i)
+
+
+def lying(ref):
+    return isinstance(ref, dict) and ref.get("art") in {"grey-isles/" + name for name in LYING}
