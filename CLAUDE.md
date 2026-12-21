@@ -77,8 +77,8 @@ And always:
   change, so set `"autosave": false` and `"quick_save": false` first, or fight with `PT_NO_EDIT=1`.
 - **The look pointer pauses the game**: while the eye is up nothing happens (no call, no alarm,
   nobody moving), so a wait with it up waits for nothing. Put the walk arrow back (`pointer.py
-  walk 60 150`) as soon as a look is done: give pointer.py a floor point, since its default is inside
-  the docked combat log panel, where right-clicks change nothing.
+  walk 60 150`) as soon as a look is done. Give pointer.py a floor point: its default is inside the
+  docked combat log panel, where right-clicks change nothing.
 - **Story fights go through `fightout.sh`**; never `killfoes.py` in a fight a script waits on (the
   scripts miss the kills).
 - Everything else (reading the game, controls, walking and doors, talk, fights, spells, inventory

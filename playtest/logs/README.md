@@ -633,6 +633,7 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-party-award-pause.md) | Cilla and the party award: no bug, a level-up's spell pick holds the award for the members after it |
 | [2026-12-21](2026-12-21-hadra-goes.md) | Hadra goes to Toma once she knows he lives and asks for a cure; the jump written a byte short (#1234) |
 | [2026-12-21](2026-12-21-act-1-follow-ups.md) | Act 1 follow-ups: the brood's kanks come back, a thief's skill XP to the thief, a cleric's or druid's look at Toma's bite |
+| [2026-12-21](2026-12-21-docs-pictures-retake.md) | Docs pictures retaken for the weapons, hoods and gladiator skin: the gythka hand, the fountain fight, Semyon, the sequel's quick saves; panel.sh fixed |
 
 ## files/
 

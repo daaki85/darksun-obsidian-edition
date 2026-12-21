@@ -172,8 +172,8 @@ the start.
 Started from the Loader, the sequel dresses the party as Shattered Lands does: the same outfits on the
 map, in a fight, in the party column and in the creation screen's small figure, the same paintings on
 the inventory and the creation screen, and the gear drawn over them. The pictures are taken from your
-Shattered Lands folder at each start and put in the sequel's colours, the ones no area of it changes, so
-they look a little different (the sequel's own colours are [left as they are](RAVAGER.md#the-sequels-colours)).
+Shattered Lands folder at each start and put in the sequel's colours, the ones no area of it changes.
+So they look a little different, the skin a little tanner (the sequel's own colours are [left as they are](RAVAGER.md#the-sequels-colours)).
 Without a Shattered Lands folder, the sequel's own pictures are used. More of Shattered Lands' look in the
 sequel, the talk portraits at Shattered Lands' size among it:
 [Shattered Lands' look in the sequel](RAVAGER.md#shattered-lands-look-in-the-sequel).

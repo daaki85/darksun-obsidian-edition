@@ -324,15 +324,15 @@ and up (the fighter's) and the psionicist's 18th and 19th (1,400,000 and 1,700,0
 `XP_NEED` (site 32, `xp_need_*`) replaces `add sp,6 / imul eax,eax,64h` at each: the game's x 100 but
 for those (`XP_FIXES`, tables.RAV_XP), the arguments taken off as the ADD did. The THAC0 routine
 (9534Ch, run only at a level up, its answer the creature's +16h) and the slot routine (62A10h, asked
-from 62893h at a rest) are SL's: `PRIEST_THAC0` (site 33 at 95391h) and `ADND_SLOTS` (site 34 at
+from 62893h at a rest) are SL's. `PRIEST_THAC0` (site 33 at 95391h) and `ADND_SLOTS` (site 34 at
 62893h) do what DSCLOG's do, with the sequel's own tables to 30th (`tables.RAV_PRIEST_SLOTS`,
-`RAV_WIZARD_SLOTS`, `RAV_DRUID_SLOTS`, `RAV_RANGER_SLOTS`, read by `tables.rav_slots`; the class byte is
-the low byte of the pushed word): the Player's Handbook's to 20th, then the owner's to 30th. From 20th
+`RAV_WIZARD_SLOTS`, `RAV_DRUID_SLOTS`, `RAV_RANGER_SLOTS`, read by `tables.rav_slots`): the Player's
+Handbook's to 20th, then the owner's to 30th. The class byte is the low byte of the pushed word. From 20th
 the Dragon Kings' high levels are added: a wizard's 10th (`tables.DK_WIZARD_TENTH`, one slot at 20th to
-four at 29th) and a cleric's 8th to 10th (`DK_PRIEST_HIGH`, one 8th at 20th to 4/3/3 at 30th), so the
-slot routine answers spell levels 1-10 (`SPELL_LEVELS` 10 in `ravlog`; a druid's slots stop at 15th's
+four at 29th) and a cleric's 8th to 10th (`DK_PRIEST_HIGH`, one 8th at 20th to 4/3/3 at 30th). The
+slot routine so answers spell levels 1-10 (`SPELL_LEVELS` 10 in `ravlog`; a druid's slots stop at 15th's
 and get none of these). The rest's refill of each member's slots left (693A2h) stopped at the 9th
-("cmp word [bp-2],9" at 693F3h); the `slots_tenth` patch makes it 0Ah, filling the wizard's +9 and the
+("cmp word [bp-2],9" at 693F3h). The `slots_tenth` patch makes it 0Ah, filling the wizard's +9 and the
 priest's +14h bytes, which no other code reads. The USE screen's SPELLS LEFT then has a line for each
 level ([USE screen](DEVELOPMENT-SCREENS.md#spell-slots-on-the-use-screen)); the player's table is
 [MAGIC's spell slots](MAGIC.md#spell-slots). The dice log's slot counts follow
@@ -1130,8 +1130,8 @@ In Wake of the Ravager the two routines are the same: the caster level routine c
 `RANGER_LEVEL` (`INT EAh` in place of "mov al,es:[bx+1Eh] / mov ah,0", 629F0h: the sheet's class at
 +1Bh, its level at +1Eh) takes the 7 off with `RULE_HI_RANGER` (`ravager.RULES_PORTED` has
 `RULE_RANGER_CAST`). With the kits (`RULE_HI_KITS`) a Seeker's 5 and a Justifier's 9 come off in place of
-the 7 (`RANGER_DROP`), and from 16th, which only the sequel's levels reach, the level is no more than AD&D's 9
-(a Seeker's 11, a Justifier's 7: `RANGER_MOST`, `kits.ranger_cast_most`); a Shinobi's thief class gets its
+the 7 (`RANGER_DROP`). From 16th, which only the sequel's levels reach, the level is no more than AD&D's 9
+(a Seeker's 11, a Justifier's 7: `RANGER_MOST`, `kits.ranger_cast_most`). A Shinobi's thief class gets its
 casting level at the same site (`SH_PLACE_LEVEL`). Played:
 [the test log](../playtest/logs/2026-11-21-ravager-ranger.md).
 

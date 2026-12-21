@@ -162,10 +162,7 @@ same PAGE 1 to PAGE 4 and QUICK buttons under EXIT (the page shown greyed) and P
 an empty page shows with LOAD greyed (PgDn and PgUp pass it by), and the window opens on the page of 1 to 4
 shown last.
 
-![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves made before the calendar dates, named Quick - Day 1, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
-
-*Saves made before the Merchants' Calendar came in, so named by the game's day (`Quick - Day 1`); a quick save now
-reads like `Quick - 15 Octavus, 08:09`.*
+![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves named by the date and time, Quick - 15 Octavus, 08:04 and 08:06, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
 
 [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) work in the sequel too
 (started from the Loader), with the same switches, in its own save and load window: F9 opens its LOAD window
@@ -490,12 +487,11 @@ right, slowed down so the rise can be seen:
 
 ![The Crypt in the game, the party by the stone portal: on the left the sequel's piles of bones rise into tall white skeletons with glowing yellow ribcages; on the right the same piles rise into the redraw, smaller grey skeletons with a sword and a round shield at Shattered Lands' size](docs/ravager-skeleton-rising.gif)
 
-The rise up close, at the game's size, from the design study made before the redraw went in (its
-labels are from then: "Proposed" and "Approved 1753" are the redraw the game now has): the sequel's
-skeleton and the redraw in the Crypt, and the redraw beside a Shattered Lands creature (the Outcast)
-for scale:
+The rise up close, at the game's size, from the design study made before the redraw went in: the
+sequel's skeleton and the redraw in the Crypt, and the redraw beside a Shattered Lands creature (the
+Outcast) for scale:
 
-![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt; in the middle the redraw in the same place; on the right the redraw alone beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
+![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt ("Ravager in the Crypt"); in the middle the redraw in the same place ("Obsidian Edition in the Crypt"); on the right the redraw alone ("The redraw") beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
 
 **Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
 attacking:

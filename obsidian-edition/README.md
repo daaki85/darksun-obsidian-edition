@@ -95,7 +95,7 @@ them](LOADER.md#the-options-tab-at-a-glance). Most are always on.
   starting gear.
 - **Expanded play:** thieves' AD&D skills, the leader's CHA at shops, magical items to buy back.
 - **More of Athas:** new spells, people, a quest, a last arena bout and new items ([with
-  spoilers](FEATURES.md#new-content)), and in Shattered Lands a road from the elven slavers' camp
+  spoilers](FEATURES.md#new-content)). In Shattered Lands, a road leads from the elven slavers' camp
   toward the Grey Isles ([Act 1](FEATURES.md#the-grey-isles-act-1)).
 - **Graphics:** [class outfits](OUTFITS.md), gear on figures, shadows, dust, shining magic items, [day
   and night](FEATURES.md#day-and-night) with lights.
@@ -681,7 +681,7 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
    - Your own areas from the [area editor](AREA-EDITOR.md), in `areas/sl` and `areas/wotr`: copy
      only your own `.json` files. The new release brings its own (the Grey Isles' `cliff.json`,
      `collapsed-tunnel.json`, `elven-pass.json` and `far-sands.json`). Act 1 uses Shattered Lands'
-     areas 1, 19, 20 and 22: a layout of yours for one of them can't be built beside it, and the
+     areas 1, 19, 20 and 22, so a layout of yours for one of them can't be built beside it. The
      Loader's line "Started without ..." names what it left out. Move yours to another free area.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.
@@ -696,14 +696,15 @@ Wake of the Ravager's saves stay converted: the new Loader reads them.
 
 ## Compatibility with older saves
 
-A save from the original game or an earlier version of the mod loads in this one and plays with
-every fix and rule change from the moment it is loaded (what an old bug already did stays in it),
-but kits, fuller starting gear and much of the new content come only with a new game, and new gear
-only in areas the save hasn't been to. The road to the Grey Isles opens in an older save too; one made
-on the elven slavers' map needs the party to leave it and come back first. A save made with a newer version may not load in an older
-one: one made with 2.18.0 or later doesn't load in 2.17 or earlier (each release that changed what
-a save holds explains this in [its release
-notes](https://github.com/daaki85/darksun-obsidian-edition/releases), with what follows an older save).
+A save from the original game or an earlier version of the mod loads in this one. It plays with every
+fix and rule change from the moment it is loaded (what an old bug already did stays in it). Kits,
+fuller starting gear and much of the new content come only with a new game, and new gear only in
+areas the save hasn't been to. The road to the Grey Isles opens in an older save too. A save made on
+the elven slavers' map needs the party to leave it and come back first.
+
+A save made with a newer version may not load in an older one: one made with 2.18.0 or later doesn't
+load in 2.17 or earlier. Each release that changed what a save holds explains this in [its release
+notes](https://github.com/daaki85/darksun-obsidian-edition/releases), with what follows an older save.
 
 Wake of the Ravager's saves are converted at each start from the Loader, and then load only from the
 Loader: [your sequel saves are converted](RAVAGER.md#your-sequel-saves-are-converted) says how to
@@ -778,7 +779,7 @@ of them the original game reads.
   the `"game_dir"` entry from `settings.json` in this folder, and the Loader
   looks in GOG's usual folders again and asks if it can't find the game.
 - **"Started without ..."** as the game starts: the Loader couldn't make one of
-  its copies of the game's files (the new items, Celgor, the script repairs, an area from `areas`), and
+  its copies of the game's files (the new items, Celgor, the script repairs, an area from `areas`). It
   says which and why. The game runs on its own file there, and a save made
   meanwhile may not load once the copy is back: put the cause right (often a
   file of the game's missing or held by another program) and start the game

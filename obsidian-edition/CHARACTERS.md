@@ -404,7 +404,7 @@ the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks)).
 
 ![The USE screen in the arena: Cilla's 1st-level mage spells, the first named ARMOR in the bar below, WIZ 2/2, and the party's small figures in their outfits on the left](docs/default-party-armor.png)
 
-![Gerakis's inventory in the game: a Long Sword in his right hand and a Gythka in his left, 1.5 attacks a round with the sword and one with the gythka in the off hand; his full-length painting and the party column's small figures in their class outfits](docs/default-party-gerakis.png)
+![Gerakis's inventory at the start of a new game: a Gythka in his right hand and a Long Sword in his left, 1.5 attacks a round with the gythka and one with the sword in the off hand; his full-length painting and the party column's small figures in their class outfits](docs/default-party-gerakis.png)
 
 ## The classes
 
@@ -762,8 +762,8 @@ around Athas. No armour or shield; daggers, quarterstaffs, slings and staff slin
 
 **In Wake of the Ravager** (to 25th alone, the cap's XP exactly; [its levels, THAC0, hit points and saves](#in-wake-of-the-ravager)): [spell
 slots](MAGIC.md#spell-slots) go on to 30th with **6th- to 9th-level
-spells** (6th at 12th, 7th at 14th, 8th at 16th, 9th at 18th: 5 5 5 5 5 3 3 2 1 there), from the
-sequel's own [spell lists](MAGIC.md#spell-lists), and the level up offers a spell up to 9th level
+spells** (6th at 12th, 7th at 14th, 8th at 16th, 9th at 18th: 5 5 5 5 5 3 3 2 1 there). They come
+from the sequel's own [spell lists](MAGIC.md#spell-lists). The level up offers a spell up to 9th level
 (10th from 20th, in Dragon Kings' 10th-level slots).
 
 **Weapons and armour.** No armour or shield as a single class. Daggers,
@@ -828,8 +828,8 @@ water's elementals.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
 **In Wake of the Ravager** (to 30th alone; [its levels, THAC0, hit points and saves](#in-wake-of-the-ravager)): [spell slots](MAGIC.md#spell-slots) go on to 30th, **7th-level spells** from 14th
-(6 6 6 5 3 2 1 there, 9 9 9 9 9 9 8 and Dragon Kings' 8th to 10th, 4 3 3, at 30th), from the sequel's own [spell lists](MAGIC.md#spell-lists);
-WIS's bonus slots as ever.
+(6 6 6 5 3 2 1 there, 9 9 9 9 9 9 8 and Dragon Kings' 8th to 10th, 4 3 3, at 30th). They come from the
+sequel's own [spell lists](MAGIC.md#spell-lists), with WIS's bonus slots as ever.
 
 **Weapons and armour.** Any armour and shield. Weapons by sphere:
 

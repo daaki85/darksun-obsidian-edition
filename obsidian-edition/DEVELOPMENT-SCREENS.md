@@ -217,13 +217,13 @@ sure it is:
 
 `quests.status`: finished when any `done` holds or the reward is among the
 journal's reward entries of the chain shown (so it goes back with a load, as
-the chain does); open when not finished and any `given` holds; else not known
-and not listed. A quest with no `given` shows only once finished. 49 quests:
-41 from the rewards of the game's routine (51 of the 57 calls), 2 from
-scripts' own awards (two more such awards end quests of the 39: the chief's
-daughter and the alliance), 4 of the mod's own (Semyon's shipment, the
-champions' bout, the cooked vulture, the arena's ring: the modules' own
-flags), 2 on the Grey Isles road (the road itself and Hadra's brother: the
+the chain does). Open when not finished and any `given` holds; else not known
+and not listed. A quest with no `given` shows only once finished. Of the 49
+quests, 41 come from the rewards of the game's routine (51 of the 57 calls)
+and 2 from scripts' own awards (two more such awards end quests of the 39: the
+chief's daughter and the alliance). The mod has 4 of its own (Semyon's shipment,
+the champions' bout, the cooked vulture, the arena's ring: the modules' own
+flags), and the Grey Isles road 2 (the road itself and Hadra's brother: the
 area layouts' own flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
 for a cause not known. The
 words are the project's own: with the game's scripts at hand,
@@ -948,7 +948,7 @@ order before the game resumes. Other keys, and T with no window open, pass as th
 ([In the features page](FEATURES.md#selling-plain-gear-s).)
 
 How: `SELL_KEY`, next in `OUR_KEY`, takes S (1F73h) or Shift+S (1F53h) only on a
-shop's screen: `SHOP_LOOP` (the shop's loop, [beside its
+shop's screen. `SHOP_LOOP` (the shop's loop, [beside its
 shine](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures)) stamps the BIOS tick in `shop_at` (+1858) on
 each pass, and S counts only within `SHOP_FRESH` (2) ticks of it. When read it
 is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,

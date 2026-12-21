@@ -409,7 +409,7 @@ never run out. A thief's d6 to 10th is `PROBE_HD_ROLL` and `PROBE_HD_CON` (113, 
 RULE_HI_TABLES, SL's own `SAVE_BASE` the same, `dos/save_bands.inc`, a psionicist by Dark Sun's
 table): the save routine (954D2h) is SL's (877EBh), save = the 1st level's less
 min((level - 1) x rate / 100, the table's third byte), that byte AD&D's last save, not the most a save
-improves; at its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus the game's whole `[BP-2]`,
+improves. At its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus the game's whole `[BP-2]`,
 so the game's `sub` leaves the Handbook's save (a dwarf's or halfling's bonus counts at the roll, `RACE_SAVE`:
 [CON as in AD&D](DEVELOPMENT-RULES.md#con-as-in-add)).
 
@@ -1015,7 +1015,7 @@ pp_hand; the show routine's element test 97AF4h, the handler 9756Eh's pressed by
 DSCLOG2's own flag (`pp_armed`), put away by a right click (`pp_disarm` in probe_pointer). The answer comes from
 `RavDiceLog._answer_pick` through its own request words (+2002 seq, +2004 reply, +2006 who, +2008 thief, +2010
 taken, +2012 the text's offset, +2018 late), not USE_ITEM, and shows in the game's message window from the overlay
-frame. The Loader's `pickpocket.attempt` runs as in SL, with `pocket_sized` bound to `ravlog.rav_pocket_sized`: a type
+frame. The Loader's `pickpocket.attempt` runs as in SL, with `pocket_sized` bound to `ravlog.rav_pocket_sized`. A type
 goes by its weight (the Loader's weights, below), and one still weighing 0 by its kind (no armour or shield, a
 weapon of 4 damage or less). Not ported: the cleric/thief's second button, the right click's description box, XP for lifted
 weapons (the purse's sound is: [below](#sounds-for-hiding-and-picking-pockets)). Tests: test_ravpickpocket.py. Played: playtest/logs/2026-11-26-ravager-pick-pockets.md.

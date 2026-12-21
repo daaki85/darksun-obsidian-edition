@@ -16,7 +16,7 @@ Recompiled](obsidian-edition/README.md#dark-sun-recompiled), which runs the game
 program of its own. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of
 the mod, and your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
 
-![Round 2 of the ambush at the slave pens' fountain: an Arena Guard rolls 9 and needs 17 to hit Seneca, so he misses; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with a guard right beside her. The party wears its class outfits.](obsidian-edition/docs/combat-log.png)
+![Round 2 of the ambush at the slave pens' fountain: Ester hits an Arena Guard twice, for 11 and 17; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with a guard right beside her. The party wears its class outfits.](obsidian-edition/docs/combat-log.png)
 
 ## Getting started
 
@@ -39,7 +39,8 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
   [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and the rest, and its other pages:
   [characters](obsidian-edition/CHARACTERS.md), [magic](obsidian-edition/MAGIC.md) and
   [playing with the mod](obsidian-edition/PLAYING-WITH-THE-MOD.md)
-- [Class outfits on the map](obsidian-edition/docs/class-outfits/README.md), with animated galleries of the female and male figures
+- [Outfits and portraits](obsidian-edition/OUTFITS.md): every outfit and painting as the Loader draws them now, and
+  [the outfits' design reviews](obsidian-edition/docs/class-outfits/README.md) of November 2026, with animated galleries
 - [Features and rules](obsidian-edition/FEATURES.md): every switch of the Options tab and every
   change with none
 - [The patch notes](PATCH-NOTES.md): what the mod adds and changes from the original game, in one

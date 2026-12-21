@@ -532,7 +532,10 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     Cilla's own portrait from U); `effects-weapons.png` after `sheetbyte.py 0 0x21 9` and `0 0x24 9`.
   - `wand-charges.png`: the Wand of Missiles is SEGOBJEX's RDFF 31007: `setitem.py 16 obj=31007` (Cilla's sling,
     her missile slot), I, her portrait (22,160), a right-click on (66,48); 140x70 at (55,19), 200%.
-  - `default-party-gerakis.png`: the pointer on the painting; his DAM lines are the Long Sword's first now (main hand first).
+  - `default-party-gerakis.png`: the pointer on the painting (120,110). Take it from a **new game**, not `pens-after-arena`
+    (a game from before the 2026-11-29 gythka swap, with the Long Sword in the right hand): start.sh, then topartyfight.sh's
+    steps by hand up to "Step forward" and its boxes, I. Out of a fight: Wild Fighting changes THAC0 and AC as one starts.
+    The DAM lines are the weapon hand's first: Gythka 1.5x2D4+13, then Long Sword 1D8+13 (2026-12-21, AGE 32).
   - `creation-weapons.png`: with a psionic discipline chosen, PICK A PSIONIC POWER comes before the weapon window;
     take a shot after each power's click: the click after the last one lands on the weapon window (a pick taken).
   - `picture-modes.png`: `picstart.sh MODE 3`, crops 294x270 at (380,222) of the 960x720 grabs (its `pkill -x
@@ -613,6 +616,64 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   - `creation-weapons.png`: GLADIATOR (250,37), P-KINESIS, KITS, NO KIT, VIEW PSIONICS (240,138: the discipline list
     back, as the picture has it), DONE, the powers as above (four clicks), the pointer to (298,190) off the tiles
     (on a tile the line says SPECIALIZE IN, not PICK A WEAPON SPECIALTY).
+
+- **The retake for the party's weapons, the hoods and the gladiator's skin** (logs/2026-12-21-docs-pictures-retake.md;
+  #752, #1163, #1180, #1226): what changed from the recipes above.
+  - **settings.json remembers the combat log panel** (`combat_log_open`, set by L and `panel.sh`): a load shows it as
+    the last session left it. Set it true before the combat log's pictures, false before `picstart.sh`'s (the panel
+    sat across picture-modes' crops). `panel.sh` checks the frame's light left edge (137,150 of the window grab) since
+    the log's colours changed; before 2026-12-21 it read the inside and never pressed L.
+  - `gear.png`: from `pens-after-arena`, Gerakis's hands swapped in the inventory as a new game has them (the
+    gythka (173,92), the right hand (66,92), the left (173,92)); the panel hidden first (clicks into it walk nobody);
+    76x88 at (104,70), 400%.
+  - `dust.png`: the walk starts about 12 captures after the click: frames 12, 16, 19 and 23 of a 0.06 s loop, crops at
+    x 80, 92, 100, 108 (y 30).
+  - `bonescale.png`: a fresh load (no Searing Blade from magic-glint's edit), then the recipe; the lantern square is
+    at crop (7-25, 141-158).
+  - The combat log's stills: `camera.py 1010 1368` in round 2 put the party and the guards left of the panel (read
+    `memberpos.py N` and `foepos.py` first); + at (311,129) needs a click (`click.py X Y`, not `none`); the level button
+    (272,74) cycles Short, Detail, Least. `hit-chance-hover.png`: the pointer on a guard's body (foepos's x, y+6); on
+    the floor beside them it shows "N attacks of opportunity". `squares-in-reach.png`: a short walk, R, Tab until the
+    ring is clear: the red crosses (attacks of opportunity) show east of the guards.
+  - `floating-names.png`: three "Miss" labels at once never came in two runs; find the best frame by a template
+    match of the label's text pixels (#D7D7E3, outline #180C04) over the loop's captures.
+  - `fogbolt.png`: a Lex hit before his turn can't cast ("YOU WERE HIT"): reload. The Templar may stand under the
+    docked panel: `panel.sh hide` first. Grab 20 of the window loop had the bolt in flight.
+  - `semyon-escape.png` (new recipe; memory edits): `semyon-rack-user`, `gameflags.py 782=1` (ESCAPING),
+    `teleport.py 1576 744 1416 640`, `walkto.py 1576 760`, the look pointer and a slow press on him (176,72), **Talk is
+    the look box's first diamond (200,101)**; the pointer parked at (170,170). `route.py` from the save's spot walks
+    into an Arena Guard's fight.
+  - `ravager-save-pages.png`: a second F5 can reach the game instead of the dice log ("SOUND EFFECTS ON", no save);
+    close any window and press it again. The grab made exact: every second column, rows `int(r*2.4)`.
+  - `whirlwind.gif`: the arena's second wave ("Yell something back?", No). `camera.py` alone doesn't redraw: use
+    `scroll.py` to bring the foes into view before aiming. Window grabs tear now and then: drop those whose slab
+    patch differs (`compare -metric AE -fuzz 5% -extract 100x80+220+155`).
+  - `floating-charges.png` (not retaken): Armor's charges need a hit on Gerakis, and none came in two waves; a
+    Ctrl+F5 loop can't run beside `shot.sh`.
+
+### The area editor, the Loader window and half-elves.png (2026-12-21)
+
+No game play is needed for these.
+
+- **The area editor's five pictures** (`docs/area-editor/`): run `python3 -m dsloader.editor` from a scratch copy of
+  `obsidian-edition/` (`cp -r` to /tmp), so **New from** and **Save** can't touch the repository's `areas/`.
+  Xvfb 1440x900 on a display of its own. The game folder must have had a Loader start, so Act 1's layouts show on
+  1, 19 and 22 under **Free areas**. With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
+  clear with End and BackSpace, not Ctrl+A; in a text box Ctrl+slash selects all. `sl-ground-1x`: New from 2 into
+  12, Art from area 3, the doorway of AREA-EDITOR's example (2; 59 57 5 1; 61 60), 1x. `wotr-objects-2x`: New from
+  50 into 53, Find 12, select the Preserver, 2x. `talk`: the Druid (43) on area 12, a quest flag The watch,
+  Placement > Talk with the page's five lines. `trigger`: area 53, New trigger, the page's three lines, rect 74 88 3 1
+  (75 84 overlaps the doorway). `import -window`, then quantize to 256 colours.
+- **viewer.png** (the Loader window): a DOSBox copy renamed (`dbfake`) running `FAKEPTY.COM -exit`, then
+  `python3.12 -m dsloader view --pid PID` (the python with tkinter) from the scratch copy, its `settings.json` with
+  `developer_tabs: true`. Clicks at 1320x780: All fields (161,116), Memory tools (948,116), the name box (840,189),
+  `sadira`, Search (989,189), the hit (900,263), Assign (1027,229), a byte (881,547); drag the sash from 710 to 610.
+  Quantize to 256 colours.
+- **half-elves.png**: drawn from the Shattered Lands files with `sprites.Pictures.build`, no role and no gear: rows
+  humans 300/301, elves 304/305, half-elves 306/307, frames 0, 3, 7, 9 and 11, 32-pixel cells bottom-aligned on
+  (196,150,104), 4x, 1364x396.
+- **docs/outfits/**: `python3 -m dsloader.docoutfits /tmp/playtest/inst /tmp/playtest/rav` from `obsidian-edition/`;
+  replace only the files whose bytes changed.
 
 ## Research with pictures, not for the docs
 

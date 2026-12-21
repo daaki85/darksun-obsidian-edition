@@ -7,9 +7,9 @@ each change in a line or two. The [player's guide](PLAYER-GUIDE.md), [Characters
 [Magic](MAGIC.md) and [Playing with the mod](PLAYING-WITH-THE-MOD.md) hold the rules in full.*
 
 Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
-Loader's **Options** tab: **In the game** is its In fights section, **Rule changes** and **More character
-customization** its Rules and characters, then New content, the DOSBox section (the engine, game speed,
-picture and music), Dark Sun Recompiled, Wake of the Ravager and Saves. On the map's two switches are told
+Loader's **Options** tab. **In the game** is its In fights section, and **Rule changes** and **More
+character customization** are its Rules and characters. Then come New content, the DOSBox section (the
+engine, game speed, picture and music), Dark Sun Recompiled, Wake of the Ravager and Saves. On the map's two switches are told
 beside game speed: Steady pace under it, Day and night (with the Merchants' Calendar) after it. Then what
 is **always on** and the game's bugs it mends.
 
@@ -508,8 +508,9 @@ work](MAGIC.md#how-spells-work), [ages](CHARACTERS.md#ages) (Restore Youth). How
 
 ### Celgor
 
-The defiler the party watches fight a rampager as a new game starts is a fairer match for it, with a
-figure and face of his own; if he wins, he sells scrolls in the slave pens. **Switch:** *Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).
+As a new game starts, the party watches a defiler fight a rampager. He is now a fairer match for it,
+with a figure and face of his own, and if he wins, he sells scrolls in the slave pens. **Switch:**
+*Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).
 How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show). **Shattered Lands only.**
 
@@ -571,9 +572,9 @@ works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-editio
 
 ### The Grey Isles, Act 1
 
-A road east from the Elven Slavers' camp through the Far Sands, a cliff over the silt and an old halfling
-tunnel toward the Grey Isles: new people and foes, two Journal quests and five of the mod's magic items, up
-to a cave-in left for a later act. **Always on** (with *New items* off its finds are plainer). More: [the Grey
+A road toward the Grey Isles, east from the Elven Slavers' camp through the Far Sands, a cliff over the
+silt and an old halfling tunnel. It brings new people and foes, two Journal quests and five of the mod's
+magic items, up to a cave-in left for a later act. **Always on** (with *New items* off its finds are plainer). More: [the Grey
 Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); its people, [People](PEOPLE.md#the-grey-isles-road), and its
 items, [Items](ITEMS.md) (spoilers). How it works:
 [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles). **Shattered Lands only.**
@@ -744,8 +745,8 @@ Elves have pointed ears and half-elves a look of their own; Cilla is drawn as th
 
 ### What the party wears
 
-Class outfits and portraits for each party member, and the gear it carries drawn on its figure; on a class
-outfit, a sling or a thrown weapon is in its hand as it attacks, not a bow.
+Class outfits and portraits for each party member, and the gear it carries drawn on its figure. On a
+class outfit, a sling or a thrown weapon is in its hand as it attacks, not a bow.
 **Always on.** More: [how the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks), [Outfits and
 portraits](OUTFITS.md). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears)

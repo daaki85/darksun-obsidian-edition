@@ -6,10 +6,10 @@ each one's switch, without the story.*
 
 The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what
 Dinos and the Trustee say of them, the champions' bout, the cooked vulture and Legcrusher at the
-fountain; and the people on the road to the Grey Isles: the salt traders Hadra and Garr, Hadra's
-brother Toma and the Old Watcher. All but Legcrusher's scene and the Grey Isles road have a switch in
-the Options tab's **New content** section, on by default; people and the bout count from the next
-start, in places not yet visited, and a saved game keeps what it already has.
+fountain. On the road to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma
+and the Old Watcher. All but Legcrusher's scene and the Grey Isles road have a switch in the Options
+tab's **New content** section, on by default. People and the bout count from the next start, in
+places not yet visited; a saved game keeps what it already has.
 
 *In Wake of the Ravager*: these people and scenes are Shattered Lands' story, so the sequel has none of
 them. There **Notaku**, in Tyr, sells a spellbook of each new wizard spell ([the mod's gear in the
@@ -191,11 +191,12 @@ The first wave is seven **champions** in place of the game's:
 | Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
 
 The halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to
-initiative, as AD&D's table has it), the Tohr-kreen, the mul, the dwarf and the defiler DEX 18 (AC 4 better, +2),
-the half-giant 15. They fight with their weapons, the two archers shooting (the
+initiative, as AD&D's table has it). The Tohr-kreen, the mul, the dwarf and the defiler have DEX 18
+(AC 4 better, +2), the half-giant 15. They fight with their weapons, and the two archers shoot. The
 halfling's staff sling, two-handed, sits in the missile slot as the game's slings do, so its sword
-and shield stay, and needs no ammunition; the Tohr-kreen's chatkcha sits there too, beside Kreenfang, thrown twice a round as every thri-kreen's; and the defiler's Darts +1, beside its dagger), and their armour counts on top of their kinds' AC, as the
-party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
+and shield stay; it needs no ammunition. The Tohr-kreen's chatkcha sits there too, beside Kreenfang,
+thrown twice a round as every thri-kreen's, and the defiler's Darts +1 sit beside its dagger. Their
+armour counts on top of their kinds' AC, as the party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
 from the start too).
 
 Their bodies hold the gear listed above, including the elf's unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with the Chitinward's chest, which only a thri-kreen can wear. Loot the bodies before leaving the arena: like every body in the game, they are gone once the party leaves the area.
@@ -245,12 +246,12 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ## The Grey Isles road
 
-Always on, with no switch, in every Shattered Lands game started from the Loader: the road east from
-the Elven Slavers' camp through the Far Sands and the Cliff to the Collapsed Tunnel ([the Grey
+Always on, with no switch, in every Shattered Lands game started from the Loader. The road runs east
+from the Elven Slavers' camp through the Far Sands and the Cliff to the Collapsed Tunnel ([the Grey
 Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); where its items are: [Items](ITEMS.md)). Talk to its
-people as to anyone (Look, then Talk). The Journal keeps their story under "The Grey Isles road":
-"Hadra's brother" from the time the party offers to look for Toma or finds him, and "The road to the
-Grey Isles", which ends at the fall of rock in the tunnel.
+people as to anyone (Look, then Talk). The Journal keeps their story under "The Grey Isles road".
+"Hadra's brother" starts when the party offers to look for Toma or finds him. "The road to the Grey
+Isles" ends at the fall of rock in the tunnel.
 
 How it works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles).
 
@@ -258,32 +259,32 @@ How it works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian
 
 **Hadra** and her guard **Garr** camp by their sledge and salt stack in the Far Sands. She and her
 brother **Toma** hauled salt through the old halfling tunnel to the merchants' isle until its roof
-fell; she sells to House Tsalaxa, out on the silt, and warns of the silt runners by day and the
-floaters by night. Asked where Toma is, she says he took a skimmer across the silt ten days ago; told
-"We'll look for him.", she asks for some sign that he lives. Garr has only a word for strangers.
+fell. She sells to House Tsalaxa, out on the silt, and warns of the silt runners by day and the
+floaters by night. Asked where Toma is, she says he took a skimmer across the silt ten days ago.
+Told "We'll look for him.", she asks for some sign that he lives. Garr has only a word for strangers.
 
 Toma lies hurt by his wrecked skimmer on the Cliff ("Stay back! Show me your hands.... You're real.
 Good. The last ones weren't."). He reached the isle, but the house's guards at the dock, old friends,
-didn't know his name; one bit him, and on the way back his skimmer ran aground and the floaters
-burned his crewman. The bite burns
-at night and won't heal; a cleric or druid in the party can look at it. Hear him out and say "We'll
-tell Hadra you live." for **1,000 XP** (once) and his **tally cord**. With a full pack he can't hand it
-over, and offers it again the next time; he gives one cord, never a second.
+didn't know his name, and one bit him. On the way back his skimmer ran aground and the floaters
+burned his crewman. The bite burns at night and won't heal; a cleric or druid in the party can look
+at it. Hear him out and say "We'll tell Hadra you live." for **1,000 XP** (once) and his **tally
+cord**. With a full pack he can't hand it over, and offers it again the next time; he gives one cord,
+never a second.
 
 Bring the cord to Hadra ("We found Toma. He sent this.") for her salt money, **300 ceramic**, and
 **1,500 XP**. She leaves at once for the Cliff, whatever Toma said, and Garr keeps the camp. On the
-Cliff she waits by Toma and asks the party to find a cure for his bite, from the tunnel's lamp keeper;
-the Journal's "Hadra's brother" ends on her plea. The cure is for a later act.
+Cliff she waits by Toma and asks the party to find a cure for his bite from the tunnel's lamp keeper.
+The Journal's "Hadra's brother" ends on her plea. The cure is for a later act.
 
 ### The Old Watcher
 
 The **Old Watcher**, a halfling's ghost, keeps the lamps of the Collapsed Tunnel by its fire pit and
 water jars. Until the party has faced the greater earth elemental at the bend, he only warns them off
-("Get back! That thing will bring the roof down on us!"). Afterwards he talks: his kin lit the lamps
-with a thought, and a keeper on the isle rang a bell as each load arrived, until the roof fell behind
-the last sledge. The traders on it, people he had known all his life, didn't know his name either; his
-tale of the islanders, which names the Druid and his Grey Scale, gives **2,000 XP** once. He also
-answers about the way on (there is none: find another), about going back (wall-walkers hunt the east
-fork in pairs), about the boat carved in the floor once the party has seen it, and about a cure (his
-people's healers went over to the isle long ago). A cleric who passes a WIS check can ask what he
-swore to do.
+("Get back! That thing will bring the roof down on us!"). Afterwards he talks. His people lit the
+lamps with a thought, and a keeper on the isle rang a bell as each load arrived, until the roof fell
+behind the last sledge. He had known the traders on it all his life, yet they didn't know his name
+either. His tale of the islanders, which names the Druid and his Grey Scale, gives **2,000 XP** once.
+He also answers about the way on (there is none: find another) and about going back (wall-walkers
+hunt the east fork in pairs). Once the party has seen the boat carved in the floor, he answers about
+that too. Asked about a cure, he says his people's healers went over to the isle long ago. A cleric
+who passes a WIS check can ask what he swore to do.

@@ -1,7 +1,7 @@
 # Development: areas
 
 *Part of the [development notes](DEVELOPMENT.md). For developers working on the area editor and
-its layouts: the Grey Isles' layouts, the JSON a layout records, the script compiler and the GPL it
+its layouts. It covers the Grey Isles' layouts, the JSON a layout records, the script compiler and the GPL it
 writes, the creature and item records, and the DOS limits a built area must fit. The player's steps
 (painting, placing, the doorway, the first talk) are on [Make your own area](AREA-EDITOR.md); this
 page links there rather than repeating them.*
@@ -30,7 +30,7 @@ saved games out of your layout.
 
 Act 1 of the Grey Isles plays in every Shattered Lands game. Its four
 layouts are in `obsidian-edition/areas/sl/`, the folder the Loader reads for the selected
-game (`areas/wotr/` for Wake of the Ravager), and they ship in the release zip. Their route
+game (`areas/wotr/` for Wake of the Ravager). They ship in the release zip. Their route
 notes (`areas/sl/README.md`) and `trial.py` stay out of the zip, and so does the staging
 folder `obsidian-edition/grey-isles/areas/sl/`, where later acts are built until they are
 ready for play. The editor's `art/grey-isles/` ships too.
@@ -214,41 +214,41 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   files and shows that game's own menu frames, buttons and font.
 - **Numbers.** Every number in the editor is decimal: Wake of the Ravager's area 50 is `RGN032.GFF`.
   Placement positions are pixels; squares count from (0, 0) at the top left.
-- **Blocking** edits one grid byte per square: red marks walls (192 and up), yellow obstacles (64 to
+- **Blocking** edits one grid byte per square. Red marks walls (192 and up), yellow obstacles (64 to
   95), blue edges and doorways (1 to 31). In Shattered Lands the low five bits also select the wall
-  picture, and choosing a wall from another area changes that picture number everywhere on the map.
+  picture. Choosing a wall from another area changes that picture number everywhere on the map.
   Wake of the Ravager uses placed scenery and has no wall pictures in its stock files.
 - **Placements.** The editor shows the initial placements; story scripts can move or remove them in
   play. In an existing area, deleting an object shifts the later object numbers in the placement
-  list, which can break the area's stock scripts: use a free slot, or move the object out of the way.
+  list, which can break the area's stock scripts. Use a free slot, or move the object out of the way.
   **Edit** changes height, flags and the signed object number.
 - **Colours.** Wake of the Ravager layouts can rename the map and change palette entries; a
   Shattered Lands map keeps its source's colours.
 - **Saving and building.** **Save** writes the layout to `areas/sl/` or `areas/wotr/` beside the
-  Loader; the Loader builds it at the next start (with Recompiled, a build made with the current DOS
+  Loader. The Loader builds it at the next start (with Recompiled, a build made with the current DOS
   helpers). A layout it can't build is left out, with its file and reason under **Started without**,
   and the game still starts. Two layouts for one area: the first in filename order is built and the
   next is left out ("it repeats area N", `areas.install`).
 
 The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in Shattered
 Lands and 53 and 64 in Wake of the Ravager. Act 1 of the Grey Isles takes 1 (`cliff.json`), 19
-(`far-sands.json`) and 22 (`collapsed-tunnel.json`) and edits area 20 in place (`elven-pass.json`),
-so ten Shattered Lands numbers are left for other layouts.
+(`far-sands.json`) and 22 (`collapsed-tunnel.json`), and edits area 20 in place (`elven-pass.json`).
+That leaves ten Shattered Lands numbers for other layouts.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
-numbers and kept objects in saves: keep a save made outside a new map, and use the same layouts and
-filenames when loading a save made inside one. The Loader adds doors in filename order, so a save
-made before a door was added has the old triggers for the area where it was made: **leave and
-re-enter that area** to see the door.
+numbers and kept objects in saves. Keep a save made outside a new map, and use the same layouts and
+filenames when loading a save made inside one. The Loader adds doors in filename order. A save made
+before a door was added has the old triggers for the area where it was made: **leave and re-enter
+that area** to see the door.
 
 ## Example layouts
 
 Two optional [example layouts](../playtest/areas/) are in the source checkout (not in the release
-zip), each a copy of a stock map with a patch of different ground by the return door. Copy the JSON
+zip). Each is a copy of a stock map with a patch of different ground by the return door. Copy the JSON
 for one game into its active folder. **In Shattered Lands, `desert.json` (and its `flags/`, `imports/`,
-`isles/` and `stories/` versions) use area 1, which Act 1's `cliff.json` takes**: the Loader builds
-`cliff.json` first and leaves the example out ("it repeats area 1"), so move `cliff.json` and the
-rest of Act 1 out of `areas/sl/` while trying an example (the four require each other).
+`isles/` and `stories/` versions) use area 1, which Act 1's `cliff.json` takes.** The Loader builds
+`cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
+`cliff.json` and the rest of Act 1 out of `areas/sl/` (the four require each other).
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
 | --- | --- | --- | --- |
@@ -260,7 +260,7 @@ rest of Act 1 out of `areas/sl/` while trying an example (the four require each 
 The player's steps are under [Borrow pictures from the other game](AREA-EDITOR.md#borrow-pictures-from-the-other-game).
 The editor looks for the second game where the Loader does and keeps its folder in the Loader's
 settings. The game opened first decides the map format and rules. **Free areas** marks saved layouts
-that need both games; with either source missing, the Loader names the layout under **Started
+that need both games. With either source missing, the Loader names the layout under **Started
 without** and carries on with the rest.
 
 Try the two layouts in `playtest/areas/imports/` in place of the examples
@@ -332,7 +332,7 @@ and editor both clamp the values to the ranges beside the fields.
 The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager, for the 19 figures both games offer. `isles.SL_BASES` adds six Shattered
 Lands art templates (the silt runners and the salt traders' people, listed in the
-[art README](art/grey-isles/README.md#act-1-additions-for-shattered-lands)): they take
+[art README](art/grey-isles/README.md#act-1-additions-for-shattered-lands)). They take
 the stock record's rules and have no book profile. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
 uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
@@ -349,7 +349,7 @@ between placements of the same figure. SCMD uses the anchor of each
 frame. The adjacent SL picture holds the attacks, hit and death. In
 Ravager the combat bank is CBMP at the base number. The two versions
 of the pictures already use their own palette indices. Dirssa, the three
-merchant family members, the druid and Kivssan have talk portraits, and
+merchant family members, the druid and Kivssan have talk portraits.
 `isles.EXTRA_FACES` adds the captain, son, giant chief, elder, ruler and the
 Old Watcher (and in SL the salt trader, salt guard and survivor).
 
@@ -369,7 +369,7 @@ picture slots in SL and 23 of 300 in Ravager. Other pictures on the
 map and spell effects also count against the store.
 
 The nine disguises with change banks are Dirssa, warrior, female, chief,
-patriarch, matriarch, daughter, guard and agent; the player's steps are
+patriarch, matriarch, daughter, guard and agent. The player's steps are
 under [Place a Grey Isles creature](AREA-EDITOR.md#place-a-grey-isles-creature).
 In JSON the action is `{"reveal":"self"}` or `{"reveal":"Masks"}` for a group.
 The change plays as a short walk one square south, so it needs that square
@@ -768,7 +768,7 @@ search routine because an attached contents list opens even on a failed
 check. Preserve its Look name. The disarm roll is the party's best at
 find/remove traps (who PARTY), not the clicker's: a fighter in front
 failed every time. With `skill_xp` on the trap, a thief (class test on the
-one who opened it) rolls their own skill instead and earns the XP; anyone
+one who opened it) rolls their own skill instead and earns the XP. Anyone
 else still leaves it to the party's best, for no XP (`areastory`). The trap uses the SL 2039 action or Wake
 Sorrows GPL 325 action 46 at the user's position.
 

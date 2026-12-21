@@ -348,11 +348,12 @@ DOSBox-X's own 64-bit Windows program to the zip's `dosbox-x` folder, with its l
 ([DOSBox-X in the release](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 
 The release zip is the `obsidian-edition` folder as `git archive` makes it, less what
-`obsidian-edition/.gitattributes` marks `export-ignore`: the developer pages (`DEVELOPMENT*.md`),
+`obsidian-edition/.gitattributes` marks `export-ignore`. Left out are the developer pages (`DEVELOPMENT*.md`),
 `tests/`, `docs/viewer.png`, `docs/class-outfits/` and the developers' tools `dsloader/questdraft.py`
-and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` checks `questdraft`'s), which stay in the repository and are linked from the manual at
-the release's tag (and from the Markdown pages at `obsidian-edition`), git's own `.gitattributes` and
-`.gitignore`, `grey-isles/` (the staged later acts and the writing style guide), and Act 1's route notes and
+and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` checks `questdraft`'s).
+These stay in the repository and are linked from the manual at the release's tag (and from the
+Markdown pages at `obsidian-edition`). Also left out are git's own `.gitattributes` and `.gitignore`,
+`grey-isles/` (the staged later acts and the writing style guide), and Act 1's route notes and
 trial script (`areas/sl/README.md`, `areas/sl/trial.py`). It holds Act 1's four layouts in `areas/sl/`, the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
 `layouts/`, `docs/`, `art/` and the .bat files. The top-level
 `patch-notes.html` is not in the zip; it is attached to the release as an asset of its own.
@@ -380,16 +381,10 @@ Before it:
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
    change is in the guide's "Pictures for the docs" ([the 2.20.0 round's
    log](../playtest/logs/2026-11-29-release-pictures.md) is an example). Still to retake for the next
-   release: `docs/bonescale.png` (the inventory without the lantern square below the waist,
-   `lightslot.POSITION`, and the half-giant painting's holes that #733 filled);
-   `docs/default-party-gerakis.png`'s Characters cards (the paintings before #733; `docs/dicelog.png` was retaken 2026-12-16);
-   `docs/backstab-see-through.gif` and the fountain fight's pictures (`combat-log.png`, `combat-log-live.gif`,
-   `combat-log-expanded.png`, `hit-chance-hover.png`): the old Thief hoods, before #752.
-   The Area Editor's `docs/area-editor/sl-ground-1x.png`, `wotr-objects-2x.png` (no **Free areas** or
-   **Scripts** buttons, no Isles or unused SSI art panes), `talk.png` and `trigger.png` (no **Items** button or
-   rest options), and `modal-sl-free.png` (area 1 used by the example `desert.json`, 19 and 22 free: since Act 1
-   of the Grey Isles ships, every Shattered Lands install has `cliff.json` on 1, `far-sands.json` on 19 and
-   `collapsed-tunnel.json` on 22; checked 2026-12-21).
+   release: `docs/backstab-see-through.gif` (the trailer's clip: the Thief hood before #752, the weapons before
+   #1163) and `docs/floating-charges.png` (Gerakis's figure before #1163's weapons and #1226's skin; the
+   2026-12-21 retake had no hit on him while Armor lasted). The rest of the pictures those changes dated were
+   retaken on 2026-12-21 ([the log](../playtest/logs/2026-12-21-docs-pictures-retake.md)).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`.
@@ -404,11 +399,11 @@ Before it:
 7. Merge to `main`, then push the tag `v<version>`, or run the workflow by hand (Actions → Release
    → Run workflow), which makes the tag.
 
-**The changelog's archive.** `CHANGELOG.md` keeps the unreleased work and the newest releases; an older
+**The changelog's archive.** `CHANGELOG.md` keeps the unreleased work and the newest releases. An older
 release's sections go to `CHANGELOG-archive.md` whole, their headings (and so their anchors) unchanged:
 2.20.0 and older are there. When moving more, point the release list's links at
-`CHANGELOG-archive.md#...`, change the line in each file's first paragraph that says where the split
-is, and run `test_doclinks` (it reads both files).
+`CHANGELOG-archive.md#...` and change the line in each file's first paragraph that says where the split
+is. Then run `test_doclinks` (it reads both files).
 
 The zip's pages link to what stays outside it (the root's patch notes, CHANGELOG and release
 notes, these pages) by their GitHub address.
@@ -470,8 +465,8 @@ Every module opens with a docstring saying what it does. A new module gets a row
 2. In `dos/dsclog.asm`: a new vector's handler in `ALL_VECTORS` (`vector VEC_X, probe_x`), or a
    site's routine in `site_tab` (`site X_SITE, x_site`, in number order: the build fails
    otherwise), with the number as an `equ` beside the Python constant of the same name. A new
-   site takes the next number (`NS_IMAGE + 156` and on); the numbers from `gamepatch.LIGHT_SITE`
-   (244) up are the lantern square's, which `RL_SITES` sends past the table, and the build fails if
+   site takes the next number (`NS_IMAGE + 156` and on). The numbers from `gamepatch.LIGHT_SITE`
+   (244) up are the lantern square's, which `RL_SITES` sends past the table; the build fails if
    the table reaches them. Say in the
    routine's comment what it replaces, at which address, and what it keeps. Code in overlays that
    can move needs its way back in a frame the overlay manager fixes up (`OVR_BACK`). The INT turns

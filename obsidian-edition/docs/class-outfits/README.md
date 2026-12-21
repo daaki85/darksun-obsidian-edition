@@ -1,5 +1,10 @@
 # Class outfits on the map
 
+> **Note, 21 December 2026.** These boards are the outfits' design reviews of 22 to 29 November 2026.
+> The outfits have changed since: the Thieves' hoods and the women Fighters' caps, the inventory
+> paintings, weapons and wooden shields in hand, and the bare skin. For the outfits as the Loader draws
+> them now, see [Outfits and portraits](../../OUTFITS.md).
+
 The Loader draws class outfits ([What the party wears](../../FEATURES.md#what-the-party-wears), always on) on humans, dwarves, elves, half-elves, half-giants, halflings and the Mul. Humans wear the outfit for their active class. The loader selects from twelve dwarf builds, thirty-seven elf builds and forty-eight half-elf builds using all of the character’s class slots. Both half-giants have ten outfits each, both halflings have 21 each, and the male Mul has 18. The galleries below show the base colors with equipment slots empty.
 
 [Female human](#female-human) · [Male human](#male-human) · [Female dwarf](#female-dwarf) · [Male dwarf](#male-dwarf) · [Elf outfits](#elf-outfits) · [Half-elf outfit galleries](half-elves.md) · [Half-giant art study](half-giants.md) · [Halfling art study](halflings.md) · [Mul art study](muls.md) · [Thri-kreen · original figure](thri-kreen.md) · [Equipment](#equipment)

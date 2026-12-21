@@ -26,7 +26,7 @@ plant while the other four swing forward. The front legs lift and
 reach as the head strikes. The scales use stable colours in both games.
 Stone-grey highlights catch the joints. Dark brown and grey shadows
 reach the edges of the limbs. Overlapping grey and brown scales and
-an articulated sting appear in both banks in each game; the sting rises
+an articulated sting appear in both banks in each game. The sting rises
 above its back, and the front stance is 33 by 28 including the claws.
 It has no talk portrait. The front,
 rear and side views share the same ground contact across cropped frames.

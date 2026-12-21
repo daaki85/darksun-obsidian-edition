@@ -297,7 +297,7 @@ limits:
 
   ![The Effects screen for Cilla: Erdlu Claw, Cat's Grace and Armor on her, the pointer on Erdlu Claw and its name at the foot](docs/new-spells-effects.png)
 
-  ![Fogbolt in an ambush at the slave pens' fountain: its name over Lex (right), in his outfit, with the casting's sparkle; the Templar it struck darkened in the fog (top left)](docs/fogbolt.png)
+  ![Fogbolt in an ambush at the slave pens' fountain: its name over Lex (left), in his outfit, and the grey bolt in flight to the Templar (right)](docs/fogbolt.png)
 
   - **Cat's Grace** (2nd level, on a party member): DEX up by a die that
     depends on the class (a rogue 1d8; a wizard, warrior or psionicist 1d6; a

@@ -264,3 +264,34 @@ edges" is marked in its PR as still needing a live look. TRANSLATING, BUILDING, 
 ### Edits (all uncommitted)
 CHANGELOG.md Unreleased (5 entries, 2 PR numbers); README.md:31-33, :121-122, docs table; docs/PLAYING.md:274-276,
 :405-411; docs/WIDE-SCREENS.md:45-58; docs/DESIGN.md:380-385; docs/STATUS.md:20,22,29,37-38; docs/TEST-SESSION.md:30-32.
+
+---
+
+## Second pass (Daaki: "Did some docs not end up reviewed? Also screenshots were not checked or updated.")
+
+The first pass read only what the merges since 20 December touched. The second pass:
+
+- **Read in full**: CHARACTERS, KITS, OUTFITS, WEAPON-SPECS, PEOPLE, HOW-THE-GAME-WORKS, GAME-BUGS, FEATURES, LOADER;
+  the eight DEVELOPMENT pages; Recompiled's BUILDING, RELEASE, TRANSLATING, PLAN, TEST-SESSION, WIDE-SCREENS, STATUS and
+  research README. Fixes: PEOPLE has the Grey Isles road's people (Hadra, Garr, Toma, the Old Watcher); CHARACTERS gave a
+  Wake preserver 9th-level spells at most (10th, `tables.py`); WEAPON-SPECS' example rate of fire could not happen;
+  HOW-THE-GAME-WORKS said six champions (seven); FEATURES said three items move to the Isles (five, `gift_owner`);
+  GAME-BUGS credited the Preserver Engine with three bugs (about forty rows); DEVELOPMENT free sites start at
+  NS_IMAGE+156; INTERNALS' global numbers 147-197 belong to the area editor and Merzol's hay; broken or mislabelled
+  links in CONTENT, GRAPHICS and SCREENS; Recompiled's parchment rows lacked Damage, and TEST-SESSION named the O key.
+- **Every screenshot opened** (101 in `docs/`, 23 in `docs/outfits/`, 26 in Recompiled; the 998 gallery pictures
+  regenerated or sampled): 50 out of date. **Retaken (39)**: 20 in the game (Shattered Lands and Wake of the Ravager:
+  default-party-gerakis, gear, magic-glint, bonescale, the fountain fight's eight, semyon-escape, ravager-save-pages,
+  dust, picture-modes, rings, shadows, whirlwind, steady-pace; log `playtest/logs/2026-12-21-docs-pictures-retake.md`),
+  10 outfit pictures (#1226 skin, `docoutfits`), the Loader window, the five area-editor pictures, half-elves and two
+  relabelled Ravager sheets. Creatures and items regenerate pixel-identical. CREATURES.md's hand edit moved into
+  `doccreatures.py`. The class-outfits gallery is marked as November's design reviews.
+- **Style**: every prose line this review added or changed went through WRITING-STYLE.md's checklist items 1, 3, 9,
+  11, 12, 13 and 14 (sentences over about 25 words split; British spelling kept; quoted game lines word for word). The
+  documentation-review skill now says to do this every time.
+
+**Still to retake**: `floating-charges.png` (no hit landed on Gerakis while Armor lasted, in two waves),
+`backstab-see-through.gif` (the trailer's own clip), the five Recompiled wide-view pictures (`wide-creation-sl`,
+`wide-map-sl`, `wide-map-ravager`, `wide-zoom`, `recompiled-wide-view`: need a Recompiled build), and Recompiled's
+`install/11-mod-extract.png` and `12-mod-folder.png` (the 2.21.5 folder; need Windows). `modal-wotr-free.png` still shows
+the dialog's older, smaller look. Tools: `buildcheck.py`'s names-chunk size check is behind the copy's 10050-byte chunk.

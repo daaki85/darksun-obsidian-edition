@@ -291,7 +291,7 @@ area 7 and part of the battlefield in area 10. No confirmed water on that route.
 
 - [Round 7](logs/2026-12-18-area-items.md) and its [follow-up](logs/2026-12-18-area-round7-followup.md),
   test maps SL 1 and Wake 53 (pixels). The water point (a well in SL, Tyr's fountain 2951 in Wake) is
-  at 1048,808: Use gives drinking narration, as at SL well 1332, and no jug or waterskin. The fire ring
+  at 1048,808. Use gives drinking narration, as at SL well 1332, and no jug or waterskin. The fire ring
   at 872,808 gives safe rest. No loose jugs or skins.
 
 - [Borrowed area art](logs/2026-12-17-area-imports.md), 2026-12-17. No usable water,
