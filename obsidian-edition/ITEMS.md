@@ -158,7 +158,6 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | ![](docs/items/shimmer-armor.png) | Leather | Shimmer Armor | +3, Free Action on its wearer while worn | Dakaren |
 | ![](docs/items/drake-armor.png) | Leather | Drake Armor | +1, Resist Cold on its wearer while worn | the Wyvern Master |
 | ![](docs/items/inixhide.png) | Leather | ***Inixhide*** | Leather Chest Armor +1: the leather's AC, +1 | worn by **Legcrusher**, the pens' half-giant |
-| ![](docs/items/wardens-chest.png) | Metal | ***Warden's Chest*** | plate chest armour +1 (AC 3, +1): Resist Fire on its wearer while worn | on **Balkazar**'s body |
 | ![](docs/items/tanelyvs-chest-armor.png) | Metal | Tanelyv's Armor | no plus (AC 4 better: the chain chest's is 2) | the spirit Tanelyv's gift in the Wyrm Temple (with the arm and leg pieces), once Balkazar is dead |
 | ![](docs/items/chitinward.png) | none (chitin) | ***Chitinward*** | a thri-kreen's alone: chest armour +1, 2 better than none; [the Chitinward](#the-chitinward) | worn by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/silk-armor.png) | none | Silk Armor | +2 | the Outcast's gift in Undermountain, once the party has ended the curse, unless it has killed the dark spiders of Darkhold |
@@ -168,11 +167,9 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | Icon | Slot | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|---|
 | ![](docs/items/tanelyvs-arm-armor.png) | Arms | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
-| ![](docs/items/wardens-arms.png) | Arms | Metal | ***Warden's Arms*** | plate arm armour +1 (AC 2, +1) | the Lower Castle's treasure chest, with Dark Flame (behind the wall the Serpent Boots show, where the vrock perch) |
 | ![](docs/items/chitinward-arms.png) | Arms | none (chitin) | ***Chitinward Arms*** | a thri-kreen's alone: arm armour +1, 1 better | carried by the **Guardian** of Balkazar's fortress, the thri-kreen in the Wyrm School (with Ironbulwark) |
 | ![](docs/items/greys-scale-arms.png) | Arms | Metal | Grey's Scale +2 | scale's arm armour +2 (AC 1, +2: 3 better) | Arant |
 | ![](docs/items/tanelyvs-leg-armor.png) | Legs | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
-| ![](docs/items/wardens-legs.png) | Legs | Metal | ***Warden's Legs*** | plate leg armour +1 (AC 2, +1) | the Wagon Train's chest, in magera country |
 | ![](docs/items/chitinward-legs.png) | Legs | none (chitin) | ***Chitinward Legs*** | a thri-kreen's alone: leg armour +1, 1 better | carried by the **thri-kreen** hunting the Gemfields that has Skycutter |
 | ![](docs/items/greys-scale-legs.png) | Legs | Metal | Grey's Scale +2 | scale's leg armour +2 (AC 1, +2: 3 better) | Arant |
 
@@ -183,7 +180,6 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | ![](docs/items/helm-of-might.png) | Leather | Helm of Might | STR +1 | a reward in the party's hut in Teaquetzl, once Cedrilte joins the alliance (with Arrows +3, a bracelet and a pear) |
 | ![](docs/items/leather-helm.png) | Leather | Leather Helm +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl; Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/helm-of-contemplation.png) | Metal | Helm of Contemplation | Gaze Reflection on its wearer while worn | the Warren Chief |
-| ![](docs/items/wardens-helm.png) | Metal | ***Warden's Helm*** | the game's metal helm +1: Cloak of Bravery on its wearer while worn | on **Dagolar**'s body (the one carrying Dag's Dagger) |
 | ![](docs/items/arrowbane.png) | none (not armour) | ***Arrowbane*** | a silver circlet: Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them); worn on the head, not armour | in the locked locker by the wreck on the Grey Isles' **Cliff** (the Skimmer Key opens it, or a thief) |
 | ![](docs/items/sunking-crown.png) | none (not armour) | ***Sunking Crown*** | a gold crown: Protection from Evil on its wearer while worn; worn on the head, not armour | worn by **Keldar**, the templar of Dagolar's tunnels |
 
@@ -436,10 +432,10 @@ dearest, the Wand of Missiles, is 65,000):
 | Cloak of Elvenkind | 25,000 |
 | Boots of Elvenkind | 20,000 |
 | Boots of Speed | 20,000 (as the game's Serpent Boots) |
-| Warden's Chest | 36,000 |
-| Warden's Arms | 27,000 |
-| Warden's Legs | 27,000 |
-| Warden's Helm | 30,000 |
+| Warden's Chest (the sequel's) | 36,000 |
+| Warden's Arms (the sequel's) | 27,000 |
+| Warden's Legs (the sequel's) | 27,000 |
+| Warden's Helm (the sequel's) | 30,000 |
 | Chitinward | 10,000 (the sequel's greater, +2 with Free Action, 30,000) |
 | Chitinward Arms, Chitinward Legs | 6,000 each (the sequel's greater, +2, 20,000) |
 | Arrowbane | 30,000 |
@@ -455,7 +451,9 @@ dearest, the Wand of Missiles, is 65,000):
 
 ### The Warden's Plate
 
-The **Warden's Plate** is plate mail +1 in four pieces. A wearer with no other help goes from AC 10
+The **Warden's Plate** is plate mail +1 in four pieces, found in [Wake of the
+Ravager](ITEMS-RAVAGER.md#body-armour-in-the-sequel), each piece in a different part of its story. Up to 2.21.7 it was in
+Shattered Lands instead: a game with pieces of it keeps them, and they go with the party into the sequel. A wearer with no other help goes from AC 10
 to **AC −2** in the full set (lower AC is better). Each piece takes points off: the chest 4 (its AC 3,
 +1), the arms and legs 3 each (AC 2, +1) and the helm 2 (a helm's AC 1 with [helms giving AC
 1](FEATURES.md#helms-give-ac-1), +1), 12 in all. With that rule off the helm takes off only its +1, and
@@ -590,8 +588,8 @@ arrows and Celgor's scrolls when
 the party carries it, in the menu the game would put it in (swords, weapons,
 rings, armor, shields, clothes or other items), before "Nothing". As with the
 game's own, one story for each kind: the five pairs of bracers share one, and
-so do both rings of protection. The Warden's Plate's pieces each tell a part
-of Haldren's, the last of the Wardens.
+so do both rings of protection. The pieces of [the Warden's Plate](#the-wardens-plate) a game from
+before 2.21.8 may hold each tell a part of Haldren's, the last of the Wardens.
 
 Two of the game's own stories now say what the item does (always, a fix of the
 game's text): the **Quicksilver Glove** (his menus called it "Quicksilver
@@ -648,7 +646,7 @@ item of the same material and plus in these tables.
 | Tanelyv's Armor (metal, no plus) | 0% | 40% (needs 13) |
 | Silk Armor +2 (no material: cloth's) | 0% | 55% (needs 10) |
 | ***Chitinward*** (none, chitin: cloth's, +1) | 0% | 50% (needs 11) |
-| Drake Armor +1, Shimmer Armor +3, ***Warden's Chest*** +1, the sequel's ***Chitinward*** +2 (each with a power) | 100% | 100% (the game's) |
+| Drake Armor +1, Shimmer Armor +3, the sequel's ***Warden's Chest*** +1 and ***Chitinward*** +2 (each with a power) | 100% | 100% (the game's) |
 | ***Ashen Robe*** (cloth, +1) | 0% | 50% (needs 11) |
 | ***Veiled Robe*** (cloth, +2) | 0% | 55% (needs 10) |
 
@@ -661,7 +659,7 @@ Each piece on its own, as the chest.
 | Leather arm or leg armour | 0% | 55% (needs 10) |
 | Ring, brigandine or scale arm or leg armour (bone) | 0% | 50% (needs 11) |
 | Chain arm or leg armour; Grey's Scale (metal) | 0% | 40% (needs 13) |
-| ***Warden's Arms***, ***Warden's Legs*** (metal, +1) | 0% | 45% (needs 12) |
+| The sequel's ***Warden's Arms***, ***Warden's Legs*** (metal, +1) | 0% | 45% (needs 12) |
 | Tanelyv's Armor arms or legs (metal, +2) | 0% | 50% (needs 11) |
 | ***Chitinward Arms***, ***Chitinward Legs*** (none, chitin: cloth's, +1) | 0% | 50% (needs 11) |
 | The sequel's ***Chitinward Arms***, ***Chitinward Legs*** (+2) | 0% | 55% (needs 10) |

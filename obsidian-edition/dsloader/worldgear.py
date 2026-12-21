@@ -13,11 +13,9 @@
   worn, as it does its own magic items': Arrowbane, Protection from Normal Missiles, sold by
   Kel; the Sunking Crown, Protection from Evil, worn by Keldar, the templar of Dagolar's tunnels.
 - The Warden's Plate, plate mail +1 (DSCLOG's plate types: AC 3 chest, 2 arms, 2 legs, as AD&D's
-  piecemeal plate; the helm the game's metal one), its four pieces scattered: the helm on
-  Dagolar's body; the arms in the Lower Castle's treasure chest with Dark Flame (behind the
-  wall the Serpent Boots show, the vrock's cliff); the legs in the Wagon Train's chest; the chest
-  on Balkazar's body. The chest puts Resist Fire on its wearer while worn, the helm Cloak of
-  Bravery; the arms and legs are plain.
+  piecemeal plate; the helm the game's metal one): placed in the sequel since 2026-12-21
+  (ravgear.WARDENS_PLATE), its records kept for the saves that hold it. The chest puts Resist
+  Fire on its wearer while worn, the helm Cloak of Bravery; the arms and legs are plain.
 - The Cloak and Boots of Elvenkind (DSCLOG's types, the game's Cloak's and Boots', for thieves and
   rangers; their stealth: stealth.py): the cloak the Elven Leader's gift with his Gythka (+2: his
   script gives it: elvenleader.py), the boots in the buried chest of Kel's caravan, with the
@@ -226,7 +224,7 @@ def armour(type_: int, name: int, picture: int, value: int, spell: Optional[int]
     return bytes(rec)
 
 
-# priced as the game's own: the arms and legs (AC 3) as a piece of Grey's Scale (27,000, now AC 3
+# the Warden's Plate (not placed here: the sequel's), priced as the game's own: the arms and legs (AC 3) as a piece of Grey's Scale (27,000, now AC 3
 # too: scale's 1, +2), the chest (AC 4, a spell) 36,000, the helm as the Helm of Might (30,000)
 WARDENS_PLATE = (
     armour(game.PLATE_CHEST_TYPE, WARDENS_CHEST, 0x10000 - 2538, 36000, RESIST_FIRE),
@@ -251,8 +249,7 @@ CHITINWARD = tuple(armour(kind, name, 0x10000 - picture, value)
                                                          CHITINWARD_PICTURES, CHITINWARD_VALUES))
 
 
-DARK_FLAME_CHEST, WAGON_TRAIN_CHEST = 1360, 1065  # (SEGOBJEX objects: their item records' picture, negated)
-CARAVAN_CHEST = 2293  # the elven caravan's buried chest (with the Cahulaks +1)
+CARAVAN_CHEST = 2293  # the elven caravan's buried chest (with the Cahulaks +1): a SEGOBJEX object
 CLOAK_OF_ELVENKIND, BOOTS_OF_ELVENKIND = 0x154, 0x155
 NAMES.update({CLOAK_OF_ELVENKIND: b"Cloak/Elvenkind", BOOTS_OF_ELVENKIND: b"Boots/Elvenkind"})
 # priced as the game's magic clothes: its Serpent Boots 20,000, Chameleon Gloves 30,000
@@ -557,14 +554,6 @@ MAGIC: Tuple[Gift, ...] = (
     Gift("Seref", (weapon(*GAME_POLEARM_1),), (SEREF,), 0x1A),
     Gift("Dagger", (SPEED_BOOTS,), (DAGGER,)),
     Gift("Keldar", (CROWN_ITEM,), (28,), 0x27),
-    # the Warden's Plate, scattered: the helm on Dagolar (a boss's body, early on), the arms in the
-    # Lower Castle's treasure chest (object 1360, with Dark Flame: behind the barrier the Serpent
-    # Boots show, the vrock near), the legs in the Wagon Train's chest (object 1065), the chest on
-    # Balkazar (the hardest kill, after his mirror)
-    Gift("Dagolar", (WARDENS_PLATE[3],), (DAGOLAR,)),
-    Gift("Treasure chest", (WARDENS_PLATE[1],), (DARK_FLAME_CHEST,), 0x1D),
-    Gift("Wagon Train chest", (WARDENS_PLATE[2],), (WAGON_TRAIN_CHEST,), 0x08),
-    Gift("Balkazar", (WARDENS_PLATE[0],), (BALKAZAR,), 0x0D),
     # the Boots of Elvenkind in the caravan's buried chest (made by the dig's script); the cloak
     # is the Elven Leader's gift (his script: elvenleader.py)
     Gift("Buried chest", (ELVEN_BOOTS,), (CARAVAN_CHEST,), 0x1A),

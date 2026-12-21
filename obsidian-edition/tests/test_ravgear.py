@@ -8,12 +8,13 @@ import os
 import shutil
 import struct
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import dataitems, defaultparty, game, gff, ravager, ravgear, ravitems, ravscripts, ravspells  # noqa: E402
+from dsloader import dataitems, defaultparty, game, gff, ravager, ravgear, ravitems, ravscripts, ravspells, ravtransfer  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -59,8 +60,8 @@ def pack_chain(rdff):
 class TableTests(unittest.TestCase):
     def test_counts(self):
         magic = [k for k, g in ravgear.GEAR.items() if g.plus]
-        self.assertEqual(len(magic), 22)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
-        # Protection, the Robe +3, the greater Chitinward, and Ar'Anda's Shadowseeker)
+        self.assertEqual(len(magic), 26)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
+        # Protection, the Robe +3, the greater Chitinward, the Warden's Plate, and Ar'Anda's Shadowseeker)
         self.assertEqual(len(ravgear.GEAR) - len(magic), 18)
 
     def test_greater_chitinward(self):
@@ -89,6 +90,23 @@ class TableTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<H", chest, 0x10)[0], ravobjects.FREE_ACTION_POWER)
         self.assertEqual((struct.unpack_from("<H", arms, 2)[0], struct.unpack_from("<H", arms, 0x10)[0]), (0, 0))
         self.assertEqual((chest[0x16], struct.unpack_from("<H", chest, 0x0A)[0]), (2, ravager.KREEN_OWN))
+
+    def test_wardens_plate(self):
+        """The Warden's Plate (Daaki's, 2026-12-21): Shattered Lands' set, piece for piece (its plus, price, name and
+        picture; the mod's plate types, the sequel's metal helm), each on one carrier, none of whom is placed twice."""
+        from dsloader import worldgear
+        for key, sl in zip(ravgear.WARDENS_PLATE, worldgear.WARDENS_PLATE):
+            g = ravgear.GEAR[key]
+            self.assertEqual((0x10000 - struct.unpack_from("<H", sl)[0], struct.unpack_from("<H", sl, 6)[0],
+                              struct.unpack_from("<H", sl, game.ITEM_NAME)[0], sl[game.ITEM_PLUS]),
+                             (g.picture.sl, g.value, g.name, g.plus), key)
+            self.assertEqual(bool(sl[ravtransfer.SL_ITEM_SPELL]), bool(g.power), key)
+        self.assertEqual([ravgear.GEAR[k].type for k in ravgear.WARDENS_PLATE],
+                         [ravager.mod_type(t) for t in (game.PLATE_CHEST_TYPE, game.PLATE_ARMS_TYPE,
+                                                        game.PLATE_LEGS_TYPE)] + [ravgear.METAL_HELM])
+        where = {k: obj for obj, keys in ravgear.WHERE.items() for k in keys if k in ravgear.WARDENS_PLATE}
+        self.assertEqual(where, dict(zip(ravgear.WARDENS_PLATE, (210, 5164, 195, 496))))
+        self.assertEqual(sum(k in ravgear.WARDENS_PLATE for keys in ravgear.WHERE.values() for k in keys), 4)
 
     def test_chitinward_shell_colours_and_shimmer(self):
         from dsloader import icons
@@ -230,7 +248,7 @@ class TableTests(unittest.TestCase):
             elif key == ravgear.SHADOWSEEKER:
                 self.assertEqual(g.value, 22000, key)  # (Shattered Lands' price: arms.SWORD_VALUE)
             elif g.plus and "sling" not in key and "cahulaks +1" != key and key != ravgear.BRACERS_AC8 \
-                    and key not in ravgear.GREATER_CHITINWARD:  # (weapons: the armour's its own, test_greater_chitinward)
+                    and key not in ravgear.GREATER_CHITINWARD + ravgear.WARDENS_PLATE:  # (weapons: the armour's its own tests)
                 self.assertEqual(g.value, ravgear.MELEE_PLUS * g.plus, key)
 
     def test_protection_items(self):
@@ -357,6 +375,23 @@ class BookTests(unittest.TestCase):
 
 @unittest.skipUnless(WOTR and SL, "needs DSUN_WOTR and DSUN_SL")
 class FilesTests(unittest.TestCase):
+    def test_every_carrier_in_the_copy(self):
+        """In the whole copy the Loader writes, every carrier has its own items and all of the mod's: Raenika, Fermin
+        and the Runner, whose bracers the copy also changes, had none of the mod's up to 2026-12-21."""
+        with tempfile.TemporaryDirectory() as d:
+            copy = os.path.join(d, "OBJEX2.GFF")
+            ravager.write_objects(WOTR, copy, frozenset(), SL)
+            with open(copy, "rb") as f:
+                made = gff.read_gff(f.read())
+        with open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            objects = gff.read_gff(f.read())
+
+        def held(chunks, obj):
+            return [r for r in dataitems.records(chunks[("RDFF", obj)])[0]
+                    if r.kind == dataitems.ITEM and len(r.data) >= 0x17]
+        short = [obj for obj, keys in ravgear.WHERE.items() if len(held(made, obj)) < len(held(objects, obj)) + len(keys)]
+        self.assertEqual(short, [])
+
     def test_built(self):
         with open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb") as f:
             objects = gff.read_gff(f.read())
