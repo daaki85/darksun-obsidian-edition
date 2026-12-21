@@ -7,7 +7,7 @@
   "name": "Collapsed Tunnel",
   "fill": 1,
   "sky": "roofed",
-  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}, "Stone stirred": {"number": 152, "bit": 3}, "Hunt roll": 154, "Hunt ready": {"number": 152, "bit": 5}},
+  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}, "Stone stirred": {"number": 152, "bit": 3}, "Hunt roll": 154, "Hunt ready": {"number": 152, "bit": 5}, "Warned": {"number": 152, "bit": 4}, "Heard the Watcher": {"number": 152, "bit": 6}, "Reached the fall": {"number": 152, "bit": 7}},
   "encounter": {"visit": "Hunt roll", "ready": "Hunt ready", "repeat_after": "Stone", "chance": 35, "group": "Hunters"},
   "external": ["Night"],
   "night flag": "Night",
@@ -1935,7 +1935,10 @@
     [null,[1816,456,0,0,{"art":"grey-isles/collapse"}]], [null,[1889,509,0,13,-10160]], [null,[1853,505,0,13,-10110]], [null,[1872,544,0,12,-10111]], [null,[1825,477,0,13,-10160]], [null,[1816,568,0,0,{"art":"grey-isles/collapse"}]], [null,[1839,576,0,13,-10165]], [null,[1815,560,0,13,-10162]],
     [null,[1824,528,0,13,-10112]], [null,[1824,592,0,13,-10112]], [null,[1901,585,0,13,-10110]], [null,[1888,608,0,13,-10112]], [null,[1919,560,0,13,-10162]], [null,[1792,480,0,13,-10112]], [null,[1865,602,0,13,-10160]], [null,[1872,400,0,13,-10112]],
     [null,[1759,480,0,13,-10162]], [null,[1464,1032,0,0,{"art":"grey-isles/watcher","base":114,"stats":{"name":"Old Watcher"}}]], [null,[1096,952,0,0,-165]],
-    [null,[584,856,0,0,{"art":"grey-isles/wall-walker","base":53}]], [null,[632,808,0,0,{"art":"grey-isles/wall-walker","base":53}]]
+    [null,[584,856,0,0,{"art":"grey-isles/wall-walker","base":53}]], [null,[632,808,0,0,{"art":"grey-isles/wall-walker","base":53}]],
+    [null, [1544, 1064, 0, 0, {"art": "grey-isles/fire-pit"}]],
+    [null, [1592, 960, 0, 0, {"art": "grey-isles/jars"}]],
+    [null, [200, 600, 0, 0, {"art": "grey-isles/chest"}]]
   ],
   "actors": [
     {
@@ -2050,7 +2053,14 @@
           "answers": [
             {
               "text": "Who else lives on the isles?",
-              "next": 8
+              "next": 8,
+              "if": "Heard the Watcher"
+            },
+            {
+              "text": "Who else lives on the isles?",
+              "next": 8,
+              "unless": "Heard the Watcher",
+              "actions": [{"set": "Heard the Watcher"}, {"message": "The party gains 2,000 experience points!"}, {"xp": 2000}]
             },
             {
               "text": "Goodbye."
@@ -2157,6 +2167,11 @@
       ],
       "mood": "peaceful",
       "group": "Stone",
+      "loot": [
+        {
+          "gift": "Amulet of Magic Resistance"
+        }
+      ],
       "sheet": {
         "level 1": 14,
         "prior 1": 14,
@@ -2208,7 +2223,33 @@
       "sheet": {
         "xp": 1500
       }
-    }
+    },
+    {
+      "at": [
+        1816,
+        456,
+        {
+          "art": "grey-isles/collapse"
+        }
+      ],
+      "use": {
+        "actions": [
+          {
+            "message": "You pull stones off the fallen roof. A sledge guard lies crushed underneath. His great sword is still in his hand!"
+          },
+          {
+            "give": {
+              "gift": "Great Sword +2"
+            }
+          }
+        ]
+      }
+    },
+    {"at": [1544, 1064, {"art": "grey-isles/fire-pit"}], "rest": true},
+    {"at": [1592, 960, {"art": "grey-isles/jars"}], "water": {}},
+    {"at": [200, 600, {"art": "grey-isles/chest"}], "use": {"actions": [
+      {"message": "You lift the lid of a little stone box. Inside are a keeper's ceramic pieces, left for the lamps."},
+      {"money": 300}, {"message": "The party gains 500 experience points!"}, {"xp": 500}], "trap": true}}
   ],
   "triggers": [
     {
@@ -2361,7 +2402,10 @@
           "fight": "Stone"
         }
       ]
-    }
+    },
+    {"rect": [60, 53, 1, 12], "unless": ["Warned", "Stone stirred"], "actions": [{"set": "Warned"},
+      {"message": "The stones ahead shift on their own. Something under them is breathing...."}]},
+    {"rect": [112, 29, 1, 9], "unless": "Reached the fall", "actions": [{"set": "Reached the fall"}, {"message": "The party gains 3,000 experience points!"}, {"xp": 3000}]}
   ],
   "remap tiles": true,
   "counters": {"Used 752 1264": 158}

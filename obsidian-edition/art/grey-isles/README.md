@@ -1,6 +1,6 @@
 # Grey Isles art
 
-These original figures ship with the area editor and Loader. The original 16 sets,
+These figures ship with the area editor and Loader. The original 16 sets,
 nine changes, six talk faces and their anchors are unchanged from the approved
 [art archive](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-creatures/pictures.zip) in PR #1052.
 Only this directory is needed at run time. Leave the review sheets in reports.
@@ -56,3 +56,24 @@ whole vehicle. They share the same foot point and blocking width.
 The wall-walker's overlapping grey and brown scales and articulated
 sting appear in both banks in each game. Its stance, stride and attack
 anchors are unchanged. It has no talk portrait.
+
+## Act 1 additions for Shattered Lands
+
+Use the following names after `grey-isles/`. The three people supply
+their own talk portraits automatically. Each portrait also appears in
+the Shattered Lands face picker.
+
+| Figure | SL base object | Picture |
+| --- | ---: | --- |
+| `silt-runner` | 114 | Unarmed, with a string of teeth |
+| `silt-spearman` | 114 | Wooden haft and bone point |
+| `silt-leader` | 84 | Wooden sword and round shield |
+| `salt-trader` | 118 | Wrapped head, dusty indigo robe and belt tallies |
+| `salt-guard` | 105 | Tattooed mul with an obsidian blade |
+| `survivor` | 78 | Crewman lying on bedding with a bandaged arm |
+
+These are art templates. The numbers identify stock records for the
+Loader. The encounter author still needs to supply the rules. Keep the
+survivor stationary. All his slots hold the same lying pose.
+
+The two blocking scenery names are `salt-stack` and `salt-sledge`.

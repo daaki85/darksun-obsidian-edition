@@ -161,7 +161,7 @@ def door_numbers(actors, objects, rav):
     return numbers
 
 
-def clone(stock, objects, actor, original, number, custom=False):
+def clone(stock, objects, actor, original, number, custom=False, foe=False):
     """A private object for this placement, even if the same picture occurs elsewhere."""
     rav = stock.game == "wotr"
     mode = next((k for k in ("use", "switch", "water", "door", "rest") if k in actor), None)
@@ -219,7 +219,8 @@ def clone(stock, objects, actor, original, number, custom=False):
     struct.pack_into("<h", data, 6 if creature else 0, -number)
     if creature:
         mood = actor.get("mood", "peaceful")
-        if "loot" in actor and mood != "hostile":
+        # A waiting guardian is peaceful until a fight instruction names its group.
+        if "loot" in actor and mood != "hostile" and not (foe and mood == "peaceful"):
             raise ValueError("Friendly creatures cannot carry loot. Choose a hostile foe or a chest.")
         if ("shop" in actor) != (mood == "merchant"):
             raise ValueError("Only merchants can have shop stock")
@@ -312,8 +313,20 @@ def compile_story(borrowed, region, chunks, taken=None):
     return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
 
 
-# Optional SL world gifts. Stock substitutes are a torch, staff sling and Arrows +2.
-GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274}
+# Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling or Arrows +2.
+GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274,
+         "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274}
+
+
+def gift_owner(name):
+    """(object, item record) of a moved world gift: the merchant, foe or body that loses it."""
+    from . import worldgear
+    return {"Arrowbane": (107, worldgear.ARROWBANE_ITEM),  # Kel
+            "Windlash": (283, worldgear.weapon(*worldgear.STAFF_SLING_1)),  # the Bowyer
+            "Amulet of Magic Resistance": (107, worldgear.MR_AMULET_ITEM),  # Kel
+            "Great Sword +2": (worldgear.UPPER_CASTLE_BODY, worldgear.weapon(*worldgear.TWOHAND_SWORD_2)),
+            "Lotulis +1": (2624, worldgear.weapon(*worldgear.LOTULIS_1)),  # a Hot Springs Guard's clone
+            }[name]
 
 
 def world_gift(imports, name):
@@ -326,24 +339,48 @@ def world_gift(imports, name):
         if worldgear.game_object_item(objects, lamp) == dataitems.placed(worldgear.LANTERN_ITEM):
             return lamp
         return GIFTS[name]
-    # Promote the merchant's exact inline item, preserving unrelated stock.
-    if name == "Arrowbane":
-        merchant, record = 107, worldgear.ARROWBANE_ITEM  # Kel
-    else:
-        merchant, record = 283, worldgear.weapon(*worldgear.STAFF_SLING_1)  # Bowyer
+    # Promote the owner's exact inline item, preserving unrelated stock.
+    owner_object, record = gift_owner(name)
     reward = dataitems.placed(record)
-    owner = ("RDFF", merchant)
-    base = objects[owner]
-    obj = -struct.unpack_from("<h", reward)[0]
-    key = ("RDFF", obj)
-    if key in objects or key in imports.chunks:
-        raise ValueError(f"{name} object number already in use")
-    if reward not in dataitems.items_of(base):
+    owner = ("RDFF", owner_object)
+    base = imports.chunks.get(owner, objects.get(owner))
+    picture = -struct.unpack_from("<h", reward)[0]
+    if base is None or reward not in dataitems.items_of(base):
         return GIFTS[name]
+
+    def taken(n):
+        return any((kind, n) in objects or (kind, n) in imports.chunks for kind in ("OJFF", "RDFF"))
+    obj = picture
+    if ("RDFF", picture) in objects or ("RDFF", picture) in imports.chunks:
+        if name in ("Arrowbane", "Windlash"):
+            raise ValueError(f"{name} object number already in use")
+        # A weapon shares its picture's object with its kind. Give the gift an object of its
+        # own, counted down from the top of the scripted actors' range, showing that picture.
+        obj = next((n for n in range(29999, 20000, -1) if not taken(n)), None)
+        if obj is None or ("OJFF", picture) not in objects:
+            raise ValueError(f"No object number left for {name}")
+        imports.chunks["OJFF", obj] = objects["OJFF", picture]
     imports.chunks[owner] = dataitems.with_items_removed(base, lambda r: r == reward)
     kind = struct.unpack_from("<H", reward, game.ITEM_TYPE)[0]
-    imports.chunks[key] = dataitems.item_object(reward, worldgear.header_numbers(objects)[kind])
+    imports.chunks["RDFF", obj] = dataitems.item_object(reward, worldgear.header_numbers(objects)[kind])
     return obj
+
+
+def fought_groups(node):
+    """Every group a fight instruction anywhere in NODE turns on the party."""
+    if isinstance(node, dict):
+        found = {node["fight"]} if isinstance(node.get("fight"), str) else set()
+        for value in node.values():
+            found |= fought_groups(value)
+        return found
+    if isinstance(node, list):
+        return set().union(*map(fought_groups, node)) if node else set()
+    return set()
+
+
+# Script locals for a search's item counts (talks use locals 2 and 3).
+SEARCH_COUNTS = (4, 5, 6, 7)
+FULL_PACK = "You can't carry any more! You put everything back."
 
 
 TALK_WORDS = ("Talk: next line", "Talk: current line")
@@ -407,6 +444,7 @@ class Story:
         self.groups = {}
         self.worn = {}
         self.watched = set()
+        self.search_gives = []
         self.counters = layout.get("counters", {})
         self.chunks = chunks
         self.master = ("MAS ", layout["area"])
@@ -612,12 +650,20 @@ class Story:
                 if key == "give" and isinstance(value, dict) and set(value) == {"gift"}:
                     if not search:
                         raise ValueError("Put world gifts in a searchable object")
-                    value = world_gift(self.imports, value["gift"])
+                    value = self.gift_object(value)
                 else:
                     item(self.objects, value)
                 if key == "give":
                     if value in self.worn.get(actor, ()):
                         raise ValueError("Friendly creatures cannot give away their worn gear")
+                    if search:
+                        # A full pack refuses the item without a word. Count the copies
+                        # the party has (a local each), so found() can tell what arrived.
+                        if len(self.search_gives) >= len(SEARCH_COUNTS):
+                            raise ValueError(f"Give at most {len(SEARCH_COUNTS)} items in one search")
+                        local = SEARCH_COUNTS[len(self.search_gives)]
+                        self.search_gives.append((value, local))
+                        command(script, 0x16, ("expr", self.carried(value)), ("var", 2, local))
                     command(script, 0x39, 1, -value, kalzith.ACTOR, 9999)
                 else:
                     command(script, 0x5c, 1, -value, gpl.PARTY, 9999)
@@ -726,6 +772,40 @@ class Story:
                                   "unless": {"dead": self.rest_group}},
                          lambda: self.fight(script, self.groups[self.rest_group]), sleep)
 
+    def carried(self, value):
+        """How many of object VALUE's items the party carries: the query the "has" test uses (33h).
+        It matches the item's picture, which a moved gift keeps from its stock weapon object."""
+        items, all_items, field = (16, 18, 0) if self.stock.game == "wotr" else (77, 80, 72)
+        from . import worldgear
+        record = None if self.stock.game == "wotr" else worldgear.game_object_item(self.objects, value)
+        picture = struct.unpack_from("<h", record)[0] if record else -value
+        query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture))]]
+        return ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
+
+    def keep_or_return(self, script, word, rest=None):
+        """After a search's items: if any stayed behind (a full pack), take back the rest and leave
+        the search unused, so nothing is lost and nothing comes twice. REST, the search's other
+        actions (money, XP, flags...), runs only once every item fits, so a retry pays them once."""
+        gives, self.search_gives = self.search_gives, []
+        if not gives:
+            if rest:
+                rest()
+            return
+        missed = []
+        for value, local in gives:
+            if missed:
+                missed.append("or")
+            missed.extend(["(", *self.carried(value), "<=", ("var", 0x82, local), ")"])
+
+        def put_back():
+            # Last given first: with one item given twice, each copy is checked against its own count.
+            for value, local in reversed(gives):
+                script.when(("expr", [*self.carried(value), ">", ("var", 0x82, local)]),
+                            lambda value=value: command(script, 0x5c, 1, -value, kalzith.ACTOR, 9999))
+            command(script, 0x16, 0, ("var", 7, word))
+            self.notice(script, FULL_PACK)
+        script.when(("expr", missed), put_back, rest)
+
     def use(self, node, obj, x, y, mode="use", shared=None):
         if mode != "use":
             keys(node, "if unless actions")
@@ -774,9 +854,25 @@ class Story:
                         x_at, y_at = pehtuclchest.WHERE
                         at = ("expr", ["(", x_at, "*", number(1000), ")", "+", y_at])
                         command(script, gpl.DO_ACTION, 46, kalzith.ACTOR, at, 1120236)
-                script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]),
+                # The party's best at find/remove traps rolls (a member who can't has 0), not the
+                # character who clicked: a fighter at the front failed every time.
+                best = ("op", gpl.Op(0, gpl.DO_ACTION, [("n", gpl.ACTION_SKILL), number(gpl.PARTY),
+                                                         ("n", 2), ("n", 0)]))
+                script.when(("expr", ["(", best, ")"]),
                             lambda: self.notice(script, "You disarm the trap."), spring)
-            self.actions(script, node, obj, search=True)
+            # Messages and items first, in their order; the rest only once the items fit.
+            actions = node["actions"]
+            if not isinstance(actions, list) or len(actions) > 64:
+                raise ValueError("Use a list of up to 64 actions")
+            # Messages up to the last item come with the items; any message after it (an XP notice)
+            # waits with the rest, so a full pack never announces what it didn't give.
+            shown = lambda a: isinstance(a, dict) and a.keys() & {"give", "message"}
+            last = max((i for i, a in enumerate(actions) if isinstance(a, dict) and "give" in a), default=-1)
+            first = [a for a in actions[:last + 1] if shown(a)]
+            later = [a for a in actions[:last + 1] if not shown(a)] + actions[last + 1:]
+            self.search_gives = []
+            self.actions(script, {**node, "actions": first}, obj, search=True)
+            self.keep_or_return(script, word, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))
 
         def locked():
             if node.get("pick"):
@@ -821,7 +917,7 @@ class Story:
         script = kalzith._Script()
         if "face" in actor:
             face = actor["face"]
-            if face in isles.FACES:
+            if face in isles.faces(self.stock.game):
                 face = isles.portrait(self.stock, self.chunks, face)
             elif (type(face) is not int or face not in ssiart.FACES[self.stock.game]
                    or ("PORT", face) not in self.chunks):
@@ -993,6 +1089,17 @@ class Story:
         script.op(0x19)  # Return to MAS to register sight orders and walk-in triggers.
         self.append(areas._command(0x14, 1, self.routine(script, end=False)))
 
+    def gift_object(self, ref):
+        """A world gift in a foe's pack or a chest: its owner loses it as for a search."""
+        keys(ref, "gift")
+        if not self.imports:
+            raise ValueError("World gifts need an area build")
+        n = world_gift(self.imports, ref["gift"])
+        for kind in ("OJFF", "RDFF"):
+            if (kind, n) in self.imports.chunks:
+                self.objects[kind, n] = self.imports.chunks[kind, n]
+        return n
+
     def build(self, region, objects):
         if objects is None:
             objects = self.stock.objects
@@ -1052,7 +1159,7 @@ class Story:
             if "door" in actor:
                 obj = doors[x, y, stock_id]
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
-            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.BASES:
+            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.figures(self.stock.game):
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
             gear = actor.get("gear", {})
             if gear:
@@ -1066,6 +1173,9 @@ class Story:
                         raise ValueError("Merchants cannot sell their own worn gear")
                 if actor["mood"] == "hostile":
                     actor = dict(actor, loot=actor.get("loot", []) + list(gear.values()))
+            if any(isinstance(n, dict) and "gift" in n for n in actor.get("loot", [])):
+                actor = dict(actor, loot=[self.gift_object(n) if isinstance(n, dict) and "gift" in n else n
+                                          for n in actor["loot"]])
             source = stock_id
             if "loot" in actor and "mood" not in actor and self.imports:
                 if isinstance(ref, dict) and ref.get("art") == "grey-isles/chest":
@@ -1088,7 +1198,8 @@ class Story:
                     node["trap"] = actor["trap"]
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
-            made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures))
+            made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
+                              actor.get("group") in fought_groups(self.layout)))
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.
                 from . import areaart

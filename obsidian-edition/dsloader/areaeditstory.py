@@ -18,6 +18,8 @@ def item_id(value):
     if isinstance(value, dict):
         if "item" in value:
             return "@" + value["item"]
+        if "gift" in value:
+            return "gift " + value["gift"]
         return f"{value['game']}/{value['object']}"
     return str(value)
 
@@ -525,6 +527,8 @@ class StoryDialog:
         return box, shown
 
     def item(self, n):
+        if isinstance(n, dict) and "gift" in n:
+            return f"{item_id(n)}   (moved from the stock game)"
         if isinstance(n, dict) and "item" in n:
             spec = self.data.get("items", {}).get(n["item"], {})
             return f"{item_id(n)}   {spec.get('name', 'Missing item')}"
@@ -721,7 +725,7 @@ class StoryDialog:
             self.loot(actor)
         if actor["mood"] == "talk":
             self.menu.label(bar, "Face").pack(side="left", padx=6)
-            choices = ["Automatic", *isles.FACES]
+            choices = ["Automatic", *isles.faces(self.stock.game)]
             choices.extend(map(str, ssiart.FACES[self.stock.game]))
             face = ttk.Combobox(bar, values=choices, state="readonly", width=14)
             face.set(str(actor.get("face", "Automatic")))

@@ -116,12 +116,32 @@ in JSON. Test with a save made before visiting the route.
   route calls the same once-only reward routine as the key.
 * The SL search instruction `gift Hooded Lantern` uses the existing
   loose lantern. `gift Windlash` and `gift Arrowbane` move the matching
-  item from the Bowyer and Kel respectively. They copy the entire
-  item record to a standalone object and remove the original from
-  the merchant in the same build. If new items are off, these give
-  a torch (1233), staff sling (1016) and Arrows +2 (2274) respectively.
-  Act 1 uses the first two at the camp and the circlet in the locker.
-  Removing the campaign restores both merchants in a fresh build.
+  item from the Bowyer and Kel respectively. `gift Amulet of Magic
+  Resistance` takes Kel's amulet, `gift Great Sword +2` the Upper
+  Castle body's sword and `gift Lotulis +1` the Hot Springs Guard's
+  (object 2624). Each copies the entire item record to a standalone
+  object and removes the original from its owner in the same build. A
+  weapon shares its picture's object with its kind, so it gets an object
+  of its own, counted down from 29999. If new items are off, these give
+  a torch (1233), staff sling (1016) and Arrows +2 (2274) for the rest.
+  Act 1 uses the first two at the camp, the circlet in the locker, the
+  sword in the rubble at the fall and the lotulis under the jars by the
+  wreck. Removing the campaign restores every owner in a fresh build.
+* A search's `give` goes to the one searching, and the game drops it
+  without a word when that backpack is full. So a search counts the
+  party's copies of each item it gives (up to 4, in script locals 4-7)
+  before and after. If any count did not rise, it takes back the rest,
+  leaves the search unused and says "You can't carry any more! You put
+  everything back." Its items and the messages up to the last item come
+  first, in their order. Its other actions (money, XP, flags, counters,
+  fights), and any message after the last item, run only once every
+  item fits. So a search tried again pays them once and never announces
+  XP it didn't give.
+* A `loot` list also takes `{"gift": name}`. Act 1's earth elemental
+  carries Kel's amulet this way and drops it where it dies. Loot needs a
+  hostile creature or a chest. A peaceful one may carry it only when a
+  `fight` instruction in the layout names its group, as the elemental's
+  walk trigger does.
   Start from a save made before visiting them to avoid saved inventory.
 
 ### Ssurran combat limits
@@ -736,8 +756,23 @@ A lock uses the same condition parser as a greeting. Item quantities use
 the native party query (33h) and compare its result. Plain count names
 remain saved quest counters. A locked or trapped chest uses the one-shot
 search routine because an attached contents list opens even on a failed
-check. Preserve its Look name. The trap uses the SL 2039 action or Wake
+check. Preserve its Look name. The disarm roll is the party's best at
+find/remove traps (who PARTY), not the clicker's: a fighter in front
+failed every time. The trap uses the SL 2039 action or Wake
 Sorrows GPL 325 action 46 at the user's position.
+
+### The overhead map
+
+M opens picture BMP 20120 + the area. Only shipped areas have one
+(RESOURCE.GFF), so in a free slot the window stayed empty under an hourglass. For
+each Shattered Lands layout in a free slot, `areamap.overview` draws
+one at the stock size, 186 by 139, from the built region. It uses the
+commonest ground colour for open squares and the commonest blocked
+colour for GMAP 40h squares. A dark edge runs where they meet, and the
+darkest colour fills squares with no tile. The picture goes into the
+Loader's copy of the objects file, where the game also finds pictures.
+A layout whose own art already uses that number keeps the empty map.
+Wake of the Ravager's overhead map in a free slot is not checked yet.
 
 ### Local doors, water, shops and rest
 

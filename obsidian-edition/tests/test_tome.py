@@ -117,6 +117,14 @@ class GarynTests(unittest.TestCase):
         self.assertEqual(g.with_tome(script, FIELDS), script)
         self.assertEqual(g.script_chunks({("GPL ", 174): script}, FIELDS), {})
 
+    def test_nothing_after_the_flag(self):
+        """A script ending at the flag (nowhere to jump back to) is left as it is (#1223)."""
+        flag = next(o for o in self.ops if o.code == g.SET and o.args[1] == g.DELIVERED)
+        after = next(o for o in self.ops if o.at > flag.at)
+        cut = self.script[:after.at]
+        self.assertEqual(g.with_tome(cut, FIELDS), cut)
+        self.assertEqual(g.script_chunks({("GPL ", 174): cut}, FIELDS), {})
+
 
 if __name__ == "__main__":
     unittest.main()

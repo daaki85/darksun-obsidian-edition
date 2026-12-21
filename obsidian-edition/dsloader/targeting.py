@@ -79,7 +79,9 @@ class Targeting:
             if self.chosen in order:
                 self.chosen = order[(order.index(self.chosen) + steps) % len(order)]
             else:
-                self.chosen = order[0] if steps > 0 else order[-1]
+                # (the first Tab chooses the nearest, the first Shift+Tab the farthest; the rest of
+                # a batch of presses read between two polls step on from there)
+                self.chosen = order[(steps - 1) % len(order) if steps > 0 else steps % len(order)]
             self._show(gd, tsr_hdr, self.chosen)
             index = gd.combatant_creature(self.chosen)
             if index is not None:

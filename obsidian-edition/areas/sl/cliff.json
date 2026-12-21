@@ -2285,7 +2285,8 @@
           },
           {
             "give": {"gift": "Arrowbane"}
-          }
+          },
+          {"message": "The party gains 1,000 experience points!"}, {"xp": 1000}
         ],
         "pick": "It's locked. You see a tiny skimmer carved above the keyhole.",
         "if": {
@@ -2342,6 +2343,27 @@
       ],
       "mood": "peaceful",
       "group": "Drifters"
+    },
+    {
+      "at": [
+        832,
+        896,
+        {
+          "art": "grey-isles/jars"
+        }
+      ],
+      "use": {
+        "actions": [
+          {
+            "message": "You move the broken jars. A dead crewman lies beneath them. He's still holding a lotulis!"
+          },
+          {
+            "give": {
+              "gift": "Lotulis +1"
+            }
+          }
+        ]
+      }
     }
   ],
   "triggers": [

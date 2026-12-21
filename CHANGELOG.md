@@ -59,6 +59,32 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 1: more to find on the road** (branch `claude/grey-isles-act-1-polish`). The Collapsed Tunnel
+gets a trapped keeper's box near the entrance (300 ceramic pieces), water jars and a fire pit to rest at by the Old
+Watcher, and a line that warns of the stirring stones before the earth elemental's bend. Deeds now give experience:
+the Cliff's locker 1,000, the Watcher's tale of the islanders 2,000 and reaching the fall 3,000, each once. Laussa now
+says the old tunnel is blocked. Fixed: a trapped chest or search in a built area rolled the disarm for whoever clicked,
+so a fighter in front always failed it; the party's best at find/remove traps now rolls, as for the stock chests. Fixed: M showed
+an empty window and an hourglass in every new area (Isles maps included), because only the shipped areas have an
+overhead map picture; the Loader now draws one from the built map.
+
+**Grey Isles Act 1 takes three of our magic items** (branch `claude/grey-isles-act-1-items`). Kel's Amulet of Magic
+Resistance goes to the greater earth elemental in the Collapsed Tunnel, which drops it where it dies. The Upper Castle
+skeleton's Great Sword +2 lies under the rubble at the fall, and a Hot Springs Guard's Lotulis +1 lies under the jars
+by the Cliff's wreck. That thins the stock game's loot (Daaki's picks). A search whose finder has a full backpack now puts everything back and stays unused, instead of losing the item. The area builder's `gift` now moves items off
+foes and bodies as well as merchants, and a `loot` list takes a gift. A peaceful creature may carry loot when a fight
+instruction names its group. Without the Isles each item stays where it was.
+
+**Fixed: Tab and Shift+Tab pressed quickly before the first choice, both games** (branch `claude/tab-batch-garyn-end`,
+#1219). When two or more Tabs reached the Loader between two of its reads, before any enemy was chosen, it chose the
+nearest (or with Shift+Tab the farthest) and dropped the rest, so Enter could attack another enemy than the one
+stepped to. The first press now chooses and the rest step on from it, as single presses do (`targeting.py`; the test
+compares a batch with single presses, 1 to 8 each way).
+
+**Fixed: Father Garyn's tome patch on a script that ends at the pith flag** (#1223). The Loader's patch jumps back to
+the command after the one setting flag 625; a shortened or edited script 174 with none there stopped the Loader with
+an error. Such a script is now left as it is. The game's own script still gets the tome, as before (`garyn.py`).
+
 **Fixed: the Elven Leader's "can't carry" line** (branch `claude/elven-leader-cloak-line`, #1213). When the cloak
 couldn't be carried he said "You can't carry this either, so it waits here with the other", even when the Gythka
 had gone into a pack. Both of the Gythka's outcomes reach the same click, so he now says "You can't carry this

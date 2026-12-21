@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areas, gff, gpl, kalzith, ravager
+from dsloader import areamap, areas, gff, gpl, kalzith, ravager
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 
@@ -111,7 +111,7 @@ class AreaChecks:
         for x, obj, kind, text in [(8, door, "door", "if has @key"),
                                     (9, lever, "switch", "if count @key >= 1\nopen 8 10"),
                                     (10, well, "water", ""),
-                                    (11, junk, "use", "if skill open locks\ngive @key")]:
+                                    (11, junk, "use", "if skill open locks\ngive @key\nmoney 10")]:
             node = ui.parse(text, False)
             self.assertEqual("\n".join(ui.instructions(node)), text)
             at = [16*x+8, 168, obj]
@@ -133,6 +133,32 @@ class AreaChecks:
         uses = {o.args[2][1] for o in ops if o.code == 0x6d}
         self.assertTrue({-20001, -20002, -20003} <= uses)
         leaf, = uses - {-20001, -20002, -20003}
+        # A search's give counts the party's copies first and takes them back if any stayed out (a full pack).
+        search = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20003)
+        found = gpl.decode(scripts["GPL ", search], b"")
+        order = [o.code for o in gpl.walk(found)]
+        self.assertTrue({0x33, 0x39, 0x5c, 0x0c} <= set(order), order)
+        # The money comes only after the items are checked, so a retry with a full pack pays once.
+        self.assertGreater(order.index(0x0c), order.index(0x5c))
+        # One item given three times: each copy saves its own count, and the take-backs run last first.
+        actors[3]["use"] = ui.parse("give @key\ngive @key\ngive @key", False)
+        scripts = build()
+        ops = gpl.decode(scripts["MAS ", self.dst], b"")
+        search = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20003)
+        found = gpl.decode(scripts["GPL ", search], b"")
+        locals_ = [n for kind, n in areastory.variables(found) if kind == 2]
+        self.assertEqual(locals_, [4, 5, 6, 4, 5, 6, 6, 5, 4])
+        # A message after the last item (an XP notice) waits for the items to fit; one before it doesn't.
+        give, = ui.parse("give @key", False)["actions"]
+        actors[3]["use"] = {"actions": [{"message": "Found."}, give, {"message": "Gained."}, {"xp": 10}]}
+        scripts = build()
+        ops = gpl.decode(scripts["MAS ", self.dst], b"")
+        search = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20003)
+        found = list(gpl.walk(gpl.decode(scripts["GPL ", search], b"")))
+        said = lambda text: next(i for i, o in enumerate(found) if o.code == 0x4f and text in str(o.args))
+        codes = [o.code for o in found]
+        self.assertLess(said("Found."), codes.index(0x39))
+        self.assertGreater(said("Gained."), codes.index(0x5c))
         self.assertIn(-leaf, range(2401, 2949, 2) if rav else range(2051, 2200, 2))
         # The lever opens that exact leaf, state zero in both games.
         routine = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20001)
@@ -242,6 +268,12 @@ class AreaChecks:
         self.assertEqual(areastory.item(made, 20000)[at:at+2],
                          areastory.item(self.stock.objects, chest)[at:at+2])
         self.assertFalse(dataitems.items_of(made["RDFF", 20000]))
+        # The disarm roll is the party's best thief's, not the clicker's.
+        rolls = [op.args[1] for key, data in scripts.items()
+                 if key[0] == "GPL " and data is not self.stock.scripts.get(key)
+                 for op in gpl.walk(gpl.decode(data, b""))
+                 if op.code == gpl.DO_ACTION and op.args[0] == ("n", gpl.ACTION_SKILL) and op.args[2] == ("n", 2)]
+        self.assertEqual(rolls, [("n", gpl.PARTY)])
 
     def test_friendly_gear_is_cosmetic(self):
         from dsloader import areaart, areastory, dataitems
@@ -463,6 +495,43 @@ class AreaChecks:
             ref = isles.reference(self.stock, name)
             additions.append([None, [64+i*24, 112, 0, 0, ref]])
         return dict(self.layout, objects=additions)
+
+    def test_isles_act_one_art(self):
+        from dsloader import areaart, art, isles, islesart, nighttint
+        catalogue = islesart.catalogue(self.stock)
+        names = (*isles.SL_BASES, *islesart.SL_SCENERY)
+        if self.game == "wotr":
+            self.assertFalse(set(names).intersection(catalogue.ids))
+            self.assertFalse(set(isles.SL_FACES).intersection(isles.faces(self.game)))
+            for name in names:
+                with self.assertRaisesRegex(ValueError, "Shattered Lands"):
+                    self.stock.build(dict(self.layout, objects=[
+                        [None, [88, 88, 0, 0, {"art": "grey-isles/" + name}]]]))
+            return
+
+        objects = [[None, [88 + 48*i, 88, 0, 0, catalogue.refs[catalogue.ids[name]]]]
+                   for i, name in enumerate(names)]
+        imports = areaart.Imports(self.stock)
+        self.stock.build(dict(self.layout, objects=objects), borrowed=imports)
+        for name in isles.SL_BASES:
+            for part, count in (("base", 15), ("combat", 11)):
+                bank = isles.picture(name, part, False)
+                self.assertIn(bank, imports.chunks.values())
+                anchors = isles.bank(name)[part]
+                self.assertEqual(len(anchors), count)
+                for i, (x, y) in enumerate(anchors):
+                    w, h, pixels = art.decode_frame(bank, i)
+                    self.assertTrue(0 <= x < w and 0 <= y < h)
+                    colours = {p for row in pixels for p in row if p is not None}
+                    self.assertGreaterEqual(len(colours), 30, (name, part, i))
+                    if name == "survivor":
+                        self.assertEqual((w, h, pixels), art.decode_frame(bank, 0))
+                    self.assertFalse(any(p in nighttint.CYCLED for row in pixels for p in row))
+            face = isles.portrait(self.stock, imports.chunks, name)
+            if name in isles.SL_FACES:
+                self.assertEqual(art.decode_frame(imports.chunks["PORT", face])[:2], (32, 32))
+            else:
+                self.assertEqual(face, 0)
 
     def test_isles_book_sheets(self):
         import struct
@@ -1141,7 +1210,12 @@ class AreaChecks:
             self.assertIn("z.json", areas.LEFT_OUT[1])
             changed = gff.read_gff(scripts.read_bytes())
             self.assertEqual(len(changed[kalzith.ENTRIES]) - len(self.stock.scripts[kalzith.ENTRIES]), 6*6)
-            self.assertEqual(len(set(gff.read_gff(objects.read_bytes())) - self.stock.objects.keys()), 8)
+            added = set(gff.read_gff(objects.read_bytes())) - self.stock.objects.keys()
+            # Shattered Lands also gets the free slot's overhead map (BMP 20120 + the area): M showed an
+            # empty window and an hourglass there before.
+            overhead = {("BMP ", areamap.picture_number(self.dst))} if not rav else set()
+            self.assertEqual(overhead, {key for key in added if key[0] == "BMP " and key[1] >= areamap.FIRST})
+            self.assertEqual(len(added - overhead), 8)
             self.assertTrue((dos / self.stock.filename(self.dst, True)).exists())
             self.assertFalse((dos / self.stock.filename(duplicate["area"], True)).exists())
             self.assertIn("z.json", next(iter(areastory.reservations(self.game).values())))

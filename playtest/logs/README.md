@@ -609,6 +609,8 @@ schedules and diffs a log made or used.
 | [2026-12-19](2026-12-19-loader-options-tidy.md) | The Options tab tidied (nine sections) and docs/options.png retaken; no game played |
 | [2026-12-20](2026-12-20-isles-tunnel.md) | From the Elven Slavers to the collapsed tunnel and back, night floaters, Laussa and the sage |
 | [2026-12-20](2026-12-20-isles-crossing.md) | Both ways through the Elven Slavers ridge, the rebuilt Far Sands, Cliff and Collapsed Tunnel |
+| [2026-12-21](2026-12-21-isles-act-1-polish.md) | Act 1 polish: the trapped box (the party's best disarms), water, camp, warning, deed XP; M shows no map in the tunnel |
+| [2026-12-20](2026-12-20-isles-act-1-items.md) | Act 1's moved items: the elemental's amulet, the sword in the rubble, the lotulis under the jars; a full pack loses a search's gift |
 | [2026-12-20](2026-12-20-party-weapons.md) | Party bows, javelins, shield and magical blades in both games |
 | [2026-12-20](2026-12-20-isles-messages.md) | One message per crossing at the tunnel lamps, sign and Far Sands stones |
 | [2026-12-20](2026-12-20-isles-rewards.md) | Pack kanks on entry, camp and skimmer loot, Open Locks and the last crossing |
@@ -622,6 +624,7 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-unlit-wick.md) | The draw list holds the whole area in both games; an unlit wick no longer lights a target (#1162) |
 | [2026-12-20](2026-12-20-undrawn-light-night-penalty.md) | A light taken off the draw list by hand, before and after #1193, in both games (issue 1162) |
 | [2026-12-20](2026-12-20-helper-segment-room.md) | Room in both helpers' segments: six moves to the tails, old and new side by side, Whirlwind and the Effects screens in play |
+| [2026-12-21](2026-12-21-isles-art.md) | Act 1 runners, salt camp, survivor and three talk portraits in a private SL gallery |
 
 ## files/
 
