@@ -117,7 +117,7 @@ walk is over.
     on an enemy's figure is still an attack, not a walk.
   - **A red cross** is a square a walk to would draw attacks of opportunity (below).
 
-  ![Seneca's turn, most of her movement spent: light crosses on the squares she can still reach; an Arena Guard, chosen with Tab, stands outside them in his red ring](docs/squares-in-reach.png)
+  ![Seneca's turn, most of her movement spent: light crosses on the squares she can still reach, red ones where the walk would draw attacks of opportunity from the Arena Guards; the guard chosen with Tab stands in his red ring](docs/squares-in-reach.png)
 - Nobody walks through anybody, allies included; corners can be cut.
 - **Attacks of opportunity** (*Player's Option: Combat & Tactics*' threatened squares, for the
   party and its foes alike): an enemy beside a creature (one square, diagonals too) gets a free blow
@@ -175,8 +175,9 @@ To-hit changes with:
 - the night, with Day and night on (*Player's Option: Combat & Tactics*' Limited Visibility). Under
   the open sky at night, ask two questions: does the attacker have infravision (a dwarf, elf or
   half-elf; by the Dark Sun rules humans, half-giants, halflings, muls and thri-kreen don't)? Does the
-  target stand in a light (a party member's torch, lantern or coin, a brazier, fire or candle, or a
-  light it carries itself)? If either answer is yes, the dark doesn't count. If both are no:
+  target stand in a light (a party member's torch, lantern or coin, a burning brazier, fire or candle,
+  or a light it carries itself)? A lamp the game has put out gives none. If either answer is yes, the
+  dark doesn't count. If both are no:
   - by moonlight (18:00 to midnight and 03:00 to 06:00), every attack, melee or shot, is **1 worse**;
   - by starlight (midnight to 03:00, Athas's moons down), every attack is **3 worse**, and the
     attacker **can't shoot or throw at all**. Clicking the target does nothing, even though the chance
@@ -250,7 +251,7 @@ dice log shows for the attack itself, worked out the way the game does: THAC0 wi
 the enemy's AC as it counts against this attacker. A 20 always hits and a 1 always misses, so the
 chance is never above 95% or below 5%. Each has its switch on the Options tab.
 
-![Jenna's turn in round 3 of the ambush, the pointer on the Arena Guards beside the party: "13+ (40%)" floats over them](docs/hit-chance-hover.png)
+![Jenna's turn in round 2 of the ambush, the pointer on an Arena Guard beside the party: "6+ (75%)" floats over him](docs/hit-chance-hover.png)
 
 | | With Tab (the dice log and the header) | Under the pointer |
 |---|---|---|

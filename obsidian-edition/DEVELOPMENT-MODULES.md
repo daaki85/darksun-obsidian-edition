@@ -157,6 +157,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `spriteparts.py` | where each part of a figure is, frame by frame | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `spritegear.py` | worn gear drawn on the figures | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `spritegrips.py`, `spritegiantgrips.py`, `spritehips.py`, `spritehipcover.py`, `spritebelts.py`, `spritebracers.py`, `spritegreaves.py`, `spritemissiles.py` | where the gear sits on each figure, frame by frame: the hands (the half-giants' apart), the hips and what covers a weapon there, belts, wristbands, leg armour, missile gear | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `spritemelee.py`, `spriterelease.py` | the party's own weapons drawn in the hand: melee heads and shields on the grip, and the missile in the three shooting frames | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `spriteskin.py` | bare skin under an outfit shaded like the race's own party figure | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `classoutfits.py` | the class outfits' layers on the human, dwarf, elf and half-elf map poses | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `humanarmordye.py`, `dwarfarmordye.py`, `elfarmordye.py`, `humanpriestplate.py`, `elfclericplate.py`, `halfelfgarments.py` | `classoutfits`' pixel data: the human's, the dwarf's and the elf's garment details and insignia that keep their own dye under armour, the elf cleric's and the human priest's plate, the garment under each half-elf multiclass drawing (the `*_outfit_layers.zip` files beside them are the layers) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `creationfigure.py` | the creation screen's figure in the outfit of the class chosen | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
@@ -215,8 +217,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravarrows.py` | the Spellarcher's spell arrows in the sequel | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
 | `ravspells.py` | the mod's six new wizard spells, Whirlwind and Restore Youth: records, icons and descriptions in RESOURC2.GFF | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `ravhigh.py` | the mod's nine 8th- and 9th-level wizard spells, the sequel's alone: records, icons and descriptions in RESOURC2.GFF (DSCLOG2's HIGH SPELLS) | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
-| `ravfist.py` | Bigby's Clenched Fist's own figure, original pixels in the sequel's palette | [MAGIC: spell lists](MAGIC.md#spell-lists) |
-| `ravtexts.py` | descriptions for the sequel's own spells (SPIN, the spell + 1, in RESOURC2.GFF): Shattered Lands' mended texts where the rules were ported, and the 8th- to 10th-level spells' own | [the spell review](../reports/spells-all-levels-review.md) |
+| `ravfist.py` | Bigby's Clenched Fist's own figure, original pixels in the sequel's palette | [CONTENT: the sequel's own high spells](DEVELOPMENT-CONTENT.md#the-sequels-own-high-spells) |
+| `ravtexts.py` | descriptions for the sequel's own spells (SPIN, the spell + 1, in RESOURC2.GFF): Shattered Lands' mended texts where the rules were ported, and the 8th- to 10th-level spells' own | [CONTENT: the sequel's own high spells](DEVELOPMENT-CONTENT.md#the-sequels-own-high-spells) |
 | `ravquests.py` | the sequel's quests, for the Journal tab | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
 | `ravscripts.py` | the sequel's own script bugs, mended in GPLDAT2.GFF, and Helmine's gift of one Net +1 (`helmine_net`) | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravobjects.py` | the sequel's own slips in its objects (OBJEX.GFF), mended in OBJEX2.GFF | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
@@ -232,11 +234,14 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 
 | Module | What it does | Section |
 |---|---|---|
-| `editor.py` | the area editor's window (`python -m dsloader.editor [game folder]`, `Area Editor.bat`); Pillow only to edit | [AREAS: make a first map](DEVELOPMENT-AREAS.md#make-a-first-map) |
-| `editormenu.py` | the editor's menu, its bitmaps, lettering and textures from the open game | [AREAS: make a first map](DEVELOPMENT-AREAS.md#make-a-first-map) |
+| `editor.py` | the area editor's window (`python -m dsloader.editor [game folder]`, `Area Editor.bat`); Pillow only to edit | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
+| `editormenu.py` | the editor's menu, its bitmaps, lettering and textures from the open game | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditstory.py` | the editor's script pages and their line-by-line editing format | [AREAS: area scripts](DEVELOPMENT-AREAS.md#area-scripts) |
 | `areas.py` | the layouts: the free areas, reading and checking a layout, building the map and its doorway at start-up | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areastory.py` | compiles a layout's scripts (talks, triggers, loot, flags and counters) to GPL, with no Tk or Pillow at game start | [AREAS: game commands and saves](DEVELOPMENT-AREAS.md#game-commands-and-saves) |
+| `areaanswers.py` | a layout's `questions`: new replies added to a stock Shattered Lands menu without moving the stock addresses | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
+| `areaweather.py` | a Shattered Lands layout's `sky` (open or roofed) and its `night flag`, read by the clock pass | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
+| `areamap.py` | the overhead map's picture (M) for a layout in a free Shattered Lands slot | [AREAS: the overhead map](DEVELOPMENT-AREAS.md#the-overhead-map) |
 | `areacheck.py` | Check area's advisory checks on a layout | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `arealimits.py` | the area budgets measured on the compiled region | [AREAS: check area and DOS limits](DEVELOPMENT-AREAS.md#check-area-and-dos-limits) |
 | `areaitems.py` | an area's named items, their build numbers reserved across starts | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |

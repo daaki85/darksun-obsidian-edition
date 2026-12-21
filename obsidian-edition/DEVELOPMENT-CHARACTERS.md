@@ -10,6 +10,7 @@ what the Loader reads and writes. The other rule changes are on [the rules page]
 ## Contents
 
 - [Weapon specialization](#weapon-specialization)
+  - [Weapon specialization in Wake of the Ravager](#weapon-specialization-in-wake-of-the-ravager)
 - [Kits](#kits)
 - [Preservers' first spells](#preservers-first-spells)
 - [Psionic powers at creation](#psionic-powers-at-creation)
@@ -24,6 +25,7 @@ what the Loader reads and writes. The other rule changes are on [the rules page]
 - [Thief skills from AD&D's table](#thief-skills-from-adds-table)
   - [A lock or a pocket failed: another try a level later](#a-lock-or-a-pocket-failed-another-try-a-level-later)
 - [Hiding in shadows to backstab](#hiding-in-shadows-to-backstab)
+  - [Day and night rules](#day-and-night-rules)
   - [A backstab multiplies the weapon's dice only](#a-backstab-multiplies-the-weapons-dice-only)
 - [Picking pockets](#picking-pockets)
 - [Item weights in Wake of the Ravager](#item-weights-in-wake-of-the-ravager)
@@ -407,8 +409,9 @@ never run out. A thief's d6 to 10th is `PROBE_HD_ROLL` and `PROBE_HD_CON` (113, 
 RULE_HI_TABLES, SL's own `SAVE_BASE` the same, `dos/save_bands.inc`, a psionicist by Dark Sun's
 table): the save routine (954D2h) is SL's (877EBh), save = the 1st level's less
 min((level - 1) x rate / 100, the table's third byte), that byte AD&D's last save, not the most a save
-improves; at its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus the game's improvement,
-so the game's `sub` leaves the Handbook's less a dwarf's or halfling's CON bonus.
+improves. At its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus the game's whole `[BP-2]`,
+so the game's `sub` leaves the Handbook's save (a dwarf's or halfling's bonus counts at the roll, `RACE_SAVE`:
+[CON as in AD&D](DEVELOPMENT-RULES.md#con-as-in-add)).
 
 XP stops at the share too (the user's, 2026-11-25: XP banked past the top
 level would carry over to Wake of the Ravager). That is the Loader's, so it
@@ -1012,10 +1015,10 @@ pp_hand; the show routine's element test 97AF4h, the handler 9756Eh's pressed by
 DSCLOG2's own flag (`pp_armed`), put away by a right click (`pp_disarm` in probe_pointer). The answer comes from
 `RavDiceLog._answer_pick` through its own request words (+2002 seq, +2004 reply, +2006 who, +2008 thief, +2010
 taken, +2012 the text's offset, +2018 late), not USE_ITEM, and shows in the game's message window from the overlay
-frame. The Loader's `pickpocket.attempt` runs as in SL, with `pocket_sized` bound to `ravlog.rav_pocket_sized`: a type
+frame. The Loader's `pickpocket.attempt` runs as in SL, with `pocket_sized` bound to `ravlog.rav_pocket_sized`. A type
 goes by its weight (the Loader's weights, below), and one still weighing 0 by its kind (no armour or shield, a
-weapon of 4 damage or less). Not ported: the cleric/thief's second button, the right click's description box, the sounds, XP for lifted
-weapons. Tests: test_ravpickpocket.py. Played: playtest/logs/2026-11-26-ravager-pick-pockets.md.
+weapon of 4 damage or less). Not ported: the cleric/thief's second button, the right click's description box, XP for lifted
+weapons (the purse's sound is: [below](#sounds-for-hiding-and-picking-pockets)). Tests: test_ravpickpocket.py. Played: playtest/logs/2026-11-26-ravager-pick-pockets.md.
 
 ## Item weights in Wake of the Ravager
 
