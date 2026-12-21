@@ -668,7 +668,20 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Walking, the view and doors
 
-- **[Private Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
+- **Testing an [area layout](../obsidian-edition/DEVELOPMENT-AREAS.md)**. Start from a save in a different area
+  and enter the neighbour first. Loading a save restores the current area's triggers from SAVE 37 (SL)
+  or 38 (Ravager), so it misses a newly added doorway. A rectangle's 13-byte record holds the GPLI number
+  on disk, the routine offset in memory. Check both. Save inside, reload and walk back through the door.
+  When testing [borrowed art](logs/2026-12-17-area-imports.md), walk off the imported
+  patch to see the whole surface. Use a nonzero tile number in Ravager and check new
+  BMP numbers against RESOURCE as well as the object file, including SL's combat picture.
+  For the [borrowed speakers](logs/2026-12-17-area-import-scripts.md), recheck the
+  camera after cycling to Look. In either game use the first button for conversation
+  and the third on the chest for its contents.
+  The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
+  then Up to the rectangle three rows north. The sequel's transition picture takes Space.
+
+- **[Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
   [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)
   and a save from outside area 20. Start west of the ridge at (95,40).
   Walk east to (126,40), through 19 to (126,56), then northeast on 1
@@ -729,19 +742,6 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 - For stationary dialogue tests on a throwaway build, use `gpl.put_jumps`
   from the wandering 6Fh registration to the following instruction.
   Keep the 6Eh talk registration. See the test log for the two addresses.
-
-- **Testing an [area layout](../obsidian-edition/DEVELOPMENT-AREAS.md)**. Start from a save in a different area
-  and enter the neighbour first. Loading a save restores the current area's triggers from SAVE 37 (SL)
-  or 38 (Ravager), so it misses a newly added doorway. A rectangle's 13-byte record holds the GPLI number
-  on disk, the routine offset in memory. Check both. Save inside, reload and walk back through the door.
-  When testing [borrowed art](logs/2026-12-17-area-imports.md), walk off the imported
-  patch to see the whole surface. Use a nonzero tile number in Ravager and check new
-  BMP numbers against RESOURCE as well as the object file, including SL's combat picture.
-  For the [borrowed speakers](logs/2026-12-17-area-import-scripts.md), recheck the
-  camera after cycling to Look. In either game use the first button for conversation
-  and the third on the chest for its contents.
-  The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
-  then Up to the rectangle three rows north. The sequel's transition picture takes Space.
 
 - **[Area capacity](logs/2026-12-18-area-limits.md)**. Count the eight-byte draw
   rows at far DS:6690 (Wake 67B7) using DS:1F72 (Wake 264E), including

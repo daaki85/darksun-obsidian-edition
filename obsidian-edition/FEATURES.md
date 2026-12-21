@@ -7,8 +7,11 @@ each change in a line or two. The [player's guide](PLAYER-GUIDE.md), [Characters
 [Magic](MAGIC.md) and [Playing with the mod](PLAYING-WITH-THE-MOD.md) hold the rules in full.*
 
 Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
-Loader's **Options** tab and its sections, then what is **always on** and the game's bugs it mends. Day
-and night, a switch of the On the map section, is told beside game speed.
+Loader's **Options** tab: **In the game** is its In fights section, **Rule changes** and **More character
+customization** its Rules and characters, then New content, the DOSBox section (the engine, game speed,
+picture and music), Dark Sun Recompiled, Wake of the Ravager and Saves. On the map's two switches are told
+beside game speed: Steady pace under it, Day and night (with the Merchants' Calendar) after it. Then what
+is **always on** and the game's bugs it mends.
 
 How to read an entry:
 
@@ -33,7 +36,7 @@ can't be turned off, even by an older settings file that has it unticked.
 - [Rule changes](#rule-changes): [rules the game got wrong](#rules-the-game-got-wrong),
   [characters](#characters), [weapons and armour](#weapons-and-armour), [magic](#magic)
 - [More character customization](#more-character-customization)
-- [New content](#new-content)
+- [New content](#new-content): the new spells, people and items, the area editor and [the Grey Isles, Act 1](#the-grey-isles-act-1)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
 - [Day and night](#day-and-night), [the Merchants' Calendar](#the-merchants-calendar)
@@ -47,10 +50,10 @@ can't be turned off, even by an older settings file that has it unticked.
 
 ## In the game
 
-The Options tab's **In fights** and **On the map** sections: the combat log (always on, with its level), the red ring
-(under [choosing an enemy](#choosing-an-enemy-tab-enter-and-the-rings)), [day and
-night](#day-and-night) and the switches below. All take effect at once. More the game's screens show,
-with no switch: [always on](#always-on).
+The Options tab's **In fights** section: the combat log (always on, with its level), the red ring
+(under [choosing an enemy](#choosing-an-enemy-tab-enter-and-the-rings)) and the switches below. All take
+effect at once. Its **On the map** section is [day and night](#day-and-night) and [steady
+pace](#game-speed). More the game's screens show, with no switch: [always on](#always-on).
 
 ### The combat log in the game
 
@@ -571,6 +574,16 @@ things, people and doorways, and connects it to a map in either game; the Loader
 next start. **Always on** (a tool of its own; no switch). More: [Make your own area](AREA-EDITOR.md). How it
 works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md). **Both games.**
 
+### The Grey Isles, Act 1
+
+A road east from the elven slavers' camp: a cut in its east ridge leads to the Far Sands, a cliff over the
+silt and an old halfling tunnel toward the Grey Isles, with salt traders, a hurt crewman, silt runners,
+floaters, wall-walkers, a greater earth elemental and the tunnel's old watcher, two quests in the Journal, and
+three of the mod's magic items moved there. The road ends at a cave-in, for a later act. **Always on**
+(built at every start; with *New items* off its finds are plainer). More: [the Grey
+Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); where its items are: [Items](ITEMS.md) (spoilers). How it works:
+[DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles). **Shattered Lands only.**
+
 ## The engine: GOG's DOSBox or DOSBox-X
 
 The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Windows; elsewhere your
@@ -737,7 +750,8 @@ Elves have pointed ears and half-elves a look of their own; Cilla is drawn as th
 
 ### What the party wears
 
-Class outfits and portraits for each party member, and the gear it carries drawn on its figure.
+Class outfits and portraits for each party member, and the gear it carries drawn on its figure; on a class
+outfit, a sling or a thrown weapon is in its hand as it attacks, not a bow.
 **Always on.** More: [how the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks), [Outfits and
 portraits](OUTFITS.md). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears)

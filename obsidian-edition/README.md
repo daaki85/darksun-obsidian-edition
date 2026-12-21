@@ -95,7 +95,8 @@ them](LOADER.md#the-options-tab-at-a-glance). Most are always on.
   starting gear.
 - **Expanded play:** thieves' AD&D skills, the leader's CHA at shops, magical items to buy back.
 - **More of Athas:** new spells, people, a quest, a last arena bout and new items ([with
-  spoilers](FEATURES.md#new-content)).
+  spoilers](FEATURES.md#new-content)), and in Shattered Lands a road from the elven slavers' camp
+  toward the Grey Isles ([Act 1](FEATURES.md#the-grey-isles-act-1)).
 - **Graphics:** [class outfits](OUTFITS.md), gear on figures, shadows, dust, shining magic items, [day
   and night](FEATURES.md#day-and-night) with lights.
 - **A wide view:** both games in 16:9 on [Dark Sun Recompiled](#the-wide-view).
@@ -539,6 +540,7 @@ places to click:
   does, and a short word on armour and the other things carried.
 - **Under the message bar**, each member's classes in white (a priest's in the colour of the
   sphere) and kits in gold, which the game's own screen has no room for.
+- **On a shop's shelf**, the good under the mouse shows its name, as the game's own screen does.
 - Windows opened over it (the portrait's menu, a spell's text, INFO's list, a shop's question) open
   at the size of the game's windows where they would on the game's screen.
 
@@ -676,6 +678,11 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
    - `dos/RAVITEMS.GFF`, **if you have taken a party to Wake of the Ravager**, keeps the items the
      Loader made for it: without it the party loses them. Copy this one file into the new `dos` folder;
      the rest of `dos` is made again at each start.
+   - Your own areas from the [area editor](AREA-EDITOR.md), in `areas/sl` and `areas/wotr`: copy
+     only your own `.json` files. The new release brings its own (the Grey Isles' `cliff.json`,
+     `collapsed-tunnel.json`, `elven-pass.json` and `far-sands.json`). Act 1 uses Shattered Lands'
+     areas 1, 19, 20 and 22: a layout of yours for one of them can't be built beside it, and the
+     Loader's line "Started without ..." names what it left out. Move yours to another free area.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.
 4. If you installed [Dark Sun Recompiled](#dark-sun-recompiled) inside the old Loader folder, move it
@@ -692,7 +699,8 @@ Wake of the Ravager's saves stay converted: the new Loader reads them.
 A save from the original game or an earlier version of the mod loads in this one and plays with
 every fix and rule change from the moment it is loaded (what an old bug already did stays in it),
 but kits, fuller starting gear and much of the new content come only with a new game, and new gear
-only in areas the save hasn't been to. A save made with a newer version may not load in an older
+only in areas the save hasn't been to. The road to the Grey Isles opens in an older save too; one made
+on the elven slavers' map needs the party to leave it and come back first. A save made with a newer version may not load in an older
 one: one made with 2.18.0 or later doesn't load in 2.17 or earlier (each release that changed what
 a save holds explains this in [its release
 notes](https://github.com/daaki85/darksun-obsidian-edition/releases), with what follows an older save).
@@ -705,7 +713,7 @@ turn them back.
 
 1. Close the game and the Loader.
 2. Keep what you want of the Loader's own files ([what the mod writes](#what-the-mod-writes)): the
-   **Named saves** folders (their `Replaced -` copies too), **Journal** and, with a party taken to
+   **Named saves** folders (their `Replaced -` copies too), **Journal**, your own areas in `areas` and, with a party taken to
    Wake of the Ravager, `dos/RAVITEMS.GFF`. Back up your game saves too, from every folder in [where
    your saves are](#where-your-saves-are).
 3. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
@@ -770,7 +778,7 @@ of them the original game reads.
   the `"game_dir"` entry from `settings.json` in this folder, and the Loader
   looks in GOG's usual folders again and asks if it can't find the game.
 - **"Started without ..."** as the game starts: the Loader couldn't make one of
-  its copies of the game's files (the new items, Celgor, the script repairs), and
+  its copies of the game's files (the new items, Celgor, the script repairs, an area from `areas`), and
   says which and why. The game runs on its own file there, and a save made
   meanwhile may not load once the copy is back: put the cause right (often a
   file of the game's missing or held by another program) and start the game

@@ -215,6 +215,17 @@ editor and Grey Isles group); misplaced area-test blocks in PLAYTESTING put with
 and play-log indexes completed; the Grey Isles art READMEs, which ship, no longer link to reports outside the zip.
 Report: `reports/docs-review-2026-12-20.md`.
 
+**Docs review, 21 December** (branch `claude/docs-review-2026-12-21`, report `reports/docs-review-2026-12-21.md`), over
+#1157-#1241. The Grey Isles, Act 1 has a player's section in Playing with the mod, an entry in Features, a row in the
+sequel's feature table and a line in both READMEs; an update notes that a player's own layout for area 1, 19, 20 or
+22 now clashes with Act 1's. Items gives Windlash's and Arrowbane's new places (the Far Sands crate, the Cliff
+locker). Game bugs lists the sequel's Insect Plague; the player's guide says a lamp put out gives no light;
+the gear table and patch notes say a class outfit shows its sling or thrown weapon in hand. The Loader page counts
+49 quests. The wide view's shop shelf names the good under the mouse in the README. **Dev**: DEVELOPMENT-AREAS cut to
+the developer's side with a contents list and links into the area editor's how-to; the module map gains six
+modules; the Dragon Kings' slot tables, Bigby's Fist and the sequel's spell texts documented; the zip ships Act 1's
+layouts; strays in `reports/` and `playtest/logs/files` moved or removed; ROUTE's fire ring and well told apart.
+
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 
 Obsidian Edition 2.21.7 ([release notes](release-notes/v2.21.7.md)).

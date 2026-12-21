@@ -88,7 +88,7 @@ night. Each has a cold counterpart.
 
 ### Place a Grey Isles creature
 
-1. Choose **Objects**, then **Isles art**. Both games have the same 17
+1. Choose **Objects**, then **Isles art**. Both games have the same 19
    figures. You only need the game you are editing.
 2. Find **Dirssa** and click on open ground. Leave a clear square to the
    south for his change of shape.

@@ -13,6 +13,7 @@
   - [The game's script bugs](#the-games-script-bugs)
 - **Spells, items and people:**
   - [New spells (wizard and 6th-level priest)](#new-spells-wizard-and-6th-level-priest)
+  - [The sequel's own high spells](#the-sequels-own-high-spells)
   - [New items](#new-items)
   - [The Chitinward](#the-chitinward)
   - [Bracers of defense](#bracers-of-defense)
@@ -1049,6 +1050,36 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   letters). Their icons are drawn (`ravhigh.ART`, in the sequel's icon colours). `NS_INFO`'s "no text" for a
   new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
   click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
+
+## The sequel's own high spells
+
+*Wake of the Ravager only. The player's side is [MAGIC's spell lists](MAGIC.md#spell-lists); the whole
+review, spell by spell, is [the spells review](../reports/spells-all-levels-review.md) (#1022).*
+
+**Summons.** The sequel's summoning routine (86715h) starts with the Magma Golem (SI 19Eh) and picks each
+spell's creature by a switch of 15 spells (CS:3568h) that has no Monster Summoning VI (96), VII (106) or
+Bigby's Clenched Fist (92), so all three summoned a Magma Golem. DSCLOG2's `HS_SUMMON` (site 168,
+`SUMMONS FIXED`, always on) takes those three past the switch: VI and VII roll a d12 on their own tables
+(`SM_SIX`, `SM_SEVEN`: the sequel's creatures with a record and a picture, VI's about 10th to 18th level,
+VII's the drakes and Feyr, 16th to 25th); the Fist takes object 4000 (`SM_FIST_OBJECT`,
+`ravager.FIST_OBJECT`) on Mordenkainen's Sword's level path (DI 58h at 8690Bh, the caster's whole level,
+`HS_BLADE_NOW` 2). With a summons already out (the game's guard, 0388h:0C3Fh) all three go back to the
+game, which refuses the cast as for any summons.
+
+**Bigby's Fist** is built by `ravager.fist_chunks` from the corrected Sword (`sword_fixed`: its sheet's
+two attacks halved, as the Magma Golem's): the Sword's OJFF, RDFF and its 432-byte SCMD 3238, checked
+before use, become object, picture and animation 4000 named "Bigby's Fist", with `ravfist.figure`'s
+picture (original pixels in the sequel's palette, one character a pixel: `FRONT`, `SIDE`, `BACK`) on the
+Sword's frame order, timing and flips, one foot point (`ravfist.ANCHOR`) for the OJFF and every SCMD
+command. A copy whose Sword isn't the game's gets no Fist (`clenched_fist` not in the applied list).
+
+**Descriptions** (`ravtexts.py`, SPIN the spell + 1 in the Loader's RESOURC2.GFF, by
+`ravager.resources_fixed`; `ravtexts.SKIP` leaves them out): `SHARED` gives 27 spells Shattered Lands'
+mended texts where the rules were ported (the spell fixes, the creature size rule, Cat's Grace's and
+Strength's dice by class, Water of Life, Bestow Curse); `OWN` writes 21 8th- and 9th-level texts that
+were the bare name or another spell's (Mass Charm had Charm Person's, Mind Blank the psionic mode's), as
+each plays; `FIXED` mends 10 of the sequel's own slips. Each is in the game's form: the name in capitals,
+two spaces, at most about 186 letters (the USE box's seven lines).
 
 ## New items
 

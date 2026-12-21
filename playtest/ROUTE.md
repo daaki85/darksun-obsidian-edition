@@ -289,11 +289,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 The [Kraxis test](logs/2026-12-18-kraxis.md) covered only the west edge of
 area 7 and part of the battlefield in area 10. No confirmed water on that route.
 
-- [Round 7 follow-up](logs/2026-12-18-area-round7-followup.md), SL 1 and Wake 53. Look at 1048,808 for water. The ring at 872,808 gives safe rest. No loose jugs or skins.
-
-- [Round 7](logs/2026-12-18-area-items.md), test maps SL 1 and Wake 53,
-  (872,808) in the door test. Look and use the well or fountain to drink.
-  The drink is narration, as at SL well 1332. It gives no jug or waterskin.
+- [Round 7](logs/2026-12-18-area-items.md) and its [follow-up](logs/2026-12-18-area-round7-followup.md),
+  test maps SL 1 and Wake 53 (pixels). The water point (a well in SL, Tyr's fountain 2951 in Wake) is
+  at 1048,808: Use gives drinking narration, as at SL well 1332, and no jug or waterskin. The fire ring
+  at 872,808 gives safe rest. No loose jugs or skins.
 
 - [Borrowed area art](logs/2026-12-17-area-imports.md), 2026-12-17. No usable water,
   jugs or waterskins seen on the new paving at (61,60) or the sand at (76,86).

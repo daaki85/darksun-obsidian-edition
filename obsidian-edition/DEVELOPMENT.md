@@ -352,8 +352,8 @@ The release zip is the `obsidian-edition` folder as `git archive` makes it, less
 `tests/`, `docs/viewer.png`, `docs/class-outfits/` and the developers' tools `dsloader/questdraft.py`
 and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` checks `questdraft`'s), which stay in the repository and are linked from the manual at
 the release's tag (and from the Markdown pages at `obsidian-edition`), git's own `.gitattributes` and
-`.gitignore`, and the area layouts (`grey-isles/`, the staged campaign, and `areas/`, the active ones). It holds
-the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
+`.gitignore`, `grey-isles/` (the staged later acts and the writing style guide), and Act 1's route notes and
+trial script (`areas/sl/README.md`, `areas/sl/trial.py`). It holds Act 1's four layouts in `areas/sl/`, the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
 `layouts/`, `docs/`, `art/` and the .bat files. The top-level
 `patch-notes.html` is not in the zip; it is attached to the release as an asset of its own.
 
@@ -387,7 +387,9 @@ Before it:
    `combat-log-expanded.png`, `hit-chance-hover.png`): the old Thief hoods, before #752.
    The Area Editor's `docs/area-editor/sl-ground-1x.png`, `wotr-objects-2x.png` (no **Free areas** or
    **Scripts** buttons, no Isles or unused SSI art panes), `talk.png` and `trigger.png` (no **Items** button or
-   rest options).
+   rest options), and `modal-sl-free.png` (area 1 used by the example `desert.json`, 19 and 22 free: since Act 1
+   of the Grey Isles ships, every Shattered Lands install has `cliff.json` on 1, `far-sands.json` on 19 and
+   `collapsed-tunnel.json` on 22; checked 2026-12-21).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`.

@@ -25,7 +25,10 @@ The wall-walker has its own 15 base and 11 combat frames. Four feet
 plant while the other four swing forward. The front legs lift and
 reach as the head strikes. The scales use stable colours in both games.
 Stone-grey highlights catch the joints. Dark brown and grey shadows
-reach the edges of the limbs. The front,
+reach the edges of the limbs. Overlapping grey and brown scales and
+an articulated sting appear in both banks in each game; the sting rises
+above its back, and the front stance is 33 by 28 including the claws.
+It has no talk portrait. The front,
 rear and side views share the same ground contact across cropped frames.
 Each walk pose moves four pixels per active axis, including on diagonals.
 The planted feet move back by the same amount in the side view. The
@@ -35,8 +38,9 @@ the head and claws, then lowers them before returning to stance.
 The ruler uses the common doppelganger’s grey ramp. Its front stance is
 26 × 39 pixels beside the common 21 × 33. Pale raised scars cross the
 chest and arms. A single glint marks the obsidian point in the brow.
-Use the disguise’s face before `reveal-ruler self` and `ruler` for the true form. The five additional
-32 by 32 talk faces have separate SL and Wake chunks. See the
+Use the disguise’s face before `reveal-ruler self` and `ruler` for the true form. The six additional
+32 by 32 talk faces (captain, son, giant chief, elder, ruler and the Old Watcher) have separate SL
+and Wake chunks. See the
 [tiles](tiles/README.md), [equipment](items/README.md) and
 [review sheets](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-assets/README.md).
 Scenery files are single-frame game pictures. Names in
@@ -46,16 +50,11 @@ The Old Watcher is a separate halfling raaig. His 22-pixel figure
 carries a lamp. Gaps in his robe let the floor show through. His hair
 and robe carry their own highlights and shadows to the outer pixels. Each
 game has its own 32 by 32 portrait palette. Kivssan keeps his
-original face and banks. The smaller wall-walker raises its sting
-above its back and has a 33 by 28 front stance including the claws.
+original face and banks.
 
 The skimmer has two 64 × 57 pictures in both palettes. Use `skimmer`
 for the wreck with the detached wheel and `skimmer-intact` for the
 whole vehicle. They share the same foot point and blocking width.
-
-The wall-walker's overlapping grey and brown scales and articulated
-sting appear in both banks in each game. Its stance, stride and attack
-anchors are unchanged. It has no talk portrait.
 
 ## Act 1 additions for Shattered Lands
 

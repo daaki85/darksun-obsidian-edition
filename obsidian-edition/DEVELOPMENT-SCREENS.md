@@ -217,12 +217,13 @@ sure it is:
 `quests.status`: finished when any `done` holds or the reward is among the
 journal's reward entries of the chain shown (so it goes back with a load, as
 the chain does); open when not finished and any `given` holds; else not known
-and not listed. A quest with no `given` shows only once finished. 47 quests:
+and not listed. A quest with no `given` shows only once finished. 49 quests:
 41 from the rewards of the game's routine (51 of the 57 calls), 2 from
 scripts' own awards (two more such awards end quests of the 39: the chief's
 daughter and the alliance), 4 of the mod's own (Semyon's shipment, the
 champions' bout, the cooked vulture, the arena's ring: the modules' own
-flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
+flags), 2 on the Grey Isles road (the road itself and Hadra's brother: the
+area layouts' own flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
 for a cause not known. The
 words are the project's own: with the game's scripts at hand,
 `NoGameTextTests` checks no line of the table holds a line of theirs.

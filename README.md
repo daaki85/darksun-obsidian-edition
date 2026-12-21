@@ -4,7 +4,7 @@
 
 Obsidian Edition brings **Dark Sun: Shattered Lands** (the GOG release) closer to the rules of
 AD&D. Take a kit, follow every roll as it happens and see your party on the map in clothes for
-their classes, carrying the gear they hold. The mod also adds spells, items and people to meet.
+their classes, carrying the gear they hold. The mod also adds spells, items and people to meet, and a road toward the Grey Isles.
 
 Start the game with the **Dark Sun Obsidian Edition Loader**: it loads the mod with your options and
 keeps the full dice log while you play. Most of the mod is always on. The new content and a few rules

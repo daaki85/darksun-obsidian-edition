@@ -175,8 +175,8 @@ To-hit changes with:
 - the night, with Day and night on (*Player's Option: Combat & Tactics*' Limited Visibility). Under
   the open sky at night, ask two questions: does the attacker have infravision (a dwarf, elf or
   half-elf; by the Dark Sun rules humans, half-giants, halflings, muls and thri-kreen don't)? Does the
-  target stand in a light (a party member's torch, lantern or coin, a brazier, fire or candle, or a
-  light it carries itself)? If either answer is yes, the dark doesn't count. If both are no:
+  target stand in a light (a party member's torch, lantern or coin, a burning brazier, fire or candle,
+  or a light it carries itself; a lamp the game has put out gives none)? If either answer is yes, the dark doesn't count. If both are no:
   - by moonlight (18:00 to midnight and 03:00 to 06:00), every attack, melee or shot, is **1 worse**;
   - by starlight (midnight to 03:00, Athas's moons down), every attack is **3 worse**, and the
     attacker **can't shoot or throw at all**. Clicking the target does nothing, even though the chance

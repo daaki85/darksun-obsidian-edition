@@ -183,6 +183,15 @@ The native spell drawings, uncostumed figures and separate thri-kreen art
 stay in place. No movement script or attack length changes.
 See the [DOSBox checks](../playtest/logs/2026-12-20-party-weapons.md).
 
+Bare skin under an outfit (the Gladiator's arms and chest, #1226) is drawn by `spriteskin.py`.
+`spritegear` tags every skin pixel of the undressed figure with a `spriteskin.Skin`, which keeps the
+old colour index for fitting gear and carries the new shade: the stroke and dark contour of the race's
+own party model (`DARK`, the deep folds under L* 25), so a bare Gladiator looks like that race's default
+figure. `sprites.py` writes the Shattered Lands shade and `ravdress.py` the sequel's (tan flesh in
+Tyr); a weapon painted in the same colour replaces the tag. The half-giants keep their own skin, and
+the halfling man keeps his. `tests/test_spriteskin.py`; the measurements and DOSBox comparison are in
+the [play log](../playtest/logs/2026-12-21-skin.md).
+
 The game keeps every picture it loads in a table of 300 slots and a store of
 a fixed 741,376 bytes, appends a slot (and the room after the last) for each
 picture number it hasn't got, and gives neither back until an area loads. So

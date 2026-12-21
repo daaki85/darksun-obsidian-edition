@@ -22,7 +22,7 @@ DOSBox](README.md#dosbox-x-or-gogs-dosbox).
   screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
 - [The Merchants' Calendar](#the-merchants-calendar), [day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
-  [no manual check](#no-manual-check)
+  [the Grey Isles](#the-grey-isles), [no manual check](#no-manual-check)
 
 ## The combat log on the map
 
@@ -581,8 +581,8 @@ walking and fighting, changing as soon as the gear does:
 
 | Worn | Shown |
 |---|---|
-| **Weapons and shields** | each weapon type its shape (dagger, sword, club, mace, axe, polearm, gythka, staff, a round shield; Wake of the Ravager's kinds as the nearest: a two-handed sword a sword, a lotulis a gythka, a double spear a staff, a trikal a polearm, a javelin or darts a chatkcha) in its material's colours (wood, ivory bone, stone, obsidian, metal); worn at the belt or carried upright while walking, in the hands and swung in a fight, the shield on the arm |
-| **Bows and slings** | the bow and quiver on the back (the game draws the bow when shooting), a sling or chatkcha at the hip |
+| **Weapons and shields** | each weapon type its shape (dagger, sword, club, mace, axe, polearm, gythka, staff, a round shield; Wake of the Ravager's kinds as the nearest: a two-handed sword a sword, a lotulis a gythka, a double spear a staff, a trikal a polearm, a javelin or darts a chatkcha) in its material's colours (wood, ivory bone, stone, obsidian, metal; a wooden or leather shield a subdued brown); worn at the belt or carried upright while walking, in the hands and swung in a fight, the shield on the arm |
+| **Bows and slings** | the bow and quiver on the back, a sling or chatkcha at the hip; shooting, the game draws a bow, and on a class outfit a thrown weapon or sling (a javelin, darts, a chatkcha, a sling, a staff sling) is shown in the hand instead |
 | **Armour** | on a class outfit, the outfit's own chest, arm and leg regions painted in the armour's material (plate fitted to the body); outside the outfits, the character's own clothing recoloured toward its material, shade for shade: the chest piece above the waist, arm pieces at the wrists, leg pieces below the waist; on figures drawn mostly bare (the mul, the dwarf man) only straps and loincloth, so little shows |
 | **Helms** | a circlet at the brow: a feather on leather, a dark stone on iron, low spikes on bone |
 | **Cloaks** | on a class outfit, the outfit's own mantle or hood, or a cape fitted to it, in the cloak's colours; outside the outfits, the human woman's cloak, fitted to the wearer, under the hair; from the front it hangs behind |
@@ -647,6 +647,25 @@ brown), Fire Seeds' burst (a fireball, a picture Shattered Lands has too), and W
 dust, which turns as you watch.
 
 ![Whirlwind in the arena: a tall grey funnel of dust turning beside the party, its dust trailing over the sand](docs/whirlwind.gif)
+
+## The Grey Isles
+
+*Shattered Lands only.* The first part of the Grey Isles, an expansion SSI planned and dropped, is in
+every Shattered Lands game started from the Loader, with no switch. A cut in the ridge on the east side
+of the Elven Slavers' area opens onto three new areas: the Far Sands, a cliff over the Silt Sea and an
+old halfling tunnel towards the isles. Laussa and the sage each have a new answer about the tunnel.
+
+- **What is there**: new foes, a camp of salt traders with a story of their own, a ghost, treasure and
+  experience for deeds as well as fights. Some foes come back on a later visit, even after a win. One
+  fight there wants magic weapons.
+- **Resting**: there are fires to rest at, and water, on the way.
+- **The Journal** (the [Loader's Journal tab](LOADER.md#the-journal-tab)) keeps the road's two stories
+  under "The Grey Isles road".
+- **Where it ends**: in this release the road stops at a fall of rock inside the tunnel; the way to the
+  isles opens in a later release. The way back is the way you came.
+
+With the mod's [new items](FEATURES.md#new-items) off, its magic items there give way to a torch, a plain staff sling or arrows. Where each item is:
+[items](ITEMS.md) (spoilers). Wake of the Ravager has no Grey Isles.
 
 ## No manual check
 
