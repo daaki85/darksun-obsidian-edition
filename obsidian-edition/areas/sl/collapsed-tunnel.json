@@ -1993,7 +1993,7 @@
               "next": 10
             },
             {
-              "text": "Is there a cure for a bite that burns?",
+              "text": "Someone's been bitten. Can you help?",
               "next": 11
             },
             {
@@ -2073,7 +2073,7 @@
           ]
         },
         {
-          "text": "The Druid of the Grey Isles, for one. Traders say he made the Grey Scale, whatever that is."
+          "text": "The Druid, for one. The traders talk about some magic scale he made. The Grey Scale, they call it."
         },
         {
           "text": "The roof fell in behind the last sledge. You'll have to find another way.",
@@ -2095,7 +2095,7 @@
           "text": "Safe? You big folk make enough noise to wake the dead! Watch the east fork. Wall-walkers hunt there in pairs."
         },
         {
-          "text": "Hmph. A bite that burns at night? My kin's healers knew that one. What they knew went to the isle with them."
+          "text": "Do I look like a healer? My people had healers once. They went over to the isle, long ago."
         }
       ]
     },

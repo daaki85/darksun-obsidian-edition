@@ -2319,7 +2319,7 @@
       "use": {
         "actions": [
           {
-            "message": "You find a staff sling, a light and a key stamped with a skimmer. Someone's scrawled a warning on the wrapping -- 'Get off the shore before dark!'"
+            "message": "You find a staff sling, a hooded lantern and a key stamped with a skimmer. Someone's scrawled a warning on the wrapping -- 'Get off the shore before dark!'"
           },
           {
             "give": {
@@ -2554,7 +2554,7 @@
           ]
         },
         {
-          "text": "He took a skimmer across the silt to find a way round. That was ten days ago....",
+          "text": "He took a skimmer across the silt to find a way around. That was ten days ago....",
           "answers": [
             {
               "text": "We'll look for him.",
