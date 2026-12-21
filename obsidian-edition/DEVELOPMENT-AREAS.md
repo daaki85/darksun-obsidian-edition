@@ -409,6 +409,16 @@ The nine disguises with change banks are Dirssa, warrior, female, chief,
 patriarch, matriarch, daughter, guard and agent. The player's steps are
 under [Place a Grey Isles creature](AREA-EDITOR.md#place-a-grey-isles-creature).
 In JSON the action is `{"reveal":"self"}` or `{"reveal":"Masks"}` for a group.
+To change the speaker and a group together, name both in one action:
+`{"reveal":["self","Hall masks"]}` (`reveal self, Hall masks` in the editor).
+A `message` in a talk shows as narration, with no face, and the speaker's face
+comes back for the next line. A talk's `give` goes to the character who talks; a
+full pack refuses it. Put the flag and the XP for a reward inside
+`{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.
+Two reveal actions in one script leave the first only half changed, as the game
+keeps one arrival routine. An actor's `"unmasked"` gives its true form's stats,
+for example `{"level":9,"hp":65,"ac":0,"thac0":11,"xp":3000}` for the greater
+doppelgangers behind the patriarch and Dirssa.
 The change plays as a short walk one square south, so it needs that square
 open and the game running (the look pointer pauses it). The last walk's
 no-orders routine removes the temporary figures and starts the fight at the
@@ -604,7 +614,9 @@ private object number as `give` and `take`.
 | if race Elf | `{"race":"Elf"}` | GPL 44 at 2F9h, fields 71 and 20 | GPL 89 at 84Eh, fields 15 and 41 |
 
 Declare `"counters":{"Blades":148,"Deaths: Raiders":149}` alongside
-`flags`. Each counter owns a whole word. Use `add`, `sub` and `setcount`
+`flags`. Each counter owns a whole word. Never put a counter (a `Deaths: X` name
+above all) under `flags`: the builder refuses it, since a flag of that
+name beside the automatic counter crashed the game on entering the map. Use `add`, `sub` and `setcount`
 with a name and an amount from 0 to 32767. Arithmetic stops at either
 limit. Compare with `==`, `!=`, `>=`, `<=`, `>` or `<`. For `dead` the
 editor reserves the group's death counter on Apply. Each member gets a
@@ -659,7 +671,8 @@ move one of them. The checker follows answer links
 when looking for promised rewards. For counters it tries repeatable
 actions, so a reachable total can still be impossible in play if a quest
 only allows an action once. Mark externally supplied flags with
-`"external":["Orders"]`. This only suppresses a warning. It never
+`"external":["Orders"]`, and flags this map sets that only other maps read
+(the isle's `Two guards`). This only suppresses a warning. It never
 shares a number or writes anything to another layout.
 
 To share a flag between two maps, keep it in one layout's `flags` and

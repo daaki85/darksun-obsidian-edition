@@ -190,8 +190,7 @@ class WorldGearTests(unittest.TestCase):
     def test_wardens_plate(self):
         """The Warden's Plate: plate +1 of AC 3, 2, 2 (metal armour to the class rules) and the
         game's metal helm +1; the chest Resist Fire, the helm Cloak of Bravery, the arms and legs
-        none; the helm on Dagolar, the arms in the Lower Castle's chest with Dark Flame, the legs
-        in the Wagon Train's chest, the chest on Balkazar."""
+        none. No one has it here: it is the sequel's (ravgear), its records for older saves' pieces."""
         chest, arms, legs, helm = worldgear.WARDENS_PLATE
         for item, type_, slot, ac, spell, name in (
                 (chest, game.PLATE_CHEST_TYPE, 1, 3, 87, "Warden's Chest"),
@@ -208,9 +207,7 @@ class WorldGearTests(unittest.TestCase):
                 typ = npcitems.TYPES[type_ - game.GAME_TYPES]
                 self.assertEqual((typ[9], typ[0x12], typ[8]), (slot, ac, 4))  # (metal)
                 self.assertTrue(restrict.is_armour(typ))
-        where = {g.items[0]: (g.name, g.objects) for g in worldgear.MAGIC if set(g.items) & set(worldgear.WARDENS_PLATE)}
-        self.assertEqual(where, {helm: ("Dagolar", (26,)), arms: ("Treasure chest", (1360,)),
-                                 legs: ("Wagon Train chest", (1065,)), chest: ("Balkazar", (14,))})
+        self.assertFalse([g.name for g in worldgear.MAGIC + worldgear.GIFTS if set(g.items) & set(worldgear.WARDENS_PLATE)])
 
     def test_elvenkind(self):
         """The Cloak and Boots of Elvenkind: their own types (the Cloak's, the Boots'), names and

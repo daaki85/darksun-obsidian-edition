@@ -579,12 +579,21 @@ halflings, Irma, Jumah, Dhukkar and Arslan are on Draxans, templars, a gladiator
 | Ring of Protection +3 | Raenika, the Pyramid's preserver |
 | Cloak of Protection +2 | Keign, the wolf-headed giants' leader on the Silt Sea Islands |
 | Dusk Robe (a Robe +3) | Fermin, the old defiler at the Crypt's door in Tyr |
+| Warden's Helm | Raenika, the Pyramid's preserver |
+| Warden's Arms | the crate in the Underdark's kitchen |
+| Warden's Legs | Keign, the wolf-headed giants' leader on the Silt Sea Islands |
+| Warden's Chest | the Templar who breaks the bridge in the volcano's core |
 
 The weaponer sells all 13 plain weapons; the armourers the Bone Helm; other stalls a few each. A game
 saved before has them in its shops too: the Loader stocks each seller once, as you meet it, and what you
 buy isn't put back; its other people and chests keep what they had. The Bone Helm gives AC 1 with
 [Helms give AC 1](FEATURES.md#helms-give-ac-1), as in Shattered Lands (a transferred one too). The Loader
 makes all of these when the Shattered Lands folder is set.
+
+**The Warden's Plate.** Plate mail +1 in four pieces ([the Warden's Plate](ITEMS.md#the-wardens-plate)), AC 10 to −2
+in all: the sequel's best metal set but Promere's Armor, and it doesn't slow its wearer. The chest gives Resist Fire
+and the helm Cloak of Bravery while worn. Up to 2.21.7 it was Shattered Lands'; a party that found pieces there
+brings them along. New games only.
 
 **The Chitinward.** The greater set of the mod's [thri-kreen armour](ITEMS.md#the-chitinward), +2 (chest, arms
 and legs: AC 5 to −2 on a thri-kreen; its chest gives Free Action), is carried by **Gamemaster Yiss** in the

@@ -189,6 +189,20 @@ for _key, _type, _name, _pic, _value, _power in zip(
                                                worldgear.CHITINWARD_LEGS),
         worldgear.CHITINWARD_PICTURES, (30000, 20000, 20000), (FREE_ACTION_POWER, 0, 0)):
     MAGIC[_key] = Gear(_mod(_type), _name, _value, 2, Picture(_pic, amber_shell), KREEN_LIKE, _power)
+# The Warden's Plate (Daaki's, 2026-12-21: scattered over the sequel): Shattered Lands' set as it is there
+# (worldgear.WARDENS_PLATE: plate +1, its types the mod's, names, prices and pictures, the objects the party transfer
+# makes for a set brought across), the chest of Resist Fire and the helm, the sequel's metal helm (its Helms' of Gaze
+# Reflection and Domination), of Cloak of Bravery.
+METAL_HELM, METAL_HELM_LIKE = 56, 837
+RESIST_FIRE_POWER, CLOAK_OF_BRAVERY_POWER = 0x8B, 0xA8  # (the sequel's Shield +1's, 835, and Jasmine's, 683)
+WARDENS_CHEST, WARDENS_ARMS, WARDENS_LEGS, WARDENS_HELM = WARDENS_PLATE = (
+    "warden's chest", "warden's arms", "warden's legs", "warden's helm")
+for _key, _type, _name, _pic, _value, _like, _power in (
+        (WARDENS_CHEST, _mod(game.PLATE_CHEST_TYPE), worldgear.WARDENS_CHEST, 2538, 36000, KREEN_LIKE, RESIST_FIRE_POWER),
+        (WARDENS_ARMS, _mod(game.PLATE_ARMS_TYPE), worldgear.WARDENS_ARMS, 2540, 27000, KREEN_LIKE, 0),
+        (WARDENS_LEGS, _mod(game.PLATE_LEGS_TYPE), worldgear.WARDENS_LEGS, 2542, 27000, KREEN_LIKE, 0),
+        (WARDENS_HELM, METAL_HELM, worldgear.WARDENS_HELM, 2544, 30000, METAL_HELM_LIKE, CLOAK_OF_BRAVERY_POWER)):
+    MAGIC[_key] = Gear(_type, _name, _value, 1, Picture(_pic), _like, _power)
 # Shadowseeker, Shattered Lands' short sword +1 of Detect Invisibility (arms.py: Kurzak's), the sequel's own party's
 # Ar'Anda's in place of the Longsword +1 the game starts her with, which her psionicist class may not use (the
 # user's, 2026-12-04; defaultparty.rav_blades): the mod's short sword type (Kurzak's, 102 in the sequel), its name,
@@ -258,8 +272,8 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # magic weapons' carriers
     202: ("short sword +2",),
     3087: ("short sword +3",),
-    5164: ("pick +2", "eternal light coin", "hooded lantern"),
-    195: ("pick +3", "javelin lightning", "javelin +2", CLOAK_OF_PROTECTION),
+    5164: ("pick +2", "eternal light coin", "hooded lantern", WARDENS_ARMS),
+    195: ("pick +3", "javelin lightning", "javelin +2", CLOAK_OF_PROTECTION, WARDENS_LEGS),
     107: ("great axe +1",),
     502: ("great axe +2",),
     7: ("cahulaks +2", "stone dagger +3"),
@@ -279,8 +293,14 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # the party kills for his piece of the tri-key (MAS 58's death trigger runs GPL 95 at 1100); the sequel has no
     # thri-kreen foe to carry it (its clue book's bestiary).
     531: GREATER_CHITINWARD,
+    # The Warden's Plate, one piece each on the walkthrough's main path, on an object the game places once and no
+    # script makes more of (a set of one): the helm on Raenika (496), the arms in the Underdark's kitchen crate
+    # (5164), the legs on Keign (195), the chest of Resist Fire on the Templar who breaks the Volcano Core's bridge
+    # (210). Not the Fire Ruby's Templar (209: GPL 21 makes up to three more of him in the Crypt) or the body by
+    # the pyramid's fire ring (3124: it lies in the volcano's first level too).
+    210: (WARDENS_CHEST,),
     436: ("wooden longsword +1",),
-    496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION),
+    496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION, WARDENS_HELM),
     464: ("shield +3",),
     438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs", "ioun stone wis", "arrow of harm"),
     3086: ("polearm +3", "ioun stone"),
