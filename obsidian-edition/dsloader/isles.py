@@ -19,8 +19,9 @@ BASES = {
 }
 # Art-only SL figures use stock records until an encounter supplies its rules.
 SL_BASES = {"silt-runner": 114, "silt-spearman": 114, "silt-leader": 84,
-            "salt-trader": 118, "salt-guard": 105, "survivor": 78}
-SL_FACES = ("salt-trader", "salt-guard", "survivor")
+            "salt-trader": 118, "salt-guard": 105, "survivor": 78,
+            "captain": 55, "heir": 78, "shaman": 84, "young": 84, "relic-trader": 284}
+SL_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
 FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan")
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
@@ -187,7 +188,13 @@ def anchors(path, mtime):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def bank(name):
+def bank(name, rav=False):
+    # New SL poses have their own feet. Wake still uses the original banks.
+    if not rav:
+        path = ROOT / "sl" / "anchors.json"
+        points = anchors(path, path.stat().st_mtime_ns)
+        if name in points:
+            return points[name]
     path = ROOT / "anchors.json"
     return anchors(path, path.stat().st_mtime_ns)[name]
 
@@ -196,7 +203,7 @@ def picture(name, part, rav):
     path = ROOT / ("wr" if rav else "sl") / name / (part + ".chunk")
     data = path.read_bytes()
     count, = struct.unpack_from("<H", data, 4)
-    if count != len(bank(name)[part]):
+    if count != len(bank(name, rav)[part]):
         raise ValueError(f"Incomplete picture bank for {name}")
     return data
 
@@ -206,7 +213,7 @@ def motion(name, rav, change=False):
     West uses the mirror flag. The engine reflects the x anchor with the sprite.
     Diagonals use the east bank but advance on both axes.
     """
-    points = bank(name)
+    points = bank(name, rav)
     slots = [0] * 36
     steps = bytearray()
 
@@ -253,13 +260,15 @@ def build(imports, ref, change=False):
         if not change:
             combat = ("CBMP", pic) if rav else ("BMP ", pic+1)
             imports.chunks[combat] = picture(name, "combat", rav)
-    x, y = bank(name)[part][0]
+    x, y = bank(name, rav)[part][0]
     imports.chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, x, y, pic, 0 if rav else pic)
     imports.chunks["RDFF", obj] = creature(imports.stock, imports.objects, ref, obj, imports.sheets)
     return obj
 
 
 def portrait(stock, chunks, name):
+    if name == "heir" and stock.game == "sl":
+        name = "son"
     if name not in faces(stock.game):
         return 0
     face = (ROOT / "sl" / name / "talk.chunk").read_bytes()
@@ -297,5 +306,5 @@ class Catalogue:
             self.ids[name] = i
             self.refs[i] = reference(stock, name)
             self.objects["BMP ", i] = picture(name, "base", stock.game == "wotr")
-            x, y = bank(name)["base"][0]
+            x, y = bank(name, stock.game == "wotr")["base"][0]
             self.objects["OJFF", i] = struct.pack("<Hhh6xHH", 16, x, y, i, i)

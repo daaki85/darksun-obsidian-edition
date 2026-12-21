@@ -668,6 +668,44 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Walking, the view and doors
 
+For a doorway drawn in the editor but invisible in SL, run
+`python3 drawlist.py all` and check the visible window and drops in y.
+The scan stops at the first row below the view. Append placements to
+the layout and keep the game's draw list sorted by y. To walk the
+[staged Isles route](logs/2026-12-21-isles-landing.md), use the
+temporary paired rectangles in the log in a disposable copy only.
+The wade lane stays on row 57 both ways. For the revised landing,
+stand at (104,57) on 36 and (19,57) on 16 to compare the banks.
+From (63,61) in the hall, walk south to (63,65) and check for
+(63,32) on 36. Return across (63,30). Walk north to the bell.
+Take the gallery east from (71,51) and turn south at (88,54).
+Exit at (88,76) and re-enter from (88,41) on 36. Expect to arrive
+on the warehouse floor at (88,73).
+
+**Act 2 room and stall checks**
+
+For the staged outpost, follow the [glyph instructions](../obsidian-edition/grey-isles/areas/sl/README.md#opening-the-glyph-door-on-24).
+Start outside 24. Approach the slave hold at (81,69). From (88,60)
+go east to (96,60) and walk south down the steps to (96,65).
+Check both closed doors. In a disposable copy open the glyph picture
+and clear (96,66). Walk into the pens at (96,70) and back on 24.
+The hold should still be shut. Test its opening separately.
+Visit the barracks at (35,53), captain's room at (41,61), kitchen
+at (49,61), receiving desk at (77,72), strongroom at (69,46) and
+sickroom at (102,46).
+
+Check the foot of the stair on 36 from (30,39) and (21,37).
+Walk south through the market and look back at the two ends of
+the harbor cliffs from (51,70) and (70,70). The light silt at
+the shore should block the party. Use the pier at (63,75) to
+reach both skimmers. Check the open wade lane at (104,57).
+
+On 36 compare (42,42), (59,42), (63,44), (71,40) and (88,44) at
+11:00 and 23:00. In the second copy use the matching `-stall-shut`
+references. These are manual picture checks. On 16 follow the houses
+from (40,60) through (59,65) to (75,66). Look north from (64,45)
+to check the clear approach to the seat.
+
 - **[Private Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
   [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)
   and a save from outside area 20. Start west of the ridge at (95,40).

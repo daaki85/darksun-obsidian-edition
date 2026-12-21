@@ -1939,7 +1939,11 @@
     [null, [1544, 1064, 0, 0, {"art": "grey-isles/fire-pit"}]],
     [null, [1592, 960, 0, 0, {"art": "grey-isles/jars"}]],
     [null, [200, 600, 0, 0, {"art": "grey-isles/chest"}]],
-    [null, [976, 976, 0, 0, {"art": "grey-isles/collapse"}]]
+    [null, [976, 976, 0, 0, {"art": "grey-isles/collapse"}]],
+    [null, [912, 334, 0, 12, {"art": "grey-isles/lamp-switch-1"}]],
+    [null, [1424, 1093, 0, 12, {"art": "grey-isles/lamp-switch-2"}]],
+    [null, [1520, 949, 0, 12, {"art": "grey-isles/lamp-switch-3"}]],
+    [null, [1736, 383, 0, 8, {"art": "grey-isles/crawl-seal"}]]
   ],
   "actors": [
     {
