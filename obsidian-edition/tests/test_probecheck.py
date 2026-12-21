@@ -23,7 +23,7 @@ class ProbeCheck(unittest.TestCase):
     def test_move_a_byte_short_is_refused(self):
         # The two jumps as #1233's log gave them: regions 256 and 4864, the return read as the last number.
         for hexes in ("5e7ffe01002f00398f00", "5e7ffe13001f00238f00"):
-            self.assertIn("ate the return", probecheck.problem(probe(hexes)), hexes)
+            self.assertIn("ate the probe's return", probecheck.problem(probe(hexes)), hexes)
 
     def test_ravjump_move_passes(self):
         import ravjump  # (Wake of the Ravager's jump, the same 5Eh move)
