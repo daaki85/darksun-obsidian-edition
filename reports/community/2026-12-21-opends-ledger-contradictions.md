@@ -1,4 +1,4 @@
-# For OpenDS: answers to three of the open contradictions in the 2026-12-19 ledger cross-check (2026-12-21)
+# For OpenDS: answers to three of the open contradictions in the 2026-12-19 ledger cross-check, and a correction on Alhena (2026-12-21)
 
 *Status: not posted. Checked against the stock GOG 1.10 install. Answers contradictions 1-3 of OpenDS's
 `docs/reports/ledger-crosscheck-2026-12-19.md` (the fourth, the half-blow display, is Enhanced's entry and
@@ -43,3 +43,19 @@ becomes a stone dagger; Bloodwrath becomes a metal sword; and Dragonsbane (metal
 obsidian sword. Draketooth and Dag's Dagger lose their STR +3 and CHA +1, and the Helm of Might and Belt of
 Might become a plain Helm +1 and a leather chest piece. The full list is the "Characters brought from
 Shattered Lands" row of `obsidian-edition/GAME-BUGS.md`.
+
+**4. A correction to our own Alhena note: she still never appears, for another reason** (`known-bugs.md` §2 row 2,
+`fix.ds1.alhena-campfire`)
+
+Our 2026-11-24 note was right about GF123: it is the caravan's alarm, clear after a peaceful caravan and a won war.
+But that was a static reading, and the scope correction it led to ("Alhena is NOT unreachable in normal play") goes
+too far. On 2026-12-18, reading the cut content, we found the second half:
+
+- The visitor GPL-28 creates at 0x52A is object 212. 212 has an SCMD entry but no OJFF and no RDFF record in the
+  shipped files, so the create puts no creature on the map. There is nothing to walk to (75,15) and nothing to talk
+  to, and the talk script GPL-28 registers at 0x540 (GPL-36) never runs.
+- So the walkthrough reports are right that she never materializes, even in a peaceful run. The cause is missing
+  data, not a flag. `fix.ds1.alhena-campfire` (which clears the GF123 exit) can't bring her back alone.
+- Our mod restores her by giving 212 a creature record and figure (an unarmed record and Katura's figure), keeping
+  the victory and peaceful-caravan conditions. In play (our `playtest/logs/2026-12-18-cut-content.md`) she walks in
+  from the gate to the visitors' circle and talks, and MAS-26 registers her talk again on re-entry.
