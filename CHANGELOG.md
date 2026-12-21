@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.8 ([release notes](release-notes/v2.21.8.md)).
 
+**Changed: the party's bare skin, both games** (#1226, branch `art/bare-body-skin`, Codex's art) A bare Gladiator's
+body and the skin under every outfit now follow each race's own default party figure, with the game's dark outline
+and arm strokes (`spriteskin.py`, with `sprites.py`, `spritegear.py`, `figures.py`, `ravdress.py`). In Wake of the
+Ravager the skin takes our redrawn figures' rosy tan instead of pink. The women keep their pose.
+
 **Fixed: Tab and Shift+Tab pressed quickly before the first choice, both games** (#1224, branch `claude/tab-batch-garyn-end`,
 #1219). When two or more Tabs reached the Loader between two of its reads, before any enemy was chosen, it chose the
 nearest (or with Shift+Tab the farthest) and dropped the rest, so Enter could attack another enemy than the one
@@ -136,6 +141,10 @@ skeleton's Great Sword +2 lies under the rubble at the fall, and a Hot Springs G
 by the Cliff's wreck. That thins the stock game's loot (Daaki's picks). A search whose finder has a full backpack now puts everything back and stays unused, instead of losing the item. The area builder's `gift` now moves items off
 foes and bodies as well as merchants, and a `loot` list takes a gift. A peaceful creature may carry loot when a fight
 instruction names its group. Without the Isles each item stays where it was.
+
+**Dev** (#1214, branch `codex/review-tests`, Codex's test) `test_names_migration`: old saves' Thieves' Tools are
+renamed through an inventory with two paths to one item and a link back to its container; nothing else changes, and
+a second pass renames nothing.
 
 **Dev** (#1215, branch `claude/spells-books-checks`; #1204 from Codex) Play log: Dust Cloud blocks only the squares
 under its pieces, a made save against Psychic Crush takes no damage, and Wake of the Ravager's off-hand Spiritual Hammer

@@ -433,6 +433,17 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
 - **The shadow cache in use** (logs/2026-11-28-memory-pass-play.md): `scwatch.py SECONDS` reads DSCLOG's
   SHADOW CACHE every second (slots filled, the next, the rounds); the fountain ambush fills all 80 slots,
   a big fight's test of it.
+- **Checking map skin** ([pens and Tyr](logs/2026-12-21-skin.md)). Compare
+  `pens-after-arena` at camera (1512, 240) and `ravager-roost` on the rug.
+  Check the image after loading. A busy machine can still show the slot
+  menu when ravload.sh takes its grab. Repeat the load with the display
+  free of other window tests. Keep live play separate from tests that
+  check the install's files stay unchanged. Check the highest reserved area
+  item slot in sl-area-items.json. Slots 0 and 1 take the SL copy to
+  402 NAME records. Check the live bytes too.
+  For a staged comparison use picture slots already visible in the save
+  and label the substitutions. The Roost party overlaps on the rug,
+  with the half-giant slot visible above the others.
 - **Comparing two builds' screens** (logs/2026-11-28-memory-pass-play.md): the old helper from
   `git show origin/obsidian-edition:obsidian-edition/dos/DSCLOG.EXE` (or `DSCLOG2.EXE`) copied into `dos/` for one
   load, the same clicks, `compare -metric AE` on each pair of grabs. In Shattered Lands' inventory the bag icon's

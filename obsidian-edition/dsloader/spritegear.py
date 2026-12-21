@@ -23,7 +23,7 @@ from bisect import bisect_right
 from functools import lru_cache
 from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Set, Tuple
 
-from . import classoutfits, game, halfelf, spritebelts, spritebracers, spritegreaves, spritegiantgrips, spritegrips, spritehipcover, spritehips, spritemissiles, spriteparts as sp
+from . import classoutfits, game, halfelf, spritebelts, spritebracers, spritegreaves, spritegiantgrips, spritegrips, spritehipcover, spritehips, spritemissiles, spriteparts as sp, spriteskin
 
 Rows = sp.Rows
 
@@ -1549,6 +1549,8 @@ def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, T
     if costume and (own is not None or model in classoutfits.FITTED_RACES) and combat and frame in sp.BOW_FRAMES:
         outfit_bow = {(x, y): out[y + pad][x + pad] for x, y in costume.regions[classoutfits.BOW]}
     parts = _frame_parts(rows, model, frame, combat, own, costume)
+    if registered:
+        spriteskin.mark(out, rows, model, frame, combat, parts, costume, pad, own)
     pose = _EquipmentFrame(rows, model, frame, combat, pad, own, costume, registered)
     robe, fabric = _draw_worn(pose, out, parts, weapons, armour, cloak, helm)
     from . import spritemelee, spriterelease
