@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areas, gff, gpl, kalzith, ravager
+from dsloader import areamap, areas, gff, gpl, kalzith, ravager
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 
@@ -1162,7 +1162,12 @@ class AreaChecks:
             self.assertIn("z.json", areas.LEFT_OUT[1])
             changed = gff.read_gff(scripts.read_bytes())
             self.assertEqual(len(changed[kalzith.ENTRIES]) - len(self.stock.scripts[kalzith.ENTRIES]), 6*6)
-            self.assertEqual(len(set(gff.read_gff(objects.read_bytes())) - self.stock.objects.keys()), 8)
+            added = set(gff.read_gff(objects.read_bytes())) - self.stock.objects.keys()
+            # Shattered Lands also gets the free slot's overhead map (BMP 20120 + the area): M showed an
+            # empty window and an hourglass there before.
+            overhead = {("BMP ", areamap.picture_number(self.dst))} if not rav else set()
+            self.assertEqual(overhead, {key for key in added if key[0] == "BMP " and key[1] >= areamap.FIRST})
+            self.assertEqual(len(added - overhead), 8)
             self.assertTrue((dos / self.stock.filename(self.dst, True)).exists())
             self.assertFalse((dos / self.stock.filename(duplicate["area"], True)).exists())
             self.assertIn("z.json", next(iter(areastory.reservations(self.game).values())))

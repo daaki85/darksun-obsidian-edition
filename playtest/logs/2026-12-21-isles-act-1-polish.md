@@ -34,3 +34,10 @@ The setup: Shattered Lands with the Loader in DOSBox and save `selling-junk-celg
 ## Learned
 
 - **"BAD GPL EXIT" at the jump.** It showed twice in some loads and not in others, with the same layouts. It comes with the jump, not the maps.
+
+## The overhead map, fixed
+
+- **The cause:** M draws picture BMP 20120 + the area from the game's pictures. RESOURCE.GFF has one only for shipped areas: there's none for 1, 19 or 22.
+- **The fix:** the Loader now draws one from the built map (`areamap.py`).
+- **Checked in play:** M in the Collapsed Tunnel now opens the map window with the tunnel's shape.
+- **Not seen:** no party marker showed in this window (not checked on a stock map either).

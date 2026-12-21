@@ -759,6 +759,19 @@ find/remove traps (who PARTY), not the clicker's: a fighter in front
 failed every time. The trap uses the SL 2039 action or Wake
 Sorrows GPL 325 action 46 at the user's position.
 
+### The overhead map
+
+M opens picture BMP 20120 + the area. Only shipped areas have one
+(RESOURCE.GFF), so in a free slot the window stayed empty under an hourglass. For
+each Shattered Lands layout in a free slot, `areamap.overview` draws
+one at the stock size, 186 by 139, from the built region. It uses the
+commonest ground colour for open squares and the commonest blocked
+colour for GMAP 40h squares. A dark edge runs where they meet, and the
+darkest colour fills squares with no tile. The picture goes into the
+Loader's copy of the objects file, where the game also finds pictures.
+A layout whose own art already uses that number keeps the empty map.
+Wake of the Ravager's overhead map in a free slot is not checked yet.
+
 ### Local doors, water, shops and rest
 
 Action 2 of 22h ignores ordinary scripted objects at 20000+. SL checks
