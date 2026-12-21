@@ -1939,6 +1939,7 @@
     [null, [1544, 1064, 0, 0, {"art": "grey-isles/fire-pit"}]],
     [null, [1592, 960, 0, 0, {"art": "grey-isles/jars"}]],
     [null, [200, 600, 0, 0, {"art": "grey-isles/chest"}]],
+    [null, [976, 976, 0, 0, {"art": "grey-isles/collapse"}]],
     [null, [912, 334, 0, 12, {"art": "grey-isles/lamp-switch-1"}]],
     [null, [1424, 1093, 0, 12, {"art": "grey-isles/lamp-switch-2"}]],
     [null, [1520, 949, 0, 12, {"art": "grey-isles/lamp-switch-3"}]],
@@ -2253,7 +2254,23 @@
     {"at": [1592, 960, {"art": "grey-isles/jars"}], "water": {}},
     {"at": [200, 600, {"art": "grey-isles/chest"}], "use": {"actions": [
       {"message": "You lift the lid of a little stone box. Inside are a keeper's ceramic pieces, left for the lamps."},
-      {"money": 300}, {"message": "The party gains 500 experience points!"}, {"xp": 500}], "trap": true}}
+      {"money": 300}, {"message": "The party gains 500 experience points!"}, {"xp": 500}], "trap": true}},
+    {
+      "at": [
+        976,
+        976,
+        {
+          "art": "grey-isles/collapse"
+        }
+      ],
+      "use": {
+        "actions": [
+          {
+            "message": "A sledge guard lies crushed under fresh rubble. His sword is snapped in two! The stones here have moved."
+          }
+        ]
+      }
+    }
   ],
   "triggers": [
     {

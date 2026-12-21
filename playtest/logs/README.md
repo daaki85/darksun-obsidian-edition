@@ -627,6 +627,7 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-isles-art.md) | Act 1 runners, salt camp, survivor and three talk portraits in a private SL gallery |
 | [2026-12-21](2026-12-21-isles-landing.md) | The SL landing, docks, outpost, pens and wade lane, day and night |
 | [2026-12-21](2026-12-21-isles-people.md) | Act 1 people: Toma's tally cord to Hadra (a full pack now says so), the silt runners by day only, the Journal's Isles quests |
+| [2026-12-21](2026-12-21-isles-last-gaps.md) | Act 1's last gaps: floaters back on a later night, M on the outdoor maps, the crushed guard, Toma's one cord |
 
 ## files/
 
