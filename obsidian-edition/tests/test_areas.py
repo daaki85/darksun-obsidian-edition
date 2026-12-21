@@ -684,6 +684,19 @@ class AreaChecks:
             self.assertEqual(sum(op.code == 0x08 for op in finish), count)
             self.assertIn(0x35, [op.code for op in finish])
 
+    def test_rock_crest_variation(self):
+        for bank, tile in [("market", 26), ("tribe", 37), ("shore", 65)]:
+            if self.game != "sl":
+                continue
+            edits = [[x, 6, {"art": "grey-isles/" + bank, "tile": tile}] for x in range(6)]
+            layout = dict(self.layout, tiles=edits, grid=[], objects=[])
+            region, _ = self.stock.build(layout)
+            row = region["RMAP", self.dst][6*128:6*128+6]
+            self.assertEqual(row, row[:2] * 3)
+            self.assertNotEqual(region["TILE", row[0]], region["TILE", row[1]])
+            plain, _ = self.stock.build(dict(layout, tiles=[]))
+            self.assertEqual(region["GMAP", self.dst], plain["GMAP", self.dst])
+
     def test_isles_tiles_and_props(self):
         from dsloader import areaart, art, islesart, worldlights
         import struct

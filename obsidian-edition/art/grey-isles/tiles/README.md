@@ -34,7 +34,10 @@ Use market or tribe 25–28 and 31 along the far shore. On the raised
 ground inland use market 39–41, 44 and 46 or tribe 36–39 and 41.
 In the Far Sands, shore 63–66 follow the same corners as 42, 44, 46
 and 48 on the high northeast bank. Keep the flat versions where
-the party crosses the shallows.
+the party crosses the shallows. Rock crests alternate between two
+stone patterns along a run. The layout always names the same brush.
+On a full tile bank the builder keeps the primary stones, giving
+explicit ground choices priority over variations.
 
 For the Act 2 coast, keep all four corners of each tile in mind.
 Where a raised shelf meets both sand and silt, a two-surface edge
