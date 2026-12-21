@@ -40,7 +40,7 @@ def parse_test(value):
         return arg
     if key == "has":
         return {key: parse_item(arg)}
-    if key == "chance":
+    if key in ("chance", "purse"):
         return {key: int(arg)}
     if key in ("race", "class", "dead", "skill"):
         return {key: arg}
@@ -61,7 +61,7 @@ def test_text(test):
     if isinstance(test, str):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
-        if key in ("flag", "has", "count", "check", "chance", "race", "class", "dead", "skill"):
+        if key in ("flag", "has", "count", "check", "chance", "purse", "race", "class", "dead", "skill"):
             return "flag " + test
         return test
     key, value = next(iter(test.items()))
@@ -146,7 +146,7 @@ def parse(text, talk):
             elif key in ("add", "sub", "setcount"):
                 name, amount = value.rsplit(None, 1)
                 value = [name, int(amount)]
-            elif key in ("xp", "money", "heal"):
+            elif key in ("xp", "money", "heal", "pay"):
                 value = int(value)
             elif key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block"):
                 value = list(map(int, value.split()))
@@ -154,7 +154,7 @@ def parse(text, talk):
                 value = "self"
             elif key in ("rest", "leave") and not value:
                 value = True
-            elif key not in ("set", "clear", "message", "fight", "ambush", "reveal", "reveal-ruler"):
+            elif key not in ("set", "clear", "message", "fight", "ambush", "reveal", "reveal-ruler", "leave"):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
     if blocks:
@@ -191,7 +191,7 @@ def steps(actions, indent=""):
         if key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block",
                    "add", "sub", "setcount"):
             value = " ".join(map(str, value))
-        yield indent + (key if key in ("rest", "leave") else f"{key} {value}")
+        yield indent + (key if value is True else f"{key} {value}")
 
 
 def conversation(lines):

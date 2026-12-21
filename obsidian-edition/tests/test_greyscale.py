@@ -89,6 +89,68 @@ class GreyScaleTests(unittest.TestCase):
             mended = itemtables.types_chunk(own)
             self.assertEqual(mended[54 * 20:55 * 20], ravager.SL_GREY_ARMS_RECORD)
 
+    def test_transfer_old_save(self):
+        """A save from before 2.21.8 (its pieces no plus) taken across the Loader's way: each piece +2, as
+        Shattered Lands has it now (#1254); CHARTRAN's way copies the save's plus, as the game's CHARTRAN does."""
+        from dsloader import ravitems, ravtransfer as rt
+        sys.path.insert(0, os.path.dirname(__file__))
+        from test_ravtransfer import sl_item, wotr_record
+        objects = {("RDFF", 700): wotr_record(700, 63, 0, 9), ("RDFF", rt.MONEY_BAG): wotr_record(900, 9, 0, 8)}
+        chartran = rt.Sequel({greyscale.LEGS_OBJECT: 700}, objects)
+        loader = chartran._replace(scrolls={}, spells={})
+        for plus in (0, 2):
+            rec = bytearray(sl_item(greyscale.LEGS_OBJECT, plus=plus))
+            struct.pack_into("<H", rec, rt.SL_TYPE, greyscale.LEGS_TYPE)
+            for sequel, want in ((loader, 2), (chartran, plus)):
+                out, new = rt.item(bytes(rec), sequel)
+                self.assertEqual((new, out[ravitems.ITEM_PLUS]), (700, want))
+        rec = bytearray(sl_item(greyscale.LEGS_OBJECT))  # (another type, chain's: as it was)
+        struct.pack_into("<H", rec, rt.SL_TYPE, 25)
+        self.assertEqual(rt.item(bytes(rec), loader)[0][ravitems.ITEM_PLUS], 0)
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL") and os.environ.get("DSUN_WOTR"),
+                         "needs DSUN_SL and DSUN_WOTR (the games' folders)")
+    def test_transfer_both_pieces(self):
+        """Both pieces into Wake of the Ravager the Loader's way, with or without its object copy for Shattered
+        Lands (made when the game first ran on the mod) and from an old save (no plus) or a new one (+2): the
+        arms its own type (GREY_ARMS_OWN, AC 1), the legs the sequel's metal leg armour (63, AC 1), each +2, so
+        AC 3 as in Shattered Lands (#1254: without the copy the arms were chain's, AC 2, AC 4 with the +2; an
+        old save's pieces came +0)."""
+        import tempfile
+        from dsloader import gff, icons, ravager, ravitems, ravtransfer as rt
+        sys.path.insert(0, os.path.dirname(__file__))
+        from test_ravtransfer import made_save, sl_item
+        sl_dir, wotr = os.environ["DSUN_SL"], os.environ["DSUN_WOTR"]
+        with open(rt.game_file(sl_dir, "SEGOBJEX.GFF"), "rb") as f:
+            updated = greyscale.object_chunks(gff.read_gff(f.read()), {})
+        for copy in (False, True):
+            for plus in (0, 2):
+                save = dict(made_save())
+                items = bytearray(save[("SAVE", rt.ITEMS)])
+                for at, (obj, kind) in ((2, (greyscale.ARMS_OBJECT, greyscale.ARMS_TYPE)),
+                                        (3, (greyscale.LEGS_OBJECT, greyscale.LEGS_TYPE))):
+                    rec = bytearray(sl_item(obj, nxt=3 if at == 2 else rt.NONE, slot=4, plus=plus))
+                    struct.pack_into("<H", rec, rt.SL_TYPE, kind)
+                    items[at * rt.SL_ITEM:(at + 1) * rt.SL_ITEM] = rec
+                save[("SAVE", rt.ITEMS)] = bytes(items)
+                with tempfile.TemporaryDirectory() as dos:
+                    if copy:
+                        with open(os.path.join(dos, icons.OBJECTS_FILE), "wb") as f:
+                            f.write(rt._gff_file(updated))
+                    sequel, failed = rt.with_added(save, rt.load_sequel(wotr), sl_dir, wotr, dos)
+                    self.assertEqual(failed, [])
+                    out, moved = rt.roster(save, sequel)
+                got = {old: new for m in moved for old, new in m.items
+                       if old in (greyscale.ARMS_OBJECT, greyscale.LEGS_OBJECT)}
+                recs = [r.data for k, v in out.items() if k[0] == "CHAR" for r in dataitems.records(v)[0][2:]]
+                pieces = {-struct.unpack_from("<h", r, 0)[0]: r for r in recs
+                          if -struct.unpack_from("<h", r, 0)[0] in got.values()}
+                self.assertEqual(len(pieces), 2, (copy, plus))
+                arms, legs = (pieces[got[o]] for o in (greyscale.ARMS_OBJECT, greyscale.LEGS_OBJECT))
+                self.assertEqual([struct.unpack_from("<H", r, ravitems.ITEM_TYPE)[0] for r in (arms, legs)],
+                                 [ravager.GREY_ARMS_OWN, 63], (copy, plus))
+                self.assertEqual([r[ravitems.ITEM_PLUS] for r in (arms, legs)], [2, 2], (copy, plus))
+
 
 if __name__ == "__main__":
     unittest.main()

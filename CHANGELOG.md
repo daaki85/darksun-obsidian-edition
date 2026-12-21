@@ -88,6 +88,19 @@ Cliff's inland ledges. #1209 (branch `claude/grey-isles-act-1-playable`) moves t
 `grey-isles/areas/sl` to `areas/sl`, which the Loader builds, so every Shattered Lands game has Act 1; the release
 zip ships them, and `grey-isles/` stays the staging folder for later acts.
 
+**Grey Isles Act 2: the pens, the glyph door and the choice** (#1255, branch `claude/grey-isles-act-2-pens`).
+**Dev**: the area editor's talk and scripts gain `if purse N` (the party has N ceramic), `pay N` (takes it) and
+`leave GROUP` (a whole group leaves the map); a `switch` on scenery with a second frame no longer flips its picture
+at every Use (only `toggle` changes it); a message in a walk trigger's `when` clears the last talker's face. Staged,
+not loaded: the pens' guard sells the word for 100 ceramic, or his key tells it once he's dead; the glyph door opens
+on it (Black Spine pp. 88-89); a dozen ssurran young in the pens can be freed, which brings the captain and four
+guards down on the party and bars the house to it; or the patriarch pays 1,000 for silence.
+
+**Dev: Grey Isles art** (#1252, Codex's art) The Grey Scale helm and four elemental reagents, staged for later acts.
+
+**Docs** (#1253, branch `claude/opends-ledger-answers`) A community note for OpenDS: answers to three open
+contradictions in their ledger cross-check, and our Alhena reading corrected (visitor 212 has no creature record).
+
 **Grey's Scale +2** (#1251, branch `claude/grey-scale-plus`). **Fixed: the game**: Arant's Grey's Scale arm and leg armour
 showed no plus. The game gave each piece a type of its own at AC 2 and no plus; the cluebook (p. 121) calls them "Scale,
 +2 to AC". The Loader made the types AC 3 (2.21.x) but left the plus at 0, so the name showed no "+2", a ring or cloak of
@@ -96,6 +109,13 @@ scale's AC 1 (the Campaign Setting's piecemeal table, p. 72: scale mail's two ar
 AC 3 each, as before, named "Grey's Scale +2", magic armour to the protection rules. A saved game's pieces are given
 their plus as it plays. In the sequel a party's pieces come across as their own objects, +2, the arms on a new metal
 arm type at AC 1 (the sequel's metal arm armour is chain's 2), so both are AC 3 there too. Played in both games.
+
+**Grey's Scale into Wake of the Ravager on every path** (#1256, branch `claude/grey-scale-transfer`, #1254). **Fixed: ours**:
+the transfer above depended on the Loader's own copy of Shattered Lands' objects and on the save. With no copy yet (a
+fresh install) the arm piece still crossed as the sequel's chain arm armour, +2 on AC 2: AC 4; and a save from before
+it, not opened in the game since, brought both pieces with no plus: AC 1. Now the transfer makes the pieces +2 itself
+before it picks their objects and copies the save's plus, so both arrive as Grey's Scale +2 at AC 3 either way. The
+save itself is only read, and CHARTRAN's own way is unchanged. Played in both games.
 
 **Grey Isles Act 2: the night raid on the docks; flags shared between maps** (#1250, branch `claude/grey-isles-act-2-raid`).
 **Dev**: a layout's new `shared` names flags that another layout it requires owns, so two maps can read and set the same

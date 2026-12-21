@@ -1527,7 +1527,15 @@ tools, and where each is described:
   before the move. **A walk trigger does fire in a fight**, when a member steps on it in combat (the Isles' dying
   raider spoke in round one, 2026-12-21): words for after a fight need `dead` and a rectangle behind the party.
   `startat.py` moves the party within an area too, so it can stand beside a talker (`startat.py 0x18 41 63`). **Scenery a script switches** (`toggle`, 22h 5) needs an animation script (SCMD slot 34) or its
-  picture never changes; `islesart.TOGGLES` gives the Isles' own one. A small switch (the tunnel's lamps) may open
+  picture never changes; `islesart.TOGGLES` gives the Isles' own one. **A `switch` on such scenery played
+  that script itself at every Use** (the lever it is built from does so), so the glyph door flipped shut again at
+  each look (logs/2026-12-21-isles-act-2-pens.md): the builder now plays it once more at the start of the switch's
+  script, and only a `toggle` changes the picture. **`startat.py`'s walk triggers stay** on the squares round the
+  leader in an area it leaves within the same area: walking over one later runs the newest jump again (the party
+  landed back in the hall from the pens). Jump again rather than walk back across an old start. **Creatures in
+  straw** (the pens' young): the eye opens their Look box only on a few points; try a grid of points and compare
+  each shot with one taken before (the box changes thousands of pixels). A creature with no talk opens INFO from the
+  first button. A small switch (the tunnel's lamps) may open
   its Look box only from the bottom of its picture box: try points down its box with the eye. Use is the third
   button. Give `pointer.py` a floor point (`pointer.py look 60 150`).
   **Talk to anyone, stock or ours, with the lips, the Look box's FIRST button** (logs/2026-12-21-isles-act-2-house.md);
