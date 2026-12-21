@@ -25,6 +25,8 @@ saved games out of your layout.
 - [Area scripts](#area-scripts): the layout's fields, the instructions, saved numbers, tests and counters, the compiled GPL
 - [Named items and placement sheets](#named-items-and-placement-sheets)
 - [Check area and DOS limits](#check-area-and-dos-limits): the limits, use scripts, the overhead map, doors, water, shops and rest, NPC spells, room for worn gear
+- [Terrain brushes](#terrain-brushes) and [floor shadows](#floor-shadows)
+
 ## Terrain brushes
 
 In both games, Ctrl-drag paints a rectangle on Ground or Blocking.
