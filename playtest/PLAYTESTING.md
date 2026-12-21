@@ -1025,6 +1025,15 @@ to check the clear approach to the seat.
 
 ## Talking
 
+- **A Look box click a pixel off the lips** prints the creature's whole stats line with PRESS CONTINUE
+  instead of opening its talk. Click Continue (30,157) and click the lips again, a pixel lower or to the
+  left. The dice log can name the speaker of a first line after an older portrait ("[Matriarch]" over
+  Dirssa's first line); the picture shows the right face. A staged layout whose map crashes on entry
+  ("The game stopped with an error") is found fastest by halving its people: write variants with fewer
+  actors (and their object rows) and `startat.py` into each. Copy a variant into `areas/sl/` by its
+  absolute path: a helper that changes folder first copies nothing, and the last build stays.
+  [The village](logs/2026-12-21-isles-act-2-village.md)
+
 - For a nested talk, enter through the outer script and use the last goodbye. A probe
   straight to Tristram's inner menu skipped the caller that handles her return.
   On long menus the number keys pick the visible row after scrolling.

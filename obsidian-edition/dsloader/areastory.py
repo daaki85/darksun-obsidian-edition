@@ -510,6 +510,9 @@ class Story:
         self.foe = 7 if stock.game == "wotr" else 2
 
     def automatic(self, name):
+        if name in self.flags and name not in self.counters:
+            # A flag named like a counter crashed the village on entry (slice C).
+            raise ValueError(f"Put {name} under counters, not flags")
         if name not in self.counters:
             # Hand-written layouts may omit generated counters. Avoid the
             # declared words of later files as well as earlier installations.

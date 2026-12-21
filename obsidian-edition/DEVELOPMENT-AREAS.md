@@ -604,7 +604,9 @@ private object number as `give` and `take`.
 | if race Elf | `{"race":"Elf"}` | GPL 44 at 2F9h, fields 71 and 20 | GPL 89 at 84Eh, fields 15 and 41 |
 
 Declare `"counters":{"Blades":148,"Deaths: Raiders":149}` alongside
-`flags`. Each counter owns a whole word. Use `add`, `sub` and `setcount`
+`flags`. Each counter owns a whole word. Never put a counter (a `Deaths: X` name
+above all) under `flags`: the builder refuses it, since a flag of that
+name beside the automatic counter crashed the game on entering the map. Use `add`, `sub` and `setcount`
 with a name and an amount from 0 to 32767. Arithmetic stops at either
 limit. Compare with `==`, `!=`, `>=`, `<=`, `>` or `<`. For `dead` the
 editor reserves the group's death counter on Apply. Each member gets a
