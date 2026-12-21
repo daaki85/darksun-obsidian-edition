@@ -401,7 +401,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   pixels are screen pixels from the camera (DS:1408h). Inside a building with its roof cut away the
   leader can be hidden behind the roof's edge. The area map (game menu) shows a marker that doesn't
   follow the party.
-- **Any region for a test** (2026-11-27, logs/2026-11-27-ravager-encounters.md): `ravjump.py REGION COL ROW`
+- **Any region for a test** (2026-11-27, logs/2026-11-27-ravager-encounters.md): since 2026-12-21
+  `startat.py --rav REGION COL ROW` after any load, with no talk (the guide's recipe). Before it: `ravjump.py REGION COL ROW`
   after `ravload.sh ravager-roost`, then the look on Reyhan (game 150,128). The script command 5Eh moves an
   object (7FFEh the party) to a region (255 Limbo) and square; GPL 4 is the doors' shared one. A save edited
   to another region (SAVE 18 and 45) only redraws the map under the old region's objects (SAVE 1); a map

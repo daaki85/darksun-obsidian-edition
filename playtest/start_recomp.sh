@@ -16,6 +16,7 @@ from dsloader import launch
 s = launch.load_settings(); s['game_dir'] = os.environ['GAME']; launch.save_settings(s)
 problem = launch.prepare_patched_game(os.environ['GAME'])
 if problem: raise SystemExit(problem)"
+python3 "$PT/startat.py" --prepare   # (its jump scripts in the copy, as start.sh)
 B=${DSUN_BUILD:-$(cd "$(dirname "$DSUN")/.." && pwd)/ds1o}   # (the program's build/ds1o, beside build/cmake: named, as the program finds it only from its own folder)
 cd "$GAME"
 # (PT_WIDE_SHEETS=1: the Loader's wide sheet files for the program, as its launch gives them; start_dice
