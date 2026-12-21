@@ -171,6 +171,12 @@ The kit has driven Dark Sun Recompiled since 2026-11-01.
 
 ## Builds and tests
 
+- 2026-12-21 ([party skin](logs/2026-12-21-skin.md)). With a window test
+  running on the same display, the Roost load stayed at the slot menu.
+  The helper check could pass there too. Check the room in the grab.
+  A live save load during the disposable-install test changed the files
+  being compared. Run them separately.
+
 - 2026-11-08: a failing tests/test_dsclog.py ran over 20 minutes for 323 tests that took 7 s
   passing (each failing emulation runs to its count): a test run that drags means failures.
 - 2026-11-19 (logs/2026-11-19-free-dsclog-room.md): the old and new builds compared in

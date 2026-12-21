@@ -433,6 +433,17 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
 - **The shadow cache in use** (logs/2026-11-28-memory-pass-play.md): `scwatch.py SECONDS` reads DSCLOG's
   SHADOW CACHE every second (slots filled, the next, the rounds); the fountain ambush fills all 80 slots,
   a big fight's test of it.
+- **Checking map skin** ([pens and Tyr](logs/2026-12-21-skin.md)). Compare
+  `pens-after-arena` at camera (1512, 240) and `ravager-roost` on the rug.
+  Check the image after loading. A busy machine can still show the slot
+  menu when ravload.sh takes its grab. Repeat the load with the display
+  free of other window tests. Keep live play separate from tests that
+  check the install's files stay unchanged. Check the highest reserved area
+  item slot in sl-area-items.json. Slots 0 and 1 take the SL copy to
+  402 NAME records. Check the live bytes too.
+  For a staged comparison use picture slots already visible in the save
+  and label the substitutions. The Roost party overlaps on the rug,
+  with the half-giant slot visible above the others.
 - **Comparing two builds' screens** (logs/2026-11-28-memory-pass-play.md): the old helper from
   `git show origin/obsidian-edition:obsidian-edition/dos/DSCLOG.EXE` (or `DSCLOG2.EXE`) copied into `dos/` for one
   load, the same clicks, `compare -metric AE` on each pair of grabs. In Shattered Lands' inventory the bag icon's
@@ -1477,7 +1488,8 @@ tools, and where each is described:
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Act 1 layouts are in
   `obsidian-edition/areas/sl/` (since #1209); from `selling-junk-celgor` run `kalprobe.py` with a
-  5Eh move (`5e7ffe` + region, column and row as two bytes each + `8f00`; 16h is the tunnel, 1 the Cliff), the pens'
+  5Eh move (`5e7ffe`, then region, column and row each as `00` and one byte, then `8f00`: the Cliff by Toma
+  `5e7ffe0001002f00398f00`; 16h is the tunnel, 1 the Cliff; a byte short stops the game at the Talk), the pens'
   defiler's Talk, and Space at the region's picture. A search gives to the leader. With the leader's backpack full
   (12) it says so and stays unused (since PR 1210): make a member with room leader (I, the face button at 7,152,
   Escape). The pens' defiler's Talk: `openshop.sh`'s first steps (its lines 1-16). A talk's give says "You can't

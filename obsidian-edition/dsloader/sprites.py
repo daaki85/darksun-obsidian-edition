@@ -33,7 +33,7 @@ import collections
 import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import art, classoutfits, figures, game, gff, greyhair, halfelf, spritegear as sg, spriteparts as sp
+from . import art, classoutfits, figures, game, gff, greyhair, halfelf, spritegear as sg, spriteparts as sp, spriteskin
 from .game import GameData
 from .files import find_file
 
@@ -327,11 +327,12 @@ class Pictures:
 
     def build(self, obj: int, combat: bool, gear: Dict[str, Tuple[int, ...]], armour: Tuple[int, ...],
               model: Optional[int] = None, figure: Optional[int] = None, stage: int = 0, role: Optional[str] = None,
-              only: Optional[int] = None) -> bytes:
+              only: Optional[int] = None, colours: Callable = spriteskin.shattered) -> bytes:
         """The object's walking (or COMBAT) picture in this outfit (a spare (SPARES): MODEL's, in
         FIGURE's looks: a half-elf's are their own, figures.py and halfelf.py; an elf has pointed
         ears), the hair greyed for age category STAGE (greyhair.py). With ONLY, that frame alone
-        (the creation screen's figure: creationfigure.py)."""
+        (the creation screen's figure: creationfigure.py). Apply COLOURS before encoding so
+        Ravager can distinguish skin from equipment painted with the same index."""
         model = self.model(obj) if model is None else model
         figure = obj if figure is None else figure
         fitted = self.supports_outfits(figure, model)
@@ -373,7 +374,8 @@ class Pictures:
                     if figure == halfelf.WOMAN:  # (the game's woman in her colours: halfelf.recolour's hair)
                         hair |= halfelf._hair(rows)
                 dressed = greyhair.aged(dressed, hair - helm, greyhair.look(model, figure), stage, PAD)
-            out.append(trimmed(sg.steadied(dressed, rows, PAD), combat))
+            ready = trimmed(sg.steadied(dressed, rows, PAD), combat)
+            out.append([list(map(colours, row)) for row in ready])
             if extra:
                 areaitems.overlay(out[-1], extra, figure, role, combat, f, "sl")
         return encode_frames(out)

@@ -2454,8 +2454,13 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "Toma's alive! I'll wait here for him, whatever he says.",
-          "if": "Told Hadra"
+          "text": "Toma needs me, whatever he says. Garr keeps the stack. I'm off to the Cliff!",
+          "if": "Told Hadra",
+          "actions": [
+            {
+              "leave": true
+            }
+          ]
         },
         {
           "text": "Any sign of Toma? His skimmer had a red sail.",
@@ -2463,7 +2468,7 @@
           "answers": [
             {
               "text": "We found Toma. He sent this.",
-              "next": 7,
+              "next": 8,
               "if": {
                 "has": {
                   "item": "toma-tally"
@@ -2472,11 +2477,11 @@
             },
             {
               "text": "Who buys your salt?",
-              "next": 4
+              "next": 5
             },
             {
               "text": "What lives out here?",
-              "next": 5
+              "next": 6
             },
             {
               "text": "Goodbye."
@@ -2566,7 +2571,7 @@
           ]
         },
         {
-          "text": "His tally cord! Then he's alive.... Here, take our salt money. It's all we have.",
+          "text": "His tally cord! He's alive.... Take our salt money, it's all we have. I'm going to him, whatever he says!",
           "actions": [
             {
               "take": {
@@ -2584,6 +2589,9 @@
             },
             {
               "xp": 1500
+            },
+            {
+              "leave": true
             }
           ]
         },
@@ -2606,6 +2614,10 @@
       ],
       "mood": "talk",
       "talk": [
+        {
+          "text": "Hadra's gone after her brother. I keep the stack till she's back. Buy or move on.",
+          "if": "Told Hadra"
+        },
         {
           "text": "Buy salt or move on. The runners came twice this week. I'm in no mood for strangers."
         }

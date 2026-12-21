@@ -28,7 +28,7 @@ class TextTests(unittest.TestCase):
         for trigger in exits:
             self.assertIn({"clear": "Flock"}, trigger["actions"])
         # Toma never offers the cord again once the party took it (it may be with Hadra by then).
-        toma, = [a for a in cliff["actors"] if a.get("talk")]
+        toma, = [a for a in cliff["actors"] if a["at"][2].get("stats", {}).get("name") == "Toma"]
         offers = [answer for line in toma["talk"] for answer in line.get("answers", [])
                   if any("give" in action for action in answer.get("actions", []))]
         self.assertEqual(len(offers), 3)
@@ -37,6 +37,101 @@ class TextTests(unittest.TestCase):
             first = {"set": "Found Toma"} in answer["actions"]
             self.assertIn("Found Toma" if first else "Cord given", unless)
         self.assertEqual(sum({"set": "Found Toma"} in a["actions"] for a in offers), 1)
+
+    def test_no_route_gets_a_second_tally_cord(self):
+        """Walk every talk with Toma and Hadra, with the pack full or not: the party gets one cord (#1230)."""
+        layouts = [json.loads((STAGED / name).read_bytes()) for name in ("cliff.json", "far-sands.json")]
+        # Hadra of the Far Sands holds the cord's ending; on the Cliff she only asks for a cure.
+        toma, hadra = [actor["talk"] for layout, name in zip(layouts, ("Toma", "Hadra")) for actor in layout["actors"]
+                       if actor.get("talk") and actor["at"][-1].get("stats", {}).get("name") == name]
+
+        def holds(node, state):
+            for negate, test in areastory.conditions(node):
+                if isinstance(test, str):
+                    value = test in state["flags"]
+                else:
+                    self.assertEqual(set(test), {"has"})
+                    self.assertEqual(test["has"], {"item": "toma-tally"})
+                    value = state["cords"] > 0
+                if value == negate:
+                    return False
+            return True
+
+        def act(node, state):
+            for action in node.get("actions", []):
+                (key, value), = action.items()
+                if key == "set":
+                    state["flags"] = state["flags"] | {value}
+                elif key == "give" and value == {"item": "toma-tally"} and not state["full"]:
+                    state["cords"] += 1
+                    state["received"] += 1
+                elif key == "take" and value == {"item": "toma-tally"}:
+                    state["cords"] = 0
+
+        def talks(lines, state):
+            """Every end state of one talk: the game's greeting, then each choice of reply."""
+            start = next(i for i in areastory.greetings(lines) if holds(lines[i - 1], state))
+            pending, ends = [(start, state)], []
+            while pending:
+                i, state = pending.pop()
+                line = lines[i - 1]
+                if not holds(line, state):  # A line's own test also guards a reply's next line.
+                    ends.append(state)
+                    continue
+                state = {**state}
+                act(line, state)
+                answers = [a for a in line.get("answers", []) if holds(a, state)]
+                if not any(not list(areastory.conditions(a)) for a in line.get("answers", [])):
+                    answers.append({})  # The compiler's own Goodbye.
+                if not answers:
+                    ends.append(state)
+                for answer in answers:
+                    after = {**state}
+                    act(answer, after)
+                    (pending if "next" in answer else ends).append((answer["next"], after) if "next" in answer else after)
+            return ends
+
+        def key(state):
+            return (frozenset(state["flags"]), state["cords"], state["full"], state["received"])
+
+        start = {"flags": frozenset(), "cords": 0, "full": False, "received": 0}
+        seen, pending, delivered = {key(start)}, [start], False
+        while pending:
+            state = pending.pop()
+            self.assertLessEqual(state["received"], 1, state)
+            delivered |= "Told Hadra" in state["flags"]
+            for after in talks(toma, state) + talks(hadra, state) + [{**state, "full": not state["full"]}]:
+                if key(after) not in seen:
+                    seen.add(key(after))
+                    pending.append(after)
+        self.assertTrue(delivered)
+        # A full pack at the first offer leaves the cord to take later: talk with a full pack, make room, talk again.
+        refused = [end for end in talks(toma, {**start, "full": True})
+                   if "Found Toma" in end["flags"] and end["received"] == 0]
+        self.assertTrue(refused)
+        for state in refused:
+            self.assertNotIn("Cord given", state["flags"])
+            again = talks(toma, {**state, "full": False})
+            self.assertTrue(any(end["received"] == 1 and "Cord given" in end["flags"] for end in again))
+
+    def test_hadra_leaves_for_the_cliff_once_she_has_the_cord(self):
+        sands = json.loads((STAGED / "far-sands.json").read_bytes())
+        hadra, = [a for a in sands["actors"] if a["at"][2].get("stats", {}).get("name") == "Hadra"]
+        talk = hadra["talk"]
+        handover = [line for line in talk if {"set": "Told Hadra"} in line.get("actions", [])]
+        self.assertEqual(len(handover), 1)
+        self.assertEqual(handover[0]["actions"][-1], {"leave": True})
+        self.assertIn({"leave": True}, talk[0]["actions"])  # Her greeting once told, if she is still there.
+        for line in talk:  # Both offers of the cord lead to the handover.
+            for answer in line.get("answers", []):
+                if "We found Toma" in answer["text"]:
+                    self.assertIs(talk[answer["next"] - 1], handover[0])
+        cliff = json.loads((STAGED / "cliff.json").read_bytes())
+        sister, = cliff["encounter"]
+        self.assertEqual((sister["group"], sister["if"], sister["chance"]), ("Sister", "Cord given", 100))
+        self.assertEqual(sister["unless"], {"has": {"item": "toma-tally"}})
+        here = [a for a in cliff["actors"] if a.get("group") == "Sister"]
+        self.assertEqual([a["mood"] for a in here], ["talk"])
 
     def test_act_one_text_fits_the_original_boxes(self):
         import re
@@ -427,7 +522,7 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual([sheet["save " + k] for k in ("death", "wand", "petrify", "breath", "spell")],
                              [11, 13, 12, 13, 14])
 
-    def test_eight_creates_in_guarded_routine_only(self):
+    def test_floaters_and_hadra_are_created_never_placed(self):
         stock = areas.Stock(SL, "sl")
         layout = json.loads((STAGED / "cliff.json").read_bytes())
         imports = areaart.Imports(stock)
@@ -437,7 +532,7 @@ class CampaignTests(unittest.TestCase):
         areas.doorway(chunks, layout)
         areastory.compile_story(imports, region, chunks)
         created = {abs(row[-1]) for row in imports.ambush_rows}
-        self.assertEqual(len(created), 8)
+        self.assertEqual(len(created), 9)  # Eight floaters, and Hadra once she has the cord.
         for row in areas.OBJECT.iter_unpack(region["ETAB", 1]):
             self.assertNotIn(abs(row[-1]), created)
         ops = [op for (kind, n), data in chunks.items() if kind == "GPL " and (kind, n) not in stock.scripts

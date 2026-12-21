@@ -3,7 +3,7 @@
 Under test: branch `claude/grey-isles-act-1-people`. The salt traders' camp in the Far Sands (19), Toma on the
 Cliff (1), the tally cord that links them, the silt runners' daytime raid, and the Journal's two Isles quests.
 DOSBox 0.74 with the Loader's patched game, `selling-junk-celgor`, jumps with `kalprobe.py` (the 5Eh move
-`5e7ffe 1300 1f00 23 8f00` for the Far Sands camp, `5e7ffe 0100 2f00 39 8f00` for the Cliff near Toma). Never saved.
+`5e7ffe0013001f00238f00` for the Far Sands camp, `5e7ffe0001002f00398f00` for the Cliff near Toma). Never saved.
 
 ## Toma
 
