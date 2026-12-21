@@ -60,10 +60,12 @@ Releases, newest first (2.20.0 and older in the archive):
 ## Unreleased (branch `obsidian-edition`)
 
 **Grey Isles Act 1: kanks return, thief XP, a healer's look** (branch `claude/grey-isles-kanks-return`). The Far Sands'
-soldier kanks come back on later visits (35% each), even after a win. XP for a thief's skill goes to the thief alone:
-picking the Cliff locker pays the thief 1,000 XP (the key pays none), and a thief who opens the tunnel's trapped box
-rolls their own skill and earns 500 (anyone else leaves it to the party's best, for no XP). A cleric or druid can look
-at Toma's bite. **Dev**: a search's `"skill_xp"` pays a thief's XP to the acting character.
+soldier kanks come back on later visits (35% each), even after a win. XP for a thief's skill goes to the thief alone,
+named in the message: picking the Cliff locker pays the thief 200 XP (its key gives the party 1,000), and a thief who
+opens the tunnel's trapped box rolls their own skill and earns 200 (anyone else leaves it to the party's best, for no
+XP). A cleric or druid can look at Toma's bite. Style fixes: Toma no longer speaks of prayers (no gods on Athas), and
+Hadra's handover line loses a comma splice. **Dev**: a search's `"skill_xp"` pays a thief's XP to the acting
+character, `"key_xp"` the party's share when the key opens it.
 
 **Grey Isles Act 1: Hadra goes to Toma** (branch `claude/grey-isles-hadra-goes`). Once Hadra has her brother's tally
 cord she leaves the Far Sands for the Cliff, whatever he said, and Garr keeps the camp. On the Cliff she waits by Toma

@@ -854,7 +854,7 @@ class Story:
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
             return
-        keys(node, "if unless actions trap pick skill_xp")
+        keys(node, "if unless actions trap pick skill_xp key_xp")
         if not node.get("actions"):
             raise ValueError("A searchable object needs a message or loot")
         # XP for a thief's skill goes to the thief alone, never the party (Daaki, 2026-12-21).
@@ -866,9 +866,28 @@ class Story:
             if node.get("trap") and any(isinstance(a, dict) and "give" in a for a in node["actions"]):
                 raise ValueError("Skill XP on a trap needs a find without items (a full pack would pay twice)")
 
+        key_xp = node.get("key_xp")
+        if key_xp is not None:
+            key_xp = areas.number(key_xp, 1, 1000000)
+            if not node.get("pick"):
+                raise ValueError("Key XP needs a lock with a key and a thief's way in")
+
         def earn():
+            from . import pehtuclchest
             command(script, 0x21, kalzith.ACTOR, skill_xp)
-            self.notice(script, f"Your thief gains {skill_xp:,} experience points!")
+            # "<name> gains 200 experience points!", the thief named as the game names a finder.
+            if self.stock.game == "sl":
+                command(script, 0x4f, 98, pehtuclchest.NAME)
+                command(script, 0x4f, 98, ("str", f" gains {skill_xp:,} experience points!"))
+            else:
+                command(script, 0x4f, 98, ("field", 0x8025, [0x22]))
+                command(script, 0x4f, 98, ("str", f" gains {skill_xp:,} experience points!"))
+            command(script, 0x4f, 98, kalzith.MORE)
+            command(script, 0x4f, 98, kalzith.CLEAR)
+
+        def party_share():
+            command(script, 0x21, gpl.PARTY, key_xp)
+            self.notice(script, f"The party gains {key_xp:,} experience points!")
         script = kalzith._Script()
         word = self.automatic(f"Used {x} {y}" + (f" {shared}" if shared is not None else ""))
         def found():
@@ -938,6 +957,9 @@ class Story:
 
             def success():
                 script.call("found")
+                if key_xp is not None:
+                    # The key opens it for everyone: the party shares the XP once the find is kept.
+                    script.when(("expr", [("var", 0x87, word), "==", number(1)]), party_share)
         script.when(("expr", [("var", 0x87, word), "==", number(0)]),
                     lambda: self.guarded(script, node, success, locked))
         self.register(script, 0x6d, -obj)

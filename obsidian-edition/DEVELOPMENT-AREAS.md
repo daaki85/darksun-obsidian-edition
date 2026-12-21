@@ -125,11 +125,13 @@ in JSON. Test with a save made before visiting the route.
   can set `pick` to the failure message. The alternate Open Locks
   route calls the same once-only reward routine as the key.
 * `"skill_xp":N` on a search with `pick` or `"trap":true` pays N XP to
-  the thief alone (21h on the acting character), never the party. A
-  thief who picks the lock earns it once the find is kept; the key pays
-  none. On a trap, a thief who opens it rolls their own Remove Traps and
-  earns it; anyone else leaves the trap to the party's best for no XP.
-  A trap with `skill_xp` takes no items (a full pack would pay twice).
+  the thief alone (21h on the acting character), never the party, and
+  names them ("Cilla gains 200 experience points!"). A thief who picks
+  the lock earns it once the find is kept. On a trap, a thief who opens
+  it rolls their own Remove Traps and earns it; anyone else leaves the
+  trap to the party's best for no XP. A trap with `skill_xp` takes no
+  items (a full pack would pay twice). `"key_xp":N` beside `pick` is the
+  party's share when the key opens it.
 * The SL search instruction `gift Hooded Lantern` uses the existing
   loose lantern. `gift Windlash` and `gift Arrowbane` move the matching
   item from the Bowyer and Kel respectively. `gift Amulet of Magic

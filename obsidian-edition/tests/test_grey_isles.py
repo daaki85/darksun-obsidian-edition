@@ -527,7 +527,7 @@ class CampaignTests(unittest.TestCase):
     def test_thief_skill_xp_goes_to_the_thief(self):
         """The locker (pick) and the keeper's box (trap) pay their XP to the acting character, never the party."""
         from dsloader import kalzith
-        for name, amount in (("cliff.json", 1000), ("collapsed-tunnel.json", 500)):
+        for name, amount in (("cliff.json", 200), ("collapsed-tunnel.json", 200)):
             stock = areas.Stock(SL, "sl")
             layout = json.loads((STAGED / name).read_bytes())
             imports = areaart.Imports(stock)
@@ -542,6 +542,10 @@ class CampaignTests(unittest.TestCase):
             # Every party award of that size is a deed's own "xp" action (Toma's tale on the Cliff).
             deeds = json.dumps(layout).count(f'{{"xp": {amount}}}')
             self.assertEqual(xp.count([("n", gpl.PARTY), ("n", amount)]), deeds, name)
+            if name == "cliff.json":  # The locker's key: the party shares 1,000.
+                party = [args for (kind, n), data in chunks.items() if kind == "GPL " and (kind, n) not in stock.scripts
+                         for op in gpl.decode(data, b"") if op.code == 0x21 for args in [op.args]]
+                self.assertEqual(party.count([("n", gpl.PARTY), ("n", 1000)]), 2)  # Toma's tale and the key.
         layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
         box = next(a for a in layout["actors"] if a.get("use", {}).get("trap"))
         box["use"]["actions"].append({"give": "skimmer-key"})

@@ -38,8 +38,8 @@ From the mod directory, check a disposable build with
 * On the Cliff climb past the ruins or skirt the wreck to the south.
   Inspect the towrope at (53,54). Use the locker at (56,53) with
   the key or a thief to find Arrowbane, a silver circlet once worn by a
-  caravan master. A thief who picks the lock earns 1,000 XP alone; the
-  key earns none. With new items off the locker holds Arrows +2.
+  caravan master. The key gives the party 1,000 XP; a thief who picks
+  the lock earns 200 XP alone. With new items off the locker holds Arrows +2.
   Move the broken jars at (52,56) to find a dead crewman's Lotulis +1.
   Toma lies hurt by the wreck at (49,55). Hear his tale for 1,000 XP
   and take his tally cord to Hadra. With a full pack he says so and
@@ -58,7 +58,7 @@ From the mod directory, check a disposable build with
   on the east fork. Surviving hunters stay and prevent another
   pair from appearing. Take the western path to avoid them.
   A keeper's box at (12,37), near the entrance, is trapped. A thief who
-  opens it rolls their own skill and earns 500 XP alone; anyone else
+  opens it rolls their own skill and earns 200 XP alone; anyone else
   leaves the trap to the party's best, for no XP. It holds 300 ceramic pieces.
   Past column 60 a line warns of the stirring stones before the bend.
   A crushed sledge guard lies under fresh rubble at (61,61).

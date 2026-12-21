@@ -2289,7 +2289,8 @@
             "give": {"gift": "Arrowbane"}
           }
         ],
-        "skill_xp": 1000,
+        "skill_xp": 200,
+        "key_xp": 1000,
         "pick": "It's locked. You see a tiny skimmer carved above the keyhole.",
         "if": {
           "has": {
@@ -2623,7 +2624,7 @@
           ]
         },
         {
-          "text": "Careful, healer! The skin's gone gray and hard, like old hide. Prayers don't touch it. The halflings knew this sickness.",
+          "text": "Careful, healer! The skin's gone gray and hard, like old hide. No healing reaches it. The halflings knew this sickness.",
           "answers": [
             {
               "text": "Goodbye."
