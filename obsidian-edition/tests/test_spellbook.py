@@ -189,5 +189,27 @@ class DamageHalvedTests(unittest.TestCase):
         self.assertIsNone(self.gd(0x80, [], kits.WANDERER).damage_halved_by(3, 27))
 
 
+class DamageDoubledTests(unittest.TestCase):
+    """The game doubles Magical Stone's damage on an undead (SL 79C5Ah, the sequel's 83461h)."""
+
+    def gd(self, race):
+        gd = object.__new__(game.GameData)
+        gd.combatant_creature = lambda combatant: combatant
+        sheet = bytearray(game.SHEET_SIZE)
+        sheet[game.SHEET_RACE] = race
+        gd.sheet = lambda index: bytes(sheet)
+        return gd
+
+    def test_doubled(self):
+        stone = game.MAGICAL_STONE_SPELL
+        self.assertEqual(self.gd(game.UNDEAD).damage_doubled_by(3, stone), "Magical Stone against an undead")
+        self.assertIsNone(self.gd(1).damage_doubled_by(3, stone))  # a living target
+        self.assertIsNone(self.gd(game.UNDEAD).damage_doubled_by(3, 27))  # another spell
+
+    def test_sequel_number(self):
+        from dsloader import ravlog
+        self.assertEqual(ravlog.layout()["MAGICAL_STONE_SPELL"], 121)
+
+
 if __name__ == "__main__":
     unittest.main()

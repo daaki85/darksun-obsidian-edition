@@ -62,3 +62,47 @@ round. In the sequel a readied chatkcha in slot 2 stops a cast with "Failed, mis
 move it to the pack on the inventory screen (U, then VIEW INVENTORY); the spell's own weapon then
 sits in slot 2 and can't be moved; the USE screen names a spell in its bottom bar while the pointer
 is on its icon.
+
+## The rest, played (2026-12-20 evening)
+
+- **Magical Stone on undead**: both games already double the stone (Shattered Lands 79C5Ah: spell 4Bh and the
+  sheet's race 9, x2; the sequel 83461h, spell 79h). Played in Shattered Lands: a living Guard took the 2 rolled; with
+  a test hook adding 1d4 on undead, the Guard made undead (race 9 in memory) took 14 from 3 + 4, so the hook was
+  dropped. The dice log now names it: "(doubled: Magical Stone against an undead)".
+- **Insect Plague, Shattered Lands** (Ester taught it with `spellsetup.py 2=9 132`, level 5's third icon at 212,59):
+  each creature's turn in the cloud rolls its save; failed, "takes 1 from Insect Plague" and Afraid; either way
+  No Spell Use for a round. Rounds 1 to 4 for Arena Guards and the Templar.
+- **Insect Plague, Wake of the Ravager** (Terrannus made an air cleric of 20th level: `ravlevel.py set 1 5500000 1
+  1,0,0 20,0,0`, `ravmem.py slots=1:5:3`; level 5's third icon, 214,59; aimed at the thug beside the party, as the
+  thief up the street had NO LINE OF SIGHT): with its record's dice made 1d1 alone, each thief took 1 and was Afraid
+  every round, no save. With Shattered Lands' save byte too (+1Fh A1h): "Thief's saving throw vs Insect Plague
+  (spell) ... failed", 1 damage; "saved", none. Five rounds and more.
+
+Lessons: Wake's `ravgo.py` reports "stuck" once the thieves' talk box is up (it walked there): look at the window.
+`shot.sh` grabs Shattered Lands' window only: for the sequel use `import -window` on DOSBox's window. On Dark Sun
+Recompiled, `resthere.sh`'s coordinates need `DS_WIDE=0` (the wide view moves the ring), and `ravgo.py` and
+`ravfight.py` don't follow the program: walk with `ravclick_recomp.py` clicks and fight with Computer Control.
+## Dust Cloud and Psychic Crush's made save (2026-12-21, Shattered Lands)
+
+From `sh tofight.sh 20` (fountain-user, every foe held, Ester's turn); memory edits, never saved.
+
+- **Dust Cloud blocks a cast through it.** Ester (`spellsetup.py 2=9 115`, priest page 4, first icon)
+  cast Dust Cloud on the Templar: a cloud of copies over the party's end of the street. The live
+  walk map (DS:0556h) then had 71 squares with bit 80h (the sight block) under the copies, rows 86-95,
+  x 53-68, with gaps between them ('.' squares: the block is only under each copy, not the whole
+  area). Lex (`spellsetup.py 0=9 8`), the view dragged east (`viewto.py 1000 1500`), aimed Magic
+  Missile at an Arena Guard beyond the cloud (screen 224,150): "Lex can't cast Magic Missile there: no
+  line of sight". Control: the 71 bits cleared in memory, the same click cast it (25 to the guard).
+  So the cloud blocks a line that crosses one of its squares; a line through a gap, or a target on a
+  square of its own with no block (Ester shot inside the cloud on 2026-12-20), can still be reached.
+- **Psychic Crush's made save does nothing** (`psychic_crush_negates`). Jenna taught it in memory
+  (`setmem.py power=1:22`: power 160 = 138 + 22), the USE screen's discipline button (197,171) once
+  to Telepath (it opens on Metabolic every time), the first icon; one Arena Guard freed of its hold.
+  Fail: "takes 4 from Psychic Crush". Made (d20 13 +2 WIS = 15, needs 13): "saved: no damage (not 1)",
+  its HP still 26.
+- Tricks: the view jumps to whoever acts, so read the target's map place (foepos screen + camera)
+  and `viewto.py` it before each aim.
+- **The sequel's Spiritual Hammer in the off hand**: read in the code, not played. The attack routine
+  runs once for each weapon (its item at [BP+12h]), so the hammer's swings in the off hand are a
+  call of their own: SPELL_BLADES's "the call's first swing" test passes there too, and the plus is
+  given. No change.
