@@ -16,6 +16,10 @@ class OuterArt(unittest.TestCase):
                 self.assertLessEqual(len(chunk), size)
                 if part == "base":
                     self.assertEqual(art.decode_frame(chunk)[1], 56)
+                else:
+                    width, height, _ = art.decode_frame(chunk, 10)
+                    self.assertGreaterEqual(width, 56)
+                    self.assertEqual(isles.bank(name)["combat"][10], [32, height - 2])
 
     def test_hedge_connections_and_marker_tiles(self):
         for name, end in (("druid", 102), ("ruins", 102), ("giants", 102), ("maze", 32)):
