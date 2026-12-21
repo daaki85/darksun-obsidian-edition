@@ -2,6 +2,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -28,6 +29,15 @@ def native(path: str) -> None:
 
 
 class LaunchTests(unittest.TestCase):
+
+    def setUp(self):
+        # Fake games here: the Grey Isles' Act 1 layouts (areas/sl, built in every Shattered Lands
+        # start) would fail on them and leave "the new areas" in LEFT_OUT for later tests.
+        from pathlib import Path
+        from dsloader import areas
+        p = mock.patch.object(areas, "LAYOUTS", Path(__file__).resolve().parent / "no-layouts")
+        p.start()
+        self.addCleanup(p.stop)
     def test_settings_recovery_preserves_existing_numbered_backups(self):
         from pathlib import Path
         from unittest import mock
