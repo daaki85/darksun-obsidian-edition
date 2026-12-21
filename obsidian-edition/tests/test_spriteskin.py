@@ -5,10 +5,10 @@ import unittest
 from dsloader import art, classoutfits, ravdress, spritegear, sprites, spriteskin
 
 
-def outline(frames):
+def outline(frames, dark=spriteskin.DARK):
     edge = [pixel for rows in frames for y, row in enumerate(rows)
             for x, pixel in enumerate(row) if pixel is not None and spriteskin._edge(rows, x, y)]
-    return sum(p in spriteskin.DARK for p in edge) / len(edge)
+    return sum(p in dark for p in edge) / len(edge)
 
 
 class SkinTests(unittest.TestCase):
@@ -36,6 +36,14 @@ class SkinTests(unittest.TestCase):
                         reference = src.pics.own(model)[:4]
                         bare = [art.decode_frame(sl, f)[2] for f in range(4)]
                         self.assertAlmostEqual(outline(bare), outline(reference), delta=0.05)
+                        if obj == 307:
+                            # 2099 carries more ink on the rim than Tyr's 779.
+                            pixels = [p for rows in bare for row in rows for p in row if p is not None]
+                            deep = sum(p in spriteskin.DARK for p in pixels) / len(pixels)
+                            self.assertAlmostEqual(deep, 0.50, delta=0.03)
+                            tyr = [art.decode_frame(wr, f)[2] for f in range(4)]
+                            dark = {i for i, rgb in src.colours.stable if ravdress._lab(rgb)[0] < 25}
+                            self.assertAlmostEqual(outline(tyr, dark), 0.39, delta=0.025)
                         if obj in (300, 301, 304, 305, 306, 307):
                             # A dark tunic underneath must not fill in the bare ribs
                             # beside the diagonal strap on the front walking pose.
@@ -55,4 +63,8 @@ class SkinTests(unittest.TestCase):
                                     continue
                                 self.assertIn(a, range(129, 154))
                                 self.assertIn(b, (*range(128, 154), 254))
-                                self.assertEqual(c, 254 if b == 254 else src.colours.SKIN[b - 128])
+                                expected = 254 if b == 254 else src.colours.SKIN[b - 128]
+                                if obj == 307 and b == 129 and c != expected:
+                                    self.assertIn(c, (src.colours.SKIN[a - 128], 220))
+                                else:
+                                    self.assertEqual(c, expected)

@@ -124,7 +124,7 @@ class Colours:
         if not p:
             return p
         if isinstance(p, spriteskin.Skin):
-            return 254 if p.shade == 254 else self.SKIN[p.shade - 128]
+            return 254 if p.ravager == 254 else self.SKIN[p.ravager - 128]
         if p not in self.cache:
             cycled = self.cycle(p)
             if cycled is not None:

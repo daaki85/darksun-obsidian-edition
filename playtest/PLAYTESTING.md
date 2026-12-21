@@ -441,6 +441,9 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   check the install's files stay unchanged. Check the highest reserved area
   item slot in sl-area-items.json. Slots 0 and 1 take the SL copy to
   402 NAME records. Check the live bytes too.
+  For a staged comparison use picture slots already visible in the save
+  and label the substitutions. The Roost party overlaps on the rug,
+  with the half-giant slot visible above the others.
 - **Comparing two builds' screens** (logs/2026-11-28-memory-pass-play.md): the old helper from
   `git show origin/obsidian-edition:obsidian-edition/dos/DSCLOG.EXE` (or `DSCLOG2.EXE`) copied into `dos/` for one
   load, the same clicks, `compare -metric AE` on each pair of grabs. In Shattered Lands' inventory the bag icon's

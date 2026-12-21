@@ -5,9 +5,10 @@ from . import classoutfits, greyhair, spriteparts as sp
 
 class Skin(int):
     """Keep the old index for fitting and shading gear. Only surviving paint gets the new shade."""
-    def __new__(cls, original, shade):
+    def __new__(cls, original, shade, ravager=None):
         pixel = super().__new__(cls, original)
         pixel.shade = shade
+        pixel.ravager = shade if ravager is None else ravager
         return pixel
 
 
@@ -89,6 +90,17 @@ def _torso(model, parts, costume):
     return torso, lit
 
 
+def _woman_shadow(p, shade, edge):
+    """2099 has a dark contour, while 779 carries the shadow inside the arm."""
+    if edge:
+        sl = 129 if 132 <= p <= 134 and shade not in DARK else shade
+        wr = 134 if shade == 129 and p != 134 else shade
+        return Skin(p, sl, wr)
+    if shade not in DARK and (130 <= shade <= 134 or shade in (144, 145) and p == shade):
+        return Skin(p, 129 if shade in (133, 134) else 128)
+    return Skin(p, shade)
+
+
 def mark(out, rows, model, frame, combat, parts, costume, pad, own):
     """Tag skin on the undressed canvas. A weapon painted in the same colour replaces the tag."""
     if not costume:
@@ -122,4 +134,7 @@ def mark(out, rows, model, frame, combat, parts, costume, pad, own):
                     shade = (_RIBS if (x, y) in lit else _TORSO).get(p, p)
                 else:
                     shade = _shade(p, original, model, edge, own is not None)
+                if model == 2099 and own is not None:
+                    row[x + pad] = _woman_shadow(p, shade, edge)
+                    continue
             row[x + pad] = Skin(p, shade)
