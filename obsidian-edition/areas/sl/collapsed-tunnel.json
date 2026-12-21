@@ -2250,7 +2250,7 @@
     {"at": [1592, 960, {"art": "grey-isles/jars"}], "water": {}},
     {"at": [200, 600, {"art": "grey-isles/chest"}], "use": {"actions": [
       {"message": "You lift the lid of a little stone box. Inside are a keeper's ceramic pieces, left for the lamps."},
-      {"money": 300}], "trap": true, "skill_xp": 200}},
+      {"money": 300}], "trap": true, "skill_xp": 250}},
     {
       "at": [
         976,

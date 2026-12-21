@@ -2289,8 +2289,8 @@
             "give": {"gift": "Arrowbane"}
           }
         ],
-        "skill_xp": 200,
-        "key_xp": 1000,
+        "skill_xp": 250,
+        "key_xp": 100,
         "pick": "It's locked. You see a tiny skimmer carved above the keyhole.",
         "if": {
           "has": {

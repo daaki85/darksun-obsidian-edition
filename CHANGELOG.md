@@ -61,8 +61,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Grey Isles Act 1: kanks return, thief XP, a healer's look** (branch `claude/grey-isles-kanks-return`). The Far Sands'
 soldier kanks come back on later visits (35% each), even after a win. XP for a thief's skill goes to the thief alone,
-named in the message: picking the Cliff locker pays the thief 200 XP (its key gives the party 1,000), and a thief who
-opens the tunnel's trapped box rolls their own skill and earns 200 (anyone else leaves it to the party's best, for no
+named in the message: picking the Cliff locker pays the thief 250 XP (its key gives each member 100), and a thief who
+opens the tunnel's trapped box rolls their own skill and earns 250 (anyone else leaves it to the party's best, for no
 XP). A cleric or druid can look at Toma's bite. Style fixes: Toma no longer speaks of prayers (no gods on Athas), and
 Hadra's handover line loses a comma splice. **Dev**: a search's `"skill_xp"` pays a thief's XP to the acting
 character, `"key_xp"` the party's share when the key opens it.
@@ -99,7 +99,7 @@ gives foes who come back; Journal conditions `B(number, bit)` read a layout's pa
 **Grey Isles Act 1: more to find on the road** (branch `claude/grey-isles-act-1-polish`). The Collapsed Tunnel
 gets a trapped keeper's box near the entrance (300 ceramic pieces), water jars and a fire pit to rest at by the Old
 Watcher, and a line that warns of the stirring stones before the earth elemental's bend. Deeds now give experience:
-the Cliff's locker 1,000, the Watcher's tale of the islanders 2,000 and reaching the fall 3,000, each once. Laussa now
+the Cliff's locker (since 100 to each member by its key, 250 to a thief who picks it), the Watcher's tale of the islanders 2,000 and reaching the fall 3,000, each once. Laussa now
 says the old tunnel is blocked. Fixed: a trapped chest or search in a built area rolled the disarm for whoever clicked,
 so a fighter in front always failed it; the party's best at find/remove traps now rolls, as for the stock chests. Fixed: M showed
 an empty window and an hourglass in every new area (Isles maps included), because only the shipped areas have an
