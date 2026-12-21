@@ -887,6 +887,10 @@ recipe there states how things work today.
 
 ## From the guide: Walking, the view and doors
 
+- [2026-12-21](logs/2026-12-21-isles-landing.md). A tunnel entrance
+  placed last in the draw list was outside the visible scan even with
+  the party directly below it. Restoring the y sort made it visible.
+
 - [2026-12-20, pack kanks](logs/2026-12-20-isles-rewards.md).
   A 31h at the end of the arrival call stopped MAS 19 before it
   registered the east exit. Use 19h to return from a 14h call.

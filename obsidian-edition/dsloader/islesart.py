@@ -3,7 +3,7 @@ import json
 import struct
 from functools import lru_cache
 
-from . import art, icons, isles, ravshine
+from . import art, dataitems, icons, isles, ravshine
 
 # Positive editor donor keys above the stock area range. Save only names.
 SETS = ("shore", "tunnel", "market", "house", "tribe", "druid", "ruins", "maze", "giants")
@@ -12,7 +12,17 @@ SCENERY = ("tent", "lodge", "totem", "drying-rack", "fruit-stall", "pottery-stal
            "crate", "jars", "skimmer", "collapse", "standing-stones", "obelisk",
            "bed", "table", "chest", "strongbox", "cleared", "brazier", "fire-pit",
            "lit-brazier", "lit-fire-pit", "orb", "lit-orb")
-SL_SCENERY = ("salt-stack", "salt-sledge")
+LAMP_SWITCHES = ("lamp-switch-1", "lamp-switch-2", "lamp-switch-3")
+# Allocate from the high end to keep existing object numbers stable.
+RETROFITS = LAMP_SWITCHES + ("crawl-seal", "crawl-open")
+SL_SCENERY = RETROFITS + (
+    "salt-stack", "salt-sledge", "tsalaxa", "warehouse", "house-gate",
+    "spice-stall", "spice-stall-shut", "silk-stall", "silk-stall-shut",
+    "relic-stall", "relic-stall-shut", "moored-skimmer", "halfling-stair",
+    "keepers-stone", "keepers-bell", "pallet", "pen-bars", "glyph-door",
+    "glyph-open", "olom", "driftweed", "reed-hut", "shaman-hut", "horn-totem",
+    "chief-seat", "kivssan-stone",
+)
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102}
 
 
@@ -64,9 +74,12 @@ def place(chunks, game, name, obj, pic):
 
 
 def build(imports, name):
-    obj = imports.allocate()
+    obj = imports.allocate(retrofit=name in RETROFITS)
     pic = LIGHTS.get(name, obj)
     place(imports.chunks, imports.stock.game, name, obj, pic)
+    if name in LAMP_SWITCHES:
+        # Native switch, ready for a separate Use hook at each lamp.
+        imports.chunks["RDFF", obj] = dataitems.renumbered(imports.objects["RDFF", 2243], obj)
     key = ("BMP ", pic)
     for source in (imports.stock.resources, imports.objects):
         if key in source and source[key] != imports.chunks[key]:

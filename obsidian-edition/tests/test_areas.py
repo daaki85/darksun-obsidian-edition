@@ -509,7 +509,7 @@ class AreaChecks:
                         [None, [88, 88, 0, 0, {"art": "grey-isles/" + name}]]]))
             return
 
-        objects = [[None, [88 + 48*i, 88, 0, 0, catalogue.refs[catalogue.ids[name]]]]
+        objects = [[None, [88 + 48*(i % 32), 88 + 64*(i // 32), 0, 0, catalogue.refs[catalogue.ids[name]]]]
                    for i, name in enumerate(names)]
         imports = areaart.Imports(self.stock)
         self.stock.build(dict(self.layout, objects=objects), borrowed=imports)
@@ -528,7 +528,7 @@ class AreaChecks:
                         self.assertEqual((w, h, pixels), art.decode_frame(bank, 0))
                     self.assertFalse(any(p in nighttint.CYCLED for row in pixels for p in row))
             face = isles.portrait(self.stock, imports.chunks, name)
-            if name in isles.SL_FACES:
+            if name in isles.faces(self.game) or name == "heir":
                 self.assertEqual(art.decode_frame(imports.chunks["PORT", face])[:2], (32, 32))
             else:
                 self.assertEqual(face, 0)

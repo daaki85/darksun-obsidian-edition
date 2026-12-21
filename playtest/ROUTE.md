@@ -279,6 +279,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [SL staging walk](logs/2026-12-21-isles-landing.md), 36, 24 and 16.
+  No water source, usable jug or waterskin. The jars are scenery.
+
 - [Staged SL tunnel](logs/2026-12-20-isles-crossing.md), 19, 1 and 22.
   No water or waterskins. The jars are scenery. The
   [safe fire](logs/2026-12-20-isles-rewards.md) at (38,72) in 19

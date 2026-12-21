@@ -657,6 +657,14 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Walking, the view and doors
 
+For a doorway drawn in the editor but invisible in SL, run
+`python3 drawlist.py all` and check the visible window and drops in y.
+The scan stops at the first row below the view. Append placements to
+the layout and keep the game's draw list sorted by y. To walk the
+[staged Isles route](logs/2026-12-21-isles-landing.md), use the
+temporary paired rectangles in the log in a disposable copy only.
+The wade lane stays on row 57 both ways.
+
 - **[Private Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
   [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)
   and a save from outside area 20. Start west of the ridge at (95,40).

@@ -9,8 +9,8 @@ of the number it will occupy in the built region.
 | --- | --- | --- |
 | shore | Silt edge and tunnel entrance | 1 |
 | tunnel | Fallen Green Age masonry and cave-in | 22 |
-| market | Streets, docks and compound | 19 |
-| house | Merchant interior | 36 |
+| market | Streets, docks and compound | 36 |
+| house | Outpost interior | 24 |
 | tribe | Huts and bone fences | 16 |
 | druid | Grass and stone ring | 24 |
 | ruins | Curse and lair | 37, 12 |
@@ -20,8 +20,8 @@ of the number it will occupy in the built region.
 The template supplies the palette. A free destination alone does not select
 the terrain. Paint collision separately with the editor's grid tools.
 
-Use source 2 for the shore, 31 for the tunnel, 9 for the trading isle and
-house, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
+Use source 2 for the shore, 31 for the tunnel, 9 for the trading isle,
+35 for the outpost, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
 and maze. These palettes match the suggested slots exactly. Source 15
 also matches 22 but uses 253 tile numbers before edits.
 
