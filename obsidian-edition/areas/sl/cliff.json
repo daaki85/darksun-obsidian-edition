@@ -2537,19 +2537,19 @@
         },
         {
           "text": "Take her my tally cord. She'll know it's mine. Tell her not to come after me!",
+          "if": {
+            "has": {
+              "item": "toma-tally"
+            }
+          },
+          "actions": [
+            {
+              "set": "Cord given"
+            }
+          ],
           "answers": [
             {
-              "text": "We'll take it to her.",
-              "if": {
-                "has": {
-                  "item": "toma-tally"
-                }
-              },
-              "actions": [
-                {
-                  "set": "Cord given"
-                }
-              ]
+              "text": "We'll take it to her."
             },
             {
               "text": "Goodbye."

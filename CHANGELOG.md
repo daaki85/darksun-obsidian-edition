@@ -83,6 +83,12 @@ Cliff's inland ledges. #1209 (branch `claude/grey-isles-act-1-playable`) moves t
 `grey-isles/areas/sl` to `areas/sl`, which the Loader builds, so every Shattered Lands game has Act 1; the release
 zip ships them, and `grey-isles/` stays the staging folder for later acts.
 
+**Grey Isles: Toma's one tally cord, the "Goodbye." route** (#1232, branch `claude/toma-one-cord-goodbye`). Fixed: taking
+Toma's cord, answering "Goodbye." to "Take her my tally cord" and going straight to Hadra still let him give a second
+cord (Codex's follow-up on #1230). His line now marks the cord taken as soon as the party has it, whatever the reply;
+a full pack still leaves it on offer. `test_grey_isles` walks every talk with Toma and Hadra, full pack or not, and
+finds one cord at most. Played: full pack, then the cord, "Goodbye.", and no second offer.
+
 **Grey Isles Act 1: the review's last gaps** (#1231, branch `claude/grey-isles-act-1-last-gaps`). The night floaters on the
 Cliff come back on a later night once the party has left (they came once per save). A sledge guard lies crushed under
 fresh rubble by the tunnel's warning line, his sword snapped. Fixed: Toma offered a second tally cord once Hadra had
