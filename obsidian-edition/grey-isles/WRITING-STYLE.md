@@ -379,3 +379,8 @@ Goodbye.
 11. Spelling checked (the originals' slips are not a model)?
 12. Does every sentence earn its place? Cut any that only restates the item's plus, praises the
     thing in general words or adds a quip to fill the box.
+13. Does the speaker know this, and would they say it to strangers (Daaki's rule, 2026-12-21)?
+    Nobody names what they couldn't have seen or learned (a salt hauler knows no halfling lore, a
+    house can't know what happened where none of its people were), passes on words nobody said to
+    them, or states as fact what they only heard: hearsay comes as hearsay ("Traders say...").
+    Point the party to the person who would know instead.

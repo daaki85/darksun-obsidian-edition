@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 1: a style pass** (branch `claude/grey-isles-style-pass`). Every Act 1 line checked against the
+writing guide: Toma says "I did." for an old "Aye.", his dead crewman is no longer "my mate", Hadra's brother went
+"around" the silt, and the camp's crate names its hooded lantern instead of "a light". **Dev**: the guide's checklist
+gains item 13, what a speaker knows and would say to strangers.
+
 **Grey Isles Act 1: kanks return, thief XP, a healer's look** (branch `claude/grey-isles-kanks-return`). The Far Sands'
 soldier kanks come back on later visits (35% each), even after a win. XP for a thief's skill goes to the thief alone,
 named in the message: picking the Cliff locker pays the thief 250 XP (its key gives each member 100), and a thief who
