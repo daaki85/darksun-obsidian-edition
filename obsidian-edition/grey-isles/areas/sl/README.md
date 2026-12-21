@@ -20,14 +20,15 @@ village out of the active layout directory until their scripts are ready.
 ### Where to put the content
 
 The market runs between the gate and the pier. The walls on 36 enclose
-scenery. The gate and warehouse entrances both lead to the same floor on 24.
+scenery. The gate and warehouse entrances both lead to the same map, area 24.
 Keep the area between the two moorings clear for the dock encounter.
 
-The outpost uses the Slave Pens (source 41) for the walls, floors and
-matching palette. Pass either side of the hall to reach the warehouse
-without stepping on an exit. The pens have only one way in, through
-the glyph door. The barracks have a mess between the sleeping bays and
-an armoury up the north passage. Reach the sickroom and strongroom through the study.
+The outpost uses the house tiles with source 35 and the salt palette.
+The hall opens west to the barracks and east to the study. Either side
+passage leads to the warehouse without stepping on an exit. The stone
+stairs descend to the pens on this map. Walk down to the glyph door
+without adding a travel trigger. Reach the sickroom and strongroom
+through the study.
 
 The village households share fires and racks. Kivssan's marker lies
 northwest of the seat. Follow the wade lane on row 57. Its visible
@@ -54,11 +55,11 @@ three files.
 | 36 | Warehouse | (88,40), entrance (87,41,3,1), return (88,43). |
 | 36 | East shallows | Close (107,55,21,5) in wind. Cross (126,55,1,5), return (121,57). |
 | 24 | Gate and hall | Arrive (63,61), leave (60,64,7,1). Bell (63,25), stand at (63,26). Audience (63,34). |
-| 24 | Barracks | Twenty pallets in four bays of five. Muster (32,35), captain (30,55). |
+| 24 | Barracks | Twenty pallets in four rows of five. Muster (32,35), captain (30,55). |
 | 24 | Family | Master (54,14), mistress (74,14), daughter (81,17). Study desk (92,32), stand at (92,33). Strongroom (97,53). |
 | 24 | Sickroom | Empty bed (97,15), bedside (97,17). Replace the pallet with the lying heir when placing him. |
 | 24 | Warehouse | Arrive (63,76), leave (61,73,5,1). West passage (40,75), east passage (81,76). |
-| 24 | Pens | Glyph door (63,82), approach (63,80). Only (63,81) needs opening. Inside (63,85). The twelve places are columns 44, 51, 58, 68, 75 and 82 on both rows 86 and 91. |
+| 24 | Pens | Stairs (61,77,5,3). Glyph door (63,82), approach (63,80). Only (63,81) needs opening. Inside (63,85). The twelve places are columns 44, 51, 58, 68, 75 and 82 on both rows 86 and 91. |
 | 16 | West shallows | Close (0,55,17,5). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57). |
 | 16 | Huts | (35,31), (49,32), (89,56), (76,59), (36,61), (47,61), (58,61), (84,61), (65,65), (60,74). Gathering places (60,52) and (69,55). |
 | 16 | Chief | Seat (64,40), Dirssa (64,41). Horn totems at (60,40) and (67,40). |

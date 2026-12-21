@@ -134,3 +134,26 @@ The route test excludes both outside exits during the walk. It checks
 that the shut door blocks all twelve places and that clearing its one
 square makes every walkable tile reachable. The walk tests access,
 leaving the glyph's script to the content pass.
+
+## Warehouse steps and the original hall
+
+The hall, apartments, barracks and barred pens use the earlier house
+tiles again. Both side passages still run to the warehouse. The steps
+are ground tiles on 24. They need no script, change of area or second
+arrival square.
+
+I repeated the walk in DOSBox with the glyph door open in the private
+copy. I entered by the gate, visited the bell, mess and captain, and
+took the west passage to (63,76). I stopped on the steps at (63,78)
+and passed under the arch to (63,85). From the pens I could see the
+steps above the arch. I walked to all four end places on rows 86
+and 91, returned to (63,84), climbed back to (63,76) and went out
+through the warehouse to (88,43) on 36.
+I re-entered from the yard, took the east passage to the study and
+visited the bedside before crossing the hall and leaving through the
+front gate to (63,32) on 36.
+
+The first view on the stair sheet is the editor with the glyph shut.
+The other five are DOSBox with the door opened for the walk. Check
+area counted 35 records in the busiest view including the party,
+298 draw rows, 51 pictures and 91 tiles. It found no other issues.

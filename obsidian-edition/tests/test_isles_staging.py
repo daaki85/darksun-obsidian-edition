@@ -90,9 +90,7 @@ class Staging(unittest.TestCase):
             self.assertEqual((layout["area"], layout["sky"]), (num, sky))
             self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"})
             region, extra = self.stock.build(layout)
-            # The outpost uses the Slave Pens' masonry and its regional colours together.
-            donor = 41 if num == 24 else num
-            self.assertEqual(self.stock.scripts["PAL ", donor], extra["PAL ", num])
+            self.assertEqual(self.stock.scripts["PAL ", num], extra["PAL ", num])
             self.assertEqual(areacheck.check(self.stock, layout, region), [])
             for u in arealimits.preview(self.stock, layout):
                 self.assertLessEqual(u.used, u.limit, u.name)
@@ -110,7 +108,9 @@ class Staging(unittest.TestCase):
                 places = {(x, y) for x in (44, 51, 58, 68, 75, 82) for y in (86, 91)}
                 closed = areacheck.flood(g, [hall], exits)
                 self.assertIn(warehouse, closed)
-                self.assertIn((63, 80), closed)
+                # The steps lead straight down to the glyph without changing maps.
+                self.assertTrue({(63, y) for y in range(77, 81)} <= closed)
+                self.assertTrue({(40, 65), (40, 75), (81, 76), (81, 60)} <= closed)
                 self.assertTrue(exits | set(points) <= closed)
                 self.assertFalse((places | {inside}) & route)
                 self.assertTrue(places <= areacheck.flood(g, [inside], set()))
