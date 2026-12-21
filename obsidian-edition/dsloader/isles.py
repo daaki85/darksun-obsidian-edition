@@ -17,6 +17,10 @@ BASES = {
     "floater": (177, 422), "giant": (308, 370), "kank": (149, 403), "erdlu": (159, 415),
     "wall-walker": (53, 403), "watcher": (114, 432),
 }
+# Art-only SL figures use stock records until an encounter supplies its rules.
+SL_BASES = {"silt-runner": 114, "silt-spearman": 114, "silt-leader": 84,
+            "salt-trader": 118, "salt-guard": 105, "survivor": 78}
+SL_FACES = ("salt-trader", "salt-guard", "survivor")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
 FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan")
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
@@ -24,22 +28,38 @@ LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20
           "xp": (0, 2147483647), "side": (0, 7)}
 
 
+def faces(game):
+    return FACES + SL_FACES if game == "sl" else FACES
+
+
+def figures(game):
+    return (*BASES, *SL_BASES) if game == "sl" else tuple(BASES)
+
+
+def base_object(stock, name):
+    if name in SL_BASES:
+        if stock.game != "sl":
+            raise ValueError(f"{name} requires Shattered Lands")
+        return SL_BASES[name]
+    return BASES[name][stock.game == "wotr"]
+
+
 def key(ref):
     if ref["art"] == "ssi/giant":
         return "giant"
     name = ref["art"][len("grey-isles/"):]
-    if name not in BASES or ref["art"] != "grey-isles/" + name:
+    if name not in figures("sl") or ref["art"] != "grey-isles/" + name:
         raise ValueError(f"Unknown creature art {ref['art']}")
     return name
 
 
 def reference(stock, name):
-    return {"art": "grey-isles/" + name, "base": BASES[name][stock.game == "wotr"]}
+    return {"art": "grey-isles/" + name, "base": base_object(stock, name)}
 
 
 def records(stock, ref, objects):
     name = key(ref)
-    base = BASES[name][stock.game == "wotr"]
+    base = base_object(stock, name)
     if ref.get("base", base) != base or set(ref) - {"art", "base", "stats"}:
         raise ValueError(f"Use base object {base} for {name} in {stock.game}")
     rows, end = dataitems.records(objects["RDFF", base])
@@ -50,7 +70,8 @@ def records(stock, ref, objects):
 
 def profile(ref):
     # The unrelated SSI giant shares a template, not the island giant's rules.
-    return None if ref["art"] == "ssi/giant" else islesrules.PROFILES[key(ref)]
+    name = key(ref)
+    return None if ref["art"] == "ssi/giant" or name in SL_BASES else islesrules.PROFILES[name]
 
 
 def stats(stock, ref):
@@ -222,6 +243,7 @@ def motion(name, rav, change=False):
 def build(imports, ref, change=False):
     name = key(ref)
     rav = imports.stock.game == "wotr"
+    base_object(imports.stock, name)
     obj = imports.allocate(creature=True)
     part = "change" if change else "base"
     pic = imports.figures.setdefault((name, part), obj)
@@ -238,7 +260,7 @@ def build(imports, ref, change=False):
 
 
 def portrait(stock, chunks, name):
-    if name not in FACES:
+    if name not in faces(stock.game):
         return 0
     face = (ROOT / "sl" / name / "talk.chunk").read_bytes()
     if stock.game == "wotr":
@@ -270,7 +292,7 @@ class Catalogue:
 
     def __init__(self, stock):
         self.names, self.objects, self.refs, self.ids = {}, {}, {}, {}
-        for i, name in enumerate(BASES, 1):
+        for i, name in enumerate(figures(stock.game), 1):
             self.names[i] = name.title()
             self.ids[name] = i
             self.refs[i] = reference(stock, name)

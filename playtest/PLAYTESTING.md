@@ -747,6 +747,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   match the handle ID to its directory entry before reading +4.
   The cache end can exceed the size even when the figures look right.
 
+- **[Act 1 art gallery](logs/2026-12-21-isles-art.md)**. A filled SL test map needs
+  an explicit walkable grid between the arrival and the talkers. Blocked
+  ground can show every picture while Look reports NO LINE OF SIGHT.
+  Check the camera and panel after each portrait before clicking the next.
+
 - **[Grey Isles art](logs/2026-12-18-grey-isles-assets.md)**. Walk both ends of a wide
   gallery before comparing live pictures with ETAB. On entry the list included all rows,
   but the offscreen pictures only resolved as the party approached. To check a carving

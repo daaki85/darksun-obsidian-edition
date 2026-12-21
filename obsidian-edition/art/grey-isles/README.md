@@ -48,3 +48,24 @@ and robe carry their own highlights and shadows to the outer pixels. Each
 game has its own 32 by 32 portrait palette. Kivssan keeps his
 original face and banks. The smaller wall-walker raises its sting
 above its back and has a 33 by 28 front stance including the claws.
+
+## Act 1 additions for Shattered Lands
+
+Use the following names after `grey-isles/`. The three people supply
+their own talk portraits automatically. Each portrait also appears in
+the Shattered Lands face picker.
+
+| Figure | SL base object | Picture |
+| --- | ---: | --- |
+| `silt-runner` | 114 | Unarmed, with a string of teeth |
+| `silt-spearman` | 114 | Wooden haft and bone point |
+| `silt-leader` | 84 | Wooden sword and round shield |
+| `salt-trader` | 118 | Wrapped head, blue robe and belt tallies |
+| `salt-guard` | 105 | Tattooed mul with an obsidian blade |
+| `survivor` | 78 | Seated crewman with a bound arm and rope |
+
+These are art templates. The numbers identify stock records for the
+Loader. The encounter author still needs to supply the rules. Keep the
+survivor stationary. All his slots hold the same seated pose.
+
+The two blocking scenery names are `salt-stack` and `salt-sledge`.

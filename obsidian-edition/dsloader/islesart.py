@@ -12,6 +12,7 @@ SCENERY = ("tent", "lodge", "totem", "drying-rack", "fruit-stall", "pottery-stal
            "crate", "jars", "skimmer", "collapse", "standing-stones", "obelisk",
            "bed", "table", "chest", "strongbox", "cleared", "brazier", "fire-pit",
            "lit-brazier", "lit-fire-pit", "orb", "lit-orb")
+SL_SCENERY = ("salt-stack", "salt-sledge")
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102}
 
 
@@ -45,7 +46,7 @@ def tile(game, donor, number, palette):
 def scenery(ref):
     if isinstance(ref, dict) and ref.get("art", "").startswith("grey-isles/"):
         name = ref["art"].split("/", 1)[1]
-        if name in SCENERY and len(ref) == 1:
+        if name in SCENERY + SL_SCENERY and len(ref) == 1:
             return name
 
 
@@ -54,6 +55,8 @@ def label(name):
 
 
 def place(chunks, game, name, obj, pic):
+    if name in SL_SCENERY and game != "sl":
+        raise ValueError(f"{name} requires Shattered Lands")
     data = (isles.ROOT / "scenery" / variant(game) / (name + ".chunk")).read_bytes()
     width, height = art.decode_frame(data)[:2]
     chunks["BMP ", pic] = data
@@ -73,7 +76,8 @@ def build(imports, name):
 
 def catalogue(stock):
     result = isles.Catalogue(stock)
-    for i, name in enumerate(SCENERY, len(result.ids)+1):
+    names = SCENERY + SL_SCENERY if stock.game == "sl" else SCENERY
+    for i, name in enumerate(names, len(result.ids)+1):
         result.ids[name] = i
         result.names[i] = label(name)
         result.refs[i] = {"art": "grey-isles/" + name}

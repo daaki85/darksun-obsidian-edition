@@ -457,6 +457,39 @@ class AreaChecks:
             additions.append([None, [64+i*24, 112, 0, 0, ref]])
         return dict(self.layout, objects=additions)
 
+    def test_isles_act_one_art(self):
+        from dsloader import areaart, art, isles, islesart, nighttint
+        catalogue = islesart.catalogue(self.stock)
+        names = (*isles.SL_BASES, *islesart.SL_SCENERY)
+        if self.game == "wotr":
+            self.assertFalse(set(names).intersection(catalogue.ids))
+            self.assertFalse(set(isles.SL_FACES).intersection(isles.faces(self.game)))
+            for name in names:
+                with self.assertRaisesRegex(ValueError, "Shattered Lands"):
+                    self.stock.build(dict(self.layout, objects=[
+                        [None, [88, 88, 0, 0, {"art": "grey-isles/" + name}]]]))
+            return
+
+        objects = [[None, [88 + 48*i, 88, 0, 0, catalogue.refs[catalogue.ids[name]]]]
+                   for i, name in enumerate(names)]
+        imports = areaart.Imports(self.stock)
+        self.stock.build(dict(self.layout, objects=objects), borrowed=imports)
+        for name in isles.SL_BASES:
+            for part, count in (("base", 15), ("combat", 11)):
+                bank = isles.picture(name, part, False)
+                self.assertIn(bank, imports.chunks.values())
+                anchors = isles.bank(name)[part]
+                self.assertEqual(len(anchors), count)
+                for i, (x, y) in enumerate(anchors):
+                    w, h, pixels = art.decode_frame(bank, i)
+                    self.assertTrue(0 <= x < w and 0 <= y < h)
+                    self.assertFalse(any(p in nighttint.CYCLED for row in pixels for p in row))
+            face = isles.portrait(self.stock, imports.chunks, name)
+            if name in isles.SL_FACES:
+                self.assertEqual(art.decode_frame(imports.chunks["PORT", face])[:2], (32, 32))
+            else:
+                self.assertEqual(face, 0)
+
     def test_isles_book_sheets(self):
         import struct
         from dsloader import areaart, areasheet, dataitems, isles, islesrules, sizes
