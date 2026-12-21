@@ -64,7 +64,8 @@ def rewards(lines, start):
     seen = set()
     while todo:
         node = todo.pop()
-        yield from (key for action in node.get("actions", []) for key in action)
+        for branch in [node, *areastory.branches(node)]:
+            yield from (key for action in branch.get("actions", []) for key in action)
         todo.extend(node.get("answers", []))
         target = node.get("next")
         if target and target not in seen and 1 <= target <= len(lines):
@@ -128,7 +129,9 @@ def check(stock, layout, region):
     # Check new/moved creatures and containers, plus stock placements the
     # author gave a script, once per square.
     placements = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])}
-    containers = set()
+    # Scenery a party uses (a carved stone, a lamp, a seal) is used from the next square.
+    containers = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])
+                  if isinstance(a, dict) and {"use", "switch", "water", "rest"} & a.keys()}
     for _, record in layout.get("objects", []):
         if not record:
             continue
@@ -213,6 +216,8 @@ def check(stock, layout, region):
                     if re.search(pattern, node["text"], re.I) and action not in effects:
                         warn(f"Warning: mentions {action} with no {action} action on any path", place)
 
+    # A when action is a branch with its own tests: check it as a node of its own.
+    nodes.extend((branch, place) for node, place in list(nodes) for branch in areastory.branches(node))
     changes, tested, written, possible = {}, {}, {}, {}
     for node, place in nodes:
         for action in node.get("actions", []):

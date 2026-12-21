@@ -25,6 +25,18 @@ SL_SCENERY = RETROFITS + (
     "hall-arch", "freight-arch", "hold-bars", "hold-open", "water-trough",
 )
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102}
+# Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
+TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall")
+
+
+def toggle_script():
+    """SCMD for a two-frame toggle, as the Sewers' secret wall and grate have (SL SCMD 153 and 147):
+    every slot shows frame 0 and holds; slot 34, which 22h 5 plays, shows frame 1 and holds. A second
+    22h 5 plays the object's slot 0 again."""
+    slots = [0] * 36
+    slots[34] = 1
+    hold = 2  # (byte 2: stay on this step)
+    return struct.pack("<36H", *slots) + bytes([0, 0, hold, 0, 0, 0, 0, 0]) + bytes([1, 0, hold, 0, 0, 0, 0, 0])
 
 
 def variant(game):
@@ -71,7 +83,11 @@ def place(chunks, game, name, obj, pic):
     data = (isles.ROOT / "scenery" / variant(game) / (name + ".chunk")).read_bytes()
     width, height = art.decode_frame(data)[:2]
     chunks["BMP ", pic] = data
-    chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, width//2, height-3, pic, 0)
+    script = 0
+    if name in TOGGLES:
+        script = pic
+        chunks["SCMD", script] = toggle_script()
+    chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, width//2, height-3, pic, script)
 
 
 def build(imports, name):
@@ -81,10 +97,10 @@ def build(imports, name):
     if name in LAMP_SWITCHES:
         # Native switch, ready for a separate Use hook at each lamp.
         imports.chunks["RDFF", obj] = dataitems.renumbered(imports.objects["RDFF", 2243], obj)
-    key = ("BMP ", pic)
-    for source in (imports.stock.resources, imports.objects):
-        if key in source and source[key] != imports.chunks[key]:
-            raise ValueError(f"Picture {pic} already in use")
+    for key in (("BMP ", pic), ("SCMD", pic)):
+        for source in (imports.stock.resources, imports.objects):
+            if key in imports.chunks and key in source and source[key] != imports.chunks[key]:
+                raise ValueError(f"Picture {pic} already in use")
     return obj
 
 
