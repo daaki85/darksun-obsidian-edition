@@ -10,7 +10,9 @@ Follow the repository's [development and playtest instructions](CLAUDE.md).
 
 Any new or changed line a player reads in either game (talk, replies, narration, item notes,
 messages, signs), for the Grey Isles or anything else, follows
-[the writing style guide](obsidian-edition/grey-isles/WRITING-STYLE.md) and its checklist.
+[the writing style guide](obsidian-edition/grey-isles/WRITING-STYLE.md) and its checklist. Read the
+guide in full before writing, run every line through all of the checklist's items (what the speaker
+knows, reading it aloud), and say in the pull request which checks ran.
 
 ## Grey Isles plan
 
