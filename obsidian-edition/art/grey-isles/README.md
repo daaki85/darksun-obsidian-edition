@@ -62,10 +62,10 @@ the Shattered Lands face picker.
 | `silt-leader` | 84 | Wooden sword and round shield |
 | `salt-trader` | 118 | Wrapped head, dusty indigo robe and belt tallies |
 | `salt-guard` | 105 | Tattooed mul with an obsidian blade |
-| `survivor` | 78 | Seated crewman with a bound arm and rope |
+| `survivor` | 78 | Crewman lying on bedding with a bandaged arm |
 
 These are art templates. The numbers identify stock records for the
 Loader. The encounter author still needs to supply the rules. Keep the
-survivor stationary. All his slots hold the same seated pose.
+survivor stationary. All his slots hold the same lying pose.
 
 The two blocking scenery names are `salt-stack` and `salt-sledge`.
