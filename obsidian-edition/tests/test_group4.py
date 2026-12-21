@@ -313,6 +313,17 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(self.entry(), (14, 9, 12, 5, 14, 0))
         self.assertEqual(turn(12, 9), [])  # (its next turn)
         self.assertEqual(turn(13, 10), [])  # (not a djinn)
+        # A Grey Isles greater doppelganger (kind 24, THAC0 11 or better): the images, not invisible;
+        # a common one (THAC0 15) nothing.
+        self.mu.mem_write(CREATURES * 16 + 10 * 0x3A + 0x16, struct.pack("<H", 24))
+        self.mu.mem_write(CREATURES * 16 + 10 * 0x3A + 0x1F, struct.pack("b", 15))
+        self.assertEqual(turn(14, 10), [])
+        self.mu.mem_write(CREATURES * 16 + 10 * 0x3A + 0x1F, struct.pack("b", 11))
+        self.mu.mem_write(GAME_DS * 16 + self.SEED, struct.pack("<I", self.seed_for((2, 4))))
+        self.assertEqual(turn(15, 10), [(15, 15, 19, 25, -5, -1, 0)])
+        self.assertEqual(self.entry(), (14, 9, 15, 5, 0, 0))
+        self.assertEqual(turn(15, 10), [])  # (its next turn)
+        self.mu.mem_write(CREATURES * 16 + 10 * 0x3A + 0x16, struct.pack("<H", 0))
         self.mu.mem_write(GAME_DS * 16 + 0x55A, struct.pack("<H", 1))  # (a fight's first round)
         self.at += 0x40
         start = CALLER * 16 + self.at
