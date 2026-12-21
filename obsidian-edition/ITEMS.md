@@ -170,11 +170,11 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | ![](docs/items/tanelyvs-arm-armor.png) | Arms | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
 | ![](docs/items/wardens-arms.png) | Arms | Metal | ***Warden's Arms*** | plate arm armour +1 (AC 2, +1) | the Lower Castle's treasure chest, with Dark Flame (behind the wall the Serpent Boots show, where the vrock perch) |
 | ![](docs/items/chitinward-arms.png) | Arms | none (chitin) | ***Chitinward Arms*** | a thri-kreen's alone: arm armour +1, 1 better | carried by the **Guardian** of Balkazar's fortress, the thri-kreen in the Wyrm School (with Ironbulwark) |
-| ![](docs/items/greys-scale-arms.png) | Arms | Metal | Grey's Scale | no plus (AC 3 with the Loader) | Arant |
+| ![](docs/items/greys-scale-arms.png) | Arms | Metal | Grey's Scale +2 | scale's arm armour +2 (AC 1, +2: 3 better) | Arant |
 | ![](docs/items/tanelyvs-leg-armor.png) | Legs | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
 | ![](docs/items/wardens-legs.png) | Legs | Metal | ***Warden's Legs*** | plate leg armour +1 (AC 2, +1) | the Wagon Train's chest, in magera country |
 | ![](docs/items/chitinward-legs.png) | Legs | none (chitin) | ***Chitinward Legs*** | a thri-kreen's alone: leg armour +1, 1 better | carried by the **thri-kreen** hunting the Gemfields that has Skycutter |
-| ![](docs/items/greys-scale-legs.png) | Legs | Metal | Grey's Scale | no plus (AC 3 with the Loader) | Arant |
+| ![](docs/items/greys-scale-legs.png) | Legs | Metal | Grey's Scale +2 | scale's leg armour +2 (AC 1, +2: 3 better) | Arant |
 
 ### Head
 
@@ -463,7 +463,7 @@ the set gives AC −1. The game adds up its pieces' AC this way for all armour, 
 than AD&D's plate mail +1 (one suit, AC 2: 8 off AC 10). It is metal armour, worn by the classes that can
 wear the game's chain (no single-class thieves), and kept from more with
 [class restrictions](CHARACTERS.md#what-each-class-may-use). **Grey's Scale**'s arm and leg
-armour is AC 3 each (the game's is 2).
+armour is +2 on scale's AC 1, 3 better each (the game's: AC 2 and no plus, where the cluebook says "Scale, +2").
 
 ### The Chitinward
 

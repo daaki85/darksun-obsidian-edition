@@ -169,6 +169,12 @@ any play. **DSCLOG2's rules word is 0 until the dice log attaches** (`ravdice.py
 class or kit limit runs). Read its counters by name with `logs/files/2026-11-27-dsclog2-words.py` (the segment from `ravtail.py`).
 A kit's own weapons come before the class limits (KIT_ALLOWS, then CLASS_FORBIDS): a fire cleric Battle Dancer keeps a bone long
 sword and a bow; pick a character with no kit for a sphere test. A two-handed weapon also needs the other hand free.
+**A transferred item in the sequel without a new game** (logs/2026-12-21-grey-scale-plus.md): write the item into a
+scratch copy of an SL save (SAVE 7's 15h records, written back with `icons.with_chunks`), run `python -m
+dsloader.ravtransfer SAVE RAVCOPY SL_DIR DOSCOPY 0` on copies (the sequel's copy needs `__support/save`'s GFFs at its
+top: CHARSAVE.GFF is read there), copy DOSCOPY's RAVITEMS.GFF into `obsidian-edition/dos/`, `ravload.sh` any sequel save
+(the Loader's OBJEX2 copy then has the made objects, 2xxxx) and `ravsetitem.py ITEM OBJ:PLUS` onto a member's item.
+`shot.sh` grabs only Shattered Lands' capture folder: for the sequel `import -window` on the DOSBox window.
 **Item names past 256 show only with the dice log attached** (it writes DSCLOG2's ITEM_NAMES): a box looked at before
 shows none. On Dark Sun Recompiled too: a program started by hand with no dice log shows a blank name bar for the
 transfer's items and "BONE" for a bone weapon's (logs/2026-12-09-ravager-carried-names-and-armour.md); attach

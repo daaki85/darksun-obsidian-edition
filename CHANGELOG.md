@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey's Scale +2** (branch `claude/grey-scale-plus`). **Fixed: the game**: Arant's Grey's Scale arm and leg armour
+showed no plus. The game gave each piece a type of its own at AC 2 and no plus; the cluebook (p. 121) calls them "Scale,
++2 to AC". The Loader made the types AC 3 (2.21.x) but left the plus at 0, so the name showed no "+2", a ring or cloak of
+protection still counted over them and a party taken into Wake of the Ravager got plain chain armour. Now each type is
+scale's AC 1 (the Campaign Setting's piecemeal table, p. 72: scale mail's two arms 1, two legs 1) and each piece +2:
+AC 3 each, as before, named "Grey's Scale +2", magic armour to the protection rules. A saved game's pieces are given
+their plus as it plays. In the sequel a party's pieces come across as their own objects, +2, the arms on a new metal
+arm type at AC 1 (the sequel's metal arm armour is chain's 2), so both are AC 3 there too. Played in both games.
+
 **Grey Isles Act 2: the night raid on the docks; flags shared between maps** (branch `claude/grey-isles-act-2-raid`).
 **Dev**: a layout's new `shared` names flags that another layout it requires owns, so two maps can read and set the same
 bit (the isle reads the outpost's `Hired`, the outpost the isle's `Raid fought`); Check area treats them as set

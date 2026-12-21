@@ -943,8 +943,8 @@ own Polearm +1, which it never placed, can be found now.
 | Chill, Shocking and Vampiric Arrows | made only by a [Spellarcher](CHARACTERS.md#multiclass-kits) from its own spells, one a slot; they last until shot, and only a Spellarcher carries them (their item box's INFO lists the SPELLARCHERS:) |
 | Fine Bow | a Spellarcher's own bow from the start: +1 to hit, not magic |
 
-The game's own Grey's Scale arm and leg armour is AC 3 each with the mod (2
-without).
+The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
+(scale's 1, +2), as the cluebook names it; without the mod it is AC 2 and shows no plus.
 
 ![Gerakis's pack with the bone scale set: the chest, arm and leg pieces, and the Bone Helm under the pointer with its name, beside his half-giant gladiator's painting](docs/bonescale.png)
 
