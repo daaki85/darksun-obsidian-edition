@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 2: the tribe's village and the matriarch's plea** (branch `claude/grey-isles-act-2-village`).
+**Dev**: the builder refuses a death counter written under `flags` (`"Deaths: X"` goes under `counters`): as a
+flag it crashed the game on entering the map. Staged, not loaded: a skimmer pilot on the house's docks rows the
+party to the tribe's isle for 20 ceramic, or it wades the shallows east of the market; a ranger or druid spots
+the blackwash sinkhole (City by the Silt Sea p. 24), anyone else risks a Strength check or a drag back to the
+shore. Dirssa sneers until the party wins a trial against his champion or frees the young; the shaman tells of
+Kivssan and gives the glyph's word ('salt road'), and thanks a party that frees the young (1,000 XP each).
+Kivssan's grave has a horned stone. The plea ends the act: the matriarch, to a party that kept the house's
+secret, or her daughter at the halfling landing if the young were freed, tells of her son's grey scales and his
+father, the Druid. The outpost's pens guard death counter is pinned to word 174.
+
 **Grey Isles Act 2: the pens, the glyph door and the choice** (branch `claude/grey-isles-act-2-pens`).
 **Dev**: the area editor's talk and scripts gain `if purse N` (the party has N ceramic), `pay N` (takes it) and
 `leave GROUP` (a whole group leaves the map); a `switch` on scenery with a second frame no longer flips its picture

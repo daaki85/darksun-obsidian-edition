@@ -4373,7 +4373,7 @@
     [null,[840,472,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1176,488,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1640,648,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[728,1240,0,8,{"art":"grey-isles/olom"}]],
     [null,[696,1240,0,8,{"art":"grey-isles/driftweed"}]], [null,[1192,1256,0,8,{"art":"grey-isles/driftweed"}]], [null,[1152,704,0,0,{"art":"grey-isles/agent","base":105,"stats":{"name":"House agent"}}]], [null,[880,1328,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]],
     [null,[944,1360,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]], [null,[1008,1328,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]], [null,[1072,1360,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]], [null,[1136,1328,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider"}}]],
-    [null,[1008,1376,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider","hp":27,"attacks":4}}]]
+    [null,[1008,1376,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider","hp":27,"attacks":4}}]], [null,[512,656,0,0,{"art":"grey-isles/daughter","base":118,"stats":{"name":"Daughter"}}]], [null,[832,1312,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"Skimmer Pilot"}}]]
   ],
   "actors": [
     {
@@ -4603,6 +4603,156 @@
       ],
       "mood": "peaceful",
       "group": "Raiders"
+    },
+    {
+      "at": [
+        512,
+        656,
+        {
+          "art": "grey-isles/daughter",
+          "base": 118,
+          "stats": {
+            "name": "Daughter"
+          }
+        }
+      ],
+      "mood": "talk",
+      "group": "Messenger",
+      "talk": [
+        {
+          "text": "Wait! Mother sent me. If the guards see you, they'll kill you.",
+          "answers": [
+            {
+              "text": "  What does she want?",
+              "next": 2
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "It's my brother. Grey scales are growing on his arm. And he burns at night.",
+          "answers": [
+            {
+              "text": "  Go on.",
+              "next": 3
+            }
+          ]
+        },
+        {
+          "text": "Mother told me a secret. He's not Father's son. His real father is the Druid of the isles.",
+          "answers": [
+            {
+              "text": "  Why tell us?",
+              "next": 4
+            }
+          ]
+        },
+        {
+          "text": "You let the young ones go. Mother says you're the only ones who'd care. Please find the Druid, and a cure!",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "actions": [
+                {
+                  "set": "Plea heard"
+                },
+                {
+                  "message": "She nods, and runs off toward the house."
+                },
+                {
+                  "leave": true
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        832,
+        1312,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {
+            "name": "Skimmer Pilot"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "Thieves! Get off my dock before I call the guards!",
+          "if": "Pens freed",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Need a skimmer? Twenty ceramic to the ssurrans' isle. I don't wait, so you walk back.",
+          "answers": [
+            {
+              "text": "  Here's twenty.",
+              "if": {
+                "purse": 20
+              },
+              "actions": [
+                {
+                  "pay": 20
+                },
+                {
+                  "move": [
+                    16,
+                    23,
+                    57
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "  The ssurrans' isle?",
+              "next": 3
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "East, across the shallows. You can wade it when the wind's down. If you know the way.",
+          "answers": [
+            {
+              "text": "  Here's twenty.",
+              "if": {
+                "purse": 20
+              },
+              "actions": [
+                {
+                  "pay": 20
+                },
+                {
+                  "move": [
+                    16,
+                    23,
+                    57
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
     }
   ],
   "triggers": [
@@ -4723,6 +4873,26 @@
           "message": "One raider still breathes. 'Our hatchlings....' it hisses. 'The house keeps them under the floor....'"
         }
       ]
+    },
+    {
+      "rect": [
+        126,
+        55,
+        1,
+        5
+      ],
+      "actions": [
+        {
+          "message": "You wade out into the shallows, testing the silt with every step."
+        },
+        {
+          "move": [
+            16,
+            6,
+            57
+          ]
+        }
+      ]
     }
   ],
   "flags": {
@@ -4735,7 +4905,8 @@
     "Heard the raider": {
       "number": 166,
       "bit": 1
-    }
+    },
+    "Messenger roll": 171
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -4746,11 +4917,20 @@
       "unless": "Night",
       "chance": 100,
       "group": "Agent"
+    },
+    {
+      "visit": "Messenger roll",
+      "every": true,
+      "if": "Pens freed",
+      "unless": "Plea heard",
+      "chance": 100,
+      "group": "Messenger"
     }
   ],
   "shared": {
     "Hired": "tsalaxa-outpost.json",
-    "Pens freed": "tsalaxa-outpost.json"
+    "Pens freed": "tsalaxa-outpost.json",
+    "Plea heard": "tsalaxa-outpost.json"
   },
   "counters": {
     "Deaths: Raiders": 167

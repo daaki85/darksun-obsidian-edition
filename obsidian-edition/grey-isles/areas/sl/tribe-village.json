@@ -4557,6 +4557,570 @@
     [null,[1528,1208,0,8,-9004]], [null,[1256,632,0,136,-9007]], [null,[1272,648,0,8,-9008]], [null,[1800,1016,0,8,-9008]],
     [null,[824,168,0,136,-9007]], [null,[840,184,0,136,-9008]], [null,[568,1256,0,8,-9004]], [null,[1400,1160,0,136,-9008]],
     [null,[1416,1176,0,8,-9004]], [null,[1304,1384,0,8,-9007]], [null,[856,280,0,136,-9039]], [null,[872,296,0,8,-9004]],
-    [null,[1432,1256,0,8,-9100]], [null,[1688,488,0,136,-9008]], [null,[1704,504,0,136,-9007]]
+    [null,[1432,1256,0,8,-9100]], [null,[1688,488,0,136,-9008]], [null,[1704,504,0,136,-9007]], [null,[1024,656,0,0,{"art":"grey-isles/dirssa","base":84,"stats":{"name":"Dirssa"}}]],
+    [null,[1056,672,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Champion","hp":30,"attacks":4}}]], [null,[1328,720,0,0,{"art":"grey-isles/shaman","base":84,"stats":{"name":"Shaman"}}]], [null,[1104,880,0,0,{"art":"grey-isles/female","base":84,"stats":{"name":"Ssurran"}}]], [null,[960,832,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran"}}]],
+    [null,[1136,912,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran"}}]], [null,[928,864,0,0,{"art":"grey-isles/female","base":84,"stats":{"name":"Ssurran"}}]], [null,[992,880,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran"}}]]
+  ],
+  "flags": {
+    "Lane found": {
+      "number": 172,
+      "bit": 0
+    },
+    "Heard": {
+      "number": 172,
+      "bit": 1
+    },
+    "Young home": {
+      "number": 172,
+      "bit": 2
+    }
+  },
+  "counters": {
+    "Deaths: Champion": 173
+  },
+  "requires": ["tsalaxa-outpost.json"],
+  "shared": {
+    "Pens freed": "tsalaxa-outpost.json",
+    "Saw the pens": "tsalaxa-outpost.json",
+    "Know the word": "tsalaxa-outpost.json",
+    "Kept the secret": "tsalaxa-outpost.json"
+  },
+  "actors": [
+    {
+      "at": [
+        1024,
+        656,
+        {
+          "art": "grey-isles/dirssa",
+          "base": 84,
+          "stats": {
+            "name": "Dirssa"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "Our hunters saw you go into the house's warehouse. You came out without our young. Go, before I gut you.",
+          "if": "Kept the secret",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "So you are the unscaled who opened the house's cages. Our young are home. I will hear you.",
+          "if": "Pens freed",
+          "unless": "Heard",
+          "actions": [
+            {
+              "set": "Heard"
+            }
+          ],
+          "answers": [
+            {
+              "text": "  What happened to Kivssan?",
+              "next": 6
+            },
+            {
+              "text": "  What do you want from the house?",
+              "next": 7
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "You beat my best hunter. So be it. I will hear you.",
+          "if": {
+            "dead": "Champion"
+          },
+          "unless": "Heard",
+          "actions": [
+            {
+              "set": "Heard"
+            }
+          ],
+          "answers": [
+            {
+              "text": "  What happened to Kivssan?",
+              "next": 6
+            },
+            {
+              "text": "  What do you want from the house?",
+              "next": 7
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Speak, unscaled. Be quick.",
+          "if": "Heard",
+          "answers": [
+            {
+              "text": "  What happened to Kivssan?",
+              "next": 6
+            },
+            {
+              "text": "  What do you want from the house?",
+              "next": 7
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Unscaled. You stink of the house's isle. Why should I not feed you to the silt?",
+          "answers": [
+            {
+              "text": "  We came to talk.",
+              "next": 8
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Kivssan was weak. He let the house take our young. So I gutted him, and the tribe is mine.",
+          "answers": [
+            {
+              "text": "  What do you want from the house?",
+              "next": 7
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Our young back. And every house guard face down in the silt.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Talk is for the weak. Beat my champion, and I will listen.",
+          "answers": [
+            {
+              "text": "  We'll fight him.",
+              "next": 9
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Hunter! The unscaled want to bleed. Gut them!",
+          "actions": [
+            {
+              "fight": "Champion"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        1056,
+        672,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {
+            "name": "Champion",
+            "hp": 30,
+            "attacks": 4
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Champion"
+    },
+    {
+      "at": [
+        1328,
+        720,
+        {
+          "art": "grey-isles/shaman",
+          "base": 84,
+          "stats": {
+            "name": "Shaman"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "Our hunters saw you go into the warehouse and come out alone. Our young are still in there. I have nothing to say to you.",
+          "if": "Kept the secret",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Our young came home over the silt. They say unscaled ones opened the cages. Was it you?",
+          "if": "Pens freed",
+          "unless": "Young home",
+          "answers": [
+            {
+              "text": "  It was us.",
+              "next": 11,
+              "actions": [
+                {
+                  "set": "Young home"
+                },
+                {
+                  "xp": 1000
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Sit at the fire, friends. What do you need?",
+          "if": "Young home",
+          "answers": [
+            {
+              "text": "  What happened to Kivssan?",
+              "next": 6
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Unscaled, at my fire? The hunters said you came over the silt. Speak.",
+          "answers": [
+            {
+              "text": "  Who are you?",
+              "next": 5
+            },
+            {
+              "text": "  Your young are in pens under the warehouse.",
+              "if": "Saw the pens",
+              "unless": "Pens freed",
+              "next": 8
+            },
+            {
+              "text": "  What's wrong here?",
+              "next": 9
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "I speak to the spirits for the tribe. I did the same for Kivssan, our old chief.",
+          "answers": [
+            {
+              "text": "  What happened to him?",
+              "next": 6
+            },
+            {
+              "text": "  What's wrong here?",
+              "next": 9
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Dirssa challenged him and gutted him. Dirssa fought like ten hunters that day. That was not his own strength.",
+          "answers": [
+            {
+              "text": "  Where is Kivssan now?",
+              "next": 7
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Under the horned stone, north of the huts. His mate Laussa left the isle after he fell.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Then they live! Will you bring them home?",
+          "answers": [
+            {
+              "text": "  We'll get them out.",
+              "next": 10
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "The house steals our young from the shallows. Our hunters think it keeps them under its warehouse.",
+          "answers": [
+            {
+              "text": "  We'll get them out.",
+              "next": 10
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "A warding mark guards that door. Our hunters heard the guards say 'salt road' to pass it.",
+          "actions": [
+            {
+              "set": "Know the word"
+            }
+          ],
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Then the tribe owes you. You are welcome at my fire.",
+          "answers": [
+            {
+              "text": "  What happened to Kivssan?",
+              "next": 6
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        1104,
+        880,
+        {
+          "art": "grey-isles/female",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "You let our young go! The hatchlings talk of nothing else.",
+          "if": "Pens freed",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Unscaled! Keep your hands from your weapons. If you want to talk, go to the shaman's fire.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        960,
+        832,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Villagers"
+    },
+    {
+      "at": [
+        1136,
+        912,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Villagers"
+    },
+    {
+      "at": [
+        928,
+        864,
+        {
+          "art": "grey-isles/female",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Villagers"
+    },
+    {
+      "at": [
+        992,
+        880,
+        {
+          "art": "grey-isles/young",
+          "base": 84,
+          "stats": {
+            "name": "Ssurran"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Villagers"
+    },
+    {
+      "at": [
+        696,
+        392,
+        {
+          "art": "grey-isles/kivssan-stone"
+        }
+      ],
+      "switch": {
+        "actions": [
+          {
+            "message": "A horned stone stands over a grave. Spears lie at its foot."
+          }
+        ]
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "rect": [
+        1,
+        55,
+        1,
+        5
+      ],
+      "actions": [
+        {
+          "move": [
+            36,
+            121,
+            57
+          ]
+        }
+      ]
+    },
+    {
+      "rect": [
+        8,
+        55,
+        1,
+        5
+      ],
+      "unless": "Lane found",
+      "actions": [
+        {
+          "when": {
+            "if": {
+              "class": "Ranger"
+            },
+            "actions": [
+              {
+                "set": "Lane found"
+              },
+              {
+                "message": "The silt to the south is too smooth. A sinkhole! You lead the party around it."
+              }
+            ],
+            "else": [
+              {
+                "when": {
+                  "if": {
+                    "class": "Druid"
+                  },
+                  "actions": [
+                    {
+                      "set": "Lane found"
+                    },
+                    {
+                      "message": "The silt to the south is too smooth. A sinkhole! You lead the party around it."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [
+        9,
+        59,
+        5,
+        1
+      ],
+      "unless": "Lane found",
+      "actions": [
+        {
+          "set": "Lane found"
+        },
+        {
+          "when": {
+            "if": {
+              "check": [
+                "STR",
+                0,
+                0
+              ]
+            },
+            "actions": [
+              {
+                "message": "The silt gives way under you! You claw your way out, gasping."
+              }
+            ],
+            "else": [
+              {
+                "message": "The silt gives way and drags you under! You claw your way back to the shallows, coughing silt."
+              },
+              {
+                "move": [
+                  16,
+                  6,
+                  57
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
   ]
 }

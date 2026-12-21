@@ -3646,7 +3646,15 @@
     },
     "Watch roll": 168,
     "Young roll": 169,
-    "Captain roll": 170
+    "Captain roll": 170,
+    "Plea heard": {
+      "number": 164,
+      "bit": 11
+    },
+    "Guard bribed": {
+      "number": 164,
+      "bit": 12
+    }
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -3995,11 +4003,33 @@
       "mood": "talk",
       "talk": [
         {
+          "text": "Go quietly. Find the Druid, and a cure for my son.",
+          "if": "Plea heard",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Come in, and close the door. My husband must not hear this.",
+          "if": "Kept the secret",
+          "answers": [
+            {
+              "text": "  What is it?",
+              "next": 5
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
           "text": "You are my husband's new hirelings? Then do his work, and stay out of these rooms.",
           "answers": [
             {
               "text": "Who are you?",
-              "next": 2
+              "next": 4
             },
             {
               "text": "Goodbye."
@@ -4009,6 +4039,40 @@
         {
           "text": "His wife. That is all you need to know.",
           "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "My son is sick. Grey scales grow on his arm, more every night. And he burns with fever.",
+          "answers": [
+            {
+              "text": "  What's wrong with him?",
+              "next": 6
+            }
+          ]
+        },
+        {
+          "text": "He is not my husband's son. His father is the Druid of these isles. I took the boy from him as a baby.",
+          "answers": [
+            {
+              "text": "  Why tell us?",
+              "next": 7
+            }
+          ]
+        },
+        {
+          "text": "You know how to keep quiet. Nobody in this house will help me. Find the Druid. Find a cure, before my son burns away.",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "actions": [
+                {
+                  "set": "Plea heard"
+                }
+              ]
+            },
             {
               "text": "Goodbye."
             }
@@ -4158,7 +4222,7 @@
         },
         {
           "text": "You again? I never saw you. Go on.",
-          "if": "Know the word",
+          "if": "Guard bribed",
           "answers": [
             {
               "text": "Goodbye."
@@ -4219,6 +4283,9 @@
                 },
                 {
                   "set": "Lock open"
+                },
+                {
+                  "set": "Guard bribed"
                 }
               ]
             },
@@ -4811,5 +4878,8 @@
   "requires": ["merchants-isle.json"],
   "shared": {
     "Raid fought": "merchants-isle.json"
+  },
+  "counters": {
+    "Deaths: Pens guard": 174
   }
 }
