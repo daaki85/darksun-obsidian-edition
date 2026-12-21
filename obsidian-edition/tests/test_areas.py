@@ -703,9 +703,9 @@ class AreaChecks:
         layout = dict(self.layout, tiles=[], objects=[], grid=[])
         for name in islesart.SETS:
             donor = islesart.DONORS[name]
-            count = len(islesart.tiles(self.game, donor)["tiles"])
-            self.assertGreaterEqual(count, 20)
-            for t in range(1, count + 1):
+            numbers = islesart.tile_numbers(self.game, donor)
+            self.assertGreaterEqual(len(numbers), 20)
+            for t in numbers:
                 layout["tiles"] = [[0, 0, dict(art="grey-isles/" + name, tile=t)]]
                 region, extra = self.stock.build(layout)
                 palette = (extra if self.game == "sl" else region)["PAL ", self.dst]
@@ -1707,6 +1707,74 @@ class AreaChecks:
             self.assertIn("0-broken.json", areas.LEFT_OUT[0])
             self.assertTrue((dos / stock.filename(dst, True)).exists())
 
+    def test_staging_reserves_editor_slots_and_words_only(self):
+        from dsloader import areastory
+        with patch.object(areas, "LAYOUTS", areas.LAYOUTS / "areas"):
+            folder = areas.LAYOUTS.parent / "grey-isles" / "areas" / self.game
+            folder.mkdir(parents=True)
+            path = folder / "planned.json"
+            path.write_text(json.dumps(dict(self.layout, flags={"Night": 151}, counters={"Visits": 152})))
+            slot = next(s for s in areas.slots(self.stock) if s.number == self.dst)
+            self.assertIn("Staged in planned.json", slot.state)
+            self.assertFalse(slot.free)
+            self.assertEqual(set(areastory.reservations(self.game)), {151, 152})
+            self.assertFalse(areastory.reservations(self.game, staged=False))
+            self.assertFalse(areastory.reservations(self.game, path))
+            areas.check_slot(self.stock, self.layout, path)
+            with self.assertRaisesRegex(ValueError, "planned.json"):
+                areas.check_slot(self.stock, self.layout, areas.LAYOUTS / self.game / "other.json")
+
+    def test_fitted_doors(self):
+        from dsloader import areaart, areastory, islesart, art
+        import struct
+        catalogue = islesart.catalogue(self.stock)
+        for name in islesart.DOORS:
+            ref = catalogue.refs[catalogue.ids[name]]
+            layout = dict(self.layout, actors=[{"at": [520, 520, ref], "door": {}}],
+                          objects=[[None, [520, 520, 0, 0, ref]]],
+                          triggers=[{"rect": [10, 10, 1, 1], "actions": [{"open": [32, 32]}]}])
+            borrowed = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=borrowed)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            edits = areastory.compile_story(borrowed, region, scripts)
+            x, y, _, _, obj = next(r for r in areas.OBJECT.iter_unpack(region["ETAB", self.dst])
+                                  if ("OJFF", abs(r[-1])) in edits)
+            self.assertEqual((x, y), (504, 504 if name == "glyph-door" else 520))
+            self.assertEqual(region["GMAP", self.dst][areas.square(32, y//16)], 192)
+            left, top, pic = struct.unpack_from("<hh6xH", edits["OJFF", abs(obj)], 2)
+            w, h, _ = art.decode_frame(borrowed.chunks["BMP ", pic], 1)
+            self.assertEqual((x-left, y-top), (520-w//2, 520-h+3))
+            self.assertEqual(set(edits["SCMD", pic][72::8]), {0, 1})
+
+    def test_timed_stalls(self):
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        from dsloader import areaart, areaweather, game, islesart, npclights, worldlights, art
+        import struct
+        rav = self.game == "wotr"
+        t = npclights.RAV_THING if rav else npclights.SL_THING
+        catalogue = islesart.catalogue(self.stock)
+        ref = catalogue.refs[catalogue.ids["silk-stall-timed"]]
+        borrowed = areaart.Imports(self.stock)
+        self.stock.build(dict(self.layout, objects=[[None, [520, 520, 0, 0, ref]]]), borrowed=borrowed)
+        pic, = borrowed.refs
+        self.assertNotEqual(*(art.decode_frame(borrowed.chunks["BMP ", pic], f) for f in (0, 1)))
+        memory = bytearray(65536)
+        at = t.things + 6*t.size
+        struct.pack_into("<H", memory, at+t.picture, pic)
+        gd = SimpleNamespace(ds=0, sequel=rav, region=lambda: self.dst,
+                             guest=SimpleNamespace(read=lambda a, n: bytes(memory[a:a+n]),
+                             write=lambda a, b: memory.__setitem__(slice(a, a+len(b)), b)))
+        log = SimpleNamespace(game=gd, _writable=lambda ranges: nullcontext())
+        with tempfile.TemporaryDirectory() as dos, patch.object(worldlights, "listed", return_value={6, 7}):
+            Path(dos, self.game+"-areas.json").write_text(json.dumps({self.dst: [None, None, [pic]]}))
+            areaweather.attach(gd, dos)
+            for hour, expected in [(17, 0), (18, 1), (23, 1), (5, 1), (6, 0)]:
+                areaweather.shutters(log, hour*3600 - game.CLOCK_START)
+                self.assertEqual(memory[at+t.slot+2], expected)
+                self.assertEqual(memory[at+t.size+t.slot+2], 0)
+
     def test_free_areas(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
             rows = areas.slots(self.stock)
@@ -1808,6 +1876,103 @@ class AreaChecks:
                 actions = [w["text"] for w in bar.winfo_children() if isinstance(w, tk.Button)]
                 self.assertEqual(actions, ["Close"] if source is None else ["Create", "Close"])
                 dialog.destroy()
+
+    def test_shadow_tiles_in_region(self):
+        from dsloader import areaart, areashadows, gff
+        layout = dict(self.layout, grid=[[x, y, 0] for y in range(6) for x in range(6)],
+                      tiles=[[x, 2, {"art": "grey-isles/shore", "tile": 1}] for x in range(5)])
+        plain, _ = self.stock.build(layout)
+        layout["shadows"] = {"paint": [[2, 2, "full"], [3, 2, "full"], [4, 2, "west"]]}
+        imports = areaart.Imports(self.stock)
+        region, _ = self.stock.build(json.loads(json.dumps(layout)), borrowed=imports)
+        template = self.stock.files[self.stock.filename(self.src)].read_bytes()
+        built = gff.read_gff(gff.write_gff(template, region))
+        self.assertEqual(built["GMAP", self.dst], plain["GMAP", self.dst])
+        self.assertEqual(built["ETAB", self.dst], plain["ETAB", self.dst])
+        ground = built[self.stock.ground, self.dst]
+        self.assertEqual(ground[258], ground[259])
+        self.assertEqual(imports.shadow_tiles, 2)
+        def pixels(i):
+            return areashadows.pixels(built["TILE", ground[i]])
+        lit, dark, west = pixels(257), pixels(258), pixels(260)
+        self.assertNotEqual(lit, dark)
+        self.assertEqual(west, [dark[y][:y+1] + lit[y][y+1:] for y in range(16)])
+
+    def test_editor_shadows(self):
+        from types import SimpleNamespace
+        window = self.editor_window()
+        window.switch("Shadows")
+        window.set_zoom(2, 0, 0)
+        before = json.dumps(window.layout)
+        window.press(SimpleNamespace(x=80, y=80, state=4))
+        window.release(SimpleNamespace(x=144, y=144))
+        self.assertEqual(len(window.layout["shadows"]["paint"]), 9)
+        window.undo()
+        self.assertEqual(json.dumps(window.layout), before)
+        at = [72, 84, {"art": "grey-isles/tent"}]
+        window.layout.setdefault("objects", []).append([None, [72, 84, 0, 0, at[2]]])
+        window.draw()
+        window.shadow_brush = "scenery"
+        window.press(SimpleNamespace(x=144, y=168, state=0))
+        self.assertEqual(window.layout["shadows"]["scenery"], [at])
+        self.assertGreater(window.borrowed.shadow_tiles, 0)
+        window.show_shadows = False
+        window.draw()
+        self.assertEqual(window.shown[self.stock.ground, self.dst], window.borrowed.lit_ground)
+        window.switch("Objects")
+        window.select(window.nearest(72, 84))
+        row = list(window.placed[window.selected])
+        row[0] = 99
+        window.replace(row)
+        self.assertEqual(window.layout["shadows"]["scenery"][0][0], 99)
+        window.replace(None)
+        self.assertFalse(window.layout["shadows"]["scenery"])
+
+    def test_terrain_tools(self):
+        from dsloader import terrain
+        from types import SimpleNamespace
+        window = self.editor_window()
+        window.set_zoom(2, 0, 0)
+        window.art_source("isles")
+        start = SimpleNamespace(x=144, y=144, state=4)
+        end = SimpleNamespace(x=80, y=80)
+        self.assertIn("Rose sand on Silt", window.shapes["values"])
+        window.tool.set("Rose sand on Silt")
+        before = json.dumps(window.layout)
+        window.press(start)
+        window.drag(end)
+        window.release(end)
+        self.assertEqual(window.tile_refs[2, 2], (256, 67 if self.game == "sl" else 63))
+        self.assertEqual(window.tile_refs[4, 4], (256, 67 if self.game == "sl" else 63))
+        self.assertEqual(window.tile_refs[1, 1], (256, 28))
+        self.assertEqual(window.tile_refs[5, 5], (256, 21))
+        window.undo()
+        self.assertEqual(json.dumps(window.layout), before)
+        window.donor.set("tunnel")
+        window.catalogue()
+        window.tool.set("Broken paving on Dirt")
+        window.press(end)
+        window.drag(SimpleNamespace(x=208, y=80))
+        window.release(SimpleNamespace(x=208, y=80))
+        for col in range(2, 7):
+            self.assertEqual(window.tile_refs[col, 2], (257, 125 if self.game == "sl" else 77))
+        window.pick(end)
+        self.assertEqual(window.tool.get(), terrain.SINGLE)
+        window.tool.set(terrain.STAMP)
+        window.press(start)
+        window.release(start)
+        self.assertEqual([window.tile_refs[x, y][1] for y in (4, 5) for x in (4, 5)], [13, 14, 15, 16])
+        window.switch("Blocking")
+        window.brush.set("64")
+        window.press(start)
+        window.release(end)
+        self.assertEqual(window.region["GMAP", self.dst][areas.square(3, 3)], 64)
+        window.path = areas.LAYOUTS / "paint.json"
+        window.save()
+        layout = json.loads(window.path.read_text())
+        self.assertNotIn("brush", layout)
+        built, _ = self.stock.build(layout)
+        self.assertEqual(built[self.stock.ground, self.dst], window.region[self.stock.ground, self.dst])
 
     def test_zoom_pan_and_status(self):
         from types import SimpleNamespace
@@ -1932,6 +2097,19 @@ class AreaChecks:
 
 class SL(AreaChecks, unittest.TestCase):
     game, example = "sl", "desert.json"
+
+    def test_edit_lamp_switch(self):
+        from dsloader import islesart
+        window = self.editor_window()
+        for name in islesart.LAMP_SWITCHES:
+            ref = {"art": "grey-isles/" + name}
+            window.start(self.stock, dict(self.layout, objects=[[None, [88, 88, 0, 8, ref]]]))
+            window.switch("Objects")
+            window.select(next(i for i, row in enumerate(window.placed)
+                               if window.borrowed.refs.get(abs(row[-1])) == ref))
+            with patch.object(window.menu, "ask", return_value=None) as ask:
+                window.properties()
+                ask.assert_called_once()
 
     def test_copied_wall_budget_matches_installed_files(self):
         from dsloader import areaart, arealimits

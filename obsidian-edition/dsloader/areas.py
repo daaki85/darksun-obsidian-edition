@@ -47,7 +47,8 @@ class Slot(NamedTuple):
             return f"Not free in these files ({self.reason})"
         if self.path:
             title = f" ({self.name})" if self.name else ""
-            return f"Used by {self.path.name}{title}" + (" - needs both games" if self.both else "")
+            prefix = "Staged in" if self.path.parent.parent != LAYOUTS else "Used by"
+            return f"{prefix} {self.path.name}{title}" + (" - needs both games" if self.both else "")
         return "Free"
 
 
@@ -63,10 +64,20 @@ def move_targets(path, modified, size):
     return targets
 
 
-def saved_layouts(game, exclude=None):
-    """Read the active directory afresh, including layouts added outside the editor."""
-    for path in sorted((LAYOUTS / game).glob("*.json")):
-        if exclude and path.resolve() == exclude.resolve():
+def saved_layouts(game, exclude=None, *, staged=True):
+    """Reserve staged numbers in the editor only. Installation reads active files alone."""
+    folders = [LAYOUTS / game]
+    if staged:
+        folders.append(LAYOUTS.parent / "grey-isles" / "areas" / game)
+    # An active file and its staged replacement share a name within this
+    # game's two folders. A Save As elsewhere owns neither reservation.
+    owner = None
+    if exclude:
+        target = exclude.resolve()
+        if target.parent in {folder.resolve() for folder in folders}:
+            owner = target.name
+    for path in (p for folder in folders for p in sorted(folder.glob("*.json"))):
+        if owner and path.name == owner:
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
@@ -315,7 +326,13 @@ class Stock:
                 continue
             x, y, _, _, obj = placement
             name = islesart.scenery(borrowed.refs.get(abs(obj)))
-            if name and name != "cleared":
+            if name in islesart.DOORS and any(a.get("at") == [x, y, abs(obj)] and "door" in a
+                                              for a in layout.get("actors", [])):
+                # Keep a clear approach at the foot of the glyph door.
+                row = y // SQ - int(name == "glyph-door")
+                for col in range(x // SQ - 1, x // SQ + 2):
+                    grid[square(col, row)] = 64
+            elif name and name != "cleared":
                 width = struct.unpack_from("<h", borrowed.chunks["OJFF", abs(obj)], 2)[0] * 2
                 for col in range(max(0, (x-width//2+4)//SQ), min(COLS, (x+width//2-4)//SQ+1)):
                     grid[square(col, y//SQ)] = 64
@@ -358,6 +375,13 @@ class Stock:
             if src != dst:
                 objects.sort(key=lambda o: o[1])
             region["ETAB", src] = b"".join(OBJECT.pack(*o) for o in objects)
+        if "shadows" in layout:
+            from . import areashadows
+            # When an imported design has alternate pictures, explicit shade
+            # takes priority over the extra variation on a crowded map.
+            primary = {ground[i]: imports[key] for i, key in edits.items()
+                       if key in imports and ground[i] != imports[key]}
+            areashadows.apply(layout["shadows"], region, src, palette, objects, borrowed, primary)
         return {(k, i if k in ("GFFI", "TILE") else dst): v for (k, i), v in region.items()}, art
 
 
@@ -520,6 +544,7 @@ def _install(folder, dos, game, other_folder, paths=None):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
             borrowed = areaart.Imports(stock, objects)
+            borrowed.installing = True
             borrowed.reserved = dict(reserved)
             borrowed.inventory = dict(inventory)
             if game == "wotr" and layout.get("items"):
@@ -543,6 +568,9 @@ def _install(folder, dos, game, other_folder, paths=None):
             if not isinstance(required, list) or not all(isinstance(f, str) for f in required):
                 raise ValueError("Expected a list of required layout filenames")
             climate = areaweather.settings(layout)
+            timed = [obj for obj, ref in borrowed.refs.items() if islesart.scenery(ref) in islesart.TIMED]
+            if timed:
+                climate = [*(climate or [None, None]), timed]
             made = gff.write_gff(data, region)
         except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
                 OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:

@@ -3159,6 +3159,9 @@ class DiceLog:
         clock = self.game.game_time() if self.game is not None else None
         if clock is None:
             return []
+        if getattr(self.game, "timed_stalls", None):
+            from . import areaweather
+            areaweather.shutters(self, clock)
         self._festival_mark(clock)  # (the day's festival in the game's number, for the scripts)
         self.festival_on = festivals.value(clock, getattr(self.game, "sequel", False)) != 0
         self._festival_shops()

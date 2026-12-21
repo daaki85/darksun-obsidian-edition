@@ -78,12 +78,13 @@ passage to reach the warehouse without crossing either exit.
 
 ### Opening the glyph door on 24
 
-The staged map starts shut. These doors use scenery and need their
-own Use hooks. Keep flag 08h and the anchors. Leave frame 0 and
-blocking byte 64 intact on failure. On success show frame 1 and
-clear only the listed GMAP square to 0. Save the state of each
-door separately and restore both picture and passage on return.
-Keep the bars fixed and handle the ward separately on crossing.
+The staged map starts shut. For the playable layout, select the
+closed object and choose **Scripts → Door**. Keep the anchors. A
+switch can use `open 96 67` for the glyph door or `open 81 68` for the
+bars. Use `close` with the same coordinates. The game changes the
+picture and the passage together. Handle the ward separately.
+The staged tunnel already uses toggle and unblock for the seal at
+(108,23). Keep that switch and leave the live Act 1 layout alone.
 
 | Object | Anchor in pixels | Use from | Clear | Open preview |
 | --- | --- | --- | --- | --- |
