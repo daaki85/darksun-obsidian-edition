@@ -29,6 +29,13 @@ In the Shattered Lands house bank, tiles 129–143 form the six stone
 steps to the pens. Lay them left to right in three rows of five, with
 the brightest treads at the top. The landing below leads to the door.
 
+For a drop away from the camera, show just the broken rim of rock.
+Use market or tribe 25–28 and 31 along the far shore. On the raised
+ground inland use market 39–41, 44 and 46 or tribe 36–39 and 41.
+In the Far Sands, shore 63–66 follow the same corners as 42, 44, 46
+and 48 on the high northeast bank. Keep the flat versions where
+the party crosses the shallows.
+
 For the Act 2 coast, keep all four corners of each tile in mind.
 Where a raised shelf meets both sand and silt, a two-surface edge
 leaves a square corner. The white sand junctions and worn paving
