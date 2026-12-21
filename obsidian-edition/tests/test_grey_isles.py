@@ -104,8 +104,14 @@ class TextTests(unittest.TestCase):
                     seen.add(key(after))
                     pending.append(after)
         self.assertTrue(delivered)
-        # A full pack at the first offer leaves the cord to take later.
-        self.assertIn((frozenset({"Found Toma", "Cord given"}), 1, False, 1), seen)
+        # A full pack at the first offer leaves the cord to take later: talk with a full pack, make room, talk again.
+        refused = [end for end in talks(toma, {**start, "full": True})
+                   if "Found Toma" in end["flags"] and end["received"] == 0]
+        self.assertTrue(refused)
+        for state in refused:
+            self.assertNotIn("Cord given", state["flags"])
+            again = talks(toma, {**state, "full": False})
+            self.assertTrue(any(end["received"] == 1 and "Cord given" in end["flags"] for end in again))
 
     def test_act_one_text_fits_the_original_boxes(self):
         import re
