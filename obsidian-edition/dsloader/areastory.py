@@ -798,7 +798,8 @@ class Story:
             missed.extend(["(", *self.carried(value), "<=", ("var", 0x82, local), ")"])
 
         def put_back():
-            for value, local in gives:
+            # Last given first: with one item given twice, each copy is checked against its own count.
+            for value, local in reversed(gives):
                 script.when(("expr", [*self.carried(value), ">", ("var", 0x82, local)]),
                             lambda value=value: command(script, 0x5c, 1, -value, kalzith.ACTOR, 9999))
             command(script, 0x16, 0, ("var", 7, word))
