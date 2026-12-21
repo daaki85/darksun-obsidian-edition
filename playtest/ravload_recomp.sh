@@ -51,9 +51,9 @@ cd "$F" && (setsid "$DSUN" --game "$F" --build "$B" --cd "$REPO/obsidian-edition
 for i in $(seq 1 30); do W=$(timeout 5 xdotool search --name Recompiled | head -1); [ -n "$W" ] && break; sleep 1; done
 [ -z "$W" ] && { echo "no window (see $WORK/dsun.log)"; exit 1; }
 grep -q "Obsidian Edition" "$WORK/dsun.log" || { echo "not the mod's build: $(grep -m1 'Dark Sun' "$WORK/dsun.log")"; exit 1; }
-timeout 5 xdotool windowmove $W 0 0; timeout 5 xdotool windowsize $W 320 240; sleep 2
+timeout 5 xdotool windowmove $W 0 0; timeout 5 xdotool windowsize $W $RECOMP_W $RECOMP_H; sleep 2   # (a 320x240 picture under the bar)
 for t in 1 2 3; do xdotool keydown --window "$W" Shift_L; sleep 1; xdotool keyup --window "$W" Shift_L; sleep 3; done
-import -window "$W" "$WORK/ravr-menu.png"
+grab320 "$W" "$WORK/ravr-menu.png"
 # (RAV_MENU=1: stop at the title menu, as ravstart.sh's: its CD music plays there)
 [ -n "$RAV_MENU" ] && { echo "pid $(cat "$WORK/dsun.pid"), window $W: at the title menu ($WORK/ravr-menu.png)"; exit 0; }
 cd "$PT"
@@ -63,4 +63,4 @@ xdotool windowfocus "$W"; xdotool mousemove 160 120; sleep 1
 python3 ravclick.py 159 110 left "$(cat "$WORK/dsun.pid")" >/dev/null; sleep 4
 python3 ravclick.py 127 46 left "$(cat "$WORK/dsun.pid")" >/dev/null; sleep 1
 python3 ravclick.py 252 47 left "$(cat "$WORK/dsun.pid")" >/dev/null; sleep 15
-import -window "$W" "$WORK/ravr-loaded.png"; echo "pid $(cat "$WORK/dsun.pid"), window $W: loaded $1: $WORK/ravr-loaded.png"
+grab320 "$W" "$WORK/ravr-loaded.png"; echo "pid $(cat "$WORK/dsun.pid"), window $W: loaded $1: $WORK/ravr-loaded.png"

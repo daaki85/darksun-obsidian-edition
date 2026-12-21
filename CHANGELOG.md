@@ -66,6 +66,12 @@ elsewhere. Staged, not loaded: once hired, six ssurran raiders climb onto the pi
 p. 103), a dying raider names the house's secret after the fight, and the patriarch pays 500 ceramic; the captain
 notices (#1249 built the house's people and the offer).
 
+**Playtest kit on Recompiled: the title bar** (branch `claude/recompiled-loadsave-bar`). **Dev**: since Recompiled
+draws its own title bar and grip, the kit's grabs of the program's window took them in, so every pixel check read 28 rows
+off. `start_recomp.sh` and `ravload_recomp.sh` now make the window 330x273 (a 320x240 picture under the bar), and
+`grab320` (env.sh), `shot.sh` and `pixmatch.py` cut the frame off; `ravclick_recomp.py` aims inside the picture. Played:
+`loadsave.sh pens-after-arena` and `fountain-user` and `ravload_recomp.sh ravager-after-ambush` on Recompiled.
+
 **Grey Isles: no talker's face on a used thing; Act 2's house begun** (branch `claude/grey-isles-act-2-house`).
 Fixed: narration from a thing the party uses (a switch, a search, a water source, a door) showed the last speaker's
 portrait, as Act 1's lamps and boxes did after a talk; it now shows the stone emblem, as a walk trigger's words do.
