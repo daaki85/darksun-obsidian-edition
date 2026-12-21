@@ -41,6 +41,34 @@ it 200. The message names the thief in the game's own award wording.
   "XP: Cilla +72" (her three classes share it, with prime bonus); nobody else gained.
 - Never saved.
 
+## Daaki's third round: 100 each or 250, and what speakers know
+
+Daaki (11:19): the key gives 100 XP to each member, a thief's skill 250 to the thief alone (locker pick and the
+keeper's box). The runs above used 1,000 and 200; the award code is the same, only the numbers changed
+(`test_thief_skill_xp_goes_to_the_thief` checks 250 to the actor and 100 to the party).
+
+Daaki: think about what a speaker knows and is willing to say. Changed:
+- Toma's healer line no longer knows halfling lore: "Careful, healer! It's gone gray and hard, like old hide.
+  Nothing I put on it takes."
+- Hadra on the Cliff no longer quotes Toma on a halfling cure he never mentions: "Find a cure, traveller, before it
+  takes him!", then "Ask the lamp keeper in the tunnel. His kin built it, long ago. If anyone knows a cure, he will."
+  (haulers passed him all their lives: he says so).
+- The Watcher (a halfling, so he would know): new answer "Is there a cure for a bite that burns?" ->
+  "Hmph. A bite that burns at night? My kin's healers knew that one. What they knew went to the isle with them."
+  Played (Stone stirred set in memory, n152=8): [ask](img/2026-12-21-act-1-follow-ups/watcher-ask.png),
+  [line](img/2026-12-21-act-1-follow-ups/watcher-cure.png). It is offered always: a layout can't read the Cliff's
+  "Cord given" (the builder refuses a number another layout owns).
+- The Watcher on the Druid now has hearsay, not certainty: "Traders say he made the Grey Scale, whatever that is."
+  Not played (text only).
+- Jump note: the 5Eh jump takes 16-pixel squares (the Watcher at 1464,1032 is `5e7ffe0016005800408f00`).
+
+## Cilla and party awards
+
+Cilla (slot 4) gets nothing from any party award (21h to 7FFEh): Toma's 1,000 too, with Gerakis leading, and with
+the dice log's tracker killed (Gerakis 7984 -> 8984, K'ratchek +333, Cermak +1000, Cilla 3887 stays). An award to
+her alone works (+72). The game's award routine (6B817h) and party walk (1A0A:2E5) read right for slot 3 in a
+static read; her sheet XP 3887 vs next/high XP 3884 is the only difference seen. Not ours to fix here: handed on.
+
 ## Not played
 
 - The locker picked under the new 200 (the same award code as the box, played above).
