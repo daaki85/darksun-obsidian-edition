@@ -432,6 +432,18 @@ def reachable(lines):
     return seen
 
 
+
+def encounters(layout):
+    """The layout's encounters: one object, or a list of them (each with its own visit word)."""
+    found = layout.get("encounter")
+    if found is None:
+        return []
+    found = found if isinstance(found, list) else [found]
+    visits = [e.get("visit") for e in found]
+    if len(set(visits)) != len(visits):
+        raise ValueError("Give each encounter its own visit word")
+    return found
+
 class Story:
     def __init__(self, stock, layout, chunks, imports=None, taken=None):
         self.imports = imports
@@ -665,6 +677,11 @@ class Story:
                         self.search_gives.append((value, local))
                         command(script, 0x16, ("expr", self.carried(value)), ("var", 2, local))
                     command(script, 0x39, 1, -value, kalzith.ACTOR, 9999)
+                    if not search:
+                        # A full pack refuses a talk's item without a word too. Say so, so the
+                        # player knows to make room (a quest giver offers it again while it is missing).
+                        script.when(("expr", self.carried(value) + ["==", number(0)]),
+                                    lambda: self.notice(script, "You can't carry any more!"))
                 else:
                     command(script, 0x5c, 1, -value, gpl.PARTY, 9999)
             elif key == "heal" and actor:
@@ -734,8 +751,9 @@ class Story:
                 areas.square(x, y)
                 if areas.number(area, 1, 255) not in areas.SLOTS[self.stock.game]:
                     raise ValueError("Unknown destination")
-                if area != self.layout["area"] and "encounter" in self.layout:
-                    self.leave_encounter(script, self.layout["encounter"])
+                if area != self.layout["area"]:
+                    for encounter in encounters(self.layout):
+                        self.leave_encounter(script, encounter)
                 command(script, 0x5e, gpl.PARTY, area, x, y, 0)
             elif key == "message":
                 if self.stock.game == "sl" and "rect" in node:
@@ -917,7 +935,7 @@ class Story:
         script = kalzith._Script()
         if "face" in actor:
             face = actor["face"]
-            if face in isles.FACES:
+            if face in isles.faces(self.stock.game):
                 face = isles.portrait(self.stock, self.chunks, face)
             elif (type(face) is not int or face not in ssiart.FACES[self.stock.game]
                    or ("PORT", face) not in self.chunks):
@@ -1052,14 +1070,21 @@ class Story:
     def encounter(self, encounter, actors):
         """Spend the visit on entry, even before a prerequisite fight."""
         repeat = "repeat_after" in encounter
-        keys(encounter, "visit ready chance group repeat_after" if repeat else "visit appeared chance group")
+        every = encounter.get("every") is True
+        if repeat:
+            keys(encounter, "visit ready chance group repeat_after")
+        elif every:
+            keys(encounter, "visit chance group every if unless")
+        else:
+            keys(encounter, "visit appeared chance group")
         visit = encounter["visit"]
-        state = encounter["ready" if repeat else "appeared"]
+        # An "every" encounter rolls on each visit: no permanent flag (the visit word stands in).
+        state = visit if every else encounter["ready" if repeat else "appeared"]
         if repeat and (encounter["repeat_after"] not in self.groups
                        or encounter["repeat_after"] == encounter["group"] or "door" in self.layout):
             raise ValueError("Repeat encounters need a separate guard group and scripted exits")
         group = self.groups.get(encounter["group"])
-        if (not group or visit == state or type(self.flags[visit]) is not int
+        if (not group or (visit == state and not every) or type(self.flags[visit]) is not int
                 or any(obj not in self.figures for obj in group)
                 or any(a.get("mood") != "hostile" for a in actors if a.get("group") == encounter["group"])):
             raise ValueError("Use a separate visit word and a hostile group of new figures")
@@ -1067,14 +1092,21 @@ class Story:
         script = kalzith._Script()
 
         def spawn():
-            if not repeat:
+            if not repeat and not every:
                 self.actions(script, {"actions": [{"set": state}]})
             for obj in group:
                 _, x, y = self.figures[obj]
                 command(script, 0x25, -obj, 1, x, y, 6, 0)
 
         def roll():
-            self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn)
+            gate = {k: encounter[k] for k in ("if", "unless") if k in encounter}
+            if gate:
+                # Its own condition (night or day, a quest flag) is tested before the roll,
+                # so a visit that fails it spends no random number.
+                self.guarded(script, gate,
+                             lambda: self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn))
+            else:
+                self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn)
 
         def attempt():
             self.actions(script, {"actions": [{"set": visit}]})
@@ -1085,7 +1117,7 @@ class Story:
             else:
                 roll()
 
-        self.guarded(script, {"unless": visit if repeat else [visit, state]}, attempt)
+        self.guarded(script, {"unless": visit if repeat or every else [visit, state]}, attempt)
         script.op(0x19)  # Return to MAS to register sight orders and walk-in triggers.
         self.append(areas._command(0x14, 1, self.routine(script, end=False)))
 
@@ -1159,7 +1191,7 @@ class Story:
             if "door" in actor:
                 obj = doors[x, y, stock_id]
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
-            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.BASES:
+            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.figures(self.stock.game):
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
             gear = actor.get("gear", {})
             if gear:
@@ -1254,8 +1286,8 @@ class Story:
         anchors = collections.Counter((x, y) for _, _, x, y, mode, _ in uses if mode == "use")
         for node, obj, x, y, mode, stock_id in uses:
             self.use(node, obj, x, y, mode, stock_id if anchors[x, y] > 1 else None)
-        if "encounter" in self.layout:
-            self.encounter(self.layout["encounter"], actors)
+        for encounter in encounters(self.layout):
+            self.encounter(encounter, actors)
         for actor, obj in routines:
             if actor["mood"] == "merchant":
                 script = kalzith._Script()

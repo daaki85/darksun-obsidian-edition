@@ -40,3 +40,4 @@ dosbox-x/
 PREPCACHE.JSON
 PREPCACHE.JSON.*.tmp
 dos/*-areas.json
+dos/*-area-items.json

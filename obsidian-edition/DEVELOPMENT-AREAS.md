@@ -98,6 +98,13 @@ in JSON. Test with a save made before visiting the route.
   the positions. Both the home doorway and outgoing moves clear the
   visit word. The [stock survey](../reports/grey-isles-act-1-concepts/stock-encounters.md)
   explains why the area 20 doorway opts into `"cleanup":true`.
+* `"encounter"` can be a list, each with its own visit word. Add
+  `"every":true` for foes who come back: no permanent flag, the roll
+  runs on every visit, and every exit clears the word. `"if"` and
+  `"unless"` take a flag the roll needs, such as `"unless":"Night"`
+  for a band that hunts by day. The Far Sands has both:
+  `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
+  sends the silt runners at the salt traders' camp half the days.
 * For scripted exits use
   `"encounter":{"visit":"Hunt roll","ready":"Hunt ready","repeat_after":"Stone","group":"Hunters","chance":35}`.
   The first entry spends the visit without rolling. Each outgoing
@@ -137,6 +144,11 @@ in JSON. Test with a save made before visiting the route.
   fights), and any message after the last item, run only once every
   item fits. So a search tried again pays them once and never announces
   XP it didn't give.
+* A talk's `give` goes to the character talking, and a full pack drops
+  it without a word too. The talk then counts the party's copies and,
+  with none, says "You can't carry any more!". A talk can't take its
+  other actions back, so offer the item again while the party lacks
+  it (`"unless":{"has":{"item":...}}`), as Toma does on the Cliff.
 * A `loot` list also takes `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a

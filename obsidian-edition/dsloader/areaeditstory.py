@@ -725,7 +725,7 @@ class StoryDialog:
             self.loot(actor)
         if actor["mood"] == "talk":
             self.menu.label(bar, "Face").pack(side="left", padx=6)
-            choices = ["Automatic", *isles.FACES]
+            choices = ["Automatic", *isles.faces(self.stock.game)]
             choices.extend(map(str, ssiart.FACES[self.stock.game]))
             face = ttk.Combobox(bar, values=choices, state="readonly", width=14)
             face.set(str(actor.get("face", "Automatic")))

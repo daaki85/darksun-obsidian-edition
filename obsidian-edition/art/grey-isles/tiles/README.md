@@ -58,3 +58,8 @@ Use a normal ground tile for four matching corners.
 For the merchant house you can also choose installed Wake art, region 51
 tiles 138–179 or region 65 tiles 240–246. See the
 [optional SL sample](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-assets/sl-with-wake.json).
+
+In the Shattered Lands tunnel bank, 77–118 are chipped stone borders.
+Each corner pattern from 21–34 has three variants in sequence. For
+example, 83–85 fit the same northern edge as 23. Use 119–121 for the
+three intact flagstone courses and 122–124 where dirt breaks through.

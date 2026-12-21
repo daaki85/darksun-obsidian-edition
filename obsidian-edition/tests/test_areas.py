@@ -496,6 +496,43 @@ class AreaChecks:
             additions.append([None, [64+i*24, 112, 0, 0, ref]])
         return dict(self.layout, objects=additions)
 
+    def test_isles_act_one_art(self):
+        from dsloader import areaart, art, isles, islesart, nighttint
+        catalogue = islesart.catalogue(self.stock)
+        names = (*isles.SL_BASES, *islesart.SL_SCENERY)
+        if self.game == "wotr":
+            self.assertFalse(set(names).intersection(catalogue.ids))
+            self.assertFalse(set(isles.SL_FACES).intersection(isles.faces(self.game)))
+            for name in names:
+                with self.assertRaisesRegex(ValueError, "Shattered Lands"):
+                    self.stock.build(dict(self.layout, objects=[
+                        [None, [88, 88, 0, 0, {"art": "grey-isles/" + name}]]]))
+            return
+
+        objects = [[None, [88 + 48*i, 88, 0, 0, catalogue.refs[catalogue.ids[name]]]]
+                   for i, name in enumerate(names)]
+        imports = areaart.Imports(self.stock)
+        self.stock.build(dict(self.layout, objects=objects), borrowed=imports)
+        for name in isles.SL_BASES:
+            for part, count in (("base", 15), ("combat", 11)):
+                bank = isles.picture(name, part, False)
+                self.assertIn(bank, imports.chunks.values())
+                anchors = isles.bank(name)[part]
+                self.assertEqual(len(anchors), count)
+                for i, (x, y) in enumerate(anchors):
+                    w, h, pixels = art.decode_frame(bank, i)
+                    self.assertTrue(0 <= x < w and 0 <= y < h)
+                    colours = {p for row in pixels for p in row if p is not None}
+                    self.assertGreaterEqual(len(colours), 30, (name, part, i))
+                    if name == "survivor":
+                        self.assertEqual((w, h, pixels), art.decode_frame(bank, 0))
+                    self.assertFalse(any(p in nighttint.CYCLED for row in pixels for p in row))
+            face = isles.portrait(self.stock, imports.chunks, name)
+            if name in isles.SL_FACES:
+                self.assertEqual(art.decode_frame(imports.chunks["PORT", face])[:2], (32, 32))
+            else:
+                self.assertEqual(face, 0)
+
     def test_isles_book_sheets(self):
         import struct
         from dsloader import areaart, areasheet, dataitems, isles, islesrules, sizes
@@ -1084,6 +1121,10 @@ class AreaChecks:
             ops = gpl.decode(chunks["GPL ", script], b"")
             self.assertTrue(expected <= {op.code for op in ops})
             self.assertIn((7, flags[flag]), areastory.variables(ops))
+        # A full pack refuses a talk's item without a word (39h): the talk then says so.
+        found = list(gpl.walk(gpl.decode(chunks["GPL ", talk.args[1][1]], b"")))
+        full = next(i for i, op in enumerate(found) if op.code == 0x4f and "carry any more" in str(op.args))
+        self.assertGreater(full, [op.code for op in found].index(0x39))
         self.assertEqual([op.args[0][1] for op in ops if op.code == 8], [-first, -second])
         self.assertEqual([op.args[2][1] for op in mas if op.code == 0x1b], [-first])
 
