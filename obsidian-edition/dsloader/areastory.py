@@ -864,8 +864,12 @@ class Story:
             actions = node["actions"]
             if not isinstance(actions, list) or len(actions) > 64:
                 raise ValueError("Use a list of up to 64 actions")
-            first = [a for a in actions if isinstance(a, dict) and a.keys() & {"give", "message"}]
-            later = [a for a in actions if not (isinstance(a, dict) and a.keys() & {"give", "message"})]
+            # Messages up to the last item come with the items; any message after it (an XP notice)
+            # waits with the rest, so a full pack never announces what it didn't give.
+            shown = lambda a: isinstance(a, dict) and a.keys() & {"give", "message"}
+            last = max((i for i, a in enumerate(actions) if isinstance(a, dict) and "give" in a), default=-1)
+            first = [a for a in actions[:last + 1] if shown(a)]
+            later = [a for a in actions[:last + 1] if not shown(a)] + actions[last + 1:]
             self.search_gives = []
             self.actions(script, {**node, "actions": first}, obj, search=True)
             self.keep_or_return(script, word, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))

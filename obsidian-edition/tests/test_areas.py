@@ -148,6 +148,17 @@ class AreaChecks:
         found = gpl.decode(scripts["GPL ", search], b"")
         locals_ = [n for kind, n in areastory.variables(found) if kind == 2]
         self.assertEqual(locals_, [4, 5, 6, 4, 5, 6, 6, 5, 4])
+        # A message after the last item (an XP notice) waits for the items to fit; one before it doesn't.
+        give, = ui.parse("give @key", False)["actions"]
+        actors[3]["use"] = {"actions": [{"message": "Found."}, give, {"message": "Gained."}, {"xp": 10}]}
+        scripts = build()
+        ops = gpl.decode(scripts["MAS ", self.dst], b"")
+        search = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20003)
+        found = list(gpl.walk(gpl.decode(scripts["GPL ", search], b"")))
+        said = lambda text: next(i for i, o in enumerate(found) if o.code == 0x4f and text in str(o.args))
+        codes = [o.code for o in found]
+        self.assertLess(said("Found."), codes.index(0x39))
+        self.assertGreater(said("Gained."), codes.index(0x5c))
         self.assertIn(-leaf, range(2401, 2949, 2) if rav else range(2051, 2200, 2))
         # The lever opens that exact leaf, state zero in both games.
         routine = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20001)
