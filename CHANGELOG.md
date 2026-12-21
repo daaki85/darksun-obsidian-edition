@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 1: more to find on the road** (branch `claude/grey-isles-act-1-polish`). The Collapsed Tunnel
+gets a trapped keeper's box near the entrance (300 ceramic pieces), water jars and a fire pit to rest at by the Old
+Watcher, and a line that warns of the stirring stones before the earth elemental's bend. Deeds now give experience:
+the Cliff's locker 1,000, the Watcher's tale of the islanders 2,000 and reaching the fall 3,000, each once. Laussa now
+says the old tunnel is blocked. Fixed: a trapped chest or search in a built area rolled the disarm for whoever clicked,
+so a fighter in front always failed it; the party's best at find/remove traps now rolls, as for the stock chests.
+
 **Grey Isles Act 1 takes three of our magic items** (branch `claude/grey-isles-act-1-items`). Kel's Amulet of Magic
 Resistance goes to the greater earth elemental in the Collapsed Tunnel, which drops it where it dies. The Upper Castle
 skeleton's Great Sword +2 lies under the rubble at the fall, and a Hot Springs Guard's Lotulis +1 lies under the jars

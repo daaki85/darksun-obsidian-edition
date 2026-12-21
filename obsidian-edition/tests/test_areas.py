@@ -257,6 +257,12 @@ class AreaChecks:
         self.assertEqual(areastory.item(made, 20000)[at:at+2],
                          areastory.item(self.stock.objects, chest)[at:at+2])
         self.assertFalse(dataitems.items_of(made["RDFF", 20000]))
+        # The disarm roll is the party's best thief's, not the clicker's.
+        rolls = [op.args[1] for key, data in scripts.items()
+                 if key[0] == "GPL " and data is not self.stock.scripts.get(key)
+                 for op in gpl.walk(gpl.decode(data, b""))
+                 if op.code == gpl.DO_ACTION and op.args[0] == ("n", gpl.ACTION_SKILL) and op.args[2] == ("n", 2)]
+        self.assertEqual(rolls, [("n", gpl.PARTY)])
 
     def test_friendly_gear_is_cosmetic(self):
         from dsloader import areaart, areastory, dataitems

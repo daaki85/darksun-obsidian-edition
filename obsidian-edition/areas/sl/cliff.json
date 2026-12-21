@@ -2285,7 +2285,8 @@
           },
           {
             "give": {"gift": "Arrowbane"}
-          }
+          },
+          {"message": "The party gains 1,000 experience points!"}, {"xp": 1000}
         ],
         "pick": "It's locked. You see a tiny skimmer carved above the keyhole.",
         "if": {

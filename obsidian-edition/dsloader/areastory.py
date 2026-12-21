@@ -854,7 +854,11 @@ class Story:
                         x_at, y_at = pehtuclchest.WHERE
                         at = ("expr", ["(", x_at, "*", number(1000), ")", "+", y_at])
                         command(script, gpl.DO_ACTION, 46, kalzith.ACTOR, at, 1120236)
-                script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]),
+                # The party's best at find/remove traps rolls (a member who can't has 0), not the
+                # character who clicked: a fighter at the front failed every time.
+                best = ("op", gpl.Op(0, gpl.DO_ACTION, [("n", gpl.ACTION_SKILL), number(gpl.PARTY),
+                                                         ("n", 2), ("n", 0)]))
+                script.when(("expr", ["(", best, ")"]),
                             lambda: self.notice(script, "You disarm the trap."), spring)
             # Messages and items first, in their order; the rest only once the items fit.
             actions = node["actions"]

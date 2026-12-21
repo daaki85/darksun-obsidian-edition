@@ -754,7 +754,9 @@ A lock uses the same condition parser as a greeting. Item quantities use
 the native party query (33h) and compare its result. Plain count names
 remain saved quest counters. A locked or trapped chest uses the one-shot
 search routine because an attached contents list opens even on a failed
-check. Preserve its Look name. The trap uses the SL 2039 action or Wake
+check. Preserve its Look name. The disarm roll is the party's best at
+find/remove traps (who PARTY), not the clicker's: a fighter in front
+failed every time. The trap uses the SL 2039 action or Wake
 Sorrows GPL 325 action 46 at the user's position.
 
 ### Local doors, water, shops and rest
