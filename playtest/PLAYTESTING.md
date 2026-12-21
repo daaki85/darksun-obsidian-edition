@@ -1432,6 +1432,12 @@ tools, and where each is described:
   5e7ffe000b003e00258f00` and the pens' defiler's Talk move the party to region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Act 1 layouts are in
+  `obsidian-edition/areas/sl/` (since #1209); from `selling-junk-celgor` run `kalprobe.py` with a
+  5Eh move (`5e7ffe` + region, column and row as two bytes each + `8f00`; 16h is the tunnel, 1 the Cliff), the pens'
+  defiler's Talk, and Space at the region's picture. A search gives to the leader. With the leader's backpack full
+  (12) it says so and stays unused (since PR 1210): make a member with room leader (I, the face button at 7,152,
+  Escape). The pens' defiler's Talk: `openshop.sh`'s first steps (its lines 1-16).
 - **A jump with kalprobe.py, step by step** (2026-12-21): after `loadsave.sh`, wait a few seconds, then `xdotool
   windowfocus W` and `xdotool mousemove --window W 160 30 click 1`, and check `click.py 60 150 none` reads (60, 149):
   a pointer stuck at its old place means the mouse isn't captured and every click lands there as a walk. Celgor
