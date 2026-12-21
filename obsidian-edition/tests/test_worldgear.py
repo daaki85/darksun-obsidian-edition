@@ -241,9 +241,11 @@ class WorldGearTests(unittest.TestCase):
         templar = next(g for g in worldgear.MAGIC if item in g.items)
         self.assertEqual((templar.region, templar.name, templar.objects), (0x23, "Templar", (34,)))
 
-    def test_mend_searing_blade(self):
+    def test_mend_items(self):
         """A saved game's Flame Blade (an obsidian long sword +1 of the name's entry) made the
-        Searing Blade wherever it is, once; any other obsidian long sword left alone."""
+        Searing Blade wherever it is, once, and its Grey's Scale with no plus made +2; any other
+        obsidian long sword, and a piece already +2, left alone."""
+        from dsloader import greyscale
         from unittest import mock
         from dsloader import ring
         old = bytearray(worldgear.SEARING_BLADE)
@@ -252,7 +254,10 @@ class WorldGearTests(unittest.TestCase):
         struct.pack_into("<H", old, 6, 22000)
         self.assertEqual(icons.which(bytes(old)), "Searing Blade")  # (its own picture all along)
         plain = worldgear.weapon((worldgear.OBSIDIAN_LONG_SWORD, 0x15, 0x10000 - 1013, 150), 1)
-        records = [bytearray(old), bytearray(plain), bytearray(worldgear.SEARING_BLADE)]
+        grey = bytearray(21)
+        struct.pack_into("<H", grey, game.ITEM_TYPE, greyscale.ARMS_TYPE)
+        records = [bytearray(old), bytearray(plain), bytearray(worldgear.SEARING_BLADE), grey,
+                   bytearray(greyscale.plus2(bytes(grey)))]
 
         class Guest:
             def write(self, at, data):
@@ -271,10 +276,12 @@ class WorldGearTests(unittest.TestCase):
         class Game:
             guest = Guest()
         with mock.patch.object(ring, "Items", Items):
-            self.assertEqual(worldgear.mend_searing_blade(Game()), 1)
+            self.assertEqual(worldgear.mend_items(Game()), 2)
             self.assertEqual(bytes(records[0]), worldgear.SEARING_BLADE)
             self.assertEqual(bytes(records[1]), plain)
-            self.assertEqual(worldgear.mend_searing_blade(Game()), 0)
+            self.assertEqual(records[3][game.ITEM_PLUS], greyscale.PLUS)
+            self.assertEqual(records[3], records[4])
+            self.assertEqual(worldgear.mend_items(Game()), 0)
 
     def test_kin(self):
         """Every clone of a person is made its kind's object on the map, so the game's scripts, which

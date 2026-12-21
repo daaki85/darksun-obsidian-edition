@@ -638,6 +638,7 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-docs-pictures-retake.md) | Docs pictures retaken for the weapons, hoods and gladiator skin: the gythka hand, the fountain fight, Semyon, the sequel's quick saves; panel.sh fixed |
 | [2026-12-21](2026-12-21-wide-pictures-retake.md) | The manual's Recompiled wide-view pictures retaken: SPELLS beside WEAPONS, the party's weapons and skin; the program's title bar |
 | [2026-12-21](2026-12-21-isles-act-2-crossing.md) | Act 2's way over: the Watcher's promise, the five lamps, the seal's open frame, the crawl to the isle and back |
+| [2026-12-21](2026-12-21-grey-scale-plus.md) | Grey's Scale +2 in both games: the types at scale's AC 1, the pieces +2, an old save's mended as it plays, the transfer's pieces AC 3 in the sequel (a new arm type) |
 | [2026-12-21](2026-12-21-isles-act-2-raid.md) | Act 2's night raid on the docks: six ssurran raiders once hired, the dying raider's words after the fight (a walk trigger fires mid-fight), the patriarch pays 500, flags shared between the isle and the house |
 | [2026-12-21](2026-12-21-isles-act-2-house.md) | Act 2's house, part 1: the gate by day and night, the patriarch's offer, the family, the captain, the halfling bell; a used thing no longer shows the last talker's face |
 

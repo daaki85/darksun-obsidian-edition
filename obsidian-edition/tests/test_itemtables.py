@@ -17,7 +17,7 @@ OWN_NAMES = b"".join(b"N%d" % k + bytes(25 - len(b"N%d" % k)) for k in range(nam
 class ChunkTests(unittest.TestCase):
     def test_types(self):
         """The game's 115 with the Loader's 44 after them (numbered from 115), and the game's own
-        mended: Grey's Scale's arms and legs AC 3, the Great Axe +3 metal, the pick 1d6+1, the
+        mended: Grey's Scale's arms and legs AC 1 (scale's: the pieces are +2, greyscale.py), the Great Axe +3 metal, the pick 1d6+1, the
         Quicksilver Glove leather, the daggers for air clerics too, the leather chest 96 (9.6 lb, as
         Wake of the Ravager's); the rest as the game's."""
         out = itemtables.types_chunk(OWN_TYPES)
@@ -25,7 +25,7 @@ class ChunkTests(unittest.TestCase):
         self.assertEqual(out[20 * game.GAME_TYPES:], b"".join(npcitems.TYPES))
         rec = lambda k: out[20 * k:20 * k + 20]
         for kind in (24, 54):
-            self.assertEqual(rec(kind)[0x12], 3)
+            self.assertEqual(rec(kind)[0x12], 1)
         self.assertEqual([rec(2)[8], rec(113)[8], rec(112)[0x0C]], [4, 5, 6])
         for dagger in (17, 33, 84, 94):
             self.assertEqual(rec(dagger)[0x10], dagger & 0xFE | 1)

@@ -461,7 +461,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   games have glows in the same colour in each**, Shattered Lands' (its Mace +2, Gythka +3 and Dragonsbane the
   water's blue, not fire; its magic arrows violet; its rings, gloves and Living Cloak as there), and what the
   party brings across shines as it did (its own picture where the sequel's was a plain one: the Bow +2,
-  Tanelyv's arm and leg pieces, the Silk Armor, Soulcrusher).
+  Tanelyv's arm and leg pieces, Grey's Scale +2, the Silk Armor, Soulcrusher).
 - **[See-through figures](FEATURES.md#see-through-figures)** in the sequel too: a party member hidden in shadows in
   a fight, and anyone invisible (unless the party detects invisibility), is drawn half see-through.
 
