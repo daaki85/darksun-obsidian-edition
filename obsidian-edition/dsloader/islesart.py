@@ -11,7 +11,7 @@ DONORS = {name: i for i, name in enumerate(SETS, 256)}
 SCENERY = ("tent", "lodge", "totem", "drying-rack", "fruit-stall", "pottery-stall",
            "crate", "jars", "skimmer", "collapse", "standing-stones", "obelisk",
            "bed", "table", "chest", "strongbox", "cleared", "brazier", "fire-pit",
-           "lit-brazier", "lit-fire-pit", "orb", "lit-orb")
+           "lit-brazier", "lit-fire-pit", "orb", "lit-orb", "skimmer-intact")
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102}
 
 
