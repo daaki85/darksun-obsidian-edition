@@ -7,7 +7,7 @@
   "name": "Collapsed Tunnel",
   "fill": 1,
   "sky": "roofed",
-  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}, "Stone stirred": {"number": 152, "bit": 3}, "Hunt roll": 154, "Hunt ready": {"number": 152, "bit": 5}, "Warned": {"number": 152, "bit": 4}, "Heard the Watcher": {"number": 152, "bit": 6}, "Reached the fall": {"number": 152, "bit": 7}, "Promised": {"number": 152, "bit": 8}, "Crawlway open": {"number": 152, "bit": 9}},
+  "flags": {"Night": 149, "At the lamps": {"number": 152, "bit": 0}, "At the sign": {"number": 152, "bit": 1}, "Paving": {"number": 152, "bit": 2}, "Stone stirred": {"number": 152, "bit": 3}, "Hunt roll": 154, "Hunt ready": {"number": 152, "bit": 5}, "Warned": {"number": 152, "bit": 4}, "Heard the Watcher": {"number": 152, "bit": 6}, "Reached the fall": {"number": 152, "bit": 7}, "Promised": {"number": 152, "bit": 8}, "Crawlway open": {"number": 152, "bit": 9}, "Crossed": {"number": 152, "bit": 10}},
   "encounter": {"visit": "Hunt roll", "ready": "Hunt ready", "repeat_after": "Stone", "chance": 35, "group": "Hunters"},
   "external": ["Night"],
   "night flag": "Night",
@@ -2965,6 +2965,22 @@
       ],
       "if": "Crawlway open",
       "actions": [
+        {
+          "when": {
+            "unless": "Crossed",
+            "actions": [
+              {
+                "set": "Crossed"
+              },
+              {
+                "message": "You crawl a long way in the dark. Then you climb a stair cut for small feet!"
+              },
+              {
+                "message": "There's no keeper at the top, and no bell."
+              }
+            ]
+          }
+        },
         {
           "move": [
             36,

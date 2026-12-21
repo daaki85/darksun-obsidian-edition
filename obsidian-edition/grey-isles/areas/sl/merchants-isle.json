@@ -8,7 +8,6 @@
   "sky": "open",
   "arrivals": [[30,39],[63,32],[88,43],[121,57]],
   "fill": 1,
-  "flags": {"Landed": {"number": 161, "bit": 0}},
   "tiles": [
     [0,0,{"art":"grey-isles/market","tile":21}], [1,0,{"art":"grey-isles/market","tile":22}], [2,0,{"art":"grey-isles/market","tile":21}], [3,0,{"art":"grey-isles/market","tile":22}],
     [4,0,{"art":"grey-isles/market","tile":21}], [5,0,{"art":"grey-isles/market","tile":22}], [6,0,{"art":"grey-isles/market","tile":21}], [7,0,{"art":"grey-isles/market","tile":22}],
@@ -4455,39 +4454,6 @@
     }
   ],
   "triggers": [
-    {
-      "rect": [
-        29,
-        38,
-        3,
-        2
-      ],
-      "unless": "Landed",
-      "actions": [
-        {
-          "set": "Landed"
-        },
-        {
-          "message": "You climb out at the top of a stair cut for small feet. There's no keeper here, and no bell."
-        }
-      ]
-    },
-    {
-      "rect": [
-        29,
-        35,
-        3,
-        1
-      ],
-      "actions": [
-        {
-          "move": [
-            22,
-            108,
-            27
-          ]
-        }
-      ]
-    }
+    {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]}
   ]
 }

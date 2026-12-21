@@ -1,5 +1,6 @@
 """The staged art can be walked without enlisting any encounters."""
 import json
+import struct
 import os
 import sys
 import unittest
@@ -302,10 +303,27 @@ class Crossing(unittest.TestCase):
         self.assertEqual([[a[1] for a in m[1:4]] for m in moves], [[36, 30, 39]])
         self.assertIn(("n", 160), [("n", w) for op in ops for k, w in areastory.variables([op])])
 
+    def test_toggled_scenery_gets_a_second_frame_script(self):
+        # 22h 5 plays the object's SCMD slot 34; with no SCMD the picture never
+        # changed (the seal stayed shut in play, 2026-12-21).
+        for name in islesart.TOGGLES:
+            chunks = {}
+            islesart.place(chunks, "sl", name, 9000, 9100)
+            self.assertEqual(struct.unpack_from("<H", chunks["OJFF", 9000], 14)[0], 9100, name)
+            slots = struct.unpack_from("<36H", chunks["SCMD", 9100])
+            self.assertEqual((slots[0], slots[34]), (0, 1), name)
+            art.decode_frame(chunks["BMP ", 9100], 1)  # (the open frame exists)
+        chunks = {}
+        islesart.place(chunks, "sl", "salt-stack", 9000, 9100)
+        self.assertNotIn(("SCMD", 9100), chunks)
+        self.assertEqual(struct.unpack_from("<H", chunks["OJFF", 9000], 14)[0], 0)
+
     def test_isle_stair_leads_back(self):
         layout = json.loads((STAGE / "merchants-isle.json").read_bytes())
         self.assertEqual(layout["requires"], ["collapsed-tunnel.json"])
-        stair = next(t for t in layout["triggers"] if {"move": [22, 108, 27]} in t["actions"])
-        self.assertEqual(stair["rect"], [29, 35, 3, 1])
-        landing = next(t for t in layout["triggers"] if t is not stair)
-        self.assertIn(tuple(layout["arrivals"][0]), areacheck.squares(landing["rect"]))
+        stair, = layout["triggers"]
+        self.assertEqual(stair, {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]})
+        # The landing's words come before the move, in the tunnel: a walk trigger
+        # doesn't fire on the square a party arrives on.
+        crawl = self.staged["triggers"][-1]
+        self.assertEqual(crawl["actions"][-1], {"move": [36] + layout["arrivals"][0]})

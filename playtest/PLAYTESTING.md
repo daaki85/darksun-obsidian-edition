@@ -1504,6 +1504,16 @@ tools, and where each is described:
   a pointer stuck at its old place means the mouse isn't captured and every click lands there as a walk. Celgor
   wanders in his pen: `kincheck.py 1000` gives his square (98, 55 at load), `viewto.py 1576 900` brings him to about
   (182, 78) on screen; then the eye on him and Talk (166, 86 in his Look box). The script edit is read at the Talk.
+  The Look box moves with the camera: read its buttons from a shot (Talk was at 181,143 with Celgor at 160,112;
+  a press at the box's old place opens nothing, and one on the party opens USE). Talk works from next to him.
+- **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md): copy the staged layouts from
+  `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
+  again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
+  while they are there. A **walk trigger never fires on the square a party arrives on**: words for an arrival go
+  before the move. **Scenery a script switches** (`toggle`, 22h 5) needs an animation script (SCMD slot 34) or its
+  picture never changes; `islesart.TOGGLES` gives the Isles' own one. A small switch (the tunnel's lamps) may open
+  its Look box only from the bottom of its picture box: try points down its box with the eye. Use is the third
+  button. Give `pointer.py` a floor point (`pointer.py look 60 150`).
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
   the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
   holds it (mode 3) and a slot in the inventory takes it.
