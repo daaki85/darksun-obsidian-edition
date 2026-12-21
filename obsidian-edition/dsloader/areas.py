@@ -5,7 +5,7 @@ from functools import cached_property, lru_cache
 from typing import NamedTuple, Optional
 from pathlib import Path
 
-from . import areaart, dataitems, gff, gpl, islesart, kalzith
+from . import areaart, areamap, dataitems, gff, gpl, islesart, kalzith
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 SLOTS = {"sl": set(range(1, 46)), "wotr": {1, *range(50, 70)}}
@@ -493,7 +493,11 @@ def _install(folder, dos, game, other_folder, paths=None):
             data = original.read_bytes()
             if areaart.needs_other(layout):
                 stock.other  # Fail this layout before touching either prepared file.
-            if objects is None and (areaart.fountain_placed(layout) or "rest" in layout or
+            # (the map goes in the Loader's copy of the objects file, which the game searches for pictures
+            # too; a folder without that copy or RESOURCE.GFF keeps the old empty map)
+            overhead = (game == "sl" and "RESOURCE.GFF" in stock.files and object_path.exists()
+                        and areamap.needed(stock.resources, dst))
+            if objects is None and (overhead or areaart.fountain_placed(layout) or "rest" in layout or
                                     layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
@@ -511,6 +515,11 @@ def _install(folder, dos, game, other_folder, paths=None):
             edits = borrowed.chunks
             if "actors" in layout or "triggers" in layout or "rest" in layout or borrowed.item_ids:
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
+            key = "BMP ", areamap.picture_number(dst)
+            if overhead and key not in edits and key not in objects:
+                # M opens picture 20120 + the area; a free slot has none (an empty map, an hourglass).
+                # (a layout's own art numbered there keeps it: the map stays empty, as before)
+                edits[key] = areamap.overview(region, dst, art["PAL ", dst])
             claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
             arealimits.require_room(arealimits.measure(borrowed, region, trial, edits))
             required = layout.get("requires", [])
