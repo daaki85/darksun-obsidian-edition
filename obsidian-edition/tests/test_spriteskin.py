@@ -2,7 +2,7 @@
 import os
 import unittest
 
-from dsloader import art, ravdress, spritegear, spriteskin
+from dsloader import art, classoutfits, ravdress, spritegear, sprites, spriteskin
 
 
 def outline(frames):
@@ -36,6 +36,17 @@ class SkinTests(unittest.TestCase):
                         reference = src.pics.own(model)[:4]
                         bare = [art.decode_frame(sl, f)[2] for f in range(4)]
                         self.assertAlmostEqual(outline(bare), outline(reference), delta=0.05)
+                        if obj in (300, 301, 304, 305, 306, 307):
+                            # A dark tunic underneath must not fill in the bare ribs
+                            # beside the diagonal strap on the front walking pose.
+                            layers = obj if obj in (306, 307) else model
+                            front = classoutfits.frames("Gladiator", False, layers)[0]
+                            dx, dy = sprites.room(False)
+                            base = art.decode_frame(plain, 0)[2]
+                            ribs = [(x + dx, y + dy + 1) for x, y in front.regions[classoutfits.CHEST]]
+                            lit = [bare[0][y][x] for x, y in ribs if base[y][x] in range(130, 135)
+                                   and not spriteskin._edge(base, x, y)]
+                            self.assertTrue(any(p in range(144, 154) for p in lit), lit)
                     for f in range(14 if combat else 15):
                         old, new, tyr = (art.decode_frame(bank, f)[2] for bank in (plain, sl, wr))
                         for rows in zip(old, new, tyr):

@@ -66,6 +66,29 @@ def _edge(out, x, y):
             or out[y-1][x] is None or out[y+1][x] is None)
 
 
+# SL midtones in order from shade to light. The front of the abdomen
+# catches a short strip of light immediately below the Gladiator strap.
+_TORSO = {134: 133, 133: 132, 132: 131, 131: 130, 130: 144}
+_RIBS = {134: 132, 133: 130, 132: 144, 131: 145, 130: 146, 144: 147, 145: 148}
+
+
+def _torso(model, parts, costume):
+    """Keep native tunic shadows from merging with the shoulder strap.
+    Follow the chest mask as the body turns and bends, leaving arm strokes alone.
+    """
+    torso, lit = set(), set()
+    if model not in (2095, 2099, *classoutfits.ELVES) or not parts.shoulders or not parts.waist:
+        return torso, lit
+    for x, y in costume.regions[classoutfits.CHEST]:
+        if parts.facing == "front":
+            lit.update(((x + 1, y), (x, y + 1)))
+        for row in range(max(parts.shoulders[0], y - 1), min(parts.waist, y + 3)):
+            torso.update((col, row) for col in range(x - 2, x + 3))
+    for region in (classoutfits.ARMS, classoutfits.FOREARM):
+        torso.difference_update(costume.regions[region])
+    return torso, lit
+
+
 def mark(out, rows, model, frame, combat, parts, costume, pad, own):
     """Tag skin on the undressed canvas. A weapon painted in the same colour replaces the tag."""
     if not costume:
@@ -78,6 +101,7 @@ def mark(out, rows, model, frame, combat, parts, costume, pad, own):
     if model == 2099:
         keep.update(costume.regions[classoutfits.LEFT_FOOT])
         keep.update(costume.regions[classoutfits.RIGHT_FOOT])
+    torso, lit = _torso(model, parts, costume)
     head = set(parts.hair)
     h = parts.head
     hair = greyhair.COLOURS.get(model, sp.MODELS[model][2])
@@ -93,5 +117,9 @@ def mark(out, rows, model, frame, combat, parts, costume, pad, own):
                 continue
             shade = p
             if not (h and parts.shoulders and h.top <= y < parts.shoulders[0] and h.left <= x <= h.right):
-                shade = _shade(p, original, model, _edge(out, x + pad, y + pad), own is not None)
+                edge = _edge(out, x + pad, y + pad)
+                if not edge and (x, y) in torso:
+                    shade = (_RIBS if (x, y) in lit else _TORSO).get(p, p)
+                else:
+                    shade = _shade(p, original, model, edge, own is not None)
             row[x + pad] = Skin(p, shade)
