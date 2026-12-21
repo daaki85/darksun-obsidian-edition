@@ -2799,14 +2799,16 @@ class DiceLog:
                 why = "Out Cold" if was_out_cold else self._paralyzed(combatant)
                 out_cold = f" ({why}: the most the dice can do)" if why else ""
                 also = f" and {hit} from the hit" if hit else ""
-                spell_id, spell_name = self._damage_source(before - hp - hit, killed=hp <= 0)
+                spell_id, spell_name = self._damage_source(before - hp - hit, killed=hp <= 0,
+                                                             target=combatant)
                 halved = g.damage_halved_by(combatant, spell_id) if spell_id is not None else None
                 halved = f" (halved: {halved})" if halved else ""
                 doubled = g.damage_doubled_by(combatant, spell_id) if spell_id is not None else None
                 halved += f" (doubled: {doubled})" if doubled else ""
                 rolled = self._source_rolled
+                whole = (rolled, rolled // 2, 2 * rolled) if doubled and rolled else (rolled, (rolled or 0) // 2)
                 rest = f" (all it had: {rolled} rolled)" \
-                    if hp <= 0 and rolled and before - hp - hit not in (rolled, rolled // 2) else ""
+                    if hp <= 0 and rolled and before - hp - hit not in whole else ""
                 out.append(f"  {who} takes {before - hp - hit} from {spell_name}{halved}{rest}{out_cold}{also}, {left}")
             elif hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
@@ -2975,7 +2977,8 @@ class DiceLog:
             return None
         return monsters.weapon_reason(d) if d is not None else None
 
-    def _damage_source(self, lost: int, killed: bool = False) -> Tuple[Optional[int], str]:
+    def _damage_source(self, lost: int, killed: bool = False,
+                       target: Optional[int] = None) -> Tuple[Optional[int], str]:
         """The spell an HP loss of LOST came from: a recent roll it matches, whole or halved (taken
         off the list), the spell being cast's first, the latest first, else the spell being cast. A
         loss that KILLED is the HP that was left, so any roll as big matches it (a Fireball's 38 on a
@@ -2983,19 +2986,25 @@ class DiceLog:
         2026-12-07). A power's fixed damage (a monster's poisoned hit, a Poisoner's, the rampager's
         acid: no dice, only a flat amount, _fixed_damage) is its own, whole, halved by a save or, one
         that killed, as much as was left; its save the latest: no roll to match (an earlier spell's
-        unmatched roll of 40 read the acid's 20 as "from Fireball", 2026-12-14)."""
+        unmatched roll of 40 read the acid's 20 as "from Fireball", 2026-12-14). A roll the game doubles
+        on TARGET (the combatant hit: Magical Stone against an undead, damage_doubled_by) matches twice
+        its size, before any other spell's: a stone's 3 doubled to 6 once read as an older unmatched 6
+        (Codex's review of PR 1212)."""
         self._source_rolled = None
         fixed = self._fixed_damage(self._spell_id)
         if fixed and (lost in (fixed, fixed // 2) or (killed and lost <= fixed)):
             return self._spell_id, self._spell_name
-        tests = [lambda rolled: lost in (rolled, rolled // 2)]
+        def doubles(spell: int) -> bool:
+            return target is not None and bool(self.game.damage_doubled_by(target, spell))
+        tests = [lambda spell, rolled: lost in (rolled, rolled // 2),
+                 lambda spell, rolled: lost == 2 * rolled and doubles(spell)]
         if killed:
-            tests.append(lambda rolled: lost <= rolled)
+            tests.append(lambda spell, rolled: lost <= (2 * rolled if doubles(spell) else rolled))
         for ours in (True, False):
             for matches in tests:
                 for i in range(len(self._recent_damage) - 1, -1, -1):
                     spell, rolled = self._recent_damage[i]
-                    if (spell == self._spell_id) == ours and matches(rolled):
+                    if (spell == self._spell_id) == ours and matches(spell, rolled):
                         del self._recent_damage[i]
                         self._source_rolled = rolled
                         return spell, self.game.spell_name(spell)
