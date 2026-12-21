@@ -69,6 +69,9 @@ the dice log's tracker killed (Gerakis 7984 -> 8984, K'ratchek +333, Cermak +100
 her alone works (+72). The game's award routine (6B817h) and party walk (1A0A:2E5) read right for slot 3 in a
 static read; her sheet XP 3887 vs next/high XP 3884 is the only difference seen. Not ours to fix here: handed on.
 
+**Later resolved: no bug.** Cermak's level-up spell pick was open, and the game holds the award until the pick
+is made; Cilla got her 366 after the choice. See [the follow-up](2026-12-21-party-award-pause.md#result-no-bug-the-award-waits-for-the-spell-pick).
+
 ## Not played
 
 - The locker picked under the new 200 (the same award code as the box, played above).
