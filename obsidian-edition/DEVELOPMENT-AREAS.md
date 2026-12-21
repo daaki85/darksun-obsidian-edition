@@ -474,7 +474,8 @@ a way out when all answers are conditional.
 | `money 10`, `xp 50` | Give ceramic pieces or party experience. |
 | `fight self`, `fight Raiders` | Fight the speaker or everyone in the named group. A trigger needs a group. |
 | `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
-| `leave` | Remove the speaker from the map. |
+| `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
+| `if purse 100`, `pay 100` | Offer a reply only when the party has 100 ceramic pieces, and take them (a bribe or a fee). Without the money `pay` takes nothing and says so. |
 | `message The path is clear.` | Show a message and wait for a click. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
 | `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. |
@@ -491,6 +492,10 @@ object's SCMD (OJFF +0Eh) from slot 34, and a second 22h 5 plays slot 0 again.
 The Sewers' wall and grate have SCMD 153 and 147 for this. Imported Grey Isles
 scenery named in `islesart.TOGGLES` gets a two-step SCMD of its own (slot 34
 shows frame 1); any other scenery has none, so `toggle` on it changes nothing.
+A `switch` is built on the lever (SL 2243), which plays its object's SCMD at
+every Use. On such scenery the builder starts the switch's script with one more
+22h 5 to cancel that, so the picture changes only on a `toggle` (the glyph door
+flipped at every look before, 2026-12-21).
 
 In JSON, a flag condition uses its name as the value of `if` or `unless`.
 Actions run in order. Each is an object with one key, such as

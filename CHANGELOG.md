@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 2: the pens, the glyph door and the choice** (branch `claude/grey-isles-act-2-pens`).
+**Dev**: the area editor's talk and scripts gain `if purse N` (the party has N ceramic), `pay N` (takes it) and
+`leave GROUP` (a whole group leaves the map); a `switch` on scenery with a second frame no longer flips its picture
+at every Use (only `toggle` changes it); a message in a walk trigger's `when` clears the last talker's face. Staged,
+not loaded: the pens' guard sells the word for 100 ceramic, or his key tells it once he's dead; the glyph door opens
+on it (Black Spine pp. 88-89); a dozen ssurran young in the pens can be freed, which brings the captain and four
+guards down on the party and bars the house to it; or the patriarch pays 1,000 for silence.
+
 **Grey's Scale +2** (branch `claude/grey-scale-plus`). **Fixed: the game**: Arant's Grey's Scale arm and leg armour
 showed no plus. The game gave each piece a type of its own at AC 2 and no plus; the cluebook (p. 121) calls them "Scale,
 +2 to AC". The Loader made the types AC 3 (2.21.x) but left the plus at 0, so the name showed no "+2", a ring or cloak of

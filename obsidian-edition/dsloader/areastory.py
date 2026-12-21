@@ -4,7 +4,7 @@ import collections
 import struct
 from functools import lru_cache
 
-from . import (areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, journal, kalzith,
+from . import (areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
                ravgear, ravlog, ravscripts, scriptfixes)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
@@ -493,6 +493,7 @@ class Story:
         self.imports = imports
         self.taken = taken or {}
         self.figures = {}
+        self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
         self.stock = stock
         self.layout = layout
@@ -615,6 +616,9 @@ class Story:
             return ["(", pehtuclchest._skill(gpl.SKILLS.index(value), 0), ")"]
         if key == "chance":
             return ["(", roll(99), ")", "<", number(areas.number(value, 0, 100))]
+        if key == "purse":
+            # The party's ceramic, as a heal's price test (SL GPL 75), for a bribe or a fee.
+            return [kalzith.MONEY, ">=", number(areas.number(value, 1, 32767))]
         if key == "check":
             ability, limit, bonus = value
             field = (26 if rav else 23) + gpl.ABILITIES.index(ability.upper())
@@ -741,6 +745,13 @@ class Story:
                             lambda: self.notice(script, "You do not have enough money."))
             elif key == "money":
                 command(script, 0x0c, areas.number(value, 1, 32767))
+            elif key == "pay":
+                # Take ceramic for a bribe or a fee; test {"purse": N} first to offer it only
+                # when the party has it. Short, it takes nothing.
+                price = areas.number(value, 1, 32767)
+                script.when(("expr", [kalzith.MONEY, ">=", number(price)]),
+                            lambda: command(script, 0x0c, -price),
+                            lambda: self.notice(script, "You do not have enough money."))
             elif key == "xp":
                 command(script, 0x21, gpl.PARTY, areas.number(value, 1, 1000000))
             elif key == "rest" and value is True:
@@ -753,6 +764,12 @@ class Story:
                 command(script, 0x3c, x, y, -actor)
             elif key == "leave" and actor and value is True:
                 command(script, 0x5e, -actor, 255, 99, 99, 0)
+            elif key == "leave" and isinstance(value, str):
+                # Everyone in a group leaves the map (the ssurran young freed from the pens).
+                if value not in self.groups:
+                    raise ValueError(f"Unknown group {value}")
+                for member in self.groups[value]:
+                    command(script, 0x5e, -member, 255, 99, 99, 0)
             elif key == "ambush":
                 group = self.groups.get(value, [])
                 if not group or self.ambushes.intersection(group) or "rect" not in node:
@@ -828,8 +845,10 @@ class Story:
                     raise ValueError("Give and take items outside a when")
                 test = self.condition(value, "rect" in node)
                 otherwise = value.get("else")
-                script.when(test, lambda: self.actions(script, value, actor, search=search),
-                            (lambda: self.actions(script, {"actions": otherwise}, actor, search=search))
+                # A branch of a walk trigger is still a walk trigger: its message clears the face too.
+                walk = {"rect": node["rect"]} if "rect" in node else {}
+                script.when(test, lambda: self.actions(script, {**value, **walk}, actor, search=search),
+                            (lambda: self.actions(script, {"actions": otherwise, **walk}, actor, search=search))
                             if otherwise else None)
             elif key == "message":
                 if self.stock.game == "sl" and "rect" in node:
@@ -932,6 +951,11 @@ class Story:
                 if not node.get("actions") or any("give" in a for branch in [node, *branches(node)]
                                                   for a in branch.get("actions", [])):
                     raise ValueError("Give a switch a repeatable action without loot")
+                if obj in self.toggles:
+                    # The lever donor plays the object's own picture script on every Use, so
+                    # a door or bars would flip at each look. Play it once more to cancel that:
+                    # only a toggle action changes the picture (played, 2026-12-21).
+                    command(script, 0x22, 5, -obj, 0, 0)
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
             return
@@ -1328,6 +1352,8 @@ class Story:
             if "door" in actor:
                 obj = doors[x, y, stock_id]
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
+            if islesart.scenery(ref) in islesart.TOGGLES:
+                self.toggles.add(obj)
             if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.figures(self.stock.game):
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
             gear = actor.get("gear", {})

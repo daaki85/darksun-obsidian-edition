@@ -1,4 +1,5 @@
 """The staged art can be walked without enlisting any encounters."""
+import collections
 import json
 import struct
 import os
@@ -301,7 +302,9 @@ class Crossing(unittest.TestCase):
                  if kind == "GPL " and ("GPL ", n) not in self.stock.scripts}
         ops = [op for data in added.values() for op in gpl.decode(data, b"")]
         toggles = [op.args[1] for op in ops if op.code == gpl.DO_ACTION and op.args[0] == ("n", 5)]
-        self.assertEqual(toggles, [("n", -seal)])
+        # One opens it (the third lamp's switch); the seal's own Use plays it once to cancel the
+        # lever donor's automatic play, so looking at it leaves the picture alone.
+        self.assertEqual(toggles, [("n", -seal)] * 2)
         moves = [op.args for op in ops if op.code == 0x5e and op.args[1] == ("n", 36)]
         self.assertEqual([[a[1] for a in m[1:4]] for m in moves], [[36, 30, 39]])
         self.assertIn(("n", 160), [("n", w) for op in ops for k, w in areastory.variables([op])])
@@ -311,15 +314,18 @@ class Crossing(unittest.TestCase):
         isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
         house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
         gate = next(t for t in isle["triggers"] if t["rect"] == [62, 30, 3, 1])
-        branch = gate["actions"][0]["when"]
+        # (barred for good once the party has freed the pens: part 2b)
+        barred = gate["actions"][0]["when"]
+        self.assertEqual(barred["if"], "Pens freed")
+        branch = barred["else"][0]["when"]
         self.assertEqual((branch["if"], branch["else"]), ("Night", [{"move": [24] + house["arrivals"][0]}]))
-        self.assertEqual({tuple(t["rect"]): t["actions"] for t in house["triggers"]},
-                         {(62, 65, 3, 1): [{"move": [36] + isle["arrivals"][1]}],
-                          (87, 76, 3, 1): [{"move": [36] + isle["arrivals"][2]}]})
+        exits = {tuple(t["rect"]): t["actions"] for t in house["triggers"] if "move" in t["actions"][-1]}
+        self.assertEqual(exits, {(62, 65, 3, 1): [{"clear": "Glyph shown"}, {"move": [36] + isle["arrivals"][1]}],
+                                 (87, 76, 3, 1): [{"clear": "Glyph shown"}, {"move": [36] + isle["arrivals"][2]}]})
         # The patriarch receives visitors by day; any yes to his offer hires the party.
         patriarch = next(a for a in house["actors"] if a.get("group") == "Audience")
-        self.assertEqual(house["encounter"], [{"visit": "Audience roll", "every": True, "unless": "Night",
-                                               "chance": 100, "group": "Audience"}])
+        self.assertEqual(house["encounter"][0], {"visit": "Audience roll", "every": True, "unless": "Night",
+                                                 "chance": 100, "group": "Audience"})
         hires = [answer for line in patriarch["talk"] for answer in line.get("answers", [])
                  if answer.get("actions") == [{"set": "Hired"}]]
         self.assertEqual(len(hires), 3)
@@ -327,17 +333,29 @@ class Crossing(unittest.TestCase):
         for layout in (isle, house):
             region, scripts, _ = self.build(layout)
             self.assertEqual(areacheck.check(self.stock, layout, region), [])
+            if layout is isle:
+                # A message in a walk trigger's branch clears the last talker's face as well
+                # (the barred gate showed the patriarch's, played 2026-12-21).
+                gate = next(ops for (kind, n), data in scripts.items()
+                            if kind == "GPL " and ("GPL ", n) not in self.stock.scripts
+                            for ops in [gpl.decode(data, b"")]
+                            if any(op.code == 0x5e and op.args[1] == ("n", 24) for op in ops))
+                codes = [op.code for op in gate]
+                self.assertLess(codes.index(0x54), codes.index(0x4f))
         # The bell's narration clears the last talker's face (it showed the patriarch's).
-        # (the house's one switch, after 19h; talk routines start with their speaker's face instead)
+        # (the house's three switches, the bell, the glyph door and the hold's bars, after 19h;
+        # talk routines start with their speaker's face instead, and the pens' guard and the eldest
+        # young, who have no portrait, with none)
         firsts = [gpl.decode(data, b"")[1] for (kind, n), data in scripts.items()
                   if kind == "GPL " and ("GPL ", n) not in self.stock.scripts]
-        self.assertEqual(sum((op.code, op.args) == (0x54, [("n", 0)]) for op in firsts), 1)
+        self.assertEqual(sum((op.code, op.args) == (0x54, [("n", 0)]) for op in firsts), 5)
 
     def test_dock_raid_shares_flags_across_the_two_maps(self):
         # Slice B, part 2: the isle reads the outpost's Hired, the outpost the isle's Raid fought.
         isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
         house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
-        self.assertEqual(areastory.shared_flags("sl", isle), {"Hired": house["flags"]["Hired"]})
+        self.assertEqual(areastory.shared_flags("sl", isle), {"Hired": house["flags"]["Hired"],
+                                                              "Pens freed": house["flags"]["Pens freed"]})
         self.assertEqual(areastory.shared_flags("sl", house), {"Raid fought": isle["flags"]["Raid fought"]})
         # The owner must be required (built or left out with it) and the name not one of this map's own.
         with self.assertRaisesRegex(ValueError, "required layouts"):
@@ -372,6 +390,65 @@ class Crossing(unittest.TestCase):
         region, _, _ = self.build(writer)
         self.assertEqual([f.text.split("  ")[-1] for f in areacheck.check(self.stock, writer, region)],
                          ["Unread changes but is never tested"])
+
+    def test_pens_glyph_door_and_the_choice(self):
+        # Slice B, part 2b: the word (a bribe or the dead guard's key), the glyph door, the young, the fight.
+        from dsloader import gpl
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        actors = house["actors"]
+        door = next(a for a in actors if a["at"][2] == {"art": "grey-isles/glyph-door"})
+        text = json.dumps(door["switch"])
+        # Every way that opens it shows the open frame and clears the square in front of it.
+        self.assertEqual(text.count('{"toggle": [96, 67]}, {"unblock": [96, 66]}'), 2)
+        self.assertEqual(text.count('{"set": "Pens open"}'), 2)
+        guard = next(a for a in actors if a.get("group") == "Pens guard")
+        bribe = next(answer for line in guard["talk"] for answer in line.get("answers", [])
+                     if answer.get("if") == {"purse": 100})
+        self.assertEqual(bribe["actions"], [{"pay": 100}, {"set": "Know the word"}, {"set": "Lock open"}])
+        # The guard keeps the steps by day; the young are gone for good once freed.
+        self.assertIn({"visit": "Watch roll", "every": True, "unless": "Night", "chance": 100,
+                       "group": "Pens guard"}, house["encounter"])
+        self.assertEqual(sum(a.get("group") == "Young" for a in actors), 12)
+        free = next(answer for a in actors if a.get("group") == "Young" and "talk" in a
+                    for line in a["talk"] for answer in line.get("answers", []) if answer.get("actions"))
+        self.assertEqual(free["actions"][0], {"set": "Pens freed"})
+        self.assertEqual(free["actions"][-1], {"leave": "Young"})
+        fight = next(t for t in house["triggers"] if any("ambush" in a for a in t["actions"]))
+        self.assertEqual((fight["if"], fight["unless"]), ("Pens freed", "House fought"))
+        # Keeping the secret pays, once the party has told the patriarch what it saw.
+        patriarch = next(a for a in actors if a.get("group") == "Audience")
+        kept = [answer for line in patriarch["talk"] for answer in line.get("answers", [])
+                if {"set": "Kept the secret"} in answer.get("actions", [])]
+        self.assertTrue(kept and all({"money": 1000} in answer["actions"] for answer in kept))
+        region, scripts, _ = self.build(house)
+        self.assertEqual(areacheck.check(self.stock, house, region), [])
+        added = [op for (kind, n), data in scripts.items() if kind == "GPL " and ("GPL ", n) not in self.stock.scripts
+                 for op in gpl.decode(data, b"")]
+        young = sorted(-n for x, y, _, _, n in areas.OBJECT.iter_unpack(region["ETAB", 24])
+                       if (x, y) in {(c * 16, r * 16) for c in (93, 95, 97, 99) for r in (68, 71, 74)})
+        # leave Young takes every one of the twelve off the map (5Eh), not only the one talking.
+        gone = sorted(op.args[0][1] for op in added if op.code == 0x5e and op.args[0][1] in young)
+        self.assertEqual(gone, young)
+        # The bribe costs 100 ceramic (0Ch with -100), only after a test of the purse.
+        self.assertIn([("n", -100)], [op.args for op in added if op.code == 0x0c])
+        # The lever donor plays a toggle picture's script on every Use, so each such switch plays
+        # it once more first: the door flips on its two openings and the steps' re-show only,
+        # the hold bars never (both flipped at every look in play, 2026-12-21).
+        at = {(x, y): -n for x, y, _, _, n in areas.OBJECT.iter_unpack(region["ETAB", 24])}
+        flips = collections.Counter(op.args[1][1] for op in added
+                                    if op.code == 0x22 and op.args[0] == ("n", 5))
+        self.assertEqual(flips[-at[1544, 1080]], 4)
+        self.assertEqual(flips[-at[1304, 1096]], 1)
+
+    def test_editor_writes_pay_purse_and_group_leave(self):
+        from dsloader import areaeditstory
+        rows = "Line A hundred.\nAnswer end  Here.\nif purse 100\npay 100\nleave Young\nAnswer end Goodbye."
+        lines = areaeditstory.parse(rows, True)
+        self.assertEqual(lines[0]["answers"][0], {"text": " Here.", "if": {"purse": 100},
+                                                  "actions": [{"pay": 100}, {"leave": "Young"}]})
+        self.assertIn("if purse 100", areaeditstory.conversation(lines))
+        self.assertIn("leave Young", areaeditstory.conversation(lines))
+        self.assertEqual(areaeditstory.parse("Line Bye.\nleave", True)[0]["actions"], [{"leave": True}])
 
     def test_toggled_scenery_gets_a_second_frame_script(self):
         # 22h 5 plays the object's SCMD slot 34; with no SCMD the picture never
