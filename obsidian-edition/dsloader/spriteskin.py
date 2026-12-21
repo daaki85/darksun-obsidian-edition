@@ -1,4 +1,4 @@
-"""Sunlit flesh on the registered party poses, underneath the equipment layers."""
+"""Restore the native figure’s ink and skin strokes underneath equipment."""
 
 from . import classoutfits, greyhair, spriteparts as sp
 
@@ -15,67 +15,83 @@ def shattered(p):
     return p.shade if isinstance(p, Skin) else p
 
 
-# Match by lightness, keeping the pale glints at the very top of the ramp.
-SUN = {144: 139, 145: 139, 146: 140,
-       147: 141, 148: 142, 149: 143}
+# Deep folds and outlines on the native party models (L* below 25).
+# Use the source only for light and shade. Never transfer clothing colours.
+DARK = frozenset((16, 17, 18, 19, 20, 48, 69, 88, 89, 90, 91, 92, 112, 113,
+                  128, 129, 158, 159, 174, 175, 188, 195, 203, 204, 207, 208, 209, 254))
 
 
-def _lines(parts):
-    """Paired strokes under the pectorals, shorter ones either side of the belly."""
-    if parts.facing != sp.FRONT or not parts.shoulders or not parts.waist:
-        return set()
-    top, left, right = parts.shoulders
-    middle = (left + right) // 2
-    chest = top + (parts.waist - top) // 2
-    span = 3
-    lines = {(middle + side * i, chest - (i == span))
-             for side in (-1, 1) for i in range(1, span + 1)}
-    for y in range(chest + 2, parts.waist, 2):
-        lines.update((middle + side * i, y) for side in (-1, 1) for i in (1, 2))
-    return lines
+def _shade(p, source, model, edge, half_elf):
+    """Follow the original arm strokes. In the space once filled by cloth,
+    use the folds to place shadows but keep the bare drawing's highlights.
+    """
+    if model == 2068:  # The halfling man already has more ink than his model.
+        return p
+    if source in DARK:
+        if edge:
+            # The giants and halflings already have a continuous dark rim.
+            if model in (2070, 2072, 2074):
+                return p
+            if model in classoutfits.ELVES and p >= 145:
+                return p
+            if model == 2093 and p >= 139:
+                return p
+            if model == 2099 and not half_elf and p >= 144:
+                return p
+            return 254 if source == 254 else 129
+        if model in classoutfits.ELVES and p in (130, 131):
+            return p
+        if p <= 138:
+            return 254 if source == 254 and p in (133, 134, 135) else 129
+        if p <= 145:
+            return 128 if source == 254 or model in (2072, 2074) else 131
+        if p == 146:
+            return 131
+        # A single hard glint beside a black crease, as on the stock upper arm.
+        if p >= 147 and source == 254:
+            return min(153, p + 2)
+    # A half-elf woman's narrower cut exposes an extra strip at the side.
+    if model == 2099:
+        if half_elf and source is None and (p < 135 or edge):
+            return 129
+        return p
+    if source in range(130, 154):
+        return source
+    return p
+
+
+def _edge(out, x, y):
+    return (x == 0 or y == 0 or x == len(out[y]) - 1 or y == len(out) - 1
+            or out[y][x-1] is None or out[y][x+1] is None
+            or out[y-1][x] is None or out[y+1][x] is None)
 
 
 def mark(out, rows, model, frame, combat, parts, costume, pad, own):
     """Tag skin on the undressed canvas. A weapon painted in the same colour replaces the tag."""
-    # Both half-giants and the Mul keep their original colours in both games.
-    if model in (2072, 2074, 2093) or model not in classoutfits.MAP_OUTFITS.values():
+    if not costume:
         return
-    lines = _lines(parts)
+    source = own.source if own else rows
     keep = set(own.parts.hair) if own else greyhair.hair(rows, model, frame, combat)
-    if costume:
-        keep.update(costume.regions[classoutfits.BOW])
-        keep.update(costume.belt or ())
-        # The human and half-elf women wear red leather shoes on the skin ramp.
-        if model == 2099:
-            keep.update(costume.regions[classoutfits.LEFT_FOOT])
-            keep.update(costume.regions[classoutfits.RIGHT_FOOT])
+    keep.update(costume.regions[classoutfits.BOW])
+    keep.update(costume.belt or ())
+    # The human and half-elf women wear red leather shoes on the skin ramp.
+    if model == 2099:
+        keep.update(costume.regions[classoutfits.LEFT_FOOT])
+        keep.update(costume.regions[classoutfits.RIGHT_FOOT])
     head = set(parts.hair)
     h = parts.head
     hair = greyhair.COLOURS.get(model, sp.MODELS[model][2])
     for y, row in enumerate(out, -pad):
         for x, p in enumerate(row, -pad):
-            if p is None or not 130 <= p <= 153 or (x, y) in keep:
+            if p is None or not 129 <= p <= 153 or (x, y) in keep:
                 continue
             if p in hair and ((x, y) in head or parts.facing is None):
                 continue
-            shade = p
-            # Protect the face above the shoulders, including the half-elf's
-            # one-pixel nose. It still needs the sequel's skin translation.
-            if h and parts.shoulders and h.top <= y < parts.shoulders[0] and h.left <= x <= h.right:
-                row[x + pad] = Skin(p, p)
+            sx = own.back(x, y) if own and own.back else x
+            original = source[y][sx] if 0 <= y < len(source) and 0 <= sx < len(source[y]) else None
+            if p == 129 and not (model in (2072, 2074) and original in range(130, 154)):
                 continue
-            if (x, y) in lines and (x, y) not in head:
-                shade = 134
-            elif p in SUN or p == 131:
-                # Follow the light-facing edges of each muscle. Keep a pink
-                # transition on the far side.
-                left = row[x + pad - 1] if x + pad else None
-                edge = left is None or not 144 <= left <= 153
-                if p == 131 and edge:
-                    if model in classoutfits.DWARVES:
-                        shade = 137
-                    elif model == 2095 or left in (132, 133, 134):
-                        shade = 132
-                elif p in SUN and edge:
-                    shade = SUN[p]
+            shade = p
+            if not (h and parts.shoulders and h.top <= y < parts.shoulders[0] and h.left <= x <= h.right):
+                shade = _shade(p, original, model, _edge(out, x + pad, y + pad), own is not None)
             row[x + pad] = Skin(p, shade)

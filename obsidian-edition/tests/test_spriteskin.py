@@ -1,16 +1,22 @@
-"""Party flesh must stay separate from gear using the same palette entries."""
+"""Keep native figure shading separate from gear using the same indices."""
 import os
 import unittest
 
 from dsloader import art, ravdress, spritegear, spriteskin
 
 
+def outline(frames):
+    edge = [pixel for rows in frames for y, row in enumerate(rows)
+            for x, pixel in enumerate(row) if pixel is not None and spriteskin._edge(rows, x, y)]
+    return sum(p in spriteskin.DARK for p in edge) / len(edge)
+
+
 class SkinTests(unittest.TestCase):
     def test_sequel_skin_does_not_pollute_the_gear_cache(self):
         colours = ravdress.Colours([(0, 0, 0)] * 256, [(210, (0, 0, 0))])
-        for p in range(130, 154):
+        for p, expected in ((129, 223), (130, 211), (131, 216), (135, 180), (148, 204)):
             self.assertEqual(colours(p), 210)
-            self.assertIn(colours(spriteskin.Skin(p, p)), (*range(192, 200), *range(214, 224)))
+            self.assertEqual(colours(spriteskin.Skin(p, p)), expected)
             self.assertEqual(colours(p), 210)
 
     @unittest.skipUnless(os.getenv("DSUN_SL") and os.getenv("DSUN_WOTR"), "needs both games")
@@ -20,19 +26,22 @@ class SkinTests(unittest.TestCase):
         for obj in range(300, 313):
             for combat, wr in enumerate(src.pictures(obj, "Gladiator")):
                 with self.subTest(obj=obj, combat=combat):
-                    # Read the old indices before the final skin pass.
                     plain = src.pics.build(obj, combat, {}, (), role="Gladiator",
                                            colours=lambda p: int(p) if p is not None else None)
                     sl = src.pics.build(obj, combat, {}, (), role="Gladiator")
-                    if obj in (308, 309, 312):  # both half-giants and the Mul
+                    if obj == 310:  # The halfling man already has a strong outline.
                         self.assertEqual(sl, plain)
-                        self.assertEqual(wr, ravdress.recoloured(plain, src.colours))
-                        continue
+                    if not combat:
+                        model = {306: 2061, 307: 2099}.get(obj, src.model(obj))
+                        reference = src.pics.own(model)[:4]
+                        bare = [art.decode_frame(sl, f)[2] for f in range(4)]
+                        self.assertAlmostEqual(outline(bare), outline(reference), delta=0.05)
                     for f in range(14 if combat else 15):
                         old, new, tyr = (art.decode_frame(bank, f)[2] for bank in (plain, sl, wr))
-                        changed = [(a, b, c) for rows in zip(old, new, tyr)
-                                   for a, b, c in zip(*rows) if a != b]
-                        self.assertTrue(any(135 <= b <= 143 for _, b, _ in changed))
-                        for a, b, c in changed:
-                            self.assertIn(a, range(130, 154))
-                            self.assertEqual(c, src.colours.TAN[b - 130])
+                        for rows in zip(old, new, tyr):
+                            for a, b, c in zip(*rows):
+                                if a == b and c == src.colours(a):
+                                    continue
+                                self.assertIn(a, range(129, 154))
+                                self.assertIn(b, (*range(128, 154), 254))
+                                self.assertEqual(c, 254 if b == 254 else src.colours.SKIN[b - 128])
