@@ -80,7 +80,12 @@ def check(stock, layout, region):
             target.add(ref["item"])
     grid = region["GMAP", layout["area"]]
     door = layout.get("door", {})
-    starts, exits = [], set()
+    starts = []
+    for x, y in layout.get("arrivals", []):
+        if not walkable(grid, x, y):
+            results.append(Finding(f"Arrival at {x}, {y} is blocked", (x, y)))
+        starts.append((x, y))
+    exits = set()
     for point, side in (("enter", "inside"), ("leave", "outside")):
         if not door:
             break
@@ -103,6 +108,8 @@ def check(stock, layout, region):
 
     def missing(ref, place, item=True):
         try:
+            if item and isinstance(ref, dict) and ref.get("gift") in areastory.GIFTS and stock.game == "sl":
+                return
             if isinstance(ref, dict) and "item" in ref and ref["item"] in layout.get("items", {}):
                 return
             source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
@@ -254,6 +261,8 @@ def check(stock, layout, region):
         if name not in layout.get("external", []) and not any(f"{name} is never set" in r.text for r in results):
             warn(f"{name} is tested but never set", tested[name])
     for key, spec in layout.get("items", {}).items():
+        if spec.get("shared") and (key in placed or key in checked):
+            continue  # The other half belongs to the linked layout.
         if key not in placed and not spec.get("edit"):
             results.append(Finding(f"Item @{key} is never placed or given"))
         if spec.get("quest") and key not in checked:

@@ -582,6 +582,9 @@ def setting_on(settings: dict, key: str) -> bool:
     return bool(settings.get(key, settings.get(OLD_SETTING_NAMES.get(key, key), True)))
 
 
+# Magical Stone: the game's damage routine doubles its damage on an undead (SL 79C5Ah "cmp word [bp+14h],4Bh"
+# then the sheet's race 9; the sequel's 83461h the same with spell 121): 2 to 8, as the Player's Handbook's 2d4
+MAGICAL_STONE_SPELL = 75
 TURN_UNDEAD = 0xBE  # the clerics' Turn Undead, a spell record of its own (190)
 STINKING_CLOUD = 22
 STINKING_CLOUD_MANUAL_DICE = 0x41  # (its record's +4 with the spells as the manual has them: 1d4)
@@ -872,7 +875,7 @@ EFFECT_RULES = {
     31: "magic resistance halved",
     32: "+75% magic resistance against mind-affecting spells (charms, holds, fear, confusion...)",
     61: "unarmed attacks do at least 1d10",
-    62: "unarmed attacks do 2d4 (the arm is the weapon)",
+    62: "unarmed attacks cut for 2d4, 1d6+1 on a large target (the arm a broadsword)",
 }
 # Effects that change a rule already listed above, from the same code
 EFFECT_RULES[8] += "; can't cast spells that need sight"
@@ -1974,6 +1977,15 @@ class GameData:
         if not guarded or kinds & ~(guarded | 0x200):
             return None
         return " and ".join(names)
+
+    def damage_doubled_by(self, target: int, spell: int) -> Optional[str]:
+        """Why the game doubles SPELL's damage on combatant TARGET (Magical Stone on an undead:
+        MAGICAL_STONE_SPELL), or None."""
+        if spell != MAGICAL_STONE_SPELL:
+            return None
+        ci = self.combatant_creature(target)
+        sheet = self.sheet(ci) if ci is not None else b""
+        return "Magical Stone against an undead" if len(sheet) >= SHEET_SIZE and sheet[SHEET_RACE] == UNDEAD else None
 
     def save_negates_damage(self, spell: int) -> bool:
         """A successful save stops all the damage (else it halves it): flag 8000h of the word at +11h."""

@@ -83,6 +83,8 @@ def measure(borrowed, region, chunks, edits):
     stock, layout = borrowed.stock, borrowed.layout
     game, area = stock.game, layout["area"]
     rows = list(areas.OBJECT.iter_unpack(region["ETAB", area]))
+    # A scripted ambush creates these rows only on the first encounter.
+    rows.extend(borrowed.ambush_rows)
     ops = gpl.decode(chunks["MAS ", area], b"")
     # Conditional stock creates are potential additions, not guaranteed.
     creates = [abs(op.args[0][1]) for op in ops if op.code == 0x25 and op.args[0][0] == "n"]

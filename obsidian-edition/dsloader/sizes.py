@@ -109,6 +109,27 @@ MAP_COUNT = 520
 LARGE_BYTES = MAP_COUNT // 8 + 1
 
 
+FLAME_TYPE = 29  # (the Flame Blade; the sequel's Flameblade 47: RAV_FLAME_TYPE)
+RAV_FLAME_TYPE = 47
+UNDEAD_RACE = 9
+HAMMER_EVERY, HAMMER_MOST = 6, 3
+
+
+def blade_bonus(item_type: Optional[int], wielder: bytes, target: bytes):
+    """(damage added, its name) by DSCLOG's SPELL_BLADES for a hit with ITEM_TYPE by the creature of sheet
+    WIELDER on the one of sheet TARGET: the Player's Handbook's Flame Blade (2 more on an undead, p.205) and
+    Spiritual Hammer (+1 for every 6 caster levels or part, +3 at most, p.207: the game's item is +1, so 1
+    more from 7th level, 2 from 13th; its best class level). (0, "") for any other."""
+    from . import game
+    if item_type == HAMMER_TYPE and len(wielder) >= game.SHEET_LEVELS + 3:
+        level = max(wielder[game.SHEET_LEVELS:game.SHEET_LEVELS + 3])
+        more = min(HAMMER_MOST - 1, max(level - 1, 0) // HAMMER_EVERY)
+        return (more, f"Spiritual Hammer (level {level})") if more else (0, "")
+    if item_type == FLAME_TYPE and len(target) > game.SHEET_RACE and target[game.SHEET_RACE] == UNDEAD_RACE:
+        return 2, "Flame Blade on undead"
+    return 0, ""
+
+
 def dice_change(item_type: int, large: bool, kind: Optional[int]):
     """(count, sides, bonus change) the rule rolls for a hit with ITEM_TYPE (its weapon KIND) on a
     LARGE target or a smaller one, or None for the game's own."""

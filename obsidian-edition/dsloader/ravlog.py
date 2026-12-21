@@ -58,7 +58,7 @@ EFFECTS: Dict[str, object] = {
     "FOG_EFFECT": ravspells.FOG_EFFECT, "FRIENDS_EFFECT": ravspells.FRIENDS_EFFECT,
     "GRACE_SPELL": ravspells.GRACE, "CLAW_SPELL": ravspells.CLAW, "FOG_SPELL": ravspells.FOG,
     "REFLECT_SPELL": ravspells.REFLECT, "SPOOK_SPELL": ravspells.SPOOK, "FRIENDS_SPELL": ravspells.FRIENDS,
-    "RESTORE_YOUTH_SPELL": ravspells.RESTORE_YOUTH,
+    "RESTORE_YOUTH_SPELL": ravspells.RESTORE_YOUTH, "MAGICAL_STONE_SPELL": 121,
     "NEW_SPELLS": dict(ravspells.SPELLS), "NEW_SPELL_LEVELS": dict(ravspells.LEVELS),
     "INITIATIVE_EFFECTS": {10: -2, 42: 2, 91: -2},  # Blind, Hasted, Slowed
     # the attack's speed (628h:5Ch, 85899h: its halves doubled for 4, halved for 1): Paralyzed 69, and 66 and
@@ -594,11 +594,13 @@ def apply_layout() -> int:
     _SAVED.append((sizes, "PERSON_ONLY", sizes.PERSON_ONLY))
     _SAVED.append((sizes, "SHILLELAGH_TYPE", sizes.SHILLELAGH_TYPE))
     _SAVED.append((sizes, "HAMMER_TYPE", sizes.HAMMER_TYPE))
+    _SAVED.append((sizes, "FLAME_TYPE", sizes.FLAME_TYPE))
     sizes.TABLE, sizes.SPELLS, sizes.PERSON_ONLY = sizes.RAV_NAMES, sizes.RAV_SPELLS, frozenset()
     from . import immunity  # (the spell immunity tests: the sequel's effect numbers and rules)
     _SAVED.append((immunity, "RULES", immunity.RULES))
     immunity.RULES = immunity.RAV
     sizes.SHILLELAGH_TYPE, sizes.HAMMER_TYPE = sizes.RAV_SHILLELAGH_TYPE, sizes.RAV_HAMMER_TYPE
+    sizes.FLAME_TYPE = sizes.RAV_FLAME_TYPE
     from . import specialize  # (weapon specialization: the sequel's item types' kinds, DSCLOG2's
     for name, value in (("KIND_OF_TYPE", ravager.rav_kinds()),  # KIND_OF_TYPE and SPEC_KINDS_OWN)
                         ("CONJURED_KINDS", ravager.rav_spec_kinds())):

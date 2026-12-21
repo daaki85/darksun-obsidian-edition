@@ -26,13 +26,120 @@ for it. Never attach it to normal startup or to a player setting.
    directory somewhere outside `areas/` for the test.
 2. Create `areas/` if needed. Copy the **sl** directory from
    `grey-isles/areas/` into `areas/`. Check that the JSON files are
-   directly in `areas/sl/`. A checkout with only the staging README
-   has no campaign to activate. Start Shattered Lands with the Loader.
+   directly in `areas/sl/`. Start Shattered Lands with the Loader.
 3. Close the game and Loader. Remove the test copy of `areas/sl/`,
    restore the original directory if there was one and start the Loader
    again to refresh its working files. Leave the staged originals in
    place. Resume the pre-test save because saves can retain doors,
    objects and script references.
+
+For an automated round trip, run the following from `obsidian-edition/`.
+The command copies the required SL files and the campaign into a temporary
+directory. It builds a clean game, adds the campaign, then removes it and
+checks area 20’s map override and every script chunk against the clean build. It discards the temporary
+directory even if a check fails. It never launches the game or opens a save.
+
+```
+python grey-isles/areas/sl/trial.py "C:/Games/Shattered Lands"
+```
+
+The [Act 1 route](grey-isles/areas/sl/README.md) starts west of the ridge
+in area 20. `elven-pass.json` edits the existing area in place in the
+working copy. It moves scenery by index so existing references still
+point to the same records. The east doorway and both stock questions
+live in `far-sands.json`. The arch in `cliff.json` leads north into
+`collapsed-tunnel.json`. The south entrance is also the way out.
+
+### Linked maps and the clock
+
+* A layout's optional `requires` lists sibling JSON filenames. Names must
+  match exactly. All four route files require each other. One missing or
+  rejected file leaves the whole route out of the working copy, including
+  its doorway and questions. Check **Started without** after a start.
+* `fill` starts the map with one source tile and blocked ground. Tile,
+  placement and blocking edits then apply as usual. Remove unwanted
+  template placements explicitly. List incoming move destinations as
+  `arrivals` pairs so Check area can trace paths even on maps reached only
+  by a script.
+* SL layouts can opt into `"remap tiles": true`. When a ground tile
+  comes from another SL map with a different palette, the picker and
+  builder translate its colours into the template palette. The Far
+  Sands uses this for the ochre crossing and the tunnel uses it at
+  the mouth. Older layouts keep their original colour indices.
+* An SL free slot can request `"sky":"open"` or `"sky":"roofed"`.
+  The optional `night flag` names a whole-word external flag. The installed
+  map marker tells the Loader's clock pass which words to refresh. From
+  18:00 up to 06:00 each reads 1, otherwise 0. The sky controls tint and
+  sun exposure. Time still passes under a roof.
+* On a walk trigger, `{"ambush":"Drifters"}` creates the group's custom
+  creatures with GPL 25h, then uses the ordinary fight orders. Leave the
+  placements peaceful. Guard the trigger with an `unless` flag and set
+  that flag before the ambush. These figures count toward Check area's
+  budget even though they start off the map.
+* SL `questions` identifies a stock menu by GPL number and the text of
+  one existing answer (`beside`). The chosen menu jumps to an extended
+  copy. All existing replies keep their destinations. Each new reply
+  returns with 15h. For the sage both menus are in 211, which calls the
+  new part of 212 with 14h. The script must fit the stock buffer and
+  the original answer must match exactly once.
+
+### Encounters and linked rewards in the staged layouts
+
+The [route notes](../reports/grey-isles-act-1-concepts/encounters.md)
+list the squares and optional checks. These extra fields are authored
+in JSON. Test with a save made before visiting the route.
+
+* `"encounter":{"visit":"On watch","appeared":"Brood guard","chance":35,"group":"Soldiers"}`
+  reserves one whole flag for the visit and a separate permanent flag.
+  The area master calls a new routine with 14h. It sets the visit word
+  before rolling and the permanent flag before creating the group
+  with 25h. End this call with 19h so the master continues registering
+  sight orders and walk triggers. Hostile custom placements supply
+  the positions. Both the home doorway and outgoing moves clear the
+  visit word. The [stock survey](../reports/grey-isles-act-1-concepts/stock-encounters.md)
+  explains why the area 20 doorway opts into `"cleanup":true`.
+* For scripted exits use
+  `"encounter":{"visit":"Hunt roll","ready":"Hunt ready","repeat_after":"Stone","group":"Hunters","chance":35}`.
+  The first entry spends the visit without rolling. Each outgoing
+  `move` checks every private member of both groups with 80h.
+  A distance of 999 means absent. When all are gone the exit sets
+  the ready flag and clears the visit word. The next entry rolls
+  once. Neither waiting nor crossing the bend makes another roll.
+  SL event 65h can fire on hits, so counting callbacks here would
+  allow a return hunt too early. Use the normal one-shot form
+  for a layout with a stock doorway.
+* Define a new quest item with the same key, identical definition and
+  `"shared":true` in both linked maps. This reserves one object identity
+  regardless of build order. Use `give @skimmer-key` in one and
+  `if has @skimmer-key` in the other. A search with just this condition
+  can set `pick` to the failure message. The alternate Open Locks
+  route calls the same once-only reward routine as the key.
+* The SL search instruction `gift Hooded Lantern` uses the existing
+  loose lantern. `gift Windlash` and `gift Arrowbane` move the matching
+  item from the Bowyer and Kel respectively. They copy the entire
+  item record to a standalone object and remove the original from
+  the merchant in the same build. If new items are off, these give
+  a torch (1233), staff sling (1016) and Arrows +2 (2274) respectively.
+  Act 1 uses the first two at the camp and the circlet in the locker.
+  Removing the campaign restores both merchants in a fresh build.
+  Start from a save made before visiting them to avoid saved inventory.
+
+### Ssurran combat limits
+
+The three natural attack sets on the sheet give a rate and damage for
+every round. A second set would bite every round. Neither game's stock
+on-hit properties or encounter script events expose an extra physical
+strike conditioned on desperation. Tari bites and the damage riders in
+the [record survey](../reports/round-7-records.md#special-properties)
+are fixed effects. The editor retains the 1d8+4 claw. The conditional
+1d4+4 bite in *Terrors Beyond Tyr*, AD&D 2e p. 103, remains open.
+
+SL kind 19 halves fire. Wake's damage routine at 85052h selects shared
+immunity and half-damage masks at DS:2588h and DS:25ACh. The Magic panel
+already offers those classes. Class 1 adds poison immunity to half fire.
+Class 6 halves cold and electricity as well as fire. Neither gives a
+ssurran's exact protection, so the Wake default remains class 0 (normal
+fire damage). Changing a shared mask would affect stock creatures too.
 
 ## Make a first map
 
@@ -202,7 +309,11 @@ The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
 uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
-and a birdlike monster or their local counterparts. Equipment and stock
+and a birdlike monster or their local counterparts. The wall-walker
+uses the Dark Spider (53) or Umber Hulk (403) as a record template.
+Its own banks show eight legs and a stinger. The attack uses claws
+and fangs. See the [book conversion](../reports/grey-isles-stats/README.md#act-1-on-the-sl-shore).
+Equipment and stock
 plot scripts stay behind. Side is the combat faction. The initial friendly
 settings are 4 in SL and 1 in Ravager. A fight switches to 2 or 7.
 
@@ -399,7 +510,7 @@ private object number as `give` and `take`.
 | if has 1011 | `{"has":1011}` | GPL 71 at 14Fh, party query 33h with 77, 80, field 72 | GPL 10 at D2Dh with 16, 18, field 0 |
 | if count Blades >= 3 | `{"count":["Blades",">=",3]}` | GPL 17 at 6CDh | GPL 101 at 353h |
 | add Blades 1 | `{"add":["Blades",1]}` | GPL 2 at 21A3h adds to a global value | GPL 45 at 2E8h |
-| if dead Raiders | `{"dead":"Raiders"}` | GPL 2 at 1708h calls GPL 3 on death | GPL 8 at 1Eh registers a death handler |
+| if dead Raiders | `{"dead":"Raiders"}` | GPL 2 at 1708h calls GPL 3 | GPL 8 at 1Eh registers a death handler |
 | if check STR 15 +2 | `{"check":["STR",15,2]}` | GPL 69 at 11D5h, random(19) + 1 against INT minus 10 | GPL 137 at 7A4h, random(19) + 3 against INT |
 | if chance 25 | `{"chance":25}` | GPL 17 at A5Eh, random(99) below 70 | GPL 9 at 197h, below 50 |
 | if class Ranger | `{"class":"Ranger"}` | GPL 69 at 115Fh, field 71 then 17 for class bits | GPL 11 at E6Fh, fields 15 and 40 |
@@ -413,7 +524,12 @@ editor reserves the group's death counter on Apply. Each member gets a
 65h handler that increments it. Check Area counts those increments
 wherever a `dead` test names the group, so a `count` test on
 `Deaths: <group>` is reachable. Keep group names and members stable while
-using a save. Only deaths recorded since the layout was installed count.
+using a save.
+
+**SL limitation.** In the [tunnel playtest](../playtest/logs/2026-12-20-isles-review.md#why-the-crossing-has-its-own-flag)
+the counter advanced on a hit even at full HP. Do not rely on `dead`
+to prove a kill. For a fight that should start once, set a flag on the
+walk trigger before `fight` and guard the trigger with `unless` that flag.
 
 A Search once object's counter is `Used <x> <y>`. Searches sharing an
 anchor add their object number (`Used <x> <y> <object>`), which each

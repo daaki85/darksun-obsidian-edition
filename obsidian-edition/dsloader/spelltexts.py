@@ -92,6 +92,33 @@ MANUAL_TEXTS: Dict[int, str] = {
     29: "FLAME ARROW:  One arrow for every 5 levels of caster, each aimed on its own: 1 to 6 pts "
         "of damage plus 4 to 24 pts of fire damage.",
     152: "CELL ADJUSTMENT:  Heals 1 to 4 pts of damage and cures diseases.",
+    # (the game's "equivalent to a broadsword": DSCLOG's NS_FIST and SIZE_DICE make it one, the Arms and
+    # Equipment Guide's 2d4 slashing, 1d6+1 against a large target)
+    151: "BODY WEAPONRY:  One arm becomes a blade like a broadsword: unarmed attacks cut for 2d4, or 1d6+1 "
+         "against large creatures. No use while holding a weapon.",
+    # (the claws cut: DSCLOG's NS_FIST makes them slashing, the Complete Psionics Handbook's animal attack)
+    145: "ANIMAL AFFINITY:  The psionicist briefly grows claws: unarmed attacks cut for 1 to 10 pts of "
+         "damage. No use while holding a weapon.",
+    # (the Player's Handbook's spells' weapons, p.205 and p.207: DSCLOG's SPELL_BLADES)
+    86: "FLAME BLADE:  A blade of fire in an empty hand, used like a sword: 5 to 8 pts of fire damage, "
+        "7 to 10 against undead.",
+    90: "SPIRITUAL HAMMER:  A magic hammer in an empty hand: 2 to 5 pts of damage (1 to 4 against large "
+        "ones), +1 to hit and damage per 6 levels, +3 at most.",
+    # (the Player's Handbook's turn, p.200: the record's 10 rounds)
+    74: "ENTANGLE:  Plants sprout and hold fast those in the area who fail their save: they cannot move "
+        "for 10 rounds.",
+    # (what the game does: an Insect Swarm creature fights on the caster's side)
+    107: "SUMMON INSECTS:  Summons a swarm of insects that fights on the caster's side for 1 round per "
+         "level.",
+    # (a save stops it all: the Complete Psionics Handbook, p.76)
+    161: "PSYCHIC CRUSH:  An attack on another's mind: 1 to 8 pts of damage unless the target saves.",
+    # (what the game does: Afraid on a failed save, no spells for a round)
+    133: "INSECT PLAGUE:  A swarm of insects: each round no one in it can cast spells, and those who "
+         "fail their save take 1 point and flee in fear for 2 rounds per level.",
+    # (what the game does, and the Complete Psionics Handbook's: the maker uses no other power, anyone
+    # else in it must beat the static)
+    171: "SYNAPTIC STATIC:  Others nearby must beat the psionicist in a contest to use psionics. The "
+         "psionicist can use no other power while it lasts.",
 }
 
 # Creature size as in AD&D (game.RULE_SIZE): the person spells don't take on a large target. And the

@@ -529,7 +529,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   **`pointer.py walk|look|attack`** reads the mode from memory (DS:11B8h: 1 the arrow, 4 the sword,
   2 the eye) and right-clicks on bare floor until it is the one wanted (right-clicks guessed from
   shots [left the sword up](HISTORY.md#the-pointer)). **Right-click only on empty floor**: on a
-  party member it opens the USE screen (Escape closes it). Over bare floor the sword and the eye
+  party member it opens the USE screen (Escape closes it). **Give pointer.py a floor point** (`pointer.py
+  look 60 150`): its default, 250,185, is inside the docked combat log panel since the log is shown by default,
+  and right-clicks there change nothing, so it prints the old mode (2026-12-21). Over bare floor the sword and the eye
   show red with a bar (nothing to act on), over a wall a red "no" sign; over a door the eye is
   plain. Only walkable ground takes a walking click (the user): a click on a wall does nothing, and
   a walk tool clicking in eye mode looks at the floor and nothing moves. The look pointer pauses
@@ -654,6 +656,68 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   a click on the scrollbar's track above the handle (309,140) pages up.
 
 ## Walking, the view and doors
+
+- **[Private Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
+  [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#testing-the-grey-isles)
+  and a save from outside area 20. Start west of the ridge at (95,40).
+  Walk east to (126,40), through 19 to (126,56), then northeast on 1
+  to the arch at (103,21). Follow the bends on 22 to the Old Watcher
+  at (91,64). Look at his torso and choose the lips. Read the sign
+  at (109,32). Backtrack to (14,96), then west across 1 and 19 to
+  20. Walk back across the cut to (95,40). Drag the view past the
+  leader if the party reaches the edge of the screen. With saves off
+  and PT_NO_EDIT=1, use `clockset.py 54000` and check the panel and
+  script words 147–149. Check both directions into the night fight
+  in fresh copies. Restore the time before stopping. Remove the maps
+  and load a pre-test save to check 20 and Laussa again.
+- **[Act 1 guardian and return hunts](logs/2026-12-20-isles-return.md)**.
+  Enter 22 from a pre-campaign save with +2 or better weapons.
+  Set PT_NO_EDIT=1 KEEP_HP=1. Approach (63,59) from (61,59).
+  Check bit 3 of word 152 and one 63 HP Earth Elemental.
+  Defeat it. At (93,62) Look at the Watcher at (91,64), choose the
+  lips and ask about going back. Walk west through the quiet bend.
+  Exit via (14,96). Bit 5 of 152 should set and word 154 clear.
+  Return via (103,21) on the Cliff. Check 154 is 1. On a miss,
+  leave and try again. On a hit, leave the hunters alive for one
+  round trip. Check for the same pair. From (32,39) walk to (36,43),
+  pan south and approach (38,45). Check two Wall-Walkers at 27 HP
+  each. After combat, walk south past the broken column to (36,55)
+  before heading west. Exit and repeat until another pair appears.
+  For the shore, stand at (64,46) in 1 and compare clock 14400
+  with 54000. Step off and back for the eight floaters. Restore
+  the clock before stopping.
+- **[Tunnel figure motion](logs/2026-12-20-isles-stride.md)**.
+  On the return hunt above, frame the fork at camera (424,680).
+  Record before stepping east twice and south twice from (36,43).
+  Compare the feet against the paving during the approach. Check the
+  rear legs stay planted when the claws reach, then check the return
+  to stance. Inspect the Watcher over the gray paving before talking.
+- **[Wash and locker route](logs/2026-12-20-isles-rewards.md)**.
+  Use a fresh save. In 19 check word 153 for an entry attempt and
+  bit 1 of word 151 for soldiers. A miss lasts until exit. Return
+  from 1 at (1,56) for a fresh attempt. Approach (71,76) from
+  the east on a hit. Fight with PT_NO_EDIT=1 and KEEP_HP=1,
+  leave, return and check (65,76) for duplicates. For the loot
+  stand at (37,71) and use the crate at (34,70). Rest at (38,72).
+  In 1 stand at (56,50). Use the wreck at (53,54) and the locker
+  at (56,53) for Arrowbane. With new items enabled, check for
+  Windlash +1 at the camp and the circlet in the locker.
+  Pan the crate clear of the calendar strip. Clicking the date opens a separate window
+  and pauses DOSBox. Close the calendar with Escape. Try once
+  without the key and again with Cilla selected for Open Locks.
+  In 22 cross (25,65), look at the Watcher from (93,62) and
+  choose the lips. Ask about the carved boat and the last load.
+- **[Message strips](logs/2026-12-20-isles-messages.md)** fire on each
+  square in SL. For one message per crossing, guard it with a flag,
+  set the flag before showing the text and clear it on every walkable
+  way out, including diagonal steps around the ends. At night in 22
+  cross (14,87), dismiss the lamp text and walk left to (12,87).
+  Expect one log line. Step north to (12,86) and back to read it again.
+  Test both columns of the sign at (109,32) and (110,32). In 19 walk
+  along column 13 from row 42 to 40, then east one step and back.
+- For stationary dialogue tests on a throwaway build, use `gpl.put_jumps`
+  from the wandering 6Fh registration to the following instruction.
+  Keep the 6Eh talk registration. See the test log for the two addresses.
 
 - **Testing an [area layout](../obsidian-edition/DEVELOPMENT-AREAS.md)**. Start from a save in a different area
   and enter the neighbour first. Loading a save restores the current area's triggers from SAVE 37 (SL)
@@ -1368,6 +1432,11 @@ tools, and where each is described:
   5e7ffe000b003e00258f00` and the pens' defiler's Talk move the party to region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **A jump with kalprobe.py, step by step** (2026-12-21): after `loadsave.sh`, wait a few seconds, then `xdotool
+  windowfocus W` and `xdotool mousemove --window W 160 30 click 1`, and check `click.py 60 150 none` reads (60, 149):
+  a pointer stuck at its old place means the mouse isn't captured and every click lands there as a walk. Celgor
+  wanders in his pen: `kincheck.py 1000` gives his square (98, 55 at load), `viewto.py 1576 900` brings him to about
+  (182, 78) on screen; then the eye on him and Talk (166, 86 in his Look box). The script edit is read at the Talk.
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
   the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
   holds it (mode 3) and a slot in the inventory takes it.

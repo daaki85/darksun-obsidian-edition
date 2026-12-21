@@ -18,7 +18,7 @@ import struct
 
 from . import game
 
-ASHEN, VEILED = 0x161, 0x162  # their names (DSCLOG's EXTRA_NAMES)
+ASHEN, VEILED = 0x161, 0x162  # their names (names.NAMES)
 NAMES = {ASHEN: b"Ashen Robe", VEILED: b"Veiled Robe"}
 FULL_NAMES = {ASHEN: "Ashen Robe", VEILED: "Robe of the Veiled Alliance"}
 ASHEN_PLUS, VEILED_PLUS = 1, 2

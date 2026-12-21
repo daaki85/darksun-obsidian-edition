@@ -25,7 +25,7 @@ from .game import GameData
 
 SHORT_SWORD, CLOAK, RING = 0x144, 0x145, 0x146  # name entries DSCLOG adds
 INIXHIDE = 0x158  # (Legcrusher's leather)
-# as DSCLOG's EXTRA_NAMES has them. Pehtucl's ring is named as the arena's, in an entry of its own
+# in names.NAMES (the Loader's names past the game's). Pehtucl's ring is named as the arena's, in an entry of its own
 # so that each keeps its own icon (icons.py)
 NAMES = {SHORT_SWORD: b"Short Sword", CLOAK: b"Cloak/Protectn", RING: ring.NAME, INIXHIDE: b"Inixhide"}
 GAME_TYPES, SHORT_SWORD_TYPE, CLOAK_TYPE = game.GAME_TYPES, game.SHORT_SWORD_TYPE, game.CLOAK_TYPE

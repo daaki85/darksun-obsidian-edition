@@ -1,0 +1,555 @@
+"""Private campaign fixtures stay outside the active layouts."""
+import hashlib
+import json
+import os
+import struct
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+MOD = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MOD))
+from dsloader import areaart, areacheck, arealimits, areas, areastory, areaweather, game, gff, gpl, icons, kalzith, stealth
+
+STAGED = MOD / "grey-isles" / "areas" / "sl"
+SL = os.environ.get("DSUN_SL")
+
+
+class TextTests(unittest.TestCase):
+    def test_act_one_text_fits_the_original_boxes(self):
+        import re
+
+        def box(text, limit=170):
+            self.assertTrue(text.isascii() and text.isprintable(), text)
+            self.assertLessEqual(len(text), limit, text)
+            self.assertNotIn('"', text)
+            self.assertNotIn("!!", text)
+            for sentence in re.split(r"[.!?]", text):
+                self.assertLessEqual(len(sentence.split()), 15, text)
+
+        for path in STAGED.glob("*.json"):
+            layout = json.loads(path.read_bytes())
+            for hook in layout.get("questions", []):
+                box(hook["question"], 45)  # Two spaces added by areaanswers.
+                box(hook["answer"])
+            nodes = list(layout.get("triggers", []))
+            for actor in layout.get("actors", []):
+                nodes.extend(actor[key] for key in ("use", "switch") if key in actor)
+                for line in actor.get("talk", []):
+                    box(line["text"])
+                    nodes.append(line)
+                    replies = line.get("answers", [])
+                    if replies:
+                        self.assertEqual(replies[-1], {"text": "Goodbye."})
+                    for reply in replies:
+                        box(reply["text"], 45)
+                        nodes.append(reply)
+            for node in nodes:
+                if "pick" in node:
+                    box(node["pick"])
+                for action in node.get("actions", []):
+                    if "message" in action:
+                        box(action["message"])
+
+
+class ClockTests(unittest.TestCase):
+    def test_marker_and_hour_boundaries(self):
+        memory = bytearray(512)
+        guest = SimpleNamespace(read=lambda at, size: memory[at:at+size],
+                                write=lambda at, data: memory.__setitem__(slice(at, at+len(data)), data))
+        gd = SimpleNamespace(guest=guest, region=lambda: 22)
+        with tempfile.TemporaryDirectory() as tmp:
+            marker = Path(tmp, "sl-areas.json")
+            for old in (None, [1, 19]):
+                if old:
+                    marker.write_text(json.dumps(old))
+                areaweather.attach(gd, tmp)
+                self.assertFalse(hasattr(gd, "night_words"))
+            marker.write_text(json.dumps({1: ["open", 148], 22: ["roofed", 149], 20: None}))
+            areaweather.attach(gd, tmp)
+        self.assertEqual(gd.area_sky, {1: True, 22: False})
+        self.assertFalse(stealth.daylight(gd, 0))
+        with patch.object(game, "numbers_pointer", return_value=4):
+            for hour, expected in ((17, 0), (18, 1), (23, 1), (5, 1), (6, 0)):
+                areaweather.mark(gd, hour*3600 - game.CLOCK_START)
+                self.assertEqual(memory[298:306], bytes([0, 0, expected, 0, expected, 0, 0, 0]))
+
+    def test_clock_requires_a_reserved_external_word(self):
+        layout = {"game": "sl", "area": 1, "sky": "open", "night flag": "Night", "flags": {"Night": 148}}
+        with self.assertRaises(ValueError):
+            areaweather.settings(layout)
+        layout["external"] = ["Night"]
+        self.assertEqual(areaweather.settings(layout), ["open", 148])
+        layout["flags"]["Night"] = {"number": 148, "bit": 0}
+        with self.assertRaises(ValueError):
+            areaweather.settings(layout)
+
+
+@unittest.skipUnless(SL and STAGED.is_dir(), "requires the private test tree and Shattered Lands")
+class CampaignTests(unittest.TestCase):
+    def test_messages_reset_only_after_leaving_the_strip(self):
+        stock = areas.Stock(SL, "sl")
+        for name, spots in (("collapsed-tunnel", {(14, 87): "Night", (109, 32): None}),
+                            ("far-sands", {(13, 42): "Night"})):
+            layout = json.loads((STAGED / (name + ".json")).read_bytes())
+            grid = stock.build(layout)[0]["GMAP", layout["area"]]
+            triggers = layout["triggers"]
+            for spot, condition in spots.items():
+                with self.subTest(layout=name, spot=spot):
+                    message, = [t for t in triggers if spot in areacheck.squares(t["rect"])]
+                    self.assertEqual(message.get("if"), condition)
+                    flag = message["unless"]
+                    self.assertEqual(message["actions"][0], {"set": flag})
+                    self.assertIn("message", message["actions"][1])
+                    strip = areacheck.squares(message["rect"])
+                    reset = set()
+                    for t in triggers:
+                        if t["actions"] == [{"clear": flag}]:
+                            self.assertFalse(list(areastory.conditions(t)))
+                            reset.update(areacheck.squares(t["rect"]))
+                    # Include diagonal steps around the ends. Rock closes
+                    # the ends of the lamp row and the foot of the sign.
+                    exits = {(x + dx, y + dy) for x, y in strip
+                             if areacheck.walkable(grid, x, y)
+                             for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                             if areacheck.walkable(grid, x + dx, y + dy)} - strip
+                    self.assertTrue(strip.isdisjoint(reset))
+                    self.assertFalse(exits - reset)
+
+    def test_route_and_budgets(self):
+        stock = areas.Stock(SL, "sl")
+        layouts = [json.loads(p.read_bytes()) for p in STAGED.glob("*.json")]
+        grids = {l["area"]: stock.build(l)[0]["GMAP", l["area"]] for l in layouts}
+        starts = {20: (95, 40), 19: (3, 40), 1: (3, 56), 22: (14, 94)}
+        self.assertEqual(set(grids), set(starts))
+        # Start on the mainland. Testing the doorway alone misses the ridge
+        # between the party and the small strip of sand east of it.
+        original = stock.region(20)["GMAP", 20]
+        self.assertFalse(areacheck.walkable(original, 110, 40))
+        for x in range(95, 127):
+            self.assertTrue(areacheck.walkable(grids[20], x, 40))
+        door = next(l["door"] for l in layouts if l["area"] == 19)
+        self.assertEqual(door["from"], 20)
+        # Stock GPL 80 +3CCh brings a party from Sand Oasis to (37,94).
+        # They can reach the pass without entering the northern slaver camp.
+        south = areacheck.flood(grids[20], [(37, 94)], {(x, 39) for x in range(128)})
+        self.assertIn((126, 40), south)
+        self.assertEqual(tuple(door["enter"]), starts[19])
+        self.assertEqual(door["outside"][1:], door["inside"][1:])
+        landmarks = {
+            20: areacheck.squares(door["outside"]) | {tuple(door["leave"])},
+            19: areacheck.squares(door["inside"]) | {(43, 20), (37, 65), (126, 56)},
+            1: {(1, 56), (43, 23), (30, 63), (103, 21)},
+            22: {(14, 96), (91, 64), (109, 32)},
+        }
+        moves = set()
+        for layout in layouts:
+            n = layout["area"]
+            with self.subTest(area=n):
+                region, _ = stock.build(layout)
+                self.assertFalse(areacheck.check(stock, layout, region))
+                for use in arealimits.preview(stock, layout):
+                    self.assertLessEqual(use.used, use.limit, use)
+                path = areacheck.flood(grids[n], [starts[n]], set())
+                self.assertFalse(landmarks[n] - path)
+                for trigger in layout.get("triggers", []):
+                    self.assertTrue(path & areacheck.squares(trigger["rect"]))
+                    for action in trigger["actions"]:
+                        if "move" in action:
+                            dst, x, y = action["move"]
+                            # The entire crossing must be usable, even when
+                            # the bank curves close to the edge of the map.
+                            if {n, dst} == {19, 1}:
+                                self.assertFalse(areacheck.squares(trigger["rect"]) - path)
+                            moves.add((n, dst))
+                            self.assertTrue(areacheck.walkable(grids[dst], x, y))
+                            other = next(l for l in layouts if l["area"] == dst)
+                            self.assertIn([x, y], other["arrivals"])
+
+        self.assertEqual(moves, {(19, 1), (1, 19), (1, 22), (22, 1)})
+
+    def test_regional_sand_remap_is_opt_in(self):
+        stock = areas.Stock(SL, "sl")
+        layout = dict(version=1, game="sl", source=20, area=19, tiles=[[0, 0, 2, 12]])
+        original = stock.region(2)["TILE", 12]
+        mapping = areaart.colours(stock.scripts["PAL ", 2], stock.scripts["PAL ", 20],
+                                  True, same_game=True)
+        remapped = areaart.picture(original, mapping)
+        self.assertNotEqual(remapped, original)
+        for expected in (original, remapped):
+            region, _ = stock.build(layout)
+            self.assertEqual(region["TILE", region["RMAP", 19][0]], expected)
+            layout["remap tiles"] = True
+
+    def test_five_lamps_are_separate_reachable_objects(self):
+        stock = areas.Stock(SL, "sl")
+        layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
+        lamps = [(row[0] // 16, row[1] // 16) for _, row in layout["objects"]
+                 if row and row[4] == {"art": "grey-isles/lit-orb"}]
+        self.assertCountEqual(lamps, [(52, 16), (57, 20), (59, 52), (89, 68), (95, 59)])
+        grid = stock.build(layout)[0]["GMAP", 22]
+        self.assertTrue(set(lamps) <= areacheck.flood(grid, layout["arrivals"], set()))
+
+    def test_foliage_stays_off_cliff_faces(self):
+        from dsloader import regionmap
+        stock = areas.Stock(SL, "sl")
+        files = regionmap.Files(chunks=[stock.objects])
+        # The mesa scrub grows right and down from its anchor. Check every
+        # square under the sprite, including the last row of hanging leaves.
+        scrub = {9361, 9362}
+        plants = {9366, 9367, 9379, 9382, 9383, 9004, 9007, 9008, 9010, 9013,
+                  9014, 9021, 9039, 9049, 9052}
+        plateau = {1, 2, 3, 12, 89}
+        sand = {10, 11, 21, 22, 70, 71, 77, 78, 85, 86, 87, 88}
+        for name in ("elven-pass", "far-sands", "cliff"):
+            layout = json.loads((STAGED / (name + ".json")).read_bytes())
+            src = layout["source"]
+            ground = stock.region(src)["RMAP", src]
+            paints = {(x, y): (area, t) for x, y, area, t in stock.tiles(layout)}
+            level = {(20, t) for t in plateau}
+            flat = level | {(20, t) for t in sand} | {(2, t) for t in (12, 13, 22, 23)}
+            for _, row in layout["objects"]:
+                if not row or not isinstance(row[-1], int):
+                    continue
+                x, y, lift, _, obj = row
+                obj = abs(obj)
+                if obj not in scrub | plants:
+                    continue
+                dx, dy, frame = regionmap.object_frame(files, obj)
+                left, top = x - dx, y - dy - lift
+                for j in range(top // 16, (top + frame.h - 1) // 16 + 1):
+                    for i in range(left // 16, (left + frame.w - 1) // 16 + 1):
+                        base = layout.get("fill", ground[areas.square(i, j)])
+                        paint = paints.get((i, j), (src, base))
+                        self.assertIn(paint, level if obj in scrub else flat, (name, obj, i, j))
+
+    def test_outdoor_cliffs_taper_into_the_ground(self):
+        stock = areas.Stock(SL, "sl")
+        # Area 2's faces need one more row at their feet. Area 4 has the
+        # dry-land ends for these slopes, including the two rounded corners.
+        faces = {(2, t) for t in (82, 83, 96, 97, 137, 138)}
+        plateau = {(2, t) for t in (12, 13, 22, 23)}
+        for name in ("far-sands", "cliff"):
+            layout = json.loads((STAGED / (name + ".json")).read_bytes())
+            tiles = {(x, y): (area, t) for x, y, area, t in stock.tiles(layout)}
+            for (x, y), tile in tiles.items():
+                if tile in faces:
+                    self.assertNotIn(tiles.get((x, y+1)), plateau, (name, x, y))
+            if name == "far-sands":
+                # Two columns were cut short where the pink ridge meets the wash.
+                for x in (106, 107):
+                    self.assertEqual([tiles[x, y] for y in range(25, 28)],
+                                     [(20, t + x - 106) for t in (53, 63, 72)])
+
+    def test_mainland_and_islets_have_a_rock_rim(self):
+        shore = json.loads((STAGED / "cliff.json").read_bytes())
+        built, _ = areas.Stock(SL, "sl").build(shore)
+        grid, ground = built["GMAP", 1], built["RMAP", 1]
+        # The northern route around the floaters still reaches the arch.
+        north = areacheck.flood(grid, [(3, 56)], areacheck.squares([64, 38, 10, 26]))
+        self.assertIn((103, 21), north)
+        # Check the mainland and all six islets. The rear lip is a WALL
+        # drawn over deep silt. The front face is part of the ground.
+        shelf = {12, 13, 22, 23, 51, 52, 67, 68}
+        for x, y in ((11, 10), (74, 4), (77, 80), (108, 73), (56, 93), (124, 90), (28, 80)):
+            self.assertIn(ground[areas.square(x, y)], shelf)
+        # The southern bay and the inlets at the east and north stay open.
+        for x, y in ((55, 65), (107, 58), (68, 26)):
+            self.assertIn(ground[areas.square(x, y)], (1, 2, 3, 4))
+        for j in range(areas.ROWS):
+            for i in range(areas.COLS):
+                if ground[areas.square(i, j)] not in shelf:
+                    continue
+                for x, y in ((i-1, j), (i+1, j), (i, j-1), (i, j+1)):
+                    if 0 <= x < areas.COLS and 0 <= y < areas.ROWS:
+                        k = areas.square(x, y)
+                        self.assertTrue(grid[k] & 31 or ground[k] not in (1, 2, 3, 4), (x, y))
+
+    def test_tunnel_paving_has_a_broken_edge_against_rock(self):
+        from dsloader import islesart
+        tunnel = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
+        # Solid cave rock must give way to rubble or worn paving before
+        # meeting the intact floor. Check all chambers, including the pillars.
+        tiles = list(areas.Stock(SL, "sl").tiles(tunnel))
+        rock = {(x, y) for x, y, source, tile in tiles if source == 30 and 1 <= tile <= 25}
+        paving = {(x, y) for x, y, source, tile in tiles
+                  if source == islesart.DONORS["tunnel"] and 1 <= tile <= 16}
+        self.assertTrue(rock and paving)
+        for x, y in paving:
+            self.assertFalse(rock.intersection({(x-1, y), (x+1, y), (x, y-1), (x, y+1)}), (x, y))
+
+    def test_tunnel_rock_and_shore_surface(self):
+        from dsloader import regionmap
+        stock = areas.Stock(SL, "sl")
+        tunnel = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
+        # The void tile is only for the exterior. Every such square
+        # must connect to the outside of the map through other voids.
+        void = {(x, y) for x, y, *tile in tunnel["tiles"] if tile == [28, 1]}
+        edge = [(x, y) for x, y in void if x in (0, 127) or y in (0, 97)]
+        while edge:
+            x, y = edge.pop()
+            if (x, y) in void:
+                void.remove((x, y))
+                edge.extend(((x+1, y), (x-1, y), (x, y+1), (x, y-1)))
+        self.assertFalse(void)
+        shore = json.loads((STAGED / "cliff.json").read_bytes())
+        built, _ = stock.build(shore)
+        tile = built["TILE", built["RMAP", 1][areas.square(64, 46)]]
+        self.assertEqual(tile, stock.region(2)["TILE", 12])
+        self.assertGreater(len(set(regionmap.first_frame(tile).pix.tobytes())), 1)
+
+    def test_one_elemental_then_repeat_hunts(self):
+        from dsloader import areasheet, dataitems
+        stock = areas.Stock(SL, "sl")
+        layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
+        imports = areaart.Imports(stock)
+        region, art = stock.build(layout, borrowed=imports)
+        crossing, = [t for t in layout["triggers"] if {"fight": "Stone"} in t["actions"]]
+        guard = crossing["unless"]
+        self.assertEqual(crossing["actions"], [{"set": guard}, {"fight": "Stone"}])
+        watcher, = [a for a in layout["actors"] if "talk" in a]
+        self.assertEqual(watcher["talk"][0]["if"], guard)
+        self.assertNotIn("answers", watcher["talk"][1])
+        # Stopping at the fight strip must cut off both the Watcher and the fall.
+        path = areacheck.flood(region["GMAP", 22], layout["arrivals"], areacheck.squares(crossing["rect"]))
+        self.assertTrue(path.isdisjoint({(91, 64), (109, 32)}))
+        chunks = dict(stock.scripts)
+        areas.apply_art(chunks, layout, art)
+        areas.doorway(chunks, layout)
+        made = areastory.compile_story(imports, region, chunks)
+        master = gpl.decode(chunks["MAS ", 22], b"")
+        # 65h fired even on a resisted hit in DOSBox.
+        self.assertNotIn(0x65, {o.code for o in master})
+        hook, = [o for o in master if o.code == 0x6a and [a[1] for a in o.args[:4]] == crossing["rect"]]
+        off, script = (a[1] for a in hook.args[4:6])
+        ops = gpl.decode(chunks["GPL ", script][off:], b"")
+        self.assertLess(next(i for i, o in enumerate(ops) if o.code == 0x16),
+                        next(i for i, o in enumerate(ops) if o.code == 0x35))
+        stone, = [-o.args[0][1] for o in ops if o.code == 0x08]
+        self.assertNotIn(("RDFF", stone), stock.objects)
+        sheet = areasheet.read(dataitems.records(made["RDFF", stone])[0], False)
+        self.assertEqual([sheet[k] for k in ("level 1", "hp", "ac", "thac0", "award", "move",
+                                             "halves 1", "dice 1", "sides 1", "monster kind")],
+                         [14, 63, 1, 7, 10000, 9, 2, 4, 12, 7])
+        self.assertEqual(watcher["at"][2]["art"], "grey-isles/watcher")
+        self.assertTrue(any(a["at"] == [1096, 952, 165] for a in layout["actors"]))
+        # The only spawn on a return is the east fork pair.
+        call, = [o for o in master if o.code == 0x14]
+        roll = gpl.decode(chunks["GPL ", call.args[1][1]], b"")
+        visit = layout["flags"]["Hunt roll"]
+        self.assertIn(("var", 135, visit), roll[1].args[0][1])
+        self.assertEqual(roll[3].args, [("n", 1), ("var", 7, visit)])
+        ready = layout["flags"]["Hunt ready"]
+        word, mask = ready["number"], 1 << ready["bit"]
+        self.assertEqual(roll[4].args[0][1], ["(", ("var", 135, word), "&", ("n", mask), ")",
+                                             "!=", ("n", 0)])
+        chance = roll[6].args[0][1]
+        self.assertEqual((chance[1][1].code, chance[1][1].args), (0x52, [("n", 99)]))
+        self.assertEqual(chance[-2:], ["<", ("n", 35)])
+        self.assertEqual([o for o in roll if o.code == 0x16], [roll[3]])
+        self.assertEqual(roll[-1].code, 0x19)
+        hunters = [-o.args[0][1] for o in roll if o.code == 0x25]
+        self.assertEqual(len(hunters), 2)
+        self.assertEqual(set(hunters), {abs(r[-1]) for r in imports.ambush_rows})
+        self.assertEqual(set(hunters), {-o.args[2][1] for o in master if o.code == 0x1b})
+        self.assertEqual(len(set([stone] + hunters)), 3)
+        placed = {abs(row[-1]) for row in areas.OBJECT.iter_unpack(region["ETAB", 22])}
+        self.assertIn(stone, placed)
+        self.assertTrue(placed.isdisjoint(hunters))
+        exit_hook, = [o for o in master if o.code == 0x6a and o.args[1] == ("n", 96)]
+        off, script = (a[1] for a in exit_hook.args[4:6])
+        travel = gpl.decode(chunks["GPL ", script][off:], b"")
+        # Leaving before victory, or leaving a hunter alive, cannot
+        # rearm the visit. The move itself is outside this condition.
+        present = travel[0].args[0][1]
+        checks = [p[1] for p in present if isinstance(p, tuple) and p[0] == "op"]
+        self.assertEqual([op.code for op in checks], [0x80]*3)
+        self.assertEqual([-op.args[1][1] for op in checks], [stone] + hunters)
+        self.assertEqual(present.count("and"), 2)
+        self.assertEqual(present.count(("n", 999)), 3)
+        self.assertEqual(travel[2].args, [("expr", [("var", 135, word), "|", ("n", mask)]),
+                                          ("var", 7, word)])
+        self.assertEqual(travel[3].args, [("n", 0), ("var", 7, visit)])
+        self.assertEqual(travel[4].code, 0x67)
+        self.assertEqual(travel[5].code, 0x5e)
+
+        from dsloader import isles
+        picture, = {struct.unpack_from("<H", made["OJFF", n], 12)[0] for n in hunters}
+        self.assertEqual(imports.chunks["BMP ", picture], isles.picture("wall-walker", "base", False))
+        self.assertEqual(imports.chunks["BMP ", picture+1], isles.picture("wall-walker", "combat", False))
+        self.assertEqual(imports.chunks["SCMD", picture], isles.motion("wall-walker", False))
+        for number in hunters:
+            self.assertNotIn(("RDFF", number), stock.objects)
+            sheet = areasheet.read(dataitems.records(made["RDFF", number])[0], False)
+            self.assertEqual([sheet[k] for k in ("name", "level 1", "hp", "ac", "thac0", "award",
+                                                 "move", "psp", "monster kind", "alignment", "footprint")],
+                             ["Wall-Walker", 6, 27, 3, 14, 1500, 9, 80, 27, 3, 0])
+            self.assertEqual([[sheet[f"{k} {i}"] for k in ("halves", "dice", "sides", "bonus")]
+                              for i in (1, 2)], [[4, 2, 6, 0], [2, 2, 4, 0]])
+            self.assertEqual([sheet["save " + k] for k in ("death", "wand", "petrify", "breath", "spell")],
+                             [11, 13, 12, 13, 14])
+
+    def test_eight_creates_in_guarded_routine_only(self):
+        stock = areas.Stock(SL, "sl")
+        layout = json.loads((STAGED / "cliff.json").read_bytes())
+        imports = areaart.Imports(stock)
+        region, art = stock.build(layout, borrowed=imports)
+        chunks = dict(stock.scripts)
+        areas.apply_art(chunks, layout, art)
+        areas.doorway(chunks, layout)
+        areastory.compile_story(imports, region, chunks)
+        created = {abs(row[-1]) for row in imports.ambush_rows}
+        self.assertEqual(len(created), 8)
+        for row in areas.OBJECT.iter_unpack(region["ETAB", 1]):
+            self.assertNotIn(abs(row[-1]), created)
+        ops = [op for (kind, n), data in chunks.items() if kind == "GPL " and (kind, n) not in stock.scripts
+               for op in gpl.decode(data, b"")]
+        self.assertEqual([op.code for op in ops].count(0x35), 1)
+        self.assertEqual({abs(op.args[0][1]) for op in ops if op.code == 0x25}, created)
+        trigger = next(t for t in layout["triggers"] if "unless" in t)
+        trigger["actions"].reverse()
+        with self.assertRaisesRegex(ValueError, "Guard the ambush"):
+            arealimits.preview(stock, layout)
+
+    def test_far_sands_roll_returns_to_the_master_and_both_exits_reset_the_visit(self):
+        stock = areas.Stock(SL, "sl")
+        layout = json.loads((STAGED / "far-sands.json").read_bytes())
+        imports = areaart.Imports(stock)
+        region, art = stock.build(layout, borrowed=imports)
+        chunks = dict(stock.scripts)
+        areas.apply_art(chunks, layout, art)
+        areas.doorway(chunks, layout)
+        made = areastory.compile_story(imports, region, chunks)
+        master = gpl.decode(chunks["MAS ", 19], b"")
+        call, = [op for op in master if op.code == 0x14]
+        body = gpl.decode(chunks["GPL ", call.args[1][1]], b"")
+        # 31h here would end MAS before it registered the east crossing.
+        self.assertEqual(body[-1].code, 0x19)
+        visit = layout["flags"]["On watch"]
+        self.assertIn(("var", 135, visit), body[1].args[0][1])
+        self.assertIn(("var", 135, 151), body[1].args[0][1])
+        self.assertEqual(body[3].args, [("n", 1), ("var", 7, visit)])
+        roll = body[4].args[0][1]
+        self.assertEqual((roll[1][1].code, roll[1][1].args), (0x52, [("n", 99)]))
+        self.assertEqual(roll[-2:], ["<", ("n", 35)])
+        created = [abs(op.args[0][1]) for op in body if op.code == 0x25]
+        from dsloader import areasheet, dataitems
+        for n in created:
+            sheet = areasheet.read(dataitems.records(made["RDFF", n])[0], False)
+            self.assertEqual([sheet[k] for k in ("name", "level 1", "hp", "thac0", "sides 1", "award")],
+                             ["Soldier Kank", 3, 13, 17, 8, 175])
+        self.assertEqual(len(set(created)), 5)
+        self.assertEqual(set(created), {abs(r[-1]) for r in imports.ambush_rows})
+        self.assertFalse(set(created) & {abs(r[-1]) for r in areas.OBJECT.iter_unpack(region["ETAB", 19])})
+        self.assertEqual(set(created), {-o.args[2][1] for o in master if o.code == 0x1b})
+        travel = chunks["GPL ", 80][len(stock.scripts["GPL ", 80]):]
+        self.assertTrue(travel.startswith(areas._command(0x14, 1, 99)))
+        for x in (1, 126):
+            hook, = [o for o in master if o.code == 0x6a and o.args[0] == ("n", x)]
+            off, script = (a[1] for a in hook.args[4:6])
+            ops = gpl.decode(chunks["GPL ", script][off:], b"")
+            self.assertEqual(ops[0].args, [("n", 0), ("var", 7, visit)])
+            self.assertEqual(ops[1].code, 0x5e)
+
+    def test_rewards_follow_the_complete_route_and_new_items_switch(self):
+        from dsloader import dataitems, launch, worldgear, prices
+        stock = areas.Stock(SL, "sl")
+        sling = dataitems.placed(worldgear.weapon(*worldgear.STAFF_SLING_1))
+        lamp = dataitems.placed(worldgear.LANTERN_ITEM)
+        circlet = dataitems.placed(worldgear.ARROWBANE_ITEM)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(launch, "DOS_DIR", tmp), \
+                patch.object(areas, "LAYOUTS", STAGED.parent), patch.object(areas, "LEFT_OUT", []):
+            dos = Path(tmp)
+            for p in (MOD / "dos").iterdir():
+                if p.suffix.upper() in (".EXE", ".COM") and p.name.upper() != launch.PATCHED_EXE:
+                    (dos / p.name).write_bytes(p.read_bytes())
+
+            def build(enabled):
+                problem = launch.prepare_patched_game(SL, dict(launch.SWITCH_DEFAULTS, new_items=enabled))
+                self.assertFalse(problem or launch.left_out_line(), problem or launch.left_out_line())
+                return gff.read_gff((dos / icons.OBJECTS_FILE).read_bytes())
+
+            for enabled in (True, False, True):
+                obj = build(enabled)
+                gifts = dataitems.items_of(obj["RDFF", 283])
+                self.assertNotIn(sling, gifts)
+                self.assertEqual(lamp in gifts, enabled)
+                self.assertEqual(("RDFF", 2498) in obj, enabled)
+                if enabled:
+                    self.assertEqual(dataitems.placed(areastory.item(obj, 2498)), sling)
+                saved = json.loads((dos / "sl-area-items.json").read_bytes())
+                key, = (int(i) for i, spec in saved["active"].items() if spec["name"] == "Skimmer Key")
+                self.assertEqual(int.from_bytes(areastory.item(obj, key)[6:8], "little"), prices.NOT_FOR_SALE)
+                kel = dataitems.items_of(obj["RDFF", 107])
+                self.assertNotIn(circlet, kel)
+                self.assertEqual(("RDFF", 2514) in obj, enabled)
+                if enabled:
+                    self.assertEqual(dataitems.placed(areastory.item(obj, 2514)), circlet)
+                    self.assertIn(dataitems.placed(worldgear.VEILED_ROBE), kel)
+                    self.assertIn(dataitems.placed(worldgear.MR_AMULET_ITEM), kel)
+                scripts, fields = gpl.load_scripts((dos / "GPLDATA.GFF").read_bytes())
+                rewards = [-op.args[1][1] for (k, n), data in scripts.items() if k == "GPL " and (k, n) not in stock.scripts
+                           for op in gpl.decode(data, fields) if op.code == 0x39 and op.args[1][0] == "n"
+                           and -op.args[1][1] in (key, 2514, 2274, 1233, 2752, 1018, 2498, 1016)]
+                self.assertCountEqual(rewards, [key, 2514 if enabled else 2274, 1233, 2752 if enabled else 1233,
+                                                 2498 if enabled else 1016])
+            with patch.object(areas, "LAYOUTS", dos / "removed"):
+                restored = build(True)
+                self.assertIn(sling, dataitems.items_of(restored["RDFF", 283]))
+                self.assertNotIn(("RDFF", 2498), restored)
+                self.assertIn(circlet, dataitems.items_of(restored["RDFF", 107]))
+                self.assertNotIn(("RDFF", 2514), restored)
+
+    def test_editor_round_trips_the_searches_and_story(self):
+        from dsloader import areaeditstory
+        for path in STAGED.glob("*.json"):
+            for actor in json.loads(path.read_bytes()).get("actors", []):
+                if "talk" in actor:
+                    text = areaeditstory.conversation(actor["talk"])
+                    self.assertEqual(areaeditstory.parse(text, True), actor["talk"])
+                if "use" in actor:
+                    node = actor["use"]
+                    text = "\n".join(areaeditstory.instructions(node))
+                    parsed = areaeditstory.parse(text, False)
+                    self.assertEqual(parsed["actions"], node["actions"])
+                    self.assertEqual(parsed.get("if"), node.get("if"))
+
+    def test_broken_link_omits_the_route_and_both_talks(self):
+        stock = areas.Stock(SL, "sl")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            scripts = dos / kalzith.SCRIPTS_FILE
+            scripts.write_bytes(stock.files["GPLDATA.GFF"].read_bytes())
+            (dos / icons.OBJECTS_FILE).write_bytes(stock.files["SEGOBJEX.GFF"].read_bytes())
+            active = dos / "sl"
+            active.mkdir()
+            for path in STAGED.glob("*.json"):
+                (active / path.name).write_bytes(path.read_bytes())
+            (active / "cliff.json").write_text("{}")
+            other = dict(version=1, game="sl", source=38, area=12)
+            (active / "other.json").write_text(json.dumps(other))
+            with patch.object(areas, "LEFT_OUT", []):
+                self.assertIsNone(areas.install(SL, dos, "sl"))
+                for path in STAGED.glob("*.json"):
+                    self.assertIn(path.name, str(areas.LEFT_OUT))
+            self.assertEqual(json.loads((dos / "sl-areas.json").read_bytes()), [12])
+            final = gff.read_gff(scripts.read_bytes())
+            for key in (("MAS ", 20), ("GPL ", 78), ("GPL ", 211), ("GPL ", 212)):
+                self.assertTrue(final[key] == stock.scripts[key], key)
+
+    def test_disposable_install_leaves_stock_unchanged(self):
+        def files():
+            return {p.name: hashlib.sha256(p.read_bytes()).digest() for p in Path(SL).iterdir() if p.is_file()}
+
+        before = files()
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run([sys.executable, str(STAGED / "trial.py"), SL],
+                                    env=dict(os.environ, TMPDIR=tmp, TEMP=tmp, TMP=tmp),
+                                    capture_output=True, text=True, timeout=180)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(list(Path(tmp).iterdir()))
+        self.assertEqual(files(), before)

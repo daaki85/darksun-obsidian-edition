@@ -953,7 +953,8 @@ class Editor:
                 except KeyError:
                     pass  # Some OJFFs have no map picture.
             elif mode == "Ground":
-                frame = art.first_frame(self.stock.tile(area, n, self.pal))
+                chunk = self.stock.tile(area, n, self.pal, self.layout.get("remap tiles"))
+                frame = art.first_frame(chunk)
             elif n > 192:
                 frame = art.first_frame(self.stock.scripts["WALL", donor*100+n-193])
             mid = y + (height-24)//2
