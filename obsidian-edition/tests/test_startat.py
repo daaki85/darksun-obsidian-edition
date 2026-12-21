@@ -10,7 +10,12 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "playtest"))
 sys.path.insert(0, os.path.join(HERE, ".."))
-import startat  # noqa: E402
+_DISPLAY = os.environ.get("DISPLAY")
+import startat  # noqa: E402  (its paths.py sets DISPLAY to the play tests' :55: put it back for the other tests)
+if _DISPLAY is None:
+    os.environ.pop("DISPLAY", None)
+else:
+    os.environ["DISPLAY"] = _DISPLAY
 from dsloader import gpl  # noqa: E402
 
 SL = os.environ.get("DSUN_SL")
