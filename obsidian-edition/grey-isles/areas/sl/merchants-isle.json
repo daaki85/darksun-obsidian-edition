@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "requires": ["collapsed-tunnel.json"],
+  "requires": ["collapsed-tunnel.json","tsalaxa-outpost.json"],
   "game": "sl",
   "source": 9,
   "area": 36,
@@ -4371,7 +4371,7 @@
     [null,[1720,600,0,136,-9008]], [null,[1096,920,0,8,-9007]], [null,[1848,520,0,136,-9008]], [null,[504,456,0,8,{"art":"grey-isles/tsalaxa"}]],
     [null,[728,456,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1320,280,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1592,280,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[584,472,0,8,{"art":"grey-isles/lit-brazier"}]],
     [null,[840,472,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1176,488,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1640,648,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[728,1240,0,8,{"art":"grey-isles/olom"}]],
-    [null,[696,1240,0,8,{"art":"grey-isles/driftweed"}]], [null,[1192,1256,0,8,{"art":"grey-isles/driftweed"}]]
+    [null,[696,1240,0,8,{"art":"grey-isles/driftweed"}]], [null,[1192,1256,0,8,{"art":"grey-isles/driftweed"}]], [null,[1152,704,0,0,{"art":"grey-isles/agent","base":105,"stats":{"name":"House agent"}}]]
   ],
   "actors": [
     {
@@ -4451,9 +4451,140 @@
           }
         ]
       }
+    },
+    {
+      "at": [
+        1152,
+        704,
+        {
+          "art": "grey-isles/agent",
+          "base": 105,
+          "stats": {
+            "name": "House agent"
+          }
+        }
+      ],
+      "mood": "talk",
+      "group": "Agent",
+      "talk": [
+        {
+          "text": "Looking for work? House Tsalaxa pays in good ceramic. Ask for the patriarch in the hall!",
+          "answers": [
+            {
+              "text": "Where's the hall?",
+              "next": 2
+            },
+            {
+              "text": "What's House Tsalaxa?",
+              "next": 3
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Up the road, through the big gate. Go by day. The gate's barred after dark.",
+          "answers": [
+            {
+              "text": "What's House Tsalaxa?",
+              "next": 3
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "A Draj house. Salt, silk, spice -- whatever crosses the silt, we carry it.",
+          "answers": [
+            {
+              "text": "Where's the hall?",
+              "next": 2
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ],
+      "face": 111
     }
   ],
   "triggers": [
-    {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]}
+    {
+      "rect": [
+        29,
+        35,
+        3,
+        1
+      ],
+      "actions": [
+        {
+          "move": [
+            22,
+            108,
+            27
+          ]
+        }
+      ]
+    },
+    {
+      "rect": [
+        62,
+        30,
+        3,
+        1
+      ],
+      "actions": [
+        {
+          "when": {
+            "if": "Night",
+            "actions": [
+              {
+                "message": "The gate is barred for the night."
+              }
+            ],
+            "else": [
+              {
+                "move": [
+                  24,
+                  63,
+                  61
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [
+        87,
+        41,
+        3,
+        1
+      ],
+      "actions": [
+        {
+          "message": "The warehouse doors are barred from inside."
+        }
+      ]
+    }
+  ],
+  "flags": {
+    "Night": 161,
+    "Agent roll": 162
+  },
+  "external": ["Night"],
+  "night flag": "Night",
+  "encounter": [
+    {
+      "visit": "Agent roll",
+      "every": true,
+      "unless": "Night",
+      "chance": 100,
+      "group": "Agent"
+    }
   ]
 }

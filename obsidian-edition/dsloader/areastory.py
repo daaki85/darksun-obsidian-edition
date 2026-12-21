@@ -872,6 +872,10 @@ class Story:
         if mode != "use":
             keys(node, "if unless actions")
             script = kalzith._Script()
+            if self.stock.game == "sl":
+                # A thing used is no talk: clear the last talker's portrait, as a walk trigger
+                # does, or its narration shows under that face (the bell after the patriarch).
+                command(script, 0x54, 0)
             if mode == "water":
                 # SL 11, GPL 177. Drinking is narration. The plot-specific
                 # event at well 1332 is deliberately local to that well.
@@ -934,6 +938,8 @@ class Story:
             command(script, 0x21, gpl.PARTY, key_xp)
             self.notice(script, f"The party gains {key_xp:,} experience points!")
         script = kalzith._Script()
+        if self.stock.game == "sl":
+            command(script, 0x54, 0)  # (no talker's face on a search, as above)
         word = self.automatic(f"Used {x} {y}" + (f" {shared}" if shared is not None else ""))
         def found():
             command(script, 0x16, 1, ("var", 7, word))

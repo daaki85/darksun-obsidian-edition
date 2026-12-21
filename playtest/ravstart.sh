@@ -70,6 +70,7 @@ for poke in [p for p in os.environ.get('RAV_POKE', '').split(',') if p]:   # (FI
     data[at:at + len(new)] = new; open(exe, 'wb').write(data); print('# poked %X: %s' % (at, new.hex()))
 print('\n'.join(ravager.conf_lines(sys.argv[1], sys.argv[2], cd=os.path.join(sys.argv[1], 'data.cue'))))
 PY
+python3 "$PT/startat.py" --prepare --rav >&2   # (startat.py's jump scripts in the copy: read at the game's start)
 else
 { echo "[autoexec]"; echo "mount c $F"; echo "imgmount d $F/data.cue -t iso"
   [ -n "$RAV_UMB" ] && { echo "mount e $REPO/obsidian-edition/dos"; echo 'e:\umbplus.com'; }

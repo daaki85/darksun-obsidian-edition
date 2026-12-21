@@ -26,6 +26,7 @@ import os, sys; from dsloader import ravager
 sl = sys.argv[3] if os.path.isfile(os.path.join(sys.argv[3], 'SEGOBJEX.GFF')) else None
 problem = ravager.prepare(sys.argv[1], sys.argv[2], {}, sl)
 print('the Loader\'s copies made:', problem or 'ok'); sys.exit(1 if problem else 0)" "$WORK/rav" "$REPO/obsidian-edition/dos" "$GAME") || exit 1
+python3 "$PT/startat.py" --prepare --rav   # (startat.py's jump scripts in the copy, as ravstart.sh)
 [ -f "$WORK/dsun.pid" ] && kill -9 "$(cat "$WORK/dsun.pid")" 2>/dev/null; sleep 1
 if [ ! -d "$F" ]; then     # (the big files linked, the rest copied: the game writes its saves and roster)
   mkdir -p "$F"; for f in "$WORK/rav"/*; do

@@ -1000,7 +1000,8 @@ to check the clear approach to the seat.
   wall wheel) gives the red "no" pointer, in DOSBox and on the program alike; try the middle of
   the picture or a few pixels around before calling it a difference (2026-11-29, the sewers'
   broken wheel). Some wheels give "no" wherever they are clicked (the temple gate's, in both).
-- **Moving the party in memory** (for a check where the way is shut): `teleport.py X Y CX CY`
+- **Moving the party in memory** (for a check where the way is shut; to another area or square the scripts
+  see, `startat.py`): `teleport.py X Y CX CY`
   writes each of map objects 0-3's x, y words at DS:669Dh + 32n (map units) and the camera at
   DS:1178h; then walk one step with `walkto.py`: the game redraws and makes the objects near the new
   place. Only for checks; the scripts see none of it.
@@ -1484,12 +1485,22 @@ tools, and where each is described:
 - **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
   with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
   makes the second sure to run.
-- **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-celgor`, `kalprobe.py
-  5e7ffe000b003e00258f00` and the pens' defiler's Talk move the party to region 0Bh before the council hall; flags 135=1
+- **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-celgor`, `startat.py 0x0B 62 37`
+  puts the party in region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
+  startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
+  (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on
+  arrival. It works in DOSBox and the recompiled program, both games, with no talk and no click: it puts a one-square
+  walk trigger in memory on each square round the leader, runs the script from it with one arrow key step, and waits
+  until the party is there (ARRIVED, or the nearest open square). The jump scripts are the tool's own, GPL 4000-4063,
+  added to the Loader's GPLDATA/GPLDAT2 copy at start by every start script (`--prepare`): the game reads that index
+  only when it starts. The game keeps a script it has run, so each jump takes the next number (64, in turn). It sets
+  autosave and quick save off first. Only for tests: nothing of it is in the player's game.
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Act 1 layouts are in
-  `obsidian-edition/areas/sl/` (since #1209); from `selling-junk-celgor` run `kalprobe.py` with a
+  `obsidian-edition/areas/sl/` (since #1209); `startat.py tunnel` (or `cliff`, `far-sands`) puts the party there.
+  The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
   5Eh move (`5e7ffe`, then region, column and row each as `00` and one byte, then `8f00`: the Cliff by Toma
   `5e7ffe0001002f00398f00`; 16h is the tunnel, 1 the Cliff; a byte short stops the game at the Talk, so kalprobe.py and ravprobe.py refuse it: probecheck.py, #1234), the pens'
   defiler's Talk, and Space at the region's picture. A search gives to the leader. With the leader's backpack full
@@ -1499,6 +1510,9 @@ tools, and where each is described:
   set `clockset.py` to 22:00 after the defiler's Talk opens and before Space (the dice log sets the layout's Night
   word within seconds); set before the Talk, Celgor's night place breaks the jump. **Walking on an Isles map**:
   `walkto.py` stalls (the view doesn't follow): drag it with `scroll.py`, then click the map point less the camera.
+- **Never rewrite the whole GPLDATA.GFF while the game runs** (2026-12-21): a file opened for writing is emptied
+  first, and the game reads scripts from it at any time: "BAD GPL EXIT" or "Memory is running low: 0 KB" and a
+  crash follow, even with an unchanged script. Write a script's bytes in place (`startat.py`'s `write_jump`).
 - **A jump with kalprobe.py, step by step** (2026-12-21): after `loadsave.sh`, wait a few seconds, then `xdotool
   windowfocus W` and `xdotool mousemove --window W 160 30 click 1`, and check `click.py 60 150 none` reads (60, 149):
   a pointer stuck at its old place means the mouse isn't captured and every click lands there as a walk. Celgor
@@ -1514,6 +1528,10 @@ tools, and where each is described:
   picture never changes; `islesart.TOGGLES` gives the Isles' own one. A small switch (the tunnel's lamps) may open
   its Look box only from the bottom of its picture box: try points down its box with the eye. Use is the third
   button. Give `pointer.py` a floor point (`pointer.py look 60 150`).
+  **Talk to anyone, stock or ours, with the lips, the Look box's FIRST button** (logs/2026-12-21-isles-act-2-house.md);
+  the box sits beside the clicked figure, so read its buttons from a shot. `dice.txt` logs every spoken line,
+  the answers offered and the one picked: read it to check words. A layout's Night word set by hand is reset by
+  the dice log within seconds: move the clock instead (`clockset.py`; with no number it prints the clock).
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
   the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
   holds it (mode 3) and a slot in the inventory takes it.
