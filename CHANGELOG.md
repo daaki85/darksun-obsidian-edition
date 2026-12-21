@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Insect Plague and Magical Stone checked in play, both games** (branch `claude/spells-books-rest`). Insect Plague
+already did 1 a round to a creature in its cloud that fails its save in Shattered Lands (with Afraid; no spells for a
+round either way): its description now says so. The sequel's record had no damage and no save, so every creature in
+the cloud was only made Afraid: it takes Shattered Lands' 1d1 and save vs spell (`insect_plague_damage`), and Shattered
+Lands' description. Magical Stone needed no change: both games already double a stone on an undead (2 to 8, the
+*Player's Handbook*'s 2d4's range); the dice log now says "(doubled: Magical Stone against an undead)". Played in both
+games (`playtest/logs/2026-12-20-body-weaponry.md`).
+
 **Dev: a new item name's steps, both games** (branch `claude/item-name-test-message`, #1203). The item-name test
 and comments sent a contributor to a list DSCLOG no longer has (`EXTRA_NAMES`). They now give the real steps, in
 `names.py`'s docstring: the next entry in `names.NAMES`, `names.EXTRA` and DSCLOG's `NAMES_EXTRA` raised together, the
@@ -102,7 +110,7 @@ claws cut; Flame Blade +2 against undead and Spiritual Hammer +1 for every 6 cas
 `SPELL_BLADES` swing hook, named in the dice log; Entangle holds 10 rounds, not 1; a save takes all of Psychic
 Crush. True descriptions for those and for Synaptic Static, Insect Plague and Summon Insects (Shattered Lands'
 own records; the sequel keeps its texts for those two, its records differ). Played in both games
-(`playtest/logs/2026-12-20-body-weaponry.md`). Magical Stone needed nothing: both games already double a stone on an undead (2 to 8, the book's 2d4's range). Left for later: Insect Plague's
+(`playtest/logs/2026-12-20-body-weaponry.md`). Left for later: Magical Stone's 2d4 against undead, Insect Plague's
 1 a round (new hooks, and the sequel's helper has no site numbers free), and Dispel Evil.
 
 **Party shields in both games.** Wood and leather use subdued browns with a small highlight

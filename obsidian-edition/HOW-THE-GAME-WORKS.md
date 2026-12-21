@@ -637,7 +637,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Deflection | small missiles miss | missile attacks miss it |
 | Dispel Evil | AC −7 against summoned evil creatures, which save when hit | AC −7 against evil; no save for the creature |
 | Flame Strike | 6d8; save for half | the same, fire |
-| Insect Plague | 1 a round, blocks sight, no spellcasting | Afraid on a failed save, 2 rounds a level, and no spells for a round; no damage |
+| Insect Plague | 1 a round, blocks sight, no spellcasting | each round in the cloud: no spells for a round, and on a failed save 1 damage and Afraid, 2 rounds a level (seen in DOSBox) |
 | Ironskin | immune to weapons | 1d6 blows stopped |
 | Quicksand | sinks and is held; 1 turn + 1 round a level | Stuck on a failed save, for 1 round |
 | Raise Dead | by CON and how long dead; −1 CON; 1 HP | always works on someone dead who isn't an elf: −1 CON, 1 HP; the log: the HP and the CON change |

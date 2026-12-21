@@ -310,7 +310,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   helper change load a fight save on the program (`fountain-user`, `ravager-after-ambush`) and play a turn
   or two, then grep `dsun.log` for `no function` (2026-11-30: AOO_BARE's visit, found that way). **Rest once too** (`resthere.sh`, the Roost's ring in the sequel): the first rest on the program crashed it on
   RP_PASS's calls into the game (2026-11-30, logs/2026-11-30-recompiled-ranger-rest.md; the build now seeds those).
-  `restvars.py` reads DOSBox only: on the program read the dice log's "At rest:" lines.
+  `restvars.py` reads DOSBox only: on the program read the dice log's "At rest:" lines. With the wide view on, `resthere.sh 205 120` misses the ring: start
+  the program with `DS_WIDE=0` for it. The sequel's `ravgo.py` and `ravfight.py` don't follow the program (the
+  party walked but they read it standing still, 2026-12-20): walk with `ravclick_recomp.py` clicks (the plain arrow up
+  the street meets Tyr's thieves) and fight with Computer Control on the USE screen.
 - **A helper that sends the game elsewhere** (2026-12-17, logs/2026-12-17-free-look.md): the program numbers each
   routine's code from the routine's own segment (SL's in-view test 0AC0:AC7A runs as 1627:000A), so an INT
   handler that writes a game offset as the way back (`mov word [bp+..], 0xACC0`) sends it nowhere, and a
