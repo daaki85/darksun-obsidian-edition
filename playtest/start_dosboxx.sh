@@ -39,6 +39,7 @@ python3 -c "
 from dsloader import launch
 s = launch.load_settings(); s.update(game_dir='$GAME', window_scale=1, fullscreen=False, autosave=False, quick_save=False); launch.save_settings(s)"
 ARGS=$(python3 -m dsloader.dosboxx "$GAME" "$WORK/dosboxx.conf" "$MEM" "$@") || exit 1
+python3 "$PT/startat.py" --prepare   # (startat.py's jump scripts in the copy, as start.sh)
 echo "$MEM" > "$WORK/memfile.path"
 cd "$WORK" && (SDL_AUDIODRIVER=${PT_SDL_AUDIO:-dummy} SDL_DISKAUDIOFILE="${PT_AUDIO:-/dev/null}" setsid nohup "$DBX" $ARGS > "$WORK/dosbox.log" 2>&1 < /dev/null & echo $! > "$WORK/dbx.pid")
 cp "$WORK/dbx.pid" "$WORK/dsun.pid"   # (live.py's)

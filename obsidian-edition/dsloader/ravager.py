@@ -2295,7 +2295,13 @@ GLOVES_OWN = EXTRA_FIRST + len(SL_EXTRA_TYPES)  # (147)
 KREEN_OWN = GLOVES_OWN + 1  # (148-150)
 TORCH_TYPE = KREEN_OWN + 3
 LANTERN_TYPE = TORCH_TYPE + 1
-RAV_TYPE_COUNT = LANTERN_TYPE + 1  # (ALL 4's rows in the Loader's copy)
+# ... and after them Grey's Scale's arm piece (Shattered Lands' type 54 as itemtables.TYPE_FIXES has it: metal,
+# scale's AC 1), which a party taken across brings as a piece +2 (greyscale.py): on the sequel's metal arm armour
+# (type 2, chain's AC 2), where ITEMS.BIN's pair put it, it was AC 4 against Shattered Lands' 3. Its leg piece
+# takes the sequel's metal leg armour (63), AC 1 as SL's mended 24 is.
+SL_GREY_ARMS_RECORD = bytes.fromhex("000000003200fa000403000000000080" "6f120100")
+GREY_ARMS_OWN = LANTERN_TYPE + 1
+RAV_TYPE_COUNT = GREY_ARMS_OWN + 1  # (ALL 4's rows in the Loader's copy)
 
 
 def wotr_type(sl: bytes) -> bytes:
@@ -2716,7 +2722,8 @@ def mod_types_table(types: bytes) -> bytes:
         if (t + 1) * TYPE_SIZE <= len(out):
             out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,)
-                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE)))
+                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE))
+                                             + (SL_GREY_ARMS_RECORD,))
 
 
 # The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a

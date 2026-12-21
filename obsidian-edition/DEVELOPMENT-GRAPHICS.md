@@ -183,6 +183,15 @@ The native spell drawings, uncostumed figures and separate thri-kreen art
 stay in place. No movement script or attack length changes.
 See the [DOSBox checks](../playtest/logs/2026-12-20-party-weapons.md).
 
+Bare skin under an outfit (the Gladiator's arms and chest, #1226) is drawn by `spriteskin.py`.
+`spritegear` tags every skin pixel of the undressed figure with a `spriteskin.Skin`. The tag keeps the
+old colour index for fitting gear and carries the new shade: the stroke and dark contour of the race's
+own party model (`DARK`, the deep folds under L* 25). A bare Gladiator so looks like that race's default
+figure. `sprites.py` writes the Shattered Lands shade and `ravdress.py` the sequel's (tan flesh in
+Tyr); a weapon painted in the same colour replaces the tag. The half-giants keep their own skin, and
+the halfling man keeps his. `tests/test_spriteskin.py`; the measurements and DOSBox comparison are in
+the [play log](../playtest/logs/2026-12-21-skin.md).
+
 The game keeps every picture it loads in a table of 300 slots and a store of
 a fixed 741,376 bytes, appends a slot (and the room after the last) for each
 picture number it hasn't got, and gives neither back until an area loads. So
@@ -511,7 +520,7 @@ the tables' offsets in the far block +1988, +1990, +1992 (the Loader writes ther
 (`dsloader/ravlog.py`, on `ghost.Ghosts`, its colours parameterised): the sequel cycles 1-31, so REP is
 made of 32-255; Invisible is effect 53 and Detect Invisibility 25; the dice log's `_ghost_pass` writes the
 tables after the dust's. `RAV_NO_GHOST=1` (`playtest/ravdice.py`) leaves them unwritten: the control.
-Memory: DSCLOG2.EXE 55,840 bytes, 94,512 bytes of upper memory left (the shine's build: 100,832); without
+Memory at the port (2026-11-26; DSCLOG2.EXE is far bigger now): DSCLOG2.EXE 55,840 bytes, 94,512 bytes of upper memory left (the shine's build: 100,832). Without
 an HMA the far block, 8.5 KB bigger, goes to upper memory too. Played:
 [log](../playtest/logs/2026-11-26-ravager-see-through.md).
 Tests: `tests/test_ravghost.py`.
@@ -519,7 +528,7 @@ Tests: `tests/test_ravghost.py`.
 ## Day and night, and lights
 
 ([In the features page](FEATURES.md#day-and-night); the lights to carry: [ITEMS](ITEMS.md#carried-lights); the
-hour's rules: [DEVELOPMENT-RULES](DEVELOPMENT-CHARACTERS.md#day-and-night-rules).) Both games, with the Options tab's
+hour's rules: [DEVELOPMENT-CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules).) Both games, with the Options tab's
 **Day and night** (`night_tint` in the settings, on by default; the dice log's `night_tint` property sets
 `stealth.CLOCK` with it).
 

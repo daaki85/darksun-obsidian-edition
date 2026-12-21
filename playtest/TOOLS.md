@@ -118,7 +118,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `outfitlive.py MEMBER [classes=C1,C2,C3] [slot=SLOT]` | checks the Loader's class outfit live: sets party member MEMBER's three class bytes (sheet +21h, the creation codes: 1 cleric, 6 druid, 9 fighter, 10 gladiator, 11 preserver, 12 psionicist, 13 ranger, 17 thief)... |
 | `pacerec.sh on\|off OUT.mkv` | a recording for docs/steady-pace.gif: pens-after-arena, steady pace on or off, the party walked east and back, recorded at 70 frames a second from the X display (the DOSBox window at 0,0, 320x240) |
 | `paintshots.py GAME OUT [--menu] FIGURE:BUILD[,BUILD...] ...` | the creation screen's big painting (the inventory's, for the classes picked) of each figure and class build, a 320x200 picture of the screen for each, in either game. |
-| `panel.sh hide\|show` | the combat log panel (bottom right) hidden or shown, by its frame's pixel at 140,150 in the 320x240 window grab (140,125 in the 320x200 capture; |
+| `panel.sh hide\|show` | the combat log panel (bottom right) hidden or shown, by its frame's pixel at 137,150 in the 320x240 window grab (137,125 in the 320x200 capture; |
 | `panelcopies.py DIR` | frames of framegrab.sh (320x240) with copies of the combat log's docked panel left on the map: its stone and well colours counted left of it (x 0-133, rows 130-239) and above it (x 136-319, rows 100-140), more than... |
 | `party.py` | each party member's classes and levels, the gladiator flag, the scores the game uses now (the creature record's), and every item with its slot, +0Eh and +0Fh (ability bytes) |
 | `passmiss.sh` | in a fight, the party's turns passed through each member's END menu (memberpos.py, E) until a foe misses (the dice log's "-> miss"), then the view dragged and shots taken (missdrag.png, missafter.png). |
@@ -245,6 +245,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `start_dosboxx.sh DOSBOX-X [name=value ...]` | the mod in DOSBox-X (the Options tab's other engine: dsloader/dosboxx.py), a game of its own beside the shared one, for the kit's tools. |
 | `start_recomp.sh` | the game on Dark Sun Recompiled ($DSUN, its build of the mod) instead of DOSBox, with the Loader's patched game prepared as start.sh does and the dice log attached. |
 | `start_stock.sh [GAMEDIR]` | the stock game (no Loader, no dice log) in plain DOSBox on :55, from GAMEDIR (default $WORK/darkfix-inst: a copy of inst with OpenDS's darkfix applied by darkfix_apply.py). |
+| `startat.py AREA [COL ROW]` | start the party here, for a test: the party moved to any area and square of the running game, from any save, in Shattered Lands or Wake of the Ravager (--rav), DOSBox or Recompiled, with no talk to click and no... |
 | `state.py` | one line of the game's state: fight (fight_on, whose turn), region, the leader's map position, the camera, and the flags named on the command line (state.py 11 505) |
 | `stepfight.sh` | from the arena gate, clicks south until the fight is on (topartyfight.sh's last loop) |
 | `swapline.py [MATCH TEXT]` | reads DSCLOG's text swap (the arena ring's line, ring.py) in the running game, or sets it to show TEXT for the next dialogue line starting with MATCH (memory only). |

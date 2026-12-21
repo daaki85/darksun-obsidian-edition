@@ -1,4 +1,10 @@
-# Editing an area
+# Development: areas
+
+*Part of the [development notes](DEVELOPMENT.md). For developers working on the area editor and
+its layouts. It covers the Grey Isles' layouts, the JSON a layout records, the script compiler and the GPL it
+writes, the creature and item records, and the DOS limits a built area must fit. The player's steps
+(painting, placing, the doorway, the first talk) are on [Make your own area](AREA-EDITOR.md); this
+page links there rather than repeating them.*
 
 An area layout describes changes to a stock map. It names the game, the map to start
 from and the area number to use in the game. This lets two people work on a map by
@@ -8,11 +14,23 @@ Keep the original game folder intact. The Loader builds the map and any doorways
 its working copy at start-up. Keep game files, pictures extracted from them and
 saved games out of your layout.
 
+## Contents
+
+- [The Grey Isles](#the-grey-isles): Act 1's layouts, linked maps, encounters and rewards
+- [The editor and its files](#the-editor-and-its-files): launching, numbers, blocking bytes, the free areas, saves
+- [Example layouts](#example-layouts)
+- [Borrow pictures from the other game](#borrow-pictures-from-the-other-game) and [unused SSI art](#unused-ssi-art)
+- [Grey Isles creatures](#grey-isles-creatures)
+- [What the layout records](#what-the-layout-records)
+- [Area scripts](#area-scripts): the layout's fields, the instructions, saved numbers, tests and counters, the compiled GPL
+- [Named items and placement sheets](#named-items-and-placement-sheets)
+- [Check area and DOS limits](#check-area-and-dos-limits): the limits, use scripts, the overhead map, doors, water, shops and rest, NPC spells, room for worn gear
+
 ## The Grey Isles
 
-Act 1 of the Grey Isles plays in every Shattered Lands game (Daaki, 2026-12-20). Its four
+Act 1 of the Grey Isles plays in every Shattered Lands game. Its four
 layouts are in `obsidian-edition/areas/sl/`, the folder the Loader reads for the selected
-game (`areas/wotr/` for Wake of the Ravager), and they ship in the release zip. Their route
+game (`areas/wotr/` for Wake of the Ravager). They ship in the release zip. Their route
 notes (`areas/sl/README.md`) and `trial.py` stay out of the zip, and so does the staging
 folder `obsidian-edition/grey-isles/areas/sl/`, where later acts are built until they are
 ready for play. The editor's `art/grey-isles/` ships too.
@@ -83,7 +101,7 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   new part of 212 with 14h. The script must fit the stock buffer and
   the original answer must match exactly once.
 
-### Encounters and linked rewards in the staged layouts
+### Encounters and linked rewards in the Act 1 layouts
 
 The [route notes](../reports/grey-isles-act-1-concepts/encounters.md)
 list the squares and optional checks. These extra fields are authored
@@ -184,84 +202,53 @@ Class 6 halves cold and electricity as well as fire. Neither gives a
 ssurran's exact protection, so the Wake default remains class 0 (normal
 fire damage). Changing a shared mask would affect stock creatures too.
 
-## Make a first map
+## The editor and its files
 
-1. On Windows, double-click **Area Editor.bat** beside the Loader. The editor uses the
-   Loader's Python and Tk, plus Pillow for pictures. If needed, the launcher shows the
-   command to install Pillow. From a terminal in this folder you can also run
-   `python -m dsloader.editor` and optionally give it a game folder.
-2. Pick the original folder with the game's `RGN` files. The editor opens
-   maximised with a plain folder chooser. Once you choose a game, its own
-   menu frames, buttons and font appear. **Open area** edits a copy
-   under its existing number. **New from** copies the map, art references and placed
-   objects to a free number. All numbers in the editor are decimal. For example,
-   Wake of the Ravager's area 50 is `RGN032.GFF`.
-3. Use **Ground** to pick a tile and drag to paint. **Art from area** lets you
-   borrow a tile from another stock map. Same-game imports have amber labels.
-   For example, **3/12** means tile 12 from area 3. Imports appear after the
-   local tiles when you reopen a layout. Right-click the map to sample a tile.
-   The new picture uses the destination palette.
+The player's steps are on [Make your own area](AREA-EDITOR.md): [choosing a free
+number](AREA-EDITOR.md#choose-a-free-number), [painting and placing](AREA-EDITOR.md#paint-and-place-things)
+and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a developer needs beside them:
 
-   Use **1x**, **2x** or **3x** to zoom around the centre, or hold Ctrl and
-   turn the wheel to zoom at the pointer. With the pointer over the map, use
-   the arrow keys or hold Space and drag to pan. Middle-drag and the scrollbars
-   work too. **Grid** numbers every eighth square. The bar below the map gives
-   the square and pixel under the pointer at any zoom. The top left is (0, 0).
-4. **Blocking** edits one grid byte per square. Red marks walls (192 and up),
-   yellow marks obstacles (64 to 95), blue marks edges and doorways (1 to 31).
-   Type a value or right-click to sample one. In Shattered Lands the low five
-   bits also select the wall picture. Choosing a wall from another area changes
-   that picture number everywhere on this map. Wake of the Ravager uses placed
-   scenery and has no separate wall pictures in its stock files.
-5. In **Objects**, choose a picture and click clear ground to add it. Enter an
-   object number or part of a name and press **Find** or Enter to jump to a
-   match. Hover over a picture or a placement for its name and number.
-   The editor reads the game's creature and item names. Scenery often has
-   no name. A dash means the object has no map picture. Click a placed object
-   to select it, drag to move it, or use **Mirror**, **Delete** and **Edit**. Positions are pixels. Edit also
-   lets you change height, flags and the signed object number. The editor shows
-   initial placements. Story scripts can move or remove them in play. When
-   editing an existing area, deleting an object shifts later object numbers
-   in the placement list. This can break story scripts. Use a fresh slot
-   for changes like that, or move the object to an unused spot.
-6. In Wake of the Ravager use **Rename** and **Palette** to name the map and
-   change individual colours. In Shattered Lands a new map uses its source's
-   colours. **Undo** or Ctrl+Z backs up one edit.
-7. Choose **Doorway** and fill in both ends as described below. Use **Save**
-   to write the layout to `areas/sl/` or `areas/wotr/` beside the Loader. Use
-   **Open JSON** to continue editing. Save elsewhere for a work in progress.
-   Start the game through the Loader to build the area. With Recompiled use a
-   build made with the current DOS helpers. A layout the Loader can't build is
-   left out: the game still starts, and the Loader's "Started without" line
-   names the file and why.
+- **Launching.** `Area Editor.bat` beside the Loader, or `python -m dsloader.editor [game folder]`
+  from `obsidian-edition/`. The editor uses the Loader's Python and Tk, plus Pillow for pictures; the
+  launcher installs Pillow or shows the command. It reads the original folder with the game's `RGN`
+  files and shows that game's own menu frames, buttons and font.
+- **Numbers.** Every number in the editor is decimal: Wake of the Ravager's area 50 is `RGN032.GFF`.
+  Placement positions are pixels; squares count from (0, 0) at the top left.
+- **Blocking** edits one grid byte per square. Red marks walls (192 and up), yellow obstacles (64 to
+  95), blue edges and doorways (1 to 31). In Shattered Lands the low five bits also select the wall
+  picture. Choosing a wall from another area changes that picture number everywhere on the map.
+  Wake of the Ravager uses placed scenery and has no wall pictures in its stock files.
+- **Placements.** The editor shows the initial placements; story scripts can move or remove them in
+  play. In an existing area, deleting an object shifts the later object numbers in the placement
+  list, which can break the area's stock scripts. Use a free slot, or move the object out of the way.
+  **Edit** changes height, flags and the signed object number.
+- **Colours.** Wake of the Ravager layouts can rename the map and change palette entries; a
+  Shattered Lands map keeps its source's colours.
+- **Saving and building.** **Save** writes the layout to `areas/sl/` or `areas/wotr/` beside the
+  Loader. The Loader builds it at the next start (with Recompiled, a build made with the current DOS
+  helpers). A layout it can't build is left out, with its file and reason under **Started without**,
+  and the game still starts. Two layouts for one area: the first in filename order is built and the
+  next is left out ("it repeats area N", `areas.install`).
 
-The free areas are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in
-Shattered Lands and 53 and 64 in Wake of the Ravager. Leave the files in the
-game folder alone. Remove a layout from the active folder and restart to stop
-building it. Keep a separate save outside the new map. Use the same layouts
-and filenames when loading a save made inside one. The game stores trigger
-numbers and kept objects in saves. The Loader adds doors in filename order. A save made before adding the door has the old triggers
-for the area where it was made. **Leave and re-enter that area** to see the door.
+The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in Shattered
+Lands and 53 and 64 in Wake of the Ravager. Act 1 of the Grey Isles takes 1 (`cliff.json`), 19
+(`far-sands.json`) and 22 (`collapsed-tunnel.json`), and edits area 20 in place (`elven-pass.json`).
+That leaves ten Shattered Lands numbers for other layouts.
 
-## Connect a doorway
+Remove a layout from the active folder and restart to stop building it. The game stores trigger
+numbers and kept objects in saves. Keep a save made outside a new map, and use the same layouts and
+filenames when loading a save made inside one. The Loader adds doors in filename order. A save made
+before a door was added has the old triggers for the area where it was made: **leave and re-enter
+that area** to see the door.
 
-Pick open ground in both maps. Give the neighbour's number, then the left
-column, top row, width and height of the rectangle to walk into there. Enter
-the column and row where the party should appear here. Give the same details
-for the way back. Separate numbers with spaces. Keep each arrival clear of
-the trigger rectangle and of walls and objects. A painted wall or a grid byte
-alone cannot move the party.
+## Example layouts
 
-**Locate** centres the cyan door and yellow arrival square. Drag either marker
-or its label to move it by whole squares. Hold Shift while painting underneath
-a marker. **View** followed by an area number shows the neighbour's stock map.
-You can drag the other end of the door and the return arrival square there.
-The rest of the neighbour is read-only. **Back** returns to the layout.
-**Undo** works on either side. Save once to keep both ends in the same file.
-
-Two optional [example layouts](../playtest/areas/) are in the source checkout.
-Copy just the JSON for your game into its active folder. They leave a patch of
-different ground by the return door.
+Two optional [example layouts](../playtest/areas/) are in the source checkout (not in the release
+zip). Each is a copy of a stock map with a patch of different ground by the return door. Copy the JSON
+for one game into its active folder. **In Shattered Lands, `desert.json` (and its `flags/`, `imports/`,
+`isles/` and `stories/` versions) use area 1, which Act 1's `cliff.json` takes.** The Loader builds
+`cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
+`cliff.json` and the rest of Act 1 out of `areas/sl/` (the four require each other).
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
 | --- | --- | --- | --- |
@@ -270,17 +257,11 @@ different ground by the return door.
 
 ## Borrow pictures from the other game
 
-Choose **SL art** or **WotR art** in Ground or Objects. The editor looks in
-the same places as the Loader. If it asks for the second folder, choose the
-installed game. The editor remembers it in the Loader settings. The game
-you opened first still decides the map format and rules.
-
-Choose a donor in **Art from area** for ground, or use **Find** for a creature,
-item or piece of scenery. Blue labels mark the other game's art. Amber labels
-mark tiles from another area of the same game. Sample a square to return
-to its source. **Free areas** marks saved layouts that need both games.
-If either source is missing, the Loader names the affected layout under
-**Started without** and carries on with the rest.
+The player's steps are under [Borrow pictures from the other game](AREA-EDITOR.md#borrow-pictures-from-the-other-game).
+The editor looks for the second game where the Loader does and keeps its folder in the Loader's
+settings. The game opened first decides the map format and rules. **Free areas** marks saved layouts
+that need both games. With either source missing, the Loader names the layout under **Started
+without** and carries on with the rest.
 
 Try the two layouts in `playtest/areas/imports/` in place of the examples
 above. A borrowed tile entry looks like `[61,60,{"game":"wotr","area":50,"tile":2}]`.
@@ -349,7 +330,10 @@ A reference can omit the stats or override just some of them. The Loader
 and editor both clamp the values to the ranges beside the fields.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
-Ravager. The SL ssurran wears picture 280 on object 84. Ravager uses its
+Ravager, for the 19 figures both games offer. `isles.SL_BASES` adds six Shattered
+Lands art templates (the silt runners and the salt traders' people, listed in the
+[art README](art/grey-isles/README.md#act-1-additions-for-shattered-lands)). They take
+the stock record's rules and have no book profile. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
 uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
 and a birdlike monster or their local counterparts. The wall-walker
@@ -366,8 +350,10 @@ frame. The adjacent SL picture holds the attacks, hit and death. In
 Ravager the combat bank is CBMP at the base number. The two versions
 of the pictures already use their own palette indices. Dirssa, the three
 merchant family members, the druid and Kivssan have talk portraits.
+`isles.EXTRA_FACES` adds the captain, son, giant chief, elder, ruler and the
+Old Watcher (and in SL the salt trader, salt guard and survivor).
 
-The ruler adds a seventeenth figure. Use `reveal-ruler self` or
+The ruler has a figure of its own. Use `reveal-ruler self` or
 `reveal-ruler groupname` to end a change in that form. An actor's optional
 `face` selects an Isles face by name or an installed portrait by number.
 The editor and compiler share `ssiart.FACES`. SL accepts 34, 89, 90 and
@@ -375,21 +361,21 @@ The editor and compiler share `ssiart.FACES`. SL accepts 34, 89, 90 and
 The compiler checks that the destination GPLDATA contains the PORT
 and emits command 54h with that number.
 
-All 17 base and combat banks together take 263,957 bytes in SL and
-262,521 in Ravager. Placements of the same shape share those banks.
+The first 17 figures' base and combat banks (before the wall-walker and the
+Old Watcher) took 263,957 bytes in SL and 262,521 in Ravager. Placements of the same shape share those banks.
 In the [DOSBox tests](../playtest/logs/2026-12-17-area-creatures.md)
 with the original 16 on one map, the highest observed counts were 47 of 300
 picture slots in SL and 23 of 300 in Ravager. Other pictures on the
 map and spell effects also count against the store.
 
 The nine disguises with change banks are Dirssa, warrior, female, chief,
-patriarch, matriarch, daughter, guard and agent. Use `{"reveal":"self"}`
-in their conversation or `{"reveal":"Masks"}` for a named group. A short
-walk plays the change, so allow one open square south of each starting
-point and keep the party nearby. With the eye pointer up, switch to Walk
-to let the orders run. The last walk's no-orders routine removes the
-temporary figures and starts the fight at the original squares. For a
-one-use trigger add `unless Revealed` and `set Revealed` before the reveal.
+patriarch, matriarch, daughter, guard and agent. The player's steps are
+under [Place a Grey Isles creature](AREA-EDITOR.md#place-a-grey-isles-creature).
+In JSON the action is `{"reveal":"self"}` or `{"reveal":"Masks"}` for a group.
+The change plays as a short walk one square south, so it needs that square
+open and the game running (the look pointer pauses it). The last walk's
+no-orders routine removes the temporary figures and starts the fight at the
+original squares.
 
 ## What the layout records
 
@@ -491,10 +477,26 @@ a way out when all answers are conditional.
 | `leave` | Remove the speaker from the map. |
 | `message The path is clear.` | Show a message and wait for a click. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
+| `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. |
+| `unblock 96 66`, `block 96 66` | Open or shut a square of this map for walking and sight. |
+| `when if Promised` ... `else` ... `end` | Run the rows inside only when the tests hold, and the rows after `else` when they don't. Indent the rows inside. Stack `if` and `unless` rows right under `when` for more tests. Blocks can nest. Give and take items outside a block. |
+
+`toggle` and `unblock` use the game's own commands for the Sewers' secret
+door (SL GPL 137 at 19C7h: 22h with 5 for the picture, 11 and 13 to open the
+square, 10 and 12 to shut it; at 1A8Ch the same door shuts again) and the plank
+bridge (SL GPL 96 at 94Ch). Neither stock area repeats them on a return.
+
+The picture change needs an animation script on the object: 22h 5 plays the
+object's SCMD (OJFF +0Eh) from slot 34, and a second 22h 5 plays slot 0 again.
+The Sewers' wall and grate have SCMD 153 and 147 for this. Imported Grey Isles
+scenery named in `islesart.TOGGLES` gets a two-step SCMD of its own (slot 34
+shows frame 1); any other scenery has none, so `toggle` on it changes nothing.
 
 In JSON, a flag condition uses its name as the value of `if` or `unless`.
 Actions run in order. Each is an object with one key, such as
 `{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.
+A branch is `{"when":{"if":"Promised","actions":[...],"else":[...]}}`, with
+`unless` beside or instead of `if`.
 
 ### Game commands and saves
 
@@ -617,6 +619,22 @@ actions, so a reachable total can still be impossible in play if a quest
 only allows an action once. Mark externally supplied flags with
 `"external":["Orders"]`. This only suppresses a warning. It never
 shares a number or writes anything to another layout.
+
+To share a flag between two maps, keep it in one layout's `flags` and
+name it in the other's `shared`, with the owning file:
+`"shared":{"Hired":"tsalaxa-outpost.json"}`. The second map reads and sets
+the owner's word and bit, and Check area treats the flag as set
+elsewhere. The owner must be in `requires`, so the two maps are built or
+left out together. The name can't also be one of the map's own flags.
+The builder reads the owner from `areas/<game>`, or from the staging
+folder `grey-isles/areas/<game>` while a later act is staged. The Isles'
+dock raid works this way: the isle reads the outpost's `Hired`, and the
+outpost reads the isle's `Raid fought`.
+
+A walk trigger also fires during a fight, when a party member steps on
+it in combat. For words that belong after a fight (the Isles' dying
+raider), test `dead` for the group as well, and put the rectangle behind
+the party, where it walks only once the fight is over.
 
 | GPL command in hex | Use |
 | --- | --- |
@@ -781,7 +799,9 @@ remain saved quest counters. A locked or trapped chest uses the one-shot
 search routine because an attached contents list opens even on a failed
 check. Preserve its Look name. The disarm roll is the party's best at
 find/remove traps (who PARTY), not the clicker's: a fighter in front
-failed every time. The trap uses the SL 2039 action or Wake
+failed every time. With `skill_xp` on the trap, a thief (class test on the
+one who opened it) rolls their own skill instead and earns the XP. Anyone
+else still leaves it to the party's best, for no XP (`areastory`). The trap uses the SL 2039 action or Wake
 Sorrows GPL 325 action 46 at the user's position.
 
 ### The overhead map

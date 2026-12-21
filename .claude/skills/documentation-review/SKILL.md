@@ -142,6 +142,17 @@ report, even when the answer is "nothing found" (say what was checked):
 9. **Dates and versions.** Every version, date and "current" claim matches the latest release and
    the changelog. Flag "latest", "new" and "recently" with no date.
 
+10. **The writing style guide, where it fits prose** (Daaki's ask, 2026-12-21). Read
+   [WRITING-STYLE.md](../../../obsidian-edition/grey-isles/WRITING-STYLE.md) in full each time, not from
+   memory, and run every added or changed line of docs prose through these of its checklist items: short
+   sentences (1; in docs split any sentence over about 25 words, a list is not length, semicolon chains become
+   sentences), lead with the point (3), no filler (12), no "X says so" (9), spelling checked (11), read it aloud
+   (14: no neat balanced phrasing, no bookish words, no dangling modifiers), and say only what the page can back
+   (13: a paraphrase of a scene or a line matches the game data or the area files). Not for docs: American
+   spelling (docs prose stays British), voice by speaker, Athasian vocabulary, box and reply limits, narration
+   in the second person. The typing rules (` -- `, single quotes, ellipses, ASCII) are for game text: a game line
+   quoted in docs is copied word for word. Say in the report which checks ran.
+
 ## What to flag aggressively
 
 - A documented number, rule or behaviour that the code or a play contradicts.

@@ -20,6 +20,8 @@ win = subprocess.run(['xdotool', 'search', '--pid', str(pid)], capture_output=Tr
 geo = subprocess.run(['xdotool', 'getwindowgeometry', win[0]], capture_output=True, text=True).stdout
 wx, wy = map(int, re.search(r'Position: (-?\d+),(-?\d+)', geo).groups())
 ww, wh = map(int, re.search(r'Geometry: (\d+)x(\d+)', geo).groups())
+# (the picture lies under the program's own title bar, 28 rows, inside a 5-pixel grip: runtime/titlebar.h)
+wx, wy, ww, wh = wx + 5, wy + 28, ww - 10, wh - 33
 kx, ky = ww / 320, wh / 200
 subprocess.run(['xdotool', 'windowfocus', win[0]])  # (the program takes clicks only focused)
 sx, sy = x * kx, y * ky

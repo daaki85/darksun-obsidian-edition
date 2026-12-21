@@ -3,7 +3,7 @@ import operator
 import re
 from dataclasses import dataclass
 
-from . import areas, areastory, dataitems
+from . import areas, areastory, dataitems, isles, islesart
 
 COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
            ">=": operator.ge, "<=": operator.le}
@@ -64,7 +64,8 @@ def rewards(lines, start):
     seen = set()
     while todo:
         node = todo.pop()
-        yield from (key for action in node.get("actions", []) for key in action)
+        for branch in [node, *areastory.branches(node)]:
+            yield from (key for action in branch.get("actions", []) for key in action)
         todo.extend(node.get("answers", []))
         target = node.get("next")
         if target and target not in seen and 1 <= target <= len(lines):
@@ -128,10 +129,23 @@ def check(stock, layout, region):
     # Check new/moved creatures and containers, plus stock placements the
     # author gave a script, once per square.
     placements = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])}
+    # Scenery a party uses (a carved stone, a lamp, a seal) is used from the next square.
+    # So is a figure lying in a bed (the heir), which never walks.
+    containers = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])
+                  if isinstance(a, dict) and ({"use", "switch", "water", "rest"} & a.keys()
+                                              or isles.lying(a["at"][2]))}
     for _, record in layout.get("objects", []):
         if not record:
             continue
         x, y, _, _, ref = record
+        # An inert decoration has just an OJFF, like a stock
+        # wall. Reeds in the silt and bars in a wall need no path. Actors
+        # (including searches and switches) were collected above.
+        if name := islesart.scenery(ref):
+            if name in ("chest", "crate", "strongbox", "jars") or name in islesart.LAMP_SWITCHES:
+                containers.add((x, y))
+                placements.add((x, y))
+            continue
         if isinstance(ref, dict) and "art" in ref:
             placements.add((x, y))
             continue
@@ -145,6 +159,11 @@ def check(stock, layout, region):
     if reached is not None:
         for x, y in sorted(placements):
             pos = (x//16, y//16)
+            # The object itself can occupy blocked ground. Look and Use
+            # work from the next square. Check the approach in that case.
+            if (x, y) in containers and not walkable(grid, *pos):
+                if squares([pos[0]-1, pos[1]-1, 3, 3]) & reached:
+                    continue
             if pos not in reached:
                 results.append(Finding(f"At {pos[0]}, {pos[1]}  No path to placement", pos))
 
@@ -199,6 +218,8 @@ def check(stock, layout, region):
                     if re.search(pattern, node["text"], re.I) and action not in effects:
                         warn(f"Warning: mentions {action} with no {action} action on any path", place)
 
+    # A when action is a branch with its own tests: check it as a node of its own.
+    nodes.extend((branch, place) for node, place in list(nodes) for branch in areastory.branches(node))
     changes, tested, written, possible = {}, {}, {}, {}
     for node, place in nodes:
         for action in node.get("actions", []):
@@ -231,6 +252,8 @@ def check(stock, layout, region):
         written.setdefault(name, place)
         tested.setdefault(name, place)
     totals = {name: counts(actions) for name, actions in changes.items()}
+    # (set somewhere else: by the Loader, or in the layout that owns a shared flag)
+    elsewhere = set(layout.get("external", [])) | set(layout.get("shared", {}))
     for node, place in nodes:
         required = {}
         allowed = {}
@@ -240,7 +263,7 @@ def check(stock, layout, region):
                 if test in required and required[test] != negate:
                     warn(f"Contradictory tests for {test}", place)
                 required[test] = negate
-                if not negate and test not in possible and test not in layout.get("external", []):
+                if not negate and test not in possible and test not in elsewhere:
                     warn(f"Cannot run, {test} is never set", place)
             elif "count" in test:
                 name, op, n = test["count"]
@@ -255,10 +278,11 @@ def check(stock, layout, region):
             elif "has" in test:
                 missing(test["has"], place)
                 note(test["has"], checked)
-    for name in sorted(written.keys() - tested.keys()):
+    # (a shared flag set here may be read only on the map that owns it)
+    for name in sorted(written.keys() - tested.keys() - set(layout.get("shared", {}))):
         warn(f"{name} changes but is never tested", written[name])
     for name in sorted(tested.keys() - written.keys()):
-        if name not in layout.get("external", []) and not any(f"{name} is never set" in r.text for r in results):
+        if name not in elsewhere and not any(f"{name} is never set" in r.text for r in results):
             warn(f"{name} is tested but never set", tested[name])
     for key, spec in layout.get("items", {}).items():
         if spec.get("shared") and (key in placed or key in checked):

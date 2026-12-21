@@ -298,8 +298,11 @@ The kit drives the recompiled program (Dark Sun Recompiled) too (`PT_TARGET=reco
 every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/build/cmake/dsun`):
 
 - `start_recomp.sh` (and `loadsave.sh` under that target) starts it with the Loader's patched
-  game (`prepare_patched_game`, as start.sh) and the mod's `dos` folder, makes its window 320x240
-  at 0,0 (so the window grabs and their pixel positions are DOSBox's), records its pid in
+  game (`prepare_patched_game`, as start.sh) and the mod's `dos` folder, makes its window 330x273
+  at 0,0 (`RECOMP_W` x `RECOMP_H` in env.sh): since the program draws its own title bar (28 rows) and a 5-pixel
+  grip round the picture (runtime/titlebar.h, 2026-12-19), that leaves a 320x240 picture at (5,28). The kit's
+  grabs (`grab320` in env.sh, `shot.sh`, `pixmatch.py`) cut the frame off, so their pixel positions are DOSBox's;
+  a bare `import -window` takes the frame too (2026-12-21: pixel checks read 28 rows off until then). It records its pid in
   `$WORK/dsun.pid` (the dice log and `live.py` use that pid: other dsun processes may be headless
   runs of the program's own tests, and `dsloader dicelog` refuses to guess among several) and
   attaches the dice log. **Its build must match the mod's helper**: the program lifts
@@ -485,7 +488,7 @@ its first events, a print of them showed): `xdotool keyup Return` before startin
 
 - **`ravload_recomp.sh NAME`** is `ravload.sh` for the program: a copy of `$WORK/rav` in `$WORK/ravr` (the
   big files linked), the save as slot 1, the sheets widened, the program started as the Loader starts it
-  (`--game --build --cd <mod>/dos`), its window 320x240 at 0,0, its pid in `$WORK/dsun.pid`. It kills only
+  (`--game --build --cd <mod>/dos`), its window 330x273 at 0,0 (a 320x240 picture under the title bar), its pid in `$WORK/dsun.pid`. It kills only
   its own earlier program; stop it with `kill $(cat $WORK/dsun.pid)` (`session.py stop` leaves it: it has
   no owner record). It needs the Loader's copies of the sequel in the mod's `dos` folder (`DSUNLOG2.EXE`
   and the rest: `ravstart.sh` makes them with `RAV_LOADER=1`) and makes them itself when a checkout has

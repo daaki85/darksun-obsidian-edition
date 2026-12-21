@@ -22,7 +22,7 @@ DOSBox](README.md#dosbox-x-or-gogs-dosbox).
   screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
 - [The Merchants' Calendar](#the-merchants-calendar), [day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
-  [no manual check](#no-manual-check)
+  [the Grey Isles](#the-grey-isles), [no manual check](#no-manual-check)
 
 ## The combat log on the map
 
@@ -74,11 +74,11 @@ left it.
   when the map is. A window the game opens over the map hides it until it closes. Expanded, it covers
   the game's damage numbers there.
 
-![The combat log in short as an ambush at the slave pens' fountain is played with Tab and Enter, the party in its class outfits: the Arena Guards' arrows at Ester, Seneca seen and her two hits on the Templar, the poison it saves against, Ester's hit and misses, the Templar's miss on Seneca, the Templar's death and the experience shared out, and Jenna's two hits on an Arena Guard, each line as it happens](docs/combat-log-live.gif)
+![The combat log in short as an ambush at the slave pens' fountain is played with Tab and Enter: Ester's dance and her two hits on the Templar, Lex's miss, the Templar's miss on Ester, the Arena Guards' arrows at Lex and Seneca, Seneca hidden and unheard, her backstab with the Shadowseeker and the poison that kills the Templar, and the experience shared out, each line as it happens](docs/combat-log-live.gif)
 
-![The combat log in detail, expanded, in round 2 of the ambush: an Arena Guard's swing at Seneca with the d20, the roll needed and the AC it hits, the THAC0's make-up under it (THAC0 18, +1 STR, -2 obsidian = 19), then Jenna's turn: she can't hide in shadows with a Guard right beside her](docs/combat-log-detail.png)
+![The combat log in detail, expanded, in round 2 of the ambush: Ester's hit on an Arena Guard with the THAC0's make-up (+3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 14) and the damage's (1d8 = 7, -1 bone, +2 specialized, +1 Battle Dancer, +8 STR 20 = 17), then Jenna's turn: she can't hide in shadows with a Guard right beside her](docs/combat-log-detail.png)
 
-![The combat log expanded in round 2 of the ambush, in short: its small font under the All, Party, Damage and Saves filters: Ester's hit points after an arrow, an Arena Guard's miss on her, Lex's miss on an Arena Guard, an Arena Guard's miss on Seneca, and Jenna's turn, when she can't hide with a Guard beside her](docs/combat-log-expanded.png)
+![The combat log expanded in round 2 of the ambush, in short: its small font under the All, Party, Damage and Saves filters: the end of round 1, Ester's two hits on an Arena Guard, his hit points after each, and Jenna's turn, when she can't hide with a Guard beside her](docs/combat-log-expanded.png)
 
 ## Looking at a monster
 
@@ -116,7 +116,7 @@ In fights and out, for the party and the monsters, in the game's lettering:
 Up to four show at once. Long names are shortened ("Lesser Water Elem."). Near the top of the screen
 a name goes under the figure's feet.
 
-![Three misses in the ambush at the slave pens' fountain: "Miss" over Jenna, Ester and Lex as the Arena Guards' arrows and the Templar's blow go wide](docs/floating-names.png)
+![Two misses in the ambush at the slave pens' fountain: "Miss" over Seneca, in her thief's hood, and over a second figure as the blows go wide](docs/floating-names.png)
 
 ![An arena fight with Sligs: "Armor: 9 left" in light blue over Gerakis as a Screamer Beetle's blow uses one of Armor's charges](docs/floating-charges.png)
 
@@ -581,8 +581,8 @@ walking and fighting, changing as soon as the gear does:
 
 | Worn | Shown |
 |---|---|
-| **Weapons and shields** | each weapon type its shape (dagger, sword, club, mace, axe, polearm, gythka, staff, a round shield; Wake of the Ravager's kinds as the nearest: a two-handed sword a sword, a lotulis a gythka, a double spear a staff, a trikal a polearm, a javelin or darts a chatkcha) in its material's colours (wood, ivory bone, stone, obsidian, metal); worn at the belt or carried upright while walking, in the hands and swung in a fight, the shield on the arm |
-| **Bows and slings** | the bow and quiver on the back (the game draws the bow when shooting), a sling or chatkcha at the hip |
+| **Weapons and shields** | each weapon type its shape (dagger, sword, club, mace, axe, polearm, gythka, staff, a round shield; Wake of the Ravager's kinds as the nearest: a two-handed sword a sword, a lotulis a gythka, a double spear a staff, a trikal a polearm, a javelin or darts a chatkcha) in its material's colours (wood, ivory bone, stone, obsidian, metal; a wooden or leather shield a subdued brown); worn at the belt or carried upright while walking, in the hands and swung in a fight, the shield on the arm |
+| **Bows and slings** | the bow and quiver on the back, a sling or chatkcha at the hip; shooting, the game draws a bow; on a class outfit, a thrown weapon or sling (a javelin, darts, a chatkcha, a sling, a staff sling) is in the hand instead |
 | **Armour** | on a class outfit, the outfit's own chest, arm and leg regions painted in the armour's material (plate fitted to the body); outside the outfits, the character's own clothing recoloured toward its material, shade for shade: the chest piece above the waist, arm pieces at the wrists, leg pieces below the waist; on figures drawn mostly bare (the mul, the dwarf man) only straps and loincloth, so little shows |
 | **Helms** | a circlet at the brow: a feather on leather, a dark stone on iron, low spikes on bone |
 | **Cloaks** | on a class outfit, the outfit's own mantle or hood, or a cape fitted to it, in the cloak's colours; outside the outfits, the human woman's cloak, fitted to the wearer, under the hair; from the front it hangs behind |
@@ -594,7 +594,7 @@ A thri-kreen shows only weapons and shields. Two party members of the same race 
 their own. Gear can be changed as often as you like in one area, and the outfits and the gear keep
 their colours in every area.
 
-![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Gerakis, the half-giant, from behind in his outfit's dark leather, his long sword upright; Cermak in the preserver's plum mantle; Cilla in her own plum mantle over a teal tunic, with boots; K'ratchek the thri-kreen in the game's own figure](docs/gear.png)
+![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Gerakis, the half-giant, from behind in his outfit's dark leather, his bone gythka upright; Cermak in the preserver's plum mantle; Cilla in her own plum mantle over a teal tunic, with boots; K'ratchek the thri-kreen in the game's own figure](docs/gear.png)
 
 ![Gerakis in the slave pens in magic gear, +2 leather pieces and the Searing Blade at his hip: sparks shimmer over the leather, and the blade's edge glints](docs/magic-glint.gif)
 
@@ -647,6 +647,25 @@ brown), Fire Seeds' burst (a fireball, a picture Shattered Lands has too), and W
 dust, which turns as you watch.
 
 ![Whirlwind in the arena: a tall grey funnel of dust turning beside the party, its dust trailing over the sand](docs/whirlwind.gif)
+
+## The Grey Isles
+
+*Shattered Lands only.* The first part of the Grey Isles is in every Shattered Lands game started from
+the Loader, with no switch. The Grey Isles were an expansion SSI planned and dropped. A cut in the
+ridge on the east side of the Elven Slavers' area opens onto three new areas. They are the Far Sands,
+a cliff over the Silt Sea and an old halfling tunnel towards the isles. Laussa and the sage each have a new answer about the tunnel.
+
+- **What is there**: new foes, a camp of salt traders with a story of their own, a ghost and treasure.
+  Deeds earn experience as well as fights. Some foes come back on a later visit, even after a win. One
+  fight there wants magic weapons.
+- **Resting**: there are fires to rest at, and water, on the way.
+- **The Journal** (the [Loader's Journal tab](LOADER.md#the-journal-tab)) keeps the road's two stories
+  under "The Grey Isles road".
+- **Where it ends**: in this release the road stops at a fall of rock inside the tunnel. The way to the
+  isles opens in a later release. The way back is the way you came.
+
+With the mod's [new items](FEATURES.md#new-items) off, its magic items there give way to a torch, a
+plain staff sling or arrows. Where each item is: [items](ITEMS.md) (spoilers). Wake of the Ravager has no Grey Isles.
 
 ## No manual check
 

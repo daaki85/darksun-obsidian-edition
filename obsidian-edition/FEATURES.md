@@ -7,8 +7,11 @@ each change in a line or two. The [player's guide](PLAYER-GUIDE.md), [Characters
 [Magic](MAGIC.md) and [Playing with the mod](PLAYING-WITH-THE-MOD.md) hold the rules in full.*
 
 Everything the mod changes and adds in Shattered Lands and Wake of the Ravager, in the order of the
-Loader's **Options** tab and its sections, then what is **always on** and the game's bugs it mends. Day
-and night, a switch of the On the map section, is told beside game speed.
+Loader's **Options** tab. **In the game** is its In fights section, and **Rule changes** and **More
+character customization** are its Rules and characters. Then come New content, the DOSBox section (the
+engine, game speed, picture and music), Dark Sun Recompiled, Wake of the Ravager and Saves. On the map's two switches are told
+beside game speed: Steady pace under it, Day and night (with the Merchants' Calendar) after it. Then what
+is **always on** and the game's bugs it mends.
 
 How to read an entry:
 
@@ -33,7 +36,7 @@ can't be turned off, even by an older settings file that has it unticked.
 - [Rule changes](#rule-changes): [rules the game got wrong](#rules-the-game-got-wrong),
   [characters](#characters), [weapons and armour](#weapons-and-armour), [magic](#magic)
 - [More character customization](#more-character-customization)
-- [New content](#new-content)
+- [New content](#new-content): the new spells, people and items, the area editor and [the Grey Isles, Act 1](#the-grey-isles-act-1)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
 - [Day and night](#day-and-night), [the Merchants' Calendar](#the-merchants-calendar)
@@ -47,10 +50,10 @@ can't be turned off, even by an older settings file that has it unticked.
 
 ## In the game
 
-The Options tab's **In fights** and **On the map** sections: the combat log (always on, with its level), the red ring
-(under [choosing an enemy](#choosing-an-enemy-tab-enter-and-the-rings)), [day and
-night](#day-and-night) and the switches below. All take effect at once. More the game's screens show,
-with no switch: [always on](#always-on).
+The Options tab's **In fights** section: the combat log (always on, with its level), the red ring
+(under [choosing an enemy](#choosing-an-enemy-tab-enter-and-the-rings)) and the switches below. All take
+effect at once. Its **On the map** section is [day and night](#day-and-night) and [steady
+pace](#game-speed). More the game's screens show, with no switch: [always on](#always-on).
 
 ### The combat log in the game
 
@@ -505,13 +508,9 @@ work](MAGIC.md#how-spells-work), [ages](CHARACTERS.md#ages) (Restore Youth). How
 
 ### Celgor
 
-Celgor, the defiler the party watches fight a rampager as a new game starts, is a fairer match for
-it: a gladiator who turned to defiling (a dual-classed fighter and defiler), with talons, the Ashen
-Robe, more hit points and four spells cast before the fight (Spirit Armor, Stoneskin, Mirror Image
-and Blur), so he wins about four shows in five. He has his own figure and face. If he wins, the Announcer declares him the winner and he
-walks up to the party at the gate with a word for them, and he is the defiler in a pen of his own in
-the slave pens, who sells up to six scrolls the game has no scroll of (Cat's Grace only with the new spells); if he dies, the pens have no defiler
-and no scroll shop. **Switch:** *Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).
+As a new game starts, the party watches a defiler fight a rampager. He is now a fairer match for it,
+with a figure and face of his own, and if he wins, he sells scrolls in the slave pens. **Switch:**
+*Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).
 How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show). **Shattered Lands only.**
 
@@ -570,6 +569,15 @@ The **Area Editor** (`Area Editor.bat`) paints a new map from your own copy of t
 things, people and doorways, and connects it to a map in either game; the Loader builds a playable copy at the
 next start. **Always on** (a tool of its own; no switch). More: [Make your own area](AREA-EDITOR.md). How it
 works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md). **Both games.**
+
+### The Grey Isles, Act 1
+
+A road toward the Grey Isles, east from the Elven Slavers' camp through the Far Sands, a cliff over the
+silt and an old halfling tunnel. It brings new people and foes, two Journal quests and five of the mod's
+magic items, up to a cave-in left for a later act. **Always on** (with *New items* off its finds are plainer). More: [the Grey
+Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); its people, [People](PEOPLE.md#the-grey-isles-road), and its
+items, [Items](ITEMS.md) (spoilers). How it works:
+[DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles). **Shattered Lands only.**
 
 ## The engine: GOG's DOSBox or DOSBox-X
 
@@ -737,7 +745,8 @@ Elves have pointed ears and half-elves a look of their own; Cilla is drawn as th
 
 ### What the party wears
 
-Class outfits and portraits for each party member, and the gear it carries drawn on its figure.
+Class outfits and portraits for each party member, and the gear it carries drawn on its figure. On a
+class outfit, a sling or a thrown weapon is in its hand as it attacks, not a bow.
 **Always on.** More: [how the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks), [Outfits and
 portraits](OUTFITS.md). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears)
@@ -776,7 +785,7 @@ sequel's figures redrawn](RAVAGER.md#the-sequels-figures-redrawn). **Wake of the
 ## Controls
 
 The mouse and keys in the game, **always on** (the red ring's choice is in the Options tab's **In
-the game** section). The keys T, S, M, U and I are [always
+fights** section). The keys T, S, M, U and I are [always
 on](#looting-a-body-t-and-shiftt) too.
 
 ### Choosing an enemy: Tab, Enter and the rings

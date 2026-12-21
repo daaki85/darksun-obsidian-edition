@@ -3,3 +3,144 @@
 Act 1 plays: its layouts are in [`areas/sl/`](../../../areas/sl/README.md). Build later acts here,
 outside the Loader's search path and the release zip, until they are ready for play. To try one,
 see [The Grey Isles](../../../DEVELOPMENT-AREAS.md#the-grey-isles).
+
+## Act 2 art and staging
+
+| Slot | Layout | Sky |
+| --- | --- | --- |
+| 36 | `merchants-isle.json` | Open |
+| 24 | `tsalaxa-outpost.json` | Indoors |
+| 16 | `tribe-village.json` | Open |
+
+House Tsalaxa's patriarch and matriarch live on Merchants' Isle.
+Keep these three layouts in staging until their scripts are ready.
+
+### Where to put the content
+
+The two maps use the same scale. Keep the column and add 35 to the
+row when going from 36 to 24. The two south doors are 25 squares
+apart east to west and 11 north to south. Both open straight onto
+the market side of their buildings. Leave column 63 clear from
+the hall to the docks.
+
+| Roof on 36 | Columns | Rows on 36 | Rows on 24 |
+| --- | --- | --- | --- |
+| Barracks | 25–53 | 6–28 | 41–63 |
+| Raised hall | 54–72 | 4–29 | 39–64 |
+| Family | 73–106 | 5–17 | 40–52 |
+| Covered link | 85–90 | 18–19 | 53–54 |
+| Warehouse and cellar | 75–101 | 20–40 | 55–75 |
+
+The two three-square sills complete the 2,188-square footprint.
+The passage ridge joins the family roof on rows 12–13, crosses the
+wall on rows 14–17 and runs through the warehouse rim on row 20.
+It meets the warehouse slope on rows 21–22. Only rows 18–19 add
+floor space between the buildings.
+The relic stall stands beside the paving. Barrels go west of the
+warehouse door and salt to the east. Leave space between the two
+wheeled skimmers for the dock encounter.
+
+The west ridge carries the halfling stair. Keep the narrow path
+between the ridge and the barracks open. The cliffs fall away
+on either side of the pier. The pale silt along the harbor edge
+is blocked. Only the eastern wade lane leads across the silt.
+
+Both mouths face south. Allow a turning stair under the ridge.
+The party goes north through the seal, turns back underground and
+comes out facing south above the market path. The turn is off map.
+Keep the return squares clear of the crossings. The main road stays
+buried under the fall southeast of the seal.
+
+The village households share fires, pots and drying racks. Leave the
+approach to Dirssa open from the south. Kivssan's marker lies northwest
+of the seat. Follow the wade lane on row 57. All five crossing rows
+stay clear on both maps. Blackwash lies just south of them on 16.
+
+### Rooms on 24
+
+The house uses source 35 with the salt palette. Walk from the
+hall east along the family gallery and turn south at the covered
+passage to reach the warehouse without crossing either exit.
+
+| Room | What belongs here |
+| --- | --- |
+| Gate and hall | A pair of braziers flanks the inner arch. The central runner leads between the tables to the bell. |
+| Patriarch's study | Desk and shelves west of the bell. |
+| Strongroom | Strongboxes and supplies east of the bell. No treasure is assigned. |
+| Patriarch's and matriarch's apartments | Each has a bed, a chest, a table, a chair and a brazier. |
+| Daughter's room | A smaller bed and a jar between the matriarch's rooms and the sickroom. |
+| Sickroom | A pallet for the heir, chair, jar and bowl. Keep the bedside clear. |
+| Barracks | Twenty pallets. The armory and stores are east of the beds. |
+| Mess, captain's room and kitchen | Two tables in the mess, a private room for the captain, then a hearth and preparation table. |
+| Warehouse | The freight door opens onto a plank floor. The receiving desk is west of the entrance. The east aisle leads to the stairs. |
+| Slave hold | Fifty walkable sleeping mats, a central aisle, a trough and a barred entrance. |
+| Pens | Six treads descend to the glyph door. Twelve straw places lie behind it. |
+
+### Opening the glyph door on 24
+
+The staged map starts shut. These doors use scenery and need their
+own Use hooks. Keep flag 08h and the anchors. Leave frame 0 and
+blocking byte 64 intact on failure. On success show frame 1 and
+clear only the listed GMAP square to 0. Save the state of each
+door separately and restore both picture and passage on return.
+Keep the bars fixed and handle the ward separately on crossing.
+
+| Object | Anchor in pixels | Use from | Clear | Open preview |
+| --- | --- | --- | --- | --- |
+| `grey-isles/glyph-door` | (1544,1080) | (96,65) | (96,66) | `grey-isles/glyph-open` |
+| `grey-isles/hold-bars` | (1304,1096) | (81,69) | (81,68) | `grey-isles/hold-open` |
+
+For a disposable open copy, see `test_open_glyph_copy` in
+[the staging tests](../../../tests/test_isles_staging.py). It swaps
+the reference and appends `[96,66,0]` or `[81,68,0]` before building.
+Neither passage needs an area move. The last two arrivals in the
+layout let Check area inspect each locked room.
+
+### Handoff squares
+
+All pairs below are zero-based (column, row). Rectangles give the
+northwest square, width and height. An object on a wall can stand over a
+blocked square. Use the adjacent floor for the party. The editor shows
+the actual placements in pixels. There are no travel scripts in these
+three files.
+
+| Area | Place | Object, square or strip |
+| --- | --- | --- |
+| 22 | Five lamps | Keep the Act 1 switches at (52,16) and (59,52). The other three have new switches at (57,20), (89,68) and (95,59). |
+| 22 | Crawlway | Seal at (108,23), approach (108,24), return to (108,27). Change the picture and enable the step at (108,24) together. |
+| 36 | Halfling stair | (30,35), carvings (27,36) and (33,36). Arrive (30,39), leave across (29,35,3,1). |
+| 36 | Market | Spice (42,41), (71,39), (54,53). Silk (49,36), (46,49), (70,49). Relics (59,38), trader (59,39), house agent (72,44). |
+| 36 | Camp | Fire (41,65), stand at (41,66). |
+| 36 | Skimmers | Moorings (49,80) and (70,80). Board from (51,83) and (69,83). |
+| 36 | Outpost | Gate (63,29), entry (62,30,3,1), return (63,32). |
+| 36 | Warehouse | (88,40), entrance (87,41,3,1), return (88,43). |
+| 36 | East shallows | Close (107,55,21,5) in wind. Cross (126,55,1,5), return (121,57). |
+| 24 | Gate and hall | Arrive (63,61), leave (62,65,3,1). Bell (63,42), stand at (63,43). Audience (63,54). |
+| 24 | Barracks | Twenty pallets in four rows of five. Muster (35,53), captain (41,61). West passage (53,54). |
+| 24 | Family | Patriarch (78,46), matriarch (87,46), daughter (95,46). Patriarch's study desk (58,46), stand at (58,47). Strongroom (69,46). |
+| 24 | Sickroom | Empty bed (102,45), bedside (102,46). Replace the pallet with the lying heir when placing him. |
+| 24 | Service rooms | Kitchen (49,61), receiving desk (77,71), stand at (77,72). |
+| 24 | Warehouse | Arrive (88,73), leave (87,76,3,1). Follow the gallery from (71,51) to the east passage (88,54). |
+| 24 | Slave hold | Approach (81,69), door (81,68), inside (81,66), trough (77,66). Mats in columns 76–80 and 82–86 on rows 59, 60, 62, 63 and 65. |
+| 24 | Pens | Steps (94,62,5,3). Glyph door (96,67), approach (96,65). Clear (96,66). Inside (96,70). Twelve places in columns 93, 95, 97 and 99 on rows 68, 71 and 74. |
+| 16 | West shallows | Close (0,55,17,5). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57). |
+| 16 | Huts | (35,31), (49,32), (90,55), (74,60), (35,60), (44,61), (56,63), (83,64), (63,66), (60,74). Gathering places (60,52) and (69,55). |
+| 16 | Chief | Seat (64,40), Dirssa (64,41). Horn totems (60,40), (67,40), (63,37), (65,37). |
+| 16 | Shaman | Hut (83,43), shaman (83,45), fire (82,47), approach (82,48). |
+| 16 | Burial ground | Kivssan's marker (43,24), approach (43,25). |
+
+For the lamp hooks use the existing two actor anchors and the new
+`lamp-switch-1`, `lamp-switch-2` and `lamp-switch-3` at pixel positions
+(912,334), (1424,1093) and (1520,949). The numbers distinguish fittings.
+They do not prescribe a puzzle order. Keep the JSON additions at the end.
+The game scans the built drawing table in increasing y order.
+
+The building references are *Dune Trader*, pp. 17 and 26–27, for
+the living quarters and the house's black banner with yellow eyes.
+The wheeled skimmers follow *Dark Sun Campaign Setting*, revised,
+Silt Sea, PDF p. 34. Olom and driftweed follow *Valley of Dust and Fire*, p. 9. The sinkhole
+uses the blackwash description in *City by the Silt Sea*, p. 24.
+The ssurran reference is *Terrors Beyond Tyr*, p. 103. The trader's
+stall reserves the place for the relic from *Psionic Artifacts of
+Athas*, p. 65. All references are AD&D 2nd edition. These are scenery
+layouts with no creature statistics, rewards or quest text.

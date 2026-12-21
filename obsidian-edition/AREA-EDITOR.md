@@ -27,9 +27,10 @@ layout file, and the Loader makes a playable copy when you start the game.
    taken. **Open area** instead keeps the original number, so your changes
    appear in the existing area when you play.
 
-In the picture, a Shattered Lands folder whose first layout already uses area 1.
+In the picture, a Shattered Lands folder with the Grey Isles' Act 1, which
+the Loader puts in every game. Its three new maps use areas 1, 19 and 22.
 
-![Shattered Lands with desert.json using area 1](docs/area-editor/modal-sl-free.png)
+![Free areas in Shattered Lands: area 1 used by cliff.json, 19 by far-sands.json and 22 by collapsed-tunnel.json, each with Open; the rest free](docs/area-editor/modal-sl-free.png)
 
 In the next, a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
 another map at 64.
@@ -48,7 +49,7 @@ another map at 64.
 - Switch on **Grid** to see square numbers. The bottom bar gives the exact
   square under the pointer. Count from the top left, starting at zero.
 
-![Borrowing tiles in Shattered Lands](docs/area-editor/sl-ground-1x.png)
+![A copy of Shattered Lands area 2 on area 12, borrowing ground tiles from area 3, with its door and arrival square](docs/area-editor/sl-ground-1x.png)
 
 - In **Blocking**, paint **0** for open ground, **64** for a solid object
   or **192** to block a square. The key shows the colours. Right-click an
@@ -58,7 +59,7 @@ another map at 64.
   object to move it. Select it for **Mirror**, **Edit** or **Delete**.
   Use **Undo** or Ctrl+Z if you make a mistake.
 
-![Selecting a Preserver at double size in Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
+![Selecting a Preserver at double size in a copy of Tyr on area 53, Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
 ### Use SSI's unused pictures
 
@@ -88,7 +89,7 @@ night. Each has a cold counterpart.
 
 ### Place a Grey Isles creature
 
-1. Choose **Objects**, then **Isles art**. Both games have the same 17
+1. Choose **Objects**, then **Isles art**. Both games have the same 19
    figures. You only need the game you are editing.
 2. Find **Dirssa** and click on open ground. Leave a clear square to the
    south for his change of shape.
@@ -181,7 +182,7 @@ answer ends the conversation. To give the speaker an item to hand over,
 select the line or answer that gives it, find the item on the right and
 press **Give item**. **Take item** does the reverse.
 
-![Writing the druid's conversation in Shattered Lands](docs/area-editor/talk.png)
+![Writing the druid's conversation in Shattered Lands, under Placement and Talk](docs/area-editor/talk.png)
 
 3. Click **Triggers** and **New trigger**. Replace the greeting with these
    three instructions.
@@ -196,7 +197,7 @@ clear The watch
    the path. The message appears only if you took the watch. Clearing the flag
    keeps the message from repeating on your next step through.
 
-![A trigger on the street in Wake of the Ravager](docs/area-editor/trigger.png)
+![A new trigger in Wake of the Ravager: its place on the street (column, row, width and height) and its three lines](docs/area-editor/trigger.png)
 
 5. Place a chest, select it and open **Scripts** again. Press **Choose loot**,
    find the weapon by name and press **Add item**, then **Apply**.

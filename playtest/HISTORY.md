@@ -106,6 +106,20 @@ them; hence the test builds with a branch forced.
 2026-11-05: eleven scripts in the built copy didn't decode, and a later change gave up on one;
 every script in the built copy should decode.
 
+## Jumps to an area for a test
+
+- Until 2026-12-21 a jump to another area went through a talk: a 5Eh move written into Kalzith's talk
+  (`kalprobe.py`, GPL 218) or the sequel's (`ravprobe.py`, `ravjump.py`), then a click on the pens' defiler
+  or Reyhan and Space at the region's picture. Every Grey Isles check started that way.
+- 2026-12-21 ([log](logs/2026-12-21-start-here.md)): `startat.py` replaced it. Found on the way: a walk
+  trigger fires only on a step into its box from outside (standing in it, or stepping inside it, does
+  nothing), so the tool puts a 1x1 box on each square round the leader; a 3x3 box round him in the busy pens
+  was set off by a passer-by. The game keeps a script it has run, so a second jump through the same number
+  went back to the first place: 64 numbers in turn. The flaky "BAD GPL EXIT" (and once "Memory is running
+  low: 0 KB" and a crash) at kalprobe jumps came from rewriting the whole GPLDATA.GFF while the game read it;
+  writing the bytes in place ended it. The game reads the GFF's index only at start, so new script numbers
+  are added by the start scripts.
+
 ## The pointer
 
 - **A click that moved nothing while another window was up** (2026-11-16): with a tkinter window
@@ -892,6 +906,10 @@ recipe there states how things work today.
   the map, 64 apart (a scroll step); with the panel hidden there never were any.
 
 ## From the guide: Walking, the view and doors
+
+- [2026-12-21](logs/2026-12-21-isles-landing.md). A tunnel entrance
+  placed last in the draw list was outside the visible scan even with
+  the party directly below it. Restoring the y sort made it visible.
 
 - [2026-12-20, pack kanks](logs/2026-12-20-isles-rewards.md).
   A 31h at the end of the arrival call stopped MAS 19 before it

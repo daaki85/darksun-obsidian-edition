@@ -1,4 +1,5 @@
 """Compile editor descriptions, without depending on Tk or Pillow at game start."""
+import json
 import collections
 import struct
 from functools import lru_cache
@@ -54,6 +55,36 @@ def location(value):
             type(value["number"]) is int and type(value["bit"]) is int and 0 <= value["bit"] < 16):
         return value["number"], value["bit"]
     raise ValueError(f"Expected a saved number or a word and bit (0 to 15), got {value}")
+
+
+# A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>).
+STAGED = areas.LAYOUTS.parent / "grey-isles" / "areas"
+
+
+def shared_flags(game, layout):
+    """Flags another layout owns, read and set here by its numbers (`"shared": {"Hired": "outpost.json"}`).
+    The owner must be one this layout requires, so the pair is built, or left out, together. Its file
+    is the live one, or else the staged one (a staged pair is built and checked before it ships)."""
+    shared = layout.get("shared", {})
+    if not isinstance(shared, dict):
+        raise ValueError("Expected shared flags as a name and the layout that owns it")
+    found = {}
+    for name, owner in shared.items():
+        if not isinstance(owner, str) or owner not in layout.get("requires", []):
+            raise ValueError(f"Shared flag {name} needs its owner among the required layouts")
+        if name in layout.get("flags", {}) or name in layout.get("counters", {}):
+            raise ValueError(f"Shared flag {name} is also one of this layout's own")
+        path = next((folder / game / owner for folder in (areas.LAYOUTS, STAGED)
+                     if (folder / game / owner).exists()), areas.LAYOUTS / game / owner)
+        try:
+            flags = json.loads(path.read_text(encoding="utf-8")).get("flags", {})
+        except (OSError, ValueError, AttributeError):
+            raise ValueError(f"Shared flag {name}: cannot read {owner}") from None
+        if name not in flags:
+            raise ValueError(f"Shared flag {name} is not one of {owner}'s flags")
+        location(flags[name])
+        found[name] = flags[name]
+    return found
 
 
 def slots(value):
@@ -402,6 +433,19 @@ def conditions(node):
             yield key == "unless", test
 
 
+def branches(node):
+    """The when actions nested in NODE's actions, each as a node (its else as one more)."""
+    for action in node.get("actions", []) if isinstance(node, dict) else []:
+        if isinstance(action, dict) and isinstance(action.get("when"), dict):
+            branch = action["when"]
+            yield branch
+            yield from branches(branch)
+            if branch.get("else"):
+                otherwise = {"actions": branch["else"]}
+                yield otherwise
+                yield from branches(otherwise)
+
+
 def death_counter(group):
     return "Deaths: " + group
 
@@ -452,7 +496,8 @@ class Story:
         self.ambushes = set()
         self.stock = stock
         self.layout = layout
-        self.flags = layout.get("flags", {})
+        # (another layout's flags, by its numbers: the isle's raid reads the outpost's Hired)
+        self.flags = {**shared_flags(stock.game, layout), **layout.get("flags", {})}
         self.groups = {}
         self.worn = {}
         self.watched = set()
@@ -733,14 +778,28 @@ class Story:
                     self.reveal(script, group, "ruler" if key == "reveal-ruler" else "doppelganger")
                 else:
                     self.fight(script, group)
-            elif key in ("open", "close", "remove"):
+            elif key in ("unblock", "block"):
+                # Open or shut a square for walking and sight, as the Sewers' secret door
+                # (SL GPL 137: 11 and 13 open, 10 and 12 shut). The save keeps the change.
+                x, y = value
+                areas.square(x, y)
+                walk, sight = (11, 13) if key == "unblock" else (10, 12)
+                for sub in (walk, sight):
+                    command(script, 0x22, sub, self.layout["area"], x, y)
+            elif key in ("open", "close", "remove", "toggle"):
                 x, y = value
                 areas.square(x, y)
                 candidates = self.scenery.get((x, y), [])
                 if len(candidates) != 1:
                     raise ValueError(f"Choose one usable scenery placement at {x}, {y}")
                 target, mode = candidates[0]
-                if key == "remove":
+                if key == "toggle":
+                    # Show the placement's other frame, as the Sewers' secret door and the
+                    # plank bridge (SL GPL 137 and 96). A second toggle shows the first again.
+                    if mode == "door":
+                        raise ValueError("Open or close a Door instead")
+                    command(script, 0x22, 5, -target, 0, 0)
+                elif key == "remove":
                     command(script, 0x5e, -target, 255, 99, 99, 0)
                 elif mode == "door":
                     command(script, 0x22, 2, -target, int(key == "close"), 1)
@@ -755,6 +814,23 @@ class Story:
                     for encounter in encounters(self.layout):
                         self.leave_encounter(script, encounter)
                 command(script, 0x5e, gpl.PARTY, area, x, y, 0)
+            elif key == "when":
+                # A branch inside a list of actions: its own tests, then "actions" when they
+                # hold and "else" when they don't (a lamp lit in the count, or the count lost).
+                if not isinstance(value, dict):
+                    raise ValueError("Give when an object with its tests and actions")
+                keys(value, "if unless actions else")
+                if not list(conditions(value)):
+                    raise ValueError("Give when an if or unless test")
+                if any("give" in a or "take" in a for branch in [value, *branches({"actions": [action]})]
+                       for a in branch.get("actions", []) if isinstance(a, dict)):
+                    # A search counts what it gives, and a talk offers a missing item again.
+                    raise ValueError("Give and take items outside a when")
+                test = self.condition(value, "rect" in node)
+                otherwise = value.get("else")
+                script.when(test, lambda: self.actions(script, value, actor, search=search),
+                            (lambda: self.actions(script, {"actions": otherwise}, actor, search=search))
+                            if otherwise else None)
             elif key == "message":
                 if self.stock.game == "sl" and "rect" in node:
                     command(script, 0x54, 0)  # emblem, clear the last talker's portrait
@@ -828,6 +904,10 @@ class Story:
         if mode != "use":
             keys(node, "if unless actions")
             script = kalzith._Script()
+            if self.stock.game == "sl":
+                # A thing used is no talk: clear the last talker's portrait, as a walk trigger
+                # does, or its narration shows under that face (the bell after the patriarch).
+                command(script, 0x54, 0)
             if mode == "water":
                 # SL 11, GPL 177. Drinking is narration. The plot-specific
                 # event at well 1332 is deliberately local to that well.
@@ -849,7 +929,8 @@ class Story:
                     self.actions(script, node, obj)
                 self.guarded(script, node, toggle, lambda: self.notice(script, "The door is locked."))
             else:
-                if not node.get("actions") or any("give" in a for a in node["actions"]):
+                if not node.get("actions") or any("give" in a for branch in [node, *branches(node)]
+                                                  for a in branch.get("actions", [])):
                     raise ValueError("Give a switch a repeatable action without loot")
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
@@ -889,6 +970,8 @@ class Story:
             command(script, 0x21, gpl.PARTY, key_xp)
             self.notice(script, f"The party gains {key_xp:,} experience points!")
         script = kalzith._Script()
+        if self.stock.game == "sl":
+            command(script, 0x54, 0)  # (no talker's face on a search, as above)
         word = self.automatic(f"Used {x} {y}" + (f" {shared}" if shared is not None else ""))
         def found():
             command(script, 0x16, 1, ("var", 7, word))

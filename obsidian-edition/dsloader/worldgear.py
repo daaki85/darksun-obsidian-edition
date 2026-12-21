@@ -29,7 +29,7 @@
   1d6, sets the ground alight and burns friends standing there): in the pack of the Hot Springs'
   Templar (the one with the Drake Shield). It was the Flame Blade, an obsidian long sword +1, up to
   2.18.0 (the user's choice, 2026-11-17: the priest spell's weapon has that name); a saved game's
-  is made the Searing Blade as the game runs (mend_searing_blade).
+  is made the Searing Blade as the game runs (mend_items).
 - The magic axes: Drakejaw, a bone axe +1, on one of the Magera guarding the wagon's prisoners;
   Glasshewer, an obsidian axe +2, on the elven slavers' Templar; Headsman, a metal great axe +2,
   in the arena Announcer's stash. And the Elven Leader's Gythka +1 made +2.
@@ -227,7 +227,7 @@ def armour(type_: int, name: int, picture: int, value: int, spell: Optional[int]
 
 
 # priced as the game's own: the arms and legs (AC 3) as a piece of Grey's Scale (27,000, now AC 3
-# too), the chest (AC 4, a spell) 36,000, the helm as the Helm of Might (30,000)
+# too: scale's 1, +2), the chest (AC 4, a spell) 36,000, the helm as the Helm of Might (30,000)
 WARDENS_PLATE = (
     armour(game.PLATE_CHEST_TYPE, WARDENS_CHEST, 0x10000 - 2538, 36000, RESIST_FIRE),
     armour(game.PLATE_ARMS_TYPE, WARDENS_ARMS, 0x10000 - 2540, 27000),
@@ -378,23 +378,30 @@ def is_old_flame_blade(rec: bytes) -> bool:
         and struct.unpack_from("<H", rec, game.ITEM_NAME)[0] == SEARING_BLADE_NAME
 
 
-def mend_searing_blade(gd) -> int:
-    """A saved game's Flame Blade (an obsidian long sword +1, up to 2.18.0), wherever it is in the
-    region (carried, in a container, on the ground: each pass, as kalzith.mend), made the Searing
-    Blade: its type the obsidian short sword, +2, at its price now (its name, picture and Focus
-    Heat are already the Searing Blade's). How many were."""
-    from . import ring
+def mend_items(gd) -> int:
+    """A saved game's items as they are now, wherever they are in the region (carried, in a container,
+    on the ground: each pass, as kalzith.mend), in one walk of its lists: the Flame Blade (an obsidian
+    long sword +1, up to 2.18.0) made the Searing Blade, its type the obsidian short sword, +2, at its
+    price now (its name, picture and Focus Heat are already the Searing Blade's); and a piece of
+    Grey's Scale with no plus (up to 2.21.8) made +2 (greyscale.py: its type is scale's AC 1 now). How
+    many were."""
+    from . import greyscale, ring
     it = ring.Items(gd)
     done = set()
     for thing in range(ring.THING_COUNT):
         for index, rec in it.chain(thing):
-            if index in done or not is_old_flame_blade(rec):
+            if index in done:
+                continue
+            at = it.items + index * game.ITEM_SIZE
+            if is_old_flame_blade(rec):
+                gd.guest.write(at + game.ITEM_TYPE, struct.pack("<H", game.OBSIDIAN_SHORT_SWORD_TYPE))
+                gd.guest.write(at + game.ITEM_PLUS, bytes([2]))
+                gd.guest.write(at + weaponchoice.ITEM_VALUE, struct.pack("<H", SEARING_BLADE_VALUE))
+            elif greyscale.is_plain(rec):
+                gd.guest.write(at + game.ITEM_PLUS, bytes([greyscale.PLUS]))
+            else:
                 continue
             done.add(index)
-            at = it.items + index * game.ITEM_SIZE
-            gd.guest.write(at + game.ITEM_TYPE, struct.pack("<H", game.OBSIDIAN_SHORT_SWORD_TYPE))
-            gd.guest.write(at + game.ITEM_PLUS, bytes([2]))
-            gd.guest.write(at + weaponchoice.ITEM_VALUE, struct.pack("<H", SEARING_BLADE_VALUE))
     return len(done)
 
 
@@ -839,6 +846,11 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
         out = object_chunks(chunks, gifts, extra)
     except (ValueError, struct.error):
         return {}
+    from . import greyscale  # (Arant's Grey's Scale +2: its types' AC is scale's, itemtables.TYPE_FIXES, whatever is on)
+    try:
+        out.update(greyscale.object_chunks(chunks, out))
+    except (ValueError, struct.error):
+        pass
     if on.get("pens_gear", True) is not False:  # (the poison needle of Pehtucl's chest: pehtuclchest.py)
         from . import pehtuclchest
         out.update(pehtuclchest.object_chunks(chunks, out))

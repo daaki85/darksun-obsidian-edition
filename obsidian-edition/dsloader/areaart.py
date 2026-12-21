@@ -212,12 +212,15 @@ class Imports:
         records[0] = root._replace(data=bytes(data))
         self.chunks["RDFF", obj] = dataitems.renumbered(dataitems.chunk(records, end), obj)
 
-    def allocate(self, creature=False):
+    def allocate(self, creature=False, retrofit=False):
         if self.objects is None:
             self.objects = self.stock.objects
         # Allocate room for SL's adjacent combat picture. Leave 20000+ to scripted actors.
         # Both engines search RESOURCE before the object file (BMP 12000 is a menu frame).
         candidates = range(5000, 8000, 2) if creature else range(12000, 20000, 2)
+        if retrofit:
+            # Leave low IDs stable for the rest of an existing campaign.
+            candidates = reversed(candidates)
         obj = next((i for i in candidates
                     if all((kind, j) not in self.stock.resources and (kind, j) not in self.objects
                            and (kind, j) not in self.chunks

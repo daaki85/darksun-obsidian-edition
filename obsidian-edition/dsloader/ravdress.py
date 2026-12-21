@@ -321,7 +321,7 @@ def gear_types(sl_objects: gff.Chunks, objects: gff.Chunks, sl_table: bytes, pai
     the rest the SL type most of ITEMS.BIN's PAIRS give it (SL_OBJECTS' and OBJECTS' records), else GEAR_FIXES'.
     OBJECTS: the Loader's copy (its type table the mod's: ravager.mod_types_table)."""
     import collections
-    from . import game, ravager, ravitems, spritegear as sg
+    from . import game, greyscale, ravager, ravitems, spritegear as sg
     table = objects.get(ravager.TYPES_CHUNK, b"")
     wotr_table = ravager.mod_types_table(ravager.materialled_table(table)) if table else b""
     sl_count = len(sl_table) // ravitems.SL_TYPE_SIZE
@@ -344,6 +344,8 @@ def gear_types(sl_objects: gff.Chunks, objects: gff.Chunks, sl_table: bytes, pai
             sl = ravager.SL_EXTRA_TYPES[w - ravager.EXTRA_FIRST]
         elif w == ravager.GLOVES_OWN:
             sl = ravager.SL_GLOVES_TYPE
+        elif w == ravager.GREY_ARMS_OWN:
+            sl = greyscale.ARMS_TYPE
         elif ravager.KREEN_OWN <= w < ravager.KREEN_OWN + len(game.KREEN_TYPES):
             sl = game.KREEN_TYPES[w - ravager.KREEN_OWN]
         elif w in kinds:
