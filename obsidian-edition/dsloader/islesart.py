@@ -54,13 +54,25 @@ def tiles(game, donor):
     if donor not in DONORS.values():
         raise ValueError("Unknown Isles tile set")
     path = isles.ROOT / "tiles" / variant(game) / (SETS[donor-256] + ".json")
-    return json.loads(path.read_text(encoding="ascii"))
+    bank = json.loads(path.read_text(encoding="ascii"))
+    # A bank may reserve numbers for artwork shipping separately.
+    for key, pixels in bank.get("fills", {}).items():
+        n = int(key)
+        bank["tiles"].extend([None] * (n - len(bank["tiles"])))
+        if bank["tiles"][n-1] is not None:
+            raise ValueError(f"Isles fill {n} overlaps another tile")
+        bank["tiles"][n-1] = pixels
+    return bank
+
+
+def tile_numbers(game, donor):
+    return [n for n, pixels in enumerate(tiles(game, donor)["tiles"], 1) if pixels]
 
 
 @lru_cache(maxsize=512)
 def tile(game, donor, number, palette, alternate=False):
     bank = tiles(game, donor)
-    if not 1 <= number <= len(bank["tiles"]):
+    if not 1 <= number <= len(bank["tiles"]) or not bank["tiles"][number-1]:
         raise ValueError("Unknown Isles tile")
     indices = bytes.fromhex(bank["alternates"][str(number)] if alternate else bank["tiles"][number-1])
     skip = ravshine.CYCLED if game == "wotr" else {p for run, _ in ravshine.SL_RUNS for p in run}
