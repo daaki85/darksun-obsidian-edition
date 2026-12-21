@@ -181,7 +181,10 @@ transfer's items and "BONE" for a bone weapon's (logs/2026-12-09-ravager-carried
 `ravdice.py` (or `widedice.py` with the wide sheets) with `$WORK/rav.pid` the program's pid, and click there with
 `ravclick_recomp.py`. A made item's type: `dos/RAVITEMS.GFF`'s RDFF record (+0Ah); 9 is a keepsake's, worn nowhere. After a change to the names' places, move the dos folder's RAVITEMS.GFF away and transfer again (its
 objects keep the name numbers they were made with). In the title menu the pointer may not follow `ravclick.py` at
-first: an `xdotool mousemove 510 405 click 1` on the window (640x480 at 192,184) wakes it.
+first: an `xdotool mousemove 510 405 click 1` on the window (640x480 at 192,184) wakes it. Do that before the first
+`ravclick.py` on a fresh `ravstart.sh` menu: a first `ravclick.py 160 92 left` there started a new game (the dragon picture)
+instead of CREATE CHARACTERS (logs/2026-12-21-grey-scale-transfer.md, which also has the ADD-and-inventory clicks for a
+transferred member and a control transfer from a `git worktree` of origin).
 
 **The party's worn gear on the figures** (2026-11-29, logs/2026-11-29-ravager-worn-gear.md): the dresser draws it once the dice log
 is attached (`ravdice.py` with `RAV_NO_SAVES=1`), within seconds, on the map and in a fight. To render a look offline, use

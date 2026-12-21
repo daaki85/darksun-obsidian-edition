@@ -639,6 +639,7 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-wide-pictures-retake.md) | The manual's Recompiled wide-view pictures retaken: SPELLS beside WEAPONS, the party's weapons and skin; the program's title bar |
 | [2026-12-21](2026-12-21-isles-act-2-crossing.md) | Act 2's way over: the Watcher's promise, the five lamps, the seal's open frame, the crawl to the isle and back |
 | [2026-12-21](2026-12-21-grey-scale-plus.md) | Grey's Scale +2 in both games: the types at scale's AC 1, the pieces +2, an old save's mended as it plays, the transfer's pieces AC 3 in the sequel (a new arm type) |
+| [2026-12-21](2026-12-21-grey-scale-transfer.md) | Grey's Scale into the sequel on every transfer path (#1254): no Loader object copy, an old save's pieces; control vs fixed, AC 2 and both pieces +2 AC 3 in Wake |
 | [2026-12-21](2026-12-21-isles-act-2-raid.md) | Act 2's night raid on the docks: six ssurran raiders once hired, the dying raider's words after the fight (a walk trigger fires mid-fight), the patriarch pays 500, flags shared between the isle and the house |
 | [2026-12-21](2026-12-21-isles-act-2-house.md) | Act 2's house, part 1: the gate by day and night, the patriarch's offer, the family, the captain, the halfling bell; a used thing no longer shows the last talker's face |
 
