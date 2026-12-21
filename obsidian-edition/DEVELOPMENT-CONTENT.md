@@ -11,8 +11,10 @@
   - [An archer's last arrow and a dry quiver](#an-archers-last-arrow-and-a-dry-quiver)
   - [Graphics disappearing in a busy area](#graphics-disappearing-in-a-busy-area)
   - [The game's script bugs](#the-games-script-bugs)
+  - [Restored people and answers](#restored-people-and-answers)
 - **Spells, items and people:**
   - [New spells (wizard and 6th-level priest)](#new-spells-wizard-and-6th-level-priest)
+  - [The sequel's own high spells](#the-sequels-own-high-spells)
   - [New items](#new-items)
   - [The Chitinward](#the-chitinward)
   - [Bracers of defense](#bracers-of-defense)
@@ -857,8 +859,8 @@ combatant; 7Fh none yet), and for anyone else (or a member not yet attacked)
 man: the routine adds the armour), less each worn item's plus and its type's AC
 (+12h, types with +0Fh 80h, a shield too) in the creature's worn item list,
 +8 (the routine doesn't look at the slot byte, and counts nothing in the held
-list, +0Ah, or the backpack's, +0Ch: [DEVELOPMENT.md](DEVELOPMENT.md)'s
-"The party's three item lists"), a
+list, +0Ah, or the backpack's, +0Ch: [the party's three item
+lists](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records)), a
 fifth of a gladiator's level
 (508:25h's) and the DEX adjustment (DS:7F6h by the record's +23h). The effects'
 part (5B8:F2h: Armor, Barkskin and the rest) is left out. The dice log shows it:
@@ -1050,6 +1052,36 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
   click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
 
+## The sequel's own high spells
+
+*Wake of the Ravager only. The player's side is [MAGIC's spell lists](MAGIC.md#spell-lists); the whole
+review, spell by spell, is [the spells review](../reports/spells-all-levels-review.md) (#1022).*
+
+**Summons.** The sequel's summoning routine (86715h) starts with the Magma Golem (SI 19Eh). It picks each
+spell's creature by a switch of 15 spells (CS:3568h) that has no Monster Summoning VI (96), VII (106) or
+Bigby's Clenched Fist (92), so all three summoned a Magma Golem. DSCLOG2's `HS_SUMMON` (site 168,
+`SUMMONS FIXED`, always on) takes those three past the switch. VI and VII roll a d12 on their own tables
+(`SM_SIX`, `SM_SEVEN`: the sequel's creatures with a record and a picture, VI's about 10th to 18th level,
+VII's the drakes and Feyr, 16th to 25th). The Fist takes object 4000 (`SM_FIST_OBJECT`,
+`ravager.FIST_OBJECT`) on Mordenkainen's Sword's level path (DI 58h at 8690Bh, the caster's whole level,
+`HS_BLADE_NOW` 2). With a summons already out (the game's guard, 0388h:0C3Fh) all three go back to the
+game, which refuses the cast as for any summons.
+
+**Bigby's Fist** is built by `ravager.fist_chunks` from the corrected Sword (`sword_fixed`: its sheet's
+two attacks halved, as the Magma Golem's). The Sword's OJFF, RDFF and its 432-byte SCMD 3238, checked
+before use, become object, picture and animation 4000 named "Bigby's Fist". It wears `ravfist.figure`'s
+picture (original pixels in the sequel's palette, one character a pixel: `FRONT`, `SIDE`, `BACK`) on the
+Sword's frame order, timing and flips, with one foot point (`ravfist.ANCHOR`) for the OJFF and every SCMD
+command. A copy whose Sword isn't the game's gets no Fist (`clenched_fist` not in the applied list).
+
+**Descriptions** are in `ravtexts.py` (SPIN the spell + 1 in the Loader's RESOURC2.GFF, by
+`ravager.resources_fixed`; `ravtexts.SKIP` leaves them out). `SHARED` gives 27 spells Shattered Lands'
+mended texts where the rules were ported (the spell fixes, the creature size rule, Cat's Grace's and
+Strength's dice by class, Water of Life, Bestow Curse). `OWN` writes 21 8th- and 9th-level texts, as
+each plays, that were the bare name or another spell's (Mass Charm had Charm Person's, Mind Blank the
+psionic mode's). `FIXED` mends 10 of the sequel's own slips. Each is in the game's form: the name in capitals,
+two spaces, at most about 186 letters (the USE box's seven lines).
+
 ## New items
 
 ([In the features page](FEATURES.md#new-items).)
@@ -1134,7 +1166,8 @@ THIS ITEM" and keep the scroll (from 196 on, the icon can't be clicked). There
 DSCLOG (`INT B9h`) raises the reader's WIS, in the sheet and the creature
 record, writes its message in the game's buffer, and goes on as for a power
 taught: the game uses the tome up and shows it. The short sword, the cloak whose
-plus counts, the bone helm and the rest (30: Galefang's, a metal dagger whose
+plus counts, the bone helm and the rest (49 in all, `len(npcitems.TYPES)`: [the
+limits](DEVELOPMENT-INTERNALS.md#the-limits); among them Galefang's, a metal dagger whose
 class list has the air cleric's bit, which none of the game's daggers had when
 it was made (now every dagger type has it: below); then the bone and obsidian
 great axes, the metal one's of those materials, a bone dagger, the only dagger a

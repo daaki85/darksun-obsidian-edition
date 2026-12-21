@@ -287,6 +287,13 @@ class CampaignTests(unittest.TestCase):
                     self.assertLessEqual(use.used, use.limit, use)
                 path = areacheck.flood(grids[n], [starts[n]], set())
                 self.assertFalse(landmarks[n] - path)
+                if n in (19, 1):
+                    # The two shores have no separate playable islands.
+                    ground = {(x, y) for y in range(areas.ROWS) for x in range(areas.COLS)
+                              if areacheck.walkable(grids[n], x, y)}
+                    self.assertFalse(ground - path, "Isolated open ground along the shore")
+                    for arrival in layout["arrivals"]:
+                        self.assertIn(tuple(arrival), path)
                 for trigger in layout.get("triggers", []):
                     self.assertTrue(path & areacheck.squares(trigger["rect"]))
                     for action in trigger["actions"]:

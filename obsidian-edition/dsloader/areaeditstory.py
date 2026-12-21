@@ -80,16 +80,51 @@ def test_text(test):
 
 def parse(text, talk):
     lines, node = [], None if talk else {}
+    # Open when blocks: [branch, its actions list]. Rows go to the innermost one.
+    blocks = []
     for row in text.splitlines():
         if not row.strip():
             continue
         key, _, value = row.strip().partition(" ")
         key, value = key.lower(), value.strip()
+        if key in ("line", "answer") and blocks:
+            raise ValueError("Close each when with end before the next line or answer.")
         if talk and key == "line":
             node = {"text": value}
             lines.append(node)
         elif node is None:
             raise ValueError("Start with Line followed by the speaker's words.")
+        elif key == "when":
+            branch = {}
+            target = blocks[-1][1] if blocks else node.setdefault("actions", [])
+            target.append({"when": branch})
+            branch["actions"] = []
+            blocks.append([branch, branch["actions"]])
+            if value:
+                negate, _, rest = value.partition(" ")
+                if negate.lower() not in ("if", "unless") or not rest:
+                    raise ValueError("Write when if TEST or when unless TEST.")
+                branch[negate.lower()] = parse_test(rest)
+        elif key == "else" and not value:
+            if not blocks or "else" in blocks[-1][0]:
+                raise ValueError("Use else once, inside a when block.")
+            blocks[-1][0]["else"] = blocks[-1][1] = []
+        elif key == "end" and not value:
+            if not blocks:
+                raise ValueError("End closes a when block.")
+            branch = blocks.pop()[0]
+            if not branch["actions"]:
+                del branch["actions"]
+        elif blocks and key in ("if", "unless"):
+            branch = blocks[-1][0]
+            if "else" in branch:
+                raise ValueError("Put a when block's tests before its else.")
+            test = parse_test(value)
+            if key in branch:
+                previous = branch[key]
+                branch[key] = (previous if isinstance(previous, list) else [previous]) + [test]
+            else:
+                branch[key] = test
         elif talk and key == "answer":
             target, _, reply = value.partition(" ")
             node = {"text": reply}
@@ -113,7 +148,7 @@ def parse(text, talk):
                 value = [name, int(amount)]
             elif key in ("xp", "money", "heal"):
                 value = int(value)
-            elif key in ("move", "walk", "open", "close", "remove"):
+            elif key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block"):
                 value = list(map(int, value.split()))
             elif key in ("reveal", "reveal-ruler") and not value:
                 value = "self"
@@ -121,23 +156,42 @@ def parse(text, talk):
                 value = True
             elif key not in ("set", "clear", "message", "fight", "ambush", "reveal", "reveal-ruler"):
                 raise ValueError(f"Unknown instruction {row}")
-            node.setdefault("actions", []).append({key: value})
+            (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
+    if blocks:
+        raise ValueError("Close each when block with end.")
     return lines if talk else node
 
 
-def instructions(node):
+def instructions(node, indent=""):
     for negate, test in areastory.conditions(node):
-        yield ("unless " if negate else "if ") + test_text(test)
-    for action in node.get("actions", []):
+        yield indent + ("unless " if negate else "if ") + test_text(test)
+    yield from steps(node.get("actions", []), indent)
+
+
+def steps(actions, indent=""):
+    for action in actions:
         key, value = next(iter(action.items()))
+        if key == "when":
+            tests = list(areastory.conditions(value))
+            negate, first = tests[0]
+            yield indent + "when " + ("unless " if negate else "if ") + test_text(first)
+            for negate, test in tests[1:]:
+                yield indent + "  " + ("unless " if negate else "if ") + test_text(test)
+            yield from steps(value.get("actions", []), indent + "  ")
+            if value.get("else"):
+                yield indent + "else"
+                yield from steps(value["else"], indent + "  ")
+            yield indent + "end"
+            continue
         if key == "give" and isinstance(value, dict) and "gift" in value:
-            yield "gift " + value["gift"]
+            yield indent + "gift " + value["gift"]
             continue
         if key in ("give", "take"):
             value = item_id(value)
-        if key in ("move", "walk", "open", "close", "remove", "add", "sub", "setcount"):
+        if key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block",
+                   "add", "sub", "setcount"):
             value = " ".join(map(str, value))
-        yield key if key in ("rest", "leave") else f"{key} {value}"
+        yield indent + (key if key in ("rest", "leave") else f"{key} {value}")
 
 
 def conversation(lines):

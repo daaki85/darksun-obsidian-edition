@@ -24,7 +24,10 @@
 - **Game text**: every new or changed line a player reads in either game (talk, replies, narration,
   item notes, messages), Grey Isles or not, follows
   [the writing style guide](obsidian-edition/grey-isles/WRITING-STYLE.md) and its checklist (the
-  user's rule, 2026-12-20).
+  user's rule, 2026-12-20). Before a line goes in, read the guide in full, not from memory, and run
+  each line through every checklist item, including what the speaker knows and would say (13) and
+  reading it aloud (14). Then say in the reply and the pull request which checks ran (the user's
+  ask, 2026-12-21, after lines went in unchecked).
 - **Grey Isles plan**: before any Grey Isles work, read the plan in the private repository
   `daaki85/darksun-installation-files` (`grey-isles/PLAN.md` and each act's design), and update it there by a pull
   request when the plan changes (the user's ask, 2026-12-20). Never copy it into this public repository.
@@ -74,7 +77,8 @@ And always:
   change, so set `"autosave": false` and `"quick_save": false` first, or fight with `PT_NO_EDIT=1`.
 - **The look pointer pauses the game**: while the eye is up nothing happens (no call, no alarm,
   nobody moving), so a wait with it up waits for nothing. Put the walk arrow back (`pointer.py
-  walk`) as soon as a look is done.
+  walk 60 150`) as soon as a look is done. Give pointer.py a floor point: its default is inside the
+  docked combat log panel, where right-clicks change nothing.
 - **Story fights go through `fightout.sh`**; never `killfoes.py` in a fight a script waits on (the
   scripts miss the kills).
 - Everything else (reading the game, controls, walking and doors, talk, fights, spells, inventory

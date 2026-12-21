@@ -1,0 +1,399 @@
+"""The staged art can be walked without enlisting any encounters."""
+import json
+import struct
+import os
+import sys
+import unittest
+from pathlib import Path
+
+MOD = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MOD))
+from dsloader import areaart, areacheck, arealimits, areas, areastory, art, isles, islesart
+
+SL = os.environ.get("DSUN_SL")
+LIVE = MOD / "areas/sl"
+STAGE = MOD / "grey-isles/areas/sl"
+
+
+class Pictures(unittest.TestCase):
+    def test_alternate_frames(self):
+        pairs = [("glyph-door", "glyph-open"), ("hold-bars", "hold-open"), ("crawl-seal", "crawl-open")]
+        pairs.extend((f"{kind}-stall", f"{kind}-stall-shut") for kind in ("spice", "silk", "relic"))
+        for name, alternate in pairs:
+            def frame(key, index):
+                path = isles.ROOT / "scenery/sl" / (key + ".chunk")
+                return art.decode_frame(path.read_bytes(), index)
+            first = frame(name, 0)
+            second = frame(name, 1)
+            self.assertEqual(first[:2], second[:2])
+            self.assertNotEqual(first, second)
+            self.assertEqual(second, frame(alternate, 0))
+
+    def test_sl_poses_have_their_own_feet(self):
+        for name in ("patriarch", "matriarch", "daughter", "guard", "agent", "dirssa",
+                     "chief", "warrior", "female", "druid", "doppelganger", "ruler"):
+            # The historical banks sometimes anchor below the last
+            # opaque row. Preserve those exact Wake registration points.
+            original = json.loads((isles.ROOT / "anchors.json").read_bytes())[name]
+            self.assertEqual(isles.bank(name, True), original)
+            for part, anchors in isles.bank(name).items():
+                chunk = isles.picture(name, part, False)
+                for i, (x, y) in enumerate(anchors):
+                    w, h, _ = art.decode_frame(chunk, i)
+                    self.assertTrue(0 <= x < w and 0 <= y < h, (name, part, i))
+
+
+@unittest.skipUnless(SL, "needs Shattered Lands")
+class Staging(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stock = areas.Stock(SL, "sl")
+
+    def test_existing_tunnel_objects_and_drawing_order(self):
+        layout = json.loads((LIVE / "collapsed-tunnel.json").read_bytes())
+
+        def build(source):
+            imports = areaart.Imports(self.stock)
+            region, extra = self.stock.build(source, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.apply_art(scripts, source, extra)
+            areas.doorway(scripts, source)
+            edits = areastory.compile_story(imports, region, scripts)
+            return list(areas.OBJECT.iter_unpack(region["ETAB", 22])), imports, edits
+
+        old, _, _ = build(dict(layout, objects=layout["objects"][:-4]))
+        new, imports, edits = build(layout)
+        self.assertEqual(new, sorted(new, key=lambda row: row[1]))
+        fittings = {n for n, ref in imports.refs.items() if islesart.scenery(ref) in islesart.RETROFITS}
+        self.assertEqual([row for row in new if -row[-1] not in fittings], old)
+        additions = [row for row in new if -row[-1] in fittings]
+        self.assertCountEqual([islesart.scenery(imports.refs[-row[-1]]) for row in additions],
+                              [*islesart.LAMP_SWITCHES, "crawl-seal"])
+        switches = {(x // 16, y // 16): -n for x, y, _, flags, n in new
+                    if ("RDFF", -n) in imports.chunks or ("RDFF", -n) in edits}
+        lamps = [switches[pos] for pos in [(52, 16), (57, 20), (59, 52), (89, 68), (95, 59)]]
+        self.assertEqual(len(set(lamps)), 5)
+        self.assertTrue(all(row[3] & 8 for row in additions))
+        self.assertIn((1736, 383), [row[:2] for row in additions])
+
+    def test_crawlway_approaches(self):
+        # Travel is staged. Test the approach to each proposed crossing
+        # without adding a live trigger or moving the Act 1 rockfall.
+        for path, start, step in (
+            (LIVE / "collapsed-tunnel.json", (108, 27), (108, 24)),
+            (STAGE / "merchants-isle.json", (30, 39), (30, 35)),
+        ):
+            layout = json.loads(path.read_bytes())
+            region, _ = self.stock.build(layout)
+            grid = region["GMAP", layout["area"]]
+            x, y = step
+            self.assertFalse(areacheck.walkable(grid, x, y - 1))
+            self.assertTrue(all(areacheck.walkable(grid, x, j) for j in range(y, start[1] + 1)))
+            self.assertIn(start, areacheck.flood(grid, layout["arrivals"], {step}))
+
+    def test_outpost_matches_island(self):
+        def build(slug):
+            layout = json.loads((STAGE / (slug + ".json")).read_bytes())
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            objects = {}
+            for x, y, _, _, obj in areas.OBJECT.iter_unpack(region["ETAB", layout["area"]]):
+                name = islesart.scenery(imports.refs.get(-obj))
+                objects.setdefault(name, []).append((x // areas.SQ, y // areas.SQ))
+            return layout, region, objects
+
+        isle, outside, fronts = build("merchants-isle")
+        house, inside, backs = build("tsalaxa-outpost")
+        self.assertCountEqual(fronts["skimmer-intact"], [(49, 80), (70, 80)])
+        # 20 guards' pallets; the heir lies on the 21st bed in the sickroom (the house, slice B).
+        self.assertEqual(len(backs["pallet"]), 20)
+        self.assertEqual([a["at"][:2] for a in house["actors"] if isles.lying(a["at"][2])], [[1632, 720]])
+        self.assertEqual(backs["water-trough"], [(77, 66)])
+        mats = {(x, y) for x, y, bank, t in self.stock.tiles(house)
+                if bank == islesart.DONORS["house"] and t in (200, 201)}
+        self.assertEqual(len(mats), 50)
+
+        # The outside pictures stand one square north of the thresholds.
+        offsets = []
+        for facade, arch in [("house-gate", "hall-arch"), ("warehouse", "freight-arch")]:
+            (x, y), = fronts[facade]
+            (u, v), = backs[arch]
+            offsets.append((u - x, v - (y + 1)))
+            self.assertTrue(areacheck.walkable(outside["GMAP", 36], x, y + 1))
+            self.assertTrue(areacheck.walkable(inside["GMAP", 24], u, v))
+        self.assertEqual(offsets, [(0, 35), (0, 35)])
+        dx, dy = offsets[0]
+
+        # The ridge cuts into both slopes and crosses the four rows of facade.
+        # At ground level only rows 18 and 19 bridge the two buildings.
+        link = {(x, y) for x, y, bank, t in self.stock.tiles(isle)
+                if bank == islesart.DONORS["house"] and 215 <= t <= 234}
+        self.assertEqual(link, areacheck.squares([86, 12, 4, 11]))
+
+        # Use the installed tile numbers. These two banks provide the roof,
+        # facade, passage and sills. All other exterior tiles are landscape.
+        ids = {outside["RMAP", 36][areas.square(x, y)]
+               for x, y, bank, t in self.stock.tiles(isle)
+               if (bank == islesart.DONORS["house"] and (192 <= t <= 199 or 215 <= t <= 234))
+               or (bank == islesart.DONORS["market"] and 234 <= t <= 245)}
+        shell = {(i % areas.COLS, i // areas.COLS)
+                 for i, t in enumerate(outside["RMAP", 36]) if t in ids}
+        void = inside["RMAP", 24][0]
+        footprint = {(i % areas.COLS - dx, i // areas.COLS - dy)
+                     for i, t in enumerate(inside["RMAP", 24]) if t != void}
+        self.assertEqual(footprint, shell)  # includes walls, steps and pens
+        for y in range(areas.ROWS):
+            for x in range(areas.COLS):
+                if areacheck.walkable(inside["GMAP", 24], x, y):
+                    self.assertIn((x - dx, y - dy), shell)
+        self.assertTrue(areacheck.squares([93, 33, 8, 7]) <= shell)
+        for x, y in fronts["house-gate"] + fronts["warehouse"]:
+            self.assertFalse(any((x, j) in footprint for j in range(y + 2, areas.ROWS)))
+
+    def test_open_glyph_copy(self):
+        for name, alternate, at, block, start, target in [
+            ("glyph-door", "glyph-open", (1544, 1080), (96, 66), (96, 65), (96, 70)),
+            ("hold-bars", "hold-open", (1304, 1096), (81, 68), (81, 69), (81, 66)),
+        ]:
+            with self.subTest(name=name):
+                layout = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+                closed, _ = self.stock.build(layout)
+                door, = [row for _, row in layout["objects"]
+                         if row and islesart.scenery(row[-1]) == name]
+                self.assertEqual(tuple(door[:2]), at)
+                self.assertTrue(door[3] & 8)
+                self.assertNotIn(target, areacheck.flood(closed["GMAP", 24], [start], set()))
+
+                # Open only this door in memory, leaving the staged map locked.
+                door[-1]["art"] = "grey-isles/" + alternate
+                layout["grid"].append([*block, 0])
+                imports = areaart.Imports(self.stock)
+                opened, _ = self.stock.build(layout, borrowed=imports)
+                self.assertEqual(closed["ETAB", 24], opened["ETAB", 24])
+                gate, = [row for row in areas.OBJECT.iter_unpack(opened["ETAB", 24])
+                         if row[:2] == at]
+                self.assertEqual(islesart.scenery(imports.refs[-gate[-1]]), alternate)
+                expected = bytearray(closed["GMAP", 24])
+                self.assertEqual(expected[areas.square(*block)], 64)
+                expected[areas.square(*block)] = 0
+                self.assertEqual(opened["GMAP", 24], expected)
+                self.assertIn(target, areacheck.flood(opened["GMAP", 24], [start], set()))
+
+    def test_scenery_and_routes(self):
+        for slug, num, sky, points in (
+            ("merchants-isle", 36, "open", [(30, 35), (59, 39), (41, 66), (51, 83), (69, 83),
+                                              (63, 30), (88, 41), (126, 57), (72, 44), (121, 57)]),
+            ("tribe-village", 16, "open", [(23, 57), (64, 41), (83, 45), (82, 48), (43, 25),
+                                            (60, 52), (69, 55), (12, 59), (40, 60), (59, 65), (75, 66)]),
+            ("tsalaxa-outpost", 24, "roofed", [(63, 64), (63, 43), (63, 54), (78, 46), (87, 46),
+                                               (95, 46), (35, 53), (41, 61), (58, 47), (102, 46), (69, 46),
+                                               (49, 61), (77, 72), (71, 51), (53, 54), (88, 54), (96, 65), (81, 69)]),
+        ):
+            path = STAGE / (slug + ".json")
+            self.assertFalse((LIVE / path.name).exists())
+            layout = json.loads(path.read_bytes())
+            self.assertEqual((layout["area"], layout["sky"]), (num, sky))
+            # Act 2's content goes in slice by slice: the landing first (the crossing).
+            # Then the house (slice B): its people, doors and the patriarch's offer.
+            story = {"actors", "triggers"} if slug in ("merchants-isle", "tsalaxa-outpost") else set()
+            self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"} - story)
+            region, extra = self.stock.build(layout)
+            self.assertEqual(self.stock.scripts["PAL ", num], extra["PAL ", num])
+            self.assertEqual(areacheck.check(self.stock, layout, region), [])
+            for u in arealimits.preview(self.stock, layout):
+                self.assertLessEqual(u.used, u.limit, u.name)
+            g = bytearray(region["GMAP", num])
+            route = areacheck.flood(g, layout["arrivals"][:1], set())
+            self.assertFalse(set(points) - route)
+            for _, row in layout["objects"]:
+                if row and isinstance(row[-1], dict) and "stats" not in row[-1]:
+                    self.assertIsNotNone(islesart.scenery(row[-1]))
+            if num == 24:
+                # A party must be able to change wings without tripping either
+                # exterior exit. Check area also needs a start in each locked room.
+                exits = areacheck.squares([62, 65, 3, 1]) | areacheck.squares([87, 76, 3, 1])
+                hall, warehouse, pens, hold = (63, 61), (88, 73), (96, 70), (81, 66)
+                self.assertEqual(layout["arrivals"], list(map(list, (hall, warehouse, pens, hold))))
+                places = {(x, y) for x in (93, 95, 97, 99) for y in (68, 71, 74)}
+                closed = areacheck.flood(g, [hall], exits)
+                self.assertIn(warehouse, closed)
+                self.assertTrue({(96, y) for y in range(62, 66)} <= closed)
+                self.assertTrue(exits | set(points) <= closed)
+                self.assertFalse((places | {pens, hold}) & route)
+                self.assertTrue(places <= areacheck.flood(g, [pens], set()))
+                g[areas.square(96, 66)] = 0
+                self.assertNotIn(hold, areacheck.flood(g, [warehouse], exits))
+                g[areas.square(81, 68)] = 0
+                opened = areacheck.flood(g, [warehouse], exits)
+                self.assertTrue(closed | places | {pens, hold} <= opened)
+                self.assertEqual(opened, {(x, y) for x in range(areas.COLS)
+                                          for y in range(areas.ROWS) if areacheck.walkable(g, x, y)})
+            else:
+                lane = [107, 55, 21, 5] if num == 36 else [0, 55, 17, 5]
+                self.assertTrue(areacheck.squares(lane) <= route)
+                if num == 36:
+                    self.assertTrue({(63, y) for y in range(30, 88)} <= route)
+                    # Keep both banks accessible but require the pier to cross the silt.
+                    self.assertTrue({(21, 37), (27, 29), (51, 70), (70, 70)} <= route)
+                    self.assertFalse(any(areacheck.walkable(g, x, 75) for x in (52, 69)))
+                    # Every stall needs a customer square, including the relic trader.
+                    stalls = {(row[0] // 16, row[1] // 16 + 1) for _, row in layout["objects"]
+                              if row and isinstance(row[-1], dict) and row[-1]["art"].endswith("-stall")}
+                    self.assertEqual(len(stalls), 7)
+                    self.assertTrue(stalls <= route)
+                    for rect in ([29, 35, 3, 1], [62, 30, 3, 1], [87, 41, 3, 1]):
+                        self.assertTrue(areacheck.squares(rect) <= route)
+                    # One continuous roof connects the hall and southeast warehouse.
+                    roof = (areacheck.squares([25, 6, 29, 23]) | areacheck.squares([54, 4, 19, 26])
+                            | areacheck.squares([73, 5, 34, 13]) | areacheck.squares([85, 18, 6, 2])
+                            | areacheck.squares([75, 20, 27, 21]))
+                    self.assertTrue(all(not areacheck.walkable(g, *p) for p in roof))
+                    self.assertFalse(any((row[0] // 16, row[1] // 16) in roof
+                                         and (isinstance(row[-1], int)
+                                              or islesart.scenery(row[-1]) == "tent")
+                                         for _, row in layout["objects"] if row))
+                    # Level ground separates the eaves from the cliff, including
+                    # the back of the hall and the salt cargo side of the bay.
+                    apron = (areacheck.squares([25, 5, 29, 1])
+                             | areacheck.squares([24, 6, 1, 23])
+                             | areacheck.squares([103, 27, 1, 18]))
+                    self.assertTrue(apron <= route, apron - route)
+
+
+@unittest.skipUnless(SL, "needs Shattered Lands")
+class Crossing(unittest.TestCase):
+    """Act 2's way over: the tunnel's lamp count opens the keepers' crawlway to the isle."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.stock = areas.Stock(SL, "sl")
+        cls.live = json.loads((LIVE / "collapsed-tunnel.json").read_bytes())
+        cls.staged = json.loads((STAGE / "collapsed-tunnel.json").read_bytes())
+
+    def test_staged_tunnel_keeps_the_live_map(self):
+        # The staged tunnel replaces the live one when Act 2 ships. Until then
+        # it carries Act 1's map and talk unchanged, plus Act 2's additions.
+        for key in ("tiles", "grid", "objects", "arrivals", "encounter", "source", "area"):
+            self.assertEqual(self.staged[key], self.live[key], key)
+        self.assertEqual(self.staged["requires"], self.live["requires"] + ["merchants-isle.json"])
+        self.assertLessEqual(self.live["flags"].items(), self.staged["flags"].items())
+        self.assertEqual(self.staged["triggers"][:len(self.live["triggers"])], self.live["triggers"])
+        live_talk, staged_talk = self.live["actors"][0]["talk"], self.staged["actors"][0]["talk"]
+        self.assertEqual([line["text"] for line in staged_talk[:len(live_talk)]],
+                         [line["text"] for line in live_talk])
+
+    def build(self, layout):
+        imports = areaart.Imports(self.stock)
+        region, extra = self.stock.build(layout, borrowed=imports)
+        scripts = dict(self.stock.scripts)
+        areas.apply_art(scripts, layout, extra)
+        areas.doorway(scripts, layout)
+        edits = areastory.compile_story(imports, region, scripts, {})
+        return region, scripts, edits
+
+    def test_lamps_open_the_crawlway(self):
+        from dsloader import gpl
+        region, scripts, _ = self.build(self.staged)
+        self.assertEqual(areacheck.check(self.stock, self.staged, region), [])
+        seal = next(-n for x, y, _, _, n in areas.OBJECT.iter_unpack(region["ETAB", 22])
+                    if (x, y) == (1736, 383))
+        added = {n: data for (kind, n), data in scripts.items()
+                 if kind == "GPL " and ("GPL ", n) not in self.stock.scripts}
+        ops = [op for data in added.values() for op in gpl.decode(data, b"")]
+        toggles = [op.args[1] for op in ops if op.code == gpl.DO_ACTION and op.args[0] == ("n", 5)]
+        self.assertEqual(toggles, [("n", -seal)])
+        moves = [op.args for op in ops if op.code == 0x5e and op.args[1] == ("n", 36)]
+        self.assertEqual([[a[1] for a in m[1:4]] for m in moves], [[36, 30, 39]])
+        self.assertIn(("n", 160), [("n", w) for op in ops for k, w in areastory.variables([op])])
+
+    def test_house_doors_and_offer(self):
+        # Slice B, part 1: the gate opens by day only; both of the house's exits lead back out.
+        isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        gate = next(t for t in isle["triggers"] if t["rect"] == [62, 30, 3, 1])
+        branch = gate["actions"][0]["when"]
+        self.assertEqual((branch["if"], branch["else"]), ("Night", [{"move": [24] + house["arrivals"][0]}]))
+        self.assertEqual({tuple(t["rect"]): t["actions"] for t in house["triggers"]},
+                         {(62, 65, 3, 1): [{"move": [36] + isle["arrivals"][1]}],
+                          (87, 76, 3, 1): [{"move": [36] + isle["arrivals"][2]}]})
+        # The patriarch receives visitors by day; any yes to his offer hires the party.
+        patriarch = next(a for a in house["actors"] if a.get("group") == "Audience")
+        self.assertEqual(house["encounter"], [{"visit": "Audience roll", "every": True, "unless": "Night",
+                                               "chance": 100, "group": "Audience"}])
+        hires = [answer for line in patriarch["talk"] for answer in line.get("answers", [])
+                 if answer.get("actions") == [{"set": "Hired"}]]
+        self.assertEqual(len(hires), 3)
+        from dsloader import gpl
+        for layout in (isle, house):
+            region, scripts, _ = self.build(layout)
+            self.assertEqual(areacheck.check(self.stock, layout, region), [])
+        # The bell's narration clears the last talker's face (it showed the patriarch's).
+        # (the house's one switch, after 19h; talk routines start with their speaker's face instead)
+        firsts = [gpl.decode(data, b"")[1] for (kind, n), data in scripts.items()
+                  if kind == "GPL " and ("GPL ", n) not in self.stock.scripts]
+        self.assertEqual(sum((op.code, op.args) == (0x54, [("n", 0)]) for op in firsts), 1)
+
+    def test_dock_raid_shares_flags_across_the_two_maps(self):
+        # Slice B, part 2: the isle reads the outpost's Hired, the outpost the isle's Raid fought.
+        isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        self.assertEqual(areastory.shared_flags("sl", isle), {"Hired": house["flags"]["Hired"]})
+        self.assertEqual(areastory.shared_flags("sl", house), {"Raid fought": isle["flags"]["Raid fought"]})
+        # The owner must be required (built or left out with it) and the name not one of this map's own.
+        with self.assertRaisesRegex(ValueError, "required layouts"):
+            areastory.shared_flags("sl", dict(isle, requires=["collapsed-tunnel.json"]))
+        with self.assertRaisesRegex(ValueError, "this layout's own"):
+            areastory.shared_flags("sl", dict(isle, flags=dict(isle["flags"], Hired=170)))
+        with self.assertRaisesRegex(ValueError, "not one of"):
+            areastory.shared_flags("sl", dict(isle, shared={"Paid": "tsalaxa-outpost.json"}))
+        # Six raiders come up at night once hired, a fight started once; the dying raider speaks
+        # only after the kills, behind the party (a walk trigger fires in a fight too: played).
+        raid, hiss = isle["triggers"][-2:]
+        self.assertEqual((raid["if"], raid["unless"], raid["actions"][0], raid["actions"][-1]),
+                         (["Hired", "Night"], "Raid fought", {"set": "Raid fought"}, {"ambush": "Raiders"}))
+        self.assertEqual(hiss["if"], ["Raid fought", {"dead": "Raiders"}])
+        self.assertLess(hiss["rect"][1], raid["rect"][1])
+        self.assertEqual(sum(a.get("group") == "Raiders" for a in isle["actors"]), 6)
+        # The patriarch pays once, after the raid.
+        patriarch = next(a for a in house["actors"] if a.get("group") == "Audience")
+        paid = [line for line in patriarch["talk"] if {"money": 500} in line.get("actions", [])]
+        self.assertEqual([line["if"] for line in paid], [["Hired", "Raid fought"]])
+        self.assertIn({"set": "Paid for the raid"}, paid[0]["actions"])
+        for layout in (isle, house):
+            region, _, _ = self.build(layout)
+            self.assertEqual(areacheck.check(self.stock, layout, region), [])
+        # A shared flag set here and read only on its owner's map is no "never tested" (Codex's
+        # review of PR 1250); a local flag set and never read still is.
+        writer = json.loads(json.dumps(isle))
+        writer["flags"]["Unread"] = {"number": 166, "bit": 5}
+        trigger = writer["triggers"][-2]
+        trigger["if"] = "Night"
+        trigger["actions"][1:1] = [{"set": "Hired"}, {"set": "Unread"}]
+        region, _, _ = self.build(writer)
+        self.assertEqual([f.text.split("  ")[-1] for f in areacheck.check(self.stock, writer, region)],
+                         ["Unread changes but is never tested"])
+
+    def test_toggled_scenery_gets_a_second_frame_script(self):
+        # 22h 5 plays the object's SCMD slot 34; with no SCMD the picture never
+        # changed (the seal stayed shut in play, 2026-12-21).
+        for name in islesart.TOGGLES:
+            chunks = {}
+            islesart.place(chunks, "sl", name, 9000, 9100)
+            self.assertEqual(struct.unpack_from("<H", chunks["OJFF", 9000], 14)[0], 9100, name)
+            slots = struct.unpack_from("<36H", chunks["SCMD", 9100])
+            self.assertEqual((slots[0], slots[34]), (0, 1), name)
+            art.decode_frame(chunks["BMP ", 9100], 1)  # (the open frame exists)
+        chunks = {}
+        islesart.place(chunks, "sl", "salt-stack", 9000, 9100)
+        self.assertNotIn(("SCMD", 9100), chunks)
+        self.assertEqual(struct.unpack_from("<H", chunks["OJFF", 9000], 14)[0], 0)
+
+    def test_isle_stair_leads_back(self):
+        layout = json.loads((STAGE / "merchants-isle.json").read_bytes())
+        self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json"])
+        stair = layout["triggers"][0]
+        self.assertEqual(stair, {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]})
+        # The landing's words come before the move, in the tunnel: a walk trigger
+        # doesn't fire on the square a party arrives on.
+        crawl = self.staged["triggers"][-1]
+        self.assertEqual(crawl["actions"][-1], {"move": [36] + layout["arrivals"][0]})

@@ -73,10 +73,10 @@ and use the arrow and Page keys):
   experience, AC (the one the game last used in a fight, with the base AC
   beside it), THAC0 with each weapon ready (`THAC0: 15 with Wooden Club, 14
   with Wooden Bow (base 19)`), the saving throws as the lowest d20 roll that
-  succeeds now (see [In the game](FEATURES.md#thac0-saves-and-thief-skills)),
+  succeeds now (see [THAC0, saves and thief skills](FEATURES.md#thac0-saves-and-thief-skills)),
   movement (`Move: 12 (14 in a fight: Stalker)`) and attacks a round, with each
-  weapon where specialization changes them (`Attacks: 5/2 a round with Obsidian
-  Chatkcha`: five attacks every two rounds); the kits (`Kit: Wild
+  ready weapon where their rates differ, by specialization or a bow's own rate (`Attacks: 5/2 a round
+  with Obsidian Chatkcha`: five attacks every two rounds); the kits (`Kit: Wild
   Fury`; for the game's own party, its features: `Features: Wild Fighting`), and the weapon specs with
   their rank (`Weapons: long sword (specialized)`); their [age](FEATURES.md#ages-and-magical-aging), its category, the next to come, the birthday and the year
   (`Age: 45, middle-aged; old at 53; born 16 Fortuary, the Year of Desert's Contemplation`);
@@ -169,9 +169,9 @@ back when you load an older one.
   far: 2 of 3").
 - **Only entries with:** narrows the list to the quests whose name, place, words or progress ("2 of
   3") hold what you type.
-- The list covers the quests the game rewards with experience that the mod could tell apart for
-  certain (47 so far, the mod's own among them; 43 in Wake of the Ravager), not every errand in
-  the game. A few leave no mark in the game but their reward's message: those are finished when
+- The list covers the quests the game rewards with experience and the mod could tell apart for
+  certain (49 so far, the mod's own among them; 43 in Wake of the Ravager). It doesn't cover every
+  errand in the game. A few leave no mark in the game but their reward's message: those are finished when
   the journal holds that message, so they need the journal kept while you play.
 - **Without the game running**, the tab shows the quests as the Loader last read them, and says
   so, if the journal shown is the one it was reading then. Otherwise it can only show the quests

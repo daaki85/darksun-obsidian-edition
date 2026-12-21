@@ -26,7 +26,8 @@ GAME_NAMES = names.OWN
 LEATHER, METAL = 5, 4  # a type's +8: its material's low nibble
 AIR_CLERIC = 1  # a type's +10h (the classes that may use it): the air cleric's bit
 # The game's own types mended: (type, byte, value, or-ed in (else set)). Grey's Scale's arm and
-# leg armour (54, 24) AC 3 (the game's 2); the Great Axe +3's type (2) metal (the game gave it no
+# leg armour (54, 24) AC 1, scale's (the game's 2), their items +2 (greyscale.py): AC 3 each, as the
+# cluebook's "Scale, +2 to AC" (p. 121), with the +2 in the name and the magic armour rules; the Great Axe +3's type (2) metal (the game gave it no
 # material, so its name showed none; its icon's head is the metal axe's grey and teal, its weight
 # the metal great axe's 70); the pick (112: the game's, Deepbiter's and the stone picks') the
 # footman's pick's 1d6+1 (Skills & Powers; the game's 1d4+1); the Quicksilver Glove's type (113)
@@ -39,7 +40,7 @@ AIR_CLERIC = 1  # a type's +10h (the classes that may use it): the air cleric's 
 # reads an armour's weight (the load check never refuses; HEAVY and backstab are weapons'; nothing
 # worn is picked from a pocket), so only the two games' numbers change.
 LEATHER_CHEST, LEATHER_CHEST_WEIGHT = 6, 96
-TYPE_FIXES = ((54, 0x12, 3, False), (24, 0x12, 3, False), (2, 8, METAL, False), (112, 0x0C, 6, False),
+TYPE_FIXES = ((54, 0x12, 1, False), (24, 0x12, 1, False), (2, 8, METAL, False), (112, 0x0C, 6, False),
               (113, 8, LEATHER, False),
               (LEATHER_CHEST, 4, LEATHER_CHEST_WEIGHT & 0xFF, False), (LEATHER_CHEST, 5, LEATHER_CHEST_WEIGHT >> 8, False),
               (17, 0x10, AIR_CLERIC, True), (33, 0x10, AIR_CLERIC, True), (84, 0x10, AIR_CLERIC, True),

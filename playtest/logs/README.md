@@ -624,12 +624,23 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-unlit-wick.md) | The draw list holds the whole area in both games; an unlit wick no longer lights a target (#1162) |
 | [2026-12-20](2026-12-20-undrawn-light-night-penalty.md) | A light taken off the draw list by hand, before and after #1193, in both games (issue 1162) |
 | [2026-12-20](2026-12-20-helper-segment-room.md) | Room in both helpers' segments: six moves to the tails, old and new side by side, Whirlwind and the Effects screens in play |
+| [2026-12-20](2026-12-20-log-panel-edge-hold.md) | The combat log panel off while the map edge-scrolls (EDGE_HOLD), both games, DOSBox 0.74 and DOSBox-X |
 | [2026-12-21](2026-12-21-isles-art.md) | Act 1 runners, salt camp, survivor and three talk portraits in a private SL gallery |
+| [2026-12-21](2026-12-21-isles-landing.md) | The SL landing, harbor, docks, outpost, pens and wade lane, day and night |
 | [2026-12-21](2026-12-21-skin.md) | Party skin beside the guard in the pens and Reyhan in Tyr |
 | [2026-12-21](2026-12-21-isles-people.md) | Act 1 people: Toma's tally cord to Hadra (a full pack now says so), the silt runners by day only, the Journal's Isles quests |
+| [2026-12-21](2026-12-21-start-here.md) | `startat.py`: the party put in a chosen area and square, both games, DOSBox and the recompiled program; the BAD GPL EXIT at jumps explained |
 | [2026-12-21](2026-12-21-toma-goodbye.md) | Toma's one tally cord: the full pack, the retry, and "Goodbye." with no second cord |
 | [2026-12-21](2026-12-21-isles-last-gaps.md) | Act 1's last gaps: floaters back on a later night, M on the outdoor maps, the crushed guard, Toma's one cord |
 | [2026-12-21](2026-12-21-party-award-pause.md) | Cilla and the party award: no bug, a level-up's spell pick holds the award for the members after it |
+| [2026-12-21](2026-12-21-hadra-goes.md) | Hadra goes to Toma once she knows he lives and asks for a cure; the jump written a byte short (#1234) |
+| [2026-12-21](2026-12-21-act-1-follow-ups.md) | Act 1 follow-ups: the brood's kanks come back, a thief's skill XP to the thief, a cleric's or druid's look at Toma's bite |
+| [2026-12-21](2026-12-21-docs-pictures-retake.md) | Docs pictures retaken for the weapons, hoods and gladiator skin: the gythka hand, the fountain fight, Semyon, the sequel's quick saves; panel.sh fixed |
+| [2026-12-21](2026-12-21-wide-pictures-retake.md) | The manual's Recompiled wide-view pictures retaken: SPELLS beside WEAPONS, the party's weapons and skin; the program's title bar |
+| [2026-12-21](2026-12-21-isles-act-2-crossing.md) | Act 2's way over: the Watcher's promise, the five lamps, the seal's open frame, the crawl to the isle and back |
+| [2026-12-21](2026-12-21-grey-scale-plus.md) | Grey's Scale +2 in both games: the types at scale's AC 1, the pieces +2, an old save's mended as it plays, the transfer's pieces AC 3 in the sequel (a new arm type) |
+| [2026-12-21](2026-12-21-isles-act-2-raid.md) | Act 2's night raid on the docks: six ssurran raiders once hired, the dying raider's words after the fight (a walk trigger fires mid-fight), the patriarch pays 500, flags shared between the isle and the house |
+| [2026-12-21](2026-12-21-isles-act-2-house.md) | Act 2's house, part 1: the gate by day and night, the patriarch's offer, the family, the captain, the halfling bell; a used thing no longer shows the last talker's face |
 
 ## files/
 

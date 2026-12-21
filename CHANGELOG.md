@@ -88,6 +88,49 @@ Cliff's inland ledges. #1209 (branch `claude/grey-isles-act-1-playable`) moves t
 `grey-isles/areas/sl` to `areas/sl`, which the Loader builds, so every Shattered Lands game has Act 1; the release
 zip ships them, and `grey-isles/` stays the staging folder for later acts.
 
+**Grey's Scale +2** (#1251, branch `claude/grey-scale-plus`). **Fixed: the game**: Arant's Grey's Scale arm and leg armour
+showed no plus. The game gave each piece a type of its own at AC 2 and no plus; the cluebook (p. 121) calls them "Scale,
++2 to AC". The Loader made the types AC 3 (2.21.x) but left the plus at 0, so the name showed no "+2", a ring or cloak of
+protection still counted over them and a party taken into Wake of the Ravager got plain chain armour. Now each type is
+scale's AC 1 (the Campaign Setting's piecemeal table, p. 72: scale mail's two arms 1, two legs 1) and each piece +2:
+AC 3 each, as before, named "Grey's Scale +2", magic armour to the protection rules. A saved game's pieces are given
+their plus as it plays. In the sequel a party's pieces come across as their own objects, +2, the arms on a new metal
+arm type at AC 1 (the sequel's metal arm armour is chain's 2), so both are AC 3 there too. Played in both games.
+
+**Grey Isles Act 2: the night raid on the docks; flags shared between maps** (#1250, branch `claude/grey-isles-act-2-raid`).
+**Dev**: a layout's new `shared` names flags that another layout it requires owns, so two maps can read and set the same
+bit (the isle reads the outpost's `Hired`, the outpost the isle's `Raid fought`); Check area treats them as set
+elsewhere. Staged, not loaded: once hired, six ssurran raiders climb onto the pier after dark (Terrors Beyond Tyr
+p. 103), a dying raider names the house's secret after the fight, and the patriarch pays 500 ceramic; the captain
+notices (#1249 built the house's people and the offer).
+
+**Playtest kit on Recompiled: the title bar** (#1247, branch `claude/recompiled-loadsave-bar`). **Dev**: since Recompiled
+draws its own title bar and grip, the kit's grabs of the program's window took them in, so every pixel check read 28 rows
+off. `start_recomp.sh` and `ravload_recomp.sh` now make the window 330x273 (a 320x240 picture under the bar), and
+`grab320` (env.sh), `shot.sh` and `pixmatch.py` cut the frame off; `ravclick_recomp.py` aims inside the picture. Played:
+`loadsave.sh pens-after-arena` and `fountain-user` and `ravload_recomp.sh ravager-after-ambush` on Recompiled.
+
+**Grey Isles: no talker's face on a used thing; Act 2's house begun** (#1249, branch `claude/grey-isles-act-2-house`).
+Fixed: narration from a thing the party uses (a switch, a search, a water source, a door) showed the last speaker's
+portrait, as Act 1's lamps and boxes did after a talk; it now shows the stone emblem, as a walk trigger's words do.
+**Dev**: Act 2, still staged and not loaded: the house's gate (barred at night), the house agent in the market, the
+patriarch's offer to stop the night raids, the matriarch, the daughter, the fevered heir, the captain and the halfling
+bell hung in the hall (#1246 built the way over: the Watcher's promise, the five lamps, the crawlway). Check area
+reaches a figure lying on a bed from beside it.
+
+**Grey Isles: the far cliff lip** (#1243, Codex's art) The far edges of the Grey Isles' cliffs are drawn in Acts 1
+and 2, so the Far Sands' drop no longer ends in a flat cut (`areas.py`, `islesart.py`).
+
+**Dev: Grey Isles Act 2 staged** (#1227, Codex's art: the Merchants' Isle, the Tsalaxa outpost and the ssurran village;
+#1246, the way over: the Watcher's promise, the five lamps, the crawlway and the isle stair). Staged in `grey-isles/`,
+not loaded by the Loader.
+
+**Docs** (#1242, branch `claude/docs-review-2026-12-21`) The weekly docs review: every page read in full, 39 pictures
+retaken in both games, Recompiled's five wide-view pictures retaken, Grey Isles people in PEOPLE.
+
+**Dev** (#1248, branch `claude/party-start-here`) `startat.py` puts the party in a chosen area and square for a test;
+a shipped layout wins over its staged copy.
+
 **Grey Isles Act 1: a style pass** (#1239, branch `claude/grey-isles-style-pass`). Every Act 1 line checked against the
 writing guide: Toma says "I did." for an old "Aye.", his dead crewman is no longer "my mate", Hadra's brother went
 "around" the silt, the camp's crate names its hooded lantern instead of "a light", and the Old Watcher's lines on a cure and on the
@@ -297,6 +340,18 @@ and visitors; the Draj customs and prize senders in Festivals; DEVELOPMENT-MODUL
 editor and Grey Isles group); misplaced area-test blocks in PLAYTESTING put with the other recipes; the reports
 and play-log indexes completed; the Grey Isles art READMEs, which ship, no longer link to reports outside the zip.
 Report: `reports/docs-review-2026-12-20.md`.
+
+**Docs review, 21 December** (branch `claude/docs-review-2026-12-21`, report `reports/docs-review-2026-12-21.md`), over
+#1157-#1241. The Grey Isles, Act 1 has a player's section in Playing with the mod, an entry in Features, a row in the
+sequel's feature table and a line in both READMEs. An update notes that a player's own layout for area 1, 19, 20 or
+22 now clashes with Act 1's. Items gives Windlash's and Arrowbane's new places (the Far Sands crate, the Cliff
+locker). Game bugs lists the sequel's Insect Plague. The player's guide says a lamp put out gives no light, and
+the gear table and patch notes say a class outfit shows its sling or thrown weapon in hand. The Loader page counts
+49 quests. The README says the wide view's shop shelf names the good under the mouse. **Dev**: DEVELOPMENT-AREAS is
+cut to the developer's side, with a contents list and links into the area editor's how-to. The module map gains six
+modules. The Dragon Kings' slot tables, Bigby's Fist and the sequel's spell texts are documented, and the zip ships
+Act 1's layouts. Strays in `reports/` and `playtest/logs/files` are moved or removed, and ROUTE tells the fire ring
+and the well apart.
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 

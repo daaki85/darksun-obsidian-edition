@@ -279,6 +279,15 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Act 2 house](logs/2026-12-21-isles-act-2-house.md), staged 24's hall, family rooms, sickroom and barracks.
+  No water seen; the kitchen and the slave hold's trough not visited.
+
+- [Act 2 crossing](logs/2026-12-21-isles-act-2-crossing.md), staged 22 and 36.
+  No water, jug or waterskin by the seal, on the crawl or at the isle's stair.
+
+- [SL staging walk](logs/2026-12-21-isles-landing.md), 36, 24 and 16.
+  No water source, usable jug or waterskin. The jars are scenery.
+
 - [Staged SL tunnel](logs/2026-12-20-isles-crossing.md), 19, 1 and 22.
   No water or waterskins. The jars are scenery. The
   [safe fire](logs/2026-12-20-isles-rewards.md) at (38,72) in 19
@@ -289,11 +298,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 The [Kraxis test](logs/2026-12-18-kraxis.md) covered only the west edge of
 area 7 and part of the battlefield in area 10. No confirmed water on that route.
 
-- [Round 7 follow-up](logs/2026-12-18-area-round7-followup.md), SL 1 and Wake 53. Look at 1048,808 for water. The ring at 872,808 gives safe rest. No loose jugs or skins.
-
-- [Round 7](logs/2026-12-18-area-items.md), test maps SL 1 and Wake 53,
-  (872,808) in the door test. Look and use the well or fountain to drink.
-  The drink is narration, as at SL well 1332. It gives no jug or waterskin.
+- [Round 7](logs/2026-12-18-area-items.md) and its [follow-up](logs/2026-12-18-area-round7-followup.md),
+  test maps SL 1 and Wake 53 (pixels). The water point (a well in SL, Tyr's fountain 2951 in Wake) is
+  at 1048,808. Use gives drinking narration, as at SL well 1332, and no jug or waterskin. The fire ring
+  at 872,808 gives safe rest. No loose jugs or skins.
 
 - [Borrowed area art](logs/2026-12-17-area-imports.md), 2026-12-17. No usable water,
   jugs or waterskins seen on the new paving at (61,60) or the sand at (76,86).

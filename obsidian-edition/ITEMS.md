@@ -104,7 +104,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 |---|---|---|---|---|
 | ![](docs/items/sling-plus2.png) | Leather | Sling +2 | +2 | Chaya, and her apology chest |
 | ![](docs/items/sling-plus1.png) | Leather | Sling +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl, with the Storm Ring |
-| ![](docs/items/windlash.png) | Leather | ***Windlash*** | a staff sling +1 (the game has no magic staff sling); its stinkpots as any staff sling's ([stinkpots](PLAYER-GUIDE.md#stinkpots)) | sold by the **Bowyer** |
+| ![](docs/items/windlash.png) | Leather | ***Windlash*** | a staff sling +1 (the game has no magic staff sling); its stinkpots as any staff sling's ([stinkpots](PLAYER-GUIDE.md#stinkpots)) | in the crate at the camp in the Grey Isles' **Far Sands**, with the Skimmer Key and a Hooded Lantern |
 | ![](docs/items/skycutter.png) | Obsidian | ***Skycutter*** | a chatkcha +2 | carried by one of the **thri-kreen** hunting the Gemfields, with the Chitinward Legs |
 | ![](docs/items/javelin-plus1.png) | Obsidian | ***Javelin +1*** | +1 (Wake of the Ravager's kind) | carried by one of the four **Ssurrans** of the Silt Sea Ssurans with the statue piece (theirs if they are killed, not paid) |
 | ![](docs/items/chatkcha-plus1.png) | Obsidian | Chatkcha +1 | +1, Produce Fire | the Guardian |
@@ -170,11 +170,11 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | ![](docs/items/tanelyvs-arm-armor.png) | Arms | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
 | ![](docs/items/wardens-arms.png) | Arms | Metal | ***Warden's Arms*** | plate arm armour +1 (AC 2, +1) | the Lower Castle's treasure chest, with Dark Flame (behind the wall the Serpent Boots show, where the vrock perch) |
 | ![](docs/items/chitinward-arms.png) | Arms | none (chitin) | ***Chitinward Arms*** | a thri-kreen's alone: arm armour +1, 1 better | carried by the **Guardian** of Balkazar's fortress, the thri-kreen in the Wyrm School (with Ironbulwark) |
-| ![](docs/items/greys-scale-arms.png) | Arms | Metal | Grey's Scale | no plus (AC 3 with the Loader) | Arant |
+| ![](docs/items/greys-scale-arms.png) | Arms | Metal | Grey's Scale +2 | scale's arm armour +2 (AC 1, +2: 3 better) | Arant |
 | ![](docs/items/tanelyvs-leg-armor.png) | Legs | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
 | ![](docs/items/wardens-legs.png) | Legs | Metal | ***Warden's Legs*** | plate leg armour +1 (AC 2, +1) | the Wagon Train's chest, in magera country |
 | ![](docs/items/chitinward-legs.png) | Legs | none (chitin) | ***Chitinward Legs*** | a thri-kreen's alone: leg armour +1, 1 better | carried by the **thri-kreen** hunting the Gemfields that has Skycutter |
-| ![](docs/items/greys-scale-legs.png) | Legs | Metal | Grey's Scale | no plus (AC 3 with the Loader) | Arant |
+| ![](docs/items/greys-scale-legs.png) | Legs | Metal | Grey's Scale +2 | scale's leg armour +2 (AC 1, +2: 3 better) | Arant |
 
 ### Head
 
@@ -184,7 +184,7 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | ![](docs/items/leather-helm.png) | Leather | Leather Helm +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl; Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/helm-of-contemplation.png) | Metal | Helm of Contemplation | Gaze Reflection on its wearer while worn | the Warren Chief |
 | ![](docs/items/wardens-helm.png) | Metal | ***Warden's Helm*** | the game's metal helm +1: Cloak of Bravery on its wearer while worn | on **Dagolar**'s body (the one carrying Dag's Dagger) |
-| ![](docs/items/arrowbane.png) | none (not armour) | ***Arrowbane*** | a silver circlet: Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them); worn on the head, not armour | sold by **Kel** |
+| ![](docs/items/arrowbane.png) | none (not armour) | ***Arrowbane*** | a silver circlet: Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them); worn on the head, not armour | in the locked locker by the wreck on the Grey Isles' **Cliff** (the Skimmer Key opens it, or a thief) |
 | ![](docs/items/sunking-crown.png) | none (not armour) | ***Sunking Crown*** | a gold crown: Protection from Evil on its wearer while worn; worn on the head, not armour | worn by **Keldar**, the templar of Dagolar's tunnels |
 
 ### Shields and gloves
@@ -390,7 +390,7 @@ the roll.
 | Item | Worn | Shattered Lands | Wake of the Ravager |
 |---|---|---|---|
 | ![](docs/items/torch.png) Torch | A hand (either) | Melkor in Gedron, the Bowyer and the Armor Merchant in Teaquetzl, 1 base coin; one in the slave pens' chest | Notaku and the Salespersons in Tyr and the mines' Receptionist, 1 base coin; one on the Urik team's dead in the Crypt |
-| ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, the Bowyer and the Armor Merchant, 10 base coins | Notaku, the Salespersons and the Receptionist, 10 base coins; one in the crate in the deepest mine |
+| ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, the Bowyer and the Armor Merchant, 10 base coins; one in the crate at the camp in the Grey Isles' Far Sands | Notaku, the Salespersons and the Receptionist, 10 base coins; one in the crate in the deepest mine |
 | ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)), 500 base coins | the crate in the deepest mine, 500 base coins |
 
 People carry them too: about one in three of a band of raiders, slavers, guards or Draxans at night,
@@ -463,7 +463,7 @@ the set gives AC −1. The game adds up its pieces' AC this way for all armour, 
 than AD&D's plate mail +1 (one suit, AC 2: 8 off AC 10). It is metal armour, worn by the classes that can
 wear the game's chain (no single-class thieves), and kept from more with
 [class restrictions](CHARACTERS.md#what-each-class-may-use). **Grey's Scale**'s arm and leg
-armour is AC 3 each (the game's is 2).
+armour is +2 on scale's AC 1, 3 better each (the game's: AC 2 and no plus, where the cluebook says "Scale, +2").
 
 ### The Chitinward
 

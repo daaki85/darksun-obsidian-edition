@@ -1248,8 +1248,9 @@ class RavGameData(game.GameData):
         return self.guest.read(self.ds * 16 + SLOTS_ALL_19, 1)[0] == 1
 
     def adnd_slots(self, cls: int, level: int, spell_level: int) -> Optional[int]:
-        """The sequel's: AD&D's to 20th level with AD&D's class tables (tables.rav_slots, DSCLOG2's
-        ADND_SLOTS), else None (the game's own rule for the level)."""
+        """The sequel's: AD&D's class tables (tables.rav_slots, DSCLOG2's ADND_SLOTS) to 30th level,
+        the Dragon Kings' past 20th (druids keep their 15th-level row), with the AD&D tables switch
+        on; else None (the game's own rule for the level)."""
         from . import tables
         return tables.rav_slots(cls, level, spell_level) if self.rules & game.RULE_ADND_TABLES else None
 

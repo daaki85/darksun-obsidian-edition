@@ -154,9 +154,9 @@ SL_WORN_TYPES = {79: 32, 82: 32, 34: 91, 76: 45, 86: 70, 105: 44}
 def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr_table: bytes = b"") -> int:
     """The sequel's type for an item of Shattered Lands' type SL_TYPE the Loader makes: five plain Ravager
     weapons the sequel's own, the mod's types its (mod_type), SL's weapons one of their kind and material
-    (weapon_type, with SL_TABLE and WOTR_TABLE), the rest TYPES' (ITEMS.BIN's), else the worn things'
-    SL_WORN_TYPES, else a keepsake."""
-    from . import game, ravager, ravtransfer
+    (weapon_type, with SL_TABLE and WOTR_TABLE), Grey's Scale's arms its own (ravager.GREY_ARMS_OWN), the rest
+    TYPES' (ITEMS.BIN's), else the worn things' SL_WORN_TYPES, else a keepsake."""
+    from . import game, greyscale, ravager, ravtransfer
     if sl_type in (ravtransfer.SL_WIZARD_SCROLL, ravtransfer.SL_PRIEST_SCROLL):
         return KEEPSAKE_TYPE  # (the scrolls made here are of spells the sequel lacks: ravtransfer.item)
     weapon = ravager.sequel_weapon_type(sl_type)  # (five plain Ravager weapons: the sequel's own)
@@ -164,6 +164,8 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
         return weapon
     if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE):
         return ravager.mod_type(sl_type)
+    if sl_type == greyscale.ARMS_TYPE:  # (scale's AC under its +2, as in Shattered Lands)
+        return ravager.GREY_ARMS_OWN
     if sl_table and wotr_table:
         weapon = weapon_type(sl_type, types, sl_table, wotr_table)
         if weapon is not None:
@@ -178,13 +180,14 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
     type, their material lost (a bone long sword an obsidian one). The mod's types are checked, and with
     SL_TABLE and WOTR_TABLE (the two games' type tables) SL's weapons' kind and material; a save already in
     the sequel keeps its own item records."""
-    from . import game, ravager
+    from . import game, greyscale, ravager
     sl_type, = struct.unpack_from("<H", sl_record, SL_ITEM_TYPE)
     rec = _first_record(kept, own)
     if rec is None:
         return False
     kept_type, = struct.unpack_from("<H", rec, ITEM_TYPE)
-    if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in game.KREEN_TYPES:
+    if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in game.KREEN_TYPES \
+            or sl_type == greyscale.ARMS_TYPE:
         return kept_type != sequel_type(sl_type, {})
     if sl_table and wotr_table and weapon_type(sl_type, {}, sl_table, wotr_table) is not None:
         return not same_weapon(sl_type, sl_table, kept_type, wotr_table)

@@ -162,10 +162,7 @@ same PAGE 1 to PAGE 4 and QUICK buttons under EXIT (the page shown greyed) and P
 an empty page shows with LOAD greyed (PgDn and PgUp pass it by), and the window opens on the page of 1 to 4
 shown last.
 
-![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves made before the calendar dates, named Quick - Day 1, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
-
-*Saves made before the Merchants' Calendar came in, so named by the game's day (`Quick - Day 1`); a quick save now
-reads like `Quick - 15 Octavus, 08:09`.*
+![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves named by the date and time, Quick - 15 Octavus, 08:04 and 08:06, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
 
 [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) work in the sequel too
 (started from the Loader), with the same switches, in its own save and load window: F9 opens its LOAD window
@@ -348,6 +345,8 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Day and night](FEATURES.md#day-and-night) | yes | the tint, the carried and world lights and the night's rules; its own bands carry the lights (Draxans, mercenaries, Tyrian soldiers, warriors, guards and the Pyramid's defilers); the sequel has no roofless map open to the sun, as the slave pens are |
 | [The Merchants' Calendar](FEATURES.md#the-merchants-calendar) | yes | a year later: Wind's Reverence; the birthdays the same |
 | [Festivals](FEATURES.md#festivals) | partly | the festival days, the dice log's line and the shops' 10% off; a shop, the Harbinger's Roost and Zhur's Tavern in Tyr greet the party; no arena and no prizes ([festivals](PLAYING-WITH-THE-MOD.md#festivals)) |
+| [Make your own area](FEATURES.md#make-your-own-area) | yes | — (the editor opens either game's maps) |
+| [The Grey Isles, Act 1](FEATURES.md#the-grey-isles-act-1) | no | Shattered Lands only |
 | [Picture and music](FEATURES.md#picture-and-music) | the picture | the music device isn't needed: the sequel's music is its CD's audio |
 | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | Wide view, Smooth scrolling, Map zoom at the start, the map edge and Full log | the MT-32 ROMs and GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
 | [Shattered Lands' screens and icons in the sequel](FEATURES.md#shattered-lands-screens-and-icons-in-the-sequel) | the sequel's alone | [Shattered Lands' look](#shattered-lands-look-in-the-sequel) |
@@ -462,7 +461,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   games have glows in the same colour in each**, Shattered Lands' (its Mace +2, Gythka +3 and Dragonsbane the
   water's blue, not fire; its magic arrows violet; its rings, gloves and Living Cloak as there), and what the
   party brings across shines as it did (its own picture where the sequel's was a plain one: the Bow +2,
-  Tanelyv's arm and leg pieces, the Silk Armor, Soulcrusher).
+  Tanelyv's arm and leg pieces, Grey's Scale +2, the Silk Armor, Soulcrusher).
 - **[See-through figures](FEATURES.md#see-through-figures)** in the sequel too: a party member hidden in shadows in
   a fight, and anyone invisible (unless the party detects invisibility), is drawn half see-through.
 
@@ -488,12 +487,11 @@ right, slowed down so the rise can be seen:
 
 ![The Crypt in the game, the party by the stone portal: on the left the sequel's piles of bones rise into tall white skeletons with glowing yellow ribcages; on the right the same piles rise into the redraw, smaller grey skeletons with a sword and a round shield at Shattered Lands' size](docs/ravager-skeleton-rising.gif)
 
-The rise up close, at the game's size, from the design study made before the redraw went in (its
-labels are from then: "Proposed" and "Approved 1753" are the redraw the game now has): the sequel's
-skeleton and the redraw in the Crypt, and the redraw beside a Shattered Lands creature (the Outcast)
-for scale:
+The rise up close, at the game's size, from the design study made before the redraw went in: the
+sequel's skeleton and the redraw in the Crypt, and the redraw beside a Shattered Lands creature (the
+Outcast) for scale:
 
-![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt; in the middle the redraw in the same place; on the right the redraw alone beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
+![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt ("Ravager in the Crypt"); in the middle the redraw in the same place ("Obsidian Edition in the Crypt"); on the right the redraw alone ("The redraw") beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
 
 **Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
 attacking:

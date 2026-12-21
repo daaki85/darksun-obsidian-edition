@@ -668,7 +668,58 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 
 ## Walking, the view and doors
 
-- **[Private Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
+- **Testing an [area layout](../obsidian-edition/DEVELOPMENT-AREAS.md)**. Start from a save in a different area
+  and enter the neighbour first. Loading a save restores the current area's triggers from SAVE 37 (SL)
+  or 38 (Ravager), so it misses a newly added doorway. A rectangle's 13-byte record holds the GPLI number
+  on disk, the routine offset in memory. Check both. Save inside, reload and walk back through the door.
+  When testing [borrowed art](logs/2026-12-17-area-imports.md), walk off the imported
+  patch to see the whole surface. Use a nonzero tile number in Ravager and check new
+  BMP numbers against RESOURCE as well as the object file, including SL's combat picture.
+  For the [borrowed speakers](logs/2026-12-17-area-import-scripts.md), recheck the
+  camera after cycling to Look. In either game use the first button for conversation
+  and the third on the chest for its contents.
+  The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
+  then Up to the rectangle three rows north. The sequel's transition picture takes Space.
+
+For a doorway drawn in the editor but invisible in SL, run
+`python3 drawlist.py all` and check the visible window and drops in y.
+The scan stops at the first row below the view. Append placements to
+the layout and keep the game's draw list sorted by y. To walk the
+[staged Isles route](logs/2026-12-21-isles-landing.md), use the
+temporary paired rectangles in the log in a disposable copy only.
+The wade lane stays on row 57 both ways. For the revised landing,
+stand at (104,57) on 36 and (19,57) on 16 to compare the banks.
+From (63,61) in the hall, walk south to (63,65) and check for
+(63,32) on 36. Return across (63,30). Walk north to the bell.
+Take the gallery east from (71,51) and turn south at (88,54).
+Exit at (88,76) and re-enter from (88,41) on 36. Expect to arrive
+on the warehouse floor at (88,73).
+
+**Act 2 room and stall checks**
+
+For the staged outpost, follow the [glyph instructions](../obsidian-edition/grey-isles/areas/sl/README.md#opening-the-glyph-door-on-24).
+Start outside 24. Approach the slave hold at (81,69). From (88,60)
+go east to (96,60) and walk south down the steps to (96,65).
+Check both closed doors. In a disposable copy open the glyph picture
+and clear (96,66). Walk into the pens at (96,70) and back on 24.
+The hold should still be shut. Test its opening separately.
+Visit the barracks at (35,53), captain's room at (41,61), kitchen
+at (49,61), receiving desk at (77,72), strongroom at (69,46) and
+sickroom at (102,46).
+
+Check the foot of the stair on 36 from (30,39) and (21,37).
+Walk south through the market and look back at the two ends of
+the harbor cliffs from (51,70) and (70,70). The light silt at
+the shore should block the party. Use the pier at (63,75) to
+reach both skimmers. Check the open wade lane at (104,57).
+
+On 36 compare (42,42), (59,42), (63,44), (71,40) and (88,44) at
+11:00 and 23:00. In the second copy use the matching `-stall-shut`
+references. These are manual picture checks. On 16 follow the houses
+from (40,60) through (59,65) to (75,66). Look north from (64,45)
+to check the clear approach to the seat.
+
+- **[Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
   [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)
   and a save from outside area 20. Start west of the ridge at (95,40).
   Walk east to (126,40), through 19 to (126,56), then northeast on 1
@@ -729,19 +780,6 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 - For stationary dialogue tests on a throwaway build, use `gpl.put_jumps`
   from the wandering 6Fh registration to the following instruction.
   Keep the 6Eh talk registration. See the test log for the two addresses.
-
-- **Testing an [area layout](../obsidian-edition/DEVELOPMENT-AREAS.md)**. Start from a save in a different area
-  and enter the neighbour first. Loading a save restores the current area's triggers from SAVE 37 (SL)
-  or 38 (Ravager), so it misses a newly added doorway. A rectangle's 13-byte record holds the GPLI number
-  on disk, the routine offset in memory. Check both. Save inside, reload and walk back through the door.
-  When testing [borrowed art](logs/2026-12-17-area-imports.md), walk off the imported
-  patch to see the whole surface. Use a nonzero tile number in Ravager and check new
-  BMP numbers against RESOURCE as well as the object file, including SL's combat picture.
-  For the [borrowed speakers](logs/2026-12-17-area-import-scripts.md), recheck the
-  camera after cycling to Look. In either game use the first button for conversation
-  and the third on the chest for its contents.
-  The [first two maps](logs/2026-12-17-area-editor.md) used (61, 60) in SL and (76, 86) in Ravager,
-  then Up to the rectangle three rows north. The sequel's transition picture takes Space.
 
 - **[Area capacity](logs/2026-12-18-area-limits.md)**. Count the eight-byte draw
   rows at far DS:6690 (Wake 67B7) using DS:1F72 (Wake 264E), including
@@ -962,7 +1000,8 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   wall wheel) gives the red "no" pointer, in DOSBox and on the program alike; try the middle of
   the picture or a few pixels around before calling it a difference (2026-11-29, the sewers'
   broken wheel). Some wheels give "no" wherever they are clicked (the temple gate's, in both).
-- **Moving the party in memory** (for a check where the way is shut): `teleport.py X Y CX CY`
+- **Moving the party in memory** (for a check where the way is shut; to another area or square the scripts
+  see, `startat.py`): `teleport.py X Y CX CY`
   writes each of map objects 0-3's x, y words at DS:669Dh + 32n (map units) and the camera at
   DS:1178h; then walk one step with `walkto.py`: the game redraws and makes the objects near the new
   place. Only for checks; the scripts see none of it.
@@ -1446,12 +1485,22 @@ tools, and where each is described:
 - **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
   with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
   makes the second sure to run.
-- **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-celgor`, `kalprobe.py
-  5e7ffe000b003e00258f00` and the pens' defiler's Talk move the party to region 0Bh before the council hall; flags 135=1
+- **Teaquetzl for a test** (logs/2026-12-16-festivals.md): from `selling-junk-celgor`, `startat.py 0x0B 62 37`
+  puts the party in region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
+  startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
+  (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on
+  arrival. It works in DOSBox and the recompiled program, both games, with no talk and no click: it puts a one-square
+  walk trigger in memory on each square round the leader, runs the script from it with one arrow key step, and waits
+  until the party is there (ARRIVED, or the nearest open square). The jump scripts are the tool's own, GPL 4000-4063,
+  added to the Loader's GPLDATA/GPLDAT2 copy at start by every start script (`--prepare`): the game reads that index
+  only when it starts. The game keeps a script it has run, so each jump takes the next number (64, in turn). It sets
+  autosave and quick save off first. Only for tests: nothing of it is in the player's game.
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Act 1 layouts are in
-  `obsidian-edition/areas/sl/` (since #1209); from `selling-junk-celgor` run `kalprobe.py` with a
+  `obsidian-edition/areas/sl/` (since #1209); `startat.py tunnel` (or `cliff`, `far-sands`) puts the party there.
+  The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
   5Eh move (`5e7ffe`, then region, column and row each as `00` and one byte, then `8f00`: the Cliff by Toma
   `5e7ffe0001002f00398f00`; 16h is the tunnel, 1 the Cliff; a byte short stops the game at the Talk, so kalprobe.py and ravprobe.py refuse it: probecheck.py, #1234), the pens'
   defiler's Talk, and Space at the region's picture. A search gives to the leader. With the leader's backpack full
@@ -1461,11 +1510,30 @@ tools, and where each is described:
   set `clockset.py` to 22:00 after the defiler's Talk opens and before Space (the dice log sets the layout's Night
   word within seconds); set before the Talk, Celgor's night place breaks the jump. **Walking on an Isles map**:
   `walkto.py` stalls (the view doesn't follow): drag it with `scroll.py`, then click the map point less the camera.
+- **Never rewrite the whole GPLDATA.GFF while the game runs** (2026-12-21): a file opened for writing is emptied
+  first, and the game reads scripts from it at any time: "BAD GPL EXIT" or "Memory is running low: 0 KB" and a
+  crash follow, even with an unchanged script. Write a script's bytes in place (`startat.py`'s `write_jump`).
 - **A jump with kalprobe.py, step by step** (2026-12-21): after `loadsave.sh`, wait a few seconds, then `xdotool
   windowfocus W` and `xdotool mousemove --window W 160 30 click 1`, and check `click.py 60 150 none` reads (60, 149):
   a pointer stuck at its old place means the mouse isn't captured and every click lands there as a walk. Celgor
   wanders in his pen: `kincheck.py 1000` gives his square (98, 55 at load), `viewto.py 1576 900` brings him to about
   (182, 78) on screen; then the eye on him and Talk (166, 86 in his Look box). The script edit is read at the Talk.
+  The Look box moves with the camera: read its buttons from a shot (Talk was at 181,143 with Celgor at 160,112;
+  a press at the box's old place opens nothing, and one on the party opens USE). Talk works from next to him.
+- **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md): copy the staged layouts from
+  `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
+  again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
+  while they are there. A **walk trigger never fires on the square a party arrives on**: words for an arrival go
+  before the move. **A walk trigger does fire in a fight**, when a member steps on it in combat (the Isles' dying
+  raider spoke in round one, 2026-12-21): words for after a fight need `dead` and a rectangle behind the party.
+  `startat.py` moves the party within an area too, so it can stand beside a talker (`startat.py 0x18 41 63`). **Scenery a script switches** (`toggle`, 22h 5) needs an animation script (SCMD slot 34) or its
+  picture never changes; `islesart.TOGGLES` gives the Isles' own one. A small switch (the tunnel's lamps) may open
+  its Look box only from the bottom of its picture box: try points down its box with the eye. Use is the third
+  button. Give `pointer.py` a floor point (`pointer.py look 60 150`).
+  **Talk to anyone, stock or ours, with the lips, the Look box's FIRST button** (logs/2026-12-21-isles-act-2-house.md);
+  the box sits beside the clicked figure, so read its buttons from a shot. `dice.txt` logs every spoken line,
+  the answers offered and the one picked: read it to check words. A layout's Night word set by hand is reset by
+  the dice log within seconds: move the clock instead (`clockset.py`; with no number it prints the clock).
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
   the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
   holds it (mode 3) and a slot in the inventory takes it.
