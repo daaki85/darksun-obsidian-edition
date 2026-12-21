@@ -362,6 +362,16 @@ class Crossing(unittest.TestCase):
         for layout in (isle, house):
             region, _, _ = self.build(layout)
             self.assertEqual(areacheck.check(self.stock, layout, region), [])
+        # A shared flag set here and read only on its owner's map is no "never tested" (Codex's
+        # review of PR 1250); a local flag set and never read still is.
+        writer = json.loads(json.dumps(isle))
+        writer["flags"]["Unread"] = {"number": 166, "bit": 5}
+        trigger = writer["triggers"][-2]
+        trigger["if"] = "Night"
+        trigger["actions"][1:1] = [{"set": "Hired"}, {"set": "Unread"}]
+        region, _, _ = self.build(writer)
+        self.assertEqual([f.text.split("  ")[-1] for f in areacheck.check(self.stock, writer, region)],
+                         ["Unread changes but is never tested"])
 
     def test_toggled_scenery_gets_a_second_frame_script(self):
         # 22h 5 plays the object's SCMD slot 34; with no SCMD the picture never

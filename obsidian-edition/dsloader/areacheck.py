@@ -278,7 +278,8 @@ def check(stock, layout, region):
             elif "has" in test:
                 missing(test["has"], place)
                 note(test["has"], checked)
-    for name in sorted(written.keys() - tested.keys()):
+    # (a shared flag set here may be read only on the map that owns it)
+    for name in sorted(written.keys() - tested.keys() - set(layout.get("shared", {}))):
         warn(f"{name} changes but is never tested", written[name])
     for name in sorted(tested.keys() - written.keys()):
         if name not in elsewhere and not any(f"{name} is never set" in r.text for r in results):
