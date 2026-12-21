@@ -89,8 +89,6 @@ class ClockTests(unittest.TestCase):
             areaweather.settings(layout)
 
 
-@unittest.skipUnless(SL and STAGED.is_dir(), "requires the private test tree and Shattered Lands")
-
 def repr_vars(op):
     """Every ("var", ...) inside OP's arguments, however deep."""
     found = []
@@ -107,6 +105,7 @@ def repr_vars(op):
     return found
 
 
+@unittest.skipUnless(SL and STAGED.is_dir(), "requires the private test tree and Shattered Lands")
 class CampaignTests(unittest.TestCase):
     def test_messages_reset_only_after_leaving_the_strip(self):
         stock = areas.Stock(SL, "sl")
