@@ -1121,6 +1121,10 @@ class AreaChecks:
             ops = gpl.decode(chunks["GPL ", script], b"")
             self.assertTrue(expected <= {op.code for op in ops})
             self.assertIn((7, flags[flag]), areastory.variables(ops))
+        # A full pack refuses a talk's item without a word (39h): the talk then says so.
+        found = list(gpl.walk(gpl.decode(chunks["GPL ", talk.args[1][1]], b"")))
+        full = next(i for i, op in enumerate(found) if op.code == 0x4f and "carry any more" in str(op.args))
+        self.assertGreater(full, [op.code for op in found].index(0x39))
         self.assertEqual([op.args[0][1] for op in ops if op.code == 8], [-first, -second])
         self.assertEqual([op.args[2][1] for op in mas if op.code == 0x1b], [-first])
 

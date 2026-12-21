@@ -7,7 +7,7 @@
   "name": "Cliff",
   "fill": 1,
   "sky": "open",
-  "flags": {"Night": 148, "Flock": {"number": 150, "bit": 0}},
+  "flags": {"Night": 148, "Flock": {"number": 150, "bit": 0}, "Found Toma": {"number": 150, "bit": 1}},
   "external": ["Night"],
   "night flag": "Night",
   "arrivals": [[3, 56], [103, 24]],
@@ -2159,7 +2159,8 @@
     [null,[1821,1448,0,9,-9056]], [null,[1420,156,0,138,-9087]], [null,[1366,135,0,10,-9084]], [null,[1414,113,0,9,-9056]], [null,[1947,1323,0,138,-9005]], [null,[19,695,0,9,-9004]], [null,[45,679,0,9,-9004]], [null,[13,663,0,9,-9004]],
     [null,[83,935,0,9,-9004]], [null,[32,804,0,9,-9007]], [null,[19,816,0,9,-9004]], [null,[61,825,0,11,-9014]], [null,[83,807,0,9,-9004]], [null,[1064,792,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1128,824,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1192,808,0,0,{"art":"grey-isles/floater","base":177}]],
     [null,[1160,856,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1064,712,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1112,744,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1176,728,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1080,856,0,0,{"art":"grey-isles/floater","base":177}]], [null,[395,1089,32,14,-9015]], [null,[480,1095,0,14,-9016]], [null,[364,1101,0,14,-9017]],
-    [null,[484,1114,32,14,-9018]], [null,[392,1115,32,14,-9019]], [null,[490,1139,0,14,-9022]]
+    [null,[484,1114,32,14,-9018]], [null,[392,1115,32,14,-9019]], [null,[490,1139,0,14,-9022]],
+    [null, [784, 880, 0, 0, {"art": "grey-isles/survivor", "base": 78, "stats": {"name": "Toma"}}]]
   ],
   "actors": [
     {
@@ -2364,6 +2365,152 @@
           }
         ]
       }
+    },
+    {
+      "at": [
+        784,
+        880,
+        {
+          "art": "grey-isles/survivor",
+          "base": 78,
+          "stats": {
+            "name": "Toma"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "Tell Hadra not to come. The silt's no place for her.",
+          "if": "Found Toma",
+          "answers": [
+            {
+              "text": "What happened on the isle?",
+              "next": 4
+            },
+            {
+              "text": "We'll tell Hadra you live.",
+              "next": 7,
+              "unless": {
+                "has": {
+                  "item": "toma-tally"
+                }
+              },
+              "actions": [
+                {
+                  "give": {
+                    "item": "toma-tally"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Stay back! Show me your hands.... You're real. Good. The last ones weren't.",
+          "answers": [
+            {
+              "text": "Who are you?",
+              "next": 3
+            },
+            {
+              "text": "Who weren't real?",
+              "next": 4
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Toma. I haul salt with my sister Hadra. When the tunnel fell, I took this skimmer across the silt.",
+          "answers": [
+            {
+              "text": "Did you reach the isle?",
+              "next": 4
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Aye. The house's guards met me at the dock. They wore my old friends' faces. Not one of them knew my name!",
+          "answers": [
+            {
+              "text": "What did they do?",
+              "next": 5
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "One bit me, and they all laughed. I got the skimmer away, but it ran aground here. The floaters burned my mate.",
+          "answers": [
+            {
+              "text": "Your arm. Is that the bite?",
+              "next": 6
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "It burns at night. I cut a halfling sign around it, but it won't heal.",
+          "answers": [
+            {
+              "text": "We'll tell Hadra you live.",
+              "next": 7,
+              "if": "Found Toma",
+              "unless": {
+                "has": {
+                  "item": "toma-tally"
+                }
+              },
+              "actions": [
+                {
+                  "give": {
+                    "item": "toma-tally"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "We'll tell Hadra you live.",
+              "next": 7,
+              "unless": "Found Toma",
+              "actions": [
+                {
+                  "set": "Found Toma"
+                },
+                {
+                  "message": "The party gains 1,000 experience points!"
+                },
+                {
+                  "xp": 1000
+                },
+                {
+                  "give": {
+                    "item": "toma-tally"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Take her my tally cord. She'll know it's mine. Tell her not to come after me!"
+        }
+      ]
     }
   ],
   "triggers": [
@@ -2421,5 +2568,5 @@
     }
   ],
   "counters": {"Used 896 848": 157},
-  "items": {"skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true}}
+  "items": {"skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true}, "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true}}
 }

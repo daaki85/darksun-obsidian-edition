@@ -37,12 +37,17 @@ FLAG_BYTES = (game.FLAG_COUNT + 7) // 8  # (SAVE chunk 29: 101 bytes)
 NUMBER_COUNT = 200  # (SAVE chunk 30: 400 bytes)
 SAVE_FLAGS, SAVE_NUMBERS = ("SAVE", 29), ("SAVE", 30)
 
-Cond = Tuple  # ("flag", n) or ("number", n, at least)
+Cond = Tuple  # ("flag", n), ("number", n, at least) or ("bit", n, bit): a bit of a global number
 
 
 def F(n: int) -> Cond:
     """Flag N is set."""
     return ("flag", n)
+
+
+def B(n: int, bit: int) -> Cond:
+    """Bit BIT of global number N is set (an area layout's packed quest flag: DEVELOPMENT-AREAS.md)."""
+    return ("bit", n, bit)
 
 
 def N(n: int, least: int) -> Cond:
@@ -75,6 +80,7 @@ class Quest(NamedTuple):
 ARENA, PENS, SEWERS = "The arena", "The slave pens", "The sewers of Draj"
 WAGONS, TEMPLE, NOTAKU, TEAQUETZL = "The wagon train", "The buried temple", "Notaku the trader", "Teaquetzl"
 SPRINGS, CASTLE, DARKHOLD = "The hot springs", "Tara's castle", "Darkhold"
+ISLES_ROAD = "The Grey Isles road"
 
 QUESTS: Tuple[Quest, ...] = (
     # ---- the arena and the slave pens (regions 42 and 41) ----
@@ -255,6 +261,15 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("oasis-cleared", "The oasis cleared", "The oasis",
           "The oasis was cleared of those who held it.",
           done=(F(370),), sites=((91, 170), (92, 4358))),
+    # ---- the Grey Isles road (the Loader's area layouts, areas/sl: their flags' numbers and bits) ----
+    Quest("isles-road", "The road to the Grey Isles", ISLES_ROAD,
+          "The old halfling tunnel ends in a fall of rock. There must be another way to the isles.",
+          "Salt once went to the merchants' isle through an old halfling tunnel east of the elven pens.",
+          given=(B(151, 2), B(152, 0)), done=(B(152, 7),), steps=(B(152, 0),), ours=True),
+    Quest("isles-toma", "Hadra's brother", ISLES_ROAD,
+          "Toma lives. Hadra has his tally cord to prove it.",
+          "Hadra's brother Toma took a skimmer across the silt and hasn't come back.",
+          given=(B(151, 2), B(150, 1)), done=(B(151, 3),), steps=(B(150, 1),), ours=True),
 )
 
 # The rewards of script 74's routines the table leaves out, and why: (GPL script, offset).
@@ -314,6 +329,8 @@ class State:
         if cond[0] == "flag":
             return self.flag(cond[1])
         value = self.number(cond[1])
+        if cond[0] == "bit":
+            return value is not None and bool(value >> cond[2] & 1)
         return value is not None and value >= cond[2]
 
     def __eq__(self, other) -> bool:

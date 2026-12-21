@@ -72,6 +72,11 @@ class RecolourTests(unittest.TestCase):
         self.assertEqual(out[8][1], 195)
         self.assertEqual(out[2][2], 140)  # (her face as it was)
 
+    def test_last_row_only(self):
+        """A sparse frame whose only drawn row is its last (#1225): recoloured, no IndexError."""
+        self.assertEqual(he.recolour([[N, N], [N, N], [188, N]], he.WOMAN), [[N, N], [N, N], [174, N]])
+        self.assertEqual(he.recolour([[188, N]], he.WOMAN), [[174, N]])
+
     def test_hair_under_an_arm(self):
         """Something over her head (an arm, in the top rows): the hair is still found."""
         rows = [[140] * 5, [140] * 5] + woman()

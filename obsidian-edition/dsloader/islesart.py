@@ -11,7 +11,7 @@ DONORS = {name: i for i, name in enumerate(SETS, 256)}
 SCENERY = ("tent", "lodge", "totem", "drying-rack", "fruit-stall", "pottery-stall",
            "crate", "jars", "skimmer", "collapse", "standing-stones", "obelisk",
            "bed", "table", "chest", "strongbox", "cleared", "brazier", "fire-pit",
-           "lit-brazier", "lit-fire-pit", "orb", "lit-orb")
+           "lit-brazier", "lit-fire-pit", "orb", "lit-orb", "skimmer-intact")
 LAMP_SWITCHES = ("lamp-switch-1", "lamp-switch-2", "lamp-switch-3")
 # Allocate from the high end to keep existing object numbers stable.
 RETROFITS = LAMP_SWITCHES + ("crawl-seal", "crawl-open")

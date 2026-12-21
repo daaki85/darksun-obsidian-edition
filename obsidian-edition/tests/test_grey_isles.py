@@ -89,6 +89,22 @@ class ClockTests(unittest.TestCase):
             areaweather.settings(layout)
 
 
+def repr_vars(op):
+    """Every ("var", ...) inside OP's arguments, however deep."""
+    found = []
+
+    def walk(x):
+        if isinstance(x, tuple) and x and x[0] == "var":
+            found.append(x)
+        elif isinstance(x, (list, tuple)):
+            for y in x:
+                walk(y)
+        elif hasattr(x, "args"):
+            walk(x.args)
+    walk(op.args)
+    return found
+
+
 @unittest.skipUnless(SL and STAGED.is_dir(), "requires the private test tree and Shattered Lands")
 class CampaignTests(unittest.TestCase):
     def test_messages_reset_only_after_leaving_the_strip(self):
@@ -277,7 +293,7 @@ class CampaignTests(unittest.TestCase):
         tiles = list(areas.Stock(SL, "sl").tiles(tunnel))
         rock = {(x, y) for x, y, source, tile in tiles if source == 30 and 1 <= tile <= 25}
         paving = {(x, y) for x, y, source, tile in tiles
-                  if source == islesart.DONORS["tunnel"] and 1 <= tile <= 16}
+                  if source == islesart.DONORS["tunnel"] and (1 <= tile <= 16 or 119 <= tile <= 124)}
         self.assertTrue(rock and paving)
         for x, y in paving:
             self.assertFalse(rock.intersection({(x-1, y), (x+1, y), (x, y-1), (x, y+1)}), (x, y))
@@ -425,7 +441,7 @@ class CampaignTests(unittest.TestCase):
         areas.doorway(chunks, layout)
         made = areastory.compile_story(imports, region, chunks)
         master = gpl.decode(chunks["MAS ", 19], b"")
-        call, = [op for op in master if op.code == 0x14]
+        call, raid_call = [op for op in master if op.code == 0x14]
         body = gpl.decode(chunks["GPL ", call.args[1][1]], b"")
         # 31h here would end MAS before it registered the east crossing.
         self.assertEqual(body[-1].code, 0x19)
@@ -443,9 +459,10 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual([sheet[k] for k in ("name", "level 1", "hp", "thac0", "sides 1", "award")],
                              ["Soldier Kank", 3, 13, 17, 8, 175])
         self.assertEqual(len(set(created)), 5)
-        self.assertEqual(set(created), {abs(r[-1]) for r in imports.ambush_rows})
-        self.assertFalse(set(created) & {abs(r[-1]) for r in areas.OBJECT.iter_unpack(region["ETAB", 19])})
-        self.assertEqual(set(created), {-o.args[2][1] for o in master if o.code == 0x1b})
+        ambush = {abs(r[-1]) for r in imports.ambush_rows}
+        self.assertLessEqual(set(created), ambush)
+        self.assertFalse(ambush & {abs(r[-1]) for r in areas.OBJECT.iter_unpack(region["ETAB", 19])})
+        sighted = {-o.args[2][1] for o in master if o.code == 0x1b}
         travel = chunks["GPL ", 80][len(stock.scripts["GPL ", 80]):]
         self.assertTrue(travel.startswith(areas._command(0x14, 1, 99)))
         for x in (1, 126):
@@ -453,7 +470,26 @@ class CampaignTests(unittest.TestCase):
             off, script = (a[1] for a in hook.args[4:6])
             ops = gpl.decode(chunks["GPL ", script][off:], b"")
             self.assertEqual(ops[0].args, [("n", 0), ("var", 7, visit)])
-            self.assertEqual(ops[1].code, 0x5e)
+            self.assertEqual(ops[1].args, [("n", 0), ("var", 7, layout["flags"]["Raid roll"])])
+            self.assertEqual(ops[2].code, 0x5e)
+        # The silt runners' raid rolls on every daytime visit: no permanent flag, the night
+        # word tested before the roll, and its eight runners created only behind both gates.
+        raid = gpl.decode(chunks["GPL ", raid_call.args[1][1]], b"")
+        self.assertEqual(raid[-1].code, 0x19)
+        word = layout["flags"]["Raid roll"]
+        self.assertIn(("var", 135, word), raid[1].args[0][1])
+        self.assertNotIn(("var", 135, 151), raid[1].args[0][1])
+        sets = [op for op in raid if op.code == 0x16]
+        self.assertEqual([op.args for op in sets], [[("n", 1), ("var", 7, word)]])
+        text = repr(raid)
+        self.assertIn(("var", 135, layout["flags"]["Night"]), [a for op in raid for a in repr_vars(op)])
+        self.assertIn("('n', 50)", text)
+        runners = [abs(op.args[0][1]) for op in raid if op.code == 0x25]
+        self.assertEqual(len(set(runners)), 8)
+        names = {areasheet.read(dataitems.records(made["RDFF", n])[0], False)["name"] for n in runners}
+        self.assertEqual(names, {"Silt Runner", "Runner Leader"})
+        self.assertEqual(set(created) | set(runners), ambush)
+        self.assertEqual(ambush, sighted)
 
     def test_rewards_follow_the_complete_route_and_new_items_switch(self):
         from dsloader import dataitems, launch, worldgear, prices
