@@ -107,6 +107,11 @@ three files.
 
 | Area | Place | Object, square or strip |
 | --- | --- | --- |
+| 25 | South shore | Arrive (61,79), travel (62,81), skimmer (65,88). |
+| 25 | Hedges | Enter (58,66). Heart (57,42,13,13), fountain (63,49), golem (63,42). North exit (68,35). |
+| 25 | Dead ends | (63,38), (68,58), (73,58). |
+| 25 | Short way | Gate (88,58). Toggle and unblock (87,58,3,1). Approach (88,59). |
+| 25 | Grove | Working stone (57,22), Druid (57,23). Hut (74,19), pallet (76,22), bedside (75,23). Camp at (70,27), fire pit (70,26). |
 | 22 | Five lamps | Keep the Act 1 switches at (52,16) and (59,52). The other three have new switches at (57,20), (89,68) and (95,59). |
 | 22 | Crawlway | Seal at (108,23), approach (108,24), return to (108,27). Change the picture and enable the step at (108,24) together. |
 | 36 | Halfling stair | (30,35), carvings (27,36) and (33,36). Arrive (30,39), leave across (29,35,3,1). |
