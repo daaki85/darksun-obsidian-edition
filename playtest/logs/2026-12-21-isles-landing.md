@@ -257,3 +257,23 @@ Area 24 uses 134, 35 and 38 respectively. The staging tests
 opened the two doors separately in memory and compared the
 built floors, walls and sills at the same scale. All 2,188
 squares matched after shifting the interior north by 35 rows.
+
+## Merchants' Isle harbor and stair ridge
+
+I used the same temporary links in a private SL build, with the
+pens-after-arena party in DOSBox at 320 x 240. I walked from
+(108,24) in the tunnel to (30,39) on the isle. At 11:00 I went
+west to (21,37) to look along the ridge. The last tread meets
+the sand between the two carvings.
+
+I crossed the market and followed column 63 south. From (51,70)
+I could see the west cliff end in pale silt. I took the pier to
+both skimmers at (51,83) and (69,83), then checked the other
+bank from (70,70). I walked to the wade lane at (104,57) and
+back through the market to the stair. I arrived at (108,27)
+in the tunnel, restored the clock to 1316 and made no save.
+
+Check area found no problems on 36. The build uses 242 draw rows,
+28 things in the busiest view, 174 tiles and an estimated 61
+pictures. From each of the four arrivals the flood fill reached
+all four exits, stopping at the crossing squares.

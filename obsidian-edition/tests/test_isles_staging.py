@@ -206,6 +206,9 @@ class Staging(unittest.TestCase):
                 self.assertTrue(areacheck.squares(lane) <= route)
                 if num == 36:
                     self.assertTrue({(63, y) for y in range(30, 88)} <= route)
+                    # Keep both banks accessible but require the pier to cross the silt.
+                    self.assertTrue({(21, 37), (27, 29), (51, 70), (70, 70)} <= route)
+                    self.assertFalse(any(areacheck.walkable(g, x, 75) for x in (52, 69)))
                     # Every stall needs a customer square, including the relic trader.
                     stalls = {(row[0] // 16, row[1] // 16 + 1) for _, row in layout["objects"]
                               if row and isinstance(row[-1], dict) and row[-1]["art"].endswith("-stall")}

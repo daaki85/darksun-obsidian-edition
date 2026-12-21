@@ -36,6 +36,11 @@ The relic stall stands beside the paving. Barrels go west of the
 warehouse door and salt to the east. Leave space between the two
 wheeled skimmers for the dock encounter.
 
+The west ridge carries the halfling stair. Keep the narrow path
+between the ridge and the barracks open. The cliffs fall away
+on either side of the pier. The pale silt along the harbor edge
+is blocked. Only the eastern wade lane leads across the silt.
+
 The village households share fires, pots and drying racks. Leave the
 approach to Dirssa open from the south. Kivssan's marker lies northwest
 of the seat. Follow the wade lane on row 57. All five crossing rows

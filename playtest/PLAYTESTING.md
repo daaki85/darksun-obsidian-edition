@@ -694,6 +694,12 @@ Visit the barracks at (35,53), captain's room at (41,61), kitchen
 at (49,61), receiving desk at (77,72), strongroom at (69,46) and
 sickroom at (102,46).
 
+Check the foot of the stair on 36 from (30,39) and (21,37).
+Walk south through the market and look back at the two ends of
+the harbor cliffs from (51,70) and (70,70). The light silt at
+the shore should block the party. Use the pier at (63,75) to
+reach both skimmers. Check the open wade lane at (104,57).
+
 On 36 compare (42,42), (59,42), (63,44), (71,40) and (88,44) at
 11:00 and 23:00. In the second copy use the matching `-stall-shut`
 references. These are manual picture checks. On 16 follow the houses
