@@ -24,6 +24,12 @@ def square(x, y):
     return number(y, 0, ROWS - 1) * COLS + number(x, 0, COLS - 1)
 
 
+@lru_cache(maxsize=16)
+def regional_colours(source, target):
+    """One mapping per pair of SL palettes, shared by the picker and map."""
+    return areaart.colours(source, target, True, same_game=True)
+
+
 class Slot(NamedTuple):
     number: int
     reason: str
@@ -187,17 +193,26 @@ class Stock:
                 x, y, a, t = edit
                 yield x, y, number(a, 1, 255), t
 
-    def tile(self, a, t, palette):
+    def tile(self, a, t, palette, remap=False):
         if a >= 256:
             return islesart.tile(self.game, a, t, palette)
         source = self.other if a < 0 else self
         chunk = source.region(abs(a))["TILE", number(t, 1 if source.game == "sl" else 0, 255)]
-        return areaart.picture(chunk, self.mapping(palette, -a)) if a < 0 else chunk
+        if a < 0:
+            return areaart.picture(chunk, self.mapping(palette, -a))
+        # SL regional indices can mean pink sand on one map and ochre rock
+        # on the next. Preserve index-based imports for older layouts.
+        if remap and self.game == "sl" and self.scripts["PAL ", a] != palette:
+            return areaart.picture(chunk, regional_colours(self.scripts["PAL ", a], palette))
+        return chunk
 
     def build(self, layout, base=None, borrowed=None):
         """Return the region and preview art. Pass Imports to collect object overrides separately."""
         if layout["game"] != self.game or layout["version"] != 1:
             raise ValueError("Wrong game or layout version")
+        if "sky" in layout or "night flag" in layout:
+            from . import areaweather
+            areaweather.settings(layout)
         src = number(layout["source"], 1, 255)
         dst = number(layout["area"], 1, 255)
         if dst not in SLOTS[self.game] or (dst != src and dst not in FREE[self.game]):
@@ -250,6 +265,11 @@ class Stock:
         if preview:
             art.update(borrowed.chunks)
         ground = bytearray(region[self.ground, src])
+        # A new map can use just the template's palette and tile bank.
+        if "fill" in layout:
+            t = number(layout["fill"], 1, 255)
+            self.tile(src, t, palette)
+            ground[:] = bytes([t]) * len(ground)
         # Reserve every tile still needed before reusing an unused id on a full map.
         edits = {square(x, y): (a, t) for x, y, a, t in self.tiles(layout)}
         used = {t for i, t in enumerate(ground) if i not in edits}
@@ -264,13 +284,15 @@ class Stock:
                     if not available:
                         raise ValueError("No tile numbers left in this area")
                     imports[a, t] = available.pop(0)
-                    region["TILE", imports[a, t]] = self.tile(a, t, palette)
+                    region["TILE", imports[a, t]] = self.tile(a, t, palette, layout.get("remap tiles"))
                 t = imports[a, t]
             else:
                 self.tile(a, t, palette)
             ground[i] = t
         region[self.ground, src] = bytes(ground)
         grid = bytearray(region["GMAP", src])
+        if "fill" in layout:
+            grid[:] = bytes([192]) * len(grid)
         # Recompute the footprint on every build so a move or deletion leaves no
         # invisible barrier. Explicit grid strokes can open a passage through it.
         for _, placement in layout.get("objects", []):
@@ -331,6 +353,11 @@ def apply_art(chunks, layout, art):
         for w in range(31):
             chunks.pop(("WALL", dst * 100 + w), None)
     chunks.update(art)
+    for question in layout.get("questions", []):
+        from . import areaanswers
+        if layout["game"] != "sl":
+            raise ValueError("Stock questions require Shattered Lands")
+        areaanswers.extend(chunks, question)
 
 
 def _command(code, *args):
@@ -380,7 +407,17 @@ def doorway(chunks, layout):
         entries = chunks[kalzith.ENTRIES]
         entry = max(i for i, _, _ in kalzith.ENTRY.iter_unpack(entries)) + 1
         chunks[kalzith.ENTRIES] = entries + kalzith.ENTRY.pack(entry, offset, script)
-        chunks["GPL ", script] = body + _command(0x5E, 0x7FFE, target, tx, ty, 0) + b"\x31"
+        travel = b""
+        if side == "outside" and door.get("cleanup"):
+            # SL's west exit from the Elven Slavers runs this before the move.
+            # GPL 99 checks flag 189 itself and needs the old area number.
+            if layout["game"] != "sl" or other != 20:
+                raise ValueError("Encounter cleanup requires the Elven Slavers exit")
+            travel = _command(0x14, 1, 99)
+        if side == "inside" and "encounter" in layout:
+            word = number(layout["flags"][layout["encounter"]["visit"]], 1, 32767)
+            travel = gpl.encode_op((0x16, [("n", 0), ("var", 7, word)]))
+        chunks["GPL ", script] = body + travel + _command(0x5E, 0x7FFE, target, tx, ty, 0) + b"\x31"
 
 
 # what the last install left out, each "the area in FILE (why)": the Loader names them in its
@@ -401,9 +438,10 @@ def install(folder, dos, game, other_folder=None):
     return None
 
 
-def _install(folder, dos, game, other_folder):
-    from . import arealimits, areastory, icons, prepcache, ravager, worldgear
-    paths = sorted((LAYOUTS / game).glob("*.json"))
+def _install(folder, dos, game, other_folder, paths=None):
+    from . import arealimits, areastory, areaweather, icons, prepcache, ravager, worldgear
+    if paths is None:
+        paths = sorted((LAYOUTS / game).glob("*.json"))
     marker = dos / (game + "-areas.json")
     from . import areaitems, ravitems
     item_path = dos / (game + "-area-items.json")
@@ -421,7 +459,8 @@ def _install(folder, dos, game, other_folder):
               {kalzith.REGION_FILE, *(worldgear.region_file(n) for n in worldgear.regions(
                   worldgear.GIFTS + worldgear.MAGIC))})
     if marker.exists():
-        for n in json.loads(marker.read_text()):
+        for key in json.loads(marker.read_text()):
+            n = int(key)
             if n in SLOTS[game] and stock.filename(n) not in normal:
                 (dos / stock.filename(n, True)).unlink(missing_ok=True)
         marker.unlink()
@@ -433,10 +472,11 @@ def _install(folder, dos, game, other_folder):
     object_path = dos / (ravager.OBJECTS_COPY if game == "wotr" else icons.OBJECTS_FILE)
     objects = object_data = None
     objects_changed = False
-    taken, built = {}, {}
+    taken, built, weather = {}, {}, {}
     # The game's files as they are now: a slot that was free at Save can have been filled since (a region
     # added, or a script moving the party there; PR #1062), so it is checked again here.
     reasons = stock_slot_reasons(stock)
+    dependencies = {}
     for path in paths:
         # each layout on a copy of the scripts: one that fails leaves no half-made doorway behind
         trial = dict(chunks)
@@ -473,6 +513,10 @@ def _install(folder, dos, game, other_folder):
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
             claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
             arealimits.require_room(arealimits.measure(borrowed, region, trial, edits))
+            required = layout.get("requires", [])
+            if not isinstance(required, list) or not all(isinstance(f, str) for f in required):
+                raise ValueError("Expected a list of required layout filenames")
+            climate = areaweather.settings(layout)
             made = gff.write_gff(data, region)
         except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
                 OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
@@ -483,10 +527,25 @@ def _install(folder, dos, game, other_folder):
             objects.update(edits)
             objects_changed = True
         reserved, inventory = borrowed.reserved, borrowed.inventory
+        dependencies[path.name] = set(required)
+        weather[dst] = climate
         built[dst] = made
         chunks = trial
-    if not built:
+    # A route into an absent map can strand the party. Drop incomplete
+    # groups and rebuild the remaining scripts from the clean input once.
+    keep = set(dependencies)
+    while True:
+        missing = {name for name in keep if dependencies[name] - keep}
+        if not missing:
+            break
+        for name in sorted(missing):
+            need = ", ".join(sorted(dependencies[name] - keep))
+            LEFT_OUT.append(f"the area in {name} (requires {need})")
+        keep -= missing
+    if not keep:
         return
+    if len(keep) != len(dependencies):
+        return _install(folder, dos, game, other_folder, [p for p in paths if p.name in keep])
     packed = gff.write_gff(raw, chunks)
     writes = []  # (file, data): the scripts last, and all or none of them (PR #1062: a failed script write
     # once left the new map in place without its doorway)
@@ -497,7 +556,7 @@ def _install(folder, dos, game, other_folder):
         writes.append((object_path, packed_objects))
     if inventory:
         writes.append((item_path, json.dumps({"reserved": reserved, "active": inventory}).encode()))
-    writes.append((marker, json.dumps(list(built)).encode()))
+    writes.append((marker, json.dumps(weather if any(weather.values()) else list(built)).encode()))
     writes += [(dos / stock.filename(n, True), data) for n, data in built.items()]
     writes.append((scripts, packed))
     before = [(f, f.read_bytes() if f.exists() else None) for f, _ in writes]

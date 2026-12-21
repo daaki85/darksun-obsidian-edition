@@ -1750,6 +1750,7 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
     "spell_turning_time": (46, 0x04), "spell_turning_rounds": (46, 0x07),
     "cause_fear_time": (124, 0x04), "quicksand_no_save": (202, 0x1F),
     "ironskin_per_level": (200, 0x1D), "pebble_damage": (53, 0x1C),
+    "psychic_crush_negates": (257, 0x12), "entangle_turn": (119, 0x04),
     "meteors_count": (33, 0x00), "meteors_damage": (33, 0x1C), "flame_arrow_damage": (28, 0x1C),
     "chill_touch_time": (3, 0x04), "rainbow_pattern_time": (49, 0x04), "stinking_cloud_dice": (22, 0x04),
 }
@@ -1758,6 +1759,10 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
 # 2026-11-28 that a spell in both games works as in Shattered Lands
 RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "produce_fire_d6": (180, 0x1E, b"\x04", b"\x06"),
+    # Insect Plague (priest 5th): no damage and no save in the sequel's record; Shattered Lands' 1d1 (+1Ch) and save
+    # vs spell (+1Fh A1h), so each round a creature in the cloud that fails its save takes 1 and is Afraid, as there
+    # (played 2026-12-20: with the dice alone every thief took 1 and was Afraid each round, no save)
+    "insect_plague_damage": (199, 0x1C, b"\x00\x00\x00\x00", b"\x00\x09\x01\xa1"),
     # Bigby's Clenched Fist reached as far as Mordenkainen's Sword (360, not 0 + 60 a level): with the record's 0
     # word the summons was set down far from the spot aimed at (2,000 pixels off, or inside a house), out of the fight
     # (played 2026-12-17: playtest/logs/2026-12-17-ravager-summons.md)

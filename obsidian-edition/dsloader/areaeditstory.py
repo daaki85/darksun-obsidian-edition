@@ -102,7 +102,9 @@ def parse(text, talk):
             else:
                 node[key] = test
         else:
-            if key in ("give", "take"):
+            if key == "gift" and not talk:
+                key, value = "give", {"gift": value}
+            elif key in ("give", "take"):
                 value = parse_item(value)
             elif key in ("add", "sub", "setcount"):
                 name, amount = value.rsplit(None, 1)
@@ -115,7 +117,7 @@ def parse(text, talk):
                 value = "self"
             elif key in ("rest", "leave") and not value:
                 value = True
-            elif key not in ("set", "clear", "message", "fight", "reveal", "reveal-ruler"):
+            elif key not in ("set", "clear", "message", "fight", "ambush", "reveal", "reveal-ruler"):
                 raise ValueError(f"Unknown instruction {row}")
             node.setdefault("actions", []).append({key: value})
     return lines if talk else node
@@ -126,6 +128,9 @@ def instructions(node):
         yield ("unless " if negate else "if ") + test_text(test)
     for action in node.get("actions", []):
         key, value = next(iter(action.items()))
+        if key == "give" and isinstance(value, dict) and "gift" in value:
+            yield "gift " + value["gift"]
+            continue
         if key in ("give", "take"):
             value = item_id(value)
         if key in ("move", "walk", "open", "close", "remove", "add", "sub", "setcount"):
@@ -404,6 +409,8 @@ class StoryDialog:
             values = {k: c.get().strip() for k, c in controls.items()}
             key = values["key"]
             spec = dict(name=values["name"], base=int(values["base"]))
+            if definitions.get(key, {}).get("shared"):
+                spec["shared"] = True
             for field in (*areaitems.INSTANCE, *areaitems.RULES):
                 if values[field]:
                     spec[field] = int(values[field])

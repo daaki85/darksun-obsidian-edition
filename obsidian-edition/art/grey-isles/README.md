@@ -21,6 +21,17 @@ Only this directory is needed at run time. Leave the review sheets in reports.
 Layouts refer to a figure by name. The Loader chooses picture numbers and
 reads the base creature's rules from the local game when building a map.
 
+The wall-walker has its own 15 base and 11 combat frames. Four feet
+plant while the other four swing forward. The front legs lift and
+reach as the head strikes. The scales use stable colours in both games.
+Ochre catches the tops of the joints. Brown and gray shadows
+reach the edges of the limbs without a black contour. The front,
+rear and side views share the same ground contact across cropped frames.
+Each walk pose moves four pixels per active axis, including on diagonals.
+The planted feet move back by the same amount in the side view. The
+knees fold on the return swing. The attack raises the forelegs, extends
+the head and claws, then lowers them before returning to stance.
+
 The ruler uses the common doppelganger’s grey ramp. Its front stance is
 26 × 39 pixels beside the common 21 × 33. Pale raised scars cross the
 chest and arms. A single glint marks the obsidian point in the brow.
@@ -30,3 +41,10 @@ Use the disguise’s face before `reveal-ruler self` and `ruler` for the true fo
 [review sheets](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-assets/README.md).
 Scenery files are single-frame game pictures. Names in
 `dsloader/islesart.py` determine which pictures the editor offers.
+
+The Old Watcher is a separate halfling raaig. His 22-pixel figure
+carries a lamp. Gaps in his robe let the floor show through. His hair
+and robe carry their own highlights and shadows to the outer pixels. Each
+game has its own 32 by 32 portrait palette. Kivssan keeps his
+original face and banks. The smaller wall-walker raises its sting
+above its back and has a 33 by 28 front stance including the claws.
