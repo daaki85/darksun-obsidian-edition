@@ -24,7 +24,7 @@ class SkinTests(unittest.TestCase):
                     plain = src.pics.build(obj, combat, {}, (), role="Gladiator",
                                            colours=lambda p: int(p) if p is not None else None)
                     sl = src.pics.build(obj, combat, {}, (), role="Gladiator")
-                    if obj == 312:
+                    if obj in (308, 309, 312):  # both half-giants and the Mul
                         self.assertEqual(sl, plain)
                         self.assertEqual(wr, ravdress.recoloured(plain, src.colours))
                         continue
