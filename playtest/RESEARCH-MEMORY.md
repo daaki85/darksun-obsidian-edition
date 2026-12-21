@@ -77,6 +77,10 @@ raised before stopping.
   `aging.sheet_address`) stands in for a kill's to check what follows an award (the prime
   requisite bonus). Then restart the dice log to run changed Loader code ([builds, the Loader and
   the tests](PLAYTESTING.md#builds-the-loader-and-the-tests)).
+- **A party award in the game waits on a level-up** (logs/2026-12-21-party-award-pause.md): GPL
+  21h to 7FFEh gives the members one by one, and a member's level-up (CHOOSE A SPELL for a preserver)
+  holds the rest until a spell is picked: read the later members' XP only after the pick (`levelup.sh`),
+  or they look skipped. EXIT and Escape don't close the pick without a choice.
 - **People's gear** (logs/2026-11-06-npcs-equip.md): the game makes a person's items in its
   backpack list (+0Ch) and puts them on itself at that person's first action in a fight (weapons
   held, armour worn: Legcrusher's Leather Inixhide +1 and both clubs, an Arena Guard's leather,
