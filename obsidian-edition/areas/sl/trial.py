@@ -1,4 +1,4 @@
-"""Build, check and remove the staged maps in an isolated Shattered Lands copy."""
+"""Build, check and remove the Act 1 maps in an isolated Shattered Lands copy."""
 import argparse
 import json
 import shutil
@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 CAMPAIGN = Path(__file__).resolve().parent
-sys.path.insert(0, str(CAMPAIGN.parents[2]))
+sys.path.insert(0, str(CAMPAIGN.parents[1]))
 from dsloader import areas, gff, launch
 
 

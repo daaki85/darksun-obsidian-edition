@@ -52,7 +52,8 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 
 ## What's new
 
-**Obsidian Edition 2.21.8** is out. Your party's figures show the missile they throw or sling, with clearer
+**Obsidian Edition 2.21.8** is out. The Grey Isles open in Shattered Lands: Act 1 of the expansion SSI
+planned and dropped leads from the Elven Slavers' ridge to an old halfling tunnel. Your party's figures show the missile they throw or sling, with clearer
 blades and shields, the mod's own lines read in the games' style, and an unlit lamp no longer lights a foe at night
 ([release notes](release-notes/v2.21.8.md)).
 **2.21.7** made the people you fight carry their own weapons and shields on the map (Kraxis wields Dragonsbane and

@@ -1,7 +1,7 @@
 # 20 December 2026 · The last crossing, locker and pack kanks
 
 I used two disposable Shattered Lands installs in DOSBox with the
-[staged maps](../../obsidian-edition/grey-isles/areas/sl/), the Loader
+[staged maps](../../obsidian-edition/areas/sl/), the Loader
 and `PT_NO_EDIT=1`. No quick saves or autosaves. I used the temporary
 pens move and level 8 travel party from the [ridge test](2026-12-20-isles-crossing.md).
 I targeted (122,40) in 20 for the first run and (37,71) in 19 for
