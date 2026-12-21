@@ -152,7 +152,7 @@ them (`launch --ravager`).
 | `dsloader/pagestyle.css` | the web pages' look, the manual's and the patch notes' |
 | `dos/` | DSCLOG (`dsclog.asm`, built to `DSCLOG.EXE`), `umbplus.asm` (`UMBPLUS.COM`), `gameend.asm` (`GAMEEND.COM`), `least_scores.asm` and its table (assembled into a patch); the Loader writes DSUNLOG.EXE and its copies of the game's files here |
 | `art/` | pictures that ship with the mod, made for it: `art/celgor/` (`celgorart.py`) and `art/grey-isles/`, the area editor's Grey Isles figures, tiles, scenery and worn layers (`isles.py`, `islesart.py`; [its README](art/grey-isles/README.md)) |
-| `grey-isles/`, `areas/` | the Grey Isles campaign's staged layouts, and the active layouts the Loader builds (`areas/sl/`, `areas/wotr/`); neither in the release zip ([Testing the Grey Isles](DEVELOPMENT-AREAS.md#testing-the-grey-isles)) |
+| `grey-isles/`, `areas/` | the Grey Isles' staged later acts (not in the release zip), and the layouts the Loader builds (`areas/sl/`, `areas/wotr/`): the Grey Isles' Act 1 in `areas/sl/`, which ships ([The Grey Isles](DEVELOPMENT-AREAS.md#the-grey-isles)) |
 | `layouts/` | the game's memory layout (`shattered_lands.json`), for the Loader's window and Memory tools |
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
 | `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |

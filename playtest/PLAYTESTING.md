@@ -658,7 +658,7 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
 ## Walking, the view and doors
 
 - **[Private Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
-  [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#testing-the-grey-isles)
+  [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)
   and a save from outside area 20. Start west of the ridge at (95,40).
   Walk east to (126,40), through 19 to (126,56), then northeast on 1
   to the arch at (103,21). Follow the bends on 22 to the Old Watcher

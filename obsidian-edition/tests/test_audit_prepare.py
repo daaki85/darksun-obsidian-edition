@@ -16,7 +16,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import (champions, dosboxx, gamepatch, icons, kalzith, launch, scenepointer, sfxvolume,  # noqa: E402
+from dsloader import (areas, champions, dosboxx, gamepatch, icons, kalzith, launch, scenepointer, sfxvolume,  # noqa: E402
                       tome, worldgear)
 from test_core import build_gff  # noqa: E402
 
@@ -93,7 +93,9 @@ class PrepareTests(unittest.TestCase):
                                 (worldgear, "write_region", write_region), (kalzith, "write_scripts", write_scripts),
                                 (kalzith, "write_region", write_pens), (icons, "write_resources", write_resources),
                                 (gamepatch, "write_patched", write_patched),
-                                (scenepointer, "write_pointer", lambda *a: False)):
+                                (scenepointer, "write_pointer", lambda *a: False),
+                                # a fake game has no maps for the Grey Isles' Act 1 (areas/sl) to build on
+                                (areas, "LAYOUTS", Path(self.dos) / "no-layouts")):
             p = mock.patch.object(target, name, f)
             p.start()
             self.addCleanup(p.stop)
