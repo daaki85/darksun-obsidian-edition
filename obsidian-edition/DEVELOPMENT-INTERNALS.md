@@ -11,12 +11,14 @@ glossary](DEVELOPMENT.md#glossary).*
 
 - [How the dice log works](#how-the-dice-log-works)
   - [Labelling rolls](#labelling-rolls)
+  - [The dice log's pass: named steps](#the-dice-logs-pass-named-steps)
 - [DSCLOG's header](#dsclogs-header)
 - [Room and memory](#room-and-memory)
   - [Where DOSBox's memory is](#where-dosboxs-memory-is)
   - [The limits](#the-limits)
   - [DSCLOG's segment](#dsclogs-segment)
   - [The far block](#the-far-block)
+  - [The helpers' shared routines](#the-helpers-shared-routines)
   - [DSCLOG2's segment, tail and install](#dsclog2s-segment-tail-and-install)
   - [Upper memory moved down](#upper-memory-moved-down)
   - [EMS off](#ems-off)
@@ -99,7 +101,7 @@ Every roll in the game goes through one function, Borland C++'s `rand()`.
 4. To keep bursts of unimportant randomness from crowding out the rolls that
    matter, DSCLOG only records calls from code it knows how to label,
    unless **Show unlabelled rolls** is ticked.
-5. Each pass is a list of steps, each on its own (`DiceLog._step`): one that
+5. Each pass is a list of steps ([named steps](#the-dice-logs-pass-named-steps)), each on its own (`DiceLog._step`): one that
    fails doesn't stop those after it. The game busy with its item lists
    (`ItemsBusy`) waits for a later pass; DOSBox gone (`ProcessError`) is
    passed on; anything else is said once, keyed by its kind and where it was
@@ -213,6 +215,19 @@ script in the game's GPLDATA.GFF decodes with `dsloader/gpl.py`, and
 `gpl.checks` finds them in every one (`python -m dsloader checks` lists them,
 with the 3 ability checks the ability check command makes).
 
+### The dice log's pass: named steps
+
+After the rolls, each pass runs `DiceLog.PASS`, a list of named steps (`dicelog.PassStep`: its name,
+what it runs, its phase, whether its lines are said, whether a half-made record is kept quiet), each on
+its own (`_step`). `EACH` steps run every pass; the rest every `EFFECT_INTERVAL`: `EFFECTS` ones, then
+the loading check (`CHECK`, `_pass_loading`), then `AFTER_CHECK` ones always and `LOADED` ones only
+with no game loading. Wake of the Ravager's `RavDiceLog.PASS` is its own list in its own order, made of
+Shattered Lands' steps taken by name (`dicelog.pass_step`, a field changed where it differs) and its
+own; `ravlog.PASS_LEFT_OUT` names each of Shattered Lands' steps it doesn't take, with why.
+`test_ravlog.PassStepTests` fails on a step in neither list, so a step added to Shattered Lands' pass
+is taken by the sequel or left out on purpose (the code audit's S2, 2026-11-27: a hand-kept copy of
+the pass had lost the sequel's flush).
+
 ## DSCLOG's header
 
 The fields the Loader and DSCLOG share are DSCLOG's header, from `hdr:` in
@@ -303,11 +318,11 @@ fails below **2,048 bytes** after that deduction
 To check them after a change, build a scratch copy with `[map all FILE]` as its
 first line (`nasm -f bin -I dos/ -o /tmp/x.exe COPY`, from `obsidian-edition/`)
 and read the symbols in the map. What each change took is in the
-[CHANGELOG](../CHANGELOG.md) (2.17.1 and older, its
+[CHANGELOG](../CHANGELOG.md) (2.20.0 and older, its
 [archive](../CHANGELOG-archive.md)); the memory passes' steps, each verified in the game, in their
 [playtest logs](../playtest/logs/README.md).
 
-The inventory allocates 60 square entries of two bytes each on the game heap. Compared with the stock 48 entries, this uses 24 additional heap bytes while the inventory is open. The allocation calls are at file offsets 6C30Dh in Shattered Lands and 7BB68h in Wake of the Ravager. The helper routines are included in the figures above for SL and below for Ravager.
+The inventory's squares take 24 bytes more of the game's heap while it is open: the patch `light_map_size` (both games, for the lantern square) asks for 60 entries of two bytes, 78h, where the game asks for 48, 60h (DSUN.EXE 6C30Ah, the sequel's 7BB65h). The helpers' code for that square is in the figures above (DSCLOG) and in [DSCLOG2's](#dsclog2s-segment-tail-and-install).
 
 ### DSCLOG's segment
 
@@ -1348,19 +1363,6 @@ spells, a 7-byte record each from 0 (its level first, its name's DS offset at
 spell known, through the far pointer at `DS:0x132A` (in a save, `SAVE` chunk
 19).
 
-### The dice log's pass: named steps
-
-After the rolls, each pass runs `DiceLog.PASS`, a list of named steps (`dicelog.PassStep`: its name,
-what it runs, its phase, whether its lines are said, whether a half-made record is kept quiet), each on
-its own (`_step`). `EACH` steps run every pass; the rest every `EFFECT_INTERVAL`: `EFFECTS` ones, then
-the loading check (`CHECK`, `_pass_loading`), then `AFTER_CHECK` ones always and `LOADED` ones only
-with no game loading. Wake of the Ravager's `RavDiceLog.PASS` is its own list in its own order, made of
-Shattered Lands' steps taken by name (`dicelog.pass_step`, a field changed where it differs) and its
-own; `ravlog.PASS_LEFT_OUT` names each of Shattered Lands' steps it doesn't take, with why.
-`test_ravlog.PassStepTests` fails on a step in neither list, so a step added to Shattered Lands' pass
-is taken by the sequel or left out on purpose (the code audit's S2, 2026-11-27: a hand-kept copy of
-the pass had lost the sequel's flush).
-
 ### The Loader's game flags
 
 The game's script flags (read with var 141, set with var 13) run to 755. The
@@ -1409,11 +1411,13 @@ me"), **138** for the outcome of the arena's opening show (`celgor.RESULT`: 1 Ce
 show's end's waiting count (`celgor.WAITED`) ([Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show)).
 **140** holds the day's festival, which the dice log keeps (`festivals.NUMBER`: 1-5 in the game's first year, 11-15
 after it, 0 on an everyday day), **141-145** are 1 once a festival's arena prizes are given (`festivals.GIVEN`) and
-**146** once King Tectuktitlay's festival gifts are (`festivals.GIVEN_KING`).
-147-197 are free. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
+**146** once King Tectuktitlay's festival gifts are (`festivals.GIVEN_KING`), and **190-193** hold Merzol's hay's needs and rolls
+(`haysneak.HIDE_NEED` to `QUIET_ROLL`: [Merzol's hay, unseen](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab)).
+147-189 and 194-197 are free: the area editor's quest words take them ([sharing saved
+numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which leaves out every number above). In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
-(the day's festival, `festivals.NUMBER`) and 198-199 (the journal's place).
+(the day's festival, `festivals.NUMBER`) and 198-199 (the journal's place); 151-159 and 166-197 are the area editor's.
 
 **Reading them for the quests.** The Journal tab's quest list reads the game's own flags
 (0-755) and numbers, and the Loader's flags above, without changing any

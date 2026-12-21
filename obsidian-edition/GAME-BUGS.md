@@ -13,7 +13,7 @@ Arkana-Mechanika-Studios' rewrite of the game, keeps of the bugs it reproduces o
 ([which, and how each was checked](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/enhanced-kept-bugs-2026-11-29.md));
 their rows note it. The rest of that list (with the two entries it gained on 2026-12-08) was fixed here
 already, or never matters in play and is left as the game has it. A stack's price in a shop, the
-dwarves' and halflings' saves and the music's volume after a fight were found by the Preserver Engine, a remake of the game (their rows note it). How the fixes work:
+dwarves' and halflings' saves, the music's volume after a fight and the script bugs marked "ElWardoLoco, Preserver Engine" were found by the Preserver Engine, a remake of the game (their rows note it). How the fixes work:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md) (the script bugs, the spells, worn items), the
 memory fixes in [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#room-and-memory), and the rows' own links.
 

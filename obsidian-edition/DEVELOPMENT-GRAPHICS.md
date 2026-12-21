@@ -520,7 +520,7 @@ the tables' offsets in the far block +1988, +1990, +1992 (the Loader writes ther
 (`dsloader/ravlog.py`, on `ghost.Ghosts`, its colours parameterised): the sequel cycles 1-31, so REP is
 made of 32-255; Invisible is effect 53 and Detect Invisibility 25; the dice log's `_ghost_pass` writes the
 tables after the dust's. `RAV_NO_GHOST=1` (`playtest/ravdice.py`) leaves them unwritten: the control.
-Memory: DSCLOG2.EXE 55,840 bytes, 94,512 bytes of upper memory left (the shine's build: 100,832); without
+Memory at the port (2026-11-26; DSCLOG2.EXE is far bigger now): DSCLOG2.EXE 55,840 bytes, 94,512 bytes of upper memory left (the shine's build: 100,832); without
 an HMA the far block, 8.5 KB bigger, goes to upper memory too. Played:
 [log](../playtest/logs/2026-11-26-ravager-see-through.md).
 Tests: `tests/test_ravghost.py`.
@@ -528,7 +528,7 @@ Tests: `tests/test_ravghost.py`.
 ## Day and night, and lights
 
 ([In the features page](FEATURES.md#day-and-night); the lights to carry: [ITEMS](ITEMS.md#carried-lights); the
-hour's rules: [DEVELOPMENT-RULES](DEVELOPMENT-CHARACTERS.md#day-and-night-rules).) Both games, with the Options tab's
+hour's rules: [DEVELOPMENT-CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules).) Both games, with the Options tab's
 **Day and night** (`night_tint` in the settings, on by default; the dice log's `night_tint` property sets
 `stealth.CLOCK` with it).
 

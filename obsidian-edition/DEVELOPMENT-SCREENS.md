@@ -34,6 +34,7 @@
 - [M, U and I: open a screen, close it again](#m-u-and-i-open-a-screen-close-it-again)
 - [The whole party in view](#the-whole-party-in-view)
 - [The view in fights](#the-view-in-fights)
+- [Looking round in the enemies' turns](#looking-round-in-the-enemies-turns)
 - [The pointer in scenes, and where it starts](#the-pointer-in-scenes-and-where-it-starts)
 - [Spells on the Effects screen](#spells-on-the-effects-screen)
 - [CHOOSE A SPELL's grid](#choose-a-spells-grid)
@@ -948,7 +949,7 @@ order before the game resumes. Other keys, and T with no window open, pass as th
 
 How: `SELL_KEY`, next in `OUR_KEY`, takes S (1F73h) or Shift+S (1F53h) only on a
 shop's screen: `SHOP_LOOP` (the shop's loop, [beside its
-shine](DEVELOPMENT-CONTENT.md)) stamps the BIOS tick in `shop_at` (+1858) on
+shine](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures)) stamps the BIOS tick in `shop_at` (+1858) on
 each pass, and S counts only within `SHOP_FRESH` (2) ticks of it. When read it
 is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,
 `sell_member` +1854) and the merchant (DS:179Ch, `sell_merchant` +1856); the key

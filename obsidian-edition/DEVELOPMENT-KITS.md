@@ -25,7 +25,8 @@ them all off.
 Two kits have tables of their own.
 
 The Seeker's and the Justifier's tables are AD&D's (*The Complete Ranger's
-Handbook*), up to 10th level, and the Shinobi has spells of its own (the
+Handbook*) to 13th level, then the owner's to 16th and on, for the sequel's higher levels
+(`kits.SEEKER_SLOTS`, `JUSTIFIER_SLOTS`, the helpers' `seeker_slots` and `justifier_slots`), and the Shinobi has spells of its own (the
 game's and four new ones): both in
 [the Kits page's spell slots](KITS.md#kits-spell-slots). Their spells are
 cast at the table's casting level, not the ranger's or thief's.

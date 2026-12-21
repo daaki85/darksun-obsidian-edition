@@ -2,7 +2,7 @@
 the weapon specs the sequel has too few of (Daaki, 2026-11-25).
 
 The sequel has no short sword at all and no magic pick, and one magic great axe, cahulaks, staff sling
-and polearm each, found late or only as random loot (FEATURES.md's "Magic weapons for every spec" has where). Of
+and polearm each, found late or only as random loot (ITEMS-RAVAGER.md's "By weapon spec in the sequel" has where). Of
 the mod's new plain items in Shattered Lands (ITEMS.md's "new" rows) it has only an obsidian axe and an
 obsidian great axe of its own. Here:
 

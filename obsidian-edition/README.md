@@ -42,7 +42,7 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
   - [items](ITEMS.md) (spoilers): every item and where it is, and [Wake of the Ravager's items](ITEMS-RAVAGER.md)
     (spoilers), the sequel's;
   - [creatures](CREATURES.md) (spoilers): every one, its size, and whether cahulaks can tangle it;
-  - [people](PEOPLE.md) (spoilers): the mod's new people and scenes in the slave pens and the arena;
+  - [people](PEOPLE.md) (spoilers): the mod's new people and scenes in the slave pens, the arena and on the road to the Grey Isles;
   - [the game's bugs, fixed](GAME-BUGS.md) (some spoilers): every bug of the original game the mod mends;
   - [the dice log, line by line](DICE-LOG.md): how to read it, and every kind of line;
   - [how the game works, and the manual's rules](HOW-THE-GAME-WORKS.md), from its code;

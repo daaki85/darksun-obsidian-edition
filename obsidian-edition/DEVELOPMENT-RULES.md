@@ -18,11 +18,14 @@
   - [Natural aging](#natural-aging)
   - [The age on the creation screen](#the-age-on-the-creation-screen)
   - [Grey hair on the map](#grey-hair-on-the-map)
+  - [Ages in Wake of the Ravager](#ages-in-wake-of-the-ravager)
 - [Two weapons](#two-weapons)
 - [Half-giants' two-handed weapons](#half-giants-two-handed-weapons)
 - [Cahulaks](#cahulaks)
+- [The gythka's piercing attack](#the-gythkas-piercing-attack)
 - [Lotulis, double spear and trikal](#lotulis-double-spear-and-trikal)
 - [Creature size](#creature-size)
+  - [Wake of the Ravager's weapons](#wake-of-the-ravagers-weapons)
 - [Held targets](#held-targets)
 - [Attacks of opportunity](#attacks-of-opportunity)
 - [Staff sling stinkpots](#staff-sling-stinkpots)
@@ -54,7 +57,7 @@ settings keys: the rule changes' (`game.RULE_SETTINGS_GONE`: `class_restrictions
 `thief_table`, `stealth`), and `combat_log`, `spells_manual`, `spell_to_hit`, `roll_store`,
 `stealth_gear`, `pickpockets`, `elf_looks`, `cilla_elf`, `show_gear`, `shadows`, `dust`,
 `see_through`, `targeting`, `scroll_map`, `camera_still`, `scene_pointer`, `mouse_start`,
-`party_spread` and `effects_kept`. The rule changes still switched are `game.RULE_SETTINGS`
+`party_spread`, `effects_kept`, `show_usable` and `squares`. The rule changes still switched are `game.RULE_SETTINGS`
 (`best_hit_die`, `half_giant_hands`, `helm_ac`, `kits`, `new_spells`).
 
 - `launch.load_settings` and `save_settings` drop those keys (`game.drop_always_on`, with the
@@ -1126,7 +1129,10 @@ In Wake of the Ravager the two routines are the same: the caster level routine c
 ("sub dx,7" at 97E00h), the duration and damage level routine (628AFh) takes it whole. DSCLOG2's
 `RANGER_LEVEL` (`INT EAh` in place of "mov al,es:[bx+1Eh] / mov ah,0", 629F0h: the sheet's class at
 +1Bh, its level at +1Eh) takes the 7 off with `RULE_HI_RANGER` (`ravager.RULES_PORTED` has
-`RULE_RANGER_CAST`). No kits there, so no Seeker or Justifier. Played:
+`RULE_RANGER_CAST`). With the kits (`RULE_HI_KITS`) a Seeker's 5 and a Justifier's 9 come off in place of
+the 7 (`RANGER_DROP`), and from 16th, which only the sequel's levels reach, the level is no more than AD&D's 9
+(a Seeker's 11, a Justifier's 7: `RANGER_MOST`, `kits.ranger_cast_most`); a Shinobi's thief class gets its
+casting level at the same site (`SH_PLACE_LEVEL`). Played:
 [the test log](../playtest/logs/2026-11-21-ravager-ranger.md).
 
 ## Preservers' INT

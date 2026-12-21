@@ -282,7 +282,7 @@ The **Effects** screen lists the selected character's weapon specs under its eff
 inventory screen's weapon lines count it (a staff sling specialist's `1.5x1D3+2`, its stinkpots'
 1d3); the Characters tab lists them (**Weapons: long sword (grand mastery)**) and gives the attacks
 a round with each weapon ready, a missile weapon's its own (**Attacks: 3/2 a round with Long Sword,
-1 with Axe, 3 with Bow**); and the dice log names it on each attack (`+1 specialized`, `+3 grand
+1 with Axe, 2 with Bow**); and the dice log names it on each attack (`+1 specialized`, `+3 grand
 mastery`, `(d10 for d8: grand mastery)`; against a large target `(1d20 for 1d8: a large target,
 grand mastery)`). Both lists end with a ranger's bow, which every ranger but a Seeker is an expert
 with, chosen or not; and View Character, as the game has it, gives a character's melee rate

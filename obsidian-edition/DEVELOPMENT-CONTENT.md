@@ -11,6 +11,7 @@
   - [An archer's last arrow and a dry quiver](#an-archers-last-arrow-and-a-dry-quiver)
   - [Graphics disappearing in a busy area](#graphics-disappearing-in-a-busy-area)
   - [The game's script bugs](#the-games-script-bugs)
+  - [Restored people and answers](#restored-people-and-answers)
 - **Spells, items and people:**
   - [New spells (wizard and 6th-level priest)](#new-spells-wizard-and-6th-level-priest)
   - [The sequel's own high spells](#the-sequels-own-high-spells)
@@ -858,8 +859,8 @@ combatant; 7Fh none yet), and for anyone else (or a member not yet attacked)
 man: the routine adds the armour), less each worn item's plus and its type's AC
 (+12h, types with +0Fh 80h, a shield too) in the creature's worn item list,
 +8 (the routine doesn't look at the slot byte, and counts nothing in the held
-list, +0Ah, or the backpack's, +0Ch: [DEVELOPMENT.md](DEVELOPMENT.md)'s
-"The party's three item lists"), a
+list, +0Ah, or the backpack's, +0Ch: [the party's three item
+lists](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records)), a
 fifth of a gladiator's level
 (508:25h's) and the DEX adjustment (DS:7F6h by the record's +23h). The effects'
 part (5B8:F2h: Armor, Barkskin and the rest) is left out. The dice log shows it:
@@ -1165,7 +1166,8 @@ THIS ITEM" and keep the scroll (from 196 on, the icon can't be clicked). There
 DSCLOG (`INT B9h`) raises the reader's WIS, in the sheet and the creature
 record, writes its message in the game's buffer, and goes on as for a power
 taught: the game uses the tome up and shows it. The short sword, the cloak whose
-plus counts, the bone helm and the rest (30: Galefang's, a metal dagger whose
+plus counts, the bone helm and the rest (49 in all, `len(npcitems.TYPES)`: [the
+limits](DEVELOPMENT-INTERNALS.md#the-limits); among them Galefang's, a metal dagger whose
 class list has the air cleric's bit, which none of the game's daggers had when
 it was made (now every dagger type has it: below); then the bone and obsidian
 great axes, the metal one's of those materials, a bone dagger, the only dagger a

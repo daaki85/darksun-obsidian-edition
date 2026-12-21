@@ -508,13 +508,8 @@ work](MAGIC.md#how-spells-work), [ages](CHARACTERS.md#ages) (Restore Youth). How
 
 ### Celgor
 
-Celgor, the defiler the party watches fight a rampager as a new game starts, is a fairer match for
-it: a gladiator who turned to defiling (a dual-classed fighter and defiler), with talons, the Ashen
-Robe, more hit points and four spells cast before the fight (Spirit Armor, Stoneskin, Mirror Image
-and Blur), so he wins about four shows in five. He has his own figure and face. If he wins, the Announcer declares him the winner and he
-walks up to the party at the gate with a word for them, and he is the defiler in a pen of his own in
-the slave pens, who sells up to six scrolls the game has no scroll of (Cat's Grace only with the new spells); if he dies, the pens have no defiler
-and no scroll shop. **Switch:** *Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).
+The defiler the party watches fight a rampager as a new game starts is a fairer match for it, with a
+figure and face of his own; if he wins, he sells scrolls in the slave pens. **Switch:** *Celgor*. The story: [People: Celgor](PEOPLE.md#celgor) (spoilers).
 How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show). **Shattered Lands only.**
 
@@ -576,12 +571,11 @@ works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-editio
 
 ### The Grey Isles, Act 1
 
-A road east from the elven slavers' camp: a cut in its east ridge leads to the Far Sands, a cliff over the
-silt and an old halfling tunnel toward the Grey Isles, with salt traders, a hurt crewman, silt runners,
-floaters, wall-walkers, a greater earth elemental and the tunnel's old watcher, two quests in the Journal, and
-three of the mod's magic items moved there. The road ends at a cave-in, for a later act. **Always on**
-(built at every start; with *New items* off its finds are plainer). More: [the Grey
-Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); where its items are: [Items](ITEMS.md) (spoilers). How it works:
+A road east from the Elven Slavers' camp through the Far Sands, a cliff over the silt and an old halfling
+tunnel toward the Grey Isles: new people and foes, two Journal quests and five of the mod's magic items, up
+to a cave-in left for a later act. **Always on** (with *New items* off its finds are plainer). More: [the Grey
+Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); its people, [People](PEOPLE.md#the-grey-isles-road), and its
+items, [Items](ITEMS.md) (spoilers). How it works:
 [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles). **Shattered Lands only.**
 
 ## The engine: GOG's DOSBox or DOSBox-X
@@ -790,7 +784,7 @@ sequel's figures redrawn](RAVAGER.md#the-sequels-figures-redrawn). **Wake of the
 ## Controls
 
 The mouse and keys in the game, **always on** (the red ring's choice is in the Options tab's **In
-the game** section). The keys T, S, M, U and I are [always
+fights** section). The keys T, S, M, U and I are [always
 on](#looting-a-body-t-and-shiftt) too.
 
 ### Choosing an enemy: Tab, Enter and the rings

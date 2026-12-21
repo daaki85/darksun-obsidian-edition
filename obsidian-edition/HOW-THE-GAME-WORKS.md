@@ -184,9 +184,9 @@ features page](FEATURES.md#always-on) tells; **Tab**, **Shift+Tab** and **Enter*
 place of the game's menu key; and **F5** and **F9** for quick saves where the game's own do
 nothing to see.
 
-*In Wake of the Ravager:* the sequel has keys of its own where Shattered Lands' do nothing: **Tab**
-opens its menu, **O** its overhead map, **F5** is its sound effects' key, and **T** and **S** are its
-own in a body's window and a shop. With the Loader they do what the mod's keys do in Shattered Lands
+*In Wake of the Ravager:* **Tab** opens the menu and **O** the overhead map, as here, but **F5** is
+the sound effects' key and **T** and **S** are the sequel's own in a body's window and a shop. With the
+Loader they do what the mod's keys do in Shattered Lands
 ([the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel)).
 
 ## No critical hits
@@ -966,7 +966,7 @@ The announcer greets each trip by the count:
 | Any other | "Once again, expectant spectators, you see trained warriors pitted against the hordes of creatures which dwell beyond our walls." |
 
 With the Loader's new items on, the first trip after a party member kills Scar
-in the arena (the count at 5 or more) brings a speech of its own and six
+in the arena (the count at 5 or more) brings a speech of its own and seven
 champions instead ([the champions' bout](FEATURES.md#the-champions-bout)).
 
 ## How fast the party walks

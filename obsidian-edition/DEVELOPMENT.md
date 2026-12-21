@@ -406,7 +406,7 @@ Before it:
 
 **The changelog's archive.** `CHANGELOG.md` keeps the unreleased work and the newest releases; an older
 release's sections go to `CHANGELOG-archive.md` whole, their headings (and so their anchors) unchanged:
-2.17.1 and older are there. When moving more, point the release list's links at
+2.20.0 and older are there. When moving more, point the release list's links at
 `CHANGELOG-archive.md#...`, change the line in each file's first paragraph that says where the split
 is, and run `test_doclinks` (it reads both files).
 
@@ -470,7 +470,7 @@ Every module opens with a docstring saying what it does. A new module gets a row
 2. In `dos/dsclog.asm`: a new vector's handler in `ALL_VECTORS` (`vector VEC_X, probe_x`), or a
    site's routine in `site_tab` (`site X_SITE, x_site`, in number order: the build fails
    otherwise), with the number as an `equ` beside the Python constant of the same name. A new
-   site takes the next number (`NS_IMAGE + 149` and on); the numbers from `gamepatch.LIGHT_SITE`
+   site takes the next number (`NS_IMAGE + 156` and on); the numbers from `gamepatch.LIGHT_SITE`
    (244) up are the lantern square's, which `RL_SITES` sends past the table, and the build fails if
    the table reaches them. Say in the
    routine's comment what it replaces, at which address, and what it keeps. Code in overlays that
