@@ -9,8 +9,8 @@ of the number it will occupy in the built region.
 | --- | --- | --- |
 | shore | Silt edge and tunnel entrance | 1 |
 | tunnel | Fallen Green Age masonry and cave-in | 22 |
-| market | Streets, docks and compound | 19 |
-| house | Merchant interior | 36 |
+| market | Streets, docks and compound | 36 |
+| house | Outpost interior | 24 |
 | tribe | Huts and bone fences | 16 |
 | druid | Grass and stone ring | 24 |
 | ruins | Curse and lair | 37, 12 |
@@ -20,10 +20,25 @@ of the number it will occupy in the built region.
 The template supplies the palette. A free destination alone does not select
 the terrain. Paint collision separately with the editor's grid tools.
 
-Use source 2 for the shore, 31 for the tunnel, 9 for the trading isle and
-house, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
+Use source 2 for the shore, 31 for the tunnel, 9 for the trading isle,
+35 for the house bank, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
 and maze. These palettes match the suggested slots exactly. Source 15
 also matches 22 but uses 253 tile numbers before edits.
+
+In the Shattered Lands house bank, tiles 129–143 form the six stone
+steps to the pens. Lay them left to right in three rows of five, with
+the brightest treads at the top. The landing below leads to the door.
+
+For the Act 2 coast, keep all four corners of each tile in mind.
+Where a raised shelf meets both sand and silt, a two-surface edge
+leaves a square corner. The white sand junctions and worn paving
+are in house 144–191 and 202–214. The last eleven tiles join the
+stair ridge and harbor slopes to sand and silt. House 192–199 supplies the roof
+and vent. Use 200–201 for the sleeping mats in the hold. Use 215–218 for the
+north–south passage roof. The ridge joins the family wing with 219–226
+and the warehouse with 227–234. The red sand junctions are in tribe
+210–250. The market bank keeps its original numbers. Choose house
+for the extra tiles on area 36.
 
 Each bank contains at least twenty hex strings of 256 one-byte local colour indices
 in row order. The accompanying RGB table is the artist's swatch list.
