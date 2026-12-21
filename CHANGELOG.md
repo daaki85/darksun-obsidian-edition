@@ -272,6 +272,9 @@ by the Cliff's wreck. That thins the stock game's loot (Daaki's picks). A search
 foes and bodies as well as merchants, and a `loot` list takes a gift. A peaceful creature may carry loot when a fight
 instruction names its group. Without the Isles each item stays where it was.
 
+**Dev** (#1237, Codex's test) `test_dust_palette_bounds` checks the dust palette's bounds when the Loader switches
+between the two games.
+
 **Dev** (#1236, Codex's #1234) The Hadra playtest log's two jump strings had a byte missing; `playtest/probecheck.py`
 makes `kalprobe.py` and `ravprobe.py` refuse a probe whose return and exit would be swallowed.
 
