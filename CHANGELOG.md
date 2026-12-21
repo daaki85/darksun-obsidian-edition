@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: room in both helpers' segments** (branch `claude/helper-segment-room`). Both helpers' 64 KB segments were
+16 bytes past their test's margin, so the next feature in either would have failed the tests. Tables and routines
+that few callers use moved to the helpers' tails, with no change in play: DSCLOG's new spells' record changes
+(`NS_PATCHES`), the Effects screen's weapon kind names (`EF_KINDS`) and the Whirlwind funnel's turning (`WHIRL_TICK`),
+640 bytes; DSCLOG2's weapon kind names, the XP table's corrections (`XP_FIXES`), the psionicists' picks (`PSI_ASK`)
+and the tome's reading (`TOME_READ`), 720 bytes. Old and new were run side by side on random memory, and Whirlwind
+and the Effects screens were played in both games ([test log](playtest/logs/2026-12-20-helper-segment-room.md)).
+
 **Dev: a new item name's steps, both games** (branch `claude/item-name-test-message`, #1203). The item-name test
 and comments sent a contributor to a list DSCLOG no longer has (`EXTRA_NAMES`). They now give the real steps, in
 `names.py`'s docstring: the next entry in `names.NAMES`, `names.EXTRA` and DSCLOG's `NAMES_EXTRA` raised together, the
