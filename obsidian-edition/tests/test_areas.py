@@ -111,7 +111,7 @@ class AreaChecks:
         for x, obj, kind, text in [(8, door, "door", "if has @key"),
                                     (9, lever, "switch", "if count @key >= 1\nopen 8 10"),
                                     (10, well, "water", ""),
-                                    (11, junk, "use", "if skill open locks\ngive @key")]:
+                                    (11, junk, "use", "if skill open locks\ngive @key\nmoney 10")]:
             node = ui.parse(text, False)
             self.assertEqual("\n".join(ui.instructions(node)), text)
             at = [16*x+8, 168, obj]
@@ -136,8 +136,10 @@ class AreaChecks:
         # A search's give counts the party's copies first and takes them back if any stayed out (a full pack).
         search = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20003)
         found = gpl.decode(scripts["GPL ", search], b"")
-        codes = {o.code for o in gpl.walk(found)}
-        self.assertTrue({0x33, 0x39, 0x5c} <= codes, codes)
+        order = [o.code for o in gpl.walk(found)]
+        self.assertTrue({0x33, 0x39, 0x5c, 0x0c} <= set(order), order)
+        # The money comes only after the items are checked, so a retry with a full pack pays once.
+        self.assertGreater(order.index(0x0c), order.index(0x5c))
         self.assertIn(-leaf, range(2401, 2949, 2) if rav else range(2051, 2200, 2))
         # The lever opens that exact leaf, state zero in both games.
         routine = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20001)

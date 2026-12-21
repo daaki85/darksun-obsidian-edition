@@ -782,11 +782,14 @@ class Story:
         query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture))]]
         return ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
 
-    def keep_or_return(self, script, word):
-        """After a search: if any item stayed behind (a full pack), take back the rest and leave
-        the search unused, so nothing is lost and nothing comes twice."""
+    def keep_or_return(self, script, word, rest=None):
+        """After a search's items: if any stayed behind (a full pack), take back the rest and leave
+        the search unused, so nothing is lost and nothing comes twice. REST, the search's other
+        actions (money, XP, flags...), runs only once every item fits, so a retry pays them once."""
         gives, self.search_gives = self.search_gives, []
         if not gives:
+            if rest:
+                rest()
             return
         missed = []
         for value, local in gives:
@@ -800,7 +803,7 @@ class Story:
                             lambda value=value: command(script, 0x5c, 1, -value, kalzith.ACTOR, 9999))
             command(script, 0x16, 0, ("var", 7, word))
             self.notice(script, FULL_PACK)
-        script.when(("expr", missed), put_back)
+        script.when(("expr", missed), put_back, rest)
 
     def use(self, node, obj, x, y, mode="use", shared=None):
         if mode != "use":
@@ -852,9 +855,15 @@ class Story:
                         command(script, gpl.DO_ACTION, 46, kalzith.ACTOR, at, 1120236)
                 script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]),
                             lambda: self.notice(script, "You disarm the trap."), spring)
+            # Messages and items first, in their order; the rest only once the items fit.
+            actions = node["actions"]
+            if not isinstance(actions, list) or len(actions) > 64:
+                raise ValueError("Use a list of up to 64 actions")
+            first = [a for a in actions if isinstance(a, dict) and a.keys() & {"give", "message"}]
+            later = [a for a in actions if not (isinstance(a, dict) and a.keys() & {"give", "message"})]
             self.search_gives = []
-            self.actions(script, node, obj, search=True)
-            self.keep_or_return(script, word)
+            self.actions(script, {**node, "actions": first}, obj, search=True)
+            self.keep_or_return(script, word, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))
 
         def locked():
             if node.get("pick"):

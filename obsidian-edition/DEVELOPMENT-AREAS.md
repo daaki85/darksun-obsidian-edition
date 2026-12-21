@@ -132,7 +132,9 @@ in JSON. Test with a save made before visiting the route.
   party's copies of each item it gives (up to 4, in script locals 4-7)
   before and after. If any count did not rise, it takes back the rest,
   leaves the search unused and says "You can't carry any more! You put
-  everything back."
+  everything back." Its messages and items come first, in their order;
+  its other actions (money, XP, flags, counters, fights) run only once
+  every item fits, so a search tried again pays them once.
 * A `loot` list also takes `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a
