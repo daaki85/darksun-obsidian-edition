@@ -69,3 +69,43 @@ automatic closing, lamp sequence or travel script in the staged maps.
 No water source, drinkable jug or waterskin on 36, 24 or 16. The jars
 are decoration. Screenshots and the three Check area windows are on
 [PR 1227](https://github.com/daaki85/darksun-obsidian-edition/pull/1227).
+
+## Settlement and shoreline pass
+
+I repeated the route above after the Act 1 people and tunnel changes.
+The trial build decoded 331 scripts. I used the same save, temporary
+connections and hand-opened passages. Check area found no issues.
+
+| Area | Busiest view with party | Draw rows with party | Estimated pictures | Tile numbers |
+| --- | ---: | ---: | ---: | ---: |
+| Merchants' Isle | 37 | 322 | 61 | 152 |
+| Tsalaxa outpost | 35 | 266 | 51 | 77 |
+| Tribe's village | 25 | 304 | 65 | 140 |
+
+I entered the market from the stair and walked to the gate at
+(63,30). Inside, I approached the bell at (63,29), crossed to the
+mess at (32,36), went down to the captain at (28,55), then visited
+the master's room at (53,15). I reached the study at (92,34) and
+the sickbed at (97,17). Through the warehouse I reached (63,79)
+above the open glyph door and walked past the straw to (57,88).
+I could retrace the same route out.
+
+I followed row 57 east, checked both banks and stopped beside the
+sinkhole at (11,58). From the household fires at (48,57) I visited
+the seat at (64,43), then the grave at (43,27). At (82,49) I
+compared the shaman's fire at 11:00 and 23:00 without moving the
+camera. I went back past the seat in the dark and crossed west to
+(121,57). The five clear rows do not depend on the shape of the
+painted shallows.
+
+On the way back I checked the warehouse, gate and west mooring at
+23:00. I walked to both boarding places and back through the stair
+to (108,27) in the tunnel. I checked the shuttered market in a
+separate copy on a second display, using the same route to the
+relic stall at (59,42). This still requires choosing the shuttered
+pictures in the test copy. I reached the camp at (41,66).
+
+After changing the test clock, check the tint before making a
+comparison. The dock still showed the night lighting immediately
+after the reset to morning. I revisited the pier in daylight.
+The new barrels and pots are scenery. The water notes above stand.

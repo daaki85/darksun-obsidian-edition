@@ -663,7 +663,12 @@ The scan stops at the first row below the view. Append placements to
 the layout and keep the game's draw list sorted by y. To walk the
 [staged Isles route](logs/2026-12-21-isles-landing.md), use the
 temporary paired rectangles in the log in a disposable copy only.
-The wade lane stays on row 57 both ways.
+The wade lane stays on row 57 both ways. For the revised landing,
+stand at (104,57) on 36 and (19,57) on 16 to compare the banks.
+The centre aisle of the hall leads north to the bell. Cross the hall
+on row 35 to reach the barracks to the west or the study to the east.
+For the pens use the separate warehouse entrance on 36. In the
+disposable copy open the glyph picture **and** clear (63,81).
 
 - **[Private Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
   [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)
