@@ -854,9 +854,21 @@ class Story:
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
             return
-        keys(node, "if unless actions trap pick")
+        keys(node, "if unless actions trap pick skill_xp")
         if not node.get("actions"):
             raise ValueError("A searchable object needs a message or loot")
+        # XP for a thief's skill goes to the thief alone, never the party (Daaki, 2026-12-21).
+        skill_xp = node.get("skill_xp")
+        if skill_xp is not None:
+            skill_xp = areas.number(skill_xp, 1, 1000000)
+            if not node.get("trap") and not node.get("pick"):
+                raise ValueError("Skill XP needs a trap or a lock a thief can pick")
+            if node.get("trap") and any(isinstance(a, dict) and "give" in a for a in node["actions"]):
+                raise ValueError("Skill XP on a trap needs a find without items (a full pack would pay twice)")
+
+        def earn():
+            command(script, 0x21, kalzith.ACTOR, skill_xp)
+            self.notice(script, f"Your thief gains {skill_xp:,} experience points!")
         script = kalzith._Script()
         word = self.automatic(f"Used {x} {y}" + (f" {shared}" if shared is not None else ""))
         def found():
@@ -876,8 +888,21 @@ class Story:
                 # character who clicked: a fighter at the front failed every time.
                 best = ("op", gpl.Op(0, gpl.DO_ACTION, [("n", gpl.ACTION_SKILL), number(gpl.PARTY),
                                                          ("n", 2), ("n", 0)]))
-                script.when(("expr", ["(", best, ")"]),
-                            lambda: self.notice(script, "You disarm the trap."), spring)
+
+                def party():
+                    script.when(("expr", ["(", best, ")"]),
+                                lambda: self.notice(script, "You disarm the trap."), spring)
+                if skill_xp is None:
+                    party()
+                else:
+                    # A thief who opens it rolls their own skill and earns the XP; anyone else
+                    # leaves it to the party's best, with no XP.
+                    def thief():
+                        def disarmed():
+                            self.notice(script, "You disarm the trap.")
+                            earn()
+                        script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]), disarmed, spring)
+                    self.guarded(script, {"if": {"class": "Thief"}}, thief, party)
             # Messages and items first, in their order; the rest only once the items fit.
             actions = node["actions"]
             if not isinstance(actions, list) or len(actions) > 64:
@@ -894,8 +919,13 @@ class Story:
 
         def locked():
             if node.get("pick"):
+                def picked():
+                    script.call("found")
+                    if node.get("skill_xp") is not None:
+                        # Only once the find is kept: a full pack leaves it to pick again.
+                        script.when(("expr", [("var", 0x87, word), "==", number(1)]), earn)
                 self.guarded(script, {"if": [{"class": "Thief"}, {"skill": "open locks"}]},
-                             lambda: script.call("found"), lambda: self.notice(script, node["pick"]))
+                             picked, lambda: self.notice(script, node["pick"]))
             else:
                 self.notice(script, "You cannot open it.")
 

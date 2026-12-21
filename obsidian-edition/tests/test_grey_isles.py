@@ -49,6 +49,8 @@ class TextTests(unittest.TestCase):
             for negate, test in areastory.conditions(node):
                 if isinstance(test, str):
                     value = test in state["flags"]
+                elif set(test) == {"class"}:  # A healer's look at the bite: no cord either way.
+                    value = test["class"] == "Cleric"
                 else:
                     self.assertEqual(set(test), {"has"})
                     self.assertEqual(test["has"], {"item": "toma-tally"})
@@ -522,6 +524,30 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual([sheet["save " + k] for k in ("death", "wand", "petrify", "breath", "spell")],
                              [11, 13, 12, 13, 14])
 
+    def test_thief_skill_xp_goes_to_the_thief(self):
+        """The locker (pick) and the keeper's box (trap) pay their XP to the acting character, never the party."""
+        from dsloader import kalzith
+        for name, amount in (("cliff.json", 1000), ("collapsed-tunnel.json", 500)):
+            stock = areas.Stock(SL, "sl")
+            layout = json.loads((STAGED / name).read_bytes())
+            imports = areaart.Imports(stock)
+            region, art = stock.build(layout, borrowed=imports)
+            chunks = dict(stock.scripts)
+            areas.apply_art(chunks, layout, art)
+            areas.doorway(chunks, layout)
+            areastory.compile_story(imports, region, chunks)
+            xp = [op.args for (kind, n), data in chunks.items() if kind == "GPL " and (kind, n) not in stock.scripts
+                  for op in gpl.decode(data, b"") if op.code == 0x21 and op.args[1] == ("n", amount)]
+            self.assertIn([kalzith.ACTOR, ("n", amount)], xp, name)
+            # Every party award of that size is a deed's own "xp" action (Toma's tale on the Cliff).
+            deeds = json.dumps(layout).count(f'{{"xp": {amount}}}')
+            self.assertEqual(xp.count([("n", gpl.PARTY), ("n", amount)]), deeds, name)
+        layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
+        box = next(a for a in layout["actors"] if a.get("use", {}).get("trap"))
+        box["use"]["actions"].append({"give": "skimmer-key"})
+        with self.assertRaisesRegex(ValueError, "Skill XP on a trap"):
+            arealimits.preview(areas.Stock(SL, "sl"), layout)
+
     def test_floaters_and_hadra_are_created_never_placed(self):
         stock = areas.Stock(SL, "sl")
         layout = json.loads((STAGED / "cliff.json").read_bytes())
@@ -560,7 +586,8 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(body[-1].code, 0x19)
         visit = layout["flags"]["On watch"]
         self.assertIn(("var", 135, visit), body[1].args[0][1])
-        self.assertIn(("var", 135, 151), body[1].args[0][1])
+        # The kanks come back on later visits (Daaki, 2026-12-21): no permanent flag guards them.
+        self.assertNotIn(("var", 135, 151), body[1].args[0][1])
         self.assertEqual(body[3].args, [("n", 1), ("var", 7, visit)])
         roll = body[4].args[0][1]
         self.assertEqual((roll[1][1].code, roll[1][1].args), (0x52, [("n", 99)]))

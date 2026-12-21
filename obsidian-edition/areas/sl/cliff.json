@@ -2287,9 +2287,9 @@
           },
           {
             "give": {"gift": "Arrowbane"}
-          },
-          {"message": "The party gains 1,000 experience points!"}, {"xp": 1000}
+          }
         ],
+        "skill_xp": 1000,
         "pick": "It's locked. You see a tiny skimmer carved above the keyhole.",
         "if": {
           "has": {
@@ -2388,7 +2388,29 @@
             "has": {
               "item": "toma-tally"
             }
-          }
+          },
+          "answers": [
+            {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Cleric"
+              }
+            },
+            {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Druid"
+              },
+              "unless": {
+                "class": "Cleric"
+              }
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
         },
         {
           "text": "You have my cord. Go! Hadra's waiting.",
@@ -2438,6 +2460,23 @@
                   }
                 }
               ]
+            },
+            {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Cleric"
+              }
+            },
+            {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Druid"
+              },
+              "unless": {
+                "class": "Cleric"
+              }
             },
             {
               "text": "Goodbye."
@@ -2541,6 +2580,23 @@
               ]
             },
             {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Cleric"
+              }
+            },
+            {
+              "text": "Let me look at that bite.",
+              "next": 10,
+              "if": {
+                "class": "Druid"
+              },
+              "unless": {
+                "class": "Cleric"
+              }
+            },
+            {
               "text": "Goodbye."
             }
           ]
@@ -2561,6 +2617,14 @@
             {
               "text": "We'll take it to her."
             },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Careful, healer! The skin's gone gray and hard, like old hide. Prayers don't touch it. The halflings knew this sickness.",
+          "answers": [
             {
               "text": "Goodbye."
             }

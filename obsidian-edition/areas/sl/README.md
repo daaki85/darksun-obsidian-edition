@@ -22,7 +22,8 @@ From the mod directory, check a disposable build with
 * In the Far Sands take the northern trail by the ruined lookout or
   the southern wash past the camp. Both lead to the ochre crossing
   at the east edge, rows 50–61. On entry there is a 35% chance of five
-  soldier kanks guarding a brood in the south. They never respawn.
+  soldier kanks guarding a brood in the south. They come back on
+  later visits, even after a win.
   Use the crate at (34,70) for the Skimmer Key, a Hooded Lantern
   and Windlash +1. With new items off, expect a torch and a plain
   staff sling with the key.
@@ -36,8 +37,9 @@ From the mod directory, check a disposable build with
   days, even after a win. They never come at night.
 * On the Cliff climb past the ruins or skirt the wreck to the south.
   Inspect the towrope at (53,54). Use the locker at (56,53) with
-  the key or a thief to find Arrowbane, the caravan master's
-  circlet, and 1,000 XP. With new items off the locker holds Arrows +2.
+  the key or a thief to find Arrowbane, a silver circlet once worn by a
+  caravan master. A thief who picks the lock earns 1,000 XP alone; the
+  key earns none. With new items off the locker holds Arrows +2.
   Move the broken jars at (52,56) to find a dead crewman's Lotulis +1.
   Toma lies hurt by the wreck at (49,55). Hear his tale for 1,000 XP
   and take his tally cord to Hadra. With a full pack he says so and
@@ -55,8 +57,9 @@ From the mod directory, check a disposable build with
   leave, each return has a 35% chance of a pair of wall-walkers
   on the east fork. Surviving hunters stay and prevent another
   pair from appearing. Take the western path to avoid them.
-  A keeper's box at (12,37), near the entrance, is trapped: the party's
-  best thief tries first. It holds 300 ceramic pieces and 500 XP.
+  A keeper's box at (12,37), near the entrance, is trapped. A thief who
+  opens it rolls their own skill and earns 500 XP alone; anyone else
+  leaves the trap to the party's best, for no XP. It holds 300 ceramic pieces.
   Past column 60 a line warns of the stirring stones before the bend.
   A crushed sledge guard lies under fresh rubble at (61,61).
   Drink at the jars at (99,60) and rest at the fire pit at (96,66).
