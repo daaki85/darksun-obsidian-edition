@@ -86,8 +86,8 @@ and proportions of the drawings. No donor pictures are shipped.
 
 | Pose | Figures |
 | --- | --- |
-| 78, the Sage | `patriarch` (outpost master) |
-| 118, Linara | `matriarch` (mistress), `daughter` |
+| 78, the Sage | `patriarch` |
+| 118, Linara | `matriarch`, `daughter` |
 | 55, Castle Guard and 271, Army Commander | `guard` and `captain` respectively |
 | 284, Armor Merchant | `agent`, `relic-trader` |
 | 17, Druid of Waters | `druid` |
@@ -103,7 +103,7 @@ their own 32 × 32 faces.
 
 For spice, relic and silk stalls, frame zero shows the goods and
 frame one draws the shutter. The `-shut` entries also let you preview
-the closed picture in the editor. For `glyph-door` and `crawl-seal`
-the order is closed then open. Use `glyph-open` or `crawl-open` to
+the closed picture in the editor. For `glyph-door`, `hold-bars` and `crawl-seal`
+the order is closed then open. Use `glyph-open`, `hold-open` or `crawl-open` to
 preview the far side. Opening a passage also requires an accessible
 square. The [handoff](../../grey-isles/areas/sl/README.md) lists them.

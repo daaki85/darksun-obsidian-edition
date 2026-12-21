@@ -676,29 +676,25 @@ the layout and keep the game's draw list sorted by y. To walk the
 temporary paired rectangles in the log in a disposable copy only.
 The wade lane stays on row 57 both ways. For the revised landing,
 stand at (104,57) on 36 and (19,57) on 16 to compare the banks.
-The centre aisle of the hall leads north to the bell. Cross the hall
-on row 35 to reach the barracks to the west or the study to the east.
-Take the west passage south through (40,65) to (40,75), then turn
-east for the warehouse at (63,76). In the disposable copy open the
-glyph picture **and** clear (63,81). Walk down the center of the steps
-from (63,76) to (63,80) and through to (63,85). Check that the party
-stays on 24. Walk back up the same steps, then return
-east along row 75 to the freight door at (88,76). Re-enter from
-(88,41) on 36 and verify the party arrives at (88,74) beside the
-receiving office. Follow the east passage north to the study. The
-hall exit lies on row 65, eleven rows north of the freight exit.
+From (63,61) in the hall, walk south to (63,65) and check for
+(63,32) on 36. Return across (63,30). Walk north to the bell.
+Take the gallery east from (71,51) and turn south at (88,54).
+Exit at (88,76) and re-enter from (88,41) on 36. Expect to arrive
+on the warehouse floor at (88,73).
 
 **Act 2 room and stall checks**
 
 For the staged outpost, follow the [glyph instructions](../obsidian-edition/grey-isles/areas/sl/README.md#opening-the-glyph-door-on-24).
-Use a copy and start outside 24. Check the approach at (63,80) with
-the door shut. Build the open copy and walk past the arch to (63,85).
-In the west wing, look at the barracks from (32,35), the captain's
-room from (30,55) and the kitchen from (33,67). Approach the receiving
-desk from (95,66) on the east side. Visit the strongroom at (97,53)
-and then the sickroom at (97,17).
+Start outside 24. Approach the slave hold at (81,69). From (88,60)
+go east to (96,60) and walk south down the steps to (96,65).
+Check both closed doors. In a disposable copy open the glyph picture
+and clear (96,66). Walk into the pens at (96,70) and back on 24.
+The hold should still be shut. Test its opening separately.
+Visit the barracks at (35,53), captain's room at (41,61), kitchen
+at (49,61), receiving desk at (77,72), strongroom at (69,46) and
+sickroom at (102,46).
 
-On 36 compare (42,42), (59,42), (63,44), (74,40) and (88,44) at
+On 36 compare (42,42), (59,42), (63,44), (71,40) and (88,44) at
 11:00 and 23:00. In the second copy use the matching `-stall-shut`
 references. These are manual picture checks. On 16 follow the houses
 from (40,60) through (59,65) to (75,66). Look north from (64,45)

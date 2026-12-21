@@ -16,7 +16,7 @@ STAGE = MOD / "grey-isles/areas/sl"
 
 class Pictures(unittest.TestCase):
     def test_alternate_frames(self):
-        pairs = [("glyph-door", "glyph-open"), ("crawl-seal", "crawl-open")]
+        pairs = [("glyph-door", "glyph-open"), ("hold-bars", "hold-open"), ("crawl-seal", "crawl-open")]
         pairs.extend((f"{kind}-stall", f"{kind}-stall-shut") for kind in ("spice", "silk", "relic"))
         for name, alternate in pairs:
             def frame(key, index):
@@ -75,28 +75,85 @@ class Staging(unittest.TestCase):
         self.assertTrue(all(row[3] & 8 for row in additions))
         self.assertIn((1736, 383), [row[:2] for row in additions])
 
-    def test_open_glyph_copy(self):
-        layout = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
-        closed, _ = self.stock.build(layout)
-        door, = [row for _, row in layout["objects"]
-                 if row and islesart.scenery(row[-1]) == "glyph-door"]
-        self.assertEqual(door[:2], [1016, 1320])
-        self.assertTrue(door[3] & 8)
+    def test_outpost_matches_island(self):
+        def build(slug):
+            layout = json.loads((STAGE / (slug + ".json")).read_bytes())
+            imports = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            objects = {}
+            for x, y, _, _, obj in areas.OBJECT.iter_unpack(region["ETAB", layout["area"]]):
+                name = islesart.scenery(imports.refs.get(-obj))
+                objects.setdefault(name, []).append((x // areas.SQ, y // areas.SQ))
+            return layout, region, objects
 
-        # Test the open state in memory, leaving the staged map locked.
-        door[-1]["art"] = "grey-isles/glyph-open"
-        layout["grid"].append([63, 81, 0])
-        imports = areaart.Imports(self.stock)
-        opened, _ = self.stock.build(layout, borrowed=imports)
-        self.assertEqual(closed["ETAB", 24], opened["ETAB", 24])
-        gate, = [row for row in areas.OBJECT.iter_unpack(opened["ETAB", 24])
-                 if row[:2] == (1016, 1320)]
-        self.assertEqual(islesart.scenery(imports.refs[-gate[-1]]), "glyph-open")
-        expected = bytearray(closed["GMAP", 24])
-        self.assertEqual(expected[areas.square(63, 81)], 64)
-        expected[areas.square(63, 81)] = 0
-        self.assertEqual(opened["GMAP", 24], expected)
-        self.assertIn((63, 85), areacheck.flood(opened["GMAP", 24], [(63, 76)], set()))
+        isle, outside, fronts = build("merchants-isle")
+        house, inside, backs = build("tsalaxa-outpost")
+        self.assertCountEqual(fronts["skimmer-intact"], [(49, 80), (70, 80)])
+        self.assertEqual(len(backs["pallet"]), 21)  # 20 guards and the heir
+        self.assertEqual(backs["water-trough"], [(77, 66)])
+        mats = {(x, y) for x, y, bank, t in self.stock.tiles(house)
+                if bank == islesart.DONORS["house"] and t in (200, 201)}
+        self.assertEqual(len(mats), 50)
+
+        # The outside pictures stand one square north of the thresholds.
+        offsets = []
+        for facade, arch in [("house-gate", "hall-arch"), ("warehouse", "freight-arch")]:
+            (x, y), = fronts[facade]
+            (u, v), = backs[arch]
+            offsets.append((u - x, v - (y + 1)))
+            self.assertTrue(areacheck.walkable(outside["GMAP", 36], x, y + 1))
+            self.assertTrue(areacheck.walkable(inside["GMAP", 24], u, v))
+        self.assertEqual(offsets, [(0, 35), (0, 35)])
+        dx, dy = offsets[0]
+
+        # Use the installed tile numbers. These two banks provide the roof,
+        # facade, passage and sills. All other exterior tiles are landscape.
+        ids = {outside["RMAP", 36][areas.square(x, y)]
+               for x, y, bank, t in self.stock.tiles(isle)
+               if (bank == islesart.DONORS["house"] and 192 <= t <= 199)
+               or (bank == islesart.DONORS["market"] and 234 <= t <= 245)}
+        shell = {(i % areas.COLS, i // areas.COLS)
+                 for i, t in enumerate(outside["RMAP", 36]) if t in ids}
+        void = inside["RMAP", 24][0]
+        footprint = {(i % areas.COLS - dx, i // areas.COLS - dy)
+                     for i, t in enumerate(inside["RMAP", 24]) if t != void}
+        self.assertEqual(footprint, shell)  # includes walls, steps and pens
+        for y in range(areas.ROWS):
+            for x in range(areas.COLS):
+                if areacheck.walkable(inside["GMAP", 24], x, y):
+                    self.assertIn((x - dx, y - dy), shell)
+        self.assertTrue(areacheck.squares([93, 33, 8, 7]) <= shell)
+        for x, y in fronts["house-gate"] + fronts["warehouse"]:
+            self.assertFalse(any((x, j) in footprint for j in range(y + 2, areas.ROWS)))
+
+    def test_open_glyph_copy(self):
+        for name, alternate, at, block, start, target in [
+            ("glyph-door", "glyph-open", (1544, 1080), (96, 66), (96, 65), (96, 70)),
+            ("hold-bars", "hold-open", (1304, 1096), (81, 68), (81, 69), (81, 66)),
+        ]:
+            with self.subTest(name=name):
+                layout = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+                closed, _ = self.stock.build(layout)
+                door, = [row for _, row in layout["objects"]
+                         if row and islesart.scenery(row[-1]) == name]
+                self.assertEqual(tuple(door[:2]), at)
+                self.assertTrue(door[3] & 8)
+                self.assertNotIn(target, areacheck.flood(closed["GMAP", 24], [start], set()))
+
+                # Open only this door in memory, leaving the staged map locked.
+                door[-1]["art"] = "grey-isles/" + alternate
+                layout["grid"].append([*block, 0])
+                imports = areaart.Imports(self.stock)
+                opened, _ = self.stock.build(layout, borrowed=imports)
+                self.assertEqual(closed["ETAB", 24], opened["ETAB", 24])
+                gate, = [row for row in areas.OBJECT.iter_unpack(opened["ETAB", 24])
+                         if row[:2] == at]
+                self.assertEqual(islesart.scenery(imports.refs[-gate[-1]]), alternate)
+                expected = bytearray(closed["GMAP", 24])
+                self.assertEqual(expected[areas.square(*block)], 64)
+                expected[areas.square(*block)] = 0
+                self.assertEqual(opened["GMAP", 24], expected)
+                self.assertIn(target, areacheck.flood(opened["GMAP", 24], [start], set()))
 
     def test_scenery_and_routes(self):
         for slug, num, sky, points in (
@@ -104,9 +161,9 @@ class Staging(unittest.TestCase):
                                               (63, 30), (88, 41), (126, 57), (72, 44), (121, 57)]),
             ("tribe-village", 16, "open", [(23, 57), (64, 41), (83, 45), (82, 48), (43, 25),
                                             (60, 52), (69, 55), (12, 59), (40, 60), (59, 65), (75, 66)]),
-            ("tsalaxa-outpost", 24, "roofed", [(63, 64), (63, 26), (63, 34), (54, 14), (74, 14),
-                                               (81, 17), (32, 35), (30, 55), (92, 33), (97, 17), (97, 53),
-                                               (33, 67), (95, 66)]),
+            ("tsalaxa-outpost", 24, "roofed", [(63, 64), (63, 43), (63, 54), (78, 46), (87, 46),
+                                               (95, 46), (35, 53), (41, 61), (58, 47), (102, 46), (69, 46),
+                                               (49, 61), (77, 72), (71, 51), (53, 54), (88, 54), (96, 65), (81, 69)]),
         ):
             path = STAGE / (slug + ".json")
             self.assertFalse((LIVE / path.name).exists())
@@ -126,29 +183,29 @@ class Staging(unittest.TestCase):
                     self.assertIsNotNone(islesart.scenery(row[-1]))
             if num == 24:
                 # A party must be able to change wings without tripping either
-                # exterior exit. The third arrival lets Check area see inside the cells.
-                exits = areacheck.squares([61, 65, 5, 1]) | areacheck.squares([86, 76, 5, 1])
-                hall, warehouse, inside = (63, 61), (88, 74), (63, 85)
-                self.assertEqual(layout["arrivals"], [list(hall), list(warehouse), list(inside)])
-                places = {(x, y) for x in (44, 51, 58, 68, 75, 82) for y in (86, 91)}
+                # exterior exit. Check area also needs a start in each locked room.
+                exits = areacheck.squares([62, 65, 3, 1]) | areacheck.squares([87, 76, 3, 1])
+                hall, warehouse, pens, hold = (63, 61), (88, 73), (96, 70), (81, 66)
+                self.assertEqual(layout["arrivals"], list(map(list, (hall, warehouse, pens, hold))))
+                places = {(x, y) for x in (93, 95, 97, 99) for y in (68, 71, 74)}
                 closed = areacheck.flood(g, [hall], exits)
                 self.assertIn(warehouse, closed)
-                # The steps lead straight down to the glyph without changing maps.
-                self.assertTrue({(63, y) for y in range(77, 81)} <= closed)
-                self.assertTrue({(40, 65), (40, 75), (81, 76), (81, 60)} <= closed)
+                self.assertTrue({(96, y) for y in range(62, 66)} <= closed)
                 self.assertTrue(exits | set(points) <= closed)
-                self.assertFalse((places | {inside}) & route)
-                self.assertTrue(places <= areacheck.flood(g, [inside], set()))
-                g[areas.square(63, 81)] = 0
+                self.assertFalse((places | {pens, hold}) & route)
+                self.assertTrue(places <= areacheck.flood(g, [pens], set()))
+                g[areas.square(96, 66)] = 0
+                self.assertNotIn(hold, areacheck.flood(g, [warehouse], exits))
+                g[areas.square(81, 68)] = 0
                 opened = areacheck.flood(g, [warehouse], exits)
-                self.assertTrue(closed | places | {inside} <= opened)
+                self.assertTrue(closed | places | {pens, hold} <= opened)
                 self.assertEqual(opened, {(x, y) for x in range(areas.COLS)
                                           for y in range(areas.ROWS) if areacheck.walkable(g, x, y)})
             else:
                 lane = [107, 55, 21, 5] if num == 36 else [0, 55, 17, 5]
                 self.assertTrue(areacheck.squares(lane) <= route)
                 if num == 36:
-                    self.assertTrue({(63, y) for y in range(32, 54)} <= route)
+                    self.assertTrue({(63, y) for y in range(30, 88)} <= route)
                     # Every stall needs a customer square, including the relic trader.
                     stalls = {(row[0] // 16, row[1] // 16 + 1) for _, row in layout["objects"]
                               if row and isinstance(row[-1], dict) and row[-1]["art"].endswith("-stall")}
@@ -156,10 +213,10 @@ class Staging(unittest.TestCase):
                     self.assertTrue(stalls <= route)
                     for rect in ([29, 35, 3, 1], [62, 30, 3, 1], [87, 41, 3, 1]):
                         self.assertTrue(areacheck.squares(rect) <= route)
-                    # One continuous roof connects the hall and southeast loading bay.
-                    roof = (areacheck.squares([47, 14, 30, 15])
-                            | areacheck.squares([77, 21, 7, 8])
-                            | areacheck.squares([80, 28, 18, 13]))
+                    # One continuous roof connects the hall and southeast warehouse.
+                    roof = (areacheck.squares([25, 6, 29, 23]) | areacheck.squares([54, 4, 19, 26])
+                            | areacheck.squares([73, 5, 34, 13]) | areacheck.squares([85, 18, 6, 2])
+                            | areacheck.squares([75, 20, 27, 21]))
                     self.assertTrue(all(not areacheck.walkable(g, *p) for p in roof))
                     self.assertFalse(any((row[0] // 16, row[1] // 16) in roof
                                          and (isinstance(row[-1], int)
@@ -167,7 +224,7 @@ class Staging(unittest.TestCase):
                                          for _, row in layout["objects"] if row))
                     # Level ground separates the eaves from the cliff, including
                     # the back of the hall and the salt cargo side of the bay.
-                    apron = (areacheck.squares([45, 12, 34, 1])
-                             | areacheck.squares([45, 13, 1, 17])
-                             | areacheck.squares([99, 27, 1, 18]))
+                    apron = (areacheck.squares([25, 5, 29, 1])
+                             | areacheck.squares([24, 6, 1, 23])
+                             | areacheck.squares([103, 27, 1, 18]))
                     self.assertTrue(apron <= route, apron - route)

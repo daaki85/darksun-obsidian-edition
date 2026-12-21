@@ -8,7 +8,9 @@ or fights. I made no save after editing the clock.
 ## Private connections
 
 I copied the three staged layouts into the scratch copy's active folder.
-I selected crawl-open and glyph-open and cleared (63,81) in area 24.
+I selected crawl-open and left both doors on 24 locked. This table
+uses the current [shared footprint](#one-footprint-for-the-house-and-warehouse).
+Earlier walks below record the positions used at the time.
 For this walk only, rectangles in the copied layouts moved the party
 with the existing move action. Each arrival is beyond the opposite
 rectangle. Coordinates are decimal squares.
@@ -18,9 +20,9 @@ rectangle. Coordinates are decimal squares.
 | 22 | 108,24,1,1 | 36 | 30,39 |
 | 36 | 29,35,3,1 | 22 | 108,27 |
 | 36 | 62,30,3,1 | 24 | 63,61 |
-| 24 | 61,65,5,1 | 36 | 63,32 |
-| 36 | 87,41,3,1 | 24 | 88,74 |
-| 24 | 86,76,5,1 | 36 | 88,43 |
+| 24 | 62,65,3,1 | 36 | 63,32 |
+| 36 | 87,41,3,1 | 24 | 88,73 |
+| 24 | 87,76,3,1 | 36 | 88,43 |
 | 36 | 126,55,1,5 | 16 | 6,57 |
 | 16 | 1,55,1,5 | 36 | 121,57 |
 
@@ -224,3 +226,34 @@ There was no new water source.
 Check area reported no findings. The busiest view, draw rows and
 estimated pictures were 28 / 267 / 61 on 36, 35 / 327 / 50 on 24
 and 25 / 280 / 64 on 16.
+
+## One footprint for the house and warehouse
+
+I rebuilt the isolated copy with the connections above. All 332
+scripts decoded. I walked from the open crawlway at (108,24) to
+the stair on 36 and approached the hall at 11:00. The gate took me
+to (63,61) on 24. I walked south through the new arch at (63,65),
+arrived at (63,32) outside and went straight back into the hall.
+I reached (63,53), turned south and took the same exit again.
+
+From the market I walked to (88,44) and north through the freight
+door. I arrived at (88,73) inside the warehouse, walked to the
+barred hold at (81,69) and turned back east. I went north to
+(88,60), east to (96,60) and south down the steps to (96,65).
+The glyph door was shut. I retraced the steps and left by the
+freight door at (88,76). The party arrived at (88,43) outside.
+
+I followed column 63 to the pier, checked the wheeled skimmers
+from (51,83) and (69,83), then walked back to the gate at 23:00.
+At 11:00 I took the stair back to (108,27) in the tunnel. I restored
+the clock to 1317 and made no save. The watchdog flagged a blank
+frame during the gate crossings. The walk continued without a
+restart or intervention. The trough is scenery. There is no new
+water source.
+
+Check area reported no findings. Area 36 uses 239 draw rows,
+28 things in the busiest view and an estimated 61 pictures.
+Area 24 uses 134, 35 and 38 respectively. The staging tests
+opened the two doors separately in memory and compared the
+built floors, walls and sills at the same scale. All 2,188
+squares matched after shifting the interior north by 35 rows.

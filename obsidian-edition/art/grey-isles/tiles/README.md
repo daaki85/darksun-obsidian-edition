@@ -32,8 +32,9 @@ the brightest treads at the top. The landing below leads to the door.
 For the Act 2 coast, keep all four corners of each tile in mind.
 Where a raised shelf meets both sand and silt, a two-surface edge
 leaves a square corner. The white sand junctions and worn paving
-are in house 144–191, the roof and vent in house 192–199, and the
-red sand junctions in tribe 210–250. The market bank keeps its
+are in house 144–191 and 202–203. House 192–199 supplies the roof
+and vent. Use 200–201 for the sleeping mats in the hold. The red
+sand junctions are in tribe 210–250. The market bank keeps its
 original numbers. Choose house for the extra tiles on area 36.
 
 Each bank contains at least twenty hex strings of 256 one-byte local colour indices

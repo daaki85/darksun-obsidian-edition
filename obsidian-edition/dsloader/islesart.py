@@ -22,6 +22,7 @@ SL_SCENERY = RETROFITS + (
     "keepers-stone", "keepers-bell", "pallet", "pen-bars", "glyph-door",
     "glyph-open", "olom", "driftweed", "reed-hut", "shaman-hut", "horn-totem",
     "chief-seat", "kivssan-stone",
+    "hall-arch", "freight-arch", "hold-bars", "hold-open", "water-trough",
 )
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102}
 
