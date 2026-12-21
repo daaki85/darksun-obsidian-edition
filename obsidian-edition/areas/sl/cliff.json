@@ -2624,7 +2624,7 @@
           ]
         },
         {
-          "text": "Careful, healer! The skin's gone gray and hard, like old hide. No healing reaches it. The halflings knew this sickness.",
+          "text": "Careful, healer! It's gone gray and hard, like old hide. Nothing I put on it takes.",
           "answers": [
             {
               "text": "Goodbye."
@@ -2649,7 +2649,7 @@
       "group": "Sister",
       "talk": [
         {
-          "text": "He's burning up, and he won't let me near the bite. He says the halflings knew a cure. Find it, traveller!",
+          "text": "He's burning up, and he won't let me near the bite. Find a cure, traveller, before it takes him!",
           "answers": [
             {
               "text": "Where would we look?",
@@ -2661,7 +2661,7 @@
           ]
         },
         {
-          "text": "Halflings walked here before the silt came. Their tunnel runs to the isles. Maybe their healers left something there.",
+          "text": "Ask the lamp keeper in the tunnel. His kin built it, long ago. If anyone knows a cure, he will.",
           "answers": [
             {
               "text": "We'll look for a cure."

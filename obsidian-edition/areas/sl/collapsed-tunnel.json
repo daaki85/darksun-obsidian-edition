@@ -1993,6 +1993,10 @@
               "next": 10
             },
             {
+              "text": "Is there a cure for a bite that burns?",
+              "next": 11
+            },
+            {
               "text": "Goodbye."
             }
           ],
@@ -2069,7 +2073,7 @@
           ]
         },
         {
-          "text": "The Druid of the Grey Isles, for one. Ever hear of the Grey Scale? He's the one who enchanted it!"
+          "text": "The Druid of the Grey Isles, for one. Traders say he made the Grey Scale, whatever that is."
         },
         {
           "text": "The roof fell in behind the last sledge. You'll have to find another way.",
@@ -2089,6 +2093,9 @@
         },
         {
           "text": "Safe? You big folk make enough noise to wake the dead! Watch the east fork. Wall-walkers hunt there in pairs."
+        },
+        {
+          "text": "Hmph. A bite that burns at night? My kin's healers knew that one. What they knew went to the isle with them."
         }
       ]
     },
