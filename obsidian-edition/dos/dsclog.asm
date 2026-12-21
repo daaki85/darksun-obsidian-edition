@@ -15404,8 +15404,12 @@ tari_bite:
 ; first turn of a fight (DJ_DONE), "uses illusions and becomes invisible": Improved Invisibility's
 ; Invisible (23, spell 46) for 4 rounds + its 10 levels, and Mirror Image's Mirror Images (25, spell 19)
 ; 1d4 + 3 (a level in three), on itself through 598:3Eh (76442h), in a frame the overlay manager can fix
-; up. Recorded (MN_DJINN). Others: the IRET.
+; up. Recorded (MN_DJINN). The Grey Isles' greater doppelgangers (kind 24 at THAC0 11 or better: the
+; patriarch and Dirssa, Terrors Beyond Tyr p. 75 as the plan's decision 29 has it) make their 1d4 + 3
+; images the same way, but stay seen (recorded with 0 rounds). Others: the IRET.
 DJINN_KIND equ 39
+MASK_KIND equ 24
+GREATER_THAC0 equ 11
 DJINN_ROUNDS equ 14
 DJINN_IMAGES equ 3
 INVISIBLE_EFFECT equ 23
@@ -15421,9 +15425,15 @@ djinn_turn:
         imul ax, si, 0x3A
         les bx, [CREATURES]
         add bx, ax
+        mov cx, DJINN_ROUNDS
         cmp word [es:bx + 0x16], DJINN_KIND
+        je .first
+        cmp word [es:bx + 0x16], MASK_KIND
         jne .out
-        push fs
+        cmp byte [es:bx + 0x1F], GREATER_THAC0  ; (THAC0, signed)
+        jg .out
+        xor cx, cx
+.first: push fs
         mov fs, [cs:far_seg]
         mov si, di
         call map_bit
@@ -15433,14 +15443,16 @@ djinn_turn:
         test ah, al
         jnz .out
         mov [cs:mn_frame], di
+        mov [cs:mn_frame + 4], cx       ; (the rounds invisible: 0, a greater doppelganger)
         mov ax, 4
         call game_die
         add ax, DJINN_IMAGES
         mov [cs:mn_frame + 2], ax
-        mov word [cs:mn_frame + 4], DJINN_ROUNDS
         mov ax, MN_DJINN
         call mn_rec
         call ovr_frame          ; (the way back, in a frame the overlay manager can fix up)
+        cmp word [cs:mn_frame + 4], 0
+        je .images              ; (a greater doppelganger: no invisibility)
         push word 0
         push word 0
         push word DJINN_ROUNDS * ROUND_SECONDS
@@ -15450,6 +15462,7 @@ djinn_turn:
         push word [cs:mn_frame]
         th_far TU_STUB, 0x3E            ; (itself, itself, spell, effect, time, 0)
         add sp, 14
+.images:
         push word 0
         push word 0xFFFF
         mov ax, [cs:mn_frame + 2]

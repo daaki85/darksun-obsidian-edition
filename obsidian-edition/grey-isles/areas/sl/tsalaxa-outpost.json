@@ -3595,7 +3595,8 @@
     [null,[1488,1088,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]], [null,[1520,1088,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]], [null,[1552,1088,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]], [null,[1584,1088,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]],
     [null,[1488,1136,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]], [null,[1552,1136,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]], [null,[1584,1136,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]], [null,[1488,1184,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]],
     [null,[1520,1184,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]], [null,[1552,1184,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]], [null,[1584,1184,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]], [null,[1344,1152,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
-    [null,[1376,1120,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]], [null,[1408,1120,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]], [null,[1424,1152,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]], [null,[1392,1136,0,0,{"art":"grey-isles/captain","base":55,"stats":{"name":"Captain","level":7,"hp":45,"ac":5,"thac0":14,"xp":650}}]]
+    [null,[1376,1120,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]], [null,[1408,1120,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]], [null,[1424,1152,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]], [null,[1392,1136,0,0,{"art":"grey-isles/captain","base":55,"stats":{"name":"Captain","level":7,"hp":45,"ac":5,"thac0":14,"xp":650}}]],
+    [null,[960,848,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]], [null,[1056,848,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]], [null,[1088,816,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]]
   ],
   "flags": {
     "Night": 163,
@@ -3646,7 +3647,15 @@
     },
     "Watch roll": 168,
     "Young roll": 169,
-    "Captain roll": 170
+    "Captain roll": 170,
+    "Plea heard": {
+      "number": 164,
+      "bit": 11
+    },
+    "Guard bribed": {
+      "number": 164,
+      "bit": 12
+    }
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -3736,6 +3745,22 @@
       "group": "Audience",
       "talk": [
         {
+          "text": "My wife has called the whole hall together. What is this?",
+          "if": "Hall called",
+          "unless": "Patriarch unmasked",
+          "answers": [
+            {
+              "text": "  Ask him, lady.",
+              "next": 17,
+              "actions": [
+                {
+                  "message": "The matriarch steps up. 'What did you call her, the night she was born? Go on. Everyone is listening.'"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "text": "Thieves! You robbed this house. Get out, before my guards finish you.",
           "if": "Pens freed",
           "answers": [
@@ -3752,7 +3777,7 @@
               "text": "  We've seen your pens.",
               "if": "Saw the pens",
               "unless": "Kept the secret",
-              "next": 13
+              "next": 14
             },
             {
               "text": "Goodbye."
@@ -3776,7 +3801,7 @@
           "answers": [
             {
               "text": "What did they want here?",
-              "next": 12
+              "next": 13
             },
             {
               "text": "Goodbye."
@@ -3791,7 +3816,7 @@
               "text": "  We've seen your pens.",
               "if": "Saw the pens",
               "unless": "Kept the secret",
-              "next": 13
+              "next": 14
             },
             {
               "text": "Goodbye."
@@ -3807,11 +3832,11 @@
               "text": "  We've seen your pens.",
               "if": "Saw the pens",
               "unless": "Kept the secret",
-              "next": 13
+              "next": 14
             },
             {
               "text": "What was the work again?",
-              "next": 8
+              "next": 9
             },
             {
               "text": "Goodbye."
@@ -3828,11 +3853,11 @@
           "answers": [
             {
               "text": "Who are you?",
-              "next": 7
+              "next": 8
             },
             {
               "text": "What kind of work?",
-              "next": 8
+              "next": 9
             },
             {
               "text": "Goodbye."
@@ -3844,7 +3869,7 @@
           "answers": [
             {
               "text": "What kind of work?",
-              "next": 8
+              "next": 9
             },
             {
               "text": "Goodbye."
@@ -3856,7 +3881,7 @@
           "answers": [
             {
               "text": "We'll stop them.",
-              "next": 9,
+              "next": 10,
               "actions": [
                 {
                   "set": "Hired"
@@ -3865,11 +3890,11 @@
             },
             {
               "text": "Why do they raid you?",
-              "next": 10
+              "next": 11
             },
             {
               "text": "How much will you pay?",
-              "next": 11
+              "next": 12
             },
             {
               "text": "Goodbye."
@@ -3889,7 +3914,7 @@
           "answers": [
             {
               "text": "We'll stop them.",
-              "next": 9,
+              "next": 10,
               "actions": [
                 {
                   "set": "Hired"
@@ -3906,7 +3931,7 @@
           "answers": [
             {
               "text": "We'll stop them.",
-              "next": 9,
+              "next": 10,
               "actions": [
                 {
                   "set": "Hired"
@@ -3931,7 +3956,7 @@
           "answers": [
             {
               "text": "  We'll keep quiet.",
-              "next": 15,
+              "next": 16,
               "actions": [
                 {
                   "set": "Kept the secret"
@@ -3943,7 +3968,7 @@
             },
             {
               "text": "  You keep children in cages!",
-              "next": 14
+              "next": 15
             },
             {
               "text": "Goodbye."
@@ -3955,7 +3980,7 @@
           "answers": [
             {
               "text": "  We'll keep quiet.",
-              "next": 15,
+              "next": 16,
               "actions": [
                 {
                   "set": "Kept the secret"
@@ -3977,8 +4002,29 @@
               "text": "Goodbye."
             }
           ]
+        },
+        {
+          "text": "I... It was... Enough of this!",
+          "actions": [
+            {
+              "set": "Patriarch unmasked"
+            },
+            {
+              "reveal": [
+                "self",
+                "Hall masks"
+              ]
+            }
+          ]
         }
-      ]
+      ],
+      "unmasked": {
+        "level": 9,
+        "hp": 65,
+        "ac": 0,
+        "thac0": 11,
+        "xp": 3000
+      }
     },
     {
       "at": [
@@ -3995,11 +4041,81 @@
       "mood": "talk",
       "talk": [
         {
+          "text": "My husband is gone. Find what took his face.",
+          "if": "Signet given",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "So it was never him. This ring was on its hand. Take it, and finish whatever made that thing.",
+          "if": "Patriarch unmasked",
+          "actions": [
+            {
+              "give": {
+                "item": "signet"
+              }
+            },
+            {
+              "when": {
+                "if": {
+                  "has": {
+                    "item": "signet"
+                  }
+                },
+                "actions": [
+                  {
+                    "set": "Signet given"
+                  },
+                  {
+                    "xp": 4000
+                  }
+                ]
+              }
+            }
+          ],
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Go quietly. Find the Druid, and a cure for my son.",
+          "if": "Plea heard",
+          "answers": [
+            {
+              "text": "  We've seen faces that belong to others.",
+              "if": "Saw a false face",
+              "unless": "Hall called",
+              "next": 10
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Come in, and close the door. My husband must not hear this.",
+          "if": "Kept the secret",
+          "answers": [
+            {
+              "text": "  What is it?",
+              "next": 7
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
           "text": "You are my husband's new hirelings? Then do his work, and stay out of these rooms.",
           "answers": [
             {
               "text": "Who are you?",
-              "next": 2
+              "next": 6
             },
             {
               "text": "Goodbye."
@@ -4008,6 +4124,65 @@
         },
         {
           "text": "His wife. That is all you need to know.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "My son is sick. Grey scales grow on his arm, more every night. And he burns with fever.",
+          "answers": [
+            {
+              "text": "  What's wrong with him?",
+              "next": 8
+            }
+          ]
+        },
+        {
+          "text": "He is not my husband's son. His father is the Druid of these isles. I took the boy from him as a baby.",
+          "answers": [
+            {
+              "text": "  Why tell us?",
+              "next": 9
+            }
+          ]
+        },
+        {
+          "text": "You know how to keep quiet. Nobody in this house will help me. Find the Druid. Find a cure, before my son burns away.",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "actions": [
+                {
+                  "set": "Plea heard"
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Then I am not mad. My husband has not been himself for a year.",
+          "answers": [
+            {
+              "text": "  What do we do?",
+              "next": 11
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "I will ask him one thing, in the hall, in front of his guards. Meet me there.",
+          "actions": [
+            {
+              "set": "Hall called"
+            }
+          ],
           "answers": [
             {
               "text": "Goodbye."
@@ -4158,7 +4333,7 @@
         },
         {
           "text": "You again? I never saw you. Go on.",
-          "if": "Know the word",
+          "if": "Guard bribed",
           "answers": [
             {
               "text": "Goodbye."
@@ -4219,6 +4394,9 @@
                 },
                 {
                   "set": "Lock open"
+                },
+                {
+                  "set": "Guard bribed"
                 }
               ]
             },
@@ -4688,6 +4866,51 @@
       ],
       "mood": "peaceful",
       "group": "House guards"
+    },
+    {
+      "at": [
+        960,
+        848,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {
+            "name": "House Guard"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Hall masks"
+    },
+    {
+      "at": [
+        1056,
+        848,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {
+            "name": "House Guard"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Hall masks"
+    },
+    {
+      "at": [
+        1088,
+        816,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {
+            "name": "House Guard"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Hall masks"
     }
   ],
   "triggers": [
@@ -4810,6 +5033,21 @@
   ],
   "requires": ["merchants-isle.json"],
   "shared": {
-    "Raid fought": "merchants-isle.json"
+    "Raid fought": "merchants-isle.json",
+    "Patriarch unmasked": "merchants-isle.json",
+    "Hall called": "merchants-isle.json",
+    "Signet given": "merchants-isle.json",
+    "Saw a false face": "merchants-isle.json"
+  },
+  "counters": {
+    "Deaths: Pens guard": 174
+  },
+  "items": {
+    "signet": {
+      "base": 2244,
+      "name": "Signet Ring",
+      "quest": true,
+      "shared": true
+    }
   }
 }

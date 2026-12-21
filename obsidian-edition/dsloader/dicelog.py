@@ -3825,6 +3825,8 @@ class DiceLog:
             then = ("the disease comes, if a save against poison fails" if b == 1 else "no disease")
             return [f"{self._name(a)}'s bite on {name}: 1 in 10, and a d2 for the manual's 1 in 20: {b} -> {then}"]
         if e.raw == MANUAL_DJINN:
+            if not b:  # (a Grey Isles greater doppelganger: images only)
+                return [f"{name} makes {a} mirror images of itself"]
             return [f"{name} turns invisible ({b} rounds) and makes {a} mirror images of itself"]
         if e.raw == MANUAL_TANGLE:
             saved = b == 20 or b >= (c or 0)

@@ -218,6 +218,11 @@ def check(stock, layout, region):
                     if re.search(pattern, node["text"], re.I) and action not in effects:
                         warn(f"Warning: mentions {action} with no {action} action on any path", place)
 
+    # An encounter's if and unless are tests too (the isle's dock masks stay away once unmasked).
+    for encounter in areastory.encounters(layout):
+        tests = {k: encounter[k] for k in ("if", "unless") if k in encounter}
+        if tests:
+            nodes.append((tests, (f"Encounter {encounter['group']}", {})))
     # A when action is a branch with its own tests: check it as a node of its own.
     nodes.extend((branch, place) for node, place in list(nodes) for branch in areastory.branches(node))
     changes, tested, written, possible = {}, {}, {}, {}
@@ -278,8 +283,9 @@ def check(stock, layout, region):
             elif "has" in test:
                 missing(test["has"], place)
                 note(test["has"], checked)
-    # (a shared flag set here may be read only on the map that owns it)
-    for name in sorted(written.keys() - tested.keys() - set(layout.get("shared", {}))):
+    # (a shared flag set here may be read only on the map that owns it, and an external one
+    # only on another map: the isle owns the night faces' flags that the outpost and village read)
+    for name in sorted(written.keys() - tested.keys() - elsewhere):
         warn(f"{name} changes but is never tested", written[name])
     for name in sorted(tested.keys() - written.keys()):
         if name not in elsewhere and not any(f"{name} is never set" in r.text for r in results):

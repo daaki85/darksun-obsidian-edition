@@ -641,9 +641,13 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-grey-scale-plus.md) | Grey's Scale +2 in both games: the types at scale's AC 1, the pieces +2, an old save's mended as it plays, the transfer's pieces AC 3 in the sequel (a new arm type) |
 | [2026-12-21](2026-12-21-grey-scale-transfer.md) | Grey's Scale into the sequel on every transfer path (#1254): no Loader object copy, an old save's pieces; control vs fixed, AC 2 and both pieces +2 AC 3 in Wake |
 | [2026-12-21](2026-12-21-isles-act-2-raid.md) | Act 2's night raid on the docks: six ssurran raiders once hired, the dying raider's words after the fight (a walk trigger fires mid-fight), the patriarch pays 500, flags shared between the isle and the house |
+| [2026-12-21](2026-12-21-isles-mirror-images.md) | The greater doppelgangers' mirror images (DSCLOG): Dirssa made 5 at his first turn and five blows struck them, his guards none |
+| [2026-12-21](2026-12-21-isles-night-faces.md) | Acts 3 and 4 start: two guards and a hunter by night turn into doppelgangers, Kivssan's spirit, the hall question and the tribe's song unmask the patriarch and Dirssa (65 HP each); two reveals in one talk left Dirssa half changed, a full pack lost the relic's reward, narration showed the speaker's face |
+| [2026-12-21](2026-12-21-isles-act-2-village.md) | Act 2's village and plea: the skimmer pilot, the wade lane and blackwash, the shaman's word, Dirssa's trial, the matriarch's and her daughter's plea; a death counter under `flags` crashed the map |
 | [2026-12-21](2026-12-21-isles-act-2-pens.md) | Act 2's pens: the guard's bribe, the glyph door (a switch no longer flips its picture at every look), the hold, hush money, freeing the young, the warehouse fight, the house's anger |
 | [2026-12-21](2026-12-21-isles-act-2-house.md) | Act 2's house, part 1: the gate by day and night, the patriarch's offer, the family, the captain, the halfling bell; a used thing no longer shows the last talker's face |
 | [2026-12-21](2026-12-21-editor-scenery.md) | Area editor, both games. Walk through the bars and check stall shutters at night and in the morning |
+| [2026-12-21](2026-12-21-ravager-wardens-plate.md) | The Warden's Plate in Wake of the Ravager: each piece found, taken and worn, Raenika's missing mod items, the Volcano Core by `startat.py --long` |
 
 ## files/
 

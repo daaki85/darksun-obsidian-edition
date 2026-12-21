@@ -152,6 +152,9 @@ def parse(text, talk):
                 value = list(map(int, value.split()))
             elif key in ("reveal", "reveal-ruler") and not value:
                 value = "self"
+            elif key in ("reveal", "reveal-ruler") and "," in value:
+                # reveal self, Hall masks: the speaker and a group change together.
+                value = [name.strip() for name in value.split(",")]
             elif key in ("rest", "leave") and not value:
                 value = True
             elif key not in ("set", "clear", "message", "fight", "ambush", "reveal", "reveal-ruler", "leave"):
@@ -191,6 +194,8 @@ def steps(actions, indent=""):
         if key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block",
                    "add", "sub", "setcount"):
             value = " ".join(map(str, value))
+        elif key in ("reveal", "reveal-ruler") and isinstance(value, list):
+            value = ", ".join(value)
         yield indent + (key if value is True else f"{key} {value}")
 
 
