@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Elven Leader's "can't carry" line** (branch `claude/elven-leader-cloak-line`, #1213). When the cloak
+couldn't be carried he said "You can't carry this either, so it waits here with the other", even when the Gythka
+had gone into a pack. Both of the Gythka's outcomes reach the same click, so he now says "You can't carry this
+cloak, so I'll leave it here for you.", which is true after either (`elvenleader.CANT`; the test covers both).
+
 **Insect Plague and Magical Stone checked in play, both games** (branch `claude/spells-books-rest`). Insect Plague
 already did 1 a round to a creature in its cloud that fails its save in Shattered Lands (with Afraid; no spells for a
 round either way): its description now says so. The sequel's record had no damage and no save:

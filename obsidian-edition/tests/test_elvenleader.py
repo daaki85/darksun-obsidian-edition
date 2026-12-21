@@ -64,7 +64,22 @@ class ElvenLeaderTests(unittest.TestCase):
         self.assertEqual(drop.args[0], ("n", -e.CLOAK))
         lines = " ".join(gpl.strings(self.added))
         self.assertIn("And take this cloak", lines)
-        self.assertIn("You can't carry this either", lines)
+        self.assertIn("You can't carry this cloak, so I'll leave it here for you.", lines)
+
+    def test_cant_carry_line_fits_both_gythka_outcomes(self):
+        """The Gythka given or left on the ground, both reach the one click, so the cloak's
+        "can't carry" line is read after either: it names the cloak alone (#1213)."""
+        click = next(o for o in self.ops if o.code == 0x4F and o.args == [("n", e.NARRATE), MORE])
+        end_if = self.ops[self.ops.index(click) - 1]
+        self.assertEqual(end_if.code, e.END_IF)  # given (the jump past) and left both end here
+        test = next(i for i, o in enumerate(self.added) if o.code == e.TEST)
+        cant = next(i for i, o in enumerate(self.added)
+                    if o.code == 0x4F and "carry" in str(o.args))
+        drop = next(i for i, o in enumerate(self.added) if o.code == e.DROP)
+        self.assertLess(test, cant)
+        self.assertLess(cant, drop)  # only the cloak's own give leads to the line
+        for word in ("either", "other", "both", "Gythka"):
+            self.assertNotIn(word, e.CANT)
 
     def test_back_after_the_click(self):
         """Then the click, and back to where the game's goes on."""
