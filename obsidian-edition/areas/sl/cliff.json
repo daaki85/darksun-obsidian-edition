@@ -7,7 +7,7 @@
   "name": "Cliff",
   "fill": 1,
   "sky": "open",
-  "flags": {"Night": 148, "Flock": {"number": 150, "bit": 0}, "Found Toma": {"number": 150, "bit": 1}, "Cord given": {"number": 150, "bit": 2}},
+  "flags": {"Night": 148, "Flock": {"number": 150, "bit": 0}, "Found Toma": {"number": 150, "bit": 1}, "Cord given": {"number": 150, "bit": 2}, "Sister roll": 156},
   "external": ["Night"],
   "night flag": "Night",
   "arrivals": [[3, 56], [103, 24]],
@@ -2160,7 +2160,8 @@
     [null,[83,935,0,9,-9004]], [null,[32,804,0,9,-9007]], [null,[19,816,0,9,-9004]], [null,[61,825,0,11,-9014]], [null,[83,807,0,9,-9004]], [null,[1064,792,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1128,824,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1192,808,0,0,{"art":"grey-isles/floater","base":177}]],
     [null,[1160,856,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1064,712,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1112,744,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1176,728,0,0,{"art":"grey-isles/floater","base":177}]], [null,[1080,856,0,0,{"art":"grey-isles/floater","base":177}]], [null,[395,1089,32,14,-9015]], [null,[480,1095,0,14,-9016]], [null,[364,1101,0,14,-9017]],
     [null,[484,1114,32,14,-9018]], [null,[392,1115,32,14,-9019]], [null,[490,1139,0,14,-9022]],
-    [null, [784, 880, 0, 0, {"art": "grey-isles/survivor", "base": 78, "stats": {"name": "Toma"}}]]
+    [null, [784, 880, 0, 0, {"art": "grey-isles/survivor", "base": 78, "stats": {"name": "Toma"}}]],
+    [null, [752, 864, 0, 0, {"art": "grey-isles/salt-trader", "base": 118, "stats": {"name": "Hadra"}}]]
   ],
   "actors": [
     {
@@ -2266,7 +2267,7 @@
       "switch": {
         "actions": [
           {
-            "message": "You find a scrap of hide tied to the towrope. Someone's cut a halfling sign against sickness around a bite mark."
+            "message": "You find a scrap of hide tied to the towrope. There's dried blood on it, and the marks of teeth."
           }
         ]
       }
@@ -2381,6 +2382,15 @@
       "mood": "talk",
       "talk": [
         {
+          "text": "Hadra came anyway. Stubborn as a kank! Keep her back when the bite burns.",
+          "if": "Cord given",
+          "unless": {
+            "has": {
+              "item": "toma-tally"
+            }
+          }
+        },
+        {
           "text": "You have my cord. Go! Hadra's waiting.",
           "if": [
             "Found Toma",
@@ -2403,16 +2413,16 @@
           ]
         },
         {
-          "text": "Tell Hadra not to come. The silt's no place for her.",
+          "text": "Tell Hadra not to come. When the bite burns, I'm not myself.",
           "if": "Found Toma",
           "answers": [
             {
               "text": "What happened on the isle?",
-              "next": 5
+              "next": 6
             },
             {
               "text": "We'll tell Hadra you live.",
-              "next": 8,
+              "next": 9,
               "unless": [
                 "Cord given",
                 {
@@ -2439,11 +2449,11 @@
           "answers": [
             {
               "text": "Who are you?",
-              "next": 4
+              "next": 5
             },
             {
               "text": "Who weren't real?",
-              "next": 5
+              "next": 6
             },
             {
               "text": "Goodbye."
@@ -2455,7 +2465,7 @@
           "answers": [
             {
               "text": "Did you reach the isle?",
-              "next": 5
+              "next": 6
             },
             {
               "text": "Goodbye."
@@ -2463,11 +2473,11 @@
           ]
         },
         {
-          "text": "Aye. The house's guards met me at the dock. They wore my old friends' faces. Not one of them knew my name!",
+          "text": "Aye. The house's guards met me at the dock. These were my old friends but it seemed like they didn't even know my name!",
           "answers": [
             {
               "text": "What did they do?",
-              "next": 6
+              "next": 7
             },
             {
               "text": "Goodbye."
@@ -2479,7 +2489,7 @@
           "answers": [
             {
               "text": "Your arm. Is that the bite?",
-              "next": 7
+              "next": 8
             },
             {
               "text": "Goodbye."
@@ -2487,11 +2497,11 @@
           ]
         },
         {
-          "text": "It burns at night. I cut a halfling sign around it, but it won't heal.",
+          "text": "It burns at night, and it won't heal. I've tried everything I know.",
           "answers": [
             {
               "text": "We'll tell Hadra you live.",
-              "next": 8,
+              "next": 9,
               "unless": [
                 "Cord given",
                 {
@@ -2511,7 +2521,7 @@
             },
             {
               "text": "We'll tell Hadra you live.",
-              "next": 8,
+              "next": 9,
               "unless": "Found Toma",
               "actions": [
                 {
@@ -2536,7 +2546,7 @@
           ]
         },
         {
-          "text": "Take her my tally cord. She'll know it's mine. Tell her not to come after me!",
+          "text": "Take her my tally cord. She'll know it's mine. Tell her to keep away from me!",
           "if": {
             "has": {
               "item": "toma-tally"
@@ -2550,6 +2560,46 @@
           "answers": [
             {
               "text": "We'll take it to her."
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        752,
+        864,
+        {
+          "art": "grey-isles/salt-trader",
+          "base": 118,
+          "stats": {
+            "name": "Hadra"
+          }
+        }
+      ],
+      "mood": "talk",
+      "group": "Sister",
+      "talk": [
+        {
+          "text": "He's burning up, and he won't let me near the bite. He says the halflings knew a cure. Find it, traveller!",
+          "answers": [
+            {
+              "text": "Where would we look?",
+              "next": 2
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Halflings walked here before the silt came. Their tunnel runs to the isles. Maybe their healers left something there.",
+          "answers": [
+            {
+              "text": "We'll look for a cure."
             },
             {
               "text": "Goodbye."
@@ -2619,6 +2669,7 @@
       ]
     }
   ],
+  "encounter": [{"visit": "Sister roll", "every": true, "if": "Cord given", "unless": {"has": {"item": "toma-tally"}}, "chance": 100, "group": "Sister"}],
   "counters": {"Used 896 848": 157},
   "items": {"skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true}, "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true}}
 }

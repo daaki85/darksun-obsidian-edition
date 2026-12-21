@@ -1079,6 +1079,7 @@ class Story:
             keys(encounter, "visit appeared chance group")
         visit = encounter["visit"]
         # An "every" encounter rolls on each visit: no permanent flag (the visit word stands in).
+        # Its group may be friendly too: someone who turns up once a flag is set (Hadra by Toma).
         state = visit if every else encounter["ready" if repeat else "appeared"]
         if repeat and (encounter["repeat_after"] not in self.groups
                        or encounter["repeat_after"] == encounter["group"] or "door" in self.layout):
@@ -1086,7 +1087,8 @@ class Story:
         group = self.groups.get(encounter["group"])
         if (not group or (visit == state and not every) or type(self.flags[visit]) is not int
                 or any(obj not in self.figures for obj in group)
-                or any(a.get("mood") != "hostile" for a in actors if a.get("group") == encounter["group"])):
+                or any(a.get("mood") != "hostile" for a in actors
+                       if a.get("group") == encounter["group"] and not every)):
             raise ValueError("Use a separate visit word and a hostile group of new figures")
         self.ambushes.update(group)
         script = kalzith._Script()
