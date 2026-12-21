@@ -63,6 +63,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.8 ([release notes](release-notes/v2.21.8.md)).
 
+**New: the Grey Isles, Act 1** (#1161, branch `codex/grey-isles-act-1`, Codex's maps and art, and #1208, branch
+`codex/grey-isles-outdoor-edges`; Shattered Lands) The first part of SSI's dropped expansion, built with the area
+editor: a pass through the Elven Slavers' east ridge (20), the Far Sands (19), the Cliff (1) and the Collapsed Tunnel
+(22), with Laussa's and the sage's new answers about the tunnel, kanks, night floaters, wall-walkers, the greater earth
+elemental and the Old Watcher (a halfling raaig); the Skimmer Key, the caravan locker and Arrowbane. Sky and night words
+by the clock (`areaweather`), linked layouts (`requires`), `trial.py`. #1208 smooths the Far Sands' wash and the
+Cliff's inland ledges.
+
+**Dev** (#1215, branch `claude/spells-books-checks`; #1204 from Codex) Play log: Dust Cloud blocks only the squares
+under its pieces, a made save against Psychic Crush takes no damage, and Wake of the Ravager's off-hand Spiritual Hammer
+gets the first-swing plus (code read). A test of overlapping signed words across saved search refinements.
+
 **Fixed** (#1172, branch `claude/codex-issues-1158-1169`; Codex's issues #1158-#1169) An older lock key in
 `settings.json` counts as a thing number only when it is plain digits below the game's count, so a damaged entry bars
 nothing (#1158). F10's three writes (route step, steps left, the walk bit) are all or none after a refused write
@@ -105,7 +117,12 @@ Isles plan in the private repository.
 and NPC picture choice for paired clubs and Wake outfits; play logs for the calendar opened from the date and the
 undrawn light case in both games.
 
-**Insect Plague and Magical Stone checked in play, both games** (branch `claude/spells-books-rest`). Insect Plague
+**Fixed: the Elven Leader's "can't carry" line** (#1216, branch `claude/elven-leader-cloak-line`, #1213). When the cloak
+couldn't be carried he said "You can't carry this either, so it waits here with the other", even when the Gythka
+had gone into a pack. Both of the Gythka's outcomes reach the same click, so he now says "You can't carry this
+cloak, so I'll leave it here for you.", which is true after either (`elvenleader.CANT`; the test covers both).
+
+**Insect Plague and Magical Stone checked in play, both games** (#1212, branch `claude/spells-books-rest`). Insect Plague
 already did 1 a round to a creature in its cloud that fails its save in Shattered Lands (with Afraid; no spells for a
 round either way): its description now says so. The sequel's record had no damage and no save:
 it takes Shattered Lands' 1d1 and save vs spell (`insect_plague_damage`), and Shattered
@@ -113,7 +130,7 @@ Lands' description. Magical Stone needed no change: both games already double a 
 *Player's Handbook*'s 2d4's range); the dice log now says "(doubled: Magical Stone against an undead)". Played in both
 games (`playtest/logs/2026-12-20-body-weaponry.md`).
 
-**Dev: room in both helpers' segments** (branch `claude/helper-segment-room`). Both helpers' 64 KB segments were
+**Dev: room in both helpers' segments** (#1211, branch `claude/helper-segment-room`). Both helpers' 64 KB segments were
 16 bytes past their test's margin, so the next feature in either would have failed the tests. Tables and routines
 that few callers use moved to the helpers' tails, with no change in play: DSCLOG's new spells' record changes
 (`NS_PATCHES`), the Effects screen's weapon kind names (`EF_KINDS`) and the Whirlwind funnel's turning (`WHIRL_TICK`),
@@ -121,7 +138,7 @@ that few callers use moved to the helpers' tails, with no change in play: DSCLOG
 and the tome's reading (`TOME_READ`), 720 bytes. Old and new were run side by side on random memory, and Whirlwind
 and the Effects screens were played in both games ([test log](playtest/logs/2026-12-20-helper-segment-room.md)).
 
-**Dev: a new item name's steps, both games** (branch `claude/item-name-test-message`, #1203). The item-name test
+**Dev: a new item name's steps, both games** (#1207, branch `claude/item-name-test-message`, #1203). The item-name test
 and comments sent a contributor to a list DSCLOG no longer has (`EXTRA_NAMES`). They now give the real steps, in
 `names.py`'s docstring: the next entry in `names.NAMES`, `names.EXTRA` and DSCLOG's `NAMES_EXTRA` raised together, the
 helper rebuilt, and in Wake of the Ravager a place of its own in `ravager.mod_name` (the next one falls on the party
@@ -157,7 +174,7 @@ in, since a load runs none of the pens' scripts. He is now taken off the map as 
 routine (DSCLOG's new `THING_OFF`), and the game's number 138 set as the pens' script would. Shattered Lands only:
 Wake of the Ravager never had him.
 
-**Body Weaponry as a broadsword, both games** (branch `claude/body-weaponry-broadsword`). The power's own text
+**Body Weaponry as a broadsword, both games** (#1187, branch `claude/body-weaponry-broadsword`). The power's own text
 says the arm is "equivalent to a broadsword", but it only made unarmed blows 2d4, crushing. Now they cut, and do
 the *Arms and Equipment Guide*'s 1d6+1 to a large target (the creature size rule's): DSCLOG's `NS_FIST` and
 `SIZE_DICE`, DSCLOG2's `KREEN_CLAWS` and `SIZE_DICE`, the dice log's note, and a description saying so in both games.

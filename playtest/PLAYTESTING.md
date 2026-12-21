@@ -529,7 +529,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   **`pointer.py walk|look|attack`** reads the mode from memory (DS:11B8h: 1 the arrow, 4 the sword,
   2 the eye) and right-clicks on bare floor until it is the one wanted (right-clicks guessed from
   shots [left the sword up](HISTORY.md#the-pointer)). **Right-click only on empty floor**: on a
-  party member it opens the USE screen (Escape closes it). Over bare floor the sword and the eye
+  party member it opens the USE screen (Escape closes it). **Give pointer.py a floor point** (`pointer.py
+  look 60 150`): its default, 250,185, is inside the docked combat log panel since the log is shown by default,
+  and right-clicks there change nothing, so it prints the old mode (2026-12-21). Over bare floor the sword and the eye
   show red with a bar (nothing to act on), over a wall a red "no" sign; over a door the eye is
   plain. Only walkable ground takes a walking click (the user): a click on a wall does nothing, and
   a walk tool clicking in eye mode looks at the floor and nothing moves. The look pointer pauses
@@ -1430,6 +1432,11 @@ tools, and where each is described:
   5e7ffe000b003e00258f00` and the pens' defiler's Talk move the party to region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **A jump with kalprobe.py, step by step** (2026-12-21): after `loadsave.sh`, wait a few seconds, then `xdotool
+  windowfocus W` and `xdotool mousemove --window W 160 30 click 1`, and check `click.py 60 150 none` reads (60, 149):
+  a pointer stuck at its old place means the mouse isn't captured and every click lands there as a walk. Celgor
+  wanders in his pen: `kincheck.py 1000` gives his square (98, 55 at load), `viewto.py 1576 900` brings him to about
+  (182, 78) on screen; then the eye on him and Talk (166, 86 in his Look box). The script edit is read at the Talk.
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
   the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
   holds it (mode 3) and a slot in the inventory takes it.
