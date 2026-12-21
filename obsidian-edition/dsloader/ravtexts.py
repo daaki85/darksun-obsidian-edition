@@ -39,6 +39,7 @@ SHARED: Dict[int, int] = {
     158: 105,  # Bestow Curse (-1, until Remove Curse)
     166: 109,  # Blood Flow (a save)
     175: 118,  # Free Action (held fast too)
+    199: 133,  # Insect Plague (its record Shattered Lands' since ravager's insect_plague_damage: 1 a round, a save)
     200: 134,  # Ironskin (a blow a caster level)
     208: 205,  # Blade Barrier
     211: 204,  # Harm (no save)

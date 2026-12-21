@@ -11179,6 +11179,22 @@ tome_read:
 .tome:  pushad
         push es
         push fs
+        push word tome_read_t
+        call tail_call                  ; (AX: what the INT's way back moves by)
+        mov si, sp
+        add [ss:si + 36], ax            ; (the INT's IP, above FS, ES and PUSHAD's 32 bytes)
+        pop fs
+        pop es
+        popad
+        iret
+section tail
+tome_read_t:                            ; (TOME_READ's reading, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         mov ax, ds
         add ax, USE_WHO_SEG
         mov es, ax
@@ -11225,7 +11241,7 @@ tome_read:
         pop ds
         mov ax, TM_SHOW
         cmp byte [cs:tr_used], 0
-        je .on
+        je .shown
         dec di                          ; (the number, after "WIS ")
         mov al, [cs:tr_wis]
         aam                             ; AH tens, AL ones
@@ -11236,18 +11252,14 @@ tome_read:
         inc di
 .ones:  mov [es:di], al
         mov word [es:di + 1], '.'
-        inc word [cs:tomes_read]
+        inc word [gs:tomes_read]
         mov ax, TM_USE
-.on:    mov si, sp
-        add [ss:si + 36], ax            ; (the INT's IP, above FS, ES and PUSHAD's 32 bytes)
-        pop fs
-        pop es
-        popad
-        iret
+.shown: ret
 tr_wis   db 0
 tr_used  db 0
 tr_reads db " reads the tome: WIS ", 0
 tr_wiser db " can grow no wiser.", 0
+section image
 tomes_read dw 0                 ; (for the tests)
 ; NEW_SHEET (site 50, "sheet_new_tail"): "add sp,0Ah" (6E77Dh; 3 bytes) after the creation screen's
 ; memcpy (0:3F5Ah) of its template (360h:29h, the game's 42h bytes: GAME_SHEET_SIZE) into the new
@@ -14107,18 +14119,21 @@ xp_need:
         jz .drop
         push dx
         push si
+        push fs
+        call tail_fs
         mov dl, [bp + 0x0A]
         mov dh, [bp + 0x0C]
         mov si, xp_fixes
-.next:  cmp byte [cs:si], 0xFF
+.next:  cmp byte [fs:si], 0xFF
         je .done
-        cmp dx, [cs:si]
+        cmp dx, [fs:si]
         je .fix
         add si, 6
         jmp .next
-.fix:   mov eax, [cs:si + 2]
+.fix:   mov eax, [fs:si + 2]
         inc word [cs:xp_count]
-.done:  pop si
+.done:  pop fs
+        pop si
         pop dx
         jmp .drop
 .top:   mov byte [cs:xp_top], 0         ; (LV_CLAMP's: past the table, the most, so no hold)
@@ -14147,6 +14162,7 @@ xp_need:
         pop bp
         add sp, 6
         iret
+section tail                            ; (XP_FIXES: the tail's, read through FS)
 %macro XP_FIX 3                         ; the row, the index, AD&D's XP
         db %1, %2
         dd %3
@@ -14173,6 +14189,7 @@ xp_fixes:
         XP_FIX 6, 1, 2250               ; ranger
         XP_FIX 7, 1, 1250               ; thief
         db 0xFF
+section image
 xp_count dw 0                           ; (AD&D's XP given, for a look in play)
 xp_pasts dw 0                           ; (RAV_XP's past the game's table given, likewise)
 ;
@@ -16232,13 +16249,41 @@ ef_lines_of:
 .kind:  mov si, [cs:ef_kind]
         cmp si, KIND_COUNT
         jae .next
-        shl si, 1
-        mov si, [cs:si + ef_kinds]
+        call ef_kind_text
         call ef_line
 .next:  inc di
         cmp di, SPEC_ALL
         jbe .slot
 .ret:   ret
+
+
+; EF_KIND_TEXT: CS:SI the name of weapon kind SI (EF_KINDS', the tail's, copied to EF_KIND_NAME: at most
+; EF_KIND_ROOM - 1 letters, the longest 18). Others kept.
+EF_KIND_ROOM equ 20
+ef_kind_name times EF_KIND_ROOM db 0
+ef_kind_text:
+        push ax
+        push cx
+        push di
+        push fs
+        call tail_fs
+        add si, si
+        mov si, [fs:si + ef_kinds]
+        mov di, ef_kind_name
+        mov cx, EF_KIND_ROOM - 1
+.c:     mov al, [fs:si]
+        mov [cs:di], al
+        inc si
+        inc di
+        or al, al
+        loopnz .c
+        mov byte [cs:di], 0
+        mov si, ef_kind_name
+        pop fs
+        pop di
+        pop cx
+        pop ax
+        ret
 
 ; EF_OWN_LINES: the sequel's own party's features of their own (OWN_RACE_B, kits.own_features), a line each
 ; through EF_LINE, as DSCLOG's OWN_LINES (Shattered Lands' Cilla shows SHADOW-WALKER): a half-giant WILD
@@ -16471,16 +16516,7 @@ kit_name_ptr:
         ret
 section tail                    ; (the kits' names: the tail's, as DSCLOG's, 2026-11-28's memory pass)
 %include "kit_names_table.inc"
-section image
-ef_asleep    db ' (ASLEEP)', 0
-ef_kit_text  db 'KIT: '
-             times 24 db 0          ; (the longest name, 14, and " (ASLEEP)")
-ef_more      db 'MORE: CLICK HERE', 0
-ef_skills    dw .s0, .s1, .s2, .s3
-.s0     db 'SPECIALIZED IN', 0
-.s2     db 'GRAND '
-.s1     db 'MASTER OF', 0
-.s3     equ lv_expert
+; the weapon kinds' names (EF_KIND_TEXT's)
 ef_kinds     dw .k0, .k1, .k2, .k3, .k4, .k5, .k6, .k7, .k8, .k9, .k10, .k11, .k12, .k13, .k14, .k15
              dw .k16, .k17, .k18, .k19, .k20, .k21
 .k0     db '  LONG SWORD', 0
@@ -16505,6 +16541,16 @@ ef_kinds     dw .k0, .k1, .k2, .k3, .k4, .k5, .k6, .k7, .k8, .k9, .k10, .k11, .k
 .k19    db '  TRIKAL', 0
 .k20    db '  JAVELIN', 0
 .k21    db '  DARTS', 0
+section image
+ef_asleep    db ' (ASLEEP)', 0
+ef_kit_text  db 'KIT: '
+             times 24 db 0          ; (the longest name, 14, and " (ASLEEP)")
+ef_more      db 'MORE: CLICK HERE', 0
+ef_skills    dw .s0, .s1, .s2, .s3
+.s0     db 'SPECIALIZED IN', 0
+.s2     db 'GRAND '
+.s1     db 'MASTER OF', 0
+.s3     equ lv_expert
 spec_forced  db 0
 ef_back      dd 0
 ef_far       dd 0
@@ -29065,42 +29111,55 @@ bit_place:                      ; (BX the byte, AL the bit's mask; CX changed)
 ; pop-up (the discipline shown its own for one not a psionicist, the first for a psionicist), the rest on
 ; EXIT from PSI_DEFS (PSI_FILL). Registers changed.
 psi_ask:
+        push word psi_ask_t
+        call tail_call
+        ret
+section tail
+psi_ask_t:                              ; (PSI_ASK, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         mov ax, ds
         add ax, POW_SEG
         mov es, ax
         imul bx, si, POW_SIZE
         add bx, POW_OFF
-        cmp byte [cs:psi_keep], 0
+        cmp byte [gs:psi_keep], 0
         je .ask
         xor di, di
-.back:  mov al, [cs:psi_saved + di]
+.back:  mov al, [gs:psi_saved + di]
         mov [es:bx + di], al
         inc di
         cmp di, POWER_COUNT
         jb .back
-        inc word [cs:psi_kept]
+        inc word [gs:psi_kept]
         ret
-.ask:   cmp byte [cs:psi_due], 0
+.ask:   cmp byte [gs:psi_due], 0
         je .ret
         xor al, al
-        cmp byte [cs:psi_isp], 0
+        cmp byte [gs:psi_isp], 0
         jne .shown
-        mov al, [cs:psi_disc]
+        mov al, [gs:psi_disc]
 .shown: mov [PSI_SHOWN + si], al
-        inc word [cs:psi_asks]
-        mov byte [cs:psi_mode], 1
+        inc word [gs:psi_asks]
+        mov byte [gs:psi_mode], 1
         mov ax, ds
         add ax, CR_STUB
-        mov [cs:cr_far + 2], ax
-        mov word [cs:cr_far], CR_PSI_ENTRY
+        mov [gs:cr_far + 2], ax
+        mov word [gs:cr_far], CR_PSI_ENTRY
+        push gs                         ; (the game's call may change GS)
         push si
-        call far [cs:cr_far]
+        call far [gs:cr_far]
         add sp, 2
-        mov byte [cs:psi_mode], 0
+        pop gs
+        mov byte [gs:psi_mode], 0
         movzx cx, byte [PICK_SHOWN]     ; (the picks left: none, or EXIT's)
-        cmp cl, [cs:psi_due]
+        cmp cl, [gs:psi_due]
         jbe .fill
-        movzx cx, byte [cs:psi_due]
+        movzx cx, byte [gs:psi_due]
 .fill:  mov ax, ds
         add ax, POW_SEG
         mov es, ax
@@ -29108,9 +29167,9 @@ psi_ask:
         add bx, POW_OFF
         xor di, di
 .each:  jcxz .ret
-        cmp di, [cs:psi_n]
+        cmp di, [gs:psi_n]
         jae .ret
-        movzx ax, byte [cs:psi_defs + di]
+        movzx ax, byte [gs:psi_defs + di]
         inc di
         push bx
         add bx, ax
@@ -29118,11 +29177,12 @@ psi_ask:
         jnz .known
         and byte [es:bx], 1     ; (as 580:39h gives one)
         or byte [es:bx], 2
-        inc word [cs:psi_filled]
+        inc word [gs:psi_filled]
         dec cx
 .known: pop bx
         jmp .each
 .ret:   ret
+section image
 
 ; PSI_GRANT (site 88): "cmp dx,-1" in the powers' routine (DX the power, DI the member, SI the entry,
 ; [BP-5] 1 a psionicist, [BP-4] the discipline): ZF set (none given) for -1, a pick (PSI_DUE) or PSI_KEEP.
@@ -30749,8 +30809,7 @@ pk_hover:
         xor ah, ah
         call pk_word
         mov si, ax
-        add si, si
-        mov si, [cs:si + ef_kinds]
+        call ef_kind_text
         lea ax, [si + 2]        ; (the kinds' names begin with two spaces)
         push ax
         push cs

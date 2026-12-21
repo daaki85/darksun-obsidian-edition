@@ -176,6 +176,14 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   A failed power check costs 2 PSP and logs "psionic power check fails"; try again. In a fight U on
   the member's turn opens the PSIONIC page; icons in power order; Adrenalin Control and Cell
   Adjustment then take a portrait.
+- **A power in a fight that isn't on the first discipline** (Psychic Crush, logs/2026-12-20-body-weaponry.md):
+  `setmem.py power=M:P` (P = the power's number - 138: Psychic Crush 22), then on the member's turn U
+  and the discipline button (197,171): the USE screen opens on the first discipline (Metabolic) every
+  time, so click it again before each cast and hover the icon to check its name.
+- **Dust Cloud and Wall of Fog block only under their pieces**: the squares under each copy of the
+  cloud's picture get bit 80h on the live walk map (DS:0556h); a line of sight crossing one is refused
+  ("no line of sight"), one through a gap between them is not. To test a spell or shot without the
+  cloud, clear those bits in memory (squares that read exactly 80h, or E0h with a figure on them).
 - **Spell arrows** (a Spellarcher): the USE screen on it shows, under its spells, a button for each
   touch spell it knows (Chill light blue, Shocking blue: 157,147 and 176,147 with those two; no
   Burning Hands button); a slow press makes one arrow ("makes one of the shocking arrows in the

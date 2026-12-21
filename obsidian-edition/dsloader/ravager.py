@@ -1759,6 +1759,10 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
 # 2026-11-28 that a spell in both games works as in Shattered Lands
 RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "produce_fire_d6": (180, 0x1E, b"\x04", b"\x06"),
+    # Insect Plague (priest 5th): no damage and no save in the sequel's record; Shattered Lands' 1d1 (+1Ch) and save
+    # vs spell (+1Fh A1h), so each round a creature in the cloud that fails its save takes 1 and is Afraid, as there
+    # (played 2026-12-20: with the dice alone every thief took 1 and was Afraid each round, no save)
+    "insect_plague_damage": (199, 0x1C, b"\x00\x00\x00\x00", b"\x00\x09\x01\xa1"),
     # Bigby's Clenched Fist reached as far as Mordenkainen's Sword (360, not 0 + 60 a level): with the record's 0
     # word the summons was set down far from the spot aimed at (2,000 pixels off, or inside a house), out of the fight
     # (played 2026-12-17: playtest/logs/2026-12-17-ravager-summons.md)
