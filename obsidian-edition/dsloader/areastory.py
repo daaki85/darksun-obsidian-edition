@@ -854,14 +854,22 @@ class Story:
                         x_at, y_at = pehtuclchest.WHERE
                         at = ("expr", ["(", x_at, "*", number(1000), ")", "+", y_at])
                         command(script, gpl.DO_ACTION, 46, kalzith.ACTOR, at, 1120236)
-                script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]),
+                # The party's best at find/remove traps rolls (a member who can't has 0), not the
+                # character who clicked: a fighter at the front failed every time.
+                best = ("op", gpl.Op(0, gpl.DO_ACTION, [("n", gpl.ACTION_SKILL), number(gpl.PARTY),
+                                                         ("n", 2), ("n", 0)]))
+                script.when(("expr", ["(", best, ")"]),
                             lambda: self.notice(script, "You disarm the trap."), spring)
             # Messages and items first, in their order; the rest only once the items fit.
             actions = node["actions"]
             if not isinstance(actions, list) or len(actions) > 64:
                 raise ValueError("Use a list of up to 64 actions")
-            first = [a for a in actions if isinstance(a, dict) and a.keys() & {"give", "message"}]
-            later = [a for a in actions if not (isinstance(a, dict) and a.keys() & {"give", "message"})]
+            # Messages up to the last item come with the items; any message after it (an XP notice)
+            # waits with the rest, so a full pack never announces what it didn't give.
+            shown = lambda a: isinstance(a, dict) and a.keys() & {"give", "message"}
+            last = max((i for i, a in enumerate(actions) if isinstance(a, dict) and "give" in a), default=-1)
+            first = [a for a in actions[:last + 1] if shown(a)]
+            later = [a for a in actions[:last + 1] if not shown(a)] + actions[last + 1:]
             self.search_gives = []
             self.actions(script, {**node, "actions": first}, obj, search=True)
             self.keep_or_return(script, word, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))

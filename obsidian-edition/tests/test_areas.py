@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areas, gff, gpl, kalzith, ravager
+from dsloader import areamap, areas, gff, gpl, kalzith, ravager
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 
@@ -148,6 +148,17 @@ class AreaChecks:
         found = gpl.decode(scripts["GPL ", search], b"")
         locals_ = [n for kind, n in areastory.variables(found) if kind == 2]
         self.assertEqual(locals_, [4, 5, 6, 4, 5, 6, 6, 5, 4])
+        # A message after the last item (an XP notice) waits for the items to fit; one before it doesn't.
+        give, = ui.parse("give @key", False)["actions"]
+        actors[3]["use"] = {"actions": [{"message": "Found."}, give, {"message": "Gained."}, {"xp": 10}]}
+        scripts = build()
+        ops = gpl.decode(scripts["MAS ", self.dst], b"")
+        search = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20003)
+        found = list(gpl.walk(gpl.decode(scripts["GPL ", search], b"")))
+        said = lambda text: next(i for i, o in enumerate(found) if o.code == 0x4f and text in str(o.args))
+        codes = [o.code for o in found]
+        self.assertLess(said("Found."), codes.index(0x39))
+        self.assertGreater(said("Gained."), codes.index(0x5c))
         self.assertIn(-leaf, range(2401, 2949, 2) if rav else range(2051, 2200, 2))
         # The lever opens that exact leaf, state zero in both games.
         routine = next(o.args[1][1] for o in ops if o.code == 0x6d and o.args[2][1] == -20001)
@@ -257,6 +268,12 @@ class AreaChecks:
         self.assertEqual(areastory.item(made, 20000)[at:at+2],
                          areastory.item(self.stock.objects, chest)[at:at+2])
         self.assertFalse(dataitems.items_of(made["RDFF", 20000]))
+        # The disarm roll is the party's best thief's, not the clicker's.
+        rolls = [op.args[1] for key, data in scripts.items()
+                 if key[0] == "GPL " and data is not self.stock.scripts.get(key)
+                 for op in gpl.walk(gpl.decode(data, b""))
+                 if op.code == gpl.DO_ACTION and op.args[0] == ("n", gpl.ACTION_SKILL) and op.args[2] == ("n", 2)]
+        self.assertEqual(rolls, [("n", gpl.PARTY)])
 
     def test_friendly_gear_is_cosmetic(self):
         from dsloader import areaart, areastory, dataitems
@@ -1156,7 +1173,12 @@ class AreaChecks:
             self.assertIn("z.json", areas.LEFT_OUT[1])
             changed = gff.read_gff(scripts.read_bytes())
             self.assertEqual(len(changed[kalzith.ENTRIES]) - len(self.stock.scripts[kalzith.ENTRIES]), 6*6)
-            self.assertEqual(len(set(gff.read_gff(objects.read_bytes())) - self.stock.objects.keys()), 8)
+            added = set(gff.read_gff(objects.read_bytes())) - self.stock.objects.keys()
+            # Shattered Lands also gets the free slot's overhead map (BMP 20120 + the area): M showed an
+            # empty window and an hourglass there before.
+            overhead = {("BMP ", areamap.picture_number(self.dst))} if not rav else set()
+            self.assertEqual(overhead, {key for key in added if key[0] == "BMP " and key[1] >= areamap.FIRST})
+            self.assertEqual(len(added - overhead), 8)
             self.assertTrue((dos / self.stock.filename(self.dst, True)).exists())
             self.assertFalse((dos / self.stock.filename(duplicate["area"], True)).exists())
             self.assertIn("z.json", next(iter(areastory.reservations(self.game).values())))
