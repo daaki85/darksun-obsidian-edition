@@ -75,6 +75,21 @@ class Staging(unittest.TestCase):
         self.assertTrue(all(row[3] & 8 for row in additions))
         self.assertIn((1736, 383), [row[:2] for row in additions])
 
+    def test_crawlway_approaches(self):
+        # Travel is staged. Test the approach to each proposed crossing
+        # without adding a live trigger or moving the Act 1 rockfall.
+        for path, start, step in (
+            (LIVE / "collapsed-tunnel.json", (108, 27), (108, 24)),
+            (STAGE / "merchants-isle.json", (30, 39), (30, 35)),
+        ):
+            layout = json.loads(path.read_bytes())
+            region, _ = self.stock.build(layout)
+            grid = region["GMAP", layout["area"]]
+            x, y = step
+            self.assertFalse(areacheck.walkable(grid, x, y - 1))
+            self.assertTrue(all(areacheck.walkable(grid, x, j) for j in range(y, start[1] + 1)))
+            self.assertIn(start, areacheck.flood(grid, layout["arrivals"], {step}))
+
     def test_outpost_matches_island(self):
         def build(slug):
             layout = json.loads((STAGE / (slug + ".json")).read_bytes())
@@ -106,11 +121,17 @@ class Staging(unittest.TestCase):
         self.assertEqual(offsets, [(0, 35), (0, 35)])
         dx, dy = offsets[0]
 
+        # The link passes over the four rows of facade beneath the eaves.
+        # At ground level only rows 18 and 19 bridge the two buildings.
+        link = {(x, y) for x, y, bank, t in self.stock.tiles(isle)
+                if bank == islesart.DONORS["house"] and 215 <= t <= 226}
+        self.assertEqual(link, areacheck.squares([86, 12, 4, 8]))
+
         # Use the installed tile numbers. These two banks provide the roof,
         # facade, passage and sills. All other exterior tiles are landscape.
         ids = {outside["RMAP", 36][areas.square(x, y)]
                for x, y, bank, t in self.stock.tiles(isle)
-               if (bank == islesart.DONORS["house"] and 192 <= t <= 199)
+               if (bank == islesart.DONORS["house"] and (192 <= t <= 199 or 215 <= t <= 226))
                or (bank == islesart.DONORS["market"] and 234 <= t <= 245)}
         shell = {(i % areas.COLS, i // areas.COLS)
                  for i, t in enumerate(outside["RMAP", 36]) if t in ids}

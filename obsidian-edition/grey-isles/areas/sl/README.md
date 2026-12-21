@@ -32,6 +32,9 @@ the hall to the docks.
 | Warehouse and cellar | 75–101 | 20–40 | 55–75 |
 
 The two three-square sills complete the 2,188-square footprint.
+The passage roof overlaps the family wing in this view. It crosses
+the wall on rows 14–17 and joins the roof on rows 12–13. Only rows
+18–19 add floor space between the buildings.
 The relic stall stands beside the paving. Barrels go west of the
 warehouse door and salt to the east. Leave space between the two
 wheeled skimmers for the dock encounter.
@@ -40,6 +43,12 @@ The west ridge carries the halfling stair. Keep the narrow path
 between the ridge and the barracks open. The cliffs fall away
 on either side of the pier. The pale silt along the harbor edge
 is blocked. Only the eastern wade lane leads across the silt.
+
+Both mouths face south. Allow a turning stair under the ridge.
+The party goes north through the seal, turns back underground and
+comes out facing south above the market path. The turn is off map.
+Keep the return squares clear of the crossings. The main road stays
+buried under the fall southeast of the seal.
 
 The village households share fires, pots and drying racks. Leave the
 approach to Dirssa open from the south. Kivssan's marker lies northwest
