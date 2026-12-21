@@ -18,6 +18,8 @@ def item_id(value):
     if isinstance(value, dict):
         if "item" in value:
             return "@" + value["item"]
+        if "gift" in value:
+            return "gift " + value["gift"]
         return f"{value['game']}/{value['object']}"
     return str(value)
 
@@ -525,6 +527,8 @@ class StoryDialog:
         return box, shown
 
     def item(self, n):
+        if isinstance(n, dict) and "gift" in n:
+            return f"{item_id(n)}   (moved from the stock game)"
         if isinstance(n, dict) and "item" in n:
             spec = self.data.get("items", {}).get(n["item"], {})
             return f"{item_id(n)}   {spec.get('name', 'Missing item')}"
