@@ -32,8 +32,9 @@ EXTRACT = ("str", " She is a colleague in Gedron, a village northwest of here.")
 
 
 def _delivered(ops) -> int:
-    """The index of the command setting FLAG after the extract's words, or -1."""
-    for i in range(len(ops) - 1):
+    """The index of the command setting FLAG after the extract's words, or -1 (also when no
+    command follows it: the new code jumps back to the one after it)."""
+    for i in range(len(ops) - 2):
         if ops[i].code == 0x4F and ops[i].args[1:] == [EXTRACT] \
                 and ops[i + 1].code == SET and ops[i + 1].args == [("n", 1), DELIVERED]:
             return i + 1
