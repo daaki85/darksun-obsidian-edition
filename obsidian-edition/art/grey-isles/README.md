@@ -1,6 +1,6 @@
 # Grey Isles art
 
-These original figures ship with the area editor and Loader. The original 16 sets,
+These figures ship with the area editor and Loader. The original 16 sets,
 nine changes, six talk faces and their anchors are unchanged from the approved
 [art archive](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-creatures/pictures.zip) in PR #1052.
 Only this directory is needed at run time. Leave the review sheets in reports.
@@ -24,8 +24,8 @@ reads the base creature's rules from the local game when building a map.
 The wall-walker has its own 15 base and 11 combat frames. Four feet
 plant while the other four swing forward. The front legs lift and
 reach as the head strikes. The scales use stable colours in both games.
-Ochre catches the tops of the joints. Brown and gray shadows
-reach the edges of the limbs without a black contour. The front,
+Stone-grey highlights catch the joints. Dark brown and grey shadows
+reach the edges of the limbs. The front,
 rear and side views share the same ground contact across cropped frames.
 Each walk pose moves four pixels per active axis, including on diagonals.
 The planted feet move back by the same amount in the side view. The
@@ -48,3 +48,32 @@ and robe carry their own highlights and shadows to the outer pixels. Each
 game has its own 32 by 32 portrait palette. Kivssan keeps his
 original face and banks. The smaller wall-walker raises its sting
 above its back and has a 33 by 28 front stance including the claws.
+
+The skimmer has two 64 × 57 pictures in both palettes. Use `skimmer`
+for the wreck with the detached wheel and `skimmer-intact` for the
+whole vehicle. They share the same foot point and blocking width.
+
+The wall-walker's overlapping grey and brown scales and articulated
+sting appear in both banks in each game. Its stance, stride and attack
+anchors are unchanged. It has no talk portrait.
+
+## Act 1 additions for Shattered Lands
+
+Use the following names after `grey-isles/`. The three people supply
+their own talk portraits automatically. Each portrait also appears in
+the Shattered Lands face picker.
+
+| Figure | SL base object | Picture |
+| --- | ---: | --- |
+| `silt-runner` | 114 | Unarmed, with a string of teeth |
+| `silt-spearman` | 114 | Wooden haft and bone point |
+| `silt-leader` | 84 | Wooden sword and round shield |
+| `salt-trader` | 118 | Wrapped head, dusty indigo robe and belt tallies |
+| `salt-guard` | 105 | Tattooed mul with an obsidian blade |
+| `survivor` | 78 | Crewman lying on bedding with a bandaged arm |
+
+These are art templates. The numbers identify stock records for the
+Loader. The encounter author still needs to supply the rules. Keep the
+survivor stationary. All his slots hold the same lying pose.
+
+The two blocking scenery names are `salt-stack` and `salt-sledge`.

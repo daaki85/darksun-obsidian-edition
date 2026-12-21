@@ -83,6 +83,25 @@ Cliff's inland ledges. #1209 (branch `claude/grey-isles-act-1-playable`) moves t
 `grey-isles/areas/sl` to `areas/sl`, which the Loader builds, so every Shattered Lands game has Act 1; the release
 zip ships them, and `grey-isles/` stays the staging folder for later acts.
 
+**Grey Isles Act 1: people on the road** (#1228, branch `claude/grey-isles-act-1-people`). Salt traders camp in the Far
+Sands: Hadra and her guard Garr, with a sledge and a salt stack. Hadra talks of the old tunnel, the house that buys
+her salt and the silt runners, and asks after her brother Toma. Toma lies hurt by the wreck on the Cliff (1,000 XP
+for hearing him out); he sends his tally cord back to Hadra, who pays her salt money (300) and 1,500 XP. Silt runners
+(Terrors of the Desert: runners, spearmen and a leader) raid the Far Sands by day on half the visits, coming back
+after every win, never at night. The Journal shows "The road to the Grey Isles" and "Hadra's brother". Fixed: an item given in
+a built area's talk vanished without a word with a full pack; the talk now says "You can't carry any more!", and
+Toma offers the cord again. **Dev**: a layout's `encounter` can be a list, and `"every":true` with `"if"`/`"unless"`
+gives foes who come back; Journal conditions `B(number, bit)` read a layout's packed flags.
+
+**Grey Isles Act 1: art** (#1220, branch `codex/isles-act1-art`, and #1221, branch `codex/isles-review-art`; Codex's
+art) #1220 adds the figures for Act 1's people: silt runners (runner, spearman, leader), the salt trader, the mul
+guard and the wreck survivor, with a salt stack and a sledge as scenery in the area editor. #1221 trims the tunnel's
+stepped paving edges, wrecks the wheeled skimmer on the Cliff and redraws the wall-walkers.
+
+**Fixed: the half-elf woman's hair recolouring** (#1229, Codex's #1225) The Loader's fallback recolouring
+(`halfelf._hair`) read a row past the end of a frame whose only drawn row was its last, and stopped with an error. The
+seed rows now stay inside the frame; every stock frame is taller, so no stock picture changes.
+
 **Grey Isles Act 1: more to find on the road** (#1222, branch `claude/grey-isles-act-1-polish`). The Collapsed Tunnel
 gets a trapped keeper's box near the entrance (300 ceramic pieces), water jars and a fire pit to rest at by the Old
 Watcher, and a line that warns of the stirring stones before the earth elemental's bend. Deeds now give experience:

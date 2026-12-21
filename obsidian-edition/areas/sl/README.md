@@ -27,11 +27,20 @@ From the mod directory, check a disposable build with
   and Windlash +1. With new items off, expect a torch and a plain
   staff sling with the key.
   Rest at the fire at (38,72).
+  Salt traders camp by their sledge at (29,33). Hadra asks after her
+  brother Toma, who crossed the silt and never came back. Bring his
+  tally cord back from the Cliff for her salt money (300) and 1,500 XP.
+  By day silt runners raid the east of the map on half the visits,
+  a leader, three spearmen and four runners. They come back on later
+  days, even after a win. They never come at night.
 * On the Cliff climb past the ruins or skirt the wreck to the south.
   Inspect the towrope at (53,54). Use the locker at (56,53) with
   the key or a thief to find Arrowbane, the caravan master's
   circlet, and 1,000 XP. With new items off the locker holds Arrows +2.
   Move the broken jars at (52,56) to find a dead crewman's Lotulis +1.
+  Toma lies hurt by the wreck at (49,55). Hear his tale for 1,000 XP
+  and take his tally cord to Hadra. With a full pack he says so and
+  offers the cord again.
   Slot 1 keeps its shore music. Eight floaters hunt in the narrows
   (columns 64–73, rows 38–63) on the first crossing after dark.
   Defeating them clears the route for this save.
