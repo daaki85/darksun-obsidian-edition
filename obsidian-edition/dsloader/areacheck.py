@@ -3,7 +3,7 @@ import operator
 import re
 from dataclasses import dataclass
 
-from . import areas, areastory, dataitems, islesart
+from . import areas, areastory, dataitems, isles, islesart
 
 COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
            ">=": operator.ge, "<=": operator.le}
@@ -130,8 +130,10 @@ def check(stock, layout, region):
     # author gave a script, once per square.
     placements = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])}
     # Scenery a party uses (a carved stone, a lamp, a seal) is used from the next square.
+    # So is a figure lying in a bed (the heir), which never walks.
     containers = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])
-                  if isinstance(a, dict) and {"use", "switch", "water", "rest"} & a.keys()}
+                  if isinstance(a, dict) and ({"use", "switch", "water", "rest"} & a.keys()
+                                              or isles.lying(a["at"][2]))}
     for _, record in layout.get("objects", []):
         if not record:
             continue

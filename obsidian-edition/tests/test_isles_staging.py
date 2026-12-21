@@ -105,7 +105,9 @@ class Staging(unittest.TestCase):
         isle, outside, fronts = build("merchants-isle")
         house, inside, backs = build("tsalaxa-outpost")
         self.assertCountEqual(fronts["skimmer-intact"], [(49, 80), (70, 80)])
-        self.assertEqual(len(backs["pallet"]), 21)  # 20 guards and the heir
+        # 20 guards' pallets; the heir lies on the 21st bed in the sickroom (the house, slice B).
+        self.assertEqual(len(backs["pallet"]), 20)
+        self.assertEqual([a["at"][:2] for a in house["actors"] if isles.lying(a["at"][2])], [[1632, 720]])
         self.assertEqual(backs["water-trough"], [(77, 66)])
         mats = {(x, y) for x, y, bank, t in self.stock.tiles(house)
                 if bank == islesart.DONORS["house"] and t in (200, 201)}
@@ -192,7 +194,8 @@ class Staging(unittest.TestCase):
             layout = json.loads(path.read_bytes())
             self.assertEqual((layout["area"], layout["sky"]), (num, sky))
             # Act 2's content goes in slice by slice: the landing first (the crossing).
-            story = {"actors", "triggers"} if slug == "merchants-isle" else set()
+            # Then the house (slice B): its people, doors and the patriarch's offer.
+            story = {"actors", "triggers"} if slug in ("merchants-isle", "tsalaxa-outpost") else set()
             self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"} - story)
             region, extra = self.stock.build(layout)
             self.assertEqual(self.stock.scripts["PAL ", num], extra["PAL ", num])
@@ -203,7 +206,7 @@ class Staging(unittest.TestCase):
             route = areacheck.flood(g, layout["arrivals"][:1], set())
             self.assertFalse(set(points) - route)
             for _, row in layout["objects"]:
-                if row and isinstance(row[-1], dict):
+                if row and isinstance(row[-1], dict) and "stats" not in row[-1]:
                     self.assertIsNotNone(islesart.scenery(row[-1]))
             if num == 24:
                 # A party must be able to change wings without tripping either
@@ -303,6 +306,33 @@ class Crossing(unittest.TestCase):
         self.assertEqual([[a[1] for a in m[1:4]] for m in moves], [[36, 30, 39]])
         self.assertIn(("n", 160), [("n", w) for op in ops for k, w in areastory.variables([op])])
 
+    def test_house_doors_and_offer(self):
+        # Slice B, part 1: the gate opens by day only; both of the house's exits lead back out.
+        isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        gate = next(t for t in isle["triggers"] if t["rect"] == [62, 30, 3, 1])
+        branch = gate["actions"][0]["when"]
+        self.assertEqual((branch["if"], branch["else"]), ("Night", [{"move": [24] + house["arrivals"][0]}]))
+        self.assertEqual({tuple(t["rect"]): t["actions"] for t in house["triggers"]},
+                         {(62, 65, 3, 1): [{"move": [36] + isle["arrivals"][1]}],
+                          (87, 76, 3, 1): [{"move": [36] + isle["arrivals"][2]}]})
+        # The patriarch receives visitors by day; any yes to his offer hires the party.
+        patriarch = next(a for a in house["actors"] if a.get("group") == "Audience")
+        self.assertEqual(house["encounter"], [{"visit": "Audience roll", "every": True, "unless": "Night",
+                                               "chance": 100, "group": "Audience"}])
+        hires = [answer for line in patriarch["talk"] for answer in line.get("answers", [])
+                 if answer.get("actions") == [{"set": "Hired"}]]
+        self.assertEqual(len(hires), 3)
+        from dsloader import gpl
+        for layout in (isle, house):
+            region, scripts, _ = self.build(layout)
+            self.assertEqual(areacheck.check(self.stock, layout, region), [])
+        # The bell's narration clears the last talker's face (it showed the patriarch's).
+        # (the house's one switch, after 19h; talk routines start with their speaker's face instead)
+        firsts = [gpl.decode(data, b"")[1] for (kind, n), data in scripts.items()
+                  if kind == "GPL " and ("GPL ", n) not in self.stock.scripts]
+        self.assertEqual(sum((op.code, op.args) == (0x54, [("n", 0)]) for op in firsts), 1)
+
     def test_toggled_scenery_gets_a_second_frame_script(self):
         # 22h 5 plays the object's SCMD slot 34; with no SCMD the picture never
         # changed (the seal stayed shut in play, 2026-12-21).
@@ -320,8 +350,8 @@ class Crossing(unittest.TestCase):
 
     def test_isle_stair_leads_back(self):
         layout = json.loads((STAGE / "merchants-isle.json").read_bytes())
-        self.assertEqual(layout["requires"], ["collapsed-tunnel.json"])
-        stair, = layout["triggers"]
+        self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json"])
+        stair = layout["triggers"][0]
         self.assertEqual(stair, {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]})
         # The landing's words come before the move, in the tunnel: a walk trigger
         # doesn't fire on the square a party arrives on.

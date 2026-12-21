@@ -1528,6 +1528,10 @@ tools, and where each is described:
   picture never changes; `islesart.TOGGLES` gives the Isles' own one. A small switch (the tunnel's lamps) may open
   its Look box only from the bottom of its picture box: try points down its box with the eye. Use is the third
   button. Give `pointer.py` a floor point (`pointer.py look 60 150`).
+  **Talk to anyone, stock or ours, with the lips, the Look box's FIRST button** (logs/2026-12-21-isles-act-2-house.md);
+  the box sits beside the clicked figure, so read its buttons from a shot. `dice.txt` logs every spoken line,
+  the answers offered and the one picked: read it to check words. A layout's Night word set by hand is reset by
+  the dice log within seconds: move the clock instead (`clockset.py`; with no number it prints the clock).
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
   the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
   holds it (mode 3) and a slot in the inventory takes it.

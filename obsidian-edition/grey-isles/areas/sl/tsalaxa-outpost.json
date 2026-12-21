@@ -3578,18 +3578,400 @@
     [null,[1144,776,0,8,{"art":"grey-isles/crate"}]], [null,[1064,780,0,8,-9521]], [null,[1206,715,0,8,-9929]], [null,[1288,716,0,8,-10037]],
     [null,[1288,760,0,8,{"art":"grey-isles/table"}]], [null,[1240,764,0,8,-9633]], [null,[1208,776,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1350,715,0,8,-9929]],
     [null,[1432,716,0,8,-10037]], [null,[1432,760,0,8,{"art":"grey-isles/table"}]], [null,[1384,764,0,8,-9633]], [null,[1352,776,0,8,{"art":"grey-isles/lit-brazier"}]],
-    [null,[1496,728,0,8,{"art":"grey-isles/bed"}]], [null,[1560,748,0,8,-9607]], [null,[1640,728,0,8,{"art":"grey-isles/pallet"}]], [null,[1672,748,0,8,-9607]],
-    [null,[1688,764,0,8,-10004]], [null,[1608,748,0,8,-9633]], [null,[1240,1064,0,8,{"art":"grey-isles/water-trough"}]], [null,[1256,1096,0,8,{"art":"grey-isles/pen-bars"}]],
-    [null,[1352,1096,0,8,{"art":"grey-isles/pen-bars"}]], [null,[1304,1096,0,8,{"art":"grey-isles/hold-bars"}]], [null,[1240,1144,0,8,{"art":"grey-isles/table"}]], [null,[1239,1130,0,8,-9161]],
-    [null,[1272,1148,0,8,-9633]], [null,[1224,1196,0,8,-9521]], [null,[1240,1192,0,8,{"art":"grey-isles/crate"}]], [null,[1256,1192,0,8,{"art":"grey-isles/crate"}]],
-    [null,[1335,1180,0,8,-10010]], [null,[1352,1176,0,8,{"art":"grey-isles/crate"}]], [null,[1368,1180,0,8,-9521]], [null,[1448,1132,0,8,-9549]],
-    [null,[1464,1128,0,8,{"art":"grey-isles/crate"}]], [null,[1463,1052,0,8,-10010]], [null,[1479,956,0,8,-10010]], [null,[1592,956,0,8,-9521]],
-    [null,[1608,952,0,8,{"art":"grey-isles/crate"}]], [null,[1368,1192,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1464,1192,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1416,1224,0,8,{"art":"grey-isles/freight-arch"}]],
-    [null,[1384,1192,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1448,1192,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1496,1080,0,8,{"art":"grey-isles/pen-bars"}]], [null,[1592,1080,0,8,{"art":"grey-isles/pen-bars"}]],
-    [null,[1544,1080,0,8,{"art":"grey-isles/glyph-door"}]], [null,[1496,1100,0,8,-9651]], [null,[1528,1100,0,8,-9651]], [null,[1560,1100,0,8,-9651]],
-    [null,[1592,1100,0,8,-9651]], [null,[1496,1148,0,8,-9651]], [null,[1528,1148,0,8,-9651]], [null,[1560,1148,0,8,-9651]],
-    [null,[1592,1148,0,8,-9651]], [null,[1496,1196,0,8,-9651]], [null,[1528,1196,0,8,-9651]], [null,[1560,1196,0,8,-9651]],
-    [null,[1592,1196,0,8,-9651]], [null,[984,696,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1048,696,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1512,1132,0,8,-10004]],
-    [null,[1592,1180,0,8,-10004]], [null,[1608,1116,0,8,-10004]]
-  ]
+    [null,[1496,728,0,8,{"art":"grey-isles/bed"}]], [null,[1560,748,0,8,-9607]], [null,[1672,748,0,8,-9607]], [null,[1688,764,0,8,-10004]],
+    [null,[1608,748,0,8,-9633]], [null,[1240,1064,0,8,{"art":"grey-isles/water-trough"}]], [null,[1256,1096,0,8,{"art":"grey-isles/pen-bars"}]], [null,[1352,1096,0,8,{"art":"grey-isles/pen-bars"}]],
+    [null,[1304,1096,0,8,{"art":"grey-isles/hold-bars"}]], [null,[1240,1144,0,8,{"art":"grey-isles/table"}]], [null,[1239,1130,0,8,-9161]], [null,[1272,1148,0,8,-9633]],
+    [null,[1224,1196,0,8,-9521]], [null,[1240,1192,0,8,{"art":"grey-isles/crate"}]], [null,[1256,1192,0,8,{"art":"grey-isles/crate"}]], [null,[1335,1180,0,8,-10010]],
+    [null,[1352,1176,0,8,{"art":"grey-isles/crate"}]], [null,[1368,1180,0,8,-9521]], [null,[1448,1132,0,8,-9549]], [null,[1464,1128,0,8,{"art":"grey-isles/crate"}]],
+    [null,[1463,1052,0,8,-10010]], [null,[1479,956,0,8,-10010]], [null,[1592,956,0,8,-9521]], [null,[1608,952,0,8,{"art":"grey-isles/crate"}]],
+    [null,[1368,1192,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1464,1192,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1416,1224,0,8,{"art":"grey-isles/freight-arch"}]], [null,[1384,1192,0,8,{"art":"grey-isles/lit-brazier"}]],
+    [null,[1448,1192,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1496,1080,0,8,{"art":"grey-isles/pen-bars"}]], [null,[1592,1080,0,8,{"art":"grey-isles/pen-bars"}]], [null,[1544,1080,0,8,{"art":"grey-isles/glyph-door"}]],
+    [null,[1496,1100,0,8,-9651]], [null,[1528,1100,0,8,-9651]], [null,[1560,1100,0,8,-9651]], [null,[1592,1100,0,8,-9651]],
+    [null,[1496,1148,0,8,-9651]], [null,[1528,1148,0,8,-9651]], [null,[1560,1148,0,8,-9651]], [null,[1592,1148,0,8,-9651]],
+    [null,[1496,1196,0,8,-9651]], [null,[1528,1196,0,8,-9651]], [null,[1560,1196,0,8,-9651]], [null,[1592,1196,0,8,-9651]],
+    [null,[984,696,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1048,696,0,8,{"art":"grey-isles/tsalaxa"}]], [null,[1512,1132,0,8,-10004]], [null,[1592,1180,0,8,-10004]],
+    [null,[1608,1116,0,8,-10004]], [null,[1008,864,0,0,{"art":"grey-isles/patriarch","base":78,"stats":{"name":"Patriarch"}}]], [null,[1392,736,0,0,{"art":"grey-isles/matriarch","base":118,"stats":{"name":"Matriarch"}}]], [null,[1520,736,0,0,{"art":"grey-isles/daughter","base":118,"stats":{"name":"Daughter"}}]],
+    [null,[1632,720,0,0,{"art":"grey-isles/heir","base":78,"stats":{"name":"Heir"}}]], [null,[656,976,0,0,{"art":"grey-isles/captain","base":55,"stats":{"name":"Captain"}}]]
+  ],
+  "flags": {
+    "Night": 163,
+    "Met the patriarch": {
+      "number": 164,
+      "bit": 0
+    },
+    "Hired": {
+      "number": 164,
+      "bit": 1
+    },
+    "Audience roll": 165
+  },
+  "external": ["Night"],
+  "night flag": "Night",
+  "encounter": [
+    {
+      "visit": "Audience roll",
+      "every": true,
+      "unless": "Night",
+      "chance": 100,
+      "group": "Audience"
+    }
+  ],
+  "actors": [
+    {
+      "at": [
+        1016,
+        680,
+        {
+          "art": "grey-isles/keepers-bell"
+        }
+      ],
+      "switch": {
+        "actions": [
+          {
+            "when": {
+              "if": [
+                {
+                  "class": "Preserver"
+                },
+                {
+                  "check": [
+                    "INT",
+                    0,
+                    0
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "message": "The marks are a tally of sledge loads. This bell came from the halfling stair!"
+                }
+              ],
+              "else": [
+                {
+                  "message": "An old bell hangs from a beam, green with age. Small marks are cut around its rim."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [
+        1008,
+        864,
+        {
+          "art": "grey-isles/patriarch",
+          "base": 78,
+          "stats": {
+            "name": "Patriarch"
+          }
+        }
+      ],
+      "mood": "talk",
+      "group": "Audience",
+      "talk": [
+        {
+          "text": "The raiders come after dark. Be at the docks when they do.",
+          "if": "Hired",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Have you thought about my offer?",
+          "if": "Met the patriarch",
+          "answers": [
+            {
+              "text": "What was the work again?",
+              "next": 5
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Travellers! No skimmer brought you, so you came up the old stair. House Tsalaxa can use people like you.",
+          "actions": [
+            {
+              "set": "Met the patriarch"
+            }
+          ],
+          "answers": [
+            {
+              "text": "Who are you?",
+              "next": 4
+            },
+            {
+              "text": "What kind of work?",
+              "next": 5
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "I am the patriarch of this house. The docks, the market and this outpost answer to me.",
+          "answers": [
+            {
+              "text": "What kind of work?",
+              "next": 5
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Ssurrans raid my docks at night. They cut my skimmers loose and kill my guards. Stop them, and the house will pay you well.",
+          "answers": [
+            {
+              "text": "We'll stop them.",
+              "next": 6,
+              "actions": [
+                {
+                  "set": "Hired"
+                }
+              ]
+            },
+            {
+              "text": "Why do they raid you?",
+              "next": 7
+            },
+            {
+              "text": "How much will you pay?",
+              "next": 8
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Good! My captain keeps the docks. The raiders come after dark, so be there when they do.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Their chief hates the house. We offered the tribe honest work. They chose to raid us instead.",
+          "answers": [
+            {
+              "text": "We'll stop them.",
+              "next": 6,
+              "actions": [
+                {
+                  "set": "Hired"
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "Five hundred ceramic pieces when the raiders are dead. The house rewards people who serve it.",
+          "answers": [
+            {
+              "text": "We'll stop them.",
+              "next": 6,
+              "actions": [
+                {
+                  "set": "Hired"
+                }
+              ]
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        1392,
+        736,
+        {
+          "art": "grey-isles/matriarch",
+          "base": 118,
+          "stats": {
+            "name": "Matriarch"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "You are my husband's new hirelings? Then do his work, and stay out of these rooms.",
+          "answers": [
+            {
+              "text": "Who are you?",
+              "next": 2
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "His wife. That is all you need to know.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        1520,
+        736,
+        {
+          "art": "grey-isles/daughter",
+          "base": 118,
+          "stats": {
+            "name": "Daughter"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "Mother says I can't talk to hirelings. Go away before she sees you!",
+          "answers": [
+            {
+              "text": "Who's in the other room?",
+              "next": 2
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "My brother. He's been sick a long time. Mother won't let anyone near him.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        1632,
+        720,
+        {
+          "art": "grey-isles/heir",
+          "base": 78,
+          "stats": {
+            "name": "Heir"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "So hot.... Don't look at my arm. Please don't look....",
+          "answers": [
+            {
+              "text": "Leave him be."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "at": [
+        656,
+        976,
+        {
+          "art": "grey-isles/captain",
+          "base": 55,
+          "stats": {
+            "name": "Captain"
+          }
+        }
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "So he hired you for the raids. Fine. They come up out of the shallows at night. Keep your torches lit!",
+          "if": "Hired",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "You're not house guards. Keep your hands off your weapons, or I'll have you thrown in the silt.",
+          "answers": [
+            {
+              "text": "Who are you?",
+              "next": 3
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "The house captain. The guards and the skimmers are mine.",
+          "answers": [
+            {
+              "text": "Goodbye."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "rect": [
+        62,
+        65,
+        3,
+        1
+      ],
+      "actions": [
+        {
+          "move": [
+            36,
+            63,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "rect": [
+        87,
+        76,
+        3,
+        1
+      ],
+      "actions": [
+        {
+          "move": [
+            36,
+            88,
+            43
+          ]
+        }
+      ]
+    }
+  ],
+  "requires": ["merchants-isle.json"]
 }
