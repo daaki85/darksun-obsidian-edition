@@ -23,7 +23,7 @@ her neck, her cloak), and the elves' ears beside the top of her head. Her fights
 import collections
 from typing import Callable, Dict, List, Optional, Sequence, Set, Tuple
 
-from . import halfelf, spritegear as sg, spriteparts as sp
+from . import halfelf, spritegear as sg, spriteparts as sp, spriteskin
 
 Rows = sg.Rows
 ELF_MAN, ELF_WOMAN, HUMAN_WOMAN = 2061, 2059, 2099  # (models: their walking pictures)
@@ -181,7 +181,7 @@ def ears_over(dressed: Rows, rows: Rows, model: int, frame: int, combat: bool, p
             y, x = b - pad, a - pad
             own = rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else None
             if dressed[b][a] is None or dressed[b][a] == own:
-                dressed[b][a] = c
+                dressed[b][a] = spriteskin.Skin(c, c)
     return dressed
 
 

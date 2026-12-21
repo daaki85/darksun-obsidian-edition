@@ -6,7 +6,7 @@ at +10h, SL's +18h). Each sequel party object names a picture (OJFF +0Ch, after 
 frames BMP n, its fighting frames CBMP n, its animation SCMD n. The shipped figures (ravfigures) already make
 them Shattered Lands' own frames; here (`copy_chunks`, into the Loader's OBJEX2.GFF) each is the Loader's own
 Shattered Lands picture of the object instead (sprites.Pictures: room round the frames for an outfit, the
-elves' pointed ears, the half-elves' own figures), each colour the nearest of the sequel's that no region
+elves' pointed ears, the half-elves' own figures), skin in tan and other colours the nearest of the sequel's that no region
 changes (ravitems.stable_colours: the map is drawn in the region's palette), its script Shattered Lands' in the
 sequel's form (darksun-recompiled's `tools/sl_figures.py build`: empty slots FFFFh, the flag 40h on every step
 when the sequel's own script has it on all of them), with room kept after each picture for a dressed one.
@@ -30,8 +30,8 @@ by code from each item's kind and material, no art of its own): what the member 
 read as the Shattered Lands type of its kind and material (`gear_types`: the mod's types and the weapons by kind
 and material, the rest by ITEMS.BIN's pairs, a few by hand: GEAR_FIXES), a magic item's glint in the glow nearest
 its icon's run in the Loader's copy (`item_glow`). Shattered Lands' cycled colours (the glints) go to the sequel's
-of the same colour (`Colours`: ravshine.sequel_colour), so they shimmer as on Shattered Lands' map; every other
-colour to the nearest steady one, as before.
+of the same colour (`Colours`: ravshine.sequel_colour), so they shimmer as on Shattered Lands' map; skin takes the tan ramp,
+and other colours go to the nearest steady one.
 
 The small figures (the inventory's party column, the creation screen's) are made once, in the copy
 (`small_chunks`): frame 0 of each figure's walking picture in each class outfit, at the inventory pictures' keys
@@ -40,7 +40,7 @@ The small figures (the inventory's party column, the creation screen's) are made
 import struct
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from . import art, classoutfits, game, gff
+from . import art, classoutfits, game, gff, spriteskin
 from .files import find_file
 
 SKIP = "class_outfits"
@@ -115,9 +115,16 @@ class Colours:
         self._labs = [(n, _lab(c)) for n, c in stable]
         self.cache: Dict[int, int] = {}
 
+    # SL 130-153. Keep the cooler half in the sequel's brown ramp and
+    # the sun-facing planes in its ochres. Gear still uses the nearest match.
+    TAN = (217, 218, 219, 220, 221, 220, 219, 199, 198, 197, 214, 196, 195, 194,
+           216, 215, 214, 196, 195, 194, 194, 194, 193, 192)
+
     def __call__(self, p):
         if not p:
             return p
+        if isinstance(p, spriteskin.Skin):
+            return self.TAN[p.shade - 130]
         if p not in self.cache:
             cycled = self.cycle(p)
             if cycled is not None:
@@ -226,7 +233,7 @@ class Sources:
         out = []
         for combat in (False, True):
             held = dict(native, right=native["missile"]) if combat and close else native
-            bank = recoloured(self.pics.build(obj, combat, held, armour, model, obj, stage, role), self.colours)
+            bank = self.pics.build(obj, combat, held, armour, model, obj, stage, role, colours=self.colours)
             if gear and len(native) < len(gear):
                 frames = [art.decode_frame(bank, i)[2] for i in range(bank[4])]
                 for i, rows in enumerate(frames):
@@ -294,9 +301,9 @@ def small_chunks(sources: Sources) -> gff.Chunks:
                 role = sources.role(obj, bytes(sheet))
                 if role is None:
                     continue
-                walk = sources.pics.build(obj, False, {}, (), sources.model(obj), obj, 0, role)
+                walk = sources.pics.build(obj, False, {}, (), role=role, only=0, colours=sources.colours)
                 key = SMALL_BASE + (figure << 8) + sum(1 << (g - 1) for g in groups)
-                out[("BMP ", key)] = recoloured(first_frame(walk), sources.colours)
+                out[("BMP ", key)] = walk
     return out
 
 
