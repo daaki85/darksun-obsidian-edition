@@ -22,7 +22,9 @@ SL_BASES = {"silt-runner": 114, "silt-spearman": 114, "silt-leader": 84,
             "salt-trader": 118, "salt-guard": 105, "survivor": 78,
             "captain": 55, "heir": 78, "shaman": 84, "young": 84, "relic-trader": 284}
 OUTER_FIGURES = {"wood-golem": 35, "silt-spawn": 157}
+MORE_FIGURES = {"heir-well": 78, "survivor-well": 114, "chief-giant": 308}
 SL_BASES.update(OUTER_FIGURES)
+SL_BASES.update(MORE_FIGURES)
 # Figures drawn lying down (the heir on Gilal's pose): placed on a bed, talked to from beside it.
 LYING = ("heir",)
 SL_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
@@ -315,7 +317,7 @@ class Catalogue:
     def __init__(self, stock):
         self.names, self.objects, self.refs, self.ids = {}, {}, {}, {}
         for name in figures(stock.game):
-            if name not in OUTER_FIGURES:
+            if name not in OUTER_FIGURES and name not in MORE_FIGURES:
                 self.add_figure(stock, name)
 
     def add_figure(self, stock, name):
