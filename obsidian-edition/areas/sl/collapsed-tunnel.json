@@ -1997,6 +1997,10 @@
               "next": 10
             },
             {
+              "text": "Someone's been bitten. Can you help?",
+              "next": 11
+            },
+            {
               "text": "Goodbye."
             }
           ],
@@ -2073,7 +2077,7 @@
           ]
         },
         {
-          "text": "The Druid of the Grey Isles, for one. Ever hear of the Grey Scale? He's the one who enchanted it!"
+          "text": "The Druid, for one. The traders talk about some magic scale he made. The Grey Scale, they call it."
         },
         {
           "text": "The roof fell in behind the last sledge. You'll have to find another way.",
@@ -2093,6 +2097,9 @@
         },
         {
           "text": "Safe? You big folk make enough noise to wake the dead! Watch the east fork. Wall-walkers hunt there in pairs."
+        },
+        {
+          "text": "Do I look like a healer? My people had healers once. They went over to the isle, long ago."
         }
       ]
     },
@@ -2254,7 +2261,7 @@
     {"at": [1592, 960, {"art": "grey-isles/jars"}], "water": {}},
     {"at": [200, 600, {"art": "grey-isles/chest"}], "use": {"actions": [
       {"message": "You lift the lid of a little stone box. Inside are a keeper's ceramic pieces, left for the lamps."},
-      {"money": 300}, {"message": "The party gains 500 experience points!"}, {"xp": 500}], "trap": true}},
+      {"money": 300}], "trap": true, "skill_xp": 250}},
     {
       "at": [
         976,

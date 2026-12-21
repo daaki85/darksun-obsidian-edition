@@ -1491,7 +1491,7 @@ tools, and where each is described:
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Act 1 layouts are in
   `obsidian-edition/areas/sl/` (since #1209); from `selling-junk-celgor` run `kalprobe.py` with a
   5Eh move (`5e7ffe`, then region, column and row each as `00` and one byte, then `8f00`: the Cliff by Toma
-  `5e7ffe0001002f00398f00`; 16h is the tunnel, 1 the Cliff; a byte short stops the game at the Talk), the pens'
+  `5e7ffe0001002f00398f00`; 16h is the tunnel, 1 the Cliff; a byte short stops the game at the Talk, so kalprobe.py and ravprobe.py refuse it: probecheck.py, #1234), the pens'
   defiler's Talk, and Space at the region's picture. A search gives to the leader. With the leader's backpack full
   (12) it says so and stays unused (since PR 1210): make a member with room leader (I, the face button at 7,152,
   Escape). The pens' defiler's Talk: `openshop.sh`'s first steps (its lines 1-16). A talk's give says "You can't

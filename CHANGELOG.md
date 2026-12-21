@@ -59,6 +59,22 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 1: a style pass** (branch `claude/grey-isles-style-pass`). Every Act 1 line checked against the
+writing guide: Toma says "I did." for an old "Aye.", his dead crewman is no longer "my mate", Hadra's brother went
+"around" the silt, the camp's crate names its hooded lantern instead of "a light", and the Old Watcher's lines on a cure and on the
+Druid read as talk. **Dev**: the guide's checklist
+gains item 13, what a speaker knows and would say to strangers.
+
+**Grey Isles Act 1: kanks return, thief XP, a healer's look** (branch `claude/grey-isles-kanks-return`). The Far Sands'
+soldier kanks come back on later visits (35% each), even after a win. XP for a thief's skill goes to the thief alone,
+named in the message: picking the Cliff locker pays the thief 250 XP (its key gives each member 100), and a thief who
+opens the tunnel's trapped box rolls their own skill and earns 250 (anyone else leaves it to the party's best, for no
+XP). A cleric or druid can look at Toma's bite. Speakers say only what they would know: Toma no longer knows halfling
+lore, Hadra sends the party to the tunnel's halfling lamp keeper for a cure, the Watcher answers "Someone's been
+bitten. Can you help?" (his kin had healers, gone over to the isle), and he speaks of the Druid's Grey Scale as
+traders' talk. Hadra's handover line loses a comma splice. **Dev**: a search's `"skill_xp"` pays a thief's XP to the acting
+character, `"key_xp"` the party's share when the key opens it.
+
 **Grey Isles Act 1: Hadra goes to Toma** (branch `claude/grey-isles-hadra-goes`). Once Hadra has her brother's tally
 cord she leaves the Far Sands for the Cliff, whatever he said, and Garr keeps the camp. On the Cliff she waits by Toma
 and asks the party to find a cure for his bite; she points to the halflings, whose tunnel runs to the isles. Toma
@@ -91,7 +107,7 @@ gives foes who come back; Journal conditions `B(number, bit)` read a layout's pa
 **Grey Isles Act 1: more to find on the road** (branch `claude/grey-isles-act-1-polish`). The Collapsed Tunnel
 gets a trapped keeper's box near the entrance (300 ceramic pieces), water jars and a fire pit to rest at by the Old
 Watcher, and a line that warns of the stirring stones before the earth elemental's bend. Deeds now give experience:
-the Cliff's locker 1,000, the Watcher's tale of the islanders 2,000 and reaching the fall 3,000, each once. Laussa now
+the Cliff's locker (since 100 to each member by its key, 250 to a thief who picks it), the Watcher's tale of the islanders 2,000 and reaching the fall 3,000, each once. Laussa now
 says the old tunnel is blocked. Fixed: a trapped chest or search in a built area rolled the disarm for whoever clicked,
 so a fighter in front always failed it; the party's best at find/remove traps now rolls, as for the stock chests. Fixed: M showed
 an empty window and an hourglass in every new area (Isles maps included), because only the shipped areas have an
