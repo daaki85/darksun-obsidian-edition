@@ -76,6 +76,13 @@ AC 3 each, as before, named "Grey's Scale +2", magic armour to the protection ru
 their plus as it plays. In the sequel a party's pieces come across as their own objects, +2, the arms on a new metal
 arm type at AC 1 (the sequel's metal arm armour is chain's 2), so both are AC 3 there too. Played in both games.
 
+**Grey's Scale into Wake of the Ravager on every path** (branch `claude/grey-scale-transfer`, #1254). **Fixed: ours**:
+the transfer above depended on the Loader's own copy of Shattered Lands' objects and on the save. With no copy yet (a
+fresh install) the arm piece still crossed as the sequel's chain arm armour, +2 on AC 2: AC 4; and a save from before
+it, not opened in the game since, brought both pieces with no plus: AC 1. Now the transfer makes the pieces +2 itself
+before it picks their objects and copies the save's plus, so both arrive as Grey's Scale +2 at AC 3 either way. The
+save itself is only read, and CHARTRAN's own way is unchanged. Played in both games.
+
 **Grey Isles Act 2: the night raid on the docks; flags shared between maps** (branch `claude/grey-isles-act-2-raid`).
 **Dev**: a layout's new `shared` names flags that another layout it requires owns, so two maps can read and set the same
 bit (the isle reads the outpost's `Hired`, the outpost the isle's `Raid fought`); Check area treats them as set
