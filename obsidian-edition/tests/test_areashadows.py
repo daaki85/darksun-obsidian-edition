@@ -31,6 +31,16 @@ class Shadows(unittest.TestCase):
         self.assertEqual(masks[1], 0)
         self.assertEqual(masks[129], shade.FULL)
 
+    def test_optional_variations_yield_to_shadows_only_when_full(self):
+        ground = bytes(range(1, 256)) + bytes([1, 254, 255])
+        primary = {254: 1, 255: 2}
+        self.assertEqual(shade.fit_variations(ground, {}, primary), ground)
+        masks = {255: shade.FULL, 256: shade.FULL}
+        fitted = shade.fit_variations(ground, masks, primary)
+        self.assertEqual(fitted[255:], bytes([1, 1, 2]))
+        self.assertEqual(fitted[:254], ground[:254])
+        self.assertEqual(len({(v, masks.get(i, 0)) for i, v in enumerate(fitted)}), 255)
+
     def test_exhaustion_and_reuse(self):
         imports = SimpleNamespace(stock=SimpleNamespace(game="sl", ground="RMAP"))
         region = {("TILE", 1): icons.encode([[88]*16]*16),

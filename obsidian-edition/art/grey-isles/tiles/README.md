@@ -132,5 +132,7 @@ same spot with the added shade on or off. It doesn't change the layout.
   wall shade. Shading already in the artwork stays in both games.
 
 Each new pattern on a different floor may need another tile number.
-If the map is full, the editor undoes the stroke. Try a shorter shadow
+When space runs short the editor first reuses the main picture of a
+varied tile with the same shade. If it still won't fit, the editor
+undoes the stroke. Try a shorter shadow
 or fewer kinds of flooring.

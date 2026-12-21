@@ -118,11 +118,28 @@ def coverage(settings, grid, entries, imports):
     return masks
 
 
-def apply(settings, region, src, palette, entries, imports):
+def fit_variations(ground, masks, primary):
+    """Reuse a design's first picture only where it has the same shading."""
+    if not primary:
+        return ground
+    surfaces = {(tile, masks.get(i, 0)) for i, tile in enumerate(ground) if tile}
+    excess = len(surfaces) - 255
+    if excess <= 0:
+        return ground
+    # Retire the shaded alternates first. Never substitute another design
+    # or drop a shadow to save space.
+    shared = [(tile, mask) for tile, mask in surfaces
+              if tile in primary and (primary[tile], mask) in surfaces]
+    retire = set(sorted(shared, reverse=True, key=lambda pair: (bool(pair[1]), pair))[:excess])
+    return bytes(primary[t] if (t, masks.get(i, 0)) in retire else t
+                 for i, t in enumerate(ground))
+
+
+def apply(settings, region, src, palette, entries, imports, primary=None):
     masks = coverage(settings, region["GMAP", src], entries, imports)
     stock = imports.stock
     key = stock.ground, src
-    original = region[key]
+    original = fit_variations(region[key], masks, primary)
     imports.lit_ground = original
     ground = bytearray(original)
     dark = darker(stock.game, bytes(palette))
