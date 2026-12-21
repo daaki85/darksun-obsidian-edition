@@ -17,6 +17,19 @@ and mistress run this post for House Tsalaxa. Ydris remains in Draj
 (*Dune Trader*, AD&D 2e, pp. 26–27). Keep the landing, market and
 village out of the active layout directory until their scripts are ready.
 
+### Where to put the content
+
+The market runs between the gate and the pier. The walls on 36 enclose
+scenery. Use the front steps for travel to the hall and cellar on 24.
+Keep the area between the two moorings clear for the dock encounter.
+The barracks have a mess between the sleeping bays and an armoury up
+the north passage. Reach the sickroom and strongroom through the study.
+
+The village households share fires and racks. Kivssan's marker lies
+northwest of the seat. Follow the wade lane on row 57. Its visible
+banks vary in width, but the five crossing rows stay clear on both
+maps. Blackwash lies just south of them on the village side.
+
 ### Handoff squares
 
 All pairs below are zero-based (column, row). Rectangles give the

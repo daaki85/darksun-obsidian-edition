@@ -78,10 +78,11 @@ class Staging(unittest.TestCase):
     def test_scenery_and_routes(self):
         for slug, num, sky, points in (
             ("merchants-isle", 36, "open", [(30, 35), (59, 39), (41, 66), (51, 83), (69, 83),
-                                              (63, 30), (88, 41), (126, 57)]),
-            ("tribe-village", 16, "open", [(23, 57), (64, 41), (83, 45), (82, 48), (43, 25)]),
-            ("tsalaxa-outpost", 24, "roofed", [(63, 64), (63, 26), (54, 14), (74, 14),
-                                               (32, 35), (30, 55), (92, 33), (97, 17), (97, 53)]),
+                                              (63, 30), (88, 41), (126, 57), (72, 44), (121, 57)]),
+            ("tribe-village", 16, "open", [(23, 57), (64, 41), (83, 45), (82, 48), (43, 25),
+                                            (60, 52), (69, 55), (12, 59)]),
+            ("tsalaxa-outpost", 24, "roofed", [(63, 64), (63, 26), (63, 34), (54, 14), (74, 14),
+                                               (81, 17), (32, 35), (30, 55), (92, 33), (97, 17), (97, 53)]),
         ):
             path = STAGE / (slug + ".json")
             self.assertFalse((LIVE / path.name).exists())
@@ -113,3 +114,12 @@ class Staging(unittest.TestCase):
             else:
                 lane = [107, 55, 21, 5] if num == 36 else [0, 55, 17, 5]
                 self.assertTrue(areacheck.squares(lane) <= route)
+                if num == 36:
+                    # Every stall needs a customer square, including the relic trader.
+                    for _, row in layout["objects"]:
+                        if row and isinstance(row[-1], dict) and row[-1]["art"].endswith("-stall"):
+                            self.assertIn((row[0] // 16, row[1] // 16 + 1), route)
+                    for rect in ([29, 35, 3, 1], [62, 30, 3, 1], [87, 41, 3, 1]):
+                        self.assertTrue(areacheck.squares(rect) <= route)
+                    # The ramparts enclose scenery. Enter both buildings via the steps.
+                    self.assertFalse({(63, 21), (87, 34)} & route)
