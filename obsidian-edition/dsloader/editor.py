@@ -9,7 +9,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, arealimits, areas, areastory, gpl, gff, isles, islesart, ssiart, regionmap as art
+from . import areaart, areacheck, arealimits, areas, areastory, gpl, gff, isles, islesart, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
@@ -45,6 +45,7 @@ class Editor:
         self.grid = tk.BooleanVar()
         self.blocks = tk.BooleanVar()
         self.brush = tk.StringVar(value="0")
+        self.tool = tk.StringVar(value=terrain.SINGLE)
         self.status = tk.StringVar(value="Choose a game folder to begin.")
         self.selected = self.pending = self.door_drag = None
         self.photos = []
@@ -673,9 +674,11 @@ class Editor:
             self.door_drag = self.pending = None
             self.selected = None
             self.layout = self.history.pop()
+            brush = self.tool.get()
             self.draw()
             self.catalogue()
-            self.hint()
+            self.tool.set(brush)
+            self.brush_hint()
 
     def commit(self):
         try:
@@ -761,8 +764,8 @@ class Editor:
             self.status.set("Neighbour preview. Drag the door or arrival square. Switch back to edit terrain.")
         else:
             self.status.set({
-                "Ground": "Ground   |   Drag to paint. Right-click to sample a tile.",
-                "Blocking": "Blocking   |   Drag to paint a grid byte. Right-click to sample.",
+                "Ground": "Ground   |   Drag to paint. Ctrl-drag fills a rectangle. Right-click to sample a tile.",
+                "Blocking": "Blocking   |   Drag to paint a grid byte. Ctrl-drag fills a rectangle. Right-click to sample.",
                 "Objects": "Objects   |   Choose a picture to place it. Click a placement to select or drag to move.",
             }[self.mode.get()])
 
@@ -778,6 +781,7 @@ class Editor:
         self.selected = None
         self.map.delete("selected")
         self.brush.set("0")
+        self.tool.set(terrain.SINGLE)
         if self.menu.rav:
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=2)
@@ -808,6 +812,14 @@ class Editor:
             donor.bind("<<ComboboxSelected>>", lambda e: self.catalogue())
             self.origin = self.menu.label(row, "Local", GOLD)
             self.origin.pack(side="right")
+            if self.collection:
+                row = tk.Frame(self.controls, bg=NIGHT)
+                row.pack(fill="x", pady=2)
+                self.menu.label(row, "Brush").pack(side="left")
+                self.shapes = ttk.Combobox(row, textvariable=self.tool, state="readonly",
+                                           font=("Helvetica", -16), width=21)
+                self.shapes.pack(side="left", padx=10, expand=True, fill="x")
+                self.shapes.bind("<<ComboboxSelected>>", self.brush_hint)
         if mode == "Objects":
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=2)
@@ -846,13 +858,28 @@ class Editor:
         row.pack(fill="x", pady=6)
         self.menu.label(row, {"Ground": "Tile", "Blocking": "Grid byte",
                               "Objects": "Name or ID"}[mode]).pack(side="left")
-        field = self.menu.entry(row, 8, self.brush)
+        self.number_field = field = self.menu.entry(row, 8, self.brush)
         field.pack(side="left", padx=8, ipady=3, fill="x", expand=True)
         if mode == "Objects":
             self.menu.button(row, "Find", self.find).pack(side="right")
             field.bind("<Return>", lambda e: self.find())
         self.catalogue()
         self.hint()
+
+    def brush_hint(self, event=None):
+        if self.tool.get() == terrain.SINGLE:
+            self.number_field.configure(state="normal", textvariable=self.brush)
+            self.hint()
+        else:
+            self.listing.delete("focus")
+            self.number_field.configure(state="normal", textvariable="")
+            self.number_field.delete(0, "end")
+            self.number_field.insert(0, "13 to 16" if self.tool.get() == terrain.STAMP else "Automatic edges")
+            self.number_field.configure(state="readonly", readonlybackground=WELL)
+            if self.tool.get() == terrain.STAMP:
+                self.status.set("Click to place tiles 13 to 16. The pointer marks the upper left corner.")
+            else:
+                self.status.set("Drag to blend the edges. Ctrl-drag fills a rectangle. Pick a tile to leave the brush.")
 
     def find(self):
         query = self.brush.get().strip().casefold()
@@ -911,6 +938,7 @@ class Editor:
             self.items = self.ids[start:start + 48]
         elif mode == "Ground":
             if self.collection:
+                self.shapes.configure(values=tuple(terrain.brushes(self.donor.get())))
                 self.items = list(range(1, len(islesart.tiles(self.stock.game, donor)["tiles"])+1))
             else:
                 self.items = sorted(n for k, n in self.source.region(abs(donor)) if k == "TILE")
@@ -1025,6 +1053,9 @@ class Editor:
                             else f"{self.mode.get()}   |   Brush {self.items[index]}")
 
     def highlight(self, index):
+        if self.tool.get() != terrain.SINGLE:
+            self.tool.set(terrain.SINGLE)
+            self.brush_hint()
         value = self.items[index]
         self.brush.set(str(value))
         self.wall = value if self.mode.get() == "Blocking" and value > 192 else None
@@ -1179,6 +1210,8 @@ class Editor:
             return
         self.before()
         self.pending = x, y
+        self.rectangle = bool(getattr(event, "state", 0) & 4)
+        self.stroke = {}
         self.drag(event)
 
     def drag(self, event):
@@ -1199,30 +1232,45 @@ class Editor:
             self.map.create_line(*(p*self.zoom for p in (*self.pending, x, y)),
                                  fill="cyan", width=2, tags="preview")
             return
-        try:
-            value = areas.number(int(self.brush.get()), 0, 255)
-        except ValueError as e:
-            self.pending = None
-            self.undo()
-            return messagebox.showerror("Brush", str(e))
-        donor = self.art_area()
-        x0, y0 = self.pending
-        steps = max(abs(x-x0), abs(y-y0)) // 8 + 1
-        for i in range(1, steps+1):
-            a, b = (x0+(x-x0)*i//steps)//SQ, (y0+(y-y0)*i//steps)//SQ
-            if self.mode.get() == "Ground":
-                tile = ({"game": self.source.game, "area": -donor, "tile": value},) if donor < 0 else (donor, value)
-                if donor >= 256:
-                    tile = ({"art": "grey-isles/" + islesart.SETS[donor-256], "tile": value},)
-                change(self.layout.setdefault("tiles", []), [a, b], *tile)
-            else:
-                change(self.layout.setdefault("grid", []), [a, b], value)
-                if self.wall == value:
-                    w = value & 31
-                    change(self.layout.setdefault("walls", []), [w], donor, w)
-            size = SQ*self.zoom
-            self.map.create_rectangle(a*size, b*size, (a+1)*size-1, (b+1)*size-1, outline="#68ffc6", tags="preview")
+        size = SQ*self.zoom
+        start = self.pending[0]//SQ, self.pending[1]//SQ
+        end = x//SQ, y//SQ
+        if self.rectangle or self.tool.get() == terrain.STAMP:
+            if self.tool.get() == terrain.STAMP:
+                start = end
+                end = end[0]+1, end[1]+1
+            self.bounds = terrain.box(start, end)
+            self.map.delete("preview")
+            self.map.create_rectangle(*(n*size for n in self.bounds), outline="#68ffc6",
+                                      width=2, tags="preview")
+            return
+        for a, b in terrain.line(start, end):
+            if (a, b) not in self.stroke:
+                self.stroke[a, b] = None
+                self.map.create_rectangle(a*size, b*size, (a+1)*size-1, (b+1)*size-1,
+                                          outline="#68ffc6", tags="preview")
         self.pending = x, y
+
+    def finish_stroke(self):
+        brush = self.tool.get()
+        cells = self.stroke
+        if self.rectangle or brush == terrain.STAMP:
+            x, y, u, v = self.bounds
+            cells = ((a, b) for b in range(y, v) for a in range(x, u))
+        value = areas.number(int(self.brush.get()), 0, 255) if brush == terrain.SINGLE else None
+        donor = self.art_area()
+        if self.mode.get() == "Blocking":
+            wall = (value & 31, donor) if self.wall == value else None
+            terrain.paint(self.layout, "grid", cells, [value], wall=wall)
+            return
+        bank = self.donor.get() if donor >= 256 else None
+        if bank:
+            tile = [{"art": "grey-isles/" + bank, "tile": value}]
+        elif donor < 0:
+            tile = [{"game": self.source.game, "area": -donor, "tile": value}]
+        else:
+            tile = [donor, value]
+        terrain.paint(self.layout, "tiles", cells, tile, bank, brush)
 
     def release(self, event):
         if self.panning:
@@ -1234,10 +1282,17 @@ class Editor:
             return
         if self.pending is None:
             return
+        if self.mode.get() != "Objects":
+            self.drag(event)
         x0, y0 = self.pending
         self.pending = None
         self.map.delete("preview")
         if self.mode.get() != "Objects":
+            try:
+                self.finish_stroke()
+            except ValueError as e:
+                self.undo()
+                return messagebox.showerror("Brush", str(e))
             self.commit()
         elif self.selected is not None:
             x, y = self.point(event)

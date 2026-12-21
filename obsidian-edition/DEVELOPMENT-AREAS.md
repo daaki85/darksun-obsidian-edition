@@ -25,6 +25,15 @@ saved games out of your layout.
 - [Area scripts](#area-scripts): the layout's fields, the instructions, saved numbers, tests and counters, the compiled GPL
 - [Named items and placement sheets](#named-items-and-placement-sheets)
 - [Check area and DOS limits](#check-area-and-dos-limits): the limits, use scripts, the overhead map, doors, water, shops and rest, NPC spells, room for worn gear
+## Terrain brushes
+
+In both games, Ctrl-drag paints a rectangle on Ground or Blocking.
+Under Ground → Isles tiles the [brush guide](art/grey-isles/tiles/README.md)
+covers shorelines, tunnel edges and four-tile details. The editor shares
+each painted corner with the other squares that touch it. Only the
+finished tile references or grid bytes enter the layout. Release commits
+the stroke in one step, so the normal build checks can roll back a
+stroke that exhausts the area's tile numbers.
 
 ## The Grey Isles
 

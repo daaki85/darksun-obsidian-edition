@@ -88,3 +88,25 @@ In the Shattered Lands tunnel bank, 77–118 are chipped stone borders.
 Each corner pattern from 21–34 has three variants in sequence. For
 example, 83–85 fit the same northern edge as 23. Use 119–121 for the
 three intact flagstone courses and 122–124 where dirt breaks through.
+
+### Painting with a brush
+
+In either game open **Ground → Isles tiles** and choose **shore** or
+**tunnel**. The Brush list offers both directions for each pair above.
+
+1. For a beach, select tile 64 and Ctrl-drag a rectangle of silt.
+2. Choose **Rose sand on Silt** and drag the shoreline across it.
+   The brush paints sand under the pointer and rounds the edge one
+   square beyond it. **Silt on Rose sand** cuts a bay back into the land.
+   The border leaves other hand-placed tiles alone.
+3. Pick a single picture or right-click the map to return to single tiles.
+   In any Isles set, **2 x 2 detail** lays tiles 13–16 together. Click
+   where the upper left corner belongs.
+4. Set **Blocking** separately. Ctrl-drag fills a rectangle there too.
+   Undo takes back the entire stroke, including the edges.
+
+The solid pairs in the order above are shore 63–68 in both games,
+tunnel 125–132 in Shattered Lands and tunnel 77–84 in Wake. In each
+pair the first number paints the first material. These are full tiles
+made from the uninterrupted corners of our own transition pictures.
+Old numbers stay unchanged.
