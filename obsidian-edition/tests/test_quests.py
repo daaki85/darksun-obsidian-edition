@@ -81,9 +81,31 @@ class TableTests(unittest.TestCase):
                 if cond[0] == "flag":
                     self.assertTrue(0 <= cond[1] < game.FLAG_COUNT)
                     self.assertEqual(cond[1] >= FIRST_OURS, q.ours, f"{q.key}: flag {cond[1]}")
+                elif cond[0] == "bit":  # (an area layout's packed flag: test_layout_bits)
+                    self.assertTrue(q.ours and 0 <= cond[2] < 16)
                 else:
                     self.assertTrue(0 <= cond[1] < journal.NUMBERS[0], "one of the game's own numbers")
                     self.assertFalse(q.ours)
+
+    def test_layout_bits(self):
+        """A quest's packed flag is the one its area layout names (areas/sl), so a layout edit that moves it
+        can't leave the Journal reading another flag."""
+        folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "areas", "sl")
+        named = {}
+        for path in glob.glob(os.path.join(folder, "*.json")):
+            with open(path, encoding="utf-8") as f:
+                for name, at in json.load(f).get("flags", {}).items():
+                    if isinstance(at, dict):
+                        named[at["number"], at["bit"]] = name
+        by = quests.BY_KEY
+        self.assertEqual([named[c[1:]] for c in by["isles-road"].given + by["isles-road"].done],
+                         ["Asked about Toma", "At the lamps", "Reached the fall"])
+        self.assertEqual([named[c[1:]] for c in by["isles-toma"].given + by["isles-toma"].done],
+                         ["Asked about Toma", "Found Toma", "Told Hadra"])
+        seen = state(numbers={151: 0b100, 150: 0b10})
+        self.assertEqual(quests.status(by["isles-toma"], seen), OPEN)
+        self.assertEqual(quests.status(by["isles-toma"], state(numbers={151: 0b1100})), FINISHED)
+        self.assertIsNone(quests.status(by["isles-road"], state(numbers={151: 0b11})))
 
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY
@@ -402,7 +424,8 @@ class ScriptTests(unittest.TestCase):
         for q in quests.QUESTS:
             if q.ours:
                 for cond in conds(q):
-                    self.assertEqual(self.flags.uses.get(cond[1], []), [], f"{q.key}: the game uses flag {cond[1]}")
+                    if cond[0] == "flag":
+                        self.assertEqual(self.flags.uses.get(cond[1], []), [], f"{q.key}: the game uses flag {cond[1]}")
 
     def test_a_reward_told_by_its_message_is_like_no_other(self):
         self.assertEqual(set(quests.SCRIPT_REGIONS), {s.script[1] for s in self.flags.sites()})

@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles Act 1: people on the road** (branch `claude/grey-isles-act-1-people`). Salt traders camp in the Far
+Sands: Hadra and her guard Garr, with a sledge and a salt stack. Hadra talks of the old tunnel, the house that buys
+her salt and the silt runners, and asks after her brother Toma. Toma lies hurt by the wreck on the Cliff (1,000 XP
+for hearing him out); he sends his tally cord back to Hadra, who pays her salt money (300) and 1,500 XP. Silt runners
+(Terrors of the Desert: runners, spearmen and a leader) raid the Far Sands by day on half the visits, coming back
+after every win, never at night. The Journal shows "The road to the Grey Isles" and "Hadra's brother". Fixed: an item given in
+a built area's talk vanished without a word with a full pack; the talk now says "You can't carry any more!", and
+Toma offers the cord again. **Dev**: a layout's `encounter` can be a list, and `"every":true` with `"if"`/`"unless"`
+gives foes who come back; Journal conditions `B(number, bit)` read a layout's packed flags.
+
 **Grey Isles Act 1: more to find on the road** (branch `claude/grey-isles-act-1-polish`). The Collapsed Tunnel
 gets a trapped keeper's box near the entrance (300 ceramic pieces), water jars and a fire pit to rest at by the Old
 Watcher, and a line that warns of the stirring stones before the earth elemental's bend. Deeds now give experience:
