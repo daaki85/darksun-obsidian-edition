@@ -491,10 +491,20 @@ a way out when all answers are conditional.
 | `leave` | Remove the speaker from the map. |
 | `message The path is clear.` | Show a message and wait for a click. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
+| `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. |
+| `unblock 96 66`, `block 96 66` | Open or shut a square of this map for walking and sight. |
+| `when if Promised` ... `else` ... `end` | Run the rows inside only when the tests hold, and the rows after `else` when they don't. Indent the rows inside. Stack `if` and `unless` rows right under `when` for more tests. Blocks can nest. Give and take items outside a block. |
+
+`toggle` and `unblock` use the game's own commands for the Sewers' secret
+door (SL GPL 137 at 19C7h: 22h with 5 for the picture, 11 and 13 to open the
+square, 10 and 12 to shut it; at 1A8Ch the same door shuts again) and the plank
+bridge (SL GPL 96 at 94Ch). Neither stock area repeats them on a return.
 
 In JSON, a flag condition uses its name as the value of `if` or `unless`.
 Actions run in order. Each is an object with one key, such as
 `{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.
+A branch is `{"when":{"if":"Promised","actions":[...],"else":[...]}}`, with
+`unless` beside or instead of `if`.
 
 ### Game commands and saves
 

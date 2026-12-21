@@ -402,6 +402,19 @@ def conditions(node):
             yield key == "unless", test
 
 
+def branches(node):
+    """The when actions nested in NODE's actions, each as a node (its else as one more)."""
+    for action in node.get("actions", []) if isinstance(node, dict) else []:
+        if isinstance(action, dict) and isinstance(action.get("when"), dict):
+            branch = action["when"]
+            yield branch
+            yield from branches(branch)
+            if branch.get("else"):
+                otherwise = {"actions": branch["else"]}
+                yield otherwise
+                yield from branches(otherwise)
+
+
 def death_counter(group):
     return "Deaths: " + group
 
@@ -733,14 +746,28 @@ class Story:
                     self.reveal(script, group, "ruler" if key == "reveal-ruler" else "doppelganger")
                 else:
                     self.fight(script, group)
-            elif key in ("open", "close", "remove"):
+            elif key in ("unblock", "block"):
+                # Open or shut a square for walking and sight, as the Sewers' secret door
+                # (SL GPL 137: 11 and 13 open, 10 and 12 shut). The save keeps the change.
+                x, y = value
+                areas.square(x, y)
+                walk, sight = (11, 13) if key == "unblock" else (10, 12)
+                for sub in (walk, sight):
+                    command(script, 0x22, sub, self.layout["area"], x, y)
+            elif key in ("open", "close", "remove", "toggle"):
                 x, y = value
                 areas.square(x, y)
                 candidates = self.scenery.get((x, y), [])
                 if len(candidates) != 1:
                     raise ValueError(f"Choose one usable scenery placement at {x}, {y}")
                 target, mode = candidates[0]
-                if key == "remove":
+                if key == "toggle":
+                    # Show the placement's other frame, as the Sewers' secret door and the
+                    # plank bridge (SL GPL 137 and 96). A second toggle shows the first again.
+                    if mode == "door":
+                        raise ValueError("Open or close a Door instead")
+                    command(script, 0x22, 5, -target, 0, 0)
+                elif key == "remove":
                     command(script, 0x5e, -target, 255, 99, 99, 0)
                 elif mode == "door":
                     command(script, 0x22, 2, -target, int(key == "close"), 1)
@@ -755,6 +782,23 @@ class Story:
                     for encounter in encounters(self.layout):
                         self.leave_encounter(script, encounter)
                 command(script, 0x5e, gpl.PARTY, area, x, y, 0)
+            elif key == "when":
+                # A branch inside a list of actions: its own tests, then "actions" when they
+                # hold and "else" when they don't (a lamp lit in the count, or the count lost).
+                if not isinstance(value, dict):
+                    raise ValueError("Give when an object with its tests and actions")
+                keys(value, "if unless actions else")
+                if not list(conditions(value)):
+                    raise ValueError("Give when an if or unless test")
+                if any("give" in a or "take" in a for branch in [value, *branches({"actions": [action]})]
+                       for a in branch.get("actions", []) if isinstance(a, dict)):
+                    # A search counts what it gives, and a talk offers a missing item again.
+                    raise ValueError("Give and take items outside a when")
+                test = self.condition(value, "rect" in node)
+                otherwise = value.get("else")
+                script.when(test, lambda: self.actions(script, value, actor, search=search),
+                            (lambda: self.actions(script, {"actions": otherwise}, actor, search=search))
+                            if otherwise else None)
             elif key == "message":
                 if self.stock.game == "sl" and "rect" in node:
                     command(script, 0x54, 0)  # emblem, clear the last talker's portrait
@@ -849,7 +893,8 @@ class Story:
                     self.actions(script, node, obj)
                 self.guarded(script, node, toggle, lambda: self.notice(script, "The door is locked."))
             else:
-                if not node.get("actions") or any("give" in a for a in node["actions"]):
+                if not node.get("actions") or any("give" in a for branch in [node, *branches(node)]
+                                                  for a in branch.get("actions", [])):
                     raise ValueError("Give a switch a repeatable action without loot")
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
