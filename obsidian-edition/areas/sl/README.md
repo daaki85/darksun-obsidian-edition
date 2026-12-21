@@ -40,10 +40,10 @@ From the mod directory, check a disposable build with
   Move the broken jars at (52,56) to find a dead crewman's Lotulis +1.
   Toma lies hurt by the wreck at (49,55). Hear his tale for 1,000 XP
   and take his tally cord to Hadra. With a full pack he says so and
-  offers the cord again.
+  offers the cord again, but never once the party has it.
   Slot 1 keeps its shore music. Eight floaters hunt in the narrows
-  (columns 64–73, rows 38–63) on the first crossing after dark.
-  Defeating them clears the route for this save.
+  (columns 64–73, rows 38–63) on a crossing after dark. They come
+  back on a later night, once the party has left the Cliff.
 * Head north through the arch at (103,21). In the tunnel follow the
   lamp fragments past the fork, through the broken hall and south.
   The greater earth elemental at the bend attacks once at (63,59).
@@ -55,6 +55,7 @@ From the mod directory, check a disposable build with
   A keeper's box at (12,37), near the entrance, is trapped: the party's
   best thief tries first. It holds 300 ceramic pieces and 500 XP.
   Past column 60 a line warns of the stirring stones before the bend.
+  A crushed sledge guard lies under fresh rubble at (61,61).
   Drink at the jars at (99,60) and rest at the fire pit at (96,66).
   Look at the Old Watcher at (91,64) and choose the lips.
   His tale of the islanders gives 2,000 XP once.
