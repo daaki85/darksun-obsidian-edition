@@ -277,7 +277,7 @@ class CampaignTests(unittest.TestCase):
         tiles = list(areas.Stock(SL, "sl").tiles(tunnel))
         rock = {(x, y) for x, y, source, tile in tiles if source == 30 and 1 <= tile <= 25}
         paving = {(x, y) for x, y, source, tile in tiles
-                  if source == islesart.DONORS["tunnel"] and 1 <= tile <= 16}
+                  if source == islesart.DONORS["tunnel"] and (1 <= tile <= 16 or 119 <= tile <= 124)}
         self.assertTrue(rock and paving)
         for x, y in paving:
             self.assertFalse(rock.intersection({(x-1, y), (x+1, y), (x, y-1), (x, y+1)}), (x, y))
