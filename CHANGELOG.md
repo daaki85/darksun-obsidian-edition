@@ -142,6 +142,10 @@ by the Cliff's wreck. That thins the stock game's loot (Daaki's picks). A search
 foes and bodies as well as merchants, and a `loot` list takes a gift. A peaceful creature may carry loot when a fight
 instruction names its group. Without the Isles each item stays where it was.
 
+**Dev** (#1214, branch `codex/review-tests`, Codex's test) `test_names_migration`: old saves' Thieves' Tools are
+renamed through an inventory with two paths to one item and a link back to its container; nothing else changes, and
+a second pass renames nothing.
+
 **Dev** (#1215, branch `claude/spells-books-checks`; #1204 from Codex) Play log: Dust Cloud blocks only the squares
 under its pieces, a made save against Psychic Crush takes no damage, and Wake of the Ravager's off-hand Spiritual Hammer
 gets the first-swing plus (code read). A test of overlapping signed words across saved search refinements.
