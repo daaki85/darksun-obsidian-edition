@@ -83,7 +83,7 @@ All five fell in four rounds.
 
 ## Repeating the test
 
-Use the [disposable setup](../../obsidian-edition/DEVELOPMENT-AREAS.md#testing-the-grey-isles)
+Use the [disposable setup](../../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)
 and a save from before the campaign. These runs used DOSBox 0.74-3
 at 320 by 240. I decoded all scripts after building each copy.
 No new water sources. No saves kept. The party's class levels alone
