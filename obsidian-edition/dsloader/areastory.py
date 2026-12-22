@@ -304,8 +304,9 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
             raise ValueError("Choose up to 40 items")
         add = ravgear.with_pack_items if rav else dataitems.with_items
         items = [item(objects, n) for n in loot]
-        if "shop" in actor and any(not 0 < struct.unpack_from("<H", it, 6)[0] < 9999 for it in items):
-            raise ValueError("Shop items need a sale price between 1 and 9998")
+        if "shop" in actor and any(struct.unpack_from("<H", it, 6)[0] in (0, 9999) for it in items):
+            # (9999 marks what isn't for sale. Dearer things sell: Kel's Veiled Robe is 40,000.)
+            raise ValueError("Shop items need a value, and not 9999, which is not for sale")
         if "prices" in actor:
             prices = actor["prices"]
             if not isinstance(prices, list) or len(prices) != len(items):
