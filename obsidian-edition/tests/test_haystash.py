@@ -53,6 +53,14 @@ class HayStashTests(unittest.TestCase):
     def test_once(self):
         self.assertEqual(h.with_dagger(self.out, FIELDS), self.out)
 
+    def test_nothing_after_the_flag_unchanged(self):
+        """A script cut short right after the flag is set: no command to come back to, so left as it is (#1335)."""
+        flag = next(i for i, o in enumerate(self.ops) if o.code == h.SET and o.args[1] == h.FOUND)
+        cut = self.script[:self.ops[flag + 1].at]
+        self.assertEqual(gpl.decode(cut, FIELDS)[-1].args, self.ops[flag].args)
+        self.assertEqual(h.with_dagger(cut, FIELDS), cut)
+        self.assertEqual(h.script_chunks({("GPL ", h.SCRIPT): cut}, FIELDS), {})
+
     def test_other_script_unchanged(self):
         s = _Script()
         s.op(0x4F, ("n", 98), ("str", "Hello. "))

@@ -37,7 +37,7 @@ import random
 import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import game, gpl, itemgate, npcitems, ring, rings
+from . import dataitems, game, gpl, itemgate, npcitems, ring, rings
 
 AREA = 0x2A  # the arena
 OBJECT, RAMPAGER = 296, 171  # the show's Defiler and Rampager (their creatures' objects, negated)
@@ -414,7 +414,23 @@ def figure_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     if any(k in chunks for k in keys):
         return {}
     walk, fight = _pictures()
-    return {keys[0]: walk, keys[1]: fight}
+    return {keys[0]: walk, keys[1]: fight, **_placeable(chunks)}
+
+
+def _placeable(chunks) -> Dict[Tuple[str, int], bytes]:
+    """Celgor as an object a new area can place (the area editor): the show's Defiler under his name, with his
+    own picture. Nothing in the game's own areas uses it. {} where the Defiler or the number isn't free."""
+    placed, record = chunks.get(("OJFF", OBJECT)), chunks.get(("RDFF", OBJECT))
+    if not placed or not record or any((kind, FIGURE) in chunks for kind in ("OJFF", "RDFF")):
+        return {}
+    records, end = dataitems.records(record)
+    data = bytearray(records[0].data)
+    data[game.CREATURE_NAME:game.CREATURE_NAME + 16] = b"Celgor".ljust(16, b"\0")
+    records[0] = records[0]._replace(data=bytes(data))
+    placed = bytearray(placed)
+    struct.pack_into("<H", placed, 12, FIGURE)
+    return {("OJFF", FIGURE): bytes(placed),
+            ("RDFF", FIGURE): dataitems.renumbered(dataitems.chunk(records, end), FIGURE)}
 
 
 @functools.lru_cache(maxsize=1)

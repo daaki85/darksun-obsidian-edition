@@ -245,6 +245,14 @@ def fit_masks(ground, masks):
     return {i: moved.get((ground[i], mask), mask) for i, mask in masks.items()}
 
 
+def table(stock, settings, src, palette):
+    """What each palette colour turns into in a map's shade, by the layout's "shadows"."""
+    tint = settings.get("tint", None if stock.game == "wotr" else TINTS.get(src))
+    if tint and (stock.game == "wotr" or len(tint) != 3 or any(type(v) is not int or not 0 <= v <= 63 for v in tint)):
+        raise ValueError("A shadow tint is three numbers from 0 to 63, for Shattered Lands")
+    return darker(stock.game, bytes(palette), tint and tuple(tint))
+
+
 def apply(settings, region, src, palette, entries, imports, primary=None, sources=None):
     masks = coverage(settings, region["GMAP", src], entries, imports, sources, REACH.get(src, SQ))
     stock = imports.stock
@@ -253,10 +261,7 @@ def apply(settings, region, src, palette, entries, imports, primary=None, source
     imports.lit_ground = original
     masks = fit_masks(original, masks)
     ground = bytearray(original)
-    tint = settings.get("tint", None if stock.game == "wotr" else TINTS.get(src))
-    if tint and (stock.game == "wotr" or len(tint) != 3 or any(type(v) is not int or not 0 <= v <= 63 for v in tint)):
-        raise ValueError("A shadow tint is three numbers from 0 to 63, for Shattered Lands")
-    dark = darker(stock.game, bytes(palette), tint and tuple(tint))
+    dark = table(stock, settings, src, palette)
     # If a surface is entirely in shadow its original number can be reused.
     # Keep the lit sources for later masks, sampling and the preview toggle.
     imports.lit_tiles = {k: v for k, v in region.items() if k[0] == "TILE"}

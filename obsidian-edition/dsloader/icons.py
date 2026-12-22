@@ -1523,6 +1523,10 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     from . import worldgear
     items = worldgear.data_chunks(chunks, on or {})
     added.update(items)
+    from . import elvenevenings  # (the Elven Caravan's fire, dancers and gambler by night)
+    evening = elvenevenings.object_chunks({**chunks, **added})
+    items.update(evening)
+    added.update(evening)
     from . import storyitems
     added.update(storyitems.object_chunks({**chunks, **added}))
     from . import festivals  # (the arena's festival prizes, each an object of its own)

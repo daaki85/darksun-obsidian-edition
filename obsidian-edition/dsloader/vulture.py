@@ -12,7 +12,7 @@ PSP and spell slots), once (EATEN).
 import struct
 from typing import List
 
-from . import game
+from . import game, guestmem
 from .game import GameData
 
 COOKED = 0xA4C  # (its object, as the campfire's script makes it)
@@ -65,10 +65,12 @@ def eat(gd: GameData) -> List[str]:
 def meal(gd: GameData) -> List[str]:
     """Once Dinos's script has set MEAL: the reward, once (EATEN). Only while the party is talking
     with him in the pens (where his script sets it): while a game is loading, the flags' memory
-    can hold anything for a moment."""
+    can hold anything for a moment. The mark and the reward a whole: a write refused part way puts
+    back those made before it, and the next look finds the meal still due (#1307)."""
     if not gd.flag(MEAL) or gd.flag(EATEN):
         return []
     if gd.region() != PENS or gd.talk_target() != DINOS:
         return []
-    gd.set_flag(EATEN)
-    return eat(gd)
+    with guestmem.undone_on_error(gd.guest):
+        gd.set_flag(EATEN)
+        return eat(gd)

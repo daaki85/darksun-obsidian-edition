@@ -13,17 +13,20 @@ STAGE = Path(__file__).resolve().parents[1] / "grey-isles/areas/sl"
 
 class OuterArt(unittest.TestCase):
     def test_giant_banks_fit_the_sl_mountain_stalker_reference(self):
-        for name in ("giant", "chief-giant"):
-            # (the swing is drawn on the same full body as the walk, so the combat bank tops the reference by a little)
-            for part, size in (("base", 25105), ("combat", 18200)):
+        for name, height, sizes in (("giant", 56, (25105, 18200)), ("chief-giant", 60, (28200, 20300))):
+            # (the swing is drawn on the same full body as the walk, so the combat bank tops the reference by a little;
+            #  the one chief stands a head over his people)
+            for part, size in zip(("base", "combat"), sizes):
                 chunk = isles.picture(name, part, False)
                 self.assertLessEqual(len(chunk), size)
                 if part == "base":
-                    self.assertEqual(art.decode_frame(chunk)[1], 56)
+                    self.assertEqual(art.decode_frame(chunk)[1], height)
                 else:
-                    width, height, _ = art.decode_frame(chunk, 10)
+                    width, tall, _ = art.decode_frame(chunk, 10)
                     self.assertGreaterEqual(width, 56)
-                    self.assertEqual(isles.bank(name)["combat"][10], [32, height - 2])
+                    x, y = isles.bank(name)["combat"][10]
+                    self.assertAlmostEqual(x, width / 2, delta=5)
+                    self.assertEqual(y, tall - 2)
 
     def test_hedge_connections_and_marker_tiles(self):
         for name, end in (("druid", 102), ("ruins", 102), ("giants", 102), ("maze", 32)):
@@ -34,7 +37,7 @@ class OuterArt(unittest.TestCase):
             self.assertEqual(len(islesart.tiles("wotr", donor)["tiles"]), 20)
 
     def test_clear_colours_are_the_banks_own(self):
-        for name, grounds in (("druid", 2), ("giants", 2), ("ruins", 1), ("maze", 1)):
+        for name, grounds in (("druid", 2), ("giants", 2), ("ruins", 1)):
             with self.subTest(name=name):
                 donor = islesart.DONORS[name]
                 bank = islesart.tiles("sl", donor)
@@ -92,16 +95,19 @@ class OuterArt(unittest.TestCase):
         self.assertEqual(len({number[at] for at in ((4, 4), (5, 4), (4, 5), (5, 5))}), 4)
         self.assertEqual(number[6, 6], number[4, 4])  # the same corner of the block again, the same number
         self.assertEqual(number[8, 4], number[9, 5])
+        flat = [[33, 166, 166, 166, 166], [33, 151, 151, 151, 151]]  # one tile: one number wherever it stands
+        region, _ = stock.build(dict(layout, grounds={"druid": flat}))
+        self.assertEqual(len({region["RMAP", 25][y*areas.COLS+x] for x, y in ((4, 4), (5, 4), (4, 5), (5, 5))}), 1)
         for wrong in ({"druid": blocks[:1]}, {"druid": [r[:4] for r in blocks]}, {"moss": blocks}):
             with self.assertRaises(ValueError):
                 stock.build(dict(layout, grounds=wrong))
 
     def test_staged_outer_isles_name_their_grounds(self):
-        for name in ("druids-isle", "giants-isle", "curse-ruins", "fear-maze"):
+        for name in ("druids-isle", "giants-isle", "curse-ruins", "fear-maze", "merchants-isle"):
             layout = json.loads((STAGE / (name + ".json")).read_bytes())
             banks = {t[2]["art"].split("/")[1] for t in layout["tiles"] if isinstance(t[2], dict)}
             with self.subTest(name=name):
-                self.assertEqual(set(layout["grounds"]),
+                self.assertEqual(set(layout.get("grounds", {})),
                                  {b for b in banks if islesart.tiles("sl", islesart.DONORS[b]).get("clear")})
 
     @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")

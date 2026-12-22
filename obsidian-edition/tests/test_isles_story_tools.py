@@ -85,15 +85,28 @@ class Building(unittest.TestCase):
         hook = [op for op in ops if op.code == code][-1]
         return gpl.decode(scripts["GPL ", hook.args[arg][1]], b"")
 
+    def test_silt_spawn_lose_the_slimes_defences(self):
+        """The silt spawn's figure is built on the Dagolar slime (kind 22: crushing and pointed weapons
+        can't hurt it, 2d6 acid). The book's silt spawn has neither: in the cove a party with a gythka
+        and a club fought it for 40 rounds."""
+        ref = {"art": "grey-isles/silt-spawn", "base": 157, "stats": {"name": "Silt Spawn"}}
+        records, _ = dataitems.records(isles.creature(self.stock, self.stock.objects, ref, 4000))
+        self.assertEqual(int.from_bytes(records[0].data[0x16:0x18], "little"), 0)
+        self.assertEqual(isles.stats(self.stock, ref)["xp"], 65)
+
     def test_look_names_scenery_as_the_game_does(self):
-        """Searched and switched Isles scenery showed the donor's name: "Junk" or "Lever"."""
-        table = self.stock.scripts["NAME", 1]
-        for art, mode, shown in (("device-stand", "use", "altar"), ("mirror-door", "switch", "Mirrors"),
-                                 ("curse-door", "switch", "Door"), ("lamp-switch-1", "switch", "Brazier"),
+        """Searched and switched Isles scenery showed the donor's name: "Junk" or "Lever". The tunnel's
+        lamps showed "Lever" and "Brazier", the maze's stand "altar": the game has neither name, so the build
+        adds them (islesart.NAMES)."""
+        for art, mode, shown in (("device-stand", "use", "Stand"), ("mirror-door", "switch", "Mirrors"),
+                                 ("curse-door", "switch", "Door"), ("lamp-switch-1", "switch", "Lamp"),
+                                 ("lit-orb", "switch", "Lamp"),
                                  ("skimmer", "switch", "Lever"), ("table", "use", "Junk")):
             row = [320, 320, 0, 0, {"art": "grey-isles/" + art}]
             node = {"actions": [{"message": "Dust."}], **({"flag": "Seen"} if mode == "use" else {})}
-            self.compile([row], [{"at": [320, 320, row[4]], mode: node}], flags={"Seen": {"number": 175, "bit": 0}})
+            _, _, scripts, _ = self.compile([row], [{"at": [320, 320, row[4]], mode: node}],
+                                            flags={"Seen": {"number": 175, "bit": 0}})
+            table = scripts["NAME", 1]
             looks = [rows[0].data for key, data in self.made.items() if key[0] == "RDFF"
                      for rows in [dataitems.records(data)[0]] if rows[0].kind == dataitems.ITEM]
             names = {table[25 * n:25 * n + 25].split(b"\0")[0].decode() for n in

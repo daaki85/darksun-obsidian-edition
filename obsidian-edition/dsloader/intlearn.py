@@ -46,7 +46,10 @@ def line(who: str, spell: str, intelligence: int, rate: int, roll: int, result: 
         verdict = "learnt" if result == LEARNT else "not learnt (the scroll is used up)"
         return reads + f"read; d100 = {roll}, needs {rate} or less (INT {intelligence}) -> {verdict}"
     if result == FULL:
+        limit = most(intelligence)  # (more known than that: learnt with a higher INT, or the rule off, #1324)
+        why = (f"over the limit of {limit} for INT {intelligence}" if limit is not None and roll > limit
+               else f"the most for INT {intelligence}")
         return (f"{who} can't learn {spell} from the scroll: knows {roll} {ordinal(level)}-level spells, "
-                f"the most for INT {intelligence} (the scroll is kept)")
+                f"{why} (the scroll is kept)")
     verdict = "learnt" if result == LEARNT else "not learnt (the scroll is used up)"
     return f"{who} reads the scroll of {spell}: d100 = {roll}, needs {rate} or less (INT {intelligence}) -> {verdict}"

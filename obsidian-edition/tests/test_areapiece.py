@@ -1,5 +1,6 @@
 """Copying a piece of one of the games' own maps onto a layout, on the players' real game files."""
 import copy
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -54,6 +55,15 @@ class ShatteredLands(unittest.TestCase):
                 self.assertEqual(grid[areas.square(40+col, 40+row)] & 0xe0, own[areas.square(x+col, y+row)] & 0xe0)
         self.assertLessEqual(put.left, 255 - len(put.tiles))
         self.assertEqual(put.left, 255 - len(areapiece.designs(self.stock, put.layout)))
+
+    def test_the_designs_counted_are_the_designs_built(self):
+        """On Merchants' Isle a set lies over a ground of one tile, on the village's over grounds of four."""
+        for name in ("merchants-isle", "tribe-village"):
+            layout = json.loads((Path(__file__).parents[1] / "grey-isles/areas/sl" / (name + ".json")).read_bytes())
+            layout.pop("shadows")  # A shaded square's own picture is not a design.
+            region, _ = self.stock.build(layout, borrowed=areaart.Imports(self.stock))
+            built = len(set(region["RMAP", layout["area"]]))
+            self.assertEqual(len(areapiece.designs(self.stock, layout)), built, name)
 
     def test_trimmed_keeps_the_room_and_drops_the_ground_round_it(self):
         area, rect = HOUSE

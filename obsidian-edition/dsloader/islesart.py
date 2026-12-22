@@ -13,6 +13,7 @@ SCENERY = ("tent", "lodge", "totem", "drying-rack", "fruit-stall", "pottery-stal
            "bed", "table", "chest", "strongbox", "cleared", "brazier", "fire-pit",
            "lit-brazier", "lit-fire-pit", "orb", "lit-orb", "skimmer-intact")
 LAMP_SWITCHES = ("lamp-switch-1", "lamp-switch-2", "lamp-switch-3")
+SWITCH = {"sl": 2243, "wotr": 1337}  # A switch of the game's own, for their record.
 # Allocate from the high end to keep existing object numbers stable.
 RETROFITS = LAMP_SWITCHES + ("crawl-seal", "crawl-open")
 ACT_TWO = RETROFITS + (
@@ -40,21 +41,30 @@ LANDSCAPE = ("druid-hut", "conifer", "olive", "grove-stone", "giant-hut", "giant
 # The thorns the Druid's maze is grown from. They stand close, each over its neighbour.
 THICKETS = tuple(f"{kind}-{n}" for kind, count in (("thicket", 6), ("wide-thicket", 4), ("low-thicket", 3))
                  for n in range(1, count + 1))
-SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED) + OUTER + LANDSCAPE + THICKETS
+# Columns lying where they fell, in the greys of the game's own standing ones, and the fear maze's marks on its walls
+# and floor. New names go on the end of LATER.
+LATER = THICKETS + ("fallen-column", "fallen-shaft", "fallen-drum", "carved-eye", "claw-marks", "wall-crack",
+                    "floor-mask")
+PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER)
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
           "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
 TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall",
            *OUTER_PAIRS, "tomb")
+# Names the game lacks, for LOOKS: entries in SL's NAME chunk past the Loader's own (names.OWN +
+# names.EXTRA) and below the area items' (areaitems.finish: 400 on). The area builder writes them
+# into the Loader's copy of GPLDATA; the game reserves as much memory as the chunk is long.
+STAND, LAMP = 398, 399
+NAMES = {STAND: b"Stand", LAMP: b"Lamp"}
 # What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
-# by number). Without one it shows the donor's, "Junk" or "Lever".
+# by number), or one of NAMES. Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {
-    **dict.fromkeys(LAMP_SWITCHES, 249),  # Brazier
+    **dict.fromkeys(("lit-orb", *LAMP_SWITCHES), LAMP),  # the tunnel's five lamps
     "crate": 52, "chest": 52, "jars": 242, "obelisk": 217, "keepers-bell": 166,  # Chest (two), Jar, Obelisk, Gong
     **dict.fromkeys(("standing-stones", "keepers-stone", "kivssan-stone", "collapse"), 165),  # Rock
     **dict.fromkeys(("glyph-door", "curse-door"), 234),  # Door
     "crawl-seal": 283, "hold-bars": 45,  # A Wall, Grate
-    "device-stand": 219, "mirror-door": 132, "tomb": 105,  # altar, Mirrors, Coffin
+    "device-stand": STAND, "mirror-door": 132, "tomb": 105,  # Mirrors, Coffin
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
     "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
     "bone-heap": 282,  # Animal Bones
@@ -101,29 +111,37 @@ def tiles(game, donor):
     return bank
 
 
+def bank(game, donor, number):
+    """The bank a design comes from: Wake's own for its first ones, Shattered Lands' for the rest."""
+    own = tiles(game, donor)
+    return own if number <= len(own["tiles"]) and own["tiles"][number-1] else tiles("sl", donor)
+
+
 def tile_numbers(game, donor):
-    return [n for n, pixels in enumerate(tiles(game, donor)["tiles"], 1) if pixels]
+    return sorted({n for g in ("sl", game) for n, pixels in enumerate(tiles(g, donor)["tiles"], 1) if pixels})
 
 
 def clear_colours(game, donor, number):
     """Which of the layout's grounds show through this tile, in the bank's order."""
-    bank = tiles(game, donor)
-    pixels = bank["tiles"][number-1] if 1 <= number <= len(bank["tiles"]) else None
+    drawn = bank(game, donor, number)
+    pixels = drawn["tiles"][number-1] if 1 <= number <= len(drawn["tiles"]) else None
     used = set(bytes.fromhex(pixels or ""))
-    return [n for n, i in enumerate(bank.get("clear", [])) if i in used]
+    return [n for n, i in enumerate(drawn.get("clear", [])) if i in used]
 
 
-def phase(game, donor, number, x, y):
-    """Which square of the repeating block lies under this tile. A bank's "still" designs, which show
-    little ground, always take the first: a full map has no numbers for four pictures of each."""
-    return 0 if number in tiles(game, donor).get("still", []) else x % 2 + y % 2 * 2
+def phase(game, donor, number, x, y, grounds):
+    """Which square of the repeating block lies under this tile, whose clear colours show `grounds`
+    (four tile numbers each). A bank's "still" designs, which show little ground, always take the first:
+    a full map has no numbers for four pictures of each. So does a design over grounds of one tile."""
+    still = number in bank(game, donor, number).get("still", [])
+    return 0 if still or all(len(set(g)) == 1 for g in grounds) else x % 2 + y % 2 * 2
 
 
 def over(game, donor, number, chunk, grounds):
     """Lay a tile's drawn pixels over the grounds {order: chunk} that its clear colours stand for."""
-    bank = tiles(game, donor)
-    pixels = bytes.fromhex(bank["tiles"][number-1])
-    under = {bank["clear"][n]: art.decode_frame(c)[2] for n, c in grounds.items()}
+    drawn = bank(game, donor, number)
+    pixels = bytes.fromhex(drawn["tiles"][number-1])
+    under = {drawn["clear"][n]: art.decode_frame(c)[2] for n, c in grounds.items()}
     rows = art.decode_frame(chunk)[2]
     return icons.encode([[under[pixels[y*16+x]][y][x] if pixels[y*16+x] in under else rows[y][x]
                           for x in range(16)] for y in range(16)])
@@ -131,15 +149,15 @@ def over(game, donor, number, chunk, grounds):
 
 @lru_cache(maxsize=512)
 def tile(game, donor, number, palette, alternate=False):
-    bank = tiles(game, donor)
-    if not 1 <= number <= len(bank["tiles"]) or not bank["tiles"][number-1]:
+    drawn = bank(game, donor, number)
+    if not 1 <= number <= len(drawn["tiles"]) or not drawn["tiles"][number-1]:
         raise ValueError("Unknown Isles tile")
-    indices = bytes.fromhex(bank["alternates"][str(number)] if alternate else bank["tiles"][number-1])
+    indices = bytes.fromhex(drawn["alternates"][str(number)] if alternate else drawn["tiles"][number-1])
     skip = ravshine.CYCLED if game == "wotr" else {p for run, _ in ravshine.SL_RUNS for p in run}
     choices = [(i, rgb) for i, rgb in enumerate(art.palette_colours(palette)) if i and i not in skip]
     mapping = {}
     for i in set(indices):
-        r, g, b = bank["colours"][i]
+        r, g, b = drawn["colours"][i]
         mapping[i] = min(choices, key=lambda c: (r-c[1][0])**2 + (g-c[1][1])**2 + (b-c[1][2])**2)[0]
     return icons.encode([[mapping[p] for p in indices[j:j+16]] for j in range(0, 256, 16)])
 
@@ -147,7 +165,7 @@ def tile(game, donor, number, palette, alternate=False):
 def scenery(ref):
     if isinstance(ref, dict) and ref.get("art", "").startswith("grey-isles/"):
         name = ref["art"].split("/", 1)[1]
-        if (name in SCENERY + ACT_TWO + OUTER + LANDSCAPE + THICKETS or name in TIMED) and len(ref) == 1:
+        if (name in PIECES or name in TIMED) and len(ref) == 1:
             return name
 
 
@@ -168,13 +186,16 @@ def shaded(chunk, source):
 def place(chunks, game, name, obj, pic, source=None):
     toggle = game == "sl" and name in TOGGLES
     name = TIMED.get(name, name)
-    if name in SL_SCENERY and game != "sl":
-        raise ValueError(f"{name} requires Shattered Lands")
-    data = (isles.ROOT / "scenery" / variant(game) / (name + ".chunk")).read_bytes()
+    # Wake takes the Shattered Lands picture where it has none of its own. The thorns are in the greens of area 35's
+    # palette, and Wake's helper draws the shade.
+    borrowed = game != "sl" and not (isles.ROOT / "scenery" / "wr" / (name + ".chunk")).exists()
+    data = (isles.ROOT / "scenery" / ("sl" if borrowed else variant(game)) / (name + ".chunk")).read_bytes()
     width, height = art.decode_frame(data)[:2]
-    if game == "sl" and name in SHADED:
+    if name in SHADED and (borrowed or game == "sl"):
         width, height = SHADED[name]
-        data = shaded(data, source)
+        data = shaded(data, None if borrowed else source)
+    if borrowed:
+        data = icons.recolour_frames(data, isles.wake_colours(35 if name in THICKETS else 6))
     chunks["BMP ", pic] = data
     script = 0
     if toggle:
@@ -189,7 +210,7 @@ def build(imports, name):
     place(imports.chunks, imports.stock.game, name, obj, pic, imports.source)
     if name in LAMP_SWITCHES:
         # Native switch, ready for a separate Use hook at each lamp.
-        imports.chunks["RDFF", obj] = dataitems.renumbered(imports.objects["RDFF", 2243], obj)
+        imports.chunks["RDFF", obj] = dataitems.renumbered(imports.objects["RDFF", SWITCH[imports.stock.game]], obj)
     for key in (("BMP ", pic), ("SCMD", pic)):
         for source in (imports.stock.resources, imports.objects):
             if key in imports.chunks and key in source and source[key] != imports.chunks[key]:
@@ -201,10 +222,12 @@ def catalogue(stock):
     result = isles.Catalogue(stock)
     names = SCENERY + (ACT_TWO if stock.game == "sl" else PAIRED) + tuple(TIMED)
     # Append each generation after the preceding figures AND scenery.
-    if stock.game == "sl":
-        names += (*isles.OUTER_FIGURES, *OUTER, *LANDSCAPE, *isles.MORE_FIGURES, *THICKETS)
+    names += (*isles.OUTER_FIGURES, *OUTER, *LANDSCAPE, *isles.MORE_FIGURES, *LATER)
+    if stock.game == "wotr":  # what came to Wake last (2026-12-22)
+        names += (*(n for n in isles.FIGURES if n not in result.ids and n not in names),
+                  *(n for n in ACT_TWO if n not in PAIRED))
     for i, name in enumerate(names, len(result.ids)+1):
-        if name in isles.OUTER_FIGURES or name in isles.MORE_FIGURES:
+        if name in isles.FIGURES:
             result.add_figure(stock, name)
             continue
         result.ids[name] = i

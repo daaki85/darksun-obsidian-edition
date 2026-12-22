@@ -70,6 +70,58 @@ the sick crewman, the silt runners, the kanks, the wall-walkers, the floaters an
 **Dev: the Druid's isle and the giants' isle laid out like the game's own maps** (#1305, #1309). The staged Act 3
 maps, with a map able to borrow Shattered Lands' cliffs in its own colours.
 
+**The kank, the giants and the heir's bed redrawn** (Grey Isles, both games, #1337, branch `claude/heir-in-bed`). **Changed**:
+the kank is a giant black ant with six long legs, no longer a recoloured beetle. The giants' legs pass each other when they
+walk sideways. Their chief wears the crown and string of teeth of his portrait, and is a little larger than his people. The
+sick heir lies in a bed like the game's own patient's, and tosses and turns in it (`isles.RESTLESS`).
+
+**New maps entered from Tyr** (area editor, both games, #1334, branch `claude/doorway-from-tyr`). **Fixed**: a new map with a
+doorway from Tyr was left out of the start ("Unexpected end of MAS 50") since the feyrs came to its streets, as was one
+entered from any other map whose script the Loader adds to (54, 55 and 65 in the sequel; 4 and 26 in Shattered Lands).
+The doorway now goes before such a script's first command (`areas.doorway`).
+
+**Eight open issues** (#1338, branch `claude/open-codex-issues`). **Fixed** (both games): a Battle Dancer's dance and Wild
+Fighting end with their fight even when the next one's first rounds were lost from the log (#1333). The log tells a
+preserver who knows more spells than INT allows the limit as well as the count (#1324). A new map's wells and borrowed
+fire rings work with no `actors` in its layout (#1329). **Fixed** (Shattered Lands): a write refused during Dinos's meal
+no longer leaves part of the party unrested (#1307), and Hayneedle's script edit leaves a cut-short script alone (#1335).
+**Fixed** (Wake of the Ravager): the log names Fermin's Dusk Robe for its +1 on saves (#1312). **Docs**: when Windows
+can ask again about a downloaded file (#1331), and what the arena's body holds (`worldgear.py`, #1316).
+
+**The mod's figures in the area editor** (both games, #1323, branch `claude/redrawn-in-editor`). **Fixed**: the editor showed
+Wake of the Ravager's old figures, and a Shattered Lands map that borrowed one got the old one. Both have the redrawn
+figures now, and the weapons people carry. **New**: Celgor (3150), the thri-kreen's body (2666) and Tyr's small feyrs
+(7000) can be placed in either game (`areaart.modded`, `celgor.py`).
+
+**Borrowed torches and wells work** (area editor, both games, #1319, branch `claude/borrowed-torches`). **Fixed**: torches,
+candles, braziers, wells, fire rings, shutters, wardrobes and chests taken from the other game came as pictures only.
+Now Use lights a torch or puts it out, a well gives a drink, a fire ring a rest, a chest opens, and Look names each. They
+light the ground at night, as recoloured lights of the same game now do too. Their shade no longer turns pink. A
+game's own wells work on a new map without a script (`areaart.py`, `worldlights.py`). **Fixed** (Shattered Lands, Day
+and night): a candle or candelabra that is out no longer lights the ground.
+
+**Scenes the party can miss** (area editor, both games, #1318, branch `claude/missed-story-check`). **New**: Check area
+shuts each trigger drawn across a way and walks the map from every arrival. If the party still gets to the other side,
+it names a square on the way round. `missable` in the trigger's instructions silences it (`areaways.py`). It also
+warns of four or more people, creatures or beds in even rows, which the games' own maps do once each (`arealook.py`).
+
+**Figures on film** (#1325, branch `claude/figure-film`). **Dev**: `playtest/figfilm.py` films a test fight in either game and
+lists which of an Isles figure's pictures were drawn, checked pixel by pixel against the art. All 35 redrawn figures
+were filmed with it ([log](playtest/logs/2026-12-22-figures-on-film.md)).
+
+**Tyr no longer stays black by day** (#1320, branch `claude/tyr-day-black-screen`). **Fixed**: the elven evenings (#1314)
+ended the area's own script early in both games. In Wake of the Ravager the screen was then never lit on coming into
+Tyr by day, and in Shattered Lands' Elven Caravan one place of the game's own, at (8, 88), did nothing. The evenings'
+script now goes back to the area's with 19h (`elvenevenings.py`).
+
+**Elven evenings** (both games, #1314, branch `claude/elven-evenings`). **New**: with Day and night on, from 18:00 to 06:00
+elves dance round a fire at Shattered Lands' Elven Caravan and in Tyr's Shadow Square, and an elf throws dice with the
+party for 5, 20 or 50 ceramic pieces. In the caravan Madame Larissa reads the moons for 50, and tells of something the
+party has yet to see to. In the square a Night Trader sells twelve scrolls, potions and fruits no shop of the sequel
+has. The day's people and shops all stay. No saved number is used (`elvenevenings.py`). **Fixed**: a game saved in Tyr
+with feyrs about keeps their hooks (`tyrfeyrs.py`: they had no entry point, by which a save keeps a script's part). The sequel's scripts
+for the feyrs and the elves stay out when their objects could not be made (another mod's file with their numbers).
+
 **Shade in the right colours on entering an area, Wake of the Ravager** (#1310, branch `claude/wall-shade-area-change`).
 **Fixed: DSCLOG2**: after a move to another area the shade beside walls and under figures was drawn through
 the last area's table of darker colours, as pink or black specks, until the party walked. The table is now
@@ -110,6 +162,12 @@ flags you tick, in either game. The map needn't be saved first, and saves made i
 **New**: a layout can add scenes to an original script in either game (`hooks`), bring its own people into one
 (`spawn`, `send`) and ask questions that read and set flags in a Shattered Lands talk. **Check all maps** finds
 what one map's check can't: missing maps, moves into walls, flags nobody sets, saved numbers running out.
+
+**Two keys pressed close together no longer stop the game** (both games, #1308, branch `claude/keys-freeze-fix`). **Fixed: a bug
+of the original game**: its keyboard interrupt looks for a key and then reads it, and the test that should keep a second
+keyboard interrupt out in between was never true. A key pressed or let go in that moment took the first one's key, and
+the game waited for a key for ever, deaf to every key and click. One byte in each game's copy (`keys_once`) mends the
+test. Found in Wake of the Ravager during a fight in Tyr.
 
 **The area editor shows how the game's own maps work** (#1288, branch `claude/stock-map-view`).
 **New**: **What's here**, over a map opened with **Open area** or seen through **View**, marks its exits,

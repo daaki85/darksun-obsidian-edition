@@ -6170,7 +6170,8 @@
         },
         {"message": "The party gains 3,000 experience points!"},
         {"xp": 3000}
-      ]
+      ],
+      "missable": true
     },
     {
       "rect": [20, 28, 107, 1],
