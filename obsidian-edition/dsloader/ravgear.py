@@ -312,11 +312,16 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # Alliance guard (166) or a Thief (60) the walkthrough never fights: their first placements (2026-11-29),
     # moved to the Draxans, templars and gladiators of the same weapons, and the magic Cahulaks +1 and Polearm +1 too.
     122: ("metal mace", "metal dagger"),          # a Templar in Tyr (the walkthrough's at the pyramid's grate)
-    506: ("obsidian mace", "bone dagger"),        # a Templar in the Pyramid
-    207: ("metal polearm", "polearm +1", "metal short sword"),  # a Draxan with a polearm, Tyr
-    516: ("metal cahulaks", "metal pick", "metal great axe"),   # a Gladiator with cahulaks, the Pyramid
-    203: ("obsidian cahulaks", "cahulaks +1", "bone axe"),     # a Draxan with cahulaks
-    201: ("bone helm", "bone short sword", "obsidian short sword", "bone great axe"),  # Draxans in the Crypt
+    # (each at most the weapons his two hands can hold: the spares nobody used went on 2026-12-22, Daaki's pick, some
+    # to the bare people below; the Weaponer, 153, sells every kind)
+    506: ("obsidian mace",),                      # a Templar in the Pyramid
+    207: ("polearm +1",),                         # a Draxan with a polearm, Tyr
+    516: ("metal cahulaks",),                     # a Gladiator with cahulaks, the Pyramid
+    203: ("obsidian cahulaks", "cahulaks +1"),    # a Draxan with cahulaks
+    201: ("bone helm", "obsidian short sword"),   # Draxans in the Crypt
+    # people the party fights who carried nothing, and who strike no more often with a weapon than with a fist
+    369: ("bone dagger",),       # the Pyramid garden's five defilers, with the Woman in White
+    246: ("bone short sword",),  # the thief among the guards of the mind flayers' laboratory
     160: (ROBE,),                    # Fermin, the defiler at the Crypt's door (the walkthrough's old man, killed)
     3088: ("metal dagger", "armor +3", "gem"),
     3089: ("bone helm", "torch"),

@@ -1122,6 +1122,7 @@ is kept for a saved game's, which `mend_kin` makes 229.
 A clone whose number the game's SEGOBJEX already holds (an `OJFF` or `RDFF` of that number, in a
 changed copy of the game) is left out with a warning, and the object there is kept
 (`worldgear.object_chunks`; Codex's #859, `tests/test_worldgear.py`).
+The Castle Guard's object holds no gift since the metal polearm went to Zeefram: it is kept for saved games.
 (People of a kind share an object, so every Tari, Renegade and Wild Mul carries
 theirs; the caravan's buried chest is an object the dig's script makes, and has
 the Boots of Elvenkind in it.) The Elven Leader's script (46, in the scripts'
@@ -1688,7 +1689,10 @@ picture already stored on a saved map. Party equipment still uses the game's
 own drawing routine.
 
 The [studies](https://github.com/daaki85/darksun-obsidian-edition/pull/1117)
-supply 78 Shattered Lands and 95 Wake variants. `npcgear.zip` holds the changed
+supply 78 Shattered Lands and 95 Wake variants. Six more were drawn later: the Tari guards' bone axe
+(`sl-1712-axe`), Zeefram's polearm (`sl-1118-polearm`, the pole of 150's edits: the two figures share their poses),
+and Mirlon's short sword and the Trustee's club (`sl-424-short-sword`, `sl-424-club`, from 424's long sword); and in Wake the garden defilers' dagger and the thief guard's
+short sword (`wake-2425-dagger`, `wake-3967-short-sword`). `npcgear.zip` holds the changed
 pixels in frame order. Its index identifies each source by picture, script
 and SHA-256 digests. A different source or an occupied destination leaves
 that figure alone. Numbers start at 7400 in each game. Shattered Lands uses
