@@ -1105,6 +1105,15 @@ class AreaChecks:
         actor["sight"]["actions"].reverse()
         with self.assertRaisesRegex(ValueError, "talk last"):
             areastory.Story(self.stock, story, dict(self.stock.scripts)).sight(actor, 20000)
+        # The talk ends the script it is opened from: inside a when, and when struck, the rest was never run.
+        when = {"when": {"if": flag, "actions": [{"talk": True}]}}
+        for event, actions in (("sight", [when, {"set": flag}]), ("attacked", [{"talk": True}, {"xp": 5}])):
+            struck = {"mood": "talk", event: {"actions": actions}}
+            maker = areastory.Story(self.stock, story, dict(self.stock.scripts))
+            maker.talks[20000] = 1
+            with self.assertRaisesRegex(ValueError, "talk last"):
+                maker.sight(struck, 20000) if event == "sight" else maker.struck(kalzith._Script(), struck, 20000)
+        maker.actions(kalzith._Script(), {"actions": [{"set": flag}, when]}, 20000)
 
     def test_a_death_is_counted_at_the_killing_blow(self):
         """65h runs at every blow, a miss too: `dead` held after one swing at the last foe of a group."""

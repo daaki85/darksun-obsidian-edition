@@ -921,6 +921,9 @@ class Story:
         actions = node.get("actions", [])
         if not isinstance(actions, list) or len(actions) > 64:
             raise ValueError("Use a list of up to 64 actions")
+        if any("talk" in a for branch in [{"actions": actions[:-1]}, *branches({"actions": actions[:-1]})]
+               for a in branch.get("actions", []) if isinstance(a, dict)):
+            raise ValueError("Put talk last: its end is the script's end too, and what follows would never run")
         for index, action in enumerate(actions):
             if not isinstance(action, dict) or len(action) != 1:
                 raise ValueError("Each action needs one command")
@@ -1397,8 +1400,6 @@ class Story:
         keys(node, "range if unless actions missable")
         if not node.get("actions"):
             raise ValueError("Give sight an action")
-        if any("talk" in a for a in node["actions"][:-1]):
-            raise ValueError("Put talk last: the game forgets the script's numbers when it returns")
         script = kalzith._Script()
         command(script, 0x1d, ("var", 0x89, 38))
         self.talk_face = self.speaker_face(actor, obj)
