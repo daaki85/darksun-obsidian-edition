@@ -1527,6 +1527,10 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     evening = elvenevenings.object_chunks({**chunks, **added})
     items.update(evening)
     added.update(evening)
+    from . import arenafoes  # (the Isles' creatures in the arena)
+    arena = arenafoes.object_chunks({**chunks, **added})
+    items.update(arena)
+    added.update(arena)
     from . import storyitems
     added.update(storyitems.object_chunks({**chunks, **added}))
     from . import festivals  # (the arena's festival prizes, each an object of its own)

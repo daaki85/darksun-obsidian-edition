@@ -298,8 +298,8 @@ def build(imports, ref, change=False):
     name = key(ref)
     rav = imports.stock.game == "wotr"
     base_object(imports.stock, name)
-    obj = imports.allocate(creature=True)
     part = "change" if change else "base"
+    obj = imports.allocate(f"figure {name} {part}", creature=True)
     pic = imports.figures.setdefault((name, part), obj)
     if pic == obj:
         imports.chunks["BMP ", pic] = picture(name, part, rav)

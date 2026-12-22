@@ -589,14 +589,17 @@ LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)
 
 
-def with_entry(entries: bytes, script: int = SCRIPT, place: int = START) -> bytes:
+def with_entry(entries: bytes, script: int = SCRIPT, place: int = START, number: Optional[int] = None) -> bytes:
     """The game's table of script entry points with his talk's (once). A save keeps each talk
     command as its entry's number, and loading turns the number back into place and script: one
-    not in the table is saved as 0 and comes back as entry 0, a dead one."""
+    not in the table is saved as 0 and comes back as entry 0, a dead one. NUMBER: the entry's own, else the
+    next after the table's last."""
     table = [ENTRY.unpack_from(entries, i) for i in range(0, len(entries) - ENTRY.size + 1, ENTRY.size)]
     if any(e[1:] == (place, script) for e in table):
         return entries
-    return entries + ENTRY.pack(max((e[0] for e in table), default=-1) + 1, place, script)
+    if number is None:
+        number = max((e[0] for e in table), default=-1) + 1
+    return entries + ENTRY.pack(number, place, script)
 
 
 def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
@@ -604,7 +607,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
                   magic: bool = True, cloak: bool = False, tome: bool = False,
                   pens: bool = True, hay: bool = False, champions: bool = False,
                   lantern_slot: bool = True, commander: Optional[bytes] = None,
-                  night: bool = True, spear: bool = False, elves: bool = False) -> Dict[Tuple[str, int], bytes]:
+                  night: bool = True, spear: bool = False, elves: bool = False,
+                  arena_foes: bool = False) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of GPLDATA: his conversation, and the master script running it (and
     Semyon's, semyon.py; Dinos's and the Trustee's questions, pensasks.py; Alagorn on Kreenfang
     and Shadowseeker, alagorn.py), each part only if switched on (the Options tab's new content)."""
@@ -684,9 +688,14 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     out.update(ag.retold_chunks(chunks, field_types, out))
     from . import kurzak  # Kurzak noticing Legcrusher is gone (kurzak.py): always
     out.update(kurzak.script_chunks(chunks, field_types, out))
+    from . import kurzakweapons  # Kurzak, bribed, sells another weapon for a broken one (kurzakweapons.py): always
+    out.update(kurzakweapons.script_chunks(chunks, field_types, out))
     if champions:  # the champions' bout after Scar's death (champions.py; their objects in the objects' copy)
         from . import champions as ch
         out.update(ch.script_chunks(chunks, field_types, out))
+    if arena_foes:  # the Isles' creatures in the arena (arenafoes.py; their objects in the objects' copy)
+        from . import arenafoes
+        out.update(arenafoes.script_chunks(chunks, field_types, out))
     from . import festivals  # the arena on a festival day (festivals.py): always
     out.update(festivals.script_chunks(chunks, field_types, out))
     if kalzith:  # Celgor's win in the arena's opening show told, and his walk out (celgor.py)
@@ -936,11 +945,12 @@ def write_scripts(source: str, dest: str, kalzith: bool = True, semyon: bool = T
                   ring: bool = True, arms: bool = True, magic: bool = True, cloak: bool = False,
                   tome: bool = False, pens: bool = True, hay: bool = False, champions: bool = False,
                   lantern_slot: bool = True, commander: Optional[bytes] = None,
-                  night: bool = True, spear: bool = False, elves: bool = False) -> None:
+                  night: bool = True, spear: bool = False, elves: bool = False,
+                  arena_foes: bool = False) -> None:
     """The game's GPLDATA.GFF (SOURCE, only read) with Kalzith's conversation (and the rest of
     the new content switched on), to DEST."""
     _write(source, dest, lambda data: script_chunks(data, kalzith, semyon, vulture, ring, arms, magic, cloak, tome, pens,
-                                                             hay, champions, lantern_slot, commander, night, spear, elves))
+                                                             hay, champions, lantern_slot, commander, night, spear, elves, arena_foes))
 
 
 def write_region(source: str, dest: str, gifts=()) -> None:

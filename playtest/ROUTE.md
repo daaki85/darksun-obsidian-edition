@@ -203,6 +203,11 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ### Into the arena from the pens
 
+- **Any visit's fight in under two minutes, without Kurzak's call** (for a look at the foes, not for a kept save:
+  [log](logs/2026-12-22-arena-new-creatures.md)): `loadsave.sh pens-after-arena`, `setcount.py N` (N 1 for the second
+  trip's fight, 6 or more for the random waves, 16 or more for the big monsters), `healparty.py`, `startat.py 0x2A 30 14`,
+  `panel.sh hide`, `walkto.py 504 360`, `viewto.py 504 360`, then clicks at (144, 145), with `boxclick.sh` for the Announcer's
+  boxes, until `fight_on 1`.
 - (the user) After the call, Kurzak's entryway (`route.py 1592 584`), his stop (1592, 520), north
   to (1592, 440), east along the corridor at y 408 (walkto in two steps: further north, y 376,
   counts as escaping and sets off the alarm) to (1816, 408), then a click into the gap in the brick

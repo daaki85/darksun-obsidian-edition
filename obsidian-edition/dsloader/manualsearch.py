@@ -149,10 +149,15 @@ def index(pages) -> list:
 
 
 def script(pages) -> str:
-    """manual/search.js: the index and the script that searches it."""
+    """manual/search.js: the index and the script that searches it. Each section is on a line of its
+    own, so two branches that change different sections merge."""
     with open(SCRIPT, encoding="utf-8") as f:
         code = f.read()
-    data = json.dumps(index(pages), ensure_ascii=False, separators=(",", ":"))
+
+    def line(value):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    names, entries, synonyms = index(pages)
+    data = f"[{line(names)},\n[" + ",\n".join(map(line, entries)) + f"],\n{line(synonyms)}]"
     return ("/* Made by obsidian-edition/dsloader/manualsearch.py from the manual's pages and manualsearch.js: "
             "run python -m dsloader.manual */\n"
             f"window.MANUAL_SEARCH = {data};\n{code}")

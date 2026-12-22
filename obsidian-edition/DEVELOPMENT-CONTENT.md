@@ -27,6 +27,7 @@
   - [The game's people's gear](#the-games-peoples-gear)
   - [Pehtucl's chest](#pehtucls-chest)
   - [The champions' bout](#the-champions-bout)
+  - [Our creatures in the arena](#our-creatures-in-the-arena)
   - [The cooked vulture](#the-cooked-vulture)
   - [Defilers' scrolls](#defilers-scrolls)
   - [Festivals](#festivals)
@@ -587,6 +588,19 @@ narration in the game's words for a guard's masked yell, GPL 137 at FF2h; 100 ag
 fields 74 and 75 are set to 2 (40h, as the guards' sight trigger does, GPL 74 at 2Bh), he gets the
 ambush guards' orders (08h hunt, 6Fh GPL 74 at 100, 1Bh GPL 74 at 89, range 5) and the script
 ends (31h); elsewhere the game's two lines, then back to 374h. Verified: [log](../playtest/logs/2026-11-11-legcrusher-fountain.md). Tests: `FountainTests`.
+
+**Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
+A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
+is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under
+CHA, "Give him the money?". A break (DSUN.EXE 59E96h) makes the record type 6Bh with object 1210's picture and no value,
+keeping nothing of the weapon, so the party names a kind; the kinds are those `Game.item_breaks` lets break. The plain
+stone pick has the same picture and a value of 8: the query (33h) tells them apart by value, but TAKE (5Ch) can't, so he
+takes the broken one only with no stone pick carried, and the pick he sells is made from an object of the Loader's own,
+2746. Local 13 (the game uses 0 to 12) ends the offer for that talk after a lost haggle. The missing-item watch takes a
+broken weapon's going as ordinary (`itemwatch.ordinary_loss`). **A talk's menu shows ten replies at most**: the
+eleventh on can't be reached, so his kinds are two lists. **A query answers yes or no, not a count**, and its last value
+runs on to the next bracket (`value == 0 > 0`), so close the bracket right after it. The script is 9,479 bytes with every
+change of ours. Verified: [log](../playtest/logs/2026-12-22-kurzak-weapons.md). Tests: `test_kurzakweapons`.
 
 **The Trustee** (`pensasks.py`). The Trustee's key (his own pick, in his talk): a thief with no room for it has
 it dropped at his feet (script 146), and his rounds (script 8, from 3767; its
@@ -1830,6 +1844,27 @@ it was kept for good: the arena's from one visit lay there at the next (the user
 bytes to go round twice, -1101 and then -2666 (the object a local, [BP-4]; the far calls' bytes left
 where they are), so a kreen body goes with the others. Tested in an emulator
 (`tests/test_bodies_cleared.py`) and in play ([log](../playtest/logs/2026-12-04-kreen-bodies-cleared.md)).
+
+## Our creatures in the arena
+
+([In the features page](FEATURES.md#new-creatures-in-the-arena).)
+
+`arenafoes.py`: eight objects of the Loader's own, 2770-2777, with the Isles' figures (pictures 3160-3175, two
+each) and the stats the Isles' maps give them (`test_arenafoes` compares the two). In the arena's script 2:
+
+- **The second visit's fight** (number 12 at 1: two Renegades, two Wild Muls): the call at 1638h that puts the
+  muls in goes to a part of ours that also puts in a Silt Runner and a spearman of theirs (a bone polearm and an
+  obsidian javelin, put in hand by `people.py`).
+- **The random waves.** The script has two wave makers: 18B0h (visits past the fifth, and a day's extra fights
+  from the fifth on: 30 picks) and 219Eh (visits past the fifteenth,
+  and once after the Announcer's "Release the big monsters!", flag 14: 9 picks). Each loops once a foe, and lets
+  seven kinds into a wave (local 11). Ours chooses one creature as the wave starts (local 15: the first maker any
+  but the giant, the second the Wall-Walker or the giant) and takes one pick in five for it, while fewer than
+  seven kinds are in. It counts as one kind (local flag 28), so a wave's size and picture memory stay the game's.
+
+The script is 11,302 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 74 left. The
+objects' copy is made again when `art/grey-isles` changes (`prepcache.key`). Wake of the Ravager has no such arena.
+Verified: [log](../playtest/logs/2026-12-22-arena-new-creatures.md).
 
 ## The cooked vulture
 

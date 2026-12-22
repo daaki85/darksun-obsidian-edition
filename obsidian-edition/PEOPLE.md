@@ -5,9 +5,9 @@ are, where they are and what happens with them. [Features and rules](FEATURES.md
 each one's switch, without the story.*
 
 The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what
-Dinos and the Trustee say of them, the champions' bout, the cooked vulture and Legcrusher at the
-fountain. On the road to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma
-and the Old Watcher. All but Legcrusher's scene and the Grey Isles road have a switch in the Options
+Dinos and the Trustee say of them, the champions' bout, the cooked vulture, Legcrusher at the
+fountain and the weapons Kurzak sells. On the road to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma
+and the Old Watcher. All but Legcrusher's scene, Kurzak's weapons and the Grey Isles road have a switch in the Options
 tab's **New content** section, on by default. People and the bout count from the next start, in
 places not yet visited; a saved game keeps what it already has.
 
@@ -23,9 +23,12 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
   - [Breaking out with Scar](#breaking-out-with-scar)
 - [What Dinos and the Trustee say about them](#what-dinos-and-the-trustee-say-about-them)
 - [The champions' bout](#the-champions-bout)
+- [The arena's new creatures](#the-arenas-new-creatures)
 - [The cooked vulture](#the-cooked-vulture)
 - [Legcrusher at the fountain](#legcrusher-at-the-fountain)
+- [Kurzak sells weapons](#kurzak-sells-weapons)
 - [The Grey Isles road](#the-grey-isles-road)
+- [On the Grey Isles](#on-the-grey-isles)
   - [Hadra, Garr and Toma](#hadra-garr-and-toma)
   - [The Old Watcher](#the-old-watcher)
 
@@ -203,6 +206,30 @@ Their bodies hold the gear listed above, including the elf's unspent Chill Arrow
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
 
+## The arena's new creatures
+
+The creatures made for the Grey Isles fight in the arena too, as strong as they are there. A pair of silt
+runners, one bare-handed and one with a bone polearm and an obsidian javelin, joins the two muls and two
+halflings on the party's second trip. The rest come in the arena's random fights, up to one kind of them in a
+fight, among the game's own creatures and in place of some of them:
+
+| Creature | Level | HP | AC | THAC0 | Attacks | XP | Random fights |
+|---|---|---|---|---|---|---|---|
+| Silt Runner | 2 | 11 | 7 | 19 | two claws of 1d3 and a bite of 1d6 | 35 | from the sixth trip |
+| Silt Runner with a polearm and javelin | 2 | 11 | 7 | 19 | by weapon | 35 | from the sixth trip |
+| Soldier Kank | 3 | 13 | 5 | 17 | 1d8 | 175 | from the sixth trip |
+| Erdlu | 3 | 13 | 7 | 17 | 1d6 and 1d4 | 65 | from the sixth trip |
+| Silt Spawn | 2 | 9 | 8 | 19 | 1d8 | 65 | from the sixth trip |
+| Floater | 3 | 13 | 8 | 17 | six of 1d4, or Psychic Crush from a distance | 420 | from the sixth trip |
+| Wall-Walker | 6 | 27 | 3 | 14 | two of 2d6 and one of 2d4 | 1,500 | from the sixth trip |
+| Giant | 14 | 63 | 4 | 7 | 2d8+8 | 6,000 | from the seventeenth trip |
+
+A party that stays for a fifth fight in one trip meets the random fights sooner, and one that insults the Announcer
+into "Release the big monsters!" gets the late fights, the giant's, at once. Nothing switches them off, and
+Wake of the Ravager has no such arena.
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena).
+
 ## The cooked vulture
 
 Hit the arena's vulture and its feathers come off (a plucked vulture); the slave pens' campfire
@@ -244,6 +271,37 @@ game has him say. With the new items on he fights with a **Cahulaks +1** in plac
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
 ("Kurzak and Legcrusher", "Legcrusher at the fountain").
 
+## Kurzak sells weapons
+
+Always on, with no switch. Weapons of bone, stone and obsidian can break in a fight, and the slave
+pens have no merchant. Once **Kurzak**, the leader of the guards, has taken a bribe, a party
+carrying a Broken Weapon can tell him about it:
+
+> **My weapon broke. I need a new one.**
+>
+> You can't give us a good show with your bare hands! I could sell you a weapon. What do you want?
+
+He sells a plain one of any kind that can break, and asks bone, stone or obsidian where there is a
+choice. The game keeps nothing of what a broken weapon was, so the party names what it wants. He
+wants twice what a merchant asks, and never under the 40 ceramic pieces of his empty flask:
+
+| Weapon | Price, in ceramic pieces |
+|---|---|
+| Long sword | bone 90, obsidian 150 |
+| Great sword | bone 200, obsidian 300 |
+| Great axe | bone 40, obsidian 50 |
+| Lotulis | stone 40, obsidian 60 |
+| Short sword, dagger, axe, mace, pick, polearm, gythka, cahulaks | 40 |
+
+He can be talked down to half as for the flask: a d20 under the speaker's CHA. If it fails, he is done
+selling until the party talks to him again. He takes the broken weapon away with the deal, unless
+the party also has a stone pick, which his script can't tell from a broken weapon.
+
+![Kurzak asks what the party wants, over a list of weapons, then names his price: "That'll cost you 90 ceramic pieces."](docs/kurzak-weapons.png)
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
+("Kurzak's weapons").
+
 ## The Grey Isles road
 
 Always on, with no switch, in every Shattered Lands game started from the Loader. The road runs east
@@ -274,7 +332,8 @@ never a second.
 Bring the cord to Hadra ("We found Toma. He sent this.") for her salt money, **300 ceramic**, and
 **1,500 XP**. She leaves at once for the Cliff, whatever Toma said, and Garr keeps the camp. On the
 Cliff she waits by Toma and asks the party to find a cure for his bite from the tunnel's lamp keeper.
-The Journal's "Hadra's brother" ends on her plea. The cure is for a later act.
+The Journal's "Hadra's brother" ends on her plea. The Druid's cure, brought back to Toma, starts "Toma's
+arm", and Hadra pays for it with Linebreaker, a metal polearm +2.
 
 ### The Old Watcher
 
@@ -288,3 +347,25 @@ He also answers about the way on (there is none: find another) and about going b
 hunt the east fork in pairs). Once the party has seen the boat carved in the floor, he answers about
 that too. Asked about a cure, he says his people's healers went over to the isle long ago. A cleric
 who passes a WIS check can ask what he swore to do.
+
+## On the Grey Isles
+
+Past the tunnel's lamps (Acts 2 to 4; the Journal keeps their quests under "The Grey Isles"). Every
+one of them has a secret that comes out later in the story, so this list keeps to who they seem.
+
+- **House Tsalaxa's outpost** on the merchants' isle: the **patriarch**, who hires fighters against the
+  ssurran raiders; the **matriarch**, cold to strangers; their **daughter**; their sick son, the **heir**,
+  kept from view; the **captain** of the guards; and the **house agent** in the market, who sends fighters
+  to the hall by day. A **relic trader** in the market sells relics dug from under the isle and some of the
+  mod's own weapons and robes.
+- **The ssurran village** across the silt: **Dirssa**, chief since he killed the old chief, Kivssan; the
+  **shaman**, loyal to Kivssan's memory; and Kivssan's **spirit** by his grave.
+- **The matriarch's pilot**, at the isle's pier, sails the party to the outer isles.
+- **The Druid** on his own isle, who made the Grey's Scale; he gives its chest piece to those who bring
+  him his son, and enchants its helm.
+- **The giants' chief**, who welcomes guests who signal from the shoal and wants his cove cleared, and the
+  **Old Gardener**, the Old Watcher's twin, in the halflings' garden on the giants' isle.
+- **A prisoner** in the cells of the maze below the ruins of the curse.
+
+At the end the house and the tribe can make peace. If they do, two ssurran warriors (level 9, 46 hit
+points, as the game's own Village Hero) join the party at Shattered Lands' last battle.

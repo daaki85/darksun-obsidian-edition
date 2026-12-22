@@ -3029,7 +3029,7 @@
     }
   ],
   "triggers": [
-    {"rect": [117, 5, 4, 1], "actions": [{"move": [12, 64, 24]}]},
+    {"rect": [117, 5, 4, 1], "actions": [{"clear": "Mirror shown"}, {"move": [12, 64, 24]}]},
     {
       "rect": [116, 16, 5, 1],
       "unless": "Scratches",

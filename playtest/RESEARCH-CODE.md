@@ -322,6 +322,9 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   handler that writes a game offset as the way back (`mov word [bp+..], 0xACC0`) sends it nowhere, and a
   caller's segment word on the stack is not the game's. Add a step to the INT's way back, and tell callers
   apart by segment * 16 + offset.
+- **An arena fight on it** (logs/2026-12-22-arena-new-creatures.md): export `DS_WIDE=0`, then [the route's steps](ROUTE.md#into-the-arena-from-the-pens).
+  With the wide view on, `walkto.py` misses the bone wall's gap in the kit's small window. `loadsave.sh` keeps its first clicks
+  off the title's menu there (they started a new game until then).
 - **Its sound**: `PT_AUDIO=FILE` records it (49,716 Hz), and since 2026-12-13 it is as loud as DOSBox 0.74,
   sound for sound: [the sounds' recipes](RESEARCH-PICTURES.md#sounds).
 - **Started by hand** (no Loader, no dice log: a quick look at the intro), run `dsun --game GAME --cd

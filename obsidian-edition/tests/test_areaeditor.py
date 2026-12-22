@@ -122,6 +122,17 @@ class Window(unittest.TestCase):
                 window.map.event_generate("<Control-z>")
                 self.assertNotEqual(window.layout, layout)
 
+    def test_an_empty_chest_is_given_loot(self):
+        import tkinter as tk
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game, objects=[[None, [400, 400, 0, 0, {"art": "grey-isles/chest"}]]])
+                window.switch("Objects")
+                window.select(next(i for i, row in enumerate(window.placed) if abs(row[4]) in window.borrowed.refs))
+                page = self.scripts(window)
+                self.press(page.window, "Choose loot")
+                self.assertIn("Trapped", [w["text"] for w in self.widgets(page.window) if isinstance(w, tk.Checkbutton)])
+
     def test_escape_asks_before_it_drops_a_story(self):
         from dsloader import areaeditstory
         for game in GAMES:

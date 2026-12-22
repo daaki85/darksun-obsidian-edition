@@ -11,9 +11,12 @@ ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "d
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water")
 WORN = ICONS[:4]
 # SL type offsets. Wake omits four bytes before material and uses a byte for weight.
-RULES = {"weight": (4, 65535), "slot": (9, 12), "sides": (12, 100), "dice": (13, 20),
+RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (12, 100), "dice": (13, 20),
          "damage": (14, 127), "classes": (16, 65535), "ac": (18, 20)}
-INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127)}
+# "power": the spell a worn item puts on its wearer, kept as the game keeps it (the spell's number plus one,
+# 0 for none: Resist Fire, Shattered Lands' 87, is 88). SL keeps it in the byte at 0Fh and the word at 2
+# (worldgear.head_item); Wake in the words at 2 and 10h (ravgear.ITEM_SPELL, ITEM_POWER).
+INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127), "power": (15, 255)}
 
 
 def limits(key, rav):
@@ -90,9 +93,9 @@ def prepare(imports, layout):
         shared = spec.get("shared")
         if shared and (not spec.get("quest") or spec.get("edit")):
             raise ValueError("Share only new quest items")
-        identity = ("shared" if shared else str(layout["area"])) + "/" + key
-        slot = imports.reserved.setdefault(identity, len(imports.reserved))
-        areas.number(slot, 0, 299)
+        slot = imports.numbers.item(key, shared)
+        if slot is None:
+            raise ValueError("No item numbers left")
         number = 4600 + slot
         obj = base if spec.get("edit") else number
         if shared and str(obj) in imports.inventory:
@@ -113,6 +116,12 @@ def prepare(imports, layout):
                 value = checked(field, spec[field], rav)
                 if field == "value":
                     put(record, at, value)
+                elif field == "power":
+                    put(record, 2, value)
+                    if rav:
+                        put(record, 0x10, value)
+                    else:
+                        record[at] = value
                 else:
                     record[at + (2 if rav and field == "bonus" else 0)] = value & 255
         if spec.get("quest"):
