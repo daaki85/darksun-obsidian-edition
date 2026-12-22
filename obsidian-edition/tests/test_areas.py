@@ -497,27 +497,21 @@ class AreaChecks:
         return dict(self.layout, objects=additions)
 
     def test_isles_act_one_art(self):
-        from dsloader import areaart, art, isles, islesart, nighttint
+        from dsloader import areaart, art, isles, islesart, nighttint, ravshine
         catalogue = islesart.catalogue(self.stock)
-        names = (*isles.SL_BASES, *islesart.SL_SCENERY)
-        if self.game == "wotr":
-            self.assertFalse(set(names).intersection(catalogue.ids))
-            self.assertFalse(set(isles.SL_FACES).intersection(isles.faces(self.game)))
-            for name in names:
-                with self.assertRaisesRegex(ValueError, "Shattered Lands"):
-                    self.stock.build(dict(self.layout, objects=[
-                        [None, [88, 88, 0, 0, {"art": "grey-isles/" + name}]]]))
-            return
-
+        rav = self.game == "wotr"
+        cycled = ravshine.CYCLED if rav else nighttint.CYCLED
+        names = (*isles.ART_BASES, *(n for n in islesart.ACT_TWO + islesart.OUTER + islesart.LANDSCAPE + islesart.LATER
+                                     if n not in islesart.PAIRED))
         objects = [[None, [88 + 48*(i % 32), 88 + 64*(i // 32), 0, 0, catalogue.refs[catalogue.ids[name]]]]
                    for i, name in enumerate(names)]
         imports = areaart.Imports(self.stock)
         self.stock.build(dict(self.layout, objects=objects), borrowed=imports)
-        for name in isles.SL_BASES:
+        for name in isles.ART_BASES:
             for part, count in (("base", 15), ("combat", 11)):
-                bank = isles.picture(name, part, False)
+                bank = isles.picture(name, part, rav)
                 self.assertIn(bank, imports.chunks.values())
-                anchors = isles.bank(name)[part]
+                anchors = isles.bank(name, rav)[part]
                 self.assertEqual(len(anchors), count)
                 for i, (x, y) in enumerate(anchors):
                     w, h, pixels = art.decode_frame(bank, i)
@@ -527,10 +521,13 @@ class AreaChecks:
                     self.assertGreaterEqual(len(colours), 10, (name, part, i))
                     if name == "survivor":
                         self.assertEqual((w, h, pixels), art.decode_frame(bank, 0))
-                    self.assertFalse(any(p in nighttint.CYCLED for row in pixels for p in row))
-            face = isles.portrait(self.stock, imports.chunks, name)
-            if name in isles.faces(self.game) or name == "heir":
-                self.assertEqual(art.decode_frame(imports.chunks["PORT", face])[:2], (32, 32))
+                    self.assertFalse(any(p in cycled for row in pixels for p in row))
+            ports = dict(self.stock.scripts) if rav else imports.chunks  # (Wake's faces take the frame of one of its own)
+            face = isles.portrait(self.stock, ports, name)
+            if name in isles.FACES or name == "heir":
+                self.assertTrue(face)
+                if not rav:
+                    self.assertEqual(art.decode_frame(imports.chunks["PORT", face])[:2], (32, 32))
             else:
                 self.assertEqual(face, 0)
 

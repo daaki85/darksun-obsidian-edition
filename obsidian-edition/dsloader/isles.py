@@ -17,45 +17,52 @@ BASES = {
     "floater": (177, 422), "giant": (308, 370), "kank": (149, 403), "erdlu": (159, 415),
     "wall-walker": (53, 403), "watcher": (114, 432),
 }
-# Art-only SL figures use stock records until an encounter supplies its rules.
-SL_BASES = {"silt-runner": 114, "silt-spearman": 114, "silt-leader": 84,
-            "salt-trader": 118, "salt-guard": 105, "survivor": 78,
-            "captain": 55, "heir": 78, "shaman": 84, "young": 84, "relic-trader": 284}
-OUTER_FIGURES = {"wood-golem": 35, "silt-spawn": 157}
-MORE_FIGURES = {"heir-well": 78, "survivor-well": 114, "chief-giant": 308}
-SL_BASES.update(OUTER_FIGURES)
-SL_BASES.update(MORE_FIGURES)
+# Figures that are art alone: stock records until an encounter supplies its rules. Shattered Lands' number, Wake's.
+ART_BASES = {"silt-runner": (114, 432), "silt-spearman": (114, 432), "silt-leader": (84, 432),
+            "salt-trader": (118, 132), "salt-guard": (105, 54), "survivor": (78, 131),
+            "captain": (55, 54), "heir": (78, 131), "shaman": (84, 432), "young": (84, 432), "relic-trader": (284, 131)}
+OUTER_FIGURES = {"wood-golem": (35, 540), "silt-spawn": (157, 523)}
+MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-giant": (308, 370)}
+ART_BASES.update(OUTER_FIGURES)
+ART_BASES.update(MORE_FIGURES)
 # Figures drawn lying down (the heir on Gilal's pose): placed on a bed, talked to from beside it.
 LYING = ("heir",)
-SL_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
+FIGURES = (*BASES, *ART_BASES)
+MORE_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
-FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan")
+FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan") + MORE_FACES
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
           "attacks": (1, 12), "dice": (1, 20), "sides": (1, 100), "bonus": (-99, 99),
           "xp": (0, 2147483647), "side": (0, 7)}
 
 
-def faces(game):
-    return FACES + SL_FACES if game == "sl" else FACES
-
-
-def figures(game):
-    return (*BASES, *SL_BASES) if game == "sl" else tuple(BASES)
-
-
 def base_object(stock, name):
-    if name in SL_BASES:
-        if stock.game != "sl":
-            raise ValueError(f"{name} requires Shattered Lands")
-        return SL_BASES[name]
-    return BASES[name][stock.game == "wotr"]
+    return {**BASES, **ART_BASES}[name][stock.game == "wotr"]
+
+
+@lru_cache(maxsize=2)
+def wake_colours(source):
+    """{Shattered Lands' colour number on the maps of area SOURCE: Wake's nearest that no map changes}. Most of our art
+    keeps to colours that are the same on every map, where any source will do. The table is made from the two
+    games' palettes (tests/test_isles_wake.py makes it again)."""
+    table = json.loads((ROOT / "wr" / "colours.json").read_text(encoding="ascii"))[str(source)]
+    return dict(enumerate(table))
+
+
+def chunk(path, rav, source=6):
+    """A picture of ours, by its path in a game's folder. Wake takes Shattered Lands' where it has none of its own."""
+    folder, file = path.rpartition("/")[::2]
+    own = ROOT / folder.replace("*", "wr" if rav else "sl") / file
+    if own.exists() or not rav:
+        return own.read_bytes()
+    return icons.recolour_frames((ROOT / folder.replace("*", "sl") / file).read_bytes(), wake_colours(source))
 
 
 def key(ref):
     if ref["art"] == "ssi/giant":
         return "giant"
     name = ref["art"][len("grey-isles/"):]
-    if name not in figures("sl") or ref["art"] != "grey-isles/" + name:
+    if name not in FIGURES or ref["art"] != "grey-isles/" + name:
         raise ValueError(f"Unknown creature art {ref['art']}")
     return name
 
@@ -78,7 +85,7 @@ def records(stock, ref, objects):
 def profile(ref):
     # The unrelated SSI giant shares a template, not the island giant's rules.
     name = key(ref)
-    return None if ref["art"] == "ssi/giant" or name in SL_BASES else islesrules.PROFILES[name]
+    return None if ref["art"] == "ssi/giant" or name in ART_BASES else islesrules.PROFILES[name]
 
 
 def stats(stock, ref):
@@ -196,13 +203,8 @@ def anchors(path, mtime):
 
 def bank(name, rav=False):
     # New SL poses have their own feet. Wake still uses the original banks.
-    if not rav:
-        path = ROOT / "sl" / "anchors.json"
-        points = anchors(path, path.stat().st_mtime_ns)
-        if name in points:
-            return points[name]
-    path = ROOT / "anchors.json"
-    return anchors(path, path.stat().st_mtime_ns)[name]
+    shared, own = (anchors(path, path.stat().st_mtime_ns) for path in (ROOT / "anchors.json", ROOT / "sl" / "anchors.json"))
+    return shared[name] if name not in own or (rav and (ROOT / "wr" / name / "base.chunk").exists()) else own[name]
 
 
 # SL shadow and highlight ramp. Clean the old donor colours from hands,
@@ -213,8 +215,7 @@ GREY_SKIN = {16: 208, 60: 50, 63: 217, 69: 17, 129: 17, 130: 23, 132: 21, 139: 2
 
 
 def picture(name, part, rav):
-    path = ROOT / ("wr" if rav else "sl") / name / (part + ".chunk")
-    data = path.read_bytes()
+    data = chunk(f"*/{name}/{part}.chunk", rav)
     count, = struct.unpack_from("<H", data, 4)
     if count != len(bank(name, rav)[part]):
         raise ValueError(f"Incomplete picture bank for {name}")
@@ -282,17 +283,17 @@ def build(imports, ref, change=False):
 
 
 def portrait(stock, chunks, name):
-    if name == "heir" and stock.game == "sl":
+    if name == "heir":
         name = "son"
-    if name not in faces(stock.game):
+    if name not in FACES:
         return 0
-    face = (ROOT / "sl" / name / "talk.chunk").read_bytes()
+    face = chunk(f"sl/{name}/talk.chunk", False)
     if stock.game == "wotr":
         template = next(v for (k, n), v in chunks.items() if k == "PORT")
         border = ravportraits._rows(template)
         width, height = len(border[0]), len(border)
-        mapped = (art.decode_frame((ROOT / "wr" / name / "talk.chunk").read_bytes())[2]
-                  if name in EXTRA_FACES else mapped_face(face))
+        mapped = (art.decode_frame(chunk(f"*/{name}/talk.chunk", True))[2]
+                  if name in EXTRA_FACES + MORE_FACES else mapped_face(face))
         inside = (32, 32) if width == ravportraits.WIDTH else (56, 58)
         for y in range(inside[1]):
             for x in range(inside[0]):
@@ -316,7 +317,7 @@ class Catalogue:
 
     def __init__(self, stock):
         self.names, self.objects, self.refs, self.ids = {}, {}, {}, {}
-        for name in figures(stock.game):
+        for name in BASES if stock.game == "wotr" else FIGURES:  # (Wake's others come after its scenery: islesart.catalogue)
             if name not in OUTER_FIGURES and name not in MORE_FIGURES:
                 self.add_figure(stock, name)
 

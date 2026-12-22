@@ -14,3 +14,15 @@ and `ravager-after-ambush`, from (19, 30) and from (50, 18).
 - **Scatter.** The pieces stand on their feet, off the walls, and the fire rings stop the party.
 - Not played: Dark Sun Recompiled, the passage's east room in the second Wake run.
 - Water: none new.
+
+## The rest of the Grey Isles' art in Wake of the Ravager
+
+Under test: `claude/isles-art-in-wake`. A trial map on Wake area 53 with 6 buildings, 13 pieces of scenery and the 16
+figures that only Shattered Lands offered, at 23:00, save `ravager-after-ambush`.
+
+- The thickets, conifer, olive, signal pyre and ember vent stand in the right colours, and the pyre and vent light the
+  ground. The silt spearman, silt leader, salt trader, salt guard, survivor, captain and wood golem stand with their
+  shade. The party walks round the scenery.
+- A fight at 12:00 with the silt runner, silt leader, salt guard, wood golem, silt spawn and giant chief: they walk, turn
+  and strike in the right colours.
+- Not played: a talk with one of them, the buildings, a toggled or used piece of scenery.
