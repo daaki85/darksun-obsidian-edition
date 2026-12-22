@@ -2924,7 +2924,13 @@
     [null,[1967,1442,0,8,-9484]], [null,[1241,1455,0,8,-9511]], [null,[1209,1455,0,8,-9471]],
     [null,[1222,1458,0,8,-9549]], [null,[1647,1464,0,8,-9484]], [null,[1673,1465,0,8,-9405]],
     [null,[1231,1522,0,8,-10486]], [null,[1433,1522,0,136,-10486]], [null,[1172,1522,0,8,-9500]],
-    [null,[1450,1522,0,8,-9500]]
+    [null,[1450,1522,0,8,-9500]], [null,[1264,704,0,14,-213]], [null,[1232,672,0,14,-213]],
+    [null,[1280,208,0,14,-213]], [null,[1376,208,0,14,-213]], [null,[1632,608,0,14,-213]],
+    [null,[1712,608,0,14,-213]], [null,[1344,960,0,14,-213]], [null,[1312,992,0,14,-213]],
+    [null,[992,400,0,14,-208]], [null,[784,416,0,14,-205]], [null,[320,448,0,14,-285]],
+    [null,[736,832,0,14,-111]], [null,[592,1152,0,14,-284]], [null,[976,624,0,14,-107]],
+    [null,[1664,432,0,14,-321]], [null,[1536,672,0,14,-102]], [null,[208,896,0,14,-190]],
+    [null,[1728,1280,0,14,-125]], [null,[240,400,0,14,-87]], [null,[192,464,0,14,-190]]
   ],
   "recast": {
     "11": {
@@ -2976,7 +2982,22 @@
   "flags": {
     "News": {"number": 168, "bit": 0},
     "In the city": {"number": 168, "bit": 1},
-    "Arena quiet": {"number": 168, "bit": 2}
+    "Arena quiet": {"number": 168, "bit": 2},
+    "Alarm": {"number": 168, "bit": 3},
+    "Raised by day": {"number": 168, "bit": 4},
+    "Guard passed": {"number": 168, "bit": 5},
+    "Met Ylakez": {"number": 168, "bit": 6},
+    "Sickness known": {"number": 168, "bit": 7},
+    "Grain asked": {"number": 168, "bit": 8},
+    "Fed the hungry": {"number": 168, "bit": 9},
+    "Weaver told": {"number": 168, "bit": 10},
+    "Avenue roll": {"number": 170, "bit": 0},
+    "Gate roll": {"number": 170, "bit": 1},
+    "Post roll": {"number": 170, "bit": 2},
+    "Watch roll": {"number": 170, "bit": 3},
+    "Traders roll": {"number": 170, "bit": 4},
+    "Folk roll": {"number": 170, "bit": 5},
+    "Drinkers roll": {"number": 170, "bit": 6}
   },
   "triggers": [
     {
@@ -2994,7 +3015,26 @@
       "rect": [82, 9, 2, 2],
       "actions": [
         {
-          "when": {"ask": "The gate opens on the king's pyramid. Do you go in?", "actions": [{"move": [32, 83, 93]}]}
+          "when": {
+            "if": {"hour": [6, 18]},
+            "actions": [
+              {
+                "when": {
+                  "if": "Alarm",
+                  "actions": [{"message": "More guards wait behind the gate. There are too many to fight."}],
+                  "else": [{"message": "The guards bar the way. 'Templars only!'"}]
+                }
+              }
+            ],
+            "else": [
+              {
+                "when": {
+                  "ask": "The gate opens on the king's pyramid. Do you go in?",
+                  "actions": [{"move": [32, 83, 93]}]
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -3051,5 +3091,966 @@
       ]
     }
   ],
-  "requires": ["draj-villa.json", "draj-pyramid.json", "draj-sewers.json", "draj-teaquetzl.json"]
+  "requires": ["draj-villa.json", "draj-pyramid.json", "draj-sewers.json", "draj-teaquetzl.json"],
+  "actors": [
+    {
+      "at": [1264, 704, 213],
+      "mood": "talk",
+      "group": "Avenue guards",
+      "sheet": {
+        "name": "Drajian Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026, 31031],
+      "killed": {
+        "unless": "Alarm",
+        "actions": [
+          {"set": "Alarm"},
+          {"clear": "Guard passed"},
+          {"clear": "Raised by day"},
+          {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
+        ]
+      },
+      "talk": [
+        {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Avenue guards"}]},
+        {
+          "text": "Keep moving! Nobody stands about here.",
+          "if": "Guard passed",
+          "answers": [
+            {"text": "  Why are there so few of you?", "next": "few"},
+            {"text": "  What's wrong at the pyramid?", "next": "pyramid"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Halt! I don't know you. Where's your master?",
+          "answers": [
+            {"text": "  He sent us to buy bread.", "next": "bread"},
+            {"text": "  Here's 20 ceramic. You never saw us.", "next": "bribe", "if": {"purse": 20}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "id": "bread",
+          "text": "Then hurry up! They'll run out before noon.",
+          "actions": [{"set": "Guard passed"}]
+        },
+        {
+          "id": "bribe",
+          "text": "Saw who? I'm looking at the wall.",
+          "actions": [{"pay": 20}, {"set": "Guard passed"}]
+        },
+        {
+          "id": "free",
+          "text": "You do now! Take them!",
+          "actions": [
+            {"set": "Alarm"},
+            {"clear": "Guard passed"},
+            {"clear": "Raised by day"},
+            {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}},
+            {"fight": "Avenue guards"}
+          ]
+        },
+        {
+          "id": "go",
+          "text": "Then leave! Next time I'll call a templar.",
+          "actions": [{"set": "Guard passed"}]
+        },
+        {
+          "id": "few",
+          "text": "The rest marched out to burn some villages. The slaves there killed them! SLAVES!",
+          "answers": [{"text": "  What's wrong at the pyramid?", "next": "pyramid"}, {"text": "Goodbye."}]
+        },
+        {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
+      ],
+      "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
+      "face": 90
+    },
+    {
+      "at": [1232, 672, 213],
+      "mood": "peaceful",
+      "group": "Avenue guards",
+      "sheet": {
+        "name": "Drajian Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026],
+      "killed": {
+        "unless": "Alarm",
+        "actions": [
+          {"set": "Alarm"},
+          {"clear": "Guard passed"},
+          {"clear": "Raised by day"},
+          {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
+        ]
+      }
+    },
+    {
+      "at": [1280, 208, 213],
+      "mood": "talk",
+      "group": "Gate guards",
+      "sheet": {
+        "name": "Drajian Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026],
+      "killed": {
+        "unless": "Alarm",
+        "actions": [
+          {"set": "Alarm"},
+          {"clear": "Guard passed"},
+          {"clear": "Raised by day"},
+          {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
+        ]
+      },
+      "talk": [
+        {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Gate guards"}]},
+        {
+          "text": "Templars only! Get away from the gate!",
+          "answers": [{"text": "  What's inside?", "next": "in"}, {"text": "Goodbye."}]
+        },
+        {"id": "in", "text": "The king. Do you want to meet him? The last ones didn't come out again."}
+      ],
+      "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
+      "face": 90
+    },
+    {
+      "at": [1376, 208, 213],
+      "mood": "peaceful",
+      "group": "Gate guards",
+      "sheet": {
+        "name": "Drajian Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026, 31018],
+      "killed": {
+        "unless": "Alarm",
+        "actions": [
+          {"set": "Alarm"},
+          {"clear": "Guard passed"},
+          {"clear": "Raised by day"},
+          {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
+        ]
+      }
+    },
+    {
+      "at": [1632, 608, 213],
+      "mood": "talk",
+      "group": "Post guards",
+      "sheet": {
+        "name": "Drajian Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026],
+      "killed": {
+        "unless": "Alarm",
+        "actions": [
+          {"set": "Alarm"},
+          {"clear": "Guard passed"},
+          {"clear": "Raised by day"},
+          {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
+        ]
+      },
+      "talk": [
+        {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Post guards"}]},
+        {
+          "text": "Leave your trouble outside. The templar's in a foul mood today.",
+          "answers": [{"text": "  What is she angry about?", "next": "mood"}, {"text": "Goodbye."}]
+        },
+        {"id": "mood", "text": "Her bread, same as me! We get half of what we got last month."}
+      ],
+      "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
+      "face": 90
+    },
+    {
+      "at": [1712, 608, 213],
+      "mood": "peaceful",
+      "group": "Post guards",
+      "sheet": {
+        "name": "Drajian Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026, 31020],
+      "killed": {
+        "unless": "Alarm",
+        "actions": [
+          {"set": "Alarm"},
+          {"clear": "Guard passed"},
+          {"clear": "Raised by day"},
+          {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
+        ]
+      }
+    },
+    {
+      "at": [1344, 960, 213],
+      "mood": "talk",
+      "group": "Night watch",
+      "sheet": {
+        "name": "Drajian Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026],
+      "killed": {
+        "unless": "Alarm",
+        "actions": [
+          {"set": "Alarm"},
+          {"clear": "Guard passed"},
+          {"clear": "Raised by day"},
+          {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
+        ]
+      },
+      "talk": [
+        {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Night watch"}]},
+        {
+          "text": "Keep moving! Nobody stands about here.",
+          "if": "Guard passed",
+          "answers": [
+            {"text": "  Why are there so few of you?", "next": "few"},
+            {"text": "  What's wrong at the pyramid?", "next": "pyramid"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Stop! It's after dark. What are you doing out here?",
+          "answers": [
+            {"text": "  Our master wants his pulque.", "next": "bread"},
+            {"text": "  Here's 20 ceramic. You never saw us.", "next": "bribe", "if": {"purse": 20}},
+            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "We're leaving. Goodbye.", "next": "go"}
+          ]
+        },
+        {
+          "id": "bread",
+          "text": "At this hour? The Headless Giant is by the west wall. Be quick!",
+          "actions": [{"set": "Guard passed"}]
+        },
+        {
+          "id": "bribe",
+          "text": "Saw who? I'm looking at the wall.",
+          "actions": [{"pay": 20}, {"set": "Guard passed"}]
+        },
+        {
+          "id": "free",
+          "text": "You do now! Take them!",
+          "actions": [
+            {"set": "Alarm"},
+            {"clear": "Guard passed"},
+            {"clear": "Raised by day"},
+            {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}},
+            {"fight": "Night watch"}
+          ]
+        },
+        {
+          "id": "go",
+          "text": "Then leave! Next time I'll call a templar.",
+          "actions": [{"set": "Guard passed"}]
+        },
+        {
+          "id": "few",
+          "text": "The rest marched out to burn some villages. The slaves there killed them! SLAVES!",
+          "answers": [{"text": "  What's wrong at the pyramid?", "next": "pyramid"}, {"text": "Goodbye."}]
+        },
+        {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
+      ],
+      "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
+      "face": 90
+    },
+    {
+      "at": [1312, 992, 213],
+      "mood": "peaceful",
+      "group": "Night watch",
+      "sheet": {
+        "name": "Drajian Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026, 31031],
+      "killed": {
+        "unless": "Alarm",
+        "actions": [
+          {"set": "Alarm"},
+          {"clear": "Guard passed"},
+          {"clear": "Raised by day"},
+          {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
+        ]
+      }
+    },
+    {
+      "at": [992, 400, 208],
+      "mood": "talk",
+      "sheet": {"name": "Ylakez"},
+      "face": 57,
+      "talk": [
+        {
+          "text": "Have you found anything?",
+          "if": "Met Ylakez",
+          "answers": [
+            {"text": "  Who falls sick?", "next": "near"},
+            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "text": "Shut the door! We've met before, haven't we? Did my man find you?",
+          "if": {"fact": 165},
+          "actions": [{"set": "Met Ylakez"}],
+          "answers": [
+            {"text": "  He did. What's wrong in the city?", "next": "sick", "if": "News"},
+            {"text": "  What's wrong in the city?", "next": "sick", "unless": "News"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "text": "Shut the door! You're the ones who beat the army, aren't you?",
+          "actions": [{"set": "Met Ylakez"}],
+          "answers": [
+            {"text": "  Yes. Who are you?", "next": "who"},
+            {"text": "  Your man found us. What's wrong here?", "next": "sick", "if": "News"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "who",
+          "text": "I'm Ylakez. My father is Balint, the templar who hands out the grain. He threw me out for freeing slaves.",
+          "answers": [
+            {"text": "  What's wrong in the city?", "next": "sick"},
+            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "sick",
+          "text": "People lie down and never wake up. First it was the slaves in the fields. Now it's half the street outside!",
+          "answers": [
+            {"text": "  Who falls sick?", "next": "near"},
+            {"text": "  Is it a plague?", "next": "plague"},
+            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "plague",
+          "text": "I thought so, too. But I've sat with them for nine days, and I'm not sick.",
+          "answers": [{"text": "  Who falls sick?", "next": "near"}, {"text": "We must go. Goodbye.", "next": "bye"}]
+        },
+        {
+          "id": "near",
+          "text": "I asked at every door. It's the ones who live or work closest to the pyramid. Nobody by the south gate has it.",
+          "actions": [{"set": "Sickness known"}],
+          "answers": [
+            {"text": "  What's in the pyramid?", "next": "king"},
+            {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
+            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "king",
+          "text": "The king. They say he came back changed. The templars won't talk about it, and they're scared to death.",
+          "answers": [
+            {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
+            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "getin",
+          "text": "The gate is for templars. But there's a man who takes meat to the king's jaguars at night. I don't know him.",
+          "answers": [
+            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "father",
+          "text": "My father could feed this whole city. He hands out grain by the fistful, and he makes them beg for it.",
+          "answers": [
+            {"text": "  How do you know he has more?", "next": "know"},
+            {"text": "  Where does he keep it?", "next": "where"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "know",
+          "text": "I grew up in his house! There was always twice as much as he told the other templars.",
+          "answers": [
+            {"text": "  Where does he keep it?", "next": "where"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "where",
+          "text": "Next to the villa of House Tsalaxa, down the alley on the east side. He pays them to say nothing.",
+          "answers": [
+            {"text": "  Can you prove it?", "next": "prove"},
+            {"text": "  We'll open his stores.", "next": "open", "unless": "Grain asked"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "prove",
+          "text": "I can't. My brother Cuetzal could. He writes down every sack that comes in.",
+          "answers": [
+            {"text": "  Where is your brother?", "next": "brother"},
+            {"text": "  We'll open his stores.", "next": "open", "unless": "Grain asked"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "brother",
+          "text": "At the Headless Giant, every night. He'll say more once he's had a few.",
+          "answers": [
+            {"text": "  We'll open his stores.", "next": "open", "unless": "Grain asked"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "open",
+          "text": "You will? Then don't kill him, if you can help it. He's still my father.",
+          "actions": [{"set": "Grain asked"}]
+        },
+        {"id": "bye", "text": "Be careful! The guards are jumpy."}
+      ]
+    },
+    {
+      "at": [784, 416, 205],
+      "mood": "talk",
+      "sheet": {
+        "name": "Weaver",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17
+      },
+      "face": 44,
+      "talk": [
+        {
+          "text": "She's in the back. Go on, quick!",
+          "if": "Weaver told",
+          "answers": [{"text": "  Why is there no thread?", "next": "thread"}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "We have nothing to sell. There's no thread!",
+          "answers": [
+            {"text": "  We're looking for Ylakez.", "next": "her", "if": "News"},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "her",
+          "text": "Not so loud! She's in the back, past the tables.",
+          "actions": [{"set": "Weaver told"}]
+        },
+        {
+          "id": "thread",
+          "text": "The caravans stopped when the army marched. Nobody has come up the road since.",
+          "answers": [
+            {"text": "  We're looking for Ylakez.", "next": "her", "if": "News", "unless": "Weaver told"},
+            {"text": "Goodbye."}
+          ]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [320, 448, 285],
+      "mood": "talk",
+      "sheet": {
+        "name": "Bartender",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17
+      },
+      "face": 111,
+      "talk": [
+        {
+          "text": "Welcome to the Headless Giant! There's pulque, and there's more pulque.",
+          "answers": [
+            {"text": "  A jar of pulque. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Pehtucl sent us for some money.", "next": "money", "if": {"fact": 551}},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "jar",
+          "text": "There you go! Don't smell it first.",
+          "actions": [{"pay": 2}],
+          "answers": [{"text": "  Is anyone here sick?", "next": "cook"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "money",
+          "text": "Pehtucl sent you? He owes me for nine jars! Are you here to pay?",
+          "answers": [{"text": "  He said you had 5,000 for us!", "next": "five"}, {"text": "Goodbye."}]
+        },
+        {"id": "five", "text": "5,000?! Ha ha ha! If I had that, would I be standing here?"},
+        {
+          "id": "giant",
+          "text": "We only ever had the head. The rats got it.",
+          "answers": [{"text": "  Is anyone here sick?", "next": "cook"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "cook",
+          "text": "My cook. I shake him, and I shout at him, and he just lies there. Three days now!",
+          "answers": [{"text": "Goodbye."}]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [736, 832, 111],
+      "mood": "talk",
+      "sheet": {
+        "name": "Dyer",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17
+      },
+      "face": 2,
+      "talk": [
+        {
+          "text": "Mind the vats! That green never comes off.",
+          "answers": [
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  Is anyone here sick?", "next": "sick"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sewer",
+          "text": "Where else would it go? In the well?",
+          "answers": [{"text": "  Is anyone here sick?", "next": "sick"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "sick",
+          "text": "Not here. My sister lives up by the temple wall. She fell asleep nine days ago, and she's still asleep.",
+          "answers": [{"text": "Goodbye."}]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [592, 1152, 284],
+      "mood": "merchant",
+      "group": "Traders",
+      "sheet": {
+        "name": "Obsidian Smith",
+        "class 1": 9,
+        "level 1": 3,
+        "hp": 15,
+        "max hp": 15,
+        "rolled hp": 15,
+        "thac0": 18,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 16,
+        "base STR": 16,
+        "CON": 14,
+        "base CON": 14
+      },
+      "shop": [1013, 1184, 1184, 1022, 1023, 1026, 1189, 1070, 1017],
+      "sight": {"range": 4, "actions": [{"say": "Obsidian! It breaks, I know. That's why you buy two."}]},
+      "face": 20
+    },
+    {
+      "at": [976, 624, 107],
+      "mood": "merchant",
+      "group": "Traders",
+      "sheet": {
+        "name": "Fruit Seller",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17
+      },
+      "shop": [31031, 31031, 31031, 31018, 31020, 31022, 31017],
+      "sight": {
+        "range": 4,
+        "actions": [{"say": "Fruit! The last fruit in Draj! Don't ask me the price if you're poor."}]
+      },
+      "face": 54
+    },
+    {
+      "at": [1664, 432, 321],
+      "mood": "talk",
+      "group": "Folk",
+      "sheet": {"name": "Izel", "WIS": 15, "base WIS": 15, "CHA": 14, "base CHA": 14},
+      "face": 97,
+      "talk": [
+        {
+          "text": "You're tracking sand on my floor. What do you want?",
+          "answers": [
+            {"text": "  Who hands out the grain?", "next": "grain"},
+            {"text": "  Is the king back?", "next": "king"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "grain",
+          "text": "Balint. He never lets the rest of us forget it.",
+          "answers": [{"text": "  You don't like him.", "next": "like"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "like",
+          "text": "I wait in line for my own bread, like a slave! Now get out, before I ask who owns you."
+        },
+        {"id": "king", "text": "You will say his name with respect or not at all! Get out!"}
+      ]
+    },
+    {
+      "at": [1536, 672, 102],
+      "mood": "talk",
+      "group": "Folk",
+      "sheet": {
+        "name": "Hungry Woman",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 3,
+        "max hp": 3,
+        "rolled hp": 3,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 8,
+        "base STR": 8,
+        "CON": 7,
+        "base CON": 7
+      },
+      "face": 49,
+      "talk": [
+        {
+          "text": "You're the kind ones! I got here late again today.",
+          "if": "Fed the hungry",
+          "answers": [{"text": "  Who hands out the bread?", "next": "who"}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "Do you have any bread? They shut the window right in front of me!",
+          "answers": [
+            {"text": "  Here are 10 ceramic pieces.", "next": "thanks", "if": {"purse": 10}},
+            {"text": "  Who hands out the bread?", "next": "who"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "thanks",
+          "text": "Ten?! That's bread for three days! Thank you!",
+          "actions": [{"pay": 10}, {"set": "Fed the hungry"}]
+        },
+        {
+          "id": "who",
+          "text": "Balint's people. One fist of grain each, and you have to kneel for it.",
+          "answers": [
+            {
+              "text": "  Here are 10 ceramic pieces.",
+              "next": "thanks",
+              "if": {"purse": 10},
+              "unless": "Fed the hungry"
+            },
+            {"text": "Goodbye."}
+          ]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [208, 896, 190],
+      "mood": "talk",
+      "group": "Folk",
+      "sheet": {
+        "name": "Potter",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17
+      },
+      "face": 27,
+      "talk": [
+        {
+          "text": "Pots! Good pots! No? Nobody wants pots.",
+          "answers": [{"text": "  What's happening in the city?", "next": "city"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "city",
+          "text": "The man next door won't wake up. His wife won't, either. I'm going to my brother's, by the south gate.",
+          "answers": [{"text": "  Why there?", "next": "why"}, {"text": "Goodbye."}]
+        },
+        {"id": "why", "text": "Nobody's sick there! Isn't that enough?"}
+      ],
+      "gear": {}
+    },
+    {
+      "at": [1728, 1280, 125],
+      "mood": "talk",
+      "group": "Folk",
+      "sheet": {
+        "name": "Slave",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 9,
+        "base INT": 9
+      },
+      "face": 53,
+      "talk": [
+        {
+          "text": "You're not from here. Nobody lets us walk around with swords!",
+          "answers": [{"text": "  Where is everybody?", "next": "gone"}, {"text": "Goodbye."}]
+        },
+        {"id": "gone", "text": "Hauling stone at the temple. They come back after dark. Not all of them...."}
+      ],
+      "gear": {}
+    },
+    {
+      "at": [240, 400, 87],
+      "mood": "talk",
+      "group": "Drinkers",
+      "sheet": {
+        "name": "Deserter",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "face": 66,
+      "talk": [
+        {
+          "text": "I ran. Everybody ran! You'd have run, too.",
+          "answers": [{"text": "  From what?", "next": "what"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "what",
+          "text": "Slaves! They just kept coming! I threw away my sword, and now I'm alive. Drink with me!"
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [192, 464, 190],
+      "mood": "peaceful",
+      "group": "Drinkers",
+      "sheet": {
+        "name": "Drinker",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17
+      },
+      "gear": {}
+    }
+  ],
+  "encounter": [
+    {"visit": "Avenue roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Avenue guards"},
+    {"visit": "Gate roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Gate guards"},
+    {"visit": "Post roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Post guards"},
+    {"visit": "Watch roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "Night watch"},
+    {"visit": "Traders roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Traders"},
+    {"visit": "Folk roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Folk"},
+    {"visit": "Drinkers roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "Drinkers"}
+  ]
 }
