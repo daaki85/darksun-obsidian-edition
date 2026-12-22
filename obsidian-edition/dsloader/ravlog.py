@@ -1331,7 +1331,7 @@ class RavGameData(game.GameData):
     def save_protection(self, creature: int, spell: int) -> List[Tuple[int, str]]:
         """What DSCLOG2's PROT_SAVE (site 44, first in the save modifiers) adds: the better ring of
         protection's plus, a cloak of protection's without magical or metal armour or a shield in a hand,
-        the Veiled Robe +1, the Ashen Robe +1 against a wizard's or priest's spell (PROT_SCAN's reading)."""
+        the Veiled Robe and the Dusk Robe (+3) +1, the Ashen Robe +1 against a wizard's or priest's spell (PROT_SCAN's reading)."""
         from . import restrict
         rings, cloak, robe, blocked = [0], 0, 0, False
         for _, item, typ in self._worn(creature):
@@ -1355,12 +1355,12 @@ class RavGameData(game.GameData):
         if cloak > 0 and not blocked:
             out.append((cloak, "Cloak of Protection"))
         if robe >= 2 or robe == 1 and spell <= RAV_SPELL_LAST:
-            out.append((1, "Veiled Robe" if robe >= 2 else "Ashen Robe"))
+            out.append((1, "Dusk Robe" if robe >= 3 else "Veiled Robe" if robe == 2 else "Ashen Robe"))
         return out
 
     def save_gear(self, creature: int) -> List[Tuple[int, str]]:
         """The sequel's own (save_protection, by its item numbers; SL's would find none, #545) for no
-        wizard's or priest's spell: the rings, the cloak, the Veiled Robe, not the Ashen Robe."""
+        wizard's or priest's spell: the rings, the cloak, the Veiled or Dusk Robe, not the Ashen Robe."""
         return self.save_protection(creature, RAV_SPELL_LAST + 1)
 
     def saves_now(self, creature: int) -> List[game.SaveNow]:

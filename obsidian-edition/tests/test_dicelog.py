@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dicelog, game, gamepatch, itemgate, names
+from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, names, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -3240,6 +3240,50 @@ class RoundAndTurnTests(unittest.TestCase):
         self.assertEqual(self.log.initiative_lines()[:2], [
             "Round 1 goes by at once: no one in the fight can act", "Round 2: Dag 25"])
         self.assertNotIn(STALKER, self.log.last_ac)
+
+    def fight_before(self):
+        """Fight 9, round 1, shown: Dag stumbled (a dance of -1, 8 rounds) and fights wild."""
+        set_clock(self.log, 600)
+        struct.pack_into("<hh", self.log.guest.mem, self.table, 25, 50)
+        self.initiative(0, 50, 9, 1)
+        self.log.initiative_lines()
+        self.log._dances.left[0] = 8
+        self.log._dances._set(self.log.game, self.log.tsr_hdr, 0, -1)
+        self.log._wild.fighting[0] = True
+        self.log._wild._write(self.log.game, self.log.tsr_hdr)
+
+    def kit_bytes(self):
+        return self.log.guest.mem[HDR + dance.TSR_DANCE], self.log.guest.mem[HDR + wild.TSR_WILD]
+
+    def test_dance_and_wild_fighting_end_with_a_fight_whose_end_went_unseen(self):
+        """The next fight's first rounds lost from the ring: the last one's dance and Wild Fighting are
+        over all the same (#1333)."""
+        self.fight_before()
+        self.assertEqual(self.kit_bytes(), (0xFF, 0x11))
+        self.log._forget_partial_rolls()
+        self.initiative(0, 50, 10, 20)
+        self.assertEqual(self.log.initiative_lines()[0], "Round 20: Dag 25")
+        self.assertEqual((self.log._dances.left, self.log.game.dance, self.log.game.wild), ({}, {}, {}))
+        self.assertEqual(self.kit_bytes(), (0, 0))
+
+    def test_dance_and_wild_fighting_kept_in_the_same_fight(self):
+        """Rounds lost within one fight: the dance has run on by as many, Wild Fighting is kept."""
+        self.fight_before()
+        self.log._forget_partial_rolls()
+        self.initiative(0, 50, 9, 4)
+        self.log.initiative_lines()
+        self.assertEqual((self.log._dances.left, self.kit_bytes()), ({0: 5}, (0xFF, 0x11)))
+        self.initiative(0, 50, 9, 20)
+        self.log.initiative_lines()
+        self.assertEqual((self.log._dances.left, self.kit_bytes()), ({}, (0, 0x11)))
+
+    def test_dance_and_wild_fighting_kept_as_the_log_attaches_midfight(self):
+        """No fight known yet: what is on is this fight's."""
+        self.fight_before()
+        self.log._initiative_fight = None
+        self.initiative(0, 50, 9, 3)
+        self.log.initiative_lines()
+        self.assertEqual(self.kit_bytes(), (0xFF, 0x11))
 
     def test_rounds_played_through_at_once(self):
         """With no one able to act (2026-11-20: the whole party Paralyzed, the foes held) the game

@@ -203,9 +203,11 @@ slows instead of speeding up: choose the next setting down.
    GOG way and load a save from before the mod.
 
 **"Open File - Security Warning"** ("The publisher could not be verified") comes up for any `.bat`
-unzipped from a download. Press **Run** the first time: the Loader then takes the download mark off
-the files in its own folder, so it asks only once (or tick **Unblock** in the zip's Properties
-before unzipping). The `.bat` files and the Python in `dsloader` are plain text, and so are the
+unzipped from a download. Check that you downloaded the zip from this project's GitHub page, then
+press **Run**. The Loader then takes the download mark off the files in its own folder, so Windows
+normally doesn't ask again. If it couldn't change a file (one in use, or a folder it may not write
+to), Windows can ask again for that file. You can also tick **Unblock** in the zip's Properties
+before unzipping. The `.bat` files and the Python in `dsloader` are plain text, and so are the
 sources of the three small DOS programs in `dos` ([DEVELOPMENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT.md)).
 
 ### Every time you play
