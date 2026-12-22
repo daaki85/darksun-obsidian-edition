@@ -515,6 +515,7 @@ class Story:
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
         self.members = []  # member tests waiting for condition() to walk the party
         self.search_gives = []
+        self.finds = 0  # searches given a bit of a Finds word so far
         self.gifts = {}
         self.counters = layout.get("counters", {})
         self.chunks = chunks
@@ -803,7 +804,7 @@ class Story:
                 command(script, 0x16, result, ("var", 7, word))
             elif key in ("add", "sub", "setcount"):
                 name, amount = value
-                if name.startswith("Deaths: ") or name in TALK_WORDS:
+                if name.startswith(("Deaths: ", "Finds ")) or name in TALK_WORDS:
                     raise ValueError("This counter is automatic")
                 self.change_count(script, key, name, amount)
             elif key in ("give", "take"):
@@ -1112,12 +1113,28 @@ class Story:
         mark = node.get("flag")
         if mark is None:
             mark = f"Used {x} {y}" + (f" {shared}" if shared is not None else "")
-            word = self.automatic(mark)
-            used = ("expr", [("var", 0x87, word), "==", number(1)])
-            unused = ("expr", [("var", 0x87, word), "==", number(0)])
+            if mark in self.counters:
+                # A layout that already names the find's word keeps it (and its saves).
+                word = self.counters[mark]
+                used = ("expr", [("var", 0x87, word), "==", number(1)])
+                unused = ("expr", [("var", 0x87, word), "==", number(0)])
 
-            def record(on):
-                command(script, 0x16, int(on), ("var", 7, word))
+                def record(on):
+                    command(script, 0x16, int(on), ("var", 7, word))
+            else:
+                # Otherwise a bit of a word shared by the layout's finds, sixteen to a word:
+                # SL has 47 free words, and a word for each find ran out (2026-12-22).
+                word, bit = self.automatic(f"Finds {self.finds // 16}"), self.finds % 16
+                self.finds += 1
+                read = ("var", 0x87, word)
+                mask = number(flag_mask(bit))
+                used = ("expr", ["(", read, "&", mask, ")", "!=", number(0)])
+                unused = ("expr", ["(", read, "&", mask, ")", "==", number(0)])
+
+                def record(on):
+                    command(script, 0x16, ("expr", [read, "|" if on else "&",
+                                                    number(flag_mask(bit) if on else ~flag_mask(bit))]),
+                            ("var", 7, word))
         else:
             used, unused = self.condition({"if": mark}, script=script), self.condition({"unless": mark}, script=script)
 

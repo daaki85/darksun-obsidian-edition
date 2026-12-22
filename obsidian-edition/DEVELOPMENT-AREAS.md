@@ -649,9 +649,12 @@ the counter advanced on a hit even at full HP. Do not rely on `dead`
 to prove a kill. For a fight that should start once, set a flag on the
 walk trigger before `fight` and guard the trigger with `unless` that flag.
 
-A Search once object's counter is `Used <x> <y>`. Searches sharing an
-anchor add their object number (`Used <x> <y> <object>`), which each
-placement's `at` keeps unique.
+A Search once object without a `flag` of its own marks itself with a bit
+of the layout's `Finds 0` word (`Finds 1` past sixteen searches, and so on),
+in the order the searches are placed: a word each ran SL's free words out
+once Acts 3 and 4 were placed (2026-12-22). A layout that names a search's
+word under `counters` (`Used <x> <y>`, or `Used <x> <y> <object>` for
+searches sharing an anchor) keeps that word, for saves made with it.
 
 The number after STR, DEX, CON, INT, WIS or CHA is the minimum score
 before any modifier. A d20 must then come up at or below the score plus
