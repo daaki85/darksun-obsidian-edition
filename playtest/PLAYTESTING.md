@@ -1597,8 +1597,13 @@ tools, and where each is described:
   (182, 78) on screen; then the eye on him and Talk (166, 86 in his Look box). The script edit is read at the Talk.
   The Look box moves with the camera: read its buttons from a shot (Talk was at 181,143 with Celgor at 160,112;
   a press at the box's old place opens nothing, and one on the party opens USE). Talk works from next to him.
+- **Furniture carried to a map with another palette** (logs/2026-12-22-draj-maps.md): its shadows use the old map's
+  own colors (80-104 in area 11), which can be bright red in the new one. The editor shows it too, but small. List
+  every borrowed piece with such colors under the layout's `recolour`, not only the ones that look wrong.
+- **A door or gate borrowed for another map** (logs/2026-12-22-draj-maps.md) can stand open in the game though the editor's
+  picture shows it shut: the arena's bone gate (2059) did. Look at it in play, or bar the way with a plain fence piece.
 - **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md): copy the staged layouts from
-  `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
+  `grey-isles/areas/sl/` (Draj's from `draj/areas/sl/`) into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
   while they are there. Copy all of them: a map whose `requires` names one left behind is left out too, and
   `startat.py` into it stops the game with an error (2026-12-22): `areas.LEFT_OUT` after a `prepare` says why. A
