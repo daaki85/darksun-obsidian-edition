@@ -539,6 +539,9 @@ object's SCMD (OJFF +0Eh) from slot 34, and a second 22h 5 plays slot 0 again.
 The Sewers' wall and grate have SCMD 153 and 147 for this. Imported Grey Isles
 scenery named in `islesart.TOGGLES` gets a two-step SCMD of its own (slot 34
 shows frame 1); any other scenery has none, so `toggle` on it changes nothing.
+The game draws an object with an SCMD from the step's own offset (bytes 5 and 6)
+and ignores the OJFF's, so each step repeats the anchor. Before 2026-12-22 the
+steps held 0 and such scenery stood half its width right and its height down.
 A `switch` is built on the lever (SL 2243), which plays its object's SCMD at
 every Use. On such scenery the builder starts the switch's script with one more
 22h 5 to cancel that, so the picture changes only on a `toggle` (the glyph door

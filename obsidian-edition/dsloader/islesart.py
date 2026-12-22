@@ -45,14 +45,15 @@ TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall",
            *OUTER_PAIRS, "tomb")
 
 
-def toggle_script():
+def toggle_script(dx, dy):
     """SCMD for a two-frame toggle, as the Sewers' secret wall and grate have (SL SCMD 153 and 147):
     every slot shows frame 0 and holds; slot 34, which 22h 5 plays, shows frame 1 and holds. A second
-    22h 5 plays the object's slot 0 again."""
+    22h 5 plays the object's slot 0 again. The game draws an object with a script from the step's own
+    offset, not the OJFF's, so each step carries the anchor (dx, dy)."""
     slots = [0] * 36
     slots[34] = 1
     hold = 2  # (byte 2: stay on this step)
-    return struct.pack("<36H", *slots) + bytes([0, 0, hold, 0, 0, 0, 0, 0]) + bytes([1, 0, hold, 0, 0, 0, 0, 0])
+    return struct.pack("<36H", *slots) + bytes([0, 0, hold, 0, 0, dx, dy, 0]) + bytes([1, 0, hold, 0, 0, dx, dy, 0])
 
 
 def variant(game):
@@ -116,7 +117,7 @@ def place(chunks, game, name, obj, pic):
     script = 0
     if toggle:
         script = pic
-        chunks["SCMD", script] = toggle_script()
+        chunks["SCMD", script] = toggle_script(width//2, height-3)
     chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, width//2, height-3, pic, script)
 
 

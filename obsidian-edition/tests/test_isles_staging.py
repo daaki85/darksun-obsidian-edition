@@ -557,6 +557,11 @@ class Crossing(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<H", chunks["OJFF", 9000], 14)[0], 9100, name)
             slots = struct.unpack_from("<36H", chunks["SCMD", 9100])
             self.assertEqual((slots[0], slots[34]), (0, 1), name)
+            # The game takes a scripted object's anchor from the step (the ruins'
+            # door stood on its own stairs in play, 2026-12-22).
+            anchor = struct.unpack_from("<hh", chunks["OJFF", 9000], 2)
+            for step in (72, 80):
+                self.assertEqual(tuple(chunks["SCMD", 9100][step+5:step+7]), anchor, name)
             art.decode_frame(chunks["BMP ", 9100], 1)  # (the open frame exists)
         chunks = {}
         islesart.place(chunks, "sl", "salt-stack", 9000, 9100)
