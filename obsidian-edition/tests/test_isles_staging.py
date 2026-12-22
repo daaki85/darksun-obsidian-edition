@@ -30,6 +30,30 @@ class Pictures(unittest.TestCase):
             self.assertNotEqual(first, second)
             self.assertEqual(second, frame(alternate, 0))
 
+    def test_tents_huts_and_stalls_throw_shade_past_themselves(self):
+        for name, size in islesart.SHADED.items():
+            chunk = (isles.ROOT / "scenery/sl" / (name + ".chunk")).read_bytes()
+            for frame in range(struct.unpack_from("<H", chunk, 4)[0]):
+                width, height, rows = art.decode_frame(chunk, frame)
+                with self.subTest(name=name, frame=frame):
+                    shade = [(x, y) for y, row in enumerate(rows) for x, p in enumerate(row) if p in islesart.SHADE]
+                    self.assertGreater(width, size[0])
+                    self.assertGreaterEqual(height, size[1])
+                    # South-east only: more of it right of the middle, none above the walls' feet.
+                    self.assertGreater(sum(x for x, _ in shade)/len(shade), size[0]/2)
+                    self.assertGreater(min(y for _, y in shade), size[1]*2//3)
+
+    def test_drawn_shade_takes_the_map_colours(self):
+        for name, (width, height) in islesart.SHADED.items():
+            for source, colours in ((7, {117, 118, 119, 120}), (9, {89, 90, 91, 92}), (35, set())):
+                chunks = {}
+                islesart.place(chunks, "sl", name, 9000, 9100, source)
+                used = {p for row in art.decode_frame(chunks["BMP ", 9100])[2] for p in row}
+                with self.subTest(name=name, source=source):
+                    # (the pieces themselves use none of these runs)
+                    self.assertEqual(used & {*range(88, 93), *range(117, 121)}, colours)
+                    self.assertEqual(struct.unpack_from("<hh", chunks["OJFF", 9000], 2), (width//2, height-3))
+
     def test_sl_poses_have_their_own_feet(self):
         for name in ("patriarch", "matriarch", "daughter", "guard", "agent", "dirssa",
                      "chief", "warrior", "female", "druid", "doppelganger", "ruler"):
@@ -46,6 +70,45 @@ class Pictures(unittest.TestCase):
 
 @unittest.skipUnless(SL, "needs Shattered Lands")
 class Staging(unittest.TestCase):
+    def test_scenery_shade_takes_the_map_colours(self):
+        layout = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        imports = areaart.Imports(self.stock)
+        region, _ = self.stock.build(layout, borrowed=imports)
+        pillar = imports.fountains[10158]
+        self.assertEqual(imports.refs[pillar], 10158)
+        placed = [row[4] for row in areas.OBJECT.iter_unpack(region["ETAB", 24])]
+        self.assertNotIn(-10158, placed)
+        self.assertEqual(placed.count(-pillar), sum(1 for _, row in layout["objects"] if row and row[-1] == -10158))
+        pic, = struct.unpack_from("<H", self.stock.objects["OJFF", 10158], 12)
+        before = art.decode_frame(self.stock.objects["BMP ", pic])[2]
+        after = art.decode_frame(imports.chunks["BMP ", pillar])[2]
+        self.assertEqual(after, [[p + 18 if p is not None and 80 <= p < 86 else p for p in row] for row in before])
+
+    def test_isles_sets_number_past_a_map(self):
+        # Only the map is held to 255 designs. The game's own areas stop there too.
+        layout = {"version": 1, "game": "sl", "source": 9, "area": 36, "fill": 1, "grid": [], "objects": [],
+                  "tiles": [[4, 4, {"art": "grey-isles/market", "tile": 260}]]}
+        region, _ = self.stock.build(layout)
+        self.assertEqual(region["TILE", region["RMAP", 36][4*areas.COLS+4]],
+                         islesart.tile("sl", islesart.DONORS["market"], 260, self.stock.scripts["PAL ", 9]))
+        with self.assertRaises(ValueError):
+            self.stock.build(dict(layout, tiles=[[4, 4, 10, 260]]))
+
+    def test_an_action_follows_its_recoloured_scenery(self):
+        # The editor places scenery by negative number and names it by the positive one in actors.
+        for source, dst, obj in ((35, 24, 10158), (30, 22, 10158), (9, 36, 9008)):
+            with self.subTest(source=source):
+                layout = {"version": 1, "game": "sl", "source": source, "area": dst, "fill": 1,
+                          "tiles": [], "grid": [], "objects": [[None, [200, 304, 0, 0, -obj]]],
+                          "actors": [{"at": [200, 304, obj], "use": {"actions": [{"message": "A worn stone."}]}}],
+                          "shadows": {"scenery": [[200, 304, obj]]}}
+                imports = areaart.Imports(self.stock)
+                region, chunks = self.stock.build(layout, borrowed=imports)
+                self.assertEqual(imports.layout["actors"][0]["at"], [200, 304, imports.fountains[obj]])
+                scripts = {**self.stock.scripts, **chunks}
+                areas.doorway(scripts, layout)
+                areastory.compile_story(imports, region, scripts)
+
     def test_tunnel_replacements_share_only_their_own_reservations(self):
         for folder in (LIVE, STAGE):
             path = folder / "collapsed-tunnel.json"
@@ -213,8 +276,9 @@ class Staging(unittest.TestCase):
             self.assertEqual((layout["area"], layout["sky"]), (num, sky))
             # Act 2's content goes in slice by slice: the landing first (the crossing).
             # Then the house (slice B): its people, doors and the patriarch's offer; then the village (C).
-            # Acts 3 and 4 add the signet and the relic, given in talk.
-            story = {"actors", "triggers", "items"}
+            # Acts 3 and 4 add the signet and the relic, given in talk, and the village's
+            # questions for Laussa (GPL 78).
+            story = {"actors", "triggers", "items", "questions"}
             self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"} - story)
             region, extra = self.stock.build(layout)
             self.assertEqual(self.stock.scripts["PAL ", num], extra["PAL ", num])
@@ -499,7 +563,7 @@ class Crossing(unittest.TestCase):
         plea = [answer for line in matriarch["talk"] for answer in line.get("answers", [])
                 if {"set": "Plea heard"} in answer.get("actions", [])]
         self.assertEqual(len(plea), 1)
-        self.assertEqual(matriarch["talk"][8]["if"], "Kept the secret")  # (after Acts 3 and 4's five lines)
+        self.assertEqual(matriarch["talk"][9]["if"], "Kept the secret")  # (after Acts 3 and 4's six lines)
         region, scripts, _ = self.build(village)
         self.assertEqual(areacheck.check(self.stock, village, region), [])
         for layout in (isle, house):
@@ -509,6 +573,33 @@ class Crossing(unittest.TestCase):
         broken["flags"]["Deaths: Champion"] = broken.pop("counters")["Deaths: Champion"]
         with self.assertRaisesRegex(ValueError, "under counters"):
             self.build(broken)
+
+    def test_content_beside_the_stock_maps(self):
+        # What the comparison with the game's own maps found missing (2026-12-22): foes who come
+        # back, people who speak first, neighbours who help, and a trader with things to sell.
+        layouts = {n: json.loads((STAGE / f"{n}.json").read_bytes()) for n in
+                   ("merchants-isle", "tribe-village", "tsalaxa-outpost", "druids-isle", "giants-isle",
+                    "curse-ruins", "fear-maze")}
+        rolls = {n: [e["group"] for e in layout.get("encounter", []) if e.get("chance") == 35]
+                 for n, layout in layouts.items()}
+        self.assertEqual(rolls, {
+            "merchants-isle": ["Shore floaters"], "tribe-village": ["Lane runners"], "tsalaxa-outpost": [],
+            "druids-isle": ["Shore floaters"], "giants-isle": ["Shoal spawn"],
+            "curse-ruins": ["Street spawn", "Night floaters"], "fear-maze": []})
+        first = {n: sum("sight" in a for a in layout["actors"]) for n, layout in layouts.items()}
+        self.assertEqual(first, {"merchants-isle": 3, "tribe-village": 1, "tsalaxa-outpost": 2, "druids-isle": 0,
+                                 "giants-isle": 1, "curse-ruins": 1, "fear-maze": 1})
+        isle = layouts["merchants-isle"]
+        trader = next(a for a in isle["actors"] if a.get("group") == "Trader")
+        self.assertEqual([i["gift"] for i in trader["shop"][:5]],
+                         ["Veiled Robe", "Metal Great Sword", "Metal Lotulis", "Double Spear", "Trikal"])
+        # One the party kills stays dead: the group's roll reads his death.
+        roll = next(e for e in isle["encounter"] if e["group"] == "Trader")
+        self.assertEqual((roll["unless"], trader["killed"]), (["Night", "Trader dead"], {"actions": [{"set": "Trader dead"}]}))
+        for name, group, flag in (("tribe-village", "Villagers", "Village roused"), ("giants-isle", "Camp", "Camp roused")):
+            struck = [a["attacked"] for a in layouts[name]["actors"] if "attacked" in a]
+            self.assertTrue(len(struck) >= 3 and all(
+                s["unless"] == flag and {"fight": group} in s["actions"] for s in struck))
 
     def test_night_faces_and_the_unmasking(self):
         # Acts 3 and 4 (slices 3D and 4A): two guards on the isle by night, a hunter at the
@@ -589,7 +680,8 @@ class Crossing(unittest.TestCase):
 
     def test_isle_stair_leads_back(self):
         layout = json.loads((STAGE / "merchants-isle.json").read_bytes())
-        self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json", "druids-isle.json"])
+        self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json", "druids-isle.json",
+                                              "tribe-village.json"])
         stair = layout["triggers"][0]
         self.assertEqual(stair, {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]})
         # The landing's words come before the move, in the tunnel: a walk trigger

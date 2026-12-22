@@ -1,4 +1,5 @@
 """Shattered Lands picture and editor catalogue contracts."""
+import json
 import os
 import sys
 import unittest
@@ -6,6 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areas, art, isles, islesart
+
+STAGE = Path(__file__).resolve().parents[1] / "grey-isles/areas/sl"
 
 
 class OuterArt(unittest.TestCase):
@@ -29,6 +32,18 @@ class OuterArt(unittest.TestCase):
                 self.assertEqual(len(bytes.fromhex(bank["tiles"][i])), 256)
             self.assertEqual(len(islesart.tiles("wotr", donor)["tiles"]), 20)
 
+    def test_clear_colours_are_the_banks_own(self):
+        for name, grounds in (("druid", 2), ("giants", 2), ("ruins", 1), ("maze", 1)):
+            with self.subTest(name=name):
+                donor = islesart.DONORS[name]
+                bank = islesart.tiles("sl", donor)
+                clear = bank["clear"]
+                last = len(bank["colours"])
+                self.assertEqual(clear, list(range(last-grounds, last)))
+                shown = {n for i in range(1, len(bank["tiles"])+1) for n in islesart.clear_colours("sl", donor, i)}
+                self.assertEqual(shown, set(range(grounds)))
+                self.assertTrue(all(islesart.clear_colours("sl", donor, i) for i in bank["still"]))
+
     def test_grey_limbs_including_death(self):
         for name in ("doppelganger", "ruler"):
             for part in ("base", "combat"):
@@ -49,6 +64,44 @@ class OuterArt(unittest.TestCase):
                 self.assertEqual(first[:2], second[:2])
                 self.assertNotEqual(first, second)
                 self.assertEqual(second, frame(alternate, 0))
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")
+    def test_grounds_show_through_in_step(self):
+        stock = areas.Stock(os.environ["DSUN_SL"], "sl")
+        bank = islesart.tiles("sl", islesart.DONORS["druid"])
+        clear, blocks = bank["clear"], [[33, 166, 167, 175, 176], [33, 151, 152, 173, 159]]
+        # one tile that shows plenty of ground, and one the bank calls still
+        most = max((i for i in range(1, len(bank["tiles"])+1) if i not in bank["still"]),
+                   key=lambda i: sum(map(bytes.fromhex(bank["tiles"][i-1]).count, clear)))
+        still = bank["still"][0]
+        spots = {(4, 4): (most, 0), (5, 4): (most, 1), (4, 5): (most, 2), (5, 5): (most, 3), (6, 6): (most, 0),
+                 (8, 4): (still, 0), (9, 5): (still, 0)}
+        layout = {"version": 1, "game": "sl", "source": 35, "area": 25, "fill": 1, "grid": [], "objects": [],
+                  "tiles": [[x, y, {"art": "grey-isles/druid", "tile": t}] for (x, y), (t, _) in spots.items()]}
+        region, _ = stock.build(dict(layout, grounds={"druid": blocks}))
+        number = {at: region["RMAP", 25][at[1]*areas.COLS+at[0]] for at in spots}
+        for at, (tile, corner) in spots.items():
+            drawn = bytes.fromhex(bank["tiles"][tile-1])
+            built = sum(art.decode_frame(region["TILE", number[at]])[2], [])
+            self.assertTrue(set(clear).intersection(drawn))
+            for colour, (area, *four) in zip(clear, blocks):
+                ground = sum(art.decode_frame(stock.tile(area, four[corner], stock.scripts["PAL ", 35]))[2], [])
+                self.assertEqual([b for b, d in zip(built, drawn) if d == colour],
+                                 [g for g, d in zip(ground, drawn) if d == colour])
+        self.assertEqual(len({number[at] for at in ((4, 4), (5, 4), (4, 5), (5, 5))}), 4)
+        self.assertEqual(number[6, 6], number[4, 4])  # the same corner of the block again, the same number
+        self.assertEqual(number[8, 4], number[9, 5])
+        for wrong in ({"druid": blocks[:1]}, {"druid": [r[:4] for r in blocks]}, {"moss": blocks}):
+            with self.assertRaises(ValueError):
+                stock.build(dict(layout, grounds=wrong))
+
+    def test_staged_outer_isles_name_their_grounds(self):
+        for name in ("druids-isle", "giants-isle", "curse-ruins", "fear-maze"):
+            layout = json.loads((STAGE / (name + ".json")).read_bytes())
+            banks = {t[2]["art"].split("/")[1] for t in layout["tiles"] if isinstance(t[2], dict)}
+            with self.subTest(name=name):
+                self.assertEqual(set(layout["grounds"]),
+                                 {b for b in banks if islesart.tiles("sl", islesart.DONORS[b]).get("clear")})
 
     @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")
     def test_outer_isles_append_after_existing_pictures(self):

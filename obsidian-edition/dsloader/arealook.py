@@ -1,0 +1,294 @@
+"""Does a map look like the games' own? Measures of its layout, held against every map the games shipped.
+
+Each warning names something those maps hardly ever do. From obsidian-edition/, the figures for a layout,
+or for every one of a game's own maps:
+
+    python -m dsloader.arealook GAMEFOLDER [LAYOUT.json ...] [--other THE OTHER GAME'S FOLDER]
+"""
+import argparse
+import json
+import math
+import random
+import struct
+from collections import Counter
+from pathlib import Path
+from typing import NamedTuple
+
+from . import areaart, areacheck, areas, dataitems, regionmap as art
+from .areas import COLS, OBJECT, ROWS, SQ
+
+SPECK = 30  # Pixels: a smaller picture is dust, not a piece of scenery.
+ROOM = 11  # Squares across a stretch of layout looked for again elsewhere.
+BLOCKED = 192
+BLACK, DARK = 24, 32  # Of 255: a tile's lightest colour, and its mean colour, for the black past indoor walls.
+
+# What the games' own maps stay within, bar one or two apiece: see the figures this module prints.
+BORDER = 8  # squares
+MIRROR = .6
+REPEATS = .25
+EVEN = {"sl": 1.15, "wotr": 1.45}
+HIDING = .04
+SHOWN = 5  # pieces over walls told one by one
+
+
+class Look(NamedTuple):
+    borders: dict  # {side: squares deep with nothing in them}
+    mirror: tuple  # (how far the open ground matches its own mirror image, 1 = wholly, 0 = by chance, and which way)
+    repeats: tuple  # (share of the open ground in stretches found three times or more, one such square)
+    even: float  # how far apart pieces stand, over what the same number thrown at random would. None: too few
+    covering: list  # squares of loose pieces whose pictures hide a wall
+    loose: int  # loose pieces there are
+
+
+class Map(NamedTuple):
+    grid: bytes
+    ground: bytes
+    things: list  # (x, y, left, top, frame, mirrored, object) for each scenery picture
+    black: set
+    dark: set
+
+
+def read(files, area, ground, objects):
+    region = files.region()
+    colours = art.colours(files.get("PAL ", area))
+    black, dark = {0}, {0}
+    for (kind, t), chunk in region.items():
+        if kind == "TILE":
+            used = art.first_frame(chunk).pix.getcolors()
+            if used and max(max(colours[3*i:3*i+3]) for _, i in used) <= BLACK:
+                black.add(t)
+            if used and sum(n * sum(colours[3*i:3*i+3]) for n, i in used) <= DARK * 3 * sum(n for n, _ in used):
+                dark.add(t)
+    things = []
+    for x, y, height, flags, obj in OBJECT.iter_unpack(region["ETAB", area]):
+        record = objects.get(("RDFF", abs(obj)))
+        if record and dataitems.HEADER.unpack_from(record)[2] in (2, 5):
+            continue
+        try:
+            dx, dy, frame = art.object_frame(files, obj)
+        except (KeyError, struct.error):
+            continue
+        if frame.mask.convert("L").histogram()[255] >= SPECK and 0 <= x < COLS*SQ and 0 <= y < ROWS*SQ:
+            things.append((x, y, x - dx, y - dy - height, frame, bool(flags & 0x80), abs(obj)))
+    return Map(region["GMAP", area], region[ground, area], things, black, dark)
+
+
+def stock_map(stock, area):
+    return read(art.Files(chunks=[stock.region(area), stock.objects, stock.scripts]), area, stock.ground, stock.objects)
+
+
+def layout_map(stock, layout):
+    imports = areaart.Imports(stock)
+    region, extra = stock.build(layout, borrowed=imports)
+    return read(art.Files(chunks=[region, extra, imports.chunks, stock.objects]), layout["area"], stock.ground,
+                {**stock.objects, **imports.chunks})
+
+
+def open_ground(place):
+    """The squares to walk on, but for pockets of fewer than 25."""
+    left = {(x, y) for x in range(COLS) for y in range(ROWS) if areacheck.walkable(place.grid, x, y)
+            and place.ground[y*COLS + x] not in place.black}
+    kept = set()
+    while left:
+        group, todo = set(), [left.pop()]
+        while todo:
+            x, y = todo.pop()
+            group.add((x, y))
+            for pos in ((x+1, y), (x-1, y), (x, y+1), (x, y-1)):
+                if pos in left:
+                    left.discard(pos)
+                    todo.append(pos)
+        if len(group) >= 25:
+            kept |= group
+    return kept
+
+
+def empty_borders(place, ground):
+    """How deep each side is with nothing but plain ground nobody can walk on. Black is no ground."""
+    common = {t for t, n in Counter(place.ground).items() if n >= COLS*ROWS // 100}
+    busy = set(ground)
+    for x, y, left, top, frame, *_ in place.things:
+        busy.update((c, r) for c in range(left//SQ, (left+frame.w-1)//SQ + 1)
+                    for r in range(top//SQ, (top+frame.h-1)//SQ + 1))
+    for i, t in enumerate(place.ground):
+        if t not in common or t in place.dark or place.grid[i] & 31:
+            busy.add((i % COLS, i // COLS))
+    rows = Counter(y for x, y in busy if 0 <= x < COLS)
+    cols = Counter(x for x, y in busy if 0 <= y < ROWS)
+
+    def deep(counts, order, across):
+        for n, i in enumerate(order):
+            if counts[i] > across * .03:
+                return n
+        return len(order)
+    return {"north": deep(rows, range(ROWS), COLS), "south": deep(rows, range(ROWS-1, -1, -1), COLS),
+            "west": deep(cols, range(COLS), ROWS), "east": deep(cols, range(COLS-1, -1, -1), ROWS)}
+
+
+def mirrored(ground):
+    """The best match of the open ground with its own mirror image, axis a few squares either way."""
+    if not ground:
+        return 0, ""
+    xs, ys = [x for x, _ in ground], [y for _, y in ground]
+    across, down = min(xs) + max(xs), min(ys) + max(ys)
+    # The open ground's box and two squares round it, as far as the map goes.
+    frame = (min(COLS, max(xs)+3) - max(0, min(xs)-2)) * (min(ROWS, max(ys)+3) - max(0, min(ys)-2))
+    share = len(ground) / frame
+    best = 0, ""
+    if share == 1:
+        return best
+    for shift in range(-6, 7):
+        for name, image in (("left and right", {(across+shift-x, y) for x, y in ground}),
+                            ("top and bottom", {(x, down+shift-y) for x, y in ground})):
+            # Ground that fills its box matches by chance alone, so count from there (a correlation).
+            best = max(best, ((len(ground & image)/frame - share*share) / (share - share*share), name))
+    return best
+
+
+def repeated(place, ground):
+    """The open ground that lies in stretches of the same shape, three or more apart from each other."""
+    rows = [sum(1 << x for x in range(COLS) if (x, y) in ground) for y in range(ROWS)]
+    window = (1 << ROOM) - 1
+    found = {}
+    for y in range(ROWS - ROOM + 1):
+        for x in range(COLS - ROOM + 1):
+            shape = tuple(row >> x & window for row in rows[y:y+ROOM])
+            count = sum(bin(row).count("1") for row in shape)
+            # Skip bare floor and plain straight walls: the outline must turn several times.
+            if not ROOM*ROOM // 5 <= count <= ROOM*ROOM * 4 // 5 or len(set(shape)) < 4:
+                continue
+            found.setdefault(shape, []).append((x, y))
+    inside, at = set(), ()
+    for spots in found.values():
+        apart = []
+        for x, y in spots:
+            if all(abs(x-u) >= ROOM or abs(y-v) >= ROOM for u, v in apart):
+                apart.append((x, y))
+        if len(apart) >= 3:
+            at = at or apart[1]
+            for x, y in apart:
+                inside.update((x+i, y+j) for i in range(ROOM) for j in range(ROOM))
+    return len(inside & ground) / max(1, len(ground)), at
+
+
+def nearest(points):
+    """The mean distance from each point to the one next to it."""
+    cells = {}
+    for p in points:
+        cells.setdefault((int(p[0]) // 8, int(p[1]) // 8), []).append(p)
+    total = 0
+    for x, y in points:
+        best, ring = math.inf, 0
+        while best > ring*8 - 8 and ring < 18:
+            ring += 1
+            best = min((math.dist((x, y), q) for i in range(-ring, ring+1) for j in range(-ring, ring+1)
+                        for q in cells.get((int(x)//8 + i, int(y)//8 + j), ()) if q != (x, y)), default=math.inf)
+        total += min(best, 160)
+    return total / len(points)
+
+
+def evenness(place, ground):
+    points = {(x/SQ, y/SQ) for x, y, *_ in place.things
+              if any((x//SQ + i, y//SQ + j) in ground for i in (-1, 0, 1) for j in (-1, 0, 1))}
+    if len(points) < 12:
+        return None
+    dice, floor = random.Random(1), sorted(ground)
+    thrown = []
+    for _ in range(8):
+        thrown.append(nearest([(x + dice.random(), y + dice.random()) for x, y in dice.choices(floor, k=len(points))]))
+    return nearest(sorted(points)) / (sum(thrown) / len(thrown))
+
+
+def covering(place, ground):
+    """[(object, square, whether a tenth of its picture is over a wall)] of the pieces on open ground."""
+    found = []
+    for x, y, left, top, frame, flipped, obj in place.things:
+        if (x//SQ, y//SQ) not in ground:
+            continue
+        mask = frame.mask.convert("L")
+        over = total = 0
+        for col in range(left//SQ, (left+frame.w-1)//SQ + 1):
+            for row in range(top//SQ, (top+frame.h-1)//SQ + 1):
+                a, c = col*SQ - left, (col+1)*SQ - left
+                if flipped:
+                    a, c = frame.w - c, frame.w - a
+                part = mask.crop((a, row*SQ - top, c, (row+1)*SQ - top)).histogram()[255]
+                total += part
+                if 0 <= col < COLS and 0 <= row < ROWS and place.grid[row*COLS + col] >= BLOCKED:
+                    over += part
+        found.append((obj, (x//SQ, y//SQ), over * 10 > total))
+    return found
+
+
+def habits(stock):
+    """The objects the game's own maps set down in the open and keep off walls: plants, stones, bones.
+    A torch or a shelf is not one. Seen once a game."""
+    if not hasattr(stock, "off_walls"):
+        seen, over = Counter(), Counter()
+        for n in own_maps(stock):
+            place = stock_map(stock, n)
+            for obj, _, covers in covering(place, open_ground(place)):
+                seen[obj] += 1
+                over[obj] += covers
+        stock.off_walls = {obj for obj, n in seen.items() if n >= 4 and over[obj] * 10 < n}
+    return stock.off_walls
+
+
+def own_maps(stock):
+    return [n for n in sorted(areas.SLOTS[stock.game] - areas.FREE[stock.game]) if stock.filename(n) in stock.files]
+
+
+def look(place, off_walls):
+    ground = open_ground(place)
+    pieces = [(at, covers) for obj, at, covers in covering(place, ground) if obj in off_walls]
+    hidden, loose = [at for at, covers in pieces if covers], len(pieces)
+    return Look(empty_borders(place, ground), mirrored(ground), repeated(place, ground), evenness(place, ground),
+                hidden, loose)
+
+
+def warnings(stock, layout):
+    """(words, square or None) for each way a map is unlike the ones the game shipped."""
+    place = layout_map(stock, layout)
+    found = look(place, habits(stock))
+    wide = {side: n for side, n in found.borders.items() if n > BORDER}
+    if wide:
+        sides = ", ".join(f"{n} squares on the {side}" for side, n in wide.items())
+        yield f"Empty border: {sides}. The game's own maps run to the edge", None
+    share, way = found.mirror
+    if share > MIRROR:
+        yield f"The open ground is nearly the same {way}, a match of {share:.0%}. The game's own maps nearly all stay under 60%", None
+    share, at = found.repeats
+    if share > REPEATS:
+        yield f"{share:.0%} of the open ground repeats the same shapes three times or more. Vary the rooms", at
+    if found.even is not None and found.even > EVEN[stock.game]:
+        yield ("Scenery is spread evenly. Stand it in clumps by walls and cliffs, and leave ground clear between "
+               f"(spacing {found.even:.2f}, where 1 is chance)"), None
+    if len(found.covering) > HIDING * found.loose:
+        for x, y in found.covering[:SHOWN]:
+            yield f"The piece at {x}, {y} hides a wall. Plants, stones and bones stand clear of walls", (x, y)
+        if len(found.covering) > SHOWN:
+            yield f"{len(found.covering) - SHOWN} more pieces hide a wall", found.covering[SHOWN]
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("game")
+    parser.add_argument("layouts", nargs="*")
+    parser.add_argument("--other")
+    args = parser.parse_args(argv)
+    game = "sl" if any(p.name.upper() == "SEGOBJEX.GFF" for p in Path(args.game).iterdir()) else "wotr"
+    stock = areas.Stock(args.game, game, args.other)
+    if args.layouts:
+        places = [(Path(f).stem, layout_map(stock, json.loads(Path(f).read_text(encoding="utf-8")))) for f in args.layouts]
+    else:
+        places = [(n, stock_map(stock, n)) for n in own_maps(stock)]
+    print(f"{'map':>18}  borders N S W E  mirror  repeats  even  over walls")
+    for name, place in places:
+        found = look(place, habits(stock))
+        even = "" if found.even is None else f"{found.even:.2f}"
+        print(f"{name:>18}  {' '.join(f'{n:3}' for n in found.borders.values())}  {found.mirror[0]:6.2f}  "
+              f"{found.repeats[0]:7.2f}  {even:>4}  {len(found.covering)} of {found.loose}")
+
+
+if __name__ == "__main__":
+    main()

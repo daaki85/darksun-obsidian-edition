@@ -7,15 +7,19 @@ from . import art, dataitems, game, icons, isles, islesart, ravager, ravdress, r
 TITLES = {"sl": "Shattered Lands", "wotr": "Wake of the Ravager"}
 
 
+def item_names(stock, resources):
+    """The names items are given by number."""
+    if stock.game == "wotr":
+        return [b""] + resources.get(("TEXT", 1000), b"").splitlines()
+    raw = stock.scripts.get(("NAME", 1), b"")
+    size = game.ITEM_NAME_SIZE
+    return [raw[i:i+size] for i in range(0, len(raw), size)]
+
+
 def object_names(stock, resources):
     """Read just the root record. A chest's inventory is not its name."""
     rav = stock.game == "wotr"
-    if rav:
-        names = [b""] + resources.get(("TEXT", 1000), b"").splitlines()
-    else:
-        raw = stock.scripts.get(("NAME", 1), b"")
-        size = game.ITEM_NAME_SIZE
-        names = [raw[i:i+size] for i in range(0, len(raw), size)]
+    names = item_names(stock, resources)
     creature = ravager.creature_field(game.CREATURE_NAME) if rav else game.CREATURE_NAME
     item = ravitems.ITEM_NAME if rav else game.ITEM_NAME
     result = {}
@@ -102,11 +106,6 @@ def animation(script, reverse):
 FOUNTAINS = {2951: 50, 908: 67}
 
 
-def fountain_placed(layout):
-    return layout["game"] == "wotr" and any(
-        row and isinstance(row[-1], int) and row[-1] in FOUNTAINS for _, row in layout.get("objects", []))
-
-
 def fountain_art(stock, palette, original=None):
     """Remap regional colours for the picker or one placed object."""
     result = {}
@@ -120,6 +119,55 @@ def fountain_art(stock, palette, original=None):
                 key = ("BMP ", pic)
                 result[key] = picture(stock.objects[key], colours(source, palette, False, same_game=True))
     return result
+
+
+# Shattered Lands scenery has the shade it throws drawn in, in the colours of its own region's ground.
+# On a map with another palette those numbers are green, pink or cream. Each set moves whole runs of
+# them, (first, past the last): new first, to the colours of that map's shaded ground.
+CAVE = (10149, 10158, 10159, 10160, 10162, 10165)  # Pillars and slabs of region 31.
+SAND = (9013, 9014, 9021, 9039, 9100, 9216)  # Cacti, rock and torch of the orange sands.
+BRUSH = (9008,)
+DRAWN_SHADE = {
+    30: {CAVE: {(80, 86): 98}},
+    35: {CAVE: {(80, 86): 98}},
+    7: {SAND: {(88, 96): 112}},
+    9: {SAND: {(88, 96): 84}, BRUSH: {(119, 123): 103}},
+}
+
+
+def recoloured(layout):
+    """{object: the area whose colours it was drawn for}, from the layout's "recolour".
+
+    A negative area is one of the other game's."""
+    return {n: int(area) for area, objects in layout.get("recolour", {}).items() for n in objects}
+
+
+def pictures_only(stock, layout):
+    """The other game's fixtures (shutters, a wall torch) that stand on the map with nothing asked of them.
+    Given this game's record they would be a gem to pick up, so they come as plain scenery."""
+    from . import areacheck
+
+    def borrowed(rows):
+        return {r[-1]["object"] for r in rows if r and isinstance(r[-1], dict) and "object" in r[-1]}
+    standing = borrowed(row for _, row in layout.get("objects", []))
+    standing -= borrowed(actor["at"] for actor in layout.get("actors", []))
+    return {n for n in standing if ("RDFF", n) in stock.other.objects and areacheck.fixture(stock.other, n)}
+
+
+def drawn_shade(source, obj):
+    """The colour changes for one stock object on a map with this source's palette."""
+    return {i: first + i - low for objects, runs in DRAWN_SHADE.get(source, {}).items() if obj in objects
+            for (low, high), first in runs.items() for i in range(low, high)}
+
+
+def local_art(layout):
+    """Stock scenery that needs a copy in this map's own colours."""
+    placed = {row[-1] for _, row in layout.get("objects", []) if row and isinstance(row[-1], int)}
+    listed = {n for n, area in recoloured(layout).items() if area > 0}
+    if layout["game"] == "wotr":
+        return placed & (FOUNTAINS.keys() | listed)
+    # Placements are negative here, and the actors on them name the plain number.
+    return {sign for n in placed if abs(n) in listed or drawn_shade(layout["source"], abs(n)) for sign in (n, -n)}
 
 
 class Imports:
@@ -141,6 +189,10 @@ class Imports:
         self.types = {}
         self.kept = 0
         self.reverse = stock.game == "sl"
+        self.source = None  # The map whose palette the layout takes.
+        self.inert = set()  # The other game's objects taken for their picture alone (pictures_only).
+        self.rims = {}  # Wake's cliff rims: {picture: object} (arearecast.rims).
+        self.donors = {}  # Objects drawn for another map's palette (recoloured).
 
     def resolve(self, value):
         if isinstance(value, dict):
@@ -212,7 +264,7 @@ class Imports:
         records[0] = root._replace(data=bytes(data))
         self.chunks["RDFF", obj] = dataitems.renumbered(dataitems.chunk(records, end), obj)
 
-    def allocate(self, creature=False, retrofit=False):
+    def allocate(self, creature=False, retrofit=False, shaded=False):
         if self.objects is None:
             self.objects = self.stock.objects
         # Allocate room for SL's adjacent combat picture. Leave 20000+ to scripted actors.
@@ -221,6 +273,8 @@ class Imports:
         if retrofit:
             # Leave low IDs stable for the rest of an existing campaign.
             candidates = reversed(candidates)
+        elif shaded:
+            candidates = range(16000, 18000, 2)  # Clear of both ends, so neither moves.
         obj = next((i for i in candidates
                     if all((kind, j) not in self.stock.resources and (kind, j) not in self.objects
                            and (kind, j) not in self.chunks
@@ -246,12 +300,43 @@ class Imports:
             self.refs[obj] = original
         return self.fountains[original]
 
+    def local(self, original, source):
+        """The private copy of one stock object that local_art lists."""
+        if self.stock.game == "wotr" and original not in self.donors:
+            return self.fountain(original)
+        return self.shaded(original, source)
+
+    def shaded(self, original, source):
+        """A copy of stock scenery in this map's colours: its drawn shade, or all of it."""
+        n = abs(original)
+        if n not in self.fountains:
+            obj = self.allocate(shaded=True)
+            oj = bytearray(self.objects["OJFF", n])
+            pic, = struct.unpack_from("<H", oj, 12)
+            shade = drawn_shade(source, n)
+            if donor := self.donors.get(n):
+                drawn_for = self.stock.palette(donor)
+                shade = {**colours(drawn_for, self.palette, self.reverse, same_game=True), **shade}
+                self.chunks["BMP ", obj] = picture(self.objects["BMP ", pic], shade)
+            else:
+                self.chunks["BMP ", obj] = icons.recolour_frames(self.objects["BMP ", pic], shade)
+            # Wake finds an animation by its picture's number.
+            if not self.reverse and (steps := self.objects.get(("SCMD", pic))):
+                self.chunks["SCMD", obj] = steps
+            struct.pack_into("<H", oj, 12, obj)
+            self.chunks["OJFF", obj] = bytes(oj)
+            if rdff := self.objects.get(("RDFF", n)):
+                self.chunks["RDFF", obj] = dataitems.renumbered(rdff, obj)
+            self.fountains[n] = obj
+            self.refs[obj] = n
+        return self.fountains[n]
+
     def copy(self, n):
         other = self.stock.other
         obj = self.allocate()
         oj = bytearray(other.objects["OJFF", n])
         pic, script = struct.unpack_from("<HH", oj, 12)
-        mapping = self.stock.mapping(self.palette)
+        mapping = self.stock.mapping(self.palette, -self.donors[n] if self.donors.get(n, 0) < 0 else None)
         self.chunks["BMP ", obj] = picture(other.objects["BMP ", pic], mapping)
         steps = other.objects.get(("SCMD", pic if self.reverse else script))
         if steps:
@@ -259,7 +344,7 @@ class Imports:
         struct.pack_into("<HH", oj, 12, obj, obj if steps and self.reverse else 0)
         self.chunks["OJFF", obj] = bytes(oj)
         rdff = other.objects.get(("RDFF", n))
-        if rdff:
+        if rdff and n not in self.inert:
             kind = dataitems.HEADER.unpack_from(rdff)[2]
             self.rules(n, obj, kind)
             if kind in (2, 5):

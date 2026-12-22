@@ -18,6 +18,7 @@ saved games out of your layout.
 
 - [The Grey Isles](#the-grey-isles): Act 1's layouts, linked maps, encounters and rewards
 - [The editor and its files](#the-editor-and-its-files): launching, numbers, blocking bytes, the free areas, saves
+- [What's here](#whats-here): the marks over the game's own maps, and its scripts in plain words
 - [Example layouts](#example-layouts)
 - [Borrow pictures from the other game](#borrow-pictures-from-the-other-game) and [unused SSI art](#unused-ssi-art)
 - [Grey Isles creatures](#grey-isles-creatures)
@@ -25,7 +26,58 @@ saved games out of your layout.
 - [Area scripts](#area-scripts): the layout's fields, the instructions, saved numbers, tests and counters, the compiled GPL
 - [Named items and placement sheets](#named-items-and-placement-sheets)
 - [Check area and DOS limits](#check-area-and-dos-limits): the limits, use scripts, the overhead map, doors, water, shops and rest, NPC spells, room for worn gear
+- [Pieces of the games' own maps](#pieces-of-the-games-own-maps)
+- [Does it look like the game?](#does-it-look-like-the-game)
 - [Terrain brushes](#terrain-brushes) and [floor shadows](#floor-shadows)
+
+## Pieces of the games' own maps
+
+`areapiece.py` lifts a rectangle of a stock area and sets it down on a layout. It has no Tk and works from a script:
+
+```python
+stock = areas.Stock(SL_FOLDER, "sl", RAVAGER_FOLDER)
+piece = areapiece.lift(stock, 3, (22, 20, 18, 18)).trimmed()   # area, (column, row, width, height)
+put = areapiece.place(stock, layout, piece, 40, 40)            # a new layout, LAYOUT is untouched
+put.squares, put.tiles, put.left, put.notes                    # changed squares, new pictures, numbers left
+```
+
+- A negative area is one of the other game's. To count tile numbers before deciding, call `place` and drop the
+  result.
+- The layout gets references only: `tiles`, `grid`, `walls` and `objects` rows. Shattered Lands' wall pictures (the
+  grid's low five bits) take free numbers from 1 to 31.
+- `trimmed` drops the open ground that three squares abreast can walk to from the rectangle's edge, and the cut ends
+  of other things. Wake's walls are pictures two squares high on open ground: those that reach the piece stay, with
+  the ground that shows in their windows.
+- When the palettes differ, `place` turns on `"remap tiles"`, which now covers wall pictures and Wake's own areas too.
+  A map that already imports tiles of another palette without it keeps its colours, and `notes` says so.
+- **`"recolour": {"33": [9013]}`** names the objects drawn for another area's palette. The build gives each a private
+  copy in the map's colours (`Imports.shaded`). A negative area is the other game's. Doors are left out: the engine
+  knows them by number (`areastory.DOOR_NUMBERS`).
+- `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h. The other game's
+  fixtures come as plain scenery (`areaart.pictures_only`), as a record would make them a gem to pick up.
+
+`areaeditpiece.py` is the window and the piece on the pointer. `tests/test_areapiece.py` compares a copied house with the
+original pixel by pixel.
+
+## Does it look like the game?
+
+`arealook.py` measures a map's layout and holds it against every map the game shipped. **Check area** shows its warnings
+for a layout with `fill`. The figures, for some layouts or for all the game's own maps:
+
+```
+python -m dsloader.arealook "C:/Games/Shattered Lands" my-map.json --other "C:/Games/Wake of the Ravager"
+```
+
+| Figure | What it is | The games' own maps |
+|---|---|---|
+| borders | how deep each side is with only plain ground nobody can walk on. The black outside a building doesn't count | 5 squares at most |
+| mirror | how far the open ground matches its mirror image: 1 is wholly, 0 is chance | 0.60 at most |
+| repeats | the share of open ground in 11 by 11 stretches of a shape found three times or more | 0.16 at most |
+| even | how far apart pieces stand, against as many thrown at random | 0.39 to 1.08 (SL), 0.53 to 1.41 (Wake) |
+| over walls | plants, stones and bones whose picture is a tenth over a wall | 4% at most |
+
+Shattered Lands areas 42 and 44 go past the first two: small places in a corner of a map. The pieces that count for the
+last are learned from the game: objects its maps keep off walls (`habits`).
 
 ## Terrain brushes
 
@@ -42,12 +94,12 @@ stroke that exhausts the area's tile numbers.
 See the [brush guide](art/grey-isles/tiles/README.md#floor-shadows).
 An optional layout field records a wall switch, fixed scenery anchors
 in pixels (the same references as an actor), and floor overrides in
-squares. For example, with a tent at 80,100 in Shattered Lands,
+squares. For example, with a totem at 80,100 in Shattered Lands,
 
 ```json
 "shadows": {
   "walls": true,
-  "scenery": [[80, 100, {"art": "grey-isles/tent"}]],
+  "scenery": [[80, 100, {"art": "grey-isles/totem"}]],
   "paint": [[6, 7, "west"], [7, 7, "erase"]]
 }
 ```
@@ -57,6 +109,34 @@ the last override per square (`full`, `west`, `north` or `erase`).
 It recolors the underlying tile once, preserving texture and palette
 cycling. Identical results share a TILE. Ground 0 stays empty. These
 shadows are static in play and leave GMAP and ETAB unchanged.
+
+Shade in Shattered Lands follows the game's own maps. Each lit color
+has one shade: the palette's nearest to 60% of the color plus 40% of a
+dark tint. `TINTS` in `areashadows.py` holds a tint for each palette
+with shaded ground in the game. Other palettes take an even darkening,
+or the layout's own `"tint"` in `shadows` (three numbers from 0 to 63).
+
+Shade falls southeast at 45 degrees from a wall's foot, one square long.
+On maps built on the game's tunnels (source 30) it reaches 24 pixels east.
+The foot is where the wall's picture ends. In the tunnel set that is the
+rim of dirt round the rock (tiles 63-76), so shade follows a diagonal edge
+in one straight strip. The rock shades the rim too. The far end of a wall is its height, so that square
+casts none. Floor blocked for something standing on it casts none either.
+When a map runs out of tile numbers, the least noticed shade pattern takes
+the nearest one its tile already has.
+
+Some stock scenery has its own shade drawn in, in its home region's ground
+colors. On another palette that shade can come out green or pink.
+`DRAWN_SHADE` in `areaart.py` lists the pillars, rocks and plants that get
+a copy in the map's colors when it's built. The layout keeps the stock number.
+
+Our own tents, huts and market stalls carry their shade in the picture too,
+in Shattered Lands. `SHADED` in `islesart.py` lists them with the size of the
+piece alone, which places it and blocks its squares. The files draw the shade
+in colors 88 to 91. The builder moves those four to the shade of the map's
+ground: `SHADE_FROM` holds the first of the four for sources 7 and 9. A map
+with any other source gets these pieces without shade until it has a line there.
+Don't add them to `scenery` in `shadows`, which would shade the ground twice.
 
 In Wake, DSCLOG2 WALL_PASS already casts wall shadows. The editor
 previews that pass and the builder leaves its pixels for the helper
@@ -138,14 +218,60 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   new part of 212 with 14h. The script must fit the stock buffer and
   the original answer must match exactly once.
 
+* A question can read and change the layout's flags. With any of `if`,
+  `unless`, `actions`, `ends` and `all` it is built with the layout's story
+  (`areahooks.ask`):
+  `{"menu":78,"beside":"Who are you?","question":"...","answer":"...","if":"Pact","unless":"Told","actions":[{"set":"Told"}]}`.
+  `"ends":true` closes the menu by its last reply's way out, past the
+  farewell. `"all":true` adds the question to every menu with those words.
+* `hooks` run actions before a command of a stock script, in both games:
+  `{"script":62,"before":2647,"if":"Pact","actions":[...]}`. `before` is the
+  offset **Read scripts** shows, or a line's exact words when the script says
+  it once. `"instead":true` ends the stock scene after the actions.
+* `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}` creates
+  a group's custom figures on the map the party is on, with 25h, one square
+  each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`
+  moves them. A death handler sits in the layout's own map, so in a stock scene
+  test `gone`, never `dead`.
+* `shifts` keep some of the game's own people to hours, in both games
+  (`areahooks.shift`): `{"object":267,"area":4,"hours":[6,18],"flag":"Lazy away"}`.
+  From 06:00 up to 18:00 they stand where they do now. At other hours they
+  are off the map, or with `"away":[[91,28]]` on that square. `area` is the
+  layout's own if left out. `at` gives other daytime squares.
+  * The map's own script sees to it as the party arrives. Nobody moves
+    while the party stands on the map.
+  * Each shift needs a flag of its own. It remembers who we took off, so
+    someone dead or gone in the story is never made again.
+  * Everyone with the object number goes together: number 82 is twelve of
+    Arant's guards. `at` and `away` then need one square each. `"left":"Guards left"`, a counter of its own, keeps
+    how many went, so those the party has killed stay dead. The rest take
+    the first squares of the list. Without it the dead come back too.
+    One person alone needs no counter.
+  * The count is 22h action 20 (`20, area, 0, 0`): how many people are alive
+    on the map, read before and after they are taken off. Hostile ones count
+    too, and the dead don't (played in both games).
+  * They are made again with 25h before the rest of the map's script,
+    which then gives them their orders and talk. 5Eh doesn't bring back someone sent to area
+    255. To a square of the same map it only sets them walking straight at
+    it, and a wall stops them.
+* **The game clears every local when it loads another script, and again when
+  it comes back** (DSUN.EXE file offset D0BEh, called from 9BC8h, once any yes/no
+  local has been set). A 14h call from inside a stock talk made Laussa forget
+  which questions she still offers. So questions and hooks are written into the
+  stock script itself, and one that would change a local the script uses is
+  refused. A `member` test and a talk's item gift use locals.
+* Nobody is acting in a stock scene: `class`, `race`, `check` and `skill` are
+  refused there. Use `member`.
+
 ### Encounters and linked rewards in the Act 1 layouts
 
 The [route notes](../reports/grey-isles-act-1-concepts/encounters.md)
-list the squares and optional checks. These extra fields are authored
-in JSON. Test with a save made before visiting the route.
+list the squares and optional checks. The editor's **Visits** page writes
+these fields, except `ready` and `repeat_after`, which it keeps. Test with a save made before visiting the route.
 
 * `"encounter":{"visit":"On watch","appeared":"Seen","chance":35,"group":"Soldiers"}`
-  reserves one whole flag for the visit and a separate permanent flag.
+  reserves one flag for the visit and a separate permanent flag. The visit
+  flag can be a bit of a word the layout owns, so a roll needs no word of its own.
   The area master calls a new routine with 14h. It sets the visit word
   before rolling and the permanent flag before creating the group
   with 25h. End this call with 19h so the master continues registering
@@ -153,9 +279,11 @@ in JSON. Test with a save made before visiting the route.
   the positions. Both the home doorway and outgoing moves clear the
   visit word. The [stock survey](../reports/grey-isles-act-1-concepts/stock-encounters.md)
   explains why the area 20 doorway opts into `"cleanup":true`.
-* `"encounter"` can be a list, each with its own visit word. Add
+* `"encounter"` can be a list, each with its own visit flag. Add
   `"every":true` for foes who come back: no permanent flag, the roll
-  runs on every visit, and every exit clears the word. `"if"` and
+  runs on every visit, and every exit clears the word. Only those
+  dead or gone are placed: one left alive last time stays the one
+  there is. `"if"` and
   `"unless"` take a flag the roll needs, such as `"unless":"Night"`
   for a band that hunts by day. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
@@ -289,6 +417,40 @@ numbers and kept objects in saves. Keep a save made outside a new map, and use t
 filenames when loading a save made inside one. The Loader adds doors in filename order. A save made
 before a door was added has the old triggers for the area where it was made: **leave and re-enter
 that area** to see the door.
+
+## What's here
+
+The switch over one of the game's own maps ([the player's
+steps](AREA-EDITOR.md#see-how-one-of-the-games-own-maps-works)) is three modules:
+
+- **`areaexplain.Reader(stock)`** turns a part of a script into `Line`s (depth, text, whether every
+  command in it is known). A part starts at an offset and ends at 15h, 19h or 31h outside its tests.
+  Parts called by 13h and 14h, and a menu's replies, are written out where they are called, each once in an
+  explanation, to `DEEPEST` calls and `LONGEST` lines. `unexplained()` counts what is left.
+- **`areaview.Atlas(stock)`** finds what is on a map. It walks the area's master script (`MAS`) and the
+  parts it calls with the tests on the way: 68h and 6Ah boxes become `Place`s, an exit when a part they can
+  reach moves the party (5Eh, 7FFEh) to another area; a `Thing` takes the events of its object number. Events
+  that only a GPL script sets up are listed too, with that script's number, whichever area it is for.
+  Boxes a script works out as it runs, and those a GPL script adds later, are not on the map.
+- **`areaeditview.View(editor)`** draws the marks (canvas tag `here`) and the panel. While it is on, the
+  editor's clicks go to it and nothing else. It never writes to the layout.
+
+A command left out of `KNOWN`, or an action of 22h left out of `ACTIONS`, shows as "Step 62h (meaning not
+known)". Add one only when the program or a play shows what it does. `tests/test_areaexplain.py` holds the
+counts, so a new meaning lowers a number there:
+
+| Game | Commands in all scripts | Not known | Which |
+| --- | --- | --- | --- |
+| Shattered Lands | 67,566 | 100 | 62h (99), 32h (1) |
+| Wake of the Ravager | 108,215 | 263 | 62h (76), 22h's actions 39 (40), 52 (37), 25 (36), 31 (25), 22 (23), 36 (11), 51 (6), 35, 53 and one set by a number (1 each), 32h (5), 07h (1) |
+
+Fields without a name in `FIELDS` show by number, and changing one shows "(meaning not known)" too (these are
+not in the counts). 62h gives a creature order 17, whatever that is.
+
+Most meanings come from the programs' own handlers or from commands the Loader already writes. These come
+from how the stock scripts use them, not from the program: special number 36 as the area, 38 as the one a
+script runs for, 51h as a new line, 6Ch as picking up, 1Ch as losing sight, and the sequel's actions 21
+(the party's size) and 27 (shaking the screen).
 
 ## Example layouts
 
@@ -456,11 +618,70 @@ reading an area's things at the first row without it. Wake of the
 Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
 with colour components from 0 to 63.
 
+The optional `grounds` lets a map use the game's own plain ground under our
+tiles, so none of its pixels sit in our files. An Isles set names one or
+two `clear` color numbers. Wherever a tile holds one, the builder puts the
+stock ground there. For each set used, `grounds` gives an area and four tiles
+per clear color, in reading order: `"grounds":{"maze":[[27,19,18,7,6]]}`. The
+four repeat in twos both ways, as the game lays them, so one of our tiles
+may take four numbers on the map. The set lists designs that show only a little
+ground under `still`. Those keep to the first of the four and take one number.
+A map using a set with `clear` colors needs this entry, or the bare
+color shows. The editor keeps it when it saves.
+
+The optional `recast` borrows a set of the game's own cliffs for a map with other
+ground and colors. Shattered Lands builds the coasts and crags of areas 2 to 5 from
+one set, and area 5's numbers are the ones to use:
+
+```json
+"recast": {"5": {"kit": "cliffs", "ramp": [96, 97, 98, 99, 100],
+                 "land": [[33, 166], [33, 167], [33, 175], [33, 176]],
+                 "low": [[33, 151], [33, 152], [33, 173], [33, 159]]}}
+```
+
+`ramp` gives colors of the map's palette for the rock, dark to light. `land` and `low`
+are the four tiles of the ground above and below the cliff, each `[area, tile]` or
+`{"art": "grey-isles/druid", "tile": 103}`. After that `tiles` entries name area 5's
+rock faces, and `walls` entries its wall pictures 1 to 12, which are the rims
+along the north side. `art/grey-isles/recast/cliffs.json` holds our own stencils of
+where the ground shows and none of the game's pixels.
+
+`areacliffs.py` lays them. The game's cliffs go up or down one row at most over each
+pair of columns, and `Terrain.slab(north, south)` keeps to that. Give it the corners of
+a piece of high ground, west to east. It works out the tiles, the rims, the ends and the
+squares the rock closes. Lay the pieces from north to south, so each covers the
+face behind it, and pass `crag=True` for a rock that stands on the ground.
+
+Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
+kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
+`"rims": [[40, 22, 5], ...]`. The build makes them scenery with the flag 20h, as Wake's own
+rims have, and the editor leaves them out of **Objects**.
+
+`areacoast.py` draws on a layout, and the editor's **Cliffs** (`areaeditcliff.py`) is its window:
+
+```python
+grounds = areacoast.Grounds(land, low, ramp)     # as in "recast", or None for the map's own
+drawn = areacoast.draw(stock, layout, "ground", squares, grounds)   # or "crag", "front", "back"
+drawn.layout, drawn.squares, drawn.left          # a new layout, what changed, tile numbers left
+```
+
+- `squares` are those inside an outline, or along a line.
+- `slabs` turns an outline into slabs. Each has a point in the west and one in the east, where the
+  outline reaches out furthest, then every 6 to 12 rows. The two sides are chosen apart, so they don't mirror.
+- When the outline meets an island closed by cliffs all round, `draw` takes the island up and lays both together.
+  Rocks standing on it go back in place. Without closed cliffs, `join` drops the new face where
+  the old ground goes on.
+- `grounds` reads the map's cliffs, or the commonest open and blocked ground on each of the four squares of a block.
+
 The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
 the order shown in the window. The Loader registers the two rectangles in the
 area scripts, adds party moves to an existing GPL script and gives each a
 GPLI entry so the return trip still works after loading. A new area doesn't
 inherit the source's story scripts. Only commit layouts you made yourself.
+
+**Save** writes one format (`layoutfile.text`): short values on one line, long
+tables packed. A tool that writes layouts should use it too, or run
+`python -m dsloader.layoutfile FILE...` on them, so a change reads as a few lines.
 
 The editor shares the play kit's renderer, ported from John Glassmyer's
 [region-tool in dsun_music](https://github.com/JohnGlassmyer/dsun_music)
@@ -539,7 +760,10 @@ a way out when all answers are conditional.
 | `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
 | `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
 | `if purse 100`, `pay 100` | Offer a reply only when the party has 100 ceramic pieces, and take them (a bribe or a fee). Without the money `pay` takes nothing and says so. |
-| `message The path is clear.` | Show a message and wait for a click. |
+| `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
+| `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
+| `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
+| `talk` | Open the creature's talk. Only on first sight, as the last instruction. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
 | `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. |
 | `unblock 96 66`, `block 96 66` | Open or shut a square of this map for walking and sight. |
@@ -568,6 +792,31 @@ Actions run in order. Each is an object with one key, such as
 `{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.
 A branch is `{"when":{"if":"Promised","actions":[...],"else":[...]}}`, with
 `unless` beside or instead of `if`.
+
+### Creatures that see, are attacked or are killed
+
+A creature can act without a click. **Placement** has a page for each of
+these, and in JSON each is a key beside `mood` with its own `if`, `unless`
+and `actions`.
+
+| Page | JSON | When it runs |
+| --- | --- | --- |
+| **First sight** | `"sight":{"range":7,"unless":"Hailed","actions":[...]}` | Once a visit, when the party comes within `range` squares (1 to 20, 5 if omitted). Not during a fight. A creature that attacks on sight cannot have it. |
+| **When attacked** | `"attacked":{...}` | At each blow aimed at the creature, a miss too, that leaves it standing (played, 2026-12-22). |
+| **When killed** | `"killed":{...}` | When a blow takes it out of the fight. |
+
+`{"unless":"Hailed","actions":[{"set":"Hailed"},{"say":"You there!"},{"talk":true}]}`
+on `sight` makes a guard call the party over once and for all.
+`{"unless":"Roused","actions":[{"set":"Roused"},{"say":"To arms!"},{"fight":"Villagers"}]}`
+on `attacked` brings the neighbours into the fight: set a flag so that the cry
+comes once.
+
+Sight is command 1Bh, as the caravan's guards use it (SL MAS 26). Both
+blows come from 65h, one script a creature, so the builder joins them and
+the group's death counter in one. The creature's status tells them apart
+(above 2 is out of the fight: SL GPL 154 at C9h reads field 73, Ravager GPL
+29 at 59Eh field 22). Ravager GPL 29 at 289h is the game's own call to arms:
+22h 18 and 08h for each neighbour, then 35h.
 
 ### Game commands and saves
 
@@ -629,6 +878,7 @@ private object number as `give` and `take`.
 | if dead Raiders | `{"dead":"Raiders"}` | GPL 2 at 1708h calls GPL 3 | GPL 8 at 1Eh registers a death handler |
 | if check STR 15 +2 | `{"check":["STR",15,2]}` | GPL 69 at 11D5h, random(19) + 1 against INT minus 10 | GPL 137 at 7A4h, random(19) + 3 against INT |
 | if chance 25 | `{"chance":25}` | GPL 17 at A5Eh, random(99) below 70 | GPL 9 at 197h, below 50 |
+| if hour 6 18 | `{"hour":[6,18]}` | the clock, variable 89h 41 (seconds, 0 at 08:00 of day 1) | the same variable |
 | if class Ranger | `{"class":"Ranger"}` | GPL 69 at 115Fh, field 71 then 17 for class bits | GPL 11 at E6Fh, fields 15 and 40 |
 | if race Elf | `{"race":"Elf"}` | GPL 44 at 2F9h, fields 71 and 20 | GPL 89 at 84Eh, fields 15 and 41 |
 
@@ -660,8 +910,15 @@ The number after STR, DEX, CON, INT, WIS or CHA is the minimum score
 before any modifier. A d20 must then come up at or below the score plus
 the signed modifier (zero if omitted). The character is the speaker in a
 talk and the first party member in a trigger. `chance` takes 0 to 100.
+`hour` is true from the first hour up to the second, 0 to 23: `[6,18]`
+is 06:00 to 17:59 and `[18,6]` the night. It goes wherever `if` and
+`unless` do, a stock scene's hook too.
 
 ### Talks and checks
+
+A line can have a name, `"id":"thanks"`, and an answer can lead to it with
+`"next":"thanks"` in place of a number (`areastory.numbered`). Names are one
+word. The editor writes them `Line @thanks` and `Answer @thanks`.
 
 The opening lines are tried in order through the first unconditional
 line. The first passing greeting runs. A direct answer link to a line with
@@ -696,6 +953,32 @@ only allows an action once. Mark externally supplied flags with
 `"external":["Orders"]`, and flags this map sets that only other maps read
 (the isle's `Two guards`). This only suppresses a warning. It never
 shares a number or writes anything to another layout.
+
+It also warns of three script mistakes found in play: two reveals on one
+path (only the last changes), `class` or `race` in a walk trigger (they read
+the first party member) and `dead` in a stock scene. Ground that a script
+unblocks counts as open.
+
+**Check all maps** (`areaset.py`) builds the shipped and staged layouts
+together in a temporary folder, a staged copy in place of its shipped one. It
+lists what a start would leave out, each map's own findings, flags no map sets
+or none tests, moves onto blocked ground or to a missing map, and how many
+saved numbers are free. From `obsidian-edition/`:
+
+```
+python -m dsloader.areaset "C:/Games/Shattered Lands" --other "C:/Games/Wake of the Ravager"
+```
+
+**Test from here** (`areatest.py`) starts `python -m dsloader play
+--area-test PLAN`. The plan is a folder in the system's temporary folder
+with every layout (the open one as it stands) and `test.json` (area, square,
+hour, flags). `areas.install` reads the layouts from it and adds a script to
+the Loader's copy that writes the map's saved numbers (16h) and moves the
+party (5Eh). Once a save is loaded, the dice log moves the clock on to the
+hour and puts a box trigger that runs the script on the eight squares round
+the leader, once for each load (a clock that goes back). The records'
+addresses are `playtest/startat.py`'s. The saves are read as the game starts
+and put back when it closes.
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:

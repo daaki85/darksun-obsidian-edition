@@ -3315,6 +3315,7 @@ RavDiceLog.PASS = (
     _take("festival"),  # (a festival's day: tyrcalendar.festival_line)
     _take("empty_lists"),  # (empty item lists an earlier Loader left: ring.mend_empty_lists)
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
+    _take("area_test"),  # (the area editor's "Test from here")
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("journal_sync"),  # (the Journal tab: the sequel's own chain)
     _take("quest_look"),  # (the Journal tab's quests: the sequel's flags and numbers, ravquests' table)

@@ -2,15 +2,20 @@
 import copy
 import json
 import struct
+import subprocess
 import sys
+import tempfile
 import tkinter as tk
 from pathlib import Path
 from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, arealimits, areas, areastory, gpl, gff, isles, islesart, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, arealimits, areas, areaset, areastory, areatest, gpl, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
+from .areaeditcliff import Cliffs
+from .areaeditpiece import Pieces
+from .areaeditview import View, HINT
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
 
@@ -50,6 +55,8 @@ class Editor:
         self.tool = tk.StringVar(value=terrain.SINGLE)
         self.status = tk.StringVar(value="Choose a game folder to begin.")
         self.selected = self.pending = self.door_drag = None
+        self.test, self.testing = {"hour": areatest.DEFAULT_HOUR, "on": []}, False  # the last test's choices
+        self.testing_game = None
         self.photos = []
         self.x11 = root.tk.call("tk", "windowingsystem") == "x11"
         self.zoom = 1
@@ -61,6 +68,7 @@ class Editor:
         ttk.Button(self.surface, text="Choose game folder...", command=self.folder).pack(pady=10)
         root.bind("<Control-z>", lambda e: self.undo())
         root.bind("<Control-s>", lambda e: self.save())
+        root.bind("<Escape>", lambda e: self.layout and self.escape())
         root.protocol("WM_DELETE_WINDOW", lambda: self.discard() and root.destroy())
 
     def workspace(self, menu):
@@ -80,14 +88,17 @@ class Editor:
         bar = tk.Frame(self.surface, bg=NIGHT, pady=3)
         bar.pack(fill="x")
         for label, command in (("Game folder", self.folder), ("Open area", self.open_area),
-                               ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load),
+                               ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load), ("Copy a piece", self.copy_piece),
+                               ("Cliffs", self.draw_cliffs),
                                ("Save", self.save), ("Save as", lambda: self.save(True)),
                                ("Undo", self.undo), ("Doorway", self.door), ("Scripts", self.scripts),
-                               ("Check area", self.check_area), ("Shadows", lambda: self.switch("Shadows"))):
+                               ("Check area", self.check_area), ("Test from here", self.test_here), ("Shadows", lambda: self.switch("Shadows"))):
             menu.button(bar, label, command, active=label == "Save").grid(row=0, column=len(bar.winfo_children()))
         buttons = bar.winfo_children()
         def wrap(event):
-            columns = 6 if event.width < sum(b.winfo_reqwidth() for b in buttons) else len(buttons)
+            widths = [b.winfo_reqwidth() for b in buttons]
+            columns = next((n for n in (len(buttons), 8, 7) if
+                            event.width >= sum(max(widths[i::n]) for i in range(n))), 5)
             if getattr(bar, "columns", None) == columns:
                 return
             bar.columns = columns
@@ -208,7 +219,7 @@ class Editor:
 
     def view_controls(self):
         state = (self.grid.get(), self.blocks.get(), self.zoom, self.neighbour, self.layout["area"],
-                 self.layout.get("door", {}).get("from"))
+                 self.layout.get("door", {}).get("from"), self.view.on)
         if getattr(self.viewbar, "state", None) == state:
             return
         self.viewbar.state = state
@@ -225,6 +236,7 @@ class Editor:
             self.menu.button(self.viewbar, f"Back {other}" if self.neighbour else f"View {other}",
                              self.flip, active=self.neighbour).pack(side="left", padx=(6, 1))
             self.menu.button(self.viewbar, "Locate", self.locate).pack(side="left")
+        self.view.controls(self.viewbar)
 
     def toggle(self, var):
         var.set(not var.get())
@@ -269,6 +281,11 @@ class Editor:
         self.zoom = 1
         self.neighbour = self.panning = self.space = False
         self.door_drag = self.pending = None
+        if hasattr(self, "view"):
+            self.view.close()
+        self.view = View(self)
+        self.pieces = Pieces(self)
+        self.cliffs = Cliffs(self)
         self.map.xview_moveto(0)
         self.map.yview_moveto(0)
         self.draw()
@@ -455,7 +472,124 @@ class Editor:
             # Keep navigable findings even while the story is incomplete.
             usage = []
             issues.append(areacheck.Finding(f"Cannot measure area  {error}"))
-        window, panel = self.menu.dialog(self.root, "Check area")
+        def visit(issue):
+            self.visit(issue, layout, dialog)
+        window, panel = self.findings("Check area", issues, visit, usage)
+        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        if dialog:
+            window.bind("<Destroy>", lambda e: dialog.window.grab_set() if e.widget == window else None)
+        else:
+            self.menu.button(panel, "Check all maps", lambda: (window.destroy(), self.check_all())).pack(pady=6)
+        self.menu.show(window)
+        return window
+
+    def check_all(self):
+        """Every map of this game together, shipped and staged, with this one as it stands."""
+        paths = areaset.files(self.stock.game)
+        try:
+            layouts = {name: json.loads(path.read_text(encoding="utf-8")) for name, path in paths.items()}
+            here = self.path.name if self.path and self.path.name in paths else None
+            if here:
+                layouts[here] = self.layout
+            elif self.layout["area"] in areas.FREE[self.stock.game]:
+                layouts["(this map)"] = self.layout
+
+            def progress(name):
+                self.status.set(f"Checking {name}")
+                self.root.update_idletasks()
+            rows = areaset.check(self.stock, layouts, progress)
+        except ERRORS as error:
+            messagebox.showerror("Check all maps", str(error))
+            return
+        used, total = areaset.words(self.stock, layouts)
+        self.status.set(f"{len(layouts)} maps checked")
+
+        def visit(row):
+            if row.file in paths and row.file != here:
+                self.load(paths[row.file])
+                if self.path != paths[row.file]:
+                    return
+            if row.file:
+                self.visit(row.finding, self.layout)
+        window, panel = self.findings("Check all maps", rows, visit)
+        self.menu.label(panel, f"{len(layouts)} maps together    {total - used} of {total} saved numbers free",
+                        GOLD).pack()
+        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        self.menu.show(window)
+        return window
+
+    def test_here(self):
+        """Play the map as it stands, from the square clicked next."""
+        if not self.layout or self.neighbour:
+            self.status.set("Open the area you want to test first.")
+            return
+        self.testing = True
+        self.status.set("Click the square where the party should start.")
+
+    def test_page(self, col, row):
+        if not areacheck.walkable(self.region["GMAP", self.layout["area"]], col, row):
+            self.status.set(f"{col}, {row} is blocked. Choose Test from here again and click open ground.")
+            return
+        try:
+            names = areatest.choices(self.layout, self.stock.game)
+        except ERRORS as error:
+            messagebox.showerror("Test from here", str(error))
+            return
+        window, panel = self.menu.dialog(self.root, "Test from here")
+        top = tk.Frame(panel, bg=NIGHT)
+        top.pack(pady=4)
+        self.menu.label(top, f"Start at {col}, {row}    Hour (0 to 23)").pack(side="left", padx=8)
+        hour = self.menu.entry(top, 4)
+        hour.insert(0, str(self.test["hour"]))
+        hour.pack(side="left")
+        ticked = {name: tk.BooleanVar(window, name in self.test["on"]) for name in names}
+        if names:
+            self.menu.label(panel, "Tick what has already happened", GOLD).pack(pady=(8, 2))
+            grid = tk.Frame(panel, bg=NIGHT)
+            grid.pack(padx=8)
+            columns = 1 + (len(names)-1) // 14
+            for i, (name, on) in enumerate(ticked.items()):
+                tk.Checkbutton(grid, text=name, variable=on, bg=NIGHT, fg=INK, selectcolor=WELL, anchor="w",
+                               activebackground=NIGHT, activeforeground=GOLD, highlightthickness=0,
+                               font=("Helvetica", -15)).grid(row=i//columns, column=i%columns, sticky="w", padx=6)
+        for line in ("Load any save and take one step. The step brings you here.",
+                     "Every other flag of this map starts off.",
+                     "Saves you make during a test are not kept."):
+            self.menu.label(panel, line, GOLD).pack(pady=2)
+
+        def start():
+            on = [name for name, value in ticked.items() if value.get()]
+            try:
+                self.test = {"hour": areas.number(int(hour.get()), 0, 23), "on": on}
+                self.start_test((col, row))
+            except ERRORS as error:
+                messagebox.showerror("Test from here", str(error), parent=window)
+                return
+            window.destroy()
+        row_of = tk.Frame(panel, bg=NIGHT)
+        row_of.pack(pady=8)
+        self.menu.button(row_of, "Cancel", window.destroy).pack(side="left", padx=10)
+        self.menu.button(row_of, "Start the game", start, active=True).pack(side="left", padx=10)
+        self.menu.show(window)
+        return window
+
+    def start_test(self, square):
+        """Write the plan and start the game on it (areatest.py), in a Loader of its own."""
+        if self.testing_game and self.testing_game.poll() is None:
+            raise ValueError("Close the game of the last test first")
+        layouts = {name: json.loads(path.read_text(encoding="utf-8"))
+                   for name, path in areaset.files(self.stock.game).items()}
+        file = self.path.name if self.path and self.path.name in layouts else "this-map.json"
+        self.compiled(self.path, *self.built())
+        layouts[file] = self.layout
+        plan = areatest.write(Path(tempfile.gettempdir(), "dsun-area-test"), self.stock.game, layouts, file, square, **self.test)
+        folder = ["--ravager" if self.stock.game == "wotr" else "--game-dir", str(self.stock.folder)]
+        self.testing_game = subprocess.Popen([sys.executable, "-m", "dsloader", "play", *folder, "--area-test", str(plan)],
+                                             cwd=launch.HERE)
+        self.status.set("The game is starting. Load any save and take one step.")
+
+    def findings(self, title, issues, visit, usage=()):
+        window, panel = self.menu.dialog(self.root, title)
         for row in usage:
             self.menu.label(panel, str(row), AMBER if row.level else INK).pack(anchor="w", padx=12)
         if usage:
@@ -466,44 +600,42 @@ class Editor:
         body.pack()
         listing = StoryDialog.listing(body, [issue.text for issue in issues], 88, 10)
 
-        def visit(event):
-            if not issues:
-                return
-            issue = issues[listing.nearest(event.y)]
-            window.destroy()
-            if not issue.square:
-                if not dialog:
-                    self.door()
-                return
-            if self.neighbour != issue.neighbour:
-                self.flip()
-            if issue.actor is not None:
-                self.switch("Objects")
-                at = layout["actors"][issue.actor]["at"]
-                self.select(next((i for i, row in enumerate(self.placed)
-                                  if anchor(row, self.borrowed.refs) == at), None))
-            x, y = issue.square
-            self.map.xview_moveto(((x+.5)*SQ - self.map.winfo_width()/self.zoom/2) / art.W)
-            self.map.yview_moveto(((y+.5)*SQ - self.map.winfo_height()/self.zoom/2) / art.H)
-            size = SQ*self.zoom
-            self.map.create_rectangle(x*size, y*size, (x+1)*size, (y+1)*size,
-                                      outline=GOLD, width=3, tags="finding")
-            self.status.set(issue.text)
-            if issue.actor is not None or issue.trigger is not None:
-                page = dialog or StoryDialog(self, ERRORS)
-                if dialog and issue.actor is not None:
-                    page.switch(page.placement)
-                if issue.trigger is not None:
-                    page.switch(lambda: page.triggers(issue.trigger))
-                elif issue.line:
-                    page.jump(issue.line)
+        def clicked(event):
+            if issues:
+                issue = issues[listing.nearest(event.y)]
+                window.destroy()
+                visit(issue)
         self.map.delete("finding")
-        listing.bind("<ButtonRelease-1>", visit)
-        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
-        if dialog:
-            window.bind("<Destroy>", lambda e: dialog.window.grab_set() if e.widget == window else None)
-        self.menu.show(window)
-        return window
+        listing.bind("<ButtonRelease-1>", clicked)
+        return window, panel
+
+    def visit(self, issue, layout, dialog=None):
+        if not issue.square:
+            if not dialog and "door" in layout:
+                self.door()
+            return
+        if self.neighbour != issue.neighbour:
+            self.flip()
+        if issue.actor is not None:
+            self.switch("Objects")
+            at = layout["actors"][issue.actor]["at"]
+            self.select(next((i for i, row in enumerate(self.placed)
+                              if anchor(row, self.borrowed.refs) == at), None))
+        x, y = issue.square
+        self.map.xview_moveto(((x+.5)*SQ - self.map.winfo_width()/self.zoom/2) / art.W)
+        self.map.yview_moveto(((y+.5)*SQ - self.map.winfo_height()/self.zoom/2) / art.H)
+        size = SQ*self.zoom
+        self.map.create_rectangle(x*size, y*size, (x+1)*size, (y+1)*size,
+                                  outline=GOLD, width=3, tags="finding")
+        self.status.set(issue.text)
+        if issue.actor is not None or issue.trigger is not None:
+            page = dialog or StoryDialog(self, ERRORS)
+            if dialog and issue.actor is not None:
+                page.switch(page.placement)
+            if issue.trigger is not None:
+                page.switch(lambda: page.triggers(issue.trigger))
+            elif issue.line:
+                page.jump(issue.line)
 
     def scripts(self):
         if self.layout and not self.neighbour:
@@ -511,15 +643,28 @@ class Editor:
         else:
             self.status.set("Open the area you want to script first.")
 
+    def built(self):
+        borrowed = areaart.Imports(self.stock)
+        region, art_chunks = self.stock.build(self.layout, borrowed=borrowed)
+        chunks = dict(self.stock.scripts)
+        areas.apply_art(chunks, self.layout, art_chunks)
+        areas.doorway(chunks, self.layout)
+        return borrowed, region, chunks
+
+    def compiled(self, path, borrowed, region, chunks):
+        """The map's story built as the Loader will build it, so a fault shows here."""
+        taken = areastory.reservations(self.stock.game, path)
+        areastory.validate_flags(self.stock, self.layout.get("flags", {}), taken, self.layout.get("counters", {}))
+        edits = areastory.compile_story(borrowed, region, chunks, taken)
+        arealimits.require_room(arealimits.measure(borrowed, region, chunks, edits))
+        if "counters" in borrowed.layout:
+            self.layout["counters"] = borrowed.layout["counters"]
+
     def save(self, choose=False):
         if not self.layout:
             return
         try:
-            borrowed = areaart.Imports(self.stock)
-            region, art_chunks = self.stock.build(self.layout, borrowed=borrowed)
-            chunks = dict(self.stock.scripts)
-            areas.apply_art(chunks, self.layout, art_chunks)
-            areas.doorway(chunks, self.layout)
+            made = self.built()
             path = self.path
             if not path or choose:
                 folder = areas.LAYOUTS / self.stock.game
@@ -533,13 +678,8 @@ class Editor:
             if path.suffix.lower() != ".json":
                 raise ValueError("Save a .json layout")
             areas.check_slot(self.stock, self.layout, path)
-            taken = areastory.reservations(self.stock.game, path)
-            areastory.validate_flags(self.stock, self.layout.get("flags", {}), taken, self.layout.get("counters", {}))
-            edits = areastory.compile_story(borrowed, region, chunks, taken)
-            arealimits.require_room(arealimits.measure(borrowed, region, chunks, edits))
-            if "counters" in borrowed.layout:
-                self.layout["counters"] = borrowed.layout["counters"]
-            gff.write_atomic(str(path), (json.dumps(self.layout, separators=(",", ":")) + "\n").encode())
+            self.compiled(path, *made)
+            gff.write_atomic(str(path), layoutfile.text(self.layout).encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
             self.status.set(f"Saved {path}")
         except ERRORS as e:
@@ -558,7 +698,8 @@ class Editor:
         self.placed = list(OBJECT.iter_unpack(self.region["ETAB", n]))
         # Keep stock numbers in selection, move, script and save operations.
         if self.borrowed.fountains:
-            originals = {v: k for k, v in self.borrowed.fountains.items()}
+            sign = -1 if self.stock.game == "sl" else 1  # Shattered Lands places scenery by negative numbers.
+            originals = {sign*v: sign*k for k, v in self.borrowed.fountains.items()}
             self.placed = [(*row[:4], originals.get(row[4], row[4])) for row in self.placed]
         shown = self.files
         if "door" not in self.layout:
@@ -571,6 +712,7 @@ class Editor:
             lit.update(self.borrowed.lit_tiles)
             lit[self.stock.ground, n] = self.borrowed.lit_ground
             shown = art.Files(chunks=[lit, *self.files.chunks[1:]])
+        self.showing = shown
         self.shown = shown.region()
         self.ground = self.shown[self.stock.ground, n]
         if not self.neighbour:
@@ -594,6 +736,7 @@ class Editor:
         self.map.configure(scrollregion=(0, 0, art.W*self.zoom, art.H*self.zoom))
         self.viewport()
         self.mark_door()
+        self.view.draw()
         if self.selected is not None and not self.neighbour:
             self.select(self.selected)
 
@@ -601,6 +744,7 @@ class Editor:
         return ("outside", "leave") if self.neighbour else ("inside", "enter")
 
     def flip(self):
+        self.testing = False
         self.neighbour = not self.neighbour
         self.selected = None
         self.draw()
@@ -774,8 +918,43 @@ class Editor:
         self.mode.set(mode)
         self.tools()
 
+    def copy_piece(self):
+        if not self.layout or self.neighbour:
+            self.status.set("Open the area you want the piece in first.")
+            return
+        if self.view.on:
+            self.view.toggle()
+        self.cliffs.stop()
+        return self.pieces.choose(ERRORS)
+
+    def draw_cliffs(self):
+        if not self.layout or self.neighbour:
+            self.status.set("Open the area you want the cliffs on first.")
+            return
+        if self.view.on:
+            self.view.toggle()
+        self.pieces.drop()
+        try:
+            return self.cliffs.choose(ERRORS)
+        except ERRORS as error:
+            self.cliffs.stop()
+            messagebox.showerror("Cliffs", str(error))
+
+    def escape(self):
+        """Put down whatever the pointer holds."""
+        if self.pieces.carried:
+            self.pieces.drop()
+        if self.cliffs.active:
+            self.cliffs.back(ERRORS)
+
     def hint(self):
-        if self.neighbour:
+        if self.pieces.carried:
+            self.pieces.hint()
+        elif self.cliffs.active:
+            self.cliffs.hint()
+        elif self.view.active():
+            self.status.set(HINT)
+        elif self.neighbour:
             self.status.set("Neighbour preview. Drag the door or arrival square. Switch back to edit terrain.")
         else:
             self.status.set({
@@ -1149,13 +1328,17 @@ class Editor:
         if not self.layout:
             return
         x, y = self.point(event)
-        if 0 <= x < art.W and 0 <= y < art.H:
+        if self.pieces.carried and not self.neighbour:
+            self.pieces.hover(x, y)
+        elif 0 <= x < art.W and 0 <= y < art.H:
             i = areas.square(x//SQ, y//SQ)
             tile = self.ground[i]
             block = self.shown["GMAP", self.number][i]
             info = f"Square {x//SQ}, {y//SQ}     Pixel {x}, {y}     Tile {tile}     GMAP {block}"
             key = self.door_at(x, y)
-            if key:
+            if self.view.active():
+                info = f"Square {x//SQ}, {y//SQ}     {self.view.hover(x, y)}"
+            elif key:
                 info += "     Drag to move. Shift-click to edit beneath."
             elif self.mode.get() == "Objects" and not self.neighbour:
                 index = self.nearest(x, y)
@@ -1167,15 +1350,18 @@ class Editor:
                     info += f"     Imported from area {self.area_label(donor)}, tile {t}"
             self.status.set(info)
 
-    def nearest(self, x, y):
+    def nearest(self, x, y, placed=None, files=None):
         candidates = []
-        for i, (ox, oy, z, flags, n) in enumerate(self.placed):
+        rims = self.borrowed.rims.values() if placed is None else ()  # part of the ground, drawn by Cliffs
+        for i, (ox, oy, z, flags, n) in enumerate(self.placed if placed is None else placed):
+            if n in rims:
+                continue
             distance = (ox-x)**2 + (oy-y)**2
             if distance <= 64:
                 candidates.append((distance, i))
                 continue
             try:
-                dx, dy, frame = art.object_frame(self.files, n)
+                dx, dy, frame = art.object_frame(files or self.files, n)
             except KeyError:
                 continue
             u, v = x-ox+dx, y-oy+dy+z
@@ -1249,6 +1435,19 @@ class Editor:
             self.panning = True
             self.map.scan_mark(event.x, event.y)
             return
+        if self.pieces.carried and not self.neighbour:
+            self.pieces.press(x, y, ERRORS)
+            return
+        if self.cliffs.active and not self.neighbour:
+            self.cliffs.press(x, y, ERRORS)
+            return
+        if self.testing:
+            self.testing = False
+            self.test_page(x//SQ, y//SQ)
+            return
+        if self.view.active():
+            self.view.press(x, y)
+            return
         col, row = x//SQ, y//SQ
         key = self.door_at(x, y)
         if key and not getattr(event, "state", 0) & 1:
@@ -1307,6 +1506,9 @@ class Editor:
         if self.panning:
             self.map.scan_dragto(event.x, event.y, gain=1)
             return
+        if self.cliffs.points:
+            self.cliffs.drag(*self.point(event))
+            return
         if self.door_drag:
             x, y = self.point(event)
             self.drag_door(x//SQ, y//SQ)
@@ -1356,8 +1558,9 @@ class Editor:
                     paint[pos] = self.shadow_brush
             settings["paint"] = [[*pos, kind] for pos, kind in paint.items()]
             return
-        value = areas.number(int(self.brush.get()), 0, 255) if brush == terrain.SINGLE else None
         donor = self.art_area()
+        most = 999 if self.mode.get() == "Ground" and donor >= 256 else 255
+        value = areas.number(int(self.brush.get()), 0, most) if brush == terrain.SINGLE else None
         if self.mode.get() == "Blocking":
             wall = (value & 31, donor) if self.wall == value else None
             terrain.paint(self.layout, "grid", cells, [value], wall=wall)
@@ -1374,6 +1577,9 @@ class Editor:
     def release(self, event):
         if self.panning:
             self.panning = False
+            return
+        if self.cliffs.points:
+            self.cliffs.release(ERRORS)
             return
         if self.door_drag:
             self.drag(event)

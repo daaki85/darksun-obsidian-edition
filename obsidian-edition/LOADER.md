@@ -271,7 +271,7 @@ The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [sho
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once | [Day and night](FEATURES.md#day-and-night) |
+| Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once (the wandering foes by the hour: next start) | [Day and night](FEATURES.md#day-and-night) |
 | Steady pace: walking at full speed on the map whatever is drawn (a picture skipped rather than the party slowed), from the next start | on | next start | [Game speed](FEATURES.md#game-speed) |
 
 **Rules and characters**

@@ -603,8 +603,9 @@ measurements:
 Outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map;
 the hour changes some rules too (at night undead hit better, and under the open sky every attack is
 worse, 1 by moonlight and 3 by starlight, unless its attacker has infravision or its target stands in a
-light; by starlight such an attacker can't shoot or throw at a creature in no light). **Switch:** *Day and night* (On
-the map, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
+light; by starlight such an attacker can't shoot or throw at a creature in no light). In Shattered Lands' wilderness,
+wandering foes are twice as likely at night, and the rampager comes only then. **Switch:** *Day and night* (On
+the map, at once; the wandering foes from the next start). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
 lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights). **Both games.**
 

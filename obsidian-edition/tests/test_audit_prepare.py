@@ -63,8 +63,8 @@ class PrepareTests(unittest.TestCase):
             self.calls["regions"][region] = [g.clone[1] for g in gifts]
             _mark(dest)
 
-        def write_scripts(source, dest, *args, lantern_slot=True, commander=False):
-            self.calls["scripts"] = args
+        def write_scripts(source, dest, *args, lantern_slot=True, commander=False, night=True, spear=False):
+            self.calls["scripts"], self.calls["night"] = args, night
             if "scripts" in self.fail:
                 raise OSError("disk full")
             _mark(dest)
@@ -140,6 +140,11 @@ class PrepareTests(unittest.TestCase):
 
     def region_names(self, skip_pens=True):
         return [worldgear.region_file(r) for r in REGIONS if not (skip_pens and r == kalzith.REGION)]
+
+    def test_day_and_night_off_reaches_the_scripts(self):
+        for on in (True, False):
+            self.assertIsNone(self.prepare(night_tint=on))
+            self.assertEqual(self.calls["night"], on)
 
     def test_all_on(self):
         self.assertIsNone(self.prepare())

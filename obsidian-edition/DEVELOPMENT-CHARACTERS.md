@@ -890,6 +890,64 @@ line, and a fire cleric's cast. Tests: `tests/test_daynight.py`, and the helpers
 (`test_night_hit`, `test_fire_sun`, `test_turn_undead_manual`), `test_ravpoison.py` (`test_night_hit`,
 `test_night_hd`), `test_ravkitcast.py` (`test_fire_sun`).
 
+**Hunters after dark** (SL, `nighthunters.py`; Daaki's pick, 2026-12-22). Every wilderness map's master script
+puts a chance in number 77 and calls GPL 98 as the party arrives. The Loader's copy of GPL 98 jumps from two of
+its tests to code added at its end, which reads the clock itself (variable 89h 41: seconds, 0 at 08:00 of day 1), so
+no saved number is used:
+
+- At 1h, the roll of 0-99 under number 77: from 18:00 to 06:00 the number is doubled first. The script clears it
+  after the roll. (The original boxed set's flip-book adventure doubles its wandering monsters for travel by night: 1-2 to
+  1-4 on a d10.)
+- At 359h, the draw for the rarest creature (under 50 of 0-999, number 62), only where that is the Rampager
+  (object 171: the lists of regions 2, 4, 5, 7 and 8): by day such a draw becomes 50 + 0-616, another
+  creature's; at night another draw becomes the Rampager's 105 times in 1,000, 15% in all (about 17% on
+  the first draw after the last battle, which the game rolls 0-666). *Terrors of the Desert*: "A so-ut only attacks at night."
+
+With Day and night off when the game starts, GPL 98 is the game's. Wake of the Ravager has no shared script of
+this kind. Tests: `tests/test_nighthunters.py`, which runs both tests for every hour.
+
+**Arant's camp by night** (SL, `arantnight.py`; Daaki's pick, 2026-12-22). The game keeps Arant's twelve guards
+(object 82) at their posts at every hour. The Loader's copy of area 4's master script begins with a part of ours, run
+as the party arrives:
+
+- From 18:00 to 06:00 it takes them off the map (5Eh to area 255, which takes everyone of the number) and makes two
+  again (25h) at (90, 29) and (73, 39), by the gladiators. Both posts have a torch in `npclights.py`. By day it makes
+  all twelve again at the game's squares. They stay object 82, so the talk, Arant's "Guards!" (22h 18 and 08h) and the
+  gladiators' rising need no change.
+- The guard at (74, 68) has the Double Spear +2 by an object of his own (`worldgear.ARANT_SPEARMAN`), so he is taken
+  off and made by that number too. `worldgear.mend_kin` gives him 82 back.
+- That they are away is bit 2048 of the camp's quest number, 51. The game's scripts test that number by its bits only
+  and never touch this one (a test checks it), so no saved number is used.
+- Nothing moves once flag 351 (the guards attacked) or 393 (the gladiators attacked the camp) is set, while the camp's
+  number says someone is leaving, or without Arant on the map. So nobody the party killed comes back.
+- With Day and night off, the part only brings back the ones a night has sent away.
+
+A shift in a map layout (`areahooks.shift`) moves everyone of a number, which is why the watch is made again here.
+Tests: `tests/test_arantnight.py`.
+
+**Feyrs in Tyr's streets** (Wake of the Ravager, `tyrfeyrs.py`; Daaki's pick, 2026-12-22). The game has only great
+feyrs, in Kalak's Pyramid and the Crypt. The *Monstrous Manual* has common ones stalk a city's streets at night, 1-4
+together. The Loader's copy adds them:
+
+- **The creature** is object 7000, made in the copy's OBJEX.GFF from the Great Feyr's (401) with the book's numbers and
+  the hit dice's average, 18. Its race is the Great Feyr's, so its bite's fear is the game's own (special attack 294:
+  Afraid for 2d6 rounds unless saved against as a spell). Its figure is the Great Feyr's picture at five ninths (`small_bank`), as the copy
+  has it by then, so ours and not the original.
+- **The streets** are three box triggers (6Ah) put before the last command of Tyr's master script (MAS 50). Each runs a
+  part of a script of ours, GPL 340, with the square the pack comes from: (99, 35) before the Pyramid, (75, 37) in the
+  middle street, (112, 79) on the south road. It makes them (25h), sets them after the party (08h, 22h 18) and hooks
+  the leader within 12 squares of one (1Bh) and a blow at one (65h) to the game's own start of a fight (GPL 23 at 40).
+- **Once a night**: saved number 197 keeps the night of the last pack, counted from 1 at 18:00. No pack comes while it is
+  tonight's, by day, with one still about, or with flag 188 set (the Mistress of the Garden dead), which thins the
+  Pyramid's own feyrs too.
+- **Sunlight**: "Common feyrs are slain by direct sunlight." Any still about are taken off as the party arrives by day,
+  or as it comes near one.
+- With Day and night off, GPL 340 stays, each part ending at once, as a game saved in Tyr still holds the hooks to it.
+  The master script then only takes off any still about.
+
+The hooks are set as the party arrives, so a game saved in Tyr before this needs to leave the city and come back.
+Tests: `tests/test_tyrfeyrs.py`.
+
 ### A backstab multiplies the weapon's dice only
 
 Part of Thieves as in AD&D (`thief_table`; `game.RULE_BACKSTAB` names it, `RULE_THIEF_TABLE`;

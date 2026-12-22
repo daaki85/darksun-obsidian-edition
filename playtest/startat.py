@@ -13,6 +13,8 @@
 #   sh ravload.sh ravager-roost; python3 startat.py --rav 0x3C 39 24        (the sequel's mosaic museum)
 #   python3 startat.py --rav 0x3F 63 14 --long 13=14000                     (the Volcano Core, its countdown started:
 #                                                                            without it the volcano erupts in seconds)
+#   python3 startat.py 7 78 37 --clear                                      (SL's wilderness, its wandering foes rolled
+#                                                                            afresh: without it the last ones stay)
 #
 # How (logs/2026-12-21-start-here.md): start.sh, start_recomp.sh, start_dosboxx.sh, ravstart.sh and
 # ravload_recomp.sh put 64 small scripts of the tool's own (GPL 4000-4063) in the Loader's script copy (--prepare)
@@ -36,7 +38,7 @@ LAYOUTS = (os.path.join(MOD, 'areas'), os.path.join(MOD, 'grey-isles', 'areas'))
 OWN, ROOM = tuple(range(4000, 4064)), 32  # (the tool's own scripts' numbers, far past the game's 217 and the Loader's,
 # and their size: one after another, a new one each jump, because the game keeps scripts it has run and runs one again
 # from memory, not the file: a jump to an area run before went to the old place, 2026-12-21)
-MOVE, PARTY, ZERO = 0x5E, 0x7FFE, bytes([0x8F, 0x00])  # (move; the party; a small number, 0)
+MOVE, CALL, PARTY, ZERO = 0x5E, 0x14, 0x7FFE, bytes([0x8F, 0x00])  # (move; call a script; the party; a small number, 0)
 EXIT = bytes([0x31])  # (as a door's script ends: a return, 15h, with no call under it says BAD GPL EXIT)
 
 
@@ -74,6 +76,11 @@ def set_long(place: int, value: int) -> bytes:
     """The scripts' long number PLACE made VALUE (16h), before the move."""
     assert 0 <= place < 0x80, place
     return bytes([0x16]) + number(value) + bytes([0x8A, place])
+
+
+def leave_wilderness() -> bytes:
+    """The call (14h) an SL wilderness map's own exits make first, script 99: the wandering foes cleared."""
+    return bytes([CALL]) + number(1) + number(99)
 
 
 def layouts():
@@ -211,6 +218,7 @@ def main():
     ap.add_argument('--prepare', action='store_true', help="the tool's scripts put in the script copy (the start scripts')")
     ap.add_argument('--shot', metavar='PNG', help='a picture of the game window once there')
     ap.add_argument('--long', metavar='N=V', help="the scripts' long number N made V first (the sequel's volcano: 13=14000)")
+    ap.add_argument('--clear', action='store_true', help="SL's wandering foes cleared first, as a map's own exit does")
     ap.add_argument('--no-step', action='store_true', help="the triggers put only: the step is the tester's")
     a = ap.parse_args()
     if a.list or not (a.area or a.prepare):
@@ -223,8 +231,11 @@ def main():
         print(f'GPL {OWN[0]}-{OWN[-1]} put in {gm.copy}' if add_script(gm) else f'GPL {OWN[0]}-{OWN[-1]} already in {gm.copy}')
         return
     region, col_to, row_to, what = target(a.area, a.col, a.row, a.rav)
+    if a.clear and gm is not SL:
+        sys.exit('--clear is for Shattered Lands (the sequel has no script 99 of wandering foes)')
     script = next_script(gm)
-    write_jump(gm, script, (set_long(*map(int, a.long.split('='))) if a.long else b'') + jump(region, col_to, row_to))
+    write_jump(gm, script, (set_long(*map(int, a.long.split('='))) if a.long else b'')
+               + (leave_wilderness() if a.clear else b'') + jump(region, col_to, row_to))
     print(f'{gm.name}: GPL {script} moves the party to {what}, square ({col_to}, {row_to})')
     g, pid, ds, load = attach(gm)
     quiet_saves()
