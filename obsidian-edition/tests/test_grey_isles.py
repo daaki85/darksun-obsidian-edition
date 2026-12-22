@@ -16,7 +16,8 @@ sys.path.insert(0, str(MOD))
 from dsloader import areaart, areacheck, arealimits, areas, areastory, areaweather, game, gff, gpl, icons, kalzith, stealth
 from tests.test_isles_staging import checked  # noqa: E402
 
-STAGED = MOD / "areas" / "sl"  # Act 1 ships and plays (Daaki, 2026-12-20)
+STAGED = MOD / "areas" / "sl"  # Act 1 ships and plays (Daaki, 2026-12-20); Acts 2 to 4 (2026-12-22)
+ACT_ONE = ("elven-pass.json", "far-sands.json", "cliff.json", "collapsed-tunnel.json")
 SL = os.environ.get("DSUN_SL")
 
 
@@ -54,8 +55,11 @@ class TextTests(unittest.TestCase):
                     value = test["class"] == "Cleric"
                 else:
                     self.assertEqual(set(test), {"has"})
-                    self.assertEqual(test["has"], {"item": "toma-tally"})
-                    value = state["cords"] > 0
+                    if test["has"] == {"item": "cure"}:  # Act 3's cure: no cord either way.
+                        value = False
+                    else:
+                        self.assertEqual(test["has"], {"item": "toma-tally"})
+                        value = state["cords"] > 0
                 if value == negate:
                     return False
             return True
@@ -159,7 +163,8 @@ class TextTests(unittest.TestCase):
                     box(line["text"])
                     nodes.append(line)
                     replies = line.get("answers", [])
-                    if replies:
+                    if any("next" not in reply for reply in replies):
+                        # (Replies that all lead on are a moment with no way out: Dirssa's unmasking.)
                         self.assertEqual(replies[-1], {"text": "Goodbye."})
                     for reply in replies:
                         box(reply["text"], 45)
@@ -256,7 +261,7 @@ class CampaignTests(unittest.TestCase):
 
     def test_route_and_budgets(self):
         stock = areas.Stock(SL, "sl")
-        layouts = [json.loads(p.read_bytes()) for p in STAGED.glob("*.json")]
+        layouts = [json.loads((STAGED / name).read_bytes()) for name in ACT_ONE]
         grids = {l["area"]: stock.build(l)[0]["GMAP", l["area"]] for l in layouts}
         starts = {20: (95, 40), 19: (3, 40), 1: (3, 56), 22: (14, 94)}
         self.assertEqual(set(grids), set(starts))
@@ -302,6 +307,8 @@ class CampaignTests(unittest.TestCase):
                     for action in trigger["actions"]:
                         if "move" in action:
                             dst, x, y = action["move"]
+                            if dst not in grids:  # The crawl on to the later acts' isle.
+                                continue
                             # The entire crossing must be usable, even when
                             # the bank curves close to the edge of the map.
                             if {n, dst} == {19, 1}:
@@ -453,8 +460,10 @@ class CampaignTests(unittest.TestCase):
         guard = crossing["unless"]
         self.assertEqual(crossing["actions"], [{"set": guard}, {"sound": 67}, {"fight": "Stone"}])
         watcher, = [a for a in layout["actors"] if "talk" in a]
-        self.assertEqual(watcher["talk"][0]["if"], guard)
-        self.assertNotIn("answers", watcher["talk"][1])
+        # (Act 3's line for the Watcher's brother goes first, behind the same guard.)
+        self.assertIn(guard, watcher["talk"][0]["if"])
+        self.assertEqual(watcher["talk"][1]["if"], guard)
+        self.assertNotIn("answers", watcher["talk"][2])
         # Stopping at the fight strip must cut off both the Watcher and the fall.
         path = areacheck.flood(region["GMAP", 22], layout["arrivals"], areacheck.squares(crossing["rect"]))
         self.assertTrue(path.isdisjoint({(91, 64), (109, 32)}))
@@ -682,7 +691,8 @@ class CampaignTests(unittest.TestCase):
                 self.assertEqual(("RDFF", 2514) in obj, enabled)
                 if enabled:
                     self.assertEqual(dataitems.placed(areastory.item(obj, 2514)), circlet)
-                    self.assertIn(dataitems.placed(worldgear.VEILED_ROBE), kel)
+                    # The merchants' isle sells Kel's Veiled Robe once the later acts ship (areastory.GIFTS).
+                    self.assertNotIn(dataitems.placed(worldgear.VEILED_ROBE), kel)
                     # Act 1 takes the amulet, the Upper Castle body's sword and a Hot Springs Guard's lotulis.
                     self.assertNotIn(amulet, kel)
                     self.assertNotIn(sword, dataitems.items_of(obj["RDFF", worldgear.UPPER_CASTLE_BODY]))
@@ -738,13 +748,13 @@ class CampaignTests(unittest.TestCase):
             for path in STAGED.glob("*.json"):
                 (active / path.name).write_bytes(path.read_bytes())
             (active / "cliff.json").write_text("{}")
-            other = dict(version=1, game="sl", source=38, area=12)
+            other = dict(version=1, game="sl", source=38, area=17)  # (an area the Isles leave free)
             (active / "other.json").write_text(json.dumps(other))
             with patch.object(areas, "LEFT_OUT", []):
                 self.assertIsNone(areas.install(SL, dos, "sl"))
                 for path in STAGED.glob("*.json"):
                     self.assertIn(path.name, str(areas.LEFT_OUT))
-            self.assertEqual(json.loads((dos / "sl-areas.json").read_bytes()), [12])
+            self.assertEqual(json.loads((dos / "sl-areas.json").read_bytes()), [17])
             final = gff.read_gff(scripts.read_bytes())
             for key in (("MAS ", 20), ("GPL ", 78), ("GPL ", 211), ("GPL ", 212)):
                 self.assertTrue(final[key] == stock.scripts[key], key)

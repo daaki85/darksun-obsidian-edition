@@ -2356,7 +2356,7 @@
           "if": "Ruler fallen",
           "answers": [
             {"text": "  It's dead. We found your husband, too.", "if": "True bones", "next": 27},
-            {"text": "  It's dead.", "next": 27}
+            {"text": "  It's dead.", "unless": "True bones", "next": 27}
           ]
         },
         {

@@ -119,7 +119,7 @@ class Ways(unittest.TestCase):
 class Isles(unittest.TestCase):
     def test_check_area_tells_it_with_its_trigger(self):
         stock = areas.Stock(GAMES["sl"], "sl", GAMES["wotr"])
-        path = Path(__file__).resolve().parents[1] / "grey-isles" / "areas" / "sl" / "giants-isle.json"
+        path = Path(__file__).resolve().parents[1] / "areas" / "sl" / "giants-isle.json"
         made = json.loads(path.read_text(encoding="utf-8"))
 
         def told():

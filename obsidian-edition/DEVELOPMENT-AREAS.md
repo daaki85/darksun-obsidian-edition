@@ -177,12 +177,12 @@ only applies to Shattered Lands. Neither DOS helper changes.
 
 ## The Grey Isles
 
-Act 1 of the Grey Isles plays in every Shattered Lands game. Its four
+All four acts of the Grey Isles play in every Shattered Lands game. Their eleven
 layouts are in `obsidian-edition/areas/sl/`, the folder the Loader reads for the selected
 game (`areas/wotr/` for Wake of the Ravager). They ship in the release zip. Their route
 notes (`areas/sl/README.md`) and `trial.py` stay out of the zip, and so does the staging
-folder `obsidian-edition/grey-isles/areas/sl/`, where later acts are built until they are
-ready for play. The editor's `art/grey-isles/` ships too.
+folder `obsidian-edition/grey-isles/areas/sl/`, where a later map is built until it is
+ready for play (it holds none now). The editor's `art/grey-isles/` ships too.
 
 The City of Draj has a staging folder of its own, `obsidian-edition/draj/areas/sl/`
 ([its notes](draj/areas/sl/README.md)). The editor keeps its area numbers for it, and neither the Loader nor the
@@ -193,19 +193,19 @@ any later changes to stock maps or scripts with the layouts that need
 them. If a hook needs code, run it only for the active layout that asks
 for it, never for a player setting.
 
-To try a later act before it ships:
+To try a staged map before it ships:
 
 1. Close the game and Loader. Use a private checkout and a disposable
    save made before visiting the affected maps. Start in `obsidian-edition/`.
-2. Copy the act's JSON files from `grey-isles/areas/sl/` into `areas/sl/`,
-   beside Act 1's. Start Shattered Lands with the Loader.
+2. Copy its JSON files from `grey-isles/areas/sl/` into `areas/sl/`,
+   beside the others. Start Shattered Lands with the Loader.
 3. Close the game and Loader. Remove the copies from `areas/sl/` and start
    the Loader again to refresh its working files. Leave the staged originals
    in place. Resume the pre-test save because saves can retain doors,
    objects and script references.
 
 For an automated round trip, run the following from `obsidian-edition/`.
-The command copies the required SL files and Act 1 into a temporary
+The command copies the required SL files and the Isles into a temporary
 directory. It builds a clean game, adds the campaign, then removes it and
 checks area 20’s map override and every script chunk against the clean build. It discards the temporary
 directory even if a check fails. It never launches the game or opens a save.

@@ -59,6 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Grey Isles, Acts 2 to 4, ship** (Shattered Lands, branch `claude/grey-isles-ship-acts-2-4`). **New**: the
+seven later maps (merchants' isle 36, Tsalaxa outpost 24, the tribe's village 16, the Druid's isle 25, the giants'
+isle 37, the ruins of the curse 12, the fear maze 21) move from `grey-isles/areas/sl/` into `areas/sl/` with the
+staged tunnel and Cliff, so every Shattered Lands game builds all four acts and the zip ships them. The Druid's
+Grey's Scale chest (scale +2, AC 5 better, Resist Fire while worn) and helm (+2, AC 3 better) are real armour, not
+stand-ins; the editor's items gain **material** and **power** (a worn item's spell). The war band at the last battle
+has the game's Village Hero's strength (level 9, 46 HP, THAC0 12, three attacks in two rounds). **Changed**: three
+talk lines shortened to fit their boxes; the matriarch's plain "It's dead." no longer shows beside the longer one.
+**Docs**: the manual's Grey Isles, features, people, items, area editor, route notes and patch notes cover all four
+acts; the staging page and its handoff tables moved into `areas/sl/README.md`. **Dev**: the Act 1-only tests and
+`trial.py` cover all ten areas.
+
 **Two fixes from Codex's review** (both games, branch `claude/pointer-and-walk-timer`). **Fixed**: with a damaged game file,
 the pointer in the scenes could vanish or show a wrong colour; the mod's plain arrow is drawn instead (`scenepointer.py`,
 #1346). Someone new, or someone given a new script, who starts to walk where a person had stood still is no longer stopped

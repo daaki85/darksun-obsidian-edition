@@ -5788,10 +5788,10 @@
     [null,[655,774,0,8,-9004]], [null,[1224,776,0,8,{"art":"grey-isles/horn-totem"}]],
     [null,[680,776,0,8,-9230]], [null,[150,779,0,8,{"art":"grey-isles/driftweed"}]],
     [null,[475,800,0,8,-9007]],
-    [null,[928,800,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran"}}]],
+    [null,[928,800,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran","level":9,"hp":46,"thac0":12,"attacks":3,"xp":1400}}]],
     [null,[1733,806,0,8,-9007]], [null,[446,807,0,8,-9007]], [null,[175,807,0,8,{"art":"grey-isles/olom"}]],
     [null,[712,808,0,8,-9004]],
-    [null,[1008,816,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran"}}]],
+    [null,[1008,816,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran","level":9,"hp":46,"thac0":12,"attacks":3,"xp":1400}}]],
     [null,[1737,818,0,8,-9004]],
     [null,[960,832,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran"}}]],
     [null,[1595,833,0,8,-9227]], [null,[1727,835,0,8,-9004]], [null,[1240,840,0,8,{"art":"grey-isles/tent"}]],
@@ -5975,7 +5975,7 @@
           "text": "The whole tribe, called out for unscaled lies? Speak, then.",
           "if": "Tribe gathered",
           "unless": "Dirssa unmasked",
-          "answers": [{"text": "  Sing one of the tribe's hunting songs, Dirssa.", "next": 11}]
+          "answers": [{"text": "  Sing us one of your hunting songs, Dirssa.", "next": 11}]
         },
         {
           "text": "Our hunters saw you go into the house's warehouse. You came out without our young. Go, before I gut you.",
@@ -6610,12 +6610,28 @@
       "group": "Lane runners"
     },
     {
-      "at": [928, 800, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran"}}],
+      "at": [
+        928,
+        800,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {"name": "Ssurran", "level": 9, "hp": 46, "thac0": 12, "attacks": 3, "xp": 1400}
+        }
+      ],
       "mood": "peaceful",
       "group": "War band"
     },
     {
-      "at": [1008, 816, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran"}}],
+      "at": [
+        1008,
+        816,
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {"name": "Ssurran", "level": 9, "hp": 46, "thac0": 12, "attacks": 3, "xp": 1400}
+        }
+      ],
       "mood": "peaceful",
       "group": "War band"
     }
@@ -6741,7 +6757,7 @@
     {
       "menu": 78,
       "beside": "Who are you?",
-      "question": "We took ceramic to keep quiet about your young.",
+      "question": "We were paid to keep quiet about your young.",
       "answer": "Then you are no better than the merchants. Do not speak to me again.",
       "if": "Kept the secret",
       "actions": [{"set": "Laussa cold"}],
@@ -6770,7 +6786,7 @@
     {
       "menu": 78,
       "beside": "How is the tribe doing?",
-      "question": "We took ceramic to keep quiet about your young.",
+      "question": "We were paid to keep quiet about your young.",
       "answer": "Then you are no better than the merchants. Do not speak to me again.",
       "if": "Kept the secret",
       "actions": [{"set": "Laussa cold"}],
