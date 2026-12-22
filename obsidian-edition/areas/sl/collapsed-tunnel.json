@@ -2010,11 +2010,11 @@
           "text": "Get back! That thing will bring the roof down on us!"
         },
         {
-          "text": "I keep the lamps. My people lit them just by thinking. When a load reached the isle, the keeper there rang a bell.",
+          "text": "I keep the lamps. My people lit them just by thinking.",
           "answers": [
             {
-              "text": "When did the bell last ring?",
-              "next": 4
+              "text": "What are the lamps for?",
+              "next": 12
             },
             {
               "text": "Goodbye."
@@ -2077,7 +2077,16 @@
           ]
         },
         {
-          "text": "The Druid, for one. The traders talk about some magic scale he made. The Grey Scale, they call it."
+          "text": "The Druid, for one.",
+          "answers": [
+            {
+              "text": "What do you know about him?",
+              "next": 13
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
         },
         {
           "text": "The roof fell in behind the last sledge. You'll have to find another way.",
@@ -2100,6 +2109,21 @@
         },
         {
           "text": "Do I look like a healer? My people had healers once. They went over to the isle, long ago."
+        },
+        {
+          "text": "For the sledges. When a load reached the isle, the keeper there rang a bell.",
+          "answers": [
+            {
+              "text": "When did the bell last ring?",
+              "next": 4
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "The traders talk about some magic scale he made. The Grey Scale, they call it."
         }
       ]
     },

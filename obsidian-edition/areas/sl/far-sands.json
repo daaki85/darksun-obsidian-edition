@@ -2530,8 +2530,12 @@
           ]
         },
         {
-          "text": "House Tsalaxa, out on the silt. They pay in good ceramic. They buy gladiators too, from the ssurrans near Gedron.",
+          "text": "House Tsalaxa, out on the silt. They pay in good ceramic.",
           "answers": [
+            {
+              "text": "What else do they buy?",
+              "next": 10
+            },
             {
               "text": "Who are you?",
               "next": 4
@@ -2597,6 +2601,18 @@
         },
         {
           "text": "His skimmer had a red sail. If you find him, bring me something of his, so I'll know!"
+        },
+        {
+          "text": "Gladiators! They get them from the ssurrans near Gedron.",
+          "answers": [
+            {
+              "text": "Who are you?",
+              "next": 4
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
         }
       ]
     },

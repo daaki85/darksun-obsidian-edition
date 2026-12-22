@@ -4989,8 +4989,12 @@
           ]
         },
         {
-          "text": "Under the horned stone, north of the huts. His mate Laussa left the isle after he fell.",
+          "text": "Under the horned stone, north of the huts.",
           "answers": [
+            {
+              "text": "  Did he have any family?",
+              "next": 16
+            },
             {
               "text": "Goodbye."
             }
@@ -5075,6 +5079,14 @@
             },
             {
               "reveal": "Fire mask"
+            }
+          ]
+        },
+        {
+          "text": "A mate, Laussa. She left the isle after he fell.",
+          "answers": [
+            {
+              "text": "Goodbye."
             }
           ]
         }

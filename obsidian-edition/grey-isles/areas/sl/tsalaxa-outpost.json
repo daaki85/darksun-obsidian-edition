@@ -4140,11 +4140,11 @@
           ]
         },
         {
-          "text": "He is not my husband's son. His father is the Druid of these isles. I took the boy from him as a baby.",
+          "text": "I do not know. His real father might. He is the Druid of these isles.",
           "answers": [
             {
-              "text": "  Why tell us?",
-              "next": 9
+              "text": "  Your husband isn't his father?",
+              "next": 12
             }
           ]
         },
@@ -4186,6 +4186,15 @@
           "answers": [
             {
               "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "No. I took the boy from the Druid when he was a baby.",
+          "answers": [
+            {
+              "text": "  Why tell us?",
+              "next": 9
             }
           ]
         }
