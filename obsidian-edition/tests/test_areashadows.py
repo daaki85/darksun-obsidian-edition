@@ -40,8 +40,8 @@ class Shadows(unittest.TestCase):
             grid[square(5, y)] = 192
             sources[square(6, y)] = tunnel, base + 1 + 4  # the rim on a rock's east side
         masks = shade.walls(grid, sources=sources, reach=24)
-        # Eight pixels of rim, then 24 of shade, to the pixel.
-        self.assertEqual([lit(masks, x, 7*16) for x in (96+7, 96+8, 96+31, 96+32)], [True, False, False, True])
+        # The rock shades its eight pixels of rim, and the rim 24 past it, to the pixel.
+        self.assertEqual([lit(masks, x, 7*16) for x in (96, 96+7, 96+8, 96+31, 96+32)], [False]*4 + [True])
         # A diagonal edge gives one straight strip: every row's shade is a pixel further west.
         grid = bytearray(128*98)
         sources = {}
@@ -51,8 +51,8 @@ class Shadows(unittest.TestCase):
             sources[square(10-n, 4+n)] = tunnel, base + 1 + 2 + 4
             sources[square(11-n, 4+n)] = tunnel, base + 1
         masks = shade.walls(grid, sources=sources, reach=24)
-        starts = [next(x for x in range(1, 400) if not lit(masks, x, y)) for y in range(112, 144)]
-        self.assertEqual(starts, list(range(starts[0], starts[0]-32, -1)))
+        ends = [max(x for x in range(1, 400) if not lit(masks, x, y)) for y in range(112, 144)]
+        self.assertEqual(ends, list(range(ends[0], ends[0]-32, -1)))
 
     def test_a_blocked_floor_is_no_wall(self):
         grid = bytearray(128*98)

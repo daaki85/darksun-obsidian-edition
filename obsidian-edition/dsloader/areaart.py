@@ -102,11 +102,6 @@ def animation(script, reverse):
 FOUNTAINS = {2951: 50, 908: 67}
 
 
-def fountain_placed(layout):
-    return layout["game"] == "wotr" and any(
-        row and isinstance(row[-1], int) and row[-1] in FOUNTAINS for _, row in layout.get("objects", []))
-
-
 def fountain_art(stock, palette, original=None):
     """Remap regional colours for the picker or one placed object."""
     result = {}
@@ -120,6 +115,34 @@ def fountain_art(stock, palette, original=None):
                 key = ("BMP ", pic)
                 result[key] = picture(stock.objects[key], colours(source, palette, False, same_game=True))
     return result
+
+
+# Shattered Lands scenery has the shade it throws drawn in, in the colours of its own region's ground.
+# On a map with another palette those numbers are green, pink or cream. Each set moves whole runs of
+# them, (first, past the last): new first, to the colours of that map's shaded ground.
+CAVE = (10149, 10158, 10159, 10160, 10162, 10165)  # Pillars and slabs of region 31.
+SAND = (9013, 9014, 9021, 9039, 9100, 9216)  # Cacti, rock and torch of the orange sands.
+BRUSH = (9008,)
+DRAWN_SHADE = {
+    30: {CAVE: {(80, 86): 98}},
+    35: {CAVE: {(80, 86): 98}},
+    7: {SAND: {(88, 96): 112}},
+    9: {SAND: {(88, 96): 84}, BRUSH: {(119, 123): 103}},
+}
+
+
+def drawn_shade(source, obj):
+    """The colour changes for one stock object on a map with this source's palette."""
+    return {i: first + i - low for objects, runs in DRAWN_SHADE.get(source, {}).items() if obj in objects
+            for (low, high), first in runs.items() for i in range(low, high)}
+
+
+def local_art(layout):
+    """Stock scenery that needs a copy in this map's own colours."""
+    placed = {row[-1] for _, row in layout.get("objects", []) if row and isinstance(row[-1], int)}
+    if layout["game"] == "wotr":
+        return placed & FOUNTAINS.keys()
+    return {n for n in placed if drawn_shade(layout["source"], abs(n))}
 
 
 class Imports:
@@ -212,7 +235,7 @@ class Imports:
         records[0] = root._replace(data=bytes(data))
         self.chunks["RDFF", obj] = dataitems.renumbered(dataitems.chunk(records, end), obj)
 
-    def allocate(self, creature=False, retrofit=False):
+    def allocate(self, creature=False, retrofit=False, shaded=False):
         if self.objects is None:
             self.objects = self.stock.objects
         # Allocate room for SL's adjacent combat picture. Leave 20000+ to scripted actors.
@@ -221,6 +244,8 @@ class Imports:
         if retrofit:
             # Leave low IDs stable for the rest of an existing campaign.
             candidates = reversed(candidates)
+        elif shaded:
+            candidates = range(16000, 18000, 2)  # Clear of both ends, so neither moves.
         obj = next((i for i in candidates
                     if all((kind, j) not in self.stock.resources and (kind, j) not in self.objects
                            and (kind, j) not in self.chunks
@@ -245,6 +270,22 @@ class Imports:
             self.fountains[original] = obj
             self.refs[obj] = original
         return self.fountains[original]
+
+    def shaded(self, original, source):
+        """A copy of stock scenery with its drawn shade in this map's colours."""
+        n = abs(original)
+        if n not in self.fountains:
+            obj = self.allocate(shaded=True)
+            oj = bytearray(self.objects["OJFF", n])
+            pic, = struct.unpack_from("<H", oj, 12)
+            self.chunks["BMP ", obj] = icons.recolour_frames(self.objects["BMP ", pic], drawn_shade(source, n))
+            struct.pack_into("<H", oj, 12, obj)
+            self.chunks["OJFF", obj] = bytes(oj)
+            if rdff := self.objects.get(("RDFF", n)):
+                self.chunks["RDFF", obj] = dataitems.renumbered(rdff, obj)
+            self.fountains[n] = obj
+            self.refs[obj] = n
+        return self.fountains[n]
 
     def copy(self, n):
         other = self.stock.other

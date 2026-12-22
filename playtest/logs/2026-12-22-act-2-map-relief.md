@@ -34,3 +34,10 @@ Pictures: the pull request's.
   only. The sand grain after an arrival showed again at 36 (63,33).
 - `loadsave.sh` said "Cannot find the game window" twice: Xvfb had died with DOSBox still running and
   `/tmp/.X55-lock` left behind. With the stale lock removed and Xvfb started again it loaded.
+
+## Second pass
+
+- Pillars and slabs in the tunnel had green shade drawn in, the outpost's pillars pink, and rocks,
+  cacti and dry brush on 36 and 16 pink, magenta or cream. Each now has the map's own shade.
+- The tunnel's rock shades its rim too, so no lit band is left between rock and shade.
+- Looked at in DOSBox: 22 (38,24) and (90,54), 36 (107,33), 24 (60,56), 16 (52,68). Arrivals only.

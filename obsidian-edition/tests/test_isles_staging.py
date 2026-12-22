@@ -46,6 +46,20 @@ class Pictures(unittest.TestCase):
 
 @unittest.skipUnless(SL, "needs Shattered Lands")
 class Staging(unittest.TestCase):
+    def test_scenery_shade_takes_the_map_colours(self):
+        layout = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        imports = areaart.Imports(self.stock)
+        region, _ = self.stock.build(layout, borrowed=imports)
+        pillar = imports.fountains[10158]
+        self.assertEqual(imports.refs[pillar], 10158)
+        placed = [row[4] for row in areas.OBJECT.iter_unpack(region["ETAB", 24])]
+        self.assertNotIn(-10158, placed)
+        self.assertEqual(placed.count(-pillar), sum(1 for _, row in layout["objects"] if row and row[-1] == -10158))
+        pic, = struct.unpack_from("<H", self.stock.objects["OJFF", 10158], 12)
+        before = art.decode_frame(self.stock.objects["BMP ", pic])[2]
+        after = art.decode_frame(imports.chunks["BMP ", pillar])[2]
+        self.assertEqual(after, [[p + 18 if p is not None and 80 <= p < 86 else p for p in row] for row in before])
+
     def test_tunnel_replacements_share_only_their_own_reservations(self):
         for folder in (LIVE, STAGE):
             path = folder / "collapsed-tunnel.json"

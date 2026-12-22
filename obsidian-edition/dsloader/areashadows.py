@@ -125,7 +125,7 @@ def walls(grid, wake=False, sources=None, reach=SQ):
     that square casts nothing when the wall carries on below it.
     """
     foot = feet(grid, sources or {})
-    result = {}
+    result, slope = {}, {}
     for i, shape in foot.items():
         if not wake and shape == FULL and foot.get(i+COLS) == FULL and i-COLS not in foot:
             continue
@@ -133,10 +133,13 @@ def walls(grid, wake=False, sources=None, reach=SQ):
             j = i + south*COLS + east
             if i % COLS + east < COLS and j < len(grid):
                 result[j] = result.get(j, 0) | mask
+                if shape == FULL:
+                    slope[j] = slope.get(j, 0) | mask
     if wake:
         return {i: mask for i, mask in result.items() if grid[i] < 192 or mask == FULL}
+    # Rock shades its own rim as well as the ground past it.
+    result = {i: mask & ~foot.get(i, 0) | slope.get(i, 0) for i, mask in result.items() if foot.get(i) != FULL}
     # Leave out slivers and close pinholes. Each pattern needs a tile number.
-    result = {i: mask & ~foot.get(i, 0) for i, mask in result.items() if foot.get(i) != FULL}
     return {i: FULL if mask.bit_count() > 247 else mask for i, mask in result.items() if mask.bit_count() > 19}
 
 
