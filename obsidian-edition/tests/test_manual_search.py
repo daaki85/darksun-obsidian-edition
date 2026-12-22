@@ -52,7 +52,7 @@ class ManualSearchTests(unittest.TestCase):
         cls.made = manual.outputs()
         cls.pages = {os.path.basename(p): t for p, t in cls.made.items() if p.endswith(".html")}
         text = cls.made[os.path.join(manual.MANUAL, manualsearch.FILE)]
-        data = re.search(r"^window\.MANUAL_SEARCH = (.*);$", text, re.M).group(1)
+        data = re.search(r"^window\.MANUAL_SEARCH = (.*?\]);$", text, re.M | re.S).group(1)
         cls.names, cls.entries, cls.synonyms = json.loads(data)
 
     def test_every_page_has_the_box_and_the_script(self):
