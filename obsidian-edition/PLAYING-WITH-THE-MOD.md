@@ -496,8 +496,12 @@ light counts from there. With **Day and night** on
   another of the map's creatures instead, and after dark it turns up more often than it did. The hour you
   arrive decides it. The rampagers of the arena and the story stay where they are. Switching Day and night
   on or off changes this from the next start.
+- **Arant's camp sleeps at night** (Shattered Lands). Arrive between 18:00 and 06:00 and ten of his twelve
+  guards are in their tents, with two on watch by torchlight. A raid is a smaller fight then, without the ten
+  guards' experience. By day all twelve are at their posts, as in the original game. Once the camp has been
+  attacked, the hour no longer changes who is there.
 
-With **Day and night** off, every hour is day. Both games, but for the hunters.
+With **Day and night** off, every hour is day. Both games, but for the hunters and Arant's camp.
 
 ## Game speed
 

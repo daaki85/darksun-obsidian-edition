@@ -1549,6 +1549,8 @@ tools, and where each is described:
   Between SL's wilderness maps add `--clear`: the jump skips the map's own exit, which clears the wandering foes, and
   while they are there the next arrival rolls none (logs/2026-12-22-hunters-after-dark.md). Their rolls show with
   `dicelog --all` (by the low byte: a roll of 0-999 reads "0-231"). `gameclock.py 23` first makes it night.
+  **To attack someone friendly**, `pointer.py attack X Y` and then `click.py` on the figure's chest starts the fight
+  (logs/2026-12-22-arant-night-guards.md). An arrival near a guard opens his talk, and a jump then "did not step".
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Act 1 layouts are in
   `obsidian-edition/areas/sl/` (since #1209); `startat.py tunnel` (or `cliff`, `far-sands`) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
