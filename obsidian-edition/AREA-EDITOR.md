@@ -212,7 +212,7 @@ clear The watch
    group name. Repeat for a second creature with the same group name. Leave
    more than five squares between the guards and the entrance so you have
    time to speak to the quest giver. Choose **Peaceful** for bystanders.
-   A creature's page also has **First sight**, **When hurt** and **When
+   A creature's page also has **First sight**, **When attacked** and **When
    killed**: a guard can call out as the party comes near, and a bystander
    can call the neighbours to arms.
 

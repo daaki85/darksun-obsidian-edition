@@ -437,7 +437,7 @@ FULL_PACK = "You can't carry any more! You put everything back."
 
 
 TALK_WORDS = ("Talk: next line", "Talk: current line")
-EVENTS = ("sight", "hurt", "killed")
+EVENTS = ("sight", "attacked", "killed")
 IN_FIGHT = 32  # (the engine's own number: not 0 while a fight runs)
 COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
 
@@ -1289,7 +1289,7 @@ class Story:
         self.register(script, 0x1b, -obj, areas.number(node.get("range", 5), 1, 20))
 
     def struck(self, script, actor, obj):
-        """What ACTOR does when hurt, and when killed. 65h runs for both: the status of the one
+        """What ACTOR does when attacked, and when killed. 65h runs for both: the status of the one
         struck tells them apart (above 2 is out of the fight: SL GPL 154 at 201, Wake GPL 29 at 1438)."""
         status = ("field", 0x8027, [22 if self.stock.game == "wotr" else 73])
 
@@ -1302,12 +1302,12 @@ class Story:
                 raise ValueError(f"Give {name} an action")
             return lambda: self.guarded(script, node, lambda: self.actions(script, node, obj))
 
-        hurt, killed = react("hurt"), react("killed")
+        attacked, killed = react("attacked"), react("killed")
         self.talk_face = self.speaker_face(actor, obj)
         if killed:
-            script.when(("expr", [status, ">", number(2)]), killed, hurt)
+            script.when(("expr", [status, ">", number(2)]), killed, attacked)
         else:
-            script.when(("expr", [status, "<=", number(2)]), hurt)
+            script.when(("expr", [status, "<=", number(2)]), attacked)
         self.talk_face = None
 
     def talk(self, actor, obj):
@@ -1569,9 +1569,9 @@ class Story:
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
         for actor in actors:
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight hurt killed")
+                        "sight attacked killed")
             if actor.keys() & set(EVENTS) and "mood" not in actor:
-                raise ValueError("Only a creature sees the party or is hurt")
+                raise ValueError("Only a creature sees the party or is attacked")
             if "sight" in actor and actor["mood"] == "hostile":
                 raise ValueError("A creature that attacks on sight cannot speak first")
             x, y, stock_id = actor["at"]
@@ -1752,7 +1752,7 @@ class Story:
         # script for being struck counts its death there too.
         strikes = {}
         for actor, obj in events:
-            if actor.keys() & {"hurt", "killed"}:
+            if actor.keys() & {"attacked", "killed"}:
                 strikes[obj] = script = kalzith._Script()
                 self.struck(script, actor, obj)
         for group in sorted(self.watched):
