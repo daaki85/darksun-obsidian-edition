@@ -1,0 +1,145 @@
+"""The script tools Grey Isles Acts 3 and 4 need: tests, one-shot finds on a bit, gifts in talk, the bound ruler, starlight."""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dsloader import areaart, areacheck, areas, areastory, areaweather, dataitems, game, gpl, isles
+
+SL = os.environ.get("DSUN_SL")
+RULER = {"level": 12, "hp": 90, "ac": -6, "thac0": 9, "dice": 2, "sides": 4, "bonus": 6, "xp": 6000}
+
+
+def person(name, base, x, y):
+    return [x * 16, y * 16, 0, 0, {"art": "grey-isles/" + name, "base": base, "stats": {"name": name.title()}}]
+
+
+class Editing(unittest.TestCase):
+    def test_new_words_survive_the_editor(self):
+        try:
+            from dsloader import areaeditstory
+        except ImportError:
+            self.skipTest("needs Tk")
+        node = {"if": [{"gone": "Hall masks"}, {"member": "Druid"}],
+                "actions": [{"rest": True}, {"rest": 2}, {"reveal-bound": ["self", "Court"]},
+                            {"give": {"gift": "Linebreaker"}}]}
+        text = "\n".join(areaeditstory.instructions(node))
+        self.assertEqual(areaeditstory.parse(text, False), node)
+        talk = [{"text": "Take it.", **node}]
+        self.assertEqual(areaeditstory.parse(areaeditstory.conversation(talk), True), talk)
+
+
+class Stars(unittest.TestCase):
+    def test_starlight_is_midnight_to_three(self):
+        layout = {"game": "sl", "area": 12, "sky": "open", "night flag": "Night", "starlight flag": "Stars",
+                  "flags": {"Night": 181, "Stars": 182}, "external": ["Night", "Stars"]}
+        row = areaweather.settings(layout)
+        self.assertEqual(row, ["open", 181, [], 182])
+        memory = bytearray(512)
+        guest = SimpleNamespace(read=lambda at, size: memory[at:at+size],
+                                write=lambda at, data: memory.__setitem__(slice(at, at+len(data)), data))
+        gd = SimpleNamespace(guest=guest)
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "sl-areas.json").write_text(json.dumps({12: row}))
+            areaweather.attach(gd, tmp)
+        with patch.object(game, "numbers_pointer", return_value=4):
+            for hour, night, stars in ((12, 0, 0), (18, 1, 0), (23, 1, 0), (0, 1, 1), (2, 1, 1), (3, 1, 0)):
+                areaweather.mark(gd, hour*3600 - game.CLOCK_START)
+                self.assertEqual((memory[4+2*181], memory[4+2*182]), (night, stars), hour)
+
+
+@unittest.skipUnless(SL, "needs Shattered Lands")
+class Building(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stock = areas.Stock(SL, "sl")
+
+    def compile(self, objects, actors, **more):
+        layout = {"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "tiles": [], "grid": [],
+                  "objects": [[None, r] for r in objects], "actors": actors, **more}
+        imports = areaart.Imports(self.stock)
+        region, art = self.stock.build(layout, borrowed=imports)
+        scripts = dict(self.stock.scripts)
+        areas.apply_art(scripts, layout, art)
+        areas.doorway(scripts, layout)
+        areastory.compile_story(imports, region, scripts)
+        ops = gpl.decode(scripts["MAS ", 12], b"")
+        return layout, imports, scripts, ops
+
+    def script(self, scripts, ops, code, arg):
+        hook = [op for op in ops if op.code == code][-1]
+        return gpl.decode(scripts["GPL ", hook.args[arg][1]], b"")
+
+    def test_a_find_marks_its_own_bit(self):
+        chest = 1063
+        use = {"flag": "Taken", "if": "Asked", "closed": "Nothing here.",
+               "actions": [{"message": "You take it."}, {"give": 1184}]}
+        layout, imports, scripts, ops = self.compile(
+            [[200, 304, 0, 0, chest]], [{"at": [200, 304, chest], "use": use}],
+            flags={"Taken": {"number": 175, "bit": 3}, "Asked": {"number": 175, "bit": 4}}, external=["Asked"])
+        self.assertFalse([n for n in imports.layout.get("counters", {}) if n.startswith("Used")])
+        code = self.script(scripts, ops, 0x6d, 1)
+        writes = [op.args[0] for op in code if op.code == 0x16 and op.args[1] == ("var", 7, 175)]
+        self.assertEqual(len(writes), 2)  # marked, and unmarked again when the pack is full
+        self.assertIn(("n", 1 << 3), writes[0][1])
+        said = [t for op in code for t in map(str, op.args) if "Nothing here." in t]
+        self.assertEqual(len(said), 2)  # before it can be taken, and after
+        region, _ = self.stock.build(layout)
+        self.assertFalse([f.text for f in areacheck.check(self.stock, layout, region) if "Taken" in f.text])
+
+    def test_a_gift_in_talk_leaves_its_owner_once(self):
+        shield = {"gift": "Ironbulwark"}
+        talk = [{"text": "Take it.", "actions": [{"give": shield}, {"when": {
+            "if": {"has": shield}, "unless": "Given", "actions": [{"set": "Given"}]}}]}]
+        record = areastory.gift_owner("Ironbulwark")
+        base = self.stock.objects["RDFF", record[0]]
+        carried = dataitems.with_items(base, [record[1]])
+        row = person("matriarch", 118, 20, 20)
+        with patch.dict(self.stock.objects, {("RDFF", record[0]): carried}):
+            _, imports, _, _ = self.compile([row], [{"at": [320, 320, row[4]], "mood": "talk", "talk": talk}],
+                                            flags={"Given": {"number": 189, "bit": 13}})
+        self.assertNotIn(dataitems.placed(record[1]), dataitems.items_of(imports.chunks["RDFF", record[0]]))
+
+    def test_the_ruler_bound_and_unbound(self):
+        rows = [person("patriarch", 78, 20, 20), person("guard", 105, 24, 20)]
+        talk = [{"text": "Sit.", "answers": [
+            {"text": "  Look.", "actions": [{"reveal-bound": ["self", "Court"]}]},
+            {"text": "  Fight.", "actions": [{"reveal-ruler": ["self", "Court"]}]}]}]
+        actors = [{"at": [320, 320, rows[0][4]], "mood": "talk", "group": "Ruler", "talk": talk,
+                   "unmasked": RULER, "bound": {"ac": 2}},
+                  {"at": [384, 320, rows[1][4]], "mood": "peaceful", "group": "Court"}]
+        triggers = [{"rect": [30, 30, 2, 1], "if": {"gone": "Ruler"}, "actions": [{"message": "It is over."}]}]
+        with patch.object(isles, "build", wraps=isles.build) as build:
+            _, _, scripts, ops = self.compile(rows, actors, triggers=triggers)
+        made = [(call.args[1]["art"].split("/")[1], call.args[1].get("stats", {}).get("ac"))
+                for call in build.call_args_list if not call.kwargs.get("change")]
+        self.assertEqual(sorted(made, key=str).count(("doppelganger", None)), 1)  # the guard's, for both endings
+        self.assertIn(("ruler", 2), made)
+        self.assertIn(("ruler", -6), made)
+        # Gone asks about the disguise, the figure that changes and both true forms.
+        near = self.script(scripts, ops, 0x6a, 5)
+        self.assertEqual(repr(near).count("code=128"), 4)
+
+    def test_anyone_in_the_party(self):
+        triggers = [{"rect": [30, 30, 2, 1], "if": {"member": "Druid"}, "actions": [{"message": "Leaves stir."}]}]
+        _, _, scripts, ops = self.compile([], [], triggers=triggers)
+        text = repr(self.script(scripts, ops, 0x6a, 5))
+        # A field of object 1 to 3 reads an object's template, not a member: the party is walked
+        # with 34h (the next member) into a local, each read through 8028h (played: the golem
+        # bowed to a druid second in the party, 2026-12-21).
+        self.assertIn("code=52", text)
+        self.assertIn("32808, [71, 17]", text)
+        self.assertNotIn("('field', 1, [71, 17])", text)
+        with self.assertRaisesRegex(ValueError, "can't show or hide a reply"):
+            self.compile([[480, 480, 0, 0, 118]], [{"at": [480, 480, 118], "mood": "talk",
+                               "talk": [{"text": "Hi.", "answers": [{"text": "  Druid?", "if": {"member": "Druid"}},
+                                                                    {"text": "Goodbye."}]}]}])
+
+
+if __name__ == "__main__":
+    unittest.main()

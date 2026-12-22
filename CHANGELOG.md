@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles: the area builder's tools for Acts 3 and 4** (branch `claude/grey-isles-story-tools`).
+**Dev**: from the drafts of the rest of Acts 3 and 4. A search can set its own named flag (`"flag"`) and
+give its own "closed" message. New tests: `gone` (nobody of a group left on the map, in either form) and
+`member` (anyone in the party of a class). A talk can give a world gift. `reveal-bound` changes the
+ruler into his bound form. A map can have a starlight flag. `rest` can take a number of hours. `member` walks
+the party with the game's own 34h, as GPL 74 does: the draft's field reads of objects 1 to 3 read object
+templates, so a druid second in the party went unseen (played).
+
 **Grey Isles: the greater doppelgangers' mirror images** (branch `claude/grey-isles-mirror-images`).
 **Dev (DSCLOG)**: at its first turn of a fight, a greater doppelganger (kind 24 at THAC0 11 or better: the
 patriarch and Dirssa, plan decision 29) makes 1d4 + 3 mirror images of itself, the way DJINN_TURN does for the
