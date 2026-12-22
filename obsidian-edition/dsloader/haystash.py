@@ -26,8 +26,9 @@ WORDS = "Beneath it, wrapped in a strip of old hide, is a slender bone dagger."
 
 
 def _found(ops) -> int:
-    """The index of the command setting FLAG after the sack is left, or -1."""
-    for i in range(len(ops) - 1):
+    """The index of the command setting FLAG after the sack is left, or -1 (also with no command
+    after it, to come back to: a script cut short, #1335)."""
+    for i in range(len(ops) - 2):
         if ops[i].code == DROP and ops[i].args[:1] == [("n", -SACK)] \
                 and ops[i + 1].code == SET and ops[i + 1].args == [("n", 1), FOUND]:
             return i + 1

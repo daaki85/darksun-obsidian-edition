@@ -64,6 +64,14 @@ doorway from Tyr was left out of the start ("Unexpected end of MAS 50") since th
 entered from any other map whose script the Loader adds to (54, 55 and 65 in the sequel; 4 and 26 in Shattered Lands).
 The doorway now goes before such a script's first command (`areas.doorway`).
 
+**Eight open issues** (branch `claude/open-codex-issues`). **Fixed** (both games): a Battle Dancer's dance and Wild
+Fighting end with their fight even when the next one's first rounds were lost from the log (#1333). The log tells a
+preserver who knows more spells than INT allows the limit as well as the count (#1324). A new map's wells and borrowed
+fire rings work with no `actors` in its layout (#1329). **Fixed** (Shattered Lands): a write refused during Dinos's meal
+no longer leaves part of the party unrested (#1307), and Hayneedle's script edit leaves a cut-short script alone (#1335).
+**Fixed** (Wake of the Ravager): the log names Fermin's Dusk Robe for its +1 on saves (#1312). **Docs**: when Windows
+can ask again about a downloaded file (#1331), and what the arena's body holds (`worldgear.py`, #1316).
+
 **The mod's figures in the area editor** (both games, branch `claude/redrawn-in-editor`). **Fixed**: the editor showed
 Wake of the Ravager's old figures, and a Shattered Lands map that borrowed one got the old one. Both have the redrawn
 figures now, and the weapons people carry. **New**: Celgor (3150), the thri-kreen's body (2666) and Tyr's small feyrs

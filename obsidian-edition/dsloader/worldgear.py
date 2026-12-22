@@ -857,7 +857,8 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
         out.update(champions.body_chunks(chunks))
     except (KeyError, ValueError, IndexError, struct.error):
         pass
-    if magic_arms:  # (Kreenfang the champions' Tohr-kreen's: the arena's dead body keeps its plain one)
+    if magic_arms:  # (Kreenfang the champions' Tohr-kreen's: the arena's dead body has plain cahulaks for
+                    #   its gythka, cahulaks_chunks; with no champions, Kreenfang itself)
         try:
             out.update(champions.object_chunks(chunks))
             champions_on = True

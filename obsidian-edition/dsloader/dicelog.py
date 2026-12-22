@@ -3626,6 +3626,9 @@ class DiceLog:
         if latest.number:
             if self._initiative_fight != latest.fight:
                 _new_fight(self)
+                if self._initiative_fight is not None:  # (the last fight's dances and Wild Fighting end with
+                    self._dances.stop(g, self.tsr_hdr)  #   it, this one's first rounds lost or not, #1333; none
+                    self._wild.stop(g, self.tsr_hdr)  #   known, a log attached mid-fight: as they are)
                 self._initiative_fight = latest.fight
             elif self._round:  # (the same fight: the rounds after the last shown, even those whose
                 first = self._round + 1  #   entries the ring lost, "rolls came too fast to record")
