@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areas, arantnight as an, gff, gpl, npclights, stealth, worldgear  # noqa: E402
+from dsloader import areas, arantnight as an, gff, gpl, kalzith, npclights, scriptfixes, stealth, worldgear  # noqa: E402
 from test_nighthunters import Run  # noqa: E402
 
 SL = os.environ.get("DSUN_SL", "")
@@ -146,7 +146,8 @@ class GameFile(unittest.TestCase):
 
     def test_the_quest_bit_is_free_and_the_script_fits(self):
         with open(os.path.join(SL, "GPLDATA.GFF"), "rb") as f:
-            chunks = gff.read_gff(f.read())
+            gpldata = f.read()
+        chunks = gff.read_gff(gpldata)
         fields = next(v for k, v in chunks.items() if k[0] == "GPLX")[gpl.FIELD_TYPES_AT:]
         quest = ("var", 135, an.QUEST)
         masks = set()
@@ -161,11 +162,13 @@ class GameFile(unittest.TestCase):
                     if part == quest and i + 2 < len(node) and node[i + 1] in ("&", "|", "^"):
                         masks.add(node[i + 2][1])
                     look(part)
-        for key, script in chunks.items():
+        # (the Loader's own scripts too: Karas's payment, scriptfixes.py, once had the same bit)
+        made = {**chunks, **kalzith.script_chunks(gpldata, hay=True, champions=True, elves=True), KEY: chunks[KEY]}
+        for key, script in made.items():
             if key[0] in ("GPL ", "MAS "):
                 for op in gpl.decode(script, fields):
                     look(op.args)
-        self.assertIn(1024, masks)
+        self.assertLessEqual({1024, scriptfixes.SOLD}, masks)
         self.assertFalse(any(mask & an.AWAY for mask in masks), masks)
         for night in (True, False):
             changed = an.script_chunks(chunks, night=night, spear=True)[KEY]
