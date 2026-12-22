@@ -12,7 +12,7 @@ SL = {
     10: (("sl-1750-quarterstaff", ()),),
     14: (("sl-724-staff", ()),),
     16: (("sl-258-mace", ()),),
-    18: (("sl-980-polearm", (128,)),),
+    18: (("sl-980-polearm", (128,)), ("sl-980-quarterstaff", (3,))),
     20: (("sl-724-great-sword", (158,)),),
     21: (("sl-394-long-sword", ()),),
     22: (
@@ -92,7 +92,7 @@ SL = {
     211: (("sl-258-long-sword", ()),),
     213: (("sl-1484-lotulis", (6,)),),
     214: (("sl-1484-lotulis", (149,)),),
-    216: (("sl-750-gythka-metal-shield", ()),),
+    216: (("sl-750-gythka-metal-shield", (44, 141)), ("sl-750-gythka", (44,))),
     220: (("sl-150-long-sword", ()),),
     223: (("sl-1118-polearm", (128,)),),
     229: (("sl-239-great-axe", (137,)),),
@@ -168,6 +168,7 @@ WAKE = {
     99: (("wake-3968-long-sword", ()),),
     100: (("wake-2454-long-sword", ()),),
     102: (("wake-650-long-sword", ()),),
+    103: (("wake-2455-long-sword", ()),),
     104: (("wake-2455-long-sword", ()),),
     105: (("wake-650-long-sword", ()),),
     107: (
