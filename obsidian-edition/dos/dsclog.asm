@@ -822,7 +822,8 @@ fire_suns  db 0                 ; +1903 the Loader's (daynight.fire_bits): bit N
 ;   +186 PROBE_SAVE: the segment of the game's spell table (0 otherwise)
 ;   +188 the attack's target (TARGET) as the entry is made: 8000h, plus 1 Paralyzed or 2 Out Cold
 ;        (HELPLESS_OF; what the game's save and damage routines test then, read here so that the
-;        Loader doesn't ask later, after the blow has killed or freed the target)
+;        Loader doesn't ask later, after the blow has killed or freed the target); on a roll (kind 0) 3
+;        when it is the first attack on a Cloak of Displacement's wearer, which misses (DISPLACED_FIRST)
 ;
 ; An entry is complete once the header's seq has counted it: the entry's own
 ; seq is written before the header's.
@@ -943,8 +944,19 @@ record:
         cmp word [cs:kind], 3           ;   the rest's +188 left 0, unmarked)
         jae .held
         mov ax, [TARGET]
+        push ax
         call helpless_of
         mov ah, 0x80
+        cmp word [cs:kind], 0           ; (a roll alone)
+        jne .state
+        xchg ax, bx                     ; (BX pushed above, set again below)
+        pop ax
+        call displaced_first            ; (3: a Cloak of Displacement's first attack, which misses)
+        xchg ax, bx
+        jnc .held
+        mov al, 3
+        jmp short .held
+.state: add sp, 2
 .held:  mov [es:di+188], ax
         mov word [es:di+190], 0
         pop ax
@@ -3457,6 +3469,7 @@ probe_ring_save:
         mov bx, [bp]            ; (the routine's frame: [BP+14h] the spell)
         mov ax, [ss:bx + 0x14]
         call kit_save
+        call cloak_save
         pop es
         pop dx
         pop cx
@@ -13866,6 +13879,7 @@ acid_round:
         inc word [cs:initiative_fight]
         mov word [cs:initiative_round], 0
         mov word [cs:pc_used], 0        ; (a fight's first round: no gythka wounds, PIERCE_HIT)
+        call displaced_clear            ; (and no first attack on a Cloak of Displacement's wearer yet)
         mov byte [cs:poison_used], 0    ; (a fight's first round: each Poisoner's weapon poisons again;
                                         ;   up to 2.17 the dice log cleared it, a pass late at times)
         push cx                         ; (a fight's first round: no SWEPT left from another)
@@ -17437,6 +17451,72 @@ sl_bonus  dw 0
 ; Both sides alike: a monster's blow on a held party member too. The dice log says it (dicelog.py).
 HELD_OUT_COLD equ 3                 ; (a creature's +1Ch: Out Cold)
         SHARED_held_hit
+; CLOAK OF DISPLACEMENT (the Grey Isles', the maze ruler's; the user's item, 2026-12-22, by the DMG): worn on the
+; back, an item whose power is Displacement. The game's effect of it (58) makes AC 2 better; here the rest,
+; while that effect is on:
+; - the first attack on its wearer in a fight misses whatever the d20 (HELD_HIT: the d20 made a 1, before a
+;   natural 20 or a helpless target counts);
+; - +2 on every save (CLOAK_SAVE, from PROBE_RING_SAVE).
+DISPLACED_FX    equ 58
+DISPLACED_POWER equ 153             ; (an item's +2: the spell, 152, + 1)
+DISPLACED_SAVE  equ 2
+DISPLACED_BYTES equ (MAP_COUNT + 15) / 16 * 2
+        SHARED_displaced_first
+; CLOAK_DISPLACES: CF set if combatant AX wears it, its effect on. DS the game's; all registers kept.
+cloak_displaces:
+        push cx
+        mov cl, DISPLACED_FX
+        call ns_has
+        pop cx
+        je .worn
+        clc
+        ret
+.worn:  pusha
+        push es
+        push word [cs:ws_slot]
+        push word [cs:ws_type]
+        push word [cs:ws_count]
+        push word [cs:ws_plus]
+        push word [cs:ws_item]
+        push word [cs:r_things]
+        push word [cs:r_creature]
+        call combatant_creature
+        jc .no
+        mov dx, ds
+        add dx, THINGS_SEG
+        mov [cs:r_things], dx
+        mov word [cs:ws_slot], CLOAK
+        mov word [cs:ws_type], 0xFFFF
+        call worn_scan
+        cmp word [cs:ws_count], 0
+        je .no
+        imul bx, [cs:ws_item], 0x15
+        les di, [ITEMS]
+        cmp word [es:bx + di + 2], DISPLACED_POWER
+        jne .no
+        stc
+        jmp short .out
+.no:    clc
+.out:   pop word [cs:r_creature]        ; (POPs keep CF)
+        pop word [cs:r_things]
+        pop word [cs:ws_item]
+        pop word [cs:ws_plus]
+        pop word [cs:ws_count]
+        pop word [cs:ws_type]
+        pop word [cs:ws_slot]
+        pop es
+        popa
+        ret
+; CLOAK_SAVE: SI (a saving throw's modifiers) DISPLACED_SAVE more if the one saving (combatant DI) wears it.
+; DS the game's; others kept.
+cloak_save:
+        push ax
+        mov ax, di
+        call cloak_displaces
+        pop ax
+        jnc .ret
+        add si, DISPLACED_SAVE
+.ret:   ret
 held_damage:                        ; (normal damage: the game's doubling gone with the switch)
         mov ax, [bp - 4]
         iret

@@ -658,7 +658,7 @@ class Crossing(unittest.TestCase):
         roll = next(e for e in isle["encounter"] if e["group"] == "Trader")
         self.assertEqual((roll["unless"], trader["killed"]), (["Night", "Trader dead"], {"actions": [{"set": "Trader dead"}]}))
         for name, group, flag in (("tribe-village", "Villagers", "Village roused"), ("giants-isle", "Camp", "Camp roused")):
-            struck = [a["attacked"] for a in layouts[name]["actors"] if "attacked" in a]
+            struck = [a["attacked"] for a in layouts[name]["actors"] if "attacked" in a and a.get("group") == group]
             self.assertTrue(len(struck) >= 3 and all(
                 s["unless"] == flag and {"fight": group} in s["actions"] for s in struck))
 

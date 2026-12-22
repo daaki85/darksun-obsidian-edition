@@ -2692,7 +2692,7 @@
   "requires": ["curse-ruins.json"],
   "items": {
     "face-binder": {"base": 2244, "name": "Face-Binder", "quest": true, "shared": true, "icon": "device"},
-    "displacement-cloak": {"base": 1053, "name": "Cloak/Displacmt", "power": 13, "value": 17500}
+    "displacement-cloak": {"base": 1053, "name": "Cloak/Displacmt", "icon": "displacement-cloak", "power": 153, "value": 17500}
   },
   "actors": [
     {

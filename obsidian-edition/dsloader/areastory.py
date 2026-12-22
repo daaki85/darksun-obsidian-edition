@@ -487,7 +487,8 @@ def world_gift(imports, name):
 def fought_groups(node):
     """Every group a fight or an ambush anywhere in NODE turns on the party."""
     if isinstance(node, dict):
-        found = {node[k] for k in ("fight", "ambush") if isinstance(node.get(k), str)}
+        found = {name for k in ("fight", "ambush") for name in
+                 (node[k] if isinstance(node.get(k), list) else [node.get(k)]) if isinstance(name, str)}
         for value in node.values():
             found |= fought_groups(value)
         return found
@@ -1071,9 +1072,10 @@ class Story:
             elif key in ("fight", *REVEALS):
                 # A list names several at once: one reveal must change the speaker and
                 # their guards together, since the game keeps one arrival routine (a
-                # second reveal left Dirssa half changed, 2026-12-21).
+                # second reveal left Dirssa half changed, 2026-12-21). A fight's groups too: a
+                # second fight in one script brings nobody (the giants' chief fought alone, 2026-12-22).
                 group = []
-                for name in value if isinstance(value, list) and key != "fight" else [value]:
+                for name in value if isinstance(value, list) else [value]:
                     if name == "self" and actor:
                         group.append(actor)
                     elif name in self.groups:

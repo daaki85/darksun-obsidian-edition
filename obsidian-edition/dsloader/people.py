@@ -139,14 +139,12 @@ class People:
                 continue
             moves = self.moves(gd, index)
             if moves:
-                it = ring.Items(gd)
-                worn = [it.item(item) for item, _ in moves]
                 itemgate.hold(gd)  # (before anything moves: the game busy with its lists, a later pass)
                 if not all([pickpocket.place(gd, index, item, slot) for item, slot in moves]):
                     tries = self.tries[key] = self.tries.get(key, 0) + 1
                     if tries < TRIES:  # (no list to be had, the game's things all in use: the rest
                         continue       # a later pass; not every pass for good, each one pausing DOSBox)
-                wornpower.wear(gd, index, worn)
+                wornpower.wear(gd, index, [item for item, _ in moves])
             self.done.add(key)
         return []
 

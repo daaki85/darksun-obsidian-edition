@@ -5974,7 +5974,8 @@
     "Cove bones": {"number": 175, "bit": 14},
     "Shoal roll": {"number": 187, "bit": 0},
     "Chief called": {"number": 187, "bit": 1},
-    "Camp roused": {"number": 187, "bit": 2}
+    "Camp roused": {"number": 187, "bit": 2},
+    "Chief struck": {"number": 187, "bit": 3}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
@@ -6146,7 +6147,41 @@
         "unless": ["Giants fought", "Chief called"],
         "actions": [{"set": "Chief called"}, {"talk": true}]
       },
-      "killed": {"actions": [{"set": "Giants fought"}]}
+      "attacked": {
+        "unless": "Chief struck",
+        "actions": [
+          {"set": "Chief struck"},
+          {"set": "Camp roused"},
+          {
+            "when": {
+              "if": "Giants fought",
+              "actions": [{"say": "Four wasn't enough for you?! Everybody! Step on them!"}],
+              "else": [
+                {"say": "I let you sit by my fire! Everybody! Step on them!"},
+                {"spawn": {"group": "Guards", "at": [[56, 53], [61, 50], [66, 51], [71, 52]], "side": "foe"}}
+              ]
+            }
+          },
+          {"set": "Giants fought"},
+          {"fight": ["self", "Camp", "Guards"]}
+        ]
+      },
+      "killed": {
+        "actions": [
+          {"set": "Giants fought"},
+          {
+            "when": {
+              "unless": "Chief paid",
+              "actions": [
+                {
+                  "message": "The ground shakes as the chief falls. His pouch splits, and 800 ceramic pieces roll out!"
+                },
+                {"money": 800}
+              ]
+            }
+          }
+        ]
+      }
     },
     {
       "at": [960, 672, {"art": "grey-isles/giant", "base": 308, "stats": {"name": "Giant"}}],
@@ -6193,6 +6228,7 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
+      "loot": [31031],
       "group": "Camp",
       "attacked": {
         "unless": "Camp roused",
@@ -6206,6 +6242,7 @@
     {
       "at": [896, 848, {"art": "grey-isles/giant", "base": 308, "stats": {"name": "Giant"}}],
       "mood": "peaceful",
+      "loot": [31018],
       "group": "Guards"
     },
     {
@@ -6221,6 +6258,7 @@
     {
       "at": [1136, 832, {"art": "grey-isles/giant", "base": 308, "stats": {"name": "Giant"}}],
       "mood": "peaceful",
+      "loot": [31031],
       "group": "Guards"
     },
     {
