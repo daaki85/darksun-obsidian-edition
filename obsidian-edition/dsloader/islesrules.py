@@ -60,6 +60,9 @@ VES = Profile(1, 7, 10, 20, 12, "M", 15, ((1, 1, 2, 0),), race=1, alignment=4,
               abilities=(7, 14, 12, 10, 13, 16))
 WAVIR = Profile(5, 30, 6, 16, 12, "M", 175, ((1, 1, 6, 0),), race=1)
 CROSSBOW = Profile(5, 30, 6, 16, 12, "M", 270, ((1, 1, 4, 0),), race=1)
+# The house's captain: a 7th-level fighter with the Arena Guard's abilities (the user's pick, 2026-12-22); bare
+# fists (1d2) until a weapon from his pack, his AC from the armour he wears.
+CAPTAIN = Profile(7, 45, 10, 14, 12, "M", 650, ((1, 1, 2, 0),), race=1, abilities=(17, 18, 18, 12, 16, 12))
 DRUID = Profile(9, 47, 6, 16, 12, "M", 2000, ((1, 1, 6, 0),), race=1, profession=6,
                 abilities=(14, 12, 18, 18, 13, 15))
 
@@ -89,11 +92,15 @@ SILT_SPEARMAN = Profile(2, average(2), 7, 19, 48, "S", 35, ((1, 1, 6, 0), (1, 1,
 # (AC 6 bare: the wooden shield he carries makes it the book's 5)
 SILT_LEADER = Profile(4, average(4), 6, 17, 48, "S", 120, ((1, 1, 8, 0), (1, 1, 6, 0)), alignment=9, armed=True)
 
+# The Druid's wood golem: no book creature, our own numbers (a golem of 8 hit dice, two fists of 2d8+3);
+# no spell resistance of the donor's.
+WOOD_GOLEM = Profile(8, 47, 6, 13, 9, "L", 3000, ((2, 2, 8, 3),), race=14)
+
 PROFILES = {
     "doppelganger": MASK, "ruler": MASK, "dirssa": SSURRAN, "female": SSURRAN,
     "warrior": SSURRAN, "chief": CHIEF, "kivssan": RAAIG, "watcher": RAAIG, "patriarch": IBL,
     "matriarch": VES, "daughter": VES, "guard": WAVIR, "agent": CROSSBOW, "druid": DRUID,
     "floater": FLOATER, "giant": GIANT, "kank": KANK, "erdlu": ERDLU, "wall-walker": WALL_WALKER,
     "silt-spawn": SILT_SPAWN, "silt-runner": SILT_RUNNER, "silt-spearman": SILT_SPEARMAN,
-    "silt-leader": SILT_LEADER,
+    "silt-leader": SILT_LEADER, "captain": CAPTAIN, "wood-golem": WOOD_GOLEM, "chief-giant": GIANT,
 }

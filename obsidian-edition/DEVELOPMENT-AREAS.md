@@ -1217,6 +1217,12 @@ Slots start at object and icon 4600. Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
 the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.
+The party transfer to Wake reads these back (`areaitems.sl_made`: the
+layouts and the sidecar's slots, then the Loader's copy of GPLDATA.GFF).
+Each name crosses (`ravitems.Names`). A modified type takes the first
+sequel type that fits it in material, slot, damage dice, AC and armour
+bit (`ravitems.area_type`): a weapon of the kind its name says, else its
+base's type where that fits, else one of its base's kind, else its base's.
 Neither DOS helper is changed. See [the creature survey](../reports/round-7-records.md)
 for offsets. Edit only recognised fields on a private RDFF. Scripts
 keep using their own engine's native field selectors. Wake's resistance
