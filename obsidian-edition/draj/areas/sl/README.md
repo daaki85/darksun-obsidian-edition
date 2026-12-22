@@ -17,7 +17,9 @@ shown. West side: the pulque house (8-34, 15-33), the weavers (42-66, 14-30), a 
 39-54), a big household (6-25, 58-74), the obsidian smith (32-50, 68-84), the
 featherworker (56-73, 71-84). The roofed well is in the yard before the smith's door (30-36, 60-65). The bazaar is two rows of stalls face to face (53-72, 37-67). East side: the
 templars' post (98-121, 15-34), House Tsalaxa's front court (106-125, 40-58), the slaves' quarters (97-125, 66-87)
-with a bone pen before its door. The sewer shaft is in the empty south-west corner at 11, 83.
+with a bone pen before its door. The grate over the sewers (object
+1234, the pens' own) is in the alley west of the dyers at 24, 51. The stone piece in the empty south-west corner (11, 83)
+is one of Llod's obelisks (object 1343, as in Teaquetzl): it does nothing until a script gives it a gem and the Rod a stop.
 
 **Villa.** The street passage comes in at the west (0-17, 42-48) to the court and its pool (24-57, 30-58). North:
 dining hall, counting room, the patriarch's study, two bedrooms on a gallery. South-west: kitchen, servants, guards
