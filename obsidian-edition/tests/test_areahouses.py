@@ -59,6 +59,8 @@ class Game(unittest.TestCase):
         found = {}
         for path in sorted(DRAJ.glob("*.json")):
             layout = json.loads(path.read_bytes())
+            if "tiles" not in layout:
+                continue  # (people or a way out added to one of the game's own maps: test_draj_way_in)
             with self.subTest(path.name):
                 region, _ = self.stock.build(layout)
                 grid = region["GMAP", layout["area"]][-areas.COLS * areas.ROWS:]
