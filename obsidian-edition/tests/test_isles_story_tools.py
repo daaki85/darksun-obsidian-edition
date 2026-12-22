@@ -30,6 +30,13 @@ class Editing(unittest.TestCase):
                             {"give": {"gift": "Linebreaker"}}]}
         text = "\n".join(areaeditstory.instructions(node))
         self.assertEqual(areaeditstory.parse(text, False), node)
+        # A number of a stock item, the other game's or a moved gift came back as a counter of that name,
+        # and a list of one group as the group itself (each of it a ruler, not only the first).
+        for test in ({"quantity": [1011, ">=", 2]}, {"quantity": [{"game": "wotr", "object": 5}, "<", 2]},
+                     {"quantity": [{"gift": "Trikal"}, "==", 1]}, {"quantity": [{"item": "key"}, ">", 0]},
+                     {"count": ["Hides", ">=", 3]}, {"count": ["1011", ">=", 3]}, "quantity of salt"):
+            node2 = {"if": test, "actions": [{"reveal-ruler": ["Court"]}, {"reveal-ruler": "Court"}]}
+            self.assertEqual(areaeditstory.parse("\n".join(areaeditstory.instructions(node2)), False), node2)
         talk = [{"text": "Take it.", **node}]
         self.assertEqual(areaeditstory.parse(areaeditstory.conversation(talk), True), talk)
 

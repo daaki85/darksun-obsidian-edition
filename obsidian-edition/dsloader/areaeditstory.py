@@ -54,9 +54,9 @@ def parse_test(value):
         if len(extra) > 1:
             raise ValueError("Use check STR 15 or check STR 15 +2")
         return {key: [ability.upper(), int(limit), int(extra[0]) if extra else 0]}
-    if key == "count":
+    if key in ("count", "quantity"):
         name, op, target = arg.rsplit(None, 2)
-        if name.startswith("@"):
+        if key == "quantity" or name.startswith("@"):
             return {"quantity": [parse_item(name), op, int(target)]}
         return {key: [name, op, int(target)]}
     return value
@@ -84,7 +84,7 @@ def test_text(test):
     if isinstance(test, str):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
-        if key in ("flag", "has", "count", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
+        if key in ("flag", "has", "count", "quantity", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
                    "skill", "hour"):
             return "flag " + test
         return test
@@ -93,7 +93,9 @@ def test_text(test):
         value = item_id(value)
     if key == "quantity":
         ref, comparison, count = value
-        return f"count {item_id(ref)} {comparison} {count}"
+        # (count 1011 would ask for a counter of that name)
+        word = "count" if item_id(ref).startswith("@") else key
+        return f"{word} {item_id(ref)} {comparison} {count}"
     if key in ("count", "hour"):
         value = " ".join(map(str, value))
     if key == "check":
@@ -185,7 +187,7 @@ def parse(text, talk):
                 value = "self"
             elif key in areastory.REVEALS and "," in value:
                 # reveal self, Hall masks: the speaker and a group change together.
-                value = [name.strip() for name in value.split(",")]
+                value = [name.strip() for name in value.split(",") if name.strip()]
             elif key in ("rest", "leave", "talk") and not value:
                 value = True
             elif key == "rest":
@@ -232,7 +234,7 @@ def steps(actions, indent=""):
         elif key in ("spawn", "send"):
             value = group_text(key, value)
         elif key in areastory.REVEALS and isinstance(value, list):
-            value = ", ".join(value)
+            value = ", ".join(value) + "," * (len(value) == 1)  # (a list still: only its first is the ruler)
         yield indent + (key if value is True else f"{key} {value}")
 
 
