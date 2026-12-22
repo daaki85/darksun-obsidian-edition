@@ -71,6 +71,12 @@ fight with bone cahulaks, not two clubs; Legcrusher, the monster trainer, has a 
 are Arant's; the wild muls, Hototo, Dagger, Draxans, a Templar and a Gladiator no longer carry spare weapons they never
 used. People already met in a saved game keep what they had.
 
+**Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
+day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
+**Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the
+fight began, on two of the Grey Isles too), a shop shows its own seller's face, and a crowded map no longer leaves someone
+out. **New: the area editor**: someone who talks first and fights later can carry loot.
+
 **Kurzak's door repair checks each leaf** (Shattered Lands, #1365, branch `claude/kurzak-door-leaves`). **Fixed**: the
 repair of the pens' barred doorway (`kurzakdoor.py`) counted the door's leaves together, so two open records of one leaf
 passed for both. Each leaf must now be there exactly once. No save is known to have hit it.
