@@ -501,7 +501,15 @@ light counts from there. With **Day and night** on
   guards' experience. By day all twelve are at their posts, as in the original game. Once the camp has been
   attacked, the hour no longer changes who is there.
 
-With **Day and night** off, every hour is day. Both games, but for the hunters and Arant's camp.
+- **Feyrs stalk Tyr's streets at night** (Wake of the Ravager). Walk Tyr between 18:00 and 06:00 and one to four
+  feyrs come out of the dark, once a night: before the Pyramid, in the middle street or on the south road,
+  whichever you walk first. A feyr is small and quick, with 18 hit points and AC 2. Its bite does only 1-4, but
+  whoever fails a save against spells is afraid for 2-12 rounds: they move by themselves and can't attack or
+  cast. Each feyr is worth 975 experience. Sunlight ends any still about, for no experience. They stop coming
+  once the Mistress of the Garden is dead. A game saved in Tyr before this version has them after you leave
+  the city and come back.
+
+With **Day and night** off, every hour is day. Both games, but for the hunters, Arant's camp and the feyrs.
 
 ## Game speed
 

@@ -985,8 +985,10 @@ class GameFileTests(unittest.TestCase):
             from dsloader import festivals  # (three merchants' festival greetings)
             fixed.update(festivals.greeting_chunks(own, fixed, True, longest=ravscripts.SEQUEL_LONGEST))
             faces = {k for k in own if k[0] == "PORT"}  # (made smaller: ravportraits)
-            self.assertEqual(set(gpl), set(own))
-            self.assertEqual({k for k in own if own[k] != gpl[k] and k[0] != "GFFI"}, set(fixed) | faces)
+            from dsloader import tyrfeyrs  # (the feyrs in Tyr's streets: a script of our own too)
+            fixed.update(tyrfeyrs.script_chunks({**own, **fixed}))
+            self.assertEqual(set(gpl), set(own) | {("GPL ", tyrfeyrs.SCRIPT)})
+            self.assertEqual({k for k in gpl if own.get(k) != gpl[k] and k[0] != "GFFI"}, set(fixed) | faces)
             for key, script in fixed.items():
                 self.assertEqual(gpl[key], script)
             self.assertTrue(all(struct.unpack_from("<HH", gpl[k], struct.unpack_from("<I", gpl[k], 6)[0])
@@ -1813,7 +1815,7 @@ class WakeSlips(unittest.TestCase):
 
     def test_wake_object_references(self):
         from pathlib import Path
-        from dsloader import dataitems, gff, gpl, scriptchecks
+        from dsloader import dataitems, gff, gpl, scriptchecks, tyrfeyrs
         folder = Path(WOTR)
         data = (folder / "GPLDATA.GFF").read_bytes()
         objects = gff.read_gff((folder / "OBJEX.GFF").read_bytes())
@@ -1850,7 +1852,7 @@ class WakeSlips(unittest.TestCase):
             self.assertEqual(int.from_bytes(item[:2], "little", signed=True), -obj)
         after = scriptchecks.missing_objects(*gpl.load_scripts(fixed), built)
         self.assertEqual(set(before) - set(after), {412, 421, 455, 552, 800, 911, 1016, 2205, 4411, 5001, 5042, 5043, 5063, 5890})
-        self.assertFalse(set(after) - set(before))
+        self.assertEqual(set(after) - set(before), {tyrfeyrs.OBJECT})  # (made with the figures: objects_fixed)
         self.assertNotIn(("GPL", 74, 0x101E), after[281])
         self.assertNotIn(("GPL", 74, 0x11EA), after[440])
         scripts, fields = gpl.load_scripts(fixed)
