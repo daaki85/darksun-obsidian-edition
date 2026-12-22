@@ -846,7 +846,7 @@ and its [creation screen](PLAYTESTING.md#the-creation-screen), 2026-12-07.)
   DSCLOG2's ITEM_NAMES come with it), so `ravload.sh` alone shows a blank name line. A thri-kreen's arm slot
   refuses bracers ("THRIKREEN CAN'T USE"); `ravlevel.py set` (race 1) for a test of a druid's.
 - **The Chitinward, thri-kreen only armour, in the sequel** (logs/2026-11-30-chitinward.md): on held items,
-  `ravsetitem.py ITEM 19907:2 ITEM 19908:2 ITEM 19909:2` (the greater set's objects, `ravgear.picture_object`; 22740, 22742 and 22744 are the numbers saves before #496 gave them, which the Loader repoints on load; Thy'rokh is combatant 2 of
+  `ravsetitem.py ITEM 19907:1 ITEM 19908:1 ITEM 19909:1` (the greater set's objects, `ravgear.picture_object`; 22740, 22742 and 22744 are the numbers saves before #496 gave them, which the Loader repoints on load; Thy'rokh is combatant 2 of
   `ravager-after-ambush`, Ar'Anda 0).
 - **The sequel's inventory portraits** (logs/2026-11-30-chitinward.md): the portraits are at game (30, 25), (30, 71), (30,
   117), (30, 162).

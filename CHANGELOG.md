@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Chitinward's plus lowered** (both games, branch `claude/chitinward-lower-plus`, Daaki's ask). **Changed**: the
+thri-kreen's own armour has no plus in Shattered Lands (it was +1) and is +1 in Wake of the Ravager (it was +2, its
+chest still of Free Action). Every piece's own AC is 1 now, as leather's (the arms and legs had none, so without a plus
+they would have done nothing): the full set takes a thri-kreen from AC 5 to 2 in Shattered Lands (was 1) and to −1 in the
+sequel (was −2). A saved game's pieces change as it plays (`worldgear.mend_items`, `ravgear.mended_shell`), an older
+save's on its way to the sequel too. The champions' Tohr-kreen, who wears the chest, is AC −2 (was −3).
+
 **The Grey Isles, Acts 2 to 4, ship** (Shattered Lands, branch `claude/grey-isles-ship-acts-2-4`). **New**: the
 seven later maps (merchants' isle 36, Tsalaxa outpost 24, the tribe's village 16, the Druid's isle 25, the giants'
 isle 37, the ruins of the curse 12, the fear maze 21) move from `grey-isles/areas/sl/` into `areas/sl/` with the

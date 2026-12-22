@@ -90,11 +90,11 @@ class ObjectTests(unittest.TestCase):
         # (and a plain chatkcha, the game's, for the missile slot: the user's, 2026-12-01)
         self.assertEqual(chatkcha, item(champions.CHATKCHA_TYPE))
         self.assertIn((champions.CHATKCHA_TYPE, champions.MISSILE), champions.SLOTS[champions.TOHR_KREEN])
-        # (and the Chitinward's chest it wears, the lesser set's: +1, 10,000; the arms and legs on other
+        # (and the Chitinward's chest it wears, the lesser set's: no plus, 10,000; the arms and legs on other
         # thri-kreen, worldgear.MAGIC: the user's, 2026-12-08)
         self.assertEqual([(struct.unpack_from("<H", r, game.ITEM_TYPE)[0], r[game.ITEM_PLUS],
                            struct.unpack_from("<H", r, 6)[0]) for r in chitin],
-                         [(game.KREEN_CHEST_TYPE, 1, 10000)])
+                         [(game.KREEN_CHEST_TYPE, 0, 10000)])
         self.assertEqual([slot for kind, slot in champions.SLOTS[champions.TOHR_KREEN] if kind in game.KREEN_TYPES],
                          [champions.CHEST])
         self.assertEqual(struct.unpack_from("<H", out[("OJFF", champions.BODY)], kalzith.OJFF_PICTURE)[0], champions.BODY)
@@ -130,7 +130,7 @@ class ObjectTests(unittest.TestCase):
 
     def test_dex_22(self):
         """The halfling's and the elf's DEX is 22, in the creature record and the sheet (the game's
-        tables run to 25); the Tohr-kreen's 18 (the user's, 2026-12-08: AC -3 with the Chitinward's chest)."""
+        tables run to 25); the Tohr-kreen's 18 (the user's, 2026-12-08: AC -2 with the Chitinward's chest)."""
         out = champions.object_chunks(self.chunks)
         for obj, dex in ((champions.TOHR_KREEN, 18), (champions.HALFLING, 22), (champions.ELF, 22)):
             recs = dataitems.records(out[("RDFF", obj)])[0]

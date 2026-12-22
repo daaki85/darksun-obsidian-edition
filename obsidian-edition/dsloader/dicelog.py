@@ -2216,7 +2216,7 @@ class DiceLog:
         if left:
             out.append(f"{kalzith.CELGOR} leaves: " + ", ".join(left))  # (the pens' defiler: only ever Celgor now)
         quiet(self._mend_scrolls)
-        quiet(lambda: worldgear.mend_items(self.game))  # (a saved game's Flame Blade and Grey's Scale, as they are now)
+        quiet(lambda: worldgear.mend_items(self.game))  # (a saved game's Flame Blade, Grey's Scale and Chitinward, as now)
         quiet(lambda: worldgear.mend_kin(self.game))  # (a clone's person one of their kind to the scripts again)
         quiet(lambda: tools.repaint(self.game))  # (sets of Thieves' Tools an earlier version gave: their name and picture)
         out += quiet(lambda: [stuckwalk.stopped_line(name) for name in self.walkers.check(self.game)])

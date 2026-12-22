@@ -169,7 +169,7 @@ MAGIC[CLOAK_OF_PROTECTION] = Gear(_mod(game.CLOAK_TYPE), npcitems.CLOAK, 2 * PRO
 ROBE, ROBE_VALUE, SL_VEILED_ROBE = "robe +3", 60000, 2582  # (icons.ICONS' Veiled Robe)
 MAGIC[ROBE] = Gear(_mod(game.ROBE_TYPE), b"Dusk Robe", ROBE_VALUE, 3, Picture(SL_VEILED_ROBE), SEQUEL_PLAIN_CLOAK)
 # The Chitinward, the thri-kreen's own armour (the user's, 2026-11-30: a lesser set in Shattered Lands, a greater
-# in the sequel, both a thri-kreen's alone, worldgear.CHITINWARD): the greater +2, its chest of Free Action (the
+# in the sequel, both a thri-kreen's alone, worldgear.CHITINWARD): the greater +1 (the user's, 2026-12-22; +2 up to 2.21.7), its chest of Free Action (the
 # power of the Urik team's Armor +3, 834's, whose record the three are made from), at three times the lesser's
 # price for the chest, a little over three for each limb (30,000, 20,000, 20,000; Shattered Lands' 10,000 and 6,000);
 # the mod's types (ravager.KREEN_OWN on) and names. The greater shell is amber-bronze. The joint and
@@ -183,12 +183,12 @@ def amber_shell(rows):
     return icons.recolour(rows, CHITIN_AMBER)
 
 
-GREATER_CHITINWARD = ("chitinward chest +2", "chitinward arms +2", "chitinward legs +2")
+GREATER_CHITINWARD = ("chitinward chest +1", "chitinward arms +1", "chitinward legs +1")
 for _key, _type, _name, _pic, _value, _power in zip(
         GREATER_CHITINWARD, game.KREEN_TYPES, (worldgear.CHITINWARD_CHEST, worldgear.CHITINWARD_ARMS,
                                                worldgear.CHITINWARD_LEGS),
         worldgear.CHITINWARD_PICTURES, (30000, 20000, 20000), (FREE_ACTION_POWER, 0, 0)):
-    MAGIC[_key] = Gear(_mod(_type), _name, _value, 2, Picture(_pic, amber_shell), KREEN_LIKE, _power)
+    MAGIC[_key] = Gear(_mod(_type), _name, _value, 1, Picture(_pic, amber_shell), KREEN_LIKE, _power)
 # The Warden's Plate (Daaki's, 2026-12-21: scattered over the sequel): Shattered Lands' set as it is there
 # (worldgear.WARDENS_PLATE: plate +1, its types the mod's, names, prices and pictures, the objects the party transfer
 # makes for a set brought across), the chest of Resist Fire and the helm, the sequel's metal helm (its Helms' of Gaze
@@ -428,16 +428,26 @@ def picture_object(key: str) -> int:
     return own
 
 
-# Earlier saves gave +2 pieces the transferred +1 object's number. Match the type and
-# enchantment as well as that number before updating a loaded item.
+# Saves before #496 gave the greater pieces, +2 then, the lesser ones' (a transferred party's) object number: the
+# plus told them apart. Match the type and the plus as well as that number before updating a loaded item.
 OLD_CHITINWARD = {(-ravitems.own_object(GEAR[k].picture.sl), GEAR[k].type): picture_object(k)
                   for k in GREATER_CHITINWARD}
+GREATER_SHELLS = frozenset((picture_object(k), GEAR[k].type) for k in GREATER_CHITINWARD)
 
 
-def legacy_shell(item: bytes) -> Optional[int]:
-    if item[ITEM_PLUS] == 2:
-        return OLD_CHITINWARD.get((struct.unpack_from("<h", item)[0],
-                                   struct.unpack_from("<H", item, ravitems.ITEM_TYPE)[0]))
+def mended_shell(item: bytes) -> Optional[Tuple[int, int]]:
+    """The object and plus a saved game's Chitinward piece ITEM should have, if not those it has: a greater one (+2
+    up to 2.21.7) +1, on its own object (before #496 the lesser one's); a lesser one, brought by a party from
+    Shattered Lands (+1 up to 2.21.7), no plus."""
+    plus, = struct.unpack_from("b", item, ITEM_PLUS)
+    if plus <= 0:
+        return None
+    at = struct.unpack_from("<h", item)[0], struct.unpack_from("<H", item, ravitems.ITEM_TYPE)[0]
+    greater = OLD_CHITINWARD.get(at)
+    if greater is not None:
+        return (greater, 1) if plus >= 2 else (-at[0], 0)
+    if plus >= 2 and (-at[0], at[1]) in GREATER_SHELLS:
+        return -at[0], 1
     return None
 
 
@@ -544,9 +554,9 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
         if key in used:
             out.update(picture_chunks(key, sl_objects, sl_palette, stable, item_record(key, objects, sequel_text),
                                       table))
-    # Saves before #496 gave the +2 pieces the +1's object number: copied there, so such a piece always has an
-    # object to draw (no transfer, no +1's) until RavDiceLog._mend_chitinward repoints it on load. A real
-    # transfer's +1 objects take these numbers over when ravager.objects_fixed combines the files.
+    # Saves before #496 gave the greater pieces the lesser ones' object numbers: copied there, so such a piece always
+    # has an object to draw (no transfer, no lesser ones) until RavDiceLog._mend_chitinward repoints it on load. A
+    # real transfer's lesser objects take these numbers over when ravager.objects_fixed combines the files.
     for key in GREATER_CHITINWARD:
         if key in used:
             old = ravitems.own_object(GEAR[key].picture.sl)
