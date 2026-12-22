@@ -4050,7 +4050,7 @@
           ]
         },
         {
-          "text": "A year, and it was not him. This ring was on its hand. Take it, and kill whatever sent that thing.",
+          "text": "A year, and it was not him. This ring was on its hand. Take it, and find where that thing came from.",
           "if": "Patriarch unmasked",
           "actions": [
             {
@@ -4361,7 +4361,7 @@
           ]
         },
         {
-          "text": "Stock for the arenas. What's it to you?",
+          "text": "Salt jars. What's it to you?",
           "answers": [
             {
               "text": "  We'll pay you for the way in.",
