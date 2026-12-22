@@ -86,6 +86,13 @@ triggers, foes, talks, things to use and chests in either game. A click shows wh
 and what its scripts do in plain words. Steps nobody has worked out say so (100 of 67,566 commands in
 Shattered Lands, 263 of 108,215 in Wake of the Ravager).
 
+**Hunters after dark in Shattered Lands' wilderness** (branch `claude/hunters-after-dark`). **New**: with Day and
+night on, arriving on a wilderness map between 18:00 and 06:00 doubles the chance of wandering foes, and the
+rampager comes only at night, as the so-ut does in *Terrors of the Desert* (15% of the draws on its maps, was 5%
+at any hour). The Loader's copy of GPL 98 reads the game's clock (`nighthunters.py`), so no saved number is used.
+The switch counts from the next start for this. Story rampagers stay. Shattered Lands only: Wake of the
+Ravager has no shared script for wandering foes.
+
 **Area builder: sounds, people who speak first, and neighbours who help** (branch `claude/isles-content-additions`).
 **New (the area builder, both games)**: a `sound` instruction, and any "gains N experience" notice plays the games'
 own fanfare. A creature can act on **First sight**, **When attacked** and **When killed**: call out under its own

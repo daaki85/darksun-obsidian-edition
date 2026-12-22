@@ -491,8 +491,13 @@ light counts from there. With **Day and night** on
   sky is worse for an attacker without infravision unless its target stands in a light, a fire priest
   casts a level higher by day under the open sky, and a thief's hiding is halved only by day ([hitting](PLAYER-GUIDE.md#hitting), [how spells
   work](MAGIC.md#how-spells-work), [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
+- **More hunters after dark** (Shattered Lands). Arrive on a wilderness map between 18:00 and 06:00 and
+  wandering foes are twice as likely to be there. The rampager hunts only at night: by day you meet
+  another of the map's creatures instead, and after dark it turns up more often than it did. The hour you
+  arrive decides it. The rampagers of the arena and the story stay where they are. Switching Day and night
+  on or off changes this from the next start.
 
-With **Day and night** off, every hour is day. Both games.
+With **Day and night** off, every hour is day. Both games, but for the hunters.
 
 ## Game speed
 
