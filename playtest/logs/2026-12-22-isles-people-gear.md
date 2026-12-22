@@ -38,6 +38,15 @@ a second Inixhide (a layout copy of Leather Chest Armor, +1, value 6,000) with l
   2 rounds, 8 kills; the party dealt 151 damage and took 7." A spearman struck twice with his Bone Polearm and then bit
   (a third attack with no weapon named): the bite lands beside the weapon. The leader died before his turn.
 
+**Third build: one weapon blow.** The book gives an armed runner one blow by weapon; the sheet's weapon rate was all
+sets added up (4 halves), so the spearman struck twice with the polearm. `islesrules` marks the spearman and leader
+`armed`, and the builder sets the weapon rate to the first set alone. The raid again: "Fight over: 2 rounds, 8 kills; the
+party dealt 139 damage and took 3." A spearman: one Bone Polearm blow, then the bite. A bare runner: claw, claw, bite, as
+before. The leader died before his turn again.
+
+**Abilities.** The house's real soldiers have the Arena Guard's abilities (17/18/18/12/16/12, the user's pick). The pens'
+guard showed "target AC 3" (10, less 3 for leather, less 4 for DEX 18) and "+2 DEX" on his initiative.
+
 **Not played.** The captain in a fight (his house is friendly unless the party turns it): the build lists Inixhide
 (AC 1, +1), Leather Arm and Leg Armor, sheet AC 10, so AC 6 worn. The house guards (the same sheet and gear as the
 pens' guard), the ssurran raiders' fruit, the leader's short sword and bite, a thrown javelin, movement 48 against a
