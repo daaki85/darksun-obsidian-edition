@@ -23,3 +23,9 @@ Pictures: the pull request's.
 - The first try stopped the game with an error on the way into 25. Only four staged maps had been copied. 25 requires
   the outpost, so the Loader had left 25 out. With every staged map in place it loaded.
 - Looked at: 25 (74,22) and 37 (62,31). The shade shows the earth's own texture, darker, along each foot.
+
+## Loose pieces off the walls
+
+- The clumps had put 41 plants, stones and bones partly over hedges, walls and cliffs on the four maps. All
+  now stand clear, most within 25 pixels of where they were. The game's own maps hardly ever let one overlap.
+- Looked at: 25 (82,64), 12 (78,59) and 37 (91,55).
