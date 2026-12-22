@@ -28,7 +28,7 @@ program named for this start (`--recompiled`, as its picker's OBSIDIAN EDITION b
 else the emulator chosen on the Options tab; with none chosen, a Dark Sun Recompiled program
 remembered or found beside the mod (unless `--dosbox` set it aside), else DOSBox-X whenever the Loader
 finds a usable one (it comes with the Windows release; on Linux and macOS it is the player's own;
-`dosboxx.py`), else GOG's DOSBox 0.74 ([which engine starts](README.md#which-engine-starts)). Under DOSBox-X the Loader writes it a configuration of its own and reads
+`dosboxx.py`), else GOG's DOSBox 0.74 ([which engine starts](ENGINES.md#which-engine-starts)). Under DOSBox-X the Loader writes it a configuration of its own and reads
 and writes the game's memory through DOSBox-X's memory file, not its process; DSCLOG and the patched
 game are the same under both ([the engine](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 Where these pages say "DOSBox" alone they mean 0.74, the engine the mod was built and measured on.
@@ -160,7 +160,7 @@ them (`launch --ravager`).
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
 | `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |
 | `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Play Shattered Lands (no Loader window).bat` `play` (no console), `Play Wake of the Ravager (no Loader window).bat` `play --ravager`, `Show Save.bat` `save` on the file dropped on it, `Area Editor.bat` the [area editor](DEVELOPMENT-AREAS.md) (`python -m dsloader.editor`; it installs Pillow first if missing) |
-| `README.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `AREA-EDITOR.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
+| `README.md`, `ENGINES.md`, `RECOMPILED.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `AREA-EDITOR.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
@@ -448,7 +448,7 @@ python -m dsloader processes                     # is DOSBox found?
 After `launch` or `play`, `--window-scale 1` to `4`, `--fullscreen` or `--windowed` choose the
 game's window as **Game window** does, for either game (with `--ravager` too), and `--recompiled PROGRAM` runs Dark Sun Recompiled for that start whatever engine is chosen, and
 remembers it for later starts with no engine chosen on the Options tab (`--dosbox` sets it aside: [which
-engine starts](README.md#which-engine-starts)).
+engine starts](ENGINES.md#which-engine-starts)).
 `--game-dir` names the game's folder (for `launch`, `play` and `checks`; remembered by `launch` and
 `play`). A folder that isn't the game is refused with a message, never replaced by the remembered one. `dicelog --all` also shows the rolls the log can't label (as **Show unlabelled rolls**), and
 `dicelog --raw` records every `rand()` call, not just rolls. If more than one DOSBox is running,

@@ -765,7 +765,7 @@ else the one in the Loader's `dosbox-x` folder (`dosboxx.bundled`: `dosbox-x.exe
 recompiled program the command line names for this start (`--recompiled`, as Dark Sun Recompiled's
 picker hands its starts to the Loader: `RECOMPILED_NOW`, whatever the engine chosen); DOSBox-X chosen (GOG's
 DOSBox chosen skips the recompiled program too);
-the [recompiled program](README.md#dark-sun-recompiled) when it is found or remembered; DOSBox-X by
+the [recompiled program](RECOMPILED.md) when it is found or remembered; DOSBox-X by
 default; GOG's DOSBox. For the sequel the recompiled program is taken only when it has the sequel's
 mod built (`build/ds2o`) or a release's `builder` folder to build it on first start
 (`launch.recompiled_has_sequel`), else DOSBox. While that first-start build runs the game can't be connected to, so the
@@ -966,7 +966,7 @@ an old program refused, the soundfont, Restore defaults).
 
 ### Dark Sun Recompiled's settings
 
-What the Loader hands [Dark Sun Recompiled](README.md#dark-sun-recompiled) when it is the engine.
+What the Loader hands [Dark Sun Recompiled](RECOMPILED.md) when it is the engine.
 
 *The GUS patches* (`gus_patches`, `launch.GUS_SETTING`): a folder or a TiMidity `.cfg` file, for
 Dark Sun Recompiled only. When it is there, `launch.recompiled_env` starts the program with it as
