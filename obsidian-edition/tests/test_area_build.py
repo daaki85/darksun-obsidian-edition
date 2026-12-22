@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areaart, arealimits, areahooks, areas, areaset, areastory, gpl, kalzith
+from dsloader import areaart, areacheck, arealimits, areahooks, areas, areaset, areastory, gpl, kalzith
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 
@@ -68,6 +68,16 @@ class BothGames(unittest.TestCase):
                     had = [op.code for op in stock_ops if op.code != 0x31]
                     self.assertEqual(sorted(op.code for op in found if op.code not in (0x31, 0x64)),
                                      sorted(had + [0x6A, 0x6A] + [0x5D] * (chunks is loaders)))
+
+    def test_a_map_nobody_can_enter(self):
+        for game, source, area in (("sl", 2, 12), ("wotr", 50, 64)):
+            stock = self.stocks[game]
+            layout = dict(version=1, game=game, source=source, area=area)
+            for extra, told in (({}, True), ({"arrivals": [[60, 60]]}, False), ({"area": source}, False)):
+                with self.subTest(game, extra=extra):
+                    made = {**layout, **extra}
+                    found = [f.text for f in areacheck.check(stock, made, stock.build(made)[0])]
+                    self.assertEqual(any("No way in" in text for text in found), told)
 
     @staticmethod
     def walk(ops):
