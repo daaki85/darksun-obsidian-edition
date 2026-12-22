@@ -60,6 +60,15 @@ class Lines(unittest.TestCase):
                 areacoast.lay(land, shape, squares)
                 self.assertGreater(sum(kind == FACE for row in land.kind for kind in row), 40)
 
+    def test_ground_leaves_nothing_of_a_face_it_covers(self):
+        land = Terrain()
+        areacoast.lay(land, "ground", oval(60, 40, 40, 24))
+        for x, y in [(x, y) for y in range(1, ROWS-1) for x in range(COLS) if land.kind[y][x] == LAND]:
+            if land.kind[y+1][x] == LAND:
+                self.assertFalse(land.rock[y][x], (x, y))
+                if not land.wall[y-1][x]:
+                    self.assertFalse(land.shut[y][x], (x, y))
+
     def test_too_small(self):
         for shape in (oval(40, 40, 3, 3), [(40, 40)]):
             with self.assertRaisesRegex(ValueError, "Too narrow"):
