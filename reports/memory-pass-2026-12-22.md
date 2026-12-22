@@ -70,6 +70,11 @@ A new map that borrows much scenery will meet the tiles first.
 Recompiled's memory test (Ester's Curse in the fountain fight): 139,952 bytes left after its reserve, where 2,048 are
 needed. It was 144,048 before the helper grew.
 
+## The area editor
+
+Its undo list held 40 whole copies of the map: 151 MB for the Merchants' Isle, and a third of a second at each step. Steps
+now share what they didn't change: 5 MB, and about a millisecond. (Found by the day's code audit.)
+
 ## Left as it is
 
 - `dsclog.asm`'s `shadow_of` compares with `ja` where `jae` is right, so it could read one slot past its last. No way to

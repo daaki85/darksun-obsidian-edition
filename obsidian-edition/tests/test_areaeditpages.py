@@ -47,6 +47,26 @@ class Text(unittest.TestCase):
 
 
 @unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
+class Undo(unittest.TestCase):
+    """The undo list keeps one copy of what a step didn't change, and undoing gives each step back whole."""
+    def test_steps_share_and_come_back(self):
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock
+        from dsloader import editor
+        layout = {"actors": [{"at": [1, 1]}], "ground": [[0] * 9]}
+        window = SimpleNamespace(layout=layout, history=[], tool=MagicMock(), mode=MagicMock(), draw=MagicMock(),
+                                 catalogue=MagicMock(), brush_hint=MagicMock())
+        for x in (2, 3, 4):
+            editor.Editor.before(window)
+            window.layout["actors"][0]["at"] = [x, 1]
+        self.assertIs(window.history[2]["ground"], window.history[0]["ground"])
+        editor.Editor.undo(window)
+        self.assertEqual(window.layout["actors"], [{"at": [3, 1]}])
+        window.layout["ground"][0][0] = 7  # (a change after an undo stays out of the steps before it)
+        editor.Editor.undo(window)
+        self.assertEqual(window.layout, {"actors": [{"at": [2, 1]}], "ground": [[0] * 9]})
+
+
 class Bare(unittest.TestCase):
     def test_a_bare_map_is_told(self):
         stock = areas.Stock(GAMES["sl"], "sl")
