@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areacoast, areas, regionmap
-from dsloader.areacliffs import FACE, LAND
+from dsloader.areacliffs import FACE, LAND, Terrain
 from dsloader.areas import COLS, ROWS
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
@@ -51,6 +51,14 @@ class Lines(unittest.TestCase):
     def test_an_outline_over_the_edge_runs_off_the_map(self):
         ends = {ends for _, _, ends in areacoast.slabs([(x, y) for x in range(40) for y in range(30)])}
         self.assertEqual(ends, {"-R"})
+
+    def test_a_steep_coast_reaches_the_edge_of_the_map(self):
+        for squares in ([(x, y) for y in range(10, 60) for x in range(min(COLS, (60-y)*2))],
+                        [(x, y) for y in range(10, 50) for x in range(COLS - 1 - (y-10)*2, COLS)]):
+            for shape in ("ground", "crag"):
+                land = Terrain()
+                areacoast.lay(land, shape, squares)
+                self.assertGreater(sum(kind == FACE for row in land.kind for kind in row), 40)
 
     def test_too_small(self):
         for shape in (oval(40, 40, 3, 3), [(40, 40)]):

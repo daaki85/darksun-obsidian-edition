@@ -206,7 +206,8 @@ def slab(north, south, west, east, left, right):
     up, down = smooth(rim, west, east, False), smooth(face, west, east, True)
     for q in range(west, east+1):
         for at, _, row in tips:
-            up[q], down[q] = max(up[q], row - abs(q-at)), min(down[q], row + 1 + abs(q-at))
+            away = max(0, abs(q-at) - 1)  # the end piece itself keeps its row
+            up[q], down[q] = max(up[q], row - away), min(down[q], row + 1 + away)
     return [(2*q, y) for q, y in up.items()], [(2*q, y) for q, y in down.items()], "".join(ends)
 
 
@@ -227,10 +228,10 @@ def track(squares, face, ends):
     away = 1 if face else -1  # the ends of a face stand higher than what is between them, a rim's lower
     if ends[0]:
         line[1] = line[2] - away
-        line[0] = line[1] - away
+        line[0] = line[1]  # an end piece keeps its row
     if ends[1]:
         line[-2] = line[-3] - away
-        line[-1] = line[-2] - away
+        line[-1] = line[-2]
     corners = [(2*q, y) for q, y in zip(range(first, last+1), line)]
     letters = ("L", "R", "FUD") if face else ("l", "r", "fud")
     return first, steps(corners, letters[0] if ends[0] else "", letters[1] if ends[1] else "", letters[2])
