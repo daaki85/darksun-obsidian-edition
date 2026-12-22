@@ -12,8 +12,8 @@ have a switch on the Loader's Options tab ([each switch, its default and when it
 effect](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)).
 
 You can play in DOSBox-X (it comes with the mod on Windows), in GOG's own DOSBox, or on [Dark Sun
-Recompiled](obsidian-edition/README.md#dark-sun-recompiled), which runs the game as a Windows or Linux
-program of its own. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of
+Recompiled](obsidian-edition/RECOMPILED.md), a separate program, still an alpha, that runs
+the game with no DOSBox. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of
 the mod, and your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
 
 ![Round 2 of the ambush at the slave pens' fountain: Ester hits an Arena Guard twice, for 11 and 17; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with a guard right beside her. The party wears its class outfits.](obsidian-edition/docs/combat-log.png)
@@ -21,18 +21,22 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 ## Getting started
 
 1. Check the [requirements](obsidian-edition/README.md#requirements): Windows, the GOG release of
-   the game, and a 64-bit Python, which the `.bat` files offer to install.
+   the game, and a 64-bit Python, which the `.bat` files offer to install. On Linux, follow [its own
+   steps](obsidian-edition/README.md#requirements).
 2. Download the latest release from the
    [Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases) and unzip it
-   anywhere.
+   into any folder you can write to.
 3. Double-click **`Start Obsidian Edition.bat`**, pick your options and press **Play Shattered Lands**
-   ([running it](obsidian-edition/README.md#running-it-windows), step by step).
+   ([running it](obsidian-edition/README.md#running-it-windows), step by step). Start a new game to get all of
+   the mod: an old save loads, but without some of it.
 
 ## Documentation
 
 - [The full documentation](obsidian-edition/README.md): installing, running, troubleshooting, and
   [the full list of pages](obsidian-edition/README.md#contents) (features, kits, items, creatures, the
   dice log and more)
+- What runs the game: [DOSBox-X or GOG's DOSBox](obsidian-edition/ENGINES.md), and [Dark Sun
+  Recompiled](obsidian-edition/RECOMPILED.md) with its 16:9 wide view
 - [The Loader](obsidian-edition/LOADER.md): its window and tabs, the dice log, named saves and every
   switch of the Options tab
 - [The player's guide](obsidian-edition/PLAYER-GUIDE.md), without spoilers, with a

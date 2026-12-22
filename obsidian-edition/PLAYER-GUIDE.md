@@ -19,12 +19,14 @@ It is **spoiler-free**: no places, people or quests past the opening arena but t
 [the Options tab](LOADER.md#the-options-tab-at-a-glance) name (the slave pens, Celgor, Semyon, Dinos's
 cooked vulture, Scar and the champions' bout), and no word of where any item is found.
 
-Everything here is the mod with its **default options**, as the Loader starts. Most rule changes are
+Everything here is the mod with its **default options**, as **the Loader** (the program that starts the
+game with the mod) sets them. Most rule changes are
 always on; each switch, its default and when it takes effect are in the Loader's page's [Options tab at a
 glance](LOADER.md#the-options-tab-at-a-glance). A *Without the mod* note says what the game does
 without it, where that helps.
 
-**Wake of the Ravager**, started from the Loader, plays by the same rules: every table here holds
+**Wake of the Ravager** is **the sequel** on these pages ("Ravager" by itself is a fighter's
+[kit](KITS.md#ravager)). Started from the Loader, it plays by the same rules: every table here holds
 there too, unless an *In Wake of the Ravager* line under it says what differs (most often the levels
 past Shattered Lands' cap: [the higher levels](CHARACTERS.md#in-wake-of-the-ravager)).
 
@@ -47,6 +49,9 @@ pages have their numbers.
   - [The chance shown before the swing](#the-chance-shown-before-the-swing)
   - [Hiding in shadows](#hiding-in-shadows)
   - [Saving throws](#saving-throws)
+  - [Falling, dying and raising the dead](#falling-dying-and-raising-the-dead)
+  - [Leaving a fight](#leaving-a-fight)
+  - [Difficulty](#difficulty)
   - [Monsters](#monsters)
 - [Thieves' skills and picking pockets](#thieves-skills-and-picking-pockets)
 - [Psionics](#psionics)
@@ -56,12 +61,17 @@ pages have their numbers.
   - [Armour](#armour), [Protection](#protection), [Acid](#acid)
   - [New items](#new-items)
 - [Worth knowing](#worth-knowing)
+- [Common questions](#common-questions)
 - [Glossary](#glossary)
 
 ## Getting started
 
 Installing and starting the game, and carrying on a saved game, are in the
 [README](README.md#running-it-windows); before the first fight, skim [Worth knowing](#worth-knowing).
+
+**Poison kills at a rest.** A character still Poisoned when time passes out of a fight dies. Cure it
+first with **Neutralize Poison**, a 4th-level spell of druids (from 7th level) and of clerics with the
+[Healer](KITS.md#healer) kit; no other cleric has it ([resting](MAGIC.md#resting)).
 
 ## Playing
 
@@ -71,6 +81,8 @@ and **Look**; a left-click acts. Look at someone to **Talk**, at a thing to
 AC and defences. Resting at a fire ring fills PSP and spell slots; the party's priests and
 psionicists first cure the party with the spells and powers they have left, and each member
 heals 3 hit points plus CON's bonus a night, not all of them ([resting](MAGIC.md#resting)).
+The party always moves together: **1** to **4** pick its leader, **5** shows everyone and **6** the
+leader alone ([the keys](HOW-THE-GAME-WORKS.md#the-games-keys)). The hour is on the combat log's top line.
 What the mod adds to the game's screens and controls is in [Playing with the
 mod](PLAYING-WITH-THE-MOD.md).
 
@@ -126,10 +138,11 @@ walk is over.
     past an enemy draws its blow too, once;
   - **shoots or throws** at anyone but that enemy, in the round the enemy first came beside it (a
     foe already beside the shooter when the round began strikes no more for a shot);
-  - **attacks bare-handed** (no melee weapon in its hands; a thri-kreen fights with its claws),
+  - **attacks bare-handed** (no melee weapon in its hands; a thri-kreen's claws and a monster's own attacks count as armed),
     unless its target has no weapon either: each enemy beside it strikes.
 
-  Casting a spell draws no blow, and there is no facing: an enemy threatens every square round it.
+  Casting a spell draws no blow, and which way the enemy faces makes no difference: it threatens every
+  square round it.
   An enemy has **blows a round**: a warrior (a ranger too) or a monster 3, anyone else 1, and 1 more
   for each 5 levels (a monster's hit dice), by its best class. It strikes a creature once at most
   until its own next turn, and not while helpless, Paralyzed or Afraid. A character's blow is one
@@ -169,7 +182,7 @@ To-hit changes with:
 - the weapon's plus, or a plain weapon's material
   ([weaker materials](CHARACTERS.md#what-each-class-may-use));
 - weapon specialization;
-- Bless and Prayer +1, Curse −1, Slow −4;
+- Bless and Prayer +1, Curse −1, Slow −4, a grafted weapon +1, a target under Blur −2;
 - attacking from behind +2, a backstab +2 more;
 - two weapons ([below](#two-weapons));
 - the night, with Day and night on (*Player's Option: Combat & Tactics*' Limited Visibility). Under
@@ -189,9 +202,11 @@ To-hit changes with:
   night](PLAYING-WITH-THE-MOD.md#day-and-night)). Bring a light, or wait for the moons.
 
   ```
-  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
-      THAC0 14, +1 DEX, -3 starlight = 16
+  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 12+ (45%), hits AC 3, target AC 2 -> miss
+      THAC0 14, +1 DEX, -1 moonlight = 14
   ```
+
+  (A `+` is a bonus and lowers THAC0; a `-` is a penalty and raises it.)
 
 Damage is the weapon's dice, its plus, specialization's bonus and, in melee,
 STR's bonus; at least 1.
@@ -255,7 +270,7 @@ chance is never above 95% or below 5%. Each has its switch on the Options tab.
 
 | | With Tab (the dice log and the header) | Under the pointer |
 |---|---|---|
-| **Which weapon** | Next to the enemy, the weapon in hand (each of two, named, when their numbers differ). Farther off, Enter walks the member up to fight hand to hand and the attack pointer shoots, so both are given: `Bone Long Sword needs 14+ (35%); Short Bow needs 12+ (45%)`. They are listed in the order the game swings them (often the left hand's first), and the header gives the first | One weapon, the first a click would swing. Next to the enemy, the first weapon in hand (often the left hand's). Farther off, the pointer decides as it does for the click: the walk arrow walks the member up, so the number is the first melee weapon's; the attack pointer shoots, so it is the missile weapon's when it reaches the enemy and the quiver isn't empty. With the look pointer (the eye) there is no number: a click there only looks |
+| **Which weapon** | Next to the enemy, the weapon in hand (each of two, named, when their numbers differ). Farther off, Enter walks the member up to fight hand to hand and the attack pointer shoots, so both are given: `Bone Long Sword needs 14+ (35%); Short Bow needs 12+ (45%)`. They are listed in the order the game swings them (the right hand's first), and the header gives the first | One weapon, the first a click would swing. Next to the enemy, the first weapon in hand (the right hand's, if it holds one). Farther off, the pointer decides as it does for the click: the walk arrow walks the member up, so the number is the first melee weapon's; the attack pointer shoots, so it is the missile weapon's when it reaches the enemy and the quiver isn't empty. With the look pointer (the eye) there is no number: a click there only looks |
 | **[From behind](#from-behind-and-backstabs)** | Next to the enemy: `needs 10+ (55%) from behind`, `a backstab` for a thief's. Farther off it depends on where the walk ends, so both numbers are given: `needs 14+ (35%), from behind 10+ (55%)` (in the header `14+ 35%, behind 10+`) | Next to the enemy: `Behind 10+ (55%)`, `Backstab 8+ (65%)`. Farther off, where the walk decides: `14+ (35%), behind 10+` |
 | **A hidden archer's shot** | `unseen` (no other shot is from behind) | `Unseen 10+ (55%)` |
 | **A held enemy** (Paralyzed or Out Cold) | `hits whatever the roll (Paralyzed)` | `Hits` |
@@ -291,8 +306,24 @@ A thief or ranger whose turn comes in a fight **with no enemy in the eight
 squares around** first tries to **hide in shadows**, then to **move
 silently**. With both, their next attack that turn is from behind: a thief's is
 a backstab with a light enough weapon (not a Military Scout's). Attacking,
-ending the turn or the fight's end gives them away. A soft breath sounds as one hides. An enemy beside them when the turn comes
-means no hiding: get clear first (a Shadowblade tries anyway).
+ending the turn or the fight's end gives them away. A soft breath sounds as one hides.
+
+**Why a thief can't hide:**
+
+- **An enemy is beside them** (diagonals too) as their turn comes. Step away, and they try at the start
+  of their next turn. A Shadowblade tries anyway.
+- **It isn't the start of their turn in a fight.** That is the only time they try, but for Merzol's
+  haystack (below).
+- **Armour heavier than leather, hide or silk**, for a thief with another class (or a human who
+  changed class): no chance at all. A helm counts.
+- **They aren't Okay**, or are Blind, Afraid, Confused, Berserk or Paralyzed.
+- **Fire Shield or Mirror Image** is on them.
+- **A human who left the thief or ranger class** has its skills back only once the new class's level
+  passes the old one's.
+- **The roll failed**, for hiding or for moving silently. Daylight, a roof (for rangers) or a lit light
+  at night halves the chance, as below.
+
+What changes the chance:
 
 - Thieves' hiding is **halved in daylight**: by day (06:00 to 18:00) under the
   open sky; not an Assassin's, a Military Scout's or Cilla's. **At night**, and
@@ -334,7 +365,8 @@ own items (its Boots and Gloves +3) that help more ([which](RAVAGER.md#the-mod-i
 ### Saving throws
 
 A save succeeds when **d20 + its modifiers reaches the save's number**; a 1
-always fails and a 20 always saves. Everyone has five: paralysis, poison and
+always fails, and a 20 always saves unless no save is allowed (as with Cloudkill, Chaos and Scare,
+below). Everyone has five: paralysis, poison and
 death (`PPD`), rod, staff and wand (`RSW`), petrification and polymorph
 (`PP`), breath weapon (`BW`) and spell (`SP`). Each character's five numbers,
 by class and level, are on the inventory screen's panel and on View Character.
@@ -384,14 +416,57 @@ Other modifiers:
 | Dwarves and halflings, by CON (Dark Sun's, [CON as in AD&D](FEATURES.md#con-as-in-add)): +1 at 4-6, +2 at 7-10, +3 at 11-14, +4 at 15-18, +5 at 19-21, a dwarf's +6 at 22 and up (a halfling's stays +5); CON's own adjustment is then not added | rods, staves and wands; wizard spells; poison |
 | Druids +2 | fire and electricity |
 | Psionicists +2 | mind-affecting spells and charms |
-| Bless +1, Barkskin +1, Spirit Armor +3 (not PPD), Prayer ±1, a ring or cloak of protection +1 | every save |
+| Bless +1, Barkskin +1, Blur +1, Spirit Armor +3 (not PPD), Prayer ±1, a ring or cloak of protection +1 | every save |
 | Protection from Evil +2; from Fire, from Cold +3; from Lightning +4 | against the matching caster or spell |
+| Fire Shield +2 | fire and cold |
+| Cloak of Bravery +4 | fear |
 | +4 | against a spell at you alone, when its caster can't see you |
 
-Creatures of 6th level or less can't save against Cloudkill; only warriors
-save against Chaos; against Scare, 6th level and up always save, an elf or
-half-elf priest below that saves as usual, and others can't. *Without the
-mod:* no one below 6th level could save against Scare.
+Cloudkill kills creatures of under 4 hit dice (or levels) with no save, and those of 4 or 5 that
+fail one. Only warriors, and creatures of INT 21 or more or 4 or less, save against Chaos. Against
+Scare, 6th level and up always save, an elf or half-elf priest below that saves as usual, and others
+can't. *Without the
+mod:* no one at all could save against Scare.
+
+### Falling, dying and raising the dead
+
+- **Out Cold:** a character brought to 0 hit points is unconscious. Nobody bleeds to death: a cure wakes them at
+  once, and when the fight ends they wake with at least 1 hit point.
+- **Dead:** a blow that takes a character 10 or more below 0. A rest doesn't bring them back. **Raise Dead** does, a
+  5th-level spell of druids (from 9th level) and of clerics with the [Healer](KITS.md#healer) kit; so does a healer in
+  the story who restores the whole party.
+- **Raise Dead** brings a character back with 1 hit point and 1 less CON for good, and however long ago they died. It
+  never works on an elf.
+- **XP:** a member who is Out Cold or Dead as a foe falls gets none for it ([experience and
+  levels](CHARACTERS.md#experience-and-levels)).
+
+*In Wake of the Ravager:*
+
+- Raise Dead can fail, and a failure is final. It works 69% of the time at CON 9, 94% at 14 and always from 16. The one
+  raised can't act until the party rests, or Heal or Free Action is cast on them.
+- **Reincarnation**, a 6th-level wizard spell, brings back elves too, in a new race taken at random.
+- A **Petrified** character is freed by a rest, Heal, Free Action or Remove Paralysis.
+- Nothing gives back a level that was drained: it has to be earned again.
+
+### Leaving a fight
+
+There is no flee command, and stepping on an area's exit does nothing while a fight lasts. A fight does end when no
+conscious foe is both in sight and within 24 squares of anyone on your side, so a party can break away behind a wall.
+Foes who find it again start a new fight.
+
+### Difficulty
+
+The game's own setting, **GAME DIFFICULTY** in its preferences, is Easy, Balanced, Hard or Hideous, and starts at
+Balanced. It changes two things for every creature outside the party, allies among them:
+
+| | Easy | Balanced | Hard | Hideous |
+|---|---|---|---|---|
+| To hit | −1 | 0 | +1 | +2 |
+| Hit points | half | as they are | one and a half times | double |
+
+Hit points are set when a creature first appears, so a change leaves those already on the map as they were.
+
+*In Wake of the Ravager* it also sets how long the party has at [the volcano](RAVAGER.md#the-mod-in-the-sequel).
 
 ### Monsters
 
@@ -406,7 +481,8 @@ nothing from poison or draining, and mind-affecting spells don't work on them.
 
 A thief's skills come from the table by thief level, plus the race's and
 DEX's adjustments, and for read languages INT's. A thief who isn't Okay, or is Blind, Afraid, Confused,
-Berserk or Paralyzed, can't use them. Worn gear doesn't lower the skills.
+Berserk or Paralyzed, can't use them, though a Blind one can still hear noise ([other effects that stop a
+skill](HOW-THE-GAME-WORKS.md#how-the-game-works-out-thief-skills)). Worn gear doesn't lower the skills.
 The one exception: a thief with another class, in armour heavier than leather,
 hide or silk, has all skills at 0. No skill goes above 95, whatever the table
 says (its 99s are 95 in play).
@@ -573,6 +649,8 @@ Thought Shield never helped, and the others only at WIS 10 or less.
 
 Every character has psionic powers: a psionicist from all three disciplines, anyone else four
 from its one discipline, used as a 1st-level psionicist. All know Mind Blank.
+
+Powers cost PSP. A rest fills it, and between rests 1 PSP comes back every 5 minutes of game time.
 
 *Psychokinesis.* Mind over matter: force thrown at a foe, things hurled or torn apart, a body
 held still, a barrier against blows.
@@ -741,7 +819,8 @@ trikal are for gladiators only, as in the sequel. *Without the mod:* the game ha
 
 ### Stinkpots
 
-The staff sling throws clay pots of burning sulphur, as AD&D's *Arms and Equipment Guide* has it:
+The staff sling throws clay pots of burning sulphur, from AD&D's *Arms and Equipment Guide*. The
+mod's are milder than the book's, whose fumes fill an area and stop a failed save from attacking:
 1d3 damage against any size, and a target hit saves against poison or is **nauseated** for 1d3+1
 rounds, −2 on its attack rolls (`Lex's stinkpot: Templar is nauseated, -2 to hit for 1d3+1 = 2 + 1
 = 3 rounds`). Undead, and anything immune to poison, shrug it off. It is fumes, so Dispel Magic
@@ -762,61 +841,11 @@ on, the bow shoots. *Without the mod:* a polearm strikes only an adjacent foe.
 
 ### Magic weapons by class
 
-The magic weapons each class can wield, by the rules in [what each class may
-use](CHARACTERS.md#what-each-class-may-use). A character of several classes may wield those
-any of its classes may, less what any class's limits forbid (a cleric's sphere,
-a psionicist's weapons). Those the mod adds or changes are marked \* ([new
-items](#new-items) says what they are).
-
-Every magic weapon, by weapon spec (no places named): [Items, by weapon spec](ITEMS.md#by-weapon-spec),
-where the mod's are in ***bold italics***.
-
-| Class | Magic weapons | Its kits |
-|---|---|---|
-| Fighter | every one but the double spears and trikals (gladiators' alone) | **Ravager:** none of the bows, slings, Windlash\*, chatkchas, Dag's Dagger, Javelin\* +1 or Darts\* +1 (thrown) |
-| Gladiator | every one | **Twin-blade:** none of the two-handed ones (great axes, gythkas, polearms, quarterstaffs, two-handed swords, lotulises, double spears, trikals, bows, staff sling), but the cahulaks, a blade in each hand. **Brute:** in melee only Great Axe +3, Headsman\*, the gythkas, the polearms, the quarterstaffs and Wake of the Ravager's two-handed swords, lotulises, double spears and trikals (not the cahulaks); any missile weapon |
-| Ranger | every one but the double spears and trikals (gladiators' alone) | **Seeker:** only its sphere's, bows too: air, the daggers, the cahulaks, bows, slings, Windlash\*, the chatkchas, Javelin\* +1, Darts\* +1; earth, the metal, obsidian, stone and wooden ones (wooden bows; no bone, no slings); fire, the obsidian ones alone (no bow); water, the bone and wooden ones. It has no ranger's expertise with the bow either, unless the bow is its weapon spec |
-| Thief | every one but the double spears, trikals and Javelin\* +1 | **Shinobi:** only Greenbright\*, Searing Blade\*, Shadowseeker\*, Mindshard\*, Stillwater\*, Dag's Dagger, Terror Blade, Galefang\*, Nightsliver\*, Hayneedle\*, the quarterstaffs, bows, slings, Windlash\*, the chatkchas and Darts\* +1 |
-| Preserver | Hornblade +1 (a bone long sword the game lets preservers use), Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Quarterstaff +2, Balk's Staff +1, Parting Staff +1, Sling +2, Sling +1, Windlash\* +1, Darts\* +1 | **Battle Mage:** also those of its chosen weapon spec |
-| Cleric of air | every dagger (Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1), Bow +2, Phrain's Bow +1, Dunesong\* +1, Sling +2, Sling +1, Windlash\* +1, Skycutter\* +2, Chatkcha +1, Ironwhirl\* +2, Cahulaks +2\*, Emberlash\* +1, Cahulaks +1\*, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
-| Cleric of earth | Dragonsbane +4, El's Drinker +2, Dark Flame +2, Bloodwrath +1, Greenbright\* +2, Searing Blade\* +2, Shadowseeker\* +1, Mindshard\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Glasshewer\* +2, Soulcrusher +1, Axe +1, Great Axe +3, Headsman\* +2, Linebreaker\* +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, Deepbiter\* +1, Ironwhirl\* +2, Emberlash\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Great Sword\* +3, Great Sword\* +2, Lotulis\* +2, Lotulis\* +1, Obsidian Lotulis\* +1, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
-| Cleric of fire | Dark Flame +2, Bloodwrath +1, Searing Blade\* +2, Mindshard\* +1, Nightsliver\* +2, Glasshewer\* +2, Blackmace +1, Emberlash\* +1, Skycutter\* +2, Chatkcha +1, Obsidian Lotulis\* +1, Javelin\* +1 (not the obsidian Terror Blade: the game's own lists keep it from fire clerics) | **Elementalist:** its second sphere's too |
-| Cleric of water | Stillwater\* +1, Hayneedle\* +1, Drakejaw\* +1, Gythka +3, Gythka +2\*, Kreenfang\* +1, Polearm +1, Thornwall\* +1, Mace +2, the three quarterstaffs, Gutterknot\* +1, Cahulaks +2\*, Cahulaks +1\*, Bow +2, Phrain's Bow +1, Dunesong\* +1, Bone Great Sword\* +1, Darts\* +1 (not the bone Swiftbite, Draketooth or Hornblade: the game's own lists keep them from water clerics) | **Elementalist:** its second sphere's too |
-| Druid | every one but Great Axe +3, Headsman\*, the great swords, double spears and trikals | **Grove Warden:** only those its sphere allows, as a cleric of that sphere. **Lifebinder:** only Mace +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, the slings and Windlash\* |
-| Psionicist | Searing Blade\* +2, Mindshard\* +1, Stillwater\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Gutterknot\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Darts\* +1; with a fighter, gladiator, ranger or thief class, also the metal short swords Greenbright\* +2 and Shadowseeker\* +1 (the game's lists give no psionicist a metal sword), Mace +2, Blackmace +1, Sling +2 and Sling +1, its other class's lists allowing them; with a cleric class, only those its sphere allows too (the Searing Blade and Mindshard with fire or earth, Stillwater with water) | — |
-| Cleric with a fighter class | its sphere's, as a cleric of that sphere, and those the game's lists keep from that sphere's clerics alone (the Terror Blade with fire; Swiftbite, Draketooth and Hornblade with water) | **Battle Dancer** (an elf cleric/fighter): only the long swords and bows, whatever its sphere: Dragonsbane +4, Swiftbite +2, El's Drinker +2, Dark Flame +2, Draketooth +1, Hornblade +1, Bloodwrath +1, Bow +2, Phrain's Bow +1, Dunesong\* +1 |
-
-**In Wake of the Ravager** the same rules hold: the sequel's weapons are usable by the classes
-Shattered Lands' weapons of the same kind and material are (the Loader gives them Shattered Lands'
-lists; Agafari Sage, of a kind and material Shattered Lands hasn't, by its rule for wooden weapons),
-and the kits' rules as above. Its magic weapons,
-by weapon spec ([where each is](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel); the mod's marked \*): long
-swords Bloodletter +4, Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2,
-Metal Longsword +1, Agafari Sage +1; clubs Toothed Club +2, Beast Club +2; daggers Sandstrider +3,
-Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1; short swords Short Sword\* +3
-(metal), +2 (obsidian), Shadowseeker\* +1 (Ar'Anda's), Short Sword\* +1 (metal); maces Promere Hammer +3, Jasmine +3, Bone Mace +2, Bone Mace +1;
-axes Metal Axe +2, +1; great axes Obsidian Great Axe +3, Great Axe\* +2 (bone), +1 (metal); picks
-Pick\* +3 (metal), +2 (stone), +1 (metal); quarterstaffs Quarterstaff +3, +2, +1, Staff Paralysis
-+2; polearms Bone Polearm +3, Polearm\* +2 (bone), +1 (metal); gythkas Bone Gythka +3, +1; cahulaks
-Bone Cahulaks +3, Cahulaks\* +2 (obsidian), +1 (bone); chatkcha Chatchka +1; bow Bow/Accuracy +3;
-sling Sling +2; staff slings Staff Sling +3, Staff Sling\* +2, +1; two-handed swords Obsidian
-Twohand Sword +3, Crystal Sword +3; lotulises Stone Lotulis +2, +1; double spears Wooden Double Spear
-+3, +1; trikal Wooden Trikal +2; javelins Obsidian Javelin +2, Javelin Lightning; darts Darts +1; and
-the Net +1 (no weapon spec: the game's own list).
-
-| Class | The sequel's magic weapons |
-|---|---|
-| Fighter | every one but the double spears and the trikal (gladiators' alone) |
-| Gladiator | every one |
-| Ranger | every one but the double spears and the trikal |
-| Thief | every one but the double spears, the trikal and the javelins |
-| Preserver | the daggers (Sandstrider, the Stone and Metal Daggers), the quarterstaffs and Staff Paralysis, Sling +2, the staff slings, Darts +1 |
-| Cleric of air | the daggers, the cahulaks, Chatchka +1, Bow/Accuracy, Sling +2, the staff slings, the javelins, Darts +1 |
-| Cleric of earth | the long swords, the clubs, the daggers, the short swords, Promere Hammer, Jasmine, the Metal Axes, Obsidian Great Axe +3, Great Axe\* +1, the picks, the quarterstaffs and Staff Paralysis, Polearm\* +1, Cahulaks\* +2, Chatchka +1, Bow/Accuracy, the two-handed swords, the lotulises, the javelins, Darts +1, Net +1 |
-| Cleric of fire | Obsidian Longsword +2, Short Sword\* +2, Obsidian Great Axe +3, Cahulaks\* +2, Chatchka +1, the two-handed swords, the javelins |
-| Cleric of water | Agafari Sage, the clubs, the Bone Maces, Great Axe\* +2, the quarterstaffs and Staff Paralysis, Bone Polearm +3, Polearm\* +2, the gythkas, Bone Cahulaks +3, Cahulaks\* +1, Bow/Accuracy, Darts +1, Net +1 |
-| Druid | every one but the great axes, the two-handed swords, the double spears and the trikal |
-| Psionicist | the daggers, Short Sword\* +2, the clubs, Chatchka +1, Bow/Accuracy, Darts +1; with another class, also those its other class's lists allow, as in Shattered Lands |
+Which magic weapons each class and kit can wield is a table on the items pages: [Shattered
+Lands'](ITEMS.md#magic-weapons-by-class) and [Wake of the
+Ravager's](ITEMS-RAVAGER.md#magic-weapons-by-class-in-the-sequel). The tables name no places, but the
+rest of those pages says where every item is (spoilers). The rules behind them: [what each class may
+use](CHARACTERS.md#what-each-class-may-use).
 
 ### Armour
 
@@ -852,8 +881,7 @@ check. *Without the mod:* an item without a magical power is destroyed outright,
 
 The mod adds items the game never had, or never placed: here is what each
 is, not where it is ([Items](ITEMS.md) lists that, with spoilers, for those
-who want it). The magic weapons the mod adds or changes are marked \* in [magic weapons by
-class](#magic-weapons-by-class). *In Wake of the Ravager:* the mod's weapons and the Bone Helm are
+who want it). [Magic weapons by class](#magic-weapons-by-class) has a table of who can wield which. *In Wake of the Ravager:* the mod's weapons and the Bone Helm are
 in its shops and on its people, and its own bracers are Bracers of Defense ([the mod's
 gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken across.
 
@@ -959,7 +987,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
 - **Watch the quiver.** After a party archer's shot the arrows left float over it ("Arrows: 17
   left", "Out of arrows"); one that runs dry in the middle of its shots keeps its turn, to walk,
   fight hand to hand or end it ([names over figures](PLAYING-WITH-THE-MOD.md#names-over-figures)).
-- **Someone Out Cold takes the most a spell's dice can do,** with no save.
+- **Someone Out Cold or Paralyzed takes the most a spell's dice can do,** with no save.
 - **Two weapons cost to-hit** unless your DEX is high or you are a ranger,
   Twin-blade or Battle Dancer in light armour, and the off hand attacks only
   once a round.
@@ -985,6 +1013,30 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
   they put it on only when they first acted in a fight, so an opening blow or
   a backstab before then met AC 10; now it meets their armour.
 
+## Common questions
+
+| Question | Answer |
+|---|---|
+| Why can't my thief hide? | Most often an enemy stands beside them, or the roll failed: daylight halves the chance ([all the reasons](#hiding-in-shadows)). |
+| Why did my spell fail? | A caster hit earlier in the round loses the spell ([initiative](#initiative)), and armour, a helm among it, stops a preserver's ([how spells work](MAGIC.md#how-spells-work)). |
+| How do I memorize spells? | You don't: a known spell can be cast while a slot of its level is left, and a rest fills the slots ([spell slots](MAGIC.md#spell-slots)). |
+| How do I get PSP back? | Rest ([resting](MAGIC.md#resting)); a little comes back as time passes ([psionics](#psionics)). |
+| Which party should I start with? | One that covers the jobs: two who fight in front (a fighter, gladiator or ranger), a cleric or druid to heal, a preserver for damage, and a thief for locks and traps, alone or as one of a character's classes. A druid or a Healer matters most: no other priest cures poison or raises the dead. |
+| What level do characters start at? | 3rd, or 2nd in each class of a multiclass character ([making a party](CHARACTERS.md#making-a-party)). |
+| How do I reroll? | Click the die again ([ability scores](CHARACTERS.md#ability-scores)). |
+| The fights are too hard, or too easy. | Change the game's [difficulty](#difficulty). |
+| How do I run away? | There is no command for it, but a fight can be [left](#leaving-a-fight). |
+| How do I bring back someone who died? | [Raise Dead](#falling-dying-and-raising-the-dead). |
+| Do the dead share the XP? | No, and their share is lost ([experience and levels](CHARACTERS.md#experience-and-levels)). |
+| Can the party split up? | No, it walks together. In a fight each moves alone. |
+| How do I find things lying about? | Hold **Alt** ([showing what can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt)). |
+| What time of day is it? | It is on the combat log's top line ([the combat log](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map)). |
+| Which spells are on me? | The Effects screen lists them ([what the screens show](PLAYING-WITH-THE-MOD.md#what-the-screens-show)). |
+| How do I quick save? | **F5** saves, **F9** loads ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)). |
+| How do I turn a change off? | On the Loader's [Options tab](LOADER.md#the-options-tab-at-a-glance), if it has a switch. Most rule changes have none. |
+| Can I have the bug fixes alone? | No. For the original rules, start the game without the Loader. |
+| Does a controller work? | The mod adds no support for one: the game is played with the mouse and keyboard. |
+
 ## Glossary
 
 | Term | Meaning |
@@ -993,6 +1045,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
 | **AC** | Armour class: how hard a character is to hit. Lower is better (10 is no armour; it can go below 0). |
 | **THAC0** | "To hit AC 0": the d20 a character needs to hit AC 0. The roll needed against a target is THAC0 less its AC (THAC0 15 against AC 3 needs 12). Lower is better. |
 | **HP** | Hit points. At 0 a character is Out Cold, at −10 dead. |
+| **Difficulty** | The game's own setting for how hard foes hit and how many hit points they have ([difficulty](#difficulty)). |
 | **PSP** | Psionic strength points, spent on psionic powers. |
 | **XP** | Experience points, which bring new levels. |
 | **Saving throw** (save) | A d20 to escape or lessen a spell or attack, needing the number of one of five kinds: **PPD** paralysis, poison and death; **RSW** rod, staff and wand; **PP** petrification and polymorph; **BW** breath weapon; **SP** spell. |
@@ -1002,7 +1055,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
 | **Multiclass, dual class** | Two or three classes at once (any race but human); a human's change from one class to another. |
 | **Kit** | A class's speciality, chosen at creation: something gained, something given up ([Kits](CHARACTERS.md#kits)). |
 | **Weapon spec** | A kind of weapon a warrior trains in, whatever its material: **specialized**, **mastery** and **grand mastery** for fighters, **expertise** for rangers ([weapon specialization](CHARACTERS.md#weapon-specialization-and-attacks)). |
-| **Backstab**, **from behind** | A thief's attack on an unaware target, damage multiplied; an attack from behind is +2 to hit, the target's DEX and shield not counting ([from behind](#from-behind-and-backstabs)). |
+| **Backstab**, **from behind** | A thief's melee attack from behind, its weapon's dice multiplied; an attack from behind is +2 to hit, the target's DEX and shield not counting ([from behind](#from-behind-and-backstabs)). |
 | **Caster level** | The level a spell is cast at, which sets its damage and duration. |
 | **Spell slot** | One spell of a level that can be cast before resting. |
 | **Sphere**, **discipline** | A cleric's element (air, earth, fire, water), which sets its spells and weapons; a psionicist's field of powers. |

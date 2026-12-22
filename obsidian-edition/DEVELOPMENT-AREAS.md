@@ -184,6 +184,10 @@ notes (`areas/sl/README.md`) and `trial.py` stay out of the zip, and so does the
 folder `obsidian-edition/grey-isles/areas/sl/`, where later acts are built until they are
 ready for play. The editor's `art/grey-isles/` ships too.
 
+The City of Draj has a staging folder of its own, `obsidian-edition/draj/areas/sl/`
+([its notes](draj/areas/sl/README.md)). The editor keeps its area numbers for it, and neither the Loader nor the
+release zip has it. `areas.STAGES` lists the staging folders.
+
 Keep the area 20 east exit, Laussa's extra answer, the sage's answer and
 any later changes to stock maps or scripts with the layouts that need
 them. If a hook needs code, run it only for the active layout that asks
@@ -726,6 +730,19 @@ squares the same (`test_areadungeon.py` checks it):
   two rows, and `faults()` lists where that happens.
 - A wall that ends beside an opening slopes there, and its end shuts one column more.
 - Shade falls two squares to the south-east, from the foot of a face and from walls that run down the map.
+
+The kit `houses` borrows area 11's cut-away houses, with the sand, trodden earth and paving they stand on, for the
+key `"11"`:
+
+```json
+"recast": {"11": {"kit": "houses", "ramp": [204, 203, 134, 136, 138, 137, 139, 140, 142, 141, 143, 150],
+                  "floor": [195, 196, 130, 103, 104, 105, 107, 106, 108, 109, 110, 111]}},
+"walls": [[1, 11, 1], [2, 11, 2], ...]
+```
+
+`ramp` colors the brick and `floor` the grounds. Area 11 draws both with the same colors, so the kit's `stone` gives
+the columns of each tile that show wall, and all else takes `floor`. Without `recast` the brick turns bright red on
+the arena's palette, for its darkest colors are other things there. Draj's market is built this way.
 
 Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
 kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:

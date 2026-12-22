@@ -3007,7 +3007,8 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
     """GAME_DIR's files with sheets of the other size made SIZE (the Loader's 48h; GAME_SHEET_SIZE: the
     game's), each copied first as it was (its name + BACKUP's suffix, an older copy replaced). The
     copy is written whole or not at all (gff.write_atomic) before the file is touched: a full disk
-    leaves both the file and an older copy as they were. The names of the files changed."""
+    leaves both the file and an older copy as they were. A file changed keeps its date: the quick saves are
+    loaded and written over by age. The names of the files changed."""
     from . import icons
     done = []
     for path in sheet_files(game_dir):
@@ -3019,8 +3020,10 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
             continue  # (not a GFF file the game wrote: left alone)
         if not new:
             continue
+        stamp = os.stat(path).st_mtime
         gff.write_atomic(path + BACKUP[size], data)
         gff.write_atomic(path, icons.with_chunks(data, new))
+        os.utime(path, (stamp, stamp))
         done.append(os.path.basename(path))
     return done
 

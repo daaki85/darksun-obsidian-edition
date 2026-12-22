@@ -4,7 +4,9 @@ Making a party for **Dark Sun: Shattered Lands** with the Obsidian Edition mod: 
 and ages, more than one class, the classes and what each may use, kits, weapon specialization and the
 attacks a round, and experience, levels, hit points and THAC0. It is part of [the player's
 guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and written for the mod's **default options**; **Wake
-of the Ravager** plays by the same rules, unless an *In Wake of the Ravager* line says what differs. The
+of the Ravager** (the sequel; "Ravager" by itself is a fighter's kit) plays by the same rules, unless an
+*In Wake of the Ravager* line says what differs. **The Loader** is the program that starts the game with
+the mod. The
 [Kits](KITS.md) and [Weapon specs](WEAPON-SPECS.md) pages have the numbers.
 
 ## Contents
@@ -37,6 +39,10 @@ character its psionic powers ([after DONE](#on-the-creation-screen)), and a warr
 Swashbuckler, Battle Mage, Crusader or Mind Warrior) its weapon specs
 ([weapon specialization](#weapon-specialization-and-attacks)), in that order, one window at a time
 (on Dark Sun Recompiled's wide view, from the board before DONE too). A party has one to four characters, all good or neutral.
+
+A new character starts at **3rd level**, or with several classes at **2nd level in each** (a thief who is
+also a preserver starts at 3rd as a thief).
+*In Wake of the Ravager:* 7th level, or 6th in each class, some of them 7th.
 
 ### Ability scores
 
@@ -268,7 +274,7 @@ winning):
 | cleric/ranger | A cleric's spells of its sphere; a ranger's bow, two weapons and hiding outdoors. | Any armour and shield; its sphere's weapons (and a bow). | elf, half-elf, half-giant, halfling, thri-kreen |
 | cleric/thief | A cleric's spells of its sphere; a thief's skills and backstab. | Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light. | elf, half-elf, halfling, mul |
 | druid/fighter | A druid's spells; a fighter's THAC0 and weapon spec. | No armour or shield; any non-gladiator weapon. | half-elf, halfling, mul, thri-kreen |
-| druid/preserver | A druid's spells; a preserver's spells. | No armour or shield; any weapon but a great axe. | half-elf |
+| druid/preserver | A druid's spells; a preserver's spells. | No armour or shield; a druid's weapons. | half-elf |
 | druid/psionicist | A druid's spells; a psionicist's powers. | No armour or shield; a psionicist's weapons. | half-elf, halfling, mul, thri-kreen |
 | druid/thief | A druid's spells; a thief's skills and backstab. | No armour or shield; any non-gladiator weapon. | half-elf, halfling, mul |
 | fighter/preserver | A fighter's THAC0 and weapon spec; a preserver's spells. | Any armour and shield; any non-gladiator weapon. No spells in armour. | elf, half-elf |
@@ -276,7 +282,7 @@ winning):
 | fighter/thief | A fighter's THAC0 and weapon spec; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No thief skills or backstab in armour heavier than light. | dwarf, elf, half-elf, halfling, mul |
 | preserver/psionicist | A preserver's spells; a psionicist's powers. | Light armour only; no shield; a psionicist's weapons. No spells in armour. | elf, half-elf |
 | preserver/ranger | A preserver's spells; a ranger's bow, two weapons and hiding outdoors. | Any armour and shield; any non-gladiator weapon. No spells in armour. | elf, half-elf |
-| preserver/thief | A preserver's spells; a thief's skills and backstab. | Light armour only; no shield; any non-gladiator weapon. No spells in armour. | elf, half-elf |
+| preserver/thief | A preserver's spells; a thief's skills and backstab. | Light armour only; no shield; any non-gladiator weapon but a javelin. No spells in armour. | elf, half-elf |
 | psionicist/ranger | A psionicist's powers; a ranger's bow, two weapons and hiding outdoors. | Light armour only; a leather shield; a psionicist's weapons. | elf, half-elf, half-giant, halfling, thri-kreen |
 | psionicist/thief | A psionicist's powers; a thief's skills and backstab. | Light armour only; no shield; a psionicist's weapons. | dwarf, elf, half-elf, halfling, mul |
 | ranger/thief | A ranger's bow, two weapons and hiding outdoors; a thief's skills and backstab. | Any armour; leather shields only; any non-gladiator weapon. No thief skills or backstab in armour heavier than light. | elf, half-elf, halfling |
@@ -339,7 +345,7 @@ Beside the game's own scores and hit points, the creation screen shows:
 - **THAC0**, right of the hit points (`THAC0: M18 R19`): melee with STR's to-hit adjustment, ranged
   with DEX's, as the classes and kit stand, no weapon counted. A click on STR or DEX shows at once
   what it does.
-- **AGE** under it ([ages](#ages)), and **SUM** under CHR ([ability scores](#ability-scores)).
+- **AGE** under it ([ages](#ages)), and **SUM** under CHR (the screen's word for CHA; [ability scores](#ability-scores)).
 - **STORE** and **RECALL** under the hit points. STORE keeps the whole roll on screen: the scores,
   the die's total, hit points, PSP and age. RECALL brings it back however many times the die has been
   rolled since.
@@ -373,7 +379,7 @@ screen, and the next was drawn over it.
    (and more at higher starting levels).
 2. **Psionic powers**, on the game's **PICK A PSIONIC POWER** window: anyone not a psionicist picks
    **four** of its chosen discipline's; a psionicist as many as the game gives for its starting level
-   (4 at 1st, 5 at 2nd, 10 at 3rd), from all three. Everyone still knows **Mind Blank**. **EDIT** on
+   (4 at 1st, 5 at 2nd, 10 at 3rd, more than rising to 3rd brings), from all three. Everyone still knows **Mind Blank**. **EDIT** on
    a member that keeps its classes, race, kit and discipline keeps its powers. *Without the mod:* the
    game always handed out the same ones.
 3. **Weapon specs**, for a warrior and a few kits ([choosing at
@@ -410,18 +416,19 @@ the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks)).
 
 | Class | Hit die | Prime requisites | Races | Armour | Weapons | Kits |
 |---|---|---|---|---|---|---|
-| [Fighter](#fighter) | d10 | STR | all | any | any | Myrmidon, Sentinel, Ravager |
+| [Fighter](#fighter) | d10 | STR | all | any | any non-gladiator | Myrmidon, Sentinel, Ravager |
 | [Gladiator](#gladiator) | d10 | STR | all | any | any | Arena Champion, Twin-blade, Brute |
-| [Ranger](#ranger) | d10 | STR, DEX, WIS | not dwarf, mul | any (two weapons without penalty in light only) | any | Stalker, Justifier, Seeker |
-| [Thief](#thief) | d6 | DEX | not half-giant, thri-kreen | light (with another class: heavier, without thief skills) | any | Swashbuckler, Assassin, Shinobi |
-| [Preserver](#preserver) | d4 | INT | elf, half-elf, human | none | daggers, quarterstaffs, slings and staff slings | Scholar, Battle Mage, Arcanist |
+| [Ranger](#ranger) | d10 | STR, DEX, WIS | not dwarf, mul | any (two weapons without penalty in light only) | any non-gladiator | Stalker, Justifier, Seeker |
+| [Thief](#thief) | d6 | DEX | not half-giant, thri-kreen | light (with another class: heavier, without thief skills) | most | Swashbuckler, Assassin, Shinobi |
+| [Preserver](#preserver) | d4 | INT | elf, half-elf, human | none | a few light ones | Scholar, Battle Mage, Arcanist |
 | [Cleric](#cleric) | d8 | WIS | all | any | its sphere's | Elementalist, Healer, Crusader |
-| [Druid](#druid) | d8 | WIS, CHA | half-elf, halfling, human, mul, thri-kreen | none | any but great axes | Grove Warden, Lifebinder, Wanderer |
-| [Psionicist](#psionicist) | d6 | CON, WIS | all | light | small weapons | Mind Bender, Mind Warrior, Kineticist |
+| [Druid](#druid) | d8 | WIS, CHA | half-elf, halfling, human, mul, thri-kreen | none | most | Grove Warden, Lifebinder, Wanderer |
+| [Psionicist](#psionicist) | d6 | CON, WIS | all | light | small ones | Mind Bender, Mind Warrior, Kineticist |
 
 The [THAC0](#thac0-by-level) and [experience](#experience-and-levels) tables
 cover every class; [new items](PLAYER-GUIDE.md#new-items) lists what the mod adds to find, and
-[magic weapons by class](PLAYER-GUIDE.md#magic-weapons-by-class) which of them each class can wield.
+[magic weapons by class](ITEMS.md#magic-weapons-by-class) which of them each class can wield.
+Each class's weapons in full: [what each class may use](#what-each-class-may-use).
 
 **In Wake of the Ravager** the classes go on past Shattered Lands' levels: its XP cap, 5,625,000
 shared by a character's classes, takes a single class up to 30th ([the highest levels, class by
@@ -436,7 +443,7 @@ class](#in-wake-of-the-ravager)). Each class's section says what it gains there;
 | [Preserver](#preserver) | 14 (19th) | +1 | spell slots to 30th, spells of 6th to 9th level (10th from 20th) |
 | [Cleric](#cleric) | 8 (19th) | +2 | spell slots to 30th, 7th-level spells from 14th (8th to 10th from 20th) |
 | [Druid](#druid) | 8 (19th) | +2 | spell slots to 15th, then the same |
-| [Psionicist](#psionicist) | 11 (19th) | +2 | a power a level (two at odd levels); with all 34, a known power's number |
+| [Psionicist](#psionicist) | 11 (19th) | +2 | a power a level (two at odd levels and at 4th); with all 34, a known power's number |
 
 Every class's saves go on to their table's last row ([saving throws](PLAYER-GUIDE.md#saving-throws)), and its
 [kits](KITS.md#past-13th-level) go on with it.
@@ -463,16 +470,20 @@ armour it can't use in the backpack.
 
 ### What each class may use
 
-The game's own lists still need only one of a character's classes; on top of
-them, the mod's limits below apply to every class, the strictest winning:
+Each class's armour, shields and weapons in full. A character of several classes needs only one of
+them to be on the game's own list for an item; on top of that, the mod's limits below apply to every
+class, the strictest winning:
 
 | Class | Armour and helms | Shields | Weapons |
 |---|---|---|---|
-| Psionicist, whatever its other classes | light only (leather, hide, silk) | none alone; leather with a fighter, gladiator, ranger or cleric class | daggers, bone and obsidian short swords, clubs, chatkchas, bows; with another class, also the maces, metal short sword and slings its lists allow |
-| Thief | light only; with a warrior or cleric class, as that class allows, but no thief skills in heavier armour | leather ones only; with another class, only if that class is fighter, gladiator, ranger or cleric | as its classes allow |
-| Preserver, one class | none | none | as the game's lists allow: a preserver's |
-| Druid | none | none | as the game's lists allow: any but great axes |
-| Cleric | any | any | air: missile and thrown weapons, daggers, cahulaks; earth: stone, obsidian, metal, wood; fire: obsidian; water: bone, wood |
+| Fighter | any | any | every one but double spears and trikals (gladiators' alone) |
+| Gladiator | any | any | every one |
+| Ranger | any (light only to fight with two weapons without penalty) | any | every one but double spears and trikals |
+| Psionicist, whatever its other classes | light only (leather, hide, silk) | none alone; leather with a fighter, gladiator, ranger or cleric class | daggers, darts, clubs, chatkchas, bows, bone and obsidian short swords; with another class, also the maces, metal short sword and slings its lists allow |
+| Thief | light only; with a warrior or cleric class, as that class allows, but no thief skills in heavier armour | leather ones only; with another class, only if that class is fighter, gladiator, ranger or cleric | every one but javelins, double spears and trikals; with another class, as its classes allow |
+| Preserver, one class | none | none | daggers, darts, quarterstaffs, slings, staff slings |
+| Druid | none but the mod's two robes | none | every one but great axes, two-handed swords, double spears and trikals |
+| Cleric | any | any | its sphere's: [weapons by sphere](#cleric) lists them |
 
 - A preserver with another class may wear what that class allows, but casts
   no spells while wearing armour (a helm counts, a shield doesn't). Bracers
@@ -484,14 +495,16 @@ them, the mod's limits below apply to every class, the strictest winning:
   preserver (or the other way round) is treated the same way: it may wear the
   warrior's armour, losing its thief skills, or its spells, while it does. So
   is a human cleric who became a thief: the cleric's armour, without thief
-  skills.
+  skills. Both wait until the old class wakes (the new level passes the old):
+  before that, a thief wears light armour only and a preserver none.
 - A ranger may always use a bow (a Seeker only where its sphere allows one).
 - A human who changed class is held by its new class (but for the warrior's
   or cleric's armour above), and may use the weapon specs it specialized in
   once its old class wakes (in both games).
-- A thief of any kind holds only leather shields, as in the game too:
+- A thief, alone or with other classes, holds only leather shields, as in the game too:
   the game's own lists leave thieves out of the wooden shield, and the mod's
-  metal one.
+  metal one. (A human once a warrior or cleric may hold those too, once the
+  old class wakes.)
 - A new character starts without the weapons, armour and shields its classes
   can't use: the Loader leaves them behind and names them in the dice log
   (`Yilballa's Chest Armor is left behind: their classes can't use it`), and
@@ -500,7 +513,8 @@ them, the mod's limits below apply to every class, the strictest winning:
 *Without the mod:* an item was allowed if **any** of the character's classes
 allowed it, and a preserver with another class cast in armour.
 
-Which magic weapons that leaves each class: [magic weapons by class](PLAYER-GUIDE.md#magic-weapons-by-class).
+Which magic weapons that leaves each class: [magic weapons by class](ITEMS.md#magic-weapons-by-class) and
+[in the sequel](ITEMS-RAVAGER.md#magic-weapons-by-class-in-the-sequel).
 
 **Weaker materials.** Athas is short of metal, and the game makes a plain
 weapon of anything else worse: wood −3 to hit and −2 damage, bone −1 and −1,
@@ -535,8 +549,8 @@ mastery at 17th and grand mastery at 21st (a Myrmidon's third), and from 13th ev
 [attack rate](WEAPON-SPECS.md#attacks-a-round) is a step higher (5/2 with a chosen weapon spec in
 melee, 7/2 for a grand master). [Weapon specs past 13th](WEAPON-SPECS.md#past-13th-level).
 
-**Weapons and armour.** Everything. A fighter with other classes is held to
-theirs ([what each class may use](#what-each-class-may-use)).
+**Weapons and armour.** Any armour and shield, and nearly every weapon ([what each class may use](#what-each-class-may-use)).
+A fighter with other classes is held to theirs.
 
 **Kits.**
 
@@ -558,7 +572,7 @@ Each kit's gains, costs and starting gear:
 classes allow), a shield, leather chest, arm and leg armour; with fuller
 starting gear, also a sling.
 
-**Dual class.** With STR 15, a human fighter can become a cleric, druid, preserver, psionicist or
+**Dual class.** With STR 15 and [17 in the new class's scores](#more-than-one-class), a human fighter can become a cleric, druid, preserver, psionicist or
 thief, never a gladiator or ranger. Its weapon specs sleep with the class; once awake, its
 specialized weapon specs stay usable whatever the new class allows.
 
@@ -584,7 +598,7 @@ and 25th (eight in all), and the attack rates a step higher from 13th
 ([past 13th](WEAPON-SPECS.md#past-13th-level)). The armour optimizing goes on, 1 better every 5
 gladiator levels: AC 3 better at 15th, 4 at 20th, 5 at 25th.
 
-**Weapons and armour.** Everything.
+**Weapons and armour.** Everything ([what each class may use](#what-each-class-may-use)).
 
 **Kits.**
 
@@ -607,7 +621,7 @@ Each kit's gains, costs and starting gear:
 hand, leather arm armour; with fuller starting gear, also leather chest and
 leg armour and a sling.
 
-**Dual class.** With STR 15, a human gladiator can become a cleric, druid, preserver, psionicist or
+**Dual class.** With STR 15 and [17 in the new class's scores](#more-than-one-class), a human gladiator can become a cleric, druid, preserver, psionicist or
 thief.
 
 ### Ranger
@@ -639,8 +653,8 @@ the open sky to strike from behind, and learn clerical magic later on. Any non-g
 higher than 9th ([spell slots](MAGIC.md#spell-slots)). Hiding in shadows and moving silently follow the thief's table
 to 17th, and the attack rates are a step higher from 13th.
 
-**Weapons and armour.** Everything; any multiclass ranger keeps the bow
-whatever its other classes allow (a Seeker: its sphere's weapons).
+**Weapons and armour.** Any armour and shield, and nearly every weapon ([what each class may use](#what-each-class-may-use)).
+Any multiclass ranger keeps the bow whatever its other classes allow (a Seeker: its sphere's weapons).
 
 **Kits.**
 
@@ -664,7 +678,7 @@ Each kit's gains, costs and starting gear:
 chest and arm armour; with fuller starting gear, also leather leg armour (a
 Stalker a cloak too).
 
-**Dual class.** With STR, DEX and WIS 15, a human ranger can become a cleric, preserver, psionicist
+**Dual class.** With STR, DEX and WIS 15 and [17 in the new class's scores](#more-than-one-class), a human ranger can become a cleric, preserver, psionicist
 or thief (a druid must be neutral, a ranger good). A human of another class with STR, DEX and WIS 17
 and a good alignment can become a ranger.
 
@@ -674,7 +688,7 @@ and a good alignment can become a ranger.
 160,000*
 
 **How it plays.** Thieves are able to pick locks, disarm traps and pick pockets; in combat, thieves
-will attempt to remain unnoticed to backstab their enemies. Any non-gladiator weapon; light armour only (leather,
+will attempt to remain unnoticed to backstab their enemies. Any non-gladiator weapon but a javelin; light armour only (leather,
 hide or silk) and leather shields.
 
 **What the mod changes.**
@@ -694,15 +708,15 @@ hide or silk) and leather shields.
   [XP cap](#experience-and-levels).
 
 **In Wake of the Ravager** (to 30th alone; [its levels, THAC0, hit points and saves](#in-wake-of-the-ravager)): the [skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)
-go on to 17th (open locks and find/remove traps 99 at 17th, hide in shadows from 15th), the
-same past it; a backstab
+go on to 17th (the table's open locks and find/remove traps reach 99 at 17th, hide in shadows from 15th;
+still no chance above 95), the same past it; a backstab
 multiplies the weapon's dice ×5 from 13th (an Assassin's ×6).
 
-**Weapons and armour.** Any non-gladiator weapon, but only one no heavier than a long sword
+**Weapons and armour.** Most weapons ([what each class may use](#what-each-class-may-use)), but only one no heavier than a long sword
 backstabs (see [Equipment](PLAYER-GUIDE.md#equipment)); light armour only (leather, hide,
 silk), and of shields only leather ones (the game's own rule), with another
 class only if that class allows shields. A thief with a warrior or cleric
-class, or a human once a warrior, may wear heavier armour that class allows,
+class, or a human once a warrior or cleric (once that class wakes), may wear heavier armour that class allows,
 but has no thief skills and no backstab while it does; an Assassin or Shinobi
 may not while its kit is awake (the limit sleeps with the kit after a change of
 class).
@@ -731,7 +745,7 @@ and the Shinobi's slots by level in
 starting gear, also leather arm and leg armour (an Assassin or Shinobi a cloak
 too).
 
-**Dual class.** With DEX 15, a human thief can become a cleric, druid, fighter, gladiator,
+**Dual class.** With DEX 15 and [17 in the new class's scores](#more-than-one-class), a human thief can become a cleric, druid, fighter, gladiator,
 preserver, psionicist or ranger.
 
 ### Preserver
@@ -741,7 +755,7 @@ preserver, psionicist or ranger.
 **How it plays.** The strongest magic and the weakest body: no armour, few weapons, a d4 hit die. If
 hit in a round, the preserver is [unable to cast](PLAYER-GUIDE.md#initiative) that round. Its spells are chosen at
 character creation, and at every level up. Preservers may also learn new spells from scrolls found
-around Athas. No armour or shield; daggers, quarterstaffs, slings and staff slings.
+around Athas. No armour or shield; daggers, darts, quarterstaffs, slings and staff slings.
 
 **What the mod changes.**
 
@@ -766,9 +780,8 @@ spells** (6th at 12th, 7th at 14th, 8th at 16th, 9th at 18th: 5 5 5 5 5 3 3 2 1 
 from the sequel's own [spell lists](MAGIC.md#spell-lists). The level up offers a spell up to 9th level
 (10th from 20th, in Dragon Kings' 10th-level slots).
 
-**Weapons and armour.** No armour or shield as a single class. Daggers,
-quarterstaffs, slings and staff slings (and the odd magic weapon the game
-allows them).
+**Weapons and armour.** No armour or shield as a single class. A few light weapons
+([what each class may use](#what-each-class-may-use)), and the odd magic weapon the game allows them.
 
 **Kits.**
 
@@ -790,7 +803,7 @@ Each kit's gains, costs and starting gear:
 
 **Starting gear.** Quarterstaff, sling; two 1st-level spells of its choice.
 
-**Dual class.** With INT 15, a human preserver can become a cleric, druid, fighter, gladiator,
+**Dual class.** With INT 15 and [17 in the new class's scores](#more-than-one-class), a human preserver can become a cleric, druid, fighter, gladiator,
 psionicist, ranger or thief. A human who becomes a preserver chooses its first two spells.
 
 ### Cleric
@@ -836,9 +849,9 @@ sequel's own [spell lists](MAGIC.md#spell-lists), with WIS's bonus slots as ever
 | Sphere | May wield | Plain weapons |
 |---|---|---|
 | Air | missile and thrown weapons, daggers, cahulaks | daggers (any material), cahulaks, chatkcha, bow, sling, staff sling; obsidian and metal javelins; darts |
-| Earth | stone, obsidian, metal, wood | obsidian and metal long swords, daggers and short swords; metal and obsidian maces, axes and great axes; club; stone and metal picks; quarterstaff; metal polearm; metal and obsidian cahulaks; chatkcha; bow; obsidian and metal two-handed swords; stone, obsidian and metal lotulises; obsidian and metal javelins; darts |
+| Earth | stone, obsidian, metal, wood | obsidian and metal long swords, daggers and short swords; stone dagger; metal and obsidian maces, axes and great axes; club; stone and metal picks; quarterstaff; metal polearm; metal and obsidian cahulaks; chatkcha; bow; obsidian and metal two-handed swords; stone, obsidian and metal lotulises; obsidian and metal javelins; darts |
 | Fire | obsidian | obsidian long sword, dagger, short sword, mace, axe, great axe and cahulaks; chatkcha; obsidian two-handed sword, lotulis and javelin |
-| Water | bone, wood | bone long sword, dagger, short sword, mace, axe, great axe and polearm; club; quarterstaff; gythka; cahulaks; bow; bone two-handed sword; darts |
+| Water | bone, wood | bone long sword, dagger, short sword, mace, axe, great axe, polearm, gythka and cahulaks; club; quarterstaff; bow; bone two-handed sword; darts |
 
 *In Wake of the Ravager:* the same rule, by the weapon's material: each sphere wields the sequel's
 weapons of the materials above, and the sequel's club and bow are wood and its sling leather with
@@ -862,12 +875,12 @@ Each kit's gains, costs and starting gear:
 [Cleric kits](KITS.md#cleric-kits) on the Kits page.
 
 **Starting gear.** Shield, leather chest and arm armour, a club in the
-backpack; with fuller starting gear, also a weapon of its sphere in hand (the
+backpack (earth and water; the other spheres can't use one); with fuller starting gear, also a weapon of its sphere in hand (the
 club; an air cleric an obsidian dagger, a fire cleric an obsidian mace),
 leather leg armour and a missile weapon its sphere allows (air a sling, earth
 and fire a chatkcha; water none).
 
-**Dual class.** With WIS 15, a human cleric can become a fighter, gladiator, preserver, psionicist,
+**Dual class.** With WIS 15 and [17 in the new class's scores](#more-than-one-class), a human cleric can become a fighter, gladiator, preserver, psionicist,
 ranger (if good) or thief; never a druid.
 
 ### Druid
@@ -875,7 +888,7 @@ ranger (if good) or thief; never a druid.
 *d8 · WIS, CHA · half-elf, halfling, human, mul, thri-kreen · true neutral · XP
 for 2nd level 2,000, for 10th 125,000*
 
-**How it plays.** A priest of the land and its element: no armour, but any non-gladiator weapon, the cheapest
+**How it plays.** A priest of the land and its element: no armour, but any non-gladiator weapon save great axes and two-handed swords, the cheapest
 levels in the game, and greater access to the Sphere of the Cosmos. Druids have +2 to saves against
 fire and electricity.
 
@@ -888,8 +901,8 @@ fire and electricity.
 [spell slots](MAGIC.md#spell-slots) grow as a cleric's to 15th
 (6 6 6 6 4 2 1, 7th-level spells from 14th) and stay there.
 
-**Weapons and armour.** No armour or shield, but the mod's two robes. Every
-weapon but the great axes (the game's lists).
+**Weapons and armour.** No armour or shield, but the mod's two robes. Most weapons, by the game's
+lists ([what each class may use](#what-each-class-may-use)).
 
 **Kits.**
 
@@ -909,7 +922,7 @@ Each kit's gains, costs and starting gear:
 
 **Starting gear.** Club, sling.
 
-**Dual class.** With WIS and CHA 15, a human druid can become a fighter, gladiator, preserver,
+**Dual class.** With WIS and CHA 15 and [17 in the new class's scores](#more-than-one-class), a human druid can become a fighter, gladiator, preserver,
 psionicist or thief; never a cleric, nor a ranger (who must be good). A human of another class
 becomes a druid only if true neutral.
 
@@ -919,7 +932,7 @@ becomes a druid only if true neutral.
 
 **How it plays.** The master of the mind's three disciplines, with a new power at each level (two at
 odd levels and at 4th) paid for in PSP. +2 on saves against mind-affecting spells and charms. Light
-armour or a robe; daggers, bone and obsidian short swords, clubs, chatkchas and bows.
+armour or a robe; daggers, darts, bone and obsidian short swords, clubs, chatkchas and bows.
 
 Every other character has one discipline and uses it as a 1st-level psionicist. Every new character
 picks its powers when it is made: four of its discipline, or a psionicist as many as its level
@@ -932,14 +945,12 @@ gives, from all three; all know Mind Blank ([after DONE](#on-the-creation-screen
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
 **In Wake of the Ravager** (to 27th alone, by the psionicist's own XP table; [its levels, THAC0, hit points and saves](#in-wake-of-the-ravager)): it still
-picks a power at each level (two at odd levels); with all 34 known, a pick raises a known power's
+picks a power at each level (two at odd levels and at 4th); with all 34 known, a pick raises a known power's
 number instead ([psionics](PLAYER-GUIDE.md#psionics)).
 
-**Weapons and armour.** Light armour, a leather shield, or one of the mod's
-robes. Daggers, bone and obsidian short swords, clubs, chatkchas and bows (the
-game's lists leave out its maces, slings and the metal short sword). With
-another class, also the maces, metal short sword and slings that class's lists
-allow. No shield alone; a leather one with a fighter, gladiator, ranger or
+**Weapons and armour.** Light armour, or one of the mod's
+robes. Small weapons: the game's lists leave out its maces, slings and the metal short sword, which it
+may use with another class whose lists allow them ([what each class may use](#what-each-class-may-use)). No shield alone; a leather one with a fighter, gladiator, ranger or
 cleric class.
 
 **Kits.**
@@ -961,7 +972,7 @@ in [Psionics](PLAYER-GUIDE.md#psionics).
 **Starting gear.** Club, bow and arrows, leather chest armour; with fuller
 starting gear, also leather arm and leg armour.
 
-**Dual class.** With CON and WIS 15, a human psionicist can become a cleric, druid, fighter,
+**Dual class.** With CON and WIS 15 and [17 in the new class's scores](#more-than-one-class), a human psionicist can become a cleric, druid, fighter,
 gladiator, preserver, ranger or thief.
 
 ## Kits
@@ -990,7 +1001,8 @@ below, say who takes each kit on Athas.
 ### Multiclass kits
 
 Only the race named may take these, with all its classes taken at once. "Under the
-open sky" is an outdoor map, or open ground outside a city's buildings.
+open sky" is an outdoor map, or open ground outside a city's buildings. The
+roofless slave pens, the Gemfields and the serfs' trading field count as under a roof.
 
 *Battle Dancer* (elf cleric/fighter). Elven warrior-priests who fight as they
 dance, to a rhythm only they hear. A good start lifts the whole fight; a stumble
@@ -1075,7 +1087,9 @@ weapon's own rate for everyone.
 ## Experience and levels
 
 Experience comes from kills (an equal share for each character, split again
-between a character's classes) and from deeds along the way. A level up comes
+between a character's classes) and from deeds along the way. A foe pays the same whoever fells
+it, an ally too. A member who is Out Cold, Dead or Petrified at that moment gets nothing, and their share is
+lost, not passed to the others. A level up comes
 by itself, with hit points, a better THAC0 and saves, spell slots, a new
 preserver spell or psionic power, and any weapon spec due.
 
@@ -1206,8 +1220,8 @@ alone stays at 5,625,000 and a fighter/preserver/thief at 1,875,000; a human's
 share is the cap less what its old classes' levels needed. (The game also holds
 XP to three levels ahead of each class, so one award raises a class four levels at
 most: a fighter at 20th with 5,600,000 XP goes to 24th and keeps 4,000,000, and the
-next award takes it on. Past 27th only the share holds it.) A new character starts at 6th to 8th level, far below any
-share. XP a character banked past Shattered Lands' cap in an older save stays
+next award takes it on. Past 27th only the share holds it.) A new character starts at 7th level, or with several
+classes at 6th or 7th in each, far below any share. XP a character banked past Shattered Lands' cap in an older save stays
 behind when the party goes across: it arrives with its Shattered Lands share at
 most.
 
@@ -1234,7 +1248,7 @@ What the higher levels bring there:
   row. **THAC0** stops at AD&D's best (High Level Campaigns): a warrior's 1
   (reached at 20th), a priest's 8, a thief's or psionicist's 11, a preserver's 14
   ([the table](#thac0-by-level)).
-- **Psionic powers**: a psionicist still picks one a level (two at odd levels);
+- **Psionic powers**: a psionicist still picks one a level (two at odd levels and at 4th);
   with all 34 known, a pick raises a known power's number instead.
 - **View Character** shows no next level at the cap, and for a character of two
   or three classes it names the class the next XP is for (`(2,000,000 F)`).

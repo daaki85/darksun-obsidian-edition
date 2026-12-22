@@ -23,6 +23,10 @@ builder shades the land itself.
 
 Area 28's dungeon is the kit "dungeon". Its floor is part of the set, lit and shaded, so it needs no "land" or "low":
 a second ramp, "floor", colours it. areadungeon.py lays it.
+
+Area 11's cut-away houses are the kit "houses". Its grounds are part of the set too, but walls and grounds share
+colours, so "stone" tells them apart: the first and last column of each tile that show wall. The rest of the tile,
+and every tile without an entry, is ground and takes "floor".
 """
 import json
 import struct
@@ -60,9 +64,11 @@ class Recast:
             raise ValueError(f"The {rule['kit']} kit isn't area {area}'s")
         self.owner = stock.other if area < 0 else stock
         self.colours = dict(default)
-        self.ramp(self.kit["rock"], rule["ramp"])
+        self.ramp(self.colours, self.kit["rock"], rule["ramp"])
+        self.stone = self.kit.get("stone")
+        self.bare = dict(default) if self.stone else self.colours
         if "floor" in self.kit:
-            self.ramp(self.kit["floor"], rule.get("floor", []))
+            self.ramp(self.bare, self.kit["floor"], rule.get("floor", []))
         self.grounds, self.plain = [], True
         for name in () if "floor" in self.kit else ("land", "low"):
             if name == "low" and name not in rule and self.kit["shade"]:
@@ -81,15 +87,16 @@ class Recast:
             raise ValueError(f"A recast's \"open\" is a number of pixels, {OPEN} to {SIDE * SIDE}")
         self.source = {}
 
-    def ramp(self, steps, ramp):
-        """The kit's colours, given dark to light, take the layout's."""
+    @staticmethod
+    def ramp(colours, steps, ramp):
+        """In COLOURS, the kit's colours, given dark to light, take the layout's."""
         if len(ramp) < 2 or not all(isinstance(c, int) and 0 < c < 256 for c in ramp):
             raise ValueError("A recast needs a ramp of the map's own colour numbers, dark to light")
         if not isinstance(steps[0], list):
             steps = [[c] for c in range(steps[0], steps[1] + 1)]
         last = len(steps) - 1
         for i, step in enumerate(steps):
-            self.colours.update(dict.fromkeys(step, ramp[(2 * i * (len(ramp) - 1) + last) // (2 * last)]))
+            colours.update(dict.fromkeys(step, ramp[(2 * i * (len(ramp) - 1) + last) // (2 * last)]))
 
     def rows(self, tile):
         if tile not in self.source:
@@ -123,6 +130,10 @@ class Recast:
         return icons.encode(out)
 
     def tile(self, tile, phase):
+        if self.stone:
+            first, last = self.stone.get(str(tile), (SIDE, SIDE))
+            return icons.encode([[(self.colours if first <= x <= last else self.bare)[c] for x, c in enumerate(row)]
+                                 for row in self.rows(tile)])
         return self.paint(self.rows(tile), self.kit["land"].get(tile), phase, self.kit["shade"].get(tile))
 
     def wall(self, picture, chunk):

@@ -28,7 +28,7 @@ import threading
 import time
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
-from . import (champions, dosboxx, elvenevenings, gamepatch, gff, gpl, icons, itemtables, kalzith, midiout, scenepointer,
+from . import (champions, dosboxx, elvenevenings, gamepatch, gff, gpl, icons, itemtables, kalzith, midiout, ownsaves, scenepointer,
                sfxvolume, tome, worldgear)
 from .files import find_file
 
@@ -1059,6 +1059,10 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # and its music volume held to the game's 100: last (as the sequel's, _prepare_wotr), so a start
     # that fails (no program, one that can't be patched, a copy that can't be taken away) leaves the
     # game's folder as it was
+    try:
+        ownsaves.bring(game_dir)
+    except OSError as e:
+        return f"the saves couldn't be copied to {ownsaves.folder(game_dir)}: {e}"
     sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
     return None
 
@@ -1799,7 +1803,7 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
     LEFT_OUT.extend(areas.LEFT_OUT)  # (the new areas' layouts that couldn't be built: told, the game starts)
     try:
-        ravager.widen_files(game_dir)
+        ravager.widen_files(ownsaves.bring(game_dir))
     except OSError as e:
         raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
     sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
