@@ -62,7 +62,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/gythka-plus2.png) | Bone | ***Gythka +2*** | the game's Gythka +1, made +2 | the **Elven Leader**'s gift, after the fight with his men (he carries it too) |
 | ![](docs/items/kreenfang.png) | Bone | ***Kreenfang*** | a gythka +1 (2d4+1) | carried by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/cahulaks-plus2.png) | Bone | ***Cahulaks +2*** | +2; casts Cause Light Wounds on a hit (the game's Cahulaks +1, made +2) | the Elven Caravan's buried chest (Kel's caravan), with the Boots of Elvenkind |
-| ![](docs/items/cahulaks-plus1.png) | Bone | ***Cahulaks +1*** | +1 | carried by **Legcrusher**, the pens' half-giant monster trainer, in place of his two clubs (the mod's) |
+| ![](docs/items/cahulaks-plus1.png) | Bone | ***Cahulaks +1*** | +1 | carried by **Arant**, who holds the captured gladiators |
 | ![](docs/items/dragonsbane.png) | Metal | Dragonsbane | +4 | Kraxis wields it in his right hand. Loot it from his body, or receive it at victory if the arena wins ended the war |
 | ![](docs/items/els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch | the safe in Gedron, with 2,000 ceramic pieces; and King Tectuktitlay's gift for the arena's [1000th trip](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights), at the [festival](PLAYING-WITH-THE-MOD.md#festivals) after it |
 | ![](docs/items/dags-dagger.png) | Metal | Dag's Dagger | +3, CHA +1 | Dagolar |
@@ -285,10 +285,10 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 
 | Icon | Type | Material | Sold by | Carried by, or found in | Notes |
 |---|---|---|---|---|---|
-| ![](docs/items/bone-long-sword.png) | long sword | bone | Jark, Weapon Merchant | Ranger, Templar, Chaero, Castle Guard, Arant's Guard, Warrior, Dagolar Guard, Caravan Guard, Guard, Lt. Kwerin, Slaver Guard, Messenger, Visitor, Renegade, Silt Runner, the White Sand Outlaws (Slave Hunters, Hototo, Dagger) and Arant's lazy guard (the mod's) | — |
+| ![](docs/items/bone-long-sword.png) | long sword | bone | Jark, Weapon Merchant | Ranger, Templar, Chaero, Castle Guard, Arant's Guard, Warrior, Dagolar Guard, Caravan Guard, Guard, Lt. Kwerin, Slaver Guard, Messenger, Visitor, Renegade, Silt Runner, the White Sand Outlaws (Slave Hunters) and Arant's lazy guard (the mod's) | — |
 | ![](docs/items/metal-long-sword.png) | long sword | metal | Weapon Merchant | Uskuye, Elven Leader, Elite Guard, Village Hero, a chest in the warrens | — |
 | ![](docs/items/obsidian-long-sword.png) | long sword | obsidian | Jark, Weapon Merchant | Wyvern Master, Arant, Keldar, Kurzak, Guard, Chaya, Uskuye, Arena Guard, Caravan Master, Chahl, Mayor of Gedron, Merzol, Council Member, the arena's champions (the elf) | — |
-| ![](docs/items/club.png) | club | wood | Weapon Merchant | Warren Chief, Churrr, Tari, Skull Guardian, Worshipper, Low Warren Thug, the Trustee (the mod's), Guard, a dead body in the arena, a chest in the Wyrm Belly, a weapon rack in the Subterranean Temple; "Striker", a plain club, on the ground in the Lower Castle | — |
+| ![](docs/items/club.png) | club | wood | Weapon Merchant | Warren Chief, Churrr, Tari (the high warren's three gate guards' are the mod's), Skull Guardian, Worshipper, Low Warren Thug, the Trustee (the mod's), Guard, a dead body in the arena, a chest in the Wyrm Belly, a weapon rack in the Subterranean Temple; "Striker", a plain club, on the ground in the Lower Castle | — |
 | ![](docs/items/bone-dagger.png) | dagger | bone | Jark, Weapon Merchant | Defiler, Dinos, the arena's champions (the defiler) | **new**: 1d4: the only dagger a water cleric can use; a water cleric's starting dagger |
 | ![](docs/items/metal-dagger.png) | dagger | metal | — | Tobrian | **new**: the game's dagger, in metal |
 | ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku | — |
@@ -308,7 +308,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/metal-pick.png) | pick | metal | Weapon Merchant | — | **new**: the game's pick, in metal; 1d6+1, the footman's pick (2d4 against a large target with [Creature size](FEATURES.md#creature-size)) |
 | ![](docs/items/stone-pick.png) | pick | stone | — | on the ground in the Hot Springs (two); a starting weapon | 1d6+1, the footman's pick (the game's 1d4+1); 2d4 against a large target with [Creature size](FEATURES.md#creature-size) |
 | ![](docs/items/quarterstaff.png) | quarterstaff | wood | Jark, Weapon Merchant | Mikquetzl, Troop Leader, Dakaren, Dagolar, Wyrmias, Hermit, Father Garyn, Notaku, a weapon rack in the Lower Castle, a skeleton in the Undermountain, a chest, a weapon rack in the slave pens | — |
-| ![](docs/items/bone-polearm.png) | polearm | bone | Weapon Merchant | a weapon rack in the Lower Castle, a weapon rack in the slave pens, one of the arena's Silt Runners | reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), held with no other weapon (a shield is fine) |
+| ![](docs/items/bone-polearm.png) | polearm | bone | Weapon Merchant | a weapon rack in the Lower Castle, a weapon rack in the slave pens, one of the arena's Silt Runners, Legcrusher in the slave pens (the mod's) | reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), held with no other weapon (a shield is fine) |
 | ![](docs/items/metal-polearm.png) | polearm | metal | — | Zeefram, the Subterranean Temple's gate guard | **new**: the game's polearm, in metal; an earth cleric's starting polearm; reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), as the bone one |
 | ![](docs/items/gythka.png) | gythka | bone | Jark, Weapon Merchant | Guardian, the arena's Tohr-kreen (the mod's: its picture holds one) | — |
 | ![](docs/items/cahulaks.png) | cahulaks | bone | Weapon Merchant | Wild Mul (the mod's), the dead body by the arena's stone arch, in place of the game's plain gythka (the mod's, with the champions' bout) | — |
@@ -443,7 +443,7 @@ dearest, the Wand of Missiles, is 65,000):
 | Item | Price |
 |---|---|
 | Magic melee weapons, and Dunesong | 20,800 a plus (41,600 for a +2; a +1 with a spell 22,000, the Searing Blade, +2 with one, 42,800; the game's Bow +2 is 50,800) |
-| Cahulaks +1 (Legcrusher's) | 11,600 (the game's Cahulaks +1's) |
+| Cahulaks +1 (Arant's) | 11,600 (the game's Cahulaks +1's) |
 | Cahulaks +2 | 32,400 (the Cahulaks +1's, and 20,800 for the plus more) |
 | Windlash, Javelin +1, Darts +1 | 2,800 (as the game's Sling +1; the sequel's Darts +1 2,000) |
 | Skycutter | 3,500 (as the game's Sling +2) |
@@ -586,7 +586,7 @@ Chill Touch, gold and white for Shocking Grasp, and violet for Vampiric Touch.
 **The game's own magic items.** The game makes most of its magic items' icons shine in the
 inventory, a shop and on the ground, but left some still. The Loader gives 20 of them the shine of
 the others: the Parting Staff, the Chameleon Gloves, the Hornblade, the Cahulaks +1 (now
-Legcrusher's), Dag's Dagger, the Terror Blade, Blackmace, the Shimmer, Drake and Silk Armor,
+Arant's), Dag's Dagger, the Terror Blade, Blackmace, the Shimmer, Drake and Silk Armor,
 Tanelyv's three pieces, Grey's arm and leg pieces, the Living Cloak, the Golden Torque, Light of
 Dawn, El's Ring and the Orb of Knowledge. The three that shared a plain item's picture get one of
 their own, and the Silk Armor and the Living Cloak shimmer green. Twelve more had a glint of a pixel

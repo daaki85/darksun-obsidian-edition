@@ -452,8 +452,9 @@ GIFTS: Tuple[Gift, ...] = (
     Gift("Chaero", (weapon(OBSIDIAN_SHORT_SWORD),), (41,), 0x1D),
     Gift("Tari", (weapon(OBSIDIAN_MACE),), (60, 243), 0x28),  # the warrens' Tari, every one
     # ... and the high warren's three gate guards, who carried nothing (Daaki's pick, 2026-12-22): a bone axe, till
-    # then the Wild Muls' (who fought with their own two clubs, and never used it), and the other Tari's leather chest
-    Gift("Tari", (weapon(BONE_AXE), LEATHER_CHEST_ITEM), (65,), 0x28),
+    # then the Wild Muls' (who fought with their own two clubs, and never used it), the club every Tari's figure has, and the
+    # other Tari's leather chest
+    Gift("Tari", (weapon(BONE_AXE), weapon(weaponchoice.PLAIN[KIND("club")]), LEATHER_CHEST_ITEM), (65,), 0x28),
     Gift("Renegade", (weapon(BONE_SHORT_SWORD),), (289,)),  # (every one)
     # the wild muls, gladiators by the look of them: the game's bone cahulaks in place of their two wooden clubs (Daaki's
     # ask, 2026-12-22), still two swings a round, and held as the champions' mul holds his
@@ -525,6 +526,7 @@ WEAPON_RACK, PENS_RACK = 1647, 131  # (the slave pens' rack, its entity in PENS)
 # the map (renumbering it in the save doesn't bring it back: something else there keeps 2563).
 NOT_AN_OBJECT = 2563
 PENS_RACK_OBJECT = 2599
+ARANT = 22  # (the gladiators' captor)
 ARANT_SPEARMAN = 2628  # (Arant's guard with the Double Spear +2)
 RACK_TYPE = 0x6C  # (the weapon racks' item type)
 DAGOLAR, BALKAZAR = 26, 14  # (Dagolar: the one with Dag's Dagger, object 26; his double is 27)
@@ -669,8 +671,8 @@ BASE_TYPES = {game.TORCH_TYPE: 42, game.LANTERN_TYPE: 42, game.SHORT_SWORD_TYPE:
               game.KREEN_CHEST_TYPE: 6, game.KREEN_ARMS_TYPE: 7, game.KREEN_LEGS_TYPE: 8}
 
 
-# The cahulaks (with the new magic weapons): Legcrusher's two clubs a Cahulaks +1 (a copy of the
-# game's, its shining icon with it, without its Cause Light Wounds: a plain +1); the elven caravan's buried Cahulaks
+# The cahulaks (with the new magic weapons): a Cahulaks +1 on Arant, who holds the captured gladiators (Daaki's pick, 2026-12-22: a copy of
+# the game's, its shining icon with it, without its Cause Light Wounds: a plain +1). Legcrusher had it until then; his two clubs are a plain bone polearm, to keep the beasts he trains at a distance; the elven caravan's buried Cahulaks
 # +1 made +2, with an object and a glow of its own (icons.ICONS' "Cahulaks +2"); the arena's dead body, which kept a plain bone gythka once Kreenfang went to the
 # champions, plain bone cahulaks.
 CAHULAKS_PLUS_OBJECT = 30003  # (the game's Cahulaks +1: its object, its icon's)
@@ -680,6 +682,10 @@ CAHULAKS_PLUS2_VALUE = 11600 + PLUS_VALUE
 
 def _is_object(obj: int):
     return lambda rec: -struct.unpack_from("<h", rec, 0)[0] == obj
+
+
+def _is_type(kind: int):
+    return lambda rec: struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] == kind
 
 
 def cahulaks_chunks(chunks, out: Dict[Tuple[str, int], bytes], champions_on: bool) -> Dict[Tuple[str, int], bytes]:
@@ -702,12 +708,14 @@ def cahulaks_chunks(chunks, out: Dict[Tuple[str, int], bytes], champions_on: boo
     key = ("RDFF", npcitems.LEGCRUSHER)
     if key in chunks:
         rdff = out.get(key, chunks[key])
-        rdff = dataitems.with_items_removed(
-            rdff, lambda rec: struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] == LEGCRUSHER_CLUB)
+        rdff = dataitems.with_items_removed(rdff, _is_type(LEGCRUSHER_CLUB))
+        new[key] = dataitems.with_items(rdff, [weapon(weaponchoice.PLAIN[KIND("polearm")])], numbers)
+    key = ("RDFF", ARANT)
+    if key in chunks:
         plain1 = bytearray(plus1)
         plain1[ITEM_SPELL] = 0  # (no Cause Light Wounds: a plain +1)
         struct.pack_into("<H", plain1, ITEM_SPELL_SHOWN, 0)
-        new[key] = dataitems.with_items(rdff, [bytes(plain1)], numbers)
+        new[key] = dataitems.with_items(out.get(key, chunks[key]), [bytes(plain1)], numbers)
     body = ("RDFF", arms.BODY)
     plain = champions.game_item(chunks, game.CAHULAKS_TYPE)
     if champions_on and body in chunks and plain is not None:
@@ -847,6 +855,10 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
         gythka = game_object_item(chunks, GYTHKA_3_OBJECT)
         if gythka is not None:
             extra.append((HOTOTO, [gythka]))
+        # (each chief fights with his magic weapon, which never breaks: no spare long sword behind it, Daaki's 2026-12-22)
+        chiefs = (DAGGER, HOTOTO) if gythka is not None else (DAGGER,)
+        extra = [(obj, [r for r in items if not _is_type(LONG_SWORD_BONE)(r)]) if obj in chiefs else (obj, items)
+                 for obj, items in extra]
     magic_arms = on.get("magic_arms", True) is not False
     if on.get("pens_gear", True) is not False:
         extra.append((bonescale.CHEST_OBJECT, bonescale.PIECES))

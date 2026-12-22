@@ -66,7 +66,8 @@ class WorldGearTests(unittest.TestCase):
         The Castle Guard whose polearm Zeefram has keeps his own object, with no gift, for saved games."""
         gifts = {g.objects: g for g in worldgear.GIFTS if g.objects in ((65,), (223,), (55,))}
         self.assertEqual([icons.which(r) for r in gifts[65,].items[:1]], ["Bone Axe"])
-        self.assertEqual(gifts[65,].items[1:], (worldgear.LEATHER_CHEST_ITEM,))
+        self.assertEqual(struct.unpack_from("<H", gifts[65,].items[1], game.ITEM_TYPE)[0], worldgear.CLUB_TYPE)
+        self.assertEqual(gifts[65,].items[2:], (worldgear.LEATHER_CHEST_ITEM,))
         self.assertEqual([icons.which(r) for r in gifts[223,].items], ["Metal Polearm"])
         more = {g.name: [icons.which(r) or struct.unpack_from("<H", r, game.ITEM_TYPE)[0] for r in g.items]
                 for g in worldgear.GIFTS if g.name in ("Mirlon", "Trustee", "Dinos", "Demothi", "Seref", "Rogue Shaman")}
@@ -711,8 +712,8 @@ class FightersTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")
     def test_cahulaks_placed(self):
-        """Legcrusher's two clubs a plain Cahulaks +1 (the game's, object 30003, its spell taken off), the caravan chest's Cahulaks
-        +2 (32,400, its own object, 2672: its own glow), the arena body's plain gythka plain bone cahulaks (with the champions on), and the
+        """Legcrusher's two clubs a plain bone polearm, Arant with a plain Cahulaks +1 (the game's, object
+        30003, its spell taken off), the caravan chest's Cahulaks +2 (32,400, its own object, 2672: its own glow), the arena body's plain gythka plain bone cahulaks (with the champions on), and the
         champions' mul with metal cahulaks (type 146, object 2670) in place of two bone axes."""
         from dsloader import arms, champions, dataitems, gff, npcitems
         with open(os.environ["DSUN_OBJECTS"], "rb") as f:
@@ -724,8 +725,14 @@ class FightersTests(unittest.TestCase):
                     for r in dataitems.items_of(out.get(("RDFF", obj)) or chunks[("RDFF", obj)])]
         legcrusher = items(npcitems.LEGCRUSHER)
         self.assertNotIn(18, [t for t, _, _, _ in legcrusher])
-        self.assertIn((21, 30003, 1, 11600), legcrusher)
-        cah = next(r for r in dataitems.items_of(out[("RDFF", npcitems.LEGCRUSHER)])
+        self.assertEqual([p for t, _, p, _ in legcrusher if t == 19], [0])
+        self.assertNotIn(21, [t for t, _, _, _ in legcrusher])
+        self.assertIn((21, 30003, 1, 11600), items(worldgear.ARANT))
+        for chief in (worldgear.DAGGER, worldgear.HOTOTO):  # (their magic weapon only, no spare long sword)
+            self.assertNotIn(worldgear.LONG_SWORD_BONE, [t for t, _, _, _ in items(chief)])
+        self.assertIn(worldgear.LONG_SWORD_BONE, [t for t, _, _, _ in items(201)])  # (their men keep theirs)
+        self.assertIn(game.OBSIDIAN_CAHULAKS_TYPE, [t for t, _, _, _ in items(worldgear.SCAR)])
+        cah = next(r for r in dataitems.items_of(out[("RDFF", worldgear.ARANT)])
                    if struct.unpack_from("<H", r, game.ITEM_TYPE)[0] == 21)
         self.assertEqual((cah[0x0F], struct.unpack_from("<H", cah, 2)[0]), (0, 0))  # (no Cause Light Wounds)
         self.assertIn((21, 2672, 2, 32400), items(worldgear.CARAVAN_CHEST))

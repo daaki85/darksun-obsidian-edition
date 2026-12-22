@@ -60,12 +60,13 @@ Releases, newest first (2.20.0 and older in the archive):
 ## Unreleased (branch `obsidian-edition`)
 
 **Gear for people who had none** (both games, branch `claude/bare-npc-gear`). **New** in Shattered Lands: the high
-warren's three gate guards carry a bone axe and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
+warren's three gate guards carry a bone axe, a club and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
 Demothi a bone short sword and leather, the Trustee a club, Dinos a bone dagger; Seref, the Rogue Shaman and Merzol's three gladiators wear leather. In
 Wake of the Ravager the Pyramid garden's defilers have bone daggers and the laboratory's thief guard a bone short sword.
-Eight new figures show the axe, the polearm, the short swords, the club, the bone daggers and the bone cahulaks in hand
-(`npcgear.zip`); the final battle's Psionicist holds his dagger by the hilt in every pose. **Changed**: the wild muls
-fight with bone cahulaks, not two clubs; they, Draxans, a Templar and a Gladiator no longer carry spare weapons they never
+Ten new figures show the axe and club, the polearms, the short swords, the club, the bone daggers and the bone cahulaks in hand
+(`npcgear.zip`); the final battle's Psionicist holds his dagger by the hilt in every pose, and Seref stands with his polearm upright. **Changed**: the wild muls
+fight with bone cahulaks, not two clubs; Legcrusher, the monster trainer, has a plain bone polearm, and the Cahulaks +1 he carried
+are Arant's; the wild muls, Hototo, Dagger, Draxans, a Templar and a Gladiator no longer carry spare weapons they never
 used. People already met in a saved game keep what they had.
 
 **Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one

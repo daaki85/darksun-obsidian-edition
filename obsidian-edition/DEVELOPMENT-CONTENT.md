@@ -1689,10 +1689,10 @@ picture already stored on a saved map. Party equipment still uses the game's
 own drawing routine.
 
 The [studies](https://github.com/daaki85/darksun-obsidian-edition/pull/1117)
-supply 78 Shattered Lands and 95 Wake variants. Eight more were drawn later: the Tari guards' bone axe
-(`sl-1712-axe`, in the hand the game's own club is in), Zeefram's polearm (`sl-1118-polearm`, the pole of 150's edits: the
-two figures share their poses), Mirlon's short sword and the Trustee's club (`sl-424-short-sword`, `sl-424-club`), Dinos'
-bone dagger (`sl-1669-bone-dagger`), the wild muls' bone cahulaks (`sl-2329-bone-cahulaks`, 2329's in bone), and in Wake
+supply 78 Shattered Lands and 95 Wake variants. Ten more were drawn later: the Tari guards' bone axe and club
+(`sl-1712-axe-club`, the axe in the hand the game's own club is in), Zeefram's polearm (`sl-1118-polearm`: standing and walking
+he holds it upright, as Seref's `sl-150-polearm` now does; the two figures share their poses), Mirlon's short sword and the Trustee's club (`sl-424-short-sword`, `sl-424-club`), Dinos'
+bone dagger (`sl-1669-bone-dagger`), the wild muls' bone cahulaks (`sl-2329-bone-cahulaks`, 2329's in bone), Arant's (`sl-258-bone-cahulaks`), Legcrusher's polearm (`sl-1781-polearm`), and in Wake
 the garden defilers' dagger and the thief guard's short sword (`wake-2425-dagger`, `wake-3967-short-sword`).
 A swing leaves the fist the arm throws: in the front swing's second and third frames that is the arm on the
 screen's right, as the Tari's own club shows. `npcgear.zip` holds the changed

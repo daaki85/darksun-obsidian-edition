@@ -10,7 +10,8 @@ Shattered Lands from `arena-celgor-user`, Wake of the Ravager from `ravager-roos
 | Who | Where (area, square) | Held | Worn |
 | --- | --- | --- | --- |
 | Wild muls, two | the arena's second trip | Bone Cahulaks, no clubs left | |
-| Tari, the three gate guards | the high warren, 0x28 | Bone Axe | Leather Chest Armor |
+| Tari, the three gate guards | the high warren, 0x28 | Wooden Club, Bone Axe | Leather Chest Armor |
+| Legcrusher | the pens | Bone Polearm | Leather Inixhide +1 |
 | Zeefram | 0x2D (62, 94) | Metal Polearm | |
 | Mirlon | the pens, 0x29 | Bone Short Sword | Leather Chest Armor |
 | Trustee | the pens | Wooden Club | |
@@ -29,6 +30,12 @@ for one mul against AC 4: about 1.9 damage a round with the two clubs, 3.15 with
 
 - Walking from the arena's start to the muls, `stepfight.sh` stuck on the bone fence. Its gap is at x 504.
 
+The Tari's fight (a jump to 0x28 (84, 44), then a click on the guard at (82, 46) with the attack pointer): each guard strikes
+with the axe and then the club, every round. THAC0 17, 1 worse for bone, 2 worse in the main hand and 4 in the off hand
+for two weapons (DEX 12). Three guards beside the party struck six times in a round and hit once.
+
+- A jump to (80, 48) in 0x28 lands the leader on top of a wall, and no jump or walk leaves it. Reload, and use (84, 44).
+
 ## Wake of the Ravager
 
 - The Pyramid garden's five defilers carry the bone dagger (item type 126). It is in the pack until a fight starts,
@@ -43,9 +50,13 @@ for one mul against AC 4: about 1.9 damage a round with the two clubs, 3.15 with
 
 ## The figures drawn again
 
-Every frame of the eight figures was looked at enlarged, and these were redrawn: Dinos' dagger (it crossed his face and
+Every frame of the new figures was looked at enlarged, and these were redrawn: Dinos' dagger (it crossed his face and
 sat behind his hand; the final battle's Psionicist had the same fault), the Trustee's club (flat), the short swords (too thin),
 the Tari's axe (some poses had no hand on it), Zeefram's polearm (one frame) and the wild muls' cahulaks (blue-grey heads, now bone; two poses had the
 heads on the chest). The wild mul's black pixels are the game's own shading of his arms. All were then seen on the ground in both games. The wild
 mul's figure was put on the pens' gladiators in the test copy (object 181's picture number set to 290's in
-`dos/SEGOBJEX.GFF`), not met in the arena again.
+`dos/SEGOBJEX.GFF`). The cahulaks' heads were then drawn once more, four-bladed with a dark edge, and seen on the arena's own
+sand on the two wild muls. The polearms of Zeefram and Seref were held across the body when standing: now the butt is by the foot
+and the hand round the shaft. The Tari's axe head got a dark edge too: without one it was lost on the warren's pale tiles.
+
+Check a new drawing's colours against `spritegear.REGIONAL` first. Browns 80-127 change with the area; 64, 134 and 168 don't.

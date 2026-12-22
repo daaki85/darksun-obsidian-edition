@@ -265,7 +265,7 @@ him, and he attacks alone, in three windows (his face, the narration, his face a
 
 No alarm goes up and no guards come. Killed, he is missed: Kurzak's later lines say his monster
 trainer has gone, and Dinos says Kurzak will come down himself. Elsewhere Legcrusher says what the
-game has him say. With the new items on he fights with a **Cahulaks +1** in place of his two clubs.
+game has him say. With the new items on he fights with a bone polearm in place of his two clubs.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
 ("Kurzak and Legcrusher", "Legcrusher at the fountain").
