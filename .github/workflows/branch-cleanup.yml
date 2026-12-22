@@ -38,6 +38,18 @@ jobs:
           REPO: ${{ github.repository }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
           BASES: obsidian-edition
-          # Held on purpose (the user, 2026-11-30): day/night #497 and the light items #493.
-          KEEP_BRANCHES: claude/map-day-night,codex/light-items
+          KEEP_BRANCHES: ""
+          # Approved by the user on 2026-12-22, each at the commit that was checked. Empty this once they are gone.
+          DELETE_ONCE: >-
+            codex/ravager-map-controls=aa7bf4c59dcfc578c9171371d5ccc1098409e307
+            codex/thri-kreen-arm-repair=41b431204959f767c1cdf66383464d4b373a20ec
+            codex/human-whole-figure-roster=5291e4c0487b5b758537ab24b53dabdc7079ff5f
+            claude/named-icons-review=be2732277ef905de107a1f8ccb42cd10afc134fa
+            claude/ravager-icon-proposals=79568afc5548a53a3eb53f627e80626d7701176c
+            claude/repository-audit-fixes=dc1ac0544f7a4b24563c1c53910ffb06ef3921fc
+            claude/human-portrait-comparison=a6d3d012a117f5f4c4dfe96da2531297676fefde
+            claude/human-whole-figure-repaint=045b7a73c458049ddbafabd6159a057869678112
+            claude/portrait-baseline-fixes=8dba2152253214581736d200e4408a0525fe6cda
+            claude/portrait-repair-preview=771e371773001f11a1badd31d0f6ef159fff9b10
+            claude/inventory-roster-dosbox=f8bfb4348741c64a03416f49fe75ab6e273ce3e0
         run: python3 .github/scripts/branch_cleanup.py
