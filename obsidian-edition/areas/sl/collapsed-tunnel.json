@@ -2459,5 +2459,6 @@
       {"message": "The stones ahead shift on their own. Something under them is breathing...."}]},
     {"rect": [112, 29, 1, 9], "unless": "Reached the fall", "actions": [{"set": "Reached the fall"}, {"message": "The party gains 3,000 experience points!"}, {"xp": 3000}]}
   ],
-  "remap tiles": true
+  "remap tiles": true,
+  "shadows": {"walls": true, "paint": [[14, 74, "erase"], [9, 77, "erase"], [9, 78, "erase"], [9, 79, "erase"], [9, 80, "erase"], [9, 81, "erase"], [9, 82, "erase"], [8, 83, "erase"], [13, 92, "erase"], [13, 93, "erase"], [13, 94, "erase"], [13, 95, "erase"], [13, 96, "erase"], [13, 97, "erase"]]}
 }

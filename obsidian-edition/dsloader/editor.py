@@ -558,7 +558,8 @@ class Editor:
         self.placed = list(OBJECT.iter_unpack(self.region["ETAB", n]))
         # Keep stock numbers in selection, move, script and save operations.
         if self.borrowed.fountains:
-            originals = {v: k for k, v in self.borrowed.fountains.items()}
+            sign = -1 if self.stock.game == "sl" else 1  # Shattered Lands places scenery by negative numbers.
+            originals = {sign*v: sign*k for k, v in self.borrowed.fountains.items()}
             self.placed = [(*row[:4], originals.get(row[4], row[4])) for row in self.placed]
         shown = self.files
         if "door" not in self.layout:

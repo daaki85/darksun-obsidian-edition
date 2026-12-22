@@ -58,6 +58,26 @@ It recolors the underlying tile once, preserving texture and palette
 cycling. Identical results share a TILE. Ground 0 stays empty. These
 shadows are static in play and leave GMAP and ETAB unchanged.
 
+Shade in Shattered Lands follows the game's own maps. Each lit color
+has one shade: the palette's nearest to 60% of the color plus 40% of a
+dark tint. `TINTS` in `areashadows.py` holds a tint for each palette
+with shaded ground in the game. Other palettes take an even darkening,
+or the layout's own `"tint"` in `shadows` (three numbers from 0 to 63).
+
+Shade falls southeast at 45 degrees from a wall's foot, one square long.
+On maps built on the game's tunnels (source 30) it reaches 24 pixels east.
+The foot is where the wall's picture ends. In the tunnel set that is the
+rim of dirt round the rock (tiles 63-76), so shade follows a diagonal edge
+in one straight strip. The rock shades the rim too. The far end of a wall is its height, so that square
+casts none. Floor blocked for something standing on it casts none either.
+When a map runs out of tile numbers, the least noticed shade pattern takes
+the nearest one its tile already has.
+
+Some stock scenery has its own shade drawn in, in its home region's ground
+colors. On another palette that shade can come out green or pink.
+`DRAWN_SHADE` in `areaart.py` lists the pillars, rocks and plants that get
+a copy in the map's colors when it's built. The layout keeps the stock number.
+
 In Wake, DSCLOG2 WALL_PASS already casts wall shadows. The editor
 previews that pass and the builder leaves its pixels for the helper
 regardless of the player's display setting. The wall switch above
