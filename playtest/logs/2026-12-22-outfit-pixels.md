@@ -54,7 +54,7 @@ in the game's copy matched the build byte for byte.
   hung out under it from behind in its own green: that part now takes the worn cloak's colours and is its hem.
 - The party stands close together, and the member drawn last covers the others. In the sequel's spot the member of
   object 300 stands behind the thri-kreen, so the figures to look at go to objects 305 and 308.
-- The sequel's log window covers the lower member of the party: shut it (`l`) before a grab, and look at the first one.
+- The sequel's log window covers the lower member of the party and came back at every round: shut it (`l`) before each grab.
 - A picture too large for the object's room is left out, and the tool says so ("room for").
 - Some of the elf man's side pictures (walking 11 to 14) are two columns wider on each side than their masks.
   A repair counted from the mask lands two columns too far left: `classoutfits.Frame.corner` has the right count.
