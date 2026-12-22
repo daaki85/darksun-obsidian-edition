@@ -1,0 +1,153 @@
+"""The story window's pages for a map's sky, neighbours, visits and hours, on the players' real game files."""
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dsloader import areacheck, areaeditpages, areaeditstory, areas, areastory, layoutfile  # noqa: E402
+from tests.test_areahooks import GAMES  # noqa: E402
+
+STAGED = Path(areastory.STAGED) / "sl"
+
+
+class Text(unittest.TestCase):
+    def test_squares_and_stats(self):
+        self.assertEqual(areaeditpages.squares("14 94, 63 32"), [[14, 94], [63, 32]])
+        self.assertEqual(areaeditpages.squares_text([[14, 94], [63, 32]]), "14 94, 63 32")
+        with self.assertRaisesRegex(ValueError, "14 94, 63 32"):
+            areaeditpages.squares("14 94 63")
+        values = {"hp": 65, "ac": -2, "name": "The Ruler"}
+        self.assertEqual(areaeditpages.stats(areaeditpages.stats_text(values)), values)
+
+    def test_named_lines(self):
+        words = ("Line Hello.\nAnswer @news   Any news?\nAnswer end   Goodbye.\n\n"
+                 "Line @news The well is dry.\nif Told\nAnswer @news   Again?\n")
+        talk = areaeditstory.parse(words, True)
+        self.assertEqual(talk[1]["id"], "news")
+        self.assertEqual(talk[0]["answers"][0]["next"], "news")
+        self.assertEqual(areaeditstory.parse(areaeditstory.conversation(talk), True), talk)
+        lines = areastory.numbered(talk)
+        self.assertEqual([a.get("next") for line in lines for a in line["answers"]], [2, None, 2])
+        self.assertNotIn("id", lines[1])
+        for bad, message in (([{"id": "a", "text": ""}] * 2, "one name"), ([{"id": "a b", "text": ""}], "one word"),
+                             ([{"text": "", "answers": [{"text": "", "next": "x"}]}], "No line named x")):
+            with self.assertRaisesRegex(ValueError, message):
+                areastory.numbered(bad)
+
+    def test_one_file_format(self):
+        layout = {"version": 1, "tiles": [[n, 0, 2, 2] for n in range(40)], "grid": [],
+                  "actors": [{"at": [1, 2, {"art": "a"}], "talk": [{"text": "Hello. " * 20}]}]}
+        text = layoutfile.text(layout)
+        self.assertEqual(json.loads(text), layout)
+        self.assertLess(max(map(len, text.splitlines())), 180)
+        self.assertEqual(text.count("\n"), 21)
+
+
+@unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
+class Bare(unittest.TestCase):
+    def test_a_bare_map_is_told(self):
+        stock = areas.Stock(GAMES["sl"], "sl")
+        layout = {"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "fill": 1}
+        found = [f.text for f in areacheck.check(stock, layout, stock.build(layout)[0]) if "bare map" in f.text]
+        self.assertEqual(len(found), 1)
+        del layout["fill"]
+        self.assertFalse([f for f in areacheck.check(stock, layout, stock.build(layout)[0]) if "bare map" in f.text])
+
+
+@unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
+class Pages(unittest.TestCase):
+    def open(self, layout, path=None):
+        import tkinter as tk
+        from dsloader import areaeditstory, editor
+        try:
+            root = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(f"No Tk display: {error}")
+        self.addCleanup(lambda: root.children and root.destroy())
+        errors = patch.object(areaeditstory.messagebox, "showerror", side_effect=AssertionError)
+        errors.start()
+        self.addCleanup(errors.stop)
+        self.window = editor.Editor(root)
+        self.window.start(areas.Stock(GAMES["sl"], "sl"), copy.deepcopy(layout), path)
+        return areaeditstory.StoryDialog(self.window, (ValueError,))
+
+    def widgets(self, page, kind):
+        import tkinter as tk
+        found, todo = [], [page.body]
+        while todo:
+            widget = todo.pop(0)
+            todo.extend(widget.winfo_children())
+            if type(widget) is getattr(tk, kind, None) or type(widget).__name__ == kind:
+                found.append(widget)
+        return found
+
+    def press(self, page, label):
+        next(b for b in self.widgets(page, "Button") if b["text"] == label).invoke()
+
+    def test_looking_changes_nothing(self):
+        for name in ("tsalaxa-outpost", "fear-maze", "collapsed-tunnel", "far-sands"):
+            with self.subTest(name):
+                path = STAGED / (name + ".json")
+                path = path if path.exists() else areas.LAYOUTS / "sl" / path.name
+                layout = json.loads(path.read_text(encoding="utf-8"))
+                page = self.open(layout, path)
+                before = copy.deepcopy(page.data)
+                visits = layout.get("encounter", [])
+                for show in (areaeditpages.map_page, areaeditpages.hours_page, *(
+                        lambda p, n=n: areaeditpages.visits_page(p, n)
+                        for n in range(len(visits) if isinstance(visits, list) else 1))):
+                    page.switch(lambda: show(page))
+                page.switch(page.placement)
+                self.assertEqual({k: v for k, v in page.data.items() if v}, {k: v for k, v in before.items() if v})
+                for child in list(self.window.root.children.values()):
+                    child.destroy()
+                self.window.root.destroy()
+
+    def test_a_visit_and_hours(self):
+        flags = {"Roll": 197, "Seen": {"number": 178, "bit": 0}, "Away": {"number": 178, "bit": 1}}
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": flags})
+        page.data["actors"] = [{"at": [1, 1, 1], "mood": "peaceful", "group": "Band"}]
+        page.switch(lambda: areaeditpages.visits_page(page))
+        self.press(page, "New")
+        self.widgets(page, "Text")[0].insert("1.0", "if hour 18 6\nunless Seen")
+        page.switch(lambda: areaeditpages.hours_page(page))
+        self.assertEqual(page.data["encounter"], [{"visit": "Roll", "group": "Band", "chance": 100, "every": True,
+                                                   "if": {"hour": [18, 6]}, "unless": "Seen"}])
+        page.switch(lambda: areaeditpages.visits_page(page))
+        text = self.widgets(page, "Text")[0]
+        text.delete("1.0", "end")
+        boxes = [w for w in self.widgets(page, "Combobox") if "once in the game" in w["values"]]
+        boxes[0].set("once in the game")
+        next(w for w in self.widgets(page, "Combobox") if w.get() == "" and "Seen" in w["values"]).set("Seen")
+        page.switch(lambda: areaeditpages.hours_page(page))
+        self.assertEqual(page.data["encounter"], [{"visit": "Roll", "group": "Band", "chance": 100, "appeared": "Seen"}])
+
+        self.press(page, "New")
+        entries = self.widgets(page, "Entry")
+        for entry, words in zip(entries, ("267", "4", "6 18", "91 28")):
+            entry.delete(0, "end")
+            entry.insert(0, words)
+        page.switch(page.rest)
+        self.assertEqual(page.data["shifts"], [{"object": 267, "area": 4, "hours": [6, 18], "flag": "Roll",
+                                                "away": [[91, 28]]}])
+
+    def test_the_map(self):
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": {"Dark": 197}})
+        page.switch(lambda: areaeditpages.map_page(page))
+        sky, night, *_ = self.widgets(page, "Combobox")
+        sky.set("open")
+        night.set("Dark")
+        arrivals, requires = self.widgets(page, "Entry")[:2]
+        arrivals.insert(0, "14 94, 63 32")
+        requires.insert(0, "cliff.json")
+        page.switch(page.rest)
+        self.assertEqual({k: page.data[k] for k in ("sky", "night flag", "external", "arrivals", "requires")},
+                         {"sky": "open", "night flag": "Dark", "external": ["Dark"], "arrivals": [[14, 94], [63, 32]],
+                          "requires": ["cliff.json"]})
+
+
+if __name__ == "__main__":
+    unittest.main()

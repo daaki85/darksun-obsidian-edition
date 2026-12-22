@@ -256,6 +256,23 @@ takes both. Wake of the Ravager takes scenes.
 4. **Original scenes** lists what you added. **Remove** gives the game its own
    words back.
 
+### Choose who is there, and when
+
+In **Scripts**:
+
+- **Visits** brings a group in as the party arrives. Give the people a group
+  name on **Placement** first, then press **New** and set the chance. A group
+  can come on every visit, or once in the game. **Only when** takes tests such
+  as `if hour 18 6` or `unless Told`. Each visit needs a flag of its own: type
+  a name in **Quest flags** and press **Add visit flag**.
+- **Hours** sends some of the game's own people off the map outside their
+  hours, or to another square of it. **What's here** shows a person's object
+  number. Everyone with the same number goes together, and the change shows
+  the next time the party comes to the map.
+- **This map** says whether the sky is open or roofed, which flag follows the
+  night, where other maps send the party, and which map files yours needs.
+  **Use its flag** lets your scripts read and change a flag another map keeps.
+
 ## Make an item
 
 Open **Area scripts**, then **Items** and **New**. Give the item a short
@@ -419,12 +436,18 @@ name `Raiders`. The editor adds a counter for their deaths.
 For opening hours, put `if hour 6 18` above a line, an answer or a
 message: it is true from 06:00 until 18:00. `if hour 18 6` is the night.
 
+A line can have a name: `Line @thanks You did it!`. An answer can then lead
+to `@thanks` instead of a number, and still finds it when you add lines
+above.
+
 Press **Check area** before playing. Click a finding to visit its square
 or open its script. Look for blocked paths, missing items, replies you
 can't reach and rewards you promised but forgot to give. These are clues.
 A warning about a reward won't stop you saving. To silence the warning
 that a flag is never set, select it in **Quest flags** and press
 **Suppress never-set warning**. This only marks the flag for the checker.
+A map you filled from scratch gets a warning if it has much less scenery than
+the game's own maps.
 Two layouts cannot share a saved number, even if their flags have the
 same name.
 

@@ -1,0 +1,311 @@
+"""The story window's pages for a whole map: its sky and neighbours, its visits, and people's hours."""
+import tkinter as tk
+from tkinter import ttk
+
+from . import areas
+from .editormenu import GOLD, INK, NIGHT, WELL
+
+CLOCKS = {"night flag": "Set at night", "starlight flag": "Set on moonless nights"}
+
+
+def squares(text):
+    """`14 94, 63 32` as a list of squares."""
+    pairs = [list(map(int, pair.split())) for pair in text.split(",") if pair.strip()]
+    if any(len(pair) != 2 for pair in pairs):
+        raise ValueError("Write squares as 14 94, 63 32")
+    for x, y in pairs:
+        areas.square(x, y)
+    return pairs
+
+
+def squares_text(pairs):
+    return ", ".join(f"{x} {y}" for x, y in pairs)
+
+
+def stats(text):
+    """`hp 65, ac 0, name Dirssa` as a figure's stats."""
+    result = {}
+    for part in filter(str.strip, text.split(",")):
+        key, _, value = part.strip().partition(" ")
+        if not value.strip():
+            raise ValueError("Write stats as hp 65, ac 0")
+        result[key.lower()] = value.strip() if key.lower() == "name" else int(value)
+    return result
+
+
+def stats_text(values):
+    return ", ".join(f"{key} {value}" for key, value in values.items())
+
+
+def whole_flags(layout):
+    return [name for name, place in layout.get("flags", {}).items() if type(place) is int]
+
+
+def choice(parent, values, value, width=24, state="readonly"):
+    box = ttk.Combobox(parent, values=values, state=state, width=width)
+    box.set(value)
+    return box
+
+
+def form(dialog, rows):
+    """A column of labelled fields. ROWS: (label, a function that makes the field in its parent)."""
+    frame = tk.Frame(dialog.body, bg=NIGHT)
+    frame.pack(pady=4)
+    fields = []
+    for row, (label, make) in enumerate(rows):
+        dialog.menu.label(frame, label).grid(row=row, column=0, sticky="w", padx=6, pady=3)
+        fields.append(make(frame))
+        fields[-1].grid(row=row, column=1, sticky="w")
+    return fields
+
+
+def entry(dialog, value, width=24):
+    def make(parent):
+        field = dialog.menu.entry(parent, width)
+        field.insert(0, str(value))
+        return field
+    return make
+
+
+def put(node, key, value):
+    """Set KEY, or take it out when there is nothing to say."""
+    if value in (None, "", [], {}):
+        node.pop(key, None)
+    else:
+        node[key] = value
+
+
+def tests_box(dialog, node):
+    """The if and unless lines of NODE, and what reads them back."""
+    from . import areaeditstory as story
+    dialog.menu.label(dialog.body, "Only when   (if Pact, unless Told, if hour 6 18, one a line)").pack()
+    text = tk.Text(dialog.body, width=55, height=4, bg=WELL, fg=GOLD, insertbackground=INK)
+    text.pack()
+    text.insert("1.0", "\n".join(story.instructions({k: node[k] for k in ("if", "unless") if k in node})))
+
+    def read():
+        found = story.parse(text.get("1.0", "end"), False)
+        if found.keys() - {"if", "unless"}:
+            raise ValueError("Only if and unless lines go here")
+        return found
+    return read
+
+
+def map_page(dialog):
+    data = dialog.data
+    whole = ["", *whole_flags(data)]
+    rows = []
+    isles = data["game"] == "sl"  # (the sky and its clocks are for SL's added maps)
+    if isles:
+        rows.append(("Sky", lambda p: choice(p, ["", "open", "roofed"], data.get("sky", ""))))
+        rows.extend((label, lambda p, key=key: choice(p, whole, data.get(key, ""))) for key, label in CLOCKS.items())
+    rows += [("Arrival squares", entry(dialog, squares_text(data.get("arrivals", [])), 50)),
+             ("Needs these maps", entry(dialog, ", ".join(data.get("requires", [])), 50))]
+    dialog.menu.label(dialog.body, "This map", GOLD).pack()
+    fields = form(dialog, rows)
+    dialog.menu.label(dialog.body, "Arrival squares are where other maps send the party: 14 94, 63 32.").pack()
+    dialog.menu.label(dialog.body, "Needs these maps: their file names. All of them go in the game, or none.").pack()
+
+    dialog.menu.label(dialog.body, "Flags kept by another map", GOLD).pack(pady=(10, 0))
+    shared = data.get("shared", {})
+    box = dialog.listing(dialog.row(), [f"{name}    {owner}" for name, owner in shared.items()], 56, 6)
+    maps = {}
+    for path, saved in areas.saved_layouts(dialog.stock.game, dialog.editor.path):
+        maps.setdefault(path.name, saved.get("flags", {}))  # (the live file before a staged one of its name)
+
+    def store():
+        *clocks, arrivals, requires = fields
+        for key, field in zip(("sky", *CLOCKS), clocks):
+            put(data, key, field.get())
+        for key in CLOCKS:
+            if data.get(key) and data[key] not in data.get("external", []):
+                data.setdefault("external", []).append(data[key])  # (the clock sets it, no script does)
+        put(data, "arrivals", squares(arrivals.get()))
+        put(data, "requires", [name.strip() for name in requires.get().split(",") if name.strip()])
+        missing = set(data.get("requires", [])) - maps.keys()
+        if missing:
+            raise ValueError(f"No map file {', '.join(sorted(missing))}")
+        put(data, "shared", shared)
+    dialog.flush = store
+    bar = dialog.row()
+    owner = choice(bar, sorted(name for name, flags in maps.items() if flags), "Choose a map")
+    owner.pack(side="left", padx=4)
+    flag = choice(bar, [], "Choose a flag")
+    flag.pack(side="left", padx=4)
+    owner.bind("<<ComboboxSelected>>", lambda e: flag.configure(
+        values=sorted(set(maps[owner.get()]) - set(data.get("flags", {})))))
+
+    def add():
+        if flag.get() not in maps.get(owner.get(), {}):
+            raise ValueError("Choose a map and one of its flags")
+        store()
+        shared[flag.get()] = owner.get()
+        data["shared"] = shared
+        if owner.get() not in data.get("requires", []):
+            data.setdefault("requires", []).append(owner.get())
+        reload(dialog, lambda: map_page(dialog))
+
+    def remove():
+        if box.curselection():
+            store()
+            del shared[list(shared)[box.curselection()[0]]]
+            put(data, "shared", shared)
+            reload(dialog, lambda: map_page(dialog))
+    dialog.button(bar, "Use its flag", lambda: dialog.attempt(add))
+    dialog.button(bar, "Remove", lambda: dialog.attempt(remove))
+
+
+def reload(dialog, page):
+    """Show PAGE without reading back the one it replaces."""
+    dialog.flush = None
+    dialog.switch(page)
+
+
+def record_page(dialog, title, rows, index, page, caption, new):
+    """The top of a page that edits one of ROWS: which one, New and Remove. The record, or None."""
+    dialog.menu.label(dialog.body, title, GOLD).pack()
+    bar = dialog.row()
+
+    def add():
+        record = new()  # (refuses first, with the page still there)
+        rows().append(record)
+        reload(dialog, lambda: page(dialog, len(rows())-1))
+    dialog.button(bar, "New", lambda: dialog.attempt(add))
+    if not rows():
+        return None
+    pick = choice(bar, [f"{n}  {caption(row)}"[:60] for n, row in enumerate(rows(), 1)], "", 46)
+    pick.current(index)
+    pick.pack(side="left")
+
+    def select(event):
+        chosen = pick.current()
+        pick.current(index)
+        dialog.switch(lambda: page(dialog, chosen))
+    pick.bind("<<ComboboxSelected>>", select)
+
+    def remove():
+        del rows()[index]
+        reload(dialog, lambda: page(dialog))
+    dialog.button(bar, "Remove", remove)
+    return rows()[index]
+
+
+def visits_page(dialog, index=0):
+    """People who turn up as the party arrives: the layout's `encounter`, one or a list of them."""
+    data = dialog.data
+    groups = sorted({a["group"] for a in data.get("actors", []) if a.get("group")})
+    whole = whole_flags(data)
+    single = isinstance(data.get("encounter"), dict)
+
+    def rows():
+        if isinstance(data.get("encounter"), dict):
+            data["encounter"] = [data["encounter"]]
+        return data.setdefault("encounter", [])
+
+    def new():
+        if not groups:
+            raise ValueError("Give the people to bring in a group name first, on the Placement page.")
+        spent = {row["visit"] for row in rows()} | {data.get(key) for key in CLOCKS}
+        free = next((name for name in whole if name not in spent), None)
+        if free is None:
+            raise ValueError("Add a visit flag on the Quest flags page first. Each visit needs its own.")
+        return {"visit": free, "every": True, "chance": 100, "group": groups[0]}
+    node = record_page(dialog, "People who may be there when the party arrives", rows, index, visits_page,
+                       lambda row: f"{row['group']}, {row['chance']}%", new)
+    if not data["encounter"]:
+        del data["encounter"]
+    if node is None:
+        dialog.menu.label(dialog.body, "None yet. A visit rolls once as the party arrives and brings a group in.").pack(pady=20)
+        return
+    if "repeat_after" in node:
+        dialog.menu.label(dialog.body, "They come again once the party has beaten "
+                          f"{node['repeat_after']} and them.").pack()
+    once = "appeared" in node
+    fields = form(dialog, [
+        ("Group", lambda p: choice(p, groups, node["group"])),
+        ("Chance %", entry(dialog, node["chance"], 5)),
+        ("Visit flag", lambda p: choice(p, whole, node["visit"])),
+        *([] if "repeat_after" in node else [
+            ("How often", lambda p: choice(p, ["on every visit", "once in the game"],
+                                           "once in the game" if once else "on every visit")),
+            ("Once: flag set when seen", lambda p: choice(p, ["", *data.get("flags", {})], node.get("appeared", "")))])])
+    read_tests = tests_box(dialog, node) if not once and "repeat_after" not in node else dict
+
+    def store():
+        group, chance, visit, *more = (field.get() for field in fields)
+        node.update(group=group, chance=areas.number(int(chance), 0, 100), visit=visit)
+        if single and len(rows()) == 1:
+            data["encounter"] = node
+        if not more:
+            return
+        tests = read_tests()
+        for key in ("every", "appeared", "if", "unless"):
+            node.pop(key, None)
+        if more[0] == "on every visit":
+            node.update(every=True, **tests)
+        elif not more[1]:
+            raise ValueError("Choose the flag that remembers they were seen")
+        elif tests:
+            raise ValueError("Take the if and unless lines out: they only go with every visit")
+        else:
+            node["appeared"] = more[1]
+    dialog.flush = store
+
+
+def hours_page(dialog, index=0):
+    """The game's own people kept to hours: the layout's `shifts`."""
+    data = dialog.data
+
+    def rows():
+        return data.setdefault("shifts", [])
+
+    def new():
+        spent = {row["flag"] for row in rows()}
+        flag = next((name for name in data.get("flags", {}) if name not in spent), None)
+        if flag is None:
+            raise ValueError("Add a flag on the Quest flags page first. Each needs its own.")
+        return {"object": 0, "hours": [6, 18], "flag": flag}
+    node = record_page(dialog, "The game's own people by the hour", rows, index, hours_page,
+                       lambda row: f"{dialog.item(row['object']) if row['object'] else 'Nobody yet'}, area "
+                                   f"{row.get('area', data['area'])}", new)
+    if not data["shifts"]:
+        del data["shifts"]
+    if node is None:
+        dialog.menu.label(dialog.body, "None yet. Outside their hours they leave the map or stand elsewhere on it.").pack(pady=20)
+        return
+    fields = form(dialog, [
+        ("Object number", entry(dialog, node["object"] or "", 8)),
+        ("On area", entry(dialog, node.get("area", data["area"]), 5)),
+        ("There from hour, until hour", entry(dialog, " ".join(map(str, node["hours"])), 8)),
+        ("Flag kept for this", lambda p: choice(p, list(data.get("flags", {})), node["flag"])),
+        ("Other hours: squares", entry(dialog, squares_text(node.get("away", [])), 40)),
+        ("Their hours: squares", entry(dialog, squares_text(node.get("at", [])), 40))])
+    dialog.menu.label(dialog.body, "What's here on the map shows a person's number. Everyone with it moves together.").pack()
+    dialog.menu.label(dialog.body, "No squares for other hours: off the map. None for their hours: where they stand now.").pack()
+
+    def store():
+        obj, area, hours, flag, away, at = (field.get() for field in fields)
+        hours = list(map(int, hours.split()))
+        if len(hours) != 2:
+            raise ValueError("Write the hours as 6 18")
+        node.update(object=areas.number(int(obj), 1, 32767), area=int(area), hours=hours, flag=flag)
+        put(node, "away", squares(away))
+        put(node, "at", squares(at))
+    dialog.flush = store
+
+
+def reveal_fields(dialog, actor):
+    """What a disguised figure turns into: its stats once unmasked, and once bound (`reveal-bound`)."""
+    bar = dialog.row()
+    fields = {}
+    for key, label in (("unmasked", "Unmasked"), ("bound", "Bound")):
+        dialog.menu.label(bar, label).pack(side="left", padx=6)
+        fields[key] = dialog.menu.entry(bar, 30 if key == "unmasked" else 10)
+        fields[key].insert(0, stats_text(actor.get(key, {})))
+        fields[key].pack(side="left")
+    dialog.menu.label(bar, "hp 65, ac 0").pack(side="left", padx=6)
+
+    def store():
+        for key, field in fields.items():
+            put(actor, key, stats(field.get()))
+    return store

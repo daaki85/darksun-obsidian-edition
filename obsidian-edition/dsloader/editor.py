@@ -11,7 +11,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, arealimits, areas, areaset, areastory, areatest, gpl, gff, isles, islesart, launch, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, arealimits, areas, areaset, areastory, areatest, gpl, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .areaeditview import View, HINT
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
@@ -672,7 +672,7 @@ class Editor:
                 raise ValueError("Save a .json layout")
             areas.check_slot(self.stock, self.layout, path)
             self.compiled(path, *made)
-            gff.write_atomic(str(path), (json.dumps(self.layout, separators=(",", ":")) + "\n").encode())
+            gff.write_atomic(str(path), layoutfile.text(self.layout).encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
             self.status.set(f"Saved {path}")
         except ERRORS as e:

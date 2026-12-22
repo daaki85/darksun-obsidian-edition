@@ -238,6 +238,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `editormenu.py` | the editor's menu, its bitmaps, lettering and textures from the open game | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditstory.py` | the editor's script pages and their line-by-line editing format | [AREAS: area scripts](DEVELOPMENT-AREAS.md#area-scripts) |
 | `areaeditstock.py` | the story window's pages on the game's own scripts: Read scripts and Original scenes | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
+| `areaeditpages.py` | the story window's pages for a whole map: its sky, neighbours and shared flags, its visits, and people's hours | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
+| `layoutfile.py` | the one format a layout's JSON is saved in; `python -m dsloader.layoutfile FILE...` rewrites files in it | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areaeditview.py` | the editor's What's here switch: the marks over the game's own maps, and the panel | [AREAS: What's here](DEVELOPMENT-AREAS.md#whats-here) |
 | `areaview.py` | what is on one of the game's own maps: its triggers, exits, people, chests and things, and their events | [AREAS: What's here](DEVELOPMENT-AREAS.md#whats-here) |
 | `areaexplain.py` | the game's own scripts in plain words, with no Tk | [AREAS: What's here](DEVELOPMENT-AREAS.md#whats-here) |

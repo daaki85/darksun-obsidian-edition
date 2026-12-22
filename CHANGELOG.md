@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The area editor's Scripts window has pages for This map, Visits and Hours** (branch `claude/area-settings-pages`): the
+sky and night flag, arrival squares, needed maps and shared flags, who may be there when the party arrives, and the
+game's own people by the hour. A disguised figure's unmasked stats are on Placement. Talk lines can have names
+(`Line @thanks`), Check area warns of a bare map, and a layout is saved in one format whose changes read as a few lines.
+
 **The area editor knows the hour** (branch `claude/area-hours`). `if hour 6 18` makes a talk, answer, trigger or
 scene keep hours. A layout's `shifts` take some of the game's own people off their map, or to another square, outside
 the hours given, in both games ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#linked-maps-and-the-clock)).
