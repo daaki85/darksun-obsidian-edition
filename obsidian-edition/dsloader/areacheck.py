@@ -29,19 +29,28 @@ def walkable(grid, x, y):
     return 0 <= x < areas.COLS and 0 <= y < areas.ROWS and open_square(grid[y*areas.COLS + x])
 
 
+USES = 15  # Where in an item's type its other flag byte is: what USE does (areaart.WORKS, OPENS).
+
+
+def item_flags(stock, n, byte=usable.TYPE_FLAGS):
+    """A flag byte of an item's type, by its place in Shattered Lands' types."""
+    record = dataitems.records(stock.objects["RDFF", n])[0][0]
+    kind, = struct.unpack_from("<H", record.data, game.ITEM_TYPE)
+    if stock.game == "wotr":  # (its 15-byte types leave out four of Shattered Lands' first eight bytes)
+        table, size, flags = stock.objects[ravager.TYPES_CHUNK], ravager.TYPE_SIZE, byte - 4
+    else:
+        table, size, flags = stock.scripts["IT1R", 1], game.ITEM_TYPE_SIZE, byte
+    at = kind*size + flags
+    return table[at] if at < len(table) else 0  # (SL's traps have a type past the table)
+
+
 def fixture(stock, n):
     """An object with an item's record that is part of the place and not to be picked up: a door, a torch,
     a well. False for a chest or a body that holds things."""
     records = dataitems.records(stock.objects["RDFF", n])[0]
     if records[0].kind != dataitems.ITEM or dataitems.top_items(records):
         return False
-    kind, = struct.unpack_from("<H", records[0].data, game.ITEM_TYPE)
-    if stock.game == "wotr":  # (its 15-byte types leave out four of Shattered Lands' first eight bytes)
-        table, size, flags = stock.objects[ravager.TYPES_CHUNK], ravager.TYPE_SIZE, usable.TYPE_FLAGS - 4
-    else:
-        table, size, flags = stock.scripts["IT1R", 1], game.ITEM_TYPE_SIZE, usable.TYPE_FLAGS
-    at = kind*size + flags
-    return at < len(table) and bool(table[at] & usable.SCENERY)  # (SL's traps have a type past the table)
+    return bool(item_flags(stock, n) & usable.SCENERY)
 
 
 # Scenery for each 100 open squares: the least to aim for, and what half the game's own maps pass.

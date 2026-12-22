@@ -53,8 +53,31 @@ put.squares, put.tiles, put.left, put.notes                    # changed squares
 - **`"recolour": {"33": [9013]}`** names the objects drawn for another area's palette. The build gives each a private
   copy in the map's colours (`Imports.shaded`). A negative area is the other game's. Doors are left out: the engine
   knows them by number (`areastory.DOOR_NUMBERS`).
-- `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h. The other game's
-  fixtures come as plain scenery (`areaart.pictures_only`), as a record would make them a gem to pick up.
+- `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h.
+
+### Fixtures from the other game
+
+A torch, a well, a chest, shutters or a fire ring of the other game does here what it does at home
+(`areaart.standing`, `Imports.fixture`). An item's record would make it a gem to pick up, so it takes one of this
+game's plain fixtures (`FIXTURES`), by the type's second flag byte (`areacheck.USES`, +0Fh in Shattered Lands'
+types and +0Bh in Wake's):
+
+- **Bit 1, `WORKS`**: Use plays the object's `SCMD` from slot 34, then slot 0 again. Torches, candles, wardrobes,
+  shutters.
+- **Bit 8, `OPENS`**: Use shows the contents. A chest comes empty, as pieces leave loot behind.
+- **Neither**: Look names it. Doors stay pictures.
+
+The name comes from this game's list, or `NAMED`. Shattered Lands' Look box reads it from the record's `NAME`
+attribute, not from the item.
+
+- **Wells and fire rings** work by a script or by their number. `areaart.at_home` gives each a `water` or `rest`
+  use, unless the layout has its own. A game's own wells get theirs too. A map that forbids rest keeps its rings cold.
+- **Lights.** `worldlights` knows a light by its picture, and a copy's number is new. `worldlights.copied` gives it one
+  from 23000, 70 for each light, plus the area, so the Loader can tell what it is.
+- **Colours.** With no `recolour` entry, a borrowed object is taken from the colours of the area that holds the most
+  of it (`Stock.homes`). Area 1's palette has bright pink where others have their shade.
+- **Trap**: Wake gives no use to a thing with a number from 12000 on, the range other borrowed scenery takes. Its
+  fixtures start at 25000. 8790 and 24990 worked too.
 
 `areaeditpiece.py` is the window and the piece on the pointer. `tests/test_areapiece.py` compares a copied house with the
 original pixel by pixel.
