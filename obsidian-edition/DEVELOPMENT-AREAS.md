@@ -593,7 +593,7 @@ Actions run in order. Each is an object with one key, such as
 A branch is `{"when":{"if":"Promised","actions":[...],"else":[...]}}`, with
 `unless` beside or instead of `if`.
 
-### Creatures that see, are hurt or are killed
+### Creatures that see, are attacked or are killed
 
 A creature can act without a click. **Placement** has a page for each of
 these, and in JSON each is a key beside `mood` with its own `if`, `unless`
@@ -602,13 +602,13 @@ and `actions`.
 | Page | JSON | When it runs |
 | --- | --- | --- |
 | **First sight** | `"sight":{"range":7,"unless":"Hailed","actions":[...]}` | Once a visit, when the party comes within `range` squares (1 to 20, 5 if omitted). Not during a fight. A creature that attacks on sight cannot have it. |
-| **When hurt** | `"hurt":{...}` | At each blow that leaves the creature standing. |
+| **When attacked** | `"attacked":{...}` | At each blow aimed at the creature, a miss too, that leaves it standing (played, 2026-12-22). |
 | **When killed** | `"killed":{...}` | When a blow takes it out of the fight. |
 
 `{"unless":"Hailed","actions":[{"set":"Hailed"},{"say":"You there!"},{"talk":true}]}`
 on `sight` makes a guard call the party over once and for all.
 `{"unless":"Roused","actions":[{"set":"Roused"},{"say":"To arms!"},{"fight":"Villagers"}]}`
-on `hurt` brings the neighbours into the fight: set a flag so that the cry
+on `attacked` brings the neighbours into the fight: set a flag so that the cry
 comes once.
 
 Sight is command 1Bh, as the caravan's guards use it (SL MAS 26). Both

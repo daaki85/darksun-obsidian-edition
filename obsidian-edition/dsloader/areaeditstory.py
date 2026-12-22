@@ -289,7 +289,7 @@ def stock_steps(stock):
     return decoded, speakers
 
 
-REACTIONS = {"sight": "First sight", "hurt": "When hurt", "killed": "When killed"}
+REACTIONS = {"sight": "First sight", "attacked": "When attacked", "killed": "When killed"}
 
 
 class StoryDialog:
@@ -821,7 +821,7 @@ class StoryDialog:
         self.flush = store
 
     def reaction(self, actor, event):
-        """What a creature does on seeing the party, when hurt or when killed."""
+        """What a creature does on seeing the party, when attacked or when killed."""
         node = actor.get(event, {})
         bar = self.row()
         self.menu.label(bar, REACTIONS[event], GOLD).pack(side="left", padx=8)

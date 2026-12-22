@@ -1058,7 +1058,7 @@ class AreaChecks:
             creature.pop("loot", None)
         actor["sight"] = {"range": 7, "unless": flag, "actions": [{"say": "You there!"}, {"talk": True}]}
         guard["group"] = other["group"] = "Kin"
-        guard["hurt"] = {"actions": [{"say": "Help me!"}, {"fight": "Kin"}]}
+        guard["attacked"] = {"actions": [{"say": "Help me!"}, {"fight": "Kin"}]}
         guard["killed"] = {"actions": [{"sound": 72}]}
         story["triggers"].append({"rect": [10, 30, 1, 1], "if": {"dead": "Kin"},
                                   "actions": [{"xp": 5}, {"message": "The party gains 5 experience points!"}]})
