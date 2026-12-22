@@ -3014,11 +3014,13 @@ class NewLinesTests(unittest.TestCase):
         talking_to = [None]
         log.game.talk_target = lambda: talking_to[0]
         log.game.talk_target_distance = lambda: 16  # (beside the party: a speech without replies counts)
-        def conversation(*portraits):
+        def conversation(*portraits, replies=False):
             data = b""
             for p in portraits:
                 for kind, value, text in ((KIND_PORTRAIT, p, b""), (KIND_TEXT, 0, b"Hello. "), (KIND_TEXT, 0, b"END")):
                     data += bytes((0xFE, kind)) + struct.pack("<IHH", 0, value, len(text)) + text
+            if replies:
+                data += bytes((0xFE, dicelog.KIND_SHOW_REPLIES)) + struct.pack("<IHH", 0, 0, 0)
             data += bytes((0xFE, KIND_TEXT)) + struct.pack("<IHH", 0, 0, 5) + b"CLOSE"
             start = struct.unpack_from("<H", log.guest.mem, HDR + 126)[0]
             log.guest.mem[HDR + 0x800 + start:HDR + 0x800 + start + len(data)] = data
@@ -3036,6 +3038,14 @@ class NewLinesTests(unittest.TestCase):
         conversation(100)  # Legcrusher's face is his alone: no name learned over it
         self.assertEqual(log.take_speakers(), {})
         self.assertEqual(log.speaker(100), "Legcrusher")
+        talking_to[0] = "Silt Spawn"  # the giant chief speaks first: the last script's creature isn't on the screen
+        log.game.talk_target_distance = lambda: 43 * 16
+        conversation(188, replies=True)
+        self.assertEqual(log.take_speakers(), {})
+        talking_to[0] = "Giant Chief"
+        log.game.talk_target_distance = lambda: 6 * 16
+        conversation(188, replies=True)
+        self.assertEqual(log.take_speakers(), {188: "Giant Chief"})
         talking_to[0] = None
         conversation(57)  # not started on anyone
         self.assertEqual(log.take_speakers(), {})
