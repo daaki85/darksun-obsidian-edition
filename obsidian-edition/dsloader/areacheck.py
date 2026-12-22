@@ -167,6 +167,8 @@ def check(stock, layout, region):
         if found < least:
             results.append(Finding(f"Warning: bare map. {found:.1f} pieces of scenery for each 100 open squares, "
                                    f"where the game's own maps have about {usual}. Aim for {least} or more."))
+        from . import arealook
+        results += [Finding(f"Warning: {text}", square or ()) for text, square in arealook.warnings(stock, layout)]
     door = layout.get("door", {})
     starts = []
     for x, y in layout.get("arrivals", []):
