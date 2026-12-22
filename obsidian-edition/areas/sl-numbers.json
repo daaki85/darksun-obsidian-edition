@@ -29,6 +29,7 @@
    "talk 20013": 20006,
    "talk 20014": 20007
   },
+  "file": "cliff.json",
   "find": {
    "Used 832 896": 1,
    "Used 896 848": 0
@@ -93,6 +94,7 @@
    "talk 20050": 20071,
    "talk 20070": 20073
   },
+  "file": "curse-ruins.json",
   "object": {
    "figure agent base": 5032,
    "figure agent change": 5062,
@@ -190,6 +192,7 @@
    "talk 20183": 20230,
    "talk 20184": 20231
   },
+  "file": "tribe-village.json",
   "object": {
    "figure dirssa base": 5196,
    "figure dirssa change": 5216,
@@ -283,6 +286,7 @@
    "talk 20036": 20047,
    "talk 20037": 20048
   },
+  "file": "far-sands.json",
   "find": {
    "Used 544 1120": 0
   },
@@ -327,7 +331,9 @@
    "Finds 0": 159
   }
  },
- "20": {},
+ "20": {
+  "file": "elven-pass.json"
+ },
  "21": {
   "entry": {
    "1b -20100 4": 20161,
@@ -376,6 +382,7 @@
    "talk 20108": 20126,
    "talk 20111": 20131
   },
+  "file": "fear-maze.json",
   "object": {
    "figure agent base": 5090,
    "figure agent base #2": 5094,
@@ -484,6 +491,7 @@
    "arrival": 20019,
    "talk 20015": 20020
   },
+  "file": "collapsed-tunnel.json",
   "find": {
    "Used 1816 456": 1,
    "Used 200 600": 2,
@@ -559,6 +567,7 @@
    "talk 20201": 20261,
    "talk 20223": 20262
   },
+  "file": "tsalaxa-outpost.json",
   "object": {
    "figure captain base": 5244,
    "figure captain base #2": 5248,
@@ -653,6 +662,7 @@
    "talk 20085 from 34": 20103,
    "talk 20086": 20105
   },
+  "file": "druids-isle.json",
   "item": {
    "chest": 11,
    "helm": 12
@@ -742,6 +752,7 @@
    "talk 20164": 20199,
    "talk 20167": 20200
   },
+  "file": "merchants-isle.json",
   "item": {
    "mysk": 14
   },
@@ -830,6 +841,7 @@
    "talk 20126": 20169,
    "talk 20145": 20170
   },
+  "file": "giants-isle.json",
   "object": {
    "figure chief-giant base": 5152,
    "figure erdlu base": 5160,

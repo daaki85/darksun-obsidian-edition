@@ -65,6 +65,17 @@ day and by night the market has its own crowd, with guards who ask questions and
 fight began, on two of the Grey Isles too), a shop shows its own seller's face, and a crowded map no longer leaves someone
 out. **New: the area editor**: someone who talks first and fights later can carry loot.
 
+**Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
+party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
+ceramic pieces of his flask, half on a won haggle; he takes the broken one (`kurzakweapons.py`). **Fixed**: a broken
+weapon handed over no longer writes an item report (`itemwatch.py`). **Dev**: `playtest/breakitem.py` breaks an item.
+
+**Three bugs the docs review found** (branch `claude/loot-celgor-area-order`). **Fixed**: Celgor wears his own grey
+mantle in the arena's opening show again (Shattered Lands; his dagger had given him the stock Defiler's figure,
+`celgor.py`). In the area editor, "Choose loot" works on a chest that has none yet (`areaeditstory.py`). A map of a
+player's own that uses the number of one of the mod's maps is the one left out, with a line saying why; before, it
+could push out the mod's maps (`areas.py`; `areas/sl-numbers.json` names each shipped map's file). Both games.
+
 **Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
 bare-handed (claw, claw, bite) and one with a bone polearm and an obsidian javelin, joins the two muls and two halflings of the arena's second
 trip. The random fights draw on the Isles' beasts too: one pick in five from the sixth trip on, one kind a fight, the
@@ -97,7 +108,9 @@ low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard n
 Thief's hair stays inside her hood. White dots and grey beads on the halflings, bracer metal on the half-giants' bare
 wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
 woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
-**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
+**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game. The pages on
+outfits tell of the cape, and what it hides from behind. The manual's search index has a line for each section, so two
+branches that change different pages no longer conflict in it (branch `claude/druid-cape-docs`).
 
 **A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.

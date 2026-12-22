@@ -441,8 +441,8 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 - **Saving and building.** **Save** writes the layout to `areas/sl/` or `areas/wotr/` beside the
   Loader. The Loader builds it at the next start (with Recompiled, a build made with the current DOS
   helpers). A layout it can't build is left out, with its file and reason under **Started without**,
-  and the game still starts. Two layouts for one area: the first in filename order is built and the
-  next is left out ("it repeats area N", `areas.install`).
+  and the game still starts. Two layouts for one area: the mod's own map is built, or else the first in
+  filename order, and the other is left out ("it repeats area N", `areas.install`).
 
 The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in Shattered
 Lands and 53 and 64 in Wake of the Ravager. Act 1 of the Grey Isles takes 1 (`cliff.json`), 19
@@ -966,7 +966,7 @@ number, a door by its pair of numbers and a search by a bit, so each part of a
 map keeps its numbers from one
 start to the next, whatever is added before it (`areanumbers.py`). The games
 look a row up by its number and gaps do no harm (SL 69BA7h, Wake 71660h).
-The numbers of the maps that ship are in `areas/sl-numbers.json`. **After a
+The numbers of the maps that ship are in `areas/sl-numbers.json`, with their file names. **After a
 change to a shipped map**, bring them up to date and commit the file:
 
 ```

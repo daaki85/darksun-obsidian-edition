@@ -589,6 +589,19 @@ fields 74 and 75 are set to 2 (40h, as the guards' sight trigger does, GPL 74 at
 ambush guards' orders (08h hunt, 6Fh GPL 74 at 100, 1Bh GPL 74 at 89, range 5) and the script
 ends (31h); elsewhere the game's two lines, then back to 374h. Verified: [log](../playtest/logs/2026-11-11-legcrusher-fountain.md). Tests: `FountainTests`.
 
+**Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
+A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
+is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under
+CHA, "Give him the money?". A break (DSUN.EXE 59E96h) makes the record type 6Bh with object 1210's picture and no value,
+keeping nothing of the weapon, so the party names a kind; the kinds are those `Game.item_breaks` lets break. The plain
+stone pick has the same picture and a value of 8: the query (33h) tells them apart by value, but TAKE (5Ch) can't, so he
+takes the broken one only with no stone pick carried, and the pick he sells is made from an object of the Loader's own,
+2746. Local 13 (the game uses 0 to 12) ends the offer for that talk after a lost haggle. The missing-item watch takes a
+broken weapon's going as ordinary (`itemwatch.ordinary_loss`). **A talk's menu shows ten replies at most**: the
+eleventh on can't be reached, so his kinds are two lists. **A query answers yes or no, not a count**, and its last value
+runs on to the next bracket (`value == 0 > 0`), so close the bracket right after it. The script is 9,479 bytes with every
+change of ours. Verified: [log](../playtest/logs/2026-12-22-kurzak-weapons.md). Tests: `test_kurzakweapons`.
+
 **The Trustee** (`pensasks.py`). The Trustee's key (his own pick, in his talk): a thief with no room for it has
 it dropped at his feet (script 146), and his rounds (script 8, from 3767; its
 step in word variable 135,20) test after each step whether the key is stolen
