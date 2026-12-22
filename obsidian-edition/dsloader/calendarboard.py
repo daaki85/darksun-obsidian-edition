@@ -15,19 +15,7 @@ WAX, SHADE, LIGHT = (223, 0, 0), (182, 4, 0), (255, 32, 12)
 EDGE, SHADOW = (203, 125, 89), (235, 170, 130)
 MONTHS = tuple(m for m in cal.MONTHS if m[0] not in cal.FESTIVALS)
 FEASTS = tuple(m for m in cal.MONTHS if m[0] in cal.FESTIVALS)
-# Before the festivals update, tyrcalendar exposes only the month table
-# and year length. Use its named sun days when available.
-if hasattr(cal, "today_name"):
-    today_name = cal.today_name
-    SUN_DAYS = tuple((today_name(day), day, 1) for day in (cal.HIGHEST_SUN, cal.LOWEST_SUN))
-else:
-    first = MONTHS[0][1]
-    SUN_DAYS = (("Highest Sun", first, 1), ("Lowest Sun", first + cal.YEAR_DAYS // 2, 1))
-
-    def today_name(day):
-        return next((name for name, date, _ in SUN_DAYS if date == day), None) or cal.day_name(day)
-
-
+SUN_DAYS = tuple((cal.today_name(day), day, 1) for day in (cal.HIGHEST_SUN, cal.LOWEST_SUN))
 FESTIVAL_LIST = tuple(sorted(FEASTS + SUN_DAYS, key=lambda f: f[1]))
 SIZES = ((320, 200), (480, 270))
 
@@ -95,7 +83,7 @@ class Board:
         x, y = (396, 74) if wide else (248, 90)
         self.seal(x, y - (29 if wide else 24))
         self.text(x, y, "TODAY")
-        self.text(x, y + 12, today_name(self.day), SHADE)
+        self.text(x, y + 12, cal.today_name(self.day), SHADE)
         self.text(x, y + 25, f"Day {self.day} of {cal.YEAR_DAYS}", INK)
         seconds = (clock + game.CLOCK_START) % game.DAY
         self.text(x, y + 37, f"{seconds // 3600:02d}:{seconds // 60 % 60:02d}")

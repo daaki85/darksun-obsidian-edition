@@ -141,3 +141,26 @@ class KraxisTest(unittest.TestCase):
                 with patch.object(kalzith, writer, side_effect=OSError("write failed")):
                     self.check_start(tmp)
                 self.check_start(tmp, armed=True)
+
+    def test_objects_not_restored_leave_no_region_naming_them(self):
+        """The scripts' copy and then the objects' remade both not written (a disk with no room left): the
+        region copies whose people are the objects copy's own go too, as the game stops on a person whose
+        object isn't there, and the start says what is left out."""
+        root = Path(os.environ["DSUN_SL"])
+        regions = [worldgear.region_file(r) for r in worldgear.regions(worldgear.GIFTS + worldgear.MAGIC)]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(launch, "DOS_DIR", tmp):
+            made, write, placed = [], icons.write_objects, []
+
+            def once(*args, **kwargs):  # (the start's own copy written, the one without the commander not)
+                made.append(kwargs)
+                if len(made) > 1:
+                    placed.extend(name for name in regions if Path(tmp, name).exists())
+                    return False, (), False
+                return write(*args, **kwargs)
+            with patch.object(kalzith, "write_scripts", side_effect=OSError("No space left on device")), \
+                    patch.object(icons, "write_objects", once):
+                self.assertIsNone(launch.prepare_patched_game(str(root), {}))
+            self.assertTrue(len(made) == 2 and placed)
+            self.assertFalse(Path(tmp, icons.OBJECTS_FILE).exists())
+            self.assertEqual([name for name in regions if Path(tmp, name).exists()], [])
+            self.assertTrue(any("the new items, people and icons" in what for what in launch.LEFT_OUT))

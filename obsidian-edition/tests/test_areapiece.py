@@ -7,7 +7,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areaart, areacheck, areapiece, areas, regionmap as art  # noqa: E402
+from dsloader import areaart, areacheck, areacoast, areapiece, areas, regionmap as art  # noqa: E402
+from tests.test_areacoast import oval, silt  # noqa: E402
 from tests.test_areahooks import GAMES  # noqa: E402
 
 SL, WOTR = GAMES["sl"], GAMES["wotr"]
@@ -23,6 +24,13 @@ def drawn(stock, layout):
     imports = areaart.Imports(stock)
     region, extra = stock.build(layout, borrowed=imports)
     return region, art.render(art.Files(chunks=[region, extra, imports.chunks, stock.objects]), tint_alpha=0)
+
+
+def shown_walls(stock, layout):
+    """{square: its wall picture}."""
+    region, extra = stock.build(layout)
+    grid = region["GMAP", layout["area"]]
+    return {i: extra["WALL", layout["area"]*100 + (v & 31) - 1] for i, v in enumerate(grid) if v & 31}
 
 
 @unittest.skipUnless(SL, "needs Shattered Lands")
@@ -108,6 +116,20 @@ class ShatteredLands(unittest.TestCase):
         self.assertEqual([row[1][:2] for row in put.layout["objects"][:2]], [[960, 960], [736, 720]])
         kept = areapiece.place(self.stock, layout, areapiece.lift(self.stock, 3, (22, 20, 18, 18)), 40, 40, clear=False)
         self.assertEqual(kept.layout["objects"][:3], layout["objects"])
+
+    def test_a_wall_brush_leaves_the_maps_other_walls(self):
+        layout, use = silt(self.stock)
+        layout = areacoast.draw(self.stock, layout, "ground", oval(40, 40, 20, 12), use).layout
+        at = areas.square(3, 3)
+        before = shown_walls(self.stock, layout)
+        for area, n in ((10, 1), (5, 1), (layout["source"], 1)):
+            value = areapiece.wall_value(self.stock, layout, area, 192 + n)
+            layout["grid"] = [r for r in layout["grid"] if r[:2] != [3, 3]] + [[3, 3, value]]
+            after = shown_walls(self.stock, layout)
+            self.assertEqual({i: chunk for i, chunk in after.items() if i != at}, before)
+            if area == 10:
+                self.assertEqual(after[at], self.stock.scripts["WALL", area*100 + n - 1])
+        self.assertEqual(len(layout["walls"]), len({tuple(r) for r in layout["walls"]}))
 
     def test_refusals(self):
         piece = areapiece.lift(self.stock, 3, (22, 20, 18, 18))

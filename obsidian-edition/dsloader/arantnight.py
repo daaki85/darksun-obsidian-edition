@@ -8,7 +8,8 @@ guards and the gladiators' rising work as they are, with whoever is there.
 
 Nobody changes places once the camp has fought (flags 351 and 393, which the game's scripts set), is on the move, or
 has lost Arant: so no guard the party killed comes back, and none stands friendly beside an angry commander.
-That they are away is one bit of the camp's own quest number, one the game never uses, so no saved number is spent.
+That they are away is one bit of the camp's own quest number, one that neither the game nor scriptfixes.py uses, so
+no saved number is spent.
 """
 from typing import Dict, Optional, Tuple
 
@@ -18,7 +19,7 @@ AREA = 4
 GUARD, ARANT = 82, 22  # their objects
 SPEARMAN = (74, 68)  # the post of the one the Loader arms, of an object of his own till worldgear.mend_kin sees him
 QUEST = 51  # the camp's number, read by its bits alone
-AWAY = 2048  # ... and the bit of it that is ours
+AWAY = 4096  # ... and the bit of it that is ours (2048 is a payment due: scriptfixes.SOLD)
 BUSY = 32 | 64 | 256 | 512  # its bits for a rising, the lazy guard's scene, Arant leaving and Arant gone
 FOUGHT = (351, 393)  # the guards attacked; the gladiators attacked the camp
 WON = 138  # the last battle won: the camp is empty

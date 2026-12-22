@@ -98,6 +98,14 @@ class Shadows(unittest.TestCase):
         self.assertEqual(shade.WEST | shade.NORTH, shade.FULL)
         self.assertEqual(shade.WEST & shade.NORTH, 0)
 
+    def test_no_shadow_stays_behind_a_person(self):
+        for kind in (1, 2, 5):  # an item, a creature, and what 58 of Wake's people are
+            head = [0] * len(shade.dataitems.HEADER.unpack(bytes(shade.dataitems.HEADER.size)))
+            head[2] = kind
+            record = shade.dataitems.HEADER.pack(*head)
+            with self.assertRaisesRegex(ValueError, "can move"):
+                shade.project({}, (40, 40, 0, 0, 9), {("RDFF", 9): record})
+
     def test_no_double_shade(self):
         grid = bytearray(128*98)
         grid[0] = 192

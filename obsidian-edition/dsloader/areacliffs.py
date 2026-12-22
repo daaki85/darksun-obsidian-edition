@@ -54,9 +54,18 @@ class Terrain:
             for y in range(max(0, top + 1), row + (step == "D")):
                 for x in (2 * pair, 2 * pair + 1):
                     self.put(x, y, TOP if crag else LAND)
+            if not crag:
+                self.uncorner(2 * pair, top)
         rows = [top for _, top in rim]
         self.lay_face(first, face, crag, (ends[0] == "l", ends[1] == "r"), rows)
         self.lay_rim(first, rim, crag)
+
+    def uncorner(self, x, y):
+        """Clear the corner of an older face from a pair of columns, once ground has covered the face below it."""
+        if 0 <= y < ROWS and any(self.rock[y][at] and self.kind[y][at] == LAND for at in (x, x + 1)):
+            for at in (x, x + 1):
+                self.put(at, y, LAND)
+                self.shut[y][at] = bool(y and self.wall[y-1][at])
 
     def lay_face(self, first, face, crag=False, beach=(False, False), rims=None):
         """Lay a line of (step, row) from pair FIRST on. RIMS: the rows north of which it must not reach."""

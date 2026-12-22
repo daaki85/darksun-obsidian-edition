@@ -585,7 +585,7 @@ def setting_on(settings: dict, key: str) -> bool:
 # Magical Stone: the game's damage routine doubles its damage on an undead (SL 79C5Ah "cmp word [bp+14h],4Bh"
 # then the sheet's race 9; the sequel's 83461h the same with spell 121): 2 to 8, as the Player's Handbook's 2d4
 MAGICAL_STONE_SPELL = 75
-TURN_UNDEAD = 0xBE  # the clerics' Turn Undead, a spell record of its own (190)
+TURN_UNDEAD = 0xBE  # the clerics' Turn Undead, a spell record of its own (190; the sequel's 306: ravlog.EFFECTS)
 STINKING_CLOUD = 22
 STINKING_CLOUD_MANUAL_DICE = 0x41  # (its record's +4 with the spells as the manual has them: 1d4)
 
@@ -2606,14 +2606,14 @@ class GameData:
 
     def _cast_level(self, creature: int, spell: int) -> int:
         """The level the game's 81B16h gives an effect of SPELL cast by CREATURE: a spell's as
-        effect_caster_level; a psionic power's (to 171) its psionicist level; spell 190's its best
+        effect_caster_level; a psionic power's (to 171) its psionicist level; Turn Undead's its best
         of classes 1-4; anything else's the best of its sheet's three levels."""
         level = self.effect_caster_level(creature, spell)
         if level is not None:
             return level
         if PSIONIC_FIRST <= spell < 0xAC:
             return self.class_level(creature, PSIONICIST)
-        if spell == 0xBE:
+        if spell == TURN_UNDEAD:
             return max(self.class_level(creature, cls) for cls in range(1, 5))
         sheet = self.sheet(creature)
         return max(struct.unpack_from("<3b", sheet, SHEET_LEVELS)) if len(sheet) >= SHEET_SIZE else 0

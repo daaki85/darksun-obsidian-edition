@@ -97,6 +97,12 @@ class Ways(unittest.TestCase):
         self.assertIn("Only it sets Seen", text)
         self.assertEqual((square, trigger, actor), ((15, 1), 0, None))
 
+    def test_a_visit_or_a_question_waits_too(self):
+        gap = scene([15, 1, 1, 9])
+        for waits in ({"encounter": {"visit": "Roll", "if": "Seen"}}, {"encounter": [{"visit": "Roll", "if": ["Seen"]}]},
+                      {"questions": [{"menu": 78, "if": "Seen"}]}):
+            self.assertEqual(areaways.needed(layout(gap, **waits), gap), ["Seen"], waits)
+
     def test_a_creature_that_speaks_first(self):
         guard = {"at": [12*16, 4*16, 1], "mood": "talk", "sight": {"range": 1, "actions": [{"set": "Told"}, {"say": "Halt!"}]}}
         asks = {"rect": [30, 2, 1, 1], "if": "Told", "actions": [{"xp": 5}]}
