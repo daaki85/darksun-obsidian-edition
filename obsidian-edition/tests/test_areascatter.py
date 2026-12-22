@@ -67,6 +67,20 @@ class Games(unittest.TestCase):
             self.assertFalse([text for text, _ in arealook.warnings(stock, thrown.layout)
                               if "evenly" in text or "hides a wall" in text])
 
+    def test_no_piece_reaches_over_a_trigger(self):
+        for stock, number in zip(self.stocks, (9263, 11319)):
+            layout = dict(field(stock), triggers=[{"rect": [41, 40, 1, 1], "actions": [["message", "Here."]]}])
+            pick = [p for p in areascatter.loose(stock, HOME[stock.game]) if abs(p.ref) == number]
+            self.assertEqual(len(pick), 1)
+            strip = [(x, 40) for x in range(36, 47)]
+            shut = set()
+            for seed in range(30):
+                thrown = areascatter.scatter(stock, layout, strip, pick, 40, seed=seed)
+                grid = stock.build(thrown.layout)[0]["GMAP", layout["area"]]
+                shut |= {x for x in range(34, 49) if grid[square(x, 40)] >= 64}
+            self.assertNotIn(41, shut)
+            self.assertTrue({40, 42} <= shut)
+
     def test_from_the_other_game_and_the_isles(self):
         inside = [(x, y) for x in range(30, 60) for y in range(30, 60)]
         for stock, other in zip(self.stocks, reversed(self.stocks)):
