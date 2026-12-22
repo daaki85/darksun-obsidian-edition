@@ -118,3 +118,15 @@ def object_chunks(chunks, *, wake=False):
     except (OSError, EOFError, ValueError, KeyError, IndexError, struct.error, zipfile.BadZipFile):
         return {}
     return out
+
+
+def stock_figure(obj, record):
+    """Shattered Lands' actor OBJ's OJFF RECORD with the game's own figure again, if the one it has is a figure
+    drawn here for the gear it carried: a new area gave that gear to someone else (areastory.world_gift)."""
+    with zipfile.ZipFile(DATA) as archive:
+        variants = json.loads(archive.read("index.json"))["sl"]["variants"]
+    for tag, _ in npcloadouts.SL.get(obj, ()):
+        spec = variants[tag]
+        if len(record) == 16 and struct.unpack_from("<H", record, 12)[0] == spec["picture"]:
+            return record[:12] + struct.pack("<HH", spec["source"], spec["script"])
+    return record

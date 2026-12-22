@@ -4,10 +4,11 @@ import sys
 import struct
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areaart, areacheck, arealimits, areahooks, areas, areaset, areastory, gpl, kalzith
+from dsloader import areaart, areacheck, arealimits, areahooks, areas, areaset, areastory, dataitems, gpl, kalzith
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 
@@ -26,6 +27,17 @@ class ShatteredLands(unittest.TestCase):
                               actors=[{"at": [800, 800, 1063], "use": {"actions": [{"give": {"gift": gift}}]}}])
                 for _ in range(2):  # (nor does one build leave the gift in the next one's way)
                     self.assertTrue(arealimits.preview(self.stock, layout))
+
+    def test_who_gives_up_a_weapon_is_not_drawn_with_it(self):
+        """The Hot Springs guard kept the figure drawn with the lotulis that a new area had given to someone else."""
+        kind, stock = ("OJFF", 2624), self.stock.objects  # (the guard's own copy, as worldgear makes it from 168)
+        armed = stock["OJFF", 168][:12] + struct.pack("<HH", 7510, 7510)
+        pack = dataitems.with_items(stock["RDFF", 168], [areastory.gift_owner("Lotulis +1")[1]])
+        chunks = {**stock, kind: armed, ("RDFF", 2624): pack}
+        imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={})
+        areastory.world_gift(imports, "Lotulis +1")
+        self.assertEqual(struct.unpack_from("<HH", imports.chunks[kind], 12), (1484, 2))
+        self.assertEqual(imports.chunks[kind][:12], armed[:12])
 
 
 @unittest.skipUnless(SL and WOTR, "needs both games")

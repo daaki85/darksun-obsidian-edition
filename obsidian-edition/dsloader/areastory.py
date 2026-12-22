@@ -424,7 +424,7 @@ def gift_owner(name):
 
 
 def world_gift(imports, name):
-    from . import worldgear
+    from . import npcgear, worldgear
     if imports.stock.game != "sl" or name not in GIFTS:
         raise ValueError(f"Unknown world gift {name}")
     objects = imports.objects
@@ -455,6 +455,12 @@ def world_gift(imports, name):
             raise ValueError(f"No object number left for {name}")
         imports.chunks["OJFF", obj] = objects["OJFF", picture]
     imports.chunks[owner] = dataitems.with_items_removed(base, lambda r: r == reward)
+    figure = ("OJFF", owner_object)  # (drawn with it in hand: the game's own figure again)
+    record = imports.chunks.get(figure, objects.get(figure))
+    if record is not None:
+        plain = npcgear.stock_figure(owner_object, record)
+        if plain != record:
+            imports.chunks[figure] = plain
     kind = struct.unpack_from("<H", reward, game.ITEM_TYPE)[0]
     imports.chunks["RDFF", obj] = dataitems.item_object(reward, worldgear.header_numbers(objects)[kind])
     return obj

@@ -30,7 +30,7 @@ NAMES: Dict[str, str] = {
     "Click-tunk!": "L", "Mastyrial": "L", "Black Mastyrial": "L", "Alita": "L",
     # beasts
     "Bulette": "L", "Rampager": "L", "Silt Horror": "G", "Mountain Stalker": "L", "Otyugh": "L",
-    "Wyvern": "L", "Dune Reaper": "H", "Styr": "L", "Fire Eel": "L", "Screamer Beetle": "L",
+    "Wyvern": "L", "Dune Reaper": "L", "Styr": "L", "Fire Eel": "L", "Screamer Beetle": "L",
     "Sand Howler": "M", "Xorn": "L", "Strine": "M", "Daggoran": "L", "Dagolar Slime": "M",
     "Tyrian Slime": "M", "Silt Runner": "S",
     # the peoples of the wastes and the deep (race "monster" in the game)
