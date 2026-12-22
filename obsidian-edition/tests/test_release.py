@@ -80,7 +80,8 @@ class ReleaseTests(unittest.TestCase):
         # route notes and trial script. The editor still needs art/grey-isles.
         self.assertFalse([n for n in names if n.startswith("grey-isles/")])
         self.assertEqual(sorted(n for n in names if n.startswith("areas/") and not n.endswith("/")),
-                         ["areas/sl/cliff.json", "areas/sl/collapsed-tunnel.json", "areas/sl/elven-pass.json",
+                         ["areas/sl-numbers.json",  # (the numbers saves know the maps' parts by: areanumbers.py)
+                          "areas/sl/cliff.json", "areas/sl/collapsed-tunnel.json", "areas/sl/elven-pass.json",
                           "areas/sl/far-sands.json"])
         self.assertTrue(any(n.startswith("art/grey-isles/") for n in names))
         self.assertIn("dsloader/quests.py", names)  # (the quest table itself ships)
