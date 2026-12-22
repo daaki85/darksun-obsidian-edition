@@ -59,6 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles: the rest of Acts 3 and 4 placed in the staged maps** (#1279, branch `claude/isles-acts-3-4-placed`).
+**Dev**: the drafts of slices 3A-3C and 4B-4D (the Druid's isle, the giants' isle, the cure and the peace, the
+ruins, the fear maze) go into the staged layouts with the drafts' `place.py`, on the merged outer maps (#1272)
+and the wording pass (#1273); Toma's cure goes in a staged copy of the Cliff, as the live Cliff ships in Act 1.
+The staging tests follow the new requires and lines. Played: logs 2026-12-21-isles-druid-and-giants and
+2026-12-22-isles-ruins-and-maze. Still unplayed: the bound ruler, the prisoner, the dark hall, the lost-way rooms.
+
+**Grey Isles: the night and starlight clocks need a flag each** (#1280, issue #1274, branch
+`claude/shared-clock-flag`). **Fixed (the area builder)**: a layout could name one flag as both its
+`night flag` and its `starlight flag`. The Loader wrote night, then starlight, to the same number, so night
+held only from 00:00 to 03:00. The builder now refuses it, and also refuses a `starlight flag` in
+a layout with no `sky`. No shipped or staged layout did either.
+
 ## Pull request #1206 ([merged 2026-12-21](https://github.com/daaki85/darksun-obsidian-edition/pull/1206))
 
 Obsidian Edition 2.21.8 ([release notes](release-notes/v2.21.8.md)).
