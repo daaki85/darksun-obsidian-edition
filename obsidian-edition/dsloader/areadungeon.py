@@ -10,6 +10,7 @@ picture drawn over whoever stands behind it. Light comes from the north-west: a 
 south-east.
 """
 import random
+from functools import lru_cache
 
 from .areas import COLS, ROWS
 
@@ -31,6 +32,13 @@ class Side:
 
 SIDES = (Side(1, 25, (8, 15, 21), (41, 44, 46), 34, 9, 11), Side(-1, 23, (3, 10, 17), (40, 43, 45), SLOPE, 10, 12))
 SOLID, BLOCKED = 192, 64
+
+
+@lru_cache(maxsize=4096)
+def ends(column):
+    """The rows where the rock of a column stops, and those where it starts again."""
+    turns = [y for y in range(1, ROWS) if column[y-1] != column[y]]
+    return [y for y in turns if column[y-1]], [y for y in turns if column[y]]
 
 
 class Dungeon:
@@ -55,9 +63,9 @@ class Dungeon:
     def faults(self):
         """The columns where two walls side by side end one or two rows apart, and holes too low for a face."""
         found = []
+        columns = [ends(column) for column in zip(*self.rock)]
         for x in range(COLS):
-            edges = [[[y for y in range(1, ROWS) if self.is_rock(c, y - 1) == up != self.is_rock(c, y)]
-                      for c in (x, x + 1)] for up in (True, False)]
+            edges = list(zip(columns[x], columns[min(x + 1, COLS - 1)]))
             for one, other in edges:
                 found += [(x, min(a, b)) for a in one for b in other if 0 < abs(a - b) < HEIGHT]
             feet, rims = edges[0][0], edges[1][0]

@@ -4,6 +4,7 @@ import collections
 import re
 import struct
 from functools import lru_cache
+from typing import NamedTuple
 
 from . import (areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
                ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
@@ -138,6 +139,34 @@ def free_flags(stock, used):
     available = sorted(pool(stock), key=lambda n: n not in partial)
     return [(word, bit) for word in available for bit in range(16)
             if (word, bit) not in used and word not in used]
+
+
+class Memory(NamedTuple):
+    """The saved numbers the original scripts leave free, and who has them."""
+    here: int  # this layout's
+    others: int
+    total: int
+    spare: int  # flags that still fit in the numbers this layout has
+
+    @property
+    def free(self):
+        return self.total - self.here - self.others
+
+    def __str__(self):
+        return (f"Numbers for 16 flags each   This map {self.here}   Other maps {self.others}   Free {self.free} of {self.total}"
+                f"   Room for {self.spare} more flags in this map's")
+
+
+def memory(stock, layout, taken):
+    """How full the story memory is, with TAKEN the other layouts' numbers (reservations)."""
+    words, mine, used = set(pool(stock)), set(), set()
+    for table in ("flags", "counters"):
+        for value in layout.get(table, {}).values():
+            word, bit = location(value)
+            if word in words - set(taken):
+                mine.add(word)
+                used.update(slots(value))
+    return Memory(len(mine), len(words & set(taken)), len(words), 16*len(mine) - len(used))
 
 
 def flag_mask(bit):

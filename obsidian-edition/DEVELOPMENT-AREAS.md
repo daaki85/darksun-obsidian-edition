@@ -699,6 +699,8 @@ can't use area 31's plain sand under its own name, as the kit would color it: us
 - Corners: 92, 101 and 111 down the west side where a wall across comes in from the west, and 53
   in place of 56 or 57 on the row above the face where one goes out.
 - Walls take grid 192. Ground with rubble or shade on it is open.
+- `arearuins.py` lays all this from a list of walls, and leaves out `low`: without it the builder darkens
+  the land itself.
 
 The kit `dungeon` borrows area 28's stone walls and its floor, for the key `"28"`:
 
@@ -742,6 +744,30 @@ drawn.layout, drawn.squares, drawn.left          # a new layout, what changed, t
   Rocks standing on it go back in place. Without closed cliffs, `join` drops the new face where
   the old ground goes on.
 - `grounds` reads the map's cliffs, or the commonest open and blocked ground on each of the four squares of a block.
+
+`areawalls.py` draws the kits `dungeon` and `ruins` on a layout, and the editor's **Walls** (`areaeditwalls.py`) is
+its window:
+
+```python
+drawn = areawalls.draw(stock, layout, "room", points, use, worn)   # or passage, rock, wall, house, breach
+```
+
+- `use` is `Colours(ramp, ground)`, or None for the map's own. `worn` goes from 0 to 2 and is for brick alone.
+- A dungeon is read back from its tiles, so rooms join whatever stands on the map. Only the squares whose
+  picture changes are written. `carve` moves an edge up to two squares where the set has no piece for the drawn one.
+- The dungeon's south wall is open ground in the games, and the rock behind it stops the party. Where open
+  ground lies behind instead, `close` blocks those squares.
+- Brick is kept as a list, `"ruins": [["across", 10, 5, 29, 1], ...]`: the direction, the row or column, the two
+  ends and how worn it is. Each drawing lays the list again and writes the squares whose piece changed,
+  so one painted by hand stays until its own piece does.
+- In Wake a rim takes a fourth number, its kit's area: `[40, 22, 5, 31]`. Those hide who stands behind them
+  and have no flag. Walls take 64 there, as Wake shades the ground beside a 192 by itself.
+
+`areascatter.py` puts loose pieces on open ground (**Scatter**, `areaeditscatter.py`). `loose(stock, area)` gives the
+small scenery of a map that stands on open ground by itself, and `scatter(stock, layout, squares, picks,
+thick, seed)` places it in clumps by the foot of its picture, nearer to walls as in the games (`habits`).
+`areaeditcompare.py` is **Compare**; its figures come from `arealook.py`. `areastory.memory` counts the saved numbers for
+the bar in **Scripts**.
 
 The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
 the order shown in the window. The Loader registers the two rectangles in the

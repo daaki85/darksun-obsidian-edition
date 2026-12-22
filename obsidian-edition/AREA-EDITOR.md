@@ -113,6 +113,59 @@ that map needs both games.
 
 ![An island and a coast being drawn round it](docs/area-editor/cliffs-drawing.png)
 
+### Draw rooms and ruined walls
+
+**Walls** lays two more of the games' sets over your ground: the stone
+rooms of its dungeons and the broken brick of its ruins.
+
+1. Press **Walls** and choose a shape. For a dungeon:
+   - **Room**: drag a box for the floor. The walls go up round it.
+   - **Passage**: draw a line, straight or with one corner. Its floor is
+     three squares wide, and it opens the walls of the rooms it meets.
+   - **Solid rock**: drag a box to close it again.
+
+   For brick:
+   - **Wall**: draw a line, straight or with one corner.
+   - **Four walls**: drag a box.
+   - **Breach**: drag a box over part of a brick wall to break it down.
+2. Choose the colours of the stone and the floor. For brick, choose the
+   ground the walls stand on, and whether new walls are **Whole**, **Worn**
+   or **Ruined**.
+3. Press **Draw** and drag on the map. Press Escape when you have enough.
+
+Walls block the way, and their shade falls as it does in the games. Leave
+three squares between two rooms, or draw one into the other. A map has
+one set of colours for its dungeon and one for its brick. In Wake of the
+Ravager both sets come from Shattered Lands, so that map needs both games.
+
+![Walls: the shapes for a dungeon and for brick, with their colours](docs/area-editor/walls.png)
+
+![Four brick walls with a breach and a wall across, beside three passages and rooms](docs/area-editor/walls-drawn.png)
+
+### Scatter plants and stones
+
+1. Press **Scatter** and choose an area. The window shows the small pieces
+   that stand loose on its map. **Grey Isles** shows ours.
+2. Click the pieces you want, then **Few**, **Some** or **Many**.
+3. Press **Draw** and draw round some open ground.
+
+The pieces land in clumps, more of them by walls than out in the open, as
+in the games. They stay off walls, doorways and arrival squares. Each is an
+object of its own afterwards, to move or delete. **Undo** takes back a
+whole drawing, and drawing again gives another arrangement.
+
+![Scatter: the loose pieces of area 33, two of them chosen](docs/area-editor/scatter.png)
+
+### Compare your map with one of the games'
+
+Press **Compare**, above the map, and choose an area. The two maps stand
+side by side, whole or at **Full size**, where dragging one moves both. Below
+them are the figures to compare: how much ground is open, how much scenery
+there is and how it stands, and how many people. Pick a place of the same
+kind as yours, such as a village for a village.
+
+![Compare: a ruin of the Grey Isles beside the ruins on Shattered Lands area 31](docs/area-editor/compare.png)
+
 ### Copy a piece of the games' own maps
 
 A house, a ruin or a stretch of cliff from any map can stand on yours.
@@ -540,6 +593,11 @@ also names a gate that opens only from its far side.
 
 Two layouts cannot share a saved number, even if their flags have the
 same name.
+
+The bar at the top of **Scripts** shows how much story the save has room
+for. Grey is what other maps use, gold is this one, and the dark end is
+free. One number holds 16 flags, or one counter. The bar's line turns
+amber when less than a tenth is left.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
