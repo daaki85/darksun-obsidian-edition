@@ -49,6 +49,7 @@ The new column applies in both games. The crowned ruler is the later costume.
 | Island giant | Desert giant, 1d6+4, J each and I in lair | Revised desert column for Silt Sea islanders, including the club bonus and no psionics. Open are thrown rocks (2d10), spears (3d10) and wading. |
 | Kank | 5–10 pack animals, nil | Use the caravan mount with its printed HP. The soldier's poison does not apply. WC p.124 describes the full hive of 50–500. |
 | Erdlu | Herd of 50–500, nil | Beak followed by one rake. No listed special attack. Show a herd across several views within the engine limits. |
+| Silt runners, arena | 5–30, J and K (*Terrors of the Desert*, Silt Runner, PDF p. 82) | Two in the arena's second trip: 2 HD, AC 7, THAC0 19, MV 48, 35 XP. Bare-handed: claws 1d3 and 1d3, bite 1d6. Open are the combat mind and see sound devotions and the -3 to the party's surprise. |
 
 ### Treasure and placement
 
