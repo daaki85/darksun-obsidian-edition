@@ -317,8 +317,8 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
             records[1] = records[1]._replace(data=bytes(sheet))
     if "prices" in actor and "shop" not in actor:
         raise ValueError("Only a shop can set prices")
-    if "shop" in actor or creature and actor.get("gear") and actor.get("mood") != "hostile":
-        # Discard the donor's pack too. Friendly costumes are pixels only.
+    if "shop" in actor or creature and "gear" in actor and actor.get("mood") != "hostile":
+        # Discard the donor's pack too. Friendly costumes are pixels only, and an empty gear is empty hands.
         records = records[:2]
         data = bytearray(records[0].data)
         for offset in game.CREATURE_ITEM_LISTS:
@@ -631,6 +631,7 @@ class Story:
         self.editing = not getattr(imports, "installing", False)
         self.figures = {}
         self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
+        self.sheets = {}  # {(creature, its changes): the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
         self.stock = stock
@@ -1174,6 +1175,21 @@ class Story:
         command(script, 0x4f, 98, kalzith.CLEAR)
         script.shown = 0
 
+    def share_sheet(self, made, actor, source, obj):
+        """Give placements of one creature with the same changes one character sheet, as the game's own
+        guards have: the engine keeps one for each own word, and once they run out makes nobody."""
+        from . import areasheet
+        changes = tuple(sorted((k, v) for k, v in actor["sheet"].items()
+                               if k != "name" and areasheet.FIELDS[k].sheet))
+        if not changes:
+            return  # (the creature's own sheet, unchanged: shared already)
+        owner = self.sheets.setdefault((source, changes), obj)
+        records, end = dataitems.records(made["RDFF", obj])
+        sheet = bytearray(records[1].data)
+        struct.pack_into("<h", sheet, 14 if self.stock.game == "wotr" else 16, -owner)
+        records[1] = records[1]._replace(data=bytes(sheet))
+        made["RDFF", obj] = dataitems.chunk(records, end)
+
     def question(self, script, text, walk):
         """Ask the player yes or no, as the game does at a way out (SL GPL 60 at 0A0Eh): the test for yes."""
         if self.stock.game == "sl" and walk:
@@ -1533,6 +1549,9 @@ class Story:
             def say():
                 command(part, 0x16, 0, ("var", 2, 3))
                 part.say(words(node["text"]))
+                last_words = not node.get("answers") and bool(fought_groups(node.get("actions", [])))
+                if last_words:
+                    part.page()  # (the fight's start wipes the box, so the words wait for a click first)
                 self.actions(part, node, obj)
                 replies = [(words(a["text"], 52), reply(a), self.condition(a))
                            for a in node.get("answers", [])]
@@ -1540,7 +1559,7 @@ class Story:
                     if not any(test == kalzith.ALWAYS for _, _, test in replies):
                         replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))
                     part.menu(replies)
-                else:
+                elif not last_words:
                     part.page()
 
             test = [dispatch, "==", number(i)]
@@ -1841,6 +1860,8 @@ class Story:
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
                               fought(self.layout, actor),
                               islesart.LOOKS.get(islesart.scenery(ref))))
+            if "sheet" in actor and "mood" in actor:
+                self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.
                 from . import areaart
@@ -1909,6 +1930,9 @@ class Story:
         for actor, obj in routines:
             if actor["mood"] == "merchant":
                 script = kalzith._Script()
+                face = self.speaker_face(actor, obj)
+                if face is not None:
+                    command(script, 0x54, face)  # (the shop shows the last face that spoke, whoever's it was)
                 command(script, 0x24, kalzith.SPEAKER)
                 self.register(script, 0x6e, -obj)
             elif actor["mood"] == "talk":

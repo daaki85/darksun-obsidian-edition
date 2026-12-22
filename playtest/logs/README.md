@@ -870,11 +870,16 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-kank-giants-heir.md) | The kank as an ant, the giants' side walk, their chief and the heir's bed, in both games |
 | [2026-12-22](2026-12-22-arena-new-creatures.md) | Our creatures in the arena: the silt runner pair beaten on the second trip, a random wave with a Floater, all eight in a test fight; any visit's fight reached in under two minutes |
 | [2026-12-22](2026-12-22-draj-way-in.md) | The way into Draj after the last battle: the serf, the sewers' pipe, the exits, the quiet arena |
+| [2026-12-22](2026-12-22-draj-market.md) | Draj's market by day and by night: its people, shops, guards and their alarm |
 | [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
 | [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
 | [2026-12-22](2026-12-22-kurzak-weapons.md) | Kurzak, bribed, sells another weapon for a broken one; a talk menu shows ten replies at most |
 | [2026-12-22](2026-12-22-celgor-dagger-figure.md) | Celgor's own figure in the opening show, drawn with a dagger |
 | [2026-12-22](2026-12-22-kurzak-door-leaves.md) | Kurzak's door: the repair needs each leaf once, not two of one |
+| [2026-12-22](2026-12-22-terror-blade.md) | The Terror Blade does 1d4 in both games: how an item type's shots, sides and dice are read |
+| [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
+| [2026-12-22](2026-12-22-chitinward-lower-plus.md) | The Chitinward without a plus in Shattered Lands and +1 in Wake of the Ravager, old saves too |
+
 
 
 | [2026-12-22](2026-12-22-isles-people-gear.md) | The Grey Isles foes geared: the Far Sands raid fought by Computer Control, the runners clawing and biting, the leader sword and shield, the spearmen polearms; the javelin looted |
