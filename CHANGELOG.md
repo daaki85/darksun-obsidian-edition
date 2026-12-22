@@ -64,6 +64,18 @@ the pointer in the scenes could vanish or show a wrong colour; the mod's plain a
 #1346). Someone new, or someone given a new script, who starts to walk where a person had stood still is no longer stopped
 at once: the half minute before a stuck walk is taken back starts again for them (`stuckwalk.py`, #1341).
 
+**Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Changed**: every human,
+half-elf, halfling and Mul Druid, alone or in a mix of classes, wears one long green cape in every picture. From the
+front it wraps both arms down to the wrist and shows its black lining. Each keeps the tunic it had, the human man his
+leafy collar over the cape and the Mul one bare shoulder. In Wake of the Ravager green cloth shows four shades, not
+three (`ravdress.py`). **Fixed**: the Mul's tunic keeps its top in two
+swings, halfling Psionicists keep their trousers seen from behind, the half-giants' tunic no longer all but goes in the
+low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard no longer comes and goes. The human woman
+Thief's hair stays inside her hood. White dots and grey beads on the halflings, bracer metal on the half-giants' bare
+wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
+woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
+**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
+
 **A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
 The Options tab shows the engine the next start uses (DOSBox-X looked chosen while Dark Sun Recompiled started), a click on it

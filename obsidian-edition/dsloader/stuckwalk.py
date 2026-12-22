@@ -7,7 +7,8 @@ while one walks keeps the order but not the way: loaded, they stand with it for 
 script never runs again (the game's own way too: the Trustee of one save stood at a corner of
 his rounds, busy for good after a talk). The Loader takes such an order back (0, no order) once
 the person has stood still for STILL_FOR game seconds with it, out of fights; their script then
-sends them on, as it would have.
+sends them on, as it would have. The count is that person's, with that script, in that place: anyone else
+there, or a new script, starts it again.
 
 The table (DSUN's 3972:08AAh, a 13h-byte entry for each of the first 48 objects: +00h the order,
 +04h the script's address, +08h its file) is the game's per-creature scripts'. Wake of the Ravager's is
