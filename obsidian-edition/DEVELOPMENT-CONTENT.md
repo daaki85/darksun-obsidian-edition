@@ -1692,7 +1692,8 @@ pixels in frame order. Its index identifies each source by picture, script
 and SHA-256 digests. A different source or an occupied destination leaves
 that figure alone. Numbers start at 7400 in each game. Shattered Lands uses
 the next BMP for combat where needed, Wake the CBMP of the same number.
-A private SCMD keeps the original steps and times. Only the drawing offsets
+The studies' few numbers that an area's palette changes are moved to fixed
+colours (`SL_STEADY`, `WAKE_STEADY`). A private SCMD keeps the original steps and times. Only the drawing offsets
 change to allow for a weapon reaching outside the old frame. See the
 [DOSBox checks](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-12-19-npc-gear.md).
 
