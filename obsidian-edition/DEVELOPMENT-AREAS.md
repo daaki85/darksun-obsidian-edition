@@ -346,7 +346,8 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   route calls the same once-only reward routine as the key.
 * `"flag":"Tomb opened"` on a search marks the find with that flag, which can be
   a bit, instead of a whole saved number of its own. `"closed":"The stand is
-  empty."` shows when its tests fail and after the find.
+  empty."` shows when its tests fail and after the find; `"empty":"..."` gives the time after the
+  find a line of its own.
 * `{"gone":"Spawn"}` holds when nobody in the group is on the map, in any form it
   can be revealed in. It also holds before an ambush brings the group in, so test
   the ambush's flag beside it. Use it, not `dead`, to end a story fight.

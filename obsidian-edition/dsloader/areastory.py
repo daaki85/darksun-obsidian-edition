@@ -403,7 +403,8 @@ GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Linebreaker": 1186, "Ironbulwark": 1189,
          # The market trader's (the merchants' isle): sold at Kel's, Melkor's and Jark's without the isles.
          "Veiled Robe": 1500, "Metal Great Sword": 1014, "Metal Lotulis": 1013,
-         "Double Spear": 1186, "Trikal": 1012}
+         "Double Spear": 1186, "Trikal": 1012,
+         "Great Sword +3": 2274}
 
 
 def gift_owner(name):
@@ -421,6 +422,7 @@ def gift_owner(name):
             "Metal Lotulis": (233, worldgear.weapon(worldgear.METAL_LOTULIS)),
             "Double Spear": (106, worldgear.weapon(worldgear.DOUBLE_SPEAR)),  # Jark
             "Trikal": (106, worldgear.weapon(worldgear.TRIKAL)),
+            "Great Sword +3": (2629, worldgear.weapon(*worldgear.TWOHAND_SWORD_3)),  # Balkazar's treasure chest's clone
             }[name]
 
 
@@ -1269,7 +1271,7 @@ class Story:
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
             return
-        keys(node, "if unless actions trap pick skill_xp key_xp flag closed")
+        keys(node, "if unless actions trap pick skill_xp key_xp flag closed empty")
         if not node.get("actions"):
             raise ValueError("A searchable object needs a message or loot")
         # XP for a thief's skill goes to the thief alone, never the party (Daaki, 2026-12-21).
@@ -1409,8 +1411,10 @@ class Story:
                 if key_xp is not None:
                     # The key opens it for everyone: the party shares the XP once the find is kept.
                     script.when(used, party_share)
-        # Its closed line shows whenever there is nothing to do here, before the find and after it.
-        after = (lambda: self.notice(script, node["closed"])) if "closed" in node else None
+        # Its closed line shows whenever there is nothing to do here, before the find and after it
+        # (a spent find can have a line of its own).
+        spent = node.get("empty", node.get("closed"))
+        after = (lambda: self.notice(script, spent)) if spent is not None else None
         script.when(unused, lambda: self.guarded(script, node, success, locked), after)
         self.register(script, 0x6d, -obj)
 

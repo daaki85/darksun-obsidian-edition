@@ -2929,8 +2929,10 @@
     [null,[1712,608,0,14,-213]], [null,[1344,960,0,14,-213]], [null,[1312,992,0,14,-213]],
     [null,[992,400,0,14,-208]], [null,[784,416,0,14,-205]], [null,[320,448,0,14,-285]],
     [null,[736,832,0,14,-111]], [null,[592,1152,0,14,-284]], [null,[976,624,0,14,-107]],
-    [null,[1664,432,0,14,-321]], [null,[1536,672,0,14,-102]], [null,[208,896,0,14,-190]],
-    [null,[1728,1280,0,14,-125]], [null,[240,400,0,14,-87]], [null,[192,464,0,14,-190]]
+    [null,[1024,752,0,14,-106]], [null,[1664,432,0,14,-321]], [null,[1536,672,0,14,-102]],
+    [null,[208,896,0,14,-190]], [null,[1728,1280,0,14,-125]], [null,[240,400,0,14,-87]],
+    [null,[192,464,0,14,-190]], [null,[304,496,0,14,-321]], [null,[1728,976,0,14,-206]],
+    [null,[1760,1024,0,14,-206]], [null,[1728,1056,0,14,-206]]
   ],
   "recast": {
     "11": {
@@ -2997,7 +2999,9 @@
     "Watch roll": {"number": 170, "bit": 3},
     "Traders roll": {"number": 170, "bit": 4},
     "Folk roll": {"number": 170, "bit": 5},
-    "Drinkers roll": {"number": 170, "bit": 6}
+    "Drinkers roll": {"number": 170, "bit": 6},
+    "Tavern roll": {"number": 170, "bit": 7},
+    "Knives roll": {"number": 170, "bit": 8}
   },
   "triggers": [
     {
@@ -3510,6 +3514,42 @@
       "face": 57,
       "talk": [
         {
+          "text": "Izel took him? Alive? Then it's more than he deserved. The street has bread today. Thank you.",
+          "if": ["Balint gone", "Izel has tally"],
+          "answers": [
+            {"text": "  Who falls sick?", "next": "near"},
+            {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "text": "I heard. I asked you not to, if you could help it. ...There's bread today. I'll try to think about that.",
+          "if": ["Balint dead", "Grain asked"],
+          "answers": [
+            {"text": "  Who falls sick?", "next": "near"},
+            {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "text": "My father's dead, then. I don't know what to feel. There's bread in the street, at least.",
+          "if": "Balint dead",
+          "answers": [
+            {"text": "  Who falls sick?", "next": "near"},
+            {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "text": "I carried home a whole sack! Everybody did! My father ran, and nobody knows where.",
+          "if": "Balint gone",
+          "answers": [
+            {"text": "  Who falls sick?", "next": "near"},
+            {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
           "text": "Have you found anything?",
           "if": "Met Ylakez",
           "answers": [
@@ -3835,6 +3875,31 @@
       "face": 54
     },
     {
+      "at": [1024, 752, 106],
+      "mood": "merchant",
+      "group": "Traders",
+      "sheet": {
+        "name": "Cloak Seller",
+        "class 1": 9,
+        "level 1": 2,
+        "hp": 9,
+        "max hp": 9,
+        "rolled hp": 9,
+        "thac0": 19,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17
+      },
+      "shop": [1053, 1053, 1051, 1051, 1050, 1050],
+      "sight": {
+        "range": 4,
+        "actions": [{"say": "These cloaks came in before the war. When they're gone, they're gone!"}]
+      },
+      "face": 52
+    },
+    {
       "at": [1664, 432, 321],
       "mood": "talk",
       "group": "Folk",
@@ -3842,8 +3907,14 @@
       "face": 97,
       "talk": [
         {
+          "text": "The stores are mine now. You'll get no thanks for it, so don't stand there waiting.",
+          "if": "Izel has tally",
+          "answers": [{"text": "  Is the king back?", "next": "king"}, {"text": "Goodbye."}]
+        },
+        {
           "text": "You're tracking sand on my floor. What do you want?",
           "answers": [
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Who hands out the grain?", "next": "grain"},
             {"text": "  Is the king back?", "next": "king"},
             {"text": "Goodbye."}
@@ -3858,7 +3929,23 @@
           "id": "like",
           "text": "I wait in line for my own bread, like a slave! Now get out, before I ask who owns you."
         },
-        {"id": "king", "text": "You will say his name with respect or not at all! Get out!"}
+        {"id": "king", "text": "You will say his name with respect or not at all! Get out!"},
+        {
+          "id": "tally",
+          "text": "Give me that! Two thousand sacks?! He told us there were ninety!",
+          "actions": [
+            {"clear": "Tally"},
+            {"set": "Izel has tally"},
+            {"set": "Balint gone"},
+            {"set": "Grain opened"},
+            {"xp": 5000}
+          ],
+          "answers": [{"text": "  Will you feed the city now?", "next": "feed"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "feed",
+          "text": "Some of it. The rest goes where I say. Now leave, and forget you were ever here."
+        }
       ]
     },
     {
@@ -4042,6 +4129,176 @@
         "save spell": 17
       },
       "gear": {}
+    },
+    {
+      "at": [304, 496, 321],
+      "mood": "talk",
+      "group": "Tavern",
+      "sheet": {
+        "name": "Cuetzal",
+        "class 1": 19,
+        "level 1": 2,
+        "hp": 9,
+        "max hp": 9,
+        "rolled hp": 9,
+        "thac0": 20,
+        "save death": 10,
+        "save wand": 14,
+        "save petrify": 13,
+        "save breath": 16,
+        "save spell": 15,
+        "WIS": 13,
+        "base WIS": 13
+      },
+      "face": 89,
+      "talk": [
+        {
+          "text": "They took my father away. I should be sad, shouldn't I? Pour me another one.",
+          "if": ["Balint gone", "Izel has tally"],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "You killed him! He was a thief, and he was my father. Leave me alone.",
+          "if": "Balint dead",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "He ran! In his nightshirt! I laughed so hard I fell off my stool.",
+          "if": "Balint gone",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Come by day, when he's out in the stores. And keep your voice down!",
+          "if": "Cuetzal told",
+          "unless": "Tally",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "You have it? Good. I never saw you. I'm very drunk.",
+          "if": "Cuetzal told",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Sit down! Nobody ever sits with me. It's the robe, isn't it?",
+          "answers": [
+            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Met Ylakez"},
+            {"text": "  What do you do here?", "next": "work"},
+            {"text": "  Have a jar on us. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "work",
+          "text": "Here? I drink. By day I count sacks for my father. Sack, sack, sack....",
+          "answers": [
+            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Met Ylakez"},
+            {"text": "  Have a jar on us. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sister",
+          "text": "Is she all right? Don't tell my father you've seen her!",
+          "answers": [
+            {"text": "  She says he hides grain.", "next": "grain"},
+            {"text": "  Have a jar on us. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "grain",
+          "text": "I can't talk about that. I'm not drunk enough.",
+          "answers": [
+            {"text": "  Have a jar on us. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "jar",
+          "text": "You know what? He has enough for a year. A YEAR! I write it all down, and he locks it away.",
+          "actions": [{"pay": 2}],
+          "answers": [{"text": "  Where is it written down?", "next": "where"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "where",
+          "text": "In the tally. It's in the yellow chest in his office. By day it's just me in there, and I might look the other way.",
+          "actions": [{"set": "Cuetzal told"}],
+          "answers": [{"text": "Thanks, Cuetzal. Goodbye."}]
+        }
+      ]
+    },
+    {
+      "at": [1728, 976, 206],
+      "mood": "hostile",
+      "group": "Knives",
+      "sheet": {
+        "name": "Hired Knife",
+        "class 1": 17,
+        "level 1": 5,
+        "hp": 26,
+        "max hp": 26,
+        "rolled hp": 26,
+        "thac0": 18,
+        "save death": 12,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 15,
+        "save spell": 13,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 17,
+        "base DEX": 17
+      },
+      "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]}
+    },
+    {
+      "at": [1760, 1024, 206],
+      "mood": "hostile",
+      "group": "Knives",
+      "sheet": {
+        "name": "Hired Knife",
+        "class 1": 17,
+        "level 1": 5,
+        "hp": 26,
+        "max hp": 26,
+        "rolled hp": 26,
+        "thac0": 18,
+        "save death": 12,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 15,
+        "save spell": 13,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 17,
+        "base DEX": 17
+      },
+      "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
+      "loot": [31031]
+    },
+    {
+      "at": [1728, 1056, 206],
+      "mood": "hostile",
+      "group": "Knives",
+      "sheet": {
+        "name": "Hired Knife",
+        "class 1": 17,
+        "level 1": 5,
+        "hp": 26,
+        "max hp": 26,
+        "rolled hp": 26,
+        "thac0": 18,
+        "save death": 12,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 15,
+        "save spell": 13,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 17,
+        "base DEX": 17
+      },
+      "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]}
     }
   ],
   "encounter": [
@@ -4051,6 +4308,25 @@
     {"visit": "Watch roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "Night watch"},
     {"visit": "Traders roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Traders"},
     {"visit": "Folk roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Folk"},
-    {"visit": "Drinkers roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "Drinkers"}
-  ]
+    {"visit": "Drinkers roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "Drinkers"},
+    {"visit": "Tavern roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "Tavern"},
+    {
+      "visit": "Knives roll",
+      "every": true,
+      "if": ["Balint paid", {"hour": [18, 6]}],
+      "chance": 100,
+      "group": "Knives",
+      "unless": "Knives done"
+    }
+  ],
+  "shared": {
+    "Cuetzal told": "draj-villa.json",
+    "Tally": "draj-villa.json",
+    "Balint gone": "draj-villa.json",
+    "Balint paid": "draj-villa.json",
+    "Grain opened": "draj-villa.json",
+    "Balint dead": "draj-villa.json",
+    "Knives done": "draj-villa.json",
+    "Izel has tally": "draj-villa.json"
+  }
 }

@@ -2852,7 +2852,14 @@
     [null,[1343,1482,0,8,-9468]], [null,[755,1483,0,8,-9196]], [null,[1327,1483,0,8,-9471]],
     [null,[383,1484,0,8,-1213]], [null,[335,1484,0,8,-1564]], [null,[630,1484,0,8,-9552]],
     [null,[1597,1484,0,8,-9594]], [null,[399,1487,0,8,-1213]], [null,[357,1490,0,8,-1566]],
-    [null,[1573,1496,0,8,-9471]], [null,[1653,1506,0,8,-10438]]
+    [null,[1573,1496,0,8,-9471]], [null,[1653,1506,0,8,-10438]], [null,[160,704,0,14,-100]],
+    [null,[160,752,0,14,-100]], [null,[480,688,0,14,-78]], [null,[432,640,0,14,-110]],
+    [null,[528,720,0,14,-110]], [null,[1264,144,0,14,-78]], [null,[1184,192,0,14,-110]],
+    [null,[1328,240,0,14,-110]], [null,[1200,656,0,14,-34]], [null,[1152,704,0,14,-213]],
+    [null,[1264,688,0,14,-213]], [null,[1248,1152,0,14,-34]], [null,[1168,1168,0,14,-213]],
+    [null,[1232,1152,0,14,-321]], [null,[1552,1376,0,14,-213]], [null,[1616,1376,0,14,-213]],
+    [null,[208,928,0,14,-190]], [null,[144,1184,0,14,-125]], [null,[848,1104,0,14,-257]],
+    [null,[800,1152,0,14,-126]], [null,[896,1152,0,14,-127]], [null,[848,1184,0,14,-190]]
   ],
   "recast": {
     "11": {
@@ -2906,7 +2913,1238 @@
           }
         }
       ]
+    },
+    {
+      "rect": [97, 90, 10, 2],
+      "actions": [
+        {
+          "when": {
+            "if": [{"hour": [18, 6]}, {"gone": "Store watch"}],
+            "unless": "Grain opened",
+            "actions": [
+              {
+                "when": {
+                  "ask": "This door leads to the street. You hear people outside, waiting for morning. Do you let them in?",
+                  "actions": [
+                    {"set": "Grain opened"},
+                    {"set": "Balint gone"},
+                    {"set": "House hostile"},
+                    {"message": "They pour in with baskets and pots. By morning every bin is empty!"},
+                    {"xp": 5000}
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "if": [{"hour": [18, 6]}, "Watch paid"],
+            "unless": ["Grain opened"],
+            "actions": [
+              {
+                "when": {
+                  "ask": "This door leads to the street. You hear people outside, waiting for morning. Do you let them in?",
+                  "actions": [
+                    {"set": "Grain opened"},
+                    {"set": "Balint gone"},
+                    {"set": "House hostile"},
+                    {"message": "They pour in with baskets and pots. By morning every bin is empty!"},
+                    {"xp": 5000}
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
-  "requires": ["draj-market.json", "draj-pyramid.json", "draj-sewers.json", "draj-teaquetzl.json"]
+  "requires": ["draj-market.json", "draj-pyramid.json", "draj-sewers.json", "draj-teaquetzl.json", "merchants-isle.json"],
+  "flags": {
+    "Cuetzal told": {"number": 195, "bit": 0},
+    "Tally": {"number": 195, "bit": 1},
+    "Balint gone": {"number": 195, "bit": 2},
+    "Balint paid": {"number": 195, "bit": 3},
+    "Grain opened": {"number": 195, "bit": 4},
+    "Met Ydris": {"number": 195, "bit": 5},
+    "Tunnel": {"number": 195, "bit": 6},
+    "House hostile": {"number": 195, "bit": 7},
+    "Ydris dead": {"number": 195, "bit": 8},
+    "Met Tlotipec": {"number": 195, "bit": 9},
+    "Tlotipec vouches": {"number": 195, "bit": 10},
+    "Brother told": {"number": 195, "bit": 11},
+    "Balint dead": {"number": 195, "bit": 12},
+    "Knives done": {"number": 195, "bit": 13},
+    "Izel has tally": {"number": 195, "bit": 14},
+    "Court roll": {"number": 197, "bit": 0},
+    "Study roll": {"number": 197, "bit": 1},
+    "Stores roll": {"number": 197, "bit": 2},
+    "Office roll": {"number": 197, "bit": 3},
+    "Night office roll": {"number": 197, "bit": 4},
+    "School roll": {"number": 197, "bit": 5},
+    "Watch roll 2": {"number": 197, "bit": 6},
+    "Watch paid": {"number": 197, "bit": 7},
+    "Tally found": {"number": 197, "bit": 8},
+    "Sword taken": {"number": 197, "bit": 9}
+  },
+  "shared": {
+    "Met Ylakez": "draj-market.json",
+    "Sickness known": "draj-market.json",
+    "Patriarch unmasked": "merchants-isle.json"
+  },
+  "actors": [
+    {
+      "at": [160, 704, 100],
+      "mood": "talk",
+      "group": "Door guards",
+      "sheet": {
+        "name": "House Guard",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "face": 47,
+      "loot": [31018],
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "sight": {"range": 6, "unless": "Met Ydris", "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "They're here! Close the passage!",
+          "if": "House hostile",
+          "actions": [{"fight": "Door guards"}]
+        },
+        {"text": "Go on in. Don't touch anything.", "if": "Met Ydris", "answers": [{"text": "Goodbye."}]},
+        {
+          "text": "Yes? Oh, it's you. From the sewers. He's waiting for you.",
+          "answers": [{"text": "  Who is waiting for us?", "next": "who"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "who",
+          "text": "Ydris. This is his house, so wipe your feet. He's by the pool, or in his study after dark."
+        }
+      ]
+    },
+    {
+      "at": [160, 752, 100],
+      "mood": "peaceful",
+      "group": "Door guards",
+      "sheet": {
+        "name": "House Guard",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "killed": {"actions": [{"set": "House hostile"}]}
+    },
+    {
+      "at": [480, 688, 78],
+      "mood": "talk",
+      "group": "Court",
+      "sheet": {
+        "name": "Ydris",
+        "class 1": 17,
+        "level 1": 8,
+        "hp": 36,
+        "max hp": 36,
+        "rolled hp": 36,
+        "thac0": 17,
+        "save death": 12,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 15,
+        "save spell": 13,
+        "DEX": 16,
+        "base DEX": 16,
+        "INT": 17,
+        "base INT": 17,
+        "CHA": 15,
+        "base CHA": 15,
+        "spell set": 0,
+        "psionic set": 0
+      },
+      "face": 105,
+      "loot": [1184],
+      "talk": [
+        {
+          "text": "You dare come back here?! Kill them!",
+          "if": "House hostile",
+          "actions": [{"fight": "Court"}]
+        },
+        {
+          "text": "The tunnel is yours when you need it. Bring your people here, and keep them quiet.",
+          "if": "Tunnel",
+          "answers": [{"text": "  Where does it come out?", "next": "out"}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "Have you thought about my price?",
+          "if": "Met Ydris",
+          "answers": [
+            {"text": "  What was it again?", "next": "price"},
+            {"text": "  Here is Balint's tally.", "next": "give", "if": "Tally"},
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "So you're the slaves who broke an army. My guards wanted to sell you. I said we should talk first.",
+          "actions": [{"set": "Met Ydris"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What do you want from us?", "next": "want"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "who",
+          "text": "Ydris, of House Tsalaxa. I look after the villa while my brother is away.",
+          "answers": [
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "  Where is your brother?", "next": "away", "unless": "Patriarch unmasked"},
+            {"text": "  What do you want from us?", "next": "want"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "away",
+          "text": "Away. I don't talk about family with people I've just met.",
+          "answers": [{"text": "  What do you want from us?", "next": "want"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "bro",
+          "text": "On the Grey Isles. He never could write a decent letter. For a year now they've been so polite!",
+          "answers": [
+            {"text": "  A shapechanger took his place. He's dead.", "next": "dead"},
+            {"text": "  What do you want from us?", "next": "want"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "dead",
+          "text": "Dead? And I've been writing to a monster for a year! Why didn't his wife tell me?",
+          "answers": [
+            {"text": "  We thought you should know.", "next": "free"},
+            {"text": "  That news is worth 3,000 ceramic.", "next": "sell"}
+          ]
+        },
+        {
+          "id": "free",
+          "text": "Now I owe you, and I hate that. There's a tunnel under this house, out past the wall. It's yours when you need it.",
+          "actions": [{"set": "Brother told"}, {"set": "Tunnel"}, {"xp": 5000}]
+        },
+        {
+          "id": "sell",
+          "text": "Ha! You should have been merchants. Take it. And there's a tunnel under this house, out past the wall. Use it once.",
+          "actions": [{"set": "Brother told"}, {"set": "Tunnel"}, {"money": 3000}, {"xp": 5000}]
+        },
+        {
+          "id": "want",
+          "text": "You didn't come back to Draj for the pulque. Whatever you're after, you'll need a way out. I have one.",
+          "answers": [{"text": "  What way out?", "next": "way"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "way",
+          "text": "A tunnel, from my cellar to the far side of the wall. The templars don't know about it.",
+          "answers": [{"text": "  What does it cost?", "next": "price"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "price",
+          "text": "Balint the templar keeps a tally of his grain. My name is in it. Bring it to me, and the tunnel is yours.",
+          "answers": [
+            {"text": "  Here it is.", "next": "give", "if": "Tally"},
+            {"text": "  Why is your name in it?", "next": "why"},
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "why",
+          "text": "He pays me to store his sacks and keep my mouth shut. If the king hears about it, we'll both lose our hearts.",
+          "answers": [{"text": "  Here is the tally.", "next": "give", "if": "Tally"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "give",
+          "text": "Good. This will burn nicely. The tunnel is yours. Come to me when you need it.",
+          "actions": [{"clear": "Tally"}, {"set": "Tunnel"}, {"xp": 5000}]
+        },
+        {
+          "id": "out",
+          "text": "In a dry ditch, a long walk from the nearest guard. That's all you need to know today."
+        }
+      ],
+      "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
+      "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]}
+    },
+    {
+      "at": [432, 640, 110],
+      "mood": "peaceful",
+      "group": "Court",
+      "sheet": {
+        "name": "House Giant",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 70,
+        "max hp": 70,
+        "rolled hp": 70,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 21,
+        "base STR": 21,
+        "CON": 17,
+        "base CON": 17,
+        "INT": 7,
+        "base INT": 7,
+        "race": 12
+      },
+      "killed": {"actions": [{"set": "House hostile"}]}
+    },
+    {
+      "at": [528, 720, 110],
+      "mood": "peaceful",
+      "group": "Court",
+      "sheet": {
+        "name": "House Giant",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 70,
+        "max hp": 70,
+        "rolled hp": 70,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 21,
+        "base STR": 21,
+        "CON": 17,
+        "base CON": 17,
+        "INT": 7,
+        "base INT": 7,
+        "race": 12
+      },
+      "killed": {"actions": [{"set": "House hostile"}]}
+    },
+    {
+      "at": [1264, 144, 78],
+      "mood": "talk",
+      "group": "Study",
+      "sheet": {
+        "name": "Ydris",
+        "class 1": 17,
+        "level 1": 8,
+        "hp": 36,
+        "max hp": 36,
+        "rolled hp": 36,
+        "thac0": 17,
+        "save death": 12,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 15,
+        "save spell": 13,
+        "DEX": 16,
+        "base DEX": 16,
+        "INT": 17,
+        "base INT": 17,
+        "CHA": 15,
+        "base CHA": 15,
+        "spell set": 0,
+        "psionic set": 0
+      },
+      "face": 105,
+      "loot": [1184],
+      "talk": [
+        {
+          "text": "You dare come back here?! Kill them!",
+          "if": "House hostile",
+          "actions": [{"fight": "Study"}]
+        },
+        {
+          "text": "The tunnel is yours when you need it. Bring your people here, and keep them quiet.",
+          "if": "Tunnel",
+          "answers": [{"text": "  Where does it come out?", "next": "out"}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "Have you thought about my price?",
+          "if": "Met Ydris",
+          "answers": [
+            {"text": "  What was it again?", "next": "price"},
+            {"text": "  Here is Balint's tally.", "next": "give", "if": "Tally"},
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "So you're the slaves who broke an army. My guards wanted to sell you. I said we should talk first.",
+          "actions": [{"set": "Met Ydris"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What do you want from us?", "next": "want"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "who",
+          "text": "Ydris, of House Tsalaxa. I look after the villa while my brother is away.",
+          "answers": [
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "  Where is your brother?", "next": "away", "unless": "Patriarch unmasked"},
+            {"text": "  What do you want from us?", "next": "want"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "away",
+          "text": "Away. I don't talk about family with people I've just met.",
+          "answers": [{"text": "  What do you want from us?", "next": "want"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "bro",
+          "text": "On the Grey Isles. He never could write a decent letter. For a year now they've been so polite!",
+          "answers": [
+            {"text": "  A shapechanger took his place. He's dead.", "next": "dead"},
+            {"text": "  What do you want from us?", "next": "want"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "dead",
+          "text": "Dead? And I've been writing to a monster for a year! Why didn't his wife tell me?",
+          "answers": [
+            {"text": "  We thought you should know.", "next": "free"},
+            {"text": "  That news is worth 3,000 ceramic.", "next": "sell"}
+          ]
+        },
+        {
+          "id": "free",
+          "text": "Now I owe you, and I hate that. There's a tunnel under this house, out past the wall. It's yours when you need it.",
+          "actions": [{"set": "Brother told"}, {"set": "Tunnel"}, {"xp": 5000}]
+        },
+        {
+          "id": "sell",
+          "text": "Ha! You should have been merchants. Take it. And there's a tunnel under this house, out past the wall. Use it once.",
+          "actions": [{"set": "Brother told"}, {"set": "Tunnel"}, {"money": 3000}, {"xp": 5000}]
+        },
+        {
+          "id": "want",
+          "text": "You didn't come back to Draj for the pulque. Whatever you're after, you'll need a way out. I have one.",
+          "answers": [{"text": "  What way out?", "next": "way"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "way",
+          "text": "A tunnel, from my cellar to the far side of the wall. The templars don't know about it.",
+          "answers": [{"text": "  What does it cost?", "next": "price"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "price",
+          "text": "Balint the templar keeps a tally of his grain. My name is in it. Bring it to me, and the tunnel is yours.",
+          "answers": [
+            {"text": "  Here it is.", "next": "give", "if": "Tally"},
+            {"text": "  Why is your name in it?", "next": "why"},
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "why",
+          "text": "He pays me to store his sacks and keep my mouth shut. If the king hears about it, we'll both lose our hearts.",
+          "answers": [{"text": "  Here is the tally.", "next": "give", "if": "Tally"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "give",
+          "text": "Good. This will burn nicely. The tunnel is yours. Come to me when you need it.",
+          "actions": [{"clear": "Tally"}, {"set": "Tunnel"}, {"xp": 5000}]
+        },
+        {
+          "id": "out",
+          "text": "In a dry ditch, a long walk from the nearest guard. That's all you need to know today."
+        }
+      ],
+      "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
+      "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]}
+    },
+    {
+      "at": [1184, 192, 110],
+      "mood": "peaceful",
+      "group": "Study",
+      "sheet": {
+        "name": "House Giant",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 70,
+        "max hp": 70,
+        "rolled hp": 70,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 21,
+        "base STR": 21,
+        "CON": 17,
+        "base CON": 17,
+        "INT": 7,
+        "base INT": 7,
+        "race": 12
+      },
+      "killed": {"actions": [{"set": "House hostile"}]}
+    },
+    {
+      "at": [1328, 240, 110],
+      "mood": "peaceful",
+      "group": "Study",
+      "sheet": {
+        "name": "House Giant",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 70,
+        "max hp": 70,
+        "rolled hp": 70,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 21,
+        "base STR": 21,
+        "CON": 17,
+        "base CON": 17,
+        "INT": 7,
+        "base INT": 7,
+        "race": 12
+      },
+      "killed": {"actions": [{"set": "House hostile"}]}
+    },
+    {
+      "at": [1200, 656, 34],
+      "mood": "talk",
+      "group": "Stores",
+      "sheet": {
+        "name": "Balint",
+        "class 1": 19,
+        "level 1": 8,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 16,
+        "save death": 7,
+        "save wand": 11,
+        "save petrify": 10,
+        "save breath": 13,
+        "save spell": 12,
+        "WIS": 16,
+        "base WIS": 16,
+        "INT": 14,
+        "base INT": 14
+      },
+      "face": 34,
+      "gear": {},
+      "loot": [1013, 1189, 1033, 1034, 1035],
+      "talk": [
+        {
+          "text": "You have your money. Get out, and don't come here again!",
+          "if": "Balint paid",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Who let you in? These stores belong to the temple!",
+          "answers": [
+            {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
+            {"text": "  People are starving. Open the stores!", "next": "open"},
+            {"text": "  Your daughter sent us.", "next": "girl", "if": "Met Ylakez"},
+            {"text": "We're going. Goodbye."}
+          ]
+        },
+        {
+          "id": "open",
+          "text": "There's nothing to open! The harvest failed. Ask any templar.",
+          "answers": [
+            {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
+            {"text": "  Then we'll open them ourselves.", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "girl",
+          "text": "I have no daughter. She gave my grain to slaves. Now she can starve with them.",
+          "answers": [
+            {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
+            {"text": "  Then we'll open them ourselves.", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "tally",
+          "text": "Where did you... Give me that! Wait. Wait. How much do you want?",
+          "answers": [
+            {"text": "  2,000 ceramic, and open one store.", "next": "pay"},
+            {"text": "  Open them all, or you die.", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "pay",
+          "text": "Fine! Two thousand, and one store, for one day. Now give me that tally!",
+          "actions": [{"clear": "Tally"}, {"set": "Balint paid"}, {"money": 2000}, {"xp": 3000}]
+        },
+        {
+          "id": "fight",
+          "text": "Guards! Kill them, and throw them in with the jaguars!",
+          "actions": [{"fight": "Stores"}]
+        }
+      ],
+      "killed": {"actions": [{"set": "Balint dead"}, {"set": "Balint gone"}, {"set": "Grain opened"}]},
+      "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]}
+    },
+    {
+      "at": [1152, 704, 213],
+      "mood": "peaceful",
+      "group": "Stores",
+      "sheet": {
+        "name": "Temple Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026]
+    },
+    {
+      "at": [1264, 688, 213],
+      "mood": "peaceful",
+      "group": "Stores",
+      "sheet": {
+        "name": "Temple Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026, 31020]
+    },
+    {
+      "at": [1248, 1152, 34],
+      "mood": "talk",
+      "group": "Night office",
+      "sheet": {
+        "name": "Balint",
+        "class 1": 19,
+        "level 1": 8,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 16,
+        "save death": 7,
+        "save wand": 11,
+        "save petrify": 10,
+        "save breath": 13,
+        "save spell": 12,
+        "WIS": 16,
+        "base WIS": 16,
+        "INT": 14,
+        "base INT": 14
+      },
+      "face": 34,
+      "gear": {},
+      "loot": [1013, 1189, 1033, 1034, 1035],
+      "talk": [
+        {
+          "text": "You have your money. Get out, and don't come here again!",
+          "if": "Balint paid",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Who let you in? These stores belong to the temple!",
+          "answers": [
+            {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
+            {"text": "  People are starving. Open the stores!", "next": "open"},
+            {"text": "  Your daughter sent us.", "next": "girl", "if": "Met Ylakez"},
+            {"text": "We're going. Goodbye."}
+          ]
+        },
+        {
+          "id": "open",
+          "text": "There's nothing to open! The harvest failed. Ask any templar.",
+          "answers": [
+            {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
+            {"text": "  Then we'll open them ourselves.", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "girl",
+          "text": "I have no daughter. She gave my grain to slaves. Now she can starve with them.",
+          "answers": [
+            {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
+            {"text": "  Then we'll open them ourselves.", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "tally",
+          "text": "Where did you... Give me that! Wait. Wait. How much do you want?",
+          "answers": [
+            {"text": "  2,000 ceramic, and open one store.", "next": "pay"},
+            {"text": "  Open them all, or you die.", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "pay",
+          "text": "Fine! Two thousand, and one store, for one day. Now give me that tally!",
+          "actions": [{"clear": "Tally"}, {"set": "Balint paid"}, {"money": 2000}, {"xp": 3000}]
+        },
+        {
+          "id": "fight",
+          "text": "Guards! Kill them, and throw them in with the jaguars!",
+          "actions": [{"fight": "Night office"}]
+        }
+      ],
+      "killed": {"actions": [{"set": "Balint dead"}, {"set": "Balint gone"}, {"set": "Grain opened"}]},
+      "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]}
+    },
+    {
+      "at": [1168, 1168, 213],
+      "mood": "peaceful",
+      "group": "Night office",
+      "sheet": {
+        "name": "Temple Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026]
+    },
+    {
+      "at": [1232, 1152, 321],
+      "mood": "talk",
+      "group": "Office",
+      "sheet": {
+        "name": "Cuetzal",
+        "class 1": 19,
+        "level 1": 2,
+        "hp": 9,
+        "max hp": 9,
+        "rolled hp": 9,
+        "thac0": 20,
+        "save death": 10,
+        "save wand": 14,
+        "save petrify": 13,
+        "save breath": 16,
+        "save spell": 15,
+        "WIS": 13,
+        "base WIS": 13
+      },
+      "face": 89,
+      "sight": {"range": 5, "unless": "Tally", "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "You've got it. Now go, before he comes back!",
+          "if": "Tally",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "I heard it all from in here. My father's dead. Please, just go!",
+          "if": "Balint dead",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "They came for my father. I'm still counting sacks. Somebody has to.",
+          "if": "Izel has tally",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "My father ran away in the night. I'm still counting sacks. So far there are none.",
+          "if": "Balint gone",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "You came? I thought I dreamed that! It's in the chest. I'm not looking.",
+          "if": "Cuetzal told",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "You can't be in here! This is my father's office.",
+          "answers": [{"text": "  Who is your father?", "next": "who"}, {"text": "Goodbye."}]
+        },
+        {"id": "who", "text": "Balint! He runs the stores, and he has people whipped for less. Go!"}
+      ]
+    },
+    {
+      "at": [1109, 1119, 1563],
+      "use": {
+        "if": ["Cuetzal told", {"hour": [6, 18]}],
+        "unless": "Balint gone",
+        "flag": "Tally found",
+        "closed": "You can't get at the chest without being seen.",
+        "empty": "There is nothing left in the chest but dust.",
+        "actions": [
+          {"set": "Tally"},
+          {"message": "The tally lists every sack that came in. There is grain here for a year!"}
+        ]
+      }
+    },
+    {
+      "at": [876, 135, 1563],
+      "use": {
+        "trap": true,
+        "flag": "Sword taken",
+        "closed": "The chest is empty.",
+        "actions": [
+          {"give": {"gift": "Great Sword +3"}},
+          {"set": "House hostile"},
+          {"message": "A bell rings somewhere below. House Tsalaxa knows!"},
+          {"when": {"if": {"hour": [6, 18]}, "actions": [{"fight": "Court"}], "else": [{"fight": "Study"}]}}
+        ]
+      }
+    },
+    {
+      "at": [1552, 1376, 213],
+      "mood": "talk",
+      "group": "Store watch",
+      "sheet": {
+        "name": "Temple Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "face": 90,
+      "loot": [1023, 1026, 31031],
+      "sight": {"range": 6, "unless": "Watch paid", "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "We didn't see you. We're going to stand over there for a while.",
+          "if": "Watch paid",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Nobody comes back here! Turn around!",
+          "answers": [
+            {"text": "  Here's 100 ceramic. Go and have a drink.", "next": "drink", "if": {"purse": 100}},
+            {"text": "  Get out of our way.", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "drink",
+          "text": "A hundred? Nobody's touched that door all night. Nobody's here now, either.",
+          "actions": [{"pay": 100}, {"set": "Watch paid"}]
+        },
+        {"id": "fight", "text": "Wrong answer! Get them!", "actions": [{"fight": "Store watch"}]}
+      ]
+    },
+    {
+      "at": [1616, 1376, 213],
+      "mood": "peaceful",
+      "group": "Store watch",
+      "sheet": {
+        "name": "Temple Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "loot": [1023, 1026]
+    },
+    {
+      "at": [208, 928, 190],
+      "mood": "talk",
+      "sheet": {
+        "name": "Cook",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17
+      },
+      "face": 3,
+      "talk": [
+        {
+          "text": "Out of my kitchen! Unless you can peel.",
+          "answers": [{"text": "  Whose kitchen is this?", "next": "who"}, {"text": "Goodbye."}]
+        },
+        {"id": "who", "text": "Mine! The house is Ydris's. The kitchen's mine."}
+      ],
+      "gear": {}
+    },
+    {
+      "at": [144, 1184, 125],
+      "mood": "talk",
+      "sheet": {
+        "name": "Slave",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 9,
+        "base INT": 9
+      },
+      "face": 53,
+      "talk": [
+        {
+          "text": "Do you want to see something? I can move a cup without touching it!",
+          "answers": [{"text": "  Who taught you that?", "next": "who"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "who",
+          "text": "An old man. He comes after dark, to the room past the guards' beds. Don't tell anyone!"
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [848, 1104, 257],
+      "mood": "talk",
+      "group": "School",
+      "sheet": {
+        "name": "Tlotipec",
+        "class 1": 12,
+        "level 1": 10,
+        "hp": 44,
+        "max hp": 44,
+        "rolled hp": 44,
+        "thac0": 16,
+        "save death": 11,
+        "save wand": 11,
+        "save petrify": 8,
+        "save breath": 13,
+        "save spell": 12,
+        "STR": 15,
+        "base STR": 15,
+        "INT": 13,
+        "base INT": 13,
+        "WIS": 18,
+        "base WIS": 18,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 17,
+        "base CON": 17,
+        "CHA": 14,
+        "base CHA": 14
+      },
+      "face": 43,
+      "sight": {"range": 6, "unless": "Met Tlotipec", "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "I've sent word about you. Now they have to decide. Go quietly.",
+          "if": "Tlotipec vouches",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Sit, if you like. Mind the cups.",
+          "if": "Met Tlotipec",
+          "answers": [
+            {"text": "  What do you teach here?", "next": "school"},
+            {"text": "  People fall asleep and don't wake up.", "next": "sleep", "if": "Sickness known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You didn't call the guards. Good! Then sit down, and mind the cups.",
+          "actions": [{"set": "Met Tlotipec"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What is this place?", "next": "school"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "who",
+          "text": "Tlotipec. I was born in this house. I sold slaves for it, too. Now I teach them.",
+          "answers": [
+            {"text": "  What do you teach them?", "next": "school"},
+            {"text": "  Does Ydris know you're here?", "next": "own"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "school",
+          "text": "The Way. Nobody can put a chain on your mind.",
+          "answers": [
+            {"text": "  Does Ydris know you're here?", "next": "own"},
+            {"text": "  People fall asleep and don't wake up.", "next": "sleep", "if": "Sickness known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "own",
+          "text": "He thinks I left Draj. The men who guard this room are my students, too.",
+          "answers": [
+            {"text": "  What do you teach them?", "next": "school"},
+            {"text": "  People fall asleep and don't wake up.", "next": "sleep", "if": "Sickness known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sleep",
+          "text": "I've looked into their minds. They aren't sick. Something is drinking the life out of them, and it's in the pyramid.",
+          "answers": [{"text": "  We'll stop it.", "next": "vouch"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "vouch",
+          "text": "Then there are people you should meet. I'll tell them they can trust you. They'll find you.",
+          "actions": [{"set": "Tlotipec vouches"}, {"xp": 2000}]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [800, 1152, 126],
+      "mood": "peaceful",
+      "group": "School",
+      "sheet": {
+        "name": "Pupil",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "WIS": 14,
+        "base WIS": 14
+      },
+      "gear": {}
+    },
+    {
+      "at": [896, 1152, 127],
+      "mood": "peaceful",
+      "group": "School",
+      "sheet": {
+        "name": "Pupil",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "WIS": 14,
+        "base WIS": 14
+      },
+      "gear": {}
+    },
+    {
+      "at": [848, 1184, 190],
+      "mood": "peaceful",
+      "group": "School",
+      "sheet": {
+        "name": "Pupil",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "WIS": 14,
+        "base WIS": 14
+      },
+      "gear": {}
+    }
+  ],
+  "encounter": [
+    {
+      "visit": "Court roll",
+      "every": true,
+      "if": {"hour": [6, 18]},
+      "chance": 100,
+      "group": "Court",
+      "unless": "Ydris dead"
+    },
+    {
+      "visit": "Study roll",
+      "every": true,
+      "if": {"hour": [18, 6]},
+      "chance": 100,
+      "group": "Study",
+      "unless": "Ydris dead"
+    },
+    {
+      "visit": "Stores roll",
+      "every": true,
+      "if": {"hour": [6, 18]},
+      "chance": 100,
+      "group": "Stores",
+      "unless": "Balint gone"
+    },
+    {
+      "visit": "Night office roll",
+      "every": true,
+      "if": {"hour": [18, 6]},
+      "chance": 100,
+      "group": "Night office",
+      "unless": "Balint gone"
+    },
+    {"visit": "Office roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Office"},
+    {"visit": "School roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "School"},
+    {
+      "visit": "Watch roll 2",
+      "every": true,
+      "if": {"hour": [18, 6]},
+      "chance": 100,
+      "group": "Store watch",
+      "unless": "Grain opened"
+    }
+  ]
 }
