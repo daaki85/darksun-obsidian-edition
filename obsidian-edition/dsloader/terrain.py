@@ -77,7 +77,7 @@ def edges(game, bank, brush, cells, edits):
             edits[pos] = [*pos, {"art": key, "tile": numbers[mask]}]
 
 
-def paint(layout, layer, cells, tile, bank=None, brush=SINGLE, wall=None):
+def paint(layout, layer, cells, tile, bank=None, brush=SINGLE):
     """Batch a drag or rectangle without repeatedly scanning the whole map."""
     edits = {(row[0], row[1]): row for row in layout.get(layer, [])}
     if brush == STAMP:
@@ -91,7 +91,4 @@ def paint(layout, layer, cells, tile, bank=None, brush=SINGLE, wall=None):
     else:
         for pos in cells:
             edits[pos] = [*pos, *tile]
-        if wall:
-            n, donor = wall
-            layout["walls"] = [r for r in layout.get("walls", []) if r[0] != n] + [[n, donor, n]]
     layout[layer] = list(edits.values())

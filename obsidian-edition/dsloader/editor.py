@@ -11,7 +11,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, arealimits, areas, areaset, areastory, areatest, gpl, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, arealimits, areapiece, areas, areaset, areastory, areatest, gpl, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
@@ -1581,8 +1581,9 @@ class Editor:
         most = 999 if self.mode.get() == "Ground" and donor >= 256 else 255
         value = areas.number(int(self.brush.get()), 0, most) if brush == terrain.SINGLE else None
         if self.mode.get() == "Blocking":
-            wall = (value & 31, donor) if self.wall == value else None
-            terrain.paint(self.layout, "grid", cells, [value], wall=wall)
+            if self.wall == value:
+                value = areapiece.wall_value(self.stock, self.layout, donor, value)
+            terrain.paint(self.layout, "grid", cells, [value])
             return
         bank = self.donor.get() if donor >= 256 else None
         if bank:
