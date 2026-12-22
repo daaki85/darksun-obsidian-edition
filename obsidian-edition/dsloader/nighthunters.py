@@ -12,7 +12,8 @@ With Day and night on, the Loader's copy reads the game's clock there (18:00 to 
   once it has rolled, so nothing is kept in a save.
 - The Rampager (AD&D's so-ut, which "only attacks at night": Terrors of the Desert, So-ut) comes
   only at night. By day its draw is made again among the other creatures of the list; at night
-  another draw turns into one TURNED in 1,000 times, so that it is 15% of the draws, not 5%.
+  another draw turns into one TURNED in 1,000 times, so that it is 15% of the draws, not 5%
+  (after the last battle, whose first draw is 0-666: about 17% of that draw, not 7%).
 
 The Rampagers a story places are not this script's, and stay. Wake of the Ravager has no such
 script: its foes are each map's own.

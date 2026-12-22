@@ -900,8 +900,8 @@ no saved number is used:
   1-4 on a d10.)
 - At 359h, the draw for the rarest creature (under 50 of 0-999, number 62), only where that is the Rampager
   (object 171: the lists of regions 2, 4, 5, 7 and 8): by day such a draw becomes 50 + 0-616, another
-  creature's; at night another draw becomes the Rampager's 105 times in 1,000, 15% in all. *Terrors of the
-  Desert*: "A so-ut only attacks at night."
+  creature's; at night another draw becomes the Rampager's 105 times in 1,000, 15% in all (about 17% on
+  the first draw after the last battle, which the game rolls 0-666). *Terrors of the Desert*: "A so-ut only attacks at night."
 
 With Day and night off when the game starts, GPL 98 is the game's. Wake of the Ravager has no shared script of
 this kind. Tests: `tests/test_nighthunters.py`, which runs both tests for every hour.
