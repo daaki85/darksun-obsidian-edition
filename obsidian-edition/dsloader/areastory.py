@@ -192,8 +192,9 @@ def door_numbers(actors, objects, rav, fittings=()):
     return numbers
 
 
-def clone(stock, objects, actor, original, number, custom=False, foe=False):
-    """A private object for this placement, even if the same picture occurs elsewhere."""
+def clone(stock, objects, actor, original, number, custom=False, foe=False, look=None):
+    """A private object for this placement, even if the same picture occurs elsewhere. LOOK: the
+    name number SL's Look box shows for searched or switched scenery (islesart.LOOKS)."""
     rav = stock.game == "wotr"
     mode = next((k for k in ("use", "switch", "water", "door", "rest") if k in actor), None)
     if mode:
@@ -220,7 +221,8 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False):
             rdff = dataitems.chunk(records, end)
         # The donor provides the use behaviour. Keep the original Look name
         # on named scenery, including chests with a lock or trap.
-        if mode == "rest" or (donor != original and ("RDFF", original) in objects):
+        named = look is not None and mode in ("use", "switch") and not rav
+        if mode == "rest" or named or (donor != original and ("RDFF", original) in objects):
             at = 20 if rav else game.ITEM_NAME
             if mode == "rest":
                 # A switch supplies Use, but Look should describe the fire.
@@ -228,6 +230,8 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False):
                     name, = struct.unpack_from("<H", item(objects, 1317), at)
                 else:
                     name = 161  # NAME 1, Fire equipment
+            elif named:
+                name = look
             else:
                 name, = struct.unpack_from("<H", item(objects, original), at)
             if name != 9999:
@@ -1547,7 +1551,8 @@ class Story:
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
-                              actor.get("group") in fought_groups(self.layout)))
+                              actor.get("group") in fought_groups(self.layout),
+                              islesart.LOOKS.get(islesart.scenery(ref))))
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.
                 from . import areaart
