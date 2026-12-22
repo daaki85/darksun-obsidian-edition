@@ -52,7 +52,7 @@ EFFECTS: Dict[str, object] = {
     # the AC's effects (game.attack_ac, the chance to hit): Armor, Bio-Feedback, Shielded, Dispel Evil, Displaced
     "EFFECT_IMPROVED_AC": 5, "EFFECT_BIOFEEDBACK": 8, "EFFECT_SHIELDED": 89, "EFFECT_DISPEL_EVIL": 28,
     "EFFECT_DISPLACEMENT": 29,
-    "EFFECT_SAVE_PENALTY": NO_EFFECT, "STINK_EFFECT": NO_EFFECT + 5,
+    "EFFECT_SAVE_PENALTY": NO_EFFECT,
     # the new spells' (ravspells: 320-325, their effects the records 113-116 the Loader fills in)
     "GRACE_EFFECT": ravspells.GRACE_EFFECT, "CLAW_EFFECT": ravspells.CLAW_EFFECT,
     "FOG_EFFECT": ravspells.FOG_EFFECT, "FRIENDS_EFFECT": ravspells.FRIENDS_EFFECT,
@@ -70,7 +70,10 @@ EFFECTS: Dict[str, object] = {
     # Hasted 42 or 51 twice; Slowed 52 half (game.SPEED_EFFECTS; DSCLOG2's SPEED_HALVES the same)
     "SPEED_EFFECTS": (((69, 66, 56), None), ((91, 50), "/2"), ((42, 51), "x2"), ((52,), "/2")),
     "HALVING_EFFECTS": ((77, 0x02), (73, 0x04), (78, 0x80), (38, 0x06)),  # Prot Fire, Cold, Lightning; Fire Shield
-    "HIT_EFFECTS": ((9, 1), (22, -1), (91, -4), (106, 1)),  # Blessed, Cursed, Slowed, Weapon Grafted
+    # Blessed, Cursed, Slowed, Impeded, Weapon Grafted, Heat Exhaustion (its to-hit routine: HIT_EFFECTS_RAV),
+    # then the mod's Fogbolt and the stinkpot's Nauseated (DSCLOG2's NS_SWING, STINK_SWING)
+    "HIT_EFFECTS": ((9, 1), (22, -1), (91, -4), (50, -2), (106, 1), (44, -2), (ravspells.FOG_EFFECT, -3),
+                    (ravager.NAUSEATED, -2)),
     # the effects that rule thief skills out or make one certain (game.THIEF_BLOCKED, THIEF_CERTAIN): SL's
     # by name in the sequel's numbers (SL's 25, Mirror Images, is the sequel's Detect Invisible, which had a
     # thief in Tyr hiding at 0): Berserk 7 and 102, Blind 10, Confused 21, Afraid 35, Feebleminded 37,
@@ -2315,6 +2318,25 @@ class RavDiceLog(dicelog.DiceLog):
         """(SL's _write_slots' table: DSCLOG2's is in its tail.)"""
         return self._slots_table()
 
+    def _routine_parts(self, attacker_combatant: int, target_combatant: int, melee: bool) -> List[Tuple[str, int]]:
+        """What the sequel's to-hit routine works out from an effect rather than adds for having it: the
+        target's Life Drained (2 worse a level), the attacker's Berserk by its preserver level, a Soothe's
+        Extra Hit Points in melee."""
+        g = self.game
+        mine = g._effect_ids(attacker_combatant)
+        parts: List[Tuple[str, int]] = []
+        drained = g._first_effect(target_combatant, LIFE_DRAINED)
+        if drained is not None and drained[8]:
+            parts.append((f"target's Life Drained ({drained[8]})", -2 * drained[8]))
+        attacker = g.combatant_creature(attacker_combatant) if BERSERK in mine else None
+        if attacker is not None:
+            level = g.dual_level(attacker, BERSERK_CLASS) - 1
+            parts.append(("Berserk", level - int(level / 3)))
+        extra = g._first_effect(attacker_combatant, EXTRA_HP) if EXTRA_HP in mine and melee else None
+        if extra is not None and struct.unpack_from("<H", extra, 4)[0] == SOOTHE:
+            parts.append(("Soothe", -2))
+        return parts
+
     def _hit_effects(self, attacker: int, attacker_combatant: int, target_combatant: int, mode: Optional[int],
                      item_type: Optional[int], e) -> List[Tuple[str, int]]:
         """The sequel's to-hit routine (628h:66h, 8599Eh; SL's 5B8h:EDh), besides STR or DEX: the target's
@@ -2323,18 +2345,8 @@ class RavDiceLog(dicelog.DiceLog):
         (SL's _halfling_shot); the girdle of Urnst (DSCLOG2's ITEM_REAR)."""
         g = self.game
         mine, theirs = g._effect_ids(attacker_combatant), g._effect_ids(target_combatant)
-        parts: List[Tuple[str, int]] = []
-        drained = g._first_effect(target_combatant, LIFE_DRAINED)
-        if drained is not None and drained[8]:
-            parts.append((f"target's Life Drained ({drained[8]})", -2 * drained[8]))
+        parts = self._routine_parts(attacker_combatant, target_combatant, mode is not None and mode <= 1)
         parts += [(name, value) for eid, value, name in HIT_EFFECTS_RAV if eid in mine]
-        if BERSERK in mine:
-            level = g.dual_level(attacker, BERSERK_CLASS) - 1
-            parts.append(("Berserk", level - int(level / 3)))
-        if EXTRA_HP in mine and mode is not None and mode <= 1:
-            extra = g._first_effect(attacker_combatant, EXTRA_HP)
-            if extra is not None and struct.unpack_from("<H", extra, 4)[0] == SOOTHE:
-                parts.append(("Soothe", -2))
         if BLURRY in theirs:
             parts.append(("target's Blurry", -2))
         if PRAYER in mine:
@@ -2615,19 +2627,22 @@ class RavDiceLog(dicelog.DiceLog):
                 self.guest.write(self.tsr_hdr + RAV_FESTIVAL_DAY, want)
 
     def _predict(self, attacker: int, target: int) -> List["hitchance.Swing"]:
-        """dicelog's chance to hit, with the parts DSCLOG2 adds at the swing (_after_setup): In Pain's -4 on every
-        swing, Reverse Winds' -5 on a missile from or at one in the winds."""
+        """dicelog's chance to hit, with what the sequel's own to-hit routine adds (_routine_parts), and the
+        parts DSCLOG2 adds at the swing (_after_setup): In Pain's -4 on every swing, Reverse Winds' -5 on a
+        missile from or at one in the winds."""
         swings = super()._predict(attacker, target)
         if not swings:
             return swings
         try:
             pain = 4 if ravspells.PAIN_EFFECT in self.game._effect_ids(attacker) else 0
             winds = RW_TO_HIT if self.in_winds(attacker) or self.in_winds(target) else 0
+            routine = {missile: -sum(n for _, n in self._routine_parts(attacker, target, not missile))
+                       for missile in {s.missile for s in swings}}
         except (struct.error, IndexError, ValueError):
             return swings
         out = []
         for s in swings:
-            worse = pain + (winds if s.missile else 0)
+            worse = pain + (winds if s.missile else 0) + routine[s.missile]
             out.append(s._replace(need=s.need + worse, thac0=s.thac0 + worse,
                                   behind=None if s.behind is None else s.behind + worse) if worse else s)
         return out

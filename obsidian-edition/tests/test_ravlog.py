@@ -1595,7 +1595,7 @@ class EffectTests(unittest.TestCase):
         ravlog.apply_layout()
         self.assertEqual((game.PARALYZED_EFFECT, game.MIRROR_EFFECT, game.EFFECT_BLESSED, game.AFRAID_EFFECT),
                          (69, 46, 9, 35))
-        self.assertGreaterEqual(game.STINK_EFFECT, ravlog.NO_EFFECT)
+        self.assertEqual(game.STINK_EFFECT, ravager.NAUSEATED)  # (DSCLOG2's stinkpots)
         self.assertEqual((game.EFFECTS_SEG, game.EFFECTS_OFF), (0x3E71, 0x24D))
 
 
