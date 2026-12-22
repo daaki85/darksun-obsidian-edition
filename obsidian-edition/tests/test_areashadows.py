@@ -9,13 +9,26 @@ from dsloader import areashadows as shade, areas, icons
 
 
 class Shadows(unittest.TestCase):
-    def test_pale_ground_takes_a_plain_shade(self):
-        # Orange sand keeps the game's own warm shade. Pale floors must not turn red.
-        greys = [(i, i, i) for i in range(256)]
-        greys[40:46] = [(200, 176, 136), (148, 128, 104), (148, 100, 108), (220, 140, 70), (166, 95, 51), (148, 92, 60)]
-        table = shade.darker("sl", bytes(v for c in greys for v in c))
-        self.assertEqual(table[40], 41)
-        self.assertGreater(greys[table[43]][0], greys[table[43]][2] + 80)
+    def test_shades_as_the_game_does(self):
+        # Lit colours from the game's palettes with the shade its own maps give them, and a greyer
+        # and a redder one beside it that a wrong tint would take.
+        cases = {3: ((39, 24, 12), (30, 16, 6), (28, 18, 10), (33, 19, 9)),
+                 11: ((53, 44, 44), (43, 35, 35), (38, 33, 33), (45, 33, 30)),
+                 30: ((36, 28, 20), (28, 21, 14), (24, 21, 18), (31, 19, 10))}
+        for source, colours in cases.items():
+            pal = bytearray(768)
+            pal[120:132] = bytes(v for c in colours for v in c)
+            self.assertEqual(shade.darker("sl", bytes(pal), source)[40], 41, source)
+
+    def test_far_end_of_a_wall_casts_nothing(self):
+        grid = bytearray(128*98)
+        for y in (1, 2, 3):
+            grid[y*128 + 5] = 192
+        masks = shade.walls(grid)
+        self.assertNotIn(1*128 + 6, masks)
+        self.assertEqual(masks[2*128 + 6], shade.WEST)
+        self.assertEqual(masks[3*128 + 6], shade.FULL)
+        self.assertEqual(shade.walls(grid, wake=True)[1*128 + 6], shade.WEST)
 
     def test_walls_and_clipping(self):
         grid = bytearray(128*98)

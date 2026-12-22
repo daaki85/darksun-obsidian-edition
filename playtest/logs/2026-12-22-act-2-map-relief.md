@@ -15,3 +15,12 @@ Pictures: the pull request's.
   few seconds before a picture. The cause wasn't looked for.
 - Arrival squares only. No walk through, no talk, no fight. Not run on DOSBox-X or the recompiled
   program.
+
+## The game's own shade
+
+- Shade colours are now the game's own where it shades a map in the same palette, and a wall's far
+  end casts none. Merchants' Isle has the town's mauve shade, the tunnel the game's tunnels' brown.
+  The palettes of the outpost, the ruins and the maze have no shaded ground in the game: they keep
+  the even darkening.
+- Looked at in DOSBox with every staged map in place: 36 (107,33) and (63,33), 24 (60,56),
+  22 (88,54), 12 (56,52), 21 (22,14). Shade runs unbroken from each wall's foot. Arrivals only.

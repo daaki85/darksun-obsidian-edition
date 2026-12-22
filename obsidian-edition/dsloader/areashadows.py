@@ -16,45 +16,64 @@ NORTH = FULL ^ WEST
 PAINT = {"full": FULL, "west": WEST, "north": NORTH, "erase": 0}
 
 
+# Shattered Lands shades a colour to the palette's nearest to 60% of it plus 40% of a dark tint. The
+# tints (0 to 63 a channel) are fitted to the game's own shaded tiles, by the source map whose palette it is.
+# Other palettes have no shaded ground in the game to go by, and take an even darkening.
+TINTS = {**dict.fromkeys((1, 2, 3, 4, 5), (14, 4, 1)),
+         **dict.fromkeys((9, 10, 11, 18, 19, 20, 26, 36), (27, 14, 20)),
+         14: (14, 23, 5), 28: (14, 13, 3), 29: (14, 13, 3), 30: (10, 9, 7),
+         41: (17, 6, 5), 42: (18, 8, 1), 43: (12, 10, 4)}
+
+
 @lru_cache(maxsize=16)
-def darker(game, palette):
-    """DSCLOG2 WS_BUILD with the current neutral gains or the warm SL fit."""
+def darker(game, palette, source=None):
+    """The shade of every palette colour (0 to 63 a channel). Wake's is DSCLOG2 WS_BUILD's."""
     wake = game == "wotr"
     colours = [tuple(palette[i:i+3]) for i in range(0, 768, 3)]
     stable = range(32, 256) if wake else range(24, 240)
-    warm = (187, 180, 188), (1393, -469, -72)  # the fit to the game's own sand and brick
-    even = (189, 189, 189) if wake else (189, 185, 196), (0, 0, 0)
     keep = ravshine.CYCLED if wake else {p for run, _ in ravshine.SL_RUNS for p in run}
+    tint = None if wake else TINTS.get(source)
+    gain = (189, 189, 189) if wake else (189, 185, 196)
     table = bytearray(range(256))
     for i, rgb in enumerate(colours):
         if i in keep or i == 0:
             continue
-        # SL's warm fit suits the arena's orange sand and brick. Paler ground turns red with it.
-        gain, offset = warm if not wake and min(rgb) >= 24 and rgb[0] >= max(rgb[1:]) + 40 else even
-        r, g, b = (max(0, (c*k + a) >> 8) for c, k, a in zip(rgb, gain, offset))
-        limit = sum(rgb)*7//8
+        if tint:
+            r, g, b = (c*.6 + t*.4 for c, t in zip(rgb, tint))
+        else:
+            r, g, b = ((c*k) >> 8 for c, k in zip(rgb, gain))
+        limit = sum(rgb)*9//10 if tint else sum(rgb)*7//8
         best = float("inf")
         for j in stable:
             u, v, w = colours[j]
             if u+v+w >= limit:
                 continue
             x, y, z = u-r, v-g, w-b
-            distance = x*x + y*y + z*z + 4*((x-y)**2 + (y-z)**2)
+            distance = x*x + y*y + z*z
+            if not tint:
+                distance += 4*((x-y)**2 + (y-z)**2)
             if distance < best:
                 best, table[i] = distance, j
     return bytes(table)
 
 
 def walls(grid, wake=False):
-    """Sweep one square southeast. Match WALL_PASS on Wake's padded walls."""
+    """Sweep one square southeast. Match WALL_PASS on Wake's padded walls.
+
+    The far end of a Shattered Lands wall is its height, not its foot, so
+    that square casts nothing when the wall carries on below it.
+    """
     result = {}
     for i, value in enumerate(grid):
         if value < 192:
             continue
+        below = i+COLS < len(grid)
+        if not wake and below and grid[i+COLS] >= 192 and (i < COLS or grid[i-COLS] < 192):
+            continue
         east = i % COLS < COLS-1
         if east:
             result[i+1] = result.get(i+1, 0) | WEST
-        if i+COLS < len(grid):
+        if below:
             result[i+COLS] = result.get(i+COLS, 0) | NORTH
             if east:
                 result[i+COLS+1] = FULL
@@ -144,7 +163,7 @@ def apply(settings, region, src, palette, entries, imports, primary=None):
     original = fit_variations(region[key], masks, primary)
     imports.lit_ground = original
     ground = bytearray(original)
-    dark = darker(stock.game, bytes(palette))
+    dark = darker(stock.game, bytes(palette), src)
     # If a surface is entirely in shadow its original number can be reused.
     # Keep the lit sources for later masks, sampling and the preview toggle.
     imports.lit_tiles = {k: v for k, v in region.items() if k[0] == "TILE"}
