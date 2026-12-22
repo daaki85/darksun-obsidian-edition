@@ -3,6 +3,7 @@ layout's name finds its area and arrival square, and its scripts go into a scrip
 in place (with DSUN_SL, Shattered Lands' folder: the real GPLDATA.GFF)."""
 import os
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -41,6 +42,41 @@ class Jump(unittest.TestCase):
     def test_square_off_the_map_refused(self):
         with self.assertRaises(AssertionError):
             startat.jump(0x16, 128, 10)
+
+
+class Memory(bytearray):
+    """A running game's memory, as startat reads and writes it."""
+    def read(self, at, size):
+        return bytes(self[at:at + size])
+
+    def write(self, at, data):
+        self[at:at + len(data)] = data
+
+
+class Boxes(unittest.TestCase):
+    """The box triggers of a jump that didn't happen: the next one takes them away, the game's own stay."""
+    def test_old_boxes_given_back(self):
+        gm, ds, load = startat.SL, 0x1000, 0
+        g = Memory(0x80000)
+        heads = gm.heads * 16
+        records = 0x9000
+        g.write(ds + gm.triggers, struct.pack("<HH", 0, records // 16))
+        for n in range(20):  # (all free, one after another)
+            g.write(records + n * startat.RECORD + startat.NEXT, struct.pack("<H", n + 1 if n < 19 else 0xFFFF))
+        g.write(heads + startat.FREE_HEAD, struct.pack("<H", 0))
+        g.write(heads + startat.BOX_HEAD, struct.pack("<H", 0xFFFF))
+
+        def chain(at):
+            out, n = [], startat.word(g, heads + at)
+            while n != 0xFFFF:
+                out.append(n)
+                n = startat.word(g, records + n * startat.RECORD + startat.NEXT)
+            return out
+        put = [startat.put_box(g, ds, load, gm, script, 5, 5) for script in (4001, 74, 4002, 4002, 99, 4063)]
+        self.assertEqual(startat.take_boxes(g, ds, load, gm), 4)
+        self.assertEqual(chain(startat.BOX_HEAD), [put[4], put[1]])
+        self.assertEqual(sorted(chain(startat.FREE_HEAD) + [put[4], put[1]]), list(range(20)))
+        self.assertEqual(startat.take_boxes(g, ds, load, gm), 0)
 
 
 class Target(unittest.TestCase):

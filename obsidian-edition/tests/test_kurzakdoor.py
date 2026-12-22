@@ -57,6 +57,16 @@ class DoorMendTests(unittest.TestCase):
     def setUp(self):
         self.gd, self.m = Game(), kd.DoorMend()
 
+    def test_no_map_in_memory(self):
+        """The map's pointer null for a moment: nothing written through it, and the wait starts again."""
+        self.gd.guest.write(kd.SQUARE[1] * kd.MAP_WIDTH + kd.SQUARE[0], bytes([192]))
+        self.gd.guest.write(DS * 16 + kd.WALK_MAP, bytes(4))
+        before = bytes(self.gd.guest.mem)
+        self.assertFalse(self.m.check(self.gd))
+        self.gd.clock += kd.SHUT_FOR
+        self.assertFalse(self.m.check(self.gd))
+        self.assertEqual(bytes(self.gd.guest.mem), before)
+
     def test_open_door_barred_on_the_map_opened(self):
         """Both leaves open, the square shut for SHUT_FOR game seconds: floor."""
         self.assertFalse(self.m.check(self.gd))
