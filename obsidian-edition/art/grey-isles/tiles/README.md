@@ -32,6 +32,7 @@ the brightest treads at the top. The landing below leads to the door.
 For a drop away from the camera, show just the broken rim of rock.
 Use market or tribe 25–28 and 31 along the far shore. On the raised
 ground inland use market 39–41, 44 and 46 or tribe 36–39 and 41.
+The village's own map (area 16) borrows its cliffs from the game.
 In the Far Sands, shore 63–66 follow the same corners as 42, 44, 46
 and 48 on the high northeast bank. Keep the flat versions where
 the party crosses the shallows. Rock crests alternate between two
@@ -46,18 +47,16 @@ are in house 144–191 and 202–214. The last eleven tiles join the
 stair ridge and harbor slopes to sand and silt. House 192–199 supplies the roof
 and vent. Use 200–201 for the sleeping mats in the hold. Use 215–218 for the
 north–south passage roof. The ridge joins the family wing with 219–226
-and the warehouse with 227–234. The red sand junctions are in tribe
-210–250. The market bank keeps its original numbers. Choose house
-for the extra tiles on area 36.
+and the warehouse with 227–234. The market bank keeps its original
+numbers. Choose house for the extra tiles on area 36.
 
 Trodden earth meets plain sand in an uneven line. Those edges are in
-market 252–285 and tribe 251–300, drawn for the square's place in the
-two by two ground, so copy them from the maps instead of laying them by
-hand. In market 286–296 the paving gives way to the earth a stone at a
+market 252–285, drawn for the square's place in the two by two ground,
+so copy them from the map instead of laying them by hand. In market 286–296 the paving gives way to the earth a stone at a
 time. A map still holds 255 designs at most, but an Isles set may hold
 up to 999.
 
-Three of the outer sets in Shattered Lands leave the plain ground to the
+Four of the sets in Shattered Lands leave the plain ground to the
 game. Their `clear` colors mark where it shows, and the map's `grounds`
 says which area it comes from. The fear maze uses no set: its walls and
 floor are the game's own, borrowed with `recast`. The [layout notes](../../../DEVELOPMENT-AREAS.md#what-the-layout-records)
@@ -68,6 +67,7 @@ give the format.
 | Druid's isle, 25 | druid from 103 | Area 33's grass and earth |
 | Giants' isle, 37 | giants from 103 | Area 27's basalt and dark earth |
 | Curse ruins, 12 | ruins from 103 | Area 31's rose sand |
+| Tribe's village, 16 | tribe from 134 | Area 5's brown earth and gold sand |
 
 Each bank contains at least twenty hex strings of 256 one-byte local colour indices
 in row order. The accompanying RGB table is the artist's swatch list.
