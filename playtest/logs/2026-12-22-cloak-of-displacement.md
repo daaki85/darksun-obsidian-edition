@@ -47,7 +47,14 @@ The fight waits while the look pointer is up: put the walk arrow back (`pointer.
 ceramic for the silt spawn drops nothing more.
 
 **The icon drawn again.** Daaki found the first one (the game's cloak with violet glints) too like the Cloak of Protection's. It
-is now an upright hooded cloak in pale cloth with blue glints. The pictures above show the first one.
+was then an upright cloak in pale cloth, which looked like a hoodie, and is now the game's own cloak shape in pale sand cloth with a
+brown lining and blue glints. The pictures above show the first one, and the wide item box's picture the second.
+
+**The first miss in Wake of the Ravager.** The Tyr ambush, on DOSBox. Thy'rokh's sling was made a cloak while it lay in the pack
+(`ravitemset.py 10 28 14 250`). A thri-kreen can't wear one, so it went to Terrannus: "Displaced on Terrannus" in the log, AC 2 to 0.
+The next Draxan rolled an 18 against a needed 12 and missed, with "Cloak of Displacement: the first attack on its wearer in a fight
+misses" below it, and its second blow, a 14, hit for 11. `ravclick.py` does nothing while the X pointer stands outside the game's
+window: move it in and click once first.
 
 **Alagorn's story** ([img](img/2026-12-22-cloak-of-displacement/alagorn.png)). `giveobj.py 0 4620`, then `startat.py 0x07 71 30`
 stands the party by him and he talks at once: 1, 1, Y, then 5 (Clothes), 3. A menu run through to its end needs a click before
