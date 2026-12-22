@@ -9,6 +9,14 @@ from dsloader import areashadows as shade, areas, icons
 
 
 class Shadows(unittest.TestCase):
+    def test_pale_ground_takes_a_plain_shade(self):
+        # Orange sand keeps the game's own warm shade. Pale floors must not turn red.
+        greys = [(i, i, i) for i in range(256)]
+        greys[40:46] = [(200, 176, 136), (148, 128, 104), (148, 100, 108), (220, 140, 70), (166, 95, 51), (148, 92, 60)]
+        table = shade.darker("sl", bytes(v for c in greys for v in c))
+        self.assertEqual(table[40], 41)
+        self.assertGreater(greys[table[43]][0], greys[table[43]][2] + 80)
+
     def test_walls_and_clipping(self):
         grid = bytearray(128*98)
         grid[0] = grid[127] = grid[-1] = 192

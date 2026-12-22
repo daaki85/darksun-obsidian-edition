@@ -29,8 +29,8 @@ def darker(game, palette):
     for i, rgb in enumerate(colours):
         if i in keep or i == 0:
             continue
-        # SL's warm fit suits light sand and brick. Slate, grass and dark earth turn red with it.
-        gain, offset = warm if not wake and min(rgb) >= 24 and rgb[0] >= max(rgb[1:]) + 5 else even
+        # SL's warm fit suits the arena's orange sand and brick. Paler ground turns red with it.
+        gain, offset = warm if not wake and min(rgb) >= 24 and rgb[0] >= max(rgb[1:]) + 40 else even
         r, g, b = (max(0, (c*k + a) >> 8) for c, k, a in zip(rgb, gain, offset))
         limit = sum(rgb)*7//8
         best = float("inf")
