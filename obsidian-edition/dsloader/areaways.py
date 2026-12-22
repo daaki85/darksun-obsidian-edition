@@ -3,7 +3,8 @@
 A trigger that spans a street, a stair or a doorway is there to be walked into. Shut its squares and
 see whether the party still gets from one side of it to the other. Each creature that speaks first is
 tried the same way, with the squares it sees the party on. A trigger in the open is a find, not a gate,
-and is left alone, as is one marked "missable".
+and is left alone, as is one marked "missable". So is a creature whose words nothing else waits for: the
+party can still go and talk to it.
 """
 import math
 from collections import deque
@@ -12,8 +13,9 @@ from typing import NamedTuple
 from . import areahooks, areas, areastory
 from .areas import COLS, ROWS
 
-NEAR = 6  # squares round a spot in which its two sides must be apart for it to span the way
-SIDE = 12  # squares: less ground than this beyond a spot is a corner, not somewhere to go
+NEAR = 2  # squares round a spot in which its two sides must be apart for it to span the way
+SIDE = 4  # squares: less ground than this beside a spot is a corner, not somewhere to go
+END = 4  # squares from a spot: a way round that stays this near just steps past its end
 STRIP = 4  # squares: a trigger this long and thin is drawn across a way
 SCENES = {"message", "say", "talk", "ambush", "fight", "xp", "give", "money", *areastory.REVEALS}
 STEPS = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]
@@ -23,7 +25,7 @@ class Way(NamedTuple):
     square: tuple  # the spot's own
     by: tuple  # a square on the way round it
     steps: int
-    beside: bool  # it only just fails to fill the way
+    beside: bool  # the way runs just past the spot's end
     trigger: int = None
     actor: int = None
 
@@ -92,7 +94,7 @@ def spots(layout, ground):
         rows.append(Spot(cells, (x, y), trigger, max(w, h) >= STRIP and max(w, h) >= 3*min(w, h), i))
     for i, actor in enumerate(layout.get("actors", [])):
         node = actor.get("sight")
-        if not node or node.get("missable"):
+        if not node or node.get("missable") or not needed(layout, node):
             continue
         x, y = actor["at"][0]//16, actor["at"][1]//16
         far = node.get("range", 5)
@@ -230,20 +232,17 @@ def _round(spot, whole, starts, ground, gates):
         return None
     rim = {pos for cell in spot.cells for pos in neighbours(cell, whole)}
     xs, ys = [x for x, _ in spot.cells], [y for _, y in spot.cells]
-    window = {(x, y) for x, y in whole if min(xs)-NEAR <= x <= max(xs)+NEAR and min(ys)-NEAR <= y <= max(ys)+NEAR}
-    sides = [part & rim for part in parts(window) if part & rim and len(part) >= SIDE]
-    beside = False
-    if len(sides) < 2:
-        if not spot.strip:
-            return None
-        # A strip with a gap at its end: its long sides are the two sides.
-        across = max(xs) - min(xs) >= max(ys) - min(ys)
-        at = 1 if across else 0
+    if spot.strip:
+        # Its long sides. Pillars along it would cut either into parts of its own.
+        at = 1 if max(xs) - min(xs) >= max(ys) - min(ys) else 0
         low, high = min(p[at] for p in spot.cells), max(p[at] for p in spot.cells)
         sides = [{p for p in rim if p[at] < low}, {p for p in rim if p[at] > high}]
-        if not all(sides):
-            return None
-        beside = True
+    else:
+        window = {(x, y) for x, y in whole
+                  if min(xs)-NEAR <= x <= max(xs)+NEAR and min(ys)-NEAR <= y <= max(ys)+NEAR}
+        sides = [part & rim for part in parts(window) if len(part) >= SIDE and part & rim]
+    if len(sides) < 2 or not all(sides):
+        return None
     best = None
     for start in starts:
         seen, opened = reach(ground, start, gates)
@@ -260,6 +259,7 @@ def _round(spot, whole, starts, ground, gates):
                     best = path
     if best is None:
         return None
-    # The square of it that is farthest from the scene, or beside it for a gap.
-    by = max(best, key=lambda p: min(math.dist(p, c) for c in spot.cells))
-    return Way(spot.square, by, len(best), beside, spot.trigger, spot.actor)
+    def off(square):
+        return min(math.dist(square, cell) for cell in spot.cells)
+    by = max(best, key=off)
+    return Way(spot.square, by, len(best), spot.actor is None and off(by) <= END, spot.trigger, spot.actor)

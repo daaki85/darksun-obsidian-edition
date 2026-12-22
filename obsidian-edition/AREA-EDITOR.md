@@ -517,6 +517,15 @@ with. **Check area** warns when yours does what they hardly ever do:
 - The scenery is spread evenly. In the games it stands in clumps, by walls
   and cliffs.
 - A plant or a stone hides part of a wall.
+- Four or more people, creatures or beds stand in even rows.
+
+It also looks for scenes the party can miss. A trigger drawn across a
+street, a stair or a doorway should catch everyone who passes. **Check
+area** walks the map from each arrival and warns when there is a way round
+the trigger or past its end, and names a square on that way. Make the
+trigger longer, or block the gap. If the scene may be missed, write
+`missable` on a line of its own in the trigger's instructions. The check
+also names a gate that opens only from its far side.
 
 Two layouts cannot share a saved number, even if their flags have the
 same name.
