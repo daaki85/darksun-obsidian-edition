@@ -153,7 +153,7 @@ class Maps(unittest.TestCase):
         # The rim the two games share comes out as Wake's own picture of it.
         chunks = [regionmap.Files(chunks=[c]) for c in (stock.objects, imports.chunks)]
         own, ours = (regionmap.object_frame(files, n)[2].mask.convert("1") for files, n in
-                     zip(chunks, (11124, imports.rims[5])))
+                     zip(chunks, (11124, imports.rims[-5, 5])))
         self.assertEqual(own.crop(own.getbbox()).tobytes(), ours.crop(ours.getbbox()).tobytes())
 
     def test_a_piece_set_on_a_rim_replaces_it(self):
@@ -210,7 +210,7 @@ class Maps(unittest.TestCase):
             layout, use = silt(stock)
             layout = areacoast.draw(stock, layout, "ground", oval(20, 20, 16, 12), use).layout
             editor.start(stock, layout)
-            editor.draw_cliffs().start()
+            editor.draw_with(editor.cliffs).start()
             root.update()
             self.assertIn("High ground", editor.status.get())
             before = copy.deepcopy(editor.layout)

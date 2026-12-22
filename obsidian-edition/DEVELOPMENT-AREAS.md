@@ -53,8 +53,39 @@ put.squares, put.tiles, put.left, put.notes                    # changed squares
 - **`"recolour": {"33": [9013]}`** names the objects drawn for another area's palette. The build gives each a private
   copy in the map's colours (`Imports.shaded`). A negative area is the other game's. Doors are left out: the engine
   knows them by number (`areastory.DOOR_NUMBERS`).
-- `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h. The other game's
-  fixtures come as plain scenery (`areaart.pictures_only`), as a record would make them a gem to pick up.
+- `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h.
+
+### The mod's own figures
+
+`Stock.objects` holds the game's objects as the mod's copy of the file has them (`areaart.modded`): the sequel's
+redrawn figures, the weapons people carry, Tyr's small feyrs (7000), the thri-kreen's body (2666), the evening's
+elves (7010 to 7014) and Celgor (3150, the show's Defiler under his own name and picture). So the editor lists and
+draws them, and a map of the other game borrows them. An addition that the player has switched off is put in the copy
+when an area needs it.
+
+### Fixtures from the other game
+
+A torch, a well, a chest, shutters or a fire ring of the other game does here what it does at home
+(`areaart.standing`, `Imports.fixture`). An item's record would make it a gem to pick up, so it takes one of this
+game's plain fixtures (`FIXTURES`), by the type's second flag byte (`areacheck.USES`, +0Fh in Shattered Lands'
+types and +0Bh in Wake's):
+
+- **Bit 1, `WORKS`**: Use plays the object's `SCMD` from slot 34, then slot 0 again. Torches, candles, wardrobes,
+  shutters.
+- **Bit 8, `OPENS`**: Use shows the contents. A chest comes empty, as pieces leave loot behind.
+- **Neither**: Look names it. Doors stay pictures.
+
+The name comes from this game's list, or `NAMED`. Shattered Lands' Look box reads it from the record's `NAME`
+attribute, not from the item.
+
+- **Wells and fire rings** work by a script or by their number. `areaart.at_home` gives each a `water` or `rest`
+  use, unless the layout has its own. A game's own wells get theirs too. A map that forbids rest keeps its rings cold.
+- **Lights.** `worldlights` knows a light by its picture, and a copy's number is new. `worldlights.copied` gives it one
+  from 23000, 70 for each light, plus the area, so the Loader can tell what it is.
+- **Colours.** With no `recolour` entry, a borrowed object is taken from the colours of the area that holds the most
+  of it (`Stock.homes`). Area 1's palette has bright pink where others have their shade.
+- **Trap**: Wake gives no use to a thing with a number from 12000 on, the range other borrowed scenery takes. Its
+  fixtures start at 25000. 8790 and 24990 worked too.
 
 `areaeditpiece.py` is the window and the piece on the pointer. `tests/test_areapiece.py` compares a copied house with the
 original pixel by pixel.
@@ -72,6 +103,7 @@ python -m dsloader.arealook "C:/Games/Shattered Lands" my-map.json --other "C:/G
 |---|---|---|
 | borders | how deep each side is with only plain ground nobody can walk on. The black outside a building doesn't count | 5 squares at most |
 | mirror | how far the open ground matches its mirror image: 1 is wholly, 0 is chance | 0.60 at most |
+| rows (a warning only) | people, creatures or beds, four or more in a line the same step apart within 4 pixels. Groups an `ambush` calls in are left out | one line in each game |
 | repeats | the share of open ground in 11 by 11 stretches of a shape found three times or more | 0.16 at most |
 | even | how far apart pieces stand, against as many thrown at random | 0.39 to 1.08 (SL), 0.53 to 1.41 (Wake) |
 | over walls | plants, stones and bones whose picture is a tenth over a wall | 4% at most |
@@ -541,10 +573,10 @@ A reference can omit the stats or override just some of them. The Loader
 and editor both clamp the values to the ranges beside the fields.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
-Ravager, for the 19 figures both games offer. `isles.SL_BASES` adds six Shattered
-Lands art templates (the silt runners and the salt traders' people, listed in the
-[art README](art/grey-isles/README.md#act-1-additions-for-shattered-lands)). They take
-the stock record's rules and have no book profile. The SL ssurran wears picture 280 on object 84. Ravager uses its
+Ravager, for the 19 figures with a book profile. `isles.ART_BASES` adds the figures that are
+art alone, such as the silt runners and the salt traders' people (listed in the
+[art README](art/grey-isles/README.md#act-1-additions)). They take
+the stock record's rules, so give them `stats`. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
 uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
 and a birdlike monster or their local counterparts. The wall-walker
@@ -562,7 +594,7 @@ Ravager the combat bank is CBMP at the base number. The two versions
 of the pictures already use their own palette indices. Dirssa, the three
 merchant family members, the druid and Kivssan have talk portraits.
 `isles.EXTRA_FACES` adds the captain, son, giant chief, elder, ruler and the
-Old Watcher (and in SL the salt trader, salt guard and survivor).
+Old Watcher, and `isles.MORE_FACES` the salt trader, salt guard, survivor, shaman and relic trader.
 
 The ruler has a figure of its own. Use `reveal-ruler self` or
 `reveal-ruler groupname` to end a change in that form. An actor's optional
@@ -626,6 +658,7 @@ per clear color, in reading order: `"grounds":{"maze":[[27,19,18,7,6]]}`. The
 four repeat in twos both ways, as the game lays them, so one of our tiles
 may take four numbers on the map. The set lists designs that show only a little
 ground under `still`. Those keep to the first of the four and take one number.
+A ground that is one tile four times over takes one number for every design.
 A map using a set with `clear` colors needs this entry, or the bare
 color shows. The editor keeps it when it saves.
 
@@ -643,7 +676,9 @@ one set, and area 5's numbers are the ones to use:
 are the four tiles of the ground above and below the cliff, each `[area, tile]` or
 `{"art": "grey-isles/druid", "tile": 103}`. After that `tiles` entries name area 5's
 rock faces, and `walls` entries its wall pictures 1 to 12, which are the rims
-along the north side. `art/grey-isles/recast/cliffs.json` holds our own stencils of
+along the north side. A rock tile showing at least 48 pixels of ground follows the ground's four
+tiles, so it may take four numbers. A map short of numbers can raise that with `"open": 80`,
+to 256 at most. `art/grey-isles/recast/cliffs.json` holds our own stencils of
 where the ground shows and none of the game's pixels.
 
 `areacliffs.py` lays them. The game's cliffs go up or down one row at most over each
@@ -651,6 +686,46 @@ pair of columns, and `Terrain.slab(north, south)` keeps to that. Give it the cor
 a piece of high ground, west to east. It works out the tiles, the rims, the ends and the
 squares the rock closes. Lay the pieces from north to south, so each covers the
 face behind it, and pass `crag=True` for a rock that stands on the ground.
+
+The kit `ruins` borrows area 31's broken brick walls, for the key `"31"`. They stand on one ground
+all round, so `land` is that ground and `low` is the same ground in a wall's shade. Give one tile
+four times where the numbers are short: each piece then takes one number. A layout with this kit
+can't use area 31's plain sand under its own name, as the kit would color it: use a set with `clear`.
+
+- A wall across the map is two rows of face: tiles 67 to 72 over 80 to 85. Wall picture 22 is its
+  top course, on the row above, and tile 95 its shade, on the row below.
+- Where it has fallen only the lower row is left, 87 to 89 with pictures 27 to 29 above. Picture 23 over
+  tile 86 steps down from the full height and 24 steps up to it. It ends in tile 104 with picture 25 in the
+  west, tile 90 with picture 26 in the east.
+- A wall down the map is 56, 53, 57 and the shade 60. Rubble on it is 100, then 109 and 119 in turn, then 127.
+  It ends in 129, 96, 97 over 130, 105, 106. Its north end is picture 22 with 19 and 20 beside it.
+- Corners: 92, 101 and 111 down the west side where a wall across comes in from the west, and 53
+  in place of 56 or 57 on the row above the face where one goes out.
+- Walls take grid 192. Ground with rubble or shade on it is open.
+- `arearuins.py` lays all this from a list of walls, and leaves out `low`: without it the builder darkens
+  the land itself.
+
+The kit `dungeon` borrows area 28's stone walls and its floor, for the key `"28"`:
+
+```json
+"recast": {"28": {"kit": "dungeon", "ramp": [80, 80, 81, 96, 80, 17, 18, 19, 58, 101, 20, 21, 102, 24, 25, 103, 26, 26, 27],
+                  "floor": [83, 84, 84, 85, 86, 87, 88]}},
+"walls": [[1, 28, 1], [2, 28, 2], ...]
+```
+
+`floor` is a second ramp for the floor, dark to light, so this kit takes no `land` or `low`. With one color for
+each step of the kit, every color goes where you put it. `areadungeon.py` lays the set. Start from solid
+rock, take the holes out with `dig(west, north, east, south)`, and `lay()` gives the `tile`, `wall` and `grid` of
+every square, shade included. Its rules lay area 28 itself again from nothing but its rock, with 99.5% of the
+squares the same (`test_areadungeon.py` checks it):
+
+- The wall north of a hole shows three rows of face, and the walls beside it take a column each. So a passage
+  across the map three squares wide is dug six rows high, and one down the map five columns wide.
+- The floor runs one row on, under the top of the wall to the south: a wall picture, 1 to 8, over open ground.
+- Two walls side by side end on the same row or at least three rows apart. The set has no pieces for one or
+  two rows, and `faults()` lists where that happens.
+- A wall that ends beside an opening slopes there, and its end shuts one column more.
+- Shade falls two squares to the south-east, from the foot of a face and from walls that run down the map.
 
 Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
 kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
@@ -672,6 +747,30 @@ drawn.layout, drawn.squares, drawn.left          # a new layout, what changed, t
   Rocks standing on it go back in place. Without closed cliffs, `join` drops the new face where
   the old ground goes on.
 - `grounds` reads the map's cliffs, or the commonest open and blocked ground on each of the four squares of a block.
+
+`areawalls.py` draws the kits `dungeon` and `ruins` on a layout, and the editor's **Walls** (`areaeditwalls.py`) is
+its window:
+
+```python
+drawn = areawalls.draw(stock, layout, "room", points, use, worn)   # or passage, rock, wall, house, breach
+```
+
+- `use` is `Colours(ramp, ground)`, or None for the map's own. `worn` goes from 0 to 2 and is for brick alone.
+- A dungeon is read back from its tiles, so rooms join whatever stands on the map. Only the squares whose
+  picture changes are written. `carve` moves an edge up to two squares where the set has no piece for the drawn one.
+- The dungeon's south wall is open ground in the games, and the rock behind it stops the party. Where open
+  ground lies behind instead, `close` blocks those squares.
+- Brick is kept as a list, `"ruins": [["across", 10, 5, 29, 1], ...]`: the direction, the row or column, the two
+  ends and how worn it is. Each drawing lays the list again and writes the squares whose piece changed,
+  so one painted by hand stays until its own piece does.
+- In Wake a rim takes a fourth number, its kit's area: `[40, 22, 5, 31]`. Those hide who stands behind them
+  and have no flag. Walls take 64 there, as Wake shades the ground beside a 192 by itself.
+
+`areascatter.py` puts loose pieces on open ground (**Scatter**, `areaeditscatter.py`). `loose(stock, area)` gives the
+small scenery of a map that stands on open ground by itself, and `scatter(stock, layout, squares, picks,
+thick, seed)` places it in clumps by the foot of its picture, nearer to walls as in the games (`habits`).
+`areaeditcompare.py` is **Compare**; its figures come from `arealook.py`. `areastory.memory` counts the saved numbers for
+the bar in **Scripts**.
 
 The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
 the order shown in the window. The Loader registers the two rectangles in the
@@ -953,6 +1052,14 @@ only allows an action once. Mark externally supplied flags with
 `"external":["Orders"]`, and flags this map sets that only other maps read
 (the isle's `Two guards`). This only suppresses a warning. It never
 shares a number or writes anything to another layout.
+
+**Scenes the party can miss** (`areaways.py`): a trigger with a scene (a message, a fight, a reward) that spans a
+way is shut, and the party walks from each arrival. If it still reaches both sides, the finding names the square of
+the shortest way round that lies farthest from the trigger. A long thin trigger's two sides are its long ones. Any
+other spans a way when the ground within two squares of it falls apart without it. Triggers that share the flag that
+stops them (`unless Seen` and `set Seen`) are one scene. Ground that a script opens counts once the party can reach
+that script. A creature's `sight` is tried too, when another script waits for a flag only it sets. `"missable": true`
+on a trigger or a `sight` leaves it out. The engine ignores the key.
 
 It also warns of three script mistakes found in play: two reveals on one
 path (only the last changes), `class` or `race` in a walk trigger (they read

@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areastory, dataitems, gff, gpl, journal, ravager, ravscripts, sequelicons, sizes, stealth  # noqa: E402
+from dsloader import areastory, dataitems, gff, gpl, journal, kalzith, ravager, ravscripts, sequelicons, sizes, stealth  # noqa: E402
 from dsloader import tyrfeyrs as tf  # noqa: E402
 from test_nighthunters import Run  # noqa: E402
 
@@ -140,7 +140,10 @@ class GameFile(unittest.TestCase):
         master = scripts["MAS ", tf.AREA]
         for skip, boxes in ((frozenset(), len(tf.STREETS)), (frozenset([tf.STILL]), 0)):
             made = tf.script_chunks(scripts, skip)
-            self.assertEqual(set(made), {("MAS ", tf.AREA), ("GPL ", tf.SCRIPT)})
+            self.assertEqual(set(made), {("MAS ", tf.AREA), ("GPL ", tf.SCRIPT), kalzith.ENTRIES})
+            entries = made[kalzith.ENTRIES]  # (a save keeps a hook by its entry)
+            places = {e[1] for e in kalzith.ENTRY.iter_unpack(entries) if e[2] == tf.SCRIPT}
+            self.assertEqual(len(places), 1 + len(tf.STREETS))
             now = made["MAS ", tf.AREA]
             self.assertEqual(now[:tf.AT], master[:tf.AT])
             ours = [op for op in gpl.decode(now, b"") if op.code == 0x6A and op.args[5] == ("n", tf.SCRIPT)]

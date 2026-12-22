@@ -1,4 +1,5 @@
 """Build area layouts from stock art. The editor and the Loader use the same builder."""
+import collections
 import json
 import struct
 from functools import cached_property, lru_cache
@@ -149,8 +150,10 @@ class Stock:
 
     @cached_property
     def objects(self):
+        """The game's objects and pictures as the mod shows them: redrawn figures, carried weapons, its own people."""
         name = "OBJEX.GFF" if self.game == "wotr" else "SEGOBJEX.GFF"
-        return gff.read_gff(self.files[name].read_bytes())
+        chunks = gff.read_gff(self.files[name].read_bytes())
+        return {**chunks, **areaart.modded(self.game, chunks)}
 
     @cached_property
     def spell_sets(self):
@@ -180,6 +183,20 @@ class Stock:
     @cached_property
     def names(self):
         return areaart.object_names(self, self.resources)
+
+    @cached_property
+    def homes(self):
+        """{object: the area that holds the most of it}: the area whose colours it was drawn for."""
+        held = collections.defaultdict(collections.Counter)
+        for n in range(1, 255):  # (255 is the engine's own store)
+            if self.filename(n) not in self.files:
+                continue
+            region = gff.read_gff(self.files[self.filename(n)].read_bytes())
+            if ("PAL ", n) not in (self.scripts if self.game == "sl" else region):
+                continue
+            for *_, obj in OBJECT.iter_unpack(region.get(("ETAB", n), b"")):
+                held[abs(obj)][n] += 1
+        return {obj: counts.most_common(1)[0][0] for obj, counts in held.items()}
 
     def palette(self, n):
         """The colours one of this game's own areas is drawn in."""
@@ -244,10 +261,10 @@ class Stock:
         lays its own plain ground so."""
         blocks = {}
         for bank, rows in layout.get("grounds", {}).items():
-            if bank not in islesart.DONORS or self.game != "sl":
+            if bank not in islesart.DONORS:
                 raise ValueError(f"Unknown Isles tile set {bank}")
             donor = islesart.DONORS[bank]
-            if len(rows) != len(islesart.tiles(self.game, donor).get("clear", [])) or any(len(r) != 5 for r in rows):
+            if len(rows) != len(islesart.tiles("sl", donor).get("clear", [])) or any(len(r) != 5 for r in rows):
                 raise ValueError(f"Give one area and four tiles for each ground of {bank}")
             blocks[donor] = [(number(area, 1, 255), [number(t, 1, 255) for t in block]) for area, *block in rows]
         return blocks
@@ -303,8 +320,9 @@ class Stock:
             areaitems.prepare(borrowed, layout)
             layout = dict(layout)
             del layout["items"]
+        layout = areaart.at_home(self, layout)
         if areaart.needs_other(layout, "object"):
-            borrowed.inert = areaart.pictures_only(self, layout)
+            borrowed.fixtures = areaart.standing(self, layout)
         if borrowed.item_ids or areaart.has_art(layout) or areaart.needs_other(layout, "object"):
             layout = borrowed.resolve(layout)
         local = areaart.local_art(layout)
@@ -335,9 +353,8 @@ class Stock:
             number(t, 0, 255 if a < 256 else 999)  # An Isles bank may hold more designs than one map can.
             if a != src:
                 shown = islesart.clear_colours(self.game, a, t) if a in blocks else []
-                # One design over the four squares of a repeating ground is four pictures.
-                phase = (islesart.phase(self.game, a, t, i % COLS, i // COLS) if shown else
-                         recasts[a].phase(t, i % COLS, i // COLS) if a in recasts else None)
+                phase = (islesart.phase(self.game, a, t, i % COLS, i // COLS, [blocks[a][n][1] for n in shown])
+                         if shown else recasts[a].phase(t, i % COLS, i // COLS) if a in recasts else None)
                 key = keys[i] = (a, t) if phase is None else (a, t, phase)
                 if key not in imports:
                     if not available:
@@ -358,7 +375,7 @@ class Stock:
         variants = {}
         for i, key in edits.items():
             a, t = key
-            if a < 256 or len(keys.get(i, ())) == 3 or str(t) not in islesart.tiles(self.game, a).get("alternates", {}):
+            if a < 256 or len(keys.get(i, ())) == 3 or str(t) not in islesart.bank(self.game, a, t).get("alternates", {}):
                 continue
             y, x = divmod(i, COLS)
             along = y if edits.get(i - COLS) == key or edits.get(i + COLS) == key else x
@@ -491,12 +508,16 @@ def doorway(chunks, layout):
         if x <= leave_x < x + width and y <= leave_y < y + height:
             raise ValueError("Choose an arrival square outside the doorway")
         master = chunks["MAS ", area]
-        if not master.endswith(b"\x31"):
-            raise ValueError(f"Unexpected end of MAS {area}")
         body = chunks["GPL ", script]
         offset = number(len(body), 1, 32767)
-        trigger = _command(0x6A, x, y, width, height, offset, script, 0)
-        chunks["MAS ", area] = master[:-1] + trigger + master[-1:]
+        trigger = x, y, width, height, offset, script, 0
+        if master.endswith(b"\x31"):
+            chunks["MAS ", area] = master[:-1] + _command(0x6A, *trigger) + master[-1:]
+        else:  # (the Loader's own scenes on that map run from past its end: the doorway is set first instead)
+            from . import areahooks, areastory  # (they import this module)
+            hook = kalzith._Script()
+            areastory.command(hook, 0x6A, *trigger)
+            areahooks.insert(chunks, ("MAS ", area), gpl.decode(master, areahooks.fields(chunks)), 0, hook)
         # A save stores the GPLI entry number, not the script offset.
         entries = chunks[kalzith.ENTRIES]
         entry = max(i for i, _, _ in kalzith.ENTRY.iter_unpack(entries)) + 1
@@ -596,11 +617,16 @@ def _install(folder, dos, game, other_folder, paths=None):
             # too; a folder without that copy or RESOURCE.GFF keeps the old empty map)
             overhead = (game == "sl" and "RESOURCE.GFF" in stock.files and object_path.exists()
                         and areamap.needed(stock.resources, dst))
+            # (its own actors, or the ones the builder adds for its wells and borrowed fire rings, #1329)
+            acted = "actors" in areaart.at_home(stock, layout)
             if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or layout.get("rims") or
-                                    layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
+                                    layout.get("items") or acted or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
+                # An addition of the mod's that is switched off (Tyr's feyrs) can still stand on a map.
+                absent = {n for kind, n in stock.objects if kind == "OJFF" and ("OJFF", n) not in objects}
+                objects.update((key, chunk) for key, chunk in stock.objects.items() if key[1] in absent)
             borrowed = areaart.Imports(stock, objects)
             borrowed.installing = True
             borrowed.reserved = dict(reserved)
@@ -613,7 +639,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             edits = borrowed.chunks
-            if "actors" in layout or "triggers" in layout or "rest" in layout or borrowed.item_ids or \
+            if acted or "triggers" in layout or "rest" in layout or borrowed.item_ids or \
                     "hooks" in layout or "questions" in layout or "shifts" in layout:
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
             key = "BMP ", areamap.picture_number(dst)

@@ -8,16 +8,41 @@ from . import game, npclights, rings, ssiart
 # Profiles 1 and 2 share the carried torch and lantern. 4 is a wick, 5 is banked coal.
 # Fixed pictures from islesart.LIGHTS. The psionic orb uses the coin's cool light.
 ISLES = {8100: (1, 8), 8101: (1, 9), 8102: (3, 5)}
-SL = {**ISLES, **{ssiart.CAMPFIRE + n: (1, 20) for n in range(1, 46)},
-      8180: (1, 11), 8181: (1, 11), 8182: (1, 7),
+PYRES = {8180: (1, 11), 8181: (1, 11), 8182: (1, 7)}  # The signal pyre, lit, and the ember vent.
+EVENING = {7010: (1, 11)}  # (elvenevenings.FIRE_PICTURE)
+SL = {**ISLES, **EVENING, **PYRES, **{ssiart.CAMPFIRE + n: (1, 20) for n in range(1, 46)},
       140: (1, 3), 255: (1, 9), 870: (1, 6), 532: (5, 4), 260: (2, 14),
       206: (4, 3), 208: (4, 2), 790: (4, 7), 882: (4, 3), 1033: (4, 7),
       1705: (4, 1), 1810: (4, 1), 1077: (2, 23)}
-RAV = {**ISLES, **{ssiart.CAMPFIRE + n: (1, 20) for n in (1, *range(50, 70))},
+RAV = {**ISLES, **EVENING, **PYRES, **{ssiart.CAMPFIRE + n: (1, 20) for n in (1, *range(50, 70))},
        2569: (5, 6), 3818: (5, 5), 3819: (5, 5), 3820: (5, 5),
        3121: (4, 5), 3821: (4, 5), 3822: (4, 4), 3343: (1, 30),
        1162: (1, 7), 2540: (2, 12), 2557: (2, 25)}
 ELEMENTALS = {1077, 2540, 2557}
+# {picture: the frame with no flame}: an empty bracket, a cold tripod, candles put out, an unlit pyre.
+DARK = {140: 2, 532: 1, 206: 1, 208: 1, 882: 0, 1033: 0, 1705: 0, 1810: 1, 8180: 0}
+
+# A light copied to a map of other colours, or into the other game, is a new picture (areaart.Imports).
+# Its number says which light it is of and which area it stands in, so it shines like the original.
+COPIES, AREAS = 23000, 70
+FIXED = {"sl": (140, 206, 208, 255, 260, 532, 790, 870, 882, 1033, 1705, 1810),
+         "wotr": (1162, 2569, 3121, 3343, 3818, 3819, 3820, 3821, 3822)}  # Only ever add a light at the end.
+COPIED = {(game_id, picture): COPIES + AREAS * i for i, (game_id, picture) in enumerate(
+    [("sl", n) for n in FIXED["sl"]] + [("wotr", n) for n in FIXED["wotr"]])}
+
+
+def copied(game_id, picture, area):
+    """The number for AREA's copy of a light's picture, or None for a picture that gives no light."""
+    first = COPIED.get((game_id, picture))
+    return None if first is None else first + area
+
+
+for _key, _first in COPIED.items():
+    _light = (SL if _key[0] == "sl" else RAV)[_key[1]]
+    for _table in (SL, RAV):
+        _table.update(dict.fromkeys(range(_first, _first + AREAS), _light))
+    if _key[0] == "sl" and _key[1] in DARK:
+        DARK.update(dict.fromkeys(range(_first, _first + AREAS), DARK[_key[1]]))
 COUNT = game.MAP_THING_COUNT
 EMPTY = bytes(2 * COUNT)
 # The game's draw list (DSCLOG's OBJ_LIST and OBJ_COUNT, DSCLOG2's): a far pointer to 8-byte entries, the
@@ -76,12 +101,8 @@ def profiles(gd, ravager, *, daytime_sky=None):
             continue
         if picture not in rules:
             continue
-        if not ravager:
-            frame = data[at + 0x11]
-            if picture == 8180 and frame != 1:
-                continue  # Signal pyre before ignition.
-            if (picture == 140 and frame == 2) or (picture == 532 and frame == 1):
-                continue  # Empty wall bracket or cold tripod.
+        if data[at + layout.height - 2] == DARK.get(picture):
+            continue
         if picture in ELEMENTALS:
             index = gd.combatant_creature(thing)
             if index is None:

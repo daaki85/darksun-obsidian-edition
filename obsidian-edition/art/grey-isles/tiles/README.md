@@ -17,21 +17,27 @@ of the number it will occupy in the built region.
 | maze | Fear maze | 12 |
 | giants | Megaliths | 25 |
 
+Both games offer the same numbers. Wake has its own drawing of the first 20 in each set, and of more
+in `shore` and `tunnel`. The rest are Shattered Lands' in the nearest colors of the Wake map.
+
 The template supplies the palette. A free destination alone does not select
 the terrain. Paint collision separately with the editor's grid tools.
 
 Use source 2 for the shore, 31 for the tunnel, 9 for the trading isle,
 35 for the house bank, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
 and maze. These palettes match the suggested slots exactly. Source 15
-also matches 22 but uses 253 tile numbers before edits.
+also matches 22 but uses 253 tile numbers before edits. The finished
+house on 24 uses source 11, the desert town, whose colours match the
+trading isle's outside.
 
 In the Shattered Lands house bank, tiles 129–143 form the six stone
 steps to the pens. Lay them left to right in three rows of five, with
-the brightest treads at the top. The landing below leads to the door.
+the brightest treads at the top. Repeat the three middle tiles for wider steps. The landing below leads to the door.
 
 For a drop away from the camera, show just the broken rim of rock.
 Use market or tribe 25–28 and 31 along the far shore. On the raised
 ground inland use market 39–41, 44 and 46 or tribe 36–39 and 41.
+The village's own map (area 16) borrows its cliffs from the game.
 In the Far Sands, shore 63–66 follow the same corners as 42, 44, 46
 and 48 on the high northeast bank. Keep the flat versions where
 the party crosses the shallows. Rock crests alternate between two
@@ -46,20 +52,19 @@ are in house 144–191 and 202–214. The last eleven tiles join the
 stair ridge and harbor slopes to sand and silt. House 192–199 supplies the roof
 and vent. Use 200–201 for the sleeping mats in the hold. Use 215–218 for the
 north–south passage roof. The ridge joins the family wing with 219–226
-and the warehouse with 227–234. The red sand junctions are in tribe
-210–250. The market bank keeps its original numbers. Choose house
-for the extra tiles on area 36.
+and the warehouse with 227–234.
 
-Trodden earth meets plain sand in an uneven line. Those edges are in
-market 252–285 and tribe 251–300, drawn for the square's place in the
-two by two ground, so copy them from the maps instead of laying them by
-hand. In market 286–296 the paving gives way to the earth a stone at a
-time. A map still holds 255 designs at most, but an Isles set may hold
+Merchants' Isle (area 36) borrows its cliffs, sand and trodden earth
+from the game. Its market bank keeps the first 139 numbers. After them come
+the silt (140–143), the houses' outer walls and doorsteps (144–154), the
+paving's worn edge, the wade lane's edge and the dock's boards and posts.
+A map holds 255 designs at most, but an Isles set may hold
 up to 999.
 
-The four outer sets in Shattered Lands leave the plain ground to the
+Five of the sets (`market`, `tribe`, `druid`, `ruins` and `giants`) leave the plain ground to the
 game. Their `clear` colors mark where it shows, and the map's `grounds`
-says which area it comes from. The [layout notes](../../../DEVELOPMENT-AREAS.md#what-the-layout-records)
+says which area it comes from. The fear maze uses no set: its walls and
+floor are the game's own, borrowed with `recast`. The [layout notes](../../../DEVELOPMENT-AREAS.md#what-the-layout-records)
 give the format.
 
 | Map | Set | Ground |
@@ -67,7 +72,8 @@ give the format.
 | Druid's isle, 25 | druid from 103 | Area 33's grass and earth |
 | Giants' isle, 37 | giants from 103 | Area 27's basalt and dark earth |
 | Curse ruins, 12 | ruins from 103 | Area 31's rose sand |
-| Fear maze, 21 | maze from 33 | Area 27's dark earth |
+| Merchants' Isle, 36 | market from 155 | Area 11's rippled and trodden sand |
+| Tribe's village, 16 | tribe from 134 | Area 5's brown earth and gold sand |
 
 Each bank contains at least twenty hex strings of 256 one-byte local colour indices
 in row order. The accompanying RGB table is the artist's swatch list.

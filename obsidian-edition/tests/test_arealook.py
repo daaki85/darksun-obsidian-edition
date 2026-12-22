@@ -44,9 +44,21 @@ class Shapes(unittest.TestCase):
         self.assertEqual(arealook.empty_borders(map_of(ground, 0), ground)["west"], 0)
 
 
+    def test_even_rows(self):
+        pen = [(100 + 32*i, 200 + 48*j) for i in range(4) for j in range(3)]
+        self.assertEqual(arealook.even_rows(pen), [sorted(pen)])
+        self.assertEqual(arealook.even_rows(pen[1:9:3] + [(900, 900)]), [])
+        dice = random.Random(5)
+        loose = [(x + dice.randrange(-14, 15), y + dice.randrange(-14, 15)) for x, y in pen]
+        self.assertEqual(arealook.even_rows(loose), [])
+        away = {"actors": [{"at": [1, 2, 3], "group": "Spawn"}, {"at": [4, 5, 6], "group": "Guards"}],
+                "triggers": [{"rect": [0, 0, 1, 1], "actions": [{"when": {"actions": [{"ambush": "Spawn"}]}}]}]}
+        self.assertEqual(arealook.called(away), {(1, 2)})
+
+
 class OwnMaps(unittest.TestCase):
     def test_the_games_own_maps_pass(self):
-        """All but two or three, each a small place in a corner of an unused map."""
+        """All but two or three: small places in a corner of an unused map, and one line of people in each game."""
         for game, folder in GAMES.items():
             if not folder:
                 continue
@@ -57,11 +69,12 @@ class OwnMaps(unittest.TestCase):
                 for n in arealook.own_maps(stock):
                     found = arealook.look(arealook.stock_map(stock, n), off_walls)
                     odd[n] = [name for name, over in (
+                        ("rows", arealook.even_rows(arealook.stock_map(stock, n).people)),
                         ("border", max(found.borders.values()) > arealook.BORDER),
                         ("mirror", found.mirror[0] > arealook.MIRROR), ("repeats", found.repeats[0] > arealook.REPEATS),
                         ("even", found.even and found.even > arealook.EVEN[game]),
                         ("hiding", len(found.covering) > arealook.HIDING * found.loose + 1)) if over]
-                self.assertLessEqual({n for n, names in odd.items() if names}, {"sl": {42, 44}, "wotr": {59}}[game])
+                self.assertLessEqual({n for n, names in odd.items() if names}, {"sl": {15, 42, 44}, "wotr": {58, 59}}[game])
 
     @unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
     def test_warnings_reach_the_check(self):

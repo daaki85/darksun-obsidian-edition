@@ -48,6 +48,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `effects.py` | every active effect (owner, caster, effect id), its charges and game seconds left (60 a round), as the Loader reads them. |
 | `f10watch.py MEMBER SECONDS` | follows a party member's turn for F10 tests, printing each change with its time: whose turn (DS:4979h), the member's turn flags (37BD:01D5h, bit 0 "can walk"), movement points (+22Bh), swings (+181h) and attack... |
 | `figcheck.py [LABEL]` | whether the party's figures are drawn on the map. |
+| `figfilm.py` | film the foes of a test fight and prove, pixel by pixel, which of their pictures the game drew. |
 | `fightout.sh [MAX]` | finish a fight the game's own way, so its scripts see each kill: every foe to 1 HP (hp.py 1), then on each party turn Tab (the mod picks the nearest enemy) + Return (attacks). |
 | `figwatch.py SECONDS [EVERY] [TAG]` | passive watch for the party's figures (no writes). |
 | `fillcache.py MEMBER SLOT UNTIL` | fills the game's picture slots (cachelist.py) the way a change of gear does, fast. |
@@ -83,6 +84,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `itemlists.py` | each party member's three item lists (+08h worn, +0Ah held weapons, +0Ch the backpack) as (item, slot byte, type). |
 | `itemplus.py ITEM PLUS` | item ITEM's (its number in the item table, carried.py's second column) plus byte (+14h) set: a plain piece made magic for a picture (docs/magic-glint.gif: Gerakis's leather pieces +2, the Loader dressing them with... |
 | `kalprobe.py HEX` | a script probe for a test in Shattered Lands, ravprobe.py's twin: Kalzith's talk (GPL 218 from 1, the Loader's script, in obsidian-edition/dos/GPLDATA.GFF) replaced by the script commands HEX, then return and exit. |
+| `keyhammer.py PIDFILE N` | X and Z pressed with no pause between, 20 keys N times, in either game ($WORK/dsun.pid, $WORK/rav.pid), and whether the map's main loop still runs (the helper's count of its passes). |
 | `killfoes.py` | kill every foe in memory (aging.kill), not the arena's prisoners. |
 | `kincheck.py [OBJ ...]` | the map things of each object named (default: Scar 87, his henchmen 229 and the old clone 2611, the arena's gladiators 181 and the trikal one's clone 2610, Merzol 180) with their squares, and the creatures whose own... |
 | `kinds.py [CREATURE=KIND ...]` | a creature record's monster kind (+16h: 0 people; |

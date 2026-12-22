@@ -992,6 +992,10 @@ to check the clear approach to the seat.
   **A look click on an open door closes it**: check a shot before clicking a door. `python3
   doors.py` lists the closed doors and gates on the edge of the area the party can reach (live
   grid 192+ where the file's grid has a doorway), with their map positions.
+- **Using a thing on a map** (a switch, an altar, a glass): `viewto.py` to it first (a click near the screen's lower
+  edge scrolls the view instead), `pointer.py look`, a click on the thing, then the box's third button. The box moves
+  with the thing, so read the button's place from a shot (its y there times 200/240). The picture changes once the walk
+  arrow is back. [The fear maze](logs/2026-12-22-fear-maze-layout.md)
 - **`doorpath.py TC TR`**: the shortest way to a square through closed doors too, listing the doors
   it crosses and its turns; `BLOCK="C,R C,R"` rules out squares (a locked door).
 - **Look needs line of sight**: "NO LINE OF SIGHT" from a party round a wall corner, and still
@@ -1038,8 +1042,17 @@ to check the clear approach to the seat.
   until the view scrolls: walk two squares before a screenshot of a map. Open a copied door with the look pointer like
   any other. [Copied pieces](logs/2026-12-22-copied-pieces.md)
 
+- **Use on the map**: an orange ring round the look pointer's eye means that the thing has no use. In Wake that is also
+  what a thing of the mod's own with a number from 12000 on shows (2026-12-22). `ravclick.py`, not `click.py`, in Wake.
 - **Test from here and nothing moves the party?** Read the end of `obsidian-edition/play.log`: "Started without the new
   areas" gives the reason the map was left out. [Drawn cliffs](logs/2026-12-22-drawn-cliffs.md)
+
+- **Walls on a new map**: hold each arrow key against every side of a room, the south above all. A picture
+  doesn't show whether a wall stops anyone. On 2026-12-22 the party walked out through a south wall that looked right.
+  A click a square or so from the party's own feet shows the no-entry ring on open floor too.
+  [Walls and scatter](logs/2026-12-22-walls-and-scatter.md)
+- **A black window with the game's numbers still readable**: `ps -o stat -p PID`. `T` means that DOSBox is stopped.
+  `kill -CONT` starts it, but the picture stayed black (once, 2026-12-22, cause not found): start again.
 
 - **The clock in a Test from here game goes forward only**: a clock set back looks like a loaded save, and the test
   sets its own hour again. Use `gameclock.py +10` (`ravclock.py +10` in the sequel), the next 10:00. If the save already
@@ -1080,7 +1093,9 @@ to check the clear approach to the seat.
   back. **A level gained in a talk** opens the spell or psionic pick windows over it: pick an icon,
   EXIT (and EXIT on "You have more"), then the talk goes on. **A talk's gift goes to the character who
   talks**: with a full pack it is refused ("You can't carry any more!"); press 1-4 on the map to make
-  another member the leader and talk again. [Night faces](logs/2026-12-21-isles-night-faces.md)
+  another member the leader and talk again. A scenery Use that gives an item (the maze's binder) is refused the same way, and its
+  word stays clear, so make room and use it again. **A level gained in a fight** opens the same pick
+  windows and stops `fightout.sh` until they are closed ([Acts 3 and 4](logs/2026-12-22-isles-acts-3-4-new-maps.md)). [Night faces](logs/2026-12-21-isles-night-faces.md)
 
 - For a nested talk, enter through the outer script and use the last goodbye. A probe
   straight to Tristram's inner menu skipped the caller that handles her return.
@@ -1586,7 +1601,8 @@ tools, and where each is described:
   `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
   while they are there. Copy all of them: a map whose `requires` names one left behind is left out too, and
-  `startat.py` into it stops the game with an error (2026-12-22). A **walk trigger never fires on the square a party arrives on**: words for an arrival go
+  `startat.py` into it stops the game with an error (2026-12-22): `areas.LEFT_OUT` after a `prepare` says why. A
+  **walk trigger never fires on the square a party arrives on**: words for an arrival go
   before the move. **A walk trigger does fire in a fight**, when a member steps on it in combat (the Isles' dying
   raider spoke in round one, 2026-12-21): words for after a fight need `dead` and a rectangle behind the party.
   `startat.py` moves the party within an area too, so it can stand beside a talker (`startat.py 0x18 41 63`). **Scenery a script switches** (`toggle`, 22h 5) needs an animation script (SCMD slot 34) or its

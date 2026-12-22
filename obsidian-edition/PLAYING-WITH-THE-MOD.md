@@ -509,6 +509,18 @@ light counts from there. With **Day and night** on
   once the Mistress of the Garden is dead. A game saved in Tyr before this version has them after you leave
   the city and come back.
 
+- **The elves keep late hours.** Visit the Elven Caravan in Shattered Lands, or Shadow Square in Tyr, between 18:00
+  and 06:00 and elves dance round a fire. Everyone you know from the day is still there, shops and quests included.
+  - **The Elven Gambler** throws two dice against yours for 5, 20 or 50 ceramic pieces. The higher throw wins,
+    and a tie is the elf's.
+  - **Madame Larissa** (the caravan) reads the moons for 50 ceramic pieces: ask her after dark. She tells of
+    something in the land that you haven't seen to yet. If nothing is left, she takes no money.
+  - **The Night Trader** (Shadow Square, a little south of the fire) has one each of twelve things no shop in the
+    sequel sells: [scrolls, potions and fruit](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel).
+    The stock is new each evening.
+  - They leave at dawn. Attack one and they all run, and there is no evening there again until you have visited by day.
+  - A game saved in either place before this version has them after you leave the area and come back.
+
 With **Day and night** off, every hour is day. Both games, but for the hunters, Arant's camp and the feyrs.
 
 ## Game speed

@@ -70,7 +70,7 @@ class TableTests(unittest.TestCase):
                                "two_handed_other", "held_step_drawn", "two_handed_new", "cahulaks_two", "cahulaks_swing",
                                "cahulaks_hit", "cahulaks_move", "nauseated_name", "reach", "unseen_target", "second_foe_back", "no_double", "ranger_level", "enlarge_roll", "enlarge_dice", "scroll_learn", "learn_said", "learn_refused", "pick_any", "pick_list", "pick_page", "blur_save", "fire_shield_save", "stinking_cloud_round", "classless_save_level", "chaos_int", "color_spray_level", "cloudkill_save", "cloudkill_kills", "flame_arrow_count", "biofeedback_least", "cast_level_kept", "lower_resistance_manual", "strength_dice", "cell_adjustment_heal", "feeblemind_psionics", "rainbow_pattern_damage", "hold_undead_level", "turn_undead_manual", "spell_hit", "spell_hit_immune", "rest_hp", "rest_spells", "class_can_use", "kreen_race", "thief_skill_armour", "thief_skill_armour_out", "cast_armour", "item_weapon", "item_skip", "item_armour", "mc_con", "mc_uncon", "rl_score", "rl_hp", "rl_roll_4", "cr_blank_open_disc", "cr_blank_race_disc", "cr_blank_cleric_sphere",
                                "cr_blank_ranger_sphere", "cr_blank_druid_sphere", "cr_blank_psi_disc", "cr_roll_any", "cr_roll_any_loop",
-                               "cr_ready", "cr_ready_done", "cr_keep_sphere", "cr_keep_sphere_back", "rl_con", "rl_sum", "priest_thac0", "scholar_thac0", "adnd_slots", "regen_rate", "con_save", "dual_level_menu", "dual_level_view",
+                               "keys_once", "cr_ready", "cr_ready_done", "cr_keep_sphere", "cr_keep_sphere_back", "rl_con", "rl_sum", "priest_thac0", "scholar_thac0", "adnd_slots", "regen_rate", "con_save", "dual_level_menu", "dual_level_view",
                             "kit_initiative", "kit_ranger_cast", "kp_disc_win", "kp_sphere_win", "kp_disc_click",
                             "kp_sphere_click", "kp_shown", "kp_class", "kp_race", "kp_open", "dual_kit", "dual_ban", "dual_sphere",
                             "el_sphere_know", "el_sphere_level", "el_sphere_cast",
@@ -731,9 +731,11 @@ class PrepareTests(unittest.TestCase):
     PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER, ravarrows.SKIP,
              ravspells.SUNSTROKE_SKIP]  # (the parts prepare looks for: all made)
 
-    def skips(self, resource_parts):
-        """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer): the SKIP
-        each of the other writers is then given."""
+    PEOPLE = ["tyr_feyrs", "elven_evenings"]  # (those of the OBJEX.GFF copy)
+
+    def skips(self, resource_parts, people=PEOPLE):
+        """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer) and an
+        OBJEX.GFF copy that holds PEOPLE: the SKIP each of the other writers is then given."""
         from unittest.mock import patch
         skips = {}
 
@@ -749,9 +751,16 @@ class PrepareTests(unittest.TestCase):
                 patch.object(ravager, "write_resources", writer("resources", resource_parts)), \
                 patch.object(ravager, "write_patched", writer("program")), \
                 patch.object(ravager, "write_scripts", writer("scripts")), \
-                patch.object(ravager, "write_objects", writer("objects")):
+                patch.object(ravager, "write_objects", writer("objects", people)):
             self.assertIsNone(ravager.prepare(game_dir, dos, {}))
         return skips
+
+    def test_no_people_no_scripts_for_them(self):
+        """An OBJEX.GFF that has our numbers already (another mod's) gets no feyrs or elves, so the scripts that
+        make them stay out too (Codex's review of #1306)."""
+        for missing in self.PEOPLE:
+            made = self.skips(self.PARTS, [who for who in self.PEOPLE if who != missing])
+            self.assertEqual(made["scripts"], {missing})
 
     def test_every_part_made_nothing_left_out(self):
         self.assertEqual(self.skips(self.PARTS), {"resources": frozenset(), "program": frozenset(),
@@ -987,7 +996,10 @@ class GameFileTests(unittest.TestCase):
             faces = {k for k in own if k[0] == "PORT"}  # (made smaller: ravportraits)
             from dsloader import tyrfeyrs  # (the feyrs in Tyr's streets: a script of our own too)
             fixed.update(tyrfeyrs.script_chunks({**own, **fixed}))
-            self.assertEqual(set(gpl), set(own) | {("GPL ", tyrfeyrs.SCRIPT)})
+            from dsloader import elvenevenings  # (Shadow Square's evenings: eight more)
+            fixed.update(elvenevenings.script_chunks(own, fixed, True))
+            ours = {tyrfeyrs.SCRIPT, *elvenevenings.scripts(elvenevenings.WAKE)}
+            self.assertEqual(set(gpl), set(own) | {("GPL ", n) for n in ours})
             self.assertEqual({k for k in gpl if own.get(k) != gpl[k] and k[0] != "GFFI"}, set(fixed) | faces)
             for key, script in fixed.items():
                 self.assertEqual(gpl[key], script)
@@ -1815,7 +1827,7 @@ class WakeSlips(unittest.TestCase):
 
     def test_wake_object_references(self):
         from pathlib import Path
-        from dsloader import dataitems, gff, gpl, scriptchecks, tyrfeyrs
+        from dsloader import dataitems, elvenevenings as ee, gff, gpl, scriptchecks, tyrfeyrs
         folder = Path(WOTR)
         data = (folder / "GPLDATA.GFF").read_bytes()
         objects = gff.read_gff((folder / "OBJEX.GFF").read_bytes())
@@ -1852,7 +1864,8 @@ class WakeSlips(unittest.TestCase):
             self.assertEqual(int.from_bytes(item[:2], "little", signed=True), -obj)
         after = scriptchecks.missing_objects(*gpl.load_scripts(fixed), built)
         self.assertEqual(set(before) - set(after), {412, 421, 455, 552, 800, 911, 1016, 2205, 4411, 5001, 5042, 5043, 5063, 5890})
-        self.assertEqual(set(after) - set(before), {tyrfeyrs.OBJECT})  # (made with the figures: objects_fixed)
+        self.assertEqual(set(after) - set(before),
+                         {tyrfeyrs.OBJECT, ee.FIRE, *ee.DANCERS, ee.GAMBLER, ee.TRADER})  # (made with the figures: objects_fixed)
         self.assertNotIn(("GPL", 74, 0x101E), after[281])
         self.assertNotIn(("GPL", 74, 0x11EA), after[440])
         scripts, fields = gpl.load_scripts(fixed)

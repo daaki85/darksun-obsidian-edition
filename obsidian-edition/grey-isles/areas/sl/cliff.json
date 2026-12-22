@@ -2565,9 +2565,9 @@
           "if": "Cord given",
           "unless": {"has": {"item": "toma-tally"}},
           "answers": [
-            {"text": "Let me look at that bite.", "next": 12, "if": {"class": "Cleric"}},
+            {"text": "  Let me look at that bite.", "next": 12, "if": {"class": "Cleric"}},
             {
-              "text": "Let me look at that bite.",
+              "text": "  Let me look at that bite.",
               "next": 12,
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"}
@@ -2586,16 +2586,16 @@
           "text": "Tell Hadra not to come! It gets bad at night. I don't know what I'd do to her.",
           "if": "Found Toma",
           "answers": [
-            {"text": "What happened on the isle?", "next": 8},
+            {"text": "  What happened on the isle?", "next": 8},
             {
-              "text": "We'll tell Hadra you're alive.",
+              "text": "  We'll tell Hadra you're alive.",
               "next": 11,
               "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
               "actions": [{"give": {"item": "toma-tally"}}]
             },
-            {"text": "Let me look at that bite.", "next": 12, "if": {"class": "Cleric"}},
+            {"text": "  Let me look at that bite.", "next": 12, "if": {"class": "Cleric"}},
             {
-              "text": "Let me look at that bite.",
+              "text": "  Let me look at that bite.",
               "next": 12,
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"}
@@ -2606,35 +2606,35 @@
         {
           "text": "Stay back! Show me your hands.... You're real. Good. The last ones weren't.",
           "answers": [
-            {"text": "Who are you?", "next": 7},
-            {"text": "Who weren't real?", "next": 8},
+            {"text": "  Who are you?", "next": 7},
+            {"text": "  Who weren't real?", "next": 8},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Toma. I haul salt with my sister Hadra. When the tunnel fell, I took this skimmer across the silt.",
-          "answers": [{"text": "Did you reach the isle?", "next": 8}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Did you reach the isle?", "next": 8}, {"text": "Goodbye."}]
         },
         {
           "text": "The house's guards met me at the dock. They're old friends, and they didn't even know my name!",
-          "answers": [{"text": "What did they do?", "next": 9}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What did they do?", "next": 9}, {"text": "Goodbye."}]
         },
         {
           "text": "One bit me, and they all laughed. I got the skimmer away, but it ran aground here. The floaters stung my crewman to death.",
-          "answers": [{"text": "Your arm. Is that the bite?", "next": 10}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Your arm. Is that the bite?", "next": 10}, {"text": "Goodbye."}]
         },
         {
           "text": "It burns at night, and it won't heal. I've tried everything I know.",
           "answers": [
             {
-              "text": "We'll tell Hadra you're alive.",
+              "text": "  We'll tell Hadra you're alive.",
               "next": 11,
               "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
               "actions": [{"give": {"item": "toma-tally"}}],
               "if": "Found Toma"
             },
             {
-              "text": "We'll tell Hadra you're alive.",
+              "text": "  We'll tell Hadra you're alive.",
               "next": 11,
               "unless": "Found Toma",
               "actions": [
@@ -2644,9 +2644,9 @@
                 {"give": {"item": "toma-tally"}}
               ]
             },
-            {"text": "Let me look at that bite.", "next": 12, "if": {"class": "Cleric"}},
+            {"text": "  Let me look at that bite.", "next": 12, "if": {"class": "Cleric"}},
             {
-              "text": "Let me look at that bite.",
+              "text": "  Let me look at that bite.",
               "next": 12,
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"}
@@ -2702,7 +2702,7 @@
         },
         {
           "text": "He's burning up, and he won't let me near the bite. Find a cure, traveller, before it takes him!",
-          "answers": [{"text": "Where would we look?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where would we look?", "next": 4}, {"text": "Goodbye."}]
         },
         {
           "text": "Ask the lamp keeper in the tunnel. His people built it, long ago. If anyone knows a cure, he will.",
@@ -2718,7 +2718,8 @@
       "rect": [64, 38, 10, 26],
       "if": "Night",
       "unless": "Flock",
-      "actions": [{"set": "Flock"}, {"ambush": "Drifters"}]
+      "actions": [{"set": "Flock"}, {"ambush": "Drifters"}],
+      "missable": true
     }
   ],
   "encounter": [
@@ -2842,9 +2843,9 @@
               "if": "Cord given",
               "unless": {"has": {"item": "toma-tally"}},
               "answers": [
-                {"text": "Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
+                {"text": "  Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
                 {
-                  "text": "Let me look at that bite.",
+                  "text": "  Let me look at that bite.",
                   "next": 10,
                   "if": {"class": "Druid"},
                   "unless": {"class": "Cleric"}
@@ -2863,16 +2864,16 @@
               "text": "Tell Hadra not to come! It gets bad at night. I don't know what I'd do to her.",
               "if": "Found Toma",
               "answers": [
-                {"text": "What happened on the isle?", "next": 6},
+                {"text": "  What happened on the isle?", "next": 6},
                 {
-                  "text": "We'll tell Hadra you're alive.",
+                  "text": "  We'll tell Hadra you're alive.",
                   "next": 9,
                   "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
                   "actions": [{"give": {"item": "toma-tally"}}]
                 },
-                {"text": "Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
+                {"text": "  Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
                 {
-                  "text": "Let me look at that bite.",
+                  "text": "  Let me look at that bite.",
                   "next": 10,
                   "if": {"class": "Druid"},
                   "unless": {"class": "Cleric"}
@@ -2883,35 +2884,35 @@
             {
               "text": "Stay back! Show me your hands.... You're real. Good. The last ones weren't.",
               "answers": [
-                {"text": "Who are you?", "next": 5},
-                {"text": "Who weren't real?", "next": 6},
+                {"text": "  Who are you?", "next": 5},
+                {"text": "  Who weren't real?", "next": 6},
                 {"text": "Goodbye."}
               ]
             },
             {
               "text": "Toma. I haul salt with my sister Hadra. When the tunnel fell, I took this skimmer across the silt.",
-              "answers": [{"text": "Did you reach the isle?", "next": 6}, {"text": "Goodbye."}]
+              "answers": [{"text": "  Did you reach the isle?", "next": 6}, {"text": "Goodbye."}]
             },
             {
               "text": "The house's guards met me at the dock. They're old friends, and they didn't even know my name!",
-              "answers": [{"text": "What did they do?", "next": 7}, {"text": "Goodbye."}]
+              "answers": [{"text": "  What did they do?", "next": 7}, {"text": "Goodbye."}]
             },
             {
               "text": "One bit me, and they all laughed. I got the skimmer away, but it ran aground here. The floaters stung my crewman to death.",
-              "answers": [{"text": "Your arm. Is that the bite?", "next": 8}, {"text": "Goodbye."}]
+              "answers": [{"text": "  Your arm. Is that the bite?", "next": 8}, {"text": "Goodbye."}]
             },
             {
               "text": "It burns at night, and it won't heal. I've tried everything I know.",
               "answers": [
                 {
-                  "text": "We'll tell Hadra you're alive.",
+                  "text": "  We'll tell Hadra you're alive.",
                   "next": 9,
                   "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
                   "actions": [{"give": {"item": "toma-tally"}}],
                   "if": "Found Toma"
                 },
                 {
-                  "text": "We'll tell Hadra you're alive.",
+                  "text": "  We'll tell Hadra you're alive.",
                   "next": 9,
                   "unless": "Found Toma",
                   "actions": [
@@ -2921,9 +2922,9 @@
                     {"give": {"item": "toma-tally"}}
                   ]
                 },
-                {"text": "Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
+                {"text": "  Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
                 {
-                  "text": "Let me look at that bite.",
+                  "text": "  Let me look at that bite.",
                   "next": 10,
                   "if": {"class": "Druid"},
                   "unless": {"class": "Cleric"}
@@ -2950,7 +2951,7 @@
           "talk": [
             {
               "text": "He's burning up, and he won't let me near the bite. Find a cure, traveller, before it takes him!",
-              "answers": [{"text": "Where would we look?", "next": 2}, {"text": "Goodbye."}]
+              "answers": [{"text": "  Where would we look?", "next": 2}, {"text": "Goodbye."}]
             },
             {
               "text": "Ask the lamp keeper in the tunnel. His people built it, long ago. If anyone knows a cure, he will.",

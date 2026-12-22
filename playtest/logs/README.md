@@ -652,6 +652,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-test-from-here.md) | The area editor's Test from here, started from its button in both games |
 | [2026-12-22](2026-12-22-isles-content-check.md) | The Isles' content beside the stock maps: the market, who moves, a silent award, an attack on a villager |
 | [2026-12-22](2026-12-22-isles-three-figures.md) | The redrawn giant, patriarch and ruler standing and fighting; a test layout needs an `objects` row for each actor |
+| [2026-12-22](2026-12-22-outpost-inside-layout.md) | The outpost's new rooms, by day and night: the pens freed, the warehouse fight, the two-square passage; `startat.py`'s boxes left on the map |
 | [2026-12-22](2026-12-22-isles-all-figures.md) | All the redrawn Isles figures standing and fighting, 25 and then all 35; what a test layout may take out, and which record each figure needs |
 | [2026-12-22](2026-12-22-isles-ground-textures.md) | The outer isles on the game's own grass, earth, basalt and sand |
 | [2026-12-22](2026-12-22-isles-laussa-last-battle.md) | Laussa's news of the Isles (the young, Kivssan, the hush money and her cold shoulder) and the Isles war band in the last battle; her Ssovan menu loops in area 10 |
@@ -854,5 +855,15 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-arant-night-guards.md) | Arant's camp by night: two on watch, twelve back by day, a night raid with four foes, nobody back after it |
 | [2026-12-22](2026-12-22-druids-isle-layout.md) | The Druid's isle's new layout: seen by day and at 23:00, the maze walked both sides of the clearing |
 | [2026-12-22](2026-12-22-giants-isle-layout.md) | The giants' isle's new layout: seen by day and at 23:00, the causeway's warning and fight, the chief's talk |
+| [2026-12-22](2026-12-22-curse-ruins-layout.md) | The curse ruins' new layout: seen by day and at 23:00, the west yard's ambush set off; raised scenery pieces that vanish |
+| [2026-12-22](2026-12-22-fear-maze-layout.md) | The fear maze's new layout: walked from the stair to the court, two ambushes, the prisoner, the great glass opened; switched pictures need both frames |
+| [2026-12-22](2026-12-22-tribe-village-layout.md) | The Grey Isles' tribe village on the game's own cliffs and ground: the landing, the huts, the chief's seat and the shaman's fire, by day and at 23:00 |
+| [2026-12-22](2026-12-22-merchants-isle-layout.md) | Merchants' Isle's new layout: the market, the pier, the night raid and the raider's last words; the view follows the pointer after a `startat.py` |
 | [2026-12-22](2026-12-22-feyrs-in-tyr.md) | Feyrs in Tyr's streets: three streets, a pack a night, the bite's fear, sunlight; a freeze of the game's own keyboard code found |
 | [2026-12-22](2026-12-22-ravager-area-shade.md) | Wake of the Ravager's shade after a move to another area: the last area's colours before, right at the first drawing after, on five areas; Shattered Lands not affected |
+| [2026-12-22](2026-12-22-two-keys-freeze.md) | Two keys pressed close together stop either game for good; the guard mended, with a control |
+| [2026-12-22](2026-12-22-elven-evenings.md) | Elven evenings at the caravan and in Shadow Square: dance, dice, moon reading, night shop, dawn, a fight, save and load; the sequel's room for people found |
+| [2026-12-22](2026-12-22-borrowed-fixtures.md) | Torches, wells, fires, shutters and chests of one game on a map of the other: lit, put out, drunk from, opened; candles that are out no longer light the ground |
+| [2026-12-22](2026-12-22-walls-and-scatter.md) | The area editor's drawn rooms, brick walls and scattered pieces, walked in both games; a way out through the south walls found and closed |
+| [2026-12-22](2026-12-22-isles-last-touches.md) | The giants' isle's cove, the village's shallows and the loosened groups in the ruins, the maze and the village: walked, fought and seen by day and at 23:00; hidden walls on the cove's shore found and opened |
+| [2026-12-22](2026-12-22-kank-giants-heir.md) | The kank as an ant, the giants' side walk, their chief and the heir's bed, in both games |

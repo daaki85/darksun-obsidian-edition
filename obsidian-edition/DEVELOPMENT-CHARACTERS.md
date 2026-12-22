@@ -948,6 +948,33 @@ together. The Loader's copy adds them:
 The hooks are set as the party arrives, so a game saved in Tyr before this needs to leave the city and come back.
 Tests: `tests/test_tyrfeyrs.py`.
 
+**Elven evenings** (both games, `elvenevenings.py`; Daaki's pick, 2026-12-22). By night an elven market has liquor,
+gambling, music, dancing and the deals nobody makes by day (*Dune Trader*, pages 91-92), elves dance under the twin
+moons (*Elves of Athas*, page 5), and Shadow Square is busiest from sunset on (*City-State of Tyr*, page 40).
+
+- **Objects** 7010-7015 in the copy of the objects' file: the fire (also its picture's number, which shines:
+  `worldlights.py`), three dancers, the gambler and, in the sequel, the Night Trader with `GOODS` in the pack. Shattered Lands' fire is the
+  caravan's own ring's lit frame, placed exactly on the ring, and a click on it is the ring's. It is encoded as the
+  game's other pictures are (`icons.encode`): Shattered Lands can't draw the sequel's kind (PLNR).
+- **Scripts** GPL 226-232 (Shattered Lands, area 26) and 341-348 (the sequel, area 50), called by the area's master script. Its
+  `ARRIVE` puts everyone out with 25h, or takes them off by day (5Eh to area 255). A strip across the map runs `CROSS`,
+  so nightfall and dawn during a visit count too. `ARRIVE` goes back to the master script with 19h: 31h would end that
+  one too, before it lights the screen (the sequel's last command, 22h 37 with 1). Each dancer's idle hook (6Fh) walks to the next of six squares round
+  the fire, and ends the evening when it finds day.
+- **No saved number**: the fire on the map says the evening is on. An attack takes the elves off and leaves the fire,
+  so they stay away until the party comes by day.
+- **Entry points** (chunk GPLI 1): each script has one, as a save keeps a hook by its entry's number. A hook without one
+  is lost at the load.
+- **Larissa's reading** is a reply put into her menu (GPL 26, `areahooks.put_reply`). It is the first of `READINGS` whose
+  flag is clear, each true by what the game's own people say.
+- **The sequel's limits**: its table of creatures (DS:19C9h) has 42 rows and Tyr's own people leave 8 free, so
+  the square has four dancers and the caravan six. A 25h with no row left makes nobody. Character sheets run out
+  sooner (Tyr has 4 to spare): creatures whose sheets have the same own word (offset 14, Shattered Lands' 16) share
+  one, as all these elves do. Without that, some never appeared.
+- With Day and night off the scripts stay, and only end an evening that a saved game holds.
+
+Tests: `tests/test_elvenevenings.py`.
+
 ### A backstab multiplies the weapon's dice only
 
 Part of Thieves as in AD&D (`thief_table`; `game.RULE_BACKSTAB` names it, `RULE_THIEF_TABLE`;

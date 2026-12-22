@@ -92,7 +92,7 @@ colours when the map darkens.
 
 ![Midnight frames](https://raw.githubusercontent.com/daaki85/darksun-obsidian-edition/cca21ba93e4b9ab34db69959cfb932bbd52e36d1/pr-1220/final-night.png)
 
-[Names and base objects for placement](../../obsidian-edition/art/grey-isles/README.md#act-1-additions-for-shattered-lands)
+[Names and base objects for placement](../../obsidian-edition/art/grey-isles/README.md#act-1-additions)
 
 ## DOSBox gallery
 

@@ -63,7 +63,8 @@ class PrepareTests(unittest.TestCase):
             self.calls["regions"][region] = [g.clone[1] for g in gifts]
             _mark(dest)
 
-        def write_scripts(source, dest, *args, lantern_slot=True, commander=False, night=True, spear=False):
+        def write_scripts(source, dest, *args, lantern_slot=True, commander=False, night=True, spear=False,
+                          elves=False):
             self.calls["scripts"], self.calls["night"] = args, night
             if "scripts" in self.fail:
                 raise OSError("disk full")

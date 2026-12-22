@@ -1,0 +1,37 @@
+{
+ "about": "Shattered Lands' dungeon walls and floor of area 28, by its tile and wall numbers. No pictures: see dsloader/arearecast.py and dsloader/areadungeon.py.",
+ "area": 28,
+ "rock": [
+  [254],
+  [208],
+  [96],
+  [129],
+  [80],
+  [97],
+  [207],
+  [98],
+  [195],
+  [134],
+  [99],
+  [83],
+  [133],
+  [58],
+  [74],
+  [132],
+  [196],
+  [75],
+  [59]
+ ],
+ "floor": [
+  [100],
+  [205],
+  [101],
+  [102],
+  [103],
+  [104],
+  [105]
+ ],
+ "low": [],
+ "land": {},
+ "walls": {}
+}

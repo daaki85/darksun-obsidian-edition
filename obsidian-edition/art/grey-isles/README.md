@@ -16,6 +16,11 @@ anchors in `anchors.json`.
   The final form uses the doppelganger banks.
 * `anchors.json` gives the foot point of each cropped frame, in pixels from
   the top left. Keep the frame order and anchor order together.
+* Wake takes the `sl` picture of any figure, piece of scenery or ground that `wr` lacks. `wr/colours.json` gives
+  Wake's color number for each of Shattered Lands', by the source area whose palette the art was drawn in: 35 for
+  the thickets, 6 for the giants' huts and the maze's marks. The rest looks the same with either. Each is the nearest
+  color that no Wake map changes, except the greens. Those are set by hand, as the nearest ones are teal.
+  `tests/test_isles_wake.py` works the table out again from the two games.
 * The original six 32 by 32 talk faces in `sl` serve both games. `wr/talk-map.json`
   maps the colour numbers used by those portraits to Ravager colour numbers.
   The Loader adds the frame from the player's own installation.
@@ -58,7 +63,7 @@ The skimmer has two 64 × 57 pictures in both palettes. Use `skimmer`
 for the wreck with the detached wheel and `skimmer-intact` for the
 whole vehicle. They share the same foot point and blocking width.
 
-## Act 1 additions for Shattered Lands
+## Act 1 additions
 
 Use the following names after `grey-isles/`. The three people supply
 their own talk portraits automatically. Each portrait also appears in
@@ -79,7 +84,7 @@ survivor stationary. All his slots hold the same lying pose.
 
 The two blocking scenery names are `salt-stack` and `salt-sledge`.
 
-## Act 2 art for Shattered Lands
+## Act 2 art
 
 The pose references are SL object numbers. They describe the movement
 and proportions of the drawings. No donor pictures are shipped.
@@ -93,7 +98,7 @@ and proportions of the drawings. No donor pictures are shipped.
 | 17, Druid of Waters | `druid` |
 | 84, ssurran | `dirssa`, `chief`, `warrior`, `female`, `shaman`, `young` |
 | 312, unarmed | `doppelganger`, `ruler` |
-| 182, Gilal | `heir` (reclined, keep stationary) |
+| 182, Gilal | `heir` (in bed, keep stationary) |
 
 The figures were redrawn on 2026-12-22, nearly all from a body of the game's own with new light, clothes and
 head. The number before the slash is the body's walking picture, the one after its fights.
@@ -113,9 +118,14 @@ head. The number before the slash is the body's walking picture, the one after i
 | 563 / 564, bald man with an axe | `salt-guard` |
 | 1131 / 1132, boulder walker | `wood-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
-| 2079 / 2080, great beetle | `kank` |
+| 162, sick patient in his bed | `heir` |
 
-`heir` (in his bed) is drawn from nothing. `survivor` is the head and chest of `survivor-well`, propped on his pack
+`kank` is drawn from nothing, as the Campaign Setting (Revised) describes it: a giant black ant with a head, a waist
+and a hanging abdomen, six long legs and pincers. Its shell has the greys of the game's spider and scorpion (1312, 2159),
+and its legs are the spider's: black, with a thin light along the top. `heir` tosses and turns with the sick patient's own
+frames and waits (`isles.RESTLESS`; the patient's script is SCMD 17). In the giants' side walk (frames 11 to 14) the two
+legs pass each other and the arms swing against them, as in the game's half-giants (2072). `chief-giant` is Gilad a twelfth
+larger, with the crown and string of teeth of his portrait. `survivor` is the head and chest of `survivor-well`, propped on his pack
 with a blanket over his legs. `erdlu` keeps its first shape under new scales and a yellow neck.
 `wall-walker` and `floater` keep their first shapes and poses to the pixel under new light: ringed tail and rows of
 scales on the one, a round ribbed dome and whole arms on the other.
@@ -155,7 +165,7 @@ under **Shadows** if you move them.
 Stand loose plants, stones and bones in clumps beside walls and cliffs, clear
 of the wall's own picture. Shattered Lands' maps hardly ever let one overlap.
 
-## Shattered Lands scenery for the outer isles
+## Scenery for the outer isles
 
 Use the first name for scenery that changes in play. Its first picture
 is frame 0 and its second picture is frame 1. The second name places the
@@ -171,9 +181,9 @@ fixed second picture. Opening a passage also needs a grid change.
 | `mirror-door` | `mirror-door-clear` |
 
 The spring uses the single picture `spring-fountain`. The figure names
-are `wood-golem` and `silt-spawn`. These names belong to the SL bank.
+are `wood-golem` and `silt-spawn`. In Wake a picture doesn't change in play: place the frame you want.
 
-## Shattered Lands landscape additions
+## Landscape additions
 
 The earlier numbers 1–20 keep their original pictures. In the druid,
 giants and ruins banks, 21–24 are silt and 25–38 join it to solid
@@ -195,7 +205,19 @@ the next, and block the squares under them (grid 192, which also stops the view)
 The Druid's maze is made that way.
 
 `chief-hut`, `squat-hut` and `fallen-hut` are the giants' three homes, in the basalt and earth
-colours of the lava maps (source areas 6 and 27). On another palette their colours are wrong.
+colours of the lava maps (source areas 6 and 27). On another Shattered Lands palette their colours are wrong.
+
+`fallen-column`, `fallen-shaft` and `fallen-drum` lie beside Shattered Lands' own standing
+columns (scenery 10158 and 10165) and take their greys. They block the squares under them.
+On a map from area 6 they match. `broken-column` is the older, blue one.
+
+The walls of the curse ruins are the game's own, from area 31, recast in black stone, and those of
+the fear maze are area 28's in slate: see [`recast`](../../DEVELOPMENT-AREAS.md#what-the-layout-records).
+
+`mirror-door` is black glass between stone posts, drawn for a doorway three squares wide in those walls. Its
+clear picture shows the floor and the party through it.
+`carved-eye` and `claw-marks` go on the face of a dungeon wall, `wall-crack` stands at its foot, and
+`floor-mask` lies on the floor. None of them blocks a square. Their colours are for a map from area 6.
 
 Use `tomb` as the switch and `tomb-open` for a fixed open picture.
 Only `ember-vent` emits light. `halfling-bloom` is supplied

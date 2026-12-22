@@ -91,29 +91,37 @@ def ask(story, question):
     chunks = story.chunks
     key = script_key(chunks, question["menu"])
     ops = gpl.decode(chunks[key], fields(chunks))
-    places = [(op, following.at, i) for op, following in zip(ops, ops[1:]) if op.code == 0x48
-              for i, reply in enumerate(op.args[0]["replies"])
-              if reply["text"][0] == "str" and reply["text"][1].strip() == question["beside"]]
-    if not places or len(places) > 1 and question.get("all") is not True:
-        raise ValueError(f"Expected one menu with {question['beside']} in GPL {key[1]}, found {len(places)}")
     ends = question.get("ends") is True
     # (a menu is a part of its own, called with the speaker's face up)
     faces = {op.args[0][1] for op in ops if op.code == 0x54 and op.args[0][0] == "n"} - {0}
-    shown = story.condition(question)
-    text = "  " + areastory.words(question["question"], 65)
 
-    def reply(way_out=None):
+    def reply(op):
+        story.talk_face = speaker(ops, op.at) or (faces.copy().pop() if len(faces) == 1 else None)
         script = kalzith._Script()
         script.say(areastory.words(question["answer"]))
         if any("message" in action for node in [question, *areastory.branches(question)]
                for action in node.get("actions", [])):
             script.page()  # (a message clears the window for itself)
         story.actions(script, {"actions": question.get("actions", [])})
-        if way_out is None:
-            script.op(0x15)
+        if ends:
+            areastory.command(script, 0x64, way_out(ops, op.args[0]["replies"][-1]["goto"][1]))
         else:
-            areastory.command(script, 0x64, way_out)
+            script.op(0x15)
         return script
+    put_reply(chunks, key, question["beside"], areastory.words(question["question"], 65), story.condition(question),
+              reply, every=question.get("all") is True, returns=not ends)
+    story.talk_face = None
+
+
+def put_reply(chunks, key, beside, text, shown, build, every=False, returns=True):
+    """The reply TEXT, shown on the test SHOWN, above BESIDE in the stock script KEY's menu (EVERY: in each menu
+    that has it). BUILD(the menu's command) gives its script, with its own way back: 15h if it RETURNS to the menu."""
+    ops = gpl.decode(chunks[key], fields(chunks))
+    places = [(op, following.at, i) for op, following in zip(ops, ops[1:]) if op.code == 0x48
+              for i, reply in enumerate(op.args[0]["replies"])
+              if reply["text"][0] == "str" and reply["text"][1].strip() == beside]
+    if not places or len(places) > 1 and not every:
+        raise ValueError(f"Expected one menu with {beside} in GPL {key[1]}, found {len(places)}")
     for op, resume, i in places:
         # (the offsets hold from one menu to the next: a script only ever grows at its end)
         replies = op.args[0]["replies"]
@@ -121,17 +129,15 @@ def ask(story, question):
             raise ValueError("Stock answer menu is full")
         out = bytearray(chunks[key])
         start = len(out)
-        story.talk_face = speaker(ops, op.at) or (faces.copy().pop() if len(faces) == 1 else None)
-        script = reply(way_out(ops, replies[-1]["goto"][1]) if ends else None)
+        script = build(op)
         out += script.bytes(base=start, end=False)
-        if not ends:
+        if returns:
             refuse_locals(ops, script, key[1])
-        replies.insert(i, {"text": ("str", text), "goto": ("n", start), "before": [], "after": [], "if": shown})
+        replies.insert(i, {"text": ("str", "  " + text), "goto": ("n", start), "before": [], "after": [], "if": shown})
         menu = len(out)
         out += gpl.encode_op(op) + areas._command(0x64, resume)
         gpl.put_jumps(out, chunks[key], fields(chunks), [(op.at, menu)])
         store(chunks, key, bytes(out))
-    story.talk_face = None
 
 
 def way_out(ops, goodbye):

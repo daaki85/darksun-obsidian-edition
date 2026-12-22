@@ -14,6 +14,7 @@ from unittest.mock import patch
 MOD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MOD))
 from dsloader import areaart, areacheck, arealimits, areas, areastory, areaweather, game, gff, gpl, icons, kalzith, stealth
+from tests.test_isles_staging import checked  # noqa: E402
 
 STAGED = MOD / "areas" / "sl"  # Act 1 ships and plays (Daaki, 2026-12-20)
 SL = os.environ.get("DSUN_SL")
@@ -163,6 +164,8 @@ class TextTests(unittest.TestCase):
                     for reply in replies:
                         box(reply["text"], 45)
                         nodes.append(reply)
+                        if "next" in reply:  # A reply that leads on is indented; the way out is not.
+                            self.assertTrue(reply["text"].startswith("  "), (path.name, reply["text"]))
             for node in nodes:
                 if "pick" in node:
                     box(node["pick"])
@@ -282,7 +285,7 @@ class CampaignTests(unittest.TestCase):
             n = layout["area"]
             with self.subTest(area=n):
                 region, _ = stock.build(layout)
-                self.assertFalse(areacheck.check(stock, layout, region))
+                self.assertFalse(checked(stock, layout, region))
                 for use in arealimits.preview(stock, layout):
                     self.assertLessEqual(use.used, use.limit, use)
                 path = areacheck.flood(grids[n], [starts[n]], set())

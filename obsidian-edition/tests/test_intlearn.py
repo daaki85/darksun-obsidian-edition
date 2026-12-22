@@ -22,6 +22,12 @@ class IntLearnTests(unittest.TestCase):
                          "INT 9 (the scroll is kept)")
 
 
+    def test_more_known_than_the_limit(self):
+        """Spells learnt with a higher INT, or with the rule off: the count and the limit, each its own (#1324)."""
+        self.assertEqual(intlearn.line("Dreamwalker", "Shield", 9, 35, 7, intlearn.FULL, 1),
+                         "Dreamwalker can't learn Shield from the scroll: knows 7 1st-level spells, over the limit of "
+                         "6 for INT 9 (the scroll is kept)")
+
     def test_shinobi_lines(self):
         """A Shinobi's: read languages first, then INT's d100 (none with the rule for INT off)."""
         line = lambda rate, roll, result, read, read_rate: intlearn.line("Kage", "Blur", 12, rate, roll, result, 2,
