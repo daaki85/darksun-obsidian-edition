@@ -496,7 +496,8 @@ zip). Each is a copy of a stock map with a patch of different ground by the retu
 for one game into its active folder. **In Shattered Lands, `desert.json` (and its `flags/`, `imports/`,
 `isles/` and `stories/` versions) use area 1, which Act 1's `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
-`cliff.json` and the rest of Act 1 out of `areas/sl/` (the four require each other).
+all eleven Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
+need Act 1's four), and put them back together once the example is gone.
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
 | --- | --- | --- | --- |
