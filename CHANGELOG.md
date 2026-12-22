@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The mod's figures in the area editor** (both games, branch `claude/redrawn-in-editor`). **Fixed**: the editor showed
+Wake of the Ravager's old figures, and a Shattered Lands map that borrowed one got the old one. Both have the redrawn
+figures now, and the weapons people carry. **New**: Celgor (3150), the thri-kreen's body (2666) and Tyr's small feyrs
+(7000) can be placed in either game (`areaart.modded`, `celgor.py`).
+
 **Borrowed torches and wells work** (area editor, both games, branch `claude/borrowed-torches`). **Fixed**: torches,
 candles, braziers, wells, fire rings, shutters, wardrobes and chests taken from the other game came as pictures only.
 Now Use lights a torch or puts it out, a well gives a drink, a fire ring a rest, a chest opens, and Look names each. They

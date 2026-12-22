@@ -14,5 +14,8 @@ started with Test from here, saves `pens-after-arena` and `ravager-after-ambush`
   Taken from area 11's colours it is right (12:00).
 - **Shattered Lands' own candles** (1224, 1225, 1226, 1230), 23:00. All of them lit the ground before, burning or not.
   Now 1224 and 1226 start out and dark, and Use lights them. Use puts 1225 and 1230 out, and their light goes.
+- **The mod's figures** (branch `claude/redrawn-in-editor`), 12:00, both games: Celgor, Tyr's small feyr, a dead
+  thri-kreen, two of the sequel's redrawn people, a guard with his weapon and the evening's elves stand on the map
+  in the right colours, each game's own and the other's.
 - Not played: a candle put out in Wake (Use reached it, but the picture is too small to be sure), Dark Sun Recompiled.
 - Water: none new.
