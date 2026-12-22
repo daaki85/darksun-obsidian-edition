@@ -2894,5 +2894,19 @@
       10473
     ]
   },
-  "remap tiles": true
+  "remap tiles": true,
+  "triggers": [
+    {
+      "rect": [0, 42, 1, 7],
+      "actions": [
+        {
+          "when": {
+            "ask": "This passage leads back to the market. Do you leave?",
+            "actions": [{"move": [17, 119, 63]}]
+          }
+        }
+      ]
+    }
+  ],
+  "requires": ["draj-market.json", "draj-pyramid.json", "draj-sewers.json", "draj-teaquetzl.json"]
 }

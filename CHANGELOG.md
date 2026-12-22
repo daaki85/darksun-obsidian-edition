@@ -59,10 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Reverse Winds, Turn Undead and two helms** (Wake of the Ravager, branch `claude/winds-turning-helms`, from
-[the audit](reports/audit-2026-12-22.md)). **Fixed: DSCLOG2**: Reverse Winds' -5 to missiles no longer carries into the next
-fight, and ends with the winds with New spells off too. The Cloud Helm and the Helm of Might give the AC 1 that every helm
-gives. Dispel Magic weighs Turn Undead's fear at the turner's priest level (recorded as spell 306, not 310).
+**Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Changed**: every human,
+half-elf, halfling and Mul Druid, alone or in a mix of classes, wears one long green cape in every picture. From the
+front it wraps both arms down to the wrist and shows its black lining. Each keeps the tunic it had, the human man his
+leafy collar over the cape and the Mul one bare shoulder. In Wake of the Ravager green cloth shows four shades, not
+three (`ravdress.py`). **Fixed**: the Mul's tunic keeps its top in two
+swings, halfling Psionicists keep their trousers seen from behind, the half-giants' tunic no longer all but goes in the
+low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard no longer comes and goes. The human woman
+Thief's hair stays inside her hood. White dots and grey beads on the halflings, bracer metal on the half-giants' bare
+wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
+woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
+**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
 
 **A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
@@ -90,6 +97,11 @@ crewman lies on a hide on the ground, his head on his pack and one knee up under
 the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw a standing figure's shadow, which left a gap
 under them, so they seemed to float. The game's own patient throws none, and now they don't either (`isles.no_shadow`: the
 top row of each picture is listed last, and DSCLOG and DSCLOG2 throw a shadow from the last row listed).
+
+**Reverse Winds, Turn Undead and two helms** (Wake of the Ravager, branch `claude/winds-turning-helms`, from
+[the audit](reports/audit-2026-12-22.md)). **Fixed: DSCLOG2**: Reverse Winds' -5 to missiles no longer carries into the next
+fight, and ends with the winds with New spells off too. The Cloud Helm and the Helm of Might give the AC 1 that every helm
+gives. Dispel Magic weighs Turn Undead's fear at the turner's priest level (recorded as spell 306, not 310).
 
 **The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
 Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
