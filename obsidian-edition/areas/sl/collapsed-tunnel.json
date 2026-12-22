@@ -2435,6 +2435,5 @@
       {"message": "The stones ahead shift on their own. Something under them is breathing...."}]},
     {"rect": [112, 29, 1, 9], "unless": "Reached the fall", "actions": [{"set": "Reached the fall"}, {"message": "The party gains 3,000 experience points!"}, {"xp": 3000}]}
   ],
-  "remap tiles": true,
-  "counters": {"Used 752 1264": 158}
+  "remap tiles": true
 }
