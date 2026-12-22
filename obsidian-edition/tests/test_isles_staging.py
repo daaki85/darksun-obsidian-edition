@@ -30,6 +30,30 @@ class Pictures(unittest.TestCase):
             self.assertNotEqual(first, second)
             self.assertEqual(second, frame(alternate, 0))
 
+    def test_tents_huts_and_stalls_throw_shade_past_themselves(self):
+        for name, size in islesart.SHADED.items():
+            chunk = (isles.ROOT / "scenery/sl" / (name + ".chunk")).read_bytes()
+            for frame in range(struct.unpack_from("<H", chunk, 4)[0]):
+                width, height, rows = art.decode_frame(chunk, frame)
+                with self.subTest(name=name, frame=frame):
+                    shade = [(x, y) for y, row in enumerate(rows) for x, p in enumerate(row) if p in islesart.SHADE]
+                    self.assertGreater(width, size[0])
+                    self.assertGreaterEqual(height, size[1])
+                    # South-east only: more of it right of the middle, none above the walls' feet.
+                    self.assertGreater(sum(x for x, _ in shade)/len(shade), size[0]/2)
+                    self.assertGreater(min(y for _, y in shade), size[1]*2//3)
+
+    def test_drawn_shade_takes_the_map_colours(self):
+        for name, (width, height) in islesart.SHADED.items():
+            for source, colours in ((7, {117, 118, 119, 120}), (9, {89, 90, 91, 92}), (35, set())):
+                chunks = {}
+                islesart.place(chunks, "sl", name, 9000, 9100, source)
+                used = {p for row in art.decode_frame(chunks["BMP ", 9100])[2] for p in row}
+                with self.subTest(name=name, source=source):
+                    # (the pieces themselves use none of these runs)
+                    self.assertEqual(used & {*range(88, 93), *range(117, 121)}, colours)
+                    self.assertEqual(struct.unpack_from("<hh", chunks["OJFF", 9000], 2), (width//2, height-3))
+
     def test_sl_poses_have_their_own_feet(self):
         for name in ("patriarch", "matriarch", "daughter", "guard", "agent", "dirssa",
                      "chief", "warrior", "female", "druid", "doppelganger", "ruler"):
@@ -59,6 +83,16 @@ class Staging(unittest.TestCase):
         before = art.decode_frame(self.stock.objects["BMP ", pic])[2]
         after = art.decode_frame(imports.chunks["BMP ", pillar])[2]
         self.assertEqual(after, [[p + 18 if p is not None and 80 <= p < 86 else p for p in row] for row in before])
+
+    def test_isles_sets_number_past_a_map(self):
+        # Only the map is held to 255 designs. The game's own areas stop there too.
+        layout = {"version": 1, "game": "sl", "source": 9, "area": 36, "fill": 1, "grid": [], "objects": [],
+                  "tiles": [[4, 4, {"art": "grey-isles/market", "tile": 260}]]}
+        region, _ = self.stock.build(layout)
+        self.assertEqual(region["TILE", region["RMAP", 36][4*areas.COLS+4]],
+                         islesart.tile("sl", islesart.DONORS["market"], 260, self.stock.scripts["PAL ", 9]))
+        with self.assertRaises(ValueError):
+            self.stock.build(dict(layout, tiles=[[4, 4, 10, 260]]))
 
     def test_an_action_follows_its_recoloured_scenery(self):
         # The editor places scenery by negative number and names it by the positive one in actors.

@@ -42,12 +42,12 @@ stroke that exhausts the area's tile numbers.
 See the [brush guide](art/grey-isles/tiles/README.md#floor-shadows).
 An optional layout field records a wall switch, fixed scenery anchors
 in pixels (the same references as an actor), and floor overrides in
-squares. For example, with a tent at 80,100 in Shattered Lands,
+squares. For example, with a totem at 80,100 in Shattered Lands,
 
 ```json
 "shadows": {
   "walls": true,
-  "scenery": [[80, 100, {"art": "grey-isles/tent"}]],
+  "scenery": [[80, 100, {"art": "grey-isles/totem"}]],
   "paint": [[6, 7, "west"], [7, 7, "erase"]]
 }
 ```
@@ -77,6 +77,14 @@ Some stock scenery has its own shade drawn in, in its home region's ground
 colors. On another palette that shade can come out green or pink.
 `DRAWN_SHADE` in `areaart.py` lists the pillars, rocks and plants that get
 a copy in the map's colors when it's built. The layout keeps the stock number.
+
+Our own tents, huts and market stalls carry their shade in the picture too,
+in Shattered Lands. `SHADED` in `islesart.py` lists them with the size of the
+piece alone, which places it and blocks its squares. The files draw the shade
+in colors 88 to 91. The builder moves those four to the shade of the map's
+ground: `SHADE_FROM` holds the first of the four for sources 7 and 9. A map
+with any other source gets these pieces without shade until it has a line there.
+Don't add them to `scenery` in `shadows`, which would shade the ground twice.
 
 In Wake, DSCLOG2 WALL_PASS already casts wall shadows. The editor
 previews that pass and the builder leaves its pixels for the helper
