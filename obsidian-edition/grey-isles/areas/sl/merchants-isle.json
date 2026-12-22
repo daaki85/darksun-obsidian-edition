@@ -5953,18 +5953,18 @@
         {
           "text": "Looking for work? House Tsalaxa pays in good ceramic. Ask for the patriarch in the hall!",
           "answers": [
-            {"text": "Where's the hall?", "next": 2},
-            {"text": "What's House Tsalaxa?", "next": 3},
+            {"text": "  Where's the hall?", "next": 2},
+            {"text": "  What's House Tsalaxa?", "next": 3},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Up the road, through the big gate. Go by day. The gate's barred after dark.",
-          "answers": [{"text": "What's House Tsalaxa?", "next": 3}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What's House Tsalaxa?", "next": 3}, {"text": "Goodbye."}]
         },
         {
           "text": "A Draj house. Salt, silk, spice -- whatever crosses the silt, we carry it.",
-          "answers": [{"text": "Where's the hall?", "next": 2}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where's the hall?", "next": 2}, {"text": "Goodbye."}]
         }
       ],
       "face": 111,
