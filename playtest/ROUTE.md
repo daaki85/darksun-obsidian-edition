@@ -312,6 +312,7 @@ area 7 and part of the battlefield in area 10. No confirmed water on that route.
   53 gives drinking narration. No new usable jug or waterskin.
 - [Grey Isles galleries](logs/2026-12-18-grey-isles-assets.md), 2026-12-18. The market jars were scenery. No usable water or waterskins seen.
 - [Outer isles](logs/2026-12-22-outer-isles-relief.md), 2026-12-22. Area 25 has a spring at (63,49), area 37 a trough at (32,48). Scenery only so far.
+- [Act 2 maps](logs/2026-12-22-act-2-map-relief.md), 2026-12-22. The hold in area 24 has a trough at (77,66). Scenery only so far.
 - [Borrowed speakers](logs/2026-12-17-area-import-scripts.md), 2026-12-17. No new water
   at the arrival squares. Both chests held a single weapon.
 - [Area script tests](logs/2026-12-17-area-scripts.md), 2026-12-17. No usable water, jugs or
