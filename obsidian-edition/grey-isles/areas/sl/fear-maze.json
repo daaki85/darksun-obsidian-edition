@@ -2053,10 +2053,10 @@
     [null,[472,1245,0,8,-9198]], [null,[1242,1246,0,8,{"art":"grey-isles/fallen-drum"}]],
     [null,[678,1247,0,8,-9651]], [null,[115,1250,0,8,-9651]], [null,[828,1253,0,8,-1299]],
     [null,[2004,1254,0,136,-10537]], [null,[988,1262,0,8,-9939]],
-    [null,[1616,1264,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
+    [null,[1616,1248,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
     [null,[1680,1264,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran"}}]],
-    [null,[1744,1264,0,0,{"art":"grey-isles/female","base":84,"stats":{"name":"Ssurran"}}]],
-    [null,[1808,1264,0,0,{"art":"grey-isles/agent","base":105,"stats":{"name":"House agent"}}]],
+    [null,[1744,1248,0,0,{"art":"grey-isles/female","base":84,"stats":{"name":"Ssurran"}}]],
+    [null,[1824,1248,0,0,{"art":"grey-isles/agent","base":105,"stats":{"name":"House agent"}}]],
     [null,[1866,1267,0,8,-9561]], [null,[1469,1270,0,8,-10537]], [null,[1680,1279,0,8,-9934]],
     [null,[1734,1279,0,8,-9935]],
     [null,[928,1280,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
@@ -2960,7 +2960,7 @@
       ]
     },
     {
-      "at": [1616, 1264, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
+      "at": [1616, 1248, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
       "mood": "peaceful",
       "group": "Court"
     },
@@ -2970,12 +2970,12 @@
       "group": "Court"
     },
     {
-      "at": [1744, 1264, {"art": "grey-isles/female", "base": 84, "stats": {"name": "Ssurran"}}],
+      "at": [1744, 1248, {"art": "grey-isles/female", "base": 84, "stats": {"name": "Ssurran"}}],
       "mood": "peaceful",
       "group": "Court"
     },
     {
-      "at": [1808, 1264, {"art": "grey-isles/agent", "base": 105, "stats": {"name": "House agent"}}],
+      "at": [1824, 1248, {"art": "grey-isles/agent", "base": 105, "stats": {"name": "House agent"}}],
       "mood": "peaceful",
       "group": "Court"
     },
@@ -3141,7 +3141,7 @@
       ]
     },
     {
-      "rect": [8, 17, 16, 1],
+      "rect": [3, 17, 26, 1],
       "if": [{"member": "Psionicist"}, {"chance": 60}],
       "unless": "Felt it",
       "actions": [

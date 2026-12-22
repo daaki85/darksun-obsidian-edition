@@ -352,6 +352,18 @@ class Staging(unittest.TestCase):
                              | areacheck.squares([103, 27, 1, 15]))
                     self.assertTrue(apron <= route, apron - route)
 
+    def test_shores_a_party_walks_have_no_hidden_wall(self):
+        # The village's shallows and the giants' cove run into the land by ragged shore
+        # squares. Where silt and land are both open, those have to be open as well.
+        for slug, num, squares in (
+            ("tribe-village", 16, {(x, y) for x in range(18) for y in range(55, 60)} | {(5, 54), (15, 53), (4, 60)}),
+            ("giants-isle", 37, {(x, y) for x in range(98, 108) for y in range(37, 43)}),
+        ):
+            layout = json.loads((STAGE / (slug + ".json")).read_bytes())
+            region, _ = self.stock.build(layout)
+            route = areacheck.flood(region["GMAP", num], layout["arrivals"][:1], set())
+            self.assertFalse(squares - route, slug)
+
 
 @unittest.skipUnless(SL, "needs Shattered Lands")
 class Crossing(unittest.TestCase):
