@@ -19,7 +19,9 @@ Shattered Lands from `arena-celgor-user`, Wake of the Ravager from `ravager-roos
 | Demothi | 0x07 (105, 84) | Bone Short Sword | Leather Chest Armor |
 | Rogue Shaman | 0x0F (26, 53) | Metal Galefang +2 | Leather Chest Armor |
 
-Seref (0x1A) was not found on the map from a plain jump; his armour was checked in the Loader's copy of SEGOBJEX.GFF.
+Seref (0x1A) stands on the caravan's wagon at (79, 48): Leather Chest Armor, Leather Arm Armor, Bone Polearm +1. A jump there
+with the shaman's talk box still open did not show him; close any talk first.
+The Trustee walks about the pens, so read his square (`gd.thing_square` of his thing) just before a picture.
 
 The wild muls' fight: THAC0 14, 1d6 less 1 for bone, plus their Strength. A hit on a man-sized member rolls the
 tangle save: one made it, K'ratchek failed and lost the next turn. The half-giant Gerakis rolls none. Worked out
@@ -34,6 +36,16 @@ for one mul against AC 4: about 1.9 damage a round with the two clubs, 3.15 with
   stabbed, so the stabbing frames were only looked at on a sheet.
 - The laboratory's thief guard is made by a script there (GPL 87) that was not played. Her object was written over the
   defilers' in the test copy and she fought in the garden: the bone short sword was in the right hand, and on her figure
-  standing and walking. The party killed her before she swung.
+  standing and walking. In a second fight, everybody's hit points raised in memory, she struck Gerakis for 4: the sword
+  stays in her fist through the whole blow.
 - Her figure's fall and bow frames keep the colours of the figure it was made from (blue and purple). Older than this
   change, and left alone.
+
+## The figures drawn again
+
+Every frame of the eight figures was looked at enlarged, and these were redrawn: Dinos' dagger (it crossed his face and
+sat behind his hand; the final battle's Psionicist had the same fault), the Trustee's club (flat), the short swords (too thin),
+the Tari's axe (some poses had no hand on it), Zeefram's polearm (one frame) and the wild muls' cahulaks (blue-grey heads, now bone; two poses had the
+heads on the chest). The wild mul's black pixels are the game's own shading of his arms. All were then seen on the ground in both games. The wild
+mul's figure was put on the pens' gladiators in the test copy (object 181's picture number set to 290's in
+`dos/SEGOBJEX.GFF`), not met in the arena again.

@@ -72,7 +72,7 @@ SL = {
     ),
     180: (("sl-1669-long-sword-axe", (121,)),),
     181: (("sl-924-double-spear", (150,)),),
-    183: (("sl-1669-dagger", (139,)),),
+    183: (("sl-1669-bone-dagger", (139,)),),
     194: (("sl-394-long-sword", ()),),
     195: (("sl-394-lotulis", (6,)),),
     196: (("sl-246-cahulaks", (147,)),),
@@ -105,7 +105,7 @@ SL = {
     272: (("sl-630-long-sword", ()),),
     289: (("sl-2319-long-sword-short-sword", (118,)),),
     290: (
-        ("sl-2329-cahulaks", (21,)),
+        ("sl-2329-bone-cahulaks", (21,)),
         ("sl-2329-club-club", ()),
     ),
     291: (("sl-2327-long-sword", ()),),

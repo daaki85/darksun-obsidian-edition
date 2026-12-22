@@ -63,7 +63,8 @@ Releases, newest first (2.20.0 and older in the archive):
 warren's three gate guards carry a bone axe and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
 Demothi a bone short sword and leather, the Trustee a club, Dinos a bone dagger; Seref, the Rogue Shaman and Merzol's three gladiators wear leather. In
 Wake of the Ravager the Pyramid garden's defilers have bone daggers and the laboratory's thief guard a bone short sword.
-Six new figures show the axe, the polearm, the short swords, the club and Wake's dagger in hand (`npcgear.zip`). **Changed**: the wild muls
+Eight new figures show the axe, the polearm, the short swords, the club, the bone daggers and the bone cahulaks in hand
+(`npcgear.zip`); the final battle's Psionicist holds his dagger by the hilt in every pose. **Changed**: the wild muls
 fight with bone cahulaks, not two clubs; they, Draxans, a Templar and a Gladiator no longer carry spare weapons they never
 used. People already met in a saved game keep what they had.
 
