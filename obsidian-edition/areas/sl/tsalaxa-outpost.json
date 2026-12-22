@@ -2995,7 +2995,7 @@
       ],
       "mood": "peaceful",
       "group": "House guards",
-      "loot": [{"item": "inixhide"}, 1023, 1026]
+      "loot": [{"item": "inixhide"}, 1023, 1026, {"gift": "Headsman"}]
     },
     {
       "at": [960, 848, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],

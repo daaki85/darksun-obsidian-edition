@@ -86,22 +86,30 @@ def _picture(chunks, archive, tag, spec, wake):
     return made
 
 
-def object_chunks(chunks, *, wake=False):
-    """Build complete private pictures before redirecting any actor to them."""
+def _types(pack):
+    """How many of each item type a creature's record (RDFF) carries."""
+    return Counter(struct.unpack_from("<H", r.data, 10)[0] for r in dataitems.records(pack)[0] if r.kind == 1)
+
+
+def object_chunks(chunks, *, wake=False, only=None):
+    """Build complete private pictures before redirecting any actor to them (ONLY: one actor's object,
+    who just gave something up: only a figure that names what it needs can still be his)."""
     out = {}
     try:
         with zipfile.ZipFile(DATA) as archive:
             index = json.loads(archive.read("index.json"))["wake" if wake else "sl"]
             actors = npcloadouts.WAKE if wake else npcloadouts.SL
             for obj, choices in actors.items():
+                if only is not None and obj != only:
+                    continue
                 record = chunks.get(("OJFF", obj), b"")
                 pack = chunks.get(("RDFF", obj))
                 if len(record) != 16 or not pack:
                     continue
                 picture, script = struct.unpack_from("<HH", record, 12)
-                items = Counter(struct.unpack_from("<H", r.data, 10)[0]
-                                for r in dataitems.records(pack)[0] if r.kind == 1)
-                tag = next((t for t, required in choices if not Counter(required) - items), None)
+                items = _types(pack)
+                tag = next((t for t, required in choices
+                            if (required or only is None) and not Counter(required) - items), None)
                 if tag is None:
                     continue
                 spec = index["variants"][tag]
@@ -120,13 +128,17 @@ def object_chunks(chunks, *, wake=False):
     return out
 
 
-def stock_figure(obj, record):
+def stock_figure(obj, record, pack=b""):
     """Shattered Lands' actor OBJ's OJFF RECORD with the game's own figure again, if the one it has is a figure
-    drawn here for the gear it carried: a new area gave that gear to someone else (areastory.world_gift)."""
+    drawn here for the gear it carried: a new area gave that gear to someone else (areastory.world_gift). PACK, what
+    is left, keeps the figure when what it was drawn for is still there."""
     with zipfile.ZipFile(DATA) as archive:
         variants = json.loads(archive.read("index.json"))["sl"]["variants"]
-    for tag, _ in npcloadouts.SL.get(obj, ()):
+    left = _types(pack) if pack else Counter()
+    for tag, required in npcloadouts.SL.get(obj, ()):
         spec = variants[tag]
         if len(record) == 16 and struct.unpack_from("<H", record, 12)[0] == spec["picture"]:
+            if pack and required and not Counter(required) - left:
+                return record
             return record[:12] + struct.pack("<HH", spec["source"], spec["script"])
     return record

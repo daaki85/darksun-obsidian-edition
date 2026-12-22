@@ -570,9 +570,8 @@ class CampaignTests(unittest.TestCase):
                 self.assertEqual(party.count([("n", gpl.PARTY), ("n", 100)]), 1)  # The key alone.
         layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
         box = next(a for a in layout["actors"] if a.get("use", {}).get("trap"))
-        box["use"]["actions"].append({"give": "skimmer-key"})
-        with self.assertRaisesRegex(ValueError, "Skill XP on a trap"):
-            arealimits.preview(areas.Stock(SL, "sl"), layout)
+        box["use"]["actions"].append({"give": 1184})
+        self.assertTrue(arealimits.preview(areas.Stock(SL, "sl"), layout))  # paid only once the find is kept
 
     def test_floaters_and_hadra_are_created_never_placed(self):
         stock = areas.Stock(SL, "sl")

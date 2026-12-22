@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Three magic items move to the Grey Isles** (Shattered Lands, branch `claude/isles-item-moves`). **Changed**: Greenbright
+goes from Arant to an old grave in the burial court of the ruins of the curse, the Boots of Speed from Dagger to the
+trapped chest in the fear maze, and Headsman from the arena Announcer to the captain of House Tsalaxa's guards, who had no
+weapon. Without the Isles they stay with their old owners. **Fixed**: a find in the new maps said "You can't carry any
+more!" when the party already had the same item, and could be taken again and again; the area builder's `quantity` condition
+counted no higher than one for the same reason. The game's plain scenery can be searched (the eye never found it).
+**Dev**: a trapped find with `skill_xp` may hold items; someone who loses a moved item is drawn with the weapons they have left.
+
 **The Grey Isles' foes carry their gear** (Shattered Lands, branch `claude/isles-people-gear`). **Changed**: nobody new in
 the Isles carried anything. Now the silt runners fight as *Terrors of the Desert*'s (claws 1d3, 1d3, bite 1d6, move 48). Their
 spearmen carry a bone polearm and an obsidian javelin (a new item and picture), their leaders a bone short sword and a

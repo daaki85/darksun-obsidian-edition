@@ -277,7 +277,12 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
                     records = [r._replace(number=name) if r.level == dataitems.ATTRIBUTE
                                and r.of == 0 and r.kind == dataitems.NAME else r for r in records]
                 rdff = dataitems.chunk(records, end)
-        return {("OJFF", number): objects["OJFF", original], ("RDFF", number): rdff}
+        look_at = objects["OJFF", original]
+        if not rav:
+            # Plain scenery has no record, and its first word is 0: the eye never found it
+            # (played, 2026-12-22). Everything with a record has 10h there.
+            look_at = struct.pack("<H", struct.unpack_from("<H", look_at)[0] | 0x10) + look_at[2:]
+        return {("OJFF", number): look_at, ("RDFF", number): rdff}
     source = original
     if "loot" in actor and ("RDFF", source) not in objects:
         raise ValueError("Choose an openable chest or a hostile creature")
@@ -397,10 +402,12 @@ def compile_story(borrowed, region, chunks, taken=None):
     return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
 
 
-# Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling or Arrows +2.
+# Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling, Arrows +2 or a plain
+# one of its kind.
 GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
-         "Linebreaker": 1186, "Ironbulwark": 1189,
+         "Linebreaker": 1186, "Ironbulwark": 1189, "Boots of Speed": 1051, "Greenbright": 1014,
+         "Headsman": 1183,
          # The market trader's (the merchants' isle): sold at Kel's, Melkor's and Jark's without the isles.
          "Veiled Robe": 1500, "Metal Great Sword": 1014, "Metal Lotulis": 1013,
          "Double Spear": 1186, "Trikal": 1012}
@@ -416,6 +423,9 @@ def gift_owner(name):
             "Lotulis +1": (2624, worldgear.weapon(*worldgear.LOTULIS_1)),  # a Hot Springs Guard's clone
             "Linebreaker": (worldgear.TROOP_LEADER, worldgear.weapon(*worldgear.POLEARM_2)),
             "Ironbulwark": (worldgear.GUARDIAN, worldgear.METAL_SHIELD_3),
+            "Boots of Speed": (worldgear.DAGGER, worldgear.SPEED_BOOTS),
+            "Greenbright": (22, worldgear.weapon(*worldgear.SHORT_SWORD_2)),  # Arant
+            "Headsman": (91, worldgear.weapon(*worldgear.GREAT_AXE_2)),  # the arena's Announcer
             "Veiled Robe": (107, worldgear.VEILED_ROBE),  # Kel
             "Metal Great Sword": (233, worldgear.weapon(worldgear.METAL_TWOHAND_SWORD)),  # Melkor
             "Metal Lotulis": (233, worldgear.weapon(worldgear.METAL_LOTULIS)),
@@ -459,9 +469,11 @@ def world_gift(imports, name):
     figure = ("OJFF", owner_object)  # (drawn with it in hand: the game's own figure again)
     record = imports.chunks.get(figure, objects.get(figure))
     if record is not None:
-        plain = npcgear.stock_figure(owner_object, record)
+        plain = npcgear.stock_figure(owner_object, record, imports.chunks[owner])
         if plain != record:
             imports.chunks[figure] = plain
+            # What it has left may have a figure of its own (Arant's long sword and shield).
+            imports.chunks.update(npcgear.object_chunks({**objects, **imports.chunks}, only=owner_object))
     kind = struct.unpack_from("<H", reward, game.ITEM_TYPE)[0]
     imports.chunks["RDFF", obj] = dataitems.item_object(reward, worldgear.header_numbers(objects)[kind])
     return obj
@@ -748,7 +760,8 @@ class Story:
                 return [*owned, op, number(areas.number(limit, 0, 32767))] if key == "quantity" else owned
             item(self.objects, value)
             items, all_items, field = (16, 18, 0) if rav else (77, 80, 72)
-            query = [number(gpl.PARTY), items, all_items, [(field, 4, number(-value))]]
+            tests = [(field, 4, number(-value)), *([(field, 3, None)] if key == "quantity" else [])]  # (as carried())
+            query = [number(gpl.PARTY), items, all_items, tests]
             result = ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
             if key == "quantity":
                 result.extend([op, number(areas.number(limit, 0, 32767))])
@@ -1186,7 +1199,9 @@ class Story:
         from . import worldgear
         record = None if self.stock.game == "wotr" else worldgear.game_object_item(self.objects, value)
         picture = struct.unpack_from("<h", record)[0] if record else -value
-        query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture))]]
+        # The second test makes it a count, as the vase buyer's (SL GPL 71): the first alone answers
+        # only 1 or 0, so a second copy looked as if it never came (played, 2026-12-22).
+        query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture)), (field, 3, None)]]
         return ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
 
     def keep_or_return(self, script, record, rest=None):
@@ -1262,8 +1277,6 @@ class Story:
             skill_xp = areas.number(skill_xp, 1, 1000000)
             if not node.get("trap") and not node.get("pick"):
                 raise ValueError("Skill XP needs a trap or a lock a thief can pick")
-            if node.get("trap") and any(isinstance(a, dict) and "give" in a for a in node["actions"]):
-                raise ValueError("Skill XP on a trap needs a find without items (a full pack would pay twice)")
 
         key_xp = node.get("key_xp")
         if key_xp is not None:
@@ -1325,7 +1338,9 @@ class Story:
 
         def found():
             record(True)
-            if node.get("trap"):
+            if not node.get("trap"):
+                take()
+            else:
                 from . import pehtuclchest
                 def spring():
                     command(script, 0x09, kalzith.ACTOR)
@@ -1346,15 +1361,30 @@ class Story:
                                 lambda: self.notice(script, "You disarm the trap."), spring)
                 if skill_xp is None:
                     party()
+                    take()
                 else:
-                    # A thief who opens it rolls their own skill and earns the XP; anyone else
-                    # leaves it to the party's best, with no XP.
+                    # A thief who opens it rolls their own skill and earns the XP, once the find is
+                    # kept (a full pack leaves the trap to try again); anyone else leaves it to the
+                    # party's best, with no XP.
+                    script.sub("take", take)
+
                     def thief():
                         def disarmed():
                             self.notice(script, "You disarm the trap.")
-                            earn()
-                        script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]), disarmed, spring)
-                    self.guarded(script, {"if": {"class": "Thief"}}, thief, party)
+                            script.call("take")
+                            script.when(used, earn)
+
+                        def sprung():
+                            spring()
+                            script.call("take")
+                        script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]), disarmed, sprung)
+
+                    def others():
+                        party()
+                        script.call("take")
+                    self.guarded(script, {"if": {"class": "Thief"}}, thief, others)
+
+        def take():
             # Messages and items first, in their order; the rest only once the items fit.
             actions = node["actions"]
             if not isinstance(actions, list) or len(actions) > 64:
@@ -1805,7 +1835,7 @@ class Story:
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
                               fought(self.layout, actor),
-                              islesart.LOOKS.get(islesart.scenery(ref))))
+                              islesart.LOOKS.get(islesart.scenery(ref) or source)))
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.
                 from . import areaart

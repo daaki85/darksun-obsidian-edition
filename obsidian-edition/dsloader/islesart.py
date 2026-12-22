@@ -68,6 +68,7 @@ LOOKS = {
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
     "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
     "bone-heap": 282,  # Animal Bones
+    9902: 188,  # (the game's own bones on the ground, which it never lets anyone search: Skeleton)
 }
 
 # Pieces whose Shattered Lands picture also holds the shade they throw. It falls south-east, past the

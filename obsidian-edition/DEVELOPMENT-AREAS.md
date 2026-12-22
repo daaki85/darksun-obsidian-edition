@@ -361,8 +361,8 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   names them ("Cilla gains 250 experience points!"). A thief who picks
   the lock earns it once the find is kept. On a trap, a thief who opens
   it rolls their own Remove Traps and earns it; anyone else leaves the
-  trap to the party's best for no XP. A trap with `skill_xp` takes no
-  items (a full pack would pay twice). `"key_xp":N` beside `pick` is the
+  trap to the party's best for no XP. The XP comes once the find is
+  kept, so a full pack never pays twice. `"key_xp":N` beside `pick` is the
   party award (N to each member) when the key opens it.
 * The SL search instruction `gift Hooded Lantern` uses the existing
   loose lantern. `gift Windlash` and `gift Arrowbane` move the matching
@@ -374,13 +374,19 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   weapon shares its picture's object with its kind, so it gets an object
   of its own, counted down from 29999. If new items are off, these give
   a torch (1233), staff sling (1016) and Arrows +2 (2274) for the rest.
+  `gift Boots of Speed` (Dagger's), `gift Greenbright` (Arant's) and
+  `gift Headsman` (the arena Announcer's) give a plain one of their kind
+  then. An owner drawn with the item goes back to the figure that fits
+  what is left (`npcgear`).
   Act 1 uses the first two at the camp, the circlet in the locker, the
   sword in the rubble at the fall and the lotulis under the jars by the
   wreck. Removing the campaign restores every owner in a fresh build.
 * A search's `give` goes to the one searching, and the game drops it
   without a word when that backpack is full. So a search counts the
   party's copies of each item it gives (up to 4, in script locals 4-7)
-  before and after. If any count did not rise, it takes back the rest,
+  before and after. The count is the query's second test, `(72, 3)`, as
+  the vase buyer's (GPL 71): without it the query answers only 1 or 0.
+  If any count did not rise, it takes back the rest,
   leaves the search unused and says "You can't carry any more! You put
   everything back." Its items and the messages up to the last item come
   first, in their order. Its other actions (money, XP, flags, counters,

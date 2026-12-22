@@ -1,8 +1,10 @@
 """What the area builder writes and refuses, on the players' real game files."""
+import json
 import os
 import sys
 import struct
 import unittest
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -38,6 +40,24 @@ class ShatteredLands(unittest.TestCase):
         areastory.world_gift(imports, "Lotulis +1")
         self.assertEqual(struct.unpack_from("<HH", imports.chunks[kind], 12), (1484, 2))
         self.assertEqual(imports.chunks[kind][:12], armed[:12])
+
+    def test_who_gives_up_an_item_is_drawn_with_what_is_left(self):
+        """Arant without Greenbright holds his long sword and shield. Dagger without his boots keeps the lotulis."""
+        from dsloader import gff, npcgear, worldgear
+        objects = gff.read_gff((Path(SL) / "SEGOBJEX.GFF").read_bytes())
+        for gift, tag in (("Greenbright", "sl-258-long-sword-wood-shield"), ("Boots of Speed", "sl-394-lotulis")):
+            with self.subTest(gift):
+                owner, record = areastory.gift_owner(gift)
+                carried = [record] + ([worldgear.weapon(*worldgear.OBSIDIAN_LOTULIS_1)] if owner == 202 else [])
+                chunks = {**objects, ("RDFF", owner): dataitems.with_items(objects["RDFF", owner], carried)}
+                chunks.update(npcgear.object_chunks(chunks, only=owner))
+                imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={})
+                areastory.world_gift(imports, gift)
+                with zipfile.ZipFile(npcgear.DATA) as archive:
+                    picture = json.loads(archive.read("index.json"))["sl"]["variants"][tag]["picture"]
+                shown = {**chunks, **imports.chunks}
+                self.assertEqual(struct.unpack_from("<H", shown["OJFF", owner], 12)[0], picture)
+                self.assertIn(("BMP ", picture), shown)
 
 
 @unittest.skipUnless(SL and WOTR, "needs both games")
