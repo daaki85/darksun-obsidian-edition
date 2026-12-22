@@ -29,7 +29,7 @@ holds the status line, with a light beside it: green while the Loader is attache
 while Dark Sun Recompiled builds it, dark when not attached. The party pane has the
 **Characters** tab (Alt+C): a card for each character, laid out like the game's View Character
 screen ([The Characters tab](#the-characters-tab)). While Dark Sun Recompiled builds the game at its
-[first start](README.md#dark-sun-recompiled), the Loader's status line says how far the build has got
+[first start](RECOMPILED.md), the Loader's status line says how far the build has got
 (its percentage, step, files done and time left), then that the game is starting, or that the build
 stopped (its window says why).
 
@@ -304,27 +304,27 @@ Recompiled reads none of them, so in a Loader window opened from it they are gre
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: DOSBox-X when there is one, else GOG's DOSBox; Dark Sun Recompiled goes first when it is found | next start | [Engine](README.md#dosbox-x-or-gogs-dosbox); [which engine starts](README.md#which-engine-starts) |
-| Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](README.md#dosbox-x-or-gogs-dosbox) |
+| Dark Sun Recompiled (the default when it is found) / DOSBox-X (the default when there is no Recompiled: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: Dark Sun Recompiled when it is found (only then is it in the list), else DOSBox-X when there is one, else GOG's DOSBox | next start | [Engine](ENGINES.md); [which engine starts](ENGINES.md#which-engine-starts) |
+| Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](ENGINES.md) |
 | As the game ships (walking can be choppy with shadows and dust) / Faster: for an older PC (fewer pictures a second with the whole party in view) / Fastest: the whole party walks at full speed, nearly every picture shown (the default) | Fastest | next start | [Game speed](FEATURES.md#game-speed) |
-| Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture](README.md#the-picture) |
-| Music device | Windows' default | next start | [Music](README.md#the-music-device) |
-| Choose a soundfont file... | (a button) |  | DOSBox-X only; **No soundfont** forgets it: [Why DOSBox-X](README.md#why-dosbox-x) |
+| Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture](ENGINES.md#the-picture) |
+| Music device | Windows' default | next start | [Music](ENGINES.md#the-music-device) |
+| Choose a soundfont file... | (a button) |  | DOSBox-X only; **No soundfont** forgets it: [Why DOSBox-X](ENGINES.md#why-dosbox-x) |
 
 **Dark Sun Recompiled (from the next start)**
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on (off: Smooth scrolling, the zoom and the map edge greyed out) | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
-| Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
-| Map zoom at the start | the last one used | next start | 2x, 3x, 4x or 5x: [Recompiled](README.md#its-switches-on-the-options-tab) |
-| Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](README.md#its-switches-on-the-options-tab) |
-| MT-32 ROMs | none (the program's own `dsun.ini`, `mt32roms=`, decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](README.md#its-switches-on-the-options-tab) |
-| GUS patches | none (the program's own `dsun.ini`, `guspatches=`, decides), for Shattered Lands only: Wake of the Ravager's music is CD audio | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](README.md#its-switches-on-the-options-tab) |
-| Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
+| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on (off: Smooth scrolling, the zoom and the map edge greyed out) | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Map zoom at the start | the last one used | next start | 2x, 3x, 4x or 5x: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| MT-32 ROMs | none (the program's own `dsun.ini`, `mt32roms=`, decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| GUS patches | none (the program's own `dsun.ini`, `guspatches=`, decides), for Shattered Lands only: Wake of the Ravager's music is CD audio | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 
 What each does, what a switch left at its default means and which music plays: [its
-switches](README.md#its-switches-on-the-options-tab). On Windows `dsun.log` is beside `dsun.exe`
+switches](RECOMPILED.md#its-switches-on-the-options-tab). On Windows `dsun.log` is beside `dsun.exe`
 (in the `TEMP` folder if that folder can't be written), and the run before is kept as
 `dsun-previous.log`. On Linux the program writes those lines to its standard error: the terminal the
 Loader was started from.
@@ -361,8 +361,8 @@ on it listed here.
 | **Show details (the sums behind each roll)** | above the dice log | on | for this session |
 | **Show unlabelled rolls** | above the dice log | off | for this session |
 | **The game folder** | asked for at the first **Play Shattered Lands** when it isn't in GOG's usual folders, or `--game-dir` ([troubleshooting](README.md#troubleshooting)) | found in GOG's usual folders | remembered (`settings.json`) |
-| **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](README.md#dark-sun-recompiled)) | Recompiled when it is found and no engine is chosen on the Options tab; else the Options tab's engine | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
-| **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](README.md#dosbox-x-or-gogs-dosbox)) | none | remembered (`settings.json`); **Restore defaults** takes the engine chosen away (then Dark Sun Recompiled when it is found and `--dosbox` hasn't set it aside, else DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
+| **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](RECOMPILED.md)) | Recompiled when it is found and no engine is chosen on the Options tab; else the Options tab's engine | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
+| **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](ENGINES.md)) | none | remembered (`settings.json`); **Restore defaults** takes the engine chosen away (then Dark Sun Recompiled when it is found and `--dosbox` hasn't set it aside, else DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
 | **The combat log's panel**: shown or hidden (**L**), and its size (**-** and **+**) | on the game's map ([the combat log](FEATURES.md#the-combat-log-in-the-game)) | shown, seven lines | remembered (`settings.json`) |
 | **The squares in reach**: shown or hidden (**R**) | on the game's map, in a fight ([squares in reach](FEATURES.md#squares-in-reach)) | hidden | remembered (`settings.json`) |
 | **Wake of the Ravager's folder** | the Options tab (**Choose its folder...**) | found by itself where it can be | remembered (`settings.json`) |

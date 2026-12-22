@@ -679,7 +679,7 @@ Is anything missing? Not after these edits, apart from the proposals below. Are 
 - **PLAN.md's status paragraph is old.** It is dated 8 December. Phase 3 could add "levels matched to DOSBox
   0.74 (13 December)", and Phase 9 the wide creation board. Its text is not wrong, so I left it.
 - **README's link to the mod's Options switches may break.** README/PLAYING link the mod's
-  `obsidian-edition/README.md#its-switches-on-the-options-tab` (PLAYING.md:468, `blob/main`). If the mod reviewers
+  `obsidian-edition/RECOMPILED.md#its-switches-on-the-options-tab` (PLAYING.md:468, `blob/main`). If the mod reviewers
   move the Options table to LOADER.md (COMMON says LOADER.md holds it), this link needs updating to LOADER.md's
   anchor once the mod's main has it.
 - **A picture of the wide creation board's pick row** for README or WIDE-SCREENS. It needs a play, which was not
