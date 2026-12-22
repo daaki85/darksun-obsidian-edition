@@ -1,6 +1,7 @@
 """Compile editor descriptions, without depending on Tk or Pillow at game start."""
 import json
 import collections
+import re
 import struct
 from functools import lru_cache
 
@@ -318,6 +319,10 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
     return {("OJFF", number): objects["OJFF", original], ("RDFF", number): result}
 
 
+# A message of an award, which sounds the fanfare: "The party gains 3,000 experience points!"
+AWARD = re.compile(r"\bgains? [\d,]+ experience")
+
+
 def number(n):
     return ("n", n)
 
@@ -423,6 +428,8 @@ FULL_PACK = "You can't carry any more! You put everything back."
 
 
 TALK_WORDS = ("Talk: next line", "Talk: current line")
+EVENTS = ("sight", "hurt", "killed")
+IN_FIGHT = 32  # (the engine's own number: not 0 while a fight runs)
 COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
 
 
@@ -486,14 +493,14 @@ def reachable(lines):
 
 
 def encounters(layout):
-    """The layout's encounters: one object, or a list of them (each with its own visit word)."""
+    """The layout's encounters: one object, or a list of them (each with its own visit flag)."""
     found = layout.get("encounter")
     if found is None:
         return []
     found = found if isinstance(found, list) else [found]
     visits = [e.get("visit") for e in found]
     if len(set(visits)) != len(visits):
-        raise ValueError("Give each encounter its own visit word")
+        raise ValueError("Give each encounter its own visit flag")
     return found
 
 class Story:
@@ -511,6 +518,7 @@ class Story:
         self.groups = {}
         self.worn = {}
         self.watched = set()
+        self.talks = {}  # each talker's routine, for a talk opened on sight
         # A disguise's true form when revealed: stats for the doppelganger made in its place
         # (the greater doppelgangers who play the patriarch and Dirssa).
         self.unmasked = {}
@@ -856,6 +864,8 @@ class Story:
                 script.when(("expr", [kalzith.MONEY, ">=", number(price)]),
                             lambda: command(script, 0x0c, -price),
                             lambda: self.notice(script, "You do not have enough money."))
+            elif key == "sound":
+                command(script, 0x5d, areas.number(value, 1, 255))
             elif key == "xp":
                 command(script, 0x21, gpl.PARTY, areas.number(value, 1, 1000000))
             elif key == "rest":
@@ -961,6 +971,14 @@ class Story:
                 script.when(test, lambda: self.actions(script, {**value, **walk}, actor, search=search),
                             (lambda: self.actions(script, {"actions": otherwise, **walk}, actor, search=search))
                             if otherwise else None)
+            elif key == "say" and actor and "rect" not in node:
+                # The creature's own words outside its talk: a call, a cry, a last line.
+                if self.talk_face is not None:
+                    command(script, 0x54, self.talk_face)
+                script.say(words(value))
+                script.page()
+            elif key == "talk" and value is True and actor in self.talks:
+                command(script, 0x14, 1, self.talks[actor])
             elif key == "message":
                 face = self.talk_face if actor and "rect" not in node else None
                 if self.stock.game == "sl" and ("rect" in node or face is not None):
@@ -974,9 +992,14 @@ class Story:
             else:
                 raise ValueError(f"Unknown or misplaced action {key}")
 
-    @staticmethod
-    def notice(script, text):
+    def fanfare(self, script):
+        """The game's own sound with an award (SL GPL 74, 53; most of Wake's awards, 221)."""
+        command(script, 0x5d, 53 if self.stock.game == "sl" else 221)
+
+    def notice(self, script, text):
         script.say(words(text), 98)
+        if AWARD.search(text):
+            self.fanfare(script)
         command(script, 0x4f, 98, kalzith.MORE)
         command(script, 0x4f, 98, kalzith.CLEAR)
 
@@ -1104,6 +1127,7 @@ class Story:
             else:
                 command(script, 0x4f, 98, ("field", 0x8025, [0x22]))
                 command(script, 0x4f, 98, ("str", f" gains {skill_xp:,} experience points!"))
+            self.fanfare(script)
             command(script, 0x4f, 98, kalzith.MORE)
             command(script, 0x4f, 98, kalzith.CLEAR)
 
@@ -1220,6 +1244,60 @@ class Story:
         script.when(unused, lambda: self.guarded(script, node, success, locked), after)
         self.register(script, 0x6d, -obj)
 
+    def speaker_face(self, actor, obj):
+        """The portrait ACTOR speaks under, or None for the game's own."""
+        if "face" in actor:
+            face = actor["face"]
+            if face in isles.faces(self.stock.game):
+                return isles.portrait(self.stock, self.chunks, face)
+            if (type(face) is not int or face not in ssiart.FACES[self.stock.game]
+                    or ("PORT", face) not in self.chunks):
+                raise ValueError("Unknown talk face")
+            return face
+        if obj in self.figures:
+            ref, _, _ = self.figures[obj]
+            return isles.portrait(self.stock, self.chunks, isles.key(ref))
+        return None
+
+    def sight(self, actor, obj):
+        """ACTOR speaks or acts first, once a visit, as the party comes near (the caravan's
+        guards, SL MAS 26: 1Bh, then nothing in the middle of a fight)."""
+        node = actor["sight"]
+        keys(node, "range if unless actions")
+        if not node.get("actions"):
+            raise ValueError("Give sight an action")
+        if any("talk" in a for a in node["actions"][:-1]):
+            raise ValueError("Put talk last: the game forgets the script's numbers when it returns")
+        script = kalzith._Script()
+        command(script, 0x1d, ("var", 0x89, 38))
+        self.talk_face = self.speaker_face(actor, obj)
+        script.when(("expr", [("var", 0x89, IN_FIGHT), "==", number(0)]),
+                    lambda: self.guarded(script, node, lambda: self.actions(script, node, obj)))
+        self.talk_face = None
+        self.register(script, 0x1b, -obj, areas.number(node.get("range", 5), 1, 20))
+
+    def struck(self, script, actor, obj):
+        """What ACTOR does when hurt, and when killed. 65h runs for both: the status of the one
+        struck tells them apart (above 2 is out of the fight: SL GPL 154 at 201, Wake GPL 29 at 1438)."""
+        status = ("field", 0x8027, [22 if self.stock.game == "wotr" else 73])
+
+        def react(name):
+            node = actor.get(name)
+            if node is None:
+                return None
+            keys(node, "if unless actions")
+            if not node.get("actions"):
+                raise ValueError(f"Give {name} an action")
+            return lambda: self.guarded(script, node, lambda: self.actions(script, node, obj))
+
+        hurt, killed = react("hurt"), react("killed")
+        self.talk_face = self.speaker_face(actor, obj)
+        if killed:
+            script.when(("expr", [status, ">", number(2)]), killed, hurt)
+        else:
+            script.when(("expr", [status, "<=", number(2)]), hurt)
+        self.talk_face = None
+
     def talk(self, actor, obj):
         lines = actor["talk"]
         if not isinstance(lines, list) or not 1 <= len(lines) <= 128:
@@ -1241,19 +1319,7 @@ class Story:
         # 63h/64h loop. Every reply returns before we dispatch the next line.
         current = ("var", 0x82, 2)
         script = kalzith._Script()
-        if "face" in actor:
-            face = actor["face"]
-            if face in isles.faces(self.stock.game):
-                face = isles.portrait(self.stock, self.chunks, face)
-            elif (type(face) is not int or face not in ssiart.FACES[self.stock.game]
-                   or ("PORT", face) not in self.chunks):
-                raise ValueError("Unknown talk face")
-        elif obj in self.figures:
-            ref, _, _ = self.figures[obj]
-            face = isles.portrait(self.stock, self.chunks, isles.key(ref))
-        else:
-            face = None
-        self.talk_face = face
+        self.talk_face = face = self.speaker_face(actor, obj)
         if face is not None:
             command(script, 0x54, face)
         starts = set(greetings(lines))
@@ -1353,7 +1419,8 @@ class Story:
                             lambda: command(script, 0x14, 1, index))
                 start = end
             finish()
-        self.append(areas._command(0x6e, 1, self.routine(script, end=False, variables=variables), -obj))
+        self.talks[obj] = self.routine(script, end=False, variables=variables)
+        self.append(areas._command(0x6e, 1, self.talks[obj], -obj))
 
     def leave_encounter(self, script, encounter):
         """Only rearm a repeat roll when neither group has a survivor."""
@@ -1390,18 +1457,18 @@ class Story:
         else:
             keys(encounter, "visit appeared chance group")
         visit = encounter["visit"]
-        # An "every" encounter rolls on each visit: no permanent flag (the visit word stands in).
+        # An "every" encounter rolls on each visit: no permanent flag (the visit flag stands in).
         # Its group may be friendly too: someone who turns up once a flag is set (Hadra by Toma).
         state = visit if every else encounter["ready" if repeat else "appeared"]
         if repeat and (encounter["repeat_after"] not in self.groups
                        or encounter["repeat_after"] == encounter["group"] or "door" in self.layout):
             raise ValueError("Repeat encounters need a separate guard group and scripted exits")
         group = self.groups.get(encounter["group"])
-        if (not group or (visit == state and not every) or type(self.flags[visit]) is not int
+        if (not group or (visit == state and not every)
                 or any(obj not in self.figures for obj in group)
                 or any(a.get("mood") != "hostile" for a in actors
                        if a.get("group") == encounter["group"] and not every)):
-            raise ValueError("Use a separate visit word and a hostile group of new figures")
+            raise ValueError("Use a separate visit flag and a hostile group of new figures")
         self.ambushes.update(group)
         script = kalzith._Script()
 
@@ -1458,7 +1525,7 @@ class Story:
         self.objects = objects
         placements = ("ETAB", self.layout["area"])
         entries = list(areas.OBJECT.iter_unpack(region[placements]))
-        made, routines, uses = {}, [], []
+        made, routines, uses, events = {}, [], [], []
         self.scenery = {}
         policy = self.layout.get("rest", {})
         keys(policy, "allowed chance group")
@@ -1489,7 +1556,12 @@ class Story:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
         for actor in actors:
-            keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound")
+            keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
+                        "sight hurt killed")
+            if actor.keys() & set(EVENTS) and "mood" not in actor:
+                raise ValueError("Only a creature sees the party or is hurt")
+            if "sight" in actor and actor["mood"] == "hostile":
+                raise ValueError("A creature that attacks on sight cannot speak first")
             x, y, stock_id = actor["at"]
             matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
             if len(matches) != 1:
@@ -1538,9 +1610,10 @@ class Story:
                         raise ValueError("Merchants cannot sell their own worn gear")
                 if actor["mood"] == "hostile":
                     actor = dict(actor, loot=actor.get("loot", []) + list(gear.values()))
-            if any(isinstance(n, dict) and "gift" in n for n in actor.get("loot", [])):
-                actor = dict(actor, loot=[self.gift_object(n) if isinstance(n, dict) and "gift" in n else n
-                                          for n in actor["loot"]])
+            for stock_list in ("loot", "shop"):
+                if any(isinstance(n, dict) and "gift" in n for n in actor.get(stock_list, [])):
+                    actor = {**actor, stock_list: [self.gift_object(n) if isinstance(n, dict) and "gift" in n else n
+                                                   for n in actor[stock_list]]}
             source = stock_id
             fitting = fittings.get(stock_id) if "door" in actor else None
             if fitting:
@@ -1620,6 +1693,8 @@ class Story:
                     uses.append((actor[mode], obj, x, y, mode, stock_id))
             if actor.get("mood") in ("talk", "hostile", "merchant"):
                 routines.append((actor, obj))
+            if actor.keys() & set(EVENTS):
+                events.append((actor, obj))
         if self.rest_chance and self.rest_group not in self.groups:
             raise ValueError("Choose a placed group for wandering foes")
         for index, safe in camps:
@@ -1658,12 +1733,32 @@ class Story:
             script = kalzith._Script()
             self.guarded(script, trigger, lambda: self.actions(script, trigger))
             self.register(script, 0x6a, x, y, w, h)
+        for actor, obj in events:
+            if "sight" in actor:
+                self.sight(actor, obj)
+        # One 65h script a creature: a later one would replace it, so one with its own
+        # script for being struck counts its death there too.
+        strikes = {}
+        for actor, obj in events:
+            if actor.keys() & {"hurt", "killed"}:
+                strikes[obj] = script = kalzith._Script()
+                self.struck(script, actor, obj)
         for group in sorted(self.watched):
             script = kalzith._Script()
             self.change_count(script, "add", death_counter(group), 1)
             index = self.routine(script)
             for obj in self.groups[group]:
-                self.append(areas._command(0x65, 1, index, -obj))
+                if obj in strikes:
+                    # Counted first, so its own script's dead test takes it in.
+                    own, count = strikes[obj], kalzith._Script()
+                    count._n = own._n
+                    self.change_count(count, "add", death_counter(group), 1)
+                    count.items.extend(own.items)
+                    strikes[obj] = count
+                else:
+                    self.append(areas._command(0x65, 1, index, -obj))
+        for obj, script in strikes.items():
+            self.register(script, 0x65, -obj)
         if self.ambushes:
             self.imports.ambush_rows = [e for e in entries if abs(e[-1]) in self.ambushes]
             entries = [e for e in entries if abs(e[-1]) not in self.ambushes]

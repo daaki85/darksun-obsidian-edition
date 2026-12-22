@@ -145,7 +145,8 @@ list the squares and optional checks. These extra fields are authored
 in JSON. Test with a save made before visiting the route.
 
 * `"encounter":{"visit":"On watch","appeared":"Seen","chance":35,"group":"Soldiers"}`
-  reserves one whole flag for the visit and a separate permanent flag.
+  reserves one flag for the visit and a separate permanent flag. The visit
+  flag can be a bit of a word the layout owns, so a roll needs no word of its own.
   The area master calls a new routine with 14h. It sets the visit word
   before rolling and the permanent flag before creating the group
   with 25h. End this call with 19h so the master continues registering
@@ -153,7 +154,7 @@ in JSON. Test with a save made before visiting the route.
   the positions. Both the home doorway and outgoing moves clear the
   visit word. The [stock survey](../reports/grey-isles-act-1-concepts/stock-encounters.md)
   explains why the area 20 doorway opts into `"cleanup":true`.
-* `"encounter"` can be a list, each with its own visit word. Add
+* `"encounter"` can be a list, each with its own visit flag. Add
   `"every":true` for foes who come back: no permanent flag, the roll
   runs on every visit, and every exit clears the word. `"if"` and
   `"unless"` take a flag the roll needs, such as `"unless":"Night"`
@@ -539,7 +540,10 @@ a way out when all answers are conditional.
 | `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
 | `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
 | `if purse 100`, `pay 100` | Offer a reply only when the party has 100 ceramic pieces, and take them (a bribe or a fee). Without the money `pay` takes nothing and says so. |
-| `message The path is clear.` | Show a message and wait for a click. |
+| `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
+| `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
+| `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
+| `talk` | Open the creature's talk. Only on first sight, as the last instruction. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
 | `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. |
 | `unblock 96 66`, `block 96 66` | Open or shut a square of this map for walking and sight. |
@@ -568,6 +572,31 @@ Actions run in order. Each is an object with one key, such as
 `{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.
 A branch is `{"when":{"if":"Promised","actions":[...],"else":[...]}}`, with
 `unless` beside or instead of `if`.
+
+### Creatures that see, are hurt or are killed
+
+A creature can act without a click. **Placement** has a page for each of
+these, and in JSON each is a key beside `mood` with its own `if`, `unless`
+and `actions`.
+
+| Page | JSON | When it runs |
+| --- | --- | --- |
+| **First sight** | `"sight":{"range":7,"unless":"Hailed","actions":[...]}` | Once a visit, when the party comes within `range` squares (1 to 20, 5 if omitted). Not during a fight. A creature that attacks on sight cannot have it. |
+| **When hurt** | `"hurt":{...}` | At each blow that leaves the creature standing. |
+| **When killed** | `"killed":{...}` | When a blow takes it out of the fight. |
+
+`{"unless":"Hailed","actions":[{"set":"Hailed"},{"say":"You there!"},{"talk":true}]}`
+on `sight` makes a guard call the party over once and for all.
+`{"unless":"Roused","actions":[{"set":"Roused"},{"say":"To arms!"},{"fight":"Villagers"}]}`
+on `hurt` brings the neighbours into the fight: set a flag so that the cry
+comes once.
+
+Sight is command 1Bh, as the caravan's guards use it (SL MAS 26). Both
+blows come from 65h, one script a creature, so the builder joins them and
+the group's death counter in one. The creature's status tells them apart
+(above 2 is out of the fight: SL GPL 154 at C9h reads field 73, Ravager GPL
+29 at 59Eh field 22). Ravager GPL 29 at 289h is the game's own call to arms:
+22h 18 and 08h for each neighbour, then 35h.
 
 ### Game commands and saves
 

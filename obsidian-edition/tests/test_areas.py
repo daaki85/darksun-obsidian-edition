@@ -1048,6 +1048,53 @@ class AreaChecks:
         with self.assertRaisesRegex(ValueError, "line 2"):
             story.talk(talk, 20000)
 
+    def test_sounds_and_reactions(self):
+        from dsloader import areacheck, areaeditstory, areastory
+        story = self.story()
+        flag, = story["flags"]
+        actor, chest, guard, other = story["actors"]
+        guard["mood"] = other["mood"] = "peaceful"
+        for creature in (guard, other):
+            creature.pop("loot", None)
+        actor["sight"] = {"range": 7, "unless": flag, "actions": [{"say": "You there!"}, {"talk": True}]}
+        guard["group"] = other["group"] = "Kin"
+        guard["hurt"] = {"actions": [{"say": "Help me!"}, {"fight": "Kin"}]}
+        guard["killed"] = {"actions": [{"sound": 72}]}
+        story["triggers"].append({"rect": [10, 30, 1, 1], "if": {"dead": "Kin"},
+                                  "actions": [{"xp": 5}, {"message": "The party gains 5 experience points!"}]})
+        region, _ = self.stock.build(story)
+        chunks = dict(self.stock.scripts)
+        areas.doorway(chunks, story)
+        before = len(gpl.decode(chunks["MAS ", self.dst], b""))
+        areastory.Story(self.stock, story, chunks).build(region, self.stock.objects)
+        hooks = gpl.decode(chunks["MAS ", self.dst], b"")[before-1:]
+
+        def code(op, at=1):
+            return gpl.decode(chunks["GPL ", op.args[at][1]], b"")
+        sight, = [op for op in hooks if op.code == 0x1b]
+        self.assertEqual(sight.args[3], ("n", 7))
+        talk, = [op for op in hooks if op.code == 0x6e and op.args[2] == sight.args[2]]
+        call, = [op for op in code(sight) if op.code == 0x14]
+        self.assertEqual(call.args[1], talk.args[1])
+        # One script a creature, though the guard is in the counted group as well.
+        struck = [op for op in hooks if op.code == 0x65]
+        self.assertEqual(len({op.args[2][1] for op in struck}), 2)
+        self.assertEqual(len(struck), 2)
+        own, = [code(op) for op in struck if any(o.code == 0x35 for o in code(op))]
+        self.assertTrue(any(o.code == 0x5d and o.args == [("n", 72)] for o in own))
+        self.assertIn((7, story["counters"]["Deaths: Kin"]), areastory.variables([o.args for o in own]))
+        # An award sounds the game's own fanfare.
+        award = code([op for op in hooks if op.code == 0x6a][-1], 5)
+        self.assertIn([("n", 53 if self.game == "sl" else 221)], [o.args for o in award if o.code == 0x5d])
+        text = "\n".join(areaeditstory.instructions(actor["sight"]))
+        self.assertEqual(areaeditstory.parse(text, False), {k: v for k, v in actor["sight"].items() if k != "range"})
+        guard["killed"] = {"unless": "Nobody sets this", "actions": [{"set": "Nor reads this"}]}
+        found = [f.text for f in areacheck.check(self.stock, story, region)]
+        self.assertTrue(any("Nobody sets this" in f for f in found), found)
+        actor["sight"]["actions"].reverse()
+        with self.assertRaisesRegex(ValueError, "talk last"):
+            areastory.Story(self.stock, story, dict(self.stock.scripts)).sight(actor, 20000)
+
     def test_check_area(self):
         from dsloader import areacheck
         layout = self.watch()
