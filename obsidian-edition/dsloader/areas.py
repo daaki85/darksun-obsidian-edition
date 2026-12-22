@@ -508,12 +508,16 @@ def doorway(chunks, layout):
         if x <= leave_x < x + width and y <= leave_y < y + height:
             raise ValueError("Choose an arrival square outside the doorway")
         master = chunks["MAS ", area]
-        if not master.endswith(b"\x31"):
-            raise ValueError(f"Unexpected end of MAS {area}")
         body = chunks["GPL ", script]
         offset = number(len(body), 1, 32767)
-        trigger = _command(0x6A, x, y, width, height, offset, script, 0)
-        chunks["MAS ", area] = master[:-1] + trigger + master[-1:]
+        trigger = x, y, width, height, offset, script, 0
+        if master.endswith(b"\x31"):
+            chunks["MAS ", area] = master[:-1] + _command(0x6A, *trigger) + master[-1:]
+        else:  # (the Loader's own scenes on that map run from past its end: the doorway is set first instead)
+            from . import areahooks, areastory  # (they import this module)
+            hook = kalzith._Script()
+            areastory.command(hook, 0x6A, *trigger)
+            areahooks.insert(chunks, ("MAS ", area), gpl.decode(master, areahooks.fields(chunks)), 0, hook)
         # A save stores the GPLI entry number, not the script offset.
         entries = chunks[kalzith.ENTRIES]
         entry = max(i for i, _, _ in kalzith.ENTRY.iter_unpack(entries)) + 1

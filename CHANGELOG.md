@@ -64,6 +64,11 @@ the kank is a giant black ant with six long legs, no longer a recoloured beetle.
 walk sideways. Their chief wears the crown and string of teeth of his portrait, and is a little larger than his people. The
 sick heir lies in a bed like the game's own patient's, and tosses and turns in it (`isles.RESTLESS`).
 
+**New maps entered from Tyr** (area editor, both games, branch `claude/doorway-from-tyr`). **Fixed**: a new map with a
+doorway from Tyr was left out of the start ("Unexpected end of MAS 50") since the feyrs came to its streets, as was one
+entered from any other map whose script the Loader adds to (54, 55 and 65 in the sequel; 4 and 26 in Shattered Lands).
+The doorway now goes before such a script's first command (`areas.doorway`).
+
 **The mod's figures in the area editor** (both games, branch `claude/redrawn-in-editor`). **Fixed**: the editor showed
 Wake of the Ravager's old figures, and a Shattered Lands map that borrowed one got the old one. Both have the redrawn
 figures now, and the weapons people carry. **New**: Celgor (3150), the thri-kreen's body (2666) and Tyr's small feyrs
