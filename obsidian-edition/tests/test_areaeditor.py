@@ -78,15 +78,15 @@ class Window(unittest.TestCase):
         from dsloader import areaeditstory, editor
         return areaeditstory.StoryDialog(window, editor.ERRORS)
 
+    def widgets(self, parent):
+        found = [parent]
+        for widget in found:
+            found += widget.winfo_children()
+        return found
+
     def press(self, dialog, label):
         import tkinter as tk
-        todo = [dialog]
-        while todo:
-            widget = todo.pop(0)
-            if isinstance(widget, tk.Button) and widget["text"] == label:
-                return widget.invoke()
-            todo.extend(widget.winfo_children())
-        self.fail(f"No button {label}")
+        next(w for w in self.widgets(dialog) if isinstance(w, tk.Button) and w["text"] == label).invoke()
 
     def test_the_map_waits_while_a_dialog_is_up(self):
         import tkinter as tk
@@ -164,7 +164,7 @@ class Window(unittest.TestCase):
         page.text.delete("1.0", "end")
         page.text.insert("1.0", "Line Hours of work.")
         actor, = page.data["actors"]
-        group = next(w for bar in page.body.winfo_children() for w in bar.winfo_children() if type(w) is tk.Entry)
+        group = next(w for w in self.widgets(page.body) if type(w) is tk.Entry)
         group.insert(0, "Watch")
         for label in ("Peaceful", "Restore stock", "Merchant", "Talk"):
             self.press(page.window, label)
@@ -236,13 +236,9 @@ class Window(unittest.TestCase):
         for neighbour, kept in ("20", True), ("2", False):
             window.door()
             page, = (w for w in window.root.winfo_children() if isinstance(w, tk.Toplevel))
-            fields, todo = [], [page]
-            while todo:
-                widget = todo.pop(0)
-                todo.extend(widget.winfo_children())
-                fields += [widget] if type(widget) is tk.Entry else []
-            fields[0].delete(0, "end")
-            fields[0].insert(0, neighbour)
+            field = next(w for w in self.widgets(page) if type(w) is tk.Entry)
+            field.delete(0, "end")
+            field.insert(0, neighbour)
             self.press(page, "Apply")
             self.assertEqual("cleanup" in window.layout["door"], kept)
             self.assertEqual(window.layout["door"]["from"], int(neighbour))
@@ -255,6 +251,26 @@ class Window(unittest.TestCase):
         with patch.object(editor.messagebox, "showerror") as box, patch("traceback.print_exception"):
             window.root.tk.call(button, "invoke")
         self.assertIn("KeyError: 'gone'", box.call_args.args[1])
+
+    def test_an_item_not_kept_is_not_dropped_in_silence(self):
+        import tkinter as tk
+        from dsloader import areaeditstory
+        for game, base in ("sl", "1033"), ("wotr", "813"):
+            with self.subTest(game), patch.object(areaeditstory.messagebox, "showerror") as error:
+                window = self.open(game)
+                page = self.scripts(window)
+                self.press(page.window, "Items")
+                key, number, name = [w for w in self.widgets(page.body) if type(w) is tk.Entry][:3]
+                for box, text in (key, "grey"), (number, base), (name, "Grey scale"):
+                    box.insert(0, text)
+                self.press(page.window, "Apply")
+                self.assertIn("Keep item", error.call_args.args[1])
+                self.assertEqual(name.get(), "Grey scale")
+                error.reset_mock()
+                self.press(page.window, "Keep item")
+                self.press(page.window, "Apply")
+                error.assert_not_called()
+                self.assertEqual(window.layout["items"], {"grey": {"name": "Grey scale", "base": int(base)}})
 
 
 if __name__ == "__main__":

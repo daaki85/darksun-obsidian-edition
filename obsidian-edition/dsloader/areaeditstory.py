@@ -548,7 +548,7 @@ class StoryDialog:
         box = self.listing(bar, [f"@{k}   {v['name']}" for k, v in definitions.items()], 32, 15)
         panel = tk.Frame(bar, bg=NIGHT)
         panel.pack(side="left", padx=10)
-        controls = {}
+        controls, loaded = {}, {}
         fields = ["key", "base", "name", "icon", "worn", "edit", "quest", *areaitems.INSTANCE, *areaitems.RULES]
         for i, key in enumerate(fields):
             hint = {"key": "script key", "base": "stock item #", "name": "name", "edit": "edit stock",
@@ -578,6 +578,12 @@ class StoryDialog:
                 else:
                     control.delete(0, "end")
                     control.insert(0, key if k == "key" else spec.get(k, ""))
+            loaded.update({k: c.get() for k, c in controls.items()})
+
+        def leave():
+            if any(c.get() != loaded[k] for k, c in controls.items()):
+                raise ValueError("Press Keep item first, or New to drop what is in the boxes.")
+        self.flush = leave
 
         def save():
             values = {k: c.get().strip() for k, c in controls.items()}
@@ -599,11 +605,13 @@ class StoryDialog:
             trial = dict(self.data, items={**definitions, key: spec})
             self.stock.build(trial)
             self.data["items"] = trial["items"]
+            self.flush = None
             self.switch(self.definitions)
 
         def remove():
             if box.curselection():
                 del definitions[list(definitions)[box.curselection()[0]]]
+                self.flush = None
                 self.switch(self.definitions)
 
         load()
