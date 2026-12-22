@@ -93,6 +93,25 @@ husband, in his hall, what he called their daughter at her birth, and the whole 
 hunting song: both are greater doppelgangers (9 HD, 65 HP, AC 0, THAC0 11) and change with their guards. The
 matriarch gives the house's signet and the shaman a black relic, each 4,000 XP, once the item is in a pack.
 
+**Wake of the Ravager: the game no longer stops answering after an attack** (branch `claude/ravager-interrupts-back`).
+**Fixed: DSCLOG2**: four of the helper's routines on the way of an attack (the quiver's last arrow, `AMMO_TURN` and
+`AMMO_OKAY`; the gladiator's armour bonus, `GL_ARMOUR`; the thri-kreen's claws, `KREEN_CLAWS`) handed the game its flags
+with `RETF 2` and left the interrupts the INT had turned off as they were. Until something else turned them on again
+the game heard no key and no click: a sword pointer's click on the shopkeeper south of the opening ambush in Tyr stopped
+it for a minute or more. Each now puts them back as the game had them (`KP_IF_FRAME`). A freeze report of 6 December
+from the opening ambush (no timer tick noted) shows the same signs. Shattered Lands' helper had every such routine right.
+**Dev**: `test_dsclog2_room` reads both helpers' sources and fails on a `RETF 2` with nothing before it to turn interrupts
+back on.
+
+**Shadows no longer flash white, gold or blue for a second** (branch `claude/ravager-interrupts-back`, both games).
+**Fixed: DSCLOG, DSCLOG2**: the shadows of walls and figures take their colours from a table made from the screen's
+palette. The helpers read that palette in one run of 768 reads. The games turn their moving colours (water, fire) round
+from the timer, and that reads the same port: when it fell inside the helper's run, the run went on from colour 32, and
+the table came out wrong until the next look a second later. The combat log's labels and the cinematics' pointer took
+their colours the same way. Every read now takes one colour at a time with interrupts off, as the games' own do
+(`DAC_READ`, `dos/shared_routines.inc`; `tests/test_palette_read.py`). Seen in Wake of the Ravager's Tyr with a spell
+pointer over a target; Shattered Lands has the same read and the same moving colours.
+
 **Grey Isles Act 2: the tribe's village and the matriarch's plea** (branch `claude/grey-isles-act-2-village`).
 **Dev**: the builder refuses a death counter written under `flags` (`"Deaths: X"` goes under `counters`): as a
 flag it crashed the game on entering the map. Staged, not loaded: a skimmer pilot on the house's docks rows the

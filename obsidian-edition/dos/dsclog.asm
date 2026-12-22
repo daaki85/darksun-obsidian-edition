@@ -29368,15 +29368,16 @@ build_dark_far:                     ; (BUILD_DARK, through TAIL_GO)
         push gs
         pop ds
         mov fs, [gs:far_seg]            ; (FS: the far block, DAC's: FAR_DAC)
-        mov dx, 0x3C7
-        xor al, al
-        out dx, al
-        mov dx, 0x3C9
+        push es
+        push fs
+        pop es
+        mov di, FAR_DAC
+        DAC_READ
+        pop es
         mov di, FAR_DAC
         mov cx, 768
         xor bx, bx                      ; (BX: how bright it is in all)
-.read:  in al, dx
-        mov [fs:di], al
+.read:  mov al, [fs:di]
         xor ah, ah
         add bx, ax
         inc di
