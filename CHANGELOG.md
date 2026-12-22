@@ -57,12 +57,22 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
+**Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
+`codex/light-items` are off its keep list. Their work came in long ago by other pull requests. A one-time
+list (`DELETE_ONCE`) has it delete eleven old branches the user approved, each only at the commit that was checked.
+
 ## Unreleased (branch `obsidian-edition`)
 
 **Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
 bare-handed and one with a bone polearm and an obsidian javelin, joins the two muls and two halflings of the arena's second
 trip. The random fights draw on the Isles' beasts too: one pick in five from the sixth trip on, one kind a fight, the
 number of foes as before (`arenafoes.py`). **Fixed**: a change to the Isles' pictures alone now makes the objects' copy again.
+
+**Sick Toma redrawn, and no more floating** (Grey Isles, both games, branch `claude/toma-sickbed`). **Changed**: the bitten
+crewman lies on a hide on the ground, his head on his pack and one knee up under a blanket, and tosses and turns with the waits of
+the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw a standing figure's shadow, which left a gap
+under them, so they seemed to float. The game's own patient throws none, and now they don't either (`isles.no_shadow`: the
+top row of each picture is listed last, and DSCLOG and DSCLOG2 throw a shadow from the last row listed).
 
 **The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
 Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
