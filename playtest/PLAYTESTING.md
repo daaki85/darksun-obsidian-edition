@@ -1544,7 +1544,8 @@ tools, and where each is described:
   before the move. **A walk trigger does fire in a fight**, when a member steps on it in combat (the Isles' dying
   raider spoke in round one, 2026-12-21): words for after a fight need `dead` and a rectangle behind the party.
   `startat.py` moves the party within an area too, so it can stand beside a talker (`startat.py 0x18 41 63`). **Scenery a script switches** (`toggle`, 22h 5) needs an animation script (SCMD slot 34) or its
-  picture never changes; `islesart.TOGGLES` gives the Isles' own one. **A `switch` on such scenery played
+  picture never changes; `islesart.TOGGLES` gives the Isles' own one. The game draws such an
+  object from the script step's offset, not the OJFF's (2026-12-22): compare a door's place in play with the editor's. **A `switch` on such scenery played
   that script itself at every Use** (the lever it is built from does so), so the glyph door flipped shut again at
   each look (logs/2026-12-21-isles-act-2-pens.md): the builder now plays it once more at the start of the switch's
   script, and only a `toggle` changes the picture. **`startat.py`'s walk triggers stay** on the squares round the
