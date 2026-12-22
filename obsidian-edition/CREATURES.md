@@ -159,7 +159,7 @@ says, in brackets, where each is met.
 | ![](docs/creatures/animated-statue-monster.png) | Animated Statue | L ? | no: too big |
 | ![](docs/creatures/aposs-undead.png) | Aposs | M | yes |
 | ![](docs/creatures/babau-monster.png) | Babau | M | yes |
-| ![](docs/creatures/black-mastyrial-monster.png) | Black Mastyrial | L | no: too big |
+| ![](docs/creatures/black-mastyrial-monster.png) | Black Mastyrial | S | yes |
 | ![](docs/creatures/blind-one-monster.png) | Blind One | L | no: too big |
 | ![](docs/creatures/blue-slaad-monster.png) | Blue Slaad | L | no: too big |
 | ![](docs/creatures/bulette-monster.png) | Bulette | L | no: too big |
@@ -188,7 +188,7 @@ says, in brackets, where each is met.
 | ![](docs/creatures/lsr-earth-elem-monster.png) | Lsr Earth Elem | M ? | no: nothing to tangle |
 | ![](docs/creatures/lsr-fire-elem-monster.png) | Lsr Fire Elem | M ? | no: nothing to tangle |
 | ![](docs/creatures/magera-monster.png) | Magera | L | no: too big |
-| ![](docs/creatures/mastyrial-monster.png) | Mastyrial | L | no: too big |
+| ![](docs/creatures/mastyrial-monster.png) | Mastyrial | M | yes |
 | ![](docs/creatures/mountain-stalker-monster.png) | Mountain Stalker | L ? | no: too big |
 | ![](docs/creatures/otyugh-monster.png) | Otyugh | L | no: too big |
 | ![](docs/creatures/outcast-monster.png) | Outcast | M | yes |
@@ -209,7 +209,7 @@ says, in brackets, where each is met.
 | ![](docs/creatures/skull-elder-undead.png) | Skull Elder | M | yes |
 | ![](docs/creatures/slave-monster.png) | Slave (a magera, in the Wyrm Belly) | L | no: too big |
 | ![](docs/creatures/slave-leaders-monster.png) | Slave Leaders | L | no: too big |
-| ![](docs/creatures/slig-monster.png) | Slig | M | yes |
+| ![](docs/creatures/slig-monster.png) | Slig | L | no: too big |
 | ![](docs/creatures/spider-mage-monster.png) | Spider Mage | L ? | no: too big |
 | ![](docs/creatures/ssovan-monster.png) | Ssovan | M | yes |
 | ![](docs/creatures/ssurran-monster.png) | Ssurran | M | yes |

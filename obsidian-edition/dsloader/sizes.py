@@ -19,15 +19,16 @@ NAMES: Dict[str, str] = {
     "Air Elemental": "L", "Earth Elemental": "L", "Water Elemental": "L", "Fire Elemental": "L",
     "Lesser Air Eleme": "M", "Lesser Water Ele": "M", "Lsr Earth Elem": "M", "Lsr Fire Elem": "M",
     "Djinn": "L", "Red Slaad": "L", "Blue Slaad": "L", "Vrock": "L", "Babau": "M", "Psurlon": "L",
-    "Psurlon Adept": "L", "Slig": "M", "Dust Devil": "M", "Insect Swarm": "L", "Evard's Tentacle": "L",
+    "Psurlon Adept": "L", "Slig": "L", "Dust Devil": "M", "Insect Swarm": "L", "Evard's Tentacle": "L",
     "Animated Statue": "L",
     # the undead
     "Aposs": "M", "Convert": "M", "Cragg": "M", "Shadow": "M", "Shadow Guard": "M", "Shadow King": "M",
     "Shadow Prince": "M", "Shadow Worker": "M", "Skull Elder": "M", "Tanelyv": "M", "Tara's Follower": "M",
     "Tristram": "M", "Tynan": "M", "Zombie": "M",
-    # spiders and scorpions
+    # spiders and scorpions (the mastyrials, and the Slig above, as Terrors Beyond Tyr has them, pp.68 and 98:
+    # Daaki's call, 2026-12-22)
     "Dark Spider": "L", "Spider Mage": "L", "Cheee-smak-tunk!": "L", "Churr-te-tunk!": "L",
-    "Click-tunk!": "L", "Mastyrial": "L", "Black Mastyrial": "L", "Alita": "L",
+    "Click-tunk!": "L", "Mastyrial": "M", "Black Mastyrial": "S", "Alita": "L",
     # beasts
     "Bulette": "L", "Rampager": "L", "Silt Horror": "G", "Mountain Stalker": "L", "Otyugh": "L",
     "Wyvern": "L", "Dune Reaper": "L", "Styr": "L", "Fire Eel": "L", "Screamer Beetle": "L",

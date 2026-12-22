@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Three creatures' sizes by the book** (Shattered Lands, branch `claude/book-sizes`, Daaki's choice from
+[the audit](reports/audit-2026-12-22.md)). **Changed**: sizes as *Terrors Beyond Tyr* has them (pp. 68, 98): the Mastyrial
+man-sized and the Black Mastyrial small, both large before; the Slig large, man-sized before. Weapons roll their dice against
+that size, and the cahulaks can tangle a mastyrial but not a slig. Wake of the Ravager has none of the three. **Docs**: the
+audit's report said the Terror Blade does 2d4 in Shattered Lands. It does 1d4 in both games.
+
 **A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
 The Options tab shows the engine the next start uses (DOSBox-X looked chosen while Dark Sun Recompiled started), a click on it
