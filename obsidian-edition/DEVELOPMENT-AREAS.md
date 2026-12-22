@@ -166,6 +166,30 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   new part of 212 with 14h. The script must fit the stock buffer and
   the original answer must match exactly once.
 
+* A question can read and change the layout's flags. With any of `if`,
+  `unless`, `actions`, `ends` and `all` it is built with the layout's story
+  (`areahooks.ask`):
+  `{"menu":78,"beside":"Who are you?","question":"...","answer":"...","if":"Pact","unless":"Told","actions":[{"set":"Told"}]}`.
+  `"ends":true` closes the menu by its last reply's way out, past the
+  farewell. `"all":true` adds the question to every menu with those words.
+* `hooks` run actions before a command of a stock script, in both games:
+  `{"script":62,"before":2647,"if":"Pact","actions":[...]}`. `before` is the
+  offset **Read scripts** shows, or a line's exact words when the script says
+  it once. `"instead":true` ends the stock scene after the actions.
+* `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}` creates
+  a group's custom figures on the map the party is on, with 25h, one square
+  each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`
+  moves them. A death handler sits in the layout's own map, so in a stock scene
+  test `gone`, never `dead`.
+* **The game clears every local when it loads another script, and again when
+  it comes back** (DSUN.EXE file offset D0BEh, called from 9BC8h, once any yes/no
+  local has been set). A 14h call from inside a stock talk made Laussa forget
+  which questions she still offers. So questions and hooks are written into the
+  stock script itself, and one that would change a local the script uses is
+  refused. A `member` test and a talk's item gift use locals.
+* Nobody is acting in a stock scene: `class`, `race`, `check` and `skill` are
+  refused there. Use `member`.
+
 ### Encounters and linked rewards in the Act 1 layouts
 
 The [route notes](../reports/grey-isles-act-1-concepts/encounters.md)
@@ -735,6 +759,21 @@ only allows an action once. Mark externally supplied flags with
 `"external":["Orders"]`, and flags this map sets that only other maps read
 (the isle's `Two guards`). This only suppresses a warning. It never
 shares a number or writes anything to another layout.
+
+It also warns of three script mistakes found in play: two reveals on one
+path (only the last changes), `class` or `race` in a walk trigger (they read
+the first party member) and `dead` in a stock scene. Ground that a script
+unblocks counts as open.
+
+**Check all maps** (`areaset.py`) builds the shipped and staged layouts
+together in a temporary folder, a staged copy in place of its shipped one. It
+lists what a start would leave out, each map's own findings, flags no map sets
+or none tests, moves onto blocked ground or to a missing map, and how many
+saved numbers are free. From `obsidian-edition/`:
+
+```
+python -m dsloader.areaset "C:/Games/Shattered Lands" --other "C:/Games/Wake of the Ravager"
+```
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:

@@ -1,9 +1,14 @@
 """Append optional questions to an existing SL dialogue without shifting stock addresses."""
 from . import gpl, kalzith, pensasks
 
+# With any of these a question is built with its layout's story (areahooks.ask), which knows the flags.
+STORY = {"if", "unless", "actions", "ends", "all"}
+
 
 def extend(chunks, question):
     from . import areastory, areas
+    if STORY & question.keys():
+        return
     areastory.keys(question, "menu beside question answer script")
     key = ("GPL ", areas.number(question["menu"], 1, 32767))
     dest = ("GPL ", areas.number(question.get("script", key[1]), 1, 32767))
