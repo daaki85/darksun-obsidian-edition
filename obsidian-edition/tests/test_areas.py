@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areamap, areas, gff, gpl, kalzith, ravager
+from dsloader import areamap, areanumbers, areas, gff, gpl, kalzith, ravager
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 
@@ -445,7 +445,7 @@ class AreaChecks:
 
         def build():
             imports = areaart.Imports(self.stock)
-            imports.reserved = {"old/record": 0}
+            imports.numbers = areanumbers.Book({"6": {"item": {"record": 0}}, "7": {}}).of(7)
             region, _ = self.stock.build(layout, borrowed=imports)
             chunks = dict(self.stock.scripts)
             areas.doorway(chunks, layout)

@@ -2,7 +2,7 @@
 import struct
 from functools import cached_property, lru_cache
 
-from . import art, dataitems, game, icons, isles, islesart, ravager, ravdress, ravitems, ravshine, ravtransfer, ssiart, wotrart
+from . import areanumbers, art, dataitems, game, icons, isles, islesart, ravager, ravdress, ravitems, ravshine, ravtransfer, ssiart, wotrart
 
 TITLES = {"sl": "Shattered Lands", "wotr": "Wake of the Ravager"}
 
@@ -242,7 +242,7 @@ class Imports:
         self.ambush_rows = []
         self.largest_routine = 0
         self.item_ids = {}
-        self.reserved = {}
+        self.numbers = areanumbers.Numbers()  # What a save knows the map's parts by.
         self.inventory = {}
         self.types = {}
         self.kept = 0
@@ -348,7 +348,8 @@ class Imports:
                        for r in records]
         self.record(records, data, end, obj)
 
-    def allocate(self, creature=False, retrofit=False, shaded=False, fixture=False):
+    def allocate(self, part, creature=False, retrofit=False, shaded=False, fixture=False):
+        """A free object number for PART, the one it had at the last start if it had one."""
         if self.objects is None:
             self.objects = self.stock.objects
         # Allocate room for SL's adjacent combat picture. Leave 20000+ to scripted actors.
@@ -362,11 +363,9 @@ class Imports:
             candidates = reversed(candidates)
         elif shaded:
             candidates = range(16000, 18000, 2)  # Clear of both ends, so neither moves.
-        obj = next((i for i in candidates
-                    if all((kind, j) not in self.stock.resources and (kind, j) not in self.objects
-                           and (kind, j) not in self.chunks
-                           for kind, j in (("OJFF", i), ("RDFF", i), ("BMP ", i),
-                                           ("BMP ", i+1), ("CBMP", i), ("SCMD", i)))), None)
+        obj = self.numbers.take(areanumbers.OBJECT, part, candidates, lambda i: all(
+            (kind, j) not in self.stock.resources and (kind, j) not in self.objects and (kind, j) not in self.chunks
+            for kind, j in (("OJFF", i), ("RDFF", i), ("BMP ", i), ("BMP ", i+1), ("CBMP", i), ("SCMD", i))))
         if obj is None:
             raise ValueError("No free picture numbers for borrowed objects")
         return obj
@@ -377,7 +376,7 @@ class Imports:
             art = fountain_art(self.stock, self.palette, original)
             if not art:
                 return original
-            obj = self.allocate()
+            obj = self.allocate(f"fountain {original}")
             oj = bytearray(self.objects["OJFF", original])
             self.chunks["BMP ", obj], = art.values()
             struct.pack_into("<H", oj, 12, obj)
@@ -397,7 +396,7 @@ class Imports:
         """A copy of stock scenery in this map's colours: its drawn shade, or all of it."""
         n = abs(original)
         if n not in self.fountains:
-            obj = self.allocate(shaded=True)
+            obj = self.allocate(f"shaded {n}", shaded=True)
             oj = bytearray(self.objects["OJFF", n])
             pic, = struct.unpack_from("<H", oj, 12)
             shade = drawn_shade(source, n)
@@ -430,7 +429,7 @@ class Imports:
 
     def copy(self, n):
         other = self.stock.other
-        obj = self.allocate(fixture=n in self.fixtures)
+        obj = self.allocate(f"borrowed {n}", fixture=n in self.fixtures)
         oj = bytearray(other.objects["OJFF", n])
         pic, script = struct.unpack_from("<HH", oj, 12)
         mapping = self.stock.mapping(self.palette, -self.donors[n] if self.donors.get(n, 0) < 0 else other.homes.get(n))

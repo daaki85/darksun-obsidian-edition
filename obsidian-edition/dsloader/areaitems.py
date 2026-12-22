@@ -90,9 +90,9 @@ def prepare(imports, layout):
         shared = spec.get("shared")
         if shared and (not spec.get("quest") or spec.get("edit")):
             raise ValueError("Share only new quest items")
-        identity = ("shared" if shared else str(layout["area"])) + "/" + key
-        slot = imports.reserved.setdefault(identity, len(imports.reserved))
-        areas.number(slot, 0, 299)
+        slot = imports.numbers.item(key, shared)
+        if slot is None:
+            raise ValueError("No item numbers left")
         number = 4600 + slot
         obj = base if spec.get("edit") else number
         if shared and str(obj) in imports.inventory:
