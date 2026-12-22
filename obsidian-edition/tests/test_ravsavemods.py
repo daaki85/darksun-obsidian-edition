@@ -127,6 +127,14 @@ class SaveModifierTests(unittest.TestCase):
         self.assertEqual(self.mods(5), [(1, "Ashen Robe")])
         self.assertEqual(self.mods(0x100), [])
 
+    def test_dusk_robe(self):
+        """Fermin's Robe +3 by its own name, on every save as the Veiled Robe (#1312)."""
+        from dsloader import ravgear
+        gear = ravgear.MAGIC[ravgear.ROBE]
+        self.worn = [(1, item(127, 9, 3), bytes(20))]
+        for number in (5, 0x100):
+            self.assertEqual(self.mods(number), [(1, gear.name.decode())])
+
     def test_lightning(self):
         """Lightning Bolt (kinds 80h): Protected vs Lightning +4, Protected vs Weather +6, a druid +2; life
         drained 2 levels -4; Vulnerable to Weather -20."""

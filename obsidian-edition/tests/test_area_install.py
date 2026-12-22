@@ -1,6 +1,7 @@
 """An area must be available at launch and its map and scripts must agree."""
 import errno
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -8,8 +9,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areas, gff, kalzith, ravager
+from dsloader import areaart, areas, gff, gpl, icons, kalzith, ravager
 from test_core import build_gff
+
+SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 
 
 class AreaInstallTests(unittest.TestCase):
@@ -128,3 +131,50 @@ class AreaInstallTests(unittest.TestCase):
                         self.assertFalse(areas.LEFT_OUT)
                         self.assertNotEqual(copy.read_bytes(), before)
                         self.assertTrue(target.exists())
+
+
+@unittest.skipUnless(SL and WOTR, "needs both games")
+class WellsAndCamps(unittest.TestCase):
+    """The drink and the rest the builder gives a map's wells and borrowed fire rings, in what is installed:
+    with "actors" left out of the layout as with an empty list (#1329)."""
+
+    def installed(self, game, source, dest, rows, **more):
+        """(objects on the map, the scripts added, the area's own script) of a layout of ROWS installed."""
+        folder, other = (SL, WOTR) if game == "sl" else (WOTR, SL)
+        stock = areas.Stock(folder, game, other)
+        rav = game == "wotr"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            dos = Path(tmp)
+            (dos / game).mkdir()
+            (dos / game / "wells.json").write_text(json.dumps(dict(
+                game=game, version=1, source=source, area=dest, objects=[[None, row] for row in rows], **more)))
+            scripts = dos / (ravager.SCRIPT_COPY if rav else kalzith.SCRIPTS_FILE)
+            scripts.write_bytes(stock.files["GPLDATA.GFF"].read_bytes())
+            name = "OBJEX.GFF" if rav else icons.OBJECTS_FILE
+            (dos / (ravager.OBJECTS_COPY if rav else name)).write_bytes(stock.files[name].read_bytes())
+            self.assertIsNone(areas.install(folder, dos, game, other))
+            self.assertEqual(areas.LEFT_OUT, [])
+            chunks = gff.read_gff(scripts.read_bytes())
+            region = gff.read_gff((dos / stock.filename(dest, True)).read_bytes())
+        placed = {(x, y): abs(n) for x, y, _, _, n in areas.OBJECT.iter_unpack(region["ETAB", dest])}
+        added = {n for kind, n in chunks if kind == "GPL " and ("GPL ", n) not in stock.scripts}
+        return placed, added, gpl.decode(chunks["MAS ", dest], b"")
+
+    def drinks(self, placed, added, mas, at):
+        hooks = [op for op in mas if op.code == 0x6d and op.args[-1] == ("n", -placed[at])]
+        self.assertEqual(len(hooks), 1)
+        self.assertIn(hooks[0].args[1][1], added)
+
+    def test_borrowed(self):
+        for game, source, dest, theirs, well, ring in (("sl", 9, 17, "wotr", 2951, 1317), ("wotr", 66, 53, "sl", 1332, 1310)):
+            rows = [[240, 312, 0, 0, {"game": theirs, "object": well}], [400, 312, 0, 0, {"game": theirs, "object": ring}]]
+            for more in ({}, {"actors": []}):
+                with self.subTest(game=game, **more):
+                    placed, added, mas = self.installed(game, source, dest, rows, **more)
+                    self.drinks(placed, added, mas, (240, 312))
+                    self.assertEqual(placed[400, 312], areaart.CAMPS[game])
+
+    def test_the_games_own_well(self):
+        for game, source, dest, well in (("sl", 9, 17, 1332), ("wotr", 66, 53, 2951)):
+            with self.subTest(game=game):
+                self.drinks(*self.installed(game, source, dest, [[240, 312, 0, 0, well]]), (240, 312))
