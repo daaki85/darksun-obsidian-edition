@@ -57,16 +57,16 @@ MATERIAL_OF = {81: 1, 45: 3, 17: 3, 33: 2, game.BONE_DAGGER_TYPE: 1, game.BONE_S
                game.LOTULIS_TYPE: 2, game.OBSIDIAN_LOTULIS_TYPE: 3}
 
 ASK = "  My weapon broke. I need a new one."
-WHICH = "Nobody comes to see a fistfight. I could sell you another one. What do you want?"
+WHICH = "You can't give us a good show with your bare hands! I could sell you a weapon. What do you want?"
 SOMETHING_ELSE, LIKE_WHAT = "  Something else.", "Like what?"
-NEVER_MIND, STOP_WASTING = "Never mind.", "Then don't waste my time."
+NEVER_MIND, STOP_WASTING = "Never mind.", "Then quit wasting my time!"
 COST = "That'll cost you"
 BUY, HALF, NO = "  I'll buy it.", "  I'll pay you half that.", "I'm not interested."
 HAGGLED, NOT_HAGGLED = " ceramic it is! You drive a hard bargain. ", "I see you don't want it badly enough."
 FINE = "Fine. Have it your way."  # (the game's, for the flask)
 PAY_HIM, TOO_POOR = "Give him the money?", "Hey! You don't have that much!"  # (the game's)
-SOLD, SOLD_TOOK = "Here. Try not to break this one.", "Here. I'll get rid of the broken one."
-NO_ROOM = "You can't carry it, so I'll leave it here."
+SOLD, SOLD_TOOK = "Here. Try not to break this one.", "Here. Hand over the broken one."
+NO_ROOM = "You can't carry any more! I'll leave it on the ground."
 
 
 class Weapon(NamedTuple):

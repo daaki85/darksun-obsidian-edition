@@ -279,7 +279,7 @@ carrying a Broken Weapon can tell him about it:
 
 > **My weapon broke. I need a new one.**
 >
-> Nobody comes to see a fistfight. I could sell you another one. What do you want?
+> You can't give us a good show with your bare hands! I could sell you a weapon. What do you want?
 
 He sells a plain one of any kind that can break, and asks bone, stone or obsidian where there is a
 choice. The game keeps nothing of what a broken weapon was, so the party names what it wants. He

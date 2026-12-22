@@ -18,12 +18,15 @@ isn't in Wake of the Ravager.
 | "No" to the money, "Never mind." in each list, "I'm not interested." | back to his menu, nothing paid |
 | 30 ceramic pieces for a 40 one | "Hey! You don't have that much!", nothing paid |
 | The bought stone pick carried | "Here. Try not to break this one.", the broken one stays |
-| A full pack | "You can't carry it, so I'll leave it here.": the short sword lies beside him |
+| A full pack | "You can't carry any more! I'll leave it on the ground.": the short sword lies beside him |
 | The bought pick in the hand | 1D6+12 on Gerakis's sheet |
 
 **Mended on the way.** The first list had 13 replies, and the last three couldn't be reached; it is two lists now. A sale
 wrote an item report about the broken weapon ("the game freed it and reused the number"). With a stone pick carried he
 said he took the broken one, because a query gives yes or no and the script compared two of them as counts.
+
+Four of his lines were reworded to sound like his own (Daaki asked) and played again: the opening, "Never mind."'s answer,
+the handover and the full pack.
 
 ## Learned
 
