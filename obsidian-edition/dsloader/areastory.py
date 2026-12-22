@@ -479,7 +479,7 @@ FULL_PACK = "You can't carry any more! You put everything back."
 
 
 TALK_WORDS = ("Talk: next line", "Talk: current line")
-FACTS = 799  # the last of the game's own yes/no numbers a layout may read
+STOCK_FACTS = range(1, 756)  # the game's own yes/no numbers, which a layout may read (the Loader's follow them)
 CLOCK = ("var", 0x89, 41)  # the game's clock in seconds, 0 at 08:00 of the first day
 EVENTS = ("sight", "attacked", "killed")
 IN_FIGHT = 32  # (the engine's own number: not 0 while a fight runs)
@@ -784,7 +784,7 @@ class Story:
                     "<", number(lasts)]
         if key == "fact":
             # One of the game's own yes/no numbers, which its scripts set: SL's 138 once the war is won.
-            return [("var", 0x8D, areas.number(value, 1, FACTS)), "==", number(1)]
+            return [("var", 0x8D, areas.number(value, STOCK_FACTS[0], STOCK_FACTS[-1])), "==", number(1)]
         if key == "purse":
             # The party's ceramic, as a heal's price test (SL GPL 75), for a bribe or a fee.
             return [kalzith.MONEY, ">=", number(areas.number(value, 1, 32767))]

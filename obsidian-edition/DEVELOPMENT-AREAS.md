@@ -877,7 +877,7 @@ a way out when all answers are conditional.
 | `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
 | `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
 | `if purse 100`, `pay 100` | Offer a reply only when the party has 100 ceramic pieces, and take them (a bribe or a fee). Without the money `pay` takes nothing and says so. |
-| `if fact 138` | True when the game's own yes/no number 138 is on (1 to 799, read with variable 8Dh). Shattered Lands turns 138 on once the war is won. A layout can only read these. |
+| `if fact 138` | True when the game's own yes/no number 138 is on (1 to 755, read with variable 8Dh). Shattered Lands turns 138 on once the war is won. A layout can only read these. |
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
