@@ -539,7 +539,9 @@ class AreaChecks:
         region, art = self.stock.build(layout, borrowed=imports)
         rav = self.game == "wotr"
         identities = {}
-        self.assertEqual(set(isles.BASES), set(islesrules.PROFILES))
+        # (a figure built on a Shattered Lands creature takes a profile only to lose that creature's
+        # defences: the silt spawn on the Dagolar slime)
+        self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) - {"silt-spawn"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
             rules = isles.profile(ref)

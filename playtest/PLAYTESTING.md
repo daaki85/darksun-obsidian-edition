@@ -1093,7 +1093,9 @@ to check the clear approach to the seat.
   back. **A level gained in a talk** opens the spell or psionic pick windows over it: pick an icon,
   EXIT (and EXIT on "You have more"), then the talk goes on. **A talk's gift goes to the character who
   talks**: with a full pack it is refused ("You can't carry any more!"); press 1-4 on the map to make
-  another member the leader and talk again. [Night faces](logs/2026-12-21-isles-night-faces.md)
+  another member the leader and talk again. A scenery Use that gives an item (the maze's binder) is refused the same way, and its
+  word stays clear, so make room and use it again. **A level gained in a fight** opens the same pick
+  windows and stops `fightout.sh` until they are closed ([Acts 3 and 4](logs/2026-12-22-isles-acts-3-4-new-maps.md)). [Night faces](logs/2026-12-21-isles-night-faces.md)
 
 - For a nested talk, enter through the outer script and use the last goodbye. A probe
   straight to Tristram's inner menu skipped the caller that handles her return.

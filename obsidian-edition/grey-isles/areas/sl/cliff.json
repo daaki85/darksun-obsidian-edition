@@ -2718,7 +2718,8 @@
       "rect": [64, 38, 10, 26],
       "if": "Night",
       "unless": "Flock",
-      "actions": [{"set": "Flock"}, {"ambush": "Drifters"}]
+      "actions": [{"set": "Flock"}, {"ambush": "Drifters"}],
+      "missable": true
     }
   ],
   "encounter": [
