@@ -1,11 +1,12 @@
 """Every map layout here is saved in the area editor's one format, so that a change shows as a few lines."""
 import json
+import sys
 import unittest
 from pathlib import Path
 
-from dsloader import layoutfile
-
 FOLDER = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(FOLDER))
+from dsloader import layoutfile  # noqa: E402
 
 
 class Layouts(unittest.TestCase):
