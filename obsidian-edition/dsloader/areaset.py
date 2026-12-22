@@ -12,9 +12,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import areaart, areacheck, areas, areastory, gff, gpl
+from . import areaart, areacheck, areas, areastory
 
-ERRORS = (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, gff.GffError, gpl.ScriptError)
 # Flags an encounter keeps for itself: it sets and tests each of them.
 ENCOUNTER = ("visit", "appeared", "ready", "repeat_after")
 
@@ -211,7 +210,7 @@ def check(stock, layouts, progress=lambda file: None):
             grids[layout["area"]] = region["GMAP", layout["area"]]
             rows += [Row(file, finding) for finding in areacheck.check(stock, layout, region)]
             found[file] = uses(layout)
-        except ERRORS as error:
+        except areas.ERRORS as error:
             rows.append(Row(file, areacheck.Finding(f"Cannot check this map  {error}")))
     whole = {file: layouts[file] for file in found}
     rows += flags(whole, found)
