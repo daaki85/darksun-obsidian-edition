@@ -32,8 +32,8 @@ class Row:
 def files(game):
     """{file name: its path}. A staged copy of a shipped map takes its place, as it will when it ships."""
     found = {}
-    for folder in (areas.LAYOUTS / game, areastory.STAGED / game):
-        found.update({path.name: path for path in sorted(folder.glob("*.json"))})
+    for folder in (areas.LAYOUTS, *areastory.STAGED):
+        found.update({path.name: path for path in sorted((folder / game).glob("*.json"))})
     return found
 
 
