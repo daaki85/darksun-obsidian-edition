@@ -41,7 +41,13 @@ fight). The skeleton (9902 at square 112,43) shows "Skeleton", then the find
 second Use: "There's nothing left here but bones." Not played: the cove's fight before it, and the coin worn at night
 (it is the same item as Pehtucl's).
 
-**The old owners.** In the built SEGOBJEX none of the three still has the item. Arant (`startat.py 4 79 71`) stands with his
+**Ring of Protection +1, Dirssa** (`startat.py 16 64 44`, `clockset.py 273600` for noon, `gameflags.py n178=16900` for
+"Kivssan spoke" and "Tribe gathered"). Asked for a hunting song, he shows his true shape, with 5 mirror images. The log
+counts the ring on his save: "d20 = 13 +1 Ring of Protection = 14". `autoplay.py` won in 3 rounds: "the party dealt 136
+damage and took 46." The body holds the ring ([img](img/2026-12-22-isles-item-moves/dirssa-ring.png)). In the build
+Pehtucl no longer has it and looks the same. Not played: a talk with Pehtucl, or Dirssa's trial by combat first.
+
+**The old owners.** In the built SEGOBJEX none of the first three still has the item. Arant (`startat.py 4 79 71`) stands with his
 long sword and shield ([img](img/2026-12-22-isles-item-moves/arant.png)): giving up the short sword had put him back in his
 bare stock figure, so the build now looks for a figure that fits what is left. Dagger keeps his lotulis figure (checked in
 the build, not seen).

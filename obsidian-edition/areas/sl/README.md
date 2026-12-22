@@ -243,7 +243,7 @@ the actual placements in pixels.
 | 24 | Pens | Steps (93,62,7,3), alarm (92,61,9,1). Glyph door (96,67), approach (96,65). Clear (96,66). Inside (96,70). The young who talks (95,71), the other eleven around on rows 68 to 74. |
 | 16 | West shallows | Winding pale silt that a party can walk: rows 55 to 59, with bays up to row 52 and down to row 62. Close (0,52,17,11). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57), the runners at (22,56), (20,54), (25,54), (19,58) and (26,58). |
 | 16 | Huts | (35,31), (49,32), (90,55), (74,60), (35,60), (44,61), (56,63), (83,64), (63,66), (60,74). Gathering places (60,52) and (69,55). |
-| 16 | Chief | Seat (64,40), Dirssa (64,41). Horn totems (60,40), (67,40), (63,37), (65,37). |
+| 16 | Chief | Seat (64,40), Dirssa (64,41), who carries Pehtucl's Ring of Protection +1 in his true shape. Horn totems (60,40), (67,40), (63,37), (65,37). |
 | 16 | Shaman | Hut (83,43), shaman (83,45), fire (82,47), approach (82,48). |
 | 16 | Burial ground | Kivssan's marker (43,24), approach (43,25). |
 | 37 | Outer shoal | Arrive (57,85), travel (57,86), mooring (56,92). Pyre (68,81), light it from (68,82). |

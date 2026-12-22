@@ -6036,7 +6036,8 @@
           "actions": [{"set": "Dirssa unmasked"}, {"reveal": ["self", "Chief's guard"]}]
         }
       ],
-      "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000}
+      "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
+      "loot": [{"gift": "Ring of Protection +1"}]
     },
     {
       "at": [

@@ -211,6 +211,21 @@ class Building(unittest.TestCase):
         near = self.script(scripts, ops, 0x6a, 5)
         self.assertEqual(repr(near).count("code=128"), 4)
 
+    def test_the_true_form_carries_the_loot(self):
+        """Dirssa wears Pehtucl's ring: the ssurran he passes for carries nothing, the doppelganger drops it."""
+        rows = [person("patriarch", 78, 20, 20), person("guard", 105, 24, 20)]
+        talk = [{"text": "Sit.", "answers": [{"text": "  Look.", "actions": [{"reveal": ["self", "Court"]}]}]}]
+        actors = [{"at": [320, 320, rows[0][4]], "mood": "talk", "group": "Ruler", "talk": talk,
+                   "unmasked": RULER, "loot": [1184]},
+                  {"at": [384, 320, rows[1][4]], "mood": "peaceful", "group": "Court"}]
+        _, imports, _, _ = self.compile(rows, actors)
+        carried = [n for (kind, n), data in {**self.made, **imports.chunks}.items() if kind == "RDFF"
+                   and dataitems.records(data)[0][0].kind == 2 and dataitems.items_of(data)]
+        self.assertEqual(len(carried), 1)
+        layout = json.loads((MOD / "areas/sl/tribe-village.json").read_bytes())
+        dirssa = next(a for a in layout["actors"] if "loot" in a and "unmasked" in a)
+        self.assertEqual(dirssa["loot"], [{"gift": "Ring of Protection +1"}])
+
     def test_anyone_in_the_party(self):
         triggers = [{"rect": [30, 30, 2, 1], "if": {"member": "Druid"}, "actions": [{"message": "Leaves stir."}]}]
         _, _, scripts, ops = self.compile([], [], triggers=triggers)

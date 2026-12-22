@@ -407,15 +407,17 @@ def compile_story(borrowed, region, chunks, taken=None):
 GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
          "Linebreaker": 1186, "Ironbulwark": 1189, "Boots of Speed": 1051, "Greenbright": 1014,
-         "Headsman": 1183,
+         "Headsman": 1183, "Ring of Protection +1": 2274,
          # The market trader's (the merchants' isle): sold at Kel's, Melkor's and Jark's without the isles.
          "Veiled Robe": 1500, "Metal Great Sword": 1014, "Metal Lotulis": 1013,
          "Double Spear": 1186, "Trikal": 1012}
+# (worn where a figure doesn't show it: whoever gives one up is drawn as before)
+UNSEEN = ("Ring of Protection +1", "Boots of Speed", "Amulet of Magic Resistance")
 
 
 def gift_owner(name):
     """(object, item record) of a moved world gift: the merchant, foe or body that loses it."""
-    from . import worldgear
+    from . import npcitems, worldgear
     return {"Arrowbane": (107, worldgear.ARROWBANE_ITEM),  # Kel
             "Windlash": (283, worldgear.weapon(*worldgear.STAFF_SLING_1)),  # the Bowyer
             "Amulet of Magic Resistance": (107, worldgear.MR_AMULET_ITEM),  # Kel
@@ -426,6 +428,7 @@ def gift_owner(name):
             "Boots of Speed": (worldgear.DAGGER, worldgear.SPEED_BOOTS),
             "Greenbright": (22, worldgear.weapon(*worldgear.SHORT_SWORD_2)),  # Arant
             "Headsman": (91, worldgear.weapon(*worldgear.GREAT_AXE_2)),  # the arena's Announcer
+            "Ring of Protection +1": (npcitems.PEHTUCL, npcitems.RING_ITEM),
             "Veiled Robe": (107, worldgear.VEILED_ROBE),  # Kel
             "Metal Great Sword": (233, worldgear.weapon(worldgear.METAL_TWOHAND_SWORD)),  # Melkor
             "Metal Lotulis": (233, worldgear.weapon(worldgear.METAL_LOTULIS)),
@@ -470,7 +473,7 @@ def world_gift(imports, name):
     imports.chunks[owner] = dataitems.with_items_removed(base, lambda r: r == reward)
     figure = ("OJFF", owner_object)  # (drawn with it in hand: the game's own figure again)
     record = imports.chunks.get(figure, objects.get(figure))
-    if record is not None:
+    if record is not None and name not in UNSEEN:
         plain = npcgear.stock_figure(owner_object, record, imports.chunks[owner])
         if plain != record:
             imports.chunks[figure] = plain
@@ -634,6 +637,7 @@ class Story:
         # A disguise's true form when revealed: stats for the doppelganger made in its place
         # (the greater doppelgangers who play the patriarch and Dirssa).
         self.unmasked = {}
+        self.spoils = {}  # (what a disguise's true form carries)
         self.bound = {}  # ... and the stats laid over those when the face-binder holds it (reveal-bound)
         self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
@@ -902,6 +906,15 @@ class Story:
             self.forms[kind, obj] = make()
         return self.forms[kind, obj]
 
+    def true_form(self, obj, ref):
+        """The foe disguise OBJ turns into, carrying what the actor's loot names."""
+        foe = isles.build(self.imports, ref)
+        if self.spoils.get(obj):
+            add = ravgear.with_pack_items if self.stock.game == "wotr" else dataitems.with_items
+            self.imports.chunks["RDFF", foe] = add(self.imports.chunks["RDFF", foe],
+                                                   [item(self.objects, n) for n in self.spoils[obj]])
+        return foe
+
     def reveal(self, script, group, form, *, many=False, bound=False):
         # The air wavers as the shape does (SL GPL 43's body that isn't there).
         if self.stock.game == "sl":
@@ -927,7 +940,7 @@ class Story:
             held = bound and obj in self.bound
             if held:
                 true["stats"] = {**true.get("stats", {}), **self.bound[obj]}
-            foe = self.form((shown, held), obj, lambda: isles.build(self.imports, true))
+            foe = self.form((shown, held), obj, lambda: self.true_form(obj, true))
             foes.append(foe)
             command(script, 0x5e, -obj, 255, 99, 99, 0)
             command(script, 0x25, -shape, 1, x, y, 6, 0)
@@ -1809,6 +1822,9 @@ class Story:
                 if any(isinstance(n, dict) and "gift" in n for n in actor.get(stock_list, [])):
                     actor = {**actor, stock_list: [self.gift_object(n) if isinstance(n, dict) and "gift" in n else n
                                                    for n in actor[stock_list]]}
+            if "unmasked" in actor and "loot" in actor:  # (the disguise carries nothing: its true form does)
+                self.spoils[obj] = actor["loot"]
+                actor = {k: v for k, v in actor.items() if k != "loot"}
             source = stock_id
             fitting = fittings.get(stock_id) if "door" in actor else None
             if fitting:

@@ -30,6 +30,18 @@ class ShatteredLands(unittest.TestCase):
                 for _ in range(2):  # (nor does one build leave the gift in the next one's way)
                     self.assertTrue(arealimits.preview(self.stock, layout))
 
+    def test_pehtucl_gives_up_his_ring_and_looks_the_same(self):
+        from dsloader import npcgear, npcitems, worldgear
+        owner, ring = areastory.gift_owner("Ring of Protection +1")
+        chunks = {**self.stock.objects, ("RDFF", owner): dataitems.with_items(self.stock.objects["RDFF", owner], [ring])}
+        chunks.update(npcgear.object_chunks(chunks, only=None))
+        imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={})
+        number = areastory.world_gift(imports, "Ring of Protection +1")
+        self.assertEqual(owner, npcitems.PEHTUCL)
+        self.assertNotIn(("OJFF", owner), imports.chunks)
+        self.assertNotIn(dataitems.placed(ring), dataitems.items_of(imports.chunks["RDFF", owner]))
+        self.assertEqual(worldgear.game_object_item(imports.chunks, number), dataitems.placed(ring))
+
     def test_a_light_is_one_more_and_leaves_no_owner(self):
         from dsloader import worldgear
         for gift, light in (("Hooded Lantern", worldgear.LANTERN_ITEM), ("Eternal Light Coin", worldgear.LIGHT_COIN_ITEM)):

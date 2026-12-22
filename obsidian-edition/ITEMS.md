@@ -250,7 +250,7 @@ Worn in a hand, in this game.
 | ![](docs/items/els-ring.png) | Finger | El's Ring | DEX +3 | on the ground in the Ssurran Ruins |
 | ![](docs/items/storm-ring.png) | Finger | Storm Ring | Ice Storm, cast from the USE screen (50 charges) | a chest in the Subterranean Temple beneath Teaquetzl, with the Sling +1 |
 | ![](docs/items/wind-ring.png) | Finger | Wind Ring | Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them) | the Wyvern Master |
-| ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw (AC only without magical armour; of two rings the better: [protection](PLAYER-GUIDE.md#protection)) | one on the arena's Tied-up Prisoner: free him, then look at his body (the game's script says there's nothing; the Loader finds a ring sewn into his loincloth, 50 XP to whoever searched); the other worn by **Pehtucl**, the slave pens' head templar (in the south-west corner, with the Obsidian Bloodwrath); a thief can lift it from his finger |
+| ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw (AC only without magical armour; of two rings the better: [protection](PLAYER-GUIDE.md#protection)) | one on the arena's Tied-up Prisoner: free him, then look at his body (the game's script says there's nothing; the Loader finds a ring sewn into his loincloth, 50 XP to whoever searched); the other worn by **Dirssa**, the false chief of the tribe's village in the Grey Isles, once he shows his true shape: beat him and look at his body. Without the Isles, **Pehtucl**, the slave pens' head templar, wears it, and a thief can lift it from his finger |
 
 ### Held, or used from the pack
 
@@ -386,8 +386,8 @@ itself, while it runs) are written into the game's own data each time the Loader
 game makes them with their people and chests, and then keeps and saves them like its own. An item
 carried by one of a group is given to one person there, so it shows only in a region the party
 hasn't yet entered in that game. People who
-fought bare-handed carry what the armed of their kind do. A thief can lift Pehtucl's ring,
-Shadowseeker, Gutterknot and Mindshard ([picking pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)).
+fought bare-handed carry what the armed of their kind do. A thief can lift
+Shadowseeker, Gutterknot and Mindshard, and Pehtucl's ring when the Isles are off ([picking pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)).
 
 **Wake of the Ravager's weapons in Shattered Lands.** Six of the sequel's weapons the game has none
 of (a two-handed sword, the lotulis, double spear and trikal, the javelin and darts) are in the shops
