@@ -1,4 +1,4 @@
-"""Build, check and remove the Act 1 maps in an isolated Shattered Lands copy."""
+"""Build, check and remove the Grey Isles maps in an isolated Shattered Lands copy."""
 import argparse
 import json
 import shutil
@@ -10,6 +10,9 @@ from unittest.mock import patch
 CAMPAIGN = Path(__file__).resolve().parent
 sys.path.insert(0, str(CAMPAIGN.parents[1]))
 from dsloader import areas, gff, launch
+
+# The pass (20), Act 1's three maps (19, 1, 22) and the later acts' seven (36, 24, 16, 25, 37, 12, 21).
+AREAS = (20, 19, 1, 22, 36, 24, 16, 25, 37, 12, 21)
 
 
 def trial(source):
@@ -42,14 +45,15 @@ def trial(source):
 
             clean = build()
             original = ridge_copy()
+            before = [(dos / f"RGN{n:02X}.GFF").exists() for n in AREAS[1:]]
             shutil.copytree(CAMPAIGN, active)
             campaign = build()
-            if set(json.loads(marker.read_bytes())) != {"20", "19", "1", "22"}:
-                raise RuntimeError("Expected the pass and all three Act 1 areas")
+            if set(json.loads(marker.read_bytes())) != {str(n) for n in AREAS}:
+                raise RuntimeError("Expected the pass and all ten Grey Isles areas")
             if ridge_copy() == original or not ridge.exists():
                 raise RuntimeError("Missing pass in area 20")
-            regions = [dos / f"RGN{n:02X}.GFF" for n in (19, 1, 22)]
-            for n, path in zip((19, 1, 22), regions):
+            regions = [dos / f"RGN{n:02X}.GFF" for n in AREAS[1:]]
+            for n, path in zip(AREAS[1:], regions):
                 if ("GMAP", n) not in gff.read_gff(path.read_bytes()):
                     raise RuntimeError(f"Missing grid in {path.name}")
             for key in (("MAS ", 20), ("GPL ", 78), ("GPL ", 211), ("GPL ", 212)):
@@ -57,9 +61,9 @@ def trial(source):
                     raise RuntimeError(f"Missing hook in {key}")
             active.rename(root / "removed")
             if (build() != clean or ridge_copy() != original or marker.exists()
-                    or any(p.exists() for p in regions)):
+                    or any(p.exists() != was for p, was in zip(regions, before))):
                 raise RuntimeError("Removing the campaign did not restore the clean build")
-    print("Built 19, 1 and 22. Restored area 20, Laussa and the sage. Removed temporary files.")
+    print("Built the Grey Isles' ten areas. Restored area 20, Laussa and the sage. Removed temporary files.")
 
 
 if __name__ == "__main__":

@@ -30,6 +30,7 @@ layout file, and the Loader makes a playable copy when you start the game.
 
 In the picture, a Shattered Lands folder with the Grey Isles' Act 1, which
 the Loader puts in every game. Its three new maps use areas 1, 19 and 22.
+Since the later acts shipped, the Isles use 12, 16, 21, 24, 25, 36 and 37 as well.
 
 ![Free areas in Shattered Lands: area 1 used by cliff.json, 19 by far-sands.json and 22 by collapsed-tunnel.json, each with Open; the rest free](docs/area-editor/modal-sl-free.png)
 
@@ -409,7 +410,11 @@ Use **Apply** and save the map.
   limits. Bonus is the item's plus. Dice, sides and damage are the number
   of damage dice, their sides and their flat adjustment. Classes is the
   game's equipment permission mask. Slot is the equipment class, for
-  example 1 for a chest piece and 5 for a hand weapon.
+  example 1 for a chest piece and 5 for a hand weapon. Material is the
+  game's material number, 4 for metal. Power is the spell a worn item
+  puts on its wearer, as the game keeps it: the spell's number plus one,
+  so 88 for Resist Fire in Shattered Lands. The Druid's Grey's Scale on
+  the Grey Isles is 1033 with material 4, AC 3, bonus 2 and power 88.
 * **Find base** searches the installed game's items by name or number.
   **Find picture** also searches the other installed game.
 * Picture accepts a local item number, an Isles picture or an item from

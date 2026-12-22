@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areas, art, isles, islesart
 
-STAGE = Path(__file__).resolve().parents[1] / "grey-isles/areas/sl"
+STAGE = Path(__file__).resolve().parents[1] / "areas/sl"
 
 
 class OuterArt(unittest.TestCase):

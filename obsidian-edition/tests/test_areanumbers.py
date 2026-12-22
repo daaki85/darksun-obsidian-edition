@@ -85,7 +85,8 @@ class ShippedMaps(unittest.TestCase):
             shutil.copytree(areas.LAYOUTS, root / "areas")
             with patch.object(areas, "LAYOUTS", root / "areas"):
                 rows, objects = self.start(dos)
-                mine = dict(version=1, game="sl", source=2, area=21, objects=[[None, [800, 800, 0, 0, -1063]]],
+                taken = {json.loads(p.read_text())["area"] for p in (root / "areas" / "sl").glob("*.json")}
+                mine = dict(version=1, game="sl", source=2, area=max(areas.FREE["sl"] - taken), objects=[[None, [800, 800, 0, 0, -1063]]],
                             actors=[{"at": [800, 800, 1063], "use": {"actions": [{"message": "Hello."}]}}])
                 # (its name comes first, so it is built before the maps that ship)
                 (root / "areas" / "sl" / "aaa.json").write_text(json.dumps(mine))

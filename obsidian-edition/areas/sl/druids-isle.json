@@ -5622,7 +5622,8 @@
     "Reached the grove": {"number": 179, "bit": 8},
     "Boy roll": {"number": 180, "bit": 0},
     "Shore roll": {"number": 180, "bit": 1},
-    "Night": 188
+    "Night": 188,
+    "Helm made": {"number": 179, "bit": 9}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
@@ -5639,8 +5640,26 @@
     "air": {"base": 2244, "name": "Jar of Wind", "quest": true, "shared": true, "icon": "reagent-air"},
     "fire": {"base": 2244, "name": "Living Coal", "quest": true, "shared": true, "icon": "reagent-fire"},
     "plain-helm": {"base": 2244, "name": "Old Metal Helm", "quest": true, "shared": true, "icon": "grey-scale-helm"},
-    "chest": {"base": 2244, "name": "Grey's Scale", "icon": "grey-scale"},
-    "helm": {"base": 2244, "name": "Grey's Scale", "icon": "grey-scale-helm"}
+    "chest": {
+      "base": 1033,
+      "name": "Grey's Scale",
+      "icon": "grey-scale",
+      "worn": "grey-scale",
+      "material": 4,
+      "ac": 3,
+      "bonus": 2,
+      "power": 88,
+      "value": 40000
+    },
+    "helm": {
+      "base": 1021,
+      "name": "Grey's Scale",
+      "icon": "grey-scale-helm",
+      "material": 4,
+      "ac": 1,
+      "bonus": 2,
+      "value": 30000
+    }
   },
   "encounter": [
     {"visit": "Boy roll", "every": true, "if": "Heir cured", "chance": 100, "group": "Boy"},
@@ -5707,7 +5726,11 @@
         {
           "text": "My son walked to the spring and back today. Sit a while, if you have the time.",
           "if": "Helm enchanted",
-          "answers": [{"text": "  Is he cured?", "next": 38}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Is he cured?", "next": 38},
+            {"text": "  We'll take the armor now.", "unless": "Chest given", "next": 31},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "The boy sleeps through the night now. Did you find the helm?",
@@ -5724,6 +5747,7 @@
               ],
               "next": 35
             },
+            {"text": "  Is the helm ready?", "if": "Helm made", "next": 39},
             {"text": "  What did you need for it?", "next": 33},
             {"text": "  How is your son?", "next": 37},
             {"text": "  We'll take the armor now.", "unless": "Chest given", "next": 31},
@@ -5977,7 +6001,8 @@
                 {"message": "The stone hums under the helm until the sun comes up."},
                 {"rest": true},
                 {"give": {"item": "helm"}},
-                {"set": "Helm enchanted"}
+                {"set": "Helm made"},
+                {"when": {"if": {"has": {"item": "helm"}}, "actions": [{"set": "Helm enchanted"}]}}
               ]
             },
             {"text": "Not yet. Goodbye."}
@@ -5990,6 +6015,14 @@
         },
         {
           "text": "Almost. The skin on his arm is soft again. I told him his mother can come and see him.",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "It's on the stone, where you left it.",
+          "actions": [
+            {"give": {"item": "helm"}},
+            {"when": {"if": {"has": {"item": "helm"}}, "actions": [{"set": "Helm enchanted"}]}}
+          ],
           "answers": [{"text": "Goodbye."}]
         }
       ]
