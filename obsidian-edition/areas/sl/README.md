@@ -15,7 +15,7 @@ See [The Grey Isles](../../DEVELOPMENT-AREAS.md#the-grey-isles).
 From the mod directory, check a disposable build with
 `python areas/sl/trial.py "C:/Games/Shattered Lands"`.
 
-* Ask Laussa about the old tunnel or ask the sage about its lights.
+* Ask Laussa about the old tunnel or ask the sage about it.
   Both additions and the doorway belong to `far-sands.json`.
 * Walk east from (95,40) through the cut in the ridge. Only
   `elven-pass.json` opens the ground. Cross column 126 on rows 28–46.

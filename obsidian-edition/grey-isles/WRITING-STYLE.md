@@ -256,6 +256,9 @@ on a page. Read every line aloud before it goes in. Signs of written, not spoken
   her away from me"), "aye" (say "yes" or answer the question: "I did.").
 - **What the speaker knows and would tell a stranger** (item 13 below): nobody names what they
   couldn't have seen, passes on words nobody said to them, or states as fact what they only heard.
+- **Only what was asked** (item 13 too): not "House Tsalaxa, out on the silt. They buy gladiators
+  too, from the ssurrans near Gedron." to "Who buys your salt?", but "House Tsalaxa, out on the
+  silt. They pay in good ceramic.", with the reply "What else do they buy?" for the rest.
 
 ## How replies are written
 
@@ -401,6 +404,9 @@ Goodbye.
     house can't know what happened where none of its people were), passes on words nobody said to
     them, or states as fact what they only heard: hearsay comes as hearsay ("Traders say...").
     Point the party to the person who would know instead.
+    And would they say it yet, or only once asked (Daaki, 2026-12-22)? A secret, a tip or a second
+    topic waits behind a question of the party's. The speaker answers what was asked and stops, and
+    the reply menu offers the next question.
 14. Read it aloud: does it sound like this person talking, not like writing? No question
     echoed back, no neat balanced phrasing, no bookish words ("kin", "aye") in a common mouth
     (see "Talk that sounds like talk").

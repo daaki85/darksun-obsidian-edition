@@ -2223,7 +2223,7 @@
       "switch": {
         "actions": [
           {
-            "message": "You recognize bits of a floater's skin. They'll be over the shore by dark!"
+            "message": "You recognize bits of a floater's skin. There'll be more floaters over the shore after dark!"
           }
         ],
         "if": [
@@ -2383,7 +2383,7 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "Hadra came anyway. Stubborn as a kank! Keep her away from me when the bite burns.",
+          "text": "Hadra came anyway. Stubborn as a kank! Keep her away from me at night.",
           "if": "Cord given",
           "unless": {
             "has": {
@@ -2436,7 +2436,7 @@
           ]
         },
         {
-          "text": "Tell Hadra not to come. When the bite burns, I'm not myself.",
+          "text": "Tell Hadra not to come! It gets bad at night. I don't know what I'd do to her.",
           "if": "Found Toma",
           "answers": [
             {
@@ -2444,7 +2444,7 @@
               "next": 6
             },
             {
-              "text": "We'll tell Hadra you live.",
+              "text": "We'll tell Hadra you're alive.",
               "next": 9,
               "unless": [
                 "Cord given",
@@ -2525,7 +2525,7 @@
           ]
         },
         {
-          "text": "One bit me, and they all laughed. I got the skimmer away, but it ran aground here. The floaters burned my crewman.",
+          "text": "One bit me, and they all laughed. I got the skimmer away, but it ran aground here. The floaters stung my crewman to death.",
           "answers": [
             {
               "text": "Your arm. Is that the bite?",
@@ -2540,7 +2540,7 @@
           "text": "It burns at night, and it won't heal. I've tried everything I know.",
           "answers": [
             {
-              "text": "We'll tell Hadra you live.",
+              "text": "We'll tell Hadra you're alive.",
               "next": 9,
               "unless": [
                 "Cord given",
@@ -2560,7 +2560,7 @@
               "if": "Found Toma"
             },
             {
-              "text": "We'll tell Hadra you live.",
+              "text": "We'll tell Hadra you're alive.",
               "next": 9,
               "unless": "Found Toma",
               "actions": [
@@ -2624,7 +2624,7 @@
           ]
         },
         {
-          "text": "Careful, healer! It's gone gray and hard, like old hide. Nothing I put on it takes.",
+          "text": "Careful, healer! It's gone gray and hard, like old hide. Nothing I put on it helps.",
           "answers": [
             {
               "text": "Goodbye."

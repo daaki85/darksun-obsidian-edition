@@ -261,13 +261,13 @@ How it works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian
 brother **Toma** hauled salt through the old halfling tunnel to the merchants' isle until its roof
 fell. She sells to House Tsalaxa, out on the silt, and warns of the silt runners by day and the
 floaters by night. Asked where Toma is, she says he took a skimmer across the silt ten days ago.
-Told "We'll look for him.", she asks for some sign that he lives. Garr has only a word for strangers.
+Told "We'll look for him.", she asks for something of his as a sign. Garr has only a word for strangers.
 
 Toma lies hurt by his wrecked skimmer on the Cliff ("Stay back! Show me your hands.... You're real.
 Good. The last ones weren't."). He reached the isle, but the house's guards at the dock, old friends,
 didn't know his name, and one bit him. On the way back his skimmer ran aground and the floaters
-burned his crewman. The bite burns at night and won't heal; a cleric or druid in the party can look
-at it. Hear him out and say "We'll tell Hadra you live." for **1,000 XP** (once) and his **tally
+stung his crewman to death. The bite burns at night and won't heal; a cleric or druid in the party can look
+at it. Hear him out and say "We'll tell Hadra you're alive." for **1,000 XP** (once) and his **tally
 cord**. With a full pack he can't hand it over, and offers it again the next time; he gives one cord,
 never a second.
 
@@ -281,8 +281,8 @@ The Journal's "Hadra's brother" ends on her plea. The cure is for a later act.
 The **Old Watcher**, a halfling's ghost, keeps the lamps of the Collapsed Tunnel by its fire pit and
 water jars. Until the party has faced the greater earth elemental at the bend, he only warns them off
 ("Get back! That thing will bring the roof down on us!"). Afterwards he talks. His people lit the
-lamps with a thought, and a keeper on the isle rang a bell as each load arrived, until the roof fell
-behind the last sledge. He had known the traders on it all his life, yet they didn't know his name
+lamps just by thinking, and a keeper on the isle rang a bell as each load arrived, until the roof fell
+behind the last sledge. He had known the traders on it for years, yet they didn't know his name
 either. His tale of the islanders, which names the Druid and his Grey Scale, gives **2,000 XP** once.
 He also answers about the way on (there is none: find another) and about going back (wall-walkers
 hunt the east fork in pairs). Once the party has seen the boat carved in the floor, he answers about
