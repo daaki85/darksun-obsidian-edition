@@ -581,8 +581,8 @@ Bloodwrath is the original game's fire example. In the mod, the Searing Blade, E
 Nightsliver, Drakejaw, Headsman, the Obsidian Lotulis +1 and the Drake Armor also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
 the Boots of Speed, the Sling +1, Greenbright and Ironbulwark (both of the Green Age's iron) shine green. Silk Armor, the Living Cloak
 and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
-Dagger, Mindshard and the Cloak of Displacement shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
-arena's Ring of Protection +1, Stillwater and Hayneedle use water blue. Windlash, Galefang
+Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
+arena's Ring of Protection +1, Stillwater, Hayneedle and the Cloak of Displacement use water blue. Windlash, Galefang
 and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the two colours the sequel gave its own bracers: green for AC 9, AC 8, AC 6 and AC 5, water blue for AC 4 and AC 2.
 
 The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,

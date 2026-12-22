@@ -50,6 +50,41 @@ class ItemTests(unittest.TestCase):
         self.assertEqual([a["group"] for a in carriers], ["Ruler"])
         self.assertIn("unmasked", carriers[0])
 
+    def test_named_and_told(self):
+        """The wide item box names it whole with a note of its own, not a plain cloak's, and Alagorn tells
+        of it by the number the areas' book has for it: no line for it without its area."""
+        import json
+        from dsloader import alagorn, isles, widesheet
+        layout = json.loads((isles.ROOT.parents[1] / "areas/sl/fear-maze.json").read_text())
+        name = layout["items"]["displacement-cloak"]["name"]
+        self.assertEqual(widesheet.FULL_NAMES[name], "Cloak of Displacement")
+        typ = bytearray(game.ITEM_TYPE_SIZE)
+        typ[9] = widesheet.CLOAK
+        key = widesheet._blurb_key(object(), 65, name, bytes(typ), None)
+        self.assertEqual(key, "displacement cloak")
+        self.assertLess(len(widesheet.BLURBS[key]), 128)
+        identity = areaitems.identity(layout["area"], "displacement-cloak", False)
+        self.assertEqual(alagorn.AREA_ITEMS["Cloak of Displacement"], identity)
+
+        def clothes(numbers):
+            return next(k for k in alagorn.kinds(script=alagorn.OTHER_SCRIPT, area_items=numbers)
+                        if k.first_reply == alagorn.CLOTHES[0])
+        kind = clothes({identity: 4620})
+        self.assertEqual(kind.items[-1][0], "Cloak of Displacement")
+        self.assertEqual(alagorn._carried("Cloak of Displacement", kind.pictures)[1].args[3][0][2], ("n", -4620))
+        self.assertNotIn("Cloak of Displacement", [i for i, _ in clothes(None).items])
+
+    def test_numbers_reserved_as_built(self):
+        """The numbers given out before the areas are built are kept, and are those of the layouts' order."""
+        import tempfile
+        layouts = [{"area": 7, "items": {"a": {}, "key": {"shared": True}}}, {"area": 8, "items": {"a": {}}},
+                   {"area": 9}, {"area": 10, "items": {"key": {"shared": True}, "b": {}}}]
+        want = {"7/a": 4600, "shared/key": 4601, "8/a": 4602, "10/b": 4603}
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(areaitems.reserve(folder, "sl", layouts), want)
+            self.assertEqual(areaitems.reserve(folder, "sl", layouts[::-1]), want)
+            self.assertEqual(areaitems.read(folder, "sl")["reserved"], {k: n - 4600 for k, n in want.items()})
+
     def test_the_two_games_numbers(self):
         self.assertEqual((game.GameData.DISPLACEMENT_POWER, game.EFFECT_DISPLACEMENT), (POWER, DISPLACED))
         self.assertEqual(ravlog.RavGameData.DISPLACEMENT_POWER, POWER_2)

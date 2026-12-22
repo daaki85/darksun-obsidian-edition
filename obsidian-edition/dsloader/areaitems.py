@@ -5,7 +5,7 @@ import re
 import struct
 from pathlib import Path
 
-from . import dataitems, isles, prices, ravager
+from . import dataitems, gff, isles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
@@ -67,6 +67,30 @@ def icon(imports, selected, base, obj):
     return areaart.picture(bmp, stock.mapping(imports.palette))
 
 
+FIRST_NUMBER = 4600  # 4600..4899 are unused in both stock object and resource picture tables
+
+
+def identity(area, key, shared):
+    """An item's name in the book of reserved numbers: its layout's area, or "shared", and its key."""
+    return ("shared" if shared else str(area)) + "/" + key
+
+
+def reserve(root, game, layouts):
+    """The object number of each of LAYOUTS' items by its identity, given out in the order prepare gives them and
+    kept in the book, for the scripts written before the areas are built (alagorn.py)."""
+    book = read(root, game)
+    reserved = book.setdefault("reserved", {})
+    before = len(reserved)
+    for layout in layouts:
+        definitions = layout.get("items")
+        for key, spec in definitions.items() if isinstance(definitions, dict) else ():
+            if isinstance(spec, dict):
+                reserved.setdefault(identity(layout.get("area"), key, spec.get("shared")), len(reserved))
+    if len(reserved) != before:
+        gff.write_atomic(str(Path(root) / (game + "-area-items.json")), json.dumps(book).encode())
+    return {name: FIRST_NUMBER + slot for name, slot in reserved.items()}
+
+
 def prepare(imports, layout):
     """Allocate before resolving references. Per-layout copies are discarded on failure."""
     from . import areas, areastory
@@ -90,14 +114,12 @@ def prepare(imports, layout):
         worn = spec.get("worn")
         if worn and worn not in WORN:
             raise ValueError("Unknown equipment layer")
-        # 4600..4899 are unused in both stock object and resource picture tables.
         shared = spec.get("shared")
         if shared and (not spec.get("quest") or spec.get("edit")):
             raise ValueError("Share only new quest items")
-        identity = ("shared" if shared else str(layout["area"])) + "/" + key
-        slot = imports.reserved.setdefault(identity, len(imports.reserved))
+        slot = imports.reserved.setdefault(identity(layout["area"], key, shared), len(imports.reserved))
         areas.number(slot, 0, 299)
-        number = 4600 + slot
+        number = FIRST_NUMBER + slot
         obj = base if spec.get("edit") else number
         if shared and str(obj) in imports.inventory:
             if imports.inventory[str(obj)].get("shared") != spec:
