@@ -59,6 +59,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs** (branch `claude/thieves-tools-ring-note`): the module index says the party keeps old Thieves' Tools, renamed and
+repainted (#1289), and `ring.py`'s note on its item history no longer names a report that is gone (#1300).
+
 **The area editor's Scripts window has pages for This map, Visits and Hours** (branch `claude/area-settings-pages`): the
 sky and night flag, arrival squares, needed maps and shared flags, who may be there when the party arrives, and the
 game's own people by the hour. A disguised figure's unmasked stats are on Placement. Talk lines can have names
@@ -70,6 +73,12 @@ game's own people by the hour. A disguised figure's unmasked stats are on Placem
 **The area editor knows the hour** (branch `claude/area-hours`). `if hour 6 18` makes a talk, answer, trigger or
 scene keep hours. A layout's `shifts` take some of the game's own people off their map, or to another square, outside
 the hours given, in both games ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#linked-maps-and-the-clock)).
+
+**Copy a piece, and does it look like the game** (branch `claude/area-look-tools`).
+**New**: the area editor's **Copy a piece** takes a house, a ruin or a cliff from any map of either game and sets it on
+yours, in your map's colours. **Check area** now also warns of wide empty edges, mirrored halves, repeated rooms,
+evenly spread scenery and plants over walls, each measured against the games' own maps
+([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps)).
 
 **The area editor's Test from here** (branch `claude/area-test-here`).
 **New**: a click on the map starts the game with the party going to that square, at the hour and with the story
@@ -85,6 +94,11 @@ what one map's check can't: missing maps, moves into walls, flags nobody sets, s
 triggers, foes, talks, things to use and chests in either game. A click shows what each is, what it carries
 and what its scripts do in plain words. Steps nobody has worked out say so (100 of 67,566 commands in
 Shattered Lands, 263 of 108,215 in Wake of the Ravager).
+
+**Arant's camp sleeps at night** (Shattered Lands, branch `claude/arant-night-guards`). **New**: with Day and night on,
+arriving at the camp between 18:00 and 06:00 finds ten of the twelve guards in their tents and two on watch by
+torchlight. By day all twelve are back. Once the camp has been attacked nobody moves with the hour, so the guards
+the party killed stay dead. No saved number is used (`arantnight.py`).
 
 **Hunters after dark in Shattered Lands' wilderness** (branch `claude/hunters-after-dark`). **New**: with Day and
 night on, arriving on a wilderness map between 18:00 and 06:00 doubles the chance of wandering foes, and the

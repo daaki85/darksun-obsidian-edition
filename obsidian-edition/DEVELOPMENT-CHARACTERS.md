@@ -906,6 +906,25 @@ no saved number is used:
 With Day and night off when the game starts, GPL 98 is the game's. Wake of the Ravager has no shared script of
 this kind. Tests: `tests/test_nighthunters.py`, which runs both tests for every hour.
 
+**Arant's camp by night** (SL, `arantnight.py`; Daaki's pick, 2026-12-22). The game keeps Arant's twelve guards
+(object 82) at their posts at every hour. The Loader's copy of area 4's master script begins with a part of ours, run
+as the party arrives:
+
+- From 18:00 to 06:00 it takes them off the map (5Eh to area 255, which takes everyone of the number) and makes two
+  again (25h) at (90, 29) and (73, 39), by the gladiators. Both posts have a torch in `npclights.py`. By day it makes
+  all twelve again at the game's squares. They stay object 82, so the talk, Arant's "Guards!" (22h 18 and 08h) and the
+  gladiators' rising need no change.
+- The guard at (74, 68) has the Double Spear +2 by an object of his own (`worldgear.ARANT_SPEARMAN`), so he is taken
+  off and made by that number too. `worldgear.mend_kin` gives him 82 back.
+- That they are away is bit 2048 of the camp's quest number, 51. The game's scripts test that number by its bits only
+  and never touch this one (a test checks it), so no saved number is used.
+- Nothing moves once flag 351 (the guards attacked) or 393 (the gladiators attacked the camp) is set, while the camp's
+  number says someone is leaving, or without Arant on the map. So nobody the party killed comes back.
+- With Day and night off, the part only brings back the ones a night has sent away.
+
+A shift in a map layout (`areahooks.shift`) moves everyone of a number, which is why the watch is made again here.
+Tests: `tests/test_arantnight.py`.
+
 ### A backstab multiplies the weapon's dice only
 
 Part of Thieves as in AD&D (`thief_table`; `game.RULE_BACKSTAB` names it, `RULE_THIEF_TABLE`;

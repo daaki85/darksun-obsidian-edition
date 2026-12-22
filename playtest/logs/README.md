@@ -647,6 +647,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-helm-and-talks.md) | Grey Isles: the maze's second wrong turn, the giants' boulder and guards, the helm's enchanting at the Druid's stones, and some of the reworded talks |
 | [2026-12-22](2026-12-22-stock-scenes.md) | A layout's own questions and scenes in the games' stock scripts: Laussa, the last battle, Reyhan; a call to another script clears a talk's locals; the village sinkhole |
 | [2026-12-22](2026-12-22-hours-and-shifts.md) | The game's own people moved by the hour: Arant's guards and the Draxans gone at night, back by day |
+| [2026-12-22](2026-12-22-copied-pieces.md) | Houses, a crypt and doors copied from the games' own maps, walked into in both games |
 | [2026-12-22](2026-12-22-test-from-here.md) | The area editor's Test from here, started from its button in both games |
 | [2026-12-22](2026-12-22-isles-content-check.md) | The Isles' content beside the stock maps: the market, who moves, a silent award, an attack on a villager |
 | [2026-12-22](2026-12-22-isles-ground-textures.md) | The outer isles on the game's own grass, earth, basalt and sand |
@@ -847,3 +848,4 @@ schedules and diffs a log made or used.
 | [2026-12-20-helper-room-ravrules.py](files/2026-12-20-helper-room-ravrules.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's DSCLOG2 rules word read, or bits set (memory only) |
 | [2026-12-21](2026-12-21-isles-act-1-balance.md) | Act 1's fights at levels 5 to 10: the outdoor fights and wall-walkers fall in 1 to 3 rounds; the earth elemental beats a party with no +2 weapon |
 | [2026-12-22](2026-12-22-hunters-after-dark.md) | Hunters after dark: 32 arrivals on two wilderness maps, foes on 11 of 16 at night and 5 of 16 by day, rampagers at night only |
+| [2026-12-22](2026-12-22-arant-night-guards.md) | Arant's camp by night: two on watch, twelve back by day, a night raid with four foes, nobody back after it |

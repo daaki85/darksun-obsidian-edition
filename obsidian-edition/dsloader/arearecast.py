@@ -94,15 +94,15 @@ class Recast:
         return self.paint(art.decode_frame(chunk)[2], self.kit["walls"].get(picture), 0)
 
 
-def load(stock, layout, source):
-    """The layout's borrowed kits, by the area they come from. SOURCE is the area it takes its palette from."""
+def load(stock, layout):
+    """The layout's borrowed kits, by the area they come from."""
     rules = layout.get("recast", {})
     if rules and stock.game != "sl":
         raise ValueError("Only Shattered Lands' cliffs can be recast")
     if not rules:
         return {}
     from .areas import regional_colours
-    palette = stock.scripts["PAL ", source]
+    palette = stock.scripts["PAL ", layout["source"]]
     return {int(area): Recast(stock, int(area), rule, palette,
                               regional_colours(stock.scripts["PAL ", int(area)], palette))
             for area, rule in rules.items()}

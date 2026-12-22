@@ -1034,6 +1034,10 @@ to check the clear approach to the seat.
   areatest.py) sets a layout's flags by name and rolls its encounters, which `startat.py` doesn't. On Linux it
   needs a stand-in `DOSBOX/DOSBox.exe` that runs `dosbox "$@"`. [Test from here](logs/2026-12-22-test-from-here.md)
 
+- **Right after a move into an area, the sequel's shade may be the wrong colour** (pale purple specks beside walls)
+  until the view scrolls: walk two squares before a screenshot of a map. Open a copied door with the look pointer like
+  any other. [Copied pieces](logs/2026-12-22-copied-pieces.md)
+
 - **The clock in a Test from here game goes forward only**: a clock set back looks like a loaded save, and the test
   sets its own hour again. Use `gameclock.py +10` (`ravclock.py +10` in the sequel), the next 10:00. If the save already
   stands on the map tested, that map's own script doesn't run at the start: leave and come back
@@ -1549,6 +1553,8 @@ tools, and where each is described:
   Between SL's wilderness maps add `--clear`: the jump skips the map's own exit, which clears the wandering foes, and
   while they are there the next arrival rolls none (logs/2026-12-22-hunters-after-dark.md). Their rolls show with
   `dicelog --all` (by the low byte: a roll of 0-999 reads "0-231"). `gameclock.py 23` first makes it night.
+  **To attack someone friendly**, `pointer.py attack X Y` and then `click.py` on the figure's chest starts the fight
+  (logs/2026-12-22-arant-night-guards.md). An arrival near a guard opens his talk, and a jump then "did not step".
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Act 1 layouts are in
   `obsidian-edition/areas/sl/` (since #1209); `startat.py tunnel` (or `cliff`, `far-sands`) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
