@@ -350,6 +350,9 @@ def place(stock, layout, piece, col, row, clear=True):
     squares = {(col+x, row+y) for x, y in piece.ground}
     if clear and (removed := cleared(stock, layout, squares)):
         notes.append(f"Took away {removed} pieces of your scenery it covers")
+    # A cliff's rim is part of the ground: Wake lists it, Shattered Lands has it in the grid.
+    if rims := [r for r in layout.pop("rims", []) if (r[0], r[1]) not in squares]:
+        layout["rims"] = rims
     grid = {(r[0], r[1]): r for r in layout.get("grid", [])}
     for (x, y), v in piece.grid.items():
         if 0 <= col+x < COLS and 0 <= row+y < ROWS and ((x, y) in piece.ground or v):
@@ -371,7 +374,7 @@ def place(stock, layout, piece, col, row, clear=True):
             table[str(piece.area)] = sorted({*table.get(str(piece.area), []), *fresh})
 
     standing = sum((x//SQ, y//SQ) in squares for x, y, *_ in
-                   OBJECT.iter_unpack(stock.build(layout)[0]["ETAB", layout["area"]]))
+                   OBJECT.iter_unpack(stock.build({**layout, "rims": []})[0]["ETAB", layout["area"]]))
     if standing > len(piece.things):
         notes.append(f"{standing - len(piece.things)} things of the old map stand among it")
     if piece.left_out:

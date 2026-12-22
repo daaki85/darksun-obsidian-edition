@@ -156,6 +156,24 @@ class Maps(unittest.TestCase):
                      zip(chunks, (11124, imports.rims[5])))
         self.assertEqual(own.crop(own.getbbox()).tobytes(), ours.crop(ours.getbbox()).tobytes())
 
+    def test_a_piece_set_on_a_rim_replaces_it(self):
+        from dsloader import areapiece
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            layout = areacoast.draw(stock, layout, "ground", oval(60, 40, 18, 14), use).layout
+            was = areacoast.standing(stock, layout, use).wall
+            col, row = next((x, y) for y in range(ROWS) for x in range(COLS) if was[y][x] and was[y][x+1])
+            source = layout["source"]
+            grid = stock.region(source)["GMAP", source]
+            x, y = next((x, y) for y in range(ROWS) for x in range(COLS) if not grid[areas.square(x, y)])
+            for clear in (True, False):
+                put = areapiece.place(stock, layout, areapiece.lift(stock, source, (x, y, 1, 1)), col, row, clear)
+                now = areacoast.standing(stock, put.layout, use).wall
+                self.assertEqual([(i, j) for j in range(ROWS) for i in range(COLS) if now[j][i] != was[j][i]],
+                                 [(col, row)])
+                self.assertEqual(now[row][col], 0)
+                self.assertFalse([note for note in put.notes if "stand among" in note or "Took away" in note])
+
     def test_a_map_with_cliffs_alone_goes_in_at_the_start(self):
         """Rims are the only pictures such a map adds to the objects file."""
         from dsloader import icons, kalzith, ravager
