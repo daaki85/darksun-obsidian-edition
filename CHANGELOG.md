@@ -66,6 +66,12 @@ and the wording pass (#1273); Toma's cure goes in a staged copy of the Cliff, as
 The staging tests follow the new requires and lines. Played: logs 2026-12-21-isles-druid-and-giants and
 2026-12-22-isles-ruins-and-maze. Still unplayed: the bound ruler, the prisoner, the dark hall, the lost-way rooms.
 
+**Grey Isles: the night and starlight clocks need a flag each** (issue #1274, branch
+`claude/shared-clock-flag`). **Fixed (the area builder)**: a layout could name one flag as both its
+`night flag` and its `starlight flag`. The Loader wrote night, then starlight, to the same number, so night
+held only from 00:00 to 03:00. The builder now refuses it, and also refuses a `starlight flag` in
+a layout with no `sky`. No shipped or staged layout did either.
+
 **Grey Isles: a search marks itself with one bit** (branch `claude/isles-search-bits`).
 **Fixed (the area builder)**: a one-time search took a whole saved number of its own, and with every
 Acts 3 and 4 draft placed the 47 free numbers ran out: the tunnel, the Cliff and the Druid's isle were

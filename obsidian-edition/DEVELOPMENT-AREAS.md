@@ -190,7 +190,7 @@ in JSON. Test with a save made before visiting the route.
 * A talk can give a world gift (`gift Linebreaker`) and test for it
   (`has gift Linebreaker`). `{"rest":2}` rests two hours.
 * `"starlight flag"` names a whole external flag that the Loader sets from 00:00
-  to 03:00, as `"night flag"` is set from 18:00 to 06:00.
+  to 03:00, as `"night flag"` is set from 18:00 to 06:00. The two must be different flags.
 * `"skill_xp":N` on a search with `pick` or `"trap":true` pays N XP to
   the thief alone (21h on the acting character), never the party, and
   names them ("Cilla gains 250 experience points!"). A thief who picks
