@@ -272,6 +272,9 @@ by the Cliff's wreck. That thins the stock game's loot (Daaki's picks). A search
 foes and bodies as well as merchants, and a `loot` list takes a gift. A peaceful creature may carry loot when a fight
 instruction names its group. Without the Isles each item stays where it was.
 
+**Fixed: the area editor's layouts** (#1268, #1267) An empty `reveal` list in a hand-written layout now leaves only
+that layout out, where before it stopped the whole area install.
+
 **Dev** (#1237, Codex's test) `test_dust_palette_bounds` checks the dust palette's bounds when the Loader switches
 between the two games.
 
