@@ -1050,6 +1050,17 @@ class AreaChecks:
             with self.assertRaisesRegex(ValueError, message):
                 story.actions(kalzith._Script(), ui.parse(bad, False))
 
+    def test_each_message_starts_with_a_clear_window(self):
+        """The lines of the message before still counted, so a second one was cut in two, or an award asked for a
+        click on an empty box first (the patriarch's 6,000 experience points)."""
+        from dsloader import areastory
+        script = kalzith._Script()
+        story = areastory.Story(self.stock, self.watch(), {})
+        long = "The stones ahead shift on their own, and something under them is breathing. " * 2
+        story.actions(script, {"actions": [{"message": long}, {"message": long}]})
+        told = [op.args[1] for op in gpl.decode(script.bytes(), b"") if op.code == 0x4F]
+        self.assertEqual(told.count(kalzith.MORE), 2)
+
     def test_long_loop(self):
         from dsloader import areastory
         layout = self.watch()
@@ -1122,6 +1133,40 @@ class AreaChecks:
         actor["sight"]["actions"].reverse()
         with self.assertRaisesRegex(ValueError, "talk last"):
             areastory.Story(self.stock, story, dict(self.stock.scripts)).sight(actor, 20000)
+        # The talk ends the script it is opened from: inside a when, and when struck, the rest was never run.
+        when = {"when": {"if": flag, "actions": [{"talk": True}]}}
+        for event, actions in (("sight", [when, {"set": flag}]), ("attacked", [{"talk": True}, {"xp": 5}])):
+            struck = {"mood": "talk", event: {"actions": actions}}
+            maker = areastory.Story(self.stock, story, dict(self.stock.scripts))
+            maker.talks[20000] = 1
+            with self.assertRaisesRegex(ValueError, "talk last"):
+                maker.sight(struck, 20000) if event == "sight" else maker.struck(kalzith._Script(), struck, 20000)
+        maker.actions(kalzith._Script(), {"actions": [{"set": flag}, when]}, 20000)
+
+    def test_a_death_is_counted_at_the_killing_blow(self):
+        """65h runs at every blow, a miss too: `dead` held after one swing at the last foe of a group."""
+        from dsloader import areastory
+        story = self.story()
+        _, _, guard, other = story["actors"]
+        for creature in (guard, other):
+            creature["group"] = "Kin"
+        guard["killed"] = {"actions": [{"sound": 72}]}  # (one counted in its own script, one in the group's)
+        story["triggers"].append({"rect": [10, 30, 1, 1], "if": {"dead": "Kin"}, "actions": [{"xp": 5}]})
+        region, _ = self.stock.build(story)
+        chunks = dict(self.stock.scripts)
+        areas.doorway(chunks, story)
+        areastory.Story(self.stock, story, chunks).build(region, self.stock.objects)
+        hooks = [op for op in gpl.decode(chunks["MAS ", self.dst], b"") if op.code == 0x65]
+        self.assertEqual(len({op.args[1] for op in hooks}), 2)
+        counter = ("var", 7, story["counters"]["Deaths: Kin"])
+        fallen = ("expr", [("field", 0x8027, [73 if self.game == "sl" else 22]), ">", ("n", 2)])
+        for hook in hooks:
+            ops = gpl.decode(chunks["GPL ", hook.args[1][1]], b"")
+            counts = [op.at for op in ops if op.code == 0x16 and op.args[1] == counter]
+            self.assertEqual(ops[1].args, [fallen])
+            self.assertEqual(ops[2].code, 0x3E)  # past the counting unless it holds
+            self.assertTrue(counts)
+            self.assertTrue(all(ops[2].at < at < ops[2].args[0][1] for at in counts))
 
     def test_check_area(self):
         from dsloader import areacheck
