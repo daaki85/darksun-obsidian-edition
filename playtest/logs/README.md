@@ -889,3 +889,10 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-docs-pictures-last.md) | The docs review's last part: 143 pictures opened, 14 retaken in the game or the Loader, two new ones of the Grey Isles; Celgor in the wrong figure in the opening show |
 | [2026-12-22](2026-12-22-wide-pictures-last.md) | The last eight pictures: the wide inventories and creation panels, Recompiled's arena and Tyr, Armor's charges and the backstab |
 | [2026-12-22](2026-12-22-kurzak-door-leaves.md) | Kurzak's door: the repair needs each leaf once, not two of one |
+| [2026-12-22](2026-12-22-terror-blade.md) | The Terror Blade does 1d4 in both games: how an item type's shots, sides and dice are read |
+| [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
+| [2026-12-22](2026-12-22-chitinward-lower-plus.md) | The Chitinward without a plus in Shattered Lands and +1 in Wake of the Ravager, old saves too |
+
+
+
+| [2026-12-22](2026-12-22-isles-people-gear.md) | The Grey Isles foes geared: the Far Sands raid fought by Computer Control, the runners clawing and biting, the leader sword and shield, the spearmen polearms; the javelin looted |

@@ -186,7 +186,7 @@ The first wave is seven **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
 |---|---|---|
-| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1's chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
+| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward**'s chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
 | Half-giant | a metal great sword (Wake of the Ravager's two-handed sword) | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
@@ -217,7 +217,7 @@ fight, among the game's own creatures and in place of some of them:
 | Creature | Level | HP | AC | THAC0 | Attacks | XP | Random fights |
 |---|---|---|---|---|---|---|---|
 | Silt Runner | 2 | 11 | 7 | 19 | two claws of 1d3 and a bite of 1d6 | 35 | from the sixth trip |
-| Silt Runner with a polearm and javelin | 2 | 11 | 7 | 19 | by weapon | 35 | from the sixth trip |
+| Silt Runner with a polearm and javelin | 2 | 11 | 7 | 19 | by weapon, and a bite of 1d6 | 35 | from the sixth trip |
 | Soldier Kank | 3 | 13 | 5 | 17 | 1d8 | 175 | from the sixth trip |
 | Erdlu | 3 | 13 | 7 | 17 | 1d6 and 1d4 | 65 | from the sixth trip |
 | Silt Spawn | 2 | 9 | 8 | 19 | 1d8 | 65 | from the sixth trip |
@@ -413,9 +413,8 @@ speaks to it again.
    cove (**4,000 XP**, **800 ceramic**), then ask the Old Gardener for the flower (**2,000 XP**). Go up
    uninvited a second time and four giants attack. The party can still have the flower then, but not the
    chief's work.
-7. **The cure.** The Druid brews three drinks in a night. **Give the heir his before the ruler dies**:
-   afterwards his mother talks only of the peace, and the Grey's Scale chest and helm are lost with him. The
-   other two are for Toma and for the tribe's bitten hunter (ask the shaman, once the young are home or
+7. **The cure.** The Druid brews three drinks in a night. One is for the heir.
+   The other two are for Toma and for the tribe's bitten hunter (ask the shaman, once the young are home or
    Dirssa is dead: **2,000 XP**). The heir's cure gives **6,000 XP** and a choice of reward: the slaves'
    freedom, 2,000 ceramic or nothing. Bring him to the Druid for **4,000 XP** and the chest piece.
 8. **The helm.** Ask the Druid what else he made. The plain helm is in the tomb west of the ruins' square.

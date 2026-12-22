@@ -80,6 +80,9 @@ turns the mod's into money bags.
   CHARTRAN does); the rest, which CHARTRAN turns into money bags, the Loader makes for the sequel,
   with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic
   items (worn as the sequel's own armour, shields, rings, necklaces and boots are), and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
+  The Grey Isles' new items come across under their own names: Grey's Scale's chest and helm as the sequel's
+  metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, and the
+  Isles' quest items as keepsakes. The sequel's names hold 15 letters, so a longer one is cut short.
   Scrolls come across as the sequel's scroll of that spell (a wizard learns a spellbook's spell from its
   box outside a fight); a spell the sequel lacks makes a keepsake.
   Weapons a spell made (Shillelagh, Flame Blade, Spiritual Hammer) stay behind. The sequel's own
@@ -592,10 +595,10 @@ in all: the sequel's best metal set but Promere's Armor, and it doesn't slow its
 and the helm Cloak of Bravery while worn. Up to 2.21.7 it was Shattered Lands'; a party that found pieces there
 brings them along. New games only.
 
-**The Chitinward.** The greater set of the mod's [thri-kreen armour](ITEMS.md#the-chitinward), +2 (chest, arms
-and legs: AC 5 to −2 on a thri-kreen; its chest gives Free Action), is carried by **Gamemaster Yiss** in the
+**The Chitinward.** The greater set of the mod's [thri-kreen armour](ITEMS.md#the-chitinward), +1 (chest, arms
+and legs: AC 5 to −1 on a thri-kreen; its chest gives Free Action), is carried by **Gamemaster Yiss** in the
 Underdark, whom the party kills for his piece of the tri-key. Only a thri-kreen can wear it, as in Shattered
-Lands; a party from Shattered Lands keeps its lesser set (+1) as it is. New games only, as the weapons on people.
+Lands; a party from Shattered Lands keeps its lesser set. New games only, as the weapons on people.
 
 With the [new wizard spells](FEATURES.md#new-wizard-spells) on, **Notaku** sells a spellbook of each of the six (Cat's
 Grace 6000, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends 3000 each: 3000 a level, the sequel's own

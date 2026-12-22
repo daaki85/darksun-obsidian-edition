@@ -1,6 +1,6 @@
 # Grey Isles equipment pictures
 
-Each game has eight one-frame inventory pictures in the Loader's BMP
+Each game has its own one-frame inventory pictures in the Loader's BMP
 chunk format. The largest dimension is 16 pixels. Use the native sizes
 and centre the smaller pictures. The signet, relic, device and cure
 are quest pictures. Nothing in this folder assigns an item or a type.
@@ -18,6 +18,7 @@ have walk and combat banks for these pieces, all but the javelin.
 * `floater-hide` uses warm leather and teal stitching.
 * `harpoon` uses the right-hand bone polearm grip.
 * `staff` uses the two-handed staff poses and weathered bone.
+* `javelin` is the harpoon's shaft with a knapped obsidian point. Wake's copy is the same picture in its colours.
 
 The thri-kreen has no class outfit. Its two weapon banks live under
 `313/Thri-kreen`. An empty layer in a particular pose leaves the figure

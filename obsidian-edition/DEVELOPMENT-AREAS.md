@@ -502,7 +502,8 @@ zip). Each is a copy of a stock map with a patch of different ground by the retu
 for one game into its active folder. **In Shattered Lands, `desert.json` (and its `flags/`, `imports/`,
 `isles/` and `stories/` versions) use area 1, which the Grey Isles' `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
-all eleven of the Isles' JSON files out of `areas/sl/` (with one gone, the rest are left out too).
+all eleven Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
+need Act 1's four), and put them back together once the example is gone.
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
 | --- | --- | --- | --- |
@@ -582,6 +583,13 @@ For example, Dirssa in Shattered Lands can use
 `{"art":"grey-isles/dirssa","base":84,"stats":{"name":"Dirssa","hp":39}}`.
 A reference can omit the stats or override just some of them. The Loader
 and editor both clamp the values to the ranges beside the fields.
+A layout may also set `"abilities"`: STR, DEX, CON, INT, WIS and CHA, six
+numbers from 3 to 25 (the editor's window keeps them as they are). They work
+as on any sheet: STR to hit and damage, DEX on AC and initiative. Monsters
+stay at 12s when the book's attack already holds their strength (the giants'
+2d8+8); people who fight get scores (the house's soldiers, 17/18/18/12/16/12).
+A profile marked `armed` (the spearmen and leaders) strikes once with its
+weapon, the second set (the bite) beside it.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager, for 19 figures with a book profile. `isles.ART_BASES` holds the other figures (listed in the
@@ -941,7 +949,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
-| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one). |
+| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for one of the Loader's own Shattered Lands weapon types: `javelin`, `bone short sword`, `obsidian short sword` or `metal short sword` (`areaitems.LOADER_TYPES`; the name, picture and value are then the only other changes it takes). |
 
 ### Creatures that see, are attacked or are killed
 
@@ -1222,6 +1230,12 @@ Slots start at object and icon 4600. Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
 the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.
+The party transfer to Wake reads these back (`areaitems.sl_made`: the
+layouts and the sidecar's slots, then the Loader's copy of GPLDATA.GFF).
+Each name crosses (`ravitems.Names`). A modified type takes the first
+sequel type that fits it in material, slot, damage dice, AC and armour
+bit (`ravitems.area_type`): a weapon of the kind its name says, else its
+base's type where that fits, else one of its base's kind, else its base's.
 Neither DOS helper is changed. See [the creature survey](../reports/round-7-records.md)
 for offsets. Edit only recognised fields on a private RDFF. Scripts
 keep using their own engine's native field selectors. Wake's resistance

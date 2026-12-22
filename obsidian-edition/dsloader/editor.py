@@ -1795,7 +1795,12 @@ class Editor:
             try:
                 x, y, height, flags = map(int, position.get().split())
                 edits = {k: v.get() if k == "name" else int(v.get()) for k, v in inputs.items()}
+                # The window has no ability fields: keep the layout's own, if it set any.
+                if "abilities" in ref.get("stats", {}):
+                    edits["abilities"] = ref["stats"]["abilities"]
                 stats = isles.stats(self.stock, dict(ref, stats=edits))
+                if "abilities" not in edits:
+                    del stats["abilities"]
             except ERRORS as e:
                 return messagebox.showerror("Check creature", str(e), parent=window)
             window.destroy()

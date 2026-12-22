@@ -193,6 +193,10 @@
    "talk 20184": 20231
   },
   "file": "tribe-village.json",
+  "item": {
+   "javelin": 17,
+   "short-sword": 18
+  },
   "object": {
    "figure dirssa base": 5196,
    "figure dirssa change": 5216,
@@ -289,6 +293,10 @@
   "file": "far-sands.json",
   "find": {
    "Used 544 1120": 0
+  },
+  "item": {
+   "javelin": 15,
+   "short-sword": 16
   },
   "object": {
    "figure kank base": 5010,
@@ -407,6 +415,7 @@
    "figure female change": 5112,
    "figure female change #2": 5134,
    "figure guard base": 5080,
+   "figure guard base #2": 5266,
    "figure guard change": 5104,
    "figure guard change #2": 5120,
    "figure guard change #3": 5130,
@@ -568,6 +577,9 @@
    "talk 20223": 20262
   },
   "file": "tsalaxa-outpost.json",
+  "item": {
+   "inixhide": 19
+  },
   "object": {
    "figure captain base": 5244,
    "figure captain base #2": 5248,
@@ -577,6 +589,7 @@
    "figure doppelganger base #3": 5260,
    "figure doppelganger base #4": 5264,
    "figure guard base": 5240,
+   "figure guard base #2": 5270,
    "figure guard change": 5254,
    "figure guard change #2": 5258,
    "figure guard change #3": 5262,
@@ -765,6 +778,7 @@
    "figure floater base": 5172,
    "figure guard base": 5164,
    "figure guard base #2": 5176,
+   "figure guard base #3": 5268,
    "figure guard change": 5182,
    "figure guard change #2": 5186,
    "figure guard change #3": 5190,
