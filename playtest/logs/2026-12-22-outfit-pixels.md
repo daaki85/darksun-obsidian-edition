@@ -45,6 +45,13 @@ same pose (a smooth warp, the wristbands matched first), and the same bend carri
 on the two women too when they face the player. The old man's high collar was left out: it hid the half-elves' ears and
 read as a hood. Some pixels of his own cape had also been missed, down the outside of his right arm in three walking pictures and one swing.
 
+A sixth pass set every picture beside the outfit as it was before this work, to see what had been lost. The cape's
+recolouring had stopped two shades short of the palest green, so the cloth looked flat; the human man's leafy collar and
+the Mul's bare shoulder had gone under a plain tunic; and a worn belt was drawn over some capes. The highlights, the
+collar and the shoulder are back, and the belt lies under the cape. In the sequel the new highlights came out as one
+colour with the shade below, so its green cloth now has four fixed shades (`ravdress.Colours.CLOTH`). From behind, the
+cape still hides the arms, bracers, belt and leg armour, as any long cape does.
+
 Left alone: the hair round the human woman Thief where she has fallen, which the other women's Thieves have too.
 
 ## The check in the games
@@ -72,7 +79,7 @@ in the game's copy matched the build byte for byte.
 - The party stands close together, and the member drawn last covers the others. In the sequel's spot the member of
   object 300 stands behind the thri-kreen, so the figures to look at go to objects 305 and 308.
 - The sequel's log window covers the lower member of the party and came back at every round: shut it (`l`) before each grab.
-- A garment shaded by a formula looks smooth in one game and flat in the other: the sequel shows the two lightest sea
+- A garment shaded by a formula looks smooth in one game and flat in the other: the sequel then showed the two lightest sea
   greens (55 and 56) as one colour. Take the folds from an outfit already drawn on that body in that pose.
 - The edge of a cape in shadow is drawn in the same dark browns as boots and belts. Compare the outline with the source's,
   or the far hem goes missing.
@@ -92,3 +99,7 @@ in the game's copy matched the build byte for byte.
   127 46, 252 47) then load the save.
 - After stopping a script that runs `outfitpose.py` in a loop, stop its child scripts by pid too. One lived on, posed the
   party in the next load as well, and its grabs had the wrong figures under the right names.
+- After redrawing an outfit several times, compare it with the first version again, not only with the last pass. Each pass
+  had been better than the one before, and the collar and highlights were still lost on the way.
+- Count the light: the share of bright pixels in the cloth, before and after, shows a flat recolouring at once.
+- Put every kind of gear on a changed outfit (belt, bracers, armour, cloak), not only a cloak.

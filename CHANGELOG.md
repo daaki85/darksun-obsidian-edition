@@ -61,7 +61,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Changed**: every human,
 half-elf, halfling and Mul Druid, alone or in a mix of classes, wears one long green cape in every picture. From the
-front it wraps both arms down to the wrist and shows its black lining. **Fixed**: the Mul's tunic keeps its top in two
+front it wraps both arms down to the wrist and shows its black lining. Each keeps the tunic it had, the human man his
+leafy collar over the cape and the Mul one bare shoulder. In Wake of the Ravager green cloth has four shades again, not
+three (`ravdress.py`). **Fixed**: the Mul's tunic keeps its top in two
 swings, halfling Psionicists keep their trousers seen from behind, the half-giants' tunic no longer all but goes in the
 low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard no longer comes and goes. The human woman
 Thief's hair stays inside her hood. White dots and grey beads on the halflings, bracer metal on the half-giants' bare

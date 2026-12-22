@@ -51,6 +51,10 @@ class RepairTests(unittest.TestCase):
                                 self.assertIn(point, costume.armor_trim)
                             if paint == repairs.CLEAR:
                                 self.assertNotIn(point, costume.armor_trim.union(folds))
+                            if part in (None, repairs.CLOTH):  # (nothing else worn is drawn on it)
+                                self.assertNotIn(point, costume.belt or ())
+                                for held in (costume.plate_regions or {}).values():
+                                    self.assertNotIn(point, held)
 
     def test_every_druid_wears_one_whole_cape_in_every_pose(self):
         """The elf woman's Druids keep the long cape of her own stock figure, so they are not in this list."""
@@ -65,6 +69,7 @@ class RepairTests(unittest.TestCase):
                             self.assertEqual(len(cape), len(costume.cloak))
                             self.assertGreater(len(cape), 10)
                             self.assertFalse(cape & set().union(*costume.regions.values()))
+                            self.assertFalse(cape.intersection(costume.belt or ()))  # (a worn belt lies under it)
                             for x, y in cape:
                                 self.assertNotEqual(costume.image[y + top][x + left], repairs.CLEAR)
                             if not combat and f in (1, 7, 8, 9, 10):  # (from behind it reaches the legs, with no hole in it)

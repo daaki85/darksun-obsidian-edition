@@ -237,6 +237,10 @@ def _regions_without(frame, points):
 def _without(frame, points):
     """FRAME with POINTS in none of its parts, so nothing worn there is drawn on them."""
     return frame._replace(regions=_regions_without(frame, points),
+                          belt=frame.belt and tuple(point for point in frame.belt if point not in points),
+                          plate_regions=frame.plate_regions and {
+                              part: tuple(point for point in held if point not in points)
+                              for part, held in frame.plate_regions.items()},
                           cloak=tuple(fold for fold in frame.cloak if fold[:2] not in points),
                           head=tuple(point for point in frame.head if point not in points),
                           armor_trim=frame.armor_trim - points)
