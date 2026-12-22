@@ -1,9 +1,10 @@
 """Advisory checks on a layout. Never change the layout or allocate save words."""
 import operator
 import re
+import struct
 from dataclasses import dataclass
 
-from . import areas, areastory, dataitems, isles, islesart
+from . import areahooks, areas, areastory, dataitems, game, isles, islesart, ravager, usable
 
 COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
            ">=": operator.ge, "<=": operator.le}
@@ -19,11 +20,44 @@ class Finding:
     neighbour: bool = False
 
 
+def open_square(value):
+    """Whether a grid byte lets the party through."""
+    return value < 192 and not 64 <= value < 96
+
+
 def walkable(grid, x, y):
-    if not (0 <= x < areas.COLS and 0 <= y < areas.ROWS):
+    return 0 <= x < areas.COLS and 0 <= y < areas.ROWS and open_square(grid[y*areas.COLS + x])
+
+
+def fixture(stock, n):
+    """An object with an item's record that is part of the place and not to be picked up: a door, a torch,
+    a well. False for a chest or a body that holds things."""
+    records = dataitems.records(stock.objects["RDFF", n])[0]
+    if records[0].kind != dataitems.ITEM or dataitems.top_items(records):
         return False
-    v = grid[y*areas.COLS + x]
-    return v < 192 and not 64 <= v < 96
+    kind, = struct.unpack_from("<H", records[0].data, game.ITEM_TYPE)
+    if stock.game == "wotr":  # (its 15-byte types leave out four of Shattered Lands' first eight bytes)
+        table, size, flags = stock.objects[ravager.TYPES_CHUNK], ravager.TYPE_SIZE, usable.TYPE_FLAGS - 4
+    else:
+        table, size, flags = stock.scripts["IT1R", 1], game.ITEM_TYPE_SIZE, usable.TYPE_FLAGS
+    at = kind*size + flags
+    return at < len(table) and bool(table[at] & usable.SCENERY)  # (SL's traps have a type past the table)
+
+
+# Scenery for each 100 open squares: the least to aim for, and what half the game's own maps pass.
+SCENERY = {"sl": (3, 5), "wotr": (5, 10)}
+
+
+def scenery(stock, layout, region):
+    """Pieces of scenery for each 100 open squares, people and containers left out."""
+    acting = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])}
+    pieces = 0
+    for x, y, _, _, ref in areas.OBJECT.iter_unpack(region["ETAB", layout["area"]]):
+        thing = stock.objects.get(("RDFF", abs(ref)))
+        pieces += (x, y) not in acting and not (thing and dataitems.records(thing)[0][0].kind in (1, 2))
+    grid = region["GMAP", layout["area"]]
+    floor = sum(walkable(grid, x, y) for x in range(areas.COLS) for y in range(areas.ROWS))
+    return 100 * pieces / floor if floor else 0
 
 
 def flood(grid, starts, exits):
@@ -59,6 +93,36 @@ def counts(changes):
     return seen
 
 
+def paths(actions):
+    """The actions of every way through ACTIONS, one list for each choice of its when branches."""
+    ways = [[]]
+    for action in actions:
+        branch = action.get("when") if isinstance(action, dict) else None
+        if isinstance(branch, dict):
+            inner = [*paths(branch.get("actions", [])), *paths(branch.get("else", []))]
+        else:
+            inner = [[action]]
+        # (a script has a handful of whens; past that one long path stands for all)
+        ways = [way + more for way in ways for more in inner][:256]
+    return ways
+
+
+def mistakes(node, group_dead_counts=True):
+    """What a script asks for that the game does another way, each found in play."""
+    ways = paths(node.get("actions", []))
+    if any(sum(any(key in areastory.REVEALS for key in action) for action in way) > 1 for way in ways):
+        yield "Two reveals in one script change only the last. Name all the groups in one reveal"
+    tests = [test for branch in [node, *areastory.branches(node)] for _, test in areastory.conditions(branch)
+             if isinstance(test, dict)]
+    if "rect" in node:
+        for key in ("class", "race"):
+            if any(key in test for test in tests):
+                yield (f"In a trigger {key} asks about the party's first member only" +
+                       (". Use member for anyone" if key == "class" else ""))
+    if not group_dead_counts and any("dead" in test for test in tests):
+        yield "Deaths on the game's own maps are not counted. Use gone"
+
+
 def rewards(lines, start):
     todo = [start]
     seen = set()
@@ -73,13 +137,38 @@ def rewards(lines, start):
             todo.append(lines[target-1])
 
 
+def opened(layout):
+    """Squares the layout's scripts unblock."""
+    scripts = [*layout.get("triggers", []), *(node for node, _ in areahooks.nodes(layout))]
+    for actor in layout.get("actors", []):
+        scripts += [actor[mode] for mode in ("use", "switch", "door") if mode in actor]
+        for line in actor.get("talk", []):
+            scripts += [line, *line.get("answers", [])]
+    for script in scripts:
+        for node in [script, *areastory.branches(script)]:
+            for action in node.get("actions", []):
+                if "unblock" in action:
+                    yield action["unblock"]
+
+
 def check(stock, layout, region):
     results = []
     placed, checked = set(), set()
     def note(ref, target):
         if isinstance(ref, dict) and isinstance(ref.get("item"), str):
             target.add(ref["item"])
-    grid = region["GMAP", layout["area"]]
+    # Ground a script opens counts as open (the ruins' black door).
+    grid = bytearray(region["GMAP", layout["area"]])
+    for x, y in opened(layout):
+        grid[y*areas.COLS + x] = 0
+    if "fill" in layout:  # a map of its own, not a stock one changed here and there
+        least, usual = SCENERY[layout["game"]]
+        found = scenery(stock, layout, region)
+        if found < least:
+            results.append(Finding(f"Warning: bare map. {found:.1f} pieces of scenery for each 100 open squares, "
+                                   f"where the game's own maps have about {usual}. Aim for {least} or more."))
+        from . import arealook
+        results += [Finding(f"Warning: {text}", square or ()) for text, square in arealook.warnings(stock, layout)]
     door = layout.get("door", {})
     starts = []
     for x, y in layout.get("arrivals", []):
@@ -152,7 +241,7 @@ def check(stock, layout, region):
         missing(ref, (f"At {x//16}, {y//16}", dict(square=(x//16, y//16))), False)
         try:
             source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
-            if dataitems.records(source.objects["RDFF", n])[0][0].kind in (1, 2):
+            if dataitems.records(source.objects["RDFF", n])[0][0].kind in (1, 2) and not fixture(source, n):
                 placements.add((x, y))
         except (ValueError, OSError, TypeError, IndexError, KeyError):
             pass
@@ -205,7 +294,9 @@ def check(stock, layout, region):
                     own = actor[mode]["flag"]
                     nodes.append(({"actions": [{"set": own}]}, (label, where)))
                     nodes.append(({"unless": own}, (label, where)))
-        lines = actor.get("talk", [])
+        nodes.extend((actor[event], (f"{label}  {event.capitalize()}", where))
+                     for event in areastory.EVENTS if event in actor)
+        lines = areastory.numbered(actor.get("talk", []))
         linked = areastory.reachable(lines)
         for j, line in enumerate(lines, 1):
             for k, node in enumerate([line, *line.get("answers", [])]):
@@ -227,6 +318,14 @@ def check(stock, layout, region):
         tests = {k: encounter[k] for k in ("if", "unless") if k in encounter}
         if tests:
             nodes.append((tests, (f"Encounter {encounter['group']}", {})))
+    for node, place in nodes:
+        for text in mistakes(node):
+            warn(text, place)
+    # What the layout adds to the game's own conversations and scenes.
+    for node, label in areahooks.nodes(layout):
+        nodes.append((node, (label, {})))
+        for text in mistakes(node, group_dead_counts=False):
+            warn(text, (label, {}))
     # A when action is a branch with its own tests: check it as a node of its own.
     nodes.extend((branch, place) for node, place in list(nodes) for branch in areastory.branches(node))
     changes, tested, written, possible = {}, {}, {}, {}

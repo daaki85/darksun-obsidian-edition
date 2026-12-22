@@ -31,6 +31,13 @@ class Jump(unittest.TestCase):
     def test_fits_its_script(self):
         self.assertLessEqual(len(startat.jump(0xFF, 127, 97)), startat.ROOM - startat.START)
 
+    def test_wandering_foes_cleared_first(self):
+        code = startat.leave_wilderness() + startat.jump(0x07, 78, 37)
+        ops = gpl.decode(bytes([startat.BEGIN]) + code, b"")
+        self.assertEqual([op.code for op in ops], [0x19, 0x14, 0x5E, 0x31])
+        self.assertEqual(ops[1].args, [("n", 1), ("n", 99)])
+        self.assertLessEqual(len(code), startat.ROOM - startat.START)
+
     def test_square_off_the_map_refused(self):
         with self.assertRaises(AssertionError):
             startat.jump(0x16, 128, 10)

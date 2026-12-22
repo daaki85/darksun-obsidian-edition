@@ -62,6 +62,81 @@ another map at 64.
 
 ![Selecting a Preserver at double size in a copy of Tyr on area 53, Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
+### See how one of the game's own maps works
+
+1. Press **Open area** and pick a map, or press **View** to look at the map
+   at the other end of your door.
+2. Switch on **What's here** above the map. Blue boxes are the ways out, with
+   the area they lead to. Dashed orange boxes are the other triggers. The
+   letters mark foes, people who talk, things a script lets you use and
+   things that hold something. A plus is something the area's script brings
+   in when the party arrives.
+3. Click a mark, a person, a chest or a box. A panel shows who or what it is,
+   what it carries, and what its scripts do, step by step.
+4. **On arrival** shows what the area does when the party comes in.
+
+While **What's here** is on, clicks only look. Switch it off to paint again.
+A pink line in the panel is a step nobody has worked out yet. To see a script
+as the game keeps it, use **Read scripts** ([below](#add-to-the-games-own-talks-and-scenes)).
+
+![Laussa on Shattered Lands area 10 with What's here on: her stats, and where she walks when she has nothing to do](docs/area-editor/whats-here.png)
+
+### Draw cliffs and coasts
+
+The games build every cliff from one set of rocks: a light rim along the north,
+a tall face along the south and a notched coast between. **Cliffs** lays
+that set for you, over your map's own ground.
+
+1. Press **Cliffs** and choose a shape:
+   - **High ground**: draw round an island or a plateau.
+   - **Crag**: draw round a rock that stands on the ground. Nobody
+     reaches its top.
+   - **Rock face**: draw a line. The high ground is north of it.
+   - **Rim**: draw a line. The high ground is south of it.
+2. Check the two grounds. **Pick on the map** changes one: click a square of
+   the ground you want.
+3. Choose the rock's colours and press **Draw**.
+4. Drag on the map. For the first two shapes, the outline closes itself when
+   you let go. Draw as many as you like and press Escape when you have enough.
+
+The rock blocks the way and the high ground is open to walk on. Draw over the
+edge of an island to make it larger: its whole coast is cut afresh, and the
+crags on it stay. Draw past the edge of the map and the ground runs off it.
+**Undo** takes back one drawing at a time.
+
+A map has one high ground, one low ground and one rock for all its cliffs. A
+cliff takes about 80 of the 255 tile pictures a map can hold, and the next one
+few or none. In Wake of the Ravager the rocks come from Shattered Lands, so
+that map needs both games.
+
+![Cliffs: the shapes, the two grounds and the rock's colours](docs/area-editor/cliffs.png)
+
+![An island and a coast being drawn round it](docs/area-editor/cliffs-drawing.png)
+
+### Copy a piece of the games' own maps
+
+A house, a ruin or a stretch of cliff from any map can stand on yours.
+
+1. Press **Copy a piece** and choose the area. The button with the game's name
+   switches to the other game's maps.
+2. Drag a box round the piece. **Leave out the ground round it** keeps the house
+   and its floor and drops the open ground outside. The dark squares stay
+   behind. Click a single square to leave it out or put it back.
+3. Press **Take it**. The piece hangs on the pointer. Click your map to set it
+   down, and again for another. Press Escape when you have enough.
+
+The piece takes your map's colours. Walls block, doors open and torches stand
+where they stood. People, chests and loose items stay behind. Any scenery of
+yours that it covers goes, and **Undo** brings it all back. After that every
+square and thing in it is yours to paint, move or delete.
+
+The bottom bar counts the new tile pictures. A map can hold 255. Shattered
+Lands' stone houses can't go into Wake of the Ravager, which has no place for
+their wall pictures. Doors open only in their own game, so a piece from the
+other one comes with open doorways.
+
+![Copy a piece: a stone house picked out of Shattered Lands area 3, the ground outside left out](docs/area-editor/copy-a-piece.png)
+
 ### Use SSI's unused pictures
 
 Open **Objects → Unused SSI art**. Click a picture and then click the
@@ -212,9 +287,51 @@ clear The watch
    group name. Repeat for a second creature with the same group name. Leave
    more than five squares between the guards and the entrance so you have
    time to speak to the quest giver. Choose **Peaceful** for bystanders.
+   A creature's page also has **First sight**, **When attacked** and **When
+   killed**: a guard can call out as the party comes near, and a bystander
+   can call the neighbours to arms.
 
 In play, use the eye on the speaker and press the first button to talk.
 Use the eye on the chest and press its third button to open it.
+
+### Add to the game's own talks and scenes
+
+Your story can reach into the original game: a new question for someone who
+was always there, or friends of yours in one of its battles. Shattered Lands
+takes both. Wake of the Ravager takes scenes.
+
+1. Open **Scripts** and press **Read scripts**. Pick a person or a script on
+   the left. Each step is one row on the right.
+2. For a question, click an answer the player is offered and press **Add a
+   question here**. Yours is listed just above it. Write the question and the
+   reply, then what it needs and does in the box, such as `if The watch` or
+   `set Told`. Tick **Ends the talk** if nothing more is said.
+3. For a scene, click the step yours should come before and press **Add before
+   this step**. `spawn Raiders at 87 20, 88 21` brings in a group from your
+   area on the map the party is on, one square for each creature, to fight on
+   the party's side. Add `as foe` for enemies. `send Raiders to 10 85 22`
+   moves them to column 85, row 22 of area 10. Tick **The original scene stops
+   here** to replace the rest.
+4. **Original scenes** lists what you added. **Remove** gives the game its own
+   words back.
+
+### Choose who is there, and when
+
+In **Scripts**:
+
+- **Visits** brings a group in as the party arrives. Give the people a group
+  name on **Placement** first, then press **New** and set the chance. A group
+  can come on every visit, or once in the game. **Only when** takes tests such
+  as `if hour 18 6` or `unless Told`. Each visit needs a flag of its own: type
+  a name in **Quest flags** and press **Add visit flag**.
+- **Hours** sends some of the game's own people off the map outside their
+  hours, or to another square of it. **What's here** shows a person's object
+  number. Everyone with the same number goes together, and the change shows
+  the next time the party comes to the map. For a group, pick a counter too:
+  those the party has killed then stay dead when the others return.
+- **This map** says whether the sky is open or roofed, which flag follows the
+  night, where other maps send the party, and which map files yours needs.
+  **Use its flag** lets your scripts read and change a flag another map keeps.
 
 ## Make an item
 
@@ -376,14 +493,56 @@ answers each. For a message after a fight, put `if dead Raiders` above
 the message on a trigger. Give every enemy in that fight the group
 name `Raiders`. The editor adds a counter for their deaths.
 
+For opening hours, put `if hour 6 18` above a line, an answer or a
+message: it is true from 06:00 until 18:00. `if hour 18 6` is the night.
+
+A line can have a name: `Line @thanks You did it!`. An answer can then lead
+to `@thanks` instead of a number, and still finds it when you add lines
+above.
+
 Press **Check area** before playing. Click a finding to visit its square
 or open its script. Look for blocked paths, missing items, replies you
 can't reach and rewards you promised but forgot to give. These are clues.
 A warning about a reward won't stop you saving. To silence the warning
 that a flag is never set, select it in **Quest flags** and press
 **Suppress never-set warning**. This only marks the flag for the checker.
+
+A map you filled from scratch is also held against the maps the game came
+with. **Check area** warns when yours does what they hardly ever do:
+
+- It has much less scenery than they have.
+- A wide strip along an edge has nothing in it.
+- One half mirrors the other.
+- The same shapes of room or cliff come back again and again.
+- The scenery is spread evenly. In the games it stands in clumps, by walls
+  and cliffs.
+- A plant or a stone hides part of a wall.
+
 Two layouts cannot share a saved number, even if their flags have the
 same name.
+
+**Check all maps**, in the same window, looks at every area of the game
+together. It names areas the game would start without, moves that put the
+party inside a wall or on a map that isn't there, and flags that one area
+waits for and none sets.
+
+## Try it from any square
+
+Press **Test from here** and click the square where the party should start.
+You don't have to save the map first.
+
+1. Set the hour, and tick the story flags that should already be set. Every
+   other flag of the map starts off, and its foes and visits start fresh.
+2. Press **Start the game**. It opens as the Loader opens it, with every map
+   in place, those still being made too.
+3. Load any save and take one step. The party arrives on your square.
+4. To start over, load the save again and take a step. After you change the
+   map or a flag, close the game and press **Test from here** again.
+
+Saves you make in a test go away when the game closes, and your own come
+back as they were. Quick saves and autosaves are off meanwhile.
+
+![Test from here on the Far Sands: the start square, the hour and the story flags](docs/area-editor/test-from-here.png)
 
 ## Save, play and share
 

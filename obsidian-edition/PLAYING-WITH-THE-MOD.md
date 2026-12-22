@@ -491,8 +491,25 @@ light counts from there. With **Day and night** on
   sky is worse for an attacker without infravision unless its target stands in a light, a fire priest
   casts a level higher by day under the open sky, and a thief's hiding is halved only by day ([hitting](PLAYER-GUIDE.md#hitting), [how spells
   work](MAGIC.md#how-spells-work), [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
+- **More hunters after dark** (Shattered Lands). Arrive on a wilderness map between 18:00 and 06:00 and
+  wandering foes are twice as likely to be there. The rampager hunts only at night: by day you meet
+  another of the map's creatures instead, and after dark it turns up more often than it did. The hour you
+  arrive decides it. The rampagers of the arena and the story stay where they are. Switching Day and night
+  on or off changes this from the next start.
+- **Arant's camp sleeps at night** (Shattered Lands). Arrive between 18:00 and 06:00 and ten of his twelve
+  guards are in their tents, with two on watch by torchlight. A raid is a smaller fight then, without the ten
+  guards' experience. By day all twelve are at their posts, as in the original game. Once the camp has been
+  attacked, the hour no longer changes who is there.
 
-With **Day and night** off, every hour is day. Both games.
+- **Feyrs stalk Tyr's streets at night** (Wake of the Ravager). Walk Tyr between 18:00 and 06:00 and one to four
+  feyrs come out of the dark, once a night: before the Pyramid, in the middle street or on the south road,
+  whichever you walk first. A feyr is small and quick, with 18 hit points and AC 2. Its bite does only 1-4, but
+  whoever fails a save against spells is afraid for 2-12 rounds: they move by themselves and can't attack or
+  cast. Each feyr is worth 975 experience. Sunlight ends any still about, for no experience. They stop coming
+  once the Mistress of the Garden is dead. A game saved in Tyr before this version has them after you leave
+  the city and come back.
+
+With **Day and night** off, every hour is day. Both games, but for the hunters, Arant's camp and the feyrs.
 
 ## Game speed
 

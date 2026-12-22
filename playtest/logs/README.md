@@ -645,7 +645,15 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-isles-druid-and-giants.md) | Acts 3 and 4's drafts, first play on the Druid's and the giants' isles: the hedge golem missed a druid second in the party (`member` read object templates; fixed), the Druid, the cove, the gardener's flower with a full pack |
 | [2026-12-22](2026-12-22-isles-ruins-and-maze.md) | Acts 3 and 4's drafts in the ruins and the maze: the saved numbers ran out (a search now takes a bit), the masks, the black door at starlight, the mirror, the ruler's true form and `gone`, the pilot's two-hour wait |
 | [2026-12-22](2026-12-22-isles-helm-and-talks.md) | Grey Isles: the maze's second wrong turn, the giants' boulder and guards, the helm's enchanting at the Druid's stones, and some of the reworded talks |
+| [2026-12-22](2026-12-22-stock-scenes.md) | A layout's own questions and scenes in the games' stock scripts: Laussa, the last battle, Reyhan; a call to another script clears a talk's locals; the village sinkhole |
+| [2026-12-22](2026-12-22-hours-and-shifts.md) | The game's own people moved by the hour: Arant's guards and the Draxans gone at night, back by day |
+| [2026-12-22](2026-12-22-drawn-cliffs.md) | An island, a crag and a rock face drawn with the area editor's Cliffs, walked in both games |
+| [2026-12-22](2026-12-22-copied-pieces.md) | Houses, a crypt and doors copied from the games' own maps, walked into in both games |
+| [2026-12-22](2026-12-22-test-from-here.md) | The area editor's Test from here, started from its button in both games |
 | [2026-12-22](2026-12-22-isles-content-check.md) | The Isles' content beside the stock maps: the market, who moves, a silent award, an attack on a villager |
+| [2026-12-22](2026-12-22-isles-ground-textures.md) | The outer isles on the game's own grass, earth, basalt and sand |
+| [2026-12-22](2026-12-22-isles-laussa-last-battle.md) | Laussa's news of the Isles (the young, Kivssan, the hush money and her cold shoulder) and the Isles war band in the last battle; her Ssovan menu loops in area 10 |
+| [2026-12-22](2026-12-22-isles-content-additions.md) | Grey Isles: the added sounds, first words, helpers, returning foes and trader; living foes no longer doubled |
 | [2026-12-21](2026-12-21-isles-mirror-images.md) | The greater doppelgangers' mirror images (DSCLOG): Dirssa made 5 at his first turn and five blows struck them, his guards none |
 | [2026-12-21](2026-12-21-isles-night-faces.md) | Acts 3 and 4 start: two guards and a hunter by night turn into doppelgangers, Kivssan's spirit, the hall question and the tribe's song unmask the patriarch and Dirssa (65 HP each); two reveals in one talk left Dirssa half changed, a full pack lost the relic's reward, narration showed the speaker's face |
 | [2026-12-21](2026-12-21-isles-act-2-village.md) | Act 2's village and plea: the skimmer pilot, the wade lane and blackwash, the shaman's word, Dirssa's trial, the matriarch's and her daughter's plea; a death counter under `flags` crashed the map |
@@ -840,3 +848,7 @@ schedules and diffs a log made or used.
 | [2026-12-20-helper-room-setspec.py](files/2026-12-20-helper-room-setspec.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's members' weapon specs written in the packed form (memory only) |
 | [2026-12-20-helper-room-ravrules.py](files/2026-12-20-helper-room-ravrules.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's DSCLOG2 rules word read, or bits set (memory only) |
 | [2026-12-21](2026-12-21-isles-act-1-balance.md) | Act 1's fights at levels 5 to 10: the outdoor fights and wall-walkers fall in 1 to 3 rounds; the earth elemental beats a party with no +2 weapon |
+| [2026-12-22](2026-12-22-hunters-after-dark.md) | Hunters after dark: 32 arrivals on two wilderness maps, foes on 11 of 16 at night and 5 of 16 by day, rampagers at night only |
+| [2026-12-22](2026-12-22-arant-night-guards.md) | Arant's camp by night: two on watch, twelve back by day, a night raid with four foes, nobody back after it |
+| [2026-12-22](2026-12-22-feyrs-in-tyr.md) | Feyrs in Tyr's streets: three streets, a pack a night, the bite's fear, sunlight; a freeze of the game's own keyboard code found |
+| [2026-12-22](2026-12-22-ravager-area-shade.md) | Wake of the Ravager's shade after a move to another area: the last area's colours before, right at the first drawing after, on five areas; Shattered Lands not affected |

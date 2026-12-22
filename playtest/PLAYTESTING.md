@@ -1025,6 +1025,38 @@ to check the clear approach to the seat.
 
 ## Talking
 
+- **A talk that calls another script (14h) forgets its locals**: the game clears them all as it loads a
+  different script, and again coming back. A menu line shown by a yes/no local is gone after the call. Test an
+  added reply by checking the other lines are still offered after it.
+  [Stock scenes](logs/2026-12-22-stock-scenes.md)
+
+- **A map with its flags and hour set**: the area editor's **Test from here** (or `dsloader play --area-test PLAN`,
+  areatest.py) sets a layout's flags by name and rolls its encounters, which `startat.py` doesn't. On Linux it
+  needs a stand-in `DOSBOX/DOSBox.exe` that runs `dosbox "$@"`. [Test from here](logs/2026-12-22-test-from-here.md)
+
+- **Right after a move into an area, the sequel's shade may be the wrong colour** (pale purple specks beside walls)
+  until the view scrolls: walk two squares before a screenshot of a map. Open a copied door with the look pointer like
+  any other. [Copied pieces](logs/2026-12-22-copied-pieces.md)
+
+- **Test from here and nothing moves the party?** Read the end of `obsidian-edition/play.log`: "Started without the new
+  areas" gives the reason the map was left out. [Drawn cliffs](logs/2026-12-22-drawn-cliffs.md)
+
+- **The clock in a Test from here game goes forward only**: a clock set back looks like a loaded save, and the test
+  sets its own hour again. Use `gameclock.py +10` (`ravclock.py +10` in the sequel), the next 10:00. If the save already
+  stands on the map tested, that map's own script doesn't run at the start: leave and come back
+  (`startat.py`, `--rav` in the sequel). [Hours and shifts](logs/2026-12-22-hours-and-shifts.md)
+
+- **The last battle without the story** (SL area 10): `gameflags.py 270=1 n49=1` (2 for the commander), then
+  `startat.py` to another area and back to 0x0A. `hp.py 1` lowers allies too.
+  [Stock scenes](logs/2026-12-22-stock-scenes.md)
+  To keep allies alive through it: `hp.py 1`, `foeset.py N hp=200` for each ally, then `KEEP_HP=1 HEAL=1
+  fightout.sh` (a Psionic Blast can still kill one, and the party is paid XP for an ally a foe kills).
+- **Laussa (SL area 10) wanders fast**: `pointer.py look`, `whereis.py Laussa`, `teleport.py` beside her, her figure,
+  then the lips (the first lips click gave her stats line: Continue, and a pixel off). Her word 65 picks her talk:
+  faking 3 or 5 (her visits to Ssovan) in area 10 opens those menus, but their way out loops back for ever there
+  (local 32 is set only outside area 10): restart after. `startat.py` into area 10 can meet scorpions.
+  [Laussa and the last battle](logs/2026-12-22-isles-laussa-last-battle.md)
+
 - **Do the people here move?** Put the walk arrow up and run `whereis.py` every 3 seconds, five times: a
   figure whose place never changes stands still. Most do in stock towns too
   ([the counts](logs/2026-12-22-isles-content-check.md)).
@@ -1037,10 +1069,13 @@ to check the clear approach to the seat.
   absolute path: a helper that changes folder first copies nothing, and the last build stays.
   [The village](logs/2026-12-21-isles-act-2-village.md)
 
+- **A `startat.py` jump skips the map's exit**, which is what clears an `every` group's visit flag, so the group
+  never rolls again: `gameflags.py nWORD=0` before the jump back (logs/2026-12-22-isles-content-additions.md).
+  Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group.
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not
   run the map's opening script again, so a group that rolled no on the way in stays away, and a
-  visit word stays set. Jump to another map and back, or clear the roll's word with `gameflags.py`
-  first. **A level gained in a talk** opens the spell or psionic pick windows over it: pick an icon,
+  visit word stays set. Clear the roll's word with `gameflags.py`, then jump to another map and
+  back. **A level gained in a talk** opens the spell or psionic pick windows over it: pick an icon,
   EXIT (and EXIT on "You have more"), then the talk goes on. **A talk's gift goes to the character who
   talks**: with a full pack it is refused ("You can't carry any more!"); press 1-4 on the map to make
   another member the leader and talk again. [Night faces](logs/2026-12-21-isles-night-faces.md)
@@ -1518,6 +1553,11 @@ tools, and where each is described:
   added to the Loader's GPLDATA/GPLDAT2 copy at start by every start script (`--prepare`): the game reads that index
   only when it starts. The game keeps a script it has run, so each jump takes the next number (64, in turn). It sets
   autosave and quick save off first. Only for tests: nothing of it is in the player's game.
+  Between SL's wilderness maps add `--clear`: the jump skips the map's own exit, which clears the wandering foes, and
+  while they are there the next arrival rolls none (logs/2026-12-22-hunters-after-dark.md). Their rolls show with
+  `dicelog --all` (by the low byte: a roll of 0-999 reads "0-231"). `gameclock.py 23` first makes it night.
+  **To attack someone friendly**, `pointer.py attack X Y` and then `click.py` on the figure's chest starts the fight
+  (logs/2026-12-22-arant-night-guards.md). An arrival near a guard opens his talk, and a jump then "did not step".
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Act 1 layouts are in
   `obsidian-edition/areas/sl/` (since #1209); `startat.py tunnel` (or `cliff`, `far-sands`) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
@@ -1543,7 +1583,8 @@ tools, and where each is described:
 - **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md): copy the staged layouts from
   `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
-  while they are there. A **walk trigger never fires on the square a party arrives on**: words for an arrival go
+  while they are there. Copy all of them: a map whose `requires` names one left behind is left out too, and
+  `startat.py` into it stops the game with an error (2026-12-22). A **walk trigger never fires on the square a party arrives on**: words for an arrival go
   before the move. **A walk trigger does fire in a fight**, when a member steps on it in combat (the Isles' dying
   raider spoke in round one, 2026-12-21): words for after a fight need `dead` and a rectangle behind the party.
   `startat.py` moves the party within an area too, so it can stand beside a talker (`startat.py 0x18 41 63`). **Scenery a script switches** (`toggle`, 22h 5) needs an animation script (SCMD slot 34) or its

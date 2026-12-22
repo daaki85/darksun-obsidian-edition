@@ -63,6 +63,81 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.8 ([release notes](release-notes/v2.21.8.md)).
 
+**Shade in the right colours on entering an area, Wake of the Ravager** (#1310, branch `claude/wall-shade-area-change`).
+**Fixed: DSCLOG2**: after a move to another area the shade beside walls and under figures was drawn through
+the last area's table of darker colours, as pink or black specks, until the party walked. The table is now
+made for the area the party is in, looked at while the view stands still too, and the view is drawn again
+when it changes. Areas that turn more colours round than most (the mosaic museum) no longer have it made
+again every second. Shattered Lands draws its walls' shade into its ground, and was not affected.
+
+**Docs** (#1302, branch `claude/thieves-tools-ring-note`): the module index says the party keeps old Thieves' Tools, renamed and
+repainted (#1289), and `ring.py`'s note on its item history no longer names a report that is gone (#1300).
+
+**The area editor's Scripts window has pages for This map, Visits and Hours** (#1296, branch `claude/area-settings-pages`): the
+sky and night flag, arrival squares, needed maps and shared flags, who may be there when the party arrives, and the
+game's own people by the hour. A disguised figure's unmasked stats are on Placement. Talk lines can have names
+(`Line @thanks`), Check area warns of a bare map, and a layout is saved in one format whose changes read as a few lines.
+
+**People the party killed stay dead when the hour brings the others back** (#1296, branch `claude/area-settings-pages`). A group's
+`shifts` can name a counter (`"left"`, on the **Hours** page) that keeps how many of them are alive, in both games.
+
+**The area editor knows the hour** (#1292, branch `claude/area-hours`). `if hour 6 18` makes a talk, answer, trigger or
+scene keep hours. A layout's `shifts` take some of the game's own people off their map, or to another square, outside
+the hours given, in both games ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#linked-maps-and-the-clock)).
+
+**Cliffs and coasts drawn by hand** (#1304, branch `claude/cliff-brush`).
+**New**: the area editor's **Cliffs** turns an outline or a line into a coast, a crag, a rock face or a rim, laid by the
+game's own rules over your map's ground, in both games ([AREA-EDITOR.md](obsidian-edition/AREA-EDITOR.md#draw-cliffs-and-coasts)).
+
+**Copy a piece, and does it look like the game** (#1303, branch `claude/area-look-tools`).
+**New**: the area editor's **Copy a piece** takes a house, a ruin or a cliff from any map of either game and sets it on
+yours, in your map's colours. **Check area** now also warns of wide empty edges, mirrored halves, repeated rooms,
+evenly spread scenery and plants over walls, each measured against the games' own maps
+([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps)).
+
+**The area editor's Test from here** (#1288, branch `claude/area-test-here`).
+**New**: a click on the map starts the game with the party going to that square, at the hour and with the story
+flags you tick, in either game. The map needn't be saved first, and saves made in a test aren't kept.
+
+**The area editor adds to the games' own talks and scenes, and checks all maps together** (#1285).
+**New**: a layout can add scenes to an original script in either game (`hooks`), bring its own people into one
+(`spawn`, `send`) and ask questions that read and set flags in a Shattered Lands talk. **Check all maps** finds
+what one map's check can't: missing maps, moves into walls, flags nobody sets, saved numbers running out.
+
+**The area editor shows how the game's own maps work** (#1288, branch `claude/stock-map-view`).
+**New**: **What's here**, over a map opened with **Open area** or seen through **View**, marks its exits,
+triggers, foes, talks, things to use and chests in either game. A click shows what each is, what it carries
+and what its scripts do in plain words. Steps nobody has worked out say so (100 of 67,566 commands in
+Shattered Lands, 263 of 108,215 in Wake of the Ravager).
+
+**Arant's camp sleeps at night** (Shattered Lands, #1301, branch `claude/arant-night-guards`). **New**: with Day and night on,
+arriving at the camp between 18:00 and 06:00 finds ten of the twelve guards in their tents and two on watch by
+torchlight. By day all twelve are back. Once the camp has been attacked nobody moves with the hour, so the guards
+the party killed stay dead. No saved number is used (`arantnight.py`).
+
+**Feyrs in Tyr's streets at night** (Wake of the Ravager, #1306, branch `claude/feyrs-in-tyr`). **New**: with Day and night
+on, one pack of 1-4 common feyrs a night, 18:00 to 06:00, in the first of three of Tyr's streets the party walks: before
+the Pyramid, the middle street or the south road. They have the *Monstrous Manual*'s numbers (AC 2, 4 hit dice, THAC0
+17, one bite for 1-4, 975 XP), the game's own fear for a feyr's bite, and the Great Feyr's figure made small. Sunlight
+ends them, and they stop once the Mistress of the Garden is dead. The night of the last pack is Wake of the Ravager's
+saved number 197 (`tyrfeyrs.py`).
+
+**Hunters after dark in Shattered Lands' wilderness** (#1298, branch `claude/hunters-after-dark`). **New**: with Day and
+night on, arriving on a wilderness map between 18:00 and 06:00 doubles the chance of wandering foes, and the
+rampager comes only at night, as the so-ut does in *Terrors of the Desert* (15% of the draws on its maps, was 5%
+at any hour). The Loader's copy of GPL 98 reads the game's clock (`nighthunters.py`), so no saved number is used.
+The switch counts from the next start for this. Story rampagers stay. Shattered Lands only: Wake of the
+Ravager has no shared script for wandering foes.
+
+**Area builder: sounds, people who speak first, and neighbours who help** (#1291, branch `claude/isles-content-additions`).
+**New (the area builder, both games)**: a `sound` instruction, and any "gains N experience" notice plays the games'
+own fanfare. A creature can act on **First sight**, **When attacked** and **When killed**: call out under its own
+face, open its talk, raise its group. A visit flag can be one bit of a word. A world gift can be on sale in a shop,
+and things dearer than 9,998 sell. **Fixed (the area builder)**: an `every` group placed a second copy of anyone
+still alive from the last visit, in the shipped Act 1 maps too. **Fixed (the dice log)**: someone who spoke first
+could be named after a creature off the screen. **Changed (Grey Isles, Act 1)**: Garr, who guards the salt, no longer offers
+salt that can't be bought, and stone breaks as the tunnel's elemental rises.
+
 **Memory tools: a layout with a bad text length is refused** (#1287, issue #1284, branch
 `claude/memory-string-lengths`). **Fixed (the Loader)**: **Reload layout** took a name or text field whose
 length was negative or not a whole number. Reading a character then failed, or showed the name cut short.
