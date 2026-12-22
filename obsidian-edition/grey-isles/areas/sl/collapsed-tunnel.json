@@ -96365,6 +96365,9 @@
      "set": "Stone stirred"
     },
     {
+     "sound": 67
+    },
+    {
      "fight": "Stone"
     }
    ]
@@ -97440,6 +97443,9 @@
      "actions": [
       {
        "set": "Stone stirred"
+      },
+      {
+       "sound": 67
       },
       {
        "fight": "Stone"
