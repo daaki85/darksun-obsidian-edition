@@ -59,9 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Sick Toma redrawn** (Grey Isles, both games, branch `claude/toma-sickbed`). **Changed**: the bitten crewman lies on a hide
-on the ground, his pack under his head and a blanket over him, drawn from the game's own sick patient as the heir is. He
-tosses and turns (`isles.RESTLESS`).
+**Sick Toma redrawn, and no more floating** (Grey Isles, both games, branch `claude/toma-sickbed`). **Changed**: the bitten
+crewman lies on a hide on the ground, his head on his pack and one knee up under a blanket, and tosses and turns with the waits of
+the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw a standing figure's shadow, which left a gap
+under them, so they seemed to float. The game's own patient throws none, and now they don't either (`isles.no_shadow`: the
+top row of each picture is listed last, and DSCLOG and DSCLOG2 throw a shadow from the last row listed).
 
 **The kank, the giants and the heir's bed redrawn** (Grey Isles, both games, branch `claude/heir-in-bed`). **Changed**:
 the kank is a giant black ant with six long legs, no longer a recoloured beetle. The giants' legs pass each other when they

@@ -118,15 +118,16 @@ head. The number before the slash is the body's walking picture, the one after i
 | 563 / 564, bald man with an axe | `salt-guard` |
 | 1131 / 1132, boulder walker | `wood-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
-| 162, sick patient in his bed | `heir`, `survivor` |
+| 162, sick patient in his bed | `heir` |
 
 `kank` is drawn from nothing, as the Campaign Setting (Revised) describes it: a giant black ant with a head, a waist
 and a hanging abdomen, six long legs and pincers. Its shell has the greys of the game's spider and scorpion (1312, 2159),
 and its legs are the spider's: black, with a thin light along the top. `heir` and `survivor` toss and turn with the sick
 patient's own frames and waits (`isles.RESTLESS`; the patient's script is SCMD 17). In the giants' side walk (frames 11 to 14) the two
 legs pass each other and the arms swing against them, as in the game's half-giants (2072). `chief-giant` is Gilad a twelfth
-larger, with the crown and string of teeth of his portrait. `survivor` is the patient out of
-his bed: on a hide on the ground, with his pack for a pillow, a grey blanket with two dark red bands and a bandaged forearm. `erdlu` keeps its first shape under new scales and a yellow neck.
+larger, with the crown and string of teeth of his portrait. `survivor` tosses as the patient does,
+but on a hide on the ground: one knee up under a grey blanket, his old head on his pack, a bandaged forearm. The two who lie
+down throw no shadow, like the patient (`isles.no_shadow`): a standing figure's would leave a gap and they would float. `erdlu` keeps its first shape under new scales and a yellow neck.
 `wall-walker` and `floater` keep their first shapes and poses to the pixel under new light: ringed tail and rows of
 scales on the one, a round ribbed dome and whole arms on the other.
 

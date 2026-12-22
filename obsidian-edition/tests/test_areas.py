@@ -637,6 +637,29 @@ class AreaChecks:
                         self.assertEqual(cycle, [(True, facing*3 + i) for i in range(3)]
                                          + [(False, facing)])
 
+    def test_the_lying_throw_no_shadow(self):
+        import struct
+        from dsloader import art, isles
+        rav = self.game == "wotr"
+        for name in isles.LYING:
+            for part in ("base", "combat"):
+                bank = isles.picture(name, part, rav)
+                drawn = isles.chunk(f"*/{name}/{part}.chunk", rav)
+                self.assertEqual(len(bank), len(drawn))
+                for i in range(struct.unpack_from("<H", bank, 4)[0]):
+                    self.assertEqual(art.decode_frame(bank, i), art.decode_frame(drawn, i))
+                    pos, listed = struct.unpack_from("<I", bank, 6 + 4*i)[0] + 4, []
+                    while bank[pos] != 0xFF:
+                        listed.append(bank[pos])
+                        pos += 1
+                        while True:
+                            flags, size = bank[pos + 1], bank[pos + 3]
+                            pos += 4 + size
+                            if flags & 0x80:
+                                break
+                    self.assertEqual(listed[-1], min(listed))  # (the shadow's feet: FEET_ROW)
+                    self.assertEqual(listed[:-1], sorted(listed[:-1]))
+
     def test_the_sick_toss_in_bed(self):
         import struct
         from dsloader import isles

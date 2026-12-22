@@ -25,8 +25,8 @@ OUTER_FIGURES = {"wood-golem": (35, 540), "silt-spawn": (157, 523)}
 MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-giant": (308, 370)}
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
-# Figures drawn lying down (the heir on Gilal's pose): placed on a bed, talked to from beside it.
-LYING = ("heir",)
+# Figures drawn lying down: placed on a bed or the ground, talked to from beside it, no shadow thrown (no_shadow).
+LYING = ("heir", "survivor")
 # The heir and Toma never leave their beds, so they only toss and turn: the frame and its wait, over and over,
 # as the game's own sick patient has them (SCMD 17).
 TOSSING = ((0, 60), (1, 10), (2, 30), (3, 20), (4, 110), (5, 20), (4, 20), (3, 40), (2, 100), (4, 30), (5, 50),
@@ -219,6 +219,27 @@ GREY_SKIN = {16: 208, 60: 50, 63: 217, 69: 17, 129: 17, 130: 23, 132: 21, 139: 2
              158: 17, 188: 208, 189: 17, 196: 22, 199: 30, 204: 17}
 
 
+def no_shadow(data):
+    """A picture's frames with their top row listed last. DSCLOG and DSCLOG2 throw a figure's shadow from the
+    last row listed (FEET_ROW), down and to the right, as a standing figure's: under one lying down it is a gap,
+    and the figure floats. From the top row it falls behind the figure. The games draw each row by its number."""
+    data = bytearray(data)
+    count, = struct.unpack_from("<H", data, 4)
+    for start in struct.unpack_from(f"<{count}I", data, 6):
+        start = end = start + 4
+        top = None
+        while data[end] != 0xFF:
+            end += 1
+            last = False
+            while not last:
+                last = data[end + 1] & 0x80
+                end += 4 + data[end + 3]
+            top = top or end
+        if top:
+            data[start:end] = data[top:end] + data[start:top]
+    return bytes(data)
+
+
 def picture(name, part, rav):
     data = chunk(f"*/{name}/{part}.chunk", rav)
     count, = struct.unpack_from("<H", data, 4)
@@ -226,7 +247,7 @@ def picture(name, part, rav):
         raise ValueError(f"Incomplete picture bank for {name}")
     if not rav and name in ("doppelganger", "ruler"):
         return icons.recolour_frames(data, GREY_SKIN)
-    return data
+    return no_shadow(data) if name in LYING else data
 
 
 def motion(name, rav, change=False):
