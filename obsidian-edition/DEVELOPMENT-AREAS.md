@@ -508,6 +508,17 @@ reading an area's things at the first row without it. Wake of the
 Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
 with colour components from 0 to 63.
 
+The optional `grounds` lets a map use the game's own plain ground under our
+tiles, so none of its pixels sit in our files. An Isles set names one or
+two `clear` color numbers. Wherever a tile holds one, the builder puts the
+stock ground there. For each set used, `grounds` gives an area and four tiles
+per clear color, in reading order: `"grounds":{"maze":[[27,19,18,7,6]]}`. The
+four repeat in twos both ways, as the game lays them, so one of our tiles
+may take four numbers on the map. The set lists designs that show only a little
+ground under `still`. Those keep to the first of the four and take one number.
+A map using a set with `clear` colors needs this entry, or the bare
+color shows. The editor keeps it when it saves.
+
 The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
 the order shown in the window. The Loader registers the two rectangles in the
 area scripts, adds party moves to an existing GPL script and gives each a

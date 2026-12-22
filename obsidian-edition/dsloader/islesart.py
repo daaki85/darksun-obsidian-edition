@@ -101,6 +101,30 @@ def tile_numbers(game, donor):
     return [n for n, pixels in enumerate(tiles(game, donor)["tiles"], 1) if pixels]
 
 
+def clear_colours(game, donor, number):
+    """Which of the layout's grounds show through this tile, in the bank's order."""
+    bank = tiles(game, donor)
+    pixels = bank["tiles"][number-1] if 1 <= number <= len(bank["tiles"]) else None
+    used = set(bytes.fromhex(pixels or ""))
+    return [n for n, i in enumerate(bank.get("clear", [])) if i in used]
+
+
+def phase(game, donor, number, x, y):
+    """Which square of the repeating block lies under this tile. A bank's "still" designs, which show
+    little ground, always take the first: a full map has no numbers for four pictures of each."""
+    return 0 if number in tiles(game, donor).get("still", []) else x % 2 + y % 2 * 2
+
+
+def over(game, donor, number, chunk, grounds):
+    """Lay a tile's drawn pixels over the grounds {order: chunk} that its clear colours stand for."""
+    bank = tiles(game, donor)
+    pixels = bytes.fromhex(bank["tiles"][number-1])
+    under = {bank["clear"][n]: art.decode_frame(c)[2] for n, c in grounds.items()}
+    rows = art.decode_frame(chunk)[2]
+    return icons.encode([[under[pixels[y*16+x]][y][x] if pixels[y*16+x] in under else rows[y][x]
+                          for x in range(16)] for y in range(16)])
+
+
 @lru_cache(maxsize=512)
 def tile(game, donor, number, palette, alternate=False):
     bank = tiles(game, donor)
