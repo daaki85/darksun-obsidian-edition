@@ -15,6 +15,7 @@ from collections import Counter
 from typing import NamedTuple
 
 from . import areaart, areapiece, areas, arealook, islesart, regionmap as art
+from .areacheck import open_square
 from .areas import COLS, OBJECT, ROWS, SQ, square
 
 BLOCKED = 64
@@ -156,7 +157,8 @@ class Ground:
         borrowed = areaart.Imports(stock)
         region, _ = stock.build(layout, borrowed=borrowed)
         grid = region["GMAP", layout["area"]]
-        self.open = {(i % COLS, i // COLS) for i, v in enumerate(grid) if v < BLOCKED}
+        self.open = {(i % COLS, i // COLS) for i, v in enumerate(grid) if open_square(v)}
+        marked = {(x, y) for x, y in self.open if grid[square(x, y)] >= BLOCKED}  # open, and more than plain ground
         files, things = art.Files(chunks=[borrowed.chunks, stock.objects]), []
         for x, y, _, _, obj in OBJECT.iter_unpack(region["ETAB", layout["area"]]):
             try:
@@ -165,10 +167,10 @@ class Ground:
                 continue
             things.append((x - dx + frame.w//2, y - dy + frame.h - FOOT))
         # What stands on open ground shuts only its own foot, and a picture may lean over it.
-        self.walls = {(i % COLS, i // COLS) for i, v in enumerate(grid) if v >= BLOCKED} - {
+        self.walls = {(i % COLS, i // COLS) for i, v in enumerate(grid) if not open_square(v)} - {
             (x//SQ + i, y//SQ) for x, y in things for i in (-1, 0, 1)}
         self.standing = [(x, y, 24) for x, y in things]
-        self.clear = self.kept(layout)
+        self.clear = self.kept(layout) | marked
         self.free = (set(squares) & self.open) - self.clear
 
     @staticmethod

@@ -105,6 +105,15 @@ class Games(unittest.TestCase):
                 self.assertEqual(shut, {(x//SQ, y//SQ) for x, y, *_ in rows}
                                  | {((x+i)//SQ, y//SQ) for x, y, *_ in rows for i in (-4, 4)})
 
+    def test_a_way_through_a_marked_square_stays(self):
+        stock = self.stocks[0]
+        layout = field(stock)
+        layout["grid"] = [[x, y, 64 if y != 40 else 128 if x == 40 else 0] for x, y, _ in layout["grid"]]
+        ground = areascatter.Ground(stock, layout, [(x, 40) for x in range(30, 50)])
+        crate = next(p for p in areascatter.isles(stock) if p.name == "crate")
+        self.assertFalse(ground.takes(crate, 39*SQ + 8, 40*SQ + 14))
+        self.assertNotIn((40, 40), ground.free)
+
     def test_nothing_fits_in_a_wall(self):
         stock = self.stocks[0]
         layout = areawalls.draw(stock, field(stock), "rock", [(20, 20), (50, 50)]).layout
