@@ -128,6 +128,7 @@ CAVE = (10149, 10158, 10159, 10160, 10162, 10165)  # Pillars and slabs of region
 SAND = (9013, 9014, 9021, 9039, 9100, 9216)  # Cacti, rock and torch of the orange sands.
 BRUSH = (9008,)
 DRAWN_SHADE = {
+    11: {CAVE: {(80, 86): 86}},
     30: {CAVE: {(80, 86): 98}},
     35: {CAVE: {(80, 86): 98}},
     7: {SAND: {(88, 96): 112}},

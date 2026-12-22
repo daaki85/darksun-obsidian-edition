@@ -23,11 +23,13 @@ the terrain. Paint collision separately with the editor's grid tools.
 Use source 2 for the shore, 31 for the tunnel, 9 for the trading isle,
 35 for the house bank, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
 and maze. These palettes match the suggested slots exactly. Source 15
-also matches 22 but uses 253 tile numbers before edits.
+also matches 22 but uses 253 tile numbers before edits. The finished
+house on 24 uses source 11, the desert town, whose colours match the
+trading isle's outside.
 
 In the Shattered Lands house bank, tiles 129–143 form the six stone
 steps to the pens. Lay them left to right in three rows of five, with
-the brightest treads at the top. The landing below leads to the door.
+the brightest treads at the top. Repeat the three middle tiles for wider steps. The landing below leads to the door.
 
 For a drop away from the camera, show just the broken rim of rock.
 Use market or tribe 25–28 and 31 along the far shore. On the raised
