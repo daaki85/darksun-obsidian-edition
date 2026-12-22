@@ -53,7 +53,8 @@ def _hour_past_dusk() -> list:
     return ["(", *since, "-", "(", "(", *since, "/", ("n", 24), ")", "*", ("n", 24), ")", ")"]
 
 
-def _night() -> list:
+def night_test() -> list:
+    """The scripts' test for the hours of night (18:00 to 06:00)."""
     return [*_hour_past_dusk(), "<", ("n", (stealth.NIGHT_UNTIL - stealth.NIGHT_FROM) % 24)]
 
 
@@ -87,7 +88,7 @@ def with_night(script: bytes, field_types: bytes = b"") -> bytes:
 
     back = {ROLL: ROLLED, PICK: PICKED}
     starts = {ROLL: len(out)}
-    detour(ROLL, _when(len(out), _night(), _set(("expr", [("var", 135, CHANCE), "*", ("n", 2)]), ("var", 7, CHANCE))))
+    detour(ROLL, _when(len(out), night_test(), _set(("expr", [("var", 135, CHANCE), "*", ("n", 2)]), ("var", 7, CHANCE))))
     starts[PICK] = len(out)
     code = bytearray()
     rampager = ["(", ("var", 135, RARE_CREATURE), "==", "(", ("op", gpl.Op(0, CREATURE, [("n", -RAMPAGER)])), ")", ")"]
@@ -97,7 +98,7 @@ def with_night(script: bytes, field_types: bytes = b"") -> bytes:
                          ("n", (stealth.NIGHT_UNTIL - stealth.NIGHT_FROM) % 24), ")"],
                   _set(("expr", ["(", _random(REDRAW), ")", "+", ("n", RARE)]), ("var", 2, 0)))
     code += _when(here + len(code), [*rampager, "and", "(", "(", _random(999), ")", "<", ("n", TURNED), ")", "and", "(",
-                                     *_night(), ")"], _set(("n", 0), ("var", 2, 0)))
+                                     *night_test(), ")"], _set(("n", 0), ("var", 2, 0)))
     detour(PICK, bytes(code))
     if len(out) > LONGEST:
         return script
