@@ -49,6 +49,19 @@ class RegionTests(unittest.TestCase):
 
 
 class DrawListTests(unittest.TestCase):
+    @patch.object(npclights, "live_rules", return_value={})
+    def test_signal_pyre_has_light_only_when_lit(self, _rules):
+        from dsloader.islesart import LIGHTS
+        gd = Mock(ds=0)
+        things, size = THINGS[False]
+        data = bytearray(size * game.MAP_THING_COUNT)
+        gd.guest.read.side_effect = lambda addr, n: memory(things, data, addr, n, [1], False)
+        for name, frame, expected in (("signal-pyre", 0, 0), ("signal-pyre", 1, 1),
+                                      ("lit-signal-pyre", 0, 1), ("signal-pyre", 0, 0)):
+            struct.pack_into("<H", data, size + npclights.SL_THING.picture, LIGHTS[name])
+            data[size + 0x11] = frame
+            self.assertEqual(worldlights.profiles(gd, False)[2], expected)
+
     def test_a_lamp_off_the_draw_list_gives_no_light(self):
         """Issue #1162: a wick whose map record stays loaded but is off the draw list is not drawn, so it neither
         shines nor lights a combatant beside it (the bit that waives the dark's penalty), in both games."""

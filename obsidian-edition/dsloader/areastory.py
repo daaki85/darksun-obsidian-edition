@@ -346,7 +346,8 @@ def compile_story(borrowed, region, chunks, taken=None):
 
 # Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling or Arrows +2.
 GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274,
-         "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274}
+         "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
+         "Linebreaker": 1186, "Ironbulwark": 1189}
 
 
 def gift_owner(name):
@@ -357,6 +358,8 @@ def gift_owner(name):
             "Amulet of Magic Resistance": (107, worldgear.MR_AMULET_ITEM),  # Kel
             "Great Sword +2": (worldgear.UPPER_CASTLE_BODY, worldgear.weapon(*worldgear.TWOHAND_SWORD_2)),
             "Lotulis +1": (2624, worldgear.weapon(*worldgear.LOTULIS_1)),  # a Hot Springs Guard's clone
+            "Linebreaker": (worldgear.TROOP_LEADER, worldgear.weapon(*worldgear.POLEARM_2)),
+            "Ironbulwark": (worldgear.GUARDIAN, worldgear.METAL_SHIELD_3),
             }[name]
 
 
@@ -411,6 +414,7 @@ def fought_groups(node):
 
 # Script locals for a search's item counts (talks use locals 2 and 3).
 SEARCH_COUNTS = (4, 5, 6, 7)
+MEMBER_LOCALS = (8, 10)  # (each with the next: the member walked to)
 FULL_PACK = "You can't carry any more! You put everything back."
 
 
@@ -506,8 +510,12 @@ class Story:
         # A disguise's true form when revealed: stats for the doppelganger made in its place
         # (the greater doppelgangers who play the patriarch and Dirssa).
         self.unmasked = {}
+        self.bound = {}  # ... and the stats laid over those when the face-binder holds it (reveal-bound)
+        self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
+        self.members = []  # member tests waiting for condition() to walk the party
         self.search_gives = []
+        self.gifts = {}
         self.counters = layout.get("counters", {})
         self.chunks = chunks
         self.master = ("MAS ", layout["area"])
@@ -558,7 +566,35 @@ class Story:
             raise ValueError("Area script needs an end")
         self.chunks[self.master] = data[:-1] + hook + data[-1:]
 
-    def condition(self, node, trigger=False):
+    def condition(self, node, trigger=False, script=None):
+        self.members = []
+        tests = self.tests(node, trigger)
+        if self.members:
+            if script is None:
+                raise ValueError("A member test can't show or hide a reply")
+            for name, local in self.members:
+                self.walk_party(script, name, local)
+        return tests
+
+    def walk_party(self, script, name, local):
+        """LOCAL = 1 when anyone in the party is a NAME, 2 when nobody is: 34h gives each member
+        in turn (from 9999, 9999 after the last), and 8028h is the one it gave."""
+        found, member = ("var", 0x82, local), ("var", 0x82, local + 1)
+        top, end = script._new("party"), script._new("party done")
+        command(script, 0x16, 0, ("var", 2, local))
+        command(script, 0x16, 9999, ("var", 2, local + 1))
+        script.label(top)
+        command(script, 0x18, ("expr", [found, "==", number(0)]))
+        command(script, 0x63, ("label", end))
+        command(script, 0x16, ("op", gpl.Op(0, 0x34, [member])), ("var", 2, local + 1))
+        script.when(("expr", [member, "!=", number(9999)]),
+                    lambda: script.when(("expr", self.sheet_class(name, 0x8028)),
+                                        lambda: command(script, 0x16, 1, ("var", 2, local))),
+                    lambda: command(script, 0x16, 2, ("var", 2, local)))
+        command(script, 0x64, ("label", top))
+        script.label(end)
+
+    def tests(self, node, trigger=False):
         tests = []
         for negate, test in conditions(node):
             if isinstance(test, str):
@@ -596,6 +632,10 @@ class Story:
                 value, op, limit = value
                 if op not in COMPARISONS:
                     raise ValueError(f"Unknown comparison {op}")
+            if isinstance(value, dict) and set(value) == {"gift"}:
+                # Under its own picture, which a moved gift keeps.
+                owned = self.carried(self.gift_object(value))
+                return [*owned, op, number(areas.number(limit, 0, 32767))] if key == "quantity" else owned
             item(self.objects, value)
             items, all_items, field = (16, 18, 0) if rav else (77, 80, 72)
             query = [number(gpl.PARTY), items, all_items, [(field, 4, number(-value))]]
@@ -636,6 +676,33 @@ class Story:
             target = ["(", score, "+", number(bonus), ")"] if bonus else [score]
             return ["(", score, ">=", number(limit), ")", "and", "(",
                     "(", "(", roll(19), ")", "+", number(1), ")", "<=", *target, ")"]
+        if key == "gone":
+            # Nobody in the group is left on the map, in either form. The "dead" count can rise on a
+            # hit (65h), so this asks SSI's distance sentinel instead: 999 is absent. It also holds
+            # before an ambush or an encounter brings the group in, so test a flag beside it. Put the
+            # reveal in a talk: talks are built before triggers, and so before this looks for forms.
+            if value not in self.groups:
+                raise ValueError(f"Unknown group {value}")
+            members = self.groups[value]
+            forms = [obj for (_, owner), obj in self.forms.items() if owner in members]
+            tests = []
+            for obj in [*members, *forms]:
+                if tests:
+                    tests.append("and")
+                distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
+                tests.extend(["(", "(", distance, ")", "==", number(999), ")"])
+            return tests
+        if key == "member":
+            # Anyone in the party, not only the character acting (or the leader, in a trigger).
+            # A field of object 1 to 3 is an object's template, not a party member, and 34h (the
+            # next member) does nothing inside a test (played, 2026-12-21). So condition() walks
+            # the party first, as the game's own scripts do (GPL 74 at 588h), into a local: 1 found.
+            local = MEMBER_LOCALS[len(self.members)] if len(self.members) < len(MEMBER_LOCALS) else None
+            if local is None:
+                raise ValueError("Too many member tests in one test")
+            self.sheet_class(value, 0x8028)  # (an unknown class fails here)
+            self.members.append((value, local))
+            return [("var", 0x82, local), "==", number(1)]
         if key in ("class", "race"):
             names = game.CREATION_CLASS_NAMES if key == "class" else game.RACE_NAMES
             match = next((i for i, label in names.items() if label.casefold() == value.casefold()), None)
@@ -644,10 +711,18 @@ class Story:
             sheet = 15 if rav else 71
             if key == "race":
                 return [("field", actor, [sheet, 41 if rav else 20]), "==", number(match)]
-            # Clerics have a bit for each element. Other classes have one each.
-            mask = 15 if match == 1 else 1 << (match + 2)
-            return ["(", ("field", actor, [sheet, 40 if rav else 17]), "&", number(mask), ")", ">", number(0)]
+            return self.sheet_class(value, actor)
         raise ValueError(f"Unknown test {key}")
+
+    def sheet_class(self, name, who):
+        match = next((i for i, label in game.CREATION_CLASS_NAMES.items()
+                      if label.casefold() == name.casefold()), None)
+        if not match:
+            raise ValueError(f"Unknown class {name}")
+        # Clerics have a bit for each element. Other classes have one each.
+        mask = 15 if match == 1 else 1 << (match + 2)
+        field = [15, 40] if self.stock.game == "wotr" else [71, 17]
+        return ["(", ("field", who, field), "&", number(mask), ")", ">", number(0)]
 
     def change_count(self, script, key, name, amount):
         areas.number(amount, 0, 32767)
@@ -668,9 +743,17 @@ class Story:
             command(script, 0x08, -obj)
         command(script, 0x35)
 
-    def reveal(self, script, group, form):
+    def form(self, kind, obj, make):
+        """The picture or true form made for disguise OBJ, once however many reveals name it."""
+        if (kind, obj) not in self.forms:
+            self.forms[kind, obj] = make()
+        return self.forms[kind, obj]
+
+    def reveal(self, script, group, form, *, many=False, bound=False):
         # Use a short walk for the transformation. The arrival routine replaces
         # the intermediate figures together before the first combat round.
+        if not group:   # (an empty list built no figure, so no arrival routine to call: #1267)
+            raise ValueError("A reveal needs at least one figure")
         finish = kalzith._Script()
         foes = []
         for obj in group:
@@ -679,11 +762,16 @@ class Story:
             ref, x, y = self.figures[obj]
             if "change" not in isles.bank(isles.key(ref)):
                 raise ValueError(f"No change sequence for {ref['art']}")
-            shape = isles.build(self.imports, ref, change=True)
-            true = isles.reference(self.stock, form)
+            shape = self.form("change", obj, lambda: isles.build(self.imports, ref, change=True))
+            # In a list, only the first is the ruler: the rest are his court.
+            shown = form if obj == group[0] or not many else "doppelganger"
+            true = isles.reference(self.stock, shown)
             if obj in self.unmasked:
                 true["stats"] = self.unmasked[obj]
-            foe = isles.build(self.imports, true)
+            held = bound and obj in self.bound
+            if held:
+                true["stats"] = {**true.get("stats", {}), **self.bound[obj]}
+            foe = self.form((shown, held), obj, lambda: isles.build(self.imports, true))
             foes.append(foe)
             command(script, 0x5e, -obj, 255, 99, 99, 0)
             command(script, 0x25, -shape, 1, x, y, 6, 0)
@@ -720,8 +808,8 @@ class Story:
                 self.change_count(script, key, name, amount)
             elif key in ("give", "take"):
                 if key == "give" and isinstance(value, dict) and set(value) == {"gift"}:
-                    if not search:
-                        raise ValueError("Put world gifts in a searchable object")
+                    if not search and (actor is None or "rect" in node):
+                        raise ValueError("Put world gifts in a searchable object or a talk")
                     value = self.gift_object(value)
                 else:
                     item(self.objects, value)
@@ -765,8 +853,9 @@ class Story:
                             lambda: self.notice(script, "You do not have enough money."))
             elif key == "xp":
                 command(script, 0x21, gpl.PARTY, areas.number(value, 1, 1000000))
-            elif key == "rest" and value is True:
-                self.rest(script)
+            elif key == "rest":
+                # True is the usual eight hours; a number waits that long (for the stars).
+                self.rest(script, hours=8 if value is True else areas.number(value, 1, 8))
             elif key == "walk" and actor:
                 x, y = value
                 areas.square(x, y)
@@ -795,7 +884,7 @@ class Story:
                     command(script, 0x25, -obj, 1, x, y, 6, 0)
                 self.ambushes.update(group)
                 self.fight(script, group)
-            elif key in ("fight", "reveal", "reveal-ruler"):
+            elif key in ("fight", "reveal", "reveal-ruler", "reveal-bound"):
                 # A list names several at once: one reveal must change the speaker and
                 # their guards together, since the game keeps one arrival routine (a
                 # second reveal left Dirssa half changed, 2026-12-21).
@@ -808,7 +897,8 @@ class Story:
                     else:
                         raise ValueError(f"Unknown group {name}")
                 if key != "fight":
-                    self.reveal(script, group, "ruler" if key == "reveal-ruler" else "doppelganger")
+                    self.reveal(script, group, "doppelganger" if key == "reveal" else "ruler",
+                                many=isinstance(value, list), bound=key == "reveal-bound")
                 else:
                     self.fight(script, group)
             elif key in ("unblock", "block"):
@@ -859,7 +949,7 @@ class Story:
                        for a in branch.get("actions", []) if isinstance(a, dict)):
                     # A search counts what it gives, and a talk offers a missing item again.
                     raise ValueError("Give and take items outside a when")
-                test = self.condition(value, "rect" in node)
+                test = self.condition(value, "rect" in node, script)
                 otherwise = value.get("else")
                 # A branch of a walk trigger is still a walk trigger: its message clears the face too.
                 walk = {"rect": node["rect"]} if "rect" in node else {}
@@ -886,19 +976,19 @@ class Story:
         command(script, 0x4f, 98, kalzith.CLEAR)
 
     def guarded(self, script, node, body, failure=None):
-        condition = self.condition(node, "rect" in node)
+        condition = self.condition(node, "rect" in node, script)
         if condition == kalzith.ALWAYS:
             body()
         else:
             script.when(condition, body, failure)
 
-    def rest(self, script, safe=False):
+    def rest(self, script, safe=False, hours=8):
         if not safe and not self.rest_allowed:
             self.notice(script, "You cannot rest here.")
             return
 
         def sleep():
-            command(script, 0x22, 4, gpl.PARTY, 8, 0)
+            command(script, 0x22, 4, gpl.PARTY, hours, 0)
 
         if safe or not self.rest_chance:
             sleep()
@@ -917,7 +1007,7 @@ class Story:
         query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture))]]
         return ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
 
-    def keep_or_return(self, script, word, rest=None):
+    def keep_or_return(self, script, record, rest=None):
         """After a search's items: if any stayed behind (a full pack), take back the rest and leave
         the search unused, so nothing is lost and nothing comes twice. REST, the search's other
         actions (money, XP, flags...), runs only once every item fits, so a retry pays them once."""
@@ -937,7 +1027,7 @@ class Story:
             for value, local in reversed(gives):
                 script.when(("expr", [*self.carried(value), ">", ("var", 0x82, local)]),
                             lambda value=value: command(script, 0x5c, 1, -value, kalzith.ACTOR, 9999))
-            command(script, 0x16, 0, ("var", 7, word))
+            record(False)
             self.notice(script, FULL_PACK)
         script.when(("expr", missed), put_back, rest)
 
@@ -981,7 +1071,7 @@ class Story:
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
             return
-        keys(node, "if unless actions trap pick skill_xp key_xp")
+        keys(node, "if unless actions trap pick skill_xp key_xp flag closed")
         if not node.get("actions"):
             raise ValueError("A searchable object needs a message or loot")
         # XP for a thief's skill goes to the thief alone, never the party (Daaki, 2026-12-21).
@@ -1018,9 +1108,24 @@ class Story:
         script = kalzith._Script()
         if self.stock.game == "sl":
             command(script, 0x54, 0)  # (no talker's face on a search, as above)
-        word = self.automatic(f"Used {x} {y}" + (f" {shared}" if shared is not None else ""))
+        # A named flag (a bit will do) marks the find, or a whole number of its own.
+        mark = node.get("flag")
+        if mark is None:
+            mark = f"Used {x} {y}" + (f" {shared}" if shared is not None else "")
+            word = self.automatic(mark)
+            used = ("expr", [("var", 0x87, word), "==", number(1)])
+            unused = ("expr", [("var", 0x87, word), "==", number(0)])
+
+            def record(on):
+                command(script, 0x16, int(on), ("var", 7, word))
+        else:
+            used, unused = self.condition({"if": mark}, script=script), self.condition({"unless": mark}, script=script)
+
+            def record(on):
+                self.actions(script, {"actions": [{"set" if on else "clear": mark}]})
+
         def found():
-            command(script, 0x16, 1, ("var", 7, word))
+            record(True)
             if node.get("trap"):
                 from . import pehtuclchest
                 def spring():
@@ -1063,7 +1168,7 @@ class Story:
             later = [a for a in actions[:last + 1] if not shown(a)] + actions[last + 1:]
             self.search_gives = []
             self.actions(script, {**node, "actions": first}, obj, search=True)
-            self.keep_or_return(script, word, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))
+            self.keep_or_return(script, record, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))
 
         def locked():
             if node.get("pick"):
@@ -1071,11 +1176,11 @@ class Story:
                     script.call("found")
                     if node.get("skill_xp") is not None:
                         # Only once the find is kept: a full pack leaves it to pick again.
-                        script.when(("expr", [("var", 0x87, word), "==", number(1)]), earn)
+                        script.when(used, earn)
                 self.guarded(script, {"if": [{"class": "Thief"}, {"skill": "open locks"}]},
                              picked, lambda: self.notice(script, node["pick"]))
             else:
-                self.notice(script, "You cannot open it.")
+                self.notice(script, node.get("closed", "You cannot open it."))
 
         success = found
         if node.get("pick"):
@@ -1088,9 +1193,10 @@ class Story:
                 script.call("found")
                 if key_xp is not None:
                     # The key opens it for everyone: the party shares the XP once the find is kept.
-                    script.when(("expr", [("var", 0x87, word), "==", number(1)]), party_share)
-        script.when(("expr", [("var", 0x87, word), "==", number(0)]),
-                    lambda: self.guarded(script, node, success, locked))
+                    script.when(used, party_share)
+        # Its closed line shows whenever there is nothing to do here, before the find and after it.
+        after = (lambda: self.notice(script, node["closed"])) if "closed" in node else None
+        script.when(unused, lambda: self.guarded(script, node, success, locked), after)
         self.register(script, 0x6d, -obj)
 
     def talk(self, actor, obj):
@@ -1311,6 +1417,12 @@ class Story:
     def gift_object(self, ref):
         """A world gift in a foe's pack or a chest: its owner loses it as for a search."""
         keys(ref, "gift")
+        # (once: after the first, its owner has nothing left to lose)
+        if ref["gift"] not in self.gifts:
+            self.gifts[ref["gift"]] = self.move_gift(ref)
+        return self.gifts[ref["gift"]]
+
+    def move_gift(self, ref):
         if not self.imports:
             raise ValueError("World gifts need an area build")
         n = world_gift(self.imports, ref["gift"])
@@ -1356,7 +1468,7 @@ class Story:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
         for actor in actors:
-            keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked")
+            keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound")
             x, y, stock_id = actor["at"]
             matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
             if len(matches) != 1:
@@ -1389,6 +1501,10 @@ class Story:
                 if obj not in self.figures or not isinstance(actor["unmasked"], dict):
                     raise ValueError("Give a Grey Isles disguise its unmasked stats")
                 self.unmasked[obj] = actor["unmasked"]
+            if "bound" in actor:
+                if "unmasked" not in actor or not isinstance(actor["bound"], dict):
+                    raise ValueError("Give bound stats beside the unmasked ones they change")
+                self.bound[obj] = actor["bound"]
             gear = actor.get("gear", {})
             if gear:
                 from . import areasheet

@@ -6,6 +6,8 @@ from tkinter import messagebox, ttk
 from . import areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
 
+REVEALS = ("reveal", "reveal-ruler", "reveal-bound")
+
 
 def anchor(record, refs=None):
     obj = record[4]
@@ -27,6 +29,8 @@ def item_id(value):
 def parse_item(value):
     if value.startswith("@"):
         return {"item": value[1:]}
+    if value.startswith("gift "):
+        return {"gift": value[5:]}
     if "/" in value:
         game, obj = value.split("/", 1)
         return {"game": game.lower(), "object": int(obj)}
@@ -42,7 +46,7 @@ def parse_test(value):
         return {key: parse_item(arg)}
     if key in ("chance", "purse"):
         return {key: int(arg)}
-    if key in ("race", "class", "dead", "skill"):
+    if key in ("race", "class", "member", "dead", "gone", "skill"):
         return {key: arg}
     if key == "check":
         ability, limit, *extra = arg.split()
@@ -61,7 +65,8 @@ def test_text(test):
     if isinstance(test, str):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
-        if key in ("flag", "has", "count", "check", "chance", "purse", "race", "class", "dead", "skill"):
+        if key in ("flag", "has", "count", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
+                   "skill"):
             return "flag " + test
         return test
     key, value = next(iter(test.items()))
@@ -139,7 +144,7 @@ def parse(text, talk):
             else:
                 node[key] = test
         else:
-            if key == "gift" and not talk:
+            if key == "gift":
                 key, value = "give", {"gift": value}
             elif key in ("give", "take"):
                 value = parse_item(value)
@@ -150,14 +155,16 @@ def parse(text, talk):
                 value = int(value)
             elif key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block"):
                 value = list(map(int, value.split()))
-            elif key in ("reveal", "reveal-ruler") and not value:
+            elif key in REVEALS and not value:
                 value = "self"
-            elif key in ("reveal", "reveal-ruler") and "," in value:
+            elif key in REVEALS and "," in value:
                 # reveal self, Hall masks: the speaker and a group change together.
                 value = [name.strip() for name in value.split(",")]
             elif key in ("rest", "leave") and not value:
                 value = True
-            elif key not in ("set", "clear", "message", "fight", "ambush", "reveal", "reveal-ruler", "leave"):
+            elif key == "rest":
+                value = int(value)  # the hours, when not the usual eight
+            elif key not in ("set", "clear", "message", "fight", "ambush", *REVEALS, "leave"):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
     if blocks:
@@ -194,7 +201,7 @@ def steps(actions, indent=""):
         if key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block",
                    "add", "sub", "setcount"):
             value = " ".join(map(str, value))
-        elif key in ("reveal", "reveal-ruler") and isinstance(value, list):
+        elif key in REVEALS and isinstance(value, list):
             value = ", ".join(value)
         yield indent + (key if value is True else f"{key} {value}")
 

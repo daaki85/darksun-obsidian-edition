@@ -532,6 +532,19 @@ class Crossing(unittest.TestCase):
             region, _, _ = self.build(layout)
             self.assertEqual(areacheck.check(self.stock, layout, region), [])
 
+    def test_an_empty_reveal_is_refused_by_name(self):
+        # An empty list used to stop the whole installation with UnboundLocalError (#1267):
+        # a ValueError leaves just this layout out.
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        empty = json.loads(json.dumps(house))
+        lines = [line for actor in empty["actors"] for line in actor.get("talk", [])
+                 if {"reveal": ["self", "Hall masks"]} in line.get("actions", [])]
+        self.assertTrue(lines)
+        for line in lines:
+            line["actions"][line["actions"].index({"reveal": ["self", "Hall masks"]})] = {"reveal": []}
+        with self.assertRaisesRegex(ValueError, "at least one figure"):
+            self.build(empty)
+
     def test_editor_writes_a_reveal_of_several(self):
         from dsloader import areaeditstory
         lines = areaeditstory.parse("Line Enough!\nreveal self, Hall masks", True)
@@ -557,6 +570,11 @@ class Crossing(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<H", chunks["OJFF", 9000], 14)[0], 9100, name)
             slots = struct.unpack_from("<36H", chunks["SCMD", 9100])
             self.assertEqual((slots[0], slots[34]), (0, 1), name)
+            # The game takes a scripted object's anchor from the step (the ruins'
+            # door stood on its own stairs in play, 2026-12-22).
+            anchor = struct.unpack_from("<hh", chunks["OJFF", 9000], 2)
+            for step in (72, 80):
+                self.assertEqual(tuple(chunks["SCMD", 9100][step+5:step+7]), anchor, name)
             art.decode_frame(chunks["BMP ", 9100], 1)  # (the open frame exists)
         chunks = {}
         islesart.place(chunks, "sl", "salt-stack", 9000, 9100)

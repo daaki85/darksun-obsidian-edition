@@ -179,6 +179,18 @@ in JSON. Test with a save made before visiting the route.
   `if has @skimmer-key` in the other. A search with just this condition
   can set `pick` to the failure message. The alternate Open Locks
   route calls the same once-only reward routine as the key.
+* `"flag":"Tomb opened"` on a search marks the find with that flag, which can be
+  a bit, instead of a whole saved number of its own. `"closed":"The stand is
+  empty."` shows when its tests fail and after the find.
+* `{"gone":"Spawn"}` holds when nobody in the group is on the map, in any form it
+  can be revealed in. It also holds before an ambush brings the group in, so test
+  the ambush's flag beside it. Use it, not `dead`, to end a story fight.
+* `{"member":"Druid"}` holds with one anywhere in the party. `class` asks about the
+  character acting, or the leader in a trigger. No play has tested it yet.
+* A talk can give a world gift (`gift Linebreaker`) and test for it
+  (`has gift Linebreaker`). `{"rest":2}` rests two hours.
+* `"starlight flag"` names a whole external flag that the Loader sets from 00:00
+  to 03:00, as `"night flag"` is set from 18:00 to 06:00.
 * `"skill_xp":N` on a search with `pick` or `"trap":true` pays N XP to
   the thief alone (21h on the acting character), never the party, and
   names them ("Cilla gains 250 experience points!"). A thief who picks
@@ -419,6 +431,10 @@ Two reveal actions in one script leave the first only half changed, as the game
 keeps one arrival routine. An actor's `"unmasked"` gives its true form's stats,
 for example `{"level":9,"hp":65,"ac":0,"thac0":11,"xp":3000}` for the greater
 doppelgangers behind the patriarch and Dirssa.
+In a list, `reveal-ruler` gives the ruler's form to the first name only; the
+others are his court and turn into doppelgangers. `reveal-bound` is the same with
+the actor's `"bound"` stats laid over the `"unmasked"` ones (`{"ac":2}` while the
+face-binder holds him). Each form is built once, however many reveals name it.
 The change plays as a short walk one square south, so it needs that square
 open and the game running (the look pointer pauses it). The last walk's
 no-orders routine removes the temporary figures and starts the fight at the
@@ -539,6 +555,9 @@ object's SCMD (OJFF +0Eh) from slot 34, and a second 22h 5 plays slot 0 again.
 The Sewers' wall and grate have SCMD 153 and 147 for this. Imported Grey Isles
 scenery named in `islesart.TOGGLES` gets a two-step SCMD of its own (slot 34
 shows frame 1); any other scenery has none, so `toggle` on it changes nothing.
+The game draws an object with an SCMD from the step's own offset (bytes 5 and 6)
+and ignores the OJFF's, so each step repeats the anchor. Before 2026-12-22 the
+steps held 0 and such scenery stood half its width right and its height down.
 A `switch` is built on the lever (SL 2243), which plays its object's SCMD at
 every Use. On such scenery the builder starts the switch's script with one more
 22h 5 to cancel that, so the picture changes only on a `toggle` (the glyph door
