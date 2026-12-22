@@ -23783,13 +23783,7 @@ dac_tick:
         inc word [cs:dac_reads]
         mov es, [cs:far_seg]
         mov di, FAR_DAC
-        mov dx, 0x3C7
-        xor al, al
-        out dx, al
-        mov dx, 0x3C9
-        mov cx, 768
-        cld
-        rep insb
+        DAC_READ
         mov si, FAR_DAC                 ; (changed since the last read: counted, DAC_CHANGES)
         mov cx, 768
         xor bx, bx
@@ -26482,17 +26476,17 @@ dark_check:
         cmp dx, WS_EVERY
         jb .ret
 .look:  mov [cs:dark_tried], ax
-        mov dx, 0x3C7
-        xor al, al
-        out dx, al
-        mov dx, 0x3C9
+        push es
+        push fs
+        pop es
+        mov di, FAR_WS_DAC
+        DAC_READ
+        pop es
         mov di, FAR_WS_DAC
         mov cx, 768
         xor ebx, ebx                    ; (EBX: a checksum; SI: how bright in all)
         xor si, si
-.read:  in al, dx
-        mov [fs:di], al
-        movzx eax, al
+.read:  movzx eax, byte [fs:di]
         add si, ax
         cmp cx, 768 - 1*3               ; (the sum leaves out the cycled colours, 1-31:
         ja .sum                         ;  they change every frame)
@@ -32054,6 +32048,7 @@ section image
 ; worn. ZF clear only for a gladiator who wears armour on its arms, legs, head or chest (ARMOUR_WORN: not a
 ; shield, bracers or a robe); RETF 2 keeps the flags for the game's "jz".
 gl_armour:
+        call kp_if_frame        ; (interrupts as the caller had them: RETF 2 keeps these flags)
         test word [es:bx + 0x10], 0x40
         jz .out                         ; not a gladiator (ZF set)
         push es
@@ -32190,6 +32185,7 @@ DMG_SLASHING equ 0x10
 BODY_EFFECT  equ 14                     ; (the sequel's Body Weaponry: its effect names' order, SIZE_DICE's too)
 AFFINITY_EFFECT equ 3                   ; (the sequel's Animal Affinity: its claws)
 kreen_claws:
+        call kp_if_frame        ; (interrupts as the caller had them: RETF 2 keeps these flags)
         cmp word [bp - 2], -1
         jne .test
         cmp word [bp - 0x20], 0         ; (Body Weaponry's arm, the first set: a broadsword's blade)
@@ -32668,6 +32664,7 @@ ammo_cap:
         mov [bp - 0x0A], ax
         iret
 ammo_turn:
+        call kp_if_frame        ; (interrupts as the caller had them: RETF 2 keeps these flags)
         push bx
         cmp byte [cs:aoo_one], 0
         je .any
@@ -32698,6 +32695,7 @@ ammo_turn:
         pop bx
         retf 2
 ammo_okay:
+        call kp_if_frame        ; (interrupts as the caller had them: RETF 2 keeps these flags)
         push ax
         mov ax, [bp - 0x0E]
         cmp ax, [cs:ammo_out]

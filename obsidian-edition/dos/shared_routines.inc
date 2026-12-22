@@ -3,6 +3,28 @@
 ; (SHARED name). A fix here reaches both helpers; the rebuild checks prove the bytes unchanged.
 ; What each routine does is said where it is expanded.
 
+; DAC_READ: the palette's 768 values to ES:DI (DI past them after; AX, CX and DX lost). A colour at a
+; time, each with the read's index set anew and interrupts off, as the games' own readers do: the
+; games turn their moving colours round from the timer, which reads the palette too and leaves the
+; index at its own place, so a plain run of 768 reads took colours 32 and on again for its last ones.
+%macro DAC_READ 0
+        cld
+        xor cx, cx                      ; (CL the colour)
+%%colour:
+        pushf
+        cli
+        mov dx, 0x3C7
+        mov al, cl
+        out dx, al
+        mov dx, 0x3C9
+        insb
+        insb
+        insb
+        popf
+        inc cl
+        jnz %%colour
+%endmacro
+
 %macro SHARED_price_line 0
 price_line:
         pushad
@@ -1745,17 +1767,20 @@ cp_colours:                             ; CP_MAP: each of the arrow's colours as
         inc bx
         cmp bx, CP_COLS
         jb .clear
+        xor cl, cl                      ; (CL the palette's colour, BL, BH, CH its parts)
+.each:  pushf                           ; (a colour at a time: DAC_READ)
+        cli
         mov dx, 0x3C7
-        xor al, al
+        mov al, cl
         out dx, al
         mov dx, 0x3C9
-        xor cl, cl                      ; (CL the palette's colour, BL, BH, CH its parts)
-.each:  in al, dx
+        in al, dx
         mov bl, al
         in al, dx
         mov bh, al
         in al, dx
         mov ch, al
+        popf
         xor si, si                      ; (SI the arrow's colour's parts, DI the colour)
         xor di, di
 .col:   mov ax, di

@@ -29,20 +29,43 @@ DOORS = ("glyph-door", "hold-bars", "crawl-seal")
 STALLS = ("spice-stall", "silk-stall", "relic-stall")
 TIMED = {name + "-timed": name for name in STALLS}
 PAIRED = DOORS + ("glyph-open", "hold-open", "crawl-open") + STALLS + tuple(n + "-shut" for n in STALLS)
-SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED)
-LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102}
+OUTER_PAIRS = {
+    "bramble-gate": "bramble-gate-open", "signal-pyre": "lit-signal-pyre",
+    "halfling-bloom": "halfling-bloom-cut", "curse-door": "curse-door-open",
+    "device-stand": "device-stand-empty", "mirror-door": "mirror-door-clear",
+}
+OUTER = (*OUTER_PAIRS, *OUTER_PAIRS.values(), "spring-fountain")
+LANDSCAPE = ("druid-hut", "conifer", "olive", "grove-stone", "giant-hut", "giant-seat",
+             "boulder-pile", "smoke-vent", "broken-column", "tomb", "tomb-open", "ember-vent", "bone-heap")
+SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED) + OUTER + LANDSCAPE
+LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
+          "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
-TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall")
+TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall",
+           *OUTER_PAIRS, "tomb")
+# What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
+# by number). Without one it shows the donor's, "Junk" or "Lever".
+LOOKS = {
+    **dict.fromkeys(LAMP_SWITCHES, 249),  # Brazier
+    "crate": 52, "jars": 242, "obelisk": 217, "keepers-bell": 166,  # Chest, Jar, Obelisk, Gong
+    **dict.fromkeys(("standing-stones", "keepers-stone", "kivssan-stone", "collapse"), 165),  # Rock
+    **dict.fromkeys(("glyph-door", "curse-door"), 234),  # Door
+    "crawl-seal": 283, "hold-bars": 45,  # A Wall, Grate
+    "device-stand": 219, "mirror-door": 132, "tomb": 105,  # altar, Mirrors, Coffin
+    "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
+    "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
+}
 
 
-def toggle_script():
+def toggle_script(dx, dy):
     """SCMD for a two-frame toggle, as the Sewers' secret wall and grate have (SL SCMD 153 and 147):
     every slot shows frame 0 and holds; slot 34, which 22h 5 plays, shows frame 1 and holds. A second
-    22h 5 plays the object's slot 0 again."""
+    22h 5 plays the object's slot 0 again. The game draws an object with a script from the step's own
+    offset, not the OJFF's, so each step carries the anchor (dx, dy)."""
     slots = [0] * 36
     slots[34] = 1
     hold = 2  # (byte 2: stay on this step)
-    return struct.pack("<36H", *slots) + bytes([0, 0, hold, 0, 0, 0, 0, 0]) + bytes([1, 0, hold, 0, 0, 0, 0, 0])
+    return struct.pack("<36H", *slots) + bytes([0, 0, hold, 0, 0, dx, dy, 0]) + bytes([1, 0, hold, 0, 0, dx, dy, 0])
 
 
 def variant(game):
@@ -87,7 +110,7 @@ def tile(game, donor, number, palette, alternate=False):
 def scenery(ref):
     if isinstance(ref, dict) and ref.get("art", "").startswith("grey-isles/"):
         name = ref["art"].split("/", 1)[1]
-        if (name in SCENERY + ACT_TWO or name in TIMED) and len(ref) == 1:
+        if (name in SCENERY + ACT_TWO + OUTER + LANDSCAPE or name in TIMED) and len(ref) == 1:
             return name
 
 
@@ -106,7 +129,7 @@ def place(chunks, game, name, obj, pic):
     script = 0
     if toggle:
         script = pic
-        chunks["SCMD", script] = toggle_script()
+        chunks["SCMD", script] = toggle_script(width//2, height-3)
     chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, width//2, height-3, pic, script)
 
 
@@ -127,7 +150,13 @@ def build(imports, name):
 def catalogue(stock):
     result = isles.Catalogue(stock)
     names = SCENERY + (ACT_TWO if stock.game == "sl" else PAIRED) + tuple(TIMED)
+    # Append each generation after the preceding figures AND scenery.
+    if stock.game == "sl":
+        names += (*isles.OUTER_FIGURES, *OUTER, *LANDSCAPE, *isles.MORE_FIGURES)
     for i, name in enumerate(names, len(result.ids)+1):
+        if name in isles.OUTER_FIGURES or name in isles.MORE_FIGURES:
+            result.add_figure(stock, name)
+            continue
         result.ids[name] = i
         result.names[i] = label(name)
         result.refs[i] = {"art": "grey-isles/" + name}

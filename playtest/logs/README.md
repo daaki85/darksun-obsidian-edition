@@ -628,6 +628,7 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-isles-art.md) | Act 1 runners, salt camp, survivor and three talk portraits in a private SL gallery |
 | [2026-12-21](2026-12-21-isles-landing.md) | The SL landing, harbor, docks, outpost, pens and wade lane, day and night |
 | [2026-12-21](2026-12-21-skin.md) | Party skin beside the guard in the pens and Reyhan in Tyr |
+| [2026-12-22](2026-12-22-outer-isles-relief.md) | The outer isles' maps with raised walls; switchable scenery's anchor |
 | [2026-12-21](2026-12-21-isles-people.md) | Act 1 people: Toma's tally cord to Hadra (a full pack now says so), the silt runners by day only, the Journal's Isles quests |
 | [2026-12-21](2026-12-21-start-here.md) | `startat.py`: the party put in a chosen area and square, both games, DOSBox and the recompiled program; the BAD GPL EXIT at jumps explained |
 | [2026-12-21](2026-12-21-toma-goodbye.md) | Toma's one tally cord: the full pack, the retry, and "Goodbye." with no second cord |
@@ -641,6 +642,8 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-grey-scale-plus.md) | Grey's Scale +2 in both games: the types at scale's AC 1, the pieces +2, an old save's mended as it plays, the transfer's pieces AC 3 in the sequel (a new arm type) |
 | [2026-12-21](2026-12-21-grey-scale-transfer.md) | Grey's Scale into the sequel on every transfer path (#1254): no Loader object copy, an old save's pieces; control vs fixed, AC 2 and both pieces +2 AC 3 in Wake |
 | [2026-12-21](2026-12-21-isles-act-2-raid.md) | Act 2's night raid on the docks: six ssurran raiders once hired, the dying raider's words after the fight (a walk trigger fires mid-fight), the patriarch pays 500, flags shared between the isle and the house |
+| [2026-12-21](2026-12-21-isles-druid-and-giants.md) | Acts 3 and 4's drafts, first play on the Druid's and the giants' isles: the hedge golem missed a druid second in the party (`member` read object templates; fixed), the Druid, the cove, the gardener's flower with a full pack |
+| [2026-12-22](2026-12-22-isles-ruins-and-maze.md) | Acts 3 and 4's drafts in the ruins and the maze: the saved numbers ran out (a search now takes a bit), the masks, the black door at starlight, the mirror, the ruler's true form and `gone`, the pilot's two-hour wait |
 | [2026-12-21](2026-12-21-isles-mirror-images.md) | The greater doppelgangers' mirror images (DSCLOG): Dirssa made 5 at his first turn and five blows struck them, his guards none |
 | [2026-12-21](2026-12-21-isles-night-faces.md) | Acts 3 and 4 start: two guards and a hunter by night turn into doppelgangers, Kivssan's spirit, the hall question and the tribe's song unmask the patriarch and Dirssa (65 HP each); two reveals in one talk left Dirssa half changed, a full pack lost the relic's reward, narration showed the speaker's face |
 | [2026-12-21](2026-12-21-isles-act-2-village.md) | Act 2's village and plea: the skimmer pilot, the wade lane and blackwash, the shaman's word, Dirssa's trial, the matriarch's and her daughter's plea; a death counter under `flags` crashed the map |
@@ -834,3 +837,4 @@ schedules and diffs a log made or used.
 | [2026-12-20-helper-room-equiv-rav.py](files/2026-12-20-helper-room-equiv-rav.py) | [The same](2026-12-20-helper-segment-room.md): DSCLOG2's WC_ARCHER, PSI_ASK, TOME_READ and EF_KIND_TEXT, old against new |
 | [2026-12-20-helper-room-setspec.py](files/2026-12-20-helper-room-setspec.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's members' weapon specs written in the packed form (memory only) |
 | [2026-12-20-helper-room-ravrules.py](files/2026-12-20-helper-room-ravrules.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's DSCLOG2 rules word read, or bits set (memory only) |
+| [2026-12-21](2026-12-21-isles-act-1-balance.md) | Act 1's fights at levels 5 to 10: the outdoor fights and wall-walkers fall in 1 to 3 rounds; the earth elemental beats a party with no +2 weapon |

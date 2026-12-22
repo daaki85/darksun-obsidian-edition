@@ -2010,11 +2010,11 @@
           "text": "Get back! That thing will bring the roof down on us!"
         },
         {
-          "text": "I keep the lamps. My kin lit them with a thought. When a load reached the isle, the keeper there rang a bell.",
+          "text": "I keep the lamps. My people lit them just by thinking.",
           "answers": [
             {
-              "text": "When did the bell last ring?",
-              "next": 4
+              "text": "What are the lamps for?",
+              "next": 12
             },
             {
               "text": "Goodbye."
@@ -2034,7 +2034,7 @@
           ]
         },
         {
-          "text": "So the traders would know which way to go! See that rut? The last sledge through here had a broken runner.",
+          "text": "So the traders would know which way to go! And that rut next to it? The last sledge had a broken runner.",
           "answers": [
             {
               "text": "When did it reach the isle?",
@@ -2046,7 +2046,7 @@
           ]
         },
         {
-          "text": "I swore I'd keep a lamp lit for my kin. Those traders swore they'd be back by dark!",
+          "text": "I swore I'd keep a lamp lit for my people. Those traders swore they'd be back by dark!",
           "answers": [
             {
               "text": "Which traders?",
@@ -2058,7 +2058,7 @@
           ]
         },
         {
-          "text": "Traders I've known all my life. I held my lamp right up to their faces. Not one of them knew my name!",
+          "text": "Traders I've known for years. I held my lamp right up to their faces. Not one of them knew my name!",
           "answers": [
             {
               "text": "Who else lives on the isles?",
@@ -2077,7 +2077,16 @@
           ]
         },
         {
-          "text": "The Druid, for one. The traders talk about some magic scale he made. The Grey Scale, they call it."
+          "text": "The Druid, for one.",
+          "answers": [
+            {
+              "text": "What do you know about him?",
+              "next": 13
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
         },
         {
           "text": "The roof fell in behind the last sledge. You'll have to find another way.",
@@ -2100,6 +2109,21 @@
         },
         {
           "text": "Do I look like a healer? My people had healers once. They went over to the isle, long ago."
+        },
+        {
+          "text": "For the sledges. When a load reached the isle, the keeper there rang a bell.",
+          "answers": [
+            {
+              "text": "When did the bell last ring?",
+              "next": 4
+            },
+            {
+              "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "The traders talk about some magic scale he made. The Grey Scale, they call it."
         }
       ]
     },
@@ -2260,7 +2284,7 @@
     {"at": [1544, 1064, {"art": "grey-isles/fire-pit"}], "rest": true},
     {"at": [1592, 960, {"art": "grey-isles/jars"}], "water": {}},
     {"at": [200, 600, {"art": "grey-isles/chest"}], "use": {"actions": [
-      {"message": "You lift the lid of a little stone box. Inside are a keeper's ceramic pieces, left for the lamps."},
+      {"message": "You lift the lid of a little stone box. A lamp keeper hid his ceramic pieces in here!"},
       {"money": 300}], "trap": true, "skill_xp": 250}},
     {
       "at": [
@@ -2435,6 +2459,5 @@
       {"message": "The stones ahead shift on their own. Something under them is breathing...."}]},
     {"rect": [112, 29, 1, 9], "unless": "Reached the fall", "actions": [{"set": "Reached the fall"}, {"message": "The party gains 3,000 experience points!"}, {"xp": 3000}]}
   ],
-  "remap tiles": true,
-  "counters": {"Used 752 1264": 158}
+  "remap tiles": true
 }

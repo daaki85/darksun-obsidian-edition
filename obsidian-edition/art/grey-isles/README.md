@@ -106,3 +106,42 @@ the closed picture in the editor. For `glyph-door`, `hold-bars` and `crawl-seal`
 the order is closed then open. Use `glyph-open`, `hold-open` or `crawl-open` to
 preview the far side. Opening a passage also requires an accessible
 square. The [handoff](../../grey-isles/areas/sl/README.md) lists them.
+
+## Shattered Lands scenery for the outer isles
+
+Use the first name for scenery that changes in play. Its first picture
+is frame 0 and its second picture is frame 1. The second name places the
+fixed second picture. Opening a passage also needs a grid change.
+
+| Frame 0 | Frame 1 |
+| --- | --- |
+| `bramble-gate` | `bramble-gate-open` |
+| `signal-pyre` | `lit-signal-pyre` |
+| `halfling-bloom` | `halfling-bloom-cut` |
+| `curse-door` | `curse-door-open` |
+| `device-stand` | `device-stand-empty` |
+| `mirror-door` | `mirror-door-clear` |
+
+The spring uses the single picture `spring-fountain`. The figure names
+are `wood-golem` and `silt-spawn`. These names belong to the SL bank.
+
+## Shattered Lands landscape additions
+
+The earlier numbers 1–20 keep their original pictures. In the druid,
+giants and ruins banks, 21–24 are silt and 25–38 join it to solid
+ground. The isles have two boulder rims per shape. The ruins have
+wind-scoured paving instead. For a low beach use 39–52. Ground fills
+are 53–56, earth transitions 57–70 and earth fills 71–74.
+For each transition add the occupied corners (NW 1, NE 2, SW 4, SE 8)
+to the number just before its range.
+
+For a two-square hedge, fill both rows with druid 75 plus the adjacent
+hedges (north 1, east 2, south 4, west 8). The open south side has
+exposed roots. Giants and ruins 75–90 are masonry. Stairs, pillar
+quarters and deep rock use 91–94, 95–98 and 99–102 (maze 21–24,
+25–28 and 29–32). The quarters go left to right, top row first.
+
+Use `tomb` as the switch and `tomb-open` for a fixed open picture.
+Only `ember-vent` emits light. `halfling-bloom` is supplied
+as a separate inventory picture in items/sl. `heir-well`, `survivor-well` and `chief-giant`
+are separate standing figures. These art entries grant no new powers.

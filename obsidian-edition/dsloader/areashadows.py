@@ -22,13 +22,15 @@ def darker(game, palette):
     wake = game == "wotr"
     colours = [tuple(palette[i:i+3]) for i in range(0, 768, 3)]
     stable = range(32, 256) if wake else range(24, 240)
-    gain = (189, 189, 189) if wake else (187, 180, 188)
-    offset = (0, 0, 0) if wake else (1393, -469, -72)
+    warm = (187, 180, 188), (1393, -469, -72)  # the fit to the game's own sand and brick
+    even = (189, 189, 189) if wake else (189, 185, 196), (0, 0, 0)
     keep = ravshine.CYCLED if wake else {p for run, _ in ravshine.SL_RUNS for p in run}
     table = bytearray(range(256))
     for i, rgb in enumerate(colours):
         if i in keep or i == 0:
             continue
+        # SL's warm fit suits light sand and brick. Slate, grass and dark earth turn red with it.
+        gain, offset = warm if not wake and min(rgb) >= 24 and rgb[0] >= max(rgb[1:]) + 5 else even
         r, g, b = (max(0, (c*k + a) >> 8) for c, k, a in zip(rgb, gain, offset))
         limit = sum(rgb)*7//8
         best = float("inf")
