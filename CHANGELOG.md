@@ -59,6 +59,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs** (branch `claude/thieves-tools-ring-note`): the module index says the party keeps old Thieves' Tools, renamed and
+repainted (#1289), and `ring.py`'s note on its item history no longer names a report that is gone (#1300).
+
 **The area editor's Scripts window has pages for This map, Visits and Hours** (branch `claude/area-settings-pages`): the
 sky and night flag, arrival squares, needed maps and shared flags, who may be there when the party arrives, and the
 game's own people by the hour. A disguised figure's unmasked stats are on Placement. Talk lines can have names
