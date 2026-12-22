@@ -1084,6 +1084,7 @@ EFFECT_STONESKIN = 48  # (a charge a blow it stops: the dice log's "the blow sto
 EFFECT_FLESH_ARMOR, EFFECT_VESTMENTS = 59, 60
 # the others the game's AC routine counts (7C557h: GameData.attack_ac)
 EFFECT_IMPROVED_AC, EFFECT_BIOFEEDBACK, EFFECT_SHIELDED, EFFECT_DISPEL_EVIL, EFFECT_DISPLACEMENT = 2, 4, 46, 52, 58
+ARACHNIDA_SAVE = 4  # (a Cloak of Arachnida's on the paralysis/poison/death save: DSCLOG's SPIDER_SAVE)
 DISPLACED_SAVE = 2  # (a Cloak of Displacement's on each save, the DMG's: DSCLOG's)
 DISPEL_EVIL_RACE = 14  # (the sheet's race Dispelling evil's 7 counts against: 7AF65h)
 BODY_ARMOUR_SLOTS = tuple(EQUIP_SLOTS.index(s) for s in ("arm", "legs", "chest"))  # (the armour the spells stand in for)
@@ -2046,7 +2047,7 @@ class GameData:
         theirs = {x.id for x in effects if x.owner == caster} if caster != target else set()
         caster_sheet = self.sheet(ci) if ci is not None else b""
         out: List[Tuple[int, str]] = []
-        out += self.protection(ti) + self.displaced(ti)
+        out += self.protection(ti) + self.displaced(ti) + self.arachnida(ti, save)
         from . import kits
         for kid in self.kit_ids(ti):
             if kits.save(kid, spell, kinds):
@@ -2662,7 +2663,7 @@ class GameData:
         out = []
         for save in range(1, 6):
             parts: List[Tuple[int, str]] = []
-            parts += protection
+            parts += protection + self.arachnida(creature, save)
             if EFFECT_SAVE_PENALTY in ids:
                 parts.append((-1, EFFECT_NAMES[EFFECT_SAVE_PENALTY]))
             if EFFECT_SPIRIT_ARMOR in ids and save != PPD_SAVE:
@@ -2956,6 +2957,16 @@ class GameData:
         if any(item[ITEM_SLOT] == CLOAK_SLOT and struct.unpack_from("<H", item, self.DISPLACEMENT_WORD)[0]
                == self.DISPLACEMENT_POWER for _, item, _ in self._worn(creature)):
             return [(DISPLACED_SAVE, "Cloak of Displacement")]
+        return []
+
+    ARACHNIDA_POWER = 118  # (Free Action's; the sequel's its own, in the same word: ravlog)
+
+    def arachnida(self, creature: int, save: int) -> List[Tuple[int, str]]:
+        """A Cloak of Arachnida's +4, as protection's list, on the paralysis/poison/death save alone: worn on the
+        back, its power Free Action (DSCLOG's CLOAK_SAVE)."""
+        if save == PPD_SAVE and any(item[ITEM_SLOT] == CLOAK_SLOT and struct.unpack_from(
+                "<H", item, self.DISPLACEMENT_WORD)[0] == self.ARACHNIDA_POWER for _, item, _ in self._worn(creature)):
+            return [(ARACHNIDA_SAVE, "Cloak of Arachnida")]
         return []
 
     def protection(self, creature: int) -> List[Tuple[int, str]]:

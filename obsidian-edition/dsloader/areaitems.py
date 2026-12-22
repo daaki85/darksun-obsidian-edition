@@ -5,12 +5,14 @@ import re
 import struct
 from pathlib import Path
 
-from . import dataitems, gff, isles, prices, ravager
+from . import dataitems, game as gamedata, gff, isles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
-         "displacement-cloak")
+         "displacement-cloak", "smoking-mirror", "maca", "fire-ring", "arachnida-cloak",
+         "protection-cloak-2")
 WORN = ICONS[:4]
+PLAIN_CLOAK = 65
 # SL type offsets. Wake omits four bytes before material and uses a byte for weight.
 RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (12, 100), "dice": (13, 20),
          "damage": (14, 127), "classes": (16, 65535), "ac": (18, 20)}
@@ -104,8 +106,8 @@ def prepare(imports, layout):
     for key, spec in definitions.items():
         if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", key):
             raise ValueError("Use a short lowercase item key without spaces")
-        areastory.keys(spec, "base name edit icon worn quest shared " + " ".join((*RULES, *INSTANCE)))
-        for option in ("edit", "quest", "shared"):
+        areastory.keys(spec, "base name edit icon worn quest shared protection " + " ".join((*RULES, *INSTANCE)))
+        for option in ("edit", "quest", "shared", "protection"):
             if type(spec.get(option, False)) is not bool:
                 raise ValueError(f"{option} must be true or false")
         base = areas.number(spec["base"], 1, 32767)
@@ -150,6 +152,11 @@ def prepare(imports, layout):
         if spec.get("quest"):
             # Both games accept a zero-price sale and take the item.
             put(record, 6, prices.NOT_FOR_SALE)
+        if spec.get("protection"):
+            # The mod's Cloak of Protection type: its plus counts for AC and saves, under that cloak's rules.
+            if rav or word(record, 10) != PLAIN_CLOAK:
+                raise ValueError("Only Shattered Lands' plain cloak can be a cloak of protection")
+            put(record, 10, gamedata.CLOAK_TYPE)
         kind = word(record, 10)
         table = imports.objects[ravager.TYPES_CHUNK] if rav else stock.scripts["IT1R", 1]
         size = 15 if rav else 20

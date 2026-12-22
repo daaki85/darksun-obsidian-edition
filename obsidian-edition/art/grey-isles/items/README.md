@@ -21,6 +21,10 @@ have walk and combat banks for these four pieces.
 * `javelin` is the harpoon's shaft with a knapped obsidian point. Wake's copy is the same picture in its colours.
 * `displacement-cloak` is an upright hooded cloak in pale cloth, unlike the game's sideways cloaks, with sparks in the
   water blues each game cycles.
+* `arachnida-cloak` and `protection-cloak-2` keep the fall of the game's own cloak: black with a pale web and a red
+  spider, and royal blue with a gold lining.
+* `smoking-mirror` is the obsidian dagger with violet on its polished flat, `maca` the club with obsidian teeth,
+  `fire-ring` a ring with a flame for its stone, and `quickness-manual` a closed book in green.
 
 The thri-kreen has no class outfit. Its two weapon banks live under
 `313/Thri-kreen`. An empty layer in a particular pose leaves the figure

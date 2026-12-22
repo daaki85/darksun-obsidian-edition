@@ -221,9 +221,25 @@ MAGIC = {
 ISLES = {
     CLOTHES: (("Cloak of Displacement",
                "A Cloak of Displacement! It bends the light, so you never stand quite where you seem "
-               "to. An enemy's first blow cuts empty air, and the rest often go wide."),),
+               "to. An enemy's first blow cuts empty air, and the rest often go wide."),
+              ("Cloak of Arachnida",
+               "A Cloak of Arachnida! It's woven from spider silk. Webs and holding spells slide right off, "
+               "and poison has a hard time taking hold."),),
+    RINGS: (("Ring of Fire Resistance",
+             "A Ring of Fire Resistance! The stone came out of a fire-mountain. It drinks in heat, so "
+             "flames only singe the one who wears it."),),
+    # (the Smoking Mirror: Draj's emblem, and the coward's reflection that strangles him; the Flowery Wars and their
+    # stone-edged clubs: Veiled Alliance pp. 39-41)
+    WEAPONS: (("Smoking Mirror",
+               "The Smoking Mirror! It's Draj's own emblem. A coward who looks in sees a dark shape. They "
+               "say it climbs out and strangles him."),
+              ("Maca",
+               "A Draji maca! Their soldiers swing these in the Flowery Wars. The blades along its "
+               "edges are obsidian, and the magic keeps them from breaking."),),
 }
-AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak"}
+AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Ring of Fire Resistance": "36/fire-ring",
+              "Smoking Mirror": "17/smoking-mirror", "Maca": "17/maca",
+              "Cloak of Arachnida": "17/arachnida-cloak"}
 
 
 def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: bool = True,

@@ -1335,6 +1335,7 @@ class RavGameData(game.GameData):
                 reach *= 2
         return reach or 1
 
+    ARACHNIDA_POWER = 176
     DISPLACEMENT_POWER, DISPLACEMENT_WORD = 250, RAV_ITEM_POWER  # (SL's displaced, by the sequel's numbers)
 
     def save_protection(self, creature: int, spell: int) -> List[Tuple[int, str]]:
@@ -1409,7 +1410,7 @@ class RavGameData(game.GameData):
         category, kinds = struct.unpack_from("<H", rec, 0x11)[0], struct.unpack_from("<H", rec, 0x1A)[0]
         mine, theirs = self._effect_ids(target), self._effect_ids(caster)
         caster_sheet = self.sheet(ci) if ci is not None else b""
-        out = self.save_protection(ti, spell)  # (DSCLOG2's PROT_SAVE, then its KIT_SAVE)
+        out = self.save_protection(ti, spell) + self.arachnida(ti, save)  # (DSCLOG2's PROT_SAVE, then its KIT_SAVE)
         from . import kits
         for kid in self.kit_ids(ti):
             if kits.save(kid, spell, kinds):

@@ -17471,7 +17471,15 @@ cloak_displaces:
         je .worn
         clc
         ret
-.worn:  pusha
+.worn:  push dx
+        mov dx, DISPLACED_POWER
+        call cloak_power
+        pop dx
+        ret
+; CLOAK_POWER: CF set if combatant AX wears on the back an item of power DX. DS the game's; all registers kept.
+cloak_power:
+        mov [cs:cloak_want], dx
+        pusha
         push es
         push word [cs:ws_slot]
         push word [cs:ws_type]
@@ -17492,7 +17500,8 @@ cloak_displaces:
         je .no
         imul bx, [cs:ws_item], 0x15
         les di, [ITEMS]
-        cmp word [es:bx + di + 2], DISPLACED_POWER
+        mov ax, [cs:cloak_want]
+        cmp [es:bx + di + 2], ax
         jne .no
         stc
         jmp short .out
@@ -17507,16 +17516,30 @@ cloak_displaces:
         pop es
         popa
         ret
-; CLOAK_SAVE: SI (a saving throw's modifiers) DISPLACED_SAVE more if the one saving (combatant DI) wears it.
-; DS the game's; others kept.
+cloak_want dw 0
+; CLOAK_SAVE: SI (a saving throw's modifiers) DISPLACED_SAVE more if the one saving (combatant DI) wears it, and
+; SPIDER_SAVE more on the paralysis/poison/death save alone in a CLOAK OF ARACHNIDA (the Cloak Seller's, Draj;
+; the user's item, 2026-12-22): on the back, an item whose power is Free Action, the game's own rest of it.
+; SS:BX the frame of the save modifiers' routine ([BP+12h] the save). DS the game's; others kept.
+SPIDER_POWER    equ 118             ; (Free Action, 117, + 1)
+SPIDER_SAVE     equ 4
 cloak_save:
         push ax
+        push dx
         mov ax, di
         call cloak_displaces
-        pop ax
-        jnc .ret
+        jnc .spider
         add si, DISPLACED_SAVE
-.ret:   ret
+.spider:
+        cmp word [ss:bx + 0x12], 1
+        jne .out
+        mov dx, SPIDER_POWER
+        call cloak_power
+        jnc .out
+        add si, SPIDER_SAVE
+.out:   pop dx
+        pop ax
+        ret
 held_damage:                        ; (normal damage: the game's doubling gone with the switch)
         mov ax, [bp - 4]
         iret

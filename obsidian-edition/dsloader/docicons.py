@@ -60,7 +60,8 @@ ICONS: Dict[str, int] = {
 
 # The Grey Isles' own items (areaitems.ICONS), drawn from their pictures in art/: their objects are numbered as an
 # installation builds them.
-AREA_ICONS: Dict[str, str] = {"cloak-of-displacement": "displacement-cloak"}
+AREA_ICONS: Dict[str, str] = {"cloak-of-displacement": "displacement-cloak",
+                              "ring-of-fire-resistance": "fire-ring"}
 
 # Wake of the Ravager's items, by the sequel's object (its OJFF's picture): its magic items (their own objects,
 # 600 on and 30000 on) and its plain weapons and chest armour (the picture its items show). Five of its items have
