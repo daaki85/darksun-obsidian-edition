@@ -1029,10 +1029,13 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             dest = os.path.join(DOS_DIR, icons.OBJECTS_FILE)
             prepcache.forget(dest)
             try:
-                if not icons.write_objects(objects, dest, on)[0]:
-                    _remove_override(dest)
+                restored = icons.write_objects(objects, dest, on)[0]
             except (gff.GffError, OSError, KeyError, struct.error, ValueError, IndexError):
+                restored = False
+            if not restored:  # (a disk with no room left: and with the objects go the regions naming them)
                 _remove_override(dest)
+                for region in worldgear.regions(worldgear.GIFTS + worldgear.MAGIC):
+                    _remove_override(os.path.join(DOS_DIR, worldgear.region_file(region)))
                 LEFT_OUT.append("the new items, people and icons (could not restore the original commander)")
         # ... but the item types and names, which the Loader's items need (itemtables.py), in a copy
         # of their own if they can be
