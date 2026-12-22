@@ -195,9 +195,11 @@ def door_pairs(objects, rav):
                 yield odd
 
 
-def door_numbers(actors, objects, rav, fittings=()):
-    """Match leaves by their stock displacement, independent of placement order."""
-    pairs = door_pairs(objects, rav)
+def door_numbers(actors, objects, rav, fittings=(), book=None, kind_of=str):
+    """Match leaves by their stock displacement, independent of placement order. A pair stays with its door from
+    start to start: BOOK (areanumbers.Numbers) keeps its odd number, KIND_OF names what stands there."""
+    book = book or areanumbers.Numbers()
+    pairs = list(door_pairs(objects, rav))
     leaves = {}
     for actor in actors:
         if "door" in actor:
@@ -206,10 +208,11 @@ def door_numbers(actors, objects, rav, fittings=()):
                 raise ValueError("Choose a stock door or gate")
             leaves[x, y, n] = actor["door"]
     numbers = {}
-    for (x, y, n), rule in leaves.items():
-        if not n % 2 and n not in fittings:
-            continue
-        pair = next(pairs, None)
+    doors = [leaf for leaf in leaves if leaf[2] % 2 or leaf[2] in fittings]
+    parts = book.moved(areanumbers.OBJECT, [(f"door {kind_of(n)}", f"{x},{y}") for x, y, n in doors])
+    for (x, y, n), part in zip(doors, parts):
+        rule = leaves[x, y, n]
+        pair = book.take(areanumbers.OBJECT, part, pairs, pairs.__contains__)
         if pair is None:
             raise ValueError("No free door pairs left")
         numbers[x, y, n] = pair
@@ -1710,7 +1713,7 @@ class Story:
         # Action 2 requires native IDs and can also change the adjoining leaf.
         fittings = {n: islesart.scenery(ref) for n, ref in self.imports.refs.items()
                     if islesart.scenery(ref) in islesart.DOORS} if self.imports else {}
-        doors = door_numbers(self.layout.get("actors", []), objects, rav, fittings)
+        doors = door_numbers(self.layout.get("actors", []), objects, rav, fittings, self.numbers, self.kind_of)
         shifted = False
         actors = list(self.layout.get("actors", []))
         if not self.rest_allowed:
