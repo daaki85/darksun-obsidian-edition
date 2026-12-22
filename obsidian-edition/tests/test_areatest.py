@@ -102,13 +102,17 @@ class Plan(unittest.TestCase):
             cloud.mkdir()
             old.write_bytes(b"mine")
             Path(cloud, "SAVE02.SAV").write_bytes(b"cloud")
+            mixed = {Path(folder, "Save03.Sav"): b"three", Path(cloud, "CharSave.gff"): b"party"}
+            for path, data in mixed.items():
+                path.write_bytes(data)
             test.keep_saves(folder)
-            old.write_bytes(b"test")
+            for path in (old, *mixed):
+                path.write_bytes(b"test")
             Path(cloud, "SAVE02.SAV").unlink()
             Path(cloud, "SAVQ01.SAV").write_bytes(b"test")
             test.restore_saves()
             self.assertEqual({p.name: p.read_bytes() for p in areatest._saves([Path(folder), cloud])},
-                             {"SAVE01.SAV": b"mine", "SAVE02.SAV": b"cloud"})
+                             {"SAVE01.SAV": b"mine", "SAVE02.SAV": b"cloud", "Save03.Sav": b"three", "CharSave.gff": b"party"})
 
 
 @unittest.skipUnless(SL and WOTR, "needs both games")
