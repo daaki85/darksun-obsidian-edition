@@ -57,10 +57,6 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
-**Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
-`codex/light-items` are off its keep list. Their work came in long ago by other pull requests. A one-time
-list (`DELETE_ONCE`) has it delete eleven old branches the user approved, each only at the commit that was checked.
-
 ## Unreleased (branch `obsidian-edition`)
 
 **Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
@@ -533,6 +529,10 @@ cut to the developer's side, with a contents list and links into the area editor
 modules. The Dragon Kings' slot tables, Bigby's Fist and the sequel's spell texts are documented, and the zip ships
 Act 1's layouts. Strays in `reports/` and `playtest/logs/files` are moved or removed, and ROUTE tells the fire ring
 and the well apart.
+
+**Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
+`codex/light-items` are off its keep list. It can also delete branches the user approved from a one-time list
+(`DELETE_ONCE`), each only at the commit that was checked. Eleven old ones went that way, and the list is empty again.
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 
