@@ -45,7 +45,7 @@ SPOTS = {
     (2072, FIGHT, 11): {**_BOW_WRIST, (28, 15): (OWN, 88),
                         (9, 25): (OWN, 134), (23, 27): (OWN, 129)},  # (and studs of his old clothes)
     (2074, FIGHT, 11): _BOW_WRIST,
-    (2074, FIGHT, 2): {(6, 0): (OWN, CLEAR), (8, 0): (OWN, CLEAR)},
+    (2074, FIGHT, 2): {(6, 0): (OWN, 134), (7, 0): (OWN, 132), (8, 0): (OWN, 129)},  # (rounded as the man's)
     (2074, FIGHT, 10): {(15, 31): (OWN, 129), (16, 31): (134, 146)},  # (a hole in the bare thigh, and its rim)
     # The half-elf woman: a hole in her neck.
     (307, WALK, 12): {(13, 6): (CLEAR, 146)},
@@ -85,14 +85,6 @@ _patch((2055,), _FIGHTERS, LEGS, {
 _patch((2053, 2055), _FIGHTERS, LEGS, {
     (WALK, 3): {(9, 14): (17,)},
     (FIGHT, 9): {(7, 13): (17,), (7, 14): (17,)}})
-# The human man's Druid mantle: a loop of single pixels in the air behind his shoulder, and a pixel by his knee.
-_patch((2095,), ("Druid",), None, {
-    (WALK, 2): {(-2, 9): (CLEAR, CLEAR), (-3, 10): (CLEAR,)},
-    (WALK, 11): {(-1, 9): (CLEAR,), (-2, 10): (CLEAR,)},
-    (WALK, 13): {(-1, 8): (CLEAR, CLEAR), (-2, 9): (CLEAR,)},
-    (WALK, 14): {(1, 9): (CLEAR,), (0, 10): (CLEAR,)},
-    (FIGHT, 8): {(1, 6): (CLEAR, CLEAR), (0, 7): (CLEAR,)},
-    (FIGHT, 12): {(5, 17): (CLEAR,)}})
 # The human woman's Psionicist wrap: what was left of the cloak it took the place of.
 _patch((2099,), ("Psionicist",), None, {
     (FIGHT, 6): {(7, 15): (CLEAR, CLEAR), (7, 16): (CLEAR, CLEAR), (7, 17): (CLEAR, CLEAR), (8, 18): (CLEAR, CLEAR)},
@@ -188,52 +180,6 @@ _patch((2072,), ("Fighter",), ARMS, {
     (FIGHT, 12): {(13, 6): (63, 62, 194), (13, 7): (62, 206, 205)}})
 
 
-# The human man's Druid cape. The game's own cape is long, and his side views had a piece of it; the others had only the
-# short mantle. All of it is laid under the mantle here, in the game's own folds (as his Mage wears it) and the Druid's
-# greens. The paint of each of the Mage's shades:
-_CAPE_GREENS = {208: 69, 17: 188, 174: 188, 175: 188, 18: 188, 112: 53, 58: 53, 74: 53, 115: 54, 59: 54, 239: 55,
-                232: 55, 238: 227}
-
-
-def _box(xs, ys):
-    return {(x, y) for x in range(xs[0], xs[1] + 1) for y in range(ys[0], ys[1] + 1)}
-
-
-# (combat, frame): what is left out: slivers that stand alone beyond an arm, and the part in front of the belly.
-_CAPE_SCRAPS = {
-    (WALK, 0): _box((1, 4), (16, 17)),
-    (WALK, 3): _box((-2, 4), (15, 16)) | {(-2, 14), (17, 15)},
-    (WALK, 4): _box((18, 20), (11, 16)),
-    (WALK, 6): {(0, 14), (1, 14), (0, 16)},
-    (FIGHT, 6): _box((13, 16), (17, 24)) | {(12, 23), (12, 24)},
-}
-
-
-def _with_cape(frame, scraps):
-    """FRAME of the human man's Druid, with the game's cape under the mantle."""
-    left, top = frame.corner
-    mantle = {fold[:2] for fold in frame.cloak}
-    cape = {(x, y): _CAPE_GREENS[shade] for x, y, shade in frame.equipped_cape
-            if (x, y) not in mantle and (x, y) not in scraps}
-    for (x, y), paint in cape.items():
-        if paint == 188 and (x, y + 1) not in cape and cape.get((x, y - 1)) in (54, 55, 227):
-            cape[x, y] = 53  # a light fold runs on into the hem, which is one dark line on the Mage
-        frame.image[y + top][x + left] = cape[x, y]
-    frame = _without(frame, cape.keys())
-    return frame._replace(cloak=frame.cloak + tuple((x, y, _FOLDS[paint]) for (x, y), paint in cape.items()))
-
-
-_HALF_ELF_DRUIDS = ("Druid", "Druid/Fighter", "Druid/Psionicist", "Druid/Thief", "Druid/Fighter/Thief",
-                    "Druid/Psionicist/Thief", "Druid/Preserver", "Druid/Fighter/Preserver",
-                    "Druid/Preserver/Psionicist", "Druid/Preserver/Thief", "Druid/Fighter/Psionicist")
-# The half-elf man's Druid cape in the low swing, seen from behind: only its edges were drawn, on a bare back. The
-# mixes that carry a second class's cloth down the middle of it keep that.
-_patch((306,), _HALF_ELF_DRUIDS, CLOTH, {(FIGHT, 5): {
-    (17, 7): (188,), (19, 8): (53, 188), (19, 9): (53,), (19, 10): (54, 53), (19, 11): (53, 188),
-    (19, 12): (53, 53, 188), (19, 13): (188, 53, 188), (19, 14): (54, 188, 53, 69), (19, 15): (69,),
-    (21, 15): (188,)}})
-_patch((306,), _HALF_ELF_DRUIDS[:6], CLOTH, {(FIGHT, 5): {(18, 13): (53,), (17, 14): (54, 53)}})
-
 # The human woman's Thief hood: the hair that hung out of it, tucked in. The back of the hood falls in one line from the
 # crown to the shoulder. (Her hair still lies loose where she has fallen, as the other women's does.)
 _patch((2099,), ("Thief",), CLOTH, {
@@ -255,7 +201,7 @@ _patch((2099,), ("Thief",), None, {
                  (10, 7): (CLEAR,)}})
 
 # How light a worn cloak's dye is on each paint of that cloth.
-_FOLDS = {69: 0, 188: 1, 189: 2, 53: 2, 54: 3, 55: 4, 227: 4, 17: 0, 18: 1, 19: 1, 20: 2, 21: 2, 22: 2}
+_FOLDS = {17: 0, 18: 1, 19: 1, 20: 2, 21: 2, 22: 2}
 
 
 def mended(frame, model, role, combat, f):
@@ -281,8 +227,6 @@ def mended(frame, model, role, combat, f):
         frame.regions[patch.part].extend(patch.points)
         if patch.trim:
             frame = frame._replace(armor_trim=frame.armor_trim.union(patch.points))
-    if (model, role) == (2095, "Druid"):
-        frame = _with_cape(frame, _CAPE_SCRAPS.get((combat, f), ()))
     return frame
 
 

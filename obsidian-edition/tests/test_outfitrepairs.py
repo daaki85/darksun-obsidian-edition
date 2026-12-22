@@ -52,17 +52,34 @@ class RepairTests(unittest.TestCase):
                             if paint == repairs.CLEAR:
                                 self.assertNotIn(point, costume.armor_trim.union(folds))
 
-    def test_human_man_druid_wears_the_games_cape_in_every_pose(self):
-        for combat in (repairs.WALK, repairs.FIGHT):
-            for f, costume in enumerate(co.frames("Druid", combat, 2095)):
-                scraps = repairs._CAPE_SCRAPS.get((combat, f), set())
-                cape = {(x, y) for x, y, _ in costume.equipped_cape} - scraps
-                folds = [fold[:2] for fold in costume.cloak]
-                with self.subTest(combat=combat, frame=f):
-                    self.assertGreater(len(cape), 20)
-                    self.assertLessEqual(cape, set(folds))
-                    self.assertEqual(len(folds), len(set(folds)))
-                    self.assertFalse(cape & set().union(*costume.regions.values()))
+    def test_every_druid_wears_one_whole_cape_in_every_pose(self):
+        """The elf woman's Druids keep the long cape of her own stock figure, so they are not in this list."""
+        for model in (2095, 2099, halfelf.MAN, halfelf.WOMAN, 2068, 2070, 2093):
+            for role in (role for role in ROLES[model] if role.startswith("Druid")):
+                for combat in (repairs.WALK, repairs.FIGHT):
+                    for f, costume in enumerate(co.frames(role, combat, model)):
+                        left, top = costume.corner
+                        cape = {(x, y) for x, y, _ in costume.cloak}
+                        with self.subTest(model=model, role=role, combat=combat, frame=f):
+                            self.assertEqual(costume.equipped_cape, ())  # (a worn cloak dyes the cape itself)
+                            self.assertEqual(len(cape), len(costume.cloak))
+                            self.assertGreater(len(cape), 10)
+                            self.assertFalse(cape & set().union(*costume.regions.values()))
+                            for x, y in cape:
+                                self.assertNotEqual(costume.image[y + top][x + left], repairs.CLEAR)
+                            if not combat and f in (1, 7, 8, 9, 10):  # (from behind it reaches the legs, with no hole in it)
+                                low = max(y for _, y in cape)
+                                self.assertGreater(low - min(y for _, y in cape), 9)
+                                self.assertGreaterEqual(len(cape), 105)
+
+    def test_a_druids_cape_shows_its_dark_lining_from_the_front(self):
+        for model in (2095, 2099, halfelf.MAN, halfelf.WOMAN, 2068, 2070, 2093):
+            for f in (0, 3, 4, 5, 6):
+                costume = co.frames("Druid", repairs.WALK, model)[f]
+                left, top = costume.corner
+                lining = sum(row.count(254) for row in costume.image[top + 9:top + 22])
+                with self.subTest(model=model, frame=f):
+                    self.assertGreaterEqual(lining, 5)
 
     def test_a_shoulder_guard_lies_on_the_body(self):
         """The elf man's side walks have a wider image than their masks: the guard is in the image's columns."""

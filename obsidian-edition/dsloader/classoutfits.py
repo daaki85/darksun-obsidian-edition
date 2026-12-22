@@ -333,7 +333,7 @@ def frames(role, combat, model=2095):
     # A wrap, jerkin or short tippet has no full back panel to dye. For a
     # separate outer cloak, take the unhooded drape cut for the same body.
     mantle = ()
-    if (model in (2095, 2099) and role == "Psionicist") or (model == 2095 and role == "Druid"):
+    if model in (2095, 2099) and role == "Psionicist":
         mantle = frames("Mage", combat, model)
     elif model in HALF_ELF_SOURCES and role == "Fighter":
         mantle = frames("Preserver", combat, model)
@@ -356,8 +356,9 @@ def frames(role, combat, model=2095):
                         if bits & bit:
                             regions[bit].append((x - left, y - top))
         dye_rows = art.decode_frame(cloaks, f)[2]
-        dye_left = left + (len(dye_rows[0]) - len(mask[0])) // 2
-        folds = tuple((x - dye_left, y - top, shade - 1)
+        # (an image and its dye can be wider and taller than the masks, for a cape that reaches further)
+        dye_left, dye_top = left + (len(dye_rows[0]) - len(mask[0])) // 2, top + len(dye_rows) - len(mask)
+        folds = tuple((x - dye_left, y - dye_top, shade - 1)
                       for y, row in enumerate(dye_rows)
                       for x, shade in enumerate(row) if shade is not None)
         head = ()
@@ -365,7 +366,7 @@ def frames(role, combat, model=2095):
             head = tuple((x - left, y - top)
                          for y, row in enumerate(art.decode_frame(heads, f)[2])
                          for x, pixel in enumerate(row) if pixel is not None)
-        corner = left + (len(image[0]) - len(mask[0])) // 2, top  # (some images are wider than their masks)
+        corner = left + (len(image[0]) - len(mask[0])) // 2, top + len(image) - len(mask)
         frame = Frame(image, regions, folds, head, native_cloak=native_cloak, corner=corner)
         pose = f + 15 * combat
         cape = ()

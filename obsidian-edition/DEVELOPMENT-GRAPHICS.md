@@ -197,9 +197,12 @@ outfit of a figure (the game's own white dots, holes), `PATCHES` for the outfits
 left out, a loose scrap). A patch joins its region, so armour covers it like the cloth round it; one marked
 `CLOTH` joins the outfit's own cape or hood, which a worn cloak dyes. Draw a patch with the light of the body
 under it and an uneven edge, and look at it in both games' colours: Wake of the Ravager shows 54 and 55 as teal
-and 188 and 189 as leaf green, so a fold needs 53 between them. Where the game's own figure has the garment, recolour
-that rather than draw one: the human man Druid's cape is the one his Mage wears (`Frame.equipped_cape`), in greens
-(`_with_cape`). Points are in the game's own picture; `Frame.corner` says where that picture begins on the layer's
+and 188 and 189 as leaf green, so a fold needs 53 between them. Where a figure of the game's own
+wears the garment on that body, recolour it rather than draw one. The Druids' cape, in the outfit archives, comes from two
+such figures: the caped old man (pictures 2123 and 2124, on the human man's body) for the men and both halflings, and the
+human woman's own green cape (2099 and 2100) for the two women. Its folds are the outfit's `cloak`, so a worn cloak dyes
+them; the black lining (254) is not dyed. An outfit's image and its dye may be wider and taller than its masks, for a cape
+that reaches further than the body. Points are in the game's own picture; `Frame.corner` says where that picture begins on the layer's
 wider image. To see one picture of an outfit in the running game, use `playtest/outfitpose.py`
 ([play log](../playtest/logs/2026-12-22-outfit-pixels.md)).
 
