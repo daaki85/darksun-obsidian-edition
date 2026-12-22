@@ -501,6 +501,17 @@ def reachable(lines):
 
 
 
+def absent(objs):
+    """The tests that every private figure in OBJS is dead or not here: SSI's distance is then 999."""
+    tests = []
+    for obj in objs:
+        if tests:
+            tests.append("and")
+        distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
+        tests.extend(["(", "(", distance, ")", "==", number(999), ")"])
+    return tests
+
+
 def encounters(layout):
     """The layout's encounters: one object, or a list of them (each with its own visit flag)."""
     found = layout.get("encounter")
@@ -707,13 +718,7 @@ class Story:
                 raise ValueError(f"Unknown group {value}")
             members = self.groups[value]
             forms = [obj for (_, owner), obj in self.forms.items() if owner in members]
-            tests = []
-            for obj in [*members, *forms]:
-                if tests:
-                    tests.append("and")
-                distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
-                tests.extend(["(", "(", distance, ")", "==", number(999), ")"])
-            return tests
+            return absent([*members, *forms])
         if key == "member":
             # Anyone in the party, not only the character acting (or the leader, in a trigger).
             # A field of object 1 to 3 is an object's template, not a party member, and 34h (the
@@ -1444,13 +1449,7 @@ class Story:
             return
         # 65h also fires on resisted hits. On the way out, use SSI's
         # distance sentinel (999 = absent) for each private actor instead.
-        tests = []
-        for group in (encounter["repeat_after"], encounter["group"]):
-            for obj in self.groups[group]:
-                if tests:
-                    tests.append("and")
-                distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
-                tests.extend(["(", "(", distance, ")", "==", number(999), ")"])
+        tests = absent([*self.groups[encounter["repeat_after"]], *self.groups[encounter["group"]]])
 
         def rearm():
             self.actions(script, {"actions": [{"set": encounter["ready"]}]})
@@ -1489,7 +1488,13 @@ class Story:
                 self.actions(script, {"actions": [{"set": state}]})
             for obj in group:
                 _, x, y = self.figures[obj]
-                command(script, 0x25, -obj, 1, x, y, 6, 0)
+                place = (0x25, -obj, 1, x, y, 6, 0)
+                if every:
+                    # One left alive on the last visit still stands here (played, 2026-12-22: a
+                    # second trader each visit), so only those gone are placed again.
+                    script.when(("expr", absent([obj])), lambda place=place: command(script, *place))
+                else:
+                    command(script, *place)
 
         def roll():
             gate = {k: encounter[k] for k in ("if", "unless") if k in encounter}

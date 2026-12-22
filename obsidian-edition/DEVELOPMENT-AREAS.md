@@ -176,7 +176,9 @@ in JSON. Test with a save made before visiting the route.
   explains why the area 20 doorway opts into `"cleanup":true`.
 * `"encounter"` can be a list, each with its own visit flag. Add
   `"every":true` for foes who come back: no permanent flag, the roll
-  runs on every visit, and every exit clears the word. `"if"` and
+  runs on every visit, and every exit clears the word. Only those
+  dead or gone are placed: one left alive last time stays the one
+  there is. `"if"` and
   `"unless"` take a flag the roll needs, such as `"unless":"Night"`
   for a band that hunts by day. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
