@@ -19,7 +19,7 @@ have walk and combat banks for these four pieces.
 * `harpoon` uses the right-hand bone polearm grip.
 * `staff` uses the two-handed staff poses and weathered bone.
 * `javelin` is the harpoon's shaft with a knapped obsidian point. Wake's copy is the same picture in its colours.
-* `displacement-cloak` is an upright hooded cloak in pale cloth, unlike the game's sideways cloaks, with sparks in the
+* `displacement-cloak` is the game's own cloak shape in pale sand cloth with a brown lining, with sparks in the
   water blues each game cycles.
 
 The thri-kreen has no class outfit. Its two weapon banks live under
