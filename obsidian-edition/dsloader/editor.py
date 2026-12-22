@@ -1662,7 +1662,12 @@ class Editor:
                 return sorted(items, key=lambda k: items[k][1])
             return list(items)
 
-        key = placement_keys()[self.selected]
+        def ours():
+            # The preview lists the rims Cliffs and Walls drew among the placements. They have no edits here.
+            rims = set(self.borrowed.rims.values())
+            return [i for i, row in enumerate(self.placed) if row[4] not in rims]
+
+        key = placement_keys()[ours().index(self.selected)]
         if key >= 0:
             change(edits, [key], record)
         elif record is None:
@@ -1672,7 +1677,7 @@ class Editor:
         self.selected = None
         if self.commit() and record:
             items[key] = record
-            self.select(placement_keys().index(key))
+            self.select(ours()[placement_keys().index(key)])
 
     def delete(self):
         if self.selected is not None:
