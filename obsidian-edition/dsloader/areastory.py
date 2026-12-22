@@ -625,6 +625,7 @@ class Story:
         self.counters = layout.get("counters", {})
         self.chunks = chunks
         self.master = ("MAS ", layout["area"])
+        self.hooks = []
         self.foe = 7 if stock.game == "wotr" else 2
 
     def automatic(self, name):
@@ -667,10 +668,8 @@ class Story:
         self.append(hook)
 
     def append(self, hook):
-        data = self.chunks[self.master]
-        if not data.endswith(b"\x31"):
-            raise ValueError("Area script needs an end")
-        self.chunks[self.master] = data[:-1] + hook + data[-1:]
+        """A command for the area's own script, put there once the whole story is built."""
+        self.hooks.append(hook)
 
     def condition(self, node, trigger=False, script=None):
         self.members = []
@@ -1893,6 +1892,7 @@ class Story:
                     self.append(areas._command(0x65, 1, index, -obj))
         for obj, script in strikes.items():
             self.register(script, 0x65, -obj)
+        areahooks.register(self.chunks, self.master, b"".join(self.hooks))
         if self.ambushes:
             self.imports.ambush_rows = [e for e in entries if abs(e[-1]) in self.ambushes]
             entries = [e for e in entries if abs(e[-1]) not in self.ambushes]

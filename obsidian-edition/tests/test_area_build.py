@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import arealimits, areas, areaset
+from dsloader import areaart, arealimits, areahooks, areas, areaset, areastory, gpl, kalzith
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 
@@ -42,6 +42,44 @@ class BothGames(unittest.TestCase):
                 self.stocks["wotr"].build(dict(
                     version=1, game="wotr", source=50, area=53, rims=[rim],
                     recast={"-5": {"kit": "cliffs", "ramp": [96, 97, 98], "land": ground, "low": ground}}))
+
+    def test_scripts_on_a_stock_map_the_loader_adds_to(self):
+        """Tyr's streets with a trigger painted on were saved, then left out: "Area script needs an end"."""
+        for game, area in (("sl", 4), ("wotr", 50)):
+            stock, key = self.stocks[game], ("MAS ", area)
+            fields = areahooks.fields(stock.scripts)
+            stock_ops = gpl.decode(stock.scripts[key], fields)
+            loaders = dict(stock.scripts)
+            scene = kalzith._Script()
+            areastory.command(scene, 0x5D, 72)
+            # (as the Loader's own scenes go in: the script's end becomes a jump past it, and one back)
+            areahooks.insert(loaders, key, stock_ops, len(stock_ops) - 2, scene)
+            self.assertFalse(loaders[key].endswith(b"\x31"))
+            for chunks in (dict(stock.scripts), loaders):
+                with self.subTest(game, plain=chunks is not loaders):
+                    layout = dict(version=1, game=game, source=area, area=area, triggers=[
+                        {"rect": [60 + i, 60, 1, 1], "actions": [{"message": "You see a mark."}]} for i in (0, 1)])
+                    borrowed = areaart.Imports(stock)
+                    region, _ = stock.build(layout, borrowed=borrowed)
+                    areastory.compile_story(borrowed, region, chunks)
+                    found = self.walk(gpl.decode(chunks[key], fields))
+                    marks = [[a[1] for a in op.args[:4]] for op in found if op.code == 0x6A]
+                    self.assertEqual([m for m in marks if m[1:] == [60, 1, 1]], [[60, 60, 1, 1], [61, 60, 1, 1]])
+                    had = [op.code for op in stock_ops if op.code != 0x31]
+                    self.assertEqual(sorted(op.code for op in found if op.code not in (0x31, 0x64)),
+                                     sorted(had + [0x6A, 0x6A] + [0x5D] * (chunks is loaders)))
+
+    @staticmethod
+    def walk(ops):
+        """The commands of a map script in the order they run, by its plain jumps (its tests all passed)."""
+        at, order = {op.at: i for i, op in enumerate(ops)}, []
+        i = 0
+        while i < len(ops) and len(order) < 2 * len(ops):
+            order.append(ops[i])
+            if ops[i].code == 0x31:
+                break
+            i = at[ops[i].args[0][1]] if ops[i].code == 0x64 else i + 1
+        return order
 
     def test_whatever_one_map_raises_the_others_are_checked(self):
         for game, stock in self.stocks.items():
