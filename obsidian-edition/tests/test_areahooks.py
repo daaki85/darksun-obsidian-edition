@@ -117,7 +117,10 @@ class ShatteredLands(unittest.TestCase):
         _, scripts = build("sl", hooks=[hook])
         code = ops(scripts, 78)
         added = code[at(code, code[at(code, 324)].args[0][1]):]
-        self.assertEqual([op.code for op in added[:8]], [0x18, 0x3E, 0x4F, 0x4F, 0x4F, 0x31, 0x67, 0x64])
+        # The message is nobody's line, so it goes under the emblem and her face (30) comes back.
+        self.assertEqual([op.code for op in added[:10]],
+                         [0x18, 0x3E, 0x54, 0x4F, 0x4F, 0x4F, 0x54, 0x31, 0x67, 0x64])
+        self.assertEqual([added[i].args[0][1] for i in (2, 6)], [0, 30])
 
     def test_check_area_reads_them(self):
         stock = areas.Stock(GAMES["sl"], "sl")

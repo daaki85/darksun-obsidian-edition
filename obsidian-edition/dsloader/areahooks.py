@@ -58,6 +58,26 @@ def refuse_locals(ops, script, n):
                          "Put those in a trigger and test its flag here.")
 
 
+def speaker(ops, at):
+    """The face showing at place AT (54h), so a message clears it and gives it back. None when the
+    part AT is in doesn't set one, or sets it on another branch."""
+    faces = [None]  # one for each open branch
+    for op in ops:
+        if op.at >= at:
+            break
+        if op.code == 0x3E:
+            faces.append(None)
+        elif op.code == 0x3F:
+            faces[-1] = None
+        elif op.code == 0x67 and len(faces) > 1:
+            faces.pop()
+        elif op.code in (0x15, 0x19, 0x31) and len(faces) == 1:
+            faces = [None]
+        elif op.code == 0x54:
+            faces[-1] = op.args[0][1] if op.args[0][0] == "n" else None
+    return next((face for face in reversed(faces) if face is not None), None) or None
+
+
 def ask(story, question):
     if story.stock.game != "sl":
         raise ValueError("Stock questions require Shattered Lands")
@@ -71,6 +91,8 @@ def ask(story, question):
     if not places or len(places) > 1 and question.get("all") is not True:
         raise ValueError(f"Expected one menu with {question['beside']} in GPL {key[1]}, found {len(places)}")
     ends = question.get("ends") is True
+    # (a menu is a part of its own, called with the speaker's face up)
+    faces = {op.args[0][1] for op in ops if op.code == 0x54 and op.args[0][0] == "n"} - {0}
     shown = story.condition(question)
     text = "  " + areastory.words(question["question"], 65)
 
@@ -93,6 +115,7 @@ def ask(story, question):
             raise ValueError("Stock answer menu is full")
         out = bytearray(chunks[key])
         start = len(out)
+        story.talk_face = speaker(ops, op.at) or (faces.copy().pop() if len(faces) == 1 else None)
         script = reply(way_out(ops, replies[-1]["goto"][1]) if ends else None)
         out += script.bytes(base=start, end=False)
         if not ends:
@@ -102,6 +125,7 @@ def ask(story, question):
         out += gpl.encode_op(op) + areas._command(0x64, resume)
         gpl.put_jumps(out, chunks[key], fields(chunks), [(op.at, menu)])
         store(chunks, key, bytes(out))
+    story.talk_face = None
 
 
 def way_out(ops, goodbye):
@@ -159,9 +183,11 @@ def hook(story, spec):
         story.actions(script, {"actions": spec["actions"]})
         if spec.get("instead") is True:
             script.op(0x31)
+    story.talk_face = speaker(ops, ops[first].at)
     story.guarded(script, tests, body)
     areastory.command(script, 0x64, moved)
     out += script.bytes(base=start, end=False)
+    story.talk_face = None
     if spec.get("instead") is not True:
         refuse_locals(ops, script, key[1])
     gpl.put_jumps(out, data, fields(chunks), [(ops[first].at, start)])

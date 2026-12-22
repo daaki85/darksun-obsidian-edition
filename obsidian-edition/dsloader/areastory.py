@@ -994,7 +994,7 @@ class Story:
                             (lambda: self.actions(script, {"actions": otherwise, **walk}, actor, search=search))
                             if otherwise else None)
             elif key == "message":
-                face = self.talk_face if actor and "rect" not in node else None
+                face = self.talk_face if "rect" not in node else None
                 if self.stock.game == "sl" and ("rect" in node or face is not None):
                     # Emblem: narration is nobody's line. In a talk, the speaker's face
                     # comes back for the next line (a hall scene showed the matriarch's
