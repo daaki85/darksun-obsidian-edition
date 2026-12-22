@@ -841,61 +841,11 @@ on, the bow shoots. *Without the mod:* a polearm strikes only an adjacent foe.
 
 ### Magic weapons by class
 
-The magic weapons each class can wield, by the rules in [what each class may
-use](CHARACTERS.md#what-each-class-may-use). A character of several classes may wield those
-any of its classes may, less what any class's limits forbid (a cleric's sphere,
-a psionicist's weapons). Those the mod adds or changes are marked \* ([new
-items](#new-items) says what they are).
-
-Every magic weapon, by weapon spec (no places named): [Items, by weapon spec](ITEMS.md#by-weapon-spec),
-where the mod's are in ***bold italics***.
-
-| Class | Magic weapons | Its kits |
-|---|---|---|
-| Fighter | every one but the double spears and trikals (gladiators' alone) | **Ravager:** none of the bows, slings, Windlash\*, chatkchas, Dag's Dagger, Javelin\* +1 or Darts\* +1 (thrown) |
-| Gladiator | every one | **Twin-blade:** none of the two-handed ones (great axes, gythkas, polearms, quarterstaffs, two-handed swords, lotulises, double spears, trikals, bows, staff sling), but the cahulaks, a blade in each hand. **Brute:** in melee only Great Axe +3, Headsman\*, the gythkas, the polearms, the quarterstaffs and Wake of the Ravager's two-handed swords, lotulises, double spears and trikals (not the cahulaks); any missile weapon |
-| Ranger | every one but the double spears and trikals (gladiators' alone) | **Seeker:** only its sphere's, bows too: air, the daggers, the cahulaks, bows, slings, Windlash\*, the chatkchas, Javelin\* +1, Darts\* +1; earth, the metal, obsidian, stone and wooden ones (wooden bows; no bone, no slings); fire, the obsidian ones alone (no bow); water, the bone and wooden ones. It has no ranger's expertise with the bow either, unless the bow is its weapon spec |
-| Thief | every one but the double spears, trikals and Javelin\* +1 | **Shinobi:** only Greenbright\*, Searing Blade\*, Shadowseeker\*, Mindshard\*, Stillwater\*, Dag's Dagger, Terror Blade, Galefang\*, Nightsliver\*, Hayneedle\*, the quarterstaffs, bows, slings, Windlash\*, the chatkchas and Darts\* +1 |
-| Preserver | Hornblade +1 (a bone long sword the game lets preservers use), Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Quarterstaff +2, Balk's Staff +1, Parting Staff +1, Sling +2, Sling +1, Windlash\* +1, Darts\* +1 | **Battle Mage:** also those of its chosen weapon spec |
-| Cleric of air | every dagger (Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1), Bow +2, Phrain's Bow +1, Dunesong\* +1, Sling +2, Sling +1, Windlash\* +1, Skycutter\* +2, Chatkcha +1, Ironwhirl\* +2, Cahulaks +2\*, Emberlash\* +1, Cahulaks +1\*, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
-| Cleric of earth | Dragonsbane +4, El's Drinker +2, Dark Flame +2, Bloodwrath +1, Greenbright\* +2, Searing Blade\* +2, Shadowseeker\* +1, Mindshard\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Glasshewer\* +2, Soulcrusher +1, Axe +1, Great Axe +3, Headsman\* +2, Linebreaker\* +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, Deepbiter\* +1, Ironwhirl\* +2, Emberlash\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Great Sword\* +3, Great Sword\* +2, Lotulis\* +2, Lotulis\* +1, Obsidian Lotulis\* +1, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
-| Cleric of fire | Dark Flame +2, Bloodwrath +1, Searing Blade\* +2, Mindshard\* +1, Nightsliver\* +2, Glasshewer\* +2, Blackmace +1, Emberlash\* +1, Skycutter\* +2, Chatkcha +1, Obsidian Lotulis\* +1, Javelin\* +1 (not the obsidian Terror Blade: the game's own lists keep it from fire clerics) | **Elementalist:** its second sphere's too |
-| Cleric of water | Stillwater\* +1, Hayneedle\* +1, Drakejaw\* +1, Gythka +3, Gythka +2\*, Kreenfang\* +1, Polearm +1, Thornwall\* +1, Mace +2, the three quarterstaffs, Gutterknot\* +1, Cahulaks +2\*, Cahulaks +1\*, Bow +2, Phrain's Bow +1, Dunesong\* +1, Bone Great Sword\* +1, Darts\* +1 (not the bone Swiftbite, Draketooth or Hornblade: the game's own lists keep them from water clerics) | **Elementalist:** its second sphere's too |
-| Druid | every one but Great Axe +3, Headsman\*, the great swords, double spears and trikals | **Grove Warden:** only those its sphere allows, as a cleric of that sphere. **Lifebinder:** only Mace +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, the slings and Windlash\* |
-| Psionicist | Searing Blade\* +2, Mindshard\* +1, Stillwater\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Gutterknot\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Darts\* +1; with a fighter, gladiator, ranger or thief class, also the metal short swords Greenbright\* +2 and Shadowseeker\* +1 (the game's lists give no psionicist a metal sword), Mace +2, Blackmace +1, Sling +2 and Sling +1, its other class's lists allowing them; with a cleric class, only those its sphere allows too, and its cleric's list adds some (Greenbright\* and Shadowseeker\* with earth, Blackmace +1 with earth or fire, Mace +2 with water, the slings with air) (the Searing Blade and Mindshard with fire or earth, Stillwater with water) | — |
-| Cleric with a fighter class | its sphere's, as a cleric of that sphere, and those the game's lists keep from that sphere's clerics alone (the Terror Blade with fire; Swiftbite, Draketooth and Hornblade with water) | **Battle Dancer** (an elf cleric/fighter): only the long swords and bows, whatever its sphere: Dragonsbane +4, Swiftbite +2, El's Drinker +2, Dark Flame +2, Draketooth +1, Hornblade +1, Bloodwrath +1, Bow +2, Phrain's Bow +1, Dunesong\* +1 |
-
-**In Wake of the Ravager** the same rules hold: the sequel's weapons are usable by the classes
-Shattered Lands' weapons of the same kind and material are (the Loader gives them Shattered Lands'
-lists; Agafari Sage, of a kind and material Shattered Lands hasn't, by its rule for wooden weapons),
-and the kits' rules as above. Its magic weapons,
-by weapon spec ([where each is](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel); the mod's marked \*): long
-swords Bloodletter +4, Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2,
-Metal Longsword +1, Agafari Sage +1; clubs Toothed Club +2, Beast Club +2; daggers Sandstrider +3,
-Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1; short swords Short Sword\* +3
-(metal), +2 (obsidian), Shadowseeker\* +1 (Ar'Anda's), Short Sword\* +1 (metal); maces Promere Hammer +3, Jasmine +3, Bone Mace +2, Bone Mace +1;
-axes Metal Axe +2, +1; great axes Obsidian Great Axe +3, Great Axe\* +2 (bone), +1 (metal); picks
-Pick\* +3 (metal), +2 (stone), +1 (metal); quarterstaffs Quarterstaff +3, +2, +1, Staff Paralysis
-+2; polearms Bone Polearm +3, Polearm\* +2 (bone), +1 (metal); gythkas Bone Gythka +3, +1; cahulaks
-Bone Cahulaks +3, Cahulaks\* +2 (obsidian), +1 (bone); chatkcha Chatchka +1 (the sequel's own spelling); bow Bow/Accuracy +3;
-slings Sling +2, +1 (only as [a new character's first weapon](WEAPON-SPECS.md#in-wake-of-the-ravager)); staff slings Staff Sling +3, Staff Sling\* +2, +1; two-handed swords Obsidian
-Twohand Sword +3, Crystal Sword +3; lotulises Stone Lotulis +2, +1; double spears Wooden Double Spear
-+3, +1; trikal Wooden Trikal +2; javelins Obsidian Javelin +2, Javelin Lightning; darts Darts +1; and
-the Net +1 (no weapon spec: the game's own list).
-
-| Class | The sequel's magic weapons |
-|---|---|
-| Fighter | every one but the double spears and the trikal (gladiators' alone) |
-| Gladiator | every one |
-| Ranger | every one but the double spears and the trikal |
-| Thief | every one but the double spears, the trikal and the javelins |
-| Preserver | the daggers (Sandstrider, the Stone and Metal Daggers), the quarterstaffs and Staff Paralysis, the slings, the staff slings, Darts +1 |
-| Cleric of air | the daggers, the cahulaks, Chatchka +1, Bow/Accuracy, the slings, the staff slings, the javelins, Darts +1 |
-| Cleric of earth | the long swords, the clubs, the daggers, the short swords, Promere Hammer, Jasmine, the Metal Axes, Obsidian Great Axe +3, Great Axe\* +1, the picks, the quarterstaffs and Staff Paralysis, Polearm\* +1, Cahulaks\* +2, Chatchka +1, Bow/Accuracy, the two-handed swords, the lotulises, the javelins, Darts +1, Net +1 |
-| Cleric of fire | Obsidian Longsword +2, Short Sword\* +2, Obsidian Great Axe +3, Cahulaks\* +2, Chatchka +1, the two-handed swords, the javelins |
-| Cleric of water | Agafari Sage, the clubs, the Bone Maces, Great Axe\* +2, the quarterstaffs and Staff Paralysis, Bone Polearm +3, Polearm\* +2, the gythkas, Bone Cahulaks +3, Cahulaks\* +1, Bow/Accuracy, Darts +1, Net +1 |
-| Druid | every one but the great axes, the two-handed swords, the double spears and the trikal |
-| Psionicist | the daggers, Short Sword\* +2, the clubs, Chatchka +1, Bow/Accuracy, Darts +1; with another class, also those its other class's lists allow, as in Shattered Lands |
+Which magic weapons each class and kit can wield is a table on the items pages: [Shattered
+Lands'](ITEMS.md#magic-weapons-by-class) and [Wake of the
+Ravager's](ITEMS-RAVAGER.md#magic-weapons-by-class-in-the-sequel). The tables name no places, but the
+rest of those pages says where every item is (spoilers). The rules behind them: [what each class may
+use](CHARACTERS.md#what-each-class-may-use).
 
 ### Armour
 
@@ -931,8 +881,7 @@ check. *Without the mod:* an item without a magical power is destroyed outright,
 
 The mod adds items the game never had, or never placed: here is what each
 is, not where it is ([Items](ITEMS.md) lists that, with spoilers, for those
-who want it). The magic weapons the mod adds or changes are marked \* in [magic weapons by
-class](#magic-weapons-by-class). *In Wake of the Ravager:* the mod's weapons and the Bone Helm are
+who want it). [Magic weapons by class](#magic-weapons-by-class) has a table of who can wield which. *In Wake of the Ravager:* the mod's weapons and the Bone Helm are
 in its shops and on its people, and its own bracers are Bracers of Defense ([the mod's
 gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken across.
 

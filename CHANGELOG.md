@@ -62,7 +62,7 @@ Releases, newest first (2.20.0 and older in the archive):
 **Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Changed**: every human,
 half-elf, halfling and Mul Druid, alone or in a mix of classes, wears one long green cape in every picture. From the
 front it wraps both arms down to the wrist and shows its black lining. Each keeps the tunic it had, the human man his
-leafy collar over the cape and the Mul one bare shoulder. In Wake of the Ravager green cloth has four shades again, not
+leafy collar over the cape and the Mul one bare shoulder. In Wake of the Ravager green cloth shows four shades, not
 three (`ravdress.py`). **Fixed**: the Mul's tunic keeps its top in two
 swings, halfling Psionicists keep their trousers seen from behind, the half-giants' tunic no longer all but goes in the
 low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard no longer comes and goes. The human woman
@@ -70,6 +70,12 @@ Thief's hair stays inside her hood. White dots and grey beads on the halflings, 
 wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
 woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
 **Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
+
+**The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
+Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
+in the README. The magic weapons by class tables are on the items pages, one for each game. Each class's weapons are listed
+in full once, under "What each class may use". **Dev**: `tests/test_classweapons.py` checks that list, and the clerics' by
+sphere, against the game's item types and the Loader's class rules.
 
 **The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
 players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80

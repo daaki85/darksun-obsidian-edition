@@ -46,7 +46,8 @@ Of 199 short searches 41 found nothing; now 2. Of 100 questions typed as whole s
 
 ## Left open
 
-Unclear or too long, and a change to how the pages are organised:
+Unclear or too long, and a change to how the pages are organised. Daaki chose 1 and 2 the same day, and they are done
+(`ENGINES.md`, `RECOMPILED.md`, the weapon tables, and 6's test of the class weapon lists); the rest stands:
 
 1. README: DOSBox detail (about 140 lines) stands before anything about playing. Move it, and the wide view's detail,
    to pages of their own.
