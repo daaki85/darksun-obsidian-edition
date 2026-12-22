@@ -151,6 +151,11 @@ exposed roots. Giants and ruins 75–90 are masonry. Stairs, pillar
 quarters and deep rock use 91–94, 95–98 and 99–102 (maze 21–24,
 25–28 and 29–32). The quarters go left to right, top row first.
 
+For a hedge that grew by itself, stand `thicket-1` to `thicket-6`, `wide-thicket-1`
+to `wide-thicket-4` and `low-thicket-1` to `low-thicket-3` close together, each over
+the next, and block the squares under them (grid 192, which also stops the view).
+The Druid's maze is made that way.
+
 Use `tomb` as the switch and `tomb-open` for a fixed open picture.
 Only `ember-vent` emits light. `halfling-bloom` is supplied
 as a separate inventory picture in items/sl. `heir-well`, `survivor-well` and `chief-giant`

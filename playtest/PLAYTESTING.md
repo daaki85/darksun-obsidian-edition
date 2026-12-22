@@ -1069,6 +1069,8 @@ to check the clear approach to the seat.
   absolute path: a helper that changes folder first copies nothing, and the last build stays.
   [The village](logs/2026-12-21-isles-act-2-village.md)
 
+- **Load the save again before a walk**, if `startat.py` jumped more than once inside the area: each jump leaves its
+  triggers where it started, and walking over one makes that jump again. [Druid's isle](logs/2026-12-22-druids-isle-layout.md)
 - **A `startat.py` jump skips the map's exit**, which is what clears an `every` group's visit flag, so the group
   never rolls again: `gameflags.py nWORD=0` before the jump back (logs/2026-12-22-isles-content-additions.md).
   Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group.
