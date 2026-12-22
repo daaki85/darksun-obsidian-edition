@@ -52,6 +52,9 @@ collar and the shoulder are back, and the belt lies under the cape. In the seque
 colour with the shade below, so its green cloth now has four fixed shades (`ravdress.Colours.CLOTH`). From behind, the
 cape still hides the arms, bracers, belt and leg armour, as any long cape does.
 
+The Mul's cape then lost the gap it had kept from the human's hair. It stopped short of his bare neck from the side, and
+left two loose tips beside his bald head from behind. It now closes round the neck as a low collar, in 17 of his pictures.
+
 Left alone: the hair round the human woman Thief where she has fallen, which the other women's Thieves have too.
 
 ## The check in the games
@@ -103,3 +106,5 @@ in the game's copy matched the build byte for byte.
   had been better than the one before, and the collar and highlights were still lost on the way.
 - Count the light: the share of bright pixels in the cloth, before and after, shows a flat recolouring at once.
 - Put every kind of gear on a changed outfit (belt, bracers, armour, cloak), not only a cloak.
+- A garment moved from one figure to another keeps the shape of what covered it there. Look for the first figure's hair,
+  beard and arms in its edges, above all on the bald Mul.
