@@ -130227,6 +130227,38 @@
     136,
     -9003
    ]
+  ],
+  [
+   null,
+   [
+    928,
+    800,
+    0,
+    0,
+    {
+     "art": "grey-isles/warrior",
+     "base": 84,
+     "stats": {
+      "name": "Ssurran"
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1008,
+    816,
+    0,
+    0,
+    {
+     "art": "grey-isles/warrior",
+     "base": 84,
+     "stats": {
+      "name": "Ssurran"
+     }
+    }
+   ]
   ]
  ],
  "flags": {
@@ -130245,7 +130277,19 @@
   "Night": 183,
   "Fire roll": 184,
   "Lane roll": 185,
-  "Spirit roll": 186
+  "Spirit roll": 186,
+  "Told Laussa of the young": {
+   "number": 172,
+   "bit": 3
+  },
+  "Told Laussa of Kivssan": {
+   "number": 172,
+   "bit": 4
+  },
+  "Laussa cold": {
+   "number": 172,
+   "bit": 5
+  }
  },
  "counters": {
   "Deaths: Champion": 173
@@ -131222,6 +131266,36 @@
    ],
    "mood": "peaceful",
    "group": "Chief's guard"
+  },
+  {
+   "at": [
+    928,
+    800,
+    {
+     "art": "grey-isles/warrior",
+     "base": 84,
+     "stats": {
+      "name": "Ssurran"
+     }
+    }
+   ],
+   "mood": "peaceful",
+   "group": "War band"
+  },
+  {
+   "at": [
+    1008,
+    816,
+    {
+     "art": "grey-isles/warrior",
+     "base": 84,
+     "stats": {
+      "name": "Ssurran"
+     }
+    }
+   ],
+   "mood": "peaceful",
+   "group": "War band"
   }
  ],
  "triggers": [
@@ -132374,5 +132448,150 @@
    },
    "rest": null
   }
- }
+ },
+ "hooks": [
+  {
+   "script": 78,
+   "before": 281,
+   "if": "Laussa cold",
+   "instead": true,
+   "actions": [
+    {
+     "message": "Laussa turns her back on you."
+    }
+   ]
+  },
+  {
+   "script": 62,
+   "before": 2647,
+   "if": "Pact",
+   "actions": [
+    {
+     "message": "Ssurrans burst from the dunes, gray with silt! Two of them hack their way to your side."
+    },
+    {
+     "message": "'The Isles tribe remembers you, unscaled ones. Today we hunt with you!'"
+    },
+    {
+     "spawn": {
+      "group": "War band",
+      "at": [
+       [
+        88,
+        20
+       ],
+       [
+        89,
+        21
+       ]
+      ],
+      "side": "ally"
+     }
+    }
+   ]
+  },
+  {
+   "script": 62,
+   "before": 5032,
+   "if": "Pact",
+   "unless": {
+    "gone": "War band"
+   },
+   "actions": [
+    {
+     "send": {
+      "group": "War band",
+      "to": [
+       10,
+       85,
+       22
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "menu": 78,
+   "beside": "Who are you?",
+   "question": "The young of your tribe are free.",
+   "answer": "Free! Then the tribe has hatchlings to teach again. You have my thanks, unscaled ones.",
+   "if": "Pens freed",
+   "unless": "Told Laussa of the young",
+   "actions": [
+    {
+     "set": "Told Laussa of the young"
+    }
+   ]
+  },
+  {
+   "menu": 78,
+   "beside": "Who are you?",
+   "question": "A shapechanger killed Kivssan, not Dirssa.",
+   "answer": "Then no ssurran beat him! I knew that strength was not Dirssa's own. Now Kivssan can rest.",
+   "if": "Dirssa unmasked",
+   "unless": "Told Laussa of Kivssan",
+   "actions": [
+    {
+     "set": "Told Laussa of Kivssan"
+    }
+   ]
+  },
+  {
+   "menu": 78,
+   "beside": "Who are you?",
+   "question": "We took ceramic to keep quiet about your young.",
+   "answer": "Then you are no better than the merchants. Do not speak to me again.",
+   "if": "Kept the secret",
+   "actions": [
+    {
+     "set": "Laussa cold"
+    }
+   ],
+   "ends": true
+  },
+  {
+   "menu": 78,
+   "beside": "How is the tribe doing?",
+   "question": "The young of your tribe are free.",
+   "answer": "Free! If any have no family left, send them here. Ssovan will not turn a hatchling away.",
+   "if": "Pens freed",
+   "unless": "Told Laussa of the young",
+   "actions": [
+    {
+     "set": "Told Laussa of the young"
+    }
+   ],
+   "all": true
+  },
+  {
+   "menu": 78,
+   "beside": "How is the tribe doing?",
+   "question": "A shapechanger killed Kivssan, not Dirssa.",
+   "answer": "Then no ssurran beat him! I knew that strength was not Dirssa's own. Now Kivssan can rest.",
+   "if": "Dirssa unmasked",
+   "unless": "Told Laussa of Kivssan",
+   "actions": [
+    {
+     "set": "Told Laussa of Kivssan"
+    }
+   ],
+   "all": true
+  },
+  {
+   "menu": 78,
+   "beside": "How is the tribe doing?",
+   "question": "We took ceramic to keep quiet about your young.",
+   "answer": "Then you are no better than the merchants. Do not speak to me again.",
+   "if": "Kept the secret",
+   "actions": [
+    {
+     "set": "Laussa cold"
+    }
+   ],
+   "ends": true,
+   "all": true
+  }
+ ]
 }
