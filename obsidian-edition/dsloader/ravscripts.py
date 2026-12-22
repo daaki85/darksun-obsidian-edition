@@ -763,8 +763,8 @@ MASTER_DETOURS += (_RETURN._replace(now=_RETURN.now + _RUNNER_TALKS),)
 
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
-    from . import festivals, tyrfeyrs
-    return [tyrfeyrs.SKIP] + list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS + MASTER_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
+    from . import elvenevenings, festivals, tyrfeyrs
+    return [tyrfeyrs.SKIP, elvenevenings.SKIP] + list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS + MASTER_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES] \
         + festivals.greeting_names(True)
 
 
@@ -822,7 +822,7 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
                 raise RavagerError(f"{SCRIPT_FILE}'s script {number} has no room for its fixes")
             added[key] = fixed
             done += [r.what for r in mine]
-    from . import festivals, tyrfeyrs  # (three merchants' festival greetings: festivals.GREETINGS)
+    from . import elvenevenings, festivals, tyrfeyrs  # (three merchants' festival greetings: festivals.GREETINGS)
     try:
         greeted = festivals.greeting_chunks(gff.read_gff(bytes(out)), added, True, longest=SEQUEL_LONGEST, skip=skip)
     except gff.GffError:
@@ -837,6 +837,15 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
         if feyrs:
             added.update(feyrs)
             done.append(tyrfeyrs.SKIP)
+    if elvenevenings.SKIP not in skip:  # (Shadow Square after dark)
+        try:
+            square = elvenevenings.script_chunks(gff.read_gff(bytes(out)), added, wake=True,
+                                                 night=elvenevenings.STILL not in skip)
+        except gff.GffError:
+            square = {}
+        if square:
+            added.update(square)
+            done.append(elvenevenings.SKIP)
     if ravportraits.SKIP not in skip:
         try:
             faces = ravportraits.script_chunks(gff.read_gff(bytes(out)), palette)

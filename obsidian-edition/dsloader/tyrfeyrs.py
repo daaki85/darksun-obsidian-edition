@@ -21,7 +21,7 @@ import struct
 from collections import Counter
 from typing import List, Tuple
 
-from . import art, dataitems, game, gff, gpl, nighthunters, sequelicons, stealth
+from . import art, dataitems, game, gff, gpl, kalzith, nighthunters, sequelicons, stealth
 from .nighthunters import CLOCK
 
 SKIP = "tyr_feyrs"  # (left out whole)
@@ -103,7 +103,6 @@ def _hooks() -> bytes:
 
 def _say(text: str) -> bytes:
     """TEXT as the narrator's, on a page of its own (the game's own way: 4Fh, then its line and page ends)."""
-    from . import kalzith
     lines = b"".join(_op(0x4F, 98, ("str", line)) for line in kalzith._lines(text))
     return _op(0x54, 0) + lines + _op(0x4F, 98, ("var", 134, 2)) + _op(0x4F, 98, ("var", 134, 3))
 
@@ -157,10 +156,15 @@ def script_chunks(chunks: gff.Chunks, skip=frozenset()) -> gff.Chunks:
     now, places = _code(gone, "if", _gone(), "endif", *([_hooks()] if night else []), *boxes, BOX)
     key = ("MAS ", AREA)
     master = chunks.get(key, b"")
+    if kalzith.ENTRIES not in chunks:
+        return {}
+    entries = chunks[kalzith.ENTRIES]
+    for at in (NEAR_PART, *streets):  # (a save keeps a part by its entry: without one it is lost at the load)
+        entries = kalzith.with_entry(entries, SCRIPT, at)
     fixed = scriptfixes.repaired(AREA, master, [scriptfixes.Repair(AREA, AT, BOX, now, SKIP, places)], SEQUEL_LONGEST)
     if fixed == master or ("GPL ", SCRIPT) in chunks:
         return {}
-    return {key: fixed, ("GPL ", SCRIPT): code}
+    return {key: fixed, ("GPL ", SCRIPT): code, kalzith.ENTRIES: entries}
 
 
 def _eye(pixel: int, row: float) -> bool:
