@@ -176,6 +176,58 @@ class Window(unittest.TestCase):
         ask.assert_called_once()
         self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
 
+    def click(self, window, col, row):
+        window.map.xview_moveto(0)
+        window.map.yview_moveto(0)
+        window.press(SimpleNamespace(x=col*16+8, y=row*16+8, state=0))
+        window.release(SimpleNamespace(x=col*16+8, y=row*16+8, state=0))
+
+    def test_a_save_asks_before_it_undoes_an_edit_made_elsewhere(self):
+        from dsloader import editor
+        for game in GAMES:
+            with self.subTest(game), tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+                path = Path(tmp, game, "mine.json")
+                path.parent.mkdir()
+                window = self.open(game, path)
+                donor = COPY[game][0]
+                with patch.object(editor.messagebox, "askyesno", return_value=False) as ask:
+                    window.save()  # (a new file)
+                    window.before()
+                    window.layout["tiles"] = [[1, 1, donor, 5]]
+                    window.save()
+                    path.write_text(json.dumps(json.loads(path.read_text()), indent=1))  # (the same map, written another way)
+                    window.save()
+                    ask.assert_not_called()
+                    other = {**json.loads(path.read_text()), "tiles": [[9, 9, donor, 5]]}
+                    path.write_text(json.dumps(other))
+                    window.save()
+                    ask.assert_called_once()
+                    self.assertEqual(json.loads(path.read_text()), other)
+                    path.write_text("{ half a file")
+                    window.save()
+                    self.assertEqual(path.read_text(), "{ half a file")
+                    ask.return_value = True
+                    window.save()
+                self.assertEqual(json.loads(path.read_text()), window.layout)
+
+    def test_a_test_not_started_is_forgotten(self):
+        window = self.open("sl")
+        with patch.object(window, "test_page") as page:
+            window.test_here()
+            self.click(window, 40, 40)
+            page.assert_called_once_with(40, 40)
+            for leave in (window.escape, lambda: window.start(window.stock, copy.deepcopy(window.layout)),
+                          lambda: self.press(window.copy_piece(), "Cancel")):
+                window.test_here()
+                leave()
+                self.click(window, 40, 40)
+            page.assert_called_once()
+            window.cliffs.active = True  # (a click goes to the test, not to the tool that had the pointer)
+            page.reset_mock()
+            window.test_here()
+            self.click(window, 40, 40)
+            page.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

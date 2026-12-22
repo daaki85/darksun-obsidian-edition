@@ -694,11 +694,25 @@ class Editor:
                 raise ValueError("Save a .json layout")
             areas.check_slot(self.stock, self.layout, path)
             self.compiled(path, *made)
+            if path == self.path and self.changed_on_disk() and not messagebox.askyesno(
+                    "Changed file", f"{path.name} was changed outside the editor since you opened it. "
+                    "Save over those changes?"):
+                self.status.set("Not saved. Save as keeps both.")
+                return
             gff.write_atomic(str(path), layoutfile.text(self.layout).encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
             self.status.set(f"Saved {path}")
         except ERRORS as e:
             messagebox.showerror("Cannot save layout", str(e))
+
+    def changed_on_disk(self):
+        """The layout's file no longer holds what was opened or saved here last (another editor, a hand edit)."""
+        if self.saved is None or not self.path.exists():
+            return False
+        try:
+            return json.loads(self.path.read_text(encoding="utf-8")) != json.loads(json.dumps(self.saved))
+        except ValueError:
+            return True
 
     def draw(self):
         if not self.layout:
