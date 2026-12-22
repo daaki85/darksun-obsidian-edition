@@ -56,17 +56,18 @@ class MadeTests(unittest.TestCase):
                       "key": {"base": 2244, "name": "Skimmer Key", "quest": True, "shared": True},
                       "lost": {"base": 2244, "name": "Not Reserved"}}
 
-    def made(self, book, scripts=None):
+    def made(self, numbers, book=None, scripts=None):
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as dos:
             layouts(root, self.items)
-            Path(dos, "sl-area-items.json").write_text(json.dumps(book))
+            Path(dos, "sl-area-numbers.json").write_text(json.dumps(numbers))
+            Path(dos, "sl-area-items.json").write_text(json.dumps(book or {}))
             if scripts:
                 Path(dos, "GPLDATA.GFF").write_bytes(rt._gff_file(scripts))
             with mock.patch.object(areas, "LAYOUTS", Path(root)):
                 return areaitems.sl_made(dos, self.objects, bytes(self.table))
 
     def test_layouts_and_reserved_slots(self):
-        types, names_ = self.made({"reserved": {"25/chest": 3, "shared/key": 4}})
+        types, names_ = self.made({"25": {"item": {"chest": 3}}, "0": {"item": {"key": 4}}})
         self.assertEqual(names_, {403: b"Grey's Scale", 404: b"Skimmer Key"})
         self.assertEqual(types, {173: (15, sl_type(4, 1, ac=3))})  # (the key's type is the key's: no flag to take off)
 
@@ -78,8 +79,8 @@ class MadeTests(unittest.TestCase):
         table[20 * 175:20 * 176] = sl_type(4, 6, ac=1)
         text = bytearray(25 * 406)
         text[25 * 405:25 * 405 + 9] = b"Old Thing"
-        types, names_ = self.made({"reserved": {"25/chest": 3}, "active": {"4605": {"name": "Old Thing", "base": 5,
-                                                                                    "slot": 5, "worn": None}}},
+        types, names_ = self.made({"25": {"item": {"chest": 3}}},
+                                  {"active": {"4605": {"name": "Old Thing", "base": 5, "slot": 5, "worn": None}}},
                                   {("IT1R", 1): bytes(table), ("NAME", 1): bytes(text)})
         self.assertEqual(types, {173: (15, sl_type(4, 1, ac=5)), 175: (5, sl_type(4, 6, ac=1))})
         self.assertEqual(names_, {403: b"Grey's Scale", 405: b"Old Thing"})
@@ -162,14 +163,17 @@ class GameTests(unittest.TestCase):
         self.sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
         self.sequel = rt.load_sequel(WOTR)
         self.table = ravager.mod_types_table(ravager.materialled_table(self.sequel.objects[ravager.TYPES_CHUNK]))
+        from dsloader import areanumbers
+        maps = areanumbers.read(areanumbers.shipped_file("sl"))  # (the shipped maps' item slots)
         self.reserved = {}
-        for path in sorted((areas.LAYOUTS / "sl").glob("*.json")):  # (a slot each, as the Loader's starts give)
+        for path in sorted((areas.LAYOUTS / "sl").glob("*.json")):
             layout = json.loads(path.read_text(encoding="utf-8"))
             for key, spec in (layout.get("items") or {}).items():
-                self.reserved.setdefault(areaitems.item_identity(layout, key, spec), len(self.reserved))
+                area = str(areanumbers.SHARED) if spec.get("shared") else str(layout["area"])
+                self.reserved[areaitems.item_identity(layout, key, spec)] = maps[area][areanumbers.ITEM][key]
 
     def book(self, dos):
-        Path(dos, "sl-area-items.json").write_text(json.dumps({"reserved": self.reserved}))
+        pass  # (the shipped maps' numbers are the Loader's own: nothing to write)
 
     def test_every_layout_item_worn_wielded_and_named(self):
         from dsloader import specialize

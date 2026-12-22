@@ -77,8 +77,7 @@ def icon(imports, selected, base, obj):
 
 
 def item_identity(layout, key, spec):
-    """The key a layout's item keeps its slot under in the book's "reserved": a shared quest item's is the same in
-    every layout."""
+    """A name for a layout's item that is the same in every layout for a shared quest item (tests, reports)."""
     return ("shared" if spec.get("shared") else str(layout["area"])) + "/" + key
 
 
@@ -132,9 +131,9 @@ def prepare(imports, layout):
         shared = spec.get("shared")
         if shared and (not spec.get("quest") or spec.get("edit")):
             raise ValueError("Share only new quest items")
-        identity = item_identity(layout, key, spec)
-        slot = imports.reserved.setdefault(identity, len(imports.reserved))
-        areas.number(slot, 0, 299)
+        slot = imports.numbers.item(key, shared)
+        if slot is None:
+            raise ValueError("No item numbers left")
         number = OBJECT_FIRST + slot
         obj = base if spec.get("edit") else number
         if shared and str(obj) in imports.inventory:
@@ -255,12 +254,19 @@ def sl_made(dos, sl_objects, sl_table):
     dos folder) keeps for their items, then the book's items of the last start, then the Loader's copy of
     GPLDATA.GFF there (the tables the game had), each later one winning. SL_OBJECTS and SL_TABLE are Shattered
     Lands' objects and item types (the base's)."""
-    from . import areas, kalzith
+    from . import areanumbers, areas, kalzith
     try:
         book = read(dos, "sl")
-        reserved = dict(book.get("reserved", {}))
     except (OSError, ValueError, TypeError, AttributeError):
-        book, reserved = {}, {}
+        book = {}
+    # (the item slots the area numbers give out: the player's own maps', then the shipped maps', which win)
+    maps = {**areanumbers.read(areanumbers.own_file(dos, "sl")), **areanumbers.read(areanumbers.shipped_file("sl"))}
+
+    def slot_of(layout, key, spec):
+        areas_of = ((str(areanumbers.SHARED), str(areanumbers.OWN_SHARED)) if spec.get("shared")
+                    else (str(layout["area"]),))
+        return next((maps[a][areanumbers.ITEM][key] for a in areas_of
+                     if key in maps.get(a, {}).get(areanumbers.ITEM, {})), None)
     bases, records, names = {}, {}, {}
     for path in sorted((areas.LAYOUTS / "sl").glob("*.json")):
         try:
@@ -270,7 +276,7 @@ def sl_made(dos, sl_objects, sl_table):
             continue  # (a layout that can't be read: it builds nothing either)
         for key, spec in items.items():
             try:
-                slot = reserved.get(item_identity(layout, key, spec))
+                slot = slot_of(layout, key, spec)
                 if type(slot) is not int:
                     continue
                 names[SL_NAME_FIRST + slot] = spec["name"].encode("ascii")

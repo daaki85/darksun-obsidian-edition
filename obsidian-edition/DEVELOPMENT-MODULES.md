@@ -144,6 +144,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `scriptfixes.py` | bugs in the game's scripts, mended in the Loader's copy | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `kurzak.py` | Kurzak notices Legcrusher is gone; Legcrusher at the fountain | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `kurzakdoor.py` | Kurzak's door, open but barring the way, opened on the walk map too | [GAME-BUGS](GAME-BUGS.md#scripts-that-stuck-or-ran-twice) (its docstring) |
+| `kurzakweapons.py` | Kurzak, once bribed, sells a party with a broken weapon another | [CONTENT: Kurzak's weapons](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `stuckwalk.py` | people whose scripted walk stopped for good set walking again | [GAME-BUGS](GAME-BUGS.md#scripts-that-stuck-or-ran-twice) (its docstring) |
 | `psiblast.py` | Psionic Blast's imagined wounds healed as the fight ends | [CONTENT: Psionic Blast](DEVELOPMENT-CONTENT.md#worn-items-the-gladiators-armour-and-psionic-blast) |
 | `quiver.py` | a party archer's arrows left, over its figure | [CONTENT: an archer's last arrow](DEVELOPMENT-CONTENT.md#an-archers-last-arrow-and-a-dry-quiver) |
@@ -273,6 +274,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaset.py` | Check all maps: the shipped and staged layouts built and checked together, with flags and moves between them | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areatest.py` | Test from here: the plan the editor writes, its script in the copy, the step that runs it, the saves put back | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `arealimits.py` | the area budgets measured on the compiled region | [AREAS: check area and DOS limits](DEVELOPMENT-AREAS.md#check-area-and-dos-limits) |
+| `areanumbers.py` | the numbers saves know a map's parts by, kept from start to start (`areas/sl-numbers.json` for the maps that ship) | [AREAS: game commands and saves](DEVELOPMENT-AREAS.md#game-commands-and-saves) |
 | `areaitems.py` | an area's named items, their build numbers reserved across starts | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areasheet.py` | the editable fields of a placement's own RDFF | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areapowers.py` | the NPC casting lists, read from the installed program | [AREAS: NPC spell selection](DEVELOPMENT-AREAS.md#npc-spell-selection) |

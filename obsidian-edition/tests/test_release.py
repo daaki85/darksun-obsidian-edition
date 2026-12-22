@@ -80,7 +80,8 @@ class ReleaseTests(unittest.TestCase):
         # seven (2026-12-22), without their route notes and trial script. The editor still needs art/grey-isles.
         self.assertFalse([n for n in names if n.startswith("grey-isles/")])
         self.assertEqual(sorted(n for n in names if n.startswith("areas/") and not n.endswith("/")),
-                         ["areas/sl/cliff.json", "areas/sl/collapsed-tunnel.json", "areas/sl/curse-ruins.json",
+                         ["areas/sl-numbers.json",  # (the numbers saves know the maps' parts by: areanumbers.py)
+                          "areas/sl/cliff.json", "areas/sl/collapsed-tunnel.json", "areas/sl/curse-ruins.json",
                           "areas/sl/druids-isle.json", "areas/sl/elven-pass.json", "areas/sl/far-sands.json",
                           "areas/sl/fear-maze.json", "areas/sl/giants-isle.json", "areas/sl/merchants-isle.json",
                           "areas/sl/tribe-village.json", "areas/sl/tsalaxa-outpost.json"])

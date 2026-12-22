@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
+party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
+ceramic pieces of his flask, half on a won haggle; he takes the broken one (`kurzakweapons.py`). **Fixed**: a broken
+weapon handed over no longer writes an item report (`itemwatch.py`). **Dev**: `playtest/breakitem.py` breaks an item.
+
+**Three bugs the docs review found** (branch `claude/loot-celgor-area-order`). **Fixed**: Celgor wears his own grey
+mantle in the arena's opening show again (Shattered Lands; his dagger had given him the stock Defiler's figure,
+`celgor.py`). In the area editor, "Choose loot" works on a chest that has none yet (`areaeditstory.py`). A map of a
+player's own that uses the number of one of the mod's maps is the one left out, with a line saying why; before, it
+could push out the mod's maps (`areas.py`; `areas/sl-numbers.json` names each shipped map's file). Both games.
+
 **The Grey Isles' items cross to Wake of the Ravager** (Wake of the Ravager, branch `claude/isles-items-to-wake`).
 **Fixed**: the party transfer didn't know the item types and names that the Isles layouts make, so Grey's Scale's chest
 and helm and the silt runners' Javelin and Short Sword came across as nameless keepsakes that couldn't be worn or
@@ -120,7 +131,9 @@ low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard n
 Thief's hair stays inside her hood. White dots and grey beads on the halflings, bracer metal on the half-giants' bare
 wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
 woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
-**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
+**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game. The pages on
+outfits tell of the cape, and what it hides from behind. The manual's search index has a line for each section, so two
+branches that change different pages no longer conflict in it (branch `claude/druid-cape-docs`).
 
 **A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
@@ -142,6 +155,12 @@ round an enlarged plateau open; painting another area's wall leaves the walls al
 has survives the text page; a world gift can be given on a map without new art. **Changed**: starting with new maps takes about
 half the time; Check area says when a map has no way in, lists scenes behind a visit or a question as ones to miss, and Check all maps
 names any map that can't be built; actions after a talk, which never ran, are refused.
+
+**Saves made on the new maps stay right** (both games, branch `claude/steady-map-numbers`, from
+[the audit](reports/audit-2026-12-22.md)). **Fixed**: a save names each talk, way out, person, door, search and item of a new map by a
+number, and the Loader gave those out in order at every start. One more map, trigger or Loader script moved the rest, so a save
+made on the Cliff could find both ways out dead. Each part now keeps its number (`areanumbers.py`, `areas/sl-numbers.json`).
+**Dev**: after a change to a shipped map, run `python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER`.
 
 **Sick Toma redrawn, and no more floating** (Grey Isles, both games, branch `claude/toma-sickbed`). **Changed**: the bitten
 crewman lies on a hide on the ground, his head on his pack and one knee up under a blanket, and tosses and turns with the waits of
