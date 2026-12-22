@@ -85,7 +85,7 @@ def records(stock, ref, objects):
 def profile(ref):
     # The unrelated SSI giant shares a template, not the island giant's rules.
     name = key(ref)
-    return None if ref["art"] == "ssi/giant" or name in ART_BASES else islesrules.PROFILES[name]
+    return None if ref["art"] == "ssi/giant" else islesrules.PROFILES.get(name)
 
 
 def stats(stock, ref):
