@@ -21,6 +21,14 @@ Autosave and quick save off, nothing saved.
    with the list. Boxes: "Chitinward+1", "Chitinward Arms+1", "Chitinward Legs+1", "AC BONUS:2" each, the chest with its
    power's mark. The chest picked up: AC -8.
 
+## The prices, both games (played again)
+
+The old prices written on the old pieces first. After the dice log's pass: Shattered Lands' chest 1,500, arms and legs 3,000
+(their boxes show it); the sequel's chest 8,000, arms and legs 6,000, a transferred lesser chest 1,500.
+
+**Learned**: `ravload.sh`'s DOSBox can outlive `session.py stop` on rav.pid; a second game then gets no capture (`shot.sh`
+finds no file). Check `pgrep -a dosbox` between the two games.
+
 **Learned**: a whole worn list moves to another member by swapping the two creature records' words at +8 (both games):
 quicker than dragging pieces, and it takes what else is worn with it.
 Not seen in play: Yiss and the three thri-kreen dropping their pieces (their records are checked by the tests).

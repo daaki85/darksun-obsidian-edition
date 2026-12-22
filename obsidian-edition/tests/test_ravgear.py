@@ -66,13 +66,13 @@ class TableTests(unittest.TestCase):
 
     def test_greater_chitinward(self):
         """The greater Chitinward (the user's, 2026-11-30): the thri-kreen's types (ravager.KREEN_OWN on, made from
-        Shattered Lands' records), +1 (the user's, 2026-12-22), 30,000 / 20,000 / 20,000, the chest of Free Action, amber shell plates with green
+        Shattered Lands' records), +1 (the user's, 2026-12-22), 8,000 / 6,000 / 6,000, the chest of Free Action, amber shell plates with green
         shine, on Gamemaster Yiss (531), whom the party kills for his piece of the tri-key."""
         from dsloader import npcitems, ravager, ravobjects, worldgear
         gear = [ravgear.GEAR[k] for k in ravgear.GREATER_CHITINWARD]
         self.assertEqual([(g.type, g.plus, g.value, g.power, g.picture.sl) for g in gear],
-                         [(ravager.KREEN_OWN, 1, 30000, ravobjects.FREE_ACTION_POWER, 2740),
-                          (ravager.KREEN_OWN + 1, 1, 20000, 0, 2742), (ravager.KREEN_OWN + 2, 1, 20000, 0, 2744)])
+                         [(ravager.KREEN_OWN, 1, 8000, ravobjects.FREE_ACTION_POWER, 2740),
+                          (ravager.KREEN_OWN + 1, 1, 6000, 0, 2742), (ravager.KREEN_OWN + 2, 1, 6000, 0, 2744)])
         self.assertEqual([g.name for g in gear], [worldgear.CHITINWARD_CHEST, worldgear.CHITINWARD_ARMS,
                                                   worldgear.CHITINWARD_LEGS])
         self.assertEqual(ravgear.WHERE[531], ravgear.GREATER_CHITINWARD)
@@ -133,15 +133,16 @@ class TableTests(unittest.TestCase):
     def test_saved_chitinward_as_it_is_now(self):
         """The greater set, +2 up to 2.21.7, is +1 on its own object (before #496 the lesser's); a lesser piece, +1
         then, has no plus; a piece as it is now is left alone."""
-        for key in ravgear.GREATER_CHITINWARD:
+        from dsloader import worldgear
+        for key, lesser in zip(ravgear.GREATER_CHITINWARD, worldgear.CHITINWARD_VALUES):
             gear = ravgear.GEAR[key]
             old = ravitems.own_object(gear.picture.sl)
             new = ravgear.picture_object(key)
             self.assertNotEqual(old, new)
             record = bytearray(item(old))
             struct.pack_into("<H", record, ravitems.ITEM_TYPE, gear.type)
-            for picture, plus, want in ((old, 0, None), (old, 1, (old, 0)), (old, 2, (new, 1)),
-                                        (new, 1, None), (new, 2, (new, 1))):
+            for picture, plus, want in ((old, 0, None), (old, 1, (old, 0, lesser)), (old, 2, (new, 1, gear.value)),
+                                        (new, 1, None), (new, 2, (new, 1, gear.value))):
                 struct.pack_into("<h", record, 0, -picture)
                 record[ravgear.ITEM_PLUS] = plus
                 self.assertEqual(ravgear.mended_shell(record), want, (key, picture, plus))
@@ -518,6 +519,8 @@ class MendTests(unittest.TestCase):
         cache = lambda i: struct.unpack_from("<H", memory, i * size + icons.PICTURE_CACHE)[0]
         plus = lambda i: memory[i * size + ravgear.ITEM_PLUS]
         self.assertEqual([plus(i) for i in (3, 250, 7, 9)], [1, 1, 0, 1])
+        self.assertEqual([struct.unpack_from("<H", memory, i * size + ravgear.ITEM_VALUE)[0] for i in (3, 250, 7, 9)],
+                         [8000, 6000, 1500, 8000])
         self.assertEqual((number(9), cache(9)), (-ravgear.picture_object(chest), 1234))
         self.assertEqual((number(3), cache(3)), (-ravgear.picture_object(chest), 0))
         self.assertEqual((number(250), cache(250)), (-ravgear.picture_object(legs), 0))

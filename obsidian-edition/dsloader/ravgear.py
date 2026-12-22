@@ -169,9 +169,10 @@ MAGIC[CLOAK_OF_PROTECTION] = Gear(_mod(game.CLOAK_TYPE), npcitems.CLOAK, 2 * PRO
 ROBE, ROBE_VALUE, SL_VEILED_ROBE = "robe +3", 60000, 2582  # (icons.ICONS' Veiled Robe)
 MAGIC[ROBE] = Gear(_mod(game.ROBE_TYPE), b"Dusk Robe", ROBE_VALUE, 3, Picture(SL_VEILED_ROBE), SEQUEL_PLAIN_CLOAK)
 # The Chitinward, the thri-kreen's own armour (the user's, 2026-11-30: a lesser set in Shattered Lands, a greater
-# in the sequel, both a thri-kreen's alone, worldgear.CHITINWARD): the greater +1 (the user's, 2026-12-22; +2 up to 2.21.7), its chest of Free Action (the
-# power of the Urik team's Armor +3, 834's, whose record the three are made from), at three times the lesser's
-# price for the chest, a little over three for each limb (30,000, 20,000, 20,000; Shattered Lands' 10,000 and 6,000);
+# in the sequel, both a thri-kreen's alone, worldgear.CHITINWARD): the greater +1 (the user's, 2026-12-22; +2 up
+# to 2.21.7), its chest of Free Action (the power of the Urik team's Armor +3, 834's, whose record the three are
+# made from), 8,000 as the games' Drake Armor (+1 with a power), each limb 6,000, twice plain metal's (the user's,
+# 2026-12-22: lowered from 30,000 and 20,000);
 # the mod's types (ravager.KREEN_OWN on) and names. The greater shell is amber-bronze. The joint and
 # the cycling green pixels keep their original colours.
 KREEN_LIKE = 834
@@ -187,7 +188,7 @@ GREATER_CHITINWARD = ("chitinward chest +1", "chitinward arms +1", "chitinward l
 for _key, _type, _name, _pic, _value, _power in zip(
         GREATER_CHITINWARD, game.KREEN_TYPES, (worldgear.CHITINWARD_CHEST, worldgear.CHITINWARD_ARMS,
                                                worldgear.CHITINWARD_LEGS),
-        worldgear.CHITINWARD_PICTURES, (30000, 20000, 20000), (FREE_ACTION_POWER, 0, 0)):
+        worldgear.CHITINWARD_PICTURES, (8000, 6000, 6000), (FREE_ACTION_POWER, 0, 0)):
     MAGIC[_key] = Gear(_mod(_type), _name, _value, 1, Picture(_pic, amber_shell), KREEN_LIKE, _power)
 # The Warden's Plate (Daaki's, 2026-12-21: scattered over the sequel): Shattered Lands' set as it is there
 # (worldgear.WARDENS_PLATE: plate +1, its types the mod's, names, prices and pictures, the objects the party transfer
@@ -432,11 +433,11 @@ def picture_object(key: str) -> int:
 # plus told them apart. Match the type and the plus as well as that number before updating a loaded item.
 OLD_CHITINWARD = {(-ravitems.own_object(GEAR[k].picture.sl), GEAR[k].type): picture_object(k)
                   for k in GREATER_CHITINWARD}
-GREATER_SHELLS = frozenset((picture_object(k), GEAR[k].type) for k in GREATER_CHITINWARD)
+GREATER_SHELLS = {(picture_object(k), GEAR[k].type): GEAR[k].value for k in GREATER_CHITINWARD}
 
 
-def mended_shell(item: bytes) -> Optional[Tuple[int, int]]:
-    """The object and plus a saved game's Chitinward piece ITEM should have, if not those it has: a greater one (+2
+def mended_shell(item: bytes) -> Optional[Tuple[int, int, int]]:
+    """The object, plus and price a saved game's Chitinward piece ITEM should have, if not those it has: a greater one (+2
     up to 2.21.7) +1, on its own object (before #496 the lesser one's); a lesser one, brought by a party from
     Shattered Lands (+1 up to 2.21.7), no plus."""
     plus, = struct.unpack_from("b", item, ITEM_PLUS)
@@ -444,11 +445,11 @@ def mended_shell(item: bytes) -> Optional[Tuple[int, int]]:
         return None
     at = struct.unpack_from("<h", item)[0], struct.unpack_from("<H", item, ravitems.ITEM_TYPE)[0]
     greater = OLD_CHITINWARD.get(at)
-    if greater is not None:
-        return (greater, 1) if plus >= 2 else (-at[0], 0)
-    if plus >= 2 and (-at[0], at[1]) in GREATER_SHELLS:
-        return -at[0], 1
-    return None
+    if greater is not None and plus == 1:
+        return -at[0], 0, worldgear.CHITINWARD_VALUES[at[1] - _mod(game.KREEN_CHEST_TYPE)]
+    picture = greater or -at[0]
+    value = GREATER_SHELLS.get((picture, at[1]))
+    return (picture, 1, value) if plus >= 2 and value is not None else None
 
 
 def name_number(name, sequel_text: bytes) -> int:

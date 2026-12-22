@@ -1327,7 +1327,7 @@ target](DEVELOPMENT-INTERNALS.md#the-bowyers-archery-target).
 
 How: three item types of the mod's (`game.KREEN_TYPES`, 159-161: the chest, the arms and the legs), worn in
 the leather chest, arm and leg armour's slots (`npcitems.TYPES`), of no material, AC 1 each as
-leather's (`worldgear.CHITINWARD`: no plus since 2.21.8, the user's, +1 before; priced 10,000, 6,000 and 6,000). The game's equip test (DS 6EE5Ch)
+leather's (`worldgear.CHITINWARD`: no plus since 2.21.8, the user's, +1 before; priced as plain metal armour, 1,500, 3,000 and 3,000). The game's equip test (DS 6EE5Ch)
 lets a thri-kreen (race 8) use only what is held or worn in a hand or at the neck (an item type whose worn
 slot is 0, 5, 7, 0Bh or 0Ch), the rest "THRIKREEN CAN'T USE". DSCLOG's `KREEN_RACE` (the race test at
 6EEAEh, patch `kreen_race`) sends a thri-kreen with one of the three (`KREEN_DX`) on to the class lists'
@@ -1340,7 +1340,7 @@ thri-kreen's (2598), both `worldgear.MAGIC` gifts (the user's, 2026-12-08).
 
 In Wake of the Ravager the types are the sequel's 148-150 (`ravager.KREEN_OWN`, after `GLOVES_OWN`, so
 the sequel's numbers before them stay), DSCLOG2's site 126 the same test (77569h, its equip test at
-77514h). The greater set (`ravgear.GREATER_CHITINWARD`: +1 since 2.21.8, +2 before; priced 30,000, 20,000 and 20,000, its chest
+77514h). The greater set (`ravgear.GREATER_CHITINWARD`: +1 since 2.21.8, +2 before; priced 8,000, 6,000 and 6,000, its chest
 with Free Action, power 176) is Gamemaster Yiss's (object 531). A party carried across keeps its lesser
 pieces (`ravdress.py`, `ravitems.py`). A saved game's pieces take today's plus as it plays
 (`worldgear.mend_items`; the sequel's `ravgear.mended_shell`), and so do an older save's on the way across

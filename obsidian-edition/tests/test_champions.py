@@ -90,11 +90,11 @@ class ObjectTests(unittest.TestCase):
         # (and a plain chatkcha, the game's, for the missile slot: the user's, 2026-12-01)
         self.assertEqual(chatkcha, item(champions.CHATKCHA_TYPE))
         self.assertIn((champions.CHATKCHA_TYPE, champions.MISSILE), champions.SLOTS[champions.TOHR_KREEN])
-        # (and the Chitinward's chest it wears, the lesser set's: no plus, 10,000; the arms and legs on other
+        # (and the Chitinward's chest it wears, the lesser set's: no plus, 1,500; the arms and legs on other
         # thri-kreen, worldgear.MAGIC: the user's, 2026-12-08)
         self.assertEqual([(struct.unpack_from("<H", r, game.ITEM_TYPE)[0], r[game.ITEM_PLUS],
                            struct.unpack_from("<H", r, 6)[0]) for r in chitin],
-                         [(game.KREEN_CHEST_TYPE, 0, 10000)])
+                         [(game.KREEN_CHEST_TYPE, 0, 1500)])
         self.assertEqual([slot for kind, slot in champions.SLOTS[champions.TOHR_KREEN] if kind in game.KREEN_TYPES],
                          [champions.CHEST])
         self.assertEqual(struct.unpack_from("<H", out[("OJFF", champions.BODY)], kalzith.OJFF_PICTURE)[0], champions.BODY)

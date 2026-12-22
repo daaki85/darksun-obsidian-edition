@@ -464,8 +464,8 @@ dearest, the Wand of Missiles, is 65,000):
 | Warden's Arms (the sequel's) | 27,000 |
 | Warden's Legs (the sequel's) | 27,000 |
 | Warden's Helm (the sequel's) | 30,000 |
-| Chitinward | 10,000 (the sequel's greater, +1 with Free Action, 30,000) |
-| Chitinward Arms, Chitinward Legs | 6,000 each (the sequel's greater, +1, 20,000) |
+| Chitinward | 1,500, as plain metal chest armour (the sequel's greater, +1 with Free Action, 8,000, as the game's Drake Armor) |
+| Chitinward Arms, Chitinward Legs | 3,000 each, as plain metal arm and leg armour (the sequel's greater, +1, 6,000) |
 | Arrowbane | 30,000 |
 | Sunking Crown | 40,000 |
 | Girdle of Back Defense | 25,000 |

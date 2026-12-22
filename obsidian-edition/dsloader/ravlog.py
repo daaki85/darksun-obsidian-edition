@@ -2768,7 +2768,7 @@ class RavDiceLog(dicelog.DiceLog):
                 if mended is None:
                     continue
                 at = items.items + index * game.ITEM_SIZE
-                picture, plus = mended
+                picture, plus, value = mended
                 if picture != -struct.unpack_from("<h", record)[0]:
                     if ("BMP ", picture) not in objects:
                         continue  # (its +2 kept: with the old number it is what tells it from a lesser piece)
@@ -2776,7 +2776,8 @@ class RavDiceLog(dicelog.DiceLog):
                     with self._writable([(at, 2), (cache, 2)]):
                         self.guest.write(cache, bytes(2))
                         self.guest.write(at, struct.pack("<h", -picture))
-                with self._writable([(at + ravgear.ITEM_PLUS, 1)]):
+                with self._writable([(at + ravgear.ITEM_VALUE, 2), (at + ravgear.ITEM_PLUS, 1)]):
+                    self.guest.write(at + ravgear.ITEM_VALUE, struct.pack("<H", value))
                     self.guest.write(at + ravgear.ITEM_PLUS, bytes([plus]))
             self._chitinward_at = area
         finally:

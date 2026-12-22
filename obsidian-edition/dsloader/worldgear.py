@@ -238,12 +238,12 @@ WARDENS_PLATE = (
 # shell, of no material, worn by a thri-kreen alone (DSCLOG's KREEN_RACE) and not armour to the class rules (a
 # druid kreen wears it: KREEN_DX). Its types' AC 1 each, as leather's (npcitems.TYPES), a plus on top: this lesser
 # one, no plus (the user's, 2026-12-22; +1 up to 2.21.7), takes a thri-kreen's own AC 5 to 2; the sequel's greater
-# one is +1 (ravgear.GREATER_CHITINWARD, the chest with Free Action). Priced as Inixhide and the Warden's pieces go: 10,000 the chest, 6,000
-# each limb. Worn by the champions' Tohr-kreen (champions.py; the user's, 2026-11-30)
+# one is +1 (ravgear.GREATER_CHITINWARD, the chest with Free Action). Priced as the games' plain metal (chain) armour, 1,500
+# the chest and 3,000 each limb (the user's, 2026-12-22; 10,000 and 6,000 before). Worn by the champions' Tohr-kreen (champions.py; the user's, 2026-11-30)
 CHITINWARD_CHEST, CHITINWARD_ARMS, CHITINWARD_LEGS = 0x17A, 0x17B, 0x17C
 NAMES.update({CHITINWARD_CHEST: b"Chitinward", CHITINWARD_ARMS: b"Chitinward Arms", CHITINWARD_LEGS: b"Chitinward Legs"})
 CHITINWARD_PICTURES = (2740, 2742, 2744)  # (icons.ICONS' objects: the drawn shell pieces)
-CHITINWARD_VALUES = (10000, 6000, 6000)
+CHITINWARD_VALUES = (1500, 3000, 3000)
 CHITINWARD = tuple(armour(kind, name, 0x10000 - picture, value, plus=0)
                    for kind, name, picture, value in zip(game.KREEN_TYPES, (CHITINWARD_CHEST, CHITINWARD_ARMS, CHITINWARD_LEGS),
                                                          CHITINWARD_PICTURES, CHITINWARD_VALUES))
@@ -385,10 +385,12 @@ def is_old_chitinward(rec: bytes) -> bool:
 
 
 def plain_chitinward(rec: bytes) -> bytes:
-    """REC (a piece of the Chitinward) with no plus."""
+    """REC (a piece of the Chitinward) with no plus, at its price now."""
     from . import greyscale
     out = bytearray(rec)
     out[greyscale.SL_ITEM_PLUS] = 0
+    kind, = struct.unpack_from("<H", rec, greyscale.SL_ITEM_TYPE)
+    struct.pack_into("<H", out, weaponchoice.ITEM_VALUE, CHITINWARD_VALUES[game.KREEN_TYPES.index(kind)])
     return bytes(out)
 
 
@@ -398,7 +400,8 @@ def mend_items(gd) -> int:
     long sword +1, up to 2.18.0) made the Searing Blade, its type the obsidian short sword, +2, at its
     price now (its name, picture and Focus Heat are already the Searing Blade's); a piece of
     Grey's Scale with no plus (up to 2.21.8) made +2 (greyscale.py: its type is scale's AC 1 now); and
-    a piece of the Chitinward with one (+1 up to 2.21.7) made plain. How many were."""
+    a piece of the Chitinward with one (+1 up to 2.21.7) made plain, at its price now. How many
+    were."""
     from . import greyscale, ring
     it = ring.Items(gd)
     done = set()
@@ -414,7 +417,9 @@ def mend_items(gd) -> int:
             elif greyscale.is_plain(rec):
                 gd.guest.write(at + game.ITEM_PLUS, bytes([greyscale.PLUS]))
             elif is_old_chitinward(rec):
-                gd.guest.write(at + game.ITEM_PLUS, bytes(1))
+                new = plain_chitinward(rec)
+                gd.guest.write(at + weaponchoice.ITEM_VALUE, new[weaponchoice.ITEM_VALUE:weaponchoice.ITEM_VALUE + 2])
+                gd.guest.write(at + game.ITEM_PLUS, new[game.ITEM_PLUS:game.ITEM_PLUS + 1])
             else:
                 continue
             done.add(index)

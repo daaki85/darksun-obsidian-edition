@@ -64,7 +64,9 @@ thri-kreen's own armour has no plus in Shattered Lands (it was +1) and is +1 in 
 chest still of Free Action). Every piece's own AC is 1 now, as leather's (the arms and legs had none, so without a plus
 they would have done nothing): the full set takes a thri-kreen from AC 5 to 2 in Shattered Lands (was 1) and to −1 in the
 sequel (was −2). A saved game's pieces change as it plays (`worldgear.mend_items`, `ravgear.mended_shell`), an older
-save's on its way to the sequel too. The champions' Tohr-kreen, who wears the chest, is AC −2 (was −3).
+save's on its way to the sequel too. The champions' Tohr-kreen, who wears the chest, is AC −2 (was −3). The prices are
+plain metal armour's in Shattered Lands (chest 1,500, arms and legs 3,000 each; were 10,000 and 6,000), and 8,000 and
+6,000 in the sequel (were 30,000 and 20,000).
 
 **The Grey Isles, Acts 2 to 4, ship** (Shattered Lands, branch `claude/grey-isles-ship-acts-2-4`). **New**: the
 seven later maps (merchants' isle 36, Tsalaxa outpost 24, the tribe's village 16, the Druid's isle 25, the giants'

@@ -256,6 +256,7 @@ class WorldGearTests(unittest.TestCase):
         records = [bytearray(old), bytearray(plain), bytearray(worldgear.SEARING_BLADE), grey,
                    bytearray(greyscale.plus2(bytes(grey))), *map(bytearray, worldgear.CHITINWARD)]
         records[5][game.ITEM_PLUS] = records[6][game.ITEM_PLUS] = 1
+        struct.pack_into("<H", records[5], 6, 10000)
 
         class Guest:
             def write(self, at, data):
