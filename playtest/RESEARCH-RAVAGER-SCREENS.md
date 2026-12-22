@@ -79,7 +79,11 @@ the owner chose a neutral one: lightness x 0.73, a and b kept (x 0.74 a channel 
 nearest of colours 32-255 (240-255 are the sequel's only greys, its ramp), made from the DAC when
 the palette changes (once a second at most, not in a fade). The sequel cycles colours 1-31 (blues,
 magentas, greens, flame, water, the turn marker's flash): they map to themselves and stay out of the
-change check, else DARK is made again every second. `ravtone.py warm|neutral [FLAG]` swaps the tone
+change check, else DARK is made again every second. Some areas turn other colours too (the mosaic
+museum, 3Ch, 32-36), so the check is a sum that doesn't mind the colours' order. DARK is made for one
+area (`DARK_REGION`, DS:140Ch's): in a new one no shade is drawn till its palette is in, `DARK_TICK` looks
+once a second while the view stands still, and a new DARK has the view drawn again (2026-12-22; before,
+the last area's DARK gave pink specks beside the walls until the party walked). `ravtone.py warm|neutral [FLAG]` swaps the tone
 in guest memory (a test edit: WS_GAIN at header + 5F8Bh, WS_DAC_SUM at + 5FD1h in the 2026-11-22 build:
 check the listing) for a same-view comparison. Same-view toggle: write the
 header's +1872, press C then Escape (the left half redrawn). The header (signature `DSCLOGR1`) has
