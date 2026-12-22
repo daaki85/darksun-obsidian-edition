@@ -4333,7 +4333,7 @@
     [null,[683,516,0,8,-2025]], [null,[1547,516,0,8,-2028]],
     [null,[1048,520,0,8,{"art":"grey-isles/giant-seat"}]], [null,[621,522,0,8,-2025]],
     [null,[1536,528,0,8,-10160]],
-    [null,[1040,528,0,0,{"art":"grey-isles/chief-giant","base":308,"stats":{"name":"Giant Chief","level":14,"hp":63,"ac":4,"thac0":7,"attacks":2,"dice":2,"sides":8,"bonus":8,"xp":6000}}]],
+    [null,[1040,528,0,0,{"art":"grey-isles/chief-giant","base":308,"stats":{"name":"Giant Chief","level":14,"hp":63,"ac":4,"thac0":7,"attacks":2,"dice":2,"sides":8,"bonus":8,"xp":6000,"abilities":[12,12,12,12,12,12]}}]],
     [null,[888,530,0,8,-9239]], [null,[1959,538,0,8,-10162]], [null,[1963,549,0,8,-10160]],
     [null,[1577,564,0,8,-2027]], [null,[202,571,0,8,-10162]], [null,[16,572,0,8,-10162]],
     [null,[178,575,0,8,-10162]], [null,[662,577,0,8,-9239]], [null,[680,579,0,8,-9239]],
@@ -6055,7 +6055,8 @@
             "dice": 2,
             "sides": 8,
             "bonus": 8,
-            "xp": 6000
+            "xp": 6000,
+            "abilities": [12, 12, 12, 12, 12, 12]
           }
         }
       ],

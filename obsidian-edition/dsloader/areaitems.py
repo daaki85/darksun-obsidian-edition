@@ -5,10 +5,10 @@ import re
 import struct
 from pathlib import Path
 
-from . import dataitems, isles, prices, ravager
+from . import dataitems, game, isles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
-         "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water")
+         "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin")
 WORN = ICONS[:4]
 # SL type offsets. Wake omits four bytes before material and uses a byte for weight.
 RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (12, 100), "dice": (13, 20),
@@ -17,6 +17,16 @@ RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (1
 # 0 for none: Resist Fire, Shattered Lands' 87, is 88). SL keeps it in the byte at 0Fh and the word at 2
 # (worldgear.head_item); Wake in the words at 2 and 10h (ravgear.ITEM_SPELL, ITEM_POWER).
 INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127), "power": (15, 255)}
+# A new item's object is OBJECT_FIRST + its slot (4600..4899 are unused in both stock object and resource picture
+# tables). In Shattered Lands an item whose type the layout changes takes type TYPE_FIRST + its slot, and every new
+# item the name SL_NAME_FIRST + its slot (finish). The party transfer reads them back (sl_made).
+OBJECT_FIRST, TYPE_FIRST, SL_NAME_FIRST = 4600, 170, 400
+
+# "type": one of the Loader's own Shattered Lands weapon types in place of the base's, so the item is that
+# weapon everywhere (its dice, its kind for specialization, its look in a hand, its type in Wake after a
+# transfer) and only its name and picture are the layout's.
+LOADER_TYPES = {"javelin": game.JAVELIN_TYPE, "bone short sword": game.BONE_SHORT_SWORD_TYPE,
+                "obsidian short sword": game.OBSIDIAN_SHORT_SWORD_TYPE, "metal short sword": game.METAL_SHORT_SWORD_TYPE}
 
 
 def limits(key, rav):
@@ -66,6 +76,29 @@ def icon(imports, selected, base, obj):
     return areaart.picture(bmp, stock.mapping(imports.palette))
 
 
+def item_identity(layout, key, spec):
+    """A name for a layout's item that is the same in every layout for a shared quest item (tests, reports)."""
+    return ("shared" if spec.get("shared") else str(layout["area"])) + "/" + key
+
+
+def edited_type(typ, spec, rav):
+    """The item type record TYP (the game's, of the item's base) with SPEC's changes (RULES; a quest item's
+    flag of a thing that can be sold taken off)."""
+    typ = bytearray(typ)
+    for field, (at, _) in RULES.items():
+        if field in spec:
+            value = checked(field, spec[field], rav)
+            if rav:
+                at = 2 if field == "weight" else at-4
+            if field == "classes" or field == "weight" and not rav:
+                put(typ, at, value)
+            else:
+                typ[at] = value & 255
+    if spec.get("quest"):
+        typ[11 if rav else 15] &= ~2
+    return typ
+
+
 def prepare(imports, layout):
     """Allocate before resolving references. Per-layout copies are discarded on failure."""
     from . import areas, areastory
@@ -79,7 +112,13 @@ def prepare(imports, layout):
     for key, spec in definitions.items():
         if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", key):
             raise ValueError("Use a short lowercase item key without spaces")
-        areastory.keys(spec, "base name edit icon worn quest shared " + " ".join((*RULES, *INSTANCE)))
+        areastory.keys(spec, "base name edit icon worn quest shared type " + " ".join((*RULES, *INSTANCE)))
+        loader_type = spec.get("type")
+        if loader_type is not None:
+            if loader_type not in LOADER_TYPES:
+                raise ValueError(f"Unknown item type {loader_type}: use one of {', '.join(LOADER_TYPES)}")
+            if rav or any(k in spec for k in (*RULES, "worn", "quest", "edit")):
+                raise ValueError("An item of the Loader's types is a Shattered Lands weapon: name, picture and value only")
         for option in ("edit", "quest", "shared"):
             if type(spec.get(option, False)) is not bool:
                 raise ValueError(f"{option} must be true or false")
@@ -89,14 +128,13 @@ def prepare(imports, layout):
         worn = spec.get("worn")
         if worn and worn not in WORN:
             raise ValueError("Unknown equipment layer")
-        # 4600..4899 are unused in both stock object and resource picture tables.
         shared = spec.get("shared")
         if shared and (not spec.get("quest") or spec.get("edit")):
             raise ValueError("Share only new quest items")
         slot = imports.numbers.item(key, shared)
         if slot is None:
             raise ValueError("No item numbers left")
-        number = 4600 + slot
+        number = OBJECT_FIRST + slot
         obj = base if spec.get("edit") else number
         if shared and str(obj) in imports.inventory:
             if imports.inventory[str(obj)].get("shared") != spec:
@@ -127,24 +165,25 @@ def prepare(imports, layout):
         if spec.get("quest"):
             # Both games accept a zero-price sale and take the item.
             put(record, 6, prices.NOT_FOR_SALE)
+        if loader_type is not None:
+            kind = LOADER_TYPES[loader_type]
+            put(record, 10, kind)
+            imports.inventory[str(obj)] = dict(name=name, worn=None, base=kind, slot=slot)
+            oj = bytearray(imports.objects["OJFF", base])
+            put(oj, 12, number)
+            imports.chunks["OJFF", obj] = bytes(oj)
+            imports.chunks["BMP ", number] = icon(imports, spec.get("icon"), base, obj)
+            rows, end = dataitems.records(imports.objects["RDFF", base])
+            rows[0] = rows[0]._replace(data=bytes(record))
+            rows[1] = rows[1]._replace(number=kind)
+            imports.chunks["RDFF", obj] = dataitems.chunk(rows, end)
+            continue
         kind = word(record, 10)
         table = imports.objects[ravager.TYPES_CHUNK] if rav else stock.scripts["IT1R", 1]
         size = 15 if rav else 20
-        typ = bytearray(table[size*kind:size*(kind+1)])
-        if len(typ) != size:
+        if len(table[size*kind:size*(kind+1)]) != size:
             raise ValueError(f"Missing type {kind}")
-        for field, (at, _) in RULES.items():
-            if field in spec:
-                value = checked(field, spec[field], rav)
-                if rav:
-                    at = 2 if field == "weight" else at-4
-                if field == "classes" or field == "weight" and not rav:
-                    put(typ, at, value)
-                else:
-                    typ[at] = value & 255
-        flags = 11 if rav else 15
-        if spec.get("quest"):
-            typ[flags] &= ~2
+        typ = edited_type(table[size*kind:size*(kind+1)], spec, rav)
         if worn:
             slot_class = typ[5 if rav else 9]
             if slot_class != (1 if worn in WORN[:2] else 5):
@@ -181,7 +220,7 @@ def finish(imports, scripts):
         rows, end = dataitems.records(imports.chunks["RDFF", obj])
         record = bytearray(rows[0].data)
         if obj in imports.types:
-            kind = 170 + slot
+            kind = TYPE_FIRST + slot
             if kind >= 255:
                 raise ValueError("No free area item types")
             types.extend(bytes(max(0, (kind+1)*size - len(types))))
@@ -193,7 +232,7 @@ def finish(imports, scripts):
             if index < ravager.KEEPSAKE_NAMES_FIRST + imports.kept:
                 raise ValueError("No free Wake names after transferred items")
         else:
-            index = 400 + slot
+            index = SL_NAME_FIRST + slot
             names.extend(bytes(max(0, (index+1)*25 - len(names))))
             names[index*25:(index+1)*25] = spec["name"].encode("ascii").ljust(25, b"\0")
             rows[2] = rows[2]._replace(number=index)
@@ -206,6 +245,73 @@ def finish(imports, scripts):
     else:
         scripts[tag] = bytes(types)
         scripts[itemtables.NAMES_CHUNK] = bytes(names)
+
+
+def sl_made(dos, sl_objects, sl_table):
+    """What Shattered Lands' new items are, for the party transfer (ravitems): the item types the layouts made
+    (TYPE_FIRST on: each its base's type, None where that isn't known, and its record) and the names (SL_NAME_FIRST
+    on), which the game's own tables don't hold. Read from the layouts and the slots the book in DOS (the Loader's
+    dos folder) keeps for their items, then the book's items of the last start, then the Loader's copy of
+    GPLDATA.GFF there (the tables the game had), each later one winning. SL_OBJECTS and SL_TABLE are Shattered
+    Lands' objects and item types (the base's)."""
+    from . import areanumbers, areas, kalzith
+    try:
+        book = read(dos, "sl")
+    except (OSError, ValueError, TypeError, AttributeError):
+        book = {}
+    # (the item slots the area numbers give out: the player's own maps', then the shipped maps', which win)
+    maps = {**areanumbers.read(areanumbers.own_file(dos, "sl")), **areanumbers.read(areanumbers.shipped_file("sl"))}
+
+    def slot_of(layout, key, spec):
+        areas_of = ((str(areanumbers.SHARED), str(areanumbers.OWN_SHARED)) if spec.get("shared")
+                    else (str(layout["area"]),))
+        return next((maps[a][areanumbers.ITEM][key] for a in areas_of
+                     if key in maps.get(a, {}).get(areanumbers.ITEM, {})), None)
+    bases, records, names = {}, {}, {}
+    for path in sorted((areas.LAYOUTS / "sl").glob("*.json")):
+        try:
+            layout = json.loads(path.read_text(encoding="utf-8"))
+            items = dict(layout.get("items") or {})
+        except (OSError, ValueError, TypeError, AttributeError):
+            continue  # (a layout that can't be read: it builds nothing either)
+        for key, spec in items.items():
+            try:
+                slot = slot_of(layout, key, spec)
+                if type(slot) is not int:
+                    continue
+                names[SL_NAME_FIRST + slot] = spec["name"].encode("ascii")
+                rows = dataitems.records(sl_objects["RDFF", spec["base"]])[0]
+                kind = word(rows[0].data, 10)
+                typ = sl_table[20*kind:20*(kind+1)]
+                if len(typ) == 20 and edited_type(typ, spec, False) != typ:
+                    bases[TYPE_FIRST + slot] = kind
+                    records[TYPE_FIRST + slot] = bytes(edited_type(typ, spec, False))
+            except (KeyError, IndexError, TypeError, ValueError, AttributeError, struct.error, UnicodeError):
+                continue  # (an item the layout can't build; or no objects given: its name alone)
+    active = book.get("active") if isinstance(book, dict) else None
+    for spec in (active if isinstance(active, dict) else {}).values():  # (a list cut or written wrong: none)
+        try:
+            slot = spec["slot"]
+            names[SL_NAME_FIRST + slot] = spec["name"].encode("ascii")
+            bases[TYPE_FIRST + slot] = spec["base"]
+        except (KeyError, TypeError, AttributeError, UnicodeError):
+            continue
+    copy = Path(dos) / kalzith.SCRIPTS_FILE
+    if copy.exists():
+        from . import gff, itemtables
+        try:
+            chunks = gff.read_gff(copy.read_bytes())
+        except (gff.GffError, struct.error, OSError):
+            chunks = {}
+        table, text = chunks.get(itemtables.TYPES_CHUNK, b""), chunks.get(itemtables.NAMES_CHUNK, b"")
+        for kind in range(TYPE_FIRST, min(255, len(table) // 20)):
+            if any(table[20*kind:20*(kind+1)]):
+                records[kind] = table[20*kind:20*(kind+1)]
+        for entry in range(SL_NAME_FIRST, len(text) // 25):
+            name = text[25*entry:25*(entry+1)].split(b"\0")[0]
+            if name:
+                names[entry] = name
+    return {kind: (bases.get(kind), records[kind]) for kind in records}, names
 
 
 def active(copy_file, game):

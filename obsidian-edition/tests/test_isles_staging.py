@@ -10,7 +10,7 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MOD))
-from dsloader import areaart, areacheck, arealimits, areas, areastory, art, isles, islesart
+from dsloader import islesrules, areaart, areacheck, arealimits, areas, areastory, art, isles, islesart
 
 SL = os.environ.get("DSUN_SL")
 LIVE = MOD / "areas/sl"
@@ -182,6 +182,36 @@ class Staging(unittest.TestCase):
                 self.assertEqual((kind[8], kind[18], kind[9]), (4, ac, table[20 * base + 9]))  # metal, AC, slot
                 self.assertEqual((record[20], record[15], struct.unpack_from("<H", record, 2)[0]), (2, power, power))
                 self.assertEqual(struct.unpack_from("<H", record, 6)[0], value)
+
+    def test_the_foes_carry_their_gear(self):
+        # Terrors of the Desert's silt runner (PDF p. 82): two claws and a bite, or one blow by weapon; the
+        # spearmen's javelin is ours (1d6, thrown as the chatkcha). Talking guards a fight or ambush names may
+        # carry loot; one nobody fights may not (2026-12-22, the user's ask).
+        self.assertEqual(islesrules.SILT_RUNNER.strikes, ((2, 1, 3, 0), (1, 1, 6, 0)))
+        self.assertEqual((islesrules.SILT_LEADER.level, islesrules.SILT_LEADER.ac, islesrules.SILT_LEADER.xp), (4, 6, 120))
+        # The spearmen and leaders bite beside their weapon (the user's ask, 2026-12-22).
+        for armed in (islesrules.SILT_SPEARMAN, islesrules.SILT_LEADER):
+            self.assertEqual(armed.strikes[1], (1, 1, 6, 0))
+        sands = json.loads((STAGE / "far-sands.json").read_bytes())
+        self.assertEqual(sands["items"]["javelin"]["icon"], "javelin")
+        spear = [a for a in sands["actors"] if a["at"][2].get("art") == "grey-isles/silt-spearman"]
+        self.assertTrue(spear and all(a["loot"] == [1186, {"item": "javelin"}] for a in spear))
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        guard = next(a for a in house["actors"] if a.get("group") == "Pens guard")
+        self.assertEqual(guard["mood"], "talk")
+        self.assertTrue(areastory.fought(house, guard))
+        # The guards and the captain take their AC from what they wear: bare sheets, leather on, the captain's
+        # second Inixhide (the user's ask, 2026-12-22).
+        armed = [a for a in house["actors"] if a.get("group") in ("Pens guard", "House guards")]
+        self.assertEqual(len(armed), 6)
+        for a in armed:
+            self.assertEqual(a["at"][2]["stats"]["ac"], 10)
+            self.assertEqual(a["at"][2]["stats"]["abilities"], [17, 18, 18, 12, 16, 12])
+            self.assertTrue({1023, 1026} <= set(i for i in a["loot"] if isinstance(i, int)))
+        self.assertEqual(house["items"]["inixhide"], {"base": 1022, "name": "Inixhide", "bonus": 1, "value": 6000})
+        self.stock.build(house, borrowed=areaart.Imports(self.stock))
+        barracks = next(a for a in house["actors"] if a.get("group") == "Barracks")
+        self.assertFalse(areastory.fought(house, barracks))
 
     def test_crawlway_approaches(self):
         # Travel is staged. Test the approach to each proposed crossing

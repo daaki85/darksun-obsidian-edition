@@ -80,10 +80,48 @@ mantle in the arena's opening show again (Shattered Lands; his dagger had given 
 player's own that uses the number of one of the mod's maps is the one left out, with a line saying why; before, it
 could push out the mod's maps (`areas.py`; `areas/sl-numbers.json` names each shipped map's file). Both games.
 
+**The Grey Isles' items cross to Wake of the Ravager** (Wake of the Ravager, branch `claude/isles-items-to-wake`).
+**Fixed**: the party transfer didn't know the item types and names that the Isles layouts make, so Grey's Scale's chest
+and helm and the silt runners' Javelin and Short Sword came across as nameless keepsakes that couldn't be worn or
+wielded, and the Isles' quest items (the Skimmer Key, the Halfling Cure and the rest) lost their names. Now each item
+keeps its name, and a changed type takes a sequel type that fits it (material, slot, damage, AC; a weapon of the kind
+its name says): Grey's Scale's chest becomes the metal chest armour of AC 3 (plate's) and its helm the sequel's metal
+helm, both still +2. The Javelin and the Short Sword are the mod's own obsidian javelin and bone short sword (below), so they cross as those.
+Items from an earlier transfer are made again. **Dev**: `areaitems.sl_made` reads them back from the layouts, the
+slots the Loader keeps and its copy of `GPLDATA.GFF`; `tests/test_ravitems_isles.py`.
+
+**The Grey Isles' foes carry their gear** (Shattered Lands, branch `claude/isles-people-gear`). **Changed**: nobody new in
+the Isles carried anything. Now the silt runners fight as *Terrors of the Desert*'s (claws 1d3, 1d3, bite 1d6, move 48). Their
+spearmen carry a bone polearm and an obsidian javelin (a new item and picture), their leaders a bone short sword and a
+wooden shield (AC 5 with it); both strike once with the weapon and then bite. The pens' guard and the house guards carry the bone polearm they are drawn with
+and take their AC from the leather they wear (chest, arms, legs: AC 7). The house's captain wears a second Inixhide with
+leather arms and legs. The house's soldiers (the guards, the captain, the gate watch, the agent) have the arena guard's
+abilities (STR 17, DEX 18, CON 18), so the armoured guards fight at AC 3 and the captain at AC 2; the giants' chief keeps
+the book's 2d8+8 with no giant STR on top. Some runners, guards and raiders carry a guava or grapes, as the slave pens'
+templar does. **Docs**: trying an example layout moves all eleven Isles layouts out together. **Dev**: a layout's creature
+`stats` may set `abilities` (six, 3 to 25), and a profile marked `armed` strikes once by weapon. A peaceful or talking
+creature can carry loot once a fight or an ambush names its group or its own talk turns on the party
+(`areastory.fought`); the editor shows its loot list then. The Isles' item pictures gain `javelin`. A layout item may
+take one of the Loader's own weapon types (`"type": "javelin"`, `"bone short sword"`): the javelin and short sword are
+those, so weapon specialization counts them and they hit as the mod's (1d6). **Fixed** (the docs review): the matriarch
+takes the cure before her pact and ruler greetings (the cure was lost if the ruler died first); killing the pens' guard
+gives the key even after the shaman told the word; the soldier kanks, giants' herder and chief, wood golem and runner
+leaders take their right sizes; the wood golem, the giants' chief and the captain have profiles (fighters' saves, no
+donor resistance).
+
 **Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
 bare-handed (claw, claw, bite) and one with a bone polearm and an obsidian javelin, joins the two muls and two halflings of the arena's second
 trip. The random fights draw on the Isles' beasts too: one pick in five from the sixth trip on, one kind a fight, the
 number of foes as before (`arenafoes.py`). **Fixed**: a change to the Isles' pictures alone now makes the objects' copy again.
+
+**The Chitinward's plus lowered** (both games, branch `claude/chitinward-lower-plus`, Daaki's ask). **Changed**: the
+thri-kreen's own armour has no plus in Shattered Lands (it was +1) and is +1 in Wake of the Ravager (it was +2, its
+chest still of Free Action). Every piece's own AC is 1 now, as leather's (the arms and legs had none, so without a plus
+they would have done nothing): the full set takes a thri-kreen from AC 5 to 2 in Shattered Lands (was 1) and to −1 in the
+sequel (was −2). A saved game's pieces change as it plays (`worldgear.mend_items`, `ravgear.mended_shell`), an older
+save's on its way to the sequel too. The champions' Tohr-kreen, who wears the chest, is AC −2 (was −3). The prices are
+plain metal armour's in Shattered Lands (chest 1,500, arms and legs 3,000 each; were 10,000 and 6,000), and 8,000 and
+6,000 in the sequel (were 30,000 and 20,000).
 
 **The Grey Isles, Acts 2 to 4, ship** (Shattered Lands, branch `claude/grey-isles-ship-acts-2-4`). **New**: the
 seven later maps (merchants' isle 36, Tsalaxa outpost 24, the tribe's village 16, the Druid's isle 25, the giants'
@@ -149,11 +187,23 @@ the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw
 under them, so they seemed to float. The game's own patient throws none, and now they don't either (`isles.no_shadow`: the
 top row of each picture is listed last, and DSCLOG and DSCLOG2 throw a shadow from the last row listed).
 
+**Reverse Winds, Turn Undead and two helms** (Wake of the Ravager, branch `claude/winds-turning-helms`, from
+[the audit](reports/audit-2026-12-22.md)). **Fixed: DSCLOG2**: Reverse Winds' -5 to missiles no longer carries into the next
+fight, and ends with the winds with New spells off too. The Cloud Helm and the Helm of Might give the AC 1 that every helm
+gives. Dispel Magic weighs Turn Undead's fear at the turner's priest level (recorded as spell 306, not 310).
+
 **The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
 Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
 in the README. The magic weapons by class tables are on the items pages, one for each game. Each class's weapons are listed
 in full once, under "What each class may use". **Dev**: `tests/test_classweapons.py` checks that list, and the clerics' by
 sphere, against the game's item types and the Loader's class rules.
+
+**The slig is large** (Shattered Lands, branch `claude/book-sizes`, Daaki's choice from
+[the audit](reports/audit-2026-12-22.md)). **Changed**: the Slig is large, 7 feet as *Terrors Beyond Tyr* has it (p. 98),
+man-sized before: weapons roll their dice against the large (a long sword 1d12, not 1d8), and the cahulaks and the trikal
+can't tangle one. Wake of the Ravager has no slig. Both mastyrials stay large though the book has them smaller, as the
+game draws them taller than a half-giant. **Docs**: the audit's report said the Terror Blade does 2d4 in Shattered Lands.
+It does 1d4 in both games.
 
 **The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
 players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80
