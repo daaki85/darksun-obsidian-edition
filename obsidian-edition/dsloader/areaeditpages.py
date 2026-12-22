@@ -278,17 +278,20 @@ def hours_page(dialog, index=0):
         ("On area", entry(dialog, node.get("area", data["area"]), 5)),
         ("There from hour, until hour", entry(dialog, " ".join(map(str, node["hours"])), 8)),
         ("Flag kept for this", lambda p: choice(p, list(data.get("flags", {})), node["flag"])),
+        ("Counter of those alive", lambda p: choice(p, ["", *data.get("counters", {})], node.get("left", ""))),
         ("Other hours: squares", entry(dialog, squares_text(node.get("away", [])), 40)),
         ("Their hours: squares", entry(dialog, squares_text(node.get("at", [])), 40))])
     dialog.menu.label(dialog.body, "What's here on the map shows a person's number. Everyone with it moves together.").pack()
     dialog.menu.label(dialog.body, "No squares for other hours: off the map. None for their hours: where they stand now.").pack()
+    dialog.menu.label(dialog.body, "With a counter, those of a group the party has killed don't come back with the rest.").pack()
 
     def store():
-        obj, area, hours, flag, away, at = (field.get() for field in fields)
+        obj, area, hours, flag, left, away, at = (field.get() for field in fields)
         hours = list(map(int, hours.split()))
         if len(hours) != 2:
             raise ValueError("Write the hours as 6 18")
         node.update(object=areas.number(int(obj), 1, 32767), area=int(area), hours=hours, flag=flag)
+        put(node, "left", left)
         put(node, "away", squares(away))
         put(node, "at", squares(at))
     dialog.flush = store

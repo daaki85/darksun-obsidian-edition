@@ -192,8 +192,13 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   * Each shift needs a flag of its own. It remembers who we took off, so
     someone dead or gone in the story is never made again.
   * Everyone with the object number goes together: number 82 is twelve of
-    Arant's guards. `at` and `away` then need one square each. If the party
-    has killed some of the twelve, those come back with the rest.
+    Arant's guards. `at` and `away` then need one square each. `"left":"Guards left"`, a counter of its own, keeps
+    how many went, so those the party has killed stay dead. The rest take
+    the first squares of the list. Without it the dead come back too.
+    One person alone needs no counter.
+  * The count is 22h action 20 (`20, area, 0, 0`): how many people are alive
+    on the map, read before and after they are taken off. Hostile ones count
+    too, and the dead don't (played in both games).
   * They are made again with 25h before the rest of the map's script,
     which then gives them their orders and talk. 5Eh doesn't bring back someone sent to area
     255. To a square of the same map it only sets them walking straight at

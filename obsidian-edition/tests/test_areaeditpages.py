@@ -108,7 +108,8 @@ class Pages(unittest.TestCase):
 
     def test_a_visit_and_hours(self):
         flags = {"Roll": 197, "Seen": {"number": 178, "bit": 0}, "Away": {"number": 178, "bit": 1}}
-        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": flags})
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": flags,
+                          "counters": {"Alive": 196}})
         page.data["actors"] = [{"at": [1, 1, 1], "mood": "peaceful", "group": "Band"}]
         page.switch(lambda: areaeditpages.visits_page(page))
         self.press(page, "New")
@@ -130,9 +131,10 @@ class Pages(unittest.TestCase):
         for entry, words in zip(entries, ("267", "4", "6 18", "91 28")):
             entry.delete(0, "end")
             entry.insert(0, words)
+        next(w for w in self.widgets(page, "Combobox") if "Alive" in w["values"]).set("Alive")
         page.switch(page.rest)
         self.assertEqual(page.data["shifts"], [{"object": 267, "area": 4, "hours": [6, 18], "flag": "Roll",
-                                                "away": [[91, 28]]}])
+                                                "left": "Alive", "away": [[91, 28]]}])
 
     def test_the_map(self):
         page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": {"Dark": 197}})

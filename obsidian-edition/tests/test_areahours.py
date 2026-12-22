@@ -79,10 +79,24 @@ class Shifts(unittest.TestCase):
         self.assertEqual([code for code, _ in made], [0x5E] + [0x25] * 12)
         self.assertEqual(len({tuple(args[2:4]) for _, args in made[1:]}), 12)
 
+    def test_the_dead_stay_dead(self):
+        for name, (area, obj, x, y) in PEOPLE.items():
+            with self.subTest(name):
+                spec = {"object": obj, "area": area, "hours": [6, 18], "flag": "Pact", "left": "Alive"}
+                _, scripts = build(name, shifts=[spec], counters={"Alive": 196})
+                code = gpl.decode(scripts["MAS ", area], b"")
+                ops = [op for op in code if op.at >= code[0].args[0][1]]
+                take = next(n for n, op in enumerate(ops) if op.code == 0x5E)
+                # Counted before and after they go, and made only while the counter says there is one more.
+                self.assertEqual([op.code for op in ops[take - 1:take + 2]], [0x16, 0x5E, 0x16])
+                make = next(n for n, op in enumerate(ops) if op.code == 0x25)
+                self.assertIn("196", str([op.args for op in ops[make - 3:make]]))
+
     def test_refusals(self):
         spec = {"object": 240, "area": 34, "hours": [6, 18], "flag": "Pact"}
         for change, message in (({"object": 999}, "No object 999"), ({"area": 12}, "not one of the game's own maps"),
                                 ({"area": 4, "object": 82, "away": [[30, 31]]}, "12 squares"),
+                                ({"left": "Nobody"}, "No counter named Nobody"),
                                 ({"hours": [6, 6]}, "two different hours")):
             with self.subTest(change), self.assertRaisesRegex(ValueError, message):
                 build("sl", shifts=[{**spec, **change}])

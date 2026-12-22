@@ -10,6 +10,7 @@ from . import areas, areastory, gpl, kalzith, pensasks
 
 # These read the character acting or a script object. No one is acting in the middle of a stock scene.
 PERSONAL = ("class", "race", "check", "skill")
+THIS_AREA = ("var", 0x89, 40)
 LOCALS = (1, 2, 14)  # words of text, numbers and yes or no
 
 
@@ -206,9 +207,10 @@ def shift(story, spec):
     """Keep some of the game's own people on their map, or at their usual place, between two hours only.
     The map's own script sees to it as the party arrives. Off the map, it takes everyone with that object
     number, and makes them again where they stood (25h; 5Eh doesn't bring back someone it has taken off,
-    and to a square of the same map it only sets them walking straight at it: played 2026-12-22). The flag remembers that we took them, so people dead or gone in the story stay
-    so. Of several with one number, though, those the party has killed come back with the rest."""
-    areastory.keys(spec, "object area hours flag at away")
+    and to a square of the same map it only sets them walking straight at it: played 2026-12-22).
+    The flag remembers that we took them, so people dead or gone in the story stay so. Of several with one number the counter `left` keeps how many went, so that the ones the party has
+    killed don't come back with the rest. Without it they do."""
+    areastory.keys(spec, "object area hours flag at away left")
     area = spec.get("area", story.layout["area"])
     key = "MAS ", areas.number(area, 1, 255)
     if area in areas.FREE[story.stock.game] or key not in story.chunks:
@@ -229,12 +231,27 @@ def shift(story, spec):
     def when_here(body):
         script.when(("expr", ["(", *areastory.absent([obj]), ")", "==", areastory.number(0)]), body)
 
+    left = story.counters.get(spec["left"]) if "left" in spec else None
+    if "left" in spec and left is None:
+        raise ValueError(f"No counter named {spec['left']}")
+
     def off():
+        # Who is alive on the map, before and after (22h 20, as the arena counts its fighters).
+        living = ("op", gpl.Op(0, 0x22, [areastory.number(20), THIS_AREA, areastory.number(0), areastory.number(0)]))
+        if left:
+            areastory.command(script, 0x16, living, ("var", 7, left))
         areastory.command(script, 0x5E, -obj, areastory.OFF_MAP, 99, 99, 0)
+        if left:
+            areastory.command(script, 0x16, ("expr", [("var", 0x87, left), "-", "(", living, ")"]), ("var", 7, left))
 
     def make(squares):
-        for x, y in squares:
-            areastory.command(script, 0x25, -obj, 1, x, y, 6, 0)
+        for n, (x, y) in enumerate(squares):
+            def one():
+                areastory.command(script, 0x25, -obj, 1, x, y, 6, 0)
+            if left:
+                script.when(("expr", [("var", 0x87, left), ">", areastory.number(n)]), one)
+            else:
+                one()
 
     def leave():
         off()

@@ -268,7 +268,8 @@ In **Scripts**:
 - **Hours** sends some of the game's own people off the map outside their
   hours, or to another square of it. **What's here** shows a person's object
   number. Everyone with the same number goes together, and the change shows
-  the next time the party comes to the map.
+  the next time the party comes to the map. For a group, pick a counter too:
+  those the party has killed then stay dead when the others return.
 - **This map** says whether the sky is open or roofed, which flag follows the
   night, where other maps send the party, and which map files yours needs.
   **Use its flag** lets your scripts read and change a flag another map keeps.
