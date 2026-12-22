@@ -595,7 +595,6 @@ class StoryDialog:
             self.menu.button(body, "Choose", select).pack()
             self.menu.show(window)
             self.window.wait_window(window)
-            self.window.grab_set()
 
         self.button(bar, "New", load)
         self.button(bar, "Find base", lambda: choose("base"))
@@ -721,6 +720,7 @@ class StoryDialog:
                     value = simpledialog.askinteger("Shop price", "Ceramics (1 to 9998, 0 for item value)",
                                                     parent=self.window, initialvalue=prices[i] or 0,
                                                     minvalue=0, maxvalue=9998)
+                    self.window.grab_set()  # (Tk's own box doesn't give the clicks back)
                     if value is None:
                         return
                     prices[i] = value or None

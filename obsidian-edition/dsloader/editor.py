@@ -69,10 +69,18 @@ class Editor:
         ttk.Label(self.surface, text="Dark Sun area editor", font=("TkDefaultFont", 18, "bold")).pack(pady=10)
         ttk.Label(self.surface, text="Choose your Shattered Lands or Wake of the Ravager folder.").pack(pady=8)
         ttk.Button(self.surface, text="Choose game folder...", command=self.folder).pack(pady=10)
-        root.bind("<Control-z>", lambda e: self.undo())
-        root.bind("<Control-s>", lambda e: self.save())
-        root.bind("<Escape>", lambda e: self.layout and self.escape())
-        root.protocol("WM_DELETE_WINDOW", lambda: self.discard() and root.destroy())
+        root.bind("<Control-z>", lambda e: self.under_dialog() or self.undo())
+        root.bind("<Control-s>", lambda e: self.under_dialog() or self.save())
+        root.bind("<Escape>", lambda e: self.under_dialog() or self.layout and self.escape())
+        root.protocol("WM_DELETE_WINDOW", lambda: self.under_dialog() or self.discard() and root.destroy())
+
+    def under_dialog(self):
+        """A dialog is up. It keeps the clicks but not this window's keys or its close button, and an Undo or a
+        close behind it would lose what is typed there."""
+        if not Menu.holding(self.root):
+            return False
+        self.root.bell()
+        return True
 
     def workspace(self, menu):
         self.surface.destroy()
@@ -485,9 +493,7 @@ class Editor:
             self.visit(issue, layout, dialog)
         window, panel = self.findings("Check area", issues, visit, usage)
         self.menu.button(panel, "Close", window.destroy).pack(pady=6)
-        if dialog:
-            window.bind("<Destroy>", lambda e: dialog.window.grab_set() if e.widget == window else None)
-        else:
+        if not dialog:
             self.menu.button(panel, "Check all maps", lambda: (window.destroy(), self.check_all())).pack(pady=6)
         self.menu.show(window)
         return window

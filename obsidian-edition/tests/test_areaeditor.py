@@ -23,14 +23,22 @@ class Window(unittest.TestCase):
         cls.stocks = {game: areas.Stock(folder, game, GAMES["wotr" if game == "sl" else "sl"])
                       for game, folder in GAMES.items()}
 
+    root = None
+
+    def close(self):
+        if self.root:
+            self.root.destroy()
+        self.root = None
+
     def open(self, game, path=None, **more):
         import tkinter as tk
         from dsloader import editor
+        self.close()  # (Pillow's pictures go to the first window there is)
         try:
-            root = tk.Tk()
+            root = self.root = tk.Tk()
         except tk.TclError as error:
             self.skipTest(f"No Tk display: {error}")
-        self.addCleanup(lambda: root.children and root.destroy())
+        self.addCleanup(self.close)
         source, area = COPY[game]
         window = editor.Editor(root)
         window.start(self.stocks[game], {"game": game, "source": source, "area": area, "version": 1, **more}, path)
@@ -57,6 +65,59 @@ class Window(unittest.TestCase):
         self.assertEqual(window.placed[:index] + window.placed[index+1:], others)
         window.delete()
         self.assertEqual(window.placed, others)
+
+    def person(self, window):
+        """Select someone on the map."""
+        from dsloader import dataitems
+        objects = window.stock.objects
+        window.switch("Objects")
+        window.select(next(i for i, row in enumerate(window.placed) if ("RDFF", abs(row[4])) in objects and
+                           dataitems.records(objects["RDFF", abs(row[4])])[0][0].kind == 2))
+
+    def scripts(self, window):
+        from dsloader import areaeditstory, editor
+        return areaeditstory.StoryDialog(window, editor.ERRORS)
+
+    def press(self, dialog, label):
+        import tkinter as tk
+        todo = [dialog]
+        while todo:
+            widget = todo.pop(0)
+            if isinstance(widget, tk.Button) and widget["text"] == label:
+                return widget.invoke()
+            todo.extend(widget.winfo_children())
+        self.fail(f"No button {label}")
+
+    def test_the_map_waits_while_a_dialog_is_up(self):
+        import tkinter as tk
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game, tiles=[[1, 1, COPY[game][0], 5]])
+                window.before()
+                window.layout["tiles"].append([2, 1, COPY[game][0], 5])
+                window.commit()
+                self.person(window)
+                page = self.scripts(window)
+                self.press(page.window, "Peaceful")
+                self.press(page.window, "Sheet")
+                sheet, = (w for w in page.window.winfo_children() if isinstance(w, tk.Toplevel))
+                self.assertEqual(str(window.root.tk.call("grab", "current", ".")), str(sheet))
+                sheet.destroy()  # (as Escape and the close button do)
+                self.assertEqual(str(window.root.tk.call("grab", "current", ".")), str(page.window))
+                layout = copy.deepcopy(window.layout)
+                with patch.object(window, "save") as save, patch.object(window.root, "bell"), \
+                        patch.object(window, "discard", return_value=True):
+                    window.map.focus_force()
+                    for key in ("<Control-z>", "<Control-s>"):
+                        window.map.event_generate(key)
+                    window.root.tk.call(window.root.protocol("WM_DELETE_WINDOW"))
+                    self.assertTrue(page.window.winfo_exists())
+                    save.assert_not_called()
+                self.assertEqual(window.layout, layout)
+                page.window.destroy()
+                window.map.focus_force()
+                window.map.event_generate("<Control-z>")
+                self.assertNotEqual(window.layout, layout)
 
 
 if __name__ == "__main__":
