@@ -250,7 +250,7 @@ the actual placements in pixels.
 | 37 | Causeway | Cross (62,66,4,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
 | 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). |
 | 37 | Pen | A ring of boulders. Gap (41,48,1,4), trough (32,48). Herd at (31,51), (36,50), (38,52), (33,54), (35,52), (37,54). |
-| 37 | East cove | A bay of silt cut into the shore. Approach (100,38), strip (103,36,1,8), the whole way out. Eight silt spawn at (105,37), (110,37), (107,39), (112,39), (109,40), (105,41), (107,42), (111,42). |
+| 37 | East cove | A bay of silt cut into the shore. Approach (100,38), strip (103,36,1,8), the whole way out. Eight silt spawn at (105,37), (110,37), (107,39), (112,39), (109,40), (105,41), (107,42), (111,42). The skeleton at (112,43) holds an Eternal Light Coin. |
 | 37 | Terrace | Steps (48,27,4,6), strips (48,29,4,1) and (38,25,20,1). Stones (45,23) and (55,23), bloom (50,22). Approach (50,23). |
 | 37 | Wind ledge | Steps (78,14,4,6). Stand at (73,6). |
 | 37 | Great crater | (94,65). Reach it from the north-west, between the crag and the cliff. |

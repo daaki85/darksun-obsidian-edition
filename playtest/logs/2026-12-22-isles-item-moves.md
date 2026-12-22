@@ -35,6 +35,12 @@ party: "Fight over: 6 rounds, 5 kills; the party dealt 214 damage and took 23." 
 (1d10+2)" three times and missed each time; he had 45 HP and fought at AC 2. `bodyitems.py`: Headsman +2 (worn 5, in
 hand), Inixhide, arm and leg armour. Before, his pack had no weapon at all.
 
+**A second Eternal Light Coin, the giants' cove** (`startat.py 37 110 44`, which lands past the silt spawn's strip, so no
+fight). The skeleton (9902 at square 112,43) shows "Skeleton", then the find
+([img](img/2026-12-22-isles-item-moves/coin-find.png)) and the coin (name 382, type 36, value 500) in Cromwell's pack. A
+second Use: "There's nothing left here but bones." Not played: the cove's fight before it, and the coin worn at night
+(it is the same item as Pehtucl's).
+
 **The old owners.** In the built SEGOBJEX none of the three still has the item. Arant (`startat.py 4 79 71`) stands with his
 long sword and shield ([img](img/2026-12-22-isles-item-moves/arant.png)): giving up the short sword had put him back in his
 bare stock figure, so the build now looks for a figure that fits what is left. Dagger keeps his lotulis figure (checked in

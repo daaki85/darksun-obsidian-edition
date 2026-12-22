@@ -240,7 +240,7 @@ Worn in a hand, in this game.
 | ![](docs/items/cloak-of-elvenkind.png) | Cloak | ***Cloak of Elvenkind*** | a grey cloak: [all but invisible](PLAYER-GUIDE.md#hiding-in-shadows) in a fight (hiding at 95 under the open sky, 90 under a roof, whatever the light); thieves and rangers only | the **Elven Leader**'s gift with his Gythka +2, after the fight with his men: "And take this cloak, woven by my own tribe for our best runners..." (left on the ground by him when it can't be carried, as the Gythka is); Assalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | Biofeedback on its wearer while worn | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
 | ![](docs/items/amulet-of-magic-resistance.png) | Neck | ***Amulet of Magic Resistance*** | 15% magic resistance, added to the wearer's own (as from Mind Bar); it never shatters | carried by the **greater earth elemental** in the Grey Isles' Collapsed Tunnel, dropped where it dies |
-| ![](docs/items/eternal-light-coin-necklace.png) | Neck | Eternal Light Coin | a light that never runs out ([carried lights](#carried-lights)) | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)) |
+| ![](docs/items/eternal-light-coin-necklace.png) | Neck | Eternal Light Coin (two) | a light that never runs out ([carried lights](#carried-lights)) | one in Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)); one on a skeleton half sunk in the silt of the cove on the Grey Isles' **giants' isle** |
 | ![](docs/items/obsidian-necklace.png) | Neck | Obsidian Necklace | Disintegrate, cast from the USE screen (7 charges) | the Troop Leader |
 | ![](docs/items/iron-necklace.png) | Neck | Iron Necklace | Fireball, cast from the USE screen (12 charges) | the Hermit |
 | ![](docs/items/golden-torque.png) | Neck | Golden Torque | none in the data (no spell or plus): metal, so the Wand of Metal Detection points to whoever carries it; Alagorn's story says its wearer takes on its maker's morals | — (no script gives it) |
@@ -422,7 +422,7 @@ the roll.
 |---|---|---|---|
 | ![](docs/items/torch.png) Torch | A hand (either) | Melkor in Gedron, the Bowyer and the Armor Merchant in Teaquetzl, 1 base coin; one in the slave pens' chest | Notaku and the Salespersons in Tyr and the mines' Receptionist, 1 base coin; one on the Urik team's dead in the Crypt |
 | ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, the Bowyer and the Armor Merchant, 10 base coins; one in the crate at the camp in the Grey Isles' Far Sands | Notaku, the Salespersons and the Receptionist, 10 base coins; one in the crate in the deepest mine |
-| ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)), 500 base coins | the crate in the deepest mine, 500 base coins |
+| ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)) and a skeleton in the cove on the Grey Isles' giants' isle, 500 base coins | the crate in the deepest mine, 500 base coins |
 
 People carry them too: about one in three of a band of raiders, slavers, guards or Draxans at night,
 random encounters' bands included, and Celgor, the Defiler of the arena's opening show. A foe's falls with it as a

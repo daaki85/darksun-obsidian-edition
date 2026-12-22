@@ -62,7 +62,8 @@ Releases, newest first (2.20.0 and older in the archive):
 **Three magic items move to the Grey Isles** (Shattered Lands, branch `claude/isles-item-moves`). **Changed**: Greenbright
 goes from Arant to an old grave in the burial court of the ruins of the curse, the Boots of Speed from Dagger to the
 trapped chest in the fear maze, and Headsman from the arena Announcer to the captain of House Tsalaxa's guards, who had no
-weapon. Without the Isles they stay with their old owners. **Fixed**: a find in the new maps said "You can't carry any
+weapon. Without the Isles they stay with their old owners. **New**: a second Eternal Light Coin, on a skeleton in the
+giants' cove. **Fixed**: a find in the new maps said "You can't carry any
 more!" when the party already had the same item, and could be taken again and again; the area builder's `quantity` condition
 counted no higher than one for the same reason. The game's plain scenery can be searched (the eye never found it).
 **Dev**: a trapped find with `skill_xp` may hold items; someone who loses a moved item is drawn with the weapons they have left.

@@ -404,7 +404,7 @@ def compile_story(borrowed, region, chunks, taken=None):
 
 # Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling, Arrows +2 or a plain
 # one of its kind.
-GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274,
+GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
          "Linebreaker": 1186, "Ironbulwark": 1189, "Boots of Speed": 1051, "Greenbright": 1014,
          "Headsman": 1183,
@@ -439,9 +439,11 @@ def world_gift(imports, name):
     if imports.stock.game != "sl" or name not in GIFTS:
         raise ValueError(f"Unknown world gift {name}")
     objects = imports.objects
-    if name == "Hooded Lantern":
-        lamp = -struct.unpack_from("<h", worldgear.LANTERN_ITEM)[0]
-        if worldgear.game_object_item(objects, lamp) == dataitems.placed(worldgear.LANTERN_ITEM):
+    # A light has no owner to leave: one more is made of the Loader's own object.
+    light = {"Hooded Lantern": worldgear.LANTERN_ITEM, "Eternal Light Coin": worldgear.LIGHT_COIN_ITEM}.get(name)
+    if light is not None:
+        lamp = -struct.unpack_from("<h", light)[0]
+        if worldgear.game_object_item(objects, lamp) == dataitems.placed(light):
             return lamp
         return GIFTS[name]
     # Promote the owner's exact inline item, preserving unrelated stock.

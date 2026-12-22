@@ -23,12 +23,24 @@ class ShatteredLands(unittest.TestCase):
 
     def test_a_world_gift_on_a_map_without_new_art(self):
         """Save and Check area said "'NoneType' object has no attribute 'get'"."""
-        for gift in ("Hooded Lantern", "Windlash", "Lotulis +1"):
+        for gift in ("Hooded Lantern", "Eternal Light Coin", "Windlash", "Lotulis +1"):
             with self.subTest(gift):
                 layout = dict(version=1, game="sl", source=2, area=19, objects=[[None, [800, 800, 0, 0, -1063]]],
                               actors=[{"at": [800, 800, 1063], "use": {"actions": [{"give": {"gift": gift}}]}}])
                 for _ in range(2):  # (nor does one build leave the gift in the next one's way)
                     self.assertTrue(arealimits.preview(self.stock, layout))
+
+    def test_a_light_is_one_more_and_leaves_no_owner(self):
+        from dsloader import worldgear
+        for gift, light in (("Hooded Lantern", worldgear.LANTERN_ITEM), ("Eternal Light Coin", worldgear.LIGHT_COIN_ITEM)):
+            with self.subTest(gift):
+                made = worldgear.data_chunks(self.stock.objects, {})
+                imports = SimpleNamespace(stock=self.stock, objects={**self.stock.objects, **made}, chunks={})
+                number = areastory.world_gift(imports, gift)
+                self.assertEqual(worldgear.game_object_item(imports.objects, number), dataitems.placed(light))
+                self.assertEqual(imports.chunks, {})
+                imports.objects = self.stock.objects  # (new items off)
+                self.assertEqual(areastory.world_gift(imports, gift), areastory.GIFTS[gift])
 
     def test_who_gives_up_a_weapon_is_not_drawn_with_it(self):
         """The Hot Springs guard kept the figure drawn with the lotulis that a new area had given to someone else."""
