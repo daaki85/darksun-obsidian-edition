@@ -258,6 +258,8 @@ run side by side (logs/2026-12-21-isles-act-1-balance.md, where the numbers show
   through attacks of opportunity. A person does better: read a defeat as "melee alone fails here".
 - **It can stall**: a member with a bow and no arrows spun 69 rolls and left END MOVE up. After 14 seconds with no
   change, press E for the turn.
+- **To leave a fight half won** (some foes dead, some alive): end turns (Q, then E) until the leader's own turn, then
+  `startat.py AREA`. The fight stays on in the new area. [Hours and shifts](logs/2026-12-22-hours-and-shifts.md)
 - **`startat.py` skips a layout's exits**, so the "this visit" flags stay set and an encounter comes only once. Set the
   roll and ready numbers to 0 with `gameflags.py` before each jump (Far Sands 153 and 155, tunnel 154).
 - **Check that the landing square is floor**: a jump into a wall shows the party there with an hourglass and no key

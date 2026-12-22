@@ -26,6 +26,22 @@ def walkable(grid, x, y):
     return v < 192 and not 64 <= v < 96
 
 
+# Scenery for each 100 open squares: the least to aim for, and what half the game's own maps pass.
+SCENERY = {"sl": (3, 5), "wotr": (5, 10)}
+
+
+def scenery(stock, layout, region):
+    """Pieces of scenery for each 100 open squares, people and containers left out."""
+    acting = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])}
+    pieces = 0
+    for x, y, _, _, ref in areas.OBJECT.iter_unpack(region["ETAB", layout["area"]]):
+        thing = stock.objects.get(("RDFF", abs(ref)))
+        pieces += (x, y) not in acting and not (thing and dataitems.records(thing)[0][0].kind in (1, 2))
+    grid = region["GMAP", layout["area"]]
+    floor = sum(walkable(grid, x, y) for x in range(areas.COLS) for y in range(areas.ROWS))
+    return 100 * pieces / floor if floor else 0
+
+
 def flood(grid, starts, exits):
     reached = set()
     todo = list(starts)
@@ -127,6 +143,12 @@ def check(stock, layout, region):
     grid = bytearray(region["GMAP", layout["area"]])
     for x, y in opened(layout):
         grid[y*areas.COLS + x] = 0
+    if "fill" in layout:  # a map of its own, not a stock one changed here and there
+        least, usual = SCENERY[layout["game"]]
+        found = scenery(stock, layout, region)
+        if found < least:
+            results.append(Finding(f"Warning: bare map. {found:.1f} pieces of scenery for each 100 open squares, "
+                                   f"where the game's own maps have about {usual}. Aim for {least} or more."))
     door = layout.get("door", {})
     starts = []
     for x, y in layout.get("arrivals", []):
@@ -254,7 +276,7 @@ def check(stock, layout, region):
                     nodes.append(({"unless": own}, (label, where)))
         nodes.extend((actor[event], (f"{label}  {event.capitalize()}", where))
                      for event in areastory.EVENTS if event in actor)
-        lines = actor.get("talk", [])
+        lines = areastory.numbered(actor.get("talk", []))
         linked = areastory.reachable(lines)
         for j, line in enumerate(lines, 1):
             for k, node in enumerate([line, *line.get("answers", [])]):

@@ -1546,6 +1546,9 @@ tools, and where each is described:
   added to the Loader's GPLDATA/GPLDAT2 copy at start by every start script (`--prepare`): the game reads that index
   only when it starts. The game keeps a script it has run, so each jump takes the next number (64, in turn). It sets
   autosave and quick save off first. Only for tests: nothing of it is in the player's game.
+  Between SL's wilderness maps add `--clear`: the jump skips the map's own exit, which clears the wandering foes, and
+  while they are there the next arrival rolls none (logs/2026-12-22-hunters-after-dark.md). Their rolls show with
+  `dicelog --all` (by the low byte: a roll of 0-999 reads "0-231"). `gameclock.py 23` first makes it night.
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Act 1 layouts are in
   `obsidian-edition/areas/sl/` (since #1209); `startat.py tunnel` (or `cliff`, `far-sands`) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a

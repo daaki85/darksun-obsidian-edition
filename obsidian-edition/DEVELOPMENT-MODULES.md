@@ -100,6 +100,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | Module | What it does | Section |
 |---|---|---|
 | `daynight.py` | the day and the night's rules: undead at night, attacks in the dark (moonlight, starlight), fire priests in the sun | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
+| `nighthunters.py` | Shattered Lands' wandering foes by the hour: script 98's chance doubled at night, the Rampager only then | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `lightslot.py` | the inventory's light square and the worn places that light a carrier | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
@@ -238,6 +239,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `editormenu.py` | the editor's menu, its bitmaps, lettering and textures from the open game | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditstory.py` | the editor's script pages and their line-by-line editing format | [AREAS: area scripts](DEVELOPMENT-AREAS.md#area-scripts) |
 | `areaeditstock.py` | the story window's pages on the game's own scripts: Read scripts and Original scenes | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
+| `areaeditpages.py` | the story window's pages for a whole map: its sky, neighbours and shared flags, its visits, and people's hours | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
+| `layoutfile.py` | the one format a layout's JSON is saved in; `python -m dsloader.layoutfile FILE...` rewrites files in it | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areaeditview.py` | the editor's What's here switch: the marks over the game's own maps, and the panel | [AREAS: What's here](DEVELOPMENT-AREAS.md#whats-here) |
 | `areaview.py` | what is on one of the game's own maps: its triggers, exits, people, chests and things, and their events | [AREAS: What's here](DEVELOPMENT-AREAS.md#whats-here) |
 | `areaexplain.py` | the game's own scripts in plain words, with no Tk | [AREAS: What's here](DEVELOPMENT-AREAS.md#whats-here) |

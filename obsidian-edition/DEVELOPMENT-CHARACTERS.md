@@ -890,6 +890,22 @@ line, and a fire cleric's cast. Tests: `tests/test_daynight.py`, and the helpers
 (`test_night_hit`, `test_fire_sun`, `test_turn_undead_manual`), `test_ravpoison.py` (`test_night_hit`,
 `test_night_hd`), `test_ravkitcast.py` (`test_fire_sun`).
 
+**Hunters after dark** (SL, `nighthunters.py`; Daaki's pick, 2026-12-22). Every wilderness map's master script
+puts a chance in number 77 and calls GPL 98 as the party arrives. The Loader's copy of GPL 98 jumps from two of
+its tests to code added at its end, which reads the clock itself (variable 89h 41: seconds, 0 at 08:00 of day 1), so
+no saved number is used:
+
+- At 1h, the roll of 0-99 under number 77: from 18:00 to 06:00 the number is doubled first. The script clears it
+  after the roll. (The original boxed set's flip-book adventure doubles its wandering monsters for travel by night: 1-2 to
+  1-4 on a d10.)
+- At 359h, the draw for the rarest creature (under 50 of 0-999, number 62), only where that is the Rampager
+  (object 171: the lists of regions 2, 4, 5, 7 and 8): by day such a draw becomes 50 + 0-616, another
+  creature's; at night another draw becomes the Rampager's 105 times in 1,000, 15% in all (about 17% on
+  the first draw after the last battle, which the game rolls 0-666). *Terrors of the Desert*: "A so-ut only attacks at night."
+
+With Day and night off when the game starts, GPL 98 is the game's. Wake of the Ravager has no shared script of
+this kind. Tests: `tests/test_nighthunters.py`, which runs both tests for every hour.
+
 ### A backstab multiplies the weapon's dice only
 
 Part of Thieves as in AD&D (`thief_table`; `game.RULE_BACKSTAB` names it, `RULE_THIEF_TABLE`;

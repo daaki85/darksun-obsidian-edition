@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The area editor's Scripts window has pages for This map, Visits and Hours** (branch `claude/area-settings-pages`): the
+sky and night flag, arrival squares, needed maps and shared flags, who may be there when the party arrives, and the
+game's own people by the hour. A disguised figure's unmasked stats are on Placement. Talk lines can have names
+(`Line @thanks`), Check area warns of a bare map, and a layout is saved in one format whose changes read as a few lines.
+
+**People the party killed stay dead when the hour brings the others back** (branch `claude/area-settings-pages`). A group's
+`shifts` can name a counter (`"left"`, on the **Hours** page) that keeps how many of them are alive, in both games.
+
 **The area editor knows the hour** (branch `claude/area-hours`). `if hour 6 18` makes a talk, answer, trigger or
 scene keep hours. A layout's `shifts` take some of the game's own people off their map, or to another square, outside
 the hours given, in both games ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#linked-maps-and-the-clock)).
@@ -77,6 +85,13 @@ what one map's check can't: missing maps, moves into walls, flags nobody sets, s
 triggers, foes, talks, things to use and chests in either game. A click shows what each is, what it carries
 and what its scripts do in plain words. Steps nobody has worked out say so (100 of 67,566 commands in
 Shattered Lands, 263 of 108,215 in Wake of the Ravager).
+
+**Hunters after dark in Shattered Lands' wilderness** (branch `claude/hunters-after-dark`). **New**: with Day and
+night on, arriving on a wilderness map between 18:00 and 06:00 doubles the chance of wandering foes, and the
+rampager comes only at night, as the so-ut does in *Terrors of the Desert* (15% of the draws on its maps, was 5%
+at any hour). The Loader's copy of GPL 98 reads the game's clock (`nighthunters.py`), so no saved number is used.
+The switch counts from the next start for this. Story rampagers stay. Shattered Lands only: Wake of the
+Ravager has no shared script for wandering foes.
 
 **Area builder: sounds, people who speak first, and neighbours who help** (branch `claude/isles-content-additions`).
 **New (the area builder, both games)**: a `sound` instruction, and any "gains N experience" notice plays the games'
