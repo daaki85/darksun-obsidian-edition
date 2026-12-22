@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Shade in the right colours on entering an area, Wake of the Ravager** (branch `claude/wall-shade-area-change`).
+**Fixed: DSCLOG2**: after a move to another area the shade beside walls and under figures was drawn through
+the last area's table of darker colours, as pink or black specks, until the party walked. The table is now
+made for the area the party is in, looked at while the view stands still too, and the view is drawn again
+when it changes. Areas that turn more colours round than most (the mosaic museum) no longer have it made
+again every second. Shattered Lands draws its walls' shade into its ground, and was not affected.
+
 **Docs** (branch `claude/thieves-tools-ring-note`): the module index says the party keeps old Thieves' Tools, renamed and
 repainted (#1289), and `ring.py`'s note on its item history no longer names a report that is gone (#1300).
 
