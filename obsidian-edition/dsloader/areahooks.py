@@ -20,6 +20,8 @@ def build(story):
             ask(story, question)
     for spec in story.layout.get("hooks", []):
         hook(story, spec)
+    for spec in story.layout.get("shifts", []):
+        shift(story, spec)
 
 
 def nodes(layout):
@@ -28,6 +30,9 @@ def nodes(layout):
         yield question, f"Question {question.get('question', '')}"
     for spec in layout.get("hooks", []):
         yield spec, f"Script {spec.get('script')}"
+    for spec in layout.get("shifts", []):
+        flag = spec.get("flag")
+        yield {"if": flag, "actions": [{"set": flag}]}, f"Shift of {spec.get('object')}"
 
 
 def fields(chunks):
@@ -44,7 +49,7 @@ def script_key(chunks, n):
 
 def store(chunks, key, data):
     if len(data) > pensasks.LONGEST:
-        raise ValueError(f"Stock script GPL {key[1]} exceeds {pensasks.LONGEST} bytes")
+        raise ValueError(f"Stock script {key[0].strip()} {key[1]} exceeds {pensasks.LONGEST} bytes")
     gpl.decode(data, fields(chunks))
     chunks[key] = data
 
@@ -162,19 +167,7 @@ def hook(story, spec):
     data = chunks[key]
     ops = gpl.decode(data, fields(chunks))
     first = place(ops, spec["before"], key[1])
-    last = first
-    if ops[first].code in (0x3E, 0x3F, 0x63):
-        raise ValueError("A hook can't go between a test and its branch")
-    if ops[first].code == 0x18:
-        last += 1  # A test and the branch reading it move together.
-    end = ops[last+1].at if last + 1 < len(ops) else len(data)
-    moved = len(data)
-    out = bytearray(data)
-    # The moved commands byte for byte: every jump in a script names a place in it, not a distance.
-    out += data[ops[first].at:end] + areas._command(0x64, end)
-    start = len(out)
     tests = {k: spec[k] for k in ("if", "unless") if k in spec}
-
     script = kalzith._Script()
 
     def body():
@@ -185,10 +178,75 @@ def hook(story, spec):
             script.op(0x31)
     story.talk_face = speaker(ops, ops[first].at)
     story.guarded(script, tests, body)
-    areastory.command(script, 0x64, moved)
-    out += script.bytes(base=start, end=False)
     story.talk_face = None
     if spec.get("instead") is not True:
         refuse_locals(ops, script, key[1])
+    insert(chunks, key, ops, first, script)
+
+
+def insert(chunks, key, ops, first, script):
+    """Run SCRIPT before the command OPS[FIRST] of the stock script KEY."""
+    data, last = chunks[key], first
+    if ops[first].code in (0x3E, 0x3F, 0x63):
+        raise ValueError("A hook can't go between a test and its branch")
+    if ops[first].code == 0x18:
+        last += 1  # A test and the branch reading it move together.
+    end = ops[last+1].at if last + 1 < len(ops) else len(data)
+    moved = len(data)
+    # The moved commands byte for byte: every jump in a script names a place in it, not a distance.
+    out = bytearray(data) + data[ops[first].at:end] + areas._command(0x64, end)
+    start = len(out)
+    areastory.command(script, 0x64, moved)
+    out += script.bytes(base=start, end=False)
     gpl.put_jumps(out, data, fields(chunks), [(ops[first].at, start)])
     store(chunks, key, bytes(out))
+
+
+def shift(story, spec):
+    """Keep some of the game's own people on their map, or at their usual place, between two hours only.
+    The map's own script sees to it as the party arrives. Off the map, it takes everyone with that object
+    number, and makes them again where they stood (25h; 5Eh doesn't bring back someone it has taken off,
+    and to a square of the same map it only sets them walking straight at it: played 2026-12-22). The flag remembers that we took them, so people dead or gone in the story stay
+    so. Of several with one number, though, those the party has killed come back with the rest."""
+    areastory.keys(spec, "object area hours flag at away")
+    area = spec.get("area", story.layout["area"])
+    key = "MAS ", areas.number(area, 1, 255)
+    if area in areas.FREE[story.stock.game] or key not in story.chunks:
+        raise ValueError(f"Area {area} is not one of the game's own maps")
+    obj = areas.number(spec["object"], 1, 32767)
+    rows = [row for row in areas.OBJECT.iter_unpack(story.stock.region(area)["ETAB", area]) if abs(row[4]) == obj]
+    if not rows:
+        raise ValueError(f"No object {obj} stands on area {area}")
+    homes = spec.get("at", [[row[0] // areas.SQ, row[1] // areas.SQ] for row in rows])
+    away = spec.get("away", [])
+    if len(homes) != len(rows) or away and len(away) != len(rows):
+        raise ValueError(f"Give object {obj} {len(rows)} square{'s' * (len(rows) > 1)}: one for each person")
+    for x, y in [*homes, *away]:
+        areas.square(x, y)
+    flag, during = spec["flag"], {"hour": spec["hours"]}
+    script = kalzith._Script()
+
+    def when_here(body):
+        script.when(("expr", ["(", *areastory.absent([obj]), ")", "==", areastory.number(0)]), body)
+
+    def off():
+        areastory.command(script, 0x5E, -obj, areastory.OFF_MAP, 99, 99, 0)
+
+    def make(squares):
+        for x, y in squares:
+            areastory.command(script, 0x25, -obj, 1, x, y, 6, 0)
+
+    def leave():
+        off()
+        make(away)
+        story.actions(script, {"actions": [{"set": flag}]})
+
+    def back():
+        if away:
+            off()
+        make(homes)
+        story.actions(script, {"actions": [{"clear": flag}]})
+    story.guarded(script, {"unless": [flag, during]}, lambda: when_here(leave))
+    story.guarded(script, {"if": [flag, during]}, (lambda: when_here(back)) if away else back)
+    # First, so that the area's script gives the people it makes their talk and orders.
+    insert(story.chunks, key, gpl.decode(story.chunks[key], fields(story.chunks)), 0, script)

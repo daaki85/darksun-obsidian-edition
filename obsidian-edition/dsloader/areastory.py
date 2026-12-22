@@ -58,6 +58,7 @@ def location(value):
     raise ValueError(f"Expected a saved number or a word and bit (0 to 15), got {value}")
 
 
+OFF_MAP = 255  # 5Eh's area for someone taken off the map
 REVEALS = ("reveal", "reveal-ruler", "reveal-bound")
 # A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>).
 STAGED = areas.LAYOUTS.parent / "grey-isles" / "areas"
@@ -438,6 +439,7 @@ FULL_PACK = "You can't carry any more! You put everything back."
 
 
 TALK_WORDS = ("Talk: next line", "Talk: current line")
+CLOCK = ("var", 0x89, 41)  # the game's clock in seconds, 0 at 08:00 of the first day
 EVENTS = ("sight", "attacked", "killed")
 IN_FIGHT = 32  # (the engine's own number: not 0 while a fight runs)
 COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
@@ -445,6 +447,17 @@ COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
 
 def roll(maximum):
     return ("op", gpl.Op(0, 0x52, [number(maximum)]))
+
+
+def absent(objects):
+    """True when none of OBJECTS is on the map: 999 is the distance to someone who isn't."""
+    tests = []
+    for obj in objects:
+        if tests:
+            tests.append("and")
+        distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
+        tests.extend(["(", "(", distance, ")", "==", number(999), ")"])
+    return tests
 
 
 def conditions(node):
@@ -698,6 +711,16 @@ class Story:
             return ["(", pehtuclchest._skill(gpl.SKILLS.index(value), 0), ")"]
         if key == "chance":
             return ["(", roll(99), ")", "<", number(areas.number(value, 0, 100))]
+        if key == "hour":
+            # True from the first hour up to the second, past midnight if it is the smaller: 18 to 6
+            # is the night. The hours since the first one, less whole days, against how many it lasts.
+            first, last = value
+            lasts = (areas.number(last, 0, 23) - areas.number(first, 0, 23)) % 24
+            if not lasts:
+                raise ValueError("Give two different hours")
+            since = ["(", "(", CLOCK, "/", number(3600), ")", "+", number(24 + game.CLOCK_START//3600 - first), ")"]
+            return ["(", *since, "-", "(", "(", *since, "/", number(24), ")", "*", number(24), ")", ")",
+                    "<", number(lasts)]
         if key == "purse":
             # The party's ceramic, as a heal's price test (SL GPL 75), for a bribe or a fee.
             return [kalzith.MONEY, ">=", number(areas.number(value, 1, 32767))]
@@ -923,7 +946,7 @@ class Story:
                 if value not in self.groups:
                     raise ValueError(f"Unknown group {value}")
                 for member in self.groups[value]:
-                    command(script, 0x5e, -member, 255, 99, 99, 0)
+                    command(script, 0x5e, -member, OFF_MAP, 99, 99, 0)
             elif key == "spawn":
                 self.spawn(script, value)
             elif key == "send":
