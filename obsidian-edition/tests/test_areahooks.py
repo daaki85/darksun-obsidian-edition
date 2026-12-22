@@ -1,0 +1,223 @@
+"""Questions and hooks that read a layout's flags inside the game's own scripts."""
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dsloader import areaart, areacheck, areahooks, areas, areastory, gpl  # noqa: E402
+
+GAMES = {"sl": os.environ.get("DSUN_SL"), "wotr": os.environ.get("DSUN_WOTR")}
+FLAGS = {"Pact": {"number": 189, "bit": 0}, "Told": {"number": 189, "bit": 1}}
+
+
+def build(game, objects=(), actors=(), **more):
+    stock = areas.Stock(GAMES[game], game)
+    source, area = (2, 12) if game == "sl" else (50, 64)
+    layout = {"version": 1, "game": game, "source": source, "area": area, "name": "Test",
+              "objects": [[None, r] for r in objects], "actors": list(actors), "flags": FLAGS, **more}
+    imports = areaart.Imports(stock)
+    region, art = stock.build(layout, borrowed=imports)
+    scripts = dict(stock.scripts)
+    areas.apply_art(scripts, layout, art)
+    areas.doorway(scripts, layout)
+    areastory.compile_story(imports, region, scripts)
+    return stock, scripts
+
+
+def ops(scripts, n):
+    return gpl.decode(scripts["GPL ", n], areahooks.fields(scripts))
+
+
+def at(code, offset):
+    return next(i for i, op in enumerate(code) if op.at == offset)
+
+
+@unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
+class ShatteredLands(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stock = areas.Stock(GAMES["sl"], "sl")
+
+    def test_a_question_waits_for_its_flag_and_sets_another(self):
+        question = {"menu": 78, "beside": "Who are you?", "question": "The young are free.", "answer": "Free!",
+                    "if": "Pact", "unless": "Told", "actions": [{"set": "Told"}]}
+        stock, scripts = build("sl", questions=[question])
+        old, new = stock.scripts["GPL ", 78], scripts["GPL ", 78]
+        code = ops(scripts, 78)
+        jump = code[at(code, 743)]
+        self.assertEqual(jump.code, 0x64)
+        self.assertGreaterEqual(jump.args[0][1], len(old))
+        menu = code[at(code, jump.args[0][1])]
+        before = ops(stock.scripts, 78)[at(ops(stock.scripts, 78), 743)].args[0]["replies"]
+        replies = menu.args[0]["replies"]
+        self.assertEqual([r["goto"] for r in replies[1:]], [r["goto"] for r in before])
+        self.assertIn(("var", 135, 189), replies[0]["if"][1])
+        # In the script itself: loading another one would clear what she has been asked.
+        answer = code[at(code, replies[0]["goto"][1]):][:3]
+        self.assertEqual([op.code for op in answer], [0x4F, 0x16, 0x15])
+        self.assertEqual(answer[1].args[1], ("var", 7, 189))
+        # Nothing before the script's old end moved, but the command jumped from.
+        self.assertEqual(old[:743], new[:743])
+        self.assertEqual(old[910:], new[910:len(old)])
+
+    def test_a_question_in_every_menu_that_has_the_words(self):
+        question = {"menu": 78, "beside": "How is the tribe doing?", "question": "Kivssan can rest.",
+                    "answer": "Good.", "if": "Pact"}
+        with self.assertRaisesRegex(ValueError, "found 2"):
+            build("sl", questions=[question])
+        _, scripts = build("sl", questions=[{**question, "all": True, "ends": True}])
+        code = ops(scripts, 78)
+        for menu in (6212, 6694):
+            replies = code[at(code, code[at(code, menu)].args[0][1])].args[0]["replies"]
+            self.assertEqual(replies[0]["text"][1].strip(), "Kivssan can rest.")
+            way_out = code[at(code, replies[0]["goto"][1]) + 1]
+            # Past "May you always find prey."
+            self.assertEqual((way_out.code, way_out.args[0][1]), (0x64, 7214))
+
+    def test_two_questions_share_a_menu(self):
+        rows = [{"menu": 78, "beside": "Who are you?", "question": q, "answer": "Yes.", "if": "Pact"} for q in "AB"]
+        _, scripts = build("sl", questions=rows)
+        code = ops(scripts, 78)
+        first = code[at(code, code[at(code, 743)].args[0][1])]   # the first copy, now a jump itself
+        replies = code[at(code, first.args[0][1])].args[0]["replies"]
+        self.assertEqual([r["text"][1].strip() for r in replies[:3]], ["A", "B", "Who are you?"])
+
+    def test_the_last_battle_gains_an_ally(self):
+        row = [320, 320, 0, 0, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Hunter"}}]
+        actor = {"at": [320, 320, row[4]], "mood": "peaceful", "group": "War band"}
+        hooks = [{"script": 62, "before": 2647, "if": "Pact",
+                  "actions": [{"message": "The tribe is here."},
+                              {"spawn": {"group": "War band", "at": [[87, 20]], "side": "ally"}}]},
+                 {"script": 62, "before": 5032, "if": "Pact", "unless": {"gone": "War band"},
+                  "actions": [{"send": {"group": "War band", "to": [10, 85, 22]}}]}]
+        stock, scripts = build("sl", [row], [actor], hooks=hooks)
+        code = ops(scripts, 62)
+        start = code[at(code, 2647)].args[0][1]
+        # The moved test and its branch are the game's, and the script goes on after them.
+        was = ops(stock.scripts, 62)
+        added = code[at(code, start):]
+        moved = code[at(code, len(stock.scripts["GPL ", 62])):]
+        self.assertEqual([op.args for op in moved[:2]], [op.args for op in was[at(was, 2647):][:2]])
+        self.assertEqual((moved[2].code, moved[2].args[0][1]), (0x64, 2663))
+        body = added[:next(i for i, op in enumerate(added) if op.code == 0x64) + 1]
+        self.assertEqual([op.code for op in body[:3]], [0x18, 0x3E, 0x4F])
+        self.assertEqual(body[-1].args[0][1], moved[0].at)
+        made = next(op for op in body if op.code == 0x25)
+        self.assertEqual([a[1] for a in made.args[2:4]], [87, 20])
+        self.assertIn([("n", 18), made.args[0], ("n", 1), ("n", 0)], [op.args for op in body if op.code == 0x22])
+        self.assertNotIn(0x14, [op.code for op in body])
+        # The figure isn't standing on the layout's own map.
+        self.assertFalse([op for op in gpl.decode(scripts["MAS ", 12], b"") if op.code == 0x25])
+
+    def test_instead_ends_the_stock_scene(self):
+        hook = {"script": 78, "before": "What do you wish of me, unscaled one?", "if": "Told", "instead": True,
+                "actions": [{"message": "She turns away."}]}
+        _, scripts = build("sl", hooks=[hook])
+        code = ops(scripts, 78)
+        added = code[at(code, code[at(code, 324)].args[0][1]):]
+        self.assertEqual([op.code for op in added[:8]], [0x18, 0x3E, 0x4F, 0x4F, 0x4F, 0x31, 0x67, 0x64])
+
+    def test_check_area_reads_them(self):
+        stock = areas.Stock(GAMES["sl"], "sl")
+        layout = {"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": FLAGS,
+                  "questions": [{"menu": 78, "beside": "Who are you?", "question": "Q", "answer": "A",
+                                 "if": "Pact"}],
+                  "hooks": [{"script": 62, "before": 2647, "actions": [{"set": "Told"}]}]}
+        found = [f.text for f in areacheck.check(stock, layout, stock.build(layout)[0])]
+        self.assertTrue(any("Pact is never set" in text for text in found), found)
+        self.assertTrue(any("Told changes but is never tested" in text for text in found), found)
+
+    def test_the_window_adds_both_from_the_script_read(self):
+        import tkinter as tk
+        from dsloader import areaeditstory, editor
+        try:
+            root = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(f"No Tk display: {error}")
+        self.addCleanup(root.destroy)
+        errors = patch.object(areaeditstory.messagebox, "showerror", side_effect=AssertionError)
+        errors.start()
+        self.addCleanup(errors.stop)
+        # The staged acts own the flags' words.
+        nothing = patch.object(areas, "LAYOUTS", Path("/nowhere/areas"))
+        nothing.start()
+        self.addCleanup(nothing.stop)
+        window = editor.Editor(root)
+        window.start(areas.Stock(GAMES["sl"], "sl"), {"version": 1, "game": "sl", "source": 2, "area": 12,
+                                                      "name": "Test", "flags": FLAGS})
+        page = areaeditstory.StoryDialog(window, (ValueError,))
+
+        def widgets(kind, parent):
+            for child in parent.winfo_children():
+                if isinstance(child, kind):
+                    yield child
+                yield from widgets(kind, child)
+
+        def add(at, words, label):
+            page.switch(lambda: page.read(at))
+            text, = widgets(tk.Text, page.body)
+            text.mark_set("insert", text.search(words, text.index("insert")))
+            next(b for b in widgets(tk.Button, page.body) if b["text"] == label).invoke()
+        add((78, 743), "Who are you?", "Add a question here")
+        fields = list(widgets(tk.Entry, page.body))  # (the first is the list of additions)
+        fields[3].delete(0, "end")
+        fields[3].insert(0, "The young are free.")
+        text, = widgets(tk.Text, page.body)
+        text.insert("1.0", "if Pact\nunless Told\nset Told\n")
+        add((78, 324), "What do you wish", "Add before this step")
+        page.switch(page.apply)
+        layout = window.layout
+        self.assertEqual(layout["questions"], [{
+            "menu": 78, "beside": "Who are you?", "question": "The young are free.", "answer": "New reply.",
+            "if": "Pact", "unless": "Told", "actions": [{"set": "Told"}]}])
+        self.assertEqual(layout["hooks"], [{
+            "script": 78, "before": "What do you wish of me, unscaled one?",
+            "actions": [{"message": "Something new happens."}]}])
+
+    def test_the_window_text_keeps_the_figures_squares(self):
+        from dsloader import areaeditstory
+        for action in ({"spawn": {"group": "War band", "at": [[87, 20], [88, 21]], "side": "foe"}},
+                       {"spawn": {"group": "War band", "at": [[87, 20]]}},
+                       {"send": {"group": "War band", "to": [10, 85, 22]}}):
+            text = "\n".join(areaeditstory.instructions({"actions": [action]}))
+            self.assertEqual(areaeditstory.parse(text, False), {"actions": [action]})
+
+    def test_a_scene_keeps_its_own_numbers(self):
+        n = next(n for (kind, n) in sorted(self.stock.scripts) if kind == "GPL "
+                 and (2, 8) in areastory.variables(ops(self.stock.scripts, n)))
+        code = ops(self.stock.scripts, n)
+        spot = next(op.at for op in code if op.code == 0x4F)
+        hook = {"script": n, "before": spot, "if": {"member": "Druid"}, "actions": [{"set": "Told"}]}
+        with self.assertRaisesRegex(ValueError, "keeps its own numbers"):
+            build("sl", hooks=[hook])
+
+    def test_refusals(self):
+        good = {"script": 78, "before": 324, "actions": [{"set": "Told"}]}
+        for change, message in (({"before": 325}, "No command"), ({"before": "Nobody says this"}, "found 0"),
+                                ({"script": 9999}, "No script"), ({"actions": []}, "an action"),
+                                ({"before": 317}, "between a test"), ({"if": {"class": "Ranger"}}, "Use member"),
+                                ({"actions": [{"send": {"group": "Nobody", "to": [10, 5, 5]}}]}, "Unknown group")):
+            with self.subTest(change), self.assertRaisesRegex(ValueError, message):
+                build("sl", hooks=[{**good, **change}])
+
+
+@unittest.skipUnless(GAMES["wotr"], "needs Wake of the Ravager")
+class Ravager(unittest.TestCase):
+    def test_a_hook_in_a_sequel_script(self):
+        stock = areas.Stock(GAMES["wotr"], "wotr")
+        n, op = next((n, op) for (kind, n) in sorted(stock.scripts) if kind == "GPL "
+                     for op in ops(stock.scripts, n) if op.code == 0x4F and op.args[1][0] == "str")
+        flags = {"Pact": {"number": areastory.pool(stock)[0], "bit": 0}}
+        hook = {"script": n, "before": op.at, "unless": "Pact", "actions": [{"message": "Wait."}, {"set": "Pact"}]}
+        _, scripts = build("wotr", flags=flags, hooks=[hook])
+        code = ops(scripts, n)
+        added = code[at(code, code[at(code, op.at)].args[0][1]):]
+        self.assertEqual([o.code for o in added[:6]], [0x18, 0x3E, 0x4F, 0x4F, 0x4F, 0x16])
+        moved = code[at(code, len(stock.scripts["GPL ", n]))]
+        self.assertEqual(moved.args, op.args)
+
+
+if __name__ == "__main__":
+    unittest.main()
