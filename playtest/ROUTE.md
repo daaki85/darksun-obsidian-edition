@@ -279,6 +279,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [The code audit's look](logs/2026-12-22-code-audit-colours.md), Wake's area 36h: two basins and a jug by (85,21),
+  not tried.
+
 - [Draj's new maps](logs/2026-12-22-draj-maps.md), staged 17, 23 and 32. A roofed well in the market (30-36, 60-65)
   and water jars by it, the villa's court pool (38-50, 40-52), and the basin in the pyramid's garden (scenery).
 

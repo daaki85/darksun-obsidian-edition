@@ -868,3 +868,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-last-touches.md) | The giants' isle's cove, the village's shallows and the loosened groups in the ruins, the maze and the village: walked, fought and seen by day and at 23:00; hidden walls on the cove's shore found and opened |
 | [2026-12-22](2026-12-22-kank-giants-heir.md) | The kank as an ant, the giants' side walk, their chief and the heir's bed, in both games |
 | [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
+| [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
