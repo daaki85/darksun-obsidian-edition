@@ -1,0 +1,19 @@
+272=1 396=0 n49=2 leader (1912, 1064)
+creature 8
+  0x8 166 Wooden Arrows type 62 slot 1 value 1 plus 0 name# 54 +2 24
+  0x8 165 Metal Chain Leg Armor type 59 slot 6 value 3000 plus 0 name# 118 +2 0
+  0x8 164 Metal Chain Arm Armor type 58 slot 0 value 3000 plus 0 name# 89 +2 0
+  0x8 163 Metal Chain Chest Armor type 57 slot 9 value 1500 plus 0 name# 88 +2 0
+  0xa 162 Metal Great Axe +3 type 2 slot 3 value 65000 plus 3 name# 3 +2 0
+  0xa 178 Wooden Bow type 1 slot 2 value 30 plus 0 name# 2 +2 0
+  0xc 168 Wooden Arrows type 62 slot 19 value 1 plus 0 name# 54 +2 24
+  0xc 179 Wooden Arrows type 62 slot 20 value 1 plus 0 name# 54 +2 24
+Army Commander is killed
+Elite Guard is killed
+[Narration] You find Dragonsbane, the sword of Kraxis.
+272=1 396=0 n49=3 leader (984, 440)
+record 159 d3f500000f27e8fd0f272f000000000006ff2c0104 Metal Dragonsbane +4
+thing 284 (968, 440)
+record 162 06fc0000a300e8fd0f2702000000000006ff030003 Metal Great Axe +3
+thing 313 (1006, 441)
+thing 487 (0, 513)

@@ -1,0 +1,347 @@
+game,region,entity,object,picture,map_x,map_y,height,flags,recommendation
+ds1,03,169,1233,140,535,452,0,10,Wall torch; use warm torch pool when lit
+ds1,03,220,1233,140,966,595,0,10,Wall torch; use warm torch pool when lit
+ds1,03,221,1233,140,746,596,0,10,Wall torch; use warm torch pool when lit
+ds1,03,222,1233,140,1175,597,0,10,Wall torch; use warm torch pool when lit
+ds1,03,260,1233,140,1017,724,0,10,Wall torch; use warm torch pool when lit
+ds1,03,261,1233,140,1159,724,0,10,Wall torch; use warm torch pool when lit
+ds1,03,359,1233,140,612,946,0,10,Wall torch; use warm torch pool when lit
+ds1,03,364,1233,140,1484,963,0,10,Wall torch; use warm torch pool when lit
+ds1,03,366,9176,206,1049,969,0,10,Candle or candelabrum; small pool only with a lit wick
+ds1,03,367,9176,206,1126,969,0,10,Candle or candelabrum; small pool only with a lit wick
+ds1,03,393,9177,208,528,1024,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,03,467,1233,140,615,1218,0,10,Wall torch; use warm torch pool when lit
+ds1,03,502,1233,140,1430,1315,0,10,Wall torch; use warm torch pool when lit
+ds1,03,517,1233,140,1560,1363,0,10,Wall torch; use warm torch pool when lit
+ds1,03,576,1233,140,775,1683,0,10,Wall torch; use warm torch pool when lit
+ds1,04,330,9216,255,1177,1016,0,13,Wall torch; use warm torch pool when lit
+ds1,04,332,9216,255,1539,1020,0,13,Wall torch; use warm torch pool when lit
+ds1,04,359,9219,260,1298,1098,0,12,Open fire; warm pool while burning
+ds1,04,410,9216,255,1554,1289,0,13,Wall torch; use warm torch pool when lit
+ds1,04,412,9216,255,1182,1301,0,13,Wall torch; use warm torch pool when lit
+ds1,05,421,9216,255,361,1376,0,13,Wall torch; use warm torch pool when lit
+ds1,05,463,9216,255,417,1430,0,13,Wall torch; use warm torch pool when lit
+ds1,05,491,9216,255,155,1463,0,13,Wall torch; use warm torch pool when lit
+ds1,06,32,9247,298,1744,296,0,11,Fiery area or effect; confirm duration and script before treating as persistent
+ds1,06,74,9248,301,206,507,0,11,Fiery area or effect; confirm duration and script before treating as persistent
+ds1,06,145,9248,301,1230,859,0,11,Fiery area or effect; confirm duration and script before treating as persistent
+ds1,06,194,9247,298,1841,1096,0,11,Fiery area or effect; confirm duration and script before treating as persistent
+ds1,06,207,9247,298,291,1258,0,11,Fiery area or effect; confirm duration and script before treating as persistent
+ds1,06,210,9247,298,912,1274,0,11,Fiery area or effect; confirm duration and script before treating as persistent
+ds1,06,238,9248,301,1230,1500,0,11,Fiery area or effect; confirm duration and script before treating as persistent
+ds1,0B,29,1233,140,1795,227,0,10,Wall torch; use warm torch pool when lit
+ds1,0B,30,1233,140,1712,228,0,10,Wall torch; use warm torch pool when lit
+ds1,0B,52,1299,532,1245,261,0,12,Brazier; use warm pool at bowl
+ds1,0B,73,1299,532,757,323,0,12,Brazier; use warm pool at bowl
+ds1,0B,106,1299,532,755,386,0,12,Brazier; use warm pool at bowl
+ds1,0B,149,1299,532,1244,470,0,12,Brazier; use warm pool at bowl
+ds1,0B,175,1233,140,1787,676,0,10,Wall torch; use warm torch pool when lit
+ds1,0B,176,1233,140,1659,678,0,10,Wall torch; use warm torch pool when lit
+ds1,0B,246,1233,140,1537,930,0,10,Wall torch; use warm torch pool when lit
+ds1,0B,326,1233,140,1294,1250,0,10,Wall torch; use warm torch pool when lit
+ds1,0B,327,1233,140,1804,1254,0,10,Wall torch; use warm torch pool when lit
+ds1,0D,58,9577,706,2016,566,0,10,Brazier; use warm pool at bowl
+ds1,0D,59,9578,707,962,570,0,11,Brazier; use warm pool at bowl
+ds1,0D,60,9578,707,1198,570,0,11,Brazier; use warm pool at bowl
+ds1,0D,79,9577,706,1457,652,0,10,Brazier; use warm pool at bowl
+ds1,0D,94,9577,706,957,687,0,11,Brazier; use warm pool at bowl
+ds1,0D,95,9577,706,1201,687,0,11,Brazier; use warm pool at bowl
+ds1,0D,162,9577,706,1632,982,0,10,Brazier; use warm pool at bowl
+ds1,0D,236,9577,706,1262,1077,0,10,Brazier; use warm pool at bowl
+ds1,0D,237,9577,706,1408,1077,0,10,Brazier; use warm pool at bowl
+ds1,0D,238,9577,706,1886,1077,0,10,Brazier; use warm pool at bowl
+ds1,0D,239,9577,706,2016,1077,0,10,Brazier; use warm pool at bowl
+ds1,0D,288,9578,707,1138,1386,0,10,Brazier; use warm pool at bowl
+ds1,0D,289,9578,707,1390,1386,0,10,Brazier; use warm pool at bowl
+ds1,0D,295,9630,532,1880,1393,0,11,Brazier; use warm pool at bowl
+ds1,0D,307,9630,532,1612,1429,0,11,Brazier; use warm pool at bowl
+ds1,0D,361,9577,706,1133,1535,0,11,Brazier; use warm pool at bowl
+ds1,0D,362,9577,706,1393,1535,0,11,Brazier; use warm pool at bowl
+ds1,0D,365,9630,532,1664,1540,0,11,Brazier; use warm pool at bowl
+ds1,0D,366,9630,532,1452,1541,0,11,Brazier; use warm pool at bowl
+ds1,0E,29,9642,790,1727,66,20,10,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,34,9642,790,622,68,0,10,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,56,9642,790,1286,85,25,10,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,79,9658,806,871,189,0,12,Brazier; use warm pool at bowl
+ds1,0E,81,9658,806,1321,200,0,12,Brazier; use warm pool at bowl
+ds1,0E,82,9658,806,1449,200,0,12,Brazier; use warm pool at bowl
+ds1,0E,94,9658,806,386,263,0,11,Brazier; use warm pool at bowl
+ds1,0E,95,9658,806,495,263,0,11,Brazier; use warm pool at bowl
+ds1,0E,102,9658,806,1342,277,0,12,Brazier; use warm pool at bowl
+ds1,0E,110,9658,806,1019,291,0,12,Brazier; use warm pool at bowl
+ds1,0E,111,9658,806,641,292,0,12,Brazier; use warm pool at bowl
+ds1,0E,112,9658,806,949,292,0,12,Brazier; use warm pool at bowl
+ds1,0E,113,9658,806,542,293,0,12,Brazier; use warm pool at bowl
+ds1,0E,114,9658,806,877,294,0,12,Brazier; use warm pool at bowl
+ds1,0E,181,1299,532,876,471,0,12,Brazier; use warm pool at bowl
+ds1,0E,250,9658,806,718,693,0,12,Brazier; use warm pool at bowl
+ds1,0E,252,1299,532,951,694,0,12,Brazier; use warm pool at bowl
+ds1,0E,306,1299,532,1481,871,0,12,Brazier; use warm pool at bowl
+ds1,0E,307,1299,532,1321,873,0,12,Brazier; use warm pool at bowl
+ds1,0E,344,1299,532,711,966,0,12,Brazier; use warm pool at bowl
+ds1,0E,349,9716,870,1099,981,0,12,Brazier; use warm pool at bowl
+ds1,0E,350,9658,806,1300,982,0,140,Brazier; use warm pool at bowl
+ds1,0E,372,9658,806,1543,1026,0,140,Brazier; use warm pool at bowl
+ds1,0E,392,9658,806,136,1076,0,12,Brazier; use warm pool at bowl
+ds1,0E,404,9716,870,1998,1097,0,10,Brazier; use warm pool at bowl
+ds1,0E,430,9642,790,1466,1154,25,138,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,457,9716,870,1998,1225,0,10,Brazier; use warm pool at bowl
+ds1,0E,468,9723,206,1664,1280,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,469,9723,206,1744,1280,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,483,9723,206,1664,1328,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,484,9723,206,1744,1328,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,510,9727,882,1664,1376,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,511,9727,882,1744,1376,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,535,9727,882,1664,1424,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,536,9727,882,1744,1424,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,545,9727,882,1664,1472,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,546,9727,882,1744,1472,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,554,9727,882,1664,1520,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,0E,555,9727,882,1744,1520,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,14,263,9219,260,386,665,0,8,Open fire; warm pool while burning
+ds1,1A,291,1226,1033,290,748,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,1A,297,1224,882,323,771,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,1A,298,1224,882,253,772,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,1B,14,173,1077,232,106,0,14,Actor; luminous fire elemental
+ds1,1B,16,173,1077,712,123,0,14,Actor; luminous fire elemental
+ds1,1B,21,173,1077,288,180,0,14,Actor; luminous fire elemental
+ds1,1B,24,173,1077,688,187,0,14,Actor; luminous fire elemental
+ds1,1B,29,173,1077,260,223,0,14,Actor; luminous fire elemental
+ds1,1B,31,173,1077,346,234,0,14,Actor; luminous fire elemental
+ds1,1B,53,173,1077,1124,498,0,14,Actor; luminous fire elemental
+ds1,1B,57,173,1077,1022,553,0,14,Actor; luminous fire elemental
+ds1,1B,59,173,1077,1028,594,0,14,Actor; luminous fire elemental
+ds1,1B,60,173,1077,686,596,0,14,Actor; luminous fire elemental
+ds1,1B,61,173,1077,1070,621,0,14,Actor; luminous fire elemental
+ds1,1B,70,173,1077,1538,724,0,14,Actor; luminous fire elemental
+ds1,1B,75,173,1077,1658,778,0,14,Actor; luminous fire elemental
+ds1,1B,79,173,1077,1506,816,0,14,Actor; luminous fire elemental
+ds1,1B,91,173,1077,464,897,0,14,Actor; luminous fire elemental
+ds1,1B,92,173,1077,252,903,0,14,Actor; luminous fire elemental
+ds1,1B,93,173,1077,1836,940,0,14,Actor; luminous fire elemental
+ds1,1B,95,173,1077,348,977,0,14,Actor; luminous fire elemental
+ds1,1B,97,173,1077,1888,982,0,14,Actor; luminous fire elemental
+ds1,1B,103,173,1077,1750,1012,0,14,Actor; luminous fire elemental
+ds1,1B,114,173,1077,368,1087,0,14,Actor; luminous fire elemental
+ds1,1B,161,173,1077,1006,1467,0,14,Actor; luminous fire elemental
+ds1,1C,1,1233,140,111,22,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,5,1230,208,310,68,0,13,Candle or candelabrum; small pool only with a lit wick
+ds1,1C,20,1233,140,1824,150,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,25,1226,1033,1897,183,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,1C,32,1226,1033,1694,214,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,1C,52,1226,1033,1950,337,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,1C,61,1233,140,1862,567,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,77,1299,532,1690,693,0,12,Brazier; use warm pool at bowl
+ds1,1C,80,1299,532,1906,713,0,12,Brazier; use warm pool at bowl
+ds1,1C,94,1233,140,1862,845,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,109,1233,140,1759,971,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,110,1233,140,1990,971,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,111,1299,532,1576,973,0,12,Brazier; use warm pool at bowl
+ds1,1C,129,1233,140,976,1109,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,131,1233,140,783,1110,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,133,1233,140,1765,1111,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,134,1233,140,416,1126,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,135,1233,140,615,1127,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,136,1233,140,1223,1128,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,137,1233,140,1530,1130,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,140,1299,532,1012,1145,0,12,Brazier; use warm pool at bowl
+ds1,1C,141,1299,532,726,1149,0,12,Brazier; use warm pool at bowl
+ds1,1C,142,1299,532,287,1164,0,12,Brazier; use warm pool at bowl
+ds1,1C,145,1233,140,245,1178,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,202,1233,140,248,1433,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,203,1233,140,477,1444,0,10,Wall torch; use warm torch pool when lit
+ds1,1C,208,1299,532,854,1464,0,12,Brazier; use warm pool at bowl
+ds1,1C,215,1299,532,608,1477,0,12,Brazier; use warm pool at bowl
+ds1,1D,5,1233,140,967,39,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,6,1233,140,716,40,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,15,9987,1198,851,76,0,8,Brazier; use warm pool at bowl
+ds1,1D,47,1233,140,155,188,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,51,9987,1198,938,208,0,8,Brazier; use warm pool at bowl
+ds1,1D,52,9987,1198,782,210,0,141,Brazier; use warm pool at bowl
+ds1,1D,59,1299,532,227,218,0,12,Brazier; use warm pool at bowl
+ds1,1D,123,1299,532,583,391,0,12,Brazier; use warm pool at bowl
+ds1,1D,155,1233,140,291,489,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,156,1233,140,457,490,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,157,1233,140,705,490,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,158,1233,140,1168,490,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,164,1299,532,1031,518,0,12,Brazier; use warm pool at bowl
+ds1,1D,168,1233,140,75,522,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,188,1233,140,353,603,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,189,1233,140,833,603,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,190,1233,140,992,603,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,372,1299,532,1083,1238,0,12,Brazier; use warm pool at bowl
+ds1,1D,408,1233,140,523,1370,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,409,1233,140,737,1370,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,410,1233,140,283,1371,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,415,1299,532,836,1402,0,12,Brazier; use warm pool at bowl
+ds1,1D,418,1233,140,884,1416,0,10,Wall torch; use warm torch pool when lit
+ds1,1D,466,1299,532,612,1530,0,12,Brazier; use warm pool at bowl
+ds1,1D,469,1299,532,272,1536,0,12,Brazier; use warm pool at bowl
+ds1,1E,34,1230,208,1539,77,0,141,Candle or candelabrum; small pool only with a lit wick
+ds1,1E,41,1230,208,1738,96,0,141,Candle or candelabrum; small pool only with a lit wick
+ds1,1E,43,1224,882,424,109,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,1E,203,1230,208,28,1173,0,13,Candle or candelabrum; small pool only with a lit wick
+ds1,1E,220,9219,260,591,1225,0,11,Open fire; warm pool while burning
+ds1,1E,237,10118,1368,123,1333,0,12,Brazier; use warm pool at bowl
+ds1,1E,240,10118,1368,680,1348,0,12,Brazier; use warm pool at bowl
+ds1,1F,76,1230,208,1158,471,0,13,Candle or candelabrum; small pool only with a lit wick
+ds1,1F,88,1230,208,713,502,0,13,Candle or candelabrum; small pool only with a lit wick
+ds1,1F,95,1230,208,1051,515,0,13,Candle or candelabrum; small pool only with a lit wick
+ds1,1F,239,1230,208,1182,1037,0,13,Candle or candelabrum; small pool only with a lit wick
+ds1,1F,244,1230,208,731,1062,0,13,Candle or candelabrum; small pool only with a lit wick
+ds1,27,8,1233,140,1928,53,0,10,Wall torch; use warm torch pool when lit
+ds1,27,9,9658,806,192,54,0,12,Brazier; use warm pool at bowl
+ds1,27,12,9658,806,269,56,0,12,Brazier; use warm pool at bowl
+ds1,27,100,1233,140,1224,289,0,10,Wall torch; use warm torch pool when lit
+ds1,27,116,9716,870,348,360,0,140,Brazier; use warm pool at bowl
+ds1,27,151,9716,870,65,477,0,140,Brazier; use warm pool at bowl
+ds1,27,153,9716,870,342,478,0,140,Brazier; use warm pool at bowl
+ds1,27,202,9716,870,1872,688,0,11,Brazier; use warm pool at bowl
+ds1,27,203,9716,870,2000,688,0,11,Brazier; use warm pool at bowl
+ds1,27,212,1233,140,131,725,0,10,Wall torch; use warm torch pool when lit
+ds1,27,219,9716,870,1872,768,0,11,Brazier; use warm pool at bowl
+ds1,27,220,9716,870,2000,768,0,11,Brazier; use warm pool at bowl
+ds1,27,245,9716,870,1872,848,0,11,Brazier; use warm pool at bowl
+ds1,27,246,9716,870,2000,848,0,11,Brazier; use warm pool at bowl
+ds1,27,258,9176,206,798,904,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,27,268,10337,1033,1004,939,0,10,Candle or candelabrum; small pool only with a lit wick
+ds1,27,274,9177,208,1054,955,0,9,Candle or candelabrum; small pool only with a lit wick
+ds1,27,279,1233,140,870,981,0,10,Wall torch; use warm torch pool when lit
+ds1,27,357,1233,140,1895,1189,0,10,Wall torch; use warm torch pool when lit
+ds1,28,90,1229,1705,1358,609,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,28,101,1229,1705,1247,629,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,28,124,9658,806,1723,740,0,11,Brazier; use warm pool at bowl
+ds1,28,159,9658,806,845,852,0,11,Brazier; use warm pool at bowl
+ds1,28,162,9658,806,1997,855,0,11,Brazier; use warm pool at bowl
+ds1,28,201,9658,806,845,987,0,11,Brazier; use warm pool at bowl
+ds1,28,207,1229,1705,1971,992,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,28,215,1229,1705,1552,1013,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,28,230,9987,1198,673,1047,0,12,Brazier; use warm pool at bowl
+ds1,28,249,1229,1705,2013,1099,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,28,258,9987,1198,673,1161,0,12,Brazier; use warm pool at bowl
+ds1,29,39,1233,140,1060,291,0,10,Wall torch; use warm torch pool when lit
+ds1,29,45,9716,870,1761,294,0,12,Brazier; use warm pool at bowl
+ds1,29,47,9716,870,1457,295,0,12,Brazier; use warm pool at bowl
+ds1,29,48,9716,870,1612,295,0,12,Brazier; use warm pool at bowl
+ds1,29,54,9658,806,1913,301,0,12,Brazier; use warm pool at bowl
+ds1,29,90,1233,140,883,405,0,10,Wall torch; use warm torch pool when lit
+ds1,29,94,1224,882,714,420,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,29,128,1233,140,377,531,0,10,Wall torch; use warm torch pool when lit
+ds1,29,163,1226,1033,1185,683,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,29,164,1226,1033,1252,684,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,29,187,1230,208,1719,742,0,13,Candle or candelabrum; small pool only with a lit wick
+ds1,29,192,1231,1810,1178,752,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,29,195,1230,208,1166,754,0,13,Candle or candelabrum; small pool only with a lit wick
+ds1,29,196,1229,1705,1174,762,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,29,265,1299,532,936,937,0,12,Brazier; use warm pool at bowl
+ds1,29,284,1299,532,916,1000,0,12,Brazier; use warm pool at bowl
+ds1,29,292,1299,532,1216,1024,0,12,Brazier; use warm pool at bowl
+ds1,29,309,1225,206,1338,1143,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,29,315,1233,140,342,1171,0,10,Wall torch; use warm torch pool when lit
+ds1,29,389,1224,882,1690,1460,0,11,Candle or candelabrum; small pool only with a lit wick
+ds1,2B,92,9987,1198,1236,636,0,10,Brazier; use warm pool at bowl
+ds1,2B,93,9987,1198,1304,637,0,138,Brazier; use warm pool at bowl
+ds1,2B,101,9987,1198,1238,710,0,10,Brazier; use warm pool at bowl
+ds1,2B,102,9987,1198,1304,710,0,138,Brazier; use warm pool at bowl
+ds1,2C,11,10584,1982,737,263,0,12,Brazier; use warm pool at bowl
+ds1,2C,13,10584,1982,859,264,0,12,Brazier; use warm pool at bowl
+ds1,2C,14,10585,1983,458,268,0,10,Brazier; use warm pool at bowl
+ds1,2C,19,10585,1983,442,314,0,10,Brazier; use warm pool at bowl
+ds1,2C,20,10585,1983,612,314,0,10,Brazier; use warm pool at bowl
+ds1,2C,39,10585,1983,458,467,0,10,Brazier; use warm pool at bowl
+ds1,2C,40,10585,1983,600,467,0,10,Brazier; use warm pool at bowl
+ds1,2C,43,10584,1982,756,518,0,12,Brazier; use warm pool at bowl
+ds1,2C,49,10590,1990,298,667,0,10,Brazier; use warm pool at bowl
+ds1,2C,50,10590,1990,392,667,0,10,Brazier; use warm pool at bowl
+ds1,2D,11,10594,1996,959,71,0,12,Brazier; use warm pool at bowl
+ds1,2D,28,1299,532,251,89,0,12,Brazier; use warm pool at bowl
+ds1,2D,31,10594,1996,1966,90,0,140,Brazier; use warm pool at bowl
+ds1,2D,64,10607,2011,762,153,0,12,Brazier; use warm pool at bowl
+ds1,2D,124,10594,1996,1597,250,0,12,Brazier; use warm pool at bowl
+ds1,2D,149,10607,2011,1196,327,0,12,Brazier; use warm pool at bowl
+ds1,2D,185,10594,1996,685,422,0,12,Brazier; use warm pool at bowl
+ds1,2D,186,10594,1996,1207,422,0,12,Brazier; use warm pool at bowl
+ds1,2D,204,10594,1996,184,441,0,12,Brazier; use warm pool at bowl
+ds1,2D,205,10594,1996,264,441,0,12,Brazier; use warm pool at bowl
+ds1,2D,248,10607,2011,1027,502,0,140,Brazier; use warm pool at bowl
+ds1,2D,249,10607,2011,712,504,0,12,Brazier; use warm pool at bowl
+ds1,2D,304,10594,1996,184,633,0,12,Brazier; use warm pool at bowl
+ds1,2D,326,10607,2011,788,714,0,12,Brazier; use warm pool at bowl
+ds1,2D,338,10594,1996,1312,756,0,12,Brazier; use warm pool at bowl
+ds1,2D,340,10594,1996,1960,763,0,12,Brazier; use warm pool at bowl
+ds1,2D,358,10594,1996,264,810,0,12,Brazier; use warm pool at bowl
+ds1,2D,550,10594,1996,1313,1174,0,12,Brazier; use warm pool at bowl
+ds1,2D,551,10594,1996,1902,1174,0,12,Brazier; use warm pool at bowl
+ds1,2D,617,10594,1996,1306,1512,0,13,Brazier; use warm pool at bowl
+ds1,2D,619,10594,1996,1648,1515,0,13,Brazier; use warm pool at bowl
+ds1,FF,72,169,2128,816,176,0,14,Actor; inspect surfaced Fire Eel separately from mound and attacks; Limbo only
+ds1,FF,147,173,1077,848,336,0,14,Actor; luminous fire elemental
+ds1,FF,148,172,1077,896,336,0,14,Actor; luminous fire elemental
+ds2,01,145,1317,648,985,106,0,5,Cold campfire ring; require lit state
+ds2,01,152,1317,648,40,116,0,5,Cold campfire ring; require lit state
+ds2,01,171,87,2452,640,130,0,6,Actor or shared picture; no evidence of a carried light
+ds2,01,412,9123,146,231,498,0,0,Fire or hot surface; verify visible state and extent
+ds2,01,494,9142,146,150,670,0,0,Fire or hot surface; verify visible state and extent
+ds2,33,81,3015,1162,1754,240,0,6,Fixed flame or hot coals; warm pool at fixture
+ds2,34,56,1317,648,556,103,0,5,Cold campfire ring; require lit state
+ds2,36,110,7,2452,1965,525,0,6,Actor or shared picture; no evidence of a carried light
+ds2,36,319,2978,746,558,1206,0,6,Fire or hot surface; verify visible state and extent
+ds2,36,340,2978,746,521,1255,0,6,Fire or hot surface; verify visible state and extent
+ds2,36,354,2978,746,578,1322,0,6,Fire or hot surface; verify visible state and extent
+ds2,36,359,2978,746,499,1356,0,6,Fire or hot surface; verify visible state and extent
+ds2,37,33,9898,2732,960,172,0,6,Temple brazier; check heat or flame as well as smoke
+ds2,37,35,9899,2732,1086,175,0,6,Temple brazier; check heat or flame as well as smoke
+ds2,37,41,9900,2733,960,220,0,6,Temple brazier; check heat or flame as well as smoke
+ds2,37,42,9901,2733,1088,220,0,6,Temple brazier; check heat or flame as well as smoke
+ds2,37,47,9902,2732,1088,266,0,6,Temple brazier; check heat or flame as well as smoke
+ds2,37,48,9903,2732,962,269,0,6,Temple brazier; check heat or flame as well as smoke
+ds2,38,218,1317,648,1756,543,0,5,Cold campfire ring; require lit state
+ds2,39,584,1317,648,241,1256,0,5,Cold campfire ring; require lit state
+ds2,3A,46,10270,2805,178,117,0,5,Fire or hot surface; verify visible state and extent
+ds2,3A,47,10271,2806,242,117,0,5,Fire or hot surface; verify visible state and extent
+ds2,3A,71,10282,2807,181,181,0,5,Fire or hot surface; verify visible state and extent
+ds2,3A,752,5098,3343,1296,1438,0,6,Fixed flame or hot coals; warm pool at fixture
+ds2,3B,261,1317,648,179,747,0,5,Cold campfire ring; require lit state
+ds2,3B,308,1317,648,391,857,0,5,Cold campfire ring; require lit state
+ds2,3B,392,145,2570,1481,1204,0,6,Actor or shared picture; campfire belongs to the fixed coals
+ds2,3B,396,3533,2569,1469,1210,0,6,Fixed flame or hot coals; warm pool at fixture
+ds2,3D,22,10578,2634,1764,48,0,3,Fire or hot surface; verify visible state and extent
+ds2,3E,18,547,3313,515,101,0,6,Actor; check resting and attack poses of Fire Drake
+ds2,3E,21,547,3313,590,109,0,6,Actor; check resting and attack poses of Fire Drake
+ds2,3E,242,420,2540,189,616,0,6,Actor; luminous fire elemental
+ds2,3E,268,420,2540,182,652,0,6,Actor; luminous fire elemental
+ds2,3E,280,420,2540,150,671,0,6,Actor; luminous fire elemental
+ds2,3E,542,3119,648,823,1182,0,6,Cold campfire ring; require lit state
+ds2,3F,325,547,3313,171,1360,0,6,Actor; check resting and attack poses of Fire Drake
+ds2,3F,330,547,3313,109,1404,0,6,Actor; check resting and attack poses of Fire Drake
+ds2,41,315,1317,648,631,557,0,5,Cold campfire ring; require lit state
+ds2,42,663,1317,648,1736,1493,0,5,Cold campfire ring; require lit state
+ds2,43,64,1317,648,1474,185,0,5,Cold campfire ring; require lit state
+ds2,43,535,11639,3121,1495,985,0,4,Candle stand; small pool only with a lit wick
+ds2,43,536,11640,3121,1677,985,0,4,Candle stand; small pool only with a lit wick
+ds2,43,537,11641,3819,1918,988,0,4,Fixed flame or hot coals; warm pool at fixture
+ds2,43,572,11643,3822,1569,1046,0,4,Candle stand; small pool only with a lit wick
+ds2,43,626,11652,3820,1818,1129,0,4,Fixed flame or hot coals; warm pool at fixture
+ds2,43,648,11653,3818,1977,1163,0,3,Fixed flame or hot coals; warm pool at fixture
+ds2,43,724,11656,3821,1195,1279,0,4,Candle stand; small pool only with a lit wick
+ds2,43,729,11657,3820,1500,1302,0,4,Fixed flame or hot coals; warm pool at fixture
+ds2,43,764,11658,3819,1781,1337,0,4,Fixed flame or hot coals; warm pool at fixture
+ds2,43,766,11659,3821,1450,1342,0,4,Candle stand; small pool only with a lit wick
+ds2,43,787,11660,3819,1095,1389,0,4,Fixed flame or hot coals; warm pool at fixture
+ds2,43,806,11662,3818,1949,1415,0,3,Fixed flame or hot coals; warm pool at fixture
+ds2,43,832,11663,3821,1400,1451,0,4,Candle stand; small pool only with a lit wick
+ds2,43,896,11668,3818,1098,1540,0,3,Fixed flame or hot coals; warm pool at fixture
+ds2,44,182,427,2557,919,442,0,6,Actor; luminous fire elemental
+ds2,44,202,427,2557,896,492,0,6,Actor; luminous fire elemental
+ds2,FF,111,3500,645,1119,155,0,6,Fire or hot surface; verify visible state and extent; Limbo only
+ds2,FF,120,83,2452,1306,157,0,6,Actor or shared picture; no evidence of a carried light
+ds2,FF,142,84,2452,1243,161,0,6,Actor or shared picture; no evidence of a carried light
+ds2,FF,252,83,2452,224,301,0,6,Actor or shared picture; no evidence of a carried light
+ds2,FF,567,83,2452,1335,824,0,6,Actor or shared picture; no evidence of a carried light
+ds2,FF,568,423,2540,919,832,0,6,Actor; luminous fire elemental
+ds2,FF,575,427,2557,984,839,0,6,Actor; luminous fire elemental
+ds2,FF,888,423,2540,1334,1315,0,6,Actor; luminous fire elemental
+ds2,FF,897,427,2557,1105,1321,0,6,Actor; luminous fire elemental
+ds2,FF,913,521,2537,139,1398,0,6,Actor or shared picture; no evidence of a carried light; Limbo only
+ds2,FF,915,409,2557,489,1402,0,6,Actor; luminous fire elemental
+ds2,FF,922,547,3313,993,1408,0,6,Actor; check resting and attack poses of Fire Drake

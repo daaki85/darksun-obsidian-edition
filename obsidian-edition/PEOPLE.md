@@ -1,0 +1,240 @@
+# People
+
+*Part of Obsidian Edition's documentation. **Spoilers:** this page tells who the mod's new people
+are, where they are and what happens with them. [Features and rules](FEATURES.md#new-content) has
+each one's switch, without the story.*
+
+The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what
+Dinos and the Trustee say of them, the champions' bout, the cooked vulture and Legcrusher at the
+fountain. All but Legcrusher's scene have a switch in the Options tab's **New content** section,
+on by default; people and the bout count from the next start, in places not yet visited, and a
+saved game keeps what it already has.
+
+*In Wake of the Ravager*: these people and scenes are Shattered Lands' story, so the sequel has none of
+them. There **Notaku**, in Tyr, sells a spellbook of each new wizard spell ([the mod's gear in the
+sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
+
+## Contents
+
+- [Celgor](#celgor)
+  - [Celgor in the slave pens](#celgor-in-the-slave-pens)
+- [Semyon](#semyon)
+  - [Breaking out with Scar](#breaking-out-with-scar)
+- [What Dinos and the Trustee say about them](#what-dinos-and-the-trustee-say-about-them)
+- [The champions' bout](#the-champions-bout)
+- [The cooked vulture](#the-cooked-vulture)
+- [Legcrusher at the fountain](#legcrusher-at-the-fountain)
+
+## Celgor
+
+**Celgor** is the defiler the templars throw to a rampager in the arena as a new game starts, while
+the party watches. In the game he is hardly a match for it: the first claw that lands kills him.
+
+With the Loader he has a fighting chance. He was a gladiator before he turned to defiling, which is
+why the templars want him dead, and he walks into the arena with four spells already cast. He wins
+about four shows in five, and if he wins, the party meets him again in the slave pens.
+
+- **Switch:** **Celgor, the defiler of the arena's opening show: a fairer match for the rampager, and
+  the slave pens' scroll seller if he wins**.
+- **Class:** a 7th-level fighter dual-classed to a 10th-level defiler, STR 18, 45 hit points.
+- **Gear:** talons (Erdlu Claw) in place of his bone dagger, and an [Ashen Robe](ITEMS.md#robes).
+- **Defences:** his skin is a human's, AC 10 before DEX and the robe, but he comes in with Spirit
+  Armor, Stoneskin (6 to 9 blows stopped), Mirror Image (4 to 7 images that take the rampager's
+  blows) and Blur (2 worse for the rampager to hit him, 1 better on his saves).
+
+He has a figure of his own, a bald gladiator in a grey mantle, walking and fighting, where the game
+draws him as the arena's other defilers, and a face of his own for his lines (pictures by Codex):
+
+![Celgor's own figure: against the rampager in the opening show (left), and back in the slave pens (right)](docs/celgor-own-figure.png)
+
+If he wins, the Announcer declares him the winner ("The rampager falls! The defiler Celgor lives to burn another
+day. Guards, take him back to his pen!"), and Celgor walks up to the party at the gate with a word
+for them on his way back to the pens:
+
+![The Announcer's line as the rampager falls (left), and Celgor at the gate with a word for the party (right)](docs/celgor-wins.png)
+
+If he dies in the arena, the pens have no defiler and no scroll shop. A game started before 2.21.5,
+whose show was the game's own, has no defiler in the pens either.
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show).
+
+### Celgor in the slave pens
+
+After a win he is the defiler in the slave pens, in a pen of his own in their middle column, as
+strong as he was in the arena (45 hit points, a fighter's THAC0, AC 1 with the robe and Bracers of
+Defense, no spells cast, a dual-classed fighter's and wizard's saves; worth 2,000 XP to a party that
+kills him). He greets a party that survived the arena too, and has a question of his own, **How did
+you beat a rampager?**, in which he tells that he is both a trained gladiator and an Arcanist.
+
+![Celgor in the slave pens: his greeting and first menu (left), and his answer about the rampager (right)](docs/celgor-pens.png)
+
+Talk to him as to anyone (Look at him, then the Look box's Talk button). Spoken to with respect
+("We mean no harm. We're slaves too."), he owns up to scribing spells on scraps of hide at night,
+to bribe a guard, and **Show us what you have** opens the game's shop screen with up to six scrolls,
+one of each: Shield and Burning Hands at 3,000 ceramic, Blur and Cat's Grace at 6,000, Lightning
+Bolt and Haste at 9,000 (the game's own price, 3,000 a spell level, less with [the leader's
+CHA](FEATURES.md#the-leaders-cha-at-shops)). None is a spell the game has a scroll of. Cat's Grace
+is there only with [the new spells](FEATURES.md#new-wizard-spells) on. A preserver learns from them
+as from any scroll, by the game's rules, rolling by [Preservers' INT](MAGIC.md#learning-preserver-spells).
+He also sells what he wears and carries (an Ashen Robe, a Cloak, a Quarterstaff and [Bracers of
+Defense](ITEMS.md#bracers-of-defense) AC 8, at 6,000), as the game's
+merchants sell everything they carry; once the party has bought it all, he has nothing more. (In a
+game short of room for new items, his shop stays empty until there is room for all of it.) He
+remembers a friend ("Back again? Keep your voice down."), and, as with the game's own people, a
+question goes from his list once asked, until the next talk; the shop stays.
+
+![Celgor's talk with "Show us what you have", and his shop: his face over the scrolls (two at 9,000 ceramic, two at 6,000) and what he wears and the party sold him, MORE for the rest](docs/celgor-shop.png)
+
+Call him a defiler and he answers back; take it back and he is friendly again, but **threaten to
+tell the templars** and he won't speak to the party until they make amends: **50 ceramic**
+(offered only to a party that has it), or a plea he is won over by with a **Charisma check** by the
+character talking. **During the escape**, with the alarm sounding (the game's own, which the pens'
+other slaves answer to as well), he has only a line for the party, by how he stands with them; to a
+friend: "That's the alarm. So it's you breaking out. Go, and go quickly: if they find you at my
+cell, I burn with you."
+
+Attacked, he turns on the party as the pens' other slaves do, and only the guards near him join in.
+Killed, he leaves on his body what he still wears and one of the scrolls he still had, chosen at
+random (the dice log says which), and Dinos and the Trustee speak of him as dead. After the party's
+escape he is gone from the pens with everyone else.
+
+![The pens' defiler's body opened in the game: a Scroll, his Bracers of Defense AC 8, the Quarterstaff, the Ashen Robe and the Cloak](docs/celgor-body.png)
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-pens-defiler).
+
+## Semyon
+
+Untie the arena's prisoner and he is **Semyon**, a slave the templars tied up in the sun for asking
+after the Veiled Alliance, "much more of a scout than a warrior", as he says. In the game he meets
+the party again in the arena's bone area, takes them for the Alliance and asks to join; made a
+member and asked to help, he fights beside them in the next fight and, if he lives, leaves to find
+more members (some of his replies in the bone area send him off before that). Each way he walks
+out through the arena's entrance to the pens, where a script takes him off the map, and nothing in
+the pens brings him back.
+
+With the Loader (switch: **Semyon in the slave pens after he leaves the arena, and breaking out with
+Scar**), if he left after the fight he helped in, he is in a pen of his own above the defiler's (Celgor's) the
+first time the party is in the pens after it. His other ways out stay as in the game, and so does a
+Semyon who was killed. Talked to (Look, then Talk), he says why the templars tied him up, passes on
+what he has heard (who carries keys), reminds the party where he hid his gem (the grain pots), and
+talks of the Alliance's plans, in his own voice from the arena; each question goes from the list
+once asked, and comes back the next talk. Attacked, he turns on the party as the pens' other slaves
+do.
+
+With the [new items](FEATURES.md#new-items) on he also tells of a weapon shipment he passed, a crate
+the guards fussed over. From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1
+([Items](ITEMS.md#every-magic-item)), and once the party carries it he has a word about it ("We
+found what was in that crate.").
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
+
+### Breaking out with Scar
+
+A rare way through the arena: recruit Semyon just before the fight with Scar, take up Scar's offer
+to break out together, and head for the west exit. In the game, when the alarm goes up, Scar and
+his henchmen come along to the slave pens and Semyon is left behind. With the Loader, if he is
+still in the arena, alive and on the party's side, he comes too: he stands beside Scar's men in the
+pens and fights the guards with them. Talked to then, he says: "Scar's gladiators and the Veiled
+Alliance, side by side! Who would have believed it? Stay close to Scar: he knows the way out, and
+I'm right behind you." He isn't made one of the pens' slaves while the escape lasts, and once the
+party is out through the grate he is gone with everyone else.
+
+![The slave pens during the escape: Semyon, with his portrait, telling the party to stay close to Scar](docs/semyon-escape.png)
+
+## What Dinos and the Trustee say about them
+
+Dinos ("Who else is in here?") and the Trustee ("Who else is in the slavepens?") each answer
+questions about the others in the pens. With the Loader their menus also ask about
+[Celgor](#celgor-in-the-slave-pens) when he is the pens' defiler, and about Semyon once he is in his
+pen ("What do you know about Celgor?", "What can you tell me about Semyon?"). Celgor's question waits
+until the Loader has found him in the pens (the game's test for whether someone is there knows only
+the game's own people); Semyon's until he has been in his pen. As with the game's own questions,
+each is shown only until it's answered in that talk.
+
+![Dinos's menu scrolled to the end (left): after the game's own questions about people, the new one about Celgor, then "Let's change the subject." and "Goodbye."; and his answer about Celgor (right)](docs/pens-asks.png)
+
+If either has been killed, they speak of him as they do of the game's dead: the Trustee asks "What
+was Celgor like?" (or Semyon) instead, with an answer of its own, and Dinos keeps the question and
+answers it differently.
+
+![Dinos's menu with Celgor and Semyon both dead (left): their questions after the game's own; and his answer about the dead Celgor (right)](docs/pens-asks-dead.png)
+
+After the party's escape, when the game empties the pens ("They killed everybody except for
+myself", the Trustee says on the torture rack), Celgor and Semyon are taken off the map too, the
+way the game takes the others, and Semyon is never put in his pen after it.
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
+
+## The champions' bout
+
+Kill **Scar** in the arena and the pens have a new king (killed in the pens, he makes no one king,
+and the champions don't come). On the party's next visit to the arena the Announcer has news: from
+a distant arena come champions who have never known defeat, to see if the new king is worthy of the
+crown, led by a Tohr-kreen whose gythka "has drunk the blood of a hundred gladiators". It comes
+with **New items, magical and mundane**.
+
+The bout comes once. A party that breaks out with Scar or leaves the pens another way misses it.
+
+The first wave is seven **champions** in place of the game's:
+
+| Champion | Weapons | Armour |
+|---|---|---|
+| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1's chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
+| Half-giant | a metal great sword (Wake of the Ravager's two-handed sword) | full scale, a bone helm, a leather shield |
+| Mul gladiator | metal cahulaks | full scale, a bone helm |
+| Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
+| Elf | a **Fine Bow** and 24 **Chill Arrows**, the Spellarcher's ([items](ITEMS.md#missile-weapons-and-ammunition): the arrows cast Chill Touch, here at the elf's level 7), an obsidian long sword | full leather, a leather helm, a leather shield |
+| Dwarf | a metal great axe | full bone scale, a bone helm |
+| Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
+
+The halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to
+initiative, as AD&D's table has it), the Tohr-kreen DEX 18 (AC 4 better, +2). They fight with their weapons, the two archers shooting (the
+halfling's staff sling, two-handed, sits in the missile slot as the game's slings do, so its sword
+and shield stay, and needs no ammunition; the Tohr-kreen's chatkcha sits there too, beside Kreenfang, thrown twice a round as every thri-kreen's; and the defiler's Darts +1, beside its dagger), and their armour counts on top of their kinds' AC, as the
+party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
+from the start too).
+
+Their bodies hold the gear listed above, including the elf's unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with the Chitinward's chest, which only a thri-kreen can wear. Loot the bodies before leaving the arena: like every body in the game, they are gone once the party leaves the area.
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
+
+## The cooked vulture
+
+Hit the arena's vulture and its feathers come off (a plucked vulture); the slave pens' campfire
+cooks it. In the game the cooked vulture is then no use to anyone: no script asks for it. With the
+Loader running (switch: **The cooked vulture**), **Dinos**, the pens' fine cook, takes it: talk to
+him while someone in the party carries it, and just before "Goodbye." the party can say **"We
+cooked the vulture from the arena."** He takes it, cooks it with salt and agafari leaf and sits
+them down to eat, and the game's own window for a quest's reward follows, with the quest's sound:
+"Each party member receives 100 experience points!". Each gets **100 XP** (split between a
+multiclass character's classes, as the game splits all its XP) and is **restored as after a full
+rest**: hit points, PSP and spell slots full, anyone knocked out back on their feet. No time
+passes. The question is gone once the vulture is. (Eaten by the party on their own, it's too tough
+to be worth the chewing.)
+
+![Dinos's answer in his dialogue window with his portrait, then the game's own window for the reward: "Each party member receives 100 experience points!"](docs/vulture-meal.png)
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-cooked-vulture).
+
+## Legcrusher at the fountain
+
+Always on, with no switch: a mend of the game's script ([the game's
+bugs](GAME-BUGS.md#scripts-that-stuck-or-ran-twice)). When the party is slow to answer Kurzak's
+call, he sends **Legcrusher**, the pens' half-giant monster trainer, to fetch them. In the game,
+wherever he found them, he gave his warning as if they were in their cells. If he finds them at the
+fountain (its room, or the passage before it, where the fountain's roar already masks a guard's
+yell), he now sees the gladiators out of their cells and yells for the guards, the fountain drowns
+him, and he attacks alone, in three windows (his face, the narration, his face again):
+
+> Gladiators out of cells! Bad gladiators! Guards! GUARDS!
+>
+> *Legcrusher tries to yell for help but the roar of the fountain masks his voice.*
+>
+> Nobody come? Then Legcrusher take you back himself!
+
+No alarm goes up and no guards come. Killed, he is missed: Kurzak's later lines say his monster
+trainer has gone, and Dinos says Kurzak will come down himself. Elsewhere Legcrusher says what the
+game has him say. With the new items on he fights with a **Cahulaks +1** in place of his two clubs.
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
+("Kurzak and Legcrusher", "Legcrusher at the fountain").

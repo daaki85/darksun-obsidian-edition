@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "game": "sl",
+  "source": 2,
+  "area": 1,
+  "tiles": [
+    [
+      60,
+      57,
+      2,
+      67
+    ],
+    [
+      61,
+      57,
+      2,
+      67
+    ],
+    [
+      62,
+      57,
+      2,
+      67
+    ],
+    [
+      60,
+      58,
+      2,
+      67
+    ],
+    [
+      62,
+      58,
+      2,
+      67
+    ]
+  ],
+  "door": {
+    "from": 2,
+    "outside": [
+      59,
+      57,
+      5,
+      1
+    ],
+    "enter": [
+      61,
+      60
+    ],
+    "inside": [
+      59,
+      57,
+      5,
+      1
+    ],
+    "leave": [
+      61,
+      60
+    ]
+  },
+  "flags": {
+    "Duty": {
+      "number": 147,
+      "bit": 0
+    },
+    "Ready": {
+      "number": 147,
+      "bit": 15
+    }
+  },
+  "objects": [
+    [
+      null,
+      [
+        1016,
+        968,
+        0,
+        14,
+        -43
+      ]
+    ],
+    [
+      null,
+      [
+        952,
+        968,
+        0,
+        0,
+        {
+          "art": "grey-isles/warrior",
+          "stats": {
+            "name": "Raider"
+          }
+        }
+      ]
+    ]
+  ],
+  "actors": [
+    {
+      "at": [
+        1016,
+        968,
+        43
+      ],
+      "mood": "talk",
+      "talk": [
+        {
+          "text": "Welcome back. Have you brought three blades?",
+          "if": "Duty",
+          "answers": [
+            {
+              "text": "Show me the orders.",
+              "next": 3
+            }
+          ]
+        },
+        {
+          "text": "The watch needs three blades. Can you help?",
+          "answers": [
+            {
+              "text": "Yes. Let me take them from the rack.",
+              "next": 3,
+              "actions": [
+                {
+                  "set": "Duty"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Each blade goes to one guard. What else?",
+          "answers": [
+            {
+              "text": "Take a blade from the rack.",
+              "if": {
+                "count": [
+                  "Blades",
+                  "<",
+                  3
+                ]
+              },
+              "unless": {
+                "has": 1011
+              },
+              "actions": [
+                {
+                  "give": 1011
+                }
+              ],
+              "next": 3
+            },
+            {
+              "text": "Hand in one blade.",
+              "if": [
+                {
+                  "has": 1011
+                },
+                {
+                  "count": [
+                    "Blades",
+                    "<",
+                    3
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "take": 1011
+                },
+                {
+                  "add": [
+                    "Blades",
+                    1
+                  ]
+                }
+              ],
+              "next": 3
+            },
+            {
+              "text": "Three blades delivered. Test my strength.",
+              "if": {
+                "count": [
+                  "Blades",
+                  ">=",
+                  3
+                ]
+              },
+              "unless": "Ready",
+              "next": 4
+            },
+            {
+              "text": "Fight the raider.",
+              "if": "Ready",
+              "unless": {
+                "dead": "Raiders"
+              },
+              "actions": [
+                {
+                  "fight": "Raiders"
+                }
+              ]
+            },
+            {
+              "text": "The raider is dead.",
+              "if": {
+                "dead": "Raiders"
+              },
+              "next": 5
+            },
+            {
+              "text": "I will come back."
+            }
+          ]
+        },
+        {
+          "text": "You lift the gate. Drive off the raider!",
+          "if": {
+            "check": [
+              "STR",
+              1,
+              2
+            ]
+          },
+          "actions": [
+            {
+              "set": "Ready"
+            }
+          ],
+          "answers": [
+            {
+              "text": "Back to the watch.",
+              "next": 3
+            }
+          ]
+        },
+        {
+          "text": "You saved the watch. Walk north to the gate."
+        }
+      ]
+    },
+    {
+      "at": [
+        952,
+        968,
+        {
+          "art": "grey-isles/warrior",
+          "stats": {
+            "name": "Raider"
+          }
+        }
+      ],
+      "mood": "peaceful",
+      "group": "Raiders"
+    }
+  ],
+  "triggers": [
+    {
+      "rect": [
+        60,
+        58,
+        3,
+        1
+      ],
+      "if": [
+        "Ready",
+        {
+          "count": [
+            "Blades",
+            ">=",
+            3
+          ]
+        },
+        {
+          "dead": "Raiders"
+        }
+      ],
+      "actions": [
+        {
+          "message": "Three blades delivered. Raider defeated. The road is safe!"
+        }
+      ]
+    }
+  ],
+  "counters": {
+    "Blades": 148,
+    "Deaths: Raiders": 149
+  }
+}

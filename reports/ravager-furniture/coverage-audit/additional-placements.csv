@@ -1,0 +1,428 @@
+region,map_x,map_y,elevation,flags,object,stock_picture,family,review_reason,installed_bitmap,catalogue_package,stock_frames
+001,40,116,0,5,1317,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+001,46,609,0,0,9133,457,"Pots, barrels and sacks",furniture,stock bitmap,,1
+001,56,589,0,0,9131,461,"Pots, barrels and sacks",furniture,stock bitmap,,1
+001,66,615,0,0,9134,460,"Pots, barrels and sacks",furniture,stock bitmap,,1
+001,634,98,0,0,9031,564,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+001,775,124,0,0,9042,582,Forest beds and coverings,bed scale,stock bitmap,,1
+001,815,124,0,0,9043,583,Forest beds and coverings,bed scale,stock bitmap,,1
+001,918,182,0,32,9031,564,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+001,982,185,0,0,9068,583,Forest beds and coverings,bed scale,stock bitmap,,1
+001,985,106,0,5,1317,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+001,997,87,0,0,9024,584,Forest beds and coverings,bed scale,stock bitmap,,1
+001,1056,137,0,0,9047,585,Forest beds and coverings,bed scale,stock bitmap,,1
+001,1242,164,0,32,9031,564,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+001,1452,113,0,0,9035,563,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+001,1618,113,0,0,9036,588,Forest beds and coverings,bed scale,stock bitmap,,1
+001,1751,226,0,32,9031,564,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+001,1822,104,0,0,9033,586,Forest beds and coverings,bed scale,stock bitmap,,1
+001,1828,154,0,0,9056,583,Forest beds and coverings,bed scale,stock bitmap,,1
+032,59,616,0,32,9276,516,"Wood tables, benches and place settings",furniture,66%,,1
+032,62,693,0,32,9254,3557,"Pots, barrels and sacks",furniture,stock bitmap,,1
+032,125,271,0,0,9309,520,"Wood tables, benches and place settings",furniture,66%,,1
+032,128,1197,0,6,1316,2830,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+032,152,1026,0,3,9404,2355,Additional stall stock and supports,furniture,66%,,1
+032,180,673,0,32,9276,516,"Wood tables, benches and place settings",furniture,66%,,1
+032,181,109,0,0,9254,3557,"Pots, barrels and sacks",furniture,stock bitmap,,1
+032,208,1013,0,4,9403,2353,Additional stall stock and supports,furniture,stock bitmap,,1
+032,213,1087,0,4,9407,2361,Stacked crates and barrels with separate right edge,assembly,66%,,1
+032,246,1079,0,4,9406,2362,Stacked crates and barrels with separate right edge,assembly,stock bitmap,,1
+032,322,101,0,3,9250,2355,Additional stall stock and supports,furniture,66%,,1
+032,383,629,0,6,1501,1,"Cloth market stall, canopy and side panels",assembly,66%,,1
+032,407,221,0,32,9280,2818,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,416,364,0,1,9324,2838,Upholstered seats,furniture,66%,,1
+032,437,1293,0,4,9422,2361,Stacked crates and barrels with separate right edge,assembly,66%,,1
+032,445,598,0,5,1502,2,"Cloth market stall, canopy and side panels",assembly,66%,,1
+032,465,538,0,2,9349,5,"Cloth market stall, canopy and side panels",assembly,stock bitmap,,1
+032,470,1285,0,4,9421,2362,Stacked crates and barrels with separate right edge,assembly,stock bitmap,,1
+032,496,1310,0,2,9424,2367,Additional stall stock and supports,furniture,stock bitmap,,1
+032,504,396,0,129,9331,2839,Upholstered seats,furniture,66%,,1
+032,507,236,0,129,9299,2835,Upholstered seats,furniture,66%,,1
+032,507,621,0,0,9358,457,"Pots, barrels and sacks",furniture,stock bitmap,,1
+032,533,561,0,6,9352,3,"Cloth market stall, canopy and side panels",assembly,stock bitmap,,1
+032,547,1115,10,4,9409,2357,Blue canopy and counter,assembly,stock bitmap,,1
+032,547,1151,0,4,9411,2359,Blue canopy and counter,assembly,66%,,1
+032,580,916,0,4,9394,2348,Additional stall stock and supports,furniture,stock bitmap,,1
+032,598,1115,10,4,9410,2358,Blue canopy and counter,assembly,stock bitmap,,1
+032,598,1151,0,4,9412,2360,Blue canopy and counter,assembly,66%,,1
+032,608,783,0,4,9373,2365,Yellow canopy and pottery counter,assembly,66%,,1
+032,609,752,10,4,9369,2363,Yellow canopy and pottery counter,assembly,stock bitmap,,1
+032,615,143,0,3,9272,2579,Banquet table and joined cloth,assembly,stock bitmap,,1
+032,615,207,0,3,9291,2580,Banquet table and joined cloth,assembly,stock bitmap,,1
+032,617,398,0,33,9271,2817,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,618,222,0,3,9296,2581,Banquet table and joined cloth,assembly,66%,,1
+032,622,955,0,32,9397,3559,"Pots, barrels and sacks",furniture,66%,,1
+032,625,1486,0,4,9444,2353,Additional stall stock and supports,furniture,stock bitmap,,1
+032,639,941,10,4,9398,2349,Orange canopy and barrel counter,assembly,stock bitmap,,1
+032,652,770,0,4,9372,2366,Yellow canopy and pottery counter,assembly,stock bitmap,,1
+032,653,223,0,3,9297,2584,Banquet table and joined cloth,assembly,stock bitmap,,1
+032,653,752,10,4,9370,2364,Yellow canopy and pottery counter,assembly,stock bitmap,,1
+032,656,143,0,3,9273,2582,Banquet table and joined cloth,assembly,stock bitmap,,1
+032,657,207,0,3,9292,2583,Banquet table and joined cloth,assembly,stock bitmap,,1
+032,670,959,0,4,9400,2352,Orange canopy and barrel counter,assembly,66%,,1
+032,686,1449,0,4,9442,2361,Stacked crates and barrels with separate right edge,assembly,66%,,1
+032,699,399,0,1,9333,2829,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,703,941,10,4,9399,2350,Orange canopy and barrel counter,assembly,stock bitmap,,1
+032,719,1441,0,4,9441,2362,Stacked crates and barrels with separate right edge,assembly,stock bitmap,,1
+032,737,908,0,4,9393,2351,Additional stall stock and supports,furniture,stock bitmap,,1
+032,747,106,0,1,9252,2823,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+032,747,239,0,33,9252,2823,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+032,806,79,0,0,9242,2819,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,816,174,0,1,9279,2822,"Water, planter, market or wall-mounted surroundings",screen in context,66%,,1
+032,836,766,0,1,9371,2829,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,843,322,0,0,9319,255,"Water, planter, market or wall-mounted surroundings",screen in context,66%,,1
+032,846,515,0,129,9347,2836,Upholstered seats,furniture,66%,,1
+032,846,1006,0,1,9402,2829,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,854,1131,0,33,9324,2838,Upholstered seats,furniture,66%,,1
+032,857,701,0,6,2231,2827,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+032,860,1066,0,161,9331,2839,Upholstered seats,furniture,66%,,1
+032,871,640,0,33,9350,2587,White tables,furniture,66%,,1
+032,910,893,0,1,9390,2829,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,935,278,0,32,9255,2219,Straw or upholstered pieces,fixture,66%,,1
+032,935,558,0,1,9350,2587,White tables,furniture,66%,,1
+032,937,109,0,0,9255,2219,Straw or upholstered pieces,fixture,66%,,1
+032,975,713,0,161,9323,2841,Upholstered seats,furniture,66%,,1
+032,1006,1540,0,32,9397,3559,"Pots, barrels and sacks",furniture,66%,,1
+032,1033,280,0,32,9254,3557,"Pots, barrels and sacks",furniture,stock bitmap,,1
+032,1033,780,0,32,9280,2818,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,1037,636,0,3,9360,2355,Additional stall stock and supports,furniture,66%,,1
+032,1041,586,0,161,9331,2839,Upholstered seats,furniture,66%,,1
+032,1048,955,0,33,9279,2822,"Water, planter, market or wall-mounted surroundings",screen in context,66%,,1
+032,1048,1387,0,32,9276,516,"Wood tables, benches and place settings",furniture,66%,,1
+032,1055,1487,0,32,9305,542,"Wood tables, benches and place settings",furniture,66%,,1
+032,1072,703,0,32,9243,2820,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,1072,1064,0,161,9299,2835,Upholstered seats,furniture,66%,,1
+032,1082,1117,0,33,9271,2817,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,1102,462,0,6,2232,2826,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+032,1157,508,0,33,9271,2817,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,1159,156,0,0,9276,516,"Wood tables, benches and place settings",furniture,66%,,1
+032,1183,252,0,0,9305,542,"Wood tables, benches and place settings",furniture,66%,,1
+032,1320,1135,0,32,9276,516,"Wood tables, benches and place settings",furniture,66%,,1
+032,1333,1003,0,32,9305,542,"Wood tables, benches and place settings",furniture,66%,,1
+032,1347,469,0,1,9341,2828,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,1352,1480,0,32,9375,519,"Wood tables, benches and place settings",furniture,66%,,1
+032,1364,444,0,33,9324,2838,Upholstered seats,furniture,66%,,1
+032,1366,333,0,6,2231,2827,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+032,1368,1395,0,32,9309,520,"Wood tables, benches and place settings",furniture,66%,,1
+032,1383,174,0,0,9280,2818,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,1402,82,0,6,1014,2832,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+032,1402,819,0,0,9375,519,"Wood tables, benches and place settings",furniture,66%,,1
+032,1405,1095,0,32,9276,516,"Wood tables, benches and place settings",furniture,66%,,1
+032,1408,684,0,0,9363,2215,Straw or upholstered pieces,fixture,66%,,1
+032,1409,831,0,0,9376,521,"Wood tables, benches and place settings",furniture,66%,,1
+032,1431,948,0,32,9363,2215,Straw or upholstered pieces,fixture,66%,,1
+032,1456,176,0,6,2471,3553,Two-state wooden panels,screen in context,stock bitmap,,2
+032,1457,1201,0,32,9276,516,"Wood tables, benches and place settings",furniture,66%,,1
+032,1472,1121,0,32,9276,516,"Wood tables, benches and place settings",furniture,66%,,1
+032,1496,1025,0,32,9254,3557,"Pots, barrels and sacks",furniture,stock bitmap,,1
+032,1498,732,0,32,9255,2219,Straw or upholstered pieces,fixture,66%,,1
+032,1502,939,0,0,9397,3559,"Pots, barrels and sacks",furniture,66%,,1
+032,1562,815,0,32,9255,2219,Straw or upholstered pieces,fixture,66%,,1
+032,1572,881,0,32,9363,2215,Straw or upholstered pieces,fixture,66%,,1
+032,1572,944,0,32,9363,2215,Straw or upholstered pieces,fixture,66%,,1
+032,1574,993,0,32,9363,2215,Straw or upholstered pieces,fixture,66%,,1
+032,1583,725,0,32,9305,542,"Wood tables, benches and place settings",furniture,66%,,1
+032,1637,142,0,1,9271,2817,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,1676,334,0,129,9323,2841,Upholstered seats,furniture,66%,,1
+032,1688,1195,0,32,9397,3559,"Pots, barrels and sacks",furniture,66%,,1
+032,1696,270,0,1,9308,2829,"Cupboards, shelves, desks and containers",furniture,66%,,1
+032,1732,1439,0,2,9440,2586,White tables,furniture,66%,,1
+032,1733,128,0,6,2469,3553,Two-state wooden panels,screen in context,stock bitmap,,2
+032,1768,82,0,6,1014,2832,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+032,1778,1068,0,32,9375,519,"Wood tables, benches and place settings",furniture,66%,,1
+032,1794,1163,0,32,9276,516,"Wood tables, benches and place settings",furniture,66%,,1
+032,1821,211,0,6,1015,2901,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+032,1833,855,0,32,9305,542,"Wood tables, benches and place settings",furniture,66%,,1
+032,1889,1065,0,32,9305,542,"Wood tables, benches and place settings",furniture,66%,,1
+032,1895,958,0,6,1319,2821,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+032,1902,75,0,6,2231,2827,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+032,1966,79,0,0,9243,2820,"Cupboards, shelves, desks and containers",furniture,66%,,1
+033,48,933,0,0,9608,457,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,56,925,0,0,9607,461,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,60,685,0,32,9513,521,"Wood tables, benches and place settings",furniture,66%,,1
+033,81,323,0,4,2209,3780,Small two-state containers or panels,fixture,stock bitmap,,2
+033,86,920,0,5,2214,3878,Small two-state containers or panels,fixture,stock bitmap,,2
+033,140,1129,0,0,9620,459,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,150,1360,0,0,9659,3508,Two-state wooden panels,screen in context,stock bitmap,,2
+033,151,1184,0,0,9631,3508,Two-state wooden panels,screen in context,stock bitmap,,2
+033,152,1119,0,32,9607,461,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,195,927,0,6,2232,2826,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+033,223,687,0,32,9513,521,"Wood tables, benches and place settings",furniture,66%,,1
+033,226,845,0,32,9513,521,"Wood tables, benches and place settings",furniture,66%,,1
+033,231,380,0,0,9521,3508,Two-state wooden panels,screen in context,stock bitmap,,2
+033,232,1201,0,32,9599,2219,Straw or upholstered pieces,fixture,66%,,1
+033,263,1306,0,32,9599,2219,Straw or upholstered pieces,fixture,66%,,1
+033,288,381,0,1,9523,2835,Upholstered seats,furniture,66%,,1
+033,298,1517,0,1,9666,2587,White tables,furniture,66%,,1
+033,360,1084,0,0,9617,3508,Two-state wooden panels,screen in context,stock bitmap,,2
+033,384,365,0,6,3008,1192,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+033,464,444,0,5,2215,3879,Small two-state containers or panels,fixture,stock bitmap,,2
+033,489,1263,0,32,9607,461,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,503,1278,0,32,9608,457,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,506,1185,0,32,9572,516,"Wood tables, benches and place settings",furniture,66%,,1
+033,511,1108,0,32,9509,542,"Wood tables, benches and place settings",furniture,66%,,1
+033,514,1280,0,32,9607,461,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,524,1274,0,32,9620,459,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,628,1092,0,4,2211,3782,Small two-state containers or panels,fixture,stock bitmap,,2
+033,655,341,0,0,9509,542,"Wood tables, benches and place settings",furniture,66%,,1
+033,656,359,0,0,9513,521,"Wood tables, benches and place settings",furniture,66%,,1
+033,667,1138,0,32,9599,2219,Straw or upholstered pieces,fixture,66%,,1
+033,696,697,0,0,9572,516,"Wood tables, benches and place settings",furniture,66%,,1
+033,740,1092,0,5,2210,3781,Small two-state containers or panels,fixture,stock bitmap,,2
+033,784,344,0,129,9510,2835,Upholstered seats,furniture,66%,,1
+033,784,488,0,161,9510,2835,Upholstered seats,furniture,66%,,1
+033,812,1466,0,32,9572,516,"Wood tables, benches and place settings",furniture,66%,,1
+033,829,581,0,6,3006,2446,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+033,896,1091,0,4,2212,3783,Small two-state containers or panels,fixture,stock bitmap,,2
+033,902,1434,0,32,9509,542,"Wood tables, benches and place settings",furniture,66%,,1
+033,970,835,0,0,9599,2219,Straw or upholstered pieces,fixture,66%,,1
+033,973,389,0,0,9525,2447,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+033,1072,933,0,32,9608,457,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,1080,925,0,32,9607,461,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,1084,685,0,32,9513,521,"Wood tables, benches and place settings",furniture,66%,,1
+033,1103,324,0,4,2209,3780,Small two-state containers or panels,fixture,stock bitmap,,2
+033,1114,85,0,0,9472,3790,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,1137,1313,0,0,9653,3508,Two-state wooden panels,screen in context,stock bitmap,,2
+033,1164,1129,0,32,9620,459,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,1174,1360,0,0,9660,3508,Two-state wooden panels,screen in context,stock bitmap,,2
+033,1175,1184,0,0,9632,3508,Two-state wooden panels,screen in context,stock bitmap,,2
+033,1176,1119,0,32,9607,461,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,1229,179,0,0,9483,3809,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1240,166,0,0,9481,3805,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1240,532,0,5,2210,3781,Small two-state containers or panels,fixture,stock bitmap,,2
+033,1247,687,0,32,9513,521,"Wood tables, benches and place settings",furniture,66%,,1
+033,1250,845,0,32,9513,521,"Wood tables, benches and place settings",furniture,66%,,1
+033,1255,180,0,0,9484,3806,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1255,380,0,0,9522,3508,Two-state wooden panels,screen in context,stock bitmap,,2
+033,1299,181,0,4,2211,3782,Small two-state containers or panels,fixture,stock bitmap,,2
+033,1309,381,0,33,9523,2835,Upholstered seats,furniture,66%,,1
+033,1322,1517,0,33,9666,2587,White tables,furniture,66%,,1
+033,1384,1084,0,0,9619,3508,Two-state wooden panels,screen in context,stock bitmap,,2
+033,1408,365,0,6,3008,1192,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+033,1422,190,0,6,2232,2826,"Cupboards, shelves, desks and containers",furniture,stock bitmap,,2
+033,1521,1253,0,32,9483,3809,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1529,1183,0,34,9485,3067,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1531,335,0,2,9507,3065,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1532,1117,0,34,9514,3064,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1536,380,0,34,9476,3069,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1546,1255,0,32,9484,3806,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1548,1272,0,32,9481,3805,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1569,1301,0,34,9507,3065,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1570,206,0,2,9485,3067,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1571,332,0,34,9489,3066,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1572,1277,0,2,9641,3071,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1577,1267,0,32,9472,3790,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,1577,1329,0,0,9656,3791,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,1582,222,0,2,9489,3066,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1586,1300,0,0,9649,3789,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,1607,335,0,34,9480,3068,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1611,864,0,32,9543,3082,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1614,865,0,32,9560,3081,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1656,248,0,0,9492,3808,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1675,359,0,2,9514,3064,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1675,809,0,3,9593,3117,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+033,1687,1333,0,32,9472,3790,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,1693,365,0,34,9489,3066,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1697,1303,0,0,9650,3788,"Pots, barrels and sacks",furniture,stock bitmap,,1
+033,1699,1154,0,34,9480,3068,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1701,1278,0,0,9643,3799,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1715,688,0,34,9485,3067,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1736,1104,0,34,9480,3068,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1738,1297,0,34,9507,3065,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1754,69,0,5,2210,3781,Small two-state containers or panels,fixture,stock bitmap,,2
+033,1756,1287,0,34,9641,3071,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1759,110,0,2,9476,3069,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1825,385,0,34,9476,3069,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1832,1294,0,34,9480,3068,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1834,1454,0,34,9485,3067,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1870,590,0,0,9560,3081,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1872,593,0,32,9543,3082,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1887,1294,0,34,9476,3069,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1919,1432,0,34,9514,3064,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1940,159,0,2,9480,3068,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1943,206,0,2,9486,3079,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1949,208,0,2,9488,3080,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1950,789,0,5,2210,3781,Small two-state containers or panels,fixture,stock bitmap,,2
+033,1958,669,0,34,9486,3079,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1964,673,0,34,9488,3080,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1982,485,0,34,9486,3079,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1985,464,0,0,9543,3082,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+033,1997,389,0,0,9526,2447,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+033,2001,248,0,4,2209,3780,Small two-state containers or panels,fixture,stock bitmap,,2
+034,71,1356,0,4,9815,3223,Statues and training displays,screen in context,stock bitmap,,1
+034,112,335,0,4,9732,3224,Statues and training displays,screen in context,stock bitmap,,1
+034,185,1410,0,4,9825,3222,Statues and training displays,screen in context,stock bitmap,,1
+034,201,663,0,4,9781,3222,Statues and training displays,screen in context,stock bitmap,,1
+034,222,1424,0,4,9827,3225,Statues and training displays,screen in context,stock bitmap,,1
+034,284,1317,0,4,9812,3224,Statues and training displays,screen in context,stock bitmap,,1
+034,519,694,0,6,5873,2547,Figure catalogue encounter candidates,screen in context,stock bitmap,,5
+034,556,103,0,5,1317,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+034,799,332,0,6,5048,942,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+034,967,1392,0,4,9820,3224,Statues and training displays,screen in context,stock bitmap,,1
+034,1063,694,0,6,5873,2547,Figure catalogue encounter candidates,screen in context,stock bitmap,,5
+034,1182,1407,0,4,9824,3223,Statues and training displays,screen in context,stock bitmap,,1
+034,1191,1437,0,4,9828,3225,Statues and training displays,screen in context,stock bitmap,,1
+034,1391,276,0,6,5865,2545,Statues and training displays,screen in context,stock bitmap,,2
+034,1423,762,0,4,9797,3222,Statues and training displays,screen in context,stock bitmap,,1
+034,1437,237,0,4,9704,3224,Statues and training displays,screen in context,stock bitmap,,1
+034,1936,712,0,2,9793,3065,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+034,1941,577,0,4,9769,2353,Additional stall stock and supports,furniture,stock bitmap,,1
+034,1947,640,0,4,9777,2361,Stacked crates and barrels with separate right edge,assembly,66%,,1
+034,1968,743,0,2,9796,3067,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+034,1975,173,0,4,2211,3782,Small two-state containers or panels,fixture,stock bitmap,,2
+034,1980,632,0,4,9774,2362,Stacked crates and barrels with separate right edge,assembly,stock bitmap,,1
+036,160,163,0,6,9842,2616,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+036,211,162,0,6,9841,2617,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+036,483,664,0,6,9869,3129,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+036,1087,587,0,6,1939,1572,Figure catalogue encounter candidates,screen in context,stock bitmap,,3
+036,1090,533,0,6,1939,1572,Figure catalogue encounter candidates,screen in context,stock bitmap,,3
+036,1105,505,0,6,1939,1572,Figure catalogue encounter candidates,screen in context,stock bitmap,,3
+036,1119,553,0,6,1939,1572,Figure catalogue encounter candidates,screen in context,stock bitmap,,3
+036,1134,520,0,6,1939,1572,Figure catalogue encounter candidates,screen in context,stock bitmap,,3
+036,1137,585,0,6,1939,1572,Figure catalogue encounter candidates,screen in context,stock bitmap,,3
+036,1167,547,0,6,1939,1572,Figure catalogue encounter candidates,screen in context,stock bitmap,,3
+036,1175,584,0,6,1939,1572,Figure catalogue encounter candidates,screen in context,stock bitmap,,3
+036,1178,503,0,6,1939,1572,Figure catalogue encounter candidates,screen in context,stock bitmap,,3
+036,1869,1098,0,6,4002,728,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+038,89,144,0,6,1337,944,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+038,104,349,0,6,1308,934,Mine fan mechanisms,fixture,stock bitmap,,1
+038,105,408,0,6,5153,2927,Mine fan mechanisms,fixture,stock bitmap,,1
+038,192,1086,0,6,1310,936,Mine fan mechanisms,fixture,stock bitmap,,1
+038,199,128,0,6,5048,942,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+038,201,345,0,6,1307,933,Mine fan mechanisms,fixture,stock bitmap,,1
+038,201,408,0,6,5153,2927,Mine fan mechanisms,fixture,stock bitmap,,1
+038,232,1086,0,6,1309,935,Mine fan mechanisms,fixture,stock bitmap,,1
+038,441,664,0,6,5153,2927,Mine fan mechanisms,fixture,stock bitmap,,1
+038,441,728,0,6,5153,2927,Mine fan mechanisms,fixture,stock bitmap,,1
+038,537,665,0,6,5153,2927,Mine fan mechanisms,fixture,stock bitmap,,1
+038,537,728,0,6,5153,2927,Mine fan mechanisms,fixture,stock bitmap,,1
+038,568,110,0,6,1306,932,Mine fan mechanisms,fixture,stock bitmap,,1
+038,1000,721,0,6,5049,943,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+038,1175,1097,0,6,1311,937,Mine fan mechanisms,fixture,stock bitmap,,1
+038,1272,1457,0,6,5049,943,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+038,1305,647,0,6,1313,939,Mine fan mechanisms,fixture,stock bitmap,,1
+038,1330,861,0,6,1312,938,Mine fan mechanisms,fixture,stock bitmap,,1
+038,1560,1328,0,6,5049,943,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+038,1560,1472,0,6,5048,942,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+038,1570,315,0,6,1314,940,Mine fan mechanisms,fixture,stock bitmap,,1
+038,1696,864,0,0,10019,2215,Straw or upholstered pieces,fixture,66%,,1
+038,1756,543,0,5,1317,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+038,1825,1058,0,0,10039,516,"Wood tables, benches and place settings",furniture,66%,,1
+038,1847,105,0,6,1305,931,Mine fan mechanisms,fixture,stock bitmap,,1
+038,1853,1385,0,0,10060,457,"Pots, barrels and sacks",furniture,stock bitmap,,1
+038,1859,1375,0,0,10059,459,"Pots, barrels and sacks",furniture,stock bitmap,,1
+038,1912,381,0,6,5177,945,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+038,1912,1363,0,0,10057,520,"Wood tables, benches and place settings",furniture,66%,,1
+038,1960,996,0,0,10032,542,"Wood tables, benches and place settings",furniture,66%,,1
+038,1988,769,0,0,10015,2214,Straw or upholstered pieces,fixture,stock bitmap,,1
+039,83,1138,0,6,5807,2502,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+039,86,600,0,6,5814,2509,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+039,241,1256,0,5,1317,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+039,428,1410,0,6,5805,2500,Fixtures and controls beside mechanisms,fixture,stock bitmap,,5
+039,428,1474,0,6,5831,3176,Fixtures and controls beside mechanisms,fixture,stock bitmap,,5
+039,448,1489,0,6,10231,3179,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+039,468,1474,0,6,5832,3177,Fixtures and controls beside mechanisms,fixture,stock bitmap,,5
+039,778,1534,0,6,5811,2506,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+039,904,902,0,6,5813,2508,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+039,1057,1183,0,6,5829,3723,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+039,1058,1277,0,6,5829,3723,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+039,1073,1230,0,6,5829,3723,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+039,1110,1009,0,6,5808,2503,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+039,1153,1245,0,6,5829,3723,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+039,1217,1238,0,6,5829,3723,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+039,1496,989,0,6,5810,2505,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+039,1988,1406,0,6,5809,2504,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+039,1999,718,0,6,5812,2507,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+03B,81,1150,0,0,10524,2760,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+03B,127,752,0,32,10463,2761,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+03B,179,747,0,5,1317,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+03B,203,1406,0,32,10463,2761,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+03B,379,834,0,0,10503,2759,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+03B,391,857,0,5,1317,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+03B,514,830,0,32,10463,2761,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+03B,518,1245,0,32,10463,2761,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+03B,586,386,0,0,10463,2761,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+03C,263,235,0,6,3239,1259,Figure catalogue encounter candidates,screen in context,stock bitmap,,2
+03D,72,480,0,3,10636,3127,Statues and training displays,screen in context,stock bitmap,,1
+03D,72,528,0,3,10640,3128,Statues and training displays,screen in context,stock bitmap,,1
+03D,128,98,0,6,5034,3119,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+03D,137,448,0,3,10634,3126,Statues and training displays,screen in context,stock bitmap,,2
+03D,167,670,0,0,10653,3556,"Pots, barrels and sacks",furniture,stock bitmap,,1
+03D,672,1410,0,6,5034,3119,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+03D,706,127,0,2,10600,3118,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+03D,858,1426,0,6,5024,1331,Statues and training displays,screen in context,stock bitmap,,1
+03D,859,1350,0,6,5022,1329,Statues and training displays,screen in context,stock bitmap,,1
+03D,932,1319,0,6,5025,1332,Statues and training displays,screen in context,stock bitmap,,1
+03D,943,1477,0,6,5026,1333,Statues and training displays,screen in context,stock bitmap,,1
+03D,1001,1355,0,6,5023,1330,Statues and training displays,screen in context,stock bitmap,,1
+03D,1001,1423,0,6,5002,1328,Statues and training displays,screen in context,stock bitmap,,1
+03D,1207,1492,0,0,10689,459,"Pots, barrels and sacks",furniture,stock bitmap,,1
+03D,1297,1397,0,2,10682,3549,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+03D,1476,1363,0,2,10681,3550,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+03D,1764,48,0,3,10578,2634,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+03D,1806,341,0,3,10626,2638,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+03D,1998,1465,0,6,5034,3119,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+03E,823,1182,0,6,3119,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+03E,1429,739,0,6,5174,3897,Statues and training displays,screen in context,stock bitmap,,3
+03E,1608,259,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03E,1613,730,0,6,5034,3119,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+03E,1623,145,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03E,1687,162,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03E,1720,258,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03E,1767,177,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03E,1800,273,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03E,1839,141,0,6,5030,1336,Statues and training displays,screen in context,stock bitmap,,2
+03E,1868,276,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03E,1896,146,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03E,1914,248,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03E,1958,272,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03E,1960,163,0,6,5031,1337,Statues and training displays,screen in context,stock bitmap,,1
+03F,1873,95,0,6,3126,1361,Figure catalogue encounter candidates,screen in context,stock bitmap,,1
+041,262,889,0,1,11254,3160,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+041,316,562,0,6,11201,3131,Straw or upholstered pieces,fixture,stock bitmap,,1
+041,320,596,0,6,11211,3133,Straw or upholstered pieces,fixture,stock bitmap,,1
+041,380,562,0,6,11202,3132,Straw or upholstered pieces,fixture,stock bitmap,,1
+041,380,593,0,6,11210,3134,Straw or upholstered pieces,fixture,stock bitmap,,1
+041,404,953,0,1,11262,3161,"Heating, vessels and work surfaces",fixture,stock bitmap,,1
+041,412,567,0,6,11205,3135,Straw or upholstered pieces,fixture,stock bitmap,,1
+041,610,1113,0,4,11276,3436,"Water, planter, market or wall-mounted surroundings",screen in context,stock bitmap,,1
+041,631,557,0,5,1317,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+041,795,1273,0,6,11304,3144,Straw or upholstered pieces,fixture,stock bitmap,,1
+041,859,1273,0,6,11305,3145,Straw or upholstered pieces,fixture,stock bitmap,,1
+041,1875,422,0,6,11181,2567,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+041,1893,367,0,6,2250,2566,Fixtures and controls beside mechanisms,fixture,stock bitmap,,2
+041,1913,318,0,6,11179,2565,Fixtures and controls beside mechanisms,fixture,stock bitmap,,1
+042,201,1398,0,6,3329,795,Figure catalogue encounter candidates,screen in context,stock bitmap,,4
+042,253,1069,0,6,3329,795,Figure catalogue encounter candidates,screen in context,stock bitmap,,4
+042,415,1178,0,6,3329,795,Figure catalogue encounter candidates,screen in context,stock bitmap,,4
+042,429,1325,0,6,3329,795,Figure catalogue encounter candidates,screen in context,stock bitmap,,4
+042,464,1102,0,6,3329,795,Figure catalogue encounter candidates,screen in context,stock bitmap,,4
+042,553,1144,0,6,3329,795,Figure catalogue encounter candidates,screen in context,stock bitmap,,4
+042,1736,1493,0,5,1317,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+043,1474,185,0,5,1317,648,"Heating, vessels and work surfaces",fixture,stock bitmap,,2
+045,74,1512,0,6,5508,3662,Small two-state containers or panels,fixture,stock bitmap,,2
+045,75,939,0,6,5508,3662,Small two-state containers or panels,fixture,stock bitmap,,2
+045,161,1261,0,6,5508,3662,Small two-state containers or panels,fixture,stock bitmap,,2
+045,199,304,0,0,11821,3081,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+045,220,309,0,0,11822,3082,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+045,327,240,0,6,5513,3665,Under Tyr copy of the Crypt stone bier,duplicate,stock bitmap,,1
+045,361,241,0,6,11814,3666,Under Tyr copy of the Crypt stone bier,duplicate,stock bitmap,,1
+045,645,1226,0,6,5508,3662,Small two-state containers or panels,fixture,stock bitmap,,2
+045,757,448,0,6,5515,3738,Figure catalogue encounter candidates,screen in context,stock bitmap,,5
+045,783,419,0,32,11822,3082,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+045,875,1459,0,6,5508,3662,Small two-state containers or panels,fixture,stock bitmap,,2
+045,1000,207,0,6,5508,3662,Small two-state containers or panels,fixture,stock bitmap,,2
+045,1019,982,0,6,5508,3662,Small two-state containers or panels,fixture,stock bitmap,,2
+045,1024,1391,0,6,5508,3662,Small two-state containers or panels,fixture,stock bitmap,,2
+045,1216,1241,0,6,5508,3662,Small two-state containers or panels,fixture,stock bitmap,,2
+045,1368,100,0,0,11793,520,"Wood tables, benches and place settings",furniture,66%,,1
+045,1392,450,0,0,11838,516,"Wood tables, benches and place settings",furniture,66%,,1
+045,1430,122,0,0,11796,2216,Straw or upholstered pieces,fixture,stock bitmap,,1
+045,1518,1360,0,32,11821,3081,"Broken tables, barrels and fallen pottery",furniture,stock bitmap,,1
+045,1519,370,0,32,11802,542,"Wood tables, benches and place settings",furniture,66%,,1
+045,1751,769,0,32,11793,520,"Wood tables, benches and place settings",furniture,66%,,1
+045,1820,1057,0,0,11861,3559,"Pots, barrels and sacks",furniture,66%,,1
+045,1905,1059,0,0,11862,3557,"Pots, barrels and sacks",furniture,stock bitmap,,1
+045,1927,134,0,0,11802,542,"Wood tables, benches and place settings",furniture,66%,,1
+0FF,1125,729,0,6,2220,2728,Figure catalogue encounter candidates,screen in context,stock bitmap,,1
+0FF,1562,818,0,6,5175,3298,Statues and training displays,screen in context,stock bitmap,,4

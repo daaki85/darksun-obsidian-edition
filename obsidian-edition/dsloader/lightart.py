@@ -1,0 +1,28 @@
+"""Indexed artwork for carried lights. Both games use these Shattered Lands drawings."""
+
+import struct
+import zlib
+from pathlib import Path
+
+TORCH, LANTERN, COIN = 2750, 2752, 2754
+FILES = {TORCH: "torch.png", LANTERN: "lantern.png", COIN: "light-coin.png"}
+
+
+def drawing(obj):
+    """Read our unfiltered 8-bit indexed PNGs without adding a Loader dependency."""
+    data = Path(__file__).with_name(FILES[obj]).read_bytes()
+    width, height, depth, colour, compression, filtering, interlace = struct.unpack_from(">IIBBBBB", data, 16)
+    if (depth, colour, compression, filtering, interlace) != (8, 3, 0, 0, 0):
+        raise ValueError("light icon must be an 8-bit indexed PNG")
+    blocks = []
+    pos = 8
+    while pos < len(data):
+        size, kind = struct.unpack_from(">I4s", data, pos)
+        if kind == b"IDAT":
+            blocks.append(data[pos + 8:pos + 8 + size])
+        pos += 12 + size
+    pixels = zlib.decompress(b"".join(blocks))
+    stride = width + 1
+    if len(pixels) != height * stride or any(pixels[::stride]):
+        raise ValueError("light icon must use unfiltered scanlines")
+    return [[p or None for p in pixels[y + 1:y + stride]] for y in range(0, len(pixels), stride)]
