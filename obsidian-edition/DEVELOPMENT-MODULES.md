@@ -255,6 +255,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areamap.py` | the overhead map's picture (M) for a layout in a free Shattered Lands slot | [AREAS: the overhead map](DEVELOPMENT-AREAS.md#the-overhead-map) |
 | `areacheck.py` | Check area's advisory checks on a layout | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `arealook.py` | a map's empty borders, symmetry, repeated shapes and spread of scenery, held against the games' own maps | [AREAS: does it look like the game?](DEVELOPMENT-AREAS.md#does-it-look-like-the-game) |
+| `areaways.py` | the ways round a scene the party should walk into, and gates that open only from inside | [AREAS: Check area](DEVELOPMENT-AREAS.md#check-area-and-dos-limits) |
 | `areapiece.py` | a house, ruin or cliff of a stock map copied onto a layout, as references | [AREAS: pieces of the games' own maps](DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps) |
 | `areaeditpiece.py` | the editor's Copy a piece window, and the piece on the pointer | [AREAS: pieces of the games' own maps](DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps) |
 | `areacliffs.py`, `arearecast.py` | the rules the game lays cliffs by, and its rocks in a layout's own colours and grounds | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |

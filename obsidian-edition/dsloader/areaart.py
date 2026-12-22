@@ -143,16 +143,43 @@ def recoloured(layout):
     return {n: int(area) for area, objects in layout.get("recolour", {}).items() for n in objects}
 
 
-def pictures_only(stock, layout):
-    """The other game's fixtures (shutters, a wall torch) that stand on the map with nothing asked of them.
-    Given this game's record they would be a gem to pick up, so they come as plain scenery."""
-    from . import areacheck
+def borrowed(rows):
+    return {r[-1]["object"] for r in rows if r and isinstance(r[-1], dict) and "object" in r[-1]}
 
-    def borrowed(rows):
-        return {r[-1]["object"] for r in rows if r and isinstance(r[-1], dict) and "object" in r[-1]}
-    standing = borrowed(row for _, row in layout.get("objects", []))
-    standing -= borrowed(actor["at"] for actor in layout.get("actors", []))
-    return {n for n in standing if ("RDFF", n) in stock.other.objects and areacheck.fixture(stock.other, n)}
+
+def standing(stock, layout):
+    """The other game's fixtures (a torch, shutters, a well) that stand on the map and have nothing written
+    for them. Each takes a fixture's record of this game (Imports.fixture), for an item's would make it a
+    gem to pick up."""
+    from . import areacheck
+    asked = [a["at"] for a in layout.get("actors", []) if not a.keys() & {"use", "switch", "water", "rest"}]
+    found = borrowed(row for _, row in layout.get("objects", [])) - borrowed(asked)
+    return {n for n in found if ("RDFF", n) in stock.other.objects and areacheck.fixture(stock.other, n)}
+
+
+WATER = {"sl": {1250, 1332, 1340, 1376, 1377}, "wotr": {2951}}  # Wells and fountains.
+CAMPS = {"sl": 1310, "wotr": 1317}  # The fire ring a look at which offers rest. The engine knows it by number.
+
+
+def at_home(stock, layout):
+    """LAYOUT with the use its wells and borrowed fire rings have in their own game: a drink, and a rest.
+    There a script or the engine sees to it, and neither comes along with the picture."""
+    objects = [row for _, row in layout.get("objects", []) if row]
+    taken = [a["at"] for a in layout.get("actors", [])]
+    closed = layout.get("rest", {}).get("allowed") is False
+    added = []
+    for row in objects:
+        ref = row[-1]
+        foreign = isinstance(ref, dict)
+        if foreign and ref.get("game") != stock.other_game:
+            continue
+        game, n = (ref["game"], ref.get("object")) if foreign else (stock.game, abs(ref))
+        use = ({"water": {}} if n in WATER[game] else
+               {"rest": True} if foreign and n == CAMPS[game] and not closed else None)
+        at = [*row[:2], ref if foreign else n]
+        if use and at not in taken:
+            added.append({"at": at, **use})
+    return dict(layout, actors=[*layout.get("actors", []), *added]) if added else layout
 
 
 def drawn_shade(source, obj):
@@ -169,6 +196,19 @@ def local_art(layout):
         return placed & (FOUNTAINS.keys() | listed)
     # Placements are negative here, and the actors on them name the plain number.
     return {sign for n in placed if abs(n) in listed or drawn_shade(layout["source"], abs(n)) for sign in (n, -n)}
+
+
+# An item type's flags (areacheck.item_flags, USES): what USE does by itself.
+WORKS, OPENS = 1, 8  # Plays the object's animation, as a torch lit and put out. Shows its contents.
+# A plain record of each kind: SL's torch, chest and junk, and Wake's shutters, chest and switch.
+FIXTURES = {"sl": {"works": 1233, "opens": 1326, "stands": 2029}, "wotr": {"works": 1088, "opens": 2232, "stands": 1337}}
+# What Look calls a thing whose name this game lacks.
+NAMED = {"Bones": "Animal Bones", "Body": "Dead Body", "Bust": "Human sculpture", "Campfire": "Fire equipment",
+         "Gate": "Portculis", "Sarcophagus": "Ancient coffin", "Switch": "Lever", "Wall": "A Wall",
+         "A Wall": "Wall", "Ancient coffin": "Sarcophagus", "Animal Bones": "Bones", "Curtain": "Tapestry",
+         "Dead Body": "Body", "Fire equipment": "Campfire", "Human sculpture": "Statue", "Lever": "Switch",
+         "Plank bridge": "Bridge", "Portculis": "Gate", "Unusual Fountain": "Fountain", "Wall banner": "Tapestry",
+         "Wardrobe": "Cabinet", "Well": "Fountain", "ceramic pot": "Pot"}
 
 
 class Imports:
@@ -190,8 +230,9 @@ class Imports:
         self.types = {}
         self.kept = 0
         self.reverse = stock.game == "sl"
+        self.area = 0
         self.source = None  # The map whose palette the layout takes.
-        self.inert = set()  # The other game's objects taken for their picture alone (pictures_only).
+        self.fixtures = set()  # The other game's objects that stand on the map as part of the place (standing).
         self.rims = {}  # Wake's cliff rims: {picture: object} (arearecast.rims).
         self.donors = {}  # Objects drawn for another map's palette (recoloured).
 
@@ -261,17 +302,45 @@ class Imports:
             data[0x1d if self.reverse else 0x15] = 4 if self.reverse else 1
             if kind == 2:
                 data[:2] = dataitems.records(other.objects["RDFF", n])[0][0].data[:2]
-        records = [r for r in records if r.level == 1 or r.level == dataitems.ATTRIBUTE and r.of == 0]
-        records[0] = root._replace(data=bytes(data))
-        self.chunks["RDFF", obj] = dataitems.renumbered(dataitems.chunk(records, end), obj)
+        self.record(records, data, end, obj)
 
-    def allocate(self, creature=False, retrofit=False, shaded=False):
+    def record(self, records, data, end, obj):
+        """The object's record: DATA in place of a donor's own, without what the donor holds."""
+        kept = [r for r in records if r.level == 1 or r.level == dataitems.ATTRIBUTE and r.of == 0]
+        kept[0] = records[0]._replace(data=bytes(data))
+        self.chunks["RDFF", obj] = dataitems.renumbered(dataitems.chunk(kept, end), obj)
+
+    def fixture(self, n, obj):
+        """This game's record for a fixture: USE works a torch or opens a chest as at home, and Look names it.
+        A door stays a picture. The engine opens doors by their own numbers alone."""
+        from . import areacheck, areastory
+        other = self.stock.other
+        if any(first <= n <= last for first, last in areastory.DOOR_NUMBERS[other.game]):
+            return
+        does = areacheck.item_flags(other, n, areacheck.USES)
+        donor = FIXTURES[self.stock.game]["works" if does & WORKS else "opens" if does & OPENS else "stands"]
+        records, end = dataitems.records(self.objects["RDFF", donor])
+        data = bytearray(records[0].data)
+        name = other.names.get(n, "")
+        at, number = (game.ITEM_NAME, 9999) if self.reverse else (ravitems.ITEM_NAME, 0)  # Both show no name.
+        known = [text.split(b"\0", 1)[0].decode("cp437") for text in item_names(self.stock, self.stock.resources)]
+        number = next((known.index(text) for text in (name, NAMED.get(name)) if text and text in known), number)
+        struct.pack_into("<H", data, at, number)
+        if self.reverse:  # Shattered Lands' Look box reads the name from a record of its own.
+            records = [r._replace(number=number) if r.level == dataitems.ATTRIBUTE and r.kind == dataitems.NAME else r
+                       for r in records]
+        self.record(records, data, end, obj)
+
+    def allocate(self, creature=False, retrofit=False, shaded=False, fixture=False):
         if self.objects is None:
             self.objects = self.stock.objects
         # Allocate room for SL's adjacent combat picture. Leave 20000+ to scripted actors.
         # Both engines search RESOURCE before the object file (BMP 12000 is a menu frame).
         candidates = range(5000, 8000, 2) if creature else range(12000, 20000, 2)
-        if retrofit:
+        if fixture and not self.reverse:
+            # Wake gives no use to a thing numbered 12000 to 12999 (played, 2026-12-22).
+            candidates = range(25000, 27000, 2)
+        elif retrofit:
             # Leave low IDs stable for the rest of an existing campaign.
             candidates = reversed(candidates)
         elif shaded:
@@ -318,13 +387,15 @@ class Imports:
             if donor := self.donors.get(n):
                 drawn_for = self.stock.palette(donor)
                 shade = {**colours(drawn_for, self.palette, self.reverse, same_game=True), **shade}
-                self.chunks["BMP ", obj] = picture(self.objects["BMP ", pic], shade)
+                drawn = picture(self.objects["BMP ", pic], shade)
             else:
-                self.chunks["BMP ", obj] = icons.recolour_frames(self.objects["BMP ", pic], shade)
+                drawn = icons.recolour_frames(self.objects["BMP ", pic], shade)
+            number = self.number(self.stock.game, pic, obj, drawn)
+            self.chunks["BMP ", number] = drawn
             # Wake finds an animation by its picture's number.
             if not self.reverse and (steps := self.objects.get(("SCMD", pic))):
-                self.chunks["SCMD", obj] = steps
-            struct.pack_into("<H", oj, 12, obj)
+                self.chunks["SCMD", number] = steps
+            struct.pack_into("<H", oj, 12, number)
             self.chunks["OJFF", obj] = bytes(oj)
             if rdff := self.objects.get(("RDFF", n)):
                 self.chunks["RDFF", obj] = dataitems.renumbered(rdff, obj)
@@ -332,20 +403,32 @@ class Imports:
             self.refs[obj] = n
         return self.fountains[n]
 
+    def number(self, game_id, pic, obj, drawn):
+        """The number for a copied picture: the object's, or for a light the one that tells the Loader to
+        let it shine (worldlights.copied)."""
+        from . import worldlights
+        light = worldlights.copied(game_id, pic, self.area)
+        # Two objects may share a light's picture. If their colours differ here, the second stays unlit.
+        return obj if light is None or self.chunks.get(("BMP ", light), drawn) != drawn else light
+
     def copy(self, n):
         other = self.stock.other
-        obj = self.allocate()
+        obj = self.allocate(fixture=n in self.fixtures)
         oj = bytearray(other.objects["OJFF", n])
         pic, script = struct.unpack_from("<HH", oj, 12)
-        mapping = self.stock.mapping(self.palette, -self.donors[n] if self.donors.get(n, 0) < 0 else None)
-        self.chunks["BMP ", obj] = picture(other.objects["BMP ", pic], mapping)
+        mapping = self.stock.mapping(self.palette, -self.donors[n] if self.donors.get(n, 0) < 0 else other.homes.get(n))
+        drawn = picture(other.objects["BMP ", pic], mapping)
+        number = self.number(other.game, pic, obj, drawn)
+        self.chunks["BMP ", number] = drawn
         steps = other.objects.get(("SCMD", pic if self.reverse else script))
         if steps:
-            self.chunks["SCMD", obj] = animation(steps, self.reverse)
-        struct.pack_into("<HH", oj, 12, obj, obj if steps and self.reverse else 0)
+            self.chunks["SCMD", number] = animation(steps, self.reverse)
+        struct.pack_into("<HH", oj, 12, number, number if steps and self.reverse else 0)
         self.chunks["OJFF", obj] = bytes(oj)
         rdff = other.objects.get(("RDFF", n))
-        if rdff and n not in self.inert:
+        if n in self.fixtures:
+            self.fixture(n, obj)
+        elif rdff:
             kind = dataitems.HEADER.unpack_from(rdff)[2]
             self.rules(n, obj, kind)
             if kind in (2, 5):

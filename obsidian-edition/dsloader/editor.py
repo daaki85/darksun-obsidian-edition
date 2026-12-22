@@ -1231,7 +1231,7 @@ class Editor:
                     if self.borrowing:
                         # object_frame shares its cached first frame with every open map.
                         frame = copy.copy(frame)
-                        frame.pix = frame.pix.point(list(self.stock.mapping(self.pal).values()))
+                        frame.pix = frame.pix.point(list(self.stock.mapping(self.pal, self.stock.other.homes.get(n)).values()))
                 except KeyError:
                     pass  # Some OJFFs have no map picture.
             elif mode == "Ground":

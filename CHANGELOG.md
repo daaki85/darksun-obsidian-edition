@@ -59,6 +59,23 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Borrowed torches and wells work** (area editor, both games, branch `claude/borrowed-torches`). **Fixed**: torches,
+candles, braziers, wells, fire rings, shutters, wardrobes and chests taken from the other game came as pictures only.
+Now Use lights a torch or puts it out, a well gives a drink, a fire ring a rest, a chest opens, and Look names each. They
+light the ground at night, as recoloured lights of the same game now do too. Their shade no longer turns pink. A
+game's own wells work on a new map without a script (`areaart.py`, `worldlights.py`). **Fixed** (Shattered Lands, Day
+and night): a candle or candelabra that is out no longer lights the ground.
+
+**Scenes the party can miss** (area editor, both games, branch `claude/missed-story-check`). **New**: Check area
+shuts each trigger drawn across a way and walks the map from every arrival. If the party still gets to the other side,
+it names a square on the way round. `missable` in the trigger's instructions silences it (`areaways.py`). It also
+warns of four or more people, creatures or beds in even rows, which the games' own maps do once each (`arealook.py`).
+
+**Tyr no longer stays black by day** (branch `claude/tyr-day-black-screen`). **Fixed**: the elven evenings (#1314)
+ended the area's own script early in both games. In Wake of the Ravager the screen was then never lit on coming into
+Tyr by day, and in Shattered Lands' Elven Caravan one place of the game's own, at (8, 88), did nothing. The evenings'
+script now goes back to the area's with 19h (`elvenevenings.py`).
+
 **Elven evenings** (both games, branch `claude/elven-evenings`). **New**: with Day and night on, from 18:00 to 06:00
 elves dance round a fire at Shattered Lands' Elven Caravan and in Tyr's Shadow Square, and an elf throws dice with the
 party for 5, 20 or 50 ceramic pieces. In the caravan Madame Larissa reads the moons for 50, and tells of something the
