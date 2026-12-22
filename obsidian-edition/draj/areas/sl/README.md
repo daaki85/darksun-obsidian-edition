@@ -6,7 +6,7 @@ stay here, outside the Loader's search path and the release zip.
 | Slot | Layout | Built from | Sky |
 | --- | --- | --- | --- |
 | 17 | `draj-market.json` | Area 11's houses in the arena's colors, under the arena's own front | Open |
-| 23 | `draj-villa.json` | Area 41's brick and stone (the slave pens) | Indoors |
+| 23 | `draj-villa.json` | Area 11's houses again, as the house's front court in the market; the pool is area 41's | Indoors |
 | 32 | `draj-pyramid.json` | Area 28's walls in the arena's red | Indoors |
 
 ## Where things are (columns, rows)
@@ -21,7 +21,7 @@ with a bone pen before its door. The grate over the sewers (object
 1234, the pens' own) is in the alley west of the dyers at 24, 51. The stone piece in the empty south-west corner (11, 83)
 is one of Llod's obelisks (object 1343, as in Teaquetzl): it does nothing until a script gives it a gem and the Rod a stop.
 
-**Villa.** The street passage comes in at the west (0-17, 42-48) to the court and its pool (24-57, 30-58). North:
+**Villa.** The family's rooms and the court are paved, the servants' side and the stores have a trodden floor. The street passage comes in at the west (0-17, 42-48) to the court and its pool (24-57, 30-58). North:
 dining hall, counting room, the patriarch's study, two bedrooms on a gallery. South-west: kitchen, servants, guards
 and armory. The hidden school of the mind is at 46-61, 65-77 with two cells below. East, the grain stores: two cart
 lanes (88-92 and 110-113) with nine bins off them, one broken into (96-106, 47-54), the weighing hall (70-84, 36-49),
