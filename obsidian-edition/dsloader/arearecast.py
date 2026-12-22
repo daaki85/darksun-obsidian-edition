@@ -15,6 +15,9 @@ scenery, listed by square: "rims": [[column, row, picture], ...].
 layout's palette, dark to light, for the kit's rock. The kit (art/grey-isles/recast/NAME.json) holds no picture:
 "rock" is the first and last of the source's rock colours, "low" the colours only its low ground has, and "land"
 and "walls" are our own stencils, a bit for each pixel where the plain ground above the cliff shows.
+
+Area 31's ruined brick walls are the kit "ruins". Its "rock" lists the brick's colours in steps from dark to light,
+and its "shade" stencils show where the wall shades the ground: there "low" is the four tiles of shaded ground.
 """
 import json
 import struct
@@ -34,7 +37,8 @@ def kit(name):
         raise ValueError(f"Unknown cliff kit {name}")
     data = json.loads(path.read_text(encoding="ascii"))
     return {**data, "land": {int(n): stencil(rows) for n, rows in data["land"].items()},
-            "walls": {int(n): stencil(rows) for n, rows in data["walls"].items()}}
+            "walls": {int(n): stencil(rows) for n, rows in data["walls"].items()},
+            "shade": {int(n): stencil(rows) for n, rows in data.get("shade", {}).items()}}
 
 
 def stencil(rows):
@@ -51,16 +55,19 @@ class Recast:
         ramp = rule["ramp"]
         if len(ramp) < 2 or not all(isinstance(c, int) and 0 < c < 256 for c in ramp):
             raise ValueError("A recast needs a ramp of the map's own colour numbers, dark to light")
-        first, last = self.kit["rock"]
-        self.colours = dict(default)
-        for c in range(first, last + 1):
-            self.colours[c] = ramp[(2 * (c - first) * (len(ramp) - 1) + last - first) // (2 * (last - first))]
-        self.grounds = []
+        steps = self.kit["rock"]
+        if not isinstance(steps[0], list):
+            steps = [[c] for c in range(steps[0], steps[1] + 1)]
+        self.colours, last = dict(default), len(steps) - 1
+        for i, step in enumerate(steps):
+            self.colours.update(dict.fromkeys(step, ramp[(2 * i * (len(ramp) - 1) + last) // (2 * last)]))
+        self.grounds, self.plain = [], True
         for name in ("land", "low"):
             tiles = [stock.ground_tile(ref, palette) for ref in rule[name]]
             if len(tiles) != 4:
                 raise ValueError(f"Give the four tiles of the {name} ground")
             self.grounds.append([art.decode_frame(chunk)[2] for chunk in tiles])
+            self.plain &= len(set(tiles)) == 1
         self.low = set(self.kit["low"])
         self.source = {}
 
@@ -69,22 +76,25 @@ class Recast:
             self.source[tile] = art.decode_frame(self.owner.region(abs(self.area))["TILE", tile])[2]
         return self.source[tile]
 
-    def ground(self, colour, on_land):
-        """Which ground shows: 0 the land, 1 the low ground, None the rock."""
-        return 1 if colour in self.low else 0 if on_land else None
+    def ground(self, colour, on_land, shaded):
+        """Which ground shows: 0 the land, 1 the low or shaded ground, None the rock."""
+        return 1 if shaded or colour in self.low else 0 if on_land else None
 
     def phase(self, tile, x, y):
-        land = self.kit["land"].get(tile)
-        shown = sum(self.ground(c, land and land[r][k]) is not None
+        if self.plain:  # one tile over and over: the same picture on every square
+            return 0
+        land, shade = self.kit["land"].get(tile), self.kit["shade"].get(tile)
+        shown = sum(self.ground(c, land and land[r][k], shade and shade[r][k]) is not None
                     for r, row in enumerate(self.rows(tile)) for k, c in enumerate(row))
         return x % 2 + y % 2 * 2 if shown >= OPEN else 0
 
-    def paint(self, rows, land, phase):
+    def paint(self, rows, land, phase, shade=None):
         out = []
         for y, row in enumerate(rows, -len(rows) % SIDE):  # a rim stands on the foot of its square
             line = []
             for x, colour in enumerate(row):
-                show = None if colour is None else self.ground(colour, land and land[y - (-len(rows) % SIDE)][x])
+                r = y - (-len(rows) % SIDE)
+                show = None if colour is None else self.ground(colour, land and land[r][x], shade and shade[r][x])
                 # A rim stands taller than a square: its ground runs on over the squares it covers.
                 at = phase ^ (y // SIDE % 2 * 2)
                 line.append(None if colour is None else self.colours[colour] if show is None
@@ -93,7 +103,7 @@ class Recast:
         return icons.encode(out)
 
     def tile(self, tile, phase):
-        return self.paint(self.rows(tile), self.kit["land"].get(tile), phase)
+        return self.paint(self.rows(tile), self.kit["land"].get(tile), phase, self.kit["shade"].get(tile))
 
     def wall(self, picture, chunk):
         return self.paint(art.decode_frame(chunk)[2], self.kit["walls"].get(picture), 0)

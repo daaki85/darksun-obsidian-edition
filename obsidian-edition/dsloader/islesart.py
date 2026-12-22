@@ -40,7 +40,9 @@ LANDSCAPE = ("druid-hut", "conifer", "olive", "grove-stone", "giant-hut", "giant
 # The thorns the Druid's maze is grown from. They stand close, each over its neighbour.
 THICKETS = tuple(f"{kind}-{n}" for kind, count in (("thicket", 6), ("wide-thicket", 4), ("low-thicket", 3))
                  for n in range(1, count + 1))
-SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED) + OUTER + LANDSCAPE + THICKETS
+# Columns lying where they fell, in the greys of the game's own standing ones. New names go on the end of LATER.
+LATER = THICKETS + ("fallen-column", "fallen-shaft", "fallen-drum")
+SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED) + OUTER + LANDSCAPE + LATER
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
           "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
@@ -147,7 +149,7 @@ def tile(game, donor, number, palette, alternate=False):
 def scenery(ref):
     if isinstance(ref, dict) and ref.get("art", "").startswith("grey-isles/"):
         name = ref["art"].split("/", 1)[1]
-        if (name in SCENERY + ACT_TWO + OUTER + LANDSCAPE + THICKETS or name in TIMED) and len(ref) == 1:
+        if (name in SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER or name in TIMED) and len(ref) == 1:
             return name
 
 
@@ -202,7 +204,7 @@ def catalogue(stock):
     names = SCENERY + (ACT_TWO if stock.game == "sl" else PAIRED) + tuple(TIMED)
     # Append each generation after the preceding figures AND scenery.
     if stock.game == "sl":
-        names += (*isles.OUTER_FIGURES, *OUTER, *LANDSCAPE, *isles.MORE_FIGURES, *THICKETS)
+        names += (*isles.OUTER_FIGURES, *OUTER, *LANDSCAPE, *isles.MORE_FIGURES, *LATER)
     for i, name in enumerate(names, len(result.ids)+1):
         if name in isles.OUTER_FIGURES or name in isles.MORE_FIGURES:
             result.add_figure(stock, name)
