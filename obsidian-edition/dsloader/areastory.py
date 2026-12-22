@@ -6,7 +6,7 @@ import struct
 from functools import lru_cache
 from typing import NamedTuple
 
-from . import (areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
+from . import (areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
                ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
@@ -195,9 +195,11 @@ def door_pairs(objects, rav):
                 yield odd
 
 
-def door_numbers(actors, objects, rav, fittings=()):
-    """Match leaves by their stock displacement, independent of placement order."""
-    pairs = door_pairs(objects, rav)
+def door_numbers(actors, objects, rav, fittings=(), book=None, kind_of=str):
+    """Match leaves by their stock displacement, independent of placement order. A pair stays with its door from
+    start to start: BOOK (areanumbers.Numbers) keeps its odd number, KIND_OF names what stands there."""
+    book = book or areanumbers.Numbers()
+    pairs = list(door_pairs(objects, rav))
     leaves = {}
     for actor in actors:
         if "door" in actor:
@@ -206,10 +208,11 @@ def door_numbers(actors, objects, rav, fittings=()):
                 raise ValueError("Choose a stock door or gate")
             leaves[x, y, n] = actor["door"]
     numbers = {}
-    for (x, y, n), rule in leaves.items():
-        if not n % 2 and n not in fittings:
-            continue
-        pair = next(pairs, None)
+    doors = [leaf for leaf in leaves if leaf[2] % 2 or leaf[2] in fittings]
+    parts = book.moved(areanumbers.OBJECT, [(f"door {kind_of(n)}", f"{x},{y}") for x, y, n in doors])
+    for (x, y, n), part in zip(doors, parts):
+        rule = leaves[x, y, n]
+        pair = book.take(areanumbers.OBJECT, part, pairs, pairs.__contains__)
         if pair is None:
             raise ValueError("No free door pairs left")
         numbers[x, y, n] = pair
@@ -451,7 +454,7 @@ def world_gift(imports, name):
             raise ValueError(f"{name} object number already in use")
         # A weapon shares its picture's object with its kind. Give the gift an object of its
         # own, counted down from the top of the scripted actors' range, showing that picture.
-        obj = next((n for n in range(29999, 20000, -1) if not taken(n)), None)
+        obj = imports.numbers.take(areanumbers.OBJECT, f"gift {name}", range(29999, 20000, -1), lambda n: not taken(n))
         if obj is None or ("OJFF", picture) not in objects:
             raise ValueError(f"No object number left for {name}")
         imports.chunks["OJFF", obj] = objects["OJFF", picture]
@@ -533,6 +536,26 @@ def death_counter(group):
     return "Deaths: " + group
 
 
+def entry_number(numbers, chunks, part):
+    """PART's row number in the table of script entries."""
+    taken = {n for n, _, _ in kalzith.ENTRY.iter_unpack(chunks[kalzith.ENTRIES])}
+    number = numbers.take(areanumbers.ENTRY, part, numbers.entries(), lambda n: n not in taken)
+    if number is None:
+        raise ValueError("No script entries left")
+    return number
+
+
+def retire_entries(numbers, chunks):
+    """A row for each talk or trigger the map no longer has, to a script that does nothing: loading a save that
+    names a row not in the table would leave the number itself as a place in another script."""
+    gone = numbers.retired(areanumbers.ENTRY)
+    if not gone:
+        return
+    index = 1 + max(n for kind, n in chunks if kind == "GPL ")
+    chunks["GPL ", index] = b"\x19\x31"
+    chunks[kalzith.ENTRIES] += b"".join(kalzith.ENTRY.pack(n, kalzith.START, index) for n in gone)
+
+
 def free_counter(stock, taken, claims):
     occupied = set(taken) | {word for word, bit in claims}
     for word in pool(stock):
@@ -603,6 +626,7 @@ def encounters(layout):
 class Story:
     def __init__(self, stock, layout, chunks, imports=None, taken=None):
         self.imports = imports
+        self.numbers = imports.numbers if imports else areanumbers.Numbers()
         self.taken = taken or {}
         self.editing = not getattr(imports, "installing", False)
         self.figures = {}
@@ -626,7 +650,6 @@ class Story:
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
         self.members = []  # member tests waiting for condition() to walk the party
         self.search_gives = []
-        self.finds = 0  # searches given a bit of a Finds word so far
         self.gifts = {}
         self.counters = layout.get("counters", {})
         self.chunks = chunks
@@ -643,12 +666,16 @@ class Story:
             # declared words of later files as well as earlier installations.
             used = {**reservations(self.stock.game, staged=self.editing), **self.taken}
             claims = validate_flags(self.stock, self.flags, {}, self.counters)
-            word = free_counter(self.stock, used, claims)
+            word = self.numbers.take(areanumbers.WORD, name, pool(self.stock),
+                                     lambda n: n not in used and n not in {word for word, bit in claims})
+            if word is None:
+                raise ValueError("No whole number left for a counter")
             self.counters[name] = word
             self.layout["counters"] = self.counters
         return self.counters[name]
 
-    def routine(self, script, end=True, variables=None):
+    def routine(self, script, part, end=True, variables=None):
+        """SCRIPT as one of the game's, with an entry for a save to name it by: PART's."""
         # Each routine starts just after 19h. Appending a chunk leaves all old
         # branch offsets alone. A saved talk or trigger refers to the GPLI row.
         # Emitting a talk answer can itself register a reveal callback.
@@ -662,11 +689,12 @@ class Story:
             raise ValueError("Area script too large")
         gpl.decode(data, b"")
         self.chunks["GPL ", index] = data
-        self.chunks[kalzith.ENTRIES] = kalzith.with_entry(self.chunks[kalzith.ENTRIES], index)
+        self.chunks[kalzith.ENTRIES] = kalzith.with_entry(self.chunks[kalzith.ENTRIES], index, number=entry_number(
+            self.numbers, self.chunks, part))
         return index
 
     def register(self, script, kind, *args):
-        index = self.routine(script)
+        index = self.routine(script, " ".join(f"{n:x}" if n is kind else str(n) for n in (kind, *args)))
         if kind == 0x6a:
             hook = areas._command(kind, *args, 1, index, 0)
         else:
@@ -924,7 +952,7 @@ class Story:
             command(finish, 0x5e, -shape, 255, 99, 99, 0)
             command(finish, 0x25, -foe, 1, x, y, 6, 0)
         self.fight(finish, foes)
-        command(script, 0x6f, 1, self.routine(finish), -shape)
+        command(script, 0x6f, 1, self.routine(finish, f"revealed {shape}"), -shape)
 
     def actions(self, script, node, actor=None, *, search=False):
         actions = node.get("actions", [])
@@ -1322,8 +1350,8 @@ class Story:
             else:
                 # Otherwise a bit of a word shared by the layout's finds, sixteen to a word:
                 # SL has 47 free words, and a word for each find ran out (2026-12-22).
-                word, bit = self.automatic(f"Finds {self.finds // 16}"), self.finds % 16
-                self.finds += 1
+                find = self.numbers.take(areanumbers.FIND, mark, range(32767))
+                word, bit = self.automatic(f"Finds {find // 16}"), find % 16
                 read = ("var", 0x87, word)
                 mask = number(flag_mask(bit))
                 used = ("expr", ["(", read, "&", mask, ")", "!=", number(0)])
@@ -1594,12 +1622,12 @@ class Story:
                     size += length
                 group.op(0x19)
                 group.items.extend(replies)
-                index = self.routine(group, variables=variables)
+                index = self.routine(group, f"talk {obj} from {start}", variables=variables)
                 script.when(("expr", [dispatch, ">", number(0)]),
                             lambda: command(script, 0x14, 1, index))
                 start = end
             finish()
-        self.talks[obj] = self.routine(script, end=False, variables=variables)
+        self.talks[obj] = self.routine(script, f"talk {obj}", end=False, variables=variables)
         self.append(areas._command(0x6e, 1, self.talks[obj], -obj))
 
     def leave_encounter(self, script, encounter):
@@ -1680,7 +1708,7 @@ class Story:
 
         self.guarded(script, {"unless": visit if repeat or every else [visit, state]}, attempt)
         script.op(0x19)  # Return to MAS to register sight orders and walk-in triggers.
-        self.append(areas._command(0x14, 1, self.routine(script, end=False)))
+        self.append(areas._command(0x14, 1, self.routine(script, "arrival", end=False)))
 
     def gift_object(self, ref):
         """A world gift in a foe's pack or a chest: its owner loses it as for a search."""
@@ -1698,6 +1726,13 @@ class Story:
             if (kind, n) in self.imports.chunks:
                 self.objects[kind, n] = self.imports.chunks[kind, n]
         return n
+
+    def kind_of(self, n):
+        """What stands somewhere, in words that stay the same from start to start: its art, or its stock number."""
+        ref = self.imports.refs.get(n) if self.imports else None
+        if isinstance(ref, dict) and "art" in ref:  # (not its stats, which can change)
+            return " ".join(filter(None, (ref["art"], ref.get("stats", {}).get("name"))))
+        return str(n) if ref is None else json.dumps(ref, sort_keys=True)
 
     def build(self, region, objects):
         if objects is None:
@@ -1718,14 +1753,12 @@ class Story:
             raise ValueError("Allow rest before adding a rest encounter")
         if not all(isinstance(self.layout.get(key, []), list) for key in ("actors", "triggers")):
             raise ValueError("Expected a list of placements and a list of triggers")
-        candidates = (n for n in range(20000, 30000)
-                      if ("OJFF", n) not in objects and ("RDFF", n) not in objects)
         rav = self.stock.game == "wotr"
         camps = []
         # Action 2 requires native IDs and can also change the adjoining leaf.
         fittings = {n: islesart.scenery(ref) for n, ref in self.imports.refs.items()
                     if islesart.scenery(ref) in islesart.DOORS} if self.imports else {}
-        doors = door_numbers(self.layout.get("actors", []), objects, rav, fittings)
+        doors = door_numbers(self.layout.get("actors", []), objects, rav, fittings, self.numbers, self.kind_of)
         shifted = False
         actors = list(self.layout.get("actors", []))
         if not self.rest_allowed:
@@ -1735,7 +1768,8 @@ class Story:
             for x, y, _, _, n in entries:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
-        for actor in actors:
+        parts = self.numbers.moved(areanumbers.OBJECT, [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors])
+        for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
                         "sight attacked killed")
             if actor.keys() & set(EVENTS) and "mood" not in actor:
@@ -1760,7 +1794,8 @@ class Story:
                     entries[i] = (x, y, entry[2], 6, 1317) if self.stock.game == "wotr" else (x, y, entry[2], 14, -1310)
                     continue
                 camps.append((i, actor["rest"] is True))
-            obj = next(candidates, None)
+            obj = self.numbers.take(areanumbers.OBJECT, part, range(20000, 30000), lambda n:
+                                    ("OJFF", n) not in objects and ("RDFF", n) not in objects)
             if obj is None:
                 raise ValueError("No object numbers left")
             if "door" in actor:
@@ -1834,7 +1869,7 @@ class Story:
                 pic, = struct.unpack_from("<H", oj, 12)
                 palette = self.stock.region(50)["PAL ", 50]
                 if palette != self.imports.palette:
-                    target = self.imports.allocate()
+                    target = self.imports.allocate(f"gate {part}")
                     mapping = areaart.colours(palette, self.imports.palette, False, same_game=True)
                     self.imports.chunks["BMP ", target] = areaart.picture(objects["BMP ", pic], mapping)
                     if ("SCMD", pic) in objects:
@@ -1935,7 +1970,7 @@ class Story:
         for group in sorted(self.watched):
             script = kalzith._Script()
             self.count_death(script, group)
-            index = self.routine(script)
+            index = self.routine(script, f"deaths {group}")
             for obj in self.groups[group]:
                 if obj in strikes:
                     # Counted first, so its own script's dead test takes it in.

@@ -14,7 +14,7 @@ from dsloader import areaart, areacheck, arealimits, areas, areastory, art, isle
 
 SL = os.environ.get("DSUN_SL")
 LIVE = MOD / "areas/sl"
-STAGE = MOD / "grey-isles/areas/sl"
+STAGE = MOD / "areas/sl"  # Acts 2 to 4 ship (Daaki, 2026-12-22)
 
 
 def checked(stock, layout, region):
@@ -149,13 +149,15 @@ class Staging(unittest.TestCase):
             edits = areastory.compile_story(imports, region, scripts)
             return list(areas.OBJECT.iter_unpack(region["ETAB", 22])), imports, edits
 
-        old, _, _ = build(dict(layout, objects=layout["objects"][:-4]))
+        fitted = {tuple(row[:2]) for _, row in layout["objects"][-4:]}
+        old, _, _ = build(dict(layout, objects=layout["objects"][:-4],
+                               actors=[a for a in layout["actors"] if tuple(a["at"][:2]) not in fitted]))
         new, imports, edits = build(layout)
         self.assertEqual(new, sorted(new, key=lambda row: row[1]))
-        fittings = {n for n, ref in imports.refs.items() if islesart.scenery(ref) in islesart.RETROFITS}
-        self.assertEqual([row for row in new if -row[-1] not in fittings], old)
-        additions = [row for row in new if -row[-1] in fittings]
-        self.assertCountEqual([islesart.scenery(imports.refs[-row[-1]]) for row in additions],
+        additions = [row for row in new if tuple(row[:2]) in fitted]
+        self.assertEqual([row for row in new if tuple(row[:2]) not in fitted], old)
+        self.assertEqual(len(additions), 4)
+        self.assertCountEqual([row[-1]["art"].split("/")[1] for _, row in layout["objects"][-4:]],
                               [*islesart.LAMP_SWITCHES, "crawl-seal"])
         switches = {(x // 16, y // 16): -n for x, y, _, flags, n in new
                     if ("RDFF", -n) in imports.chunks or ("RDFF", -n) in edits}
@@ -163,6 +165,23 @@ class Staging(unittest.TestCase):
         self.assertEqual(len(set(lamps)), 5)
         self.assertTrue(all(row[3] & 8 for row in additions))
         self.assertIn((1736, 383), [row[:2] for row in additions])
+
+    def test_the_druids_grey_scale_is_armour(self):
+        # The chest is metal scale +2 with Resist Fire while worn (AC bonus 5 in its box), the helm a metal
+        # helm made +2 (AC bonus 3): plan section 5, Daaki's picks of 21 December, played 2026-12-22.
+        layout = json.loads((STAGE / "druids-isle.json").read_bytes())
+        imports = areaart.Imports(self.stock)
+        self.stock.build(layout, borrowed=imports)
+        table = self.stock.scripts["IT1R", 1]
+        for key, ac, power, value in (("chest", 3, 88, 40000), ("helm", 1, 0, 30000)):
+            with self.subTest(key):
+                obj = imports.item_ids[key]
+                record = areastory.item(imports.chunks, obj)
+                base = struct.unpack_from("<H", record, 10)[0]
+                kind = imports.types[obj]
+                self.assertEqual((kind[8], kind[18], kind[9]), (4, ac, table[20 * base + 9]))  # metal, AC, slot
+                self.assertEqual((record[20], record[15], struct.unpack_from("<H", record, 2)[0]), (2, power, power))
+                self.assertEqual(struct.unpack_from("<H", record, 6)[0], value)
 
     def test_crawlway_approaches(self):
         # Travel is staged. Test the approach to each proposed crossing
@@ -277,7 +296,6 @@ class Staging(unittest.TestCase):
                                                (49, 61), (77, 72), (71, 51), (53, 54), (88, 54), (96, 65), (81, 69)]),
         ):
             path = STAGE / (slug + ".json")
-            self.assertFalse((LIVE / path.name).exists())
             layout = json.loads(path.read_bytes())
             self.assertEqual((layout["area"], layout["sky"]), (num, sky))
             # Act 2's content goes in slice by slice: the landing first (the crossing).
@@ -375,20 +393,6 @@ class Crossing(unittest.TestCase):
         cls.live = json.loads((LIVE / "collapsed-tunnel.json").read_bytes())
         cls.staged = json.loads((STAGE / "collapsed-tunnel.json").read_bytes())
 
-    def test_staged_tunnel_keeps_the_live_map(self):
-        # The staged tunnel replaces the live one when Act 2 ships. Until then
-        # it carries Act 1's map and talk unchanged, plus Act 2's additions.
-        for key in ("tiles", "grid", "objects", "arrivals", "encounter", "source", "area"):
-            self.assertEqual(self.staged[key], self.live[key], key)
-        self.assertEqual(self.staged["requires"], self.live["requires"] + ["merchants-isle.json", "giants-isle.json"])
-        self.assertLessEqual(self.live["flags"].items(), self.staged["flags"].items())
-        self.assertEqual(self.staged["triggers"][:len(self.live["triggers"])], self.live["triggers"])
-        live_talk, staged_talk = self.live["actors"][0]["talk"], self.staged["actors"][0]["talk"]
-        # Act 1's lines, in their order (Act 3's Watcher lines go in front of them: drafts, 2026-12-22).
-        staged_text = iter(line["text"] for line in staged_talk)
-        self.assertTrue(all(any(text == line for line in staged_text) for text in
-                            (line["text"] for line in live_talk)))
-
     def build(self, layout):
         imports = areaart.Imports(self.stock)
         region, extra = self.stock.build(layout, borrowed=imports)
@@ -483,7 +487,7 @@ class Crossing(unittest.TestCase):
         hiss = next(t for t in isle["triggers"] if t.get("unless") == "Heard the raider")
         self.assertEqual((raid["if"], raid["unless"], raid["actions"][0], raid["actions"][-1]),
                          (["Hired", "Night"], "Raid fought", {"set": "Raid fought"}, {"ambush": "Raiders"}))
-        self.assertEqual(hiss["if"], ["Raid fought", {"dead": "Raiders"}])
+        self.assertEqual(hiss["if"], ["Raid fought", {"gone": "Raiders"}])
         self.assertLess(hiss["rect"][1], raid["rect"][1])
         self.assertEqual(sum(a.get("group") == "Raiders" for a in isle["actors"]), 6)
         # The patriarch pays once, after the raid.
@@ -580,7 +584,7 @@ class Crossing(unittest.TestCase):
         self.assertEqual(house["counters"], {"Deaths: Pens guard": 174})
         dirssa = next(a for a in village["actors"] if a["at"][2]["art"] == "grey-isles/dirssa")
         self.assertTrue(any({"fight": "Champion"} in line.get("actions", []) for line in dirssa["talk"]))
-        self.assertTrue(any(line.get("if") == {"dead": "Champion"} for line in dirssa["talk"]))
+        self.assertTrue(any(line.get("if") == {"gone": "Champion"} for line in dirssa["talk"]))
         shaman = next(a for a in village["actors"] if a["at"][2]["art"] == "grey-isles/shaman")
         self.assertTrue(any({"set": "Know the word"} in line.get("actions", []) for line in shaman["talk"]))
         matriarch = next(a for a in house["actors"] if a["at"][2]["art"] == "grey-isles/matriarch")
@@ -595,6 +599,9 @@ class Crossing(unittest.TestCase):
             self.assertEqual(checked(self.stock, layout, region), [])
         broken = json.loads(json.dumps(village))
         broken["flags"]["Deaths: Champion"] = broken.pop("counters")["Deaths: Champion"]
+        # (the champion is counted gone now: a dead test needs the counter again)
+        line = next(line for line in broken["actors"][0]["talk"] if line.get("if") == {"gone": "Champion"})
+        line["if"] = {"dead": "Champion"}
         with self.assertRaisesRegex(ValueError, "under counters"):
             self.build(broken)
 

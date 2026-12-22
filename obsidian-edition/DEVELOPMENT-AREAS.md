@@ -177,12 +177,12 @@ only applies to Shattered Lands. Neither DOS helper changes.
 
 ## The Grey Isles
 
-Act 1 of the Grey Isles plays in every Shattered Lands game. Its four
+All four acts of the Grey Isles play in every Shattered Lands game. Their eleven
 layouts are in `obsidian-edition/areas/sl/`, the folder the Loader reads for the selected
 game (`areas/wotr/` for Wake of the Ravager). They ship in the release zip. Their route
 notes (`areas/sl/README.md`) and `trial.py` stay out of the zip, and so does the staging
-folder `obsidian-edition/grey-isles/areas/sl/`, where later acts are built until they are
-ready for play. The editor's `art/grey-isles/` ships too.
+folder `obsidian-edition/grey-isles/areas/sl/`, where a later map is built until it is
+ready for play (it holds none now). The editor's `art/grey-isles/` ships too.
 
 The City of Draj has a staging folder of its own, `obsidian-edition/draj/areas/sl/`
 ([its notes](draj/areas/sl/README.md)). The editor keeps its area numbers for it, and neither the Loader nor the
@@ -193,19 +193,19 @@ any later changes to stock maps or scripts with the layouts that need
 them. If a hook needs code, run it only for the active layout that asks
 for it, never for a player setting.
 
-To try a later act before it ships:
+To try a staged map before it ships:
 
 1. Close the game and Loader. Use a private checkout and a disposable
    save made before visiting the affected maps. Start in `obsidian-edition/`.
-2. Copy the act's JSON files from `grey-isles/areas/sl/` into `areas/sl/`,
-   beside Act 1's. Start Shattered Lands with the Loader.
+2. Copy its JSON files from `grey-isles/areas/sl/` into `areas/sl/`,
+   beside the others. Start Shattered Lands with the Loader.
 3. Close the game and Loader. Remove the copies from `areas/sl/` and start
    the Loader again to refresh its working files. Leave the staged originals
    in place. Resume the pre-test save because saves can retain doors,
    objects and script references.
 
 For an automated round trip, run the following from `obsidian-edition/`.
-The command copies the required SL files and Act 1 into a temporary
+The command copies the required SL files and the Isles into a temporary
 directory. It builds a clean game, adds the campaign, then removes it and
 checks area 20’s map override and every script chunk against the clean build. It discards the temporary
 directory even if a check fails. It never launches the game or opens a save.
@@ -450,8 +450,9 @@ Lands and 53 and 64 in Wake of the Ravager. Act 1 of the Grey Isles takes 1 (`cl
 That leaves ten Shattered Lands numbers for other layouts.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
-numbers and kept objects in saves. Keep a save made outside a new map, and use the same layouts and
-filenames when loading a save made inside one. The Loader adds doors in filename order. A save made
+numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
+another layout, person or trigger added later moves nothing in a save. Keep a save made outside a new map all the
+same, and keep a layout installed while a save made inside it is in use. The Loader adds doors in filename order. A save made
 before a door was added has the old triggers for the area where it was made: **leave and re-enter
 that area** to see the door.
 
@@ -958,9 +959,26 @@ its working copy, starting at unused object 20000. The map's ETAB points to
 those copies. The original objects and every other placement retain their
 own inventory and behaviour. New routines get separate GPL chunks and GPLI
 entries at offset 1. The area script registers the events before its final
-end command. Existing code keeps its offsets. Keep the same set and order
-of layout files and scripts while using saves from that area. Changing the
-order can change object and entry numbers.
+end command. Existing code keeps its offsets.
+
+A save names a talk or trigger by its row number in GPLI, a person by an object
+number, a door by its pair of numbers and a search by a bit, so each part of a
+map keeps its numbers from one
+start to the next, whatever is added before it (`areanumbers.py`). The games
+look a row up by its number and gaps do no harm (SL 69BA7h, Wake 71660h).
+The numbers of the maps that ship are in `areas/sl-numbers.json`. **After a
+change to a shipped map**, bring them up to date and commit the file:
+
+```
+python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER
+```
+
+A player's own maps have theirs in `dos/sl-area-numbers.json` (`wotr` for
+Wake of the Ravager), in ranges of their own. A number is never given to
+another part. A talk or trigger taken away leaves a row that runs nothing.
+Someone moved keeps their number. Someone taken away doesn't leave an object:
+a save made beside them may show a gap or worse, so hide a person of a shipped
+map with a flag instead of taking them out.
 
 ### Sharing saved numbers
 
@@ -1037,7 +1055,7 @@ before `fight` and guard the trigger with `unless` that flag.
 
 A Search once object without a `flag` of its own marks itself with a bit
 of the layout's `Finds 0` word (`Finds 1` past sixteen searches, and so on),
-in the order the searches are placed: a word each ran SL's free words out
+which it keeps from start to start (`areanumbers.py`): a word each ran SL's free words out
 once Acts 3 and 4 were placed (2026-12-22). A layout that names a search's
 word under `counters` (`Used <x> <y>`, or `Used <x> <y> <object>` for
 searches sharing an anchor) keeps that word, for saves made with it.
