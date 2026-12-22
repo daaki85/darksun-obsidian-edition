@@ -243,6 +243,27 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   any out of place: Kalzith's robe, cloak and quarterstaff were, 2026-12-14. The game caps no AC (a Look
   box read -11).
 
+### A whole fight played by the game
+
+For a balance test, let the game's Computer Control play the party, with no foe or member edited, so many fights can
+run side by side (logs/2026-12-21-isles-act-1-balance.md, where the numbers show what it can and can't tell):
+
+- **The switch in memory**: bit 20h of the byte at +21h of a member's creature record (`CREATURES_PTR`). Set it for
+  all four, and again every half second: a load or Space clears it. For one member to cast by hand, clear only theirs.
+  On the inventory screen it is the lower small icon by the portrait.
+- **Read the result from the dice log's `Fight over:` line** (rounds, damage taken). HP read after the jump misses
+  what the party lost before the script looked. No such line, with a member at 1 HP, is a defeat: the game never ends it
+  with everyone down.
+- **Computer Control never casts** in these fights, and it goes on swinging weapons that can't hurt the foe, walking
+  through attacks of opportunity. A person does better: read a defeat as "melee alone fails here".
+- **It can stall**: a member with a bow and no arrows spun 69 rolls and left END MOVE up. After 14 seconds with no
+  change, press E for the turn.
+- **`startat.py` skips a layout's exits**, so the "this visit" flags stay set and an encounter comes only once. Set the
+  roll and ready numbers to 0 with `gameflags.py` before each jump (Far Sands 153 and 155, tunnel 154).
+- **Check that the landing square is floor**: a jump into a wall shows the party there with an hourglass and no key
+  moves it. The squares with value 0 in the layout's `grid` are floor.
+- **A rested party without resting**: write each slot's most over its left count (`SLOTS_LEFT` + 1Eh x member + level).
+
 ### An archer's shots
 
 - **A Computer Control archer in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).

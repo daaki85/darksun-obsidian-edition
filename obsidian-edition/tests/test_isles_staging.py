@@ -532,6 +532,19 @@ class Crossing(unittest.TestCase):
             region, _, _ = self.build(layout)
             self.assertEqual(areacheck.check(self.stock, layout, region), [])
 
+    def test_an_empty_reveal_is_refused_by_name(self):
+        # An empty list used to stop the whole installation with UnboundLocalError (#1267):
+        # a ValueError leaves just this layout out.
+        house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        empty = json.loads(json.dumps(house))
+        lines = [line for actor in empty["actors"] for line in actor.get("talk", [])
+                 if {"reveal": ["self", "Hall masks"]} in line.get("actions", [])]
+        self.assertTrue(lines)
+        for line in lines:
+            line["actions"][line["actions"].index({"reveal": ["self", "Hall masks"]})] = {"reveal": []}
+        with self.assertRaisesRegex(ValueError, "at least one figure"):
+            self.build(empty)
+
     def test_editor_writes_a_reveal_of_several(self):
         from dsloader import areaeditstory
         lines = areaeditstory.parse("Line Enough!\nreveal self, Hall masks", True)
