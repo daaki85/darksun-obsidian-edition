@@ -34,8 +34,8 @@ hair had been, and its back now falls in one line.
 The Druids took a fourth pass. A cape drawn by hand hung like a gown, and the mod's own Mage's cape in greens left bare
 skin at the waist, bulged, and did not match the mantle it was added to. The game draws a caped old man (pictures 2123 and
 2124) on the human man's body, and the human woman's stock figure (2099 and 2100) wears a long green cape with a black
-lining. The men and both halflings now wear his cape and the women hers, fitted to each body, over a plain tunic of the
-same green. Every picture of every mix of classes was then searched for see-through pixels inside the figure, loose
+lining. The men and both halflings now wear his cape and the women hers, fitted to each body, over a tunic of the same
+green, whose folds on the men are those of the Psionicist's tunic on the same body. Every picture of every mix of classes was then searched for see-through pixels inside the figure, loose
 pixels, and specks of old cloth or skin showing through the cape; several hundred were repaired.
 
 Left alone: the hair round the human woman Thief where she has fallen, which the other women's Thieves have too.
@@ -65,6 +65,11 @@ in the game's copy matched the build byte for byte.
 - The party stands close together, and the member drawn last covers the others. In the sequel's spot the member of
   object 300 stands behind the thri-kreen, so the figures to look at go to objects 305 and 308.
 - The sequel's log window covers the lower member of the party and came back at every round: shut it (`l`) before each grab.
+- A garment shaded by a formula looks smooth in one game and flat in the other: the sequel shows the two lightest sea
+  greens (55 and 56) as one colour. Take the folds from an outfit already drawn on that body in that pose.
+- The edge of a cape in shadow is drawn in the same dark browns as boots and belts. Compare the outline with the source's,
+  or the far hem goes missing.
+- The party stands a little differently after each load: grab both builds from one load, or a figure seems to move.
 - A picture too large for the object's room is left out, and the tool says so ("room for").
 - Some of the elf man's side pictures (walking 11 to 14) are two columns wider on each side than their masks.
   A repair counted from the mask lands two columns too far left: `classoutfits.Frame.corner` has the right count.
