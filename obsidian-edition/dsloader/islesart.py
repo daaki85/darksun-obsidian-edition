@@ -54,6 +54,7 @@ LOOKS = {
     "device-stand": 219, "mirror-door": 132, "tomb": 105,  # altar, Mirrors, Coffin
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
     "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
+    "bone-heap": 282,  # Animal Bones
 }
 
 # Pieces whose Shattered Lands picture also holds the shade they throw. It falls south-east, past the
