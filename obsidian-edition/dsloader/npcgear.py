@@ -7,6 +7,7 @@ Wake's inputs are the mod's redraws. Use the first reviewed outfit whose
 required item types are present, in order of preference for that actor.
 """
 from collections import Counter
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
@@ -118,6 +119,14 @@ def object_chunks(chunks, *, wake=False):
     except (OSError, EOFError, ValueError, KeyError, IndexError, struct.error, zipfile.BadZipFile):
         return {}
     return out
+
+
+@lru_cache(maxsize=None)
+def pictures_of(source):
+    """Shattered Lands' picture SOURCE and those drawn here from it: an actor drawn as it may have either."""
+    with zipfile.ZipFile(DATA) as archive:
+        variants = json.loads(archive.read("index.json"))["sl"]["variants"]
+    return frozenset([source, *(spec["picture"] for spec in variants.values() if spec["source"] == source)])
 
 
 def stock_figure(obj, record):

@@ -566,7 +566,9 @@ def install(folder, dos, game, other_folder=None):
 def _install(folder, dos, game, other_folder, paths=None):
     from . import arealimits, areastory, areaweather, icons, prepcache, ravager, worldgear
     if paths is None:
-        paths = sorted((LAYOUTS / game).glob("*.json"))
+        # (the maps that ship first: a player's own with one's area would leave out all that need it)
+        ours = areanumbers.shipped_layouts(game)
+        paths = sorted((LAYOUTS / game).glob("*.json"), key=lambda p: (p.name not in ours, p.name))
     marker = dos / (game + "-areas.json")
     from . import areaitems, ravitems
     item_path = dos / (game + "-area-items.json")
@@ -611,7 +613,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             layout = json.loads(path.read_text(encoding="utf-8"))
             src, dst = layout["source"], layout["area"]
             if dst in built:
-                raise ValueError(f"it repeats area {dst}")
+                raise ValueError(f"it repeats area {dst}: give it a free number in the area editor")
             if reasons.get(dst):
                 raise ValueError(f"area {dst} is not free in these files ({reasons[dst]})")
             name = stock.filename(number(src, 1, 255))
