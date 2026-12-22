@@ -106,6 +106,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `memaudit.py` | DOS memory now: every block, its owner and size, and DSCLOG's header figures. |
 | `memberpos.py N` | party member N's figure on screen, to click (its feet x, and y - 12), from its map position and the camera; |
 | `memsample.py [LABEL]` | one line of the game's memory: the map's flag, the heap, its free blocks, DOS memory free after the game. |
+| `memtour.py ROUNDS [--rav] [--out FILE] AREA[:COL:ROW]...` | a leak check: the party taken round the areas ROUNDS times with startat.py, the game's memory read after each arrival, then a table by area, a column a round. |
 | `movestate.py [R]` | in a fight, whose turn it is, its square, the movement points it has left (37BD:022Bh + creature x 2) and its turn's flags (37BD:01D5h; |
 | `msgbox.sh` | exit 0 if a message waits for a click: the speech box with a portrait at the top (its frame's pixel at 60,3 is 154,154,178) or the grey message window (113,113,138 at 200,50). |
 | `musicwatch.py [SECONDS]` | Shattered Lands' music state, one line each time it changes (polled every 10 ms; |

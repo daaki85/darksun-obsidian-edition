@@ -257,6 +257,31 @@ class OptionsTests(unittest.TestCase):
         self.assertIn("comes with the mod", v._dosbox_x_line())
         self.assertEqual(dosboxx.engine({}), "dosbox-x")
 
+    def test_engine_shown_is_the_one_that_starts(self):
+        """With no engine chosen and Dark Sun Recompiled found, Recompiled is the one shown, as it is the one that
+        starts (DOSBox-X looked chosen before); a click on any of them, the one shown too, is saved and is what
+        starts; Recompiled chosen again takes the DOSBox choice away."""
+        found = launch.recompiled_program
+        self.addCleanup(lambda: setattr(launch, "recompiled_program", found))
+        v = self.viewer
+        v._engine_chosen()  # (a click on the one shown)
+        self.assertEqual(self.saved()["engine"], "gog")
+        launch.recompiled_program = lambda settings=None: "/somewhere/dsun"
+        self.assertEqual(v._engine_shown({}), viewer.RECOMPILED_ENGINE)
+        self.assertEqual(v._engine_shown({"engine": "gog"}), "gog")
+        v.engine.set(viewer.RECOMPILED_ENGINE)
+        v._engine_chosen()
+        self.assertNotIn("engine", self.saved())
+        self.assertEqual(launch.recompiled_now(self.saved()), "/somewhere/dsun")
+        self.assertIn("Dark Sun Recompiled", v.status.get())
+        v.autosave.set(not v.autosave.get())
+        v._options_changed()
+        self.assertNotIn("engine", self.saved())  # (another switch writes no engine)
+        v.engine.set("dosbox-x")
+        v._engine_chosen()
+        self.assertEqual(self.saved()["engine"], "dosbox-x")
+        self.assertIsNone(launch.recompiled_now(self.saved()))
+
     def test_engine_fixed_in_a_window_recompiled_opened(self):
         """Opened from Dark Sun Recompiled's picker (launch.RECOMPILED_NOW: both games start on it): the whole DOSBox
         section greyed (the engine's choices, the DOSBox-X button, the speeds, the pictures, the music device and the

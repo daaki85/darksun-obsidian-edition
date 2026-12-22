@@ -54,9 +54,9 @@ def parse_test(value):
         if len(extra) > 1:
             raise ValueError("Use check STR 15 or check STR 15 +2")
         return {key: [ability.upper(), int(limit), int(extra[0]) if extra else 0]}
-    if key == "count":
+    if key in ("count", "quantity"):
         name, op, target = arg.rsplit(None, 2)
-        if name.startswith("@"):
+        if key == "quantity" or name.startswith("@"):
             return {"quantity": [parse_item(name), op, int(target)]}
         return {key: [name, op, int(target)]}
     return value
@@ -84,7 +84,7 @@ def test_text(test):
     if isinstance(test, str):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
-        if key in ("flag", "has", "count", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
+        if key in ("flag", "has", "count", "quantity", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
                    "skill", "hour", "fact"):
             return "flag " + test
         return test
@@ -93,7 +93,9 @@ def test_text(test):
         value = item_id(value)
     if key == "quantity":
         ref, comparison, count = value
-        return f"count {item_id(ref)} {comparison} {count}"
+        # (count 1011 would ask for a counter of that name)
+        word = "count" if item_id(ref).startswith("@") else key
+        return f"{word} {item_id(ref)} {comparison} {count}"
     if key in ("count", "hour"):
         value = " ".join(map(str, value))
     if key == "check":
@@ -187,7 +189,7 @@ def parse(text, talk):
                 value = "self"
             elif key in areastory.REVEALS and "," in value:
                 # reveal self, Hall masks: the speaker and a group change together.
-                value = [name.strip() for name in value.split(",")]
+                value = [name.strip() for name in value.split(",") if name.strip()]
             elif key in ("rest", "leave", "talk") and not value:
                 value = True
             elif key == "rest":
@@ -237,7 +239,7 @@ def steps(actions, indent=""):
         elif key in ("spawn", "send"):
             value = group_text(key, value)
         elif key in areastory.REVEALS and isinstance(value, list):
-            value = ", ".join(value)
+            value = ", ".join(value) + "," * (len(value) == 1)  # (a list still: only its first is the ruler)
         yield indent + (key if value is True else f"{key} {value}")
 
 
@@ -331,6 +333,17 @@ def stock_steps(stock):
 REACTIONS = {"sight": "First sight", "attacked": "When attacked", "killed": "When killed"}
 
 
+SAMPLE = parse("Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
+
+
+def role(actor):
+    """What the Placement page's buttons made of ACTOR."""
+    if "mood" in actor:
+        return actor["mood"]
+    return "exposed" if actor.get("rest") == "exposed" else next(
+        (key for key in ("rest", "use", "switch", "door", "water") if key in actor), "loot")
+
+
 STONE = "#6d6590"  # the other maps' part of the story memory's bar
 
 
@@ -363,7 +376,11 @@ class StoryDialog:
         bottom.pack()
         self.button(bottom, "Check area", lambda: editor.check_area(self))
         self.button(bottom, "Apply", lambda: self.switch(self.apply))
-        self.button(bottom, "Cancel", self.window.destroy)
+        self.button(bottom, "Cancel", self.close)
+        self.window.bind("<Escape>", lambda e: self.close())
+        self.window.protocol("WM_DELETE_WINDOW", self.close)
+        self.settled, self.touched = copy.deepcopy(self.data), False
+        self.put_by = {}  # {(a placement, what it did): its actor}, for changing back
         self.switch(self.placement)
 
     def button(self, bar, label, command):
@@ -384,11 +401,37 @@ class StoryDialog:
             self.flush = None
             for widget in self.body.winfo_children():
                 widget.destroy()
+            self.changed()
             page()
+            self.settle()
             self.measure()
             self.menu.show(self.window)
         except self.errors as error:
             messagebox.showerror("Check the script", str(error), parent=self.window)
+
+    def settle(self):
+        """Take the page as it opens for unchanged. Reading one back can write the same thing another way."""
+        try:
+            if self.flush:
+                self.flush()
+        except self.errors:
+            pass  # (what it can't read back it says when the page is left)
+        self.settled = copy.deepcopy(self.data)
+
+    def changed(self):
+        """Something here differs from what it opened with."""
+        self.touched = self.touched or self.data != self.settled
+        return self.touched
+
+    def close(self):
+        try:
+            if self.flush:
+                self.flush()
+            lost = self.changed()
+        except self.errors:
+            lost = True  # (half-written lines)
+        if not lost or messagebox.askyesno("Unsaved changes", "Discard your changes to the scripts?", parent=self.window):
+            self.window.destroy()
 
     def measure(self):
         """The bar that shows how full the story memory is: this map's part, the other maps' and what is free."""
@@ -412,7 +455,7 @@ class StoryDialog:
         areastory.compile_story(borrowed, region, chunks, self.taken)
         if "counters" in borrowed.layout:
             self.data["counters"] = borrowed.layout["counters"]
-        if self.editor.layout != self.data:
+        if self.changed():
             self.editor.before()
             self.editor.layout = self.data
             self.editor.commit()
@@ -512,7 +555,7 @@ class StoryDialog:
         box = self.listing(bar, [f"@{k}   {v['name']}" for k, v in definitions.items()], 32, 15)
         panel = tk.Frame(bar, bg=NIGHT)
         panel.pack(side="left", padx=10)
-        controls = {}
+        controls, loaded = {}, {}
         fields = ["key", "base", "name", "icon", "worn", "edit", "quest", *areaitems.INSTANCE, *areaitems.RULES]
         for i, key in enumerate(fields):
             hint = {"key": "script key", "base": "stock item #", "name": "name", "edit": "edit stock",
@@ -542,6 +585,12 @@ class StoryDialog:
                 else:
                     control.delete(0, "end")
                     control.insert(0, key if k == "key" else spec.get(k, ""))
+            loaded.update({k: c.get() for k, c in controls.items()})
+
+        def leave():
+            if any(c.get() != loaded[k] for k, c in controls.items()):
+                raise ValueError("Press Keep item first, or New to drop what is in the boxes.")
+        self.flush = leave
 
         def save():
             values = {k: c.get().strip() for k, c in controls.items()}
@@ -563,11 +612,13 @@ class StoryDialog:
             trial = dict(self.data, items={**definitions, key: spec})
             self.stock.build(trial)
             self.data["items"] = trial["items"]
+            self.flush = None
             self.switch(self.definitions)
 
         def remove():
             if box.curselection():
                 del definitions[list(definitions)[box.curselection()[0]]]
+                self.flush = None
                 self.switch(self.definitions)
 
         load()
@@ -600,7 +651,6 @@ class StoryDialog:
             self.menu.button(body, "Choose", select).pack()
             self.menu.show(window)
             self.window.wait_window(window)
-            self.window.grab_set()
 
         self.button(bar, "New", load)
         self.button(bar, "Find base", lambda: choose("base"))
@@ -726,6 +776,7 @@ class StoryDialog:
                     value = simpledialog.askinteger("Shop price", "Ceramics (1 to 9998, 0 for item value)",
                                                     parent=self.window, initialvalue=prices[i] or 0,
                                                     minvalue=0, maxvalue=9998)
+                    self.window.grab_set()  # (Tk's own box doesn't give the clicks back)
                     if value is None:
                         return
                     prices[i] = value or None
@@ -782,27 +833,32 @@ class StoryDialog:
             kind = 0
 
         def change(value):
+            try:
+                if self.flush:
+                    self.flush()  # (a group name just typed goes along)
+            except self.errors:
+                pass
+            if (value == "healer" and actor and actor.get("talk", SAMPLE) != SAMPLE and not messagebox.askyesno(
+                    "Healer", "Replace this conversation with a healer's?", parent=self.window)):
+                return
             if actor:
                 actors.remove(actor)
+                self.put_by[str(at), role(actor)] = actor
             if value:
-                new = {"at": at}
-                if actor and "sheet" in actor:
-                    new["sheet"] = actor["sheet"]
-                if actor and "gear" in actor and value not in ("loot", "use"):
-                    new["gear"] = actor["gear"]
+                # What was written for it before comes back: a talk is long to write and one click away from Peaceful.
+                new = self.put_by.get((str(at), value), {"at": at})
                 if value in ("rest", "exposed"):
                     new["rest"] = True if value == "rest" else "exposed"
                 elif value in ("use", "switch", "door", "water"):
-                    new[value] = {}
+                    new.setdefault(value, {})
                 elif value != "loot":
                     new["mood"] = "talk" if value == "healer" else value
                     if value == "healer":
                         new["talk"] = parse("Line Shall I heal your party for 25 ceramics?\n"
                                             "Answer end Yes.\nheal 25\nAnswer end No.", True)
-                    if actor and actor.get("group"):
-                        new["group"] = actor["group"]
-                    new.update({k: actor[k] for k in areastory.EVENTS
-                                if actor and k in actor and (k, value) != ("sight", "hostile")})
+                    for key in ("group", "sheet", "gear", "unmasked", "bound", *areastory.EVENTS) if actor else ():
+                        if key != "sight" or "hostile" not in (value, actor.get("mood")):
+                            areaeditpages.put(new, key, actor.get(key))
                 actors.append(new)
             self.flush = None
             self.switch(self.placement)
@@ -873,7 +929,7 @@ class StoryDialog:
             face.set(str(actor.get("face", "Automatic")))
             face.pack(side="left")
             text = self.writer(conversation(actor["talk"]) if "talk" in actor else
-                               "Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
+                               conversation(SAMPLE), True)
 
         art = self.editor.borrowed.refs.get(number)
         disguised = (isinstance(art, dict) and art.get("art", "").split("/")[-1] in isles.FIGURES

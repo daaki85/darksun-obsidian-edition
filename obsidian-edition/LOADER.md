@@ -304,7 +304,7 @@ Recompiled reads none of them, so in a Loader window opened from it they are gre
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: DOSBox-X when there is one, else GOG's DOSBox; Dark Sun Recompiled goes first when it is found | next start | [Engine](ENGINES.md); [which engine starts](ENGINES.md#which-engine-starts) |
+| Dark Sun Recompiled (the default when it is found) / DOSBox-X (the default when there is no Recompiled: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: Dark Sun Recompiled when it is found (only then is it in the list), else DOSBox-X when there is one, else GOG's DOSBox | next start | [Engine](ENGINES.md); [which engine starts](ENGINES.md#which-engine-starts) |
 | Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](ENGINES.md) |
 | As the game ships (walking can be choppy with shadows and dust) / Faster: for an older PC (fewer pictures a second with the whole party in view) / Fastest: the whole party walks at full speed, nearly every picture shown (the default) | Fastest | next start | [Game speed](FEATURES.md#game-speed) |
 | Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture](ENGINES.md#the-picture) |

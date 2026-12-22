@@ -1539,9 +1539,11 @@ PATCHES = (
     # The classes a kit bars a human from changing to (kits.dual_banned), greyed on the DUAL window
     Patch("dual_ban", 0x866FF, bytes.fromhex("0bc0"), _interrupt(VEC_DUAL_BAN, 2)),
     # A preserver picks its two spells on CHOOSE A SPELL on changing class, as at a level up (the
-    # game gives Grease and Magic Missile)
+    # game gives Grease and Magic Missile). A jump past the two calls, not NOPs over them: the overlay
+    # manager puts a segment in each call's last word as it loads the code (OVERLAY_FIXED), and in a NOP's
+    # place a word of the game's data, which then ran
     Patch("dual_spells", 0x86DE4, bytes.fromhex("6a08569a4300000583c4046a07569a4300000583c404"),
-          _interrupt(VEC_DUAL_SPELLS, 22)),
+          bytes((0xCD, VEC_DUAL_SPELLS, 0xEB, 18)) + bytes.fromhex("4300000583c4046a07569a4300000583c404")),
     # A click on the Effects screen's lower panel shows the next page of the kits and weapon kinds
     Patch("ef_click", 0x7EC9E, bytes.fromhex("8b7608"), _interrupt(VEC_EF_CLICK, 3)),
     # A scroll's spell: the message once taught (a failed INT roll takes it back) and once refused
@@ -1864,10 +1866,37 @@ def relocated(data: bytes) -> set:
     return out
 
 
+def overlay_fixed(data: bytes) -> set:
+    """The file offsets of the words the game's overlay manager fixes up as it loads an overlay of the EXE
+    DATA: each such word, a selector (a place in the segment table), gets the segment there, whatever a
+    patch put there (3BD54h in Shattered Lands': a patch's NOPs read far past the table, and what was found
+    there ran as code). "FBOV" heads the overlays: the segment table's place at +8, its entries at +12; an
+    overlay's entry (its flags' bit 1) names its stub: CD 3Fh, the code's place at +4, the code's length at
+    +8 and at +10 its fixups' (a word each, after the code: the word's place in it)."""
+    head = data.find(b"FBOV")
+    if len(data) < 0x1C or head < 0 or head + 16 > len(data):
+        return set()
+    header = struct.unpack_from("<H", data, 8)[0] * 16
+    table, count = struct.unpack_from("<II", data, head + 8)
+    out = set()
+    for i in range(count):
+        if table + i * 8 + 8 > len(data):
+            break
+        seg, _, flags = struct.unpack_from("<HHH", data, table + i * 8)
+        stub = header + seg * 16
+        if not flags & 2 or data[stub:stub + 2] != b"\xcd\x3f":
+            continue
+        at, code, length = struct.unpack_from("<IHH", data, stub + 4)
+        code += head + 16 + at
+        for word, in struct.iter_unpack("<H", data[code:code + (length & ~1)]):
+            out.add(head + 16 + at + word)
+    return out
+
+
 def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZE) -> bytes:
     """DSUN.EXE's bytes with the dice log patches applied (but those named in SKIP). A patch
-    must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh")
-    and put as many bytes as it takes out (a longer or shorter one would move the program after it).
+    must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh"), and those
+    the overlay manager fixes up (OVERLAY_FIXED), and put as many bytes as it takes out (a longer or shorter one would move the program after it).
     PATCHES and SIZE: another game's table and GOG size (Wake of the Ravager's: ravager.py);
     Shattered Lands' by default."""
     patches = PATCHES if patches is None else patches
@@ -1882,11 +1911,12 @@ def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZ
             raise PatchError(f"DSUN.EXE is not the version the dice log knows ({p.name} differs)")
         if p.name not in skip:
             data[p.offset:p.offset + len(p.original)] = p.replacement
-    moved = relocated(original)
+    moved = {**dict.fromkeys(relocated(original), "DOS relocates"),
+             **dict.fromkeys(overlay_fixed(original), "the overlay manager fixes up")}
     for p in patches:
         for at in range(p.offset - 1, p.offset + len(p.original)):
             if at in moved and data[at:at + 2] != original[at:at + 2]:
-                raise PatchError(f"the patch {p.name} changes a word DOS relocates (at {at:X}h)")
+                raise PatchError(f"the patch {p.name} changes a word {moved[at]} (at {at:X}h)")
     return bytes(data)
 
 

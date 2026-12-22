@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areacoast, areas, regionmap
-from dsloader.areacliffs import FACE, LAND
+from dsloader.areacliffs import FACE, LAND, Terrain
 from dsloader.areas import COLS, ROWS
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
@@ -51,6 +51,31 @@ class Lines(unittest.TestCase):
     def test_an_outline_over_the_edge_runs_off_the_map(self):
         ends = {ends for _, _, ends in areacoast.slabs([(x, y) for x in range(40) for y in range(30)])}
         self.assertEqual(ends, {"-R"})
+
+    def test_a_steep_coast_reaches_the_edge_of_the_map(self):
+        for squares in ([(x, y) for y in range(10, 60) for x in range(min(COLS, (60-y)*2))],
+                        [(x, y) for y in range(10, 50) for x in range(COLS - 1 - (y-10)*2, COLS)]):
+            for shape in ("ground", "crag"):
+                land = Terrain()
+                areacoast.lay(land, shape, squares)
+                self.assertGreater(sum(kind == FACE for row in land.kind for kind in row), 40)
+
+    def test_ground_leaves_nothing_of_a_face_it_covers(self):
+        land = Terrain()
+        areacoast.lay(land, "ground", oval(60, 40, 40, 24))
+        for x, y in [(x, y) for y in range(1, ROWS-1) for x in range(COLS) if land.kind[y][x] == LAND]:
+            if land.kind[y+1][x] == LAND:
+                self.assertFalse(land.rock[y][x], (x, y))
+                if not land.wall[y-1][x]:
+                    self.assertFalse(land.shut[y][x], (x, y))
+
+    def test_ground_joined_to_open_ground_leaves_nothing_shut(self):
+        land = Terrain()
+        for y in range(60):
+            for x in range(COLS):
+                land.put(x, y, LAND)
+        areacoast.lay(land, "ground", oval(60, 30, 30, 16))
+        self.assertEqual({(kind, shut) for y in range(59) for kind, shut in zip(land.kind[y], land.shut[y])}, {(LAND, False)})
 
     def test_too_small(self):
         for shape in (oval(40, 40, 3, 3), [(40, 40)]):
@@ -118,6 +143,43 @@ class Maps(unittest.TestCase):
             own = stock.region(layout["source"])
             self.assertLessEqual(len({t for (kind, t), v in region.items() if kind == "TILE" and v != own.get((kind, t))}),
                                  count)
+
+    def test_the_plain_round_a_plateau_stays_open(self):
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            for value in (0, 64):
+                layout["grid"] = [[x, y, value] for x, y, _ in layout["grid"]]
+                drawn = layout
+                for col, row in ((15, 48), (11, 55)):
+                    square = [(x, y) for x in range(col, col+26) for y in range(row, row+22)]
+                    drawn = areacoast.draw(stock, drawn, "ground", square, use).layout
+                land, grid = areacoast.standing(stock, drawn, use), stock.build(drawn)[0]["GMAP", drawn["area"]]
+                self.assertEqual({grid[areas.square(x, y)] for x in range(COLS) for y in range(ROWS)
+                                  if land.kind[y][x] == areacoast.LOW and not land.wall[y][x]}, {value})
+
+    def test_an_enlarged_island_keeps_nothing_shut_from_its_old_coast(self):
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            for outline in (oval(40, 54, 17, 17), oval(38, 53, 24, 14)):
+                layout = areacoast.draw(stock, layout, "ground", outline, use).layout
+            land, grid = areacoast.standing(stock, layout, use), stock.build(layout)[0]["GMAP", layout["area"]]
+            unseen = [(x, y) for y in range(1, ROWS) for x in range(COLS) if grid[areas.square(x, y)] >= 64
+                      and land.kind[y][x] == LAND and not land.wall[y][x] and not land.wall[y-1][x]
+                      and not land.rock[y][x] and not land.rock[y][x ^ 1]]
+            self.assertFalse(unseen)
+
+    def test_high_ground_over_a_crag_opens_its_top(self):
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            plain = [(x, y) for y in range(ROWS) for x in range(100)]  # it runs out into the silt without a cliff
+            layout["tiles"] += [[x, y, *use.land[x % 2 + y % 2 * 2]] for x, y in plain]
+            layout["grid"] += [[x, y, 0] for x, y in plain]
+            crag = areacoast.draw(stock, layout, "crag", oval(50, 40, 14, 6), use).layout
+            at = areas.square(50, 40)
+            self.assertGreaterEqual(stock.build(crag)[0]["GMAP", crag["area"]][at], 64)
+            over = areacoast.draw(stock, crag, "ground", oval(50, 40, 30, 20), use).layout
+            grid = stock.build(over)[0]["GMAP", crag["area"]]
+            self.assertFalse(any(grid[areas.square(x, y)] for x in range(40, 60) for y in range(36, 46)))
 
     def test_a_crag_and_lines_on_the_ground(self):
         for stock in self.stocks:

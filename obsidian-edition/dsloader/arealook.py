@@ -50,6 +50,12 @@ class Map(NamedTuple):
     people: tuple = ()  # (x, y) for each person and creature
 
 
+def living(objects, n):
+    """Whether an object is a person or a creature."""
+    record = objects.get(("RDFF", abs(n)))
+    return bool(record) and dataitems.HEADER.unpack_from(record)[2] in (2, 5)
+
+
 def read(files, area, ground, objects):
     region = files.region()
     colours = art.colours(files.get("PAL ", area))
@@ -63,8 +69,7 @@ def read(files, area, ground, objects):
                 dark.add(t)
     things, people = [], []
     for x, y, height, flags, obj in OBJECT.iter_unpack(region["ETAB", area]):
-        record = objects.get(("RDFF", abs(obj)))
-        if record and dataitems.HEADER.unpack_from(record)[2] in (2, 5):
+        if living(objects, obj):
             people.append((x, y))
             continue
         try:

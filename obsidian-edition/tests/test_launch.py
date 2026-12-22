@@ -230,6 +230,19 @@ class LaunchTests(unittest.TestCase):
                 launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir = saved
             self.assertEqual(launch.BUILD_OTHER_EXIT, 75)   # (darksun-recompiled's runtime/build.h)
 
+    def test_gogs_dosbox_that_cannot_run_here_is_told_plainly(self):
+        """GOG's DOSBox is a Windows program: on Linux its start raised "[Errno 13] Permission denied" as it was."""
+        with tempfile.TemporaryDirectory() as d:
+            exe = os.path.join(d, "DOSBox.exe")
+            with open(exe, "wb") as f:
+                f.write(b"MZ")
+            with self.assertRaises(launch.LaunchError) as told:
+                launch._start_gog_dosbox(exe, "a.conf", "b.conf", d)
+            self.assertIn("DOSBox", str(told.exception))
+            if os.name != "nt":
+                self.assertIn("DOSBox-X", str(told.exception))
+                self.assertIn("Windows program", str(told.exception))
+
     def test_a_program_named_for_this_start_beats_the_engine_chosen(self):
         """Dark Sun Recompiled's picker hands the mod to the Loader with --recompiled (so the Loader
         switches its rules, kits, shadows and the rest on): that start is the program's even with

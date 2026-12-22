@@ -227,8 +227,12 @@ def _dance(place: Place, night: bool) -> bytes:
         s.when(("expr", [FOUND_X, ">", _n(x + 2)]), right,
                lambda: s.when(("expr", [FOUND_X, "<", _n(x - 2)]), left, middle))
 
+    def why(s):
+        """The morning's line, or at night (the caravan attacked, Day and night switched off) the other."""
+        s.when(("expr", nighthunters.night_test()), lambda: _tell(s, LINES["flee"]), lambda: _tell(s, LINES["dawn"]))
+
     def over(s):
-        s.when(("expr", ["(", _distance(FIRE), ")", "<", _n(2 * NEAR_BY)]), lambda: _tell(s, LINES["dawn"]))
+        s.when(("expr", ["(", _distance(FIRE), ")", "<", _n(2 * NEAR_BY)]), lambda: why(s))
         _off(s, _objects(place))
     return _script(lambda s: s.when(("expr", _evening(place, night)), lambda: step(s), lambda: over(s)))
 

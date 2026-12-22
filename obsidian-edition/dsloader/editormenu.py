@@ -176,7 +176,24 @@ class Menu:
         x = root.winfo_rootx() + (root.winfo_width() - w) // 2
         y = root.winfo_rooty() + (root.winfo_height() - h) // 2
         window.geometry(f"{w}x{h}+{max(12, min(x, right-w))}+{max(40, min(y, bottom-h))}")
+        Menu.hold(window)
+
+    @staticmethod
+    def hold(window):
+        """Keep the clicks in WINDOW. The window it opened over gets them back when it closes, however it is closed:
+        left without them, the map behind can change while that window still holds the old one."""
+        under = Menu.holding(window)
         window.grab_set()
+        if under and under != str(window):
+            def back(event):
+                if event.widget is window and int(window.tk.call("winfo", "exists", under)):
+                    window.tk.call("grab", "set", under)
+            window.bind("<Destroy>", back, add="+")
+
+    @staticmethod
+    def holding(widget):
+        """The path of the window that has the clicks, or "" (Tk's own drop-down lists have no tkinter widget)."""
+        return str(widget.tk.call("grab", "current", str(widget)))
 
     def ask(self, root, title, prompt, initial, choices=None):
         window, body = self.dialog(root, title)
