@@ -215,7 +215,7 @@ fight, among the game's own creatures and in place of some of them:
 | Creature | Level | HP | AC | THAC0 | Attacks | XP | Random fights |
 |---|---|---|---|---|---|---|---|
 | Silt Runner | 2 | 11 | 7 | 19 | two claws of 1d3 and a bite of 1d6 | 35 | from the sixth trip |
-| Silt Runner with a polearm and javelin | 2 | 11 | 7 | 19 | by weapon | 35 | from the sixth trip |
+| Silt Runner with a polearm and javelin | 2 | 11 | 7 | 19 | by weapon, and a bite of 1d6 | 35 | from the sixth trip |
 | Soldier Kank | 3 | 13 | 5 | 17 | 1d8 | 175 | from the sixth trip |
 | Erdlu | 3 | 13 | 7 | 17 | 1d6 and 1d4 | 65 | from the sixth trip |
 | Silt Spawn | 2 | 9 | 8 | 19 | 1d8 | 65 | from the sixth trip |
