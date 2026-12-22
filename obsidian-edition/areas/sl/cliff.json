@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "requires": ["collapsed-tunnel.json", "elven-pass.json", "far-sands.json"],
+  "requires": ["collapsed-tunnel.json", "elven-pass.json", "far-sands.json", "druids-isle.json"],
   "game": "sl",
   "source": 2,
   "area": 1,
@@ -2507,14 +2507,68 @@
       "mood": "talk",
       "talk": [
         {
+          "text": "Look, I can move my fingers! Hadra already wants me back at work.",
+          "if": "Toma cured",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "You came back! Stay over there and talk. It's bad today.",
+          "if": ["Found Toma", {"has": {"item": "cure"}}],
+          "answers": [
+            {
+              "text": "  Drink this.",
+              "if": [{"has": {"item": "cure"}}, "Heir cured", "Third measure"],
+              "next": 13,
+              "actions": [
+                {"take": {"item": "cure"}},
+                {"set": "Toma cured"},
+                {
+                  "message": "He drinks it all. The gray skin on his arm cracks, and there's pink skin under it."
+                },
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
+            },
+            {
+              "text": "  Drink this.",
+              "if": {"has": {"item": "cure"}},
+              "unless": "Heir cured",
+              "next": 13,
+              "actions": [
+                {"set": "Toma cured"},
+                {
+                  "message": "He drinks it all. The gray skin on his arm cracks, and there's pink skin under it."
+                },
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
+            },
+            {
+              "text": "  Drink this.",
+              "if": [{"has": {"item": "cure"}}, "Heir cured"],
+              "unless": "Third measure",
+              "next": 13,
+              "actions": [
+                {"set": "Toma cured"},
+                {
+                  "message": "He drinks it all. The gray skin on his arm cracks, and there's pink skin under it."
+                },
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
+            },
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
           "text": "Hadra came anyway. Stubborn as a kank! Keep her away from me at night.",
           "if": "Cord given",
           "unless": {"has": {"item": "toma-tally"}},
           "answers": [
-            {"text": "  Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
+            {"text": "  Let me look at that bite.", "next": 12, "if": {"class": "Cleric"}},
             {
               "text": "  Let me look at that bite.",
-              "next": 10,
+              "next": 12,
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"}
             },
@@ -2532,17 +2586,17 @@
           "text": "Tell Hadra not to come! It gets bad at night. I don't know what I'd do to her.",
           "if": "Found Toma",
           "answers": [
-            {"text": "  What happened on the isle?", "next": 6},
+            {"text": "  What happened on the isle?", "next": 8},
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 9,
+              "next": 11,
               "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
               "actions": [{"give": {"item": "toma-tally"}}]
             },
-            {"text": "  Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
+            {"text": "  Let me look at that bite.", "next": 12, "if": {"class": "Cleric"}},
             {
               "text": "  Let me look at that bite.",
-              "next": 10,
+              "next": 12,
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"}
             },
@@ -2552,36 +2606,36 @@
         {
           "text": "Stay back! Show me your hands.... You're real. Good. The last ones weren't.",
           "answers": [
-            {"text": "  Who are you?", "next": 5},
-            {"text": "  Who weren't real?", "next": 6},
+            {"text": "  Who are you?", "next": 7},
+            {"text": "  Who weren't real?", "next": 8},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Toma. I haul salt with my sister Hadra. When the tunnel fell, I took this skimmer across the silt.",
-          "answers": [{"text": "  Did you reach the isle?", "next": 6}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Did you reach the isle?", "next": 8}, {"text": "Goodbye."}]
         },
         {
           "text": "The house's guards met me at the dock. They're old friends, and they didn't even know my name!",
-          "answers": [{"text": "  What did they do?", "next": 7}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What did they do?", "next": 9}, {"text": "Goodbye."}]
         },
         {
           "text": "One bit me, and they all laughed. I got the skimmer away, but it ran aground here. The floaters stung my crewman to death.",
-          "answers": [{"text": "  Your arm. Is that the bite?", "next": 8}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Your arm. Is that the bite?", "next": 10}, {"text": "Goodbye."}]
         },
         {
           "text": "It burns at night, and it won't heal. I've tried everything I know.",
           "answers": [
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 9,
+              "next": 11,
               "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
               "actions": [{"give": {"item": "toma-tally"}}],
               "if": "Found Toma"
             },
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 9,
+              "next": 11,
               "unless": "Found Toma",
               "actions": [
                 {"set": "Found Toma"},
@@ -2590,10 +2644,10 @@
                 {"give": {"item": "toma-tally"}}
               ]
             },
-            {"text": "  Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
+            {"text": "  Let me look at that bite.", "next": 12, "if": {"class": "Cleric"}},
             {
               "text": "  Let me look at that bite.",
-              "next": 10,
+              "next": 12,
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"}
             },
@@ -2609,6 +2663,10 @@
         {
           "text": "Careful, healer! It's gone gray and hard, like old hide. Nothing I put on it helps.",
           "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Ugh! What's in that? It... it's stopped burning. It hasn't stopped since the docks!",
+          "answers": [{"text": "Goodbye."}]
         }
       ]
     },
@@ -2618,8 +2676,33 @@
       "group": "Sister",
       "talk": [
         {
+          "text": "You did it! Here, take this. It was our father's, and I can hardly lift it.",
+          "if": "Toma cured",
+          "unless": "Linebreaker given",
+          "answers": [
+            {
+              "text": "  Thank you.",
+              "actions": [
+                {"give": {"gift": "Linebreaker"}},
+                {
+                  "when": {
+                    "if": {"has": {"gift": "Linebreaker"}},
+                    "unless": "Linebreaker given",
+                    "actions": [{"set": "Linebreaker given"}]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "He's complaining about the food. That's my brother, all right!",
+          "if": "Toma cured",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "He's burning up, and he won't let me near the bite. Find a cure, traveller, before it takes him!",
-          "answers": [{"text": "  Where would we look?", "next": 2}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where would we look?", "next": 4}, {"text": "Goodbye."}]
         },
         {
           "text": "Ask the lamp keeper in the tunnel. His people built it, long ago. If anyone knows a cure, he will.",
@@ -2651,6 +2734,276 @@
   ],
   "items": {
     "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true},
-    "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true}
+    "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true},
+    "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"}
+  },
+  "drafted": {
+    "objects": 0,
+    "was": {
+      "actors": [
+        {
+          "at": [1064, 792, {"art": "grey-isles/floater", "base": 177}],
+          "mood": "peaceful",
+          "group": "Drifters"
+        },
+        {
+          "at": [1128, 824, {"art": "grey-isles/floater", "base": 177}],
+          "mood": "peaceful",
+          "group": "Drifters"
+        },
+        {
+          "at": [1192, 808, {"art": "grey-isles/floater", "base": 177}],
+          "mood": "peaceful",
+          "group": "Drifters"
+        },
+        {
+          "at": [1160, 856, {"art": "grey-isles/floater", "base": 177}],
+          "mood": "peaceful",
+          "group": "Drifters"
+        },
+        {
+          "at": [256, 784, {"art": "grey-isles/standing-stones"}],
+          "switch": {
+            "actions": [
+              {
+                "message": "You recognize bits of a floater's skin. There'll be more floaters over the shore after dark!"
+              }
+            ],
+            "if": [{"class": "Druid"}, {"check": ["WIS", 0, 0]}]
+          }
+        },
+        {
+          "at": [560, 352, {"art": "grey-isles/obelisk"}],
+          "switch": {
+            "actions": [{"message": "You spot a wrecked skimmer below the ridge. There's still a locker on deck!"}]
+          }
+        },
+        {
+          "at": [848, 864, {"art": "grey-isles/skimmer"}],
+          "switch": {
+            "actions": [
+              {
+                "message": "You find a scrap of hide tied to the towrope. There's dried blood on it, and the marks of teeth."
+              }
+            ]
+          }
+        },
+        {
+          "at": [896, 848, {"art": "grey-isles/crate"}],
+          "use": {
+            "actions": [
+              {
+                "message": "You pull a coil of rope out of the locker. There's a bundle wrapped in sailcloth underneath!"
+              },
+              {"give": {"gift": "Arrowbane"}}
+            ],
+            "skill_xp": 250,
+            "key_xp": 100,
+            "pick": "It's locked. You see a tiny skimmer carved above the keyhole.",
+            "if": {"has": {"item": "skimmer-key"}}
+          }
+        },
+        {
+          "at": [1064, 712, {"art": "grey-isles/floater", "base": 177}],
+          "mood": "peaceful",
+          "group": "Drifters"
+        },
+        {
+          "at": [1112, 744, {"art": "grey-isles/floater", "base": 177}],
+          "mood": "peaceful",
+          "group": "Drifters"
+        },
+        {
+          "at": [1176, 728, {"art": "grey-isles/floater", "base": 177}],
+          "mood": "peaceful",
+          "group": "Drifters"
+        },
+        {
+          "at": [1080, 856, {"art": "grey-isles/floater", "base": 177}],
+          "mood": "peaceful",
+          "group": "Drifters"
+        },
+        {
+          "at": [832, 896, {"art": "grey-isles/jars"}],
+          "use": {
+            "actions": [
+              {
+                "message": "You move the broken jars. A dead crewman lies beneath them. He's still holding a lotulis!"
+              },
+              {"give": {"gift": "Lotulis +1"}}
+            ]
+          }
+        },
+        {
+          "at": [784, 880, {"art": "grey-isles/survivor", "base": 78, "stats": {"name": "Toma"}}],
+          "mood": "talk",
+          "talk": [
+            {
+              "text": "Hadra came anyway. Stubborn as a kank! Keep her away from me at night.",
+              "if": "Cord given",
+              "unless": {"has": {"item": "toma-tally"}},
+              "answers": [
+                {"text": "  Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
+                {
+                  "text": "  Let me look at that bite.",
+                  "next": 10,
+                  "if": {"class": "Druid"},
+                  "unless": {"class": "Cleric"}
+                },
+                {"text": "Goodbye."}
+              ]
+            },
+            {
+              "text": "You have my cord. Go! Hadra's waiting.",
+              "if": ["Found Toma", {"has": {"item": "toma-tally"}}],
+              "unless": "Cord given",
+              "actions": [{"set": "Cord given"}],
+              "answers": [{"text": "Goodbye."}]
+            },
+            {
+              "text": "Tell Hadra not to come! It gets bad at night. I don't know what I'd do to her.",
+              "if": "Found Toma",
+              "answers": [
+                {"text": "  What happened on the isle?", "next": 6},
+                {
+                  "text": "  We'll tell Hadra you're alive.",
+                  "next": 9,
+                  "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
+                  "actions": [{"give": {"item": "toma-tally"}}]
+                },
+                {"text": "  Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
+                {
+                  "text": "  Let me look at that bite.",
+                  "next": 10,
+                  "if": {"class": "Druid"},
+                  "unless": {"class": "Cleric"}
+                },
+                {"text": "Goodbye."}
+              ]
+            },
+            {
+              "text": "Stay back! Show me your hands.... You're real. Good. The last ones weren't.",
+              "answers": [
+                {"text": "  Who are you?", "next": 5},
+                {"text": "  Who weren't real?", "next": 6},
+                {"text": "Goodbye."}
+              ]
+            },
+            {
+              "text": "Toma. I haul salt with my sister Hadra. When the tunnel fell, I took this skimmer across the silt.",
+              "answers": [{"text": "  Did you reach the isle?", "next": 6}, {"text": "Goodbye."}]
+            },
+            {
+              "text": "The house's guards met me at the dock. They're old friends, and they didn't even know my name!",
+              "answers": [{"text": "  What did they do?", "next": 7}, {"text": "Goodbye."}]
+            },
+            {
+              "text": "One bit me, and they all laughed. I got the skimmer away, but it ran aground here. The floaters stung my crewman to death.",
+              "answers": [{"text": "  Your arm. Is that the bite?", "next": 8}, {"text": "Goodbye."}]
+            },
+            {
+              "text": "It burns at night, and it won't heal. I've tried everything I know.",
+              "answers": [
+                {
+                  "text": "  We'll tell Hadra you're alive.",
+                  "next": 9,
+                  "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
+                  "actions": [{"give": {"item": "toma-tally"}}],
+                  "if": "Found Toma"
+                },
+                {
+                  "text": "  We'll tell Hadra you're alive.",
+                  "next": 9,
+                  "unless": "Found Toma",
+                  "actions": [
+                    {"set": "Found Toma"},
+                    {"message": "The party gains 1,000 experience points!"},
+                    {"xp": 1000},
+                    {"give": {"item": "toma-tally"}}
+                  ]
+                },
+                {"text": "  Let me look at that bite.", "next": 10, "if": {"class": "Cleric"}},
+                {
+                  "text": "  Let me look at that bite.",
+                  "next": 10,
+                  "if": {"class": "Druid"},
+                  "unless": {"class": "Cleric"}
+                },
+                {"text": "Goodbye."}
+              ]
+            },
+            {
+              "text": "Take her my tally cord. She'll know it's mine. Tell her to keep away from me!",
+              "if": {"has": {"item": "toma-tally"}},
+              "actions": [{"set": "Cord given"}],
+              "answers": [{"text": "We'll take it to her."}, {"text": "Goodbye."}]
+            },
+            {
+              "text": "Careful, healer! It's gone gray and hard, like old hide. Nothing I put on it helps.",
+              "answers": [{"text": "Goodbye."}]
+            }
+          ]
+        },
+        {
+          "at": [752, 864, {"art": "grey-isles/salt-trader", "base": 118, "stats": {"name": "Hadra"}}],
+          "mood": "talk",
+          "group": "Sister",
+          "talk": [
+            {
+              "text": "He's burning up, and he won't let me near the bite. Find a cure, traveller, before it takes him!",
+              "answers": [{"text": "  Where would we look?", "next": 2}, {"text": "Goodbye."}]
+            },
+            {
+              "text": "Ask the lamp keeper in the tunnel. His people built it, long ago. If anyone knows a cure, he will.",
+              "answers": [{"text": "We'll look for a cure."}, {"text": "Goodbye."}]
+            }
+          ]
+        }
+      ],
+      "triggers": [
+        {"rect": [1, 50, 1, 12], "actions": [{"clear": "Flock"}, {"move": [19, 124, 56]}]},
+        {"rect": [101, 21, 5, 1], "actions": [{"clear": "Flock"}, {"move": [22, 14, 94]}]},
+        {
+          "rect": [64, 38, 10, 26],
+          "if": "Night",
+          "unless": "Flock",
+          "actions": [{"set": "Flock"}, {"ambush": "Drifters"}]
+        }
+      ],
+      "encounter": [
+        {
+          "visit": "Sister roll",
+          "every": true,
+          "if": "Cord given",
+          "unless": {"has": {"item": "toma-tally"}},
+          "chance": 100,
+          "group": "Sister"
+        }
+      ],
+      "flags": {
+        "Night": 148,
+        "Flock": {"number": 150, "bit": 0},
+        "Found Toma": {"number": 150, "bit": 1},
+        "Cord given": {"number": 150, "bit": 2},
+        "Sister roll": 156
+      },
+      "shared": null,
+      "items": {
+        "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true},
+        "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true}
+      },
+      "requires": ["collapsed-tunnel.json", "elven-pass.json", "far-sands.json"],
+      "external": ["Night"],
+      "night flag": "Night",
+      "starlight flag": null,
+      "counters": null,
+      "rest": null
+    }
+  },
+  "shared": {
+    "Heir cured": "druids-isle.json",
+    "Toma cured": "druids-isle.json",
+    "Third measure": "druids-isle.json",
+    "Linebreaker given": "druids-isle.json"
   }
 }

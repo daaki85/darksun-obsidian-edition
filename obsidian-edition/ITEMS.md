@@ -73,7 +73,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/axe-plus1.png) | Metal | Axe +1 | +1 | hidden in a sewer hole in the Tari's warrens; or made at Teaquetzl's forge from the Meteor Metal and the Metal Rod |
 | ![](docs/items/great-axe-plus3.png) | Metal | Great Axe +3 | +3 (the game gave its type no material: metal with the Loader) | Kraxis, the Army Commander, wields it in his left hand. Another is Cragg's reward at the mausoleum |
 | ![](docs/items/headsman.png) | Metal | ***Headsman*** | a metal great axe +2 | in the arena **Announcer**'s stash, with his Stoneskin scroll, rings and gems |
-| ![](docs/items/linebreaker.png) | Metal | ***Linebreaker*** | a metal polearm +2; its reach as any polearm's ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | carried by the **Troop Leader** |
+| ![](docs/items/linebreaker.png) | Metal | ***Linebreaker*** | a metal polearm +2; its reach as any polearm's ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | **Hadra**'s reward on the Cliff, in the Grey Isles, once Toma has drunk the Druid's cure |
 | ![](docs/items/ironwhirl.png) | Metal | ***Ironwhirl*** | a metal cahulaks +2 (two-handed) | on the **weapon rack** of the Subterranean Temple beneath Teaquetzl, with the Mace +2 and a metal axe |
 | ![](docs/items/great-sword-plus3.png) | Metal | ***Great Sword +3*** | +3 (Wake of the Ravager's kind) | in the chest of Balkazar's treasure room in the Wyrm School, by the Belt of Might |
 | ![](docs/items/great-sword-plus2.png) | Metal | ***Great Sword +2*** | +2 (Wake of the Ravager's kind) | under the rubble at the fall in the Grey Isles' **Collapsed Tunnel**, on a crushed sledge guard; Highest Sun's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
@@ -185,13 +185,14 @@ items](PLAYER-GUIDE.md#new-items) says what they are).
 | ![](docs/items/tanelyvs-chest-armor.png) | Metal | Tanelyv's Armor | no plus (AC 4 better: the chain chest's is 2) | the spirit Tanelyv's gift in the Wyrm Temple (with the arm and leg pieces), once Balkazar is dead |
 | ![](docs/items/chitinward.png) | none (chitin) | ***Chitinward*** | a thri-kreen's alone: chest armour +1, 2 better than none; [the Chitinward](#the-chitinward) | worn by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/silk-armor.png) | none | Silk Armor | +2 | the Outcast's gift in Undermountain, once the party has ended the curse, unless it has killed the dark spiders of Darkhold |
+|  | Metal | ***Grey's Scale*** (the chest) | scale's chest armour, AC 3, +2: 5 better; Resist Fire on its wearer while worn | the **Druid**'s gift on his isle in the Grey Isles, once the party brings him his son |
 
 ### Arm and leg armour
 
 | Icon | Slot | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|---|
 | ![](docs/items/tanelyvs-arm-armor.png) | Arms | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
-| ![](docs/items/chitinward-arms.png) | Arms | none (chitin) | ***Chitinward Arms*** | a thri-kreen's alone: arm armour +1, 1 better | carried by the **Guardian** of Balkazar's fortress, the thri-kreen in the Wyrm School (with Ironbulwark) |
+| ![](docs/items/chitinward-arms.png) | Arms | none (chitin) | ***Chitinward Arms*** | a thri-kreen's alone: arm armour +1, 1 better | carried by the **Guardian** of Balkazar's fortress, the thri-kreen in the Wyrm School |
 | ![](docs/items/greys-scale-arms.png) | Arms | Metal | Grey's Scale +2 | scale's arm armour +2 (AC 1, +2: 3 better) | Arant |
 | ![](docs/items/tanelyvs-leg-armor.png) | Legs | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
 | ![](docs/items/chitinward-legs.png) | Legs | none (chitin) | ***Chitinward Legs*** | a thri-kreen's alone: leg armour +1, 1 better | carried by the **thri-kreen** hunting the Gemfields that has Skycutter |
@@ -204,6 +205,7 @@ items](PLAYER-GUIDE.md#new-items) says what they are).
 | ![](docs/items/helm-of-might.png) | Leather | Helm of Might | STR +1 | a reward in the party's hut in Teaquetzl, once Cedrilte joins the alliance (with Arrows +3, a bracelet and a pear) |
 | ![](docs/items/leather-helm.png) | Leather | Leather Helm +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl; Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/helm-of-contemplation.png) | Metal | Helm of Contemplation | Gaze Reflection on its wearer while worn | the Warren Chief |
+|  | Metal | ***Grey's Scale*** (the helm) | a metal helm, AC 1, +2: 3 better | found plain in the Grey Isles' ruins of the curse; the **Druid** enchants it with earth, water, wind and fire |
 | ![](docs/items/arrowbane.png) | none (not armour) | ***Arrowbane*** | a silver circlet: Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them); worn on the head, not armour | in the locked locker by the wreck on the Grey Isles' **Cliff** (the Skimmer Key opens it, or a thief) |
 | ![](docs/items/sunking-crown.png) | none (not armour) | ***Sunking Crown*** | a gold crown: Protection from Evil on its wearer while worn; worn on the head, not armour | worn by **Keldar**, the templar of Dagolar's tunnels |
 
@@ -216,7 +218,7 @@ Worn in a hand, in this game.
 | ![](docs/items/els-shield.png) | Leather | El's Shield | +2 | Notaku's payment in the Red Sands Plateau for a mastyrial's stinger; Zenalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/drake-shield.png) | Leather | Drake Shield | +1 (AC 3 better in a hand), Resist Fire on its wearer while worn | the Hot Springs' Templar |
 | ![](docs/items/gutterward.png) | Wooden | ***Gutterward*** | the game's wooden shield +1: AC 2 better in a hand | on a **skeleton** in the Tari's warrens (the sewers): one of the three there |
-| ![](docs/items/ironbulwark.png) | Metal | ***Ironbulwark*** | a metal shield +3, the game's first: AC 4 better in a hand | carried by the **Guardian** of Balkazar's fortress (the one with the Chatkcha +1), with the Chitinward Arms |
+| ![](docs/items/ironbulwark.png) | Metal | ***Ironbulwark*** | a metal shield +3, the game's first: AC 4 better in a hand | House Tsalaxa's reward from the **matriarch** in the Grey Isles' outpost, once the house and the tribe make peace |
 | ![](docs/items/chameleon-gloves.png) | Leather | Chameleon Gloves | blind whoever they touch | Mikquetzl |
 | ![](docs/items/quicksilver-gauntlets.png) | Leather | Quicksilver Glove | a weapon (1d6+2): every hit casts Detonate on the target, 1d10 with no save, and may destroy its most fragile worn item | the Palace Ruins: the Genie's gift, if Cragg lives and you wish for help against Draj |
 
@@ -226,9 +228,9 @@ Worn in a hand, in this game.
 |---|---|---|---|---|
 | ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | AC for those wearing no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Wyrmias** (AC 5), **Balkazar** (AC 4), **Dagolar** (AC 2, the one carrying Dag's Dagger); worn by **[Celgor](PEOPLE.md#celgor-in-the-slave-pens)** in the slave pens, who sells them (AC 8); Highest Sun's festival prize (the AC 5 pair) ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/ashen-robe.png) | Chest | ***Ashen Robe*** | +1 AC; +1 on saves against spells | worn by **[Celgor](PEOPLE.md#celgor)**, in the arena's opening show and in the slave pens, where he sells it with his scrolls, and left with his body if he's killed ([Robes](#robes)) |
-| ![](docs/items/veiled-robe.png) | Chest | ***Veiled Robe*** | +2 AC; +1 on every save; a wizard slot more at spell levels 1-3 | sold by **Kel** ([Robes](#robes)) |
+| ![](docs/items/veiled-robe.png) | Chest | ***Veiled Robe*** | +2 AC; +1 on every save; a wizard slot more at spell levels 1-3 | sold by the **relic trader** in the market of the Grey Isles' merchants' isle ([Robes](#robes)) |
 | ![](docs/items/belt-of-might.png) | Waist | Belt of Might | STR at least 24 | on the ground in the Wyrm School |
-| ![](docs/items/girdle-of-back-defense.png) | Waist | ***Girdle of Back Defense*** | no enemy gets the +2 to hit for attacking its wearer from behind, nor a thief's backstab | carried by the **Troop Leader**, with Linebreaker |
+| ![](docs/items/girdle-of-back-defense.png) | Waist | ***Girdle of Back Defense*** | no enemy gets the +2 to hit for attacking its wearer from behind, nor a thief's backstab | carried by the **Troop Leader** |
 | ![](docs/items/golden-girdle-of-urnst.png) | Waist | ***Golden Girdle of Urnst*** | AC 3 better against swords (long and short), in melee | carried by **Wyrmias**, with his bracers |
 | ![](docs/items/serpent-boots.png) | Feet | Serpent Boots | Displacement on its wearer while worn | a ceramic pot (the clue book's broken jar) in the Lower Castle |
 | ![](docs/items/boots-of-elvenkind.png) | Feet | ***Boots of Elvenkind*** | soft boots: [silent](PLAYER-GUIDE.md#hiding-in-shadows) (moving silently at 95 at least); thieves and rangers only | the Elven Caravan's buried chest (Kel's caravan), with the Cahulaks +2; Assalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
@@ -318,11 +320,11 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/staff-sling.png) | staff sling | leather | Jark, Bowyer | the arena's champions (the halfling) | throws stinkpots ([stinkpots](PLAYER-GUIDE.md#stinkpots)): 1d3 (the game's 1d4), and a target hit saves against poison or is nauseated, −2 to hit for 1d3+1 rounds |
 | ![](docs/items/great-sword.png) | two-handed sword | obsidian | Weapon Merchant | — | **new**, from Wake of the Ravager: 1d10, 3d6 against a large target; two-handed |
 | ![](docs/items/lotulis.png) | lotulis | stone | Weapon Merchant | Drajian Guard, a Templar in the slave pens | **new**, from Wake of the Ravager: 1d10, 1d12 against a large target; two-handed; a specialist strikes a second foe ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
-| ![](docs/items/double-spear.png) | double spear | wood | Jark | the arena's Gladiators (two of the three) | **new**, from Wake of the Ravager: 1d8; two-handed; gladiators only, as in the sequel; a specialist strikes a second foe at 1 less damage ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
-| ![](docs/items/trikal.png) | trikal | wood | Jark | one of the arena's three Gladiators | **new**, from Wake of the Ravager: 1d10; two-handed; gladiators only, as in the sequel; a specialist's hit trips ([trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)); reaches two squares as a polearm ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) |
+| ![](docs/items/double-spear.png) | double spear | wood | The relic trader in the market of the Grey Isles' merchants' isle | the arena's Gladiators (two of the three) | **new**, from Wake of the Ravager: 1d8; two-handed; gladiators only, as in the sequel; a specialist strikes a second foe at 1 less damage ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
+| ![](docs/items/trikal.png) | trikal | wood | The relic trader in the market of the Grey Isles' merchants' isle | one of the arena's three Gladiators | **new**, from Wake of the Ravager: 1d10; two-handed; gladiators only, as in the sequel; a specialist's hit trips ([trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)); reaches two squares as a polearm ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) |
 | ![](docs/items/javelin.png) | javelin | obsidian | Weapon Merchant, Bowyer | Village Hero, Elite Guard (in place of the bow) | **new**, from Wake of the Ravager: 1d6, thrown from the missile slot as the chatkcha |
-| ![](docs/items/metal-great-sword.png) | two-handed sword | metal | Melkor (Gedron) | the arena's champions (the half-giant) | **new**: the two-handed sword, in metal |
-| ![](docs/items/metal-lotulis.png) | lotulis | metal | Melkor (Gedron) | — | **new**: the lotulis, in metal |
+| ![](docs/items/metal-great-sword.png) | two-handed sword | metal | The relic trader in the market of the Grey Isles' merchants' isle | the arena's champions (the half-giant) | **new**: the two-handed sword, in metal |
+| ![](docs/items/metal-lotulis.png) | lotulis | metal | The relic trader in the market of the Grey Isles' merchants' isle | — | **new**: the lotulis, in metal |
 | ![](docs/items/obsidian-lotulis.png) | lotulis | obsidian | Melkor (Gedron) | — | **new**: the lotulis, in obsidian: a fire cleric's too |
 | ![](docs/items/bone-great-sword.png) | two-handed sword | bone | Melkor (Gedron) | — | **new**: the two-handed sword, in bone: a water cleric's too; 11 lb, lighter than the obsidian and metal ones' 15, as the game's other bone weapons are (in Wake of the Ravager too) |
 | ![](docs/items/metal-javelin.png) | javelin | metal | — | the slave pens' weapon rack | **new**: the javelin, in metal |
@@ -389,7 +391,7 @@ Shadowseeker, Gutterknot and Mindshard ([picking pockets](PLAYER-GUIDE.md#thieve
 
 **Wake of the Ravager's weapons in Shattered Lands.** Six of the sequel's weapons the game has none
 of (a two-handed sword, the lotulis, double spear and trikal, the javelin and darts) are in the shops
-of Teaquetzl and Kel's caravan, and on people of the like: the arena's gladiators, the
+of Teaquetzl and the Grey Isles' merchants' isle, and on people of the like: the arena's gladiators, the
 Drajian Guards, a Templar in the slave pens, the Silt Runners, the White Sand Outlaws, Teaquetzl's Village Heroes and
 Elite Guards. Each has a [weapon spec](WEAPON-SPECS.md) of its own. Three come in metal too (a
 two-handed sword and a lotulis at Melkor's in Gedron, a javelin on the slave pens' weapon rack), and

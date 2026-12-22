@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "requires": ["cliff.json", "elven-pass.json", "far-sands.json"],
+  "requires": ["cliff.json", "elven-pass.json", "far-sands.json", "merchants-isle.json", "giants-isle.json"],
   "game": "sl",
   "source": 30,
   "area": 22,
@@ -17,12 +17,15 @@
     "Hunt ready": {"number": 152, "bit": 5},
     "Warned": {"number": 152, "bit": 4},
     "Heard the Watcher": {"number": 152, "bit": 6},
-    "Reached the fall": {"number": 152, "bit": 7}
+    "Reached the fall": {"number": 152, "bit": 7},
+    "Promised": {"number": 152, "bit": 8},
+    "Crawlway open": {"number": 152, "bit": 9},
+    "Crossed": {"number": 152, "bit": 10}
   },
   "encounter": {"visit": "Hunt roll", "ready": "Hunt ready", "repeat_after": "Stone", "chance": 35, "group": "Hunters"},
   "external": ["Night"],
   "night flag": "Night",
-  "arrivals": [[14, 94]],
+  "arrivals": [[14, 94], [108, 27]],
   "tiles": [
     [0,0,28,1], [1,0,28,1], [2,0,28,1], [3,0,28,1], [4,0,28,1], [5,0,28,1], [6,0,28,1], [7,0,28,1],
     [8,0,28,1], [9,0,28,1], [10,0,28,1], [11,0,28,1], [12,0,28,1], [13,0,28,1], [14,0,28,1], [15,0,28,1],
@@ -3330,18 +3333,24 @@
       "mood": "talk",
       "talk": [
         {
+          "text": "Well? Did you find my brother, or did you just come back to stare?",
+          "if": ["Stone stirred", "Met the brother"],
+          "unless": "Watcher told",
+          "answers": [{"text": "  He says he's growing flowers.", "next": 20}, {"text": "Goodbye."}]
+        },
+        {
           "text": "You killed it! For once you big folk have done me a favor. Now get out of my light!",
           "answers": [
-            {"text": "  Who are you?", "next": 3},
-            {"text": "  Can we get to the Grey Isles?", "next": 9},
-            {"text": "  Why carve a boat in the floor?", "next": 5, "if": "Paving"},
+            {"text": "  Who are you?", "next": 4},
+            {"text": "  Can we get to the Grey Isles?", "next": 10},
+            {"text": "  Why carve a boat in the floor?", "next": 6, "if": "Paving"},
             {
               "text": "  What did you swear to do?",
-              "next": 6,
+              "next": 7,
               "if": [{"class": "Cleric"}, {"check": ["WIS", 0, 0]}]
             },
-            {"text": "  Is it safe to go back?", "next": 10},
-            {"text": "  Someone's been bitten. Can you help?", "next": 11},
+            {"text": "  Is it safe to go back?", "next": 11},
+            {"text": "  Someone's been bitten. Can you help?", "next": 12},
             {"text": "Goodbye."}
           ],
           "if": "Stone stirred"
@@ -3349,27 +3358,27 @@
         {"text": "Get back! That thing will bring the roof down on us!"},
         {
           "text": "I keep the lamps. My people lit them just by thinking.",
-          "answers": [{"text": "  What are the lamps for?", "next": 12}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What are the lamps for?", "next": 13}, {"text": "Goodbye."}]
         },
         {
           "text": "Just as the roof fell in! The last sledge had reached the merchants' isle. There hasn't been a sound since.",
-          "answers": [{"text": "  Who was on the sledge?", "next": 7}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who was on the sledge?", "next": 8}, {"text": "Goodbye."}]
         },
         {
           "text": "So the traders would know which way to go! And that rut next to it? The last sledge had a broken runner.",
-          "answers": [{"text": "  When did it reach the isle?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  When did it reach the isle?", "next": 5}, {"text": "Goodbye."}]
         },
         {
           "text": "I swore I'd keep a lamp lit for my people. Those traders swore they'd be back by dark!",
-          "answers": [{"text": "  Which traders?", "next": 7}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Which traders?", "next": 8}, {"text": "Goodbye."}]
         },
         {
           "text": "Traders I've known for years. I held my lamp right up to their faces. Not one of them knew my name!",
           "answers": [
-            {"text": "  Who else lives on the isles?", "next": 8, "if": "Heard the Watcher"},
+            {"text": "  Who else lives on the isles?", "next": 9, "if": "Heard the Watcher"},
             {
               "text": "  Who else lives on the isles?",
-              "next": 8,
+              "next": 9,
               "unless": "Heard the Watcher",
               "actions": [
                 {"set": "Heard the Watcher"},
@@ -3382,13 +3391,15 @@
         },
         {
           "text": "The Druid, for one.",
-          "answers": [{"text": "  What do you know about him?", "next": 13}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What do you know about him?", "next": 14}, {"text": "Goodbye."}]
         },
         {
           "text": "The roof fell in behind the last sledge. You'll have to find another way.",
           "answers": [
-            {"text": "  Who was on that sledge?", "next": 7},
-            {"text": "  Who lives on the isles?", "next": 8},
+            {"text": "  Who was on that sledge?", "next": 8},
+            {"text": "  Who lives on the isles?", "next": 9},
+            {"text": "  Is there another way across?", "next": 15, "unless": "Promised"},
+            {"text": "  Which lamp comes first?", "next": 18, "if": "Promised"},
             {"text": "Goodbye."}
           ]
         },
@@ -3398,9 +3409,43 @@
         {"text": "Do I look like a healer? My people had healers once. They went over to the isle, long ago."},
         {
           "text": "For the sledges. When a load reached the isle, the keeper there rang a bell.",
-          "answers": [{"text": "  When did the bell last ring?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  When did the bell last ring?", "next": 5}, {"text": "Goodbye."}]
         },
-        {"text": "The traders talk about some magic scale he made. The Grey Scale, they call it."}
+        {"text": "The traders talk about some magic scale he made. The Grey Scale, they call it."},
+        {
+          "text": "Maybe. Will you do something for me first?",
+          "answers": [{"text": "  What do you want?", "next": 16}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "My brother keeps the bell on the far side. Tell him I'm still here, and my lamp never went out.",
+          "answers": [
+            {"text": "  We'll tell him.", "next": 17, "actions": [{"set": "Promised"}]},
+            {"text": "  We can't promise that.", "next": 19},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Then listen. We keepers had a way around, in case the roof fell in. Touch the five lamps in order and the stones will open.",
+          "answers": [{"text": "  In what order?", "next": 18}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "The way the sledges went! Start at the fork and follow the road. Get one wrong and they all go dim."
+        },
+        {"text": "Then go back the way you came."},
+        {
+          "text": "Flowers? Him? He couldn't keep moss alive! Is he still on the isle?",
+          "answers": [{"text": "  He's with the giants. He's safe there.", "next": 21}]
+        },
+        {
+          "text": "With giants! So that's why I never hear the bell.",
+          "actions": [
+            {"message": "The old ghost laughs until the lamps shake."},
+            {"set": "Watcher told"},
+            {"message": "The party gains 2,000 experience points!"},
+            {"xp": 2000}
+          ],
+          "answers": [{"text": "Goodbye."}]
+        }
       ]
     },
     {
@@ -3417,15 +3462,87 @@
     {
       "at": [832, 256, {"art": "grey-isles/lit-orb"}],
       "switch": {
-        "actions": [{"message": "You hear a bell in your mind. A voice calls out, 'Last load!'"}],
-        "if": [{"class": "Psionicist"}]
+        "actions": [
+          {
+            "when": {
+              "if": [{"class": "Psionicist"}],
+              "actions": [{"message": "You hear a bell in your mind. A voice calls out, 'Last load!'"}]
+            }
+          },
+          {
+            "when": {
+              "if": "Promised",
+              "unless": "Crawlway open",
+              "actions": [
+                {
+                  "when": {
+                    "if": {"count": ["Lamps", ">=", 1]},
+                    "actions": [{"message": "This lamp already burns bright."}],
+                    "else": [
+                      {
+                        "when": {
+                          "if": {"count": ["Lamps", "==", 0]},
+                          "actions": [
+                            {"setcount": ["Lamps", 1]},
+                            {"sound": 78},
+                            {"message": "The lamp flares and burns bright!"}
+                          ],
+                          "else": [
+                            {"setcount": ["Lamps", 0]},
+                            {"message": "The light falters, and the lamps go dim."}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
       "at": [944, 832, {"art": "grey-isles/lit-orb"}],
       "switch": {
-        "actions": [{"message": "You count the marks on the lamp. At the fifth lamp, the road turns east."}],
-        "if": [{"class": "Preserver"}, {"check": ["INT", 0, 0]}]
+        "actions": [
+          {
+            "when": {
+              "if": [{"class": "Preserver"}, {"check": ["INT", 0, 0]}],
+              "actions": [{"message": "You count the marks on the lamp. At the fifth lamp, the road turns east."}]
+            }
+          },
+          {
+            "when": {
+              "if": "Promised",
+              "unless": "Crawlway open",
+              "actions": [
+                {
+                  "when": {
+                    "if": {"count": ["Lamps", ">=", 3]},
+                    "actions": [{"message": "This lamp already burns bright."}],
+                    "else": [
+                      {
+                        "when": {
+                          "if": {"count": ["Lamps", "==", 2]},
+                          "actions": [
+                            {"setcount": ["Lamps", 3]},
+                            {"sound": 78},
+                            {"message": "The lamp flares and burns bright!"}
+                          ],
+                          "else": [
+                            {"setcount": ["Lamps", 0]},
+                            {"message": "The light falters, and the lamps go dim."}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -3500,6 +3617,134 @@
           }
         ]
       }
+    },
+    {
+      "at": [912, 334, {"art": "grey-isles/lamp-switch-1"}],
+      "switch": {
+        "actions": [
+          {
+            "when": {
+              "if": "Promised",
+              "unless": "Crawlway open",
+              "actions": [
+                {
+                  "when": {
+                    "if": {"count": ["Lamps", ">=", 2]},
+                    "actions": [{"message": "This lamp already burns bright."}],
+                    "else": [
+                      {
+                        "when": {
+                          "if": {"count": ["Lamps", "==", 1]},
+                          "actions": [
+                            {"setcount": ["Lamps", 2]},
+                            {"sound": 78},
+                            {"message": "The lamp flares and burns bright!"}
+                          ],
+                          "else": [
+                            {"setcount": ["Lamps", 0]},
+                            {"message": "The light falters, and the lamps go dim."}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [1424, 1093, {"art": "grey-isles/lamp-switch-2"}],
+      "switch": {
+        "actions": [
+          {
+            "when": {
+              "if": "Promised",
+              "unless": "Crawlway open",
+              "actions": [
+                {
+                  "when": {
+                    "if": {"count": ["Lamps", ">=", 4]},
+                    "actions": [{"message": "This lamp already burns bright."}],
+                    "else": [
+                      {
+                        "when": {
+                          "if": {"count": ["Lamps", "==", 3]},
+                          "actions": [
+                            {"setcount": ["Lamps", 4]},
+                            {"sound": 78},
+                            {"message": "The lamp flares and burns bright!"}
+                          ],
+                          "else": [
+                            {"setcount": ["Lamps", 0]},
+                            {"message": "The light falters, and the lamps go dim."}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [1520, 949, {"art": "grey-isles/lamp-switch-3"}],
+      "switch": {
+        "actions": [
+          {
+            "when": {
+              "if": "Promised",
+              "unless": "Crawlway open",
+              "actions": [
+                {
+                  "when": {
+                    "if": {"count": ["Lamps", ">=", 5]},
+                    "actions": [{"message": "This lamp already burns bright."}],
+                    "else": [
+                      {
+                        "when": {
+                          "if": {"count": ["Lamps", "==", 4]},
+                          "actions": [
+                            {"setcount": ["Lamps", 5]},
+                            {"set": "Crawlway open"},
+                            {"toggle": [108, 23]},
+                            {"sound": 72},
+                            {
+                              "message": "All five lamps blaze at once! Beside the fall, fitted stones grind open."
+                            }
+                          ],
+                          "else": [
+                            {"setcount": ["Lamps", 0]},
+                            {"message": "The light falters, and the lamps go dim."}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [1736, 383, {"art": "grey-isles/crawl-seal"}],
+      "switch": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Crawlway open",
+              "actions": [{"message": "Fitted stones fill a low gap beside the fall. One mark is cut into them."}]
+            }
+          }
+        ]
+      }
     }
   ],
   "triggers": [
@@ -3547,9 +3792,28 @@
       "rect": [112, 28, 1, 10],
       "unless": "Reached the fall",
       "actions": [{"set": "Reached the fall"}, {"message": "The party gains 3,000 experience points!"}, {"xp": 3000}]
+    },
+    {
+      "rect": [108, 24, 1, 1],
+      "if": "Crawlway open",
+      "actions": [
+        {
+          "when": {
+            "unless": "Crossed",
+            "actions": [
+              {"set": "Crossed"},
+              {"message": "You crawl a long way in the dark. Then you climb a stair cut for small feet!"},
+              {"message": "There's no keeper at the top, and no bell."}
+            ]
+          }
+        },
+        {"move": [36, 30, 39]}
+      ]
     }
   ],
   "remap tiles": true,
+  "counters": {"Lamps": 160},
+  "shared": {"Met the brother": "giants-isle.json", "Watcher told": "giants-isle.json"},
   "shadows": {
     "walls": true,
     "paint": [

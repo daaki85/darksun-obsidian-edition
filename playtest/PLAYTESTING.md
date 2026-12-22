@@ -699,7 +699,7 @@ on the warehouse floor at (88,73).
 
 **Act 2 room and stall checks**
 
-For the staged outpost, follow the [glyph instructions](../obsidian-edition/grey-isles/areas/sl/README.md#opening-the-glyph-door-on-24).
+For the outpost, follow the [glyph instructions](../obsidian-edition/areas/sl/README.md#opening-the-glyph-door-on-24).
 Start outside 24. Approach the slave hold at (81,69). From (88,60)
 go east to (96,60) and walk south down the steps to (96,65).
 Check both closed doors. In a disposable copy open the glyph picture
@@ -1615,7 +1615,11 @@ tools, and where each is described:
   every borrowed piece with such colors under the layout's `recolour`, not only the ones that look wrong.
 - **A door or gate borrowed for another map** (logs/2026-12-22-draj-maps.md) can stand open in the game though the editor's
   picture shows it shut: the arena's bone gate (2059) did. Look at it in play, or bar the way with a plain fence piece.
-- **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md): copy the staged layouts from
+- **Allies in a test fight** ([Acts 2 to 4 shipped](logs/2026-12-22-isles-ship-acts-2-4.md)): `fightout.sh`
+  sets every creature outside the party to 1 HP, allies too; `KEEP_HP=1 HEAL=1` keeps an ally's strength
+  while the party is healed each pass. An ally's death pays no XP in the game.
+- **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md; all four acts ship in `areas/sl/`
+  since 2026-12-22, so this is for a map staged later): copy the staged layouts from
   `grey-isles/areas/sl/` (Draj's from `draj/areas/sl/`) into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
   while they are there. Copy all of them: a map whose `requires` names one left behind is left out too, and
