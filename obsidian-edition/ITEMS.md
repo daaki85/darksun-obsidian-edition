@@ -399,6 +399,13 @@ there are an obsidian lotulis for fire clerics and a bone great sword for water 
 too). Magic ones come along the way through the game, the weaker early (where each is: [weapons](#weapons),
 [missile weapons](#missile-weapons-and-ammunition)).
 
+**What the Grey Isles' foes carry.** The people the party fights there drop what they fight with. The silt runners'
+spearmen carry an obsidian javelin (1d6, thrown, a new item) and a bone polearm. Their leaders carry a bone short sword and
+a wooden shield. The outpost's house guards and the pens' guard carry bone polearms and wear leather on chest, arms and
+legs, which is all their AC; the house's captain wears a second Inixhide with leather arms and legs. Some runners, guards and ssurran
+raiders carry a guava or grapes, as the slave pens' templar does. The people the party only talks to carry nothing
+worth taking.
+
 **Scrolls on defilers.** With [defilers' scrolls](FEATURES.md#defilers-scrolls) on, each defiler in a
 fight has a 1 in 20 chance of carrying a scroll of a random preserver spell (the game's 69, and the
 new ones with the new spells on), found on its body when it dies. The defilers are those the game

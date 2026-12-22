@@ -433,8 +433,10 @@ row in the shop and choose **Set price** to change that copy's value
 in ceramic. Zero restores the item's usual value. The game applies
 its normal trading rules to this amount. A friendly
 character's **Gear** page is for appearance only. A foe drops its gear
-after a fight. Someone who talks first can carry loot too, once their talk
-or a trigger starts a fight with them or their group. For a two-handed weapon leave the opposite hand empty.
+after a fight. A peaceful or talking character can carry loot as well,
+once a fight or an ambush names its group or its own talk says
+**fight self**. The game puts on its weapon and armour at its first
+action in the fight. For a two-handed weapon leave the opposite hand empty.
 Use **Sheet** on a creature placement to change that copy's abilities,
 combat numbers, magic or gear. The class estimates exclude gear, effects
 and monster exceptions. Check the stored numbers beside them.

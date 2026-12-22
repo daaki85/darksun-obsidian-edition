@@ -497,7 +497,8 @@ zip). Each is a copy of a stock map with a patch of different ground by the retu
 for one game into its active folder. **In Shattered Lands, `desert.json` (and its `flags/`, `imports/`,
 `isles/` and `stories/` versions) use area 1, which Act 1's `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
-`cliff.json` and the rest of Act 1 out of `areas/sl/` (the four require each other).
+all eleven Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
+need Act 1's four), and put them back together once the example is gone.
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
 | --- | --- | --- | --- |
@@ -577,6 +578,13 @@ For example, Dirssa in Shattered Lands can use
 `{"art":"grey-isles/dirssa","base":84,"stats":{"name":"Dirssa","hp":39}}`.
 A reference can omit the stats or override just some of them. The Loader
 and editor both clamp the values to the ranges beside the fields.
+A layout may also set `"abilities"`: STR, DEX, CON, INT, WIS and CHA, six
+numbers from 3 to 25 (the editor's window keeps them as they are). They work
+as on any sheet: STR to hit and damage, DEX on AC and initiative. Monsters
+stay at 12s when the book's attack already holds their strength (the giants'
+2d8+8); people who fight get scores (the house's soldiers, 17/18/18/12/16/12).
+A profile marked `armed` (the spearmen and leaders) strikes once with its
+weapon, the second set (the bite) beside it.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager, for the 19 figures with a book profile. `isles.ART_BASES` adds the figures that are
@@ -1198,6 +1206,12 @@ Slots start at object and icon 4600. Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
 the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.
+The party transfer to Wake reads these back (`areaitems.sl_made`: the
+layouts and the sidecar's slots, then the Loader's copy of GPLDATA.GFF).
+Each name crosses (`ravitems.Names`). A modified type takes the first
+sequel type that fits it in material, slot, damage dice, AC and armour
+bit (`ravitems.area_type`): a weapon of the kind its name says, else its
+base's type where that fits, else one of its base's kind, else its base's.
 Neither DOS helper is changed. See [the creature survey](../reports/round-7-records.md)
 for offsets. Edit only recognised fields on a private RDFF. Scripts
 keep using their own engine's native field selectors. Wake's resistance

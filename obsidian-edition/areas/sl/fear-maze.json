@@ -2087,7 +2087,7 @@
     [null,[1040,1392,0,0,{"art":"grey-isles/agent","base":105,"stats":{"name":"Trader"}}]],
     [null,[1248,1392,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
     [null,[928,1392,0,0,{"art":"grey-isles/survivor-well","base":114,"stats":{"name":"Salt Hauler"}}]],
-    [null,[1152,1392,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
+    [null,[1152,1392,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard","ac":10,"abilities":[17,18,18,12,16,12]}}]],
     [null,[1529,1400,0,8,-1233]], [null,[1721,1400,0,8,-1233]], [null,[1919,1400,0,8,-1233]],
     [null,[972,1411,0,8,-10165]], [null,[1279,1413,0,8,-1299]], [null,[1378,1413,0,8,-10173]],
     [null,[822,1417,0,8,-10116]], [null,[863,1421,0,8,-10158]], [null,[1084,1421,0,8,-10158]],
@@ -2829,7 +2829,15 @@
       ]
     },
     {
-      "at": [1152, 1392, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
+      "at": [
+        1152,
+        1392,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {"name": "House Guard", "ac": 10, "abilities": [17, 18, 18, 12, 16, 12]}
+        }
+      ],
       "mood": "talk",
       "group": "Real",
       "talk": [
