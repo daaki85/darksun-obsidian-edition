@@ -295,6 +295,7 @@ class Editor:
         self.zoom = 1
         self.neighbour = self.panning = self.space = False
         self.door_drag = self.pending = None
+        self.testing = False
         if hasattr(self, "view"):
             self.view.close()
         self.view = View(self)
@@ -538,6 +539,8 @@ class Editor:
         if not self.layout or self.neighbour:
             self.status.set("Open the area you want to test first.")
             return
+        self.pieces.drop()
+        self.put_down()
         self.testing = True
         self.status.set("Click the square where the party should start.")
 
@@ -953,6 +956,7 @@ class Editor:
             return
         if self.view.on:
             self.view.toggle()
+        self.testing = False
         self.put_down()
         return self.pieces.choose(ERRORS)
 
@@ -971,6 +975,7 @@ class Editor:
             return
         if self.view.on:
             self.view.toggle()
+        self.testing = False
         self.pieces.drop()
         self.put_down()
         try:
@@ -981,6 +986,9 @@ class Editor:
 
     def escape(self):
         """Put down whatever the pointer holds."""
+        if self.testing:
+            self.testing = False
+            self.hint()
         if self.pieces.carried:
             self.pieces.drop()
         if self.drawing:
