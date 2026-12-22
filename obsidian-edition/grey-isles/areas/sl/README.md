@@ -110,6 +110,14 @@ layout let Check area inspect each locked room.
 | 12 | Hall of columns | (90,52,16,16), through the east yard. |
 | 12 | Burial court | Beside the tomb, (15,30,14,15). |
 | 12 | Black door | Steps (60,21,9,3), up from row 24 only. Switch (64,20), clear (63,20,3,1). Return from below at (64,24). |
+| 21 | Stair | Arrive (118,12). Up (117,5,4,1). Words on the wall (116,16,5,1), down (116,19,5,1). Crack beside the stair (123,5,2,1), to and from the crack over the stand (119,38,1,1). |
+| 21 | Four rooms alike | Corners (3,6), (43,6), (3,45) and (43,45). From a corner: arrive (11,16), ways out west (0,17,3,1), north (12,-1,3,1) and east (23,1,3,1). The eye is west, north, east, then north. |
+| 21 | Cells | Arrive (3,84). The dead man (17,77), the prisoner (37,92). Into the hall (46,82,1,5), on foot. |
+| 21 | Hall of pillars | (50,74,31,20), eight figures on rows 80 and 87, strip (68,74,1,20). Out by (82,82,2,5) into the maze, on foot. |
+| 21 | Maze | Columns 83 to 110 north of row 66. Finds at (93,54) and (107,7), and at the far end of the way behind the four rooms (4,35). It ends at the west side of the chamber (112,45). |
+| 21 | Chamber | Stand (119,45), arrive (119,50). |
+| 21 | Glass | Words (114,60,11,1), strip (117,61,5,1), door (119,64), clear (118,64,3,1). |
+| 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
 
 All pairs below are zero-based (column, row). Rectangles give the
 northwest square, width and height. An object on a wall can stand over a

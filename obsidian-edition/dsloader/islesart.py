@@ -40,8 +40,10 @@ LANDSCAPE = ("druid-hut", "conifer", "olive", "grove-stone", "giant-hut", "giant
 # The thorns the Druid's maze is grown from. They stand close, each over its neighbour.
 THICKETS = tuple(f"{kind}-{n}" for kind, count in (("thicket", 6), ("wide-thicket", 4), ("low-thicket", 3))
                  for n in range(1, count + 1))
-# Columns lying where they fell, in the greys of the game's own standing ones. New names go on the end of LATER.
-LATER = THICKETS + ("fallen-column", "fallen-shaft", "fallen-drum")
+# Columns lying where they fell, in the greys of the game's own standing ones, and the fear maze's marks on its walls
+# and floor. New names go on the end of LATER.
+LATER = THICKETS + ("fallen-column", "fallen-shaft", "fallen-drum", "carved-eye", "claw-marks", "wall-crack",
+                    "floor-mask")
 SL_SCENERY = tuple(name for name in ACT_TWO if name not in PAIRED) + OUTER + LANDSCAPE + LATER
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
           "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}

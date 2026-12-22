@@ -853,5 +853,6 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-druids-isle-layout.md) | The Druid's isle's new layout: seen by day and at 23:00, the maze walked both sides of the clearing |
 | [2026-12-22](2026-12-22-giants-isle-layout.md) | The giants' isle's new layout: seen by day and at 23:00, the causeway's warning and fight, the chief's talk |
 | [2026-12-22](2026-12-22-curse-ruins-layout.md) | The curse ruins' new layout: seen by day and at 23:00, the west yard's ambush set off; raised scenery pieces that vanish |
+| [2026-12-22](2026-12-22-fear-maze-layout.md) | The fear maze's new layout: walked from the stair to the court, two ambushes, the prisoner, the great glass opened; switched pictures need both frames |
 | [2026-12-22](2026-12-22-feyrs-in-tyr.md) | Feyrs in Tyr's streets: three streets, a pack a night, the bite's fear, sunlight; a freeze of the game's own keyboard code found |
 | [2026-12-22](2026-12-22-ravager-area-shade.md) | Wake of the Ravager's shade after a move to another area: the last area's colours before, right at the first drawing after, on five areas; Shattered Lands not affected |

@@ -992,6 +992,10 @@ to check the clear approach to the seat.
   **A look click on an open door closes it**: check a shot before clicking a door. `python3
   doors.py` lists the closed doors and gates on the edge of the area the party can reach (live
   grid 192+ where the file's grid has a doorway), with their map positions.
+- **Using a thing on a map** (a switch, an altar, a glass): `viewto.py` to it first (a click near the screen's lower
+  edge scrolls the view instead), `pointer.py look`, a click on the thing, then the box's third button. The box moves
+  with the thing, so read the button's place from a shot (its y there times 200/240). The picture changes once the walk
+  arrow is back. [The fear maze](logs/2026-12-22-fear-maze-layout.md)
 - **`doorpath.py TC TR`**: the shortest way to a square through closed doors too, listing the doors
   it crosses and its turns; `BLOCK="C,R C,R"` rules out squares (a locked door).
 - **Look needs line of sight**: "NO LINE OF SIGHT" from a party round a wall corner, and still
