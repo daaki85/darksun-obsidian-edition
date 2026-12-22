@@ -62,6 +62,25 @@ another map at 64.
 
 ![Selecting a Preserver at double size in a copy of Tyr on area 53, Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
+### See how one of the game's own maps works
+
+1. Press **Open area** and pick a map, or press **View** to look at the map
+   at the other end of your door.
+2. Switch on **What's here** above the map. Blue boxes are the ways out, with
+   the area they lead to. Dashed orange boxes are the other triggers. The
+   letters mark foes, people who talk, things a script lets you use and
+   things that hold something. A plus is something the area's script brings
+   in when the party arrives.
+3. Click a mark, a person, a chest or a box. A panel shows who or what it is,
+   what it carries, and what its scripts do, step by step.
+4. **On arrival** shows what the area does when the party comes in.
+
+While **What's here** is on, clicks only look. Switch it off to paint again.
+A pink line in the panel is a step nobody has worked out yet. To see a script
+as the game keeps it, use **Read scripts** ([below](#add-to-the-games-own-talks-and-scenes)).
+
+![Laussa on Shattered Lands area 10 with What's here on: her stats, and where she walks when she has nothing to do](docs/area-editor/whats-here.png)
+
 ### Use SSI's unused pictures
 
 Open **Objects → Unused SSI art**. Click a picture and then click the
@@ -413,6 +432,24 @@ same name.
 together. It names areas the game would start without, moves that put the
 party inside a wall or on a map that isn't there, and flags that one area
 waits for and none sets.
+
+## Try it from any square
+
+Press **Test from here** and click the square where the party should start.
+You don't have to save the map first.
+
+1. Set the hour, and tick the story flags that should already be set. Every
+   other flag of the map starts off, and its foes and visits start fresh.
+2. Press **Start the game**. It opens as the Loader opens it, with every map
+   in place, those still being made too.
+3. Load any save and take one step. The party arrives on your square.
+4. To start over, load the save again and take a step. After you change the
+   map or a flag, close the game and press **Test from here** again.
+
+Saves you make in a test go away when the game closes, and your own come
+back as they were. Quick saves and autosaves are off meanwhile.
+
+![Test from here on the Far Sands: the start square, the hour and the story flags](docs/area-editor/test-from-here.png)
 
 ## Save, play and share
 

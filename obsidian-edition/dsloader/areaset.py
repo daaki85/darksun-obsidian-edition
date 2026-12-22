@@ -186,8 +186,14 @@ def build(stock, layouts):
 
 
 def words(stock, layouts):
-    taken = {areastory.location(value)[0] for layout in layouts.values()
-             for table in ("flags", "counters") for value in layout.get(table, {}).values()}
+    taken = set()
+    for layout in layouts.values():
+        for table in ("flags", "counters"):
+            for value in layout.get(table, {}).values():
+                try:
+                    taken.add(areastory.location(value)[0])
+                except ValueError:
+                    pass  # (check() tells of it)
     pool = areastory.pool(stock)
     return len(taken & set(pool)), len(pool)
 
