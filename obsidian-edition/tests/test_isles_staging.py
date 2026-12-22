@@ -294,12 +294,14 @@ class Crossing(unittest.TestCase):
         # it carries Act 1's map and talk unchanged, plus Act 2's additions.
         for key in ("tiles", "grid", "objects", "arrivals", "encounter", "source", "area"):
             self.assertEqual(self.staged[key], self.live[key], key)
-        self.assertEqual(self.staged["requires"], self.live["requires"] + ["merchants-isle.json"])
+        self.assertEqual(self.staged["requires"], self.live["requires"] + ["merchants-isle.json", "giants-isle.json"])
         self.assertLessEqual(self.live["flags"].items(), self.staged["flags"].items())
         self.assertEqual(self.staged["triggers"][:len(self.live["triggers"])], self.live["triggers"])
         live_talk, staged_talk = self.live["actors"][0]["talk"], self.staged["actors"][0]["talk"]
-        self.assertEqual([line["text"] for line in staged_talk[:len(live_talk)]],
-                         [line["text"] for line in live_talk])
+        # Act 1's lines, in their order (Act 3's Watcher lines go in front of them: drafts, 2026-12-22).
+        staged_text = iter(line["text"] for line in staged_talk)
+        self.assertTrue(all(any(text == line for line in staged_text) for text in
+                            (line["text"] for line in live_talk)))
 
     def build(self, layout):
         imports = areaart.Imports(self.stock)
@@ -342,7 +344,9 @@ class Crossing(unittest.TestCase):
                                  (87, 76, 3, 1): [{"clear": "Glyph shown"}, {"move": [36] + isle["arrivals"][2]}]})
         # The patriarch receives visitors by day; any yes to his offer hires the party.
         patriarch = next(a for a in house["actors"] if a.get("group") == "Audience")
-        self.assertEqual(house["encounter"][0], {"visit": "Audience roll", "every": True, "unless": "Night",
+        # (not once he is unmasked: Acts 3 and 4's drafts, 2026-12-22)
+        self.assertEqual(house["encounter"][0], {"visit": "Audience roll", "every": True,
+                                                 "unless": ["Night", "Patriarch unmasked"],
                                                  "chance": 100, "group": "Audience"})
         hires = [answer for line in patriarch["talk"] for answer in line.get("answers", [])
                  if answer.get("actions") == [{"set": "Hired"}]]
@@ -372,12 +376,14 @@ class Crossing(unittest.TestCase):
         # Slice B, part 2: the isle reads the outpost's Hired, the outpost the isle's Raid fought.
         isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
         house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
-        self.assertEqual(areastory.shared_flags("sl", isle), {"Hired": house["flags"]["Hired"],
-                                                              "Pens freed": house["flags"]["Pens freed"],
-                                                              "Plea heard": house["flags"]["Plea heard"]})
+        self.assertEqual({k: v for k, v in areastory.shared_flags("sl", isle).items() if k in house["flags"]},
+                         {"Hired": house["flags"]["Hired"], "Pens freed": house["flags"]["Pens freed"],
+                          "Plea heard": house["flags"]["Plea heard"]})
         self.assertEqual(areastory.shared_flags("sl", house),
-                         {name: isle["flags"][name] for name in ("Raid fought", "Patriarch unmasked", "Hall called",
-                                                                 "Signet given", "Saw a false face")})
+                         {name: value for name, value in areastory.shared_flags("sl", house).items()
+                          if name not in isle["flags"]} | {name: isle["flags"][name] for name in (
+                             "Raid fought", "Patriarch unmasked", "Hall called", "Signet given", "Saw a false face",
+                             "Let in")})
         # The owner must be required (built or left out with it) and the name not one of this map's own.
         with self.assertRaisesRegex(ValueError, "required layouts"):
             areastory.shared_flags("sl", dict(isle, requires=["collapsed-tunnel.json"]))
@@ -493,7 +499,7 @@ class Crossing(unittest.TestCase):
         plea = [answer for line in matriarch["talk"] for answer in line.get("answers", [])
                 if {"set": "Plea heard"} in answer.get("actions", [])]
         self.assertEqual(len(plea), 1)
-        self.assertEqual(matriarch["talk"][3]["if"], "Kept the secret")
+        self.assertEqual(matriarch["talk"][8]["if"], "Kept the secret")  # (after Acts 3 and 4's five lines)
         region, scripts, _ = self.build(village)
         self.assertEqual(areacheck.check(self.stock, village, region), [])
         for layout in (isle, house):
@@ -583,7 +589,7 @@ class Crossing(unittest.TestCase):
 
     def test_isle_stair_leads_back(self):
         layout = json.loads((STAGE / "merchants-isle.json").read_bytes())
-        self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json"])
+        self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json", "druids-isle.json"])
         stair = layout["triggers"][0]
         self.assertEqual(stair, {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]})
         # The landing's words come before the move, in the tunnel: a walk trigger
