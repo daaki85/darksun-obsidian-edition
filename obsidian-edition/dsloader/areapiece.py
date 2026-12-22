@@ -144,9 +144,9 @@ def donor(stock, area):
 
 
 def stays(source, n, foreign):
-    """Whether an object stays behind: a person, a chest or a loose item. A door, a torch or a well comes
-    along within its own game. The other game has no record of its own to give it."""
-    return ("RDFF", n) in source.objects and (foreign or not areacheck.fixture(source, n))
+    """Whether an object stays behind: a person, a chest or a loose item. A torch or a well comes along, and
+    so does a door within its own game. From the other game it would never open."""
+    return ("RDFF", n) in source.objects and (not areacheck.fixture(source, n) or foreign and door(source.game, n))
 
 
 def door(game, n):

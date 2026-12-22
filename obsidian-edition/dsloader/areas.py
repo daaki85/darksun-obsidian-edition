@@ -295,6 +295,8 @@ class Stock:
             areaitems.prepare(borrowed, layout)
             layout = dict(layout)
             del layout["items"]
+        if areaart.needs_other(layout, "object"):
+            borrowed.inert = areaart.pictures_only(self, layout)
         if borrowed.item_ids or areaart.has_art(layout) or areaart.needs_other(layout, "object"):
             layout = borrowed.resolve(layout)
         local = areaart.local_art(layout)

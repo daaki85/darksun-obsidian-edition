@@ -113,6 +113,7 @@ class ShatteredLands(unittest.TestCase):
         self.assertTrue(areacheck.fixture(self.stock, 2191))  # a door
         self.assertFalse(areapiece.stays(self.stock, 9013, False))  # a cactus, no record at all
         self.assertTrue(areapiece.stays(self.stock, 2191, True))
+        self.assertFalse(areapiece.stays(self.stock, 2191, False))
         whole = areapiece.lift(self.stock, 3, (0, 0, 128, 98))
         people = [r for r in areas.OBJECT.iter_unpack(self.stock.region(3)["ETAB", 3])
                   if areapiece.stays(self.stock, abs(r[4]), False)]

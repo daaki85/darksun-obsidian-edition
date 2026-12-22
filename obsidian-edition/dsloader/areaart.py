@@ -142,6 +142,18 @@ def recoloured(layout):
     return {n: int(area) for area, objects in layout.get("recolour", {}).items() for n in objects}
 
 
+def pictures_only(stock, layout):
+    """The other game's fixtures (shutters, a wall torch) that stand on the map with nothing asked of them.
+    Given this game's record they would be a gem to pick up, so they come as plain scenery."""
+    from . import areacheck
+
+    def borrowed(rows):
+        return {r[-1]["object"] for r in rows if r and isinstance(r[-1], dict) and "object" in r[-1]}
+    standing = borrowed(row for _, row in layout.get("objects", []))
+    standing -= borrowed(actor["at"] for actor in layout.get("actors", []))
+    return {n for n in standing if ("RDFF", n) in stock.other.objects and areacheck.fixture(stock.other, n)}
+
+
 def drawn_shade(source, obj):
     """The colour changes for one stock object on a map with this source's palette."""
     return {i: first + i - low for objects, runs in DRAWN_SHADE.get(source, {}).items() if obj in objects
@@ -178,6 +190,7 @@ class Imports:
         self.kept = 0
         self.reverse = stock.game == "sl"
         self.source = None  # The map whose palette the layout takes.
+        self.inert = set()  # The other game's objects taken for their picture alone (pictures_only).
         self.donors = {}  # Objects drawn for another map's palette (recoloured).
 
     def resolve(self, value):
@@ -330,7 +343,7 @@ class Imports:
         struct.pack_into("<HH", oj, 12, obj, obj if steps and self.reverse else 0)
         self.chunks["OJFF", obj] = bytes(oj)
         rdff = other.objects.get(("RDFF", n))
-        if rdff:
+        if rdff and n not in self.inert:
             kind = dataitems.HEADER.unpack_from(rdff)[2]
             self.rules(n, obj, kind)
             if kind in (2, 5):
