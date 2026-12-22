@@ -68,6 +68,7 @@ LOOKS = {
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
     "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
     "bone-heap": 282,  # Animal Bones
+    9565: 297, 10220: 200,  # (the game's own scenery, by object: Shelf, Fountain)
 }
 
 # Pieces whose Shattered Lands picture also holds the shade they throw. It falls south-east, past the
@@ -160,6 +161,11 @@ def tile(game, donor, number, palette, alternate=False):
         r, g, b = drawn["colours"][i]
         mapping[i] = min(choices, key=lambda c: (r-c[1][0])**2 + (g-c[1][1])**2 + (b-c[1][2])**2)[0]
     return icons.encode([[mapping[p] for p in indices[j:j+16]] for j in range(0, 256, 16)])
+
+
+def look(ref):
+    """The Look box's name number for a piece a script works, ours or the game's own."""
+    return LOOKS.get(ref if type(ref) is int else scenery(ref))
 
 
 def scenery(ref):

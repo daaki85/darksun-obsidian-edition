@@ -8,8 +8,7 @@
   "objects": [
     [null,[912,1376,0,14,-66]]
   ],
-  "shared": {"News": "draj-market.json"},
-  "flags": {"Serf roll": {"number": 169, "bit": 0}},
+  "shared": {"News": "draj-market.json", "Serf roll": "draj-pyramid.json"},
   "actors": [
     {
       "at": [912, 1376, 66],

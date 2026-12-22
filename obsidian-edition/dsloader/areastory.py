@@ -277,7 +277,11 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
                     records = [r._replace(number=name) if r.level == dataitems.ATTRIBUTE
                                and r.of == 0 and r.kind == dataitems.NAME else r for r in records]
                 rdff = dataitems.chunk(records, end)
-        return {("OJFF", number): objects["OJFF", original], ("RDFF", number): rdff}
+        # The pointer finds only a picture with flag 10h, which plain scenery lacks (a kitchen shelf
+        # and a basin made into switches could not be clicked, 2026-12-22).
+        picture = bytearray(objects["OJFF", original])
+        picture[0] |= 0x10
+        return {("OJFF", number): bytes(picture), ("RDFF", number): rdff}
     source = original
     if "loot" in actor and ("RDFF", source) not in objects:
         raise ValueError("Choose an openable chest or a hostile creature")
@@ -491,6 +495,7 @@ def fought(layout, actor):
 # Script locals for a search's item counts (talks use locals 2 and 3).
 SEARCH_COUNTS = (4, 5, 6, 7)
 ANSWER = 12  # the local a yes-or-no question's answer waits in
+HURT_LOCAL = ANSWER  # (the member a script is hurting: a question's answer is read before its actions run)
 MEMBER_LOCALS = (8, 10)  # (each with the next: the member walked to)
 FULL_PACK = "You can't carry any more! You put everything back."
 
@@ -609,7 +614,7 @@ class Story:
         self.editing = not getattr(imports, "installing", False)
         self.figures = {}
         self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
-        self.sheets = {}  # {(creature, its changes): the placement whose character sheet the rest share}
+        self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
         self.stock = stock
@@ -872,8 +877,8 @@ class Story:
         """Bring a group in on the map the party is on now, a stock one too, at the squares given."""
         keys(value, "group at side")
         group, places = self.members_of(value["group"]), value["at"]
-        if len(places) != len(group) or any(obj not in self.figures for obj in group):
-            raise ValueError("Give each custom figure of the group its own square")
+        if len(places) != len(group) or any(obj not in self.squares for obj in group):
+            raise ValueError("Give each creature of the group its own square")
         side = {"ally": 1, "foe": self.foe}.get(value.get("side", "ally"))
         if side is None:
             raise ValueError("Choose ally or foe for the group's side")
@@ -1037,9 +1042,7 @@ class Story:
                            if neg and isinstance(test, str)):
                     raise ValueError("Guard the ambush with an unless flag and set it before the fight")
                 for obj in group:
-                    if obj not in self.figures:
-                        raise ValueError("An ambush needs placed custom figures")
-                    _, x, y = self.figures[obj]
+                    x, y = self.squares[obj]
                     command(script, 0x25, -obj, 1, x, y, 6, 0)
                 self.ambushes.update(group)
                 self.fight(script, group)
@@ -1124,18 +1127,46 @@ class Story:
                 script.page()
             elif key == "talk" and value is True and actor in self.talks:
                 command(script, 0x14, 1, self.talks[actor])
+            elif key == "voice":
+                # Someone who isn't on the map speaks under their own portrait (the king, from his crystals).
+                keys(value, "face text")
+                command(script, 0x54, self.speaker_face({"face": value["face"]}, None))
+                script.say(words(value["text"]))
+                script.page()
+                if "rect" not in node and self.talk_face is not None:
+                    command(script, 0x54, self.talk_face)
+            elif key == "hurt":
+                self.hurt(script, areas.number(value, 1, 100))
             elif key == "message":
                 face = self.talk_face if "rect" not in node else None
-                if self.stock.game == "sl" and ("rect" in node or face is not None):
+                if self.stock.game == "sl":
                     # Emblem: narration is nobody's line. In a talk, the speaker's face
                     # comes back for the next line (a hall scene showed the matriarch's
-                    # words under the patriarch's face, 2026-12-21).
+                    # words under the patriarch's face, 2026-12-21). What somebody seen or a thing used
+                    # does is told so too (a jaguar walked off under a priest's face, 2026-12-22).
                     command(script, 0x54, 0)
                 self.notice(script, value)
                 if self.stock.game == "sl" and face is not None:
                     command(script, 0x54, face)
             else:
                 raise ValueError(f"Unknown or misplaced action {key}")
+
+    def hurt(self, script, most):
+        """1 to MOST points of damage to each member of the party, a roll each: 34h gives the members in
+        turn, as walk_party does, and 2Dh hurts one (the flames of SL GPL 47 at 0B2Ch)."""
+        if self.stock.game != "sl":
+            raise ValueError("Only Shattered Lands can hurt the party by script")
+        member = ("var", 0x82, HURT_LOCAL)
+        top, end = script._new("hurt"), script._new("hurt done")
+        command(script, 0x5d, 62)
+        command(script, 0x16, 9999, ("var", 2, HURT_LOCAL))
+        script.label(top)
+        command(script, 0x16, ("op", gpl.Op(0, 0x34, [member])), ("var", 2, HURT_LOCAL))
+        command(script, 0x18, ("expr", [member, "!=", number(9999)]))
+        command(script, 0x63, ("label", end))
+        command(script, 0x2d, member, ("expr", ["(", ("op", gpl.Op(0, 0x52, [("n", most - 1)])), ")", "+", number(1)]))
+        command(script, 0x64, ("label", top))
+        script.label(end)
 
     def fanfare(self, script):
         """The game's own sound with an award (SL GPL 74, 53; most of Wake's awards, 221)."""
@@ -1150,17 +1181,16 @@ class Story:
         script.shown = 0
 
     def share_sheet(self, made, actor, source, obj):
-        """Give placements of one creature with the same changes one character sheet, as the game's own
-        guards have: the engine keeps one for each own word, and once they run out makes nobody."""
+        """Give people whose finished sheets are the same one character sheet, as the game's own guards
+        have, though their pictures differ (its slaves 125 to 127 do): the engine keeps one for each own
+        word, and once they run out makes nobody."""
         from . import areasheet
-        changes = tuple(sorted((k, v) for k, v in actor["sheet"].items()
-                               if k != "name" and areasheet.FIELDS[k].sheet))
-        if not changes:
+        if not any(k != "name" and areasheet.FIELDS[k].sheet for k in actor["sheet"]):
             return  # (the creature's own sheet, unchanged: shared already)
-        owner = self.sheets.setdefault((source, changes), obj)
         records, end = dataitems.records(made["RDFF", obj])
-        sheet = bytearray(records[1].data)
-        struct.pack_into("<h", sheet, 14 if self.stock.game == "wotr" else 16, -owner)
+        sheet, word = bytearray(records[1].data), 14 if self.stock.game == "wotr" else 16
+        struct.pack_into("<h", sheet, word, 0)
+        struct.pack_into("<h", sheet, word, -self.sheets.setdefault(bytes(sheet), obj))
         records[1] = records[1]._replace(data=bytes(sheet))
         made["RDFF", obj] = dataitems.chunk(records, end)
 
@@ -1828,7 +1858,7 @@ class Story:
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
                               fought(self.layout, actor),
-                              islesart.LOOKS.get(islesart.scenery(ref))))
+                              islesart.look(ref)))
             if "sheet" in actor and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:

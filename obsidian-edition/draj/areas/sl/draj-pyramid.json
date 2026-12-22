@@ -5,7 +5,7 @@
   "area": 32,
   "name": "The Pyramid",
   "sky": "roofed",
-  "arrivals": [[83, 95], [65, 14], [83, 93]],
+  "arrivals": [[83, 95], [83, 93], [112, 64], [113, 60], [24, 95]],
   "fill": 1,
   "tiles": [
     [0,0,28,1], [1,0,28,1], [2,0,28,1], [3,0,28,1], [4,0,28,1], [5,0,28,1], [6,0,28,1], [7,0,28,1],
@@ -2006,7 +2006,7 @@
     [117,21,0], [118,21,0], [119,21,0], [120,21,0], [121,21,0], [122,21,0], [123,21,0], [12,22,76], [13,22,0],
     [14,22,0], [15,22,0], [16,22,0], [17,22,0], [18,22,0], [19,22,0], [20,22,0], [21,22,0], [22,22,0],
     [23,22,0], [24,22,0], [25,22,0], [26,22,0], [27,22,0], [28,22,0], [29,22,0], [30,22,0], [31,22,0],
-    [63,22,0], [64,22,0], [65,22,0], [66,22,0], [67,22,64], [99,22,0], [100,22,0], [101,22,0], [102,22,0],
+    [63,22,64], [64,22,64], [65,22,64], [66,22,64], [67,22,64], [99,22,0], [100,22,0], [101,22,0], [102,22,0],
     [103,22,0], [104,22,0], [105,22,0], [106,22,0], [107,22,0], [108,22,0], [109,22,0], [110,22,0],
     [111,22,0], [117,22,0], [118,22,0], [119,22,0], [120,22,0], [121,22,0], [122,22,0], [123,22,0],
     [13,23,64], [14,23,64], [15,23,0], [16,23,0], [17,23,0], [18,23,0], [19,23,0], [20,23,0], [21,23,0],
@@ -2495,7 +2495,7 @@
     [92,84,5], [93,84,8], [94,84,7], [95,84,5], [96,84,7], [97,84,4], [98,84,6], [99,84,2], [100,84,7],
     [101,84,7], [102,84,4], [103,84,8], [104,84,4], [105,84,1], [119,84,0], [120,84,0], [15,85,0], [16,85,0],
     [17,85,0], [18,85,0], [19,85,0], [20,85,0], [21,85,0], [22,85,0], [23,85,0], [24,85,0], [25,85,0],
-    [26,85,0], [27,85,0], [28,85,0], [29,85,64], [39,85,0], [77,85,0], [78,85,0], [79,85,0], [80,85,0],
+    [26,85,0], [27,85,0], [28,85,0], [29,85,64], [39,85,64], [77,85,0], [78,85,0], [79,85,0], [80,85,0],
     [81,85,0], [82,85,0], [83,85,0], [84,85,0], [85,85,0], [86,85,0], [87,85,0], [88,85,0], [89,85,0],
     [119,85,0], [120,85,0], [15,86,0], [16,86,0], [17,86,0], [18,86,0], [19,86,0], [20,86,0], [21,86,0],
     [22,86,0], [23,86,0], [24,86,0], [25,86,0], [26,86,0], [27,86,0], [28,86,0], [29,86,0], [38,86,76],
@@ -2654,7 +2654,7 @@
     [null,[655,678,0,8,-10188]], [null,[164,679,0,11,-9950]], [null,[1641,687,0,8,-10433]],
     [null,[955,688,0,14,-10213]], [null,[1019,688,0,14,-10214]], [null,[1083,688,0,14,-10215]],
     [null,[957,689,0,14,-10216]], [null,[1086,689,0,14,-10217]], [null,[1117,689,0,14,-10218]],
-    [null,[1181,689,0,14,-10219]], [null,[1020,702,0,14,-10220]], [null,[1974,702,0,8,-10181]],
+    [null,[1181,689,0,14,-10219]], [null,[1020,702,0,12,-10220]], [null,[1974,702,0,8,-10181]],
     [null,[715,706,0,8,-10185]], [null,[1931,706,0,8,-10185]], [null,[133,709,0,8,-1233]],
     [null,[239,709,0,8,-1233]], [null,[431,709,0,8,-1233]], [null,[815,714,0,8,-9939]],
     [null,[1868,716,0,8,-9948]], [null,[1733,719,0,8,-1226]], [null,[1820,719,0,8,-1226]],
@@ -2740,7 +2740,20 @@
     [null,[1619,1503,0,8,-10433]], [null,[333,1504,0,8,-10461]], [null,[511,1506,0,8,-9594]],
     [null,[1804,1506,0,8,-1390]], [null,[1113,1511,0,8,-10470]], [null,[954,1512,0,8,-10181]],
     [null,[927,1515,0,8,-10186]], [null,[1660,1516,0,8,-1213]], [null,[1568,1519,0,8,-1392]],
-    [null,[1555,1524,0,8,-1392]], [null,[1692,1525,0,8,-1564]], [null,[1049,1529,0,8,-9651]]
+    [null,[1555,1524,0,8,-1392]], [null,[1692,1525,0,8,-1564]], [null,[1049,1529,0,8,-9651]],
+    [null,[1536,1264,0,14,-321]], [null,[1584,1296,0,14,-321]], [null,[928,1280,0,14,-126]],
+    [null,[1248,1264,0,14,-272]], [null,[1408,1264,0,14,-272]], [null,[656,1280,0,14,-190]],
+    [null,[632,1372,0,8,-9565]], [null,[1824,1008,0,14,{"game":"wotr","object":521}]],
+    [null,[1888,1232,0,14,-232]], [null,[528,1472,0,14,-118]], [null,[576,1504,0,14,-181]],
+    [null,[832,1488,0,14,-104]], [null,[416,1472,0,14,-127]], [null,[448,1520,0,14,-125]],
+    [null,[1040,1040,0,14,-272]], [null,[1024,1008,0,14,-272]], [null,[1056,1008,0,14,-272]],
+    [null,[1040,1088,0,14,-272]], [null,[1424,704,0,14,-272]], [null,[1424,736,0,14,-272]],
+    [null,[1024,1136,0,14,-272]], [null,[1056,1136,0,14,-272]], [null,[1776,656,0,14,-24]],
+    [null,[1040,784,0,14,-37]], [null,[1056,816,0,14,-37]],
+    [null,[912,688,0,14,{"game":"wotr","object":540}]], [null,[928,720,0,14,{"game":"wotr","object":540}]],
+    [null,[176,1136,0,14,-125]], [null,[320,1104,0,14,-127]], [null,[336,1152,0,14,-126]],
+    [null,[288,1136,0,14,-126]], [null,[384,1344,0,14,-321]], [null,[320,1376,0,14,-321]],
+    [null,[1040,364,0,14,-10491]]
   ],
   "recast": {
     "28": {
@@ -2863,7 +2876,1832 @@
           }
         }
       ]
+    },
+    {
+      "rect": [63, 61, 5, 1],
+      "unless": ["Queen betrayed", "Queen trusted", {"gone": "Stair guards"}],
+      "actions": [
+        {"message": "The Jaguar Warriors step in front of you and draw their swords!"},
+        {"fight": "Stair guards"}
+      ]
+    },
+    {
+      "rect": [63, 69, 5, 1],
+      "unless": ["Queen betrayed", "Queen trusted", {"gone": "Warned guards"}],
+      "actions": [
+        {"message": "The Jaguar Warriors step in front of you and draw their swords!"},
+        {"fight": "Warned guards"}
+      ]
+    },
+    {
+      "rect": [86, 43, 2, 5],
+      "unless": ["Queen betrayed", "Queen trusted", {"gone": "Garden guards"}],
+      "actions": [
+        {"message": "The Jaguar Warriors step in front of you and draw their swords!"},
+        {"fight": "Garden guards"}
+      ]
+    },
+    {
+      "rect": [61, 24, 8, 3],
+      "actions": [{"message": "Bars close the king's stair. Behind them something heavy drags itself across a floor."}]
+    },
+    {
+      "rect": [90, 23, 4, 45],
+      "if": "Queen trusted",
+      "actions": [
+        {"when": {"unless": {"gone": "Stair guards"}, "actions": [{"leave": "Stair guards"}]}},
+        {"when": {"unless": {"gone": "Garden guards"}, "actions": [{"leave": "Garden guards"}]}},
+        {"when": {"unless": {"gone": "Warned guards"}, "actions": [{"leave": "Warned guards"}]}}
+      ]
+    },
+    {
+      "rect": [112, 54, 4, 4],
+      "if": "Passage shown",
+      "actions": [
+        {
+          "when": {
+            "ask": "There is a trapdoor under the straw. Do you climb down?",
+            "actions": [{"move": [32, 24, 95]}]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [21, 92, 2, 3],
+      "actions": [
+        {
+          "when": {
+            "ask": "The steps lead up to the jaguar cages. Do you go up?",
+            "actions": [{"move": [32, 113, 60]}]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [84, 41, 3, 7],
+      "unless": ["King spoke", "Basin done"],
+      "actions": [
+        {"set": "King spoke"},
+        {
+          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+        }
+      ]
+    },
+    {
+      "rect": [63, 57, 5, 3],
+      "unless": ["King spoke", "Basin done"],
+      "actions": [
+        {"set": "King spoke"},
+        {
+          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+        }
+      ]
+    },
+    {
+      "rect": [38, 42, 3, 6],
+      "unless": ["King spoke", "Basin done"],
+      "actions": [
+        {"set": "King spoke"},
+        {
+          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+        }
+      ]
+    },
+    {
+      "rect": [42, 46, 43, 12],
+      "actions": [
+        {
+          "when": {
+            "if": ["Basin done", "Captives freed", {"gone": "Drained templar"}],
+            "unless": "Golem up",
+            "actions": [
+              {"sound": 72},
+              {
+                "message": "Something heavy is coming down the king's stair. The floor shakes with every step!"
+              },
+              {
+                "when": {
+                  "ask": "The captives are already out. Do you run for the gate?",
+                  "actions": [
+                    {"set": "Golem up"},
+                    {"message": "You run! Behind you, the stair breaks under its feet."},
+                    {"move": [17, 83, 14]}
+                  ],
+                  "else": [{"when": {"unless": "Golem up", "actions": [{"set": "Golem up"}, {"ambush": "Golem"}]}}]
+                }
+              }
+            ],
+            "else": [
+              {
+                "when": {
+                  "unless": ["Golem up", "Captives freed"],
+                  "if": ["Basin done", {"gone": "Drained templar"}],
+                  "actions": [
+                    {"set": "Golem up"},
+                    {"sound": 72},
+                    {
+                      "message": "Something heavy is coming down the king's stair. The floor shakes with every step!"
+                    },
+                    {"ambush": "Golem behind"}
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
-  "requires": ["draj-market.json", "draj-villa.json", "draj-sewers.json", "draj-teaquetzl.json"]
+  "requires": ["draj-market.json", "draj-villa.json", "draj-sewers.json", "draj-teaquetzl.json"],
+  "flags": {
+    "Serf roll": {"number": 169, "bit": 0},
+    "Passage shown": {"number": 169, "bit": 1},
+    "Captives freed": {"number": 169, "bit": 2},
+    "Met Chimali": {"number": 169, "bit": 3},
+    "Raam news": {"number": 169, "bit": 4},
+    "Nauhyotl shamed": {"number": 169, "bit": 5},
+    "Met queen": {"number": 169, "bit": 6},
+    "Queen trusted": {"number": 169, "bit": 7},
+    "Queen betrayed": {"number": 169, "bit": 8},
+    "King spoke": {"number": 169, "bit": 9},
+    "Basin done": {"number": 169, "bit": 10},
+    "Basin broken": {"number": 169, "bit": 11},
+    "Basin carried": {"number": 169, "bit": 12},
+    "Golem up": {"number": 169, "bit": 13},
+    "Day roll": {"number": 169, "bit": 14},
+    "Night roll": {"number": 169, "bit": 15}
+  },
+  "shared": {"Tlotipec vouches": "draj-villa.json", "Sickness known": "draj-market.json"},
+  "external": ["Serf roll"],
+  "items": {"sword": {"base": 1013, "name": "Sword of Draj", "bonus": 2, "value": 3000}},
+  "encounter": [
+    {"visit": "Day roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Hall priests"},
+    {"visit": "Night roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "Hall watch"}
+  ],
+  "actors": [
+    {
+      "at": [1536, 1264, 321],
+      "mood": "talk",
+      "group": "Hall priests",
+      "sheet": {
+        "name": "Moon Priest",
+        "class 1": 19,
+        "level 1": 6,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 18,
+        "save death": 9,
+        "save wand": 13,
+        "save petrify": 12,
+        "save breath": 15,
+        "save spell": 14,
+        "WIS": 15,
+        "base WIS": 15,
+        "award": 270
+      },
+      "face": 76,
+      "loot": [1020, 1030, 1031],
+      "sight": {"range": 7, "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "Slaves! Who let you into this hall?",
+          "answers": [
+            {"text": "  We bring meat for the jaguars.", "next": "meat"},
+            {"text": "  Is this where the king lives?", "next": "king"},
+            {"text": "  Nobody lets us in anywhere.", "next": "fight"},
+            {"text": "We're leaving. Goodbye."}
+          ]
+        },
+        {"id": "meat", "text": "Then use the east passage, and don't drip on the floor!"},
+        {
+          "id": "king",
+          "text": "He's upstairs, and he's hungry. Get back to work before I send you to him!",
+          "answers": [{"text": "  We bring meat for the jaguars.", "next": "meat"}, {"text": "We're going. Goodbye."}]
+        },
+        {"id": "fight", "text": "Guards! Guards!", "actions": [{"fight": "Hall priests"}]}
+      ],
+      "gear": {}
+    },
+    {
+      "at": [1584, 1296, 321],
+      "mood": "peaceful",
+      "group": "Hall priests",
+      "sheet": {
+        "name": "Moon Priest",
+        "class 1": 19,
+        "level 1": 6,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 18,
+        "save death": 9,
+        "save wand": 13,
+        "save petrify": 12,
+        "save breath": 15,
+        "save spell": 14,
+        "WIS": 15,
+        "base WIS": 15,
+        "award": 270
+      },
+      "loot": [1020, 1030, 1031, 31020],
+      "gear": {}
+    },
+    {
+      "at": [928, 1280, 126],
+      "mood": "talk",
+      "group": "Hall priests' slave",
+      "sheet": {
+        "name": "Slave",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "award": 65,
+        "prior 1": 0
+      },
+      "face": 53,
+      "talk": [
+        {
+          "text": "I'm sweeping! See? I'm sweeping.",
+          "answers": [
+            {"text": "  What's up the big stair?", "next": "stair"},
+            {"text": "  Where does everybody sleep?", "next": "sick"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "stair",
+          "text": "The garden. I've never seen it. The warriors on the stair won't let you, either."
+        },
+        {
+          "id": "sick",
+          "text": "They don't, up here. They just fall down. I carried two of them out this morning."
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [1248, 1264, 272],
+      "mood": "talk",
+      "group": "Hall watch",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "face": 90,
+      "loot": [1013, 1022, 1023, 1026, 31031],
+      "sight": {"range": 7, "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "Who's there? The temple is shut!",
+          "answers": [
+            {"text": "  We feed the jaguars.", "next": "feed"},
+            {"text": "  Get out of our way.", "next": "fight"},
+            {"text": "We're leaving. Goodbye."}
+          ]
+        },
+        {"id": "feed", "text": "At this hour? Use the east passage. And stay off the big stair!"},
+        {"id": "fight", "text": "Thieves! Kill them!", "actions": [{"fight": "Hall watch"}]}
+      ],
+      "gear": {}
+    },
+    {
+      "at": [1408, 1264, 272],
+      "mood": "peaceful",
+      "group": "Hall watch",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "loot": [1013, 1022, 1023, 1026],
+      "gear": {}
+    },
+    {
+      "at": [656, 1280, 190],
+      "mood": "talk",
+      "sheet": {
+        "name": "Kitchen Slave",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "award": 65,
+        "prior 1": 0
+      },
+      "face": 27,
+      "talk": [
+        {
+          "text": "Are you here to help? The cook fell over yesterday, and I can't lift that pot by myself.",
+          "answers": [
+            {"text": "  What happened to the cook?", "next": "cook"},
+            {"text": "  What's behind that shelf?", "next": "shelf"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "cook", "text": "He sat down, and he hasn't got up. They've put him with the others."},
+        {"id": "shelf", "text": "Rats! Big ones. One of them sneezed last night."}
+      ],
+      "gear": {}
+    },
+    {
+      "at": [632, 1372, 9565],
+      "switch": {
+        "actions": [
+          {
+            "when": {
+              "if": "Passage shown",
+              "actions": [
+                {"message": "You lean on the shelf. It swings aside, and there is a passage behind it!"},
+                {"unblock": [38, 85]},
+                {"unblock": [39, 85]},
+                {"unblock": [40, 85]},
+                {"remove": [39, 85]}
+              ],
+              "else": [{"message": "The shelf doesn't move. There are scratches on the floor beside it."}]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [1824, 1008, {"game": "wotr", "object": 521}],
+      "mood": "peaceful",
+      "group": "Jaguar",
+      "sheet": {
+        "name": "Jaguar",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 22,
+        "max hp": 22,
+        "rolled hp": 22,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 15,
+        "base STR": 15,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 3,
+        "base INT": 3,
+        "base ac": 6,
+        "ac": 6,
+        "dice 1": 1,
+        "sides 1": 3,
+        "bonus 1": 0,
+        "dice 2": 1,
+        "sides 2": 3,
+        "bonus 2": 0,
+        "dice 3": 1,
+        "sides 3": 8,
+        "bonus 3": 0,
+        "halves 1": 2,
+        "halves 2": 2,
+        "halves 3": 2,
+        "award": 270
+      },
+      "sight": {
+        "range": 7,
+        "actions": [
+          {
+            "when": {
+              "if": {"member": "Ranger"},
+              "actions": [
+                {
+                  "message": "The jaguar looks at you for a long time. Then it turns, and walks back into the dark."
+                },
+                {"leave": true}
+              ],
+              "else": [
+                {
+                  "when": {
+                    "if": {"member": "Druid"},
+                    "actions": [
+                      {
+                        "message": "The jaguar looks at you for a long time. Then it turns, and walks back into the dark."
+                      },
+                      {"leave": true}
+                    ],
+                    "else": [
+                      {"message": "A jaguar comes out of the dark, its belly flat to the floor!"},
+                      {"fight": "self"}
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "gear": {}
+    },
+    {
+      "at": [1888, 1232, 232],
+      "mood": "talk",
+      "sheet": {
+        "name": "Xicotencatl",
+        "class 1": 12,
+        "level 1": 3,
+        "hp": 14,
+        "max hp": 14,
+        "rolled hp": 14,
+        "thac0": 18,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 10,
+        "save breath": 16,
+        "save spell": 15,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 15,
+        "base DEX": 15,
+        "WIS": 14,
+        "base WIS": 14
+      },
+      "face": 98,
+      "talk": [
+        {
+          "text": "I heard it stop. All those sleepers! Thank you.",
+          "if": "Basin done",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "The trapdoor is under the straw, in the broken cage. Go quickly, and shut it after you.",
+          "if": "Passage shown",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Tlotipec sent word about you. Come in, and keep your voice down.",
+          "if": "Tlotipec vouches",
+          "answers": [
+            {"text": "  He said we should meet some people.", "next": "people"},
+            {"text": "  What happened to that cage?", "next": "cage"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You shouldn't be back here! They haven't been fed.",
+          "answers": [
+            {"text": "  What happened to that cage?", "next": "cage"},
+            {"text": "  People fall asleep and don't wake up.", "next": "sleep", "if": "Sickness known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "cage",
+          "text": "It was broken when I came in. One of them is loose. I'm not going out there, are you?"
+        },
+        {"id": "sleep", "text": "I only feed the cats. Go and ask somebody else."},
+        {
+          "id": "people",
+          "text": "They're under your feet. The Veiled Alliance! Something has made them sick, and I don't know what.",
+          "answers": [{"text": "  Take us to them.", "next": "show"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "show",
+          "text": "There's a trapdoor under the straw, in the broken cage. Tell them Xicotencatl sent you.",
+          "actions": [{"set": "Passage shown"}]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [528, 1472, 118],
+      "mood": "talk",
+      "sheet": {
+        "name": "Chimali",
+        "class 1": 11,
+        "level 1": 4,
+        "hp": 14,
+        "max hp": 14,
+        "rolled hp": 14,
+        "thac0": 17,
+        "save death": 14,
+        "save wand": 11,
+        "save petrify": 13,
+        "save breath": 15,
+        "save spell": 12,
+        "STR": 12,
+        "base STR": 12,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 20,
+        "base INT": 20,
+        "WIS": 13,
+        "base WIS": 13,
+        "CHA": 21,
+        "base CHA": 21
+      },
+      "face": 46,
+      "sight": {"range": 7, "unless": "Met Chimali", "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "We leave tonight. The king will turn the city over to get that thing back!",
+          "if": "Basin carried",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "You broke it! I felt it stop. Two of them are sitting up already, and they want soup.",
+          "if": "Basin broken",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Whatever you did up there, it stopped! Two of them are sitting up already, and they want soup.",
+          "if": "Basin done",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "You're back. Is it done?",
+          "if": "Met Chimali",
+          "answers": [
+            {"text": "  What made them sick?", "next": "ill"},
+            {"text": "  How do we get up there?", "next": "up"},
+            {"text": "  Could you hide it, if we took it?", "next": "hide"},
+            {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "text": "So Xicotencatl trusts you. Then I will, too. I'm Chimali.",
+          "actions": [{"set": "Met Chimali"}],
+          "answers": [
+            {"text": "  What made them sick?", "next": "ill"},
+            {"text": "  You're a wizard. Can't you stop it?", "next": "burn"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "ill",
+          "text": "Something above us is drinking us like water. It started the night the king came home.",
+          "answers": [
+            {"text": "  What's above us?", "next": "above"},
+            {"text": "  You're a wizard. Can't you stop it?", "next": "burn"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "above",
+          "text": "The king's Crystal Garden. Only he and the queen go in. I can't tell you what's in there.",
+          "answers": [
+            {"text": "  How do we get up there?", "next": "up"},
+            {"text": "  Could you hide it, if we took it?", "next": "hide"},
+            {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "burn",
+          "text": "I could burn that thing to dust from here. I choose not to. The king would notice.",
+          "answers": [
+            {"text": "  How do we get up there?", "next": "up"},
+            {"text": "  What's above us?", "next": "above"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "up",
+          "text": "Go through the kitchen to the hall, and up the big stair. There will be warriors on it.",
+          "answers": [
+            {"text": "  Could you hide it, if we took it?", "next": "hide"},
+            {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "hide",
+          "text": "If you can carry it, we can mask it. But he'd hunt for it, and we'd have to leave here the same night.",
+          "answers": [
+            {"text": "  How do we get up there?", "next": "up"},
+            {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "queen",
+          "text": "Two people in Raam say she's their daughter. Soldiers took her, twenty years ago. Her name was Niobe.",
+          "actions": [{"set": "Raam news"}],
+          "answers": [
+            {"text": "  How do we get up there?", "next": "up"},
+            {"text": "  Could you hide it, if we took it?", "next": "hide"},
+            {"text": "Goodbye."}
+          ]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [576, 1504, 181],
+      "mood": "talk",
+      "sheet": {
+        "name": "Cocoton",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 45,
+        "max hp": 45,
+        "rolled hp": 45,
+        "thac0": 11,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 20,
+        "base STR": 20,
+        "DEX": 13,
+        "base DEX": 13,
+        "CON": 20,
+        "base CON": 20,
+        "INT": 20,
+        "base INT": 20,
+        "WIS": 15,
+        "base WIS": 15,
+        "CHA": 12,
+        "base CHA": 12
+      },
+      "face": 37,
+      "talk": [
+        {
+          "text": "Chimali talks. I listen.",
+          "answers": [
+            {"text": "  We haven't seen her cast a spell.", "next": "spell"},
+            {"text": "  What do you do here?", "next": "do"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "spell", "text": "She's saving her strength. You should save yours."},
+        {"id": "do", "text": "I carry the ones who can't walk. There are more every day."}
+      ],
+      "gear": {}
+    },
+    {
+      "at": [832, 1488, 104],
+      "mood": "talk",
+      "sheet": {
+        "name": "Nauhyotl",
+        "class 1": 11,
+        "level 1": 12,
+        "hp": 35,
+        "max hp": 35,
+        "rolled hp": 35,
+        "thac0": 17,
+        "save death": 11,
+        "save wand": 7,
+        "save petrify": 9,
+        "save breath": 11,
+        "save spell": 8,
+        "STR": 13,
+        "base STR": 13,
+        "DEX": 14,
+        "base DEX": 14,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 16,
+        "base INT": 16,
+        "WIS": 10,
+        "base WIS": 10,
+        "CHA": 12,
+        "base CHA": 12,
+        "race": 1
+      },
+      "face": 117,
+      "talk": [
+        {"text": "I have nothing to say to you.", "if": "Nauhyotl shamed", "answers": [{"text": "Goodbye."}]},
+        {
+          "text": "I'm not sick! I only sat down for a moment.",
+          "answers": [
+            {"text": "  What are you hiding in your hand?", "next": "coin"},
+            {"text": "  How long have you been here?", "next": "long"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "long",
+          "text": "Twelve years. I came when Diatlaxi led us. He was stricter. He was better.",
+          "answers": [{"text": "  What are you hiding in your hand?", "next": "coin"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "coin",
+          "text": "Nothing! It's... all right, it's gold. An old templar left it in my room. I never told him anything!",
+          "answers": [
+            {"text": "  Get rid of it. We won't tell.", "next": "quiet"},
+            {"text": "  Chimali has to know about this.", "next": "shame"}
+          ]
+        },
+        {"id": "quiet", "text": "Thank you. I've tried to throw it away a hundred times. Tonight I will."},
+        {
+          "id": "shame",
+          "text": "You'd shame me in front of HER? Then go up there, and see how far you get!",
+          "actions": [
+            {"set": "Nauhyotl shamed"},
+            {
+              "when": {
+                "unless": ["Queen trusted", "Basin done"],
+                "actions": [{"spawn": {"group": "Warned guards", "at": [[64, 71], [66, 71]], "side": "ally"}}]
+              }
+            }
+          ]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [416, 1472, 127],
+      "mood": "peaceful",
+      "sheet": {
+        "name": "Sick Wizard",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 2,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "award": 65,
+        "prior 1": 0
+      },
+      "gear": {}
+    },
+    {
+      "at": [448, 1520, 125],
+      "mood": "peaceful",
+      "sheet": {
+        "name": "Sick Wizard",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 2,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "award": 65,
+        "prior 1": 0
+      },
+      "gear": {}
+    },
+    {
+      "at": [1040, 1040, 272],
+      "mood": "talk",
+      "group": "Stair guards",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "face": 90,
+      "loot": [1013, 1022, 1023, 1026, 31018],
+      "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
+      "talk": [
+        {"text": "Go on. He's by the basin.", "if": "Queen betrayed", "answers": [{"text": "Goodbye."}]},
+        {
+          "text": "Stop! Nobody goes into the king's garden!",
+          "answers": [
+            {"text": "  The queen is plotting against the king.", "next": "queen", "if": "Met queen"},
+            {"text": "  Who's in there?", "next": "in"},
+            {"text": "  Get out of our way.", "next": "fight"},
+            {"text": "We're leaving. Goodbye."}
+          ]
+        },
+        {
+          "id": "in",
+          "text": "The high templar. He eats in there. He sleeps in there. He never comes out.",
+          "answers": [{"text": "  Get out of our way.", "next": "fight"}, {"text": "We're leaving. Goodbye."}]
+        },
+        {
+          "id": "queen",
+          "text": "The QUEEN? You'd better tell the high templar that yourselves. If you're lying, he'll kill you, not us.",
+          "actions": [{"set": "Queen betrayed"}]
+        },
+        {"id": "fight", "text": "Kill them!", "actions": [{"fight": "Stair guards"}]}
+      ],
+      "gear": {}
+    },
+    {
+      "at": [1024, 1008, 272],
+      "mood": "peaceful",
+      "group": "Stair guards",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "loot": [1013, 1022, 1023, 1026],
+      "gear": {}
+    },
+    {
+      "at": [1056, 1008, 272],
+      "mood": "peaceful",
+      "group": "Stair guards",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "loot": [1013, 1022, 1023, 1026],
+      "gear": {}
+    },
+    {
+      "at": [1040, 1088, 272],
+      "mood": "peaceful",
+      "group": "Stair guards",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "loot": [1013, 1022, 1023, 1026],
+      "gear": {}
+    },
+    {
+      "at": [1424, 704, 272],
+      "mood": "talk",
+      "group": "Garden guards",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "face": 90,
+      "loot": [1013, 1022, 1023, 1026],
+      "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
+      "talk": [
+        {"text": "Go on. He's by the basin.", "if": "Queen betrayed", "answers": [{"text": "Goodbye."}]},
+        {
+          "text": "Stop! Nobody goes into the king's garden!",
+          "answers": [
+            {"text": "  The queen is plotting against the king.", "next": "queen", "if": "Met queen"},
+            {"text": "  Who's in there?", "next": "in"},
+            {"text": "  Get out of our way.", "next": "fight"},
+            {"text": "We're leaving. Goodbye."}
+          ]
+        },
+        {
+          "id": "in",
+          "text": "The high templar. He eats in there. He sleeps in there. He never comes out.",
+          "answers": [{"text": "  Get out of our way.", "next": "fight"}, {"text": "We're leaving. Goodbye."}]
+        },
+        {
+          "id": "queen",
+          "text": "The QUEEN? You'd better tell the high templar that yourselves. If you're lying, he'll kill you, not us.",
+          "actions": [{"set": "Queen betrayed"}]
+        },
+        {"id": "fight", "text": "Kill them!", "actions": [{"fight": "Garden guards"}]}
+      ],
+      "gear": {}
+    },
+    {
+      "at": [1424, 736, 272],
+      "mood": "peaceful",
+      "group": "Garden guards",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "loot": [1013, 1022, 1023, 1026, 31031],
+      "gear": {}
+    },
+    {
+      "at": [1024, 1136, 272],
+      "mood": "peaceful",
+      "group": "Warned guards",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "loot": [1013, 1022, 1023, 1026],
+      "gear": {}
+    },
+    {
+      "at": [1056, 1136, 272],
+      "mood": "peaceful",
+      "group": "Warned guards",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "loot": [1013, 1022, 1023, 1026],
+      "gear": {}
+    },
+    {
+      "at": [1776, 656, 24],
+      "mood": "talk",
+      "sheet": {
+        "name": "Tionaca",
+        "class 1": 16,
+        "level 1": 8,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 18,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "DEX": 15,
+        "base DEX": 15,
+        "INT": 16,
+        "base INT": 16,
+        "CHA": 18,
+        "base CHA": 18,
+        "spell set": 0,
+        "psionic set": 0
+      },
+      "face": 64,
+      "sight": {"range": 8, "unless": "Met queen", "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "It has stopped. He is screaming up there. Go now, before he sends something down.",
+          "if": "Basin done",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "You sold me to Maxtlixoco. Get out of my sight.",
+          "if": "Queen betrayed",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "The stair is clear. Why are you still here?",
+          "if": "Queen trusted",
+          "answers": [
+            {"text": "  How do we turn the basin?", "next": "turn"},
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You again. Have you made up your minds?",
+          "if": "Met queen",
+          "answers": [
+            {"text": "  We'll do it. Send the guards away.", "next": "deal"},
+            {"text": "  Why do you want it gone?", "next": "why"},
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "text": "If I wanted you dead, the guards would be here. Speak quietly. The crystals listen.",
+          "actions": [{"set": "Met queen"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What do you want?", "next": "want"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "who",
+          "text": "Tionaca. I am the queen of Draj. You may stop staring.",
+          "answers": [{"text": "  What do you want?", "next": "want"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "want",
+          "text": "There is a basin in the garden. It drinks the life out of my city and feeds it to the king. I want it gone.",
+          "answers": [
+            {"text": "  We'll do it. Send the guards away.", "next": "deal"},
+            {"text": "  Why do you want it gone?", "next": "why"},
+            {"text": "  We don't trust you.", "next": "no"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "why",
+          "text": "It makes him strong. I like him better weak.",
+          "answers": [
+            {"text": "  You want his throne.", "next": "throne"},
+            {"text": "  We'll do it. Send the guards away.", "next": "deal"},
+            {"text": "  We don't trust you.", "next": "no"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "throne",
+          "text": "Say that any louder, and we both die here.",
+          "answers": [
+            {"text": "  We'll do it. Send the guards away.", "next": "deal"},
+            {"text": "  We don't trust you.", "next": "no"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "no", "text": "Then do not. The warriors on the stair will not trust you, either."},
+        {
+          "id": "deal",
+          "text": "Good. I will send the warriors to look for thieves in the archive. They are not clever men.",
+          "actions": [{"set": "Queen trusted"}],
+          "answers": [{"text": "  How do we get rid of the basin?", "next": "turn"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "turn",
+          "text": "The bowl turns on its foot. It drinks from the one who stands under the lip. Let that be Maxtlixoco.",
+          "answers": [
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "niobe",
+          "text": "I do not know that name. Do not say it here again.",
+          "actions": [{"clear": "Raam news"}]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [1040, 784, 37],
+      "mood": "talk",
+      "group": "High templar",
+      "sheet": {
+        "name": "Maxtlixoco",
+        "class 1": 19,
+        "level 1": 15,
+        "hp": 45,
+        "max hp": 45,
+        "rolled hp": 45,
+        "thac0": 12,
+        "save death": 5,
+        "save wand": 9,
+        "save petrify": 8,
+        "save breath": 11,
+        "save spell": 10,
+        "STR": 14,
+        "base STR": 14,
+        "WIS": 18,
+        "base WIS": 18,
+        "INT": 15,
+        "base INT": 15,
+        "award": 4000
+      },
+      "face": 79,
+      "loot": [{"item": "sword"}, 1033, 1034, 1035, 1189],
+      "sight": {"range": 9, "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "So the queen wants it broken? I've waited years to hear that! Thank you. You can die here.",
+          "if": "Queen betrayed",
+          "answers": [
+            {"text": "  Take hold of the bowl, and turn it on him.", "next": "turn", "if": "Queen trusted"},
+            {
+              "text": "  Turn the bowl on him with the Way.",
+              "next": "turn",
+              "if": {"class": "Psionicist"},
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  Turn the bowl's magic on him.",
+              "next": "turn",
+              "if": {"class": "Preserver"},
+              "unless": ["Queen trusted", {"class": "Psionicist"}]
+            },
+            {"text": "  Get away from that thing!", "next": "fight"}
+          ]
+        },
+        {
+          "text": "Slaves, in the king's garden! Don't touch the crystals. They bite.",
+          "answers": [
+            {"text": "  What does it do?", "next": "what"},
+            {
+              "text": "  The queen wants your basin gone.",
+              "next": "tell",
+              "if": "Met queen",
+              "unless": ["Queen betrayed", "Queen trusted"]
+            },
+            {"text": "  Take hold of the bowl, and turn it on him.", "next": "turn", "if": "Queen trusted"},
+            {
+              "text": "  Turn the bowl on him with the Way.",
+              "next": "turn",
+              "if": {"class": "Psionicist"},
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  Turn the bowl's magic on him.",
+              "next": "turn",
+              "if": {"class": "Preserver"},
+              "unless": ["Queen trusted", {"class": "Psionicist"}]
+            },
+            {"text": "  Get away from that thing!", "next": "fight"}
+          ]
+        },
+        {
+          "id": "what",
+          "text": "It drinks. The king drinks from it. Stand there a little longer, and he'll drink you, too!",
+          "answers": [
+            {
+              "text": "  The queen wants your basin gone.",
+              "next": "tell",
+              "if": "Met queen",
+              "unless": ["Queen betrayed", "Queen trusted"]
+            },
+            {"text": "  Take hold of the bowl, and turn it on him.", "next": "turn", "if": "Queen trusted"},
+            {
+              "text": "  Turn the bowl on him with the Way.",
+              "next": "turn",
+              "if": {"class": "Psionicist"},
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  Turn the bowl's magic on him.",
+              "next": "turn",
+              "if": {"class": "Preserver"},
+              "unless": ["Queen trusted", {"class": "Psionicist"}]
+            },
+            {"text": "  Get away from that thing!", "next": "fight"}
+          ]
+        },
+        {
+          "id": "tell",
+          "text": "Does she? The king will hear of it tonight. He won't hear of you. Guards! Shut the garden!",
+          "actions": [
+            {"set": "Queen betrayed"},
+            {"fight": "High templar"},
+            {"when": {"unless": {"gone": "Stair guards"}, "actions": [{"fight": "Stair guards"}]}}
+          ]
+        },
+        {
+          "id": "fight",
+          "text": "Guards! Kill them, and give them to the basin!",
+          "actions": [
+            {"fight": "High templar"},
+            {"when": {"unless": {"gone": "Stair guards"}, "actions": [{"fight": "Stair guards"}]}}
+          ]
+        },
+        {
+          "id": "turn",
+          "text": "What are you doing? Take your hands off it!",
+          "actions": [
+            {"message": "The bowl swings round. Light pours out of Maxtlixoco, and out of you, too!"},
+            {"hurt": 12},
+            {"spawn": {"group": "Drained templar", "at": [[66, 50]], "side": "foe"}},
+            {"leave": true},
+            {"set": "Basin done"},
+            {"message": "The bowl cracks from lip to foot. The light goes out."},
+            {"voice": {"face": 32, "text": "My own weapon! You learned something in my arena, after all."}},
+            {"fight": "Drained templar"}
+          ]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [1056, 816, 37],
+      "mood": "peaceful",
+      "group": "Drained templar",
+      "sheet": {
+        "name": "Maxtlixoco",
+        "class 1": 19,
+        "level 1": 15,
+        "hp": 9,
+        "max hp": 45,
+        "rolled hp": 45,
+        "thac0": 12,
+        "save death": 5,
+        "save wand": 9,
+        "save petrify": 8,
+        "save breath": 11,
+        "save spell": 10,
+        "STR": 14,
+        "base STR": 14,
+        "WIS": 18,
+        "base WIS": 18,
+        "INT": 15,
+        "base INT": 15,
+        "award": 4000
+      },
+      "face": 79,
+      "loot": [{"item": "sword"}, 1033, 1034, 1035, 1189],
+      "gear": {}
+    },
+    {
+      "at": [1020, 702, 10220],
+      "switch": {
+        "actions": [
+          {
+            "when": {
+              "if": "Basin done",
+              "actions": [{"message": "The bowl is dark and dry."}],
+              "else": [
+                {
+                  "when": {
+                    "if": [{"gone": "High templar"}, {"gone": "Drained templar"}],
+                    "actions": [
+                      {
+                        "when": {
+                          "ask": "The bowl hums. It makes you tired to stand near it. Do you break it?",
+                          "actions": [
+                            {"hurt": 8},
+                            {
+                              "when": {
+                                "if": {"check": ["STR", 10, 0]},
+                                "actions": [
+                                  {"set": "Basin done"},
+                                  {"set": "Basin broken"},
+                                  {"sound": 72},
+                                  {
+                                    "message": "The bowl breaks! All over the garden, the crystals ring like bells."
+                                  },
+                                  {"xp": 10000},
+                                  {
+                                    "voice": {
+                                      "face": 32,
+                                      "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
+                                    }
+                                  }
+                                ],
+                                "else": [{"message": "The crystals cut your hands to the bone, but the bowl holds."}]
+                              }
+                            }
+                          ],
+                          "else": [
+                            {
+                              "when": {
+                                "if": "Met Chimali",
+                                "actions": [
+                                  {
+                                    "when": {
+                                      "ask": "Do you carry the bowl down to Chimali's wizards?",
+                                      "actions": [
+                                        {
+                                          "when": {
+                                            "if": {"check": ["STR", 14, 2]},
+                                            "actions": [
+                                              {"set": "Basin done"},
+                                              {"set": "Basin carried"},
+                                              {
+                                                "message": "You lift the bowl off its foot. Men in gray come up the stair, throw a blanket over it, and are gone."
+                                              },
+                                              {"xp": 10000},
+                                              {
+                                                "voice": {
+                                                  "face": 32,
+                                                  "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
+                                                }
+                                              }
+                                            ],
+                                            "else": [{"message": "The bowl is too heavy. You can't lift it."}]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "else": [{"message": "Maxtlixoco stands between you and the bowl."}]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [912, 688, {"game": "wotr", "object": 540}],
+      "mood": "peaceful",
+      "group": "Golem",
+      "sheet": {
+        "name": "Obsidian Golem",
+        "class 1": 9,
+        "level 1": 12,
+        "hp": 54,
+        "max hp": 54,
+        "rolled hp": 54,
+        "thac0": 9,
+        "save death": 7,
+        "save wand": 9,
+        "save petrify": 8,
+        "save breath": 8,
+        "save spell": 10,
+        "STR": 15,
+        "base STR": 15,
+        "INT": 3,
+        "base INT": 3,
+        "base ac": 4,
+        "ac": 4,
+        "dice 1": 4,
+        "sides 1": 10,
+        "bonus 1": 0,
+        "halves 1": 2,
+        "halves 2": 0,
+        "halves 3": 0,
+        "award": 9000
+      },
+      "gear": {}
+    },
+    {
+      "at": [928, 720, {"game": "wotr", "object": 540}],
+      "mood": "peaceful",
+      "group": "Golem behind",
+      "sheet": {
+        "name": "Obsidian Golem",
+        "class 1": 9,
+        "level 1": 12,
+        "hp": 54,
+        "max hp": 54,
+        "rolled hp": 54,
+        "thac0": 9,
+        "save death": 7,
+        "save wand": 9,
+        "save petrify": 8,
+        "save breath": 8,
+        "save spell": 10,
+        "STR": 15,
+        "base STR": 15,
+        "INT": 3,
+        "base INT": 3,
+        "base ac": 4,
+        "ac": 4,
+        "dice 1": 4,
+        "sides 1": 10,
+        "bonus 1": 0,
+        "halves 1": 2,
+        "halves 2": 0,
+        "halves 3": 0,
+        "award": 9000
+      },
+      "gear": {}
+    },
+    {
+      "at": [176, 1136, 125],
+      "mood": "peaceful",
+      "group": "Captives",
+      "sheet": {
+        "name": "Captive",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "award": 65,
+        "prior 1": 0
+      },
+      "gear": {}
+    },
+    {
+      "at": [320, 1104, 127],
+      "mood": "peaceful",
+      "group": "Captives",
+      "sheet": {
+        "name": "Captive",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "award": 65,
+        "prior 1": 0
+      },
+      "gear": {}
+    },
+    {
+      "at": [336, 1152, 126],
+      "mood": "peaceful",
+      "group": "Captives",
+      "sheet": {
+        "name": "Captive",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "award": 65,
+        "prior 1": 0
+      },
+      "gear": {}
+    },
+    {
+      "at": [288, 1136, 126],
+      "mood": "talk",
+      "group": "Captives",
+      "sheet": {
+        "name": "Captive",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "award": 65,
+        "prior 1": 0
+      },
+      "face": 58,
+      "sight": {"range": 7, "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "Are they dead? Both of them? Then we're going! Which way?",
+          "if": {"gone": "Moon priests"},
+          "answers": [
+            {"text": "  Through the hall and out of the gate. Run!", "next": "gate"},
+            {"text": "  Behind the kitchen. Friends will hide you.", "next": "hide", "if": "Met Chimali"},
+            {"text": "Wait here. Goodbye."}
+          ]
+        },
+        {
+          "text": "Quiet! The priests are next door. They'll hear you!",
+          "answers": [
+            {"text": "  What do they want with you?", "next": "what"},
+            {"text": "  We'll get you out.", "next": "help"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "what",
+          "text": "They wash us, and then they take us up to the garden. Nobody comes back from there.",
+          "answers": [{"text": "  We'll get you out.", "next": "help"}, {"text": "Goodbye."}]
+        },
+        {"id": "help", "text": "Then get rid of the priests first! We can't outrun them."},
+        {
+          "text": "You heard them! Pick up the little one, and run!",
+          "actions": [{"set": "Captives freed"}, {"xp": 5000}, {"leave": "Captives"}],
+          "id": "gate"
+        },
+        {
+          "text": "Friends? In here?! All right. Come on, all of you!",
+          "actions": [{"set": "Captives freed"}, {"xp": 5000}, {"leave": "Captives"}],
+          "id": "hide"
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [384, 1344, 321],
+      "mood": "talk",
+      "group": "Moon priests",
+      "sheet": {
+        "name": "Moon Priest",
+        "class 1": 19,
+        "level 1": 6,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 18,
+        "save death": 9,
+        "save wand": 13,
+        "save petrify": 12,
+        "save breath": 15,
+        "save spell": 14,
+        "WIS": 15,
+        "base WIS": 15,
+        "award": 270
+      },
+      "face": 76,
+      "loot": [1020, 1030, 1031, 31018],
+      "sight": {"range": 6, "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "You're not on the list. Are you today's, or tomorrow's?",
+          "answers": [
+            {"text": "  The queen sends for all the captives.", "next": "queen", "if": "Queen trusted"},
+            {"text": "  We're here for the captives.", "next": "fight"},
+            {"text": "Tomorrow's. Goodbye."}
+          ]
+        },
+        {
+          "id": "queen",
+          "text": "All of them? She never told ME that. Fine! Less washing for us. Come on, you.",
+          "actions": [{"leave": "Moon priests"}]
+        },
+        {"id": "fight", "text": "You can join them!", "actions": [{"fight": "Moon priests"}]}
+      ],
+      "gear": {}
+    },
+    {
+      "at": [320, 1376, 321],
+      "mood": "peaceful",
+      "group": "Moon priests",
+      "sheet": {
+        "name": "Moon Priest",
+        "class 1": 19,
+        "level 1": 6,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 18,
+        "save death": 9,
+        "save wand": 13,
+        "save petrify": 12,
+        "save breath": 15,
+        "save spell": 14,
+        "WIS": 15,
+        "base WIS": 15,
+        "award": 270
+      },
+      "loot": [1020, 1030, 1031],
+      "gear": {}
+    }
+  ]
 }
