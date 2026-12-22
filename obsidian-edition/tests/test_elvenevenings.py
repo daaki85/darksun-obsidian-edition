@@ -141,7 +141,8 @@ class GameFiles(unittest.TestCase):
 
     def test_the_people(self):
         for place, wake in PLACES:
-            stock = self.stock[wake].objects
+            files = self.stock[wake].files  # (the game's own: Stock.objects has these people already)
+            stock = gff.read_gff(files["OBJEX.GFF" if wake else "SEGOBJEX.GFF"].read_bytes())
             made = ee.object_chunks(stock, wake)
             self.assertFalse(set(made) & set(stock))
             sheets = set()

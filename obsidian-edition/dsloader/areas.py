@@ -150,8 +150,10 @@ class Stock:
 
     @cached_property
     def objects(self):
+        """The game's objects and pictures as the mod shows them: redrawn figures, carried weapons, its own people."""
         name = "OBJEX.GFF" if self.game == "wotr" else "SEGOBJEX.GFF"
-        return gff.read_gff(self.files[name].read_bytes())
+        chunks = gff.read_gff(self.files[name].read_bytes())
+        return {**chunks, **areaart.modded(self.game, chunks)}
 
     @cached_property
     def spell_sets(self):
@@ -617,6 +619,9 @@ def _install(folder, dos, game, other_folder, paths=None):
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
+                # An addition of the mod's that is switched off (Tyr's feyrs) can still stand on a map.
+                absent = {n for kind, n in stock.objects if kind == "OJFF" and ("OJFF", n) not in objects}
+                objects.update((key, chunk) for key, chunk in stock.objects.items() if key[1] in absent)
             borrowed = areaart.Imports(stock, objects)
             borrowed.installing = True
             borrowed.reserved = dict(reserved)
