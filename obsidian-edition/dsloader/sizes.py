@@ -19,13 +19,15 @@ NAMES: Dict[str, str] = {
     "Air Elemental": "L", "Earth Elemental": "L", "Water Elemental": "L", "Fire Elemental": "L",
     "Lesser Air Eleme": "M", "Lesser Water Ele": "M", "Lsr Earth Elem": "M", "Lsr Fire Elem": "M",
     "Djinn": "L", "Red Slaad": "L", "Blue Slaad": "L", "Vrock": "L", "Babau": "M", "Psurlon": "L",
-    "Psurlon Adept": "L", "Slig": "M", "Dust Devil": "M", "Insect Swarm": "L", "Evard's Tentacle": "L",
+    "Psurlon Adept": "L", "Slig": "L", "Dust Devil": "M", "Insect Swarm": "L", "Evard's Tentacle": "L",
     "Animated Statue": "L",
     # the undead
     "Aposs": "M", "Convert": "M", "Cragg": "M", "Shadow": "M", "Shadow Guard": "M", "Shadow King": "M",
     "Shadow Prince": "M", "Shadow Worker": "M", "Skull Elder": "M", "Tanelyv": "M", "Tara's Follower": "M",
     "Tristram": "M", "Tynan": "M", "Zombie": "M",
-    # spiders and scorpions
+    # spiders and scorpions (both mastyrials are large on purpose: Terrors Beyond Tyr, p.68, has them 5 to 6 feet and
+    # 3 feet long, M and S, but the game draws them taller than a half-giant: Daaki's call, 2026-12-22. The Slig above
+    # is the book's, p.98: 7 feet)
     "Dark Spider": "L", "Spider Mage": "L", "Cheee-smak-tunk!": "L", "Churr-te-tunk!": "L",
     "Click-tunk!": "L", "Mastyrial": "L", "Black Mastyrial": "L", "Alita": "L",
     # beasts

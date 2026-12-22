@@ -149,6 +149,13 @@ in the README. The magic weapons by class tables are on the items pages, one for
 in full once, under "What each class may use". **Dev**: `tests/test_classweapons.py` checks that list, and the clerics' by
 sphere, against the game's item types and the Loader's class rules.
 
+**The slig is large** (Shattered Lands, branch `claude/book-sizes`, Daaki's choice from
+[the audit](reports/audit-2026-12-22.md)). **Changed**: the Slig is large, 7 feet as *Terrors Beyond Tyr* has it (p. 98),
+man-sized before: weapons roll their dice against the large (a long sword 1d12, not 1d8), and the cahulaks and the trikal
+can't tangle one. Wake of the Ravager has no slig. Both mastyrials stay large though the book has them smaller, as the
+game draws them taller than a half-giant. **Docs**: the audit's report said the Terror Blade does 2d4 in Shattered Lands.
+It does 1d4 in both games.
+
 **The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
 players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80
 wrong statements put right, and new sections in the player's guide: falling, dying and raising the dead, leaving a fight,
