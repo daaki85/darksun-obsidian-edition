@@ -42,7 +42,7 @@ def parse_test(value):
         return arg
     if key == "has":
         return {key: parse_item(arg)}
-    if key in ("chance", "purse"):
+    if key in ("chance", "purse", "fact"):
         return {key: int(arg)}
     if key == "hour":
         first, last = arg.split()
@@ -85,7 +85,7 @@ def test_text(test):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
         if key in ("flag", "has", "count", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
-                   "skill", "hour"):
+                   "skill", "hour", "fact"):
             return "flag " + test
         return test
     key, value = next(iter(test.items()))
@@ -127,10 +127,12 @@ def parse(text, talk):
             target.append({"when": branch})
             branch["actions"] = []
             blocks.append([branch, branch["actions"]])
-            if value:
+            if value.lower().startswith("ask "):
+                branch["ask"] = value[4:].strip()
+            elif value:
                 negate, _, rest = value.partition(" ")
                 if negate.lower() not in ("if", "unless") or not rest:
-                    raise ValueError("Write when if TEST or when unless TEST.")
+                    raise ValueError("Write when if TEST, when unless TEST or when ask QUESTION.")
                 branch[negate.lower()] = parse_test(rest)
         elif key == "else" and not value:
             if not blocks or "else" in blocks[-1][0]:
@@ -211,8 +213,11 @@ def steps(actions, indent=""):
         key, value = next(iter(action.items()))
         if key == "when":
             tests = list(areastory.conditions(value))
-            negate, first = tests[0]
-            yield indent + "when " + ("unless " if negate else "if ") + test_text(first)
+            if "ask" in value:
+                yield indent + "when ask " + value["ask"]
+            else:
+                negate, first = tests[0]
+                yield indent + "when " + ("unless " if negate else "if ") + test_text(first)
             for negate, test in tests[1:]:
                 yield indent + "  " + ("unless " if negate else "if ") + test_text(test)
             yield from steps(value.get("actions", []), indent + "  ")

@@ -1086,6 +1086,12 @@ to check the clear approach to the seat.
 - **A `startat.py` jump skips the map's exit**, which is what clears an `every` group's visit flag, so the group
   never rolls again: `gameflags.py nWORD=0` before the jump back (logs/2026-12-22-isles-content-additions.md).
   Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group.
+- **A trigger fires on walking into it**, not when a move sets the party down inside it, so a line for an arrival goes
+  before the move. The party stops a row or two short of a map's edge: an exit strip on the last row is never
+  reached. To walk to a map's foot use `click.py 160 175` (`walkto.py` aims too high there), and answer a yes/no box
+  with the `y` or `n` key. [Draj](logs/2026-12-22-draj-way-in.md)
+- **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
+  more, alone, and wait for `loadsave.sh` to end before setting a flag.
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not
   run the map's opening script again, so a group that rolled no on the way in stays away, and a
   visit word stays set. Clear the roll's word with `gameflags.py`, then jump to another map and
