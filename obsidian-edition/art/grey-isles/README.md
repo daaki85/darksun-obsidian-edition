@@ -107,6 +107,11 @@ the order is closed then open. Use `glyph-open`, `hold-open` or `crawl-open` to
 preview the far side. Opening a passage also requires an accessible
 square. The [handoff](../../grey-isles/areas/sl/README.md) lists them.
 
+`tent`, `lodge`, `reed-hut`, `shaman-hut` and the stalls carry the shade
+they throw south-east in their pictures, so skip them under **Shadows**.
+The shade takes the map's own colors on 36 and 16 and stays off maps
+built from any other source.
+
 ## Shattered Lands scenery for the outer isles
 
 Use the first name for scenery that changes in play. Its first picture
