@@ -1356,7 +1356,7 @@ class Story:
         """ACTOR speaks or acts first, once a visit, as the party comes near (the caravan's
         guards, SL MAS 26: 1Bh, then nothing in the middle of a fight)."""
         node = actor["sight"]
-        keys(node, "range if unless actions")
+        keys(node, "range if unless actions missable")
         if not node.get("actions"):
             raise ValueError("Give sight an action")
         if any("talk" in a for a in node["actions"][:-1]):
@@ -1817,7 +1817,7 @@ class Story:
                 self.actions(script, {"actions": [{"fight": actor.get("group", "self")}]}, obj)
                 self.register(script, 0x1b, -obj, 5)
         for trigger in self.layout.get("triggers", []):
-            keys(trigger, "rect if unless actions")
+            keys(trigger, "rect if unless actions missable")  # (missable: for Check area alone)
             if not trigger.get("actions"):
                 raise ValueError("Give each trigger an action")
             x, y, w, h = trigger["rect"]

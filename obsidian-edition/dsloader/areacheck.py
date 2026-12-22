@@ -313,6 +313,12 @@ def check(stock, layout, region):
                     if re.search(pattern, node["text"], re.I) and action not in effects:
                         warn(f"Warning: mentions {action} with no {action} action on any path", place)
 
+    from . import areaways
+    for text, square, trigger, actor in areaways.warnings(layout, region["GMAP", layout["area"]]):
+        label = f"Trigger at {square[0]}, {square[1]}  " if trigger is not None else f"{square[0]}, {square[1]}  "
+        results.append(Finding((label if actor is not None or trigger is not None else "") + text, square, actor,
+                               trigger=trigger))
+
     # An encounter's if and unless are tests too (the isle's dock masks stay away once unmasked).
     for encounter in areastory.encounters(layout):
         tests = {k: encounter[k] for k in ("if", "unless") if k in encounter}
