@@ -28,3 +28,16 @@ Save `ravager-roost`, `startat.py --rav 53 76 88`, on a copy of Tyr: `playtest/a
   party driven by `ravfight.py tabfight` for 95 s. No crash and no missing frame. The last two foes still stood.
 - **A region holds 48 people and things that act.** Tyr's own fill most of that, so the later ten figures never
   appeared. Take the stock people out of a test layout with `[index, null]` rows in `objects`.
+
+## The third pass, all 35 figures
+
+Daaki asked for giants closer to Gilad, more of the game's own shading in the rest and a new take on the ten
+figures left alone before. Shattered Lands on the same giants' isle camp, `startat.py 37 65 49`; Wake on the Tyr copy.
+
+- Standing in Shattered Lands: the ten new ones, the giant, captain, guard, Druid, warrior, Dirssa, wood golem and silt spawn. All
+  stand on their feet with their shadows. The others changed only their shading on the same outlines.
+- Fighting in Shattered Lands: silt runner with spear, silt leader, kank, salt guard, wall-walker, silt spawn, wood golem, giant and
+  giants' chief. The giant now lifts his club and strikes in the body he walks in. No crash and no missing frame.
+- Wake: giant, wall-walker, kank, floater and erdlu seen standing; giant, wall-walker and kank hostile.
+- A lone foe three squares or more out of the party's sight does not start a fight: place it within three squares.
+- The recorder's grabs tear now and then (a striped or black frame). The next grab is always whole.
