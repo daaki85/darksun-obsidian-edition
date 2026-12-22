@@ -157,6 +157,17 @@ class Maps(unittest.TestCase):
                 self.assertEqual({grid[areas.square(x, y)] for x in range(COLS) for y in range(ROWS)
                                   if land.kind[y][x] == areacoast.LOW and not land.wall[y][x]}, {value})
 
+    def test_an_enlarged_island_keeps_nothing_shut_from_its_old_coast(self):
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            for outline in (oval(40, 54, 17, 17), oval(38, 53, 24, 14)):
+                layout = areacoast.draw(stock, layout, "ground", outline, use).layout
+            land, grid = areacoast.standing(stock, layout, use), stock.build(layout)[0]["GMAP", layout["area"]]
+            unseen = [(x, y) for y in range(1, ROWS) for x in range(COLS) if grid[areas.square(x, y)] >= 64
+                      and land.kind[y][x] == LAND and not land.wall[y][x] and not land.wall[y-1][x]
+                      and not land.rock[y][x] and not land.rock[y][x ^ 1]]
+            self.assertFalse(unseen)
+
     def test_high_ground_over_a_crag_opens_its_top(self):
         for stock in self.stocks:
             layout, use = silt(stock)

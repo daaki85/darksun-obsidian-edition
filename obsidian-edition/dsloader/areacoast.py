@@ -268,6 +268,8 @@ def standing(stock, layout, use):
     shut = {(x, y) for x, y in shut if land.kind[y][x] == LAND}
     for x, y in areapiece.spread([(x, y-1) for (x, y), *_ in rubble(land)], shut):
         land.kind[y][x] = TOP
+    for x, y in shut:  # beside a corner of rock, or under a rim
+        land.shut[y][x] = bool(land.kind[y][x] == LAND and (land.rock[y][x ^ 1] or y and land.wall[y-1][x]))
     return land
 
 
@@ -392,8 +394,12 @@ def draw(stock, layout, shape, squares, use=None):
     new = copy.deepcopy(old)
     lay(new, shape, squares)
 
-    changed = [(x, y) for y in range(ROWS) for x in range(COLS) if new.shut[y][x] or any(
-        getattr(new, name)[y][x] != getattr(old, name)[y][x] for name in ("kind", "rock", "wall"))]
+    squares = [(x, y) for y in range(ROWS) for x in range(COLS)]
+    for x, y in squares[COLS:]:  # what an old rim leant over
+        if old.wall[y-1][x] and not new.wall[y-1][x] and new.kind[y][x] == LAND and not new.rock[y][x ^ 1]:
+            new.shut[y][x] = False
+    changed = [(x, y) for x, y in squares if any(
+        getattr(new, name)[y][x] != getattr(old, name)[y][x] for name in ("kind", "rock", "wall", "shut"))]
     if not own(layout):
         layout.setdefault("recast", {})[str(arearecast.key(stock.game, KIT))] = {
             "kit": KIT, "ramp": list(use.ramp), "land": use.land, "low": use.low}
@@ -421,8 +427,6 @@ def draw(stock, layout, shape, squares, use=None):
             tiles[x, y] = [x, y, *(ref if isinstance(ref, list) else [ref])]
         walk = kind == LAND and not new.shut[y][x] and wall not in ends or plain and kind == LOW and not wall
         edits[x, y] = [x, y, (0 if walk else BLOCKED) | numbers.get(wall, 0)]
-        if old.wall[y][x] and not wall and y+1 < ROWS and new.kind[y+1][x] == LAND and not new.shut[y+1][x]:
-            edits[x, y+1] = [x, y+1, edits.get((x, y+1), [0, 0, 0])[2] & WALL]  # what the old rim leant over
     layout["tiles"], layout["grid"] = list(tiles.values()), list(edits.values())
     count = len(areapiece.designs(stock, layout))
     if count > areapiece.MOST:
