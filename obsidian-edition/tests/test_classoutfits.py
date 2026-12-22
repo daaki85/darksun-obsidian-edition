@@ -513,10 +513,9 @@ class HumanOutfitTests(unittest.TestCase):
                     for bit in (classoutfits.CHEST, classoutfits.ARMS, classoutfits.LEGS):
                         self.assertTrue(cells.isdisjoint(pose.regions[bit]))
 
-    def test_woman_thief_hood_has_a_crown_and_leaves_free_hair_below_it(self):
-        # Crown above the stock hairline; a visible lock below the turned rim.
-        cases = ((False, 0, (8, -1), (1, 8)),
-                 (False, 2, (5, -1), (0, 8)), (True, 1, (10, -1), (8, 9)))
+    def test_woman_thief_hood_has_a_crown_and_leaves_what_it_does_not_cover(self):
+        # Crown above the stock hairline; below the turned rim, her own picture shows.
+        cases = ((False, 0, (8, -1), (1, 8)), (True, 1, (10, -1), (8, 9)))
         for combat, index, crown, lock in cases:
             with self.subTest(combat=combat, frame=index):
                 hood = classoutfits.frames("Thief", combat, 2099)[index]
@@ -528,6 +527,16 @@ class HumanOutfitTests(unittest.TestCase):
                 self.assertNotIn(lock, dye)
                 x, y = lock
                 self.assertEqual(hood.image[y + 6][x + 6], bare_head.image[y + 6][x + 6])
+
+    def test_woman_thief_hair_is_inside_her_hood(self):
+        """The lock at her nape and the one that flew out behind her are the hood's cloth, which a worn cloak dyes."""
+        for combat, index, lock in ((False, 2, (0, 8)), (False, 14, (3, 4)), (True, 7, (8, 3))):
+            with self.subTest(combat=combat, frame=index):
+                hood = classoutfits.frames("Thief", combat, 2099)[index]
+                x, y = lock
+                self.assertIn(hood.image[y + 6][x + 6], range(17, 29))
+                self.assertIn(lock, {(x, y) for x, y, _ in hood.cloak})
+                self.assertNotIn(lock, hood.head)
 
     def test_thief_rear_panel_and_moving_crown_take_cloak_dye(self):
         # Previously these pixels exposed a dark wedge on the back or hair above the brim.

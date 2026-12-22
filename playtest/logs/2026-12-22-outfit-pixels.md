@@ -24,7 +24,14 @@ the same places in both.
 | halfling Psionicists | trousers missing from behind, a brown gap at the hip | drawn |
 | elves, half-elf man, half-giant man, Fighters | the white shoulder guard missing in some pictures | drawn |
 
-Left alone: the human man Druid's long cape, which shows only from the side, and all hair.
+| human man Druid | his long cape was drawn only from the side: from behind and in a lunge he had the short mantle alone | drawn |
+| half-elf man Druid and his mixes | only the edges of the cape on a bare back in the low swing | drawn |
+| human woman Thief | a lock of hair outside her hood in ten pictures | the hood's cloth |
+
+The first repairs were gone over a second time for hard or flat edges: the pieces drawn in follow the light of the body
+they cover, and a hem or an edge ends in a softer shade.
+
+Left alone: the hair round the human woman Thief where she has fallen, which the other women's Thieves have too.
 
 ## The check in the games
 
@@ -42,6 +49,10 @@ in the game's copy matched the build byte for byte.
 
 ## Learned
 
+- Look at a repair in both games' colours. The Druid's cape drawn with leaf green beside sea green was soft in Shattered
+  Lands and striped in the sequel, whose sea greens are a bright teal.
+- A worn cloak on the human man Druid is the Mage's cape cut for the same body. It is shorter than his own long cape, which
+  hung out under it from behind in its own green: that part now takes the worn cloak's colours and is its hem.
 - The party stands close together, and the member drawn last covers the others. In the sequel's spot the member of
   object 300 stands behind the thri-kreen, so the figures to look at go to objects 305 and 308.
 - A picture too large for the object's room is left out, and the tool says so ("room for").

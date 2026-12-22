@@ -59,11 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Fixed**: the Mul's tunic
-keeps its top in two swings, halfling Psionicists keep their trousers seen from behind, the half-giants' tunic no longer
-all but goes in the low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard no longer comes and
-goes. White dots and grey beads on the halflings, bracer metal on the half-giants' bare wrists, small holes, loose scraps
-of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
+**Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Fixed**: the human man
+Druid's long green cape shows from behind and in a lunge, not only from the side, and the half-elf man Druid's back is
+no longer bare in his low swing. The Mul's tunic keeps its top in two swings, halfling Psionicists keep their trousers
+seen from behind, the half-giants' tunic no longer all but goes in the low swing, and the elf, half-elf and half-giant
+Fighters' white shoulder guard no longer comes and goes. The human woman Thief's hair stays inside her hood. White dots
+and grey beads on the halflings, bracer metal on the half-giants' bare wrists, small holes, loose scraps of cloak and
+sleeve, the piece of hood before the Mul Thief's face, and the half-elf woman's dark ear tips (since #1226) are gone
+(`outfitrepairs.py`).
 **Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
 
 **The mod's figures in the area editor** (both games, branch `claude/redrawn-in-editor`). **Fixed**: the editor showed

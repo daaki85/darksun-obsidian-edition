@@ -38,16 +38,21 @@ class RepairTests(unittest.TestCase):
                 self.assertLessEqual(set(roles), set(ROLES[model]))
                 for role in roles:
                     costume = co.frames(role, combat, model)[f]
-                    folds = {fold[:2] for fold in costume.cloak}
+                    folds = [fold[:2] for fold in costume.cloak]
                     for point, paint in points.items():
                         with self.subTest(model=model, role=role, combat=combat, frame=f, point=point):
                             self.assertEqual(self.painted(model, role, combat, f, point), paint)
-                            if part is not None:
-                                self.assertEqual(costume.regions[part].count(point), 1)
+                            # One part of the figure holds it, so no other piece worn is drawn there.
+                            self.assertEqual([bit for bit, held in costume.regions.items() if point in held],
+                                             [part] if part in costume.regions else [])
+                            if part == repairs.CLOTH:  # (a worn cloak dyes it)
+                                self.assertEqual(folds.count(point), 1)
+                                if costume.equipped_cape:
+                                    self.assertEqual([fold[:2] for fold in costume.equipped_cape].count(point), 1)
                             if trim:
                                 self.assertIn(point, costume.armor_trim)
                             if paint == repairs.CLEAR:
-                                self.assertNotIn(point, folds | costume.armor_trim)
+                                self.assertNotIn(point, costume.armor_trim.union(folds))
 
     def test_a_shoulder_guard_lies_on_the_body(self):
         """The elf man's side walks have a wider image than their masks: the guard is in the image's columns."""

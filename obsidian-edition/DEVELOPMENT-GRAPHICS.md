@@ -194,8 +194,10 @@ the [play log](../playtest/logs/2026-12-21-skin.md).
 
 `outfitrepairs.py` repairs the class outfits by the pixel after their layers are read: `SPOTS` for every
 outfit of a figure (the game's own white dots, holes), `PATCHES` for the outfits named (a piece one pose
-left out, a loose scrap). A patch joins its region, so armour covers it like the cloth round it. Points are
-in the game's own picture; `Frame.corner` says where that picture begins on the layer's wider image. To see
+left out, a loose scrap). A patch joins its region, so armour covers it like the cloth round it; one marked
+`CLOTH` joins the outfit's own cape or hood, which a worn cloak dyes. Draw a patch with the light of the body
+under it and an uneven edge, and look at it in both games' colours: Wake of the Ravager shows 54 and 55 as teal
+and 188 and 189 as leaf green, so a fold needs 53 between them. Points are in the game's own picture; `Frame.corner` says where that picture begins on the layer's wider image. To see
 one picture of an outfit in the running game, use `playtest/outfitpose.py`
 ([play log](../playtest/logs/2026-12-22-outfit-pixels.md)).
 
