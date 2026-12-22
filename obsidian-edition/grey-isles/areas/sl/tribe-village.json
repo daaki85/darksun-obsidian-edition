@@ -130227,6 +130227,126 @@
     136,
     -9003
    ]
+  ],
+  [
+   null,
+   [
+    352,
+    896,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-leader",
+     "base": 84,
+     "stats": {
+      "name": "Runner Leader",
+      "level": 4,
+      "hp": 26,
+      "ac": 5,
+      "thac0": 17,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "xp": 120
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    320,
+    864,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-spearman",
+     "base": 114,
+     "stats": {
+      "name": "Silt Runner",
+      "level": 2,
+      "hp": 11,
+      "ac": 7,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 6,
+      "xp": 35
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    320,
+    928,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-spearman",
+     "base": 114,
+     "stats": {
+      "name": "Silt Runner",
+      "level": 2,
+      "hp": 11,
+      "ac": 7,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 6,
+      "xp": 35
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    384,
+    864,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-runner",
+     "base": 114,
+     "stats": {
+      "name": "Silt Runner",
+      "level": 2,
+      "hp": 11,
+      "ac": 7,
+      "thac0": 19,
+      "attacks": 6,
+      "dice": 1,
+      "sides": 3,
+      "xp": 35
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    384,
+    928,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-runner",
+     "base": 114,
+     "stats": {
+      "name": "Silt Runner",
+      "level": 2,
+      "hp": 11,
+      "ac": 7,
+      "thac0": 19,
+      "attacks": 6,
+      "dice": 1,
+      "sides": 3,
+      "xp": 35
+     }
+    }
+   ]
   ]
  ],
  "flags": {
@@ -130243,9 +130363,30 @@
    "bit": 2
   },
   "Night": 183,
-  "Fire roll": 184,
-  "Lane roll": 185,
-  "Spirit roll": 186
+  "Fire roll": {
+   "number": 184,
+   "bit": 0
+  },
+  "Lane roll": {
+   "number": 184,
+   "bit": 1
+  },
+  "Spirit roll": {
+   "number": 184,
+   "bit": 2
+  },
+  "Raiders roll": {
+   "number": 184,
+   "bit": 3
+  },
+  "Shaman called": {
+   "number": 172,
+   "bit": 3
+  },
+  "Village roused": {
+   "number": 172,
+   "bit": 4
+  }
  },
  "counters": {
   "Deaths: Champion": 173
@@ -130541,6 +130682,9 @@
           "set": "Relic given"
          },
          {
+          "message": "The party gains 4,000 experience points!"
+         },
+         {
           "xp": 4000
          }
         ]
@@ -130590,6 +130734,9 @@
        "actions": [
         {
          "set": "Young home"
+        },
+        {
+         "message": "The party gains 1,000 experience points!"
         },
         {
          "xp": 1000
@@ -130784,6 +130931,9 @@
      "text": "He cannot be. He watches the lane until dawn. Then who is that?",
      "actions": [
       {
+       "sound": 26
+      },
+      {
        "message": "The shaman calls to the hunter by the fire. He looks up -- and runs at her!"
       },
       {
@@ -130830,6 +130980,9 @@
          "set": "Third measure"
         },
         {
+         "sound": 96
+        },
+        {
          "message": "The shaman pours it between the hunter's teeth. By dawn he asks for water and for his mate."
         },
         {
@@ -130852,6 +131005,9 @@
        "actions": [
         {
          "set": "Third measure"
+        },
+        {
+         "sound": 96
         },
         {
          "message": "The shaman pours it between the hunter's teeth. By dawn he asks for water and for his mate."
@@ -130881,6 +131037,9 @@
          "set": "Third measure"
         },
         {
+         "sound": 96
+        },
+        {
          "message": "The shaman pours it between the hunter's teeth. By dawn he asks for water and for his mate."
         },
         {
@@ -130904,7 +131063,19 @@
       }
      ]
     }
-   ]
+   ],
+   "sight": {
+    "range": 4,
+    "unless": "Shaman called",
+    "actions": [
+     {
+      "set": "Shaman called"
+     },
+     {
+      "talk": true
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -130920,6 +131091,15 @@
    ],
    "mood": "talk",
    "talk": [
+    {
+     "if": "Village roused",
+     "text": "You cut down my people. Keep away from me!",
+     "answers": [
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
     {
      "text": "You let our young go! The hatchlings talk of nothing else.",
      "if": "Pens freed",
@@ -130937,7 +131117,22 @@
       }
      ]
     }
-   ]
+   ],
+   "attacked": {
+    "unless": "Village roused",
+    "actions": [
+     {
+      "set": "Village roused"
+     },
+     {
+      "say": "Hunters! The unscaled are killing us!"
+     },
+     {
+      "fight": "Villagers"
+     }
+    ]
+   },
+   "group": "Villagers"
   },
   {
    "at": [
@@ -130951,8 +131146,66 @@
      }
     }
    ],
-   "mood": "peaceful",
-   "group": "Villagers"
+   "mood": "talk",
+   "group": "Villagers",
+   "attacked": {
+    "unless": "Village roused",
+    "actions": [
+     {
+      "set": "Village roused"
+     },
+     {
+      "say": "Hunters! The unscaled are killing us!"
+     },
+     {
+      "fight": "Villagers"
+     }
+    ]
+   },
+   "talk": [
+    {
+     "if": "Village roused",
+     "text": "You cut down my people. Keep away from me!",
+     "answers": [
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
+     "if": "Pens freed",
+     "text": "You opened the cages. I know your smell now, and I will not hunt you.",
+     "answers": [
+      {
+       "text": "  What do you hunt?",
+       "next": 3
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
+     "text": "I hunt the shallows. The silt runners take my prey by day, and the floaters come at night.",
+     "answers": [
+      {
+       "text": "  How do you fight the floaters?",
+       "next": 4
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
+     "text": "We do not. We stay by the fire until dawn.",
+     "answers": [
+      {
+       "text": "Goodbye."
+      }
+     ]
+    }
+   ]
   },
   {
    "at": [
@@ -130967,7 +131220,21 @@
     }
    ],
    "mood": "peaceful",
-   "group": "Villagers"
+   "group": "Villagers",
+   "attacked": {
+    "unless": "Village roused",
+    "actions": [
+     {
+      "set": "Village roused"
+     },
+     {
+      "say": "Hunters! The unscaled are killing us!"
+     },
+     {
+      "fight": "Villagers"
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -130981,8 +131248,62 @@
      }
     }
    ],
-   "mood": "peaceful",
-   "group": "Villagers"
+   "mood": "talk",
+   "group": "Villagers",
+   "attacked": {
+    "unless": "Village roused",
+    "actions": [
+     {
+      "set": "Village roused"
+     },
+     {
+      "say": "Hunters! The unscaled are killing us!"
+     },
+     {
+      "fight": "Villagers"
+     }
+    ]
+   },
+   "talk": [
+    {
+     "if": "Village roused",
+     "text": "You cut down my people. Keep away from me!",
+     "answers": [
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
+     "if": "Dirssa unmasked",
+     "text": "I gave that thing meat from my own fire. For a year!",
+     "answers": [
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
+     "text": "Do not touch the hides. They are not dry.",
+     "answers": [
+      {
+       "text": "  Where do they come from?",
+       "next": 4
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
+     "text": "My mate hunts erdlu on the far shore. He has been gone six days. I do not sleep.",
+     "answers": [
+      {
+       "text": "Goodbye."
+      }
+     ]
+    }
+   ]
   },
   {
    "at": [
@@ -130996,8 +131317,78 @@
      }
     }
    ],
-   "mood": "peaceful",
-   "group": "Villagers"
+   "mood": "talk",
+   "group": "Hatchling",
+   "attacked": {
+    "unless": "Village roused",
+    "actions": [
+     {
+      "set": "Village roused"
+     },
+     {
+      "say": "Hunters! The unscaled are killing us!"
+     },
+     {
+      "fight": "Villagers"
+     }
+    ]
+   },
+   "talk": [
+    {
+     "if": "Village roused",
+     "text": "Go away! Go away!",
+     "answers": [
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
+     "if": "Pens freed",
+     "text": "My brother is home! He says he bit a guard. I would have bitten two.",
+     "answers": [
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
+     "text": "You have no scales. Does the sun hurt you?",
+     "answers": [
+      {
+       "text": "  Yes. All the time.",
+       "next": 4
+      },
+      {
+       "text": "  Where are the other young?",
+       "next": 5
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
+     "text": "Then why do you walk around in it?",
+     "answers": [
+      {
+       "text": "  Where are the other young?",
+       "next": 5
+      },
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
+     "text": "The house took them. Now I must stay by the huts.",
+     "answers": [
+      {
+       "text": "Goodbye."
+      }
+     ]
+    }
+   ]
   },
   {
    "at": [
@@ -131018,6 +131409,9 @@
        "actions": [
         {
          "set": "Grave honored"
+        },
+        {
+         "sound": 92
         },
         {
          "message": "You speak the old words for the dead over the stone. The air turns cold."
@@ -131182,6 +131576,9 @@
        "set": "Saw a false face"
       },
       {
+       "message": "The party gains 3,000 experience points!"
+      },
+      {
        "xp": 3000
       }
      ],
@@ -131222,6 +131619,121 @@
    ],
    "mood": "peaceful",
    "group": "Chief's guard"
+  },
+  {
+   "at": [
+    352,
+    896,
+    {
+     "art": "grey-isles/silt-leader",
+     "base": 84,
+     "stats": {
+      "name": "Runner Leader",
+      "level": 4,
+      "hp": 26,
+      "ac": 5,
+      "thac0": 17,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "xp": 120
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Lane runners"
+  },
+  {
+   "at": [
+    320,
+    864,
+    {
+     "art": "grey-isles/silt-spearman",
+     "base": 114,
+     "stats": {
+      "name": "Silt Runner",
+      "level": 2,
+      "hp": 11,
+      "ac": 7,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 6,
+      "xp": 35
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Lane runners"
+  },
+  {
+   "at": [
+    320,
+    928,
+    {
+     "art": "grey-isles/silt-spearman",
+     "base": 114,
+     "stats": {
+      "name": "Silt Runner",
+      "level": 2,
+      "hp": 11,
+      "ac": 7,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 6,
+      "xp": 35
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Lane runners"
+  },
+  {
+   "at": [
+    384,
+    864,
+    {
+     "art": "grey-isles/silt-runner",
+     "base": 114,
+     "stats": {
+      "name": "Silt Runner",
+      "level": 2,
+      "hp": 11,
+      "ac": 7,
+      "thac0": 19,
+      "attacks": 6,
+      "dice": 1,
+      "sides": 3,
+      "xp": 35
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Lane runners"
+  },
+  {
+   "at": [
+    384,
+    928,
+    {
+     "art": "grey-isles/silt-runner",
+     "base": 114,
+     "stats": {
+      "name": "Silt Runner",
+      "level": 2,
+      "hp": 11,
+      "ac": 7,
+      "thac0": 19,
+      "attacks": 6,
+      "dice": 1,
+      "sides": 3,
+      "xp": 35
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Lane runners"
   }
  ],
  "triggers": [
@@ -131357,6 +131869,13 @@
    ],
    "chance": 100,
    "group": "Spirit"
+  },
+  {
+   "visit": "Raiders roll",
+   "every": true,
+   "unless": "Night",
+   "chance": 35,
+   "group": "Lane runners"
   }
  ],
  "items": {
@@ -131372,1007 +131891,6 @@
    "quest": true,
    "shared": true,
    "icon": "cure"
-  }
- },
- "drafted": {
-  "objects": 0,
-  "was": {
-   "actors": [
-    {
-     "at": [
-      1024,
-      656,
-      {
-       "art": "grey-isles/dirssa",
-       "base": 84,
-       "stats": {
-        "name": "Dirssa"
-       }
-      }
-     ],
-     "mood": "talk",
-     "talk": [
-      {
-       "text": "The whole tribe, called out for unscaled lies? Speak, then.",
-       "if": "Tribe gathered",
-       "unless": "Dirssa unmasked",
-       "answers": [
-        {
-         "text": "  Sing one of the tribe's hunting songs, Dirssa.",
-         "next": 11
-        }
-       ]
-      },
-      {
-       "text": "Our hunters saw you go into the house's warehouse. You came out without our young. Go, before I gut you.",
-       "if": "Kept the secret",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "So you are the unscaled who opened the house's cages. Our young are home. I will hear you.",
-       "if": "Pens freed",
-       "unless": "Heard",
-       "actions": [
-        {
-         "set": "Heard"
-        }
-       ],
-       "answers": [
-        {
-         "text": "  What happened to Kivssan?",
-         "next": 7
-        },
-        {
-         "text": "  What do you want from the house?",
-         "next": 8
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "You beat my best hunter. So be it. I will hear you.",
-       "if": {
-        "dead": "Champion"
-       },
-       "unless": "Heard",
-       "actions": [
-        {
-         "set": "Heard"
-        }
-       ],
-       "answers": [
-        {
-         "text": "  What happened to Kivssan?",
-         "next": 7
-        },
-        {
-         "text": "  What do you want from the house?",
-         "next": 8
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Speak, unscaled. Be quick.",
-       "if": "Heard",
-       "answers": [
-        {
-         "text": "  What happened to Kivssan?",
-         "next": 7
-        },
-        {
-         "text": "  What do you want from the house?",
-         "next": 8
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Unscaled. You stink of the house's isle. Why should I not feed you to the silt?",
-       "answers": [
-        {
-         "text": "  We came to talk.",
-         "next": 9
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Kivssan was weak. He let the house take our young. So I gutted him, and the tribe is mine.",
-       "answers": [
-        {
-         "text": "  What do you want from the house?",
-         "next": 8
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "They took our young. I want every house guard face down in the silt.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Talk is for the weak. Beat my champion, and I will listen.",
-       "answers": [
-        {
-         "text": "  We'll fight him.",
-         "next": 10
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Hunter! The unscaled want to bleed. Gut them!",
-       "actions": [
-        {
-         "fight": "Champion"
-        }
-       ]
-      },
-      {
-       "text": "You smell of fear. All of you! It has fed us for so long....",
-       "actions": [
-        {
-         "set": "Dirssa unmasked"
-        },
-        {
-         "reveal": [
-          "self",
-          "Chief's guard"
-         ]
-        }
-       ]
-      }
-     ],
-     "unmasked": {
-      "level": 9,
-      "hp": 65,
-      "ac": 0,
-      "thac0": 11,
-      "xp": 3000
-     }
-    },
-    {
-     "at": [
-      1056,
-      672,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Champion",
-        "hp": 30,
-        "attacks": 4
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Champion"
-    },
-    {
-     "at": [
-      1328,
-      720,
-      {
-       "art": "grey-isles/shaman",
-       "base": 84,
-       "stats": {
-        "name": "Shaman"
-       }
-      }
-     ],
-     "mood": "talk",
-     "talk": [
-      {
-       "text": "The tribe is mine to guide now. May you always find prey.",
-       "if": "Relic given",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "That thing wore our chief's face. This hung at its neck. Take it, unscaled ones, and end this.",
-       "if": "Dirssa unmasked",
-       "actions": [
-        {
-         "give": {
-          "item": "relic"
-         }
-        },
-        {
-         "when": {
-          "if": {
-           "has": {
-            "item": "relic"
-           }
-          },
-          "actions": [
-           {
-            "set": "Relic given"
-           },
-           {
-            "xp": 4000
-           }
-          ]
-         }
-        }
-       ],
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Our hunters saw you go into the warehouse and come out alone. Our young are still in there. I have nothing to say to you.",
-       "if": "Kept the secret",
-       "answers": [
-        {
-         "text": "  Kivssan's spirit spoke to us.",
-         "if": "Kivssan spoke",
-         "unless": "Tribe gathered",
-         "next": 14
-        },
-        {
-         "text": "  Your lane guard is sitting by your fire.",
-         "if": [
-          "Night",
-          "Saw the lane watch",
-          "Saw the fire hunter"
-         ],
-         "unless": "Two warriors",
-         "next": 15
-        },
-        {
-         "text": "Goodbye."
-        }
-       ],
-       "unless": "Dirssa unmasked"
-      },
-      {
-       "text": "Our young came home over the silt. They say unscaled ones opened the cages. Was it you?",
-       "if": "Pens freed",
-       "unless": "Young home",
-       "answers": [
-        {
-         "text": "  It was us.",
-         "next": 13,
-         "actions": [
-          {
-           "set": "Young home"
-          },
-          {
-           "xp": 1000
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "text": "Sit at the fire, friends. What do you need?",
-       "if": "Young home",
-       "answers": [
-        {
-         "text": "  What happened to Kivssan?",
-         "next": 8
-        },
-        {
-         "text": "  Kivssan's spirit spoke to us.",
-         "if": "Kivssan spoke",
-         "unless": "Tribe gathered",
-         "next": 14
-        },
-        {
-         "text": "  Your lane guard is sitting by your fire.",
-         "if": [
-          "Night",
-          "Saw the lane watch",
-          "Saw the fire hunter"
-         ],
-         "unless": "Two warriors",
-         "next": 15
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Unscaled, at my fire? The hunters said you came over the silt. Speak.",
-       "answers": [
-        {
-         "text": "  Who are you?",
-         "next": 7
-        },
-        {
-         "text": "  Your young are in pens under the warehouse.",
-         "if": "Saw the pens",
-         "unless": "Pens freed",
-         "next": 10
-        },
-        {
-         "text": "  What's wrong here?",
-         "next": 11
-        },
-        {
-         "text": "  Kivssan's spirit spoke to us.",
-         "if": "Kivssan spoke",
-         "unless": "Tribe gathered",
-         "next": 14
-        },
-        {
-         "text": "  Your lane guard is sitting by your fire.",
-         "if": [
-          "Night",
-          "Saw the lane watch",
-          "Saw the fire hunter"
-         ],
-         "unless": "Two warriors",
-         "next": 15
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "I speak to the spirits for the tribe. I did the same for Kivssan, our old chief.",
-       "answers": [
-        {
-         "text": "  What happened to him?",
-         "next": 8
-        },
-        {
-         "text": "  What's wrong here?",
-         "next": 11
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Dirssa challenged him and gutted him. Dirssa fought like ten hunters that day. That was not his own strength.",
-       "answers": [
-        {
-         "text": "  Where is Kivssan now?",
-         "next": 9
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Under the horned stone, north of the huts.",
-       "answers": [
-        {
-         "text": "  Did he have any family?",
-         "next": 16
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Then they live! Will you bring them home?",
-       "answers": [
-        {
-         "text": "  We'll get them out.",
-         "next": 12
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "The house steals our young from the shallows. Our hunters think it keeps them under its warehouse.",
-       "answers": [
-        {
-         "text": "  We'll get them out.",
-         "next": 12
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "A warding mark guards that door. Our hunters heard the guards say 'salt road' to pass it.",
-       "actions": [
-        {
-         "set": "Know the word"
-        }
-       ],
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Then the tribe owes you. You are welcome at my fire.",
-       "answers": [
-        {
-         "text": "  What happened to Kivssan?",
-         "next": 8
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Kivssan? Then the whole tribe must hear it. Go to Dirssa. I will bring everyone.",
-       "actions": [
-        {
-         "set": "Tribe gathered"
-        },
-        {
-         "message": "The tribe gathers around the chief's seat."
-        }
-       ],
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "He cannot be. He watches the lane until dawn. Then who is that?",
-       "actions": [
-        {
-         "message": "The shaman calls to the hunter by the fire. He looks up -- and runs at her!"
-        },
-        {
-         "set": "Two warriors"
-        },
-        {
-         "set": "Saw a false face"
-        },
-        {
-         "reveal": "Fire mask"
-        }
-       ]
-      },
-      {
-       "text": "A mate, Laussa. She left the isle after he fell.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      1104,
-      880,
-      {
-       "art": "grey-isles/female",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran"
-       }
-      }
-     ],
-     "mood": "talk",
-     "talk": [
-      {
-       "text": "You let our young go! The hatchlings talk of nothing else.",
-       "if": "Pens freed",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Unscaled! Keep your hands from your weapons. If you want to talk, go to the shaman's fire.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      960,
-      832,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Villagers"
-    },
-    {
-     "at": [
-      1136,
-      912,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Villagers"
-    },
-    {
-     "at": [
-      928,
-      864,
-      {
-       "art": "grey-isles/female",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Villagers"
-    },
-    {
-     "at": [
-      992,
-      880,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Villagers"
-    },
-    {
-     "at": [
-      696,
-      392,
-      {
-       "art": "grey-isles/kivssan-stone"
-      }
-     ],
-     "switch": {
-      "actions": [
-       {
-        "when": {
-         "if": {
-          "class": "Cleric"
-         },
-         "unless": "Grave honored",
-         "actions": [
-          {
-           "set": "Grave honored"
-          },
-          {
-           "message": "You speak the old words for the dead over the stone. The air turns cold."
-          }
-         ],
-         "else": [
-          {
-           "message": "A horned stone stands over a grave. Spears lie at its foot."
-          }
-         ]
-        }
-       }
-      ]
-     }
-    },
-    {
-     "at": [
-      224,
-      912,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran"
-       }
-      }
-     ],
-     "mood": "talk",
-     "group": "Lane watch",
-     "talk": [
-      {
-       "text": "Unscaled, crossing at night? I watch this lane until dawn. Go to the fire, if you have business.",
-       "actions": [
-        {
-         "set": "Saw the lane watch"
-        }
-       ],
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      1328,
-      768,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran"
-       }
-      }
-     ],
-     "mood": "talk",
-     "group": "Fire mask",
-     "talk": [
-      {
-       "text": "Leave me. I am watching the fire.",
-       "actions": [
-        {
-         "set": "Saw the fire hunter"
-        }
-       ],
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      704,
-      400,
-      {
-       "art": "grey-isles/kivssan",
-       "base": 84,
-       "stats": {
-        "name": "Kivssan"
-       }
-      }
-     ],
-     "mood": "talk",
-     "group": "Spirit",
-     "talk": [
-      {
-       "text": "Show my tribe what Dirssa is.",
-       "if": "Kivssan spoke",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "You left our hatchlings in the house's cages. The dead see that. Go.",
-       "if": "Kept the secret",
-       "unless": [
-        "Pens freed",
-        "Grave honored"
-       ],
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "You walk where I fell, unscaled ones.",
-       "answers": [
-        {
-         "text": "  Who are you?",
-         "next": 4
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Kivssan. I was chief of this tribe, until Dirssa gutted me.",
-       "answers": [
-        {
-         "text": "  Why did he do it?",
-         "next": 5
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "He went to the black ruins alone. One day later he came home, and he had forgotten our hunting songs.",
-       "answers": [
-        {
-         "text": "  Forgotten them?",
-         "next": 6
-        }
-       ]
-      },
-      {
-       "text": "Every hatchling knows them. He did not know one, and he hit ten times as hard. I fought a thing with Dirssa's face.",
-       "answers": [
-        {
-         "text": "  What do you want from us?",
-         "next": 7
-        }
-       ]
-      },
-      {
-       "text": "Show my tribe what it is, unscaled ones.",
-       "actions": [
-        {
-         "set": "Kivssan spoke"
-        },
-        {
-         "set": "Saw a false face"
-        },
-        {
-         "xp": 3000
-        }
-       ],
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      976,
-      672,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Chief's guard"
-    },
-    {
-     "at": [
-      1072,
-      656,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Chief's guard"
-    }
-   ],
-   "triggers": [
-    {
-     "rect": [
-      1,
-      55,
-      1,
-      5
-     ],
-     "actions": [
-      {
-       "move": [
-        36,
-        121,
-        57
-       ]
-      }
-     ]
-    },
-    {
-     "rect": [
-      8,
-      55,
-      1,
-      5
-     ],
-     "unless": "Lane found",
-     "actions": [
-      {
-       "when": {
-        "if": {
-         "class": "Ranger"
-        },
-        "actions": [
-         {
-          "set": "Lane found"
-         },
-         {
-          "message": "The silt to the south is too smooth. A sinkhole! You find a way around it."
-         }
-        ],
-        "else": [
-         {
-          "when": {
-           "if": {
-            "class": "Druid"
-           },
-           "actions": [
-            {
-             "set": "Lane found"
-            },
-            {
-             "message": "The silt to the south is too smooth. A sinkhole! You find a way around it."
-            }
-           ]
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "rect": [
-      9,
-      59,
-      5,
-      1
-     ],
-     "unless": "Lane found",
-     "actions": [
-      {
-       "set": "Lane found"
-      },
-      {
-       "when": {
-        "if": {
-         "check": [
-          "STR",
-          0,
-          0
-         ]
-        },
-        "actions": [
-         {
-          "message": "The silt gives way under you! You claw your way out, gasping."
-         }
-        ],
-        "else": [
-         {
-          "message": "The silt gives way and drags you under! You claw your way back to the shallows, coughing silt."
-         },
-         {
-          "move": [
-           16,
-           6,
-           57
-          ]
-         }
-        ]
-       }
-      }
-     ]
-    }
-   ],
-   "encounter": [
-    {
-     "visit": "Fire roll",
-     "every": true,
-     "if": "Night",
-     "unless": "Two warriors",
-     "chance": 100,
-     "group": "Fire mask"
-    },
-    {
-     "visit": "Lane roll",
-     "every": true,
-     "if": "Night",
-     "chance": 100,
-     "group": "Lane watch"
-    },
-    {
-     "visit": "Spirit roll",
-     "every": true,
-     "if": [
-      "Night",
-      "Plea heard"
-     ],
-     "chance": 100,
-     "group": "Spirit"
-    }
-   ],
-   "flags": {
-    "Lane found": {
-     "number": 172,
-     "bit": 0
-    },
-    "Heard": {
-     "number": 172,
-     "bit": 1
-    },
-    "Young home": {
-     "number": 172,
-     "bit": 2
-    },
-    "Night": 183,
-    "Fire roll": 184,
-    "Lane roll": 185,
-    "Spirit roll": 186
-   },
-   "shared": {
-    "Pens freed": "tsalaxa-outpost.json",
-    "Saw the pens": "tsalaxa-outpost.json",
-    "Know the word": "tsalaxa-outpost.json",
-    "Kept the secret": "tsalaxa-outpost.json",
-    "Two warriors": "merchants-isle.json",
-    "Kivssan spoke": "merchants-isle.json",
-    "Dirssa unmasked": "merchants-isle.json",
-    "Saw the lane watch": "merchants-isle.json",
-    "Saw the fire hunter": "merchants-isle.json",
-    "Tribe gathered": "merchants-isle.json",
-    "Relic given": "merchants-isle.json",
-    "Grave honored": "merchants-isle.json",
-    "Saw a false face": "merchants-isle.json",
-    "Plea heard": "tsalaxa-outpost.json"
-   },
-   "items": {
-    "relic": {
-     "base": 2244,
-     "name": "Black Relic",
-     "quest": true,
-     "shared": true
-    }
-   },
-   "requires": [
-    "merchants-isle.json",
-    "tsalaxa-outpost.json"
-   ],
-   "external": [
-    "Night"
-   ],
-   "night flag": "Night",
-   "starlight flag": null,
-   "counters": {
-    "Deaths: Champion": 173
-   },
-   "rest": null
   }
  }
 }

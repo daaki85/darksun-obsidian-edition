@@ -100828,6 +100828,154 @@
      }
     }
    ]
+  ],
+  [
+   null,
+   [
+    928,
+    960,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1056,
+    960,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    960,
+    1024,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1040,
+    1024,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    944,
+    928,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1072,
+    928,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    976,
+    992,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
   ]
  ],
  "grid": [
@@ -120597,23 +120745,6 @@
    ]
   ]
  },
- "drafted": {
-  "objects": 23,
-  "was": {
-   "actors": null,
-   "triggers": null,
-   "encounter": null,
-   "flags": null,
-   "shared": null,
-   "items": null,
-   "requires": null,
-   "external": null,
-   "night flag": null,
-   "starlight flag": null,
-   "counters": null,
-   "rest": null
-  }
- },
  "flags": {
   "Landed": {
    "number": 176,
@@ -120652,7 +120783,19 @@
    "bit": 8
   },
   "Night": 181,
-  "Starlight": 182
+  "Starlight": 182,
+  "Street roll": {
+   "number": 176,
+   "bit": 9
+  },
+  "Night roll": {
+   "number": 176,
+   "bit": 10
+  },
+  "Mask called": {
+   "number": 176,
+   "bit": 11
+  }
  },
  "shared": {
   "Signet given": "merchants-isle.json",
@@ -120878,6 +121021,9 @@
        ],
        "else": [
         {
+         "sound": 92
+        },
+        {
          "message": "As you pull the helm free, something cold runs its fingers down your back."
         }
        ]
@@ -120979,7 +121125,13 @@
                ]
               },
               {
+               "sound": 72
+              },
+              {
                "message": "The ring and the relic turn in the stone by themselves. The black door slides open!"
+              },
+              {
+               "sound": 45
               },
               {
                "message": "Somewhere below you, someone starts to scream."
@@ -121420,7 +121572,22 @@
       }
      ]
     }
-   ]
+   ],
+   "sight": {
+    "range": 6,
+    "unless": [
+     "Obelisk fight",
+     "Mask called"
+    ],
+    "actions": [
+     {
+      "set": "Mask called"
+     },
+     {
+      "talk": true
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -121496,6 +121663,147 @@
    ],
    "mood": "peaceful",
    "group": "Masks"
+  },
+  {
+   "at": [
+    928,
+    960,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Street spawn"
+  },
+  {
+   "at": [
+    1056,
+    960,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Street spawn"
+  },
+  {
+   "at": [
+    960,
+    1024,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Street spawn"
+  },
+  {
+   "at": [
+    1040,
+    1024,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Street spawn"
+  },
+  {
+   "at": [
+    944,
+    928,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Night floaters"
+  },
+  {
+   "at": [
+    1072,
+    928,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Night floaters"
+  },
+  {
+   "at": [
+    976,
+    992,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Night floaters"
   }
  ],
  "triggers": [
@@ -121552,6 +121860,9 @@
      "set": "West yard"
     },
     {
+     "sound": 103
+    },
+    {
      "message": "The sand in the yard starts to crawl toward you!"
     },
     {
@@ -121573,6 +121884,9 @@
    "actions": [
     {
      "set": "East yard"
+    },
+    {
+     "sound": 103
     },
     {
      "message": "The sand in the yard starts to crawl toward you!"
@@ -121708,6 +122022,25 @@
      ]
     }
    ]
+  }
+ ],
+ "encounter": [
+  {
+   "visit": "Street roll",
+   "every": true,
+   "unless": "Night",
+   "chance": 35,
+   "group": "Street spawn"
+  },
+  {
+   "visit": "Night roll",
+   "every": true,
+   "if": [
+    "Night",
+    "Floaters"
+   ],
+   "chance": 35,
+   "group": "Night floaters"
   }
  ]
 }
