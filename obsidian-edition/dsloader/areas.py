@@ -508,12 +508,16 @@ def doorway(chunks, layout):
         if x <= leave_x < x + width and y <= leave_y < y + height:
             raise ValueError("Choose an arrival square outside the doorway")
         master = chunks["MAS ", area]
-        if not master.endswith(b"\x31"):
-            raise ValueError(f"Unexpected end of MAS {area}")
         body = chunks["GPL ", script]
         offset = number(len(body), 1, 32767)
-        trigger = _command(0x6A, x, y, width, height, offset, script, 0)
-        chunks["MAS ", area] = master[:-1] + trigger + master[-1:]
+        trigger = x, y, width, height, offset, script, 0
+        if master.endswith(b"\x31"):
+            chunks["MAS ", area] = master[:-1] + _command(0x6A, *trigger) + master[-1:]
+        else:  # (the Loader's own scenes on that map run from past its end: the doorway is set first instead)
+            from . import areahooks, areastory  # (they import this module)
+            hook = kalzith._Script()
+            areastory.command(hook, 0x6A, *trigger)
+            areahooks.insert(chunks, ("MAS ", area), gpl.decode(master, areahooks.fields(chunks)), 0, hook)
         # A save stores the GPLI entry number, not the script offset.
         entries = chunks[kalzith.ENTRIES]
         entry = max(i for i, _, _ in kalzith.ENTRY.iter_unpack(entries)) + 1
@@ -613,8 +617,10 @@ def _install(folder, dos, game, other_folder, paths=None):
             # too; a folder without that copy or RESOURCE.GFF keeps the old empty map)
             overhead = (game == "sl" and "RESOURCE.GFF" in stock.files and object_path.exists()
                         and areamap.needed(stock.resources, dst))
+            # (its own actors, or the ones the builder adds for its wells and borrowed fire rings, #1329)
+            acted = "actors" in areaart.at_home(stock, layout)
             if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or layout.get("rims") or
-                                    layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
+                                    layout.get("items") or acted or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
@@ -633,7 +639,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             edits = borrowed.chunks
-            if "actors" in layout or "triggers" in layout or "rest" in layout or borrowed.item_ids or \
+            if acted or "triggers" in layout or "rest" in layout or borrowed.item_ids or \
                     "hooks" in layout or "questions" in layout or "shifts" in layout:
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
             key = "BMP ", areamap.picture_number(dst)

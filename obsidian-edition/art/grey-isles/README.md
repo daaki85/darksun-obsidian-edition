@@ -98,7 +98,7 @@ and proportions of the drawings. No donor pictures are shipped.
 | 17, Druid of Waters | `druid` |
 | 84, ssurran | `dirssa`, `chief`, `warrior`, `female`, `shaman`, `young` |
 | 312, unarmed | `doppelganger`, `ruler` |
-| 182, Gilal | `heir` (reclined, keep stationary) |
+| 182, Gilal | `heir` (in bed, keep stationary) |
 
 The figures were redrawn on 2026-12-22, nearly all from a body of the game's own with new light, clothes and
 head. The number before the slash is the body's walking picture, the one after its fights.
@@ -118,9 +118,14 @@ head. The number before the slash is the body's walking picture, the one after i
 | 563 / 564, bald man with an axe | `salt-guard` |
 | 1131 / 1132, boulder walker | `wood-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
-| 2079 / 2080, great beetle | `kank` |
+| 162, sick patient in his bed | `heir` |
 
-`heir` (in his bed) is drawn from nothing. `survivor` is the head and chest of `survivor-well`, propped on his pack
+`kank` is drawn from nothing, as the Campaign Setting (Revised) describes it: a giant black ant with a head, a waist
+and a hanging abdomen, six long legs and pincers. Its shell has the greys of the game's spider and scorpion (1312, 2159),
+and its legs are the spider's: black, with a thin light along the top. `heir` tosses and turns with the sick patient's own
+frames and waits (`isles.RESTLESS`; the patient's script is SCMD 17). In the giants' side walk (frames 11 to 14) the two
+legs pass each other and the arms swing against them, as in the game's half-giants (2072). `chief-giant` is Gilad a twelfth
+larger, with the crown and string of teeth of his portrait. `survivor` is the head and chest of `survivor-well`, propped on his pack
 with a blanket over his legs. `erdlu` keeps its first shape under new scales and a yellow neck.
 `wall-walker` and `floater` keep their first shapes and poses to the pixel under new light: ringed tail and rows of
 scales on the one, a round ribbed dome and whole arms on the other.

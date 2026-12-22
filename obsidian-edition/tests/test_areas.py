@@ -353,6 +353,22 @@ class AreaChecks:
         with self.assertRaisesRegex(ValueError, "spacing"):
             numbers()
 
+    def test_doorway_on_a_map_with_the_loaders_own_scenes(self):
+        # (Tyr's night feyrs run from past the end of its master script: a map entered from Tyr was left out)
+        from dsloader import areahooks
+        src = self.layout["door"]["from"]
+        plain, longer = dict(self.stock.scripts), dict(self.stock.scripts)
+        master = longer["MAS ", src]
+        longer["MAS ", src] = master + areas._command(0x64, len(master) - 1)
+        for scripts in (plain, longer):
+            areas.doorway(scripts, self.layout)
+        boxes = [[o.args for o in gpl.decode(scripts["MAS ", src], areahooks.fields(scripts)) if o.code == 0x6a]
+                 for scripts in (plain, longer)]
+        self.assertEqual(boxes[1][-1], boxes[0][-1])
+        self.assertEqual(sorted(map(str, boxes[0])), sorted(map(str, boxes[1])))
+        code = longer["MAS ", src]
+        self.assertEqual(code[0], 0x64)  # (the script's first command is the jump to the doorway)
+
     def test_switch_targets_primary_from_right_leaf(self):
         from dsloader import areaart, areastory
         rav = self.game == "wotr"
@@ -619,6 +635,18 @@ class AreaChecks:
                         facing = (1, 2, 0, 2)[slot // 8]
                         self.assertEqual(cycle, [(True, facing*3 + i) for i in range(3)]
                                          + [(False, facing)])
+
+    def test_heir_tosses_in_bed(self):
+        import struct
+        from dsloader import isles
+        rav = self.game == "wotr"
+        data = isles.motion("heir", rav)
+        slots = struct.unpack_from("<36H", data)
+        self.assertEqual(slots, (0, *[0xFFFF if rav else 0]*35))  # (as each game's own sleepers)
+        steps = [data[k:k+8] for k in range(72, len(data), 8)]
+        self.assertEqual([tuple(step[:2]) for step in steps[:-1]], list(isles.RESTLESS["heir"]))
+        self.assertEqual([step[2] for step in steps], [0]*(len(steps)-1) + [1])  # (over and over)
+        self.assertEqual({step[3:5] for step in steps}, {b"\0\0"})  # (he never leaves the bed)
 
     def test_wall_walker_motion(self):
         from dsloader import art, isles

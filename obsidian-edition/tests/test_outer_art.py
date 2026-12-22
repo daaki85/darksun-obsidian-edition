@@ -13,17 +13,20 @@ STAGE = Path(__file__).resolve().parents[1] / "grey-isles/areas/sl"
 
 class OuterArt(unittest.TestCase):
     def test_giant_banks_fit_the_sl_mountain_stalker_reference(self):
-        for name in ("giant", "chief-giant"):
-            # (the swing is drawn on the same full body as the walk, so the combat bank tops the reference by a little)
-            for part, size in (("base", 25105), ("combat", 18200)):
+        for name, height, sizes in (("giant", 56, (25105, 18200)), ("chief-giant", 60, (28200, 20300))):
+            # (the swing is drawn on the same full body as the walk, so the combat bank tops the reference by a little;
+            #  the one chief stands a head over his people)
+            for part, size in zip(("base", "combat"), sizes):
                 chunk = isles.picture(name, part, False)
                 self.assertLessEqual(len(chunk), size)
                 if part == "base":
-                    self.assertEqual(art.decode_frame(chunk)[1], 56)
+                    self.assertEqual(art.decode_frame(chunk)[1], height)
                 else:
-                    width, height, _ = art.decode_frame(chunk, 10)
+                    width, tall, _ = art.decode_frame(chunk, 10)
                     self.assertGreaterEqual(width, 56)
-                    self.assertEqual(isles.bank(name)["combat"][10], [32, height - 2])
+                    x, y = isles.bank(name)["combat"][10]
+                    self.assertAlmostEqual(x, width / 2, delta=5)
+                    self.assertEqual(y, tall - 2)
 
     def test_hedge_connections_and_marker_tiles(self):
         for name, end in (("druid", 102), ("ruins", 102), ("giants", 102), ("maze", 32)):
