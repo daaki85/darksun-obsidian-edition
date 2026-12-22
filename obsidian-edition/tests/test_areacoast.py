@@ -1,11 +1,14 @@
 """Cliffs drawn on a layout, in both games, and the editor's Cliffs window."""
 import copy
+import json
 import math
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areacoast, areas, regionmap
@@ -152,6 +155,27 @@ class Maps(unittest.TestCase):
         own, ours = (regionmap.object_frame(files, n)[2].mask.convert("1") for files, n in
                      zip(chunks, (11124, imports.rims[5])))
         self.assertEqual(own.crop(own.getbbox()).tobytes(), ours.crop(ours.getbbox()).tobytes())
+
+    def test_a_map_with_cliffs_alone_goes_in_at_the_start(self):
+        """Rims are the only pictures such a map adds to the objects file."""
+        from dsloader import icons, kalzith, ravager
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            layout = areacoast.draw(stock, layout, "ground", oval(60, 40, 20, 12), use).layout
+            with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+                self.addCleanup(areas.LEFT_OUT.clear)
+                rav = stock.game == "wotr"
+                dos, layouts = Path(tmp) / "dos", Path(tmp) / stock.game
+                dos.mkdir()
+                layouts.mkdir()
+                (layouts / "coast.json").write_text(json.dumps(layout))
+                for name, copied in (("GPLDATA.GFF", ravager.SCRIPT_COPY if rav else kalzith.SCRIPTS_FILE),
+                                     ("OBJEX.GFF" if rav else "SEGOBJEX.GFF",
+                                      ravager.OBJECTS_COPY if rav else icons.OBJECTS_FILE)):
+                    (dos / copied).write_bytes(stock.files[name].read_bytes())
+                self.assertIsNone(areas.install(stock.folder, dos, stock.game, stock.other_folder))
+                self.assertFalse(areas.LEFT_OUT)
+                self.assertTrue((dos / stock.filename(layout["area"], True)).exists())
 
     def test_window(self):
         try:

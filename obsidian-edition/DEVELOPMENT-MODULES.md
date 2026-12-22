@@ -80,7 +80,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `haysneak.py` | sneaking past Merzol to his hay | [CHARACTERS: hiding to backstab](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab) |
 | `locks.py` | a failed lock out of reach until the thief's next level | [CHARACTERS: another try a level later](DEVELOPMENT-CHARACTERS.md#a-lock-or-a-pocket-failed-another-try-a-level-later) |
 | `pickpocket.py` | picking pockets, and giving and moving the party's items | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
-| `tools.py` | the thieving tools older Loaders gave, taken back | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
+| `tools.py` | the Thieves' Tools older Loaders gave: kept, with today's name and picture | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
 | `sounds.py` | the mod's sounds for hiding and picking pockets | [CHARACTERS: sounds](DEVELOPMENT-CHARACTERS.md#sounds-for-hiding-and-picking-pockets) |
 | `savemend.py` | the party's saving throws worked out again when a game is loaded (both games) | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
 | `aoo.py` | the threatened squares: a walk that draws an attack of opportunity, marked among the squares in reach and counted over the member | [RULES: attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity) |
@@ -255,6 +255,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `arealook.py` | a map's empty borders, symmetry, repeated shapes and spread of scenery, held against the games' own maps | [AREAS: does it look like the game?](DEVELOPMENT-AREAS.md#does-it-look-like-the-game) |
 | `areapiece.py` | a house, ruin or cliff of a stock map copied onto a layout, as references | [AREAS: pieces of the games' own maps](DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps) |
 | `areaeditpiece.py` | the editor's Copy a piece window, and the piece on the pointer | [AREAS: pieces of the games' own maps](DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps) |
+| `areacliffs.py`, `arearecast.py` | the rules the game lays cliffs by, and its rocks in a layout's own colours and grounds | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
+| `areacoast.py`, `areaeditcliff.py` | cliffs drawn on a layout as an outline or a line, and the editor's Cliffs window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areaset.py` | Check all maps: the shipped and staged layouts built and checked together, with flags and moves between them | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areatest.py` | Test from here: the plan the editor writes, its script in the copy, the step that runs it, the saves put back | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `arealimits.py` | the area budgets measured on the compiled region | [AREAS: check area and DOS limits](DEVELOPMENT-AREAS.md#check-area-and-dos-limits) |

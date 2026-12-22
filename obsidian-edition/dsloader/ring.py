@@ -36,8 +36,8 @@ ITEM_CONTENTS = 0x08
 # only with more than this many free, so the game's own (a body's things as one dies, a spell's
 # items, a drop) never find them empty because of the Loader's (people.py dresses everyone)
 RESERVE = 20
-# The Loader's own takings from that list (and givings back), the last ones, for a report on an
-# item gone missing (bonescale.Watch): (time, item, what for)
+# The Loader's own takings from that list (and givings back), the last ones: (time, item, what for).
+# Kept to look at while debugging; no report reads it (itemwatch.py's, on an item gone missing, has its own)
 TAKEN: Deque[Tuple[float, int, str]] = deque(maxlen=30)
 
 
