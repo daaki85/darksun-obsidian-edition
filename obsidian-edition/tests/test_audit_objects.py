@@ -23,8 +23,8 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 HERE = os.path.dirname(TESTS)
 sys.path.insert(0, HERE)
 
-from dsloader import (champions, defaultparty, festivals, gff, icons, kalzith, monsters, pehtuclchest,  # noqa: E402
-                      sprites, tome, whirlart, worldgear, wotrart, arms)
+from dsloader import (champions, defaultparty, festivals, gff, icons, kalzith, kurzakweapons, monsters,  # noqa: E402
+                      pehtuclchest, sprites, tome, whirlart, worldgear, wotrart, arms)
 
 OBJECTS = os.environ.get("DSUN_OBJECTS")
 
@@ -59,6 +59,8 @@ def declared():
         "worldgear.object_chunks": _object(*clones),
         "worldgear.data_chunks": {("RDFF", worldgear.ELVEN_CLOAK_OBJECT), ("RDFF", worldgear.HAYNEEDLE_OBJECT),
                                  ("RDFF", 2750), ("RDFF", 2752), ("RDFF", 2754)},
+        "kurzakweapons.object_chunks": {("RDFF", w.object) for _, kind in kurzakweapons.KINDS + kurzakweapons.OTHER_KINDS
+                                        for w in kurzakweapons.weapons(kind)},
         "champions.object_chunks": _object(*champions.OBJECTS, champions.BODY) | _pictures(champions.BODY),
         "pehtuclchest.object_chunks": _object(pehtuclchest.TRAP_OBJECT),
         "tome.object_chunks": _object(tome.TOME_OBJECT) | _pictures(tome.MOVED, tome.ICON),
@@ -73,6 +75,7 @@ PARTS = ((icons, "new_chunks"), (sprites, "new_chunks"), (kalzith, "object_chunk
          (wotrart, "area_chunks"), (whirlart, "chunks"), (worldgear, "object_chunks"),
          (pehtuclchest, "object_chunks"), (champions, "object_chunks"), (arms, "kreenfang_chunks"),
          (worldgear, "cahulaks_chunks"), (worldgear, "gythka_chunks"), (tome, "object_chunks"),
+         (kurzakweapons, "object_chunks"),
          (worldgear, "data_chunks"), (festivals, "object_chunks"), (defaultparty, "figure_chunks"), (monsters, "object_chunks"))
 BUILDS_ON = {"pehtuclchest.object_chunks", "worldgear.cahulaks_chunks", "worldgear.gythka_chunks",
              "defaultparty.figure_chunks", "monsters.object_chunks"}
@@ -80,7 +83,7 @@ BUILDS_ON = {"pehtuclchest.object_chunks", "worldgear.cahulaks_chunks", "worldge
 # is left once theirs are taken away
 WORLDGEAR_PARTS = {"worldgear.object_chunks", "pehtuclchest.object_chunks", "champions.object_chunks",
                    "arms.kreenfang_chunks", "worldgear.cahulaks_chunks", "worldgear.gythka_chunks",
-                   "tome.object_chunks"}
+                   "tome.object_chunks", "kurzakweapons.object_chunks"}
 
 
 def _label(module, name):

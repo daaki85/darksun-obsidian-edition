@@ -104,6 +104,11 @@ class GreyScaleTests(unittest.TestCase):
             for sequel, want in ((loader, 2), (chartran, plus)):
                 out, new = rt.item(bytes(rec), sequel)
                 self.assertEqual((new, out[ravitems.ITEM_PLUS]), (700, want))
+        for plus in (0, 1):  # (the Chitinward, +1 up to 2.21.7: plain now)
+            rec = bytearray(sl_item(greyscale.LEGS_OBJECT, plus=plus))
+            struct.pack_into("<H", rec, rt.SL_TYPE, game.KREEN_LEGS_TYPE)
+            for sequel, want in ((loader, 0), (chartran, plus)):
+                self.assertEqual(rt.item(bytes(rec), sequel)[0][ravitems.ITEM_PLUS], want)
         rec = bytearray(sl_item(greyscale.LEGS_OBJECT))  # (another type, chain's: as it was)
         struct.pack_into("<H", rec, rt.SL_TYPE, 25)
         self.assertEqual(rt.item(bytes(rec), loader)[0][ravitems.ITEM_PLUS], 0)

@@ -396,7 +396,7 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
      (`cliff.json`, `collapsed-tunnel.json`, `curse-ruins.json`, `druids-isle.json`, `elven-pass.json`,
      `far-sands.json`, `fear-maze.json`, `giants-isle.json`, `merchants-isle.json`, `tribe-village.json`
      and `tsalaxa-outpost.json`). The Isles use Shattered Lands' areas 1, 12, 16, 19, 20, 21, 22, 24,
-     25, 36 and 37, so a layout of yours for one of them can't be built beside them. The Loader's
+     25, 36 and 37, so a layout of yours for one of them is left out. The Loader's
      line "Started without ..." names what it left out. Move yours to another free area.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.

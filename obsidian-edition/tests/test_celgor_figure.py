@@ -165,6 +165,18 @@ class OwnFigureTests(unittest.TestCase):
         for result in (celgor.UNDECIDED, celgor.LOST_GONE):
             self.assertEqual(self._run(celgor.PENS, 1, result, celgor.KALZITH_OBJECT), (False, (celgor.STOCK, 7)))
 
+    def test_a_defiler_drawn_with_his_dagger(self):
+        """npcgear.py gives the show's Defiler a picture of its own, his dagger in hand: still Celgor."""
+        from dsloader import npcgear
+        drawn = npcgear.pictures_of(celgor.STOCK) - {celgor.STOCK}
+        self.assertTrue(drawn)
+        for picture in drawn:
+            gd = _Gd(celgor.AREA, rings.SIDE_NEUTRAL, celgor.UNDECIDED)
+            gd.thing(30, picture, celgor.OBJECT)
+            gd.thing(31, picture, 258)
+            self.assertTrue(celgor.own_figure(gd))
+            self.assertEqual((gd.picture(30), gd.picture(31)), ((celgor.FIGURE, celgor.NO_SLOT), (picture, 7)))
+
     def test_once(self):
         gd = _Gd(celgor.PENS, 1, celgor.GONE)
         gd.thing(30, celgor.STOCK, celgor.KALZITH_OBJECT)
