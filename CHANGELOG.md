@@ -74,6 +74,10 @@ game's own people by the hour. A disguised figure's unmasked stats are on Placem
 scene keep hours. A layout's `shifts` take some of the game's own people off their map, or to another square, outside
 the hours given, in both games ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#linked-maps-and-the-clock)).
 
+**Cliffs and coasts drawn by hand** (branch `claude/cliff-brush`).
+**New**: the area editor's **Cliffs** turns an outline or a line into a coast, a crag, a rock face or a rim, laid by the
+game's own rules over your map's ground, in both games ([AREA-EDITOR.md](obsidian-edition/AREA-EDITOR.md#draw-cliffs-and-coasts)).
+
 **Copy a piece, and does it look like the game** (branch `claude/area-look-tools`).
 **New**: the area editor's **Copy a piece** takes a house, a ruin or a cliff from any map of either game and sets it on
 yours, in your map's colours. **Check area** now also warns of wide empty edges, mirrored halves, repeated rooms,
