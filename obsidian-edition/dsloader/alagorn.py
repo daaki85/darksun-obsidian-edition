@@ -1,10 +1,11 @@
 """Alagorn tells of the Loader's magic items: Kreenfang and Shadowseeker (arms.py), Gutterknot,
 Deepbiter, Windlash, Greenbright and the Searing Blade, the axes, daggers, polearms, bow,
 chatkcha and cahulaks, the Warden's Plate, Gutterward and Ironbulwark, the Cloak and Boots of
-Elvenkind, the Bracers of Defense, Arrowbane and the Sunking Crown (worldgear.py), and the Tome of
-Understanding (tome.py), Inixhide (npcitems.py), and the Rings and Cloak of Protection (ring.py,
-npcitems.py), and the Grey Isles' Cloak of Displacement (areas/sl): one story for each kind,
-whichever of it the party carries, as the game's own.
+Elvenkind, the Bracers of Defense, Arrowbane and the Sunking Crown (worldgear.py), the Tome of
+Understanding (tome.py), the Lanterns of Continual Light and Continual Darkness (worldgear.py),
+Inixhide (npcitems.py), the Rings and Cloak of Protection (ring.py, npcitems.py), and the Grey
+Isles' Cloak of Displacement (areas/sl): one story for each kind, whichever of it the party
+carries, as the game's own.
 
 Alagorn, the wizard wandering the Painted Badlands, identifies magic items from menus by kind:
 magic swords, magic weapons, fruit and wands (script 213); rings, armour, shields, necklaces,
@@ -17,7 +18,7 @@ With the Loader, Shadowseeker, Greenbright and the Searing Blade join the swords
 Gutterknot, Deepbiter and Windlash the weapons, Inixhide and the Warden's Plate's four pieces the
 armour, Gutterward and Ironbulwark the shields, the Cloak and Boots of Elvenkind, the bracers, Arrowbane, the crown and the cloak of
 protection the clothes (where the game has its Helm of Contemplation and Chameleon Gloves), the
-rings of protection the rings, and the tome the other items, by their pictures of their own
+rings of protection the rings, and the tome and the two lanterns the other items, by their pictures of their own
 (icons.py: without the icons' copy he doesn't know them; the tome's, its object's), each only
 with its content switch on. As pensasks.py does, nothing
 of the game's script moves: commands of it become jumps (64h) to code put after the script's end,
@@ -212,7 +213,13 @@ MAGIC = {
     OTHER: (("Tome of Understanding",
              "The Tome of Understanding! The water clerics kept such books from before the "
              "sorcerer-kings. Whoever reads it sees more clearly, for good. Then its pages fall "
-             "blank."),),
+             "blank."),
+            ("Lantern of Continual Light",
+             "A Lantern of Continual Light! A cleric put the spell in it long ago, and it's never gone "
+             "out. Caravans used to pay well for one."),
+            ("Lantern of Continual Darkness",
+             "A Lantern of Continual Darkness! It holds the spell of light, cast backward. Murderers "
+             "like these. The dark blinds its owner as well as his victims."),),
 }
 
 
