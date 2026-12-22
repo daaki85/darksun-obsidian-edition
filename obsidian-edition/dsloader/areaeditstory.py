@@ -862,7 +862,7 @@ class StoryDialog:
             self.loot(actor)
         if actor["mood"] == "talk":
             self.menu.label(bar, "Face").pack(side="left", padx=6)
-            choices = ["Automatic", *isles.faces(self.stock.game)]
+            choices = ["Automatic", *isles.FACES]
             choices.extend(map(str, ssiart.FACES[self.stock.game]))
             face = ttk.Combobox(bar, values=choices, state="readonly", width=14)
             face.set(str(actor.get("face", "Automatic")))
@@ -871,7 +871,7 @@ class StoryDialog:
                                "Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
 
         art = self.editor.borrowed.refs.get(number)
-        disguised = (isinstance(art, dict) and art.get("art", "").split("/")[-1] in isles.figures(self.stock.game)
+        disguised = (isinstance(art, dict) and art.get("art", "").split("/")[-1] in isles.FIGURES
                      and "change" in isles.bank(isles.key(art)))
         keep_reveal = areaeditpages.reveal_fields(self, actor) if disguised else None
 

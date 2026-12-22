@@ -17,6 +17,9 @@ of the number it will occupy in the built region.
 | maze | Fear maze | 12 |
 | giants | Megaliths | 25 |
 
+Both games offer the same numbers. Wake has its own drawing of the first 20 in each set, and of more
+in `shore` and `tunnel`. The rest are Shattered Lands' in the nearest colors of the Wake map.
+
 The template supplies the palette. A free destination alone does not select
 the terrain. Paint collision separately with the editor's grid tools.
 
@@ -56,7 +59,7 @@ so copy them from the map instead of laying them by hand. In market 286–296 th
 time. A map still holds 255 designs at most, but an Isles set may hold
 up to 999.
 
-Four of the sets in Shattered Lands leave the plain ground to the
+Four of the sets (`tribe`, `druid`, `ruins` and `giants`) leave the plain ground to the
 game. Their `clear` colors mark where it shows, and the map's `grounds`
 says which area it comes from. The fear maze uses no set: its walls and
 floor are the game's own, borrowed with `recast`. The [layout notes](../../../DEVELOPMENT-AREAS.md#what-the-layout-records)

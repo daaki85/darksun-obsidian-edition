@@ -1370,7 +1370,7 @@ class Story:
         """The portrait ACTOR speaks under, or None for the game's own."""
         if "face" in actor:
             face = actor["face"]
-            if face in isles.faces(self.stock.game):
+            if face in isles.FACES:
                 return isles.portrait(self.stock, self.chunks, face)
             if (type(face) is not int or face not in ssiart.FACES[self.stock.game]
                     or ("PORT", face) not in self.chunks):
@@ -1711,7 +1711,7 @@ class Story:
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
             if islesart.scenery(ref) in islesart.TOGGLES:
                 self.toggles.add(obj)
-            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.figures(self.stock.game):
+            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.FIGURES:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
             if "unmasked" in actor:
                 if obj not in self.figures or not isinstance(actor["unmasked"], dict):

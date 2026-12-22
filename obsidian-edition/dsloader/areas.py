@@ -261,10 +261,10 @@ class Stock:
         lays its own plain ground so."""
         blocks = {}
         for bank, rows in layout.get("grounds", {}).items():
-            if bank not in islesart.DONORS or self.game != "sl":
+            if bank not in islesart.DONORS:
                 raise ValueError(f"Unknown Isles tile set {bank}")
             donor = islesart.DONORS[bank]
-            if len(rows) != len(islesart.tiles(self.game, donor).get("clear", [])) or any(len(r) != 5 for r in rows):
+            if len(rows) != len(islesart.tiles("sl", donor).get("clear", [])) or any(len(r) != 5 for r in rows):
                 raise ValueError(f"Give one area and four tiles for each ground of {bank}")
             blocks[donor] = [(number(area, 1, 255), [number(t, 1, 255) for t in block]) for area, *block in rows]
         return blocks
@@ -376,7 +376,7 @@ class Stock:
         variants = {}
         for i, key in edits.items():
             a, t = key
-            if a < 256 or len(keys.get(i, ())) == 3 or str(t) not in islesart.tiles(self.game, a).get("alternates", {}):
+            if a < 256 or len(keys.get(i, ())) == 3 or str(t) not in islesart.bank(self.game, a, t).get("alternates", {}):
                 continue
             y, x = divmod(i, COLS)
             along = y if edits.get(i - COLS) == key or edits.get(i + COLS) == key else x

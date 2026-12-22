@@ -573,10 +573,10 @@ A reference can omit the stats or override just some of them. The Loader
 and editor both clamp the values to the ranges beside the fields.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
-Ravager, for the 19 figures both games offer. `isles.SL_BASES` adds six Shattered
-Lands art templates (the silt runners and the salt traders' people, listed in the
-[art README](art/grey-isles/README.md#act-1-additions-for-shattered-lands)). They take
-the stock record's rules and have no book profile. The SL ssurran wears picture 280 on object 84. Ravager uses its
+Ravager, for the 19 figures with a book profile. `isles.ART_BASES` adds the figures that are
+art alone, such as the silt runners and the salt traders' people (listed in the
+[art README](art/grey-isles/README.md#act-1-additions)). They take
+the stock record's rules, so give them `stats`. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
 uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
 and a birdlike monster or their local counterparts. The wall-walker
@@ -594,7 +594,7 @@ Ravager the combat bank is CBMP at the base number. The two versions
 of the pictures already use their own palette indices. Dirssa, the three
 merchant family members, the druid and Kivssan have talk portraits.
 `isles.EXTRA_FACES` adds the captain, son, giant chief, elder, ruler and the
-Old Watcher (and in SL the salt trader, salt guard and survivor).
+Old Watcher, and `isles.MORE_FACES` the salt trader, salt guard, survivor, shaman and relic trader.
 
 The ruler has a figure of its own. Use `reveal-ruler self` or
 `reveal-ruler groupname` to end a change in that form. An actor's optional
