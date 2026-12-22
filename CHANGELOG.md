@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Grey Isles' items cross to Wake of the Ravager** (Wake of the Ravager, branch `claude/isles-items-to-wake`).
+**Fixed**: the party transfer didn't know the item types and names that the Isles layouts make, so Grey's Scale's chest
+and helm and the silt runners' Javelin and Short Sword came across as nameless keepsakes that couldn't be worn or
+wielded, and the Isles' quest items (the Skimmer Key, the Halfling Cure and the rest) lost their names. Now each item
+keeps its name, and a changed type takes a sequel type that fits it (material, slot, damage, AC; a weapon of the kind
+its name says): Grey's Scale's chest becomes the metal chest armour of AC 3 (plate's) and its helm the sequel's metal
+helm, both still +2. The Javelin becomes the mod's obsidian javelin and the Short Sword its bone short sword, each 1d6.
+Items from an earlier transfer are made again. **Dev**: `areaitems.sl_made` reads them back from the layouts, the
+slots the Loader keeps and its copy of `GPLDATA.GFF`; `tests/test_ravitems_isles.py`.
+
 **The Grey Isles' foes carry their gear** (Shattered Lands, branch `claude/isles-people-gear`). **Changed**: nobody new in
 the Isles carried anything. Now the silt runners fight as *Terrors of the Desert*'s (claws 1d3, 1d3, bite 1d6, move 48). Their
 spearmen carry a bone polearm and an obsidian javelin (a new item and picture), their leaders a bone short sword and a
