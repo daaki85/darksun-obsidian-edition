@@ -90,6 +90,45 @@ class Games(unittest.TestCase):
             self.assertTrue(any("game" in ref for ref in refs) and any("art" in ref for ref in refs))
             stock.build(thrown.layout)
 
+    def test_both_games_offer_the_same_isles_pieces(self):
+        for stock in self.stocks:
+            self.assertEqual([p.name for p in areascatter.isles(stock)], list(areascatter.ISLES))
+
+    def test_the_isles_pieces_shut_what_they_stand_on(self):
+        """On ground with blocking of its own, and on a game's map as it comes, where the builder sees to it."""
+        inside = [(x, y) for x in range(30, 90) for y in range(20, 80)]
+        for stock in self.stocks:
+            crate = [p for p in areascatter.isles(stock) if p.name == "crate"]
+            mine = field(stock)
+            theirs = {k: mine[k] for k in ("game", "area", "version", "name")} | {"source": HOME[stock.game]}
+            for layout in (mine, theirs):
+                thrown = areascatter.scatter(stock, layout, inside, crate, 4, seed=1).layout
+                old, new = (stock.build(one)[0]["GMAP", layout["area"]] for one in (layout, thrown))
+                shut = {(i % areas.COLS, i // areas.COLS) for i, v in enumerate(new) if v >= 64 > old[i]}
+                rows = [row for i, row in thrown["objects"] if i is None]
+                self.assertEqual(shut, {(x//SQ, y//SQ) for x, y, *_ in rows}
+                                 | {((x+i)//SQ, y//SQ) for x, y, *_ in rows for i in (-4, 4)})
+
+    def test_the_games_own_people_are_not_shut_in(self):
+        for stock, source in zip(self.stocks, (4, 57)):
+            layout = {"game": stock.game, "source": source, "area": min(areas.FREE[stock.game]), "version": 1}
+            people = arealook.stock_map(stock, source).people
+            at = {(x//SQ, y//SQ) for x, y in people}
+            near = [(x+i, y+j) for x, y in at for i in range(-2, 3) for j in range(-2, 3)]
+            picks = [p for p in areascatter.loose(stock, HOME[stock.game]) if p.habit.blocks]
+            old = stock.build(layout)[0]["GMAP", layout["area"]]
+            new = stock.build(areascatter.scatter(stock, layout, near, picks, 60, seed=1).layout)[0]["GMAP", layout["area"]]
+            self.assertFalse([one for one in at if old[square(*one)] < 64 <= new[square(*one)]])
+
+    def test_a_way_through_a_marked_square_stays(self):
+        stock = self.stocks[0]
+        layout = field(stock)
+        layout["grid"] = [[x, y, 64 if y != 40 else 128 if x == 40 else 0] for x, y, _ in layout["grid"]]
+        ground = areascatter.Ground(stock, layout, [(x, 40) for x in range(30, 50)])
+        crate = next(p for p in areascatter.isles(stock) if p.name == "crate")
+        self.assertFalse(ground.takes(crate, 39*SQ + 8, 40*SQ + 14))
+        self.assertNotIn((40, 40), ground.free)
+
     def test_nothing_fits_in_a_wall(self):
         stock = self.stocks[0]
         layout = areawalls.draw(stock, field(stock), "rock", [(20, 20), (50, 50)]).layout

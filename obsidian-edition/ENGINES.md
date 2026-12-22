@@ -52,8 +52,8 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
 | Start `launch --dosbox` | DOSBox from then on: Dark Sun Recompiled isn't looked for until `--recompiled` names it again. |
 | Press **Restore defaults** | The **DOSBox** section's engine choice is cleared, so the default row applies again. A choice made with `--recompiled` or `--dosbox` is kept. |
 
-With no engine chosen, the **DOSBox** section still shows one as if it were, though Dark Sun Recompiled is
-what starts. A click on the one shown changes nothing: click the other first, then the one you want.
+The **DOSBox** section shows the engine the next start uses. When the Loader finds Dark Sun Recompiled, it is
+the first in the list: choose it to go back to it after an emulator.
 
 The line at the head of the Options tab's **Dark Sun Recompiled** section says whether the next start
 is on it. The dice log says which engine runs as the game starts.

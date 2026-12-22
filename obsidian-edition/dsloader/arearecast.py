@@ -180,8 +180,10 @@ def rims(stock, layout, recasts, imports):
     listed = layout.get("rims", [])
     if not listed:
         return []
+    from .areas import square
     rows, cliffs = [], kit("cliffs")["area"]
     for x, y, picture, *owner in listed:
+        square(x, y)
         area = -owner[0] if owner else -cliffs
         if stock.game != "wotr" or area not in recasts:
             raise ValueError('Rims are for a Wake of the Ravager map with their kit under "recast"')

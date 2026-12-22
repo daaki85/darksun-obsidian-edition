@@ -49,6 +49,15 @@ class Gd:
 
 
 class LoaderTests(unittest.TestCase):
+    def test_the_sequels_enlarged(self):
+        """Wake of the Ravager's Enlarged is its effect 32 (SL's 16 another): Hold Person doesn't take on an
+        Enlarged man-sized one there either (DSCLOG2's IS_LARGE), and the dice log says it is too big."""
+        from dsloader import ravlog
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        gd = Gd(["Fermin", "Kovar"], [1, 1], effects=((0, 32), (1, 16)))
+        self.assertEqual([sizes.spared(gd, 30, who) for who in (0, 1)], [True, False])
+
     def test_rule(self):
         self.assertEqual(game.RULE_SIZE >> 16, RULE)
         self.assertIn(("creature_size", game.RULE_SIZE), game.RULE_SETTINGS_GONE)  # (always on: game.RULES_ALWAYS)
@@ -78,7 +87,7 @@ class LoaderTests(unittest.TestCase):
     def test_spared(self):
         """Hold Person and Charm Person on a large one (or an Enlarged); Charm Person or Mammal only
         on a large person (a mammal monster is charmed whatever its size); other spells never."""
-        gd = Gd(["Cermak", "Gerakis", "Bulette", "Tyr"], [1, 5, 12, 1], effects=((3, sizes.ENLARGED),))
+        gd = Gd(["Cermak", "Gerakis", "Bulette", "Tyr"], [1, 5, 12, 1], effects=((3, game.ENLARGE_EFFECT),))
         self.assertFalse(sizes.spared(gd, 30, 0))
         self.assertTrue(sizes.spared(gd, 30, 1))
         self.assertTrue(sizes.spared(gd, 86, 2))
@@ -180,9 +189,9 @@ class SizeTests(tc.CahulaksTests):
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8), (1, 12, 0))
         self.target(thing=22, race=1)
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8), (1, 8, 0))
-        self.effects((22, sizes.ENLARGED))
+        self.effects((22, game.ENLARGE_EFFECT))
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8), (1, 12, 0))
-        self.effects((23, sizes.ENLARGED), (22, 3))
+        self.effects((23, game.ENLARGE_EFFECT), (22, 3))
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8), (1, 8, 0))
 
     def save(self, spell, thing, rules=RULE, mods=2):

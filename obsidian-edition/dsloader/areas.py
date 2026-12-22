@@ -13,6 +13,9 @@ STAGES = ("grey-isles", "draj")  # campaigns whose unfinished maps wait in FOLDE
 SLOTS = {"sl": set(range(1, 46)), "wotr": {1, *range(50, 70)}}
 FREE = {"sl": {1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37}, "wotr": {53, 64}}
 COLS, ROWS, SQ = 128, 98, 16
+# What a layout with something wrong in it can raise while it is built.
+ERRORS = (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, OverflowError,
+          RecursionError, gff.GffError, gpl.ScriptError)
 OBJECT = struct.Struct("<hhbBh")
 
 
@@ -404,9 +407,10 @@ class Stock:
                 for col in range(x // SQ - 1, x // SQ + 2):
                     grid[square(col, row)] = 64
             elif name and name != "cleared":
-                width = struct.unpack_from("<h", borrowed.chunks["OJFF", abs(obj)], 2)[0] * 2
-                for col in range(max(0, (x-width//2+4)//SQ), min(COLS, (x+width//2-4)//SQ+1)):
-                    grid[square(col, y//SQ)] = 64
+                half, = struct.unpack_from("<h", borrowed.chunks["OJFF", abs(obj)], 2)
+                for col, row in islesart.footprint(x, y, half):
+                    if 0 <= col < COLS:
+                        grid[square(col, row)] = 64
         for x, y, value in layout.get("grid", []):
             grid[square(x, y)] = number(value, 0, 255)
         region["GMAP", src] = bytes(grid)
@@ -549,8 +553,7 @@ def install(folder, dos, game, other_folder=None):
     del LEFT_OUT[:]
     try:
         _install(folder, Path(dos), game, other_folder)
-    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
-            OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
+    except ERRORS as e:
         LEFT_OUT.append(f"the new areas ({e})")
         return f"Could not build {game} areas: {e}"
     from . import areatest
@@ -659,8 +662,7 @@ def _install(folder, dos, game, other_folder, paths=None):
                 sky, night, *more = climate or [None, None]
                 climate = [sky, night, timed, *more[1:]]
             made = gff.write_gff(data, region)
-        except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
-                OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
+        except ERRORS as e:
             LEFT_OUT.append(f"the area in {path.name} ({e})")
             continue
         taken.update({word: path.name for word, bit in claims})

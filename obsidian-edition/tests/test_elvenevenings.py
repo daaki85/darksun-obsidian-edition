@@ -124,6 +124,15 @@ class Evenings(unittest.TestCase):
             dawn = Square(place, ee.DANCE, 6, ee._objects(place))
             self.assertEqual((dawn.there, dawn.text.strip(), dawn.walk), ({}, ee.LINES["dawn"], None))
 
+    def test_no_dawn_in_the_night(self):
+        """Ended before morning (the caravan attacked, Day and night switched off): the sky doesn't pale."""
+        for place, _ in PLACES:
+            crowd = ee._objects(place)
+            for early in [{"night": False}, *({"flags": (flag,)} for flag in place.hostile)]:
+                over = Square(place, ee.DANCE, 23, crowd, **early)
+                self.assertEqual((over.there, over.text.strip()), ({}, ee.LINES["flee"]), early)
+                self.assertEqual(Square(place, ee.DANCE, 6, crowd, **early).text.strip(), ee.LINES["dawn"])
+
 
 @unittest.skipUnless(all(os.path.isfile(os.path.join(f, "GPLDATA.GFF")) for f in FILES.values()),
                      "needs both games' files (DSUN_SL, DSUN_WOTR)")

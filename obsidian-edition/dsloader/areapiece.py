@@ -292,6 +292,11 @@ def wall_numbers(stock, layout, area, wanted):
     return numbers
 
 
+def wall_value(stock, layout, area, value):
+    """A grid value of an area's as this map holds it: the wall picture may have another number here."""
+    return value & ~WALL | wall_numbers(stock, layout, area, {value & WALL})[value & WALL]
+
+
 def cleared(stock, layout, squares):
     """Take the scenery the layout itself added off these squares. People, chests and anything a script
     uses stay, and so does what the source map came with: its scripts count those places."""

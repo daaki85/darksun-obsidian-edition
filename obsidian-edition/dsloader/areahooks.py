@@ -191,6 +191,20 @@ def hook(story, spec):
     insert(chunks, key, ops, first, script)
 
 
+def register(chunks, key, commands):
+    """COMMANDS (bytes, no jumps) for the map script KEY: before its end. A script the Loader or a shift has
+    added to runs on from past its last command and has no end there, so they go before its first one."""
+    data = chunks[key]
+    ops = gpl.decode(data, fields(chunks))
+    if ops[-1].code == 0x31:  # (not the last byte: a jump back to 131h ends with 31h too)
+        chunks[key] = data[:-1] + commands + data[-1:]
+    elif commands:
+        script = kalzith._Script()
+        for op in gpl.decode(commands, b""):
+            script.op(op.code, *op.args)
+        insert(chunks, key, ops, 0, script)
+
+
 def insert(chunks, key, ops, first, script):
     """Run SCRIPT before the command OPS[FIRST] of the stock script KEY."""
     data, last = chunks[key], first

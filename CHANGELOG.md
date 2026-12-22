@@ -59,6 +59,27 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
+**Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
+The Options tab shows the engine the next start uses (DOSBox-X looked chosen while Dark Sun Recompiled started), a click on it
+is saved, and Dark Sun Recompiled can be chosen there. Wake's saves made from GOG's own shortcut are copied into empty slots
+(`ownsaves.bring_cloud`). On Linux and macOS, GOG's DOSBox that can't run there says so in plain words. A start short of disk
+room leaves no area naming people the game can't find. **Fixed: both games**: NPCs' weapons and shields keep their colours in
+every area; Arant's guards, the elven evenings and Madame Larissa's menu behave by night. **Fixed** (Shattered Lands): an earth
+cleric wields the Great Axe +3. **Fixed** (Wake of the Ravager): the dice log calls Turn Undead and Conjure Fire Elemental by
+their own names, names the higher priest spells' and psionic powers' rolls, counts Blur, Impeded, Heat Exhaustion, Berserk,
+Life Drained, Soothe, Fogbolt and Nauseated in the chance to hit, and says an Enlarged target is too big for Hold Person; the
+three bags show shut and open; the Greater Earth Elemental's moss and Magnolia's trousers stay green.
+**Fixed: new maps**: a group's deaths are counted when someone falls, not at every swing; no empty box between two messages;
+people and triggers on maps the Loader adds scripts to are built; whoever gives up a weapon to a new map isn't drawn with it.
+**Fixed: the area editor**: moving something below a drawn cliff (Wake) changes nothing else; the map waits while a dialog is
+open; Scripts and Save ask before they drop or write over work; Scatter's pieces block the way and keep clear of people and
+narrow ways; Cliffs takes steep sides and the map's edge, leaves no loose chips or unseen blocked squares, and leaves the plain
+round an enlarged plateau open; painting another area's wall leaves the walls already there alone; a test of how many the party
+has survives the text page; a world gift can be given on a map without new art. **Changed**: starting with new maps takes about
+half the time; Check area says when a map has no way in, lists scenes behind a visit or a question as ones to miss, and Check all maps
+names any map that can't be built; actions after a talk, which never ran, are refused.
+
 **Sick Toma redrawn, and no more floating** (Grey Isles, both games, branch `claude/toma-sickbed`). **Changed**: the bitten
 crewman lies on a hide on the ground, his head on his pack and one knee up under a blanket, and tosses and turns with the waits of
 the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw a standing figure's shadow, which left a gap

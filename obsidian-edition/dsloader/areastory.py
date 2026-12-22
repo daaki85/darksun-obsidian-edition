@@ -389,9 +389,10 @@ def compile_story(borrowed, region, chunks, taken=None):
             names.extend(bytes(max(0, (index + 1) * itemtables.NAME_SIZE - len(names))))
             names[index * itemtables.NAME_SIZE:(index + 1) * itemtables.NAME_SIZE] = name.ljust(itemtables.NAME_SIZE, b"\0")
         chunks[itemtables.NAMES_CHUNK] = bytes(names)
-    objects = borrowed.objects
-    if borrowed.chunks:
-        objects = {**objects, **borrowed.chunks}
+    if borrowed.objects is None:  # (a map with no art of its own to allocate for: world_gift reads them too)
+        borrowed.objects = borrowed.stock.objects
+    # (always a copy: a moved gift is added to it, and must not stay behind when the layout is refused)
+    objects = {**borrowed.objects, **borrowed.chunks}
     return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
 
 
@@ -423,7 +424,7 @@ def gift_owner(name):
 
 
 def world_gift(imports, name):
-    from . import worldgear
+    from . import npcgear, worldgear
     if imports.stock.game != "sl" or name not in GIFTS:
         raise ValueError(f"Unknown world gift {name}")
     objects = imports.objects
@@ -454,6 +455,12 @@ def world_gift(imports, name):
             raise ValueError(f"No object number left for {name}")
         imports.chunks["OJFF", obj] = objects["OJFF", picture]
     imports.chunks[owner] = dataitems.with_items_removed(base, lambda r: r == reward)
+    figure = ("OJFF", owner_object)  # (drawn with it in hand: the game's own figure again)
+    record = imports.chunks.get(figure, objects.get(figure))
+    if record is not None:
+        plain = npcgear.stock_figure(owner_object, record)
+        if plain != record:
+            imports.chunks[figure] = plain
     kind = struct.unpack_from("<H", reward, game.ITEM_TYPE)[0]
     imports.chunks["RDFF", obj] = dataitems.item_object(reward, worldgear.header_numbers(objects)[kind])
     return obj
@@ -486,17 +493,6 @@ COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
 
 def roll(maximum):
     return ("op", gpl.Op(0, 0x52, [number(maximum)]))
-
-
-def absent(objects):
-    """True when none of OBJECTS is on the map: 999 is the distance to someone who isn't."""
-    tests = []
-    for obj in objects:
-        if tests:
-            tests.append("and")
-        distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
-        tests.extend(["(", "(", distance, ")", "==", number(999), ")"])
-    return tests
 
 
 def conditions(node):
@@ -572,11 +568,10 @@ def reachable(lines):
     return seen
 
 
-
-def absent(objs):
-    """The tests that every private figure in OBJS is dead or not here: SSI's distance is then 999."""
+def absent(objects):
+    """The tests that every private figure in OBJECTS is dead or not here: SSI's distance is then 999."""
     tests = []
-    for obj in objs:
+    for obj in objects:
         if tests:
             tests.append("and")
         distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
@@ -624,6 +619,7 @@ class Story:
         self.counters = layout.get("counters", {})
         self.chunks = chunks
         self.master = ("MAS ", layout["area"])
+        self.hooks = []
         self.foe = 7 if stock.game == "wotr" else 2
 
     def automatic(self, name):
@@ -666,10 +662,8 @@ class Story:
         self.append(hook)
 
     def append(self, hook):
-        data = self.chunks[self.master]
-        if not data.endswith(b"\x31"):
-            raise ValueError("Area script needs an end")
-        self.chunks[self.master] = data[:-1] + hook + data[-1:]
+        """A command for the area's own script, put there once the whole story is built."""
+        self.hooks.append(hook)
 
     def condition(self, node, trigger=False, script=None):
         self.members = []
@@ -792,8 +786,8 @@ class Story:
             return ["(", score, ">=", number(limit), ")", "and", "(",
                     "(", "(", roll(19), ")", "+", number(1), ")", "<=", *target, ")"]
         if key == "gone":
-            # Nobody in the group is left on the map, in either form. The "dead" count can rise on a
-            # hit (65h), so this asks SSI's distance sentinel instead: 999 is absent. It also holds
+            # Nobody in the group is left on the map, in either form. The "dead" count knows only
+            # deaths by a blow, so this asks SSI's distance sentinel instead: 999 is absent. It also holds
             # before an ambush or an encounter brings the group in, so test a flag beside it. Put the
             # reveal in a talk: talks are built before triggers, and so before this looks for forms.
             if value not in self.groups:
@@ -921,6 +915,9 @@ class Story:
         actions = node.get("actions", [])
         if not isinstance(actions, list) or len(actions) > 64:
             raise ValueError("Use a list of up to 64 actions")
+        if any("talk" in a for branch in [{"actions": actions[:-1]}, *branches({"actions": actions[:-1]})]
+               for a in branch.get("actions", []) if isinstance(a, dict)):
+            raise ValueError("Put talk last: its end is the script's end too, and what follows would never run")
         for index, action in enumerate(actions):
             if not isinstance(action, dict) or len(action) != 1:
                 raise ValueError("Each action needs one command")
@@ -1132,6 +1129,7 @@ class Story:
             self.fanfare(script)
         command(script, 0x4f, 98, kalzith.MORE)
         command(script, 0x4f, 98, kalzith.CLEAR)
+        script.shown = 0
 
     def guarded(self, script, node, body, failure=None):
         condition = self.condition(node, "rect" in node, script)
@@ -1396,8 +1394,6 @@ class Story:
         keys(node, "range if unless actions missable")
         if not node.get("actions"):
             raise ValueError("Give sight an action")
-        if any("talk" in a for a in node["actions"][:-1]):
-            raise ValueError("Put talk last: the game forgets the script's numbers when it returns")
         script = kalzith._Script()
         command(script, 0x1d, ("var", 0x89, 38))
         self.talk_face = self.speaker_face(actor, obj)
@@ -1406,10 +1402,18 @@ class Story:
         self.talk_face = None
         self.register(script, 0x1b, -obj, areas.number(node.get("range", 5), 1, 20))
 
+    def fallen(self, operator=">"):
+        """The test in a 65h script that the one struck is out of the fight, or with "<=" still in it. 65h
+        runs at every blow, a miss too, and the status tells them apart (above 2 is out of the fight: SL
+        GPL 154 at 201, Wake GPL 29 at 1438)."""
+        return ("expr", [("field", 0x8027, [22 if self.stock.game == "wotr" else 73]), operator, number(2)])
+
+    def count_death(self, script, group):
+        """Only the blow that kills, as the game's own counts (SL GPL 154 at 148)."""
+        script.when(self.fallen(), lambda: self.change_count(script, "add", death_counter(group), 1))
+
     def struck(self, script, actor, obj):
-        """What ACTOR does when attacked, and when killed. 65h runs for both: the status of the one
-        struck tells them apart (above 2 is out of the fight: SL GPL 154 at 201, Wake GPL 29 at 1438)."""
-        status = ("field", 0x8027, [22 if self.stock.game == "wotr" else 73])
+        """What ACTOR does when attacked, and when killed: 65h runs for both."""
 
         def react(name):
             node = actor.get(name)
@@ -1423,9 +1427,9 @@ class Story:
         attacked, killed = react("attacked"), react("killed")
         self.talk_face = self.speaker_face(actor, obj)
         if killed:
-            script.when(("expr", [status, ">", number(2)]), killed, attacked)
+            script.when(self.fallen(), killed, attacked)
         else:
-            script.when(("expr", [status, "<=", number(2)]), attacked)
+            script.when(self.fallen("<="), attacked)
         self.talk_face = None
 
     def talk(self, actor, obj):
@@ -1686,6 +1690,7 @@ class Story:
             for x, y, _, _, n in entries:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
+        fought = fought_groups(self.layout)
         for actor in actors:
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
                         "sight attacked killed")
@@ -1772,7 +1777,7 @@ class Story:
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
-                              actor.get("group") in fought_groups(self.layout),
+                              actor.get("group") in fought,
                               islesart.LOOKS.get(islesart.scenery(ref))))
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.
@@ -1878,20 +1883,21 @@ class Story:
         areahooks.build(self)
         for group in sorted(self.watched):
             script = kalzith._Script()
-            self.change_count(script, "add", death_counter(group), 1)
+            self.count_death(script, group)
             index = self.routine(script)
             for obj in self.groups[group]:
                 if obj in strikes:
                     # Counted first, so its own script's dead test takes it in.
                     own, count = strikes[obj], kalzith._Script()
                     count._n = own._n
-                    self.change_count(count, "add", death_counter(group), 1)
+                    self.count_death(count, group)
                     count.items.extend(own.items)
                     strikes[obj] = count
                 else:
                     self.append(areas._command(0x65, 1, index, -obj))
         for obj, script in strikes.items():
             self.register(script, 0x65, -obj)
+        areahooks.register(self.chunks, self.master, b"".join(self.hooks))
         if self.ambushes:
             self.imports.ambush_rows = [e for e in entries if abs(e[-1]) in self.ambushes]
             entries = [e for e in entries if abs(e[-1]) not in self.ambushes]

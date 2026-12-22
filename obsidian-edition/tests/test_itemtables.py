@@ -17,7 +17,8 @@ OWN_NAMES = b"".join(b"N%d" % k + bytes(25 - len(b"N%d" % k)) for k in range(nam
 class ChunkTests(unittest.TestCase):
     def test_types(self):
         """The game's 115 with the Loader's 44 after them (numbered from 115), and the game's own
-        mended: Grey's Scale's arms and legs AC 1 (scale's: the pieces are +2, greyscale.py), the Great Axe +3 metal, the pick 1d6+1, the
+        mended: Grey's Scale's arms and legs AC 1 (scale's: the pieces are +2, greyscale.py), the Great Axe +3 metal and for
+        earth clerics too, the pick 1d6+1, the
         Quicksilver Glove leather, the daggers for air clerics too, the leather chest 96 (9.6 lb, as
         Wake of the Ravager's); the rest as the game's."""
         out = itemtables.types_chunk(OWN_TYPES)
@@ -27,6 +28,7 @@ class ChunkTests(unittest.TestCase):
         for kind in (24, 54):
             self.assertEqual(rec(kind)[0x12], 1)
         self.assertEqual([rec(2)[8], rec(113)[8], rec(112)[0x0C]], [4, 5, 6])
+        self.assertEqual(rec(2)[0x10], 2)  # (the stand-in's 2 is the bit already; the games' own below)
         for dagger in (17, 33, 84, 94):
             self.assertEqual(rec(dagger)[0x10], dagger & 0xFE | 1)
         changed = {k for k in range(game.GAME_TYPES) if rec(k) != OWN_TYPES[20 * k:20 * k + 20]}
@@ -35,6 +37,17 @@ class ChunkTests(unittest.TestCase):
         for kind in changed - {6}:  # (one byte each)
             self.assertEqual(sum(a != b for a, b in zip(rec(kind), OWN_TYPES[20 * kind:20 * kind + 20])), 1)
         self.assertEqual(npcitems.TYPES[127 - 115][0x0C], 6)  # (the Loader's Metal Pick's 1d6+1 too)
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "DSUN_SL: Shattered Lands' folder")
+    def test_an_earth_cleric_wields_the_great_axe_3(self):
+        """The Great Axe +3 is metal, which earth's sphere allows (its own metal great axe, type 22, has the bit);
+        the game's list left them out, and the Loader's metal alone never put them back."""
+        with open(os.path.join(os.environ["DSUN_SL"], "GPLDATA.GFF"), "rb") as f:
+            own = gff.read_gff(f.read())[itemtables.TYPES_CHUNK]
+        out = itemtables.types_chunk(own)
+        self.assertEqual(own[2 * 20 + 0x10] & itemtables.EARTH_CLERIC, 0)
+        self.assertEqual(out[2 * 20 + 0x10], own[2 * 20 + 0x10] | itemtables.EARTH_CLERIC)
+        self.assertTrue(out[22 * 20 + 0x10] & itemtables.EARTH_CLERIC)
 
     def test_names(self):
         """The game's 322 with names.NAMES after them, each padded to 25 with NULs."""

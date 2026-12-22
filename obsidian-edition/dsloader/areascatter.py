@@ -11,18 +11,17 @@ import copy
 import math
 import random
 import struct
-from collections import Counter
+from collections import ChainMap, Counter
 from typing import NamedTuple
 
 from . import areaart, areapiece, areas, arealook, islesart, regionmap as art
+from .areacheck import open_square
 from .areas import COLS, OBJECT, ROWS, SQ, square
 
 BLOCKED = 64
 # Scenery of the Isles that stands loose. The builder blocks the squares under it.
-ISLES = {"sl": ("conifer", "olive", "driftweed", "boulder-pile", "grove-stone", "bone-heap", "low-thicket-1",
-                "low-thicket-2", "low-thicket-3", "fallen-column", "fallen-shaft", "fallen-drum", "salt-stack", "jars",
-                "crate"),
-         "wotr": ("jars", "crate")}
+ISLES = ("conifer", "olive", "driftweed", "boulder-pile", "grove-stone", "bone-heap", "low-thicket-1", "low-thicket-2",
+         "low-thicket-3", "fallen-column", "fallen-shaft", "fallen-drum", "salt-stack", "jars", "crate")
 THICK = (("Few", 2), ("Some", 4), ("Many", 8))  # Pieces for each 100 open squares. The games' maps have 1 to 6.
 SIZES = 1, 1, 2, 3, 3, 4, 5, 7  # pieces in a clump
 APART = 5  # squares from one clump's middle to the next
@@ -114,7 +113,7 @@ def isles(stock):
     """The Isles' own loose scenery, as Picks."""
     collection = islesart.catalogue(stock)
     files, found = art.Files(chunks=[collection.objects]), []
-    for name in ISLES[stock.game]:
+    for name in ISLES:
         dx, dy, frame = art.object_frame(files, collection.ids[name])
         found.append(Pick(name, collection.refs[collection.ids[name]], 0, frame, dx, dy, Habit(True, False, 0)))
     return found
@@ -122,7 +121,7 @@ def isles(stock):
 
 def under(pick, x, y):
     """The squares a piece shuts, its foot at a point."""
-    return below(pick.frame, x, y)
+    return below(pick.frame, x, y) if pick.area else set(islesart.footprint(*pick.spot(x, y), pick.left))
 
 
 def below(frame, x, y):
@@ -156,19 +155,23 @@ class Ground:
         borrowed = areaart.Imports(stock)
         region, _ = stock.build(layout, borrowed=borrowed)
         grid = region["GMAP", layout["area"]]
-        self.open = {(i % COLS, i // COLS) for i, v in enumerate(grid) if v < BLOCKED}
-        files, things = art.Files(chunks=[borrowed.chunks, stock.objects]), []
+        self.open = {(i % COLS, i // COLS) for i, v in enumerate(grid) if open_square(v)}
+        marked = {(x, y) for x, y in self.open if grid[square(x, y)] >= BLOCKED}  # open, and more than plain ground
+        objects = ChainMap(borrowed.chunks, stock.objects)
+        files, things, people = art.Files(chunks=[objects]), [], set()
         for x, y, _, _, obj in OBJECT.iter_unpack(region["ETAB", layout["area"]]):
+            if arealook.living(objects, obj):
+                people.update((x//SQ + i, y//SQ + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
             try:
                 dx, dy, frame = art.object_frame(files, obj)
             except (KeyError, struct.error):
                 continue
             things.append((x - dx + frame.w//2, y - dy + frame.h - FOOT))
         # What stands on open ground shuts only its own foot, and a picture may lean over it.
-        self.walls = {(i % COLS, i // COLS) for i, v in enumerate(grid) if v >= BLOCKED} - {
+        self.walls = {(i % COLS, i // COLS) for i, v in enumerate(grid) if not open_square(v)} - {
             (x//SQ + i, y//SQ) for x, y in things for i in (-1, 0, 1)}
         self.standing = [(x, y, 24) for x, y in things]
-        self.clear = self.kept(layout)
+        self.clear = self.kept(layout) | people | marked
         self.free = (set(squares) & self.open) - self.clear
 
     @staticmethod
@@ -251,8 +254,9 @@ def put(stock, layout, placed):
     edits = {(r[0], r[1]): r for r in layout.get("grid", [])}
     for pick, x, y, turned in placed:
         layout.setdefault("objects", []).append([None, [*pick.spot(x, y), 0, pick.habit.flags | (0x80 if turned else 0), pick.ref]])
-        if pick.habit.blocks and pick.area:  # (the builder shuts the squares under the Isles' own)
-            for at in under(pick, x, y):
+        for at in under(pick, x, y) if pick.habit.blocks else ():
+            # The builder shuts the squares under the Isles' own, but for those the layout has a value for.
+            if pick.area or at in edits:
                 edits[at] = [*at, grid[square(*at)] & 31 | BLOCKED]
     if edits:
         layout["grid"] = list(edits.values())
