@@ -1,7 +1,7 @@
 """The Loader's own creatures in Shattered Lands' arena (Wake of the Ravager has no arena of this kind).
 
 - The second visit's fight (two Wild Muls and two halfling Renegades) also brings a pair of silt runners: one
-  bare-handed, one with a bone polearm and an obsidian javelin (Daaki's, 2026-12-22).
+  bare-handed (two claws and a bite), one with a bone polearm and an obsidian javelin (Daaki's, 2026-12-22).
 - The waves the arena makes at random bring the mod's beasts too. The game has two wave makers, each picking foe
   after foe from a list of its own: RANDOM's (the visits past the fifth, and a day's extra fights from the fifth
   on) and STRONG's (past the fifteenth visit). Each pick is one of ours one time in CHANCE. A wave keeps to one
@@ -26,11 +26,10 @@ class Foe(NamedTuple):
     stats: Dict[str, object]  # (what differs from islesrules.PROFILES)
 
 
-_RUNNER = {"name": "Silt Runner", "level": 2, "hp": 11, "ac": 7, "thac0": 19, "dice": 1, "xp": 35}
 # In order of strength: RANDOM draws from all but the last, STRONG from the last two (script_part)
 FOES = (
-    Foe("silt-runner", {**_RUNNER, "attacks": 6, "sides": 3}),
-    Foe("silt-spearman", {**_RUNNER, "attacks": 2, "sides": 6}),
+    Foe("silt-runner", {"name": "Silt Runner", "hp": 11}),
+    Foe("silt-spearman", {"name": "Silt Runner", "hp": 11}),
     Foe("kank", {"name": "Soldier Kank", "level": 3, "hp": 13, "thac0": 17, "sides": 8, "xp": 175}),
     Foe("erdlu", {"name": "Erdlu"}),
     Foe("silt-spawn", {"name": "Silt Spawn"}),

@@ -16,6 +16,9 @@ healed (`healparty.py`), then sent straight into the arena.
   strike and fall in the right colours (the party was healed each turn). The spearman strikes with the polearm for 1d10
   and throws the javelin, and both lie on his body. The Floater stays back and uses Psychic Crush each turn, the
   Wall-Walker attacks three times, the Giant hits for 2d8+8.
+- **Claw, claw, bite** (the same day, the Isles' new silt runner numbers): the second trip's fight again, the party passing its
+  turns. The bare-handed runner attacks three times a turn, hit Gerakis for 1d3 with a claw and for 1d6 with the bite,
+  and crosses the sand in one turn (movement 48). The spearman hit for 1d10 with the polearm.
 - Not played: any of ours but the Floater and the pair drawn by the game itself (the test copy and the unit tests put
   them there), Dark Sun Recompiled.
 - Water: none new.
