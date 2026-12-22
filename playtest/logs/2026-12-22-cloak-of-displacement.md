@@ -41,6 +41,11 @@ face-binder shown to the ruler: over in 4 rounds, 292 damage dealt and 62 taken.
 cloak's line. The dead ruler ends Displacement, the last box gives 15,000 experience, and T on the body gives Cromwell the cloak.
 The fight waits while the look pointer is up: put the walk arrow back (`pointer.py walk 60 150`) and it starts.
 
+**The eight giants** against the same party (levels 7 to 9, about 330 HP together), under Computer Control. With four of the eight at
+1 HP (left so by `fightout.sh`, which weakens everyone on the map: set the HP back after it) the party won in 4 rounds and took
+138 damage. With seven at their full 63 HP the whole party was down in round 3, two of those giants dead. The chief who has paid his 800
+ceramic for the silt spawn drops nothing more.
+
 **The icon drawn again.** Daaki found the first one (the game's cloak with violet glints) too like the Cloak of Protection's. It
 is now an upright hooded cloak in pale cloth with blue glints. The pictures above show the first one.
 

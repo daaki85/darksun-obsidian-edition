@@ -54,6 +54,20 @@ class ShatteredLands(unittest.TestCase):
                 imports.objects = self.stock.objects  # (new items off)
                 self.assertEqual(areastory.world_gift(imports, gift), areastory.GIFTS[gift])
 
+    def test_a_second_inixhide_has_its_own_picture(self):
+        """The captain's Inixhide is the mod's, by its picture, by which Alagorn knows it; Legcrusher keeps his."""
+        from dsloader import icons, npcitems, worldgear
+        picture = 0x10000 - icons.PICTURES["Inixhide"]
+        chunks = {**self.stock.objects, ("OJFF", picture): self.stock.objects["OJFF", 1022]}
+        imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={})
+        number = areastory.world_gift(imports, "Inixhide")
+        self.assertEqual({key for key in imports.chunks}, {("OJFF", number), ("RDFF", number)})
+        item = worldgear.game_object_item(imports.chunks, number)
+        self.assertEqual(struct.unpack_from("<h", item)[0], -picture)
+        self.assertEqual(item[2:], dataitems.placed(npcitems.CHEST_ARMOR)[2:])
+        imports = SimpleNamespace(stock=self.stock, objects=self.stock.objects, chunks={})
+        self.assertEqual(areastory.world_gift(imports, "Inixhide"), 1022)  # (new items off: the plain leather)
+
     def test_who_gives_up_a_weapon_is_not_drawn_with_it(self):
         """The Hot Springs guard kept the figure drawn with the lotulis that a new area had given to someone else."""
         kind, stock = ("OJFF", 2624), self.stock.objects  # (the guard's own copy, as worldgear makes it from 168)
