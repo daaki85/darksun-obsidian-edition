@@ -2259,7 +2259,7 @@
           "if": "Met the patriarch",
           "answers": [
             {"text": "  We've seen your pens.", "if": "Saw the pens", "unless": "Kept the secret", "next": 14},
-            {"text": "What was the work again?", "next": 9},
+            {"text": "  What was the work again?", "next": 9},
             {"text": "Goodbye."}
           ]
         },
@@ -2267,21 +2267,21 @@
           "text": "Travellers! No skimmer brought you, so you came up the old stair. House Tsalaxa can use people like you.",
           "actions": [{"set": "Met the patriarch"}],
           "answers": [
-            {"text": "Who are you?", "next": 8},
-            {"text": "What kind of work?", "next": 9},
+            {"text": "  Who are you?", "next": 8},
+            {"text": "  What kind of work?", "next": 9},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "I am the patriarch of this house. The docks, the market and this outpost answer to me.",
-          "answers": [{"text": "What kind of work?", "next": 9}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What kind of work?", "next": 9}, {"text": "Goodbye."}]
         },
         {
           "text": "Ssurrans raid my docks at night. They cut my skimmers loose and kill my guards. Stop them, and the house will pay you well.",
           "answers": [
-            {"text": "We'll stop them.", "next": 10, "actions": [{"set": "Hired"}]},
-            {"text": "Why do they raid you?", "next": 11},
-            {"text": "How much will you pay?", "next": 12},
+            {"text": "  We'll stop them.", "next": 10, "actions": [{"set": "Hired"}]},
+            {"text": "  Why do they raid you?", "next": 11},
+            {"text": "  How much will you pay?", "next": 12},
             {"text": "Goodbye."}
           ]
         },
@@ -2291,11 +2291,11 @@
         },
         {
           "text": "Their chief hates the house. We offered the tribe honest work. They chose to raid us instead.",
-          "answers": [{"text": "We'll stop them.", "next": 10, "actions": [{"set": "Hired"}]}, {"text": "Goodbye."}]
+          "answers": [{"text": "  We'll stop them.", "next": 10, "actions": [{"set": "Hired"}]}, {"text": "Goodbye."}]
         },
         {
           "text": "Five hundred ceramic pieces, when the raiders are dead.",
-          "answers": [{"text": "We'll stop them.", "next": 10, "actions": [{"set": "Hired"}]}, {"text": "Goodbye."}]
+          "answers": [{"text": "  We'll stop them.", "next": 10, "actions": [{"set": "Hired"}]}, {"text": "Goodbye."}]
         },
         {"text": "Plunder, and meat. Ssurrans are no better than animals.", "answers": [{"text": "Goodbye."}]},
         {
@@ -2439,7 +2439,7 @@
         },
         {
           "text": "You are my husband's new hirelings? Then do his work, and stay out of these rooms.",
-          "answers": [{"text": "Who are you?", "next": 12}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who are you?", "next": 12}, {"text": "Goodbye."}]
         },
         {"text": "His wife. That is all you need to know.", "answers": [{"text": "Goodbye."}]},
         {
@@ -2621,7 +2621,7 @@
         },
         {
           "text": "Mother says I can't talk to hirelings. Go away before she sees you!",
-          "answers": [{"text": "Who's in the other room?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who's in the other room?", "next": 4}, {"text": "Goodbye."}]
         },
         {
           "text": "My brother. He's been sick a long time. Mother won't let anyone near him.",
@@ -2668,7 +2668,7 @@
         },
         {
           "text": "You're not house guards. Keep your hands off your weapons, or I'll have you thrown in the silt.",
-          "answers": [{"text": "Who are you?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who are you?", "next": 4}, {"text": "Goodbye."}]
         },
         {
           "text": "The house captain. The guards and the skimmers are mine.",
