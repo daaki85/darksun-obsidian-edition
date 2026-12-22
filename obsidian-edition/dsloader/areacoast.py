@@ -394,6 +394,10 @@ def draw(stock, layout, shape, squares, use=None):
     tiles = {(r[0], r[1]): r for r in layout.get("tiles", [])}
     edits = {(r[0], r[1]): r for r in layout.get("grid", [])}
     ends = {picture for step in "lr" for pair in kit["rim"][step] for picture in pair}
+    # Nobody walks on silt. Round a plateau on a plain they do, and there the low ground stays open.
+    grid, low = stock.build(layout)[0]["GMAP", layout["area"]], {key(ref) for ref in use.low}
+    lows = [grid[i] < BLOCKED for i, ref in enumerate(shown(stock, layout)) if key(ref) in low and not grid[i] & WALL]
+    plain = 2 * sum(lows) > len(lows)
     for x, y in changed:
         kind, wall = new.kind[y][x], new.wall[y][x]
         if new.rock[y][x]:
@@ -401,7 +405,7 @@ def draw(stock, layout, shape, squares, use=None):
         elif kind != old.kind[y][x] or old.rock[y][x]:
             ref = (use.low if kind == LOW else use.land)[x % 2 + y % 2 * 2]
             tiles[x, y] = [x, y, *(ref if isinstance(ref, list) else [ref])]
-        walk = kind == LAND and not new.shut[y][x] and wall not in ends
+        walk = kind == LAND and not new.shut[y][x] and wall not in ends or plain and kind == LOW and not wall
         edits[x, y] = [x, y, (0 if walk else BLOCKED) | numbers.get(wall, 0)]
         if old.wall[y][x] and not wall and y+1 < ROWS and new.kind[y+1][x] == LAND and not new.shut[y+1][x]:
             edits[x, y+1] = [x, y+1, edits.get((x, y+1), [0, 0, 0])[2] & WALL]  # what the old rim leant over

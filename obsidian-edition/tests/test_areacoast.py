@@ -136,6 +136,19 @@ class Maps(unittest.TestCase):
             self.assertLessEqual(len({t for (kind, t), v in region.items() if kind == "TILE" and v != own.get((kind, t))}),
                                  count)
 
+    def test_the_plain_round_a_plateau_stays_open(self):
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            for value in (0, 64):
+                layout["grid"] = [[x, y, value] for x, y, _ in layout["grid"]]
+                drawn = layout
+                for col, row in ((15, 48), (11, 55)):
+                    square = [(x, y) for x in range(col, col+26) for y in range(row, row+22)]
+                    drawn = areacoast.draw(stock, drawn, "ground", square, use).layout
+                land, grid = areacoast.standing(stock, drawn, use), stock.build(drawn)[0]["GMAP", drawn["area"]]
+                self.assertEqual({grid[areas.square(x, y)] for x in range(COLS) for y in range(ROWS)
+                                  if land.kind[y][x] == areacoast.LOW and not land.wall[y][x]}, {value})
+
     def test_a_crag_and_lines_on_the_ground(self):
         for stock in self.stocks:
             layout, use = silt(stock)
