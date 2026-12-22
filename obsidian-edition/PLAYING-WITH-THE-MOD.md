@@ -119,7 +119,7 @@ a name goes under the figure's feet.
 
 ![Two misses in the ambush at the slave pens' fountain: "Miss" over Seneca, in her thief's hood, and over a second figure as the blows go wide](docs/floating-names.png)
 
-![An arena fight with Sligs: "Armor: 9 left" in light blue over Gerakis as a Screamer Beetle's blow uses one of Armor's charges](docs/floating-charges.png)
+![An arena fight with Sligs: "Armor: 5 left" in light blue over Gerakis as a Slig's blow uses one of Armor's charges](docs/floating-charges.png)
 
 ## Choosing an enemy: Tab and Enter
 
@@ -658,7 +658,7 @@ detect invisibility.
 
 ![Cenna, a fighter-thief, in a fight in a temple: she hides in shadows and goes see-through, the floor showing through her; the label over a worshipper reads Backstab 2+ (95%), she backstabs him for 23 and turns solid again](docs/backstab-see-through.gif)
 
-*A backstab from hiding, the clip from the trailer: Cenna goes see-through as she hides, and solid
+*A backstab from hiding: Cenna goes see-through as she hides, and solid
 with the stab that gives her away.*
 
 **The people's weapons.** Many of the game's people are drawn with the weapons and shields they carry:

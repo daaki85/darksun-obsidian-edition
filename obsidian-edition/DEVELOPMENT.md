@@ -401,11 +401,8 @@ Before it:
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
    change is in the guide's "Pictures for the docs" ([the 2.20.0 round's
    log](../playtest/logs/2026-11-29-release-pictures.md) is an example). Still to retake for the next
-   release: `docs/backstab-see-through.gif` (the trailer's clip: the Thief hood before #752, the weapons before
-   #1163), `docs/floating-charges.png` (Gerakis's figure before #1163's weapons and #1226's skin; two retakes
-   had no hit on him while Armor lasted), `docs/celgor-wins.png` (once he wears his own figure in the opening
-   show again) and the four `docs/wide-*` pictures named in [the last retake's
-   log](../playtest/logs/2026-12-22-docs-pictures-last.md), which need a Recompiled build.
+   release: `docs/celgor-wins.png` and the left half of `docs/celgor-own-figure.png` (once he
+   wears his own figure in the opening show again).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`.

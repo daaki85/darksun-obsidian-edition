@@ -885,3 +885,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-acts-3-4-new-maps.md) | Acts 3 and 4 of the Grey Isles on the maps of 25, 37, 12 and 21 |
 | [2026-12-22](2026-12-22-isles-ship-acts-2-4.md) | Acts 2 to 4 on the Loader's own build, before they shipped |
 | [2026-12-22](2026-12-22-docs-pictures-last.md) | The docs review's last part: 143 pictures opened, 14 retaken in the game or the Loader, two new ones of the Grey Isles; Celgor in the wrong figure in the opening show |
+| [2026-12-22](2026-12-22-wide-pictures-last.md) | The last eight pictures: the wide inventories and creation panels, Recompiled's arena and Tyr, Armor's charges and the backstab |
