@@ -5,7 +5,9 @@ import zlib
 from pathlib import Path
 
 TORCH, LANTERN, COIN = 2750, 2752, 2754
-FILES = {TORCH: "torch.png", LANTERN: "lantern.png", COIN: "light-coin.png"}
+LIGHT_LANTERN, DARK_LANTERN = 2758, 2760  # (continual light and continual darkness)
+FILES = {TORCH: "torch.png", LANTERN: "lantern.png", COIN: "light-coin.png",
+         LIGHT_LANTERN: "light-lantern.png", DARK_LANTERN: "dark-lantern.png"}
 
 
 def drawing(obj):
