@@ -872,3 +872,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-draj-way-in.md) | The way into Draj after the last battle: the serf, the sewers' pipe, the exits, the quiet arena |
 | [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
 | [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
+| [2026-12-22](2026-12-22-celgor-dagger-figure.md) | Celgor's own figure in the opening show, drawn with a dagger |
