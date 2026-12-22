@@ -47,7 +47,7 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
   - [items](ITEMS.md) (spoilers): every item and where it is, and [Wake of the Ravager's items](ITEMS-RAVAGER.md)
     (spoilers), the sequel's;
   - [creatures](CREATURES.md) (spoilers): every one, its size, and whether cahulaks (two weighted heads on a rope) can tangle it;
-  - [people](PEOPLE.md) (spoilers): the mod's new people and scenes in the slave pens, the arena and on the road to the Grey Isles;
+  - [people](PEOPLE.md) (spoilers): the mod's new people and scenes in the slave pens, the arena, on the road to the Grey Isles and on the Isles;
   - [the game's bugs, fixed](GAME-BUGS.md) (some spoilers): every bug of the original game the mod mends;
   - [the dice log, line by line](DICE-LOG.md): how to read it, and every kind of line;
   - [how the game works, and the manual's rules](HOW-THE-GAME-WORKS.md), from its code;
@@ -95,7 +95,7 @@ them](LOADER.md#the-options-tab-at-a-glance). Most are always on.
   sold to buy back.
 - **More of Athas:** new spells, people, a quest, a last arena bout and new items ([with
   spoilers](FEATURES.md#new-content)). In Shattered Lands, a road leads from the elven slavers' camp
-  toward the Grey Isles ([Act 1](FEATURES.md#the-grey-isles-act-1)).
+  to the Grey Isles, SSI's dropped expansion, in four acts ([the Grey Isles](FEATURES.md#the-grey-isles)).
 - **Graphics:** [class outfits](OUTFITS.md), gear on figures, shadows, dust, shining magic items, [day
   and night](FEATURES.md#day-and-night) with lights.
 - **A wide view:** both games in 16:9 on [Dark Sun Recompiled](RECOMPILED.md#the-wide-view), an alpha.
@@ -392,10 +392,12 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
      Loader made for it: without it the party loses them. Copy this one file into the new `dos` folder;
      the rest of `dos` is made again at each start.
    - Your own areas from the [area editor](AREA-EDITOR.md), in `areas/sl` and `areas/wotr`: copy
-     only your own `.json` files. The new release brings its own (the Grey Isles' `cliff.json`,
-     `collapsed-tunnel.json`, `elven-pass.json` and `far-sands.json`). Act 1 uses Shattered Lands'
-     areas 1, 19, 20 and 22, so a layout of yours for one of them can't be built beside it. The
-     Loader's line "Started without ..." names what it left out. Move yours to another free area.
+     only your own `.json` files. The new release brings its own: the Grey Isles' eleven
+     (`cliff.json`, `collapsed-tunnel.json`, `curse-ruins.json`, `druids-isle.json`, `elven-pass.json`,
+     `far-sands.json`, `fear-maze.json`, `giants-isle.json`, `merchants-isle.json`, `tribe-village.json`
+     and `tsalaxa-outpost.json`). The Isles use Shattered Lands' areas 1, 12, 16, 19, 20, 21, 22, 24,
+     25, 36 and 37, so a layout of yours for one of them can't be built beside them. The Loader's
+     line "Started without ..." names what it left out. Move yours to another free area.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.
 4. If you installed [Dark Sun Recompiled](#dark-sun-recompiled) inside the old Loader folder, move it
@@ -413,7 +415,9 @@ A save from the original game or an earlier version of the mod loads in this one
 fix and rule change from the moment it is loaded (what an old bug already did stays in it). Kits,
 fuller starting gear and much of the new content come only with a new game, and new gear only in
 areas the save hasn't been to. The road to the Grey Isles opens in an older save too. A save made on
-the elven slavers' map needs the party to leave it and come back first.
+the elven slavers' map needs the party to leave it and come back first. **Save outside the Grey Isles'
+maps**: the Loader numbers an Isles map's people and scripts in order, so a later release that changes
+any Isles map can break a save made on one. A save made anywhere else carries on.
 
 A save made with a newer version may not load in an older one: one made with 2.18.0 or later doesn't
 load in 2.17 or earlier. Each release that changed what a save holds explains this in [its release

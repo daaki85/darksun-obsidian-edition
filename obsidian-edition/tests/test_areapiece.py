@@ -67,7 +67,7 @@ class ShatteredLands(unittest.TestCase):
     def test_the_designs_counted_are_the_designs_built(self):
         """On Merchants' Isle a set lies over a ground of one tile, on the village's over grounds of four."""
         for name in ("merchants-isle", "tribe-village"):
-            layout = json.loads((Path(__file__).parents[1] / "grey-isles/areas/sl" / (name + ".json")).read_bytes())
+            layout = json.loads((Path(__file__).parents[1] / "areas/sl" / (name + ".json")).read_bytes())
             layout.pop("shadows")  # A shaded square's own picture is not a design.
             region, _ = self.stock.build(layout, borrowed=areaart.Imports(self.stock))
             built = len(set(region["RMAP", layout["area"]]))

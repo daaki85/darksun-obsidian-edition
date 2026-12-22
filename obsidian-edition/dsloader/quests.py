@@ -270,7 +270,7 @@ QUESTS: Tuple[Quest, ...] = (
           "Toma is alive, but the bite on his arm won't heal. Hadra asks you to find a cure.",
           "Hadra's brother Toma took a skimmer across the silt and hasn't come back.",
           given=(B(151, 2), B(150, 1)), done=(B(151, 3),), steps=(B(150, 1),), ours=True),
-    # ---- the Grey Isles (grey-isles/areas/sl until each act ships: tests/test_quests.py names the bits) ----
+    # ---- the Grey Isles (areas/sl: tests/test_quests.py names the bits) ----
     Quest("isles-raiders", "Raiders at the docks", ISLES,
           "The raid on House Tsalaxa's docks was beaten.",
           "Raiders come to the docks after dark. House Tsalaxa will pay you to stop them.",
