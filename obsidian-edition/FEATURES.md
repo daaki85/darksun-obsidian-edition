@@ -559,6 +559,14 @@ a distant arena come to try the pens' new king. The bout: [People: the champions
 bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout). **Shattered Lands only.**
 
+### New creatures in the arena
+
+The second trip to the arena sends out a pair of silt runners beside the two muls and the two halflings. From the
+sixth trip on, the arena's random fights can also bring silt runners, soldier kanks, erdlus, silt spawn, floaters
+and Wall-Walkers from the Grey Isles, and from the seventeenth, giants. **Always on** (no switch). Each one's
+strength: [People: the arena's new creatures](PEOPLE.md#the-arenas-new-creatures). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena). **Shattered Lands only.**
+
 ### Festivals
 
 The Merchants' Calendar's festival days (Dessalia, Assalia and Zenalia, five days each, and Highest Sun and

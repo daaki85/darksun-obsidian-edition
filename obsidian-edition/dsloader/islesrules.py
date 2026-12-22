@@ -76,10 +76,20 @@ WALL_WALKER = Profile(6, average(6), 3, 14, 9, "M", 1500, ((2, 2, 6, 0), (1, 2, 
 # figure is built on is immune to crushing and pointed weapons and burns with acid: kind 0 clears both).
 SILT_SPAWN = Profile(2, average(2), 8, 19, 15, "M", 65, ((1, 1, 8, 0),))
 
+# Terrors of the Desert, Silt Runner (PDF p. 82): small (3-4 feet), AC 7 from hard scales, HD 2,
+# THAC0 19, MV 48, chaotic evil, 35 XP; claws 1d3/1d3 and teeth 1d6, or one blow by weapon. A
+# band's leader has 4 HD, thick scales and a shield (AC 5, 120 XP). Their psionics (combat mind,
+# see sound) aren't kept.
+SILT_RUNNER = Profile(2, average(2), 7, 19, 48, "S", 35, ((2, 1, 3, 0), (1, 1, 6, 0)), alignment=9)
+SILT_SPEARMAN = Profile(2, average(2), 7, 19, 48, "S", 35, ((1, 1, 6, 0),), alignment=9)
+# (AC 6 bare: the wooden shield he carries makes it the book's 5)
+SILT_LEADER = Profile(4, average(4), 6, 17, 48, "S", 120, ((1, 1, 8, 0),), alignment=9)
+
 PROFILES = {
     "doppelganger": MASK, "ruler": MASK, "dirssa": SSURRAN, "female": SSURRAN,
     "warrior": SSURRAN, "chief": CHIEF, "kivssan": RAAIG, "watcher": RAAIG, "patriarch": IBL,
     "matriarch": VES, "daughter": VES, "guard": WAVIR, "agent": CROSSBOW, "druid": DRUID,
     "floater": FLOATER, "giant": GIANT, "kank": KANK, "erdlu": ERDLU, "wall-walker": WALL_WALKER,
-    "silt-spawn": SILT_SPAWN,
+    "silt-spawn": SILT_SPAWN, "silt-runner": SILT_RUNNER, "silt-spearman": SILT_SPEARMAN,
+    "silt-leader": SILT_LEADER,
 }

@@ -136,6 +136,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `storyitems.py` | missing Shattered Lands objects found by ElWardoLoco (Preserver Engine), built in the Loader's copy only (Katura's record and figure, a quirri feather, the ceramic sacks) | [CONTENT: restored people and answers](DEVELOPMENT-CONTENT.md#restored-people-and-answers) |
 | `pensasks.py` | Dinos and the Trustee asked about Celgor and Semyon; the Trustee's script fixes (his rounds, his busy line, his key before the way to Dinos) | [CONTENT: Dinos and the Trustee](DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them) |
 | `champions.py` | the champions' bout after Scar | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
+| `arenafoes.py` | the Isles' creatures in the arena's fights | [CONTENT: our creatures in the arena](DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena) |
 | `bodyart.py` | the dead Tohr-kreen champion's picture | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
 | `vulture.py` | the cooked vulture, a meal at last | [CONTENT: the cooked vulture](DEVELOPMENT-CONTENT.md#the-cooked-vulture) |
 | `defilerscrolls.py` | defilers' scrolls, dropped where they die | [CONTENT: defilers' scrolls](DEVELOPMENT-CONTENT.md#defilers-scrolls) |

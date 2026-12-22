@@ -28,8 +28,8 @@ import threading
 import time
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
-from . import (champions, dosboxx, elvenevenings, gamepatch, gff, gpl, icons, itemtables, kalzith, midiout, ownsaves, scenepointer,
-               sfxvolume, tome, worldgear)
+from . import (arenafoes, champions, dosboxx, elvenevenings, gamepatch, gff, gpl, icons, itemtables, kalzith, midiout, ownsaves,
+               scenepointer, sfxvolume, tome, worldgear)
 from .files import find_file
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -946,7 +946,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             gamepatch.write_patched(source, exe, skip if lantern_slot else skip | gamepatch.LANTERN_PATCHES)
         except (gamepatch.PatchError, OSError) as e:
             return str(e)
-    from . import kraxis
+    from . import isles, kraxis
     pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
     try:
@@ -955,7 +955,8 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             dest = os.path.join(DOS_DIR, icons.OBJECTS_FILE)
             pair = kraxis.prepare(objects, find_file(game_dir, kalzith.SCRIPTS_FILE))
             objects_ok, new_objects, kalzith_object = prepcache.built(
-                dest, prepcache.key(made_from, icons.OBJECTS_FILE, on, bool(pair)),
+                dest, prepcache.key(made_from, icons.OBJECTS_FILE, on, bool(pair),
+                                    prepcache.code_digest(str(isles.ROOT))),
                 lambda: icons.write_objects(objects, dest, on, commander=pair[0]) if pair else
                 icons.write_objects(objects, dest, on))
             new_objects = tuple(new_objects)  # (a kept copy's, as its record has it: a list)
@@ -1005,7 +1006,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot, commander=pair[1] if objects_ok and pair else None,
         night=chosen.get("night_tint", True) is not False,
         spear=worldgear.ARANT_SPEARMAN in new_objects,
-        elves=elvenevenings.FIRE in new_objects))]  # (Alagorn knows
+        elves=elvenevenings.FIRE in new_objects, arena_foes=arenafoes.FIRST in new_objects))]  # (Alagorn knows
     # the weapons by their own pictures; the Elven Leader gives the cloak, Father Garyn the tome and
     # Merzol's hay stash Hayneedle, of its own object)
     if with_kalzith:
