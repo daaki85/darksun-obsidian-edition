@@ -50,16 +50,16 @@ are in house 144–191 and 202–214. The last eleven tiles join the
 stair ridge and harbor slopes to sand and silt. House 192–199 supplies the roof
 and vent. Use 200–201 for the sleeping mats in the hold. Use 215–218 for the
 north–south passage roof. The ridge joins the family wing with 219–226
-and the warehouse with 227–234. The market bank keeps its original
-numbers. Choose house for the extra tiles on area 36.
+and the warehouse with 227–234.
 
-Trodden earth meets plain sand in an uneven line. Those edges are in
-market 252–285, drawn for the square's place in the two by two ground,
-so copy them from the map instead of laying them by hand. In market 286–296 the paving gives way to the earth a stone at a
-time. A map still holds 255 designs at most, but an Isles set may hold
+Merchants' Isle (area 36) borrows its cliffs, sand and trodden earth
+from the game. Its market bank keeps the first 139 numbers. After them come
+the silt (140–143), the houses' outer walls and doorsteps (144–154), the
+paving's worn edge, the wade lane's edge and the dock's boards and posts.
+A map holds 255 designs at most, but an Isles set may hold
 up to 999.
 
-Four of the sets (`tribe`, `druid`, `ruins` and `giants`) leave the plain ground to the
+Five of the sets (`market`, `tribe`, `druid`, `ruins` and `giants`) leave the plain ground to the
 game. Their `clear` colors mark where it shows, and the map's `grounds`
 says which area it comes from. The fear maze uses no set: its walls and
 floor are the game's own, borrowed with `recast`. The [layout notes](../../../DEVELOPMENT-AREAS.md#what-the-layout-records)
@@ -70,6 +70,7 @@ give the format.
 | Druid's isle, 25 | druid from 103 | Area 33's grass and earth |
 | Giants' isle, 37 | giants from 103 | Area 27's basalt and dark earth |
 | Curse ruins, 12 | ruins from 103 | Area 31's rose sand |
+| Merchants' Isle, 36 | market from 155 | Area 11's rippled and trodden sand |
 | Tribe's village, 16 | tribe from 134 | Area 5's brown earth and gold sand |
 
 Each bank contains at least twenty hex strings of 256 one-byte local colour indices

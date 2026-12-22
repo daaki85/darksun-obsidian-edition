@@ -223,7 +223,7 @@ class Staging(unittest.TestCase):
         ids = {outside["RMAP", 36][areas.square(x, y)]
                for x, y, bank, t in self.stock.tiles(isle)
                if (bank == islesart.DONORS["house"] and (192 <= t <= 199 or 215 <= t <= 234))
-               or (bank == islesart.DONORS["market"] and 234 <= t <= 245)}
+               or (bank == islesart.DONORS["market"] and 144 <= t <= 154)}
         shell = {(i % areas.COLS, i // areas.COLS)
                  for i, t in enumerate(outside["RMAP", 36]) if t in ids}
         void = inside["RMAP", 24][0]
@@ -324,7 +324,7 @@ class Staging(unittest.TestCase):
                 if num == 36:
                     self.assertTrue({(63, y) for y in range(30, 88)} <= route)
                     # Keep both banks accessible but require the pier to cross the silt.
-                    self.assertTrue({(21, 37), (27, 29), (51, 70), (70, 70)} <= route)
+                    self.assertTrue({(12, 58), (27, 29), (51, 70), (70, 70)} <= route)
                     self.assertFalse(any(areacheck.walkable(g, x, 75) for x in (52, 69)))
                     # Every stall needs a customer square, including the relic trader.
                     stalls = {(row[0] // 16, row[1] // 16 + 1) for _, row in layout["objects"]
@@ -346,7 +346,7 @@ class Staging(unittest.TestCase):
                     # the back of the hall and the salt cargo side of the bay.
                     apron = (areacheck.squares([25, 5, 29, 1])
                              | areacheck.squares([24, 6, 1, 23])
-                             | areacheck.squares([103, 27, 1, 18]))
+                             | areacheck.squares([103, 27, 1, 15]))
                     self.assertTrue(apron <= route, apron - route)
 
 

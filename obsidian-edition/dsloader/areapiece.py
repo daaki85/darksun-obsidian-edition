@@ -226,8 +226,8 @@ def designs(stock, layout):
     recasts = arearecast.load(stock, layout)
     found = {(src, t) for i, t in enumerate(base) if i not in edits}
     for i, (a, t) in edits.items():
-        if a in blocks and islesart.clear_colours(stock.game, a, t):
-            found.add((a, t, islesart.phase(stock.game, a, t, i % COLS, i // COLS)))
+        if a in blocks and (shown := islesart.clear_colours(stock.game, a, t)):
+            found.add((a, t, islesart.phase(stock.game, a, t, i % COLS, i // COLS, [blocks[a][n][1] for n in shown])))
         else:
             found.add((a, t, recasts[a].phase(t, i % COLS, i // COLS)) if a in recasts and a != src else (a, t))
     return found

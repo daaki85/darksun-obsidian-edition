@@ -129,10 +129,12 @@ def clear_colours(game, donor, number):
     return [n for n, i in enumerate(drawn.get("clear", [])) if i in used]
 
 
-def phase(game, donor, number, x, y):
-    """Which square of the repeating block lies under this tile. A bank's "still" designs, which show
-    little ground, always take the first: a full map has no numbers for four pictures of each."""
-    return 0 if number in bank(game, donor, number).get("still", []) else x % 2 + y % 2 * 2
+def phase(game, donor, number, x, y, grounds):
+    """Which square of the repeating block lies under this tile, whose clear colours show `grounds`
+    (four tile numbers each). A bank's "still" designs, which show little ground, always take the first:
+    a full map has no numbers for four pictures of each. So does a design over grounds of one tile."""
+    still = number in bank(game, donor, number).get("still", [])
+    return 0 if still or all(len(set(g)) == 1 for g in grounds) else x % 2 + y % 2 * 2
 
 
 def over(game, donor, number, chunk, grounds):
