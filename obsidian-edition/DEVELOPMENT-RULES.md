@@ -210,7 +210,7 @@ its scores from `+22h`; `DS:119Ch` the sheet, the hit points its `+8`):
   of ten), then draws each value with the game's text routine.
 
 How (`RULE_HI_ROLLED`, the second rules word's 32: `game.RULE_ROLLED`): no
-interrupt vectors are left, so the eight sites share `PROBE_CR_SPELLS`'s
+interrupt vectors were left, so the eight sites share `PROBE_CR_SPELLS`'s
 (`INT 98h`), the byte after the `INT` saying which (`RL_SCORE` 1, `RL_HP` 2,
 `RL_ROLL` 3, `RL_SUM` 4, `RL_CON` 5, `RL_TRY` 6) where `PROBE_CR_SPELLS`'s own
 has its NOP; DSCLOG moves the return address past it.

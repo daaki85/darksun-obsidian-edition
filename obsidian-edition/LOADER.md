@@ -29,7 +29,7 @@ holds the status line, with a light beside it: green while the Loader is attache
 while Dark Sun Recompiled builds it, dark when not attached. The party pane has the
 **Characters** tab (Alt+C): a card for each character, laid out like the game's View Character
 screen ([The Characters tab](#the-characters-tab)). While Dark Sun Recompiled builds the game at its
-[first start](README.md#dark-sun-recompiled), the Loader's status line says how far the build has got
+[first start](RECOMPILED.md), the Loader's status line says how far the build has got
 (its percentage, step, files done and time left), then that the game is starting, or that the build
 stopped (its window says why).
 
@@ -55,9 +55,9 @@ and are hidden unless **For developers** on the Options tab shows them. What eac
 
 ### The Characters tab
 
-Widening the Characters pane gives each portrait more room. On a wide screen the portrait doubles in size and the six scores sit alongside it. Drag the divider or use **Text size** to adjust the layout. Names and short readings use the installed game font when they fit.
+Widening the Characters pane gives each portrait more room. On a wide screen the portrait doubles in size and the six scores sit alongside it. Drag the divider or use **Text size** to adjust the layout.
 
-Each card starts with a summary showing the portrait, name, HP, PSP, condition, AC, six ability scores, sex, race, alignment, age, classes, Move and worn armour. Before the first fight it shows base AC. Choose **Show details** for the full sheet or **Hide details** to return to the summary. The sheet stays open as the game updates.
+Each card starts with a summary showing the portrait, name, HP, PSP (psionic strength points), condition, AC, six ability scores, sex, race, alignment, age, classes, Move and worn armour. Before the first fight it shows base AC. Choose **Show details** for the full sheet or **Hide details** to return to the summary. The sheet stays open as the game updates.
 
 With the details shown, a card holds, from the top (scroll with the mouse wheel, or Tab to the cards
 and use the arrow and Page keys):
@@ -76,8 +76,8 @@ and use the arrow and Page keys):
   succeeds now (see [THAC0, saves and thief skills](FEATURES.md#thac0-saves-and-thief-skills)),
   movement (`Move: 12 (14 in a fight: Stalker)`) and attacks a round, with each
   ready weapon where their rates differ, by specialization or a bow's own rate (`Attacks: 5/2 a round
-  with Obsidian Chatkcha`: five attacks every two rounds); the kits (`Kit: Wild
-  Fury`; for the game's own party, its features: `Features: Wild Fighting`), and the weapon specs with
+  with Obsidian Chatkcha`: five attacks every two rounds); the [kits](FEATURES.md#kits), a class's specialities (`Kit: Wild
+  Fury`; for the game's own party, the four you play if you make none, its features: `Features: Wild Fighting`), and the weapon specs with
   their rank (`Weapons: long sword (specialized)`); their [age](FEATURES.md#ages-and-magical-aging), its category, the next to come, the birthday and the year
   (`Age: 45, middle-aged; old at 53; born 16 Fortuary, the Year of Desert's Contemplation`);
 - what they wear and hold, by the game's own slot names ("Right hand: Bone
@@ -93,15 +93,16 @@ What some of its lines mean:
 first-level priest spells can still be cast out of five, and so on. Casting a
 spell uses one slot of its level, and resting fills them again. The "most" is
 worked out as the game does it when it refills them, with the mod's tables
-(AD&D's, a cleric's or druid's WIS bonus, kits, the Veiled Robe), and only the
+(AD&D's, a cleric's or druid's WIS bonus, kits, and the Veiled Robe, a magic robe), and only the
 spell levels the character's class levels reach are shown: how many each class
 has, [spell slots](MAGIC.md#spell-slots).
 
-**AC.** Until a character's first fight, the card shows the base AC, and the rows that break it
-down show "-": the game hasn't worked out that character's AC in a fight yet, so nothing is wrong.
-From then on the AC shown is the one the game last used for that character in a fight, armour, DEX
-and spells included (on All fields, a developer tab, it is **Current AC**). The rows under it say what
-it was made of: armour and shield (and spells that take their place, such as Spirit Armor and Magical
+**AC.** Until a character's first fight, the card shows the base AC (`Base AC: 6`; `AC: 6 (base; no
+fight yet)` in the details): the game hasn't worked out that character's AC in a fight yet, so
+nothing is wrong. From then on the AC shown is the one the game last used for that character in a
+fight, armour, DEX and spells included, with the base in brackets in the details. On All fields, a
+developer tab, it is **Current AC** ("-" before the first fight), and the rows under it say what it
+was made of: armour and shield (and spells that take their place, such as Spirit Armor and Magical
 Vestments), DEX (the game's table: −1 at 15 down to −6 at 24; not counted when attacked from behind),
 and spells, rings (the [rings of protection](FEATURES.md#rings-and-cloaks-of-protection)) and anything
 else.
@@ -208,13 +209,13 @@ log stays put as new lines come in. The Journal tab has the same box.
 The log keeps its newest line in view. Scroll up to read back and it stays
 where you are; scroll to the bottom again and it follows the new lines once
 more. The Journal tab does the same. The log keeps its last 3,000 lines, and **Save...** writes
-those same lines.
+those same lines. **Clear** empties the log, for **Save...** too, so save first what you want to keep.
 
 ### Named saves
 
 The game's save files have numbers, not names: only its own list says which file is which save. So
-while the Loader's window is open, the Loader keeps **one copy of each manual save slot**, under the
-name you typed for it, in its **Named saves** folder (`Page 2 slot 05 - Before Scar's battle.SAV`).
+while the Loader's window is open, the Loader keeps **one copy of each manual save slot** (the mod's save window has [four pages of
+ten](PLAYING-WITH-THE-MOD.md#saving-and-loading)), under the name you typed for it, in its **Named saves** folder (`Page 2 slot 05 - Before Scar's battle.SAV`).
 When you save over a slot, the new copy replaces that slot's old one: the folder is not an archive of
 every save. The QUICK page's quick saves and autosaves are not copied ([saving and
 loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)), and nor is anything saved in a game started by
@@ -303,30 +304,27 @@ Recompiled reads none of them, so in a Loader window opened from it they are gre
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: DOSBox-X when there is one, else GOG's DOSBox; Dark Sun Recompiled goes first when it is found | next start | [Engine](README.md#dosbox-x-or-gogs-dosbox); [which engine starts](README.md#which-engine-starts) |
-| Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](README.md#dosbox-x-or-gogs-dosbox) |
+| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / DOSBox 0.74, which comes with the game | none chosen: DOSBox-X when there is one, else GOG's DOSBox; Dark Sun Recompiled goes first when it is found | next start | [Engine](ENGINES.md); [which engine starts](ENGINES.md#which-engine-starts) |
+| Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](ENGINES.md) |
 | As the game ships (walking can be choppy with shadows and dust) / Faster: for an older PC (fewer pictures a second with the whole party in view) / Fastest: the whole party walks at full speed, nearly every picture shown (the default) | Fastest | next start | [Game speed](FEATURES.md#game-speed) |
-| Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture](README.md#the-picture) |
-| Music device | Windows' default | next start | [Music](README.md#the-music-device) |
-| Choose a soundfont file... | (a button) |  | DOSBox-X only; **No soundfont** forgets it: [Why DOSBox-X](README.md#why-dosbox-x) |
+| Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture](ENGINES.md#the-picture) |
+| Music device | Windows' default | next start | [Music](ENGINES.md#the-music-device) |
+| Choose a soundfont file... | (a button) |  | DOSBox-X only; **No soundfont** forgets it: [Why DOSBox-X](ENGINES.md#why-dosbox-x) |
 
 **Dark Sun Recompiled (from the next start)**
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on (off: Smooth scrolling, the zoom and the map edge greyed out) | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
-| Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
-| Map zoom at the start | the last one used | next start | 2x to 5x: [Recompiled](README.md#its-switches-on-the-options-tab) |
-| Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](README.md#its-switches-on-the-options-tab) |
-| MT-32 ROMs | none (the program's own `dsun.ini`, `mt32roms=`, decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](README.md#its-switches-on-the-options-tab) |
-| GUS patches | none (the program's own `dsun.ini`, `guspatches=`, decides; with none there, Shattered Lands plays the MT-32's music when it has usable ROMs, else the FM music; Wake of the Ravager's music is CD audio) | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](README.md#its-switches-on-the-options-tab) |
-| Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
+| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on (off: Smooth scrolling, the zoom and the map edge greyed out) | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Map zoom at the start | the last one used | next start | 2x, 3x, 4x or 5x: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| MT-32 ROMs | none (the program's own `dsun.ini`, `mt32roms=`, decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| GUS patches | none (the program's own `dsun.ini`, `guspatches=`, decides), for Shattered Lands only: Wake of the Ravager's music is CD audio | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
+| Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Recompiled](RECOMPILED.md#its-switches-on-the-options-tab) |
 
-A switch here left at its default passes the program nothing: Wide view, Smooth scrolling and the map
-edge then take the program's built-in defaults, the zoom the last one used, and the MT-32 ROMs, the GUS
-patches and the full log whatever the program's `dsun.ini` names. Shattered Lands' music comes from the
-first that works of the MT-32 ROMs, the GUS patches and the FM music; **No ROMs** and **No patches** take
-the Loader's choice away and leave the next in that order. On Windows `dsun.log` is beside `dsun.exe`
+What each does, what a switch left at its default means and which music plays: [its
+switches](RECOMPILED.md#its-switches-on-the-options-tab). On Windows `dsun.log` is beside `dsun.exe`
 (in the `TEMP` folder if that folder can't be written), and the run before is kept as
 `dsun-previous.log`. On Linux the program writes those lines to its standard error: the terminal the
 Loader was started from.
@@ -363,10 +361,12 @@ on it listed here.
 | **Show details (the sums behind each roll)** | above the dice log | on | for this session |
 | **Show unlabelled rolls** | above the dice log | off | for this session |
 | **The game folder** | asked for at the first **Play Shattered Lands** when it isn't in GOG's usual folders, or `--game-dir` ([troubleshooting](README.md#troubleshooting)) | found in GOG's usual folders | remembered (`settings.json`) |
-| **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](README.md#dark-sun-recompiled)) | Recompiled when it is found and no engine is chosen on the Options tab; else the Options tab's engine | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
-| **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](README.md#dosbox-x-or-gogs-dosbox)) | none | remembered (`settings.json`); **Restore defaults** takes the engine chosen away (then Dark Sun Recompiled when it is found and `--dosbox` hasn't set it aside, else DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
+| **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](RECOMPILED.md)) | Recompiled when it is found and no engine is chosen on the Options tab; else the Options tab's engine | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
+| **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](ENGINES.md)) | none | remembered (`settings.json`); **Restore defaults** takes the engine chosen away (then Dark Sun Recompiled when it is found and `--dosbox` hasn't set it aside, else DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
 | **The combat log's panel**: shown or hidden (**L**), and its size (**-** and **+**) | on the game's map ([the combat log](FEATURES.md#the-combat-log-in-the-game)) | shown, seven lines | remembered (`settings.json`) |
 | **The squares in reach**: shown or hidden (**R**) | on the game's map, in a fight ([squares in reach](FEATURES.md#squares-in-reach)) | hidden | remembered (`settings.json`) |
+| **Wake of the Ravager's folder** | the Options tab (**Choose its folder...**) | found by itself where it can be | remembered (`settings.json`) |
+| **MT-32 ROMs** and **GUS patches** | the Options tab's **Dark Sun Recompiled** section (**No ROMs** and **No patches** take them away) | none | remembered (`settings.json`) |
 | **Speakers' names** | the Journal tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |
 | **Which Options sections are open** | the Options tab (a section's header) | all closed | remembered (`settings.json`) |
 | **For developers**: the All fields and Memory tools tabs shown | the Options tab, its last section | off (hidden) | remembered (`settings.json`) |
@@ -406,4 +406,4 @@ level AA:
 - **Screen readers:** tkinter's windows are not read well by screen readers.
   **Save...** on the Dice log and Journal tabs writes the log to a text file,
   and `py -3-64 -m dsloader dicelog` prints the same log (dialogue included) in
-  a command prompt, which screen readers do read.
+  a command prompt opened in the Loader's folder, which screen readers do read.

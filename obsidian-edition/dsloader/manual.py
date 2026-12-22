@@ -1,6 +1,6 @@
 """The manual: the player's pages as web pages that link to each other, in obsidian-edition/manual/,
 for the release zip. Each page is made from its Markdown, which stays the source (and reads the
-same on GitHub): README.md is the start page (index.html), then the Loader's window, the player's guide (the rules of play, the
+same on GitHub): README.md is the start page (index.html), then the engines (the two DOSBoxes, Dark Sun Recompiled), the Loader's window, the player's guide (the rules of play, the
 characters, magic, and playing with the mod), the features
 and rules, the outfits and portraits, the kits, Wake of the Ravager, the weapon specs, the items, the sequel's items, the creatures, the people, the game's bugs fixed, the dice log, how the original
 game works, and the patch notes (../PATCH-NOTES.md, as changes.html). The Loader's Help button
@@ -56,6 +56,8 @@ ONLINE = "https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/ma
 # (page, its Markdown from the repository's root, its name in the manual's bar, its spoiler mark)
 PAGES = (
     ("index.html", "obsidian-edition/README.md", "Start here", ""),
+    ("engines.html", "obsidian-edition/ENGINES.md", "DOSBox-X or GOG's DOSBox", ""),
+    ("recompiled.html", "obsidian-edition/RECOMPILED.md", "Dark Sun Recompiled", ""),
     ("loader.html", "obsidian-edition/LOADER.md", "The Loader", ""),
     ("player-guide.html", "obsidian-edition/PLAYER-GUIDE.md", "Player's guide", ""),
     ("area-editor.html", "obsidian-edition/AREA-EDITOR.md", "Area editor", ""),
@@ -78,7 +80,8 @@ PAGES = (
 )
 # The bar's drop-down menus: every page in one, in PAGES' order within each (tests/test_manual.py)
 GROUPS = (
-    ("Getting started", ("index.html", "loader.html", "player-guide.html", "area-editor.html", "changes.html")),
+    ("Getting started", ("index.html", "engines.html", "recompiled.html", "loader.html", "player-guide.html", "area-editor.html",
+                         "changes.html")),
     ("Rules and play", ("characters.html", "magic.html", "playing-with-the-mod.html", "features.html", "outfits.html",
                         "kits.html", "weapon-specs.html", "dice-log.html", "how-the-game-works.html")),
     ("Wake of the Ravager", ("ravager.html", "items-ravager.html")),

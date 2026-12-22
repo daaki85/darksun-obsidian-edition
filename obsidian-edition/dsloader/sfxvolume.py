@@ -53,7 +53,7 @@ written.
 import os
 from typing import Iterable, Optional, Tuple
 
-from . import gff
+from . import gff, ownsaves
 from .files import find_file
 
 ROSTER = "CHARSAVE.GFF"
@@ -84,7 +84,12 @@ def sl_level(dosbox_x: bool) -> Tuple[Level, Tuple[Level, ...], int]:
 
 
 def rosters(game_dir: str) -> list:
-    """GAME_DIR's roster files: its own and, when GOG's cloud_saves folder has one, that one."""
+    """GAME_DIR's roster files: its own and, when GOG's cloud_saves folder has one, that one; the one in
+    the saves' own folder alone when they have one (ownsaves)."""
+    own = ownsaves.folder(game_dir)
+    if own:
+        path = find_file(own, ROSTER) if os.path.isdir(own) else None
+        return [path] if path else []
     found = [find_file(game_dir, ROSTER)]
     cloud = find_file(game_dir, CLOUD_SAVES)
     if cloud and os.path.isdir(cloud):

@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, combatlog, dicelog, dosboxx, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, partyview, quests, rings, speakers, theme, values
+from . import __version__, art, combatlog, dicelog, dosboxx, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, ownsaves, partyview, quests, rings, speakers, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, text_bytes
 from .layout import Layout
@@ -2795,7 +2795,7 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
         messagebox.showinfo(title, "The Loader hasn't found Wake of the Ravager (GOG's release): choose its "
                             "folder in the Loader's Options tab first.", parent=parent)
         return None
-    start = namedsaves.NAMED if os.path.isdir(namedsaves.NAMED) else sl_dir
+    start = namedsaves.NAMED if os.path.isdir(namedsaves.NAMED) else namedsaves.saves_dir(sl_dir)
     save = filedialog.askopenfilename(parent=parent, title="Whose party? (a Shattered Lands save)",
                                       initialdir=start, filetypes=[("Saves", "*.SAV *.sav"), ("All files", "*")])
     if not save:
@@ -2806,7 +2806,7 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
         messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
                              parent=parent)
         return None
-    ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({wotr_dir})? The save "
+    ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({ownsaves.folder(wotr_dir) or wotr_dir})? The save "
            "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time).")
     replace = False
     if same:

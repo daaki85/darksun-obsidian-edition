@@ -1,7 +1,7 @@
 # startat.py AREA [COL ROW]: start the party here, for a test: the party moved to any area and square of the running
 # game, from any save, in Shattered Lands or Wake of the Ravager (--rav), DOSBox or Recompiled, with no talk to click
 # and no script bytes to write by hand. AREA is a region's number (0x16, 22) or a word of an area layout's name or
-# file (tunnel, far-sands, cliff, merchants: --list shows them, Grey Isles maps staged for later acts too); COL ROW
+# file (tunnel, far-sands, cliff, merchants: --list shows them, maps staged for the Grey Isles and Draj too); COL ROW
 # the square (16 map pixels each), by default the layout's first arrival square. The game's own move does it (the
 # script command 5Eh, as a door's script runs it), so the area loads whole: its map, its people and its scripts.
 # Run again for the next area. Quick saves and autosaves are switched off first (settings.json): never save after,
@@ -34,7 +34,8 @@ from paths import WORK
 from dsloader import game, gff
 
 MOD = os.path.join(PT, '..', 'obsidian-edition')
-LAYOUTS = (os.path.join(MOD, 'areas'), os.path.join(MOD, 'grey-isles', 'areas'))  # (built; staged, kept out)
+LAYOUTS = (os.path.join(MOD, 'areas'), os.path.join(MOD, 'grey-isles', 'areas'),
+           os.path.join(MOD, 'draj', 'areas'))  # (built; staged, kept out)
 OWN, ROOM = tuple(range(4000, 4064)), 32  # (the tool's own scripts' numbers, far past the game's 217 and the Loader's,
 # and their size: one after another, a new one each jump, because the game keeps scripts it has run and runs one again
 # from memory, not the file: a jump to an area run before went to the old place, 2026-12-21)

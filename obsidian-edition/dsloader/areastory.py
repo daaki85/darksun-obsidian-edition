@@ -61,8 +61,8 @@ def location(value):
 
 OFF_MAP = 255  # 5Eh's area for someone taken off the map
 REVEALS = ("reveal", "reveal-ruler", "reveal-bound")
-# A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>).
-STAGED = areas.LAYOUTS.parent / "grey-isles" / "areas"
+# A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>, draj/areas/<game>).
+STAGED = tuple(areas.LAYOUTS.parent / stage / "areas" for stage in areas.STAGES)
 
 
 def shared_flags(game, layout):
@@ -78,7 +78,7 @@ def shared_flags(game, layout):
             raise ValueError(f"Shared flag {name} needs its owner among the required layouts")
         if name in layout.get("flags", {}) or name in layout.get("counters", {}):
             raise ValueError(f"Shared flag {name} is also one of this layout's own")
-        path = next((folder / game / owner for folder in (areas.LAYOUTS, STAGED)
+        path = next((folder / game / owner for folder in (areas.LAYOUTS, *STAGED)
                      if (folder / game / owner).exists()), areas.LAYOUTS / game / owner)
         try:
             flags = json.loads(path.read_text(encoding="utf-8")).get("flags", {})
