@@ -462,6 +462,28 @@ class ProtectionTests(unittest.TestCase):
             else:
                 self.assertEqual((ip, text, new_wis), (0x99B67 - 0x999D0, b"Meggyn can grow no wiser.", (25, 25)))
 
+    def test_manual_read(self):
+        """TOME with the manual (object 21447, power 317): DEX (+16h, +1Ah) by one, WIS left alone; a power or
+        an object of the other book's, the DEC."""
+        sheets = 0xB000
+        for dex, power, obj, ip, text, after in (
+                (17, 317, 21447, 0x99B44 - 0x999D0, b"Meggyn reads the manual: DEX 18.", 18),
+                (25, 317, 21447, 0x99B67 - 0x999D0, b"Meggyn can grow no quicker.", 25),
+                (17, 318, 21447, 0, b"", 17), (17, 317, 21446, 0, b"", 17)):
+            mu = self.machine([])
+            mu.mem_write(GAME_DS * 16 + self.consts["SHEETS_PTR"], struct.pack("<HH", 0, sheets))
+            mu.mem_write((GAME_DS + 0x3E71 - 0x47E0) * 16 + 0x0B44, struct.pack("<H", 1))
+            sheet = bytearray(ravager.SHEET_SIZE); sheet[0x16], sheet[0x19] = dex, 12
+            mu.mem_write(sheets * 16 + ravager.SHEET_SIZE, bytes(sheet))
+            cre = bytearray(CREATURE_SIZE); cre[0x1A], cre[0x1D], cre[0x21:0x27] = dex, 12, b"Meggyn"
+            mu.mem_write(CREATURES * 16 + CREATURE_SIZE, bytes(cre))
+            mu.mem_write(SS * 16 + 0x600 - 4, struct.pack("<H", power))
+            self.assertEqual(self.call_to(mu, "tome_read", (0, 0x99B44 - 0x999D0, 0x99B67 - 0x999D0), edi=obj, esi=7), ip)
+            self.assertEqual(bytes(mu.mem_read(SS * 16 + 0x600 - 0x56, 40)).split(b"\0")[0], text)
+            sheet[0x16], cre[0x1A] = after, after
+            self.assertEqual(bytes(mu.mem_read(sheets * 16 + ravager.SHEET_SIZE, ravager.SHEET_SIZE)), bytes(sheet))
+            self.assertEqual(bytes(mu.mem_read(CREATURES * 16 + CREATURE_SIZE, CREATURE_SIZE)), bytes(cre))
+
     def test_patches(self):
         """The sites are where the game has what they replace."""
         patches = {p.name: p for p in ravager.PATCHES}

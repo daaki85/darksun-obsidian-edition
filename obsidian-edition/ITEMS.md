@@ -242,6 +242,8 @@ Worn in a hand, in this game.
 | ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | Biofeedback on its wearer while worn | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
 | ![](docs/items/amulet-of-magic-resistance.png) | Neck | ***Amulet of Magic Resistance*** | 15% magic resistance, added to the wearer's own (as from Mind Bar); it never shatters | carried by the **greater earth elemental** in the Grey Isles' Collapsed Tunnel, dropped where it dies |
 | ![](docs/items/eternal-light-coin-necklace.png) | Neck | Eternal Light Coin (two) | a light that never runs out ([carried lights](#carried-lights)) | one in Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)); one on a skeleton half sunk in the silt of the cove on the Grey Isles' **giants' isle** |
+| ![](docs/items/lantern-of-continual-light.png) | Lantern | ***Lantern of Continual Light*** | the coin's light, worn below the waist, so the neck stays free ([carried lights](#carried-lights)) | in the lamp keeper's trapped box near the way into the Grey Isles' **Collapsed Tunnel** |
+| ![](docs/items/lantern-of-continual-darkness.png) | Lantern | ***Lantern of Continual Darkness*** | [magical darkness](PLAYER-GUIDE.md#magical-darkness) all around its wearer, day and night: everyone in it is 4 worse to hit and 4 easier to hit, with no shots in or out and no backstabs | worn by the **false patriarch** of House Tsalaxa on the Grey Isles' Merchants' Isle, in his true form |
 | ![](docs/items/obsidian-necklace.png) | Neck | Obsidian Necklace | Disintegrate, cast from the USE screen (7 charges) | the Troop Leader |
 | ![](docs/items/iron-necklace.png) | Neck | Iron Necklace | Fireball, cast from the USE screen (12 charges) | the Hermit |
 | ![](docs/items/golden-torque.png) | Neck | Golden Torque | none in the data (no spell or plus): metal, so the Wand of Metal Detection points to whoever carries it; Alagorn's story says its wearer takes on its maker's morals | — (no script gives it) |
@@ -424,6 +426,8 @@ the roll.
 | ![](docs/items/torch.png) Torch | A hand (either) | Melkor in Gedron, the Bowyer and the Armor Merchant in Teaquetzl, 1 base coin; one in the slave pens' chest | Notaku and the Salespersons in Tyr and the mines' Receptionist, 1 base coin; one on the Urik team's dead in the Crypt |
 | ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, the Bowyer and the Armor Merchant, 10 base coins; one in the crate at the camp in the Grey Isles' Far Sands | Notaku, the Salespersons and the Receptionist, 10 base coins; one in the crate in the deepest mine |
 | ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)) and a skeleton in the cove on the Grey Isles' giants' isle, 500 base coins | the crate in the deepest mine, 500 base coins |
+| ![](docs/items/lantern-of-continual-light.png) Lantern of Continual Light | Lantern square below the waist | the lamp keeper's trapped box near the way into the Grey Isles' Collapsed Tunnel, 500 base coins | on the dead team from Urik in the Crypt, 500 base coins |
+| ![](docs/items/lantern-of-continual-darkness.png) Lantern of Continual Darkness | Lantern square below the waist | the false patriarch of House Tsalaxa: his true form wears it, 2,500 base coins | worn by **Solurnis**, the yuan-ti's senior mage in El's temple, 2,500 base coins |
 
 People carry them too: about one in three of a band of raiders, slavers, guards or Draxans at night,
 random encounters' bands included, and Celgor, the Defiler of the arena's opening show. A foe's falls with it as a
@@ -435,8 +439,14 @@ counts): [day and night](PLAYING-WITH-THE-MOD.md#day-and-night).
 With **Day and night** on, a held torch burns for an hour of game time; stowed, or with the switch
 off, it keeps the fuel it has. After a completed rest the party relights every torch it still has,
 in hand or pack, with an hour's fuel; an interrupted rest gives none, and a torch that burns out is
-gone. Other people's torches never burn down. The lantern (its oil included) and the coin, a magic
-necklace, never run out.
+gone. Other people's torches never burn down. The lanterns (the hooded one's oil included) and the
+coin, a magic necklace, never run out.
+
+**The Lantern of Continual Light** shines like the coin, 60 pixels around its bearer, and leaves the neck
+free for an amulet. **The Lantern of Continual Darkness** spreads magical darkness just as far, by day as well as
+at night, for whoever wears it, friend or foe. Torches, oil lanterns and fires don't shine in it, and where it meets
+continual light (the coin or the other lantern) both go out. It goes with its bearer and ends when they die. What it
+does in a fight: [magical darkness](PLAYER-GUIDE.md#magical-darkness).
 
 The lantern's own square, below the waist, leaves the girdle free for a belt. The square stays with
 **Day and night** off, and switching it moves nothing worn. A lantern worn on the girdle in an older

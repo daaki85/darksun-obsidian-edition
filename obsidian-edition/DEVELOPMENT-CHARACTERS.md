@@ -873,6 +873,11 @@ member under the sky or on such a map. The low four bits stay each member's open
   gives `STARLIGHT`. The click then does nothing, as at a foe behind a wall, and the computer chooses as
   it does then (a party member under Computer Control walked up and struck). The pointer's chance over
   the foe (the mod's) still shows (Daaki's "starlight only, any distance", 2026-12-09).
+- Magical darkness (the Lantern of Continual Darkness; Daaki's, 2026-12-22, from *Combat & Tactics*' total darkness, its
+  to-hit, shots and backstabs): `SHARED_in_the_dark` reads the thing's `IN_DARK` bit (40h), day and night;
+  `SHARED_dark_hit` makes the attacker's THAC0 4 worse in it and 4 better at a target in it, `SHARED_dark_rear` drops the
+  backstab and its 2 to hit when either is in it, and `UNSEEN` stops a shot with either in it. The Loader's
+  chance to hit counts the same (`hitchance.predict`'s `dark`).
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
   cell, the record's HD word's high byte 1 so the dice log reports the extra hit die.
 - A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in

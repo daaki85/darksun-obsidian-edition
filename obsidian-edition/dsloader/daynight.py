@@ -19,7 +19,7 @@ spells a level higher (FIRE_SUN: the duration and damage). A lit light halving a
 and the drowsy guards are stealth.py's and pickpocket.py's.
 """
 
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
 
 from . import game, stealth
 
@@ -75,6 +75,17 @@ def night_to_hit(sheet: bytes, bits: int, target_lit: bool = False) -> Optional[
     if bits & DN_DARK and race in NO_INFRAVISION and not target_lit:
         return ("starlight", -STARLIGHT) if bits & DN_STARLIGHT else ("moonlight", -MOONLIGHT)
     return None
+
+
+DARK_BLIND = 4  # (magical darkness, the helpers' DARK_BLIND: Combat & Tactics' total darkness, p. 65)
+
+
+def dark_to_hit(attacker_dark: bool, target_dark: bool) -> List[Tuple[str, int]]:
+    """What a continual darkness lantern's dark adds to an attack's to hit (the user's pick, 2026-12-22): the
+    attacker in it 4 less, a target in it 4 easier to hit; both in it cancel. The night's own penalty is not
+    added besides (night_to_hit's, not asked then)."""
+    return ([("in magical darkness", -DARK_BLIND)] if attacker_dark else []) \
+        + ([("target in magical darkness", DARK_BLIND)] if target_dark else [])
 
 
 def fire_sun(sheet: bytes, sunlit: bool) -> bool:

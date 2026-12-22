@@ -179,7 +179,7 @@ class AlagornTests(unittest.TestCase):
 
     def test_rings_armour_clothes_and_other(self):
         """Script 212's kinds: the rings of protection, the Warden's Plate, the cloaks, boots,
-        bracers, circlet and crown, and the tome; their locals past the loop's own (6 there), and
+        bracers, circlet and crown, and the tome and lanterns; their locals past the loop's own (6 there), and
         its test for none carried in two."""
         kinds = alagorn.kinds(script=alagorn.OTHER_SCRIPT)
         script = alagorns(last="Nothing", kinds=kinds, done=6, split=True)
@@ -193,10 +193,11 @@ class AlagornTests(unittest.TestCase):
                                  ["  Belt of Might", "  Cloak of Protection", "  Cloak of Elvenkind",
                                   "  Boots of Elvenkind", "  Bracers of Defense", "  Arrowbane", "  Sunking Crown",
                                   "  Ashen Robe", "  Veiled Robe", "  Nothing"],
-                                 ["  Orb of Knowledge", "  Tome of Understanding", "  Nothing"]])
+                                 ["  Orb of Knowledge", "  Tome of Understanding", "  Manual of Quickness in Action",
+                                  "  Lantern of Continual Light", "  Lantern of Continual Darkness", "  Nothing"]])
         locals_ = [op.args[1][2] for op in added if op.code == SET and op.args[1][:2] == ("var", 14)
                    and op.args[0][0] in ("op", "expr")]
-        self.assertEqual(locals_, [2, 2, 3, 4, 5, 7, 2, 3, 2, 3, 4, 5, 7, 8, 9, 10, 2])
+        self.assertEqual(locals_, [2, 2, 3, 4, 5, 7, 2, 3, 2, 3, 4, 5, 7, 8, 9, 10, 2, 3, 4, 5])
         sets = [alagorn._sets(op) for op in added if op.code == SET and op.args[0][0] == "op"]
         self.assertIn((2, -tome.TOME_OBJECT), sets)  # (the tome by its own object's picture)
         flags = [op.args for op in added if op.code == SET and op.args[0] == ("n", 1)]
@@ -266,12 +267,13 @@ class AlagornTests(unittest.TestCase):
         self.assertEqual(told, {"Shadowseeker", "Kreenfang", "Greenbright", "Searing Blade", "Gutterknot", "Deepbiter",
                                 "Windlash", "Bracers of Defense", "Arrowbane", "Sunking Crown", "Warden's Helm",
                                 "Warden's Arms", "Warden's Legs", "Warden's Chest", "Cloak of Elvenkind",
-                                "Boots of Elvenkind", "Tome of Understanding", "Ring of Protection +1",
+                                "Boots of Elvenkind", "Tome of Understanding", "Manual of Quickness in Action", "Ring of Protection +1",
                                 "Pehtucl's Ring of Protection +1", "Cloak of Protection +1", "Inixhide",
                                 "Drakejaw", "Glasshewer", "Headsman", "Galefang", "Mindshard", "Stillwater",
                                 "Linebreaker", "Thornwall", "Ashen Robe", "Veiled Robe", "Gutterward", "Ironbulwark",
-                                "Hayneedle", "Nightsliver", "Dunesong", "Skycutter", "Emberlash", "Ironwhirl"})
-        for name in told - {"Tome of Understanding"}:
+                                "Hayneedle", "Nightsliver", "Dunesong", "Skycutter", "Emberlash", "Ironwhirl",
+                                "Lantern of Continual Light", "Lantern of Continual Darkness"})
+        for name in told - set(alagorn.BOOKS):
             self.assertIn(name, icons.PICTURES)
 
     def test_copies(self):
