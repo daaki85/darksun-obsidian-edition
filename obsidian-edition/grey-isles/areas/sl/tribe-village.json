@@ -4621,7 +4621,7 @@
           "unless": "Dirssa unmasked",
           "answers": [
             {
-              "text": "  Sing it, Dirssa. Every hatchling knows it.",
+              "text": "  Sing one of the tribe's hunting songs, Dirssa.",
               "next": 11
             }
           ]
@@ -4725,7 +4725,7 @@
           ]
         },
         {
-          "text": "Our young back. And every house guard face down in the silt.",
+          "text": "They took our young. I want every house guard face down in the silt.",
           "answers": [
             {
               "text": "Goodbye."
@@ -5435,7 +5435,7 @@
                 "set": "Lane found"
               },
               {
-                "message": "The silt to the south is too smooth. A sinkhole! You lead the party around it."
+                "message": "The silt to the south is too smooth. A sinkhole! You find a way around it."
               }
             ],
             "else": [
@@ -5449,7 +5449,7 @@
                       "set": "Lane found"
                     },
                     {
-                      "message": "The silt to the south is too smooth. A sinkhole! You lead the party around it."
+                      "message": "The silt to the south is too smooth. A sinkhole! You find a way around it."
                     }
                   ]
                 }

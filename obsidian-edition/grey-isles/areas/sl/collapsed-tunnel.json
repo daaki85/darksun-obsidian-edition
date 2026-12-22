@@ -2010,7 +2010,7 @@
           "text": "Get back! That thing will bring the roof down on us!"
         },
         {
-          "text": "I keep the lamps. My kin lit them with a thought. When a load reached the isle, the keeper there rang a bell.",
+          "text": "I keep the lamps. My people lit them just by thinking. When a load reached the isle, the keeper there rang a bell.",
           "answers": [
             {
               "text": "When did the bell last ring?",
@@ -2034,7 +2034,7 @@
           ]
         },
         {
-          "text": "So the traders would know which way to go! See that rut? The last sledge through here had a broken runner.",
+          "text": "So the traders would know which way to go! And that rut next to it? The last sledge had a broken runner.",
           "answers": [
             {
               "text": "When did it reach the isle?",
@@ -2046,7 +2046,7 @@
           ]
         },
         {
-          "text": "I swore I'd keep a lamp lit for my kin. Those traders swore they'd be back by dark!",
+          "text": "I swore I'd keep a lamp lit for my people. Those traders swore they'd be back by dark!",
           "answers": [
             {
               "text": "Which traders?",
@@ -2058,7 +2058,7 @@
           ]
         },
         {
-          "text": "Traders I've known all my life. I held my lamp right up to their faces. Not one of them knew my name!",
+          "text": "Traders I've known for years. I held my lamp right up to their faces. Not one of them knew my name!",
           "answers": [
             {
               "text": "Who else lives on the isles?",
@@ -2155,7 +2155,7 @@
           ]
         },
         {
-          "text": "Then listen. We keepers had our own way around a fall. Touch the five lamps in order and the stones will open.",
+          "text": "Then listen. We keepers had a way around, in case the roof fell in. Touch the five lamps in order and the stones will open.",
           "answers": [
             {
               "text": "In what order?",
@@ -2489,7 +2489,7 @@
       "use": {
         "actions": [
           {
-            "message": "You lift the lid of a little stone box. Inside are a keeper's ceramic pieces, left for the lamps."
+            "message": "You lift the lid of a little stone box. A lamp keeper hid his ceramic pieces in here!"
           },
           {
             "money": 300

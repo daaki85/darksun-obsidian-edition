@@ -46,15 +46,15 @@
       "menu": 211,
       "beside": "Do you know anything about this area?",
       "script": 212,
-      "question": "Who put the lights in the tunnel?",
-      "answer": "The halflings did. They used their minds to light the lamps in the Green Age. Ask the Druid of the Grey Isles about the tunnel."
+      "question": "Is there a tunnel to the Grey Isles?",
+      "answer": "The halflings built one in the Green Age. They lit its lamps with their minds. The Druid of the Grey Isles can tell you more."
     },
     {
       "menu": 211,
       "beside": "Tell me about this area.",
       "script": 212,
-      "question": "Who put the lights in the tunnel?",
-      "answer": "The halflings did. They used their minds to light the lamps in the Green Age. Ask the Druid of the Grey Isles about the tunnel."
+      "question": "Is there a tunnel to the Grey Isles?",
+      "answer": "The halflings built one in the Green Age. They lit its lamps with their minds. The Druid of the Grey Isles can tell you more."
     }
   ],
   "tiles": [
@@ -2454,7 +2454,7 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "Toma needs me, whatever he says. Garr keeps the stack. I'm off to the Cliff!",
+          "text": "I'm off to the Cliff. Toma needs me! Garr will watch the salt.",
           "if": "Told Hadra",
           "actions": [
             {
@@ -2518,7 +2518,7 @@
           ]
         },
         {
-          "text": "I'm Hadra. My brother Toma and I haul salt to the merchants' isle. We did, till the tunnel roof fell.",
+          "text": "I'm Hadra. My brother Toma and I haul salt to the merchants' isle. Or we did, till the tunnel roof fell in.",
           "answers": [
             {
               "text": "Where is your brother now?",
@@ -2596,7 +2596,7 @@
           ]
         },
         {
-          "text": "His skimmer had a red sail. If you find him, bring me some sign he lives!"
+          "text": "His skimmer had a red sail. If you find him, bring me something of his, so I'll know!"
         }
       ]
     },
@@ -2615,7 +2615,7 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "Hadra's gone after her brother. I keep the stack till she's back. Buy or move on.",
+          "text": "Hadra's gone after her brother. I'm watching the salt till she's back. Buy some or move on.",
           "if": "Told Hadra"
         },
         {
