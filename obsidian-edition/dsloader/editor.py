@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import tkinter as tk
+import traceback
 from pathlib import Path
 from tkinter import colorchooser, filedialog, messagebox, ttk
 
@@ -69,10 +70,27 @@ class Editor:
         ttk.Label(self.surface, text="Dark Sun area editor", font=("TkDefaultFont", 18, "bold")).pack(pady=10)
         ttk.Label(self.surface, text="Choose your Shattered Lands or Wake of the Ravager folder.").pack(pady=8)
         ttk.Button(self.surface, text="Choose game folder...", command=self.folder).pack(pady=10)
-        root.bind("<Control-z>", lambda e: self.undo())
-        root.bind("<Control-s>", lambda e: self.save())
-        root.bind("<Escape>", lambda e: self.layout and self.escape())
-        root.protocol("WM_DELETE_WINDOW", lambda: self.discard() and root.destroy())
+        for key, action in (("z", self.undo), ("s", self.save)):
+            for letter in (key, key.upper()):  # (a capital with Caps Lock on)
+                root.bind(f"<Control-{letter}>", lambda e, action=action: self.under_dialog() or action())
+        root.bind("<Escape>", lambda e: self.under_dialog() or self.layout and self.escape())
+        root.report_callback_exception = self.failed
+        root.protocol("WM_DELETE_WINDOW", lambda: self.under_dialog() or self.discard() and root.destroy())
+
+    def failed(self, kind, error, trace):
+        """A fault of the editor's own. Tk only prints it, in a console behind the window or in none: the button then
+        seems to do nothing."""
+        traceback.print_exception(kind, error, trace)
+        messagebox.showerror("Area editor", f"That didn't work ({kind.__name__}: {error}).\n\n"
+                             "Undo if the map looks wrong, and save under a new name before you go on.")
+
+    def under_dialog(self):
+        """A dialog is up. It keeps the clicks but not this window's keys or its close button, and an Undo or a
+        close behind it would lose what is typed there."""
+        if not Menu.holding(self.root):
+            return False
+        self.root.bell()
+        return True
 
     def workspace(self, menu):
         self.surface.destroy()
@@ -287,6 +305,7 @@ class Editor:
         self.zoom = 1
         self.neighbour = self.panning = self.space = False
         self.door_drag = self.pending = None
+        self.testing = False
         if hasattr(self, "view"):
             self.view.close()
         self.view = View(self)
@@ -485,9 +504,7 @@ class Editor:
             self.visit(issue, layout, dialog)
         window, panel = self.findings("Check area", issues, visit, usage)
         self.menu.button(panel, "Close", window.destroy).pack(pady=6)
-        if dialog:
-            window.bind("<Destroy>", lambda e: dialog.window.grab_set() if e.widget == window else None)
-        else:
+        if not dialog:
             self.menu.button(panel, "Check all maps", lambda: (window.destroy(), self.check_all())).pack(pady=6)
         self.menu.show(window)
         return window
@@ -532,6 +549,8 @@ class Editor:
         if not self.layout or self.neighbour:
             self.status.set("Open the area you want to test first.")
             return
+        self.pieces.drop()
+        self.put_down()
         self.testing = True
         self.status.set("Click the square where the party should start.")
 
@@ -688,11 +707,25 @@ class Editor:
                 raise ValueError("Save a .json layout")
             areas.check_slot(self.stock, self.layout, path)
             self.compiled(path, *made)
+            if path == self.path and self.changed_on_disk() and not messagebox.askyesno(
+                    "Changed file", f"{path.name} was changed outside the editor since you opened it. "
+                    "Save over those changes?"):
+                self.status.set("Not saved. Save as keeps both.")
+                return
             gff.write_atomic(str(path), layoutfile.text(self.layout).encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
             self.status.set(f"Saved {path}")
         except ERRORS as e:
             messagebox.showerror("Cannot save layout", str(e))
+
+    def changed_on_disk(self):
+        """The layout's file no longer holds what was opened or saved here last (another editor, a hand edit)."""
+        if self.saved is None or not self.path.exists():
+            return False
+        try:
+            return json.loads(self.path.read_text(encoding="utf-8")) != json.loads(json.dumps(self.saved))
+        except ValueError:
+            return True
 
     def draw(self):
         if not self.layout:
@@ -909,6 +942,8 @@ class Editor:
                 try:
                     door = {k: list(map(int, v.get().split())) for k, v in inputs.items()}
                     door["from"], = door["from"]
+                    if door["from"] == values["from"]:  # ("cleanup", which has no box here, is for that neighbour)
+                        door = {**values, **door}
                     areas.doorway(dict(self.stock.scripts), dict(self.layout, door=door))
                 except ERRORS as e:
                     return messagebox.showerror("Check the doorway", str(e), parent=window)
@@ -933,6 +968,7 @@ class Editor:
             return
         if self.view.on:
             self.view.toggle()
+        self.testing = False
         self.put_down()
         return self.pieces.choose(ERRORS)
 
@@ -951,6 +987,7 @@ class Editor:
             return
         if self.view.on:
             self.view.toggle()
+        self.testing = False
         self.pieces.drop()
         self.put_down()
         try:
@@ -961,6 +998,9 @@ class Editor:
 
     def escape(self):
         """Put down whatever the pointer holds."""
+        if self.testing:
+            self.testing = False
+            self.hint()
         if self.pieces.carried:
             self.pieces.drop()
         if self.drawing:
@@ -1663,7 +1703,12 @@ class Editor:
                 return sorted(items, key=lambda k: items[k][1])
             return list(items)
 
-        key = placement_keys()[self.selected]
+        def ours():
+            # The preview lists the rims Cliffs and Walls drew among the placements. They have no edits here.
+            rims = set(self.borrowed.rims.values())
+            return [i for i, row in enumerate(self.placed) if row[4] not in rims]
+
+        key = placement_keys()[ours().index(self.selected)]
         if key >= 0:
             change(edits, [key], record)
         elif record is None:
@@ -1673,7 +1718,7 @@ class Editor:
         self.selected = None
         if self.commit() and record:
             items[key] = record
-            self.select(placement_keys().index(key))
+            self.select(ours()[placement_keys().index(key)])
 
     def delete(self):
         if self.selected is not None:
