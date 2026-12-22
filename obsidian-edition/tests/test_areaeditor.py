@@ -228,6 +228,25 @@ class Window(unittest.TestCase):
             self.click(window, 40, 40)
             page.assert_called_once()
 
+    def test_the_doorway_page_keeps_what_it_does_not_show(self):
+        import tkinter as tk
+        door = {"from": 20, "outside": [1, 40, 1, 6], "enter": [100, 40], "inside": [120, 40, 1, 6], "leave": [4, 42],
+                "cleanup": True}
+        window = self.open("sl", door=dict(door))
+        for neighbour, kept in ("20", True), ("2", False):
+            window.door()
+            page, = (w for w in window.root.winfo_children() if isinstance(w, tk.Toplevel))
+            fields, todo = [], [page]
+            while todo:
+                widget = todo.pop(0)
+                todo.extend(widget.winfo_children())
+                fields += [widget] if type(widget) is tk.Entry else []
+            fields[0].delete(0, "end")
+            fields[0].insert(0, neighbour)
+            self.press(page, "Apply")
+            self.assertEqual("cleanup" in window.layout["door"], kept)
+            self.assertEqual(window.layout["door"]["from"], int(neighbour))
+
 
 if __name__ == "__main__":
     unittest.main()

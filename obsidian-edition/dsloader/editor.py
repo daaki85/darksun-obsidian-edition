@@ -932,6 +932,8 @@ class Editor:
                 try:
                     door = {k: list(map(int, v.get().split())) for k, v in inputs.items()}
                     door["from"], = door["from"]
+                    if door["from"] == values["from"]:  # ("cleanup", which has no box here, is for that neighbour)
+                        door = {**values, **door}
                     areas.doorway(dict(self.stock.scripts), dict(self.layout, door=door))
                 except ERRORS as e:
                     return messagebox.showerror("Check the doorway", str(e), parent=window)
