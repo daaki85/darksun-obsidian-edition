@@ -39,7 +39,7 @@ import os
 import struct
 from typing import Callable, Dict, List, Mapping, NamedTuple, Optional, Tuple
 
-from . import dataitems, game, ravager
+from . import dataitems, game, ownsaves, ravager
 from .gff import Chunks, GffError
 from .files import find_file
 
@@ -662,6 +662,12 @@ def game_file(folder: str, name: str) -> str:
     return find_file(folder, name) or os.path.join(folder, name)
 
 
+def roster_file(folder: str) -> str:
+    """The roster of the sequel in FOLDER: the one in the saves' own folder when they have one (ownsaves,
+    the game folder's copied there first), else the game folder's."""
+    return game_file(ownsaves.bring(folder), ROSTER)
+
+
 def load_sequel(folder: str) -> Sequel:
     """ITEMS.BIN and OBJEX.GFF from the player's Wake of the Ravager folder."""
     from .gff import read_gff
@@ -826,7 +832,7 @@ def same_named_in(save_path: str, folder: str) -> List[Tuple[str, int]]:
     from .gff import read_gff
     with open(save_path, "rb") as f:
         save = read_gff(f.read())
-    with open(game_file(folder, ROSTER), "rb") as f:
+    with open(roster_file(folder), "rb") as f:
         current = read_gff(f.read())
     names = party_names(save)
     return [(names[m].decode("latin1"), p - ROSTER_PLACES[0] + 1)
@@ -870,7 +876,7 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     with open(save_path, "rb") as f:
         save = read_gff(f.read())
     sequel = load_sequel(folder)
-    path = game_file(folder, ROSTER)
+    path = roster_file(folder)
     with open(path, "rb") as f:
         data = f.read()
     current = read_gff(data)  # (a roster the game can read, before anything is written)

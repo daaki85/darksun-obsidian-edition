@@ -11,7 +11,7 @@ import struct
 from contextlib import nullcontext
 from pathlib import Path
 
-from . import areas, areaset, areastory, game, gff, gpl, kalzith, ravager
+from . import areas, areaset, areastory, game, gff, gpl, kalzith, ownsaves, ravager
 from .files import find_file
 
 PLAN = "test.json"
@@ -117,6 +117,8 @@ class Test:
         cloud = find_file(str(folder), "cloud_saves")
         if cloud:
             folders.append(Path(cloud))
+        if ownsaves.folder(str(folder)):  # (made now: what the game folder has isn't the test's)
+            folders.append(Path(ownsaves.bring(str(folder))))
         self.saves = {path: path.read_bytes() for path in _saves(folders)}
         self.folders = folders
 
