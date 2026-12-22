@@ -46,6 +46,12 @@ py -3-64 -m dsloader launch --dosbox
 installed beside it and first on the path, which can't follow the game. These pages' other
 commands are typed the same way.)
 
+**Without installing the mod first.** From Dark Sun Recompiled 0.2.8 its download brings the mod too, in an
+`obsidian-edition` folder of its own, with a Python that runs the Loader. So on a computer with neither, Dark Sun
+Recompiled alone is enough, and there is no Python to install. A copy of the mod you put beside it, or unzip it
+into, is used before the one that came with it. RecompLauncher, a launcher for programs like this one, can
+install it as well, and shows each game twice: with the mod and without.
+
 **The first start builds the game.** Its release carries none of the game: the first time it starts
 a game (Shattered Lands or Wake of the Ravager, with or without the mod) it asks to build it from
 your own copy, a few minutes in a window of its own. It asks again after a mod update that brings
@@ -60,6 +66,10 @@ images and the translated code) next to itself.
 not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOSBox may be in
 `cloud_saves`, so it doesn't show here until you copy it: [where your saves are](README.md#where-your-saves-are).
 
+From 0.2.8, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves in
+that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel. When the
+mod starts, a save that only the game folder has is copied there. The game folder itself is not changed.
+
 **What applies.** DOSBox's settings (the speed, the picture, the music device) don't; the **Game
 window** choice does ([16:9 sizes](LOADER.md#settings-restore-defaults-leaves-alone) in its wide view), and so do [its own
 switches](#its-switches-on-the-options-tab). In the wide view the Loader also gives its screens more
@@ -68,7 +78,7 @@ parchment each item's full name (where the game cuts it short), a weapon's kind,
 trait does, and a short word on armour and other things.
 
 **Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it, when
-its folder is inside this one. In its picker, a button marked OBSIDIAN EDITION (one for each game) hands the
+its folder is inside this one (from 0.2.8 wherever it is, with the mod that came with it). In its picker, a button marked OBSIDIAN EDITION (one for each game) hands the
 start to this Loader (`dsloader launch --recompiled`, so that start is on the program whatever engine
 is chosen). The Loader's window opens beside the game with the dice log, and the game runs with your
 saved options, as through **Play** (kits, the rules, the outfits and shadows on the map and the rest,
