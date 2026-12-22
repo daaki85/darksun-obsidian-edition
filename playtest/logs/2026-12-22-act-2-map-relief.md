@@ -41,3 +41,13 @@ Pictures: the pull request's.
   cacti and dry brush on 36 and 16 pink, magenta or cream. Each now has the map's own shade.
 - The tunnel's rock shades its rim too, so no lit band is left between rock and shade.
 - Looked at in DOSBox: 22 (38,24) and (90,54), 36 (107,33), 24 (60,56), 16 (52,68). Arrivals only.
+
+## Uneven borders, and shade for the huts, stalls and tents
+
+- Daaki's asks of 02:41Z and 02:43Z. On 36 and 16 plain sand, packed earth and paving now meet in
+  uneven lines, and loose plants and stones stand in clumps by the cliffs. No blocked square moved.
+- The black ovals under the stalls and reed huts are gone. Each piece now throws a strip of the
+  map's own shade south-east. The tents and lodges had none and have it too.
+- Looked at in DOSBox with every staged map in place: 36 (44,45), (62,43), (74,43) and (42,63), 16 (46,65)
+  and (60,68). The strips follow each piece's foot, and the borders drew as in the editor. Arrivals only.
+- The start failed until a stale `/tmp/.X55-lock` was removed: its Xvfb had died in the last pause.

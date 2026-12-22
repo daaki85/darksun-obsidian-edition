@@ -56,6 +56,15 @@ LOOKS = {
     "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
 }
 
+# Pieces whose Shattered Lands picture also holds the shade they throw. It falls south-east, past the
+# piece, so each keeps the width and height of the piece alone to stand and block by.
+SHADED = {"tent": (53, 41), "lodge": (64, 55), "reed-hut": (93, 74), "shaman-hut": (93, 74),
+          **{stall + shut: (73, 54) for stall in STALLS for shut in ("", "-shut")}}
+# The file's four shade colours, dark to light, and the first of the four that shade this ground on each
+# source map's palette. No other palette has been matched, so there the shade is left out.
+SHADE = range(88, 92)
+SHADE_FROM = {7: 117, 9: 89}
+
 
 def toggle_script(dx, dy):
     """SCMD for a two-frame toggle, as the Sewers' secret wall and grate have (SL SCMD 153 and 147):
@@ -92,6 +101,30 @@ def tile_numbers(game, donor):
     return [n for n, pixels in enumerate(tiles(game, donor)["tiles"], 1) if pixels]
 
 
+def clear_colours(game, donor, number):
+    """Which of the layout's grounds show through this tile, in the bank's order."""
+    bank = tiles(game, donor)
+    pixels = bank["tiles"][number-1] if 1 <= number <= len(bank["tiles"]) else None
+    used = set(bytes.fromhex(pixels or ""))
+    return [n for n, i in enumerate(bank.get("clear", [])) if i in used]
+
+
+def phase(game, donor, number, x, y):
+    """Which square of the repeating block lies under this tile. A bank's "still" designs, which show
+    little ground, always take the first: a full map has no numbers for four pictures of each."""
+    return 0 if number in tiles(game, donor).get("still", []) else x % 2 + y % 2 * 2
+
+
+def over(game, donor, number, chunk, grounds):
+    """Lay a tile's drawn pixels over the grounds {order: chunk} that its clear colours stand for."""
+    bank = tiles(game, donor)
+    pixels = bytes.fromhex(bank["tiles"][number-1])
+    under = {bank["clear"][n]: art.decode_frame(c)[2] for n, c in grounds.items()}
+    rows = art.decode_frame(chunk)[2]
+    return icons.encode([[under[pixels[y*16+x]][y][x] if pixels[y*16+x] in under else rows[y][x]
+                          for x in range(16)] for y in range(16)])
+
+
 @lru_cache(maxsize=512)
 def tile(game, donor, number, palette, alternate=False):
     bank = tiles(game, donor)
@@ -118,13 +151,26 @@ def label(name):
     return name.replace("-", " ").title() + (" (blocks)" if name != "cleared" else "")
 
 
-def place(chunks, game, name, obj, pic):
+def shaded(chunk, source):
+    """A piece with its drawn shade in the colours of the map's own shaded ground."""
+    if source in SHADE_FROM:
+        return icons.recolour_frames(chunk, {i: SHADE_FROM[source] + i - SHADE[0] for i in SHADE})
+    from .sprites import encode_frames
+    count, = struct.unpack_from("<H", chunk, 4)
+    return encode_frames([[[None if p in SHADE else p for p in row] for row in art.decode_frame(chunk, i)[2]]
+                          for i in range(count)])
+
+
+def place(chunks, game, name, obj, pic, source=None):
     toggle = game == "sl" and name in TOGGLES
     name = TIMED.get(name, name)
     if name in SL_SCENERY and game != "sl":
         raise ValueError(f"{name} requires Shattered Lands")
     data = (isles.ROOT / "scenery" / variant(game) / (name + ".chunk")).read_bytes()
     width, height = art.decode_frame(data)[:2]
+    if game == "sl" and name in SHADED:
+        width, height = SHADED[name]
+        data = shaded(data, source)
     chunks["BMP ", pic] = data
     script = 0
     if toggle:
@@ -136,7 +182,7 @@ def place(chunks, game, name, obj, pic):
 def build(imports, name):
     obj = imports.allocate(retrofit=name in RETROFITS)
     pic = LIGHTS.get(name, obj)
-    place(imports.chunks, imports.stock.game, name, obj, pic)
+    place(imports.chunks, imports.stock.game, name, obj, pic, imports.source)
     if name in LAMP_SWITCHES:
         # Native switch, ready for a separate Use hook at each lamp.
         imports.chunks["RDFF", obj] = dataitems.renumbered(imports.objects["RDFF", 2243], obj)

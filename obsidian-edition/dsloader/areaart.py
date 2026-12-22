@@ -165,6 +165,7 @@ class Imports:
         self.types = {}
         self.kept = 0
         self.reverse = stock.game == "sl"
+        self.source = None  # The map whose palette the layout takes.
 
     def resolve(self, value):
         if isinstance(value, dict):

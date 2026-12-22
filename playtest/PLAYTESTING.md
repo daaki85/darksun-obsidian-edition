@@ -1025,6 +1025,9 @@ to check the clear approach to the seat.
 
 ## Talking
 
+- **Do the people here move?** Put the walk arrow up and run `whereis.py` every 3 seconds, five times: a
+  figure whose place never changes stands still. Most do in stock towns too
+  ([the counts](logs/2026-12-22-isles-content-check.md)).
 - **A Look box click a pixel off the lips** prints the creature's whole stats line with PRESS CONTINUE
   instead of opening its talk. Click Continue (30,157) and click the lips again, a pixel lower or to the
   left. The dice log can name the speaker of a first line after an older portrait ("[Matriarch]" over
@@ -1540,7 +1543,8 @@ tools, and where each is described:
 - **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md): copy the staged layouts from
   `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
-  while they are there. A **walk trigger never fires on the square a party arrives on**: words for an arrival go
+  while they are there. Copy all of them: a map whose `requires` names one left behind is left out too, and
+  `startat.py` into it stops the game with an error (2026-12-22). A **walk trigger never fires on the square a party arrives on**: words for an arrival go
   before the move. **A walk trigger does fire in a fight**, when a member steps on it in combat (the Isles' dying
   raider spoke in round one, 2026-12-21): words for after a fight need `dead` and a rectangle behind the party.
   `startat.py` moves the party within an area too, so it can stand beside a talker (`startat.py 0x18 41 63`). **Scenery a script switches** (`toggle`, 22h 5) needs an animation script (SCMD slot 34) or its

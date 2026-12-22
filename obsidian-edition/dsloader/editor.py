@@ -1357,8 +1357,9 @@ class Editor:
                     paint[pos] = self.shadow_brush
             settings["paint"] = [[*pos, kind] for pos, kind in paint.items()]
             return
-        value = areas.number(int(self.brush.get()), 0, 255) if brush == terrain.SINGLE else None
         donor = self.art_area()
+        most = 999 if self.mode.get() == "Ground" and donor >= 256 else 255
+        value = areas.number(int(self.brush.get()), 0, most) if brush == terrain.SINGLE else None
         if self.mode.get() == "Blocking":
             wall = (value & 31, donor) if self.wall == value else None
             terrain.paint(self.layout, "grid", cells, [value], wall=wall)
