@@ -191,6 +191,7 @@ class Imports:
         self.reverse = stock.game == "sl"
         self.source = None  # The map whose palette the layout takes.
         self.inert = set()  # The other game's objects taken for their picture alone (pictures_only).
+        self.rims = {}  # Wake's cliff rims: {picture: object} (arearecast.rims).
         self.donors = {}  # Objects drawn for another map's palette (recoloured).
 
     def resolve(self, value):

@@ -266,7 +266,7 @@ class Stock:
             raise ValueError(f"Unknown source area {src}")
         region = dict(base if base is not None else self.region(src))
         art = {}
-        recasts = arearecast.load(self, layout, src)
+        recasts = arearecast.load(self, layout)
         if self.game == "sl":
             art["PAL ", dst] = self.scripts["PAL ", src]
             for w in range(1, 32):
@@ -297,6 +297,7 @@ class Stock:
         borrowed.area = dst
         borrowed.source = src
         borrowed.donors = areaart.recoloured(layout)
+        borrowed.rims = {}
         if layout.get("items"):
             from . import areaitems
             areaitems.prepare(borrowed, layout)
@@ -420,7 +421,9 @@ class Stock:
                 objects.append(record)
             else:
                 objects[number(index, 0, count - 1)] = record
-        if layout.get("objects"):
+        rims = arearecast.rims(self, layout, recasts, borrowed)
+        objects += rims
+        if layout.get("objects") or rims:
             # Stock MAS and GPL scripts address entities by their ETAB index.
             # Keep moves and additions from changing anyone else's number.
             objects = list(filter(None, objects))

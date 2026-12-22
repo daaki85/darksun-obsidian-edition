@@ -1,0 +1,196 @@
+"""Cliffs drawn on a layout, in both games, and the editor's Cliffs window."""
+import copy
+import math
+import os
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dsloader import areacoast, areas, regionmap
+from dsloader.areacliffs import FACE, LAND
+from dsloader.areas import COLS, ROWS
+
+SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
+GROUND = {"sl": (33, [166, 167, 175, 176], [151, 152, 173, 159]), "wotr": (65, [2, 3, 4, 5], [6, 7, 8, 9])}
+
+
+def oval(col, row, across, down):
+    return [(x, y) for y in range(ROWS) for x in range(COLS) if math.hypot((x-col)/across, (y-row)/down) <= 1]
+
+
+def silt(stock):
+    """A map of low ground alone, and its grounds."""
+    source, land, low = GROUND[stock.game]
+    count = len(stock.region(source)["ETAB", source]) // areas.OBJECT.size
+    layout = {"game": stock.game, "source": source, "area": min(areas.FREE[stock.game]), "version": 1, "name": "Coast",
+              "fill": low[0], "objects": [[i, None] for i in range(count)],
+              "tiles": [[x, y, source, low[x % 2 + y % 2 * 2]] for y in range(ROWS) for x in range(COLS)],
+              "grid": [[x, y, 64] for y in range(ROWS) for x in range(COLS)]}
+    land, low = ([[source, t] for t in four] for four in (land, low))
+    return layout, areacoast.Grounds(land, low, areacoast.rock_ramp(stock, layout))
+
+
+class Lines(unittest.TestCase):
+    def test_slabs_keep_to_one_row_a_pair_and_cover_the_outline(self):
+        squares = oval(60, 40, 40, 24)
+        slabs = areacoast.slabs(squares)
+        self.assertGreater(len(slabs), 3)
+        self.assertGreater(len({north[0] for north, _, _ in slabs}), 3)  # notched, not one straight side
+        for north, south, ends in slabs:
+            self.assertEqual(ends, "LR")
+            for line in (north, south):
+                self.assertTrue(all(abs(a[1] - b[1]) <= 1 for a, b in zip(line, line[1:])))
+            self.assertTrue(all(a[1] < b[1] for a, b in zip(north, south)))
+        self.assertNotEqual([n[0][1] for n, _, _ in slabs], [n[-1][1] for n, _, _ in slabs])  # no mirror image
+
+    def test_an_outline_over_the_edge_runs_off_the_map(self):
+        ends = {ends for _, _, ends in areacoast.slabs([(x, y) for x in range(40) for y in range(30)])}
+        self.assertEqual(ends, {"-R"})
+
+    def test_too_small(self):
+        for shape in (oval(40, 40, 3, 3), [(40, 40)]):
+            with self.assertRaisesRegex(ValueError, "Too narrow"):
+                areacoast.slabs(shape)
+        with self.assertRaisesRegex(ValueError, "Too short"):
+            areacoast.track([(4, 4), (5, 4)], True, (True, True))
+
+    def test_a_line_follows_the_pointer_either_way(self):
+        path = [(x, 30 + round(4*math.sin(x/9))) for x in range(20, 80)]
+        first, line = areacoast.track(path, True, (True, True))
+        self.assertEqual((first, len(line), line[0][0], line[-1][0]), (10, 30, "L", "R"))
+        self.assertEqual(areacoast.track(path[::-1], True, (True, True)), (first, line))
+        self.assertTrue(all(abs(y - path[2*n][1]) <= 3 for n, (_, y) in enumerate(line)))
+
+
+@unittest.skipUnless(SL and WOTR, "Needs both games")
+class Maps(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stocks = areas.Stock(SL, "sl", WOTR), areas.Stock(WOTR, "wotr", SL)
+
+    def test_an_island_in_both_games(self):
+        made = []
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            whole = copy.deepcopy(layout)
+            drawn = areacoast.draw(stock, layout, "ground", oval(60, 40, 40, 24), use)
+            self.assertEqual(layout, whole)
+            region = stock.build(drawn.layout)[0]
+            grid = region["GMAP", layout["area"]]
+            self.assertLess(grid[areas.square(60, 40)], 64)
+            self.assertGreaterEqual(grid[areas.square(5, 5)], 64)
+            land = areacoast.standing(stock, drawn.layout, use)
+            made.append((land.kind, land.wall, land.rock))
+            # The coast closes: nobody walks from the island onto the silt.
+            seen, todo = set(), [(60, 40)]
+            while todo:
+                x, y = todo.pop()
+                if (x, y) in seen or not (0 <= x < COLS and 0 <= y < ROWS) or grid[areas.square(x, y)] >= 64:
+                    continue
+                seen.add((x, y))
+                todo += [(x+1, y), (x-1, y), (x, y+1), (x, y-1)]
+            self.assertTrue(all(land.kind[y][x] == LAND for x, y in seen))
+            self.assertGreater(len(seen), 1200)
+        self.assertEqual(*made)
+
+    def test_the_maps_own_grounds_show_and_old_cliffs_join(self):
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            first = areacoast.draw(stock, layout, "ground", oval(40, 40, 24, 16), use).layout
+            self.assertEqual(areacoast.grounds(stock, first), use)
+            both = areacoast.draw(stock, first, "ground", oval(70, 46, 24, 16)).layout
+            old, new = (areacoast.standing(stock, m, use) for m in (first, both))
+            self.assertEqual(old.kind[40][56], LAND)
+            self.assertEqual(new.kind[42][56], LAND)
+            lost = [(x, y) for y in range(ROWS) for x in range(COLS) if old.kind[y][x] == LAND != new.kind[y][x]]
+            self.assertLess(len(lost), 60)
+            # No scrap of an old cliff is left inside: every rock has ground or rock over it.
+            self.assertFalse([(x, y) for y in range(1, ROWS) for x in range(COLS) if new.kind[y][x] == FACE
+                              and new.kind[y-1][x] == areacoast.LOW and not new.wall[y-1][x]
+                              and new.rock[y][x] not in (157, 195, 168, 217)])
+            count = len(areacoast.areapiece.designs(stock, both))
+            region = stock.build(both)[0]
+            own = stock.region(layout["source"])
+            self.assertLessEqual(len({t for (kind, t), v in region.items() if kind == "TILE" and v != own.get((kind, t))}),
+                                 count)
+
+    def test_a_crag_and_lines_on_the_ground(self):
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            layout = areacoast.draw(stock, layout, "ground", oval(60, 46, 50, 36), use).layout
+            crag = areacoast.draw(stock, layout, "crag", oval(50, 40, 10, 4)).layout
+            grid = stock.build(crag)[0]["GMAP", crag["area"]]
+            self.assertGreaterEqual(grid[areas.square(50, 40)], 64)
+            self.assertLess(grid[areas.square(50, 52)], 64)
+            # The crag stays as it is when the ground round it grows.
+            grown = areacoast.draw(stock, crag, "ground", oval(110, 50, 14, 10)).layout
+            was, now = (areacoast.standing(stock, m, use) for m in (crag, grown))
+            for y in range(34, 53):
+                self.assertEqual(was.rock[y][36:66], now.rock[y][36:66])
+                self.assertEqual(was.wall[y][36:66], now.wall[y][36:66])
+            line = [(x, 50) for x in range(50, 80)]
+            for shape in ("front", "back"):
+                drawn = areacoast.draw(stock, layout, shape, line)
+                self.assertGreater(len(drawn.squares), 25)
+                self.assertTrue(all(48 <= x < 82 and 44 <= y < 58 for x, y in drawn.squares))
+
+    def test_wake_rims_are_scenery_in_the_maps_colours(self):
+        stock = self.stocks[1]
+        layout, use = silt(stock)
+        drawn = areacoast.draw(stock, layout, "ground", oval(60, 40, 30, 20), use).layout
+        from dsloader import areaart
+        imports = areaart.Imports(stock)
+        region, _ = stock.build(drawn, borrowed=imports)
+        rows = list(areas.OBJECT.iter_unpack(region["ETAB", drawn["area"]]))
+        self.assertEqual(len(rows), len(drawn["rims"]))
+        self.assertEqual({row[4] for row in rows}, set(imports.rims.values()))
+        self.assertFalse([k for k in imports.chunks if k[0] == "RDFF"])
+        # The rim the two games share comes out as Wake's own picture of it.
+        chunks = [regionmap.Files(chunks=[c]) for c in (stock.objects, imports.chunks)]
+        own, ours = (regionmap.object_frame(files, n)[2].mask.convert("1") for files, n in
+                     zip(chunks, (11124, imports.rims[5])))
+        self.assertEqual(own.crop(own.getbbox()).tobytes(), ours.crop(ours.getbbox()).tobytes())
+
+    def test_window(self):
+        try:
+            import tkinter as tk
+            root = tk.Tk()
+        except (ImportError, RuntimeError) as error:
+            self.skipTest(f"No Tk: {error}")
+        except tk.TclError as error:
+            self.skipTest(f"No Tk display: {error}")
+        self.addCleanup(root.destroy)
+        from dsloader.editor import Editor
+        for stock in self.stocks:
+            editor = Editor(root) if stock.game == "sl" else editor
+            layout, use = silt(stock)
+            layout = areacoast.draw(stock, layout, "ground", oval(20, 20, 16, 12), use).layout
+            editor.start(stock, layout)
+            editor.draw_cliffs().start()
+            root.update()
+            self.assertIn("High ground", editor.status.get())
+            before = copy.deepcopy(editor.layout)
+            path = [(300, 320), (420, 200), (640, 210), (700, 380), (460, 420)]
+            at = [SimpleNamespace(x=x, y=y, state=0) for x, y in path]
+            editor.press(at[0])
+            for event in at[1:]:
+                editor.drag(event)
+            editor.release(at[-1])
+            self.assertIn("drawn", editor.status.get())
+            self.assertGreater(len(editor.layout["tiles"]), 0)
+            self.assertNotEqual(editor.layout, before)
+            editor.undo()
+            self.assertEqual(editor.layout, before)
+            # Choosing a ground on the map comes back to the window.
+            editor.cliffs.picking = "low"
+            editor.press(SimpleNamespace(x=800, y=600, state=0))
+            self.assertEqual(editor.cliffs.use.low, use.low)
+            editor.root.winfo_children()[-1].start()
+            editor.escape()
+            self.assertFalse(editor.cliffs.active)
+
+
+if __name__ == "__main__":
+    unittest.main()

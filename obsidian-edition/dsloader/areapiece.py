@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 
 from PIL import Image
 
-from . import areaart, areacheck, areas, areastory, islesart, regionmap as art
+from . import areaart, areacheck, arearecast, areas, areastory, islesart, regionmap as art
 from .areas import COLS, OBJECT, ROWS, SQ
 
 WALL = 31  # The grid byte's low bits: which of the area's wall pictures stands there.
@@ -223,10 +223,13 @@ def designs(stock, layout):
     base = bytes([layout["fill"]]) * (COLS*ROWS) if "fill" in layout else region[stock.ground, src]
     blocks = stock.grounds(layout)
     edits = {areas.square(x, y): (a, t) for x, y, a, t in stock.tiles(layout)}
+    recasts = arearecast.load(stock, layout)
     found = {(src, t) for i, t in enumerate(base) if i not in edits}
     for i, (a, t) in edits.items():
-        clear = a in blocks and islesart.clear_colours(stock.game, a, t)
-        found.add((a, t, islesart.phase(stock.game, a, t, i % COLS, i // COLS)) if clear else (a, t))
+        if a in blocks and islesart.clear_colours(stock.game, a, t):
+            found.add((a, t, islesart.phase(stock.game, a, t, i % COLS, i // COLS)))
+        else:
+            found.add((a, t, recasts[a].phase(t, i % COLS, i // COLS)) if a in recasts and a != src else (a, t))
     return found
 
 
@@ -242,30 +245,35 @@ def regional(source, obj, own, target):
 
 def walls(stock, layout, piece):
     """{the piece's wall numbers: this map's}, adding the wall pictures the map lacks to LAYOUT."""
-    wanted = sorted({v & WALL for v in piece.grid.values() if v & WALL})
+    wanted = {v & WALL for v in piece.grid.values() if v & WALL}
+    if wanted and stock.game == "wotr":
+        raise ValueError("This piece has Shattered Lands wall pictures. Wake of the Ravager has nowhere to put them")
+    return wall_numbers(stock, layout, piece.area, wanted)
+
+
+def wall_numbers(stock, layout, area, wanted):
+    """{an area's wall numbers: this map's} for the WANTED ones, adding the pictures the map lacks to LAYOUT."""
     if not wanted:
         return {}
-    if stock.game == "wotr":
-        raise ValueError("This piece has Shattered Lands wall pictures. Wake of the Ravager has nowhere to put them")
     src = layout["source"]
     holds = {w: (src, w) for w in range(1, 32) if ("WALL", src*100 + w - 1) in stock.scripts}
     holds.update({w: (a, picture) for w, a, picture in layout.get("walls", [])})
     grid = stock.build(layout)[0]["GMAP", layout["area"]]
     used = {v & WALL for v in grid}
     numbers = {}
-    for w in wanted:
-        if ("WALL", piece.area*100 + w - 1) not in stock.scripts:
+    for w in sorted(wanted):
+        if ("WALL", area*100 + w - 1) not in stock.scripts:
             numbers[w] = 0
             continue
-        same = next((n for n, picture in holds.items() if picture == (piece.area, w)), None)
+        same = next((n for n, picture in holds.items() if picture == (area, w)), None)
         if same is None:
             free = [n for n in range(1, 32) if n not in used and n not in numbers.values()]
             if not free:
                 raise ValueError("No wall numbers left on this map. It can hold 31 wall pictures")
             # Keep the map's own spare pictures for as long as there are empty numbers.
             same = min(free, key=lambda n: (n in holds, n))
-            layout["walls"] = [r for r in layout.get("walls", []) if r[0] != same] + [[same, piece.area, w]]
-            holds[same] = piece.area, w
+            layout["walls"] = [r for r in layout.get("walls", []) if r[0] != same] + [[same, area, w]]
+            holds[same] = area, w
         numbers[w] = same
     return numbers
 

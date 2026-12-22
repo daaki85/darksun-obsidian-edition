@@ -8,12 +8,16 @@ A layout can borrow the set and have its own ground there instead:
                    "land": [[33, 166], [33, 167], [33, 175], [33, 176]],
                    "low": [{"art": "grey-isles/druid", "tile": 103}, ...]}}
 
+In Wake of the Ravager the key is "-5", as the kit is the other game's. Wake has no wall pictures, so its rims are
+scenery, listed by square: "rims": [[column, row, picture], ...].
+
 "land" and "low" are the four tiles of a repeating ground, in reading order. "ramp" lists colours of the
 layout's palette, dark to light, for the kit's rock. The kit (art/grey-isles/recast/NAME.json) holds no picture:
 "rock" is the first and last of the source's rock colours, "low" the colours only its low ground has, and "land"
 and "walls" are our own stencils, a bit for each pixel where the plain ground above the cliff shows.
 """
 import json
+import struct
 from functools import lru_cache
 
 from . import art, icons, isles
@@ -41,8 +45,9 @@ def stencil(rows):
 class Recast:
     def __init__(self, stock, area, rule, palette, default):
         self.stock, self.area, self.kit = stock, area, kit(rule["kit"])
-        if area != self.kit["area"]:
+        if area != key(stock.game, rule["kit"]):
             raise ValueError(f"The {rule['kit']} kit isn't area {area}'s")
+        self.owner = stock.other if area < 0 else stock
         ramp = rule["ramp"]
         if len(ramp) < 2 or not all(isinstance(c, int) and 0 < c < 256 for c in ramp):
             raise ValueError("A recast needs a ramp of the map's own colour numbers, dark to light")
@@ -61,7 +66,7 @@ class Recast:
 
     def rows(self, tile):
         if tile not in self.source:
-            self.source[tile] = art.decode_frame(self.stock.region(self.area)["TILE", tile])[2]
+            self.source[tile] = art.decode_frame(self.owner.region(abs(self.area))["TILE", tile])[2]
         return self.source[tile]
 
     def ground(self, colour, on_land):
@@ -94,15 +99,56 @@ class Recast:
         return self.paint(art.decode_frame(chunk)[2], self.kit["walls"].get(picture), 0)
 
 
-def load(stock, layout, source):
-    """The layout's borrowed kits, by the area they come from. SOURCE is the area it takes its palette from."""
+def key(game, name):
+    """The area a kit comes from, as this game's layouts number it: negative for the other game's."""
+    return kit(name)["area"] * (1 if game == "sl" else -1)
+
+
+def palette_of(stock, layout):
+    """The map's own colours, a layout's changes to them included."""
+    palette = bytearray(stock.palette(layout["source"]))
+    for i, *rgb in layout.get("palette", []) if stock.game == "wotr" else []:
+        palette[3*i:3*i+3] = bytes(rgb)
+    return bytes(palette)
+
+
+def nearest(stock, area, palette):
+    """{a colour of the kit's area: the nearest in this palette}."""
+    if area < 0:
+        return stock.mapping(palette, -area)
+    from .areas import regional_colours
+    return regional_colours(stock.palette(area), palette)
+
+
+def load(stock, layout):
+    """The layout's borrowed kits, by the area they come from."""
     rules = layout.get("recast", {})
-    if rules and stock.game != "sl":
-        raise ValueError("Only Shattered Lands' cliffs can be recast")
     if not rules:
         return {}
-    from .areas import regional_colours
-    palette = stock.scripts["PAL ", source]
-    return {int(area): Recast(stock, int(area), rule, palette,
-                              regional_colours(stock.scripts["PAL ", int(area)], palette))
+    palette = palette_of(stock, layout)
+    return {int(area): Recast(stock, int(area), rule, palette, nearest(stock, int(area), palette))
             for area, rule in rules.items()}
+
+
+# Wake's own rims have this flag. Feet are drawn over them.
+FLAT = 32
+
+
+def rims(stock, layout, recasts, imports):
+    """A Wake layout's rims as rows of its object table, their pictures added to IMPORTS."""
+    listed = layout.get("rims", [])
+    if not listed:
+        return []
+    if stock.game != "wotr" or not recasts:
+        raise ValueError("Rims are for a Wake of the Ravager map with a cliff kit")
+    (area, recast), = recasts.items()
+    rows = []
+    for x, y, picture in listed:
+        chunk = stock.other.scripts["WALL", -area*100 + picture - 1]
+        height = art.decode_frame(chunk)[1]
+        if picture not in imports.rims:
+            obj = imports.rims[picture] = imports.allocate()
+            imports.chunks["BMP ", obj] = recast.wall(picture, chunk)
+            imports.chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, SIDE//2, height, obj, 0)
+        rows.append((x*SIDE + SIDE//2, (y+1)*SIDE, 0, FLAT, imports.rims[picture]))
+    return rows
