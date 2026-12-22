@@ -164,6 +164,8 @@ class TextTests(unittest.TestCase):
                     for reply in replies:
                         box(reply["text"], 45)
                         nodes.append(reply)
+                        if "next" in reply:  # A reply that leads on is indented; the way out is not.
+                            self.assertTrue(reply["text"].startswith("  "), (path.name, reply["text"]))
             for node in nodes:
                 if "pick" in node:
                     box(node["pick"])

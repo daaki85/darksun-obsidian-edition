@@ -3341,16 +3341,16 @@
         {
           "text": "You killed it! For once you big folk have done me a favor. Now get out of my light!",
           "answers": [
-            {"text": "Who are you?", "next": 4},
-            {"text": "Can we get to the Grey Isles?", "next": 10},
-            {"text": "Why carve a boat in the floor?", "next": 6, "if": "Paving"},
+            {"text": "  Who are you?", "next": 4},
+            {"text": "  Can we get to the Grey Isles?", "next": 10},
+            {"text": "  Why carve a boat in the floor?", "next": 6, "if": "Paving"},
             {
-              "text": "What did you swear to do?",
+              "text": "  What did you swear to do?",
               "next": 7,
               "if": [{"class": "Cleric"}, {"check": ["WIS", 0, 0]}]
             },
-            {"text": "Is it safe to go back?", "next": 11},
-            {"text": "Someone's been bitten. Can you help?", "next": 12},
+            {"text": "  Is it safe to go back?", "next": 11},
+            {"text": "  Someone's been bitten. Can you help?", "next": 12},
             {"text": "Goodbye."}
           ],
           "if": "Stone stirred"
@@ -3358,26 +3358,26 @@
         {"text": "Get back! That thing will bring the roof down on us!"},
         {
           "text": "I keep the lamps. My people lit them just by thinking.",
-          "answers": [{"text": "What are the lamps for?", "next": 13}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What are the lamps for?", "next": 13}, {"text": "Goodbye."}]
         },
         {
           "text": "Just as the roof fell in! The last sledge had reached the merchants' isle. There hasn't been a sound since.",
-          "answers": [{"text": "Who was on the sledge?", "next": 8}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who was on the sledge?", "next": 8}, {"text": "Goodbye."}]
         },
         {
           "text": "So the traders would know which way to go! And that rut next to it? The last sledge had a broken runner.",
-          "answers": [{"text": "When did it reach the isle?", "next": 5}, {"text": "Goodbye."}]
+          "answers": [{"text": "  When did it reach the isle?", "next": 5}, {"text": "Goodbye."}]
         },
         {
           "text": "I swore I'd keep a lamp lit for my people. Those traders swore they'd be back by dark!",
-          "answers": [{"text": "Which traders?", "next": 8}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Which traders?", "next": 8}, {"text": "Goodbye."}]
         },
         {
           "text": "Traders I've known for years. I held my lamp right up to their faces. Not one of them knew my name!",
           "answers": [
-            {"text": "Who else lives on the isles?", "next": 9, "if": "Heard the Watcher"},
+            {"text": "  Who else lives on the isles?", "next": 9, "if": "Heard the Watcher"},
             {
-              "text": "Who else lives on the isles?",
+              "text": "  Who else lives on the isles?",
               "next": 9,
               "unless": "Heard the Watcher",
               "actions": [
@@ -3391,15 +3391,15 @@
         },
         {
           "text": "The Druid, for one.",
-          "answers": [{"text": "What do you know about him?", "next": 14}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What do you know about him?", "next": 14}, {"text": "Goodbye."}]
         },
         {
           "text": "The roof fell in behind the last sledge. You'll have to find another way.",
           "answers": [
-            {"text": "Who was on that sledge?", "next": 8},
-            {"text": "Who lives on the isles?", "next": 9},
-            {"text": "Is there another way across?", "next": 15, "unless": "Promised"},
-            {"text": "Which lamp comes first?", "next": 18, "if": "Promised"},
+            {"text": "  Who was on that sledge?", "next": 8},
+            {"text": "  Who lives on the isles?", "next": 9},
+            {"text": "  Is there another way across?", "next": 15, "unless": "Promised"},
+            {"text": "  Which lamp comes first?", "next": 18, "if": "Promised"},
             {"text": "Goodbye."}
           ]
         },
@@ -3409,24 +3409,24 @@
         {"text": "Do I look like a healer? My people had healers once. They went over to the isle, long ago."},
         {
           "text": "For the sledges. When a load reached the isle, the keeper there rang a bell.",
-          "answers": [{"text": "When did the bell last ring?", "next": 5}, {"text": "Goodbye."}]
+          "answers": [{"text": "  When did the bell last ring?", "next": 5}, {"text": "Goodbye."}]
         },
         {"text": "The traders talk about some magic scale he made. The Grey Scale, they call it."},
         {
           "text": "Maybe. Will you do something for me first?",
-          "answers": [{"text": "What do you want?", "next": 16}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What do you want?", "next": 16}, {"text": "Goodbye."}]
         },
         {
           "text": "My brother keeps the bell on the far side. Tell him I'm still here, and my lamp never went out.",
           "answers": [
-            {"text": "We'll tell him.", "next": 17, "actions": [{"set": "Promised"}]},
-            {"text": "We can't promise that.", "next": 19},
+            {"text": "  We'll tell him.", "next": 17, "actions": [{"set": "Promised"}]},
+            {"text": "  We can't promise that.", "next": 19},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Then listen. We keepers had a way around, in case the roof fell in. Touch the five lamps in order and the stones will open.",
-          "answers": [{"text": "In what order?", "next": 18}, {"text": "Goodbye."}]
+          "answers": [{"text": "  In what order?", "next": 18}, {"text": "Goodbye."}]
         },
         {
           "text": "The way the sledges went! Start at the fork and follow the road. Get one wrong and they all go dim."

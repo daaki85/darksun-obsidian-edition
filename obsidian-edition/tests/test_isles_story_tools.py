@@ -96,8 +96,9 @@ class Building(unittest.TestCase):
 
     def test_look_names_scenery_as_the_game_does(self):
         """Searched and switched Isles scenery showed the donor's name: "Junk" or "Lever". The tunnel's
-        lamps showed "Lever" and "Brazier": the game has no lamp, so the build adds one (islesart.NAMES)."""
-        for art, mode, shown in (("device-stand", "use", "altar"), ("mirror-door", "switch", "Mirrors"),
+        lamps showed "Lever" and "Brazier", the maze's stand "altar": the game has neither name, so the build
+        adds them (islesart.NAMES)."""
+        for art, mode, shown in (("device-stand", "use", "Stand"), ("mirror-door", "switch", "Mirrors"),
                                  ("curse-door", "switch", "Door"), ("lamp-switch-1", "switch", "Lamp"),
                                  ("lit-orb", "switch", "Lamp"),
                                  ("skimmer", "switch", "Lever"), ("table", "use", "Junk")):
