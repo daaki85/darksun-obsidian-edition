@@ -81,9 +81,11 @@ SILT_SPAWN = Profile(2, average(2), 8, 19, 15, "M", 65, ((1, 1, 8, 0),))
 # band's leader has 4 HD, thick scales and a shield (AC 5, 120 XP). Their psionics (combat mind,
 # see sound) aren't kept.
 SILT_RUNNER = Profile(2, average(2), 7, 19, 48, "S", 35, ((2, 1, 3, 0), (1, 1, 6, 0)), alignment=9)
-SILT_SPEARMAN = Profile(2, average(2), 7, 19, 48, "S", 35, ((1, 1, 6, 0),), alignment=9)
+# The armed ones strike with the weapon in hand and keep the bite (the user's ask, 2026-12-22: the book gives
+# the weapon in place of all three).
+SILT_SPEARMAN = Profile(2, average(2), 7, 19, 48, "S", 35, ((1, 1, 6, 0), (1, 1, 6, 0)), alignment=9)
 # (AC 6 bare: the wooden shield he carries makes it the book's 5)
-SILT_LEADER = Profile(4, average(4), 6, 17, 48, "S", 120, ((1, 1, 8, 0),), alignment=9)
+SILT_LEADER = Profile(4, average(4), 6, 17, 48, "S", 120, ((1, 1, 8, 0), (1, 1, 6, 0)), alignment=9)
 
 PROFILES = {
     "doppelganger": MASK, "ruler": MASK, "dirssa": SSURRAN, "female": SSURRAN,

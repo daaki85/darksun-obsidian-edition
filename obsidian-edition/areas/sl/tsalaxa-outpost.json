@@ -2077,7 +2077,7 @@
     [null,[757,971,0,8,-9119]], [null,[688,974,0,8,-9450]], [null,[464,975,0,8,-9458]],
     [null,[903,975,0,8,-10158]], [null,[1127,975,0,8,-10158]],
     [null,[656,976,0,0,{"art":"grey-isles/captain","base":55,"stats":{"name":"Captain"}}]],
-    [null,[1584,976,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
+    [null,[1584,976,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard","ac":8}}]],
     [null,[530,977,0,8,-9532]], [null,[619,979,0,8,-9462]], [null,[1244,980,0,8,-9952]],
     [null,[1298,980,0,8,-9952]], [null,[1350,980,0,8,-9952]], [null,[432,989,0,8,-9116]],
     [null,[1140,991,0,8,-9535]], [null,[500,992,0,8,-9457]], [null,[821,996,0,8,-9520]],
@@ -2107,8 +2107,8 @@
     [null,[1283,1119,0,8,-9116]], [null,[1491,1120,0,8,-10461]],
     [null,[1584,1120,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]],
     [null,[1552,1120,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]],
-    [null,[1376,1120,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
-    [null,[1408,1120,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
+    [null,[1376,1120,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard","ac":8}}]],
+    [null,[1408,1120,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard","ac":8}}]],
     [null,[1260,1123,0,8,-9161]], [null,[1231,1125,0,8,-9549]],
     [null,[1520,1136,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]],
     [null,[1392,1136,0,0,{"art":"grey-isles/captain","base":55,"stats":{"name":"Captain","level":7,"hp":45,"ac":5,"thac0":14,"xp":650}}]],
@@ -2116,8 +2116,8 @@
     [null,[1488,1152,0,8,-10027]],
     [null,[1488,1152,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]],
     [null,[1568,1152,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]],
-    [null,[1344,1152,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
-    [null,[1424,1152,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
+    [null,[1344,1152,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard","ac":8}}]],
+    [null,[1424,1152,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard","ac":8}}]],
     [null,[1297,1153,0,8,-9633]], [null,[1569,1157,0,8,-9651]], [null,[1542,1157,0,8,-10004]],
     [null,[1333,1165,0,8,{"art":"grey-isles/crate"}]],
     [null,[1536,1168,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran Young"}}]],
@@ -2682,7 +2682,7 @@
       "sight": {"range": 5, "unless": "Captain called", "actions": [{"set": "Captain called"}, {"talk": true}]}
     },
     {
-      "at": [1584, 976, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
+      "at": [1584, 976, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard", "ac": 8}}],
       "mood": "talk",
       "group": "Pens guard",
       "talk": [
@@ -2736,7 +2736,7 @@
         "unless": ["Pens freed", "Guard bribed", "Guard called"],
         "actions": [{"set": "Guard called"}, {"talk": true}]
       },
-      "loot": [1186, 31031, 31031]
+      "loot": [1186, 1022, 1023, 31031, 31031]
     },
     {
       "at": [1520, 1136, {"art": "grey-isles/young", "base": 84, "stats": {"name": "Ssurran Young"}}],
@@ -2827,28 +2827,28 @@
       "group": "Young"
     },
     {
-      "at": [1344, 1152, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
+      "at": [1344, 1152, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard", "ac": 8}}],
       "mood": "peaceful",
       "group": "House guards",
-      "loot": [1186]
+      "loot": [1186, 1022, 1023]
     },
     {
-      "at": [1376, 1120, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
+      "at": [1376, 1120, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard", "ac": 8}}],
       "mood": "peaceful",
       "group": "House guards",
-      "loot": [1186, 31018]
+      "loot": [1186, 1022, 1023, 31018]
     },
     {
-      "at": [1408, 1120, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
+      "at": [1408, 1120, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard", "ac": 8}}],
       "mood": "peaceful",
       "group": "House guards",
-      "loot": [1186]
+      "loot": [1186, 1022, 1023]
     },
     {
-      "at": [1424, 1152, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
+      "at": [1424, 1152, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard", "ac": 8}}],
       "mood": "peaceful",
       "group": "House guards",
-      "loot": [1186]
+      "loot": [1186, 1022, 1023]
     },
     {
       "at": [1544, 1080, {"art": "grey-isles/glyph-door"}],

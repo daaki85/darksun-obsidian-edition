@@ -74,6 +74,9 @@ keep their own sheets. See the [DOSBox test](../../playtest/logs/2026-12-20-isle
 | Tunnel 22, greater earth elemental at (68,59), stock figure 165 | MC12, Elemental and Greater Earth leaves, PDF pp. 34–35, 37 | 14 / 63 / 1 / 7 · 1×4d12 · 10,000 | 9 / L–H / see below / 0 | 5/7/6/5/8 |
 | Tunnel 22, wandering Wall-Walkers at (36,53) and (39,50) | Dark Sun *City by the Silt Sea*, monster book pp. 30–31 (PDF 195–196) | 6 / 27 / 3 / 14 · 2×2d6, 1×2d4 · 1,500 each | 9 / M / 0 / 80 | 11/13/12/13/14 |
 | Tunnel 22, Old Watcher at (91,64) | Dark Sun *Terrors Beyond Tyr*, Raaig, p. 84 | 8 / 36 / 0 / 13 · 1×1d8 · 3000 | 9 / M / 50% / 0 | 10/12/11/12/13 |
+| Far Sands 19 and the village's west shallows 16, silt runners (`islesrules.SILT_RUNNER`) | MC12 *Terrors of the Desert*, Silt Runner, PDF p. 82 | 2 / 11 (the layout's) / 7 / 19 · 2×1d3, 1×1d6 · 35 | 48 / S / 0 / 0 | warrior 2 |
+| The same, spearmen (`SILT_SPEARMAN`): a bone polearm and an obsidian javelin | the same; "by weapon" (one blow), its table's spear | 2 / 11 / 7 / 19 · 1 by weapon · 35 | 48 / S / 0 / 0 | warrior 2 |
+| The same, leaders (`SILT_LEADER`): a bone long sword and a wooden shield | the same: leaders 4 HD with a shield, AC 5 | 4 / 26 / 6, 5 with the shield / 17 · 1 by weapon · 120 | 48 / S / 0 / 0 | warrior 4 |
 
 **Wash.** The five on the trail are soldiers guarding eggs at the edge of
 a hive. The book gives 50–500 for a whole hive. Only the guard is on

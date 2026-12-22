@@ -36,7 +36,10 @@ From the mod directory, check a disposable build with
   Then she leaves for the Cliff, and Garr keeps the camp.
   By day silt runners raid the east of the map on half the visits,
   a leader, three spearmen and four runners. They come back on later
-  days, even after a win. They never come at night.
+  days, even after a win. They never come at night. Runners claw twice
+  and bite (1d3, 1d3, 1d6). Spearmen carry a bone polearm and an obsidian
+  javelin. The leader has a bone long sword and a wooden shield. Two
+  runners and the leader carry a fruit.
 * On the Cliff climb past the ruins or skirt the wreck to the south.
   Inspect the towrope at (53,54). Use the locker at (56,53) with
   the key or a thief to find Arrowbane, a silver circlet once worn by a
