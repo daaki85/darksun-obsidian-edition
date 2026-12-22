@@ -599,6 +599,9 @@ class Crossing(unittest.TestCase):
             self.assertEqual(checked(self.stock, layout, region), [])
         broken = json.loads(json.dumps(village))
         broken["flags"]["Deaths: Champion"] = broken.pop("counters")["Deaths: Champion"]
+        # (the champion is counted gone now: a dead test needs the counter again)
+        line = next(line for line in broken["actors"][0]["talk"] if line.get("if") == {"gone": "Champion"})
+        line["if"] = {"dead": "Champion"}
         with self.assertRaisesRegex(ValueError, "under counters"):
             self.build(broken)
 
