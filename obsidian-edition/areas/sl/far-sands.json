@@ -2722,42 +2722,42 @@
           "text": "Any sign of Toma? His skimmer had a red sail.",
           "if": "Asked about Toma",
           "answers": [
-            {"text": "We found Toma. He sent this.", "next": 8, "if": {"has": {"item": "toma-tally"}}},
-            {"text": "Who buys your salt?", "next": 5},
-            {"text": "What lives out here?", "next": 6},
+            {"text": "  We found Toma. He sent this.", "next": 8, "if": {"has": {"item": "toma-tally"}}},
+            {"text": "  Who buys your salt?", "next": 5},
+            {"text": "  What lives out here?", "next": 6},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Salt, traveller? Cut from the flats this morning. Keep your hands off the stack. My guard bites!",
           "answers": [
-            {"text": "Who are you?", "next": 4},
-            {"text": "Who buys your salt?", "next": 5},
-            {"text": "What lives out here?", "next": 6},
-            {"text": "We found Toma. He sent this.", "next": 8, "if": {"has": {"item": "toma-tally"}}},
+            {"text": "  Who are you?", "next": 4},
+            {"text": "  Who buys your salt?", "next": 5},
+            {"text": "  What lives out here?", "next": 6},
+            {"text": "  We found Toma. He sent this.", "next": 8, "if": {"has": {"item": "toma-tally"}}},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "I'm Hadra. My brother Toma and I haul salt to the merchants' isle. Or we did, till the tunnel roof fell in.",
-          "answers": [{"text": "Where is your brother now?", "next": 7}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where is your brother now?", "next": 7}, {"text": "Goodbye."}]
         },
         {
           "text": "House Tsalaxa, out on the silt. They pay in good ceramic.",
           "answers": [
-            {"text": "What else do they buy?", "next": 10},
-            {"text": "Who are you?", "next": 4},
+            {"text": "  What else do they buy?", "next": 10},
+            {"text": "  Who are you?", "next": 4},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Silt runners! Green lizards, all teeth and no sense. They raid the shore by day. At night the floaters come, so we keep the fire high.",
-          "answers": [{"text": "Who are you?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who are you?", "next": 4}, {"text": "Goodbye."}]
         },
         {
           "text": "He took a skimmer across the silt to find a way around. That was ten days ago....",
           "answers": [
-            {"text": "We'll look for him.", "next": 9, "actions": [{"set": "Asked about Toma"}]},
+            {"text": "  We'll look for him.", "next": 9, "actions": [{"set": "Asked about Toma"}]},
             {"text": "Goodbye."}
           ]
         },
@@ -2775,7 +2775,7 @@
         {"text": "His skimmer had a red sail. If you find him, bring me something of his, so I'll know!"},
         {
           "text": "Gladiators! They get them from the ssurrans near Gedron.",
-          "answers": [{"text": "Who are you?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who are you?", "next": 4}, {"text": "Goodbye."}]
         }
       ]
     },
