@@ -33,7 +33,7 @@ How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obs
 The weapon window shows the weapon specs a character can choose, six to a row, in this order: long sword, club, dagger, short sword, mace,
 axe; great axe, pick, quarterstaff, polearm, gythka, cahulaks; chatkcha, bow, sling, staff sling,
 two-handed sword, lotulis; double spear, trikal, javelin, darts. The last six are Wake of the
-Ravager's kinds, which the mod brings into Shattered Lands ([new items](FEATURES.md#new-items)):
+Ravager's kinds (the sequel's), which the mod brings into Shattered Lands ([new items](FEATURES.md#new-items)):
 the double spear and the trikal are for gladiators only, as in the sequel (hidden for a fighter or
 ranger). The net is no weapon spec in either game, as it does no damage: Shattered Lands has none, and Wake of the
 Ravager's counts as no kind (below). The lotulis, double spear and
@@ -150,7 +150,7 @@ A fighter's grand mastery (9th level, its chosen weapon spec) makes the weapon's
 next greater die size, against every target, as Player's Option: Combat & Tactics has it: d2,
 d3, d4, d6, d8, d10, d12, d20, each die of the weapon (a gythka's 2d4 2d6). Against a large
 target the step is made on the weapon's large dice ([creature size](FEATURES.md#creature-size)). The table gives each weapon spec's plain weapon's
-dice (the game's own, or the Loader's for the kinds the game has none of); a weapon's plus, a
+dice (the game's own, or the mod's for the kinds the game has none of); a weapon's plus, a
 weak material's penalty, STR and mastery's +3 damage add as ever.
 
 | Weapon spec | Man-sized or smaller | Large | Grand mastery, man-sized or smaller | Grand mastery, large |

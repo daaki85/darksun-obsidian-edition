@@ -11,7 +11,7 @@ it is). A few pairs of classes (and one set of three) taken at once by one race 
 they have none yet ([Changing class](#changing-class)). The game's own party has no kits but features
 of its own ([The game's own party](FEATURES.md#the-games-own-party)).
 
-A party taken to Wake of the Ravager keeps its kits ([Taking the party to Wake of the
+A party taken to Wake of the Ravager (the sequel; the [Ravager](#ravager) is a fighter's kit) keeps its kits ([Taking the party to Wake of the
 Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)), and a new character takes a kit there
 as here. Every kit works there as in Shattered Lands: [In Wake of the Ravager](#in-wake-of-the-ravager).
 How the kits go on past the levels Shattered Lands reaches is in [Past 13th level](#past-13th-level).
@@ -195,7 +195,8 @@ SPECIALIZE IN), in both games; its weapon of choice is the long sword
 for an EXIT.
 
 ![A new Swashbuckler's weapon window: only the long sword's, dagger's and short sword's pictures, over the window's crossed swords, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
- Its **bad luck** is rolled each time; the skills shown are without
+
+Its **bad luck** is rolled each time; the skills shown are without
 it, and the dice log names it. **Starts with** the thief's gear, and a plain
 weapon of its weapon of choice in place of the long sword. Can't dual to fighter, gladiator or ranger.
 
@@ -415,7 +416,8 @@ As the Mind Bender's, the other way round. **Starts with** the psionicist's gear
 A character of two or three classes taken at once may take a kit if its race
 and classes have one, and only that race may: the table's second column says
 which. "Under the open sky"
-means an outdoor map, or open ground outside the buildings on a city map.
+means an outdoor map, or open ground outside the buildings on a city map. The
+roofless slave pens, the Gemfields and the serfs' trading field count as under a roof.
 
 | Kit | Race and classes | Gives | Costs |
 |---|---|---|---|
@@ -431,7 +433,7 @@ means an outdoor map, or open ground outside the buildings on a city map.
 | [Poisoner](#poisoner) | halfling fighter/thief | each melee weapon's first hit in a fight poisons | its weapon spec the dagger or short sword only; light armour only, even with its fighter class |
 | [Spirit Caller](#spirit-caller) | halfling cleric/psionicist | under the open sky, cleric spells cast 2 levels higher | under a roof, 1 level lower |
 | [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | under the open sky, druid spells cast 2 levels higher and powers 2 PSP less | under a roof, spells 1 level lower and powers 1 PSP more |
-| [Wild Fury](#wild-fury) | mul druid/fighter | Wild Fighting: at best one more attack a round in melee and +3 damage | fighting wild, −3 to hit and AC 3 worse |
+| [Wild Fury](#wild-fury) | mul druid/fighter | Wild Fighting: at best one more attack a round in melee and +3 damage | in every fight, its check passed or not, −3 to hit and AC 3 worse |
 
 Each kit starts with its classes' gear, fitted as other kits' is ([Starting
 gear](#starting-gear)); where it differs, its section says. A thief skill a kit
@@ -605,8 +607,8 @@ SHADOWBLD, M-SCOUT, W-AVENGER, G-FIGHTER, SPELLARCH, S-CALLER, WASTE SEER). A
 multiclass character with kits finds KITS where its classes put it: under the
 clerical spheres if one class has them, else under the psionic disciplines.
 Choosing another class puts the kit back to none; a new roll of the die keeps
-it. The Effects screen names the kit (`KIT: RAVAGER`), as does the Loader's
-Characters tab.
+it. The Effects screen names the kit (`KIT: RAVAGER`), as does the Characters
+tab of the Loader (the program that starts the game with the mod).
 
 **EDIT** on a party member (its portrait's menu) opens the screen with its
 kit, and while its classes and kit stay the same, DONE keeps its weapon specs

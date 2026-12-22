@@ -41,9 +41,9 @@ pixels, and specks of old cloth or skin showing through the cape; several hundre
 A fifth pass redrew the caped old man himself on the half-elves', the Mul's and the halflings' bodies, with their own
 heads and hands, and fitted each Druid's cape from that. Moved over as one piece, the cape had left part of an arm bare
 and hung beside some bodies, not round them. The human man's plain picture was bent until it lay on the other body in the
-same pose (a smooth warp, the wristbands matched first), and the same bend carried the cape. It now wraps both arms and
-stands up round the neck, on the two women too when they face the player. Some pixels of the old man's own cape had also
-been missed, down the outside of his right arm in three walking pictures and one swing.
+same pose (a smooth warp, the wristbands matched first), and the same bend carried the cape. It now wraps both arms,
+on the two women too when they face the player. The old man's high collar was left out: it hid the half-elves' ears and
+read as a hood. Some pixels of his own cape had also been missed, down the outside of his right arm in three walking pictures and one swing.
 
 Left alone: the hair round the human woman Thief where she has fallen, which the other women's Thieves have too.
 
@@ -90,3 +90,5 @@ in the game's copy matched the build byte for byte.
   shut with `l` first.
 - `ravload.sh`'s clicks can come before the title menu is up. The same three clicks by `ravclick.py` (159 110,
   127 46, 252 47) then load the save.
+- After stopping a script that runs `outfitpose.py` in a loop, stop its child scripts by pid too. One lived on, posed the
+  party in the next load as well, and its grabs had the wrong figures under the right names.

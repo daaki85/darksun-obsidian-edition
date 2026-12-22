@@ -61,18 +61,31 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Changed**: every human,
 half-elf, halfling and Mul Druid, alone or in a mix of classes, wears one long green cape in every picture. From the
-front it wraps both arms down to the wrist, stands up round the neck and shows its black lining. **Fixed**: the Mul's tunic keeps its top in two swings, halfling Psionicists keep their trousers
-seen from behind, the half-giants' tunic no longer all but goes in the low swing, and the elf, half-elf and half-giant
-Fighters' white shoulder guard no longer comes and goes. The human woman Thief's hair stays inside her hood. White dots
-and grey beads on the halflings, bracer metal on the half-giants' bare wrists, small holes, loose scraps of cloak and
-sleeve, the piece of hood before the Mul Thief's face, and the half-elf woman's dark ear tips (since #1226) are gone
-(`outfitrepairs.py`).
+front it wraps both arms down to the wrist and shows its black lining. **Fixed**: the Mul's tunic keeps its top in two
+swings, halfling Psionicists keep their trousers seen from behind, the half-giants' tunic no longer all but goes in the
+low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard no longer comes and goes. The human woman
+Thief's hair stays inside her hood. White dots and grey beads on the halflings, bracer metal on the half-giants' bare
+wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
+woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
 **Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
+
+**The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
+players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80
+wrong statements put right, and new sections in the player's guide: falling, dying and raising the dead, leaving a fight,
+difficulty and common questions. Steps for Linux in the README. What was tested, and what is left open:
+[the report](reports/docs-review-2026-12-22.md).
 
 **The kank, the giants and the heir's bed redrawn** (Grey Isles, both games, branch `claude/heir-in-bed`). **Changed**:
 the kank is a giant black ant with six long legs, no longer a recoloured beetle. The giants' legs pass each other when they
 walk sideways. Their chief wears the crown and string of teeth of his portrait, and is a little larger than his people. The
 sick heir lies in a bed like the game's own patient's, and tosses and turns in it (`isles.RESTLESS`).
+
+**The mod's saves in a folder of their own when Dark Sun Recompiled asks** (both games, branch
+`claude/launcher-saves-folder`). **New**: RecompLauncher keeps a game's saves in its own data folder. When Dark Sun
+Recompiled starts the Loader from there (`DS_LOADER_SAVES`), the Loader reads and writes the saves and the roster in
+that folder, and leaves the game's folder as it was. Without it nothing changes (`ownsaves.py`).
+**Fixed** on the way (Wake of the Ravager): older saves keep their dates when the Loader makes their character sheets
+bigger, so a quick save still replaces the oldest one and quick load still loads the newest (`ravager.widen_files`).
 
 **New maps entered from Tyr** (area editor, both games, branch `claude/doorway-from-tyr`). **Fixed**: a new map with a
 doorway from Tyr was left out of the start ("Unexpected end of MAS 50") since the feyrs came to its streets, as was one
