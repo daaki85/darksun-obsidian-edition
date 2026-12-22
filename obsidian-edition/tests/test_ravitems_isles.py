@@ -85,6 +85,14 @@ class MadeTests(unittest.TestCase):
         self.assertEqual(types, {173: (15, sl_type(4, 1, ac=5)), 175: (5, sl_type(4, 6, ac=1))})
         self.assertEqual(names_, {403: b"Grey's Scale", 405: b"Old Thing"})
 
+    def test_a_bad_active_list_leaves_the_saved_tables(self):
+        text = bytearray(25 * 406)
+        text[25 * 405:25 * 405 + 9] = b"Old Thing"
+        for active in (None, []):
+            with self.subTest(active=active):
+                _, names_ = self.made({}, {"active": active}, {("NAME", 1): bytes(text)})
+                self.assertEqual(names_.get(405), b"Old Thing")
+
     def test_no_book(self):
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as dos:
             layouts(root, self.items)  # (no shipped numbers there, and none of the player's)

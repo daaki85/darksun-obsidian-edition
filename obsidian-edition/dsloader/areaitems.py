@@ -288,7 +288,8 @@ def sl_made(dos, sl_objects, sl_table):
                     records[TYPE_FIRST + slot] = bytes(edited_type(typ, spec, False))
             except (KeyError, IndexError, TypeError, ValueError, AttributeError, struct.error, UnicodeError):
                 continue  # (an item the layout can't build; or no objects given: its name alone)
-    for spec in book.get("active", {}).values():
+    active = book.get("active") if isinstance(book, dict) else None
+    for spec in (active if isinstance(active, dict) else {}).values():  # (a list cut or written wrong: none)
         try:
             slot = spec["slot"]
             names[SL_NAME_FIRST + slot] = spec["name"].encode("ascii")
