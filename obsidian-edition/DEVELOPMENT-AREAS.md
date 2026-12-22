@@ -26,7 +26,58 @@ saved games out of your layout.
 - [Area scripts](#area-scripts): the layout's fields, the instructions, saved numbers, tests and counters, the compiled GPL
 - [Named items and placement sheets](#named-items-and-placement-sheets)
 - [Check area and DOS limits](#check-area-and-dos-limits): the limits, use scripts, the overhead map, doors, water, shops and rest, NPC spells, room for worn gear
+- [Pieces of the games' own maps](#pieces-of-the-games-own-maps)
+- [Does it look like the game?](#does-it-look-like-the-game)
 - [Terrain brushes](#terrain-brushes) and [floor shadows](#floor-shadows)
+
+## Pieces of the games' own maps
+
+`areapiece.py` lifts a rectangle of a stock area and sets it down on a layout. It has no Tk and works from a script:
+
+```python
+stock = areas.Stock(SL_FOLDER, "sl", RAVAGER_FOLDER)
+piece = areapiece.lift(stock, 3, (22, 20, 18, 18)).trimmed()   # area, (column, row, width, height)
+put = areapiece.place(stock, layout, piece, 40, 40)            # a new layout, LAYOUT is untouched
+put.squares, put.tiles, put.left, put.notes                    # changed squares, new pictures, numbers left
+```
+
+- A negative area is one of the other game's. To count tile numbers before deciding, call `place` and drop the
+  result.
+- The layout gets references only: `tiles`, `grid`, `walls` and `objects` rows. Shattered Lands' wall pictures (the
+  grid's low five bits) take free numbers from 1 to 31.
+- `trimmed` drops the open ground that three squares abreast can walk to from the rectangle's edge, and the cut ends
+  of other things. Wake's walls are pictures two squares high on open ground: those that reach the piece stay, with
+  the ground that shows in their windows.
+- When the palettes differ, `place` turns on `"remap tiles"`, which now covers wall pictures and Wake's own areas too.
+  A map that already imports tiles of another palette without it keeps its colours, and `notes` says so.
+- **`"recolour": {"33": [9013]}`** names the objects drawn for another area's palette. The build gives each a private
+  copy in the map's colours (`Imports.shaded`). A negative area is the other game's. Doors are left out: the engine
+  knows them by number (`areastory.DOOR_NUMBERS`).
+- `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h. The other game's
+  fixtures come as plain scenery (`areaart.pictures_only`), as a record would make them a gem to pick up.
+
+`areaeditpiece.py` is the window and the piece on the pointer. `tests/test_areapiece.py` compares a copied house with the
+original pixel by pixel.
+
+## Does it look like the game?
+
+`arealook.py` measures a map's layout and holds it against every map the game shipped. **Check area** shows its warnings
+for a layout with `fill`. The figures, for some layouts or for all the game's own maps:
+
+```
+python -m dsloader.arealook "C:/Games/Shattered Lands" my-map.json --other "C:/Games/Wake of the Ravager"
+```
+
+| Figure | What it is | The games' own maps |
+|---|---|---|
+| borders | how deep each side is with only plain ground nobody can walk on. The black outside a building doesn't count | 5 squares at most |
+| mirror | how far the open ground matches its mirror image: 1 is wholly, 0 is chance | 0.60 at most |
+| repeats | the share of open ground in 11 by 11 stretches of a shape found three times or more | 0.16 at most |
+| even | how far apart pieces stand, against as many thrown at random | 0.39 to 1.08 (SL), 0.53 to 1.41 (Wake) |
+| over walls | plants, stones and bones whose picture is a tenth over a wall | 4% at most |
+
+Shattered Lands areas 42 and 44 go past the first two: small places in a corner of a map. The pieces that count for the
+last are learned from the game: objects its maps keep off walls (`habits`).
 
 ## Terrain brushes
 

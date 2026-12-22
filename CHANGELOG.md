@@ -74,6 +74,12 @@ game's own people by the hour. A disguised figure's unmasked stats are on Placem
 scene keep hours. A layout's `shifts` take some of the game's own people off their map, or to another square, outside
 the hours given, in both games ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#linked-maps-and-the-clock)).
 
+**Copy a piece, and does it look like the game** (branch `claude/area-look-tools`).
+**New**: the area editor's **Copy a piece** takes a house, a ruin or a cliff from any map of either game and sets it on
+yours, in your map's colours. **Check area** now also warns of wide empty edges, mirrored halves, repeated rooms,
+evenly spread scenery and plants over walls, each measured against the games' own maps
+([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps)).
+
 **The area editor's Test from here** (branch `claude/area-test-here`).
 **New**: a click on the map starts the game with the party going to that square, at the hour and with the story
 flags you tick, in either game. The map needn't be saved first, and saves made in a test aren't kept.
