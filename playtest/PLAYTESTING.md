@@ -1560,6 +1560,9 @@ tools, and where each is described:
   puts the party in region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **A leak check: `memtour.py`** (logs/2026-12-22-memory-pass.md) takes the party round a list of areas several times
+  with `startat.py` and prints the game's spare memory by area and round, in either game and program. Its header names
+  the sequel's areas to leave out. **If a jump says NOT MOVED in the sequel**, walk the leader a few squares and jump again.
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
   startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
   (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on

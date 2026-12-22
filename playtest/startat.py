@@ -209,6 +209,30 @@ def put_box(g, ds, load, gm: Game, script: int, col: int, row: int) -> int:
     return n
 
 
+def take_boxes(g, ds, load, gm: Game) -> int:
+    """The tool's boxes of an earlier jump that nobody stepped into, taken off the box list and back on the free list
+    (they stay till the party leaves the area: a step from one into another runs nothing, and eight a try use up the
+    free records). Returns how many."""
+    off, seg = struct.unpack('<HH', g.read(ds + gm.triggers, 4))
+    records = seg * 16 + off
+    free_at = (load + gm.heads) * 16 + FREE_HEAD
+    link = (load + gm.heads) * 16 + BOX_HEAD  # (where the number of the record looked at stands)
+    taken = 0
+    for _ in range(1000):
+        n = word(g, link)
+        if n == 0xFFFF:
+            break
+        at = records + n * RECORD
+        if word(g, at + 2) not in OWN:
+            link = at + NEXT
+            continue
+        g.write(link, g.read(at + NEXT, 2))
+        g.write(at + NEXT, g.read(free_at, 2))
+        g.write(free_at, struct.pack('<H', n))
+        taken += 1
+    return taken
+
+
 def main():
     ap = argparse.ArgumentParser(description='Start the party in another area of the running game, for a test.')
     ap.add_argument('area', nargs='?')
@@ -243,6 +267,7 @@ def main():
     x, y = struct.unpack('<HH', g.read(ds + gm.leader, 4))
     before = word(g, ds + gm.region)
     col, row = x // 16, y // 16
+    take_boxes(g, ds, load, gm)
     for dc, dr in SIDES:
         put_box(g, ds, load, gm, script, col + dc, row + dr)
     print(f'box triggers round the leader at ({col}, {row}) in area {before:#x}')
