@@ -288,8 +288,9 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
     struct.pack_into("<h", data, 6 if creature else 0, -number)
     if creature:
         mood = actor.get("mood", "peaceful")
-        # A waiting guardian is peaceful until a fight instruction names its group.
-        if "loot" in actor and mood != "hostile" and not (foe and mood == "peaceful"):
+        # A waiting guardian is peaceful, and a guard who can be talked to talks, until a fight or an
+        # ambush names its group or the talk turns on the party ("fight": "self").
+        if "loot" in actor and mood != "hostile" and not (foe and mood in ("peaceful", "talk")):
             raise ValueError("Friendly creatures cannot carry loot. Choose a hostile foe or a chest.")
         if ("shop" in actor) != (mood == "merchant"):
             raise ValueError("Only merchants can have shop stock")
@@ -467,15 +468,22 @@ def world_gift(imports, name):
 
 
 def fought_groups(node):
-    """Every group a fight instruction anywhere in NODE turns on the party."""
+    """Every group a fight or an ambush anywhere in NODE turns on the party."""
     if isinstance(node, dict):
-        found = {node["fight"]} if isinstance(node.get("fight"), str) else set()
+        found = {node[k] for k in ("fight", "ambush") if isinstance(node.get(k), str)}
         for value in node.values():
             found |= fought_groups(value)
         return found
     if isinstance(node, list):
         return set().union(*map(fought_groups, node)) if node else set()
     return set()
+
+
+def fought(layout, actor):
+    """Whether ACTOR, peaceful or talking for now, is fought: a fight or an ambush names its group, or
+    its own talk or reactions turn it on the party ("fight": "self")."""
+    return (actor.get("group") in fought_groups(layout)
+            or "self" in fought_groups({k: actor.get(k) for k in ("talk", *EVENTS)}))
 
 
 # Script locals for a search's item counts (talks use locals 2 and 3).
@@ -1708,7 +1716,6 @@ class Story:
             for x, y, _, _, n in entries:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
-        fought = fought_groups(self.layout)
         for actor in actors:
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
                         "sight attacked killed")
@@ -1797,7 +1804,7 @@ class Story:
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
-                              actor.get("group") in fought,
+                              fought(self.layout, actor),
                               islesart.LOOKS.get(islesart.scenery(ref))))
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.

@@ -2603,14 +2603,14 @@
     [null,[496,464,0,0,{"art":"grey-isles/salt-stack"}]],
     [null,[464,528,0,0,{"art":"grey-isles/salt-trader","base":118,"stats":{"name":"Hadra"}}]],
     [null,[544,528,0,0,{"art":"grey-isles/salt-guard","base":105,"stats":{"name":"Garr"}}]],
-    [null,[1424,600,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Leader","level":4,"hp":26,"ac":5,"thac0":17,"attacks":2,"dice":1,"sides":8,"xp":120}}]],
-    [null,[1392,568,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":2,"dice":1,"sides":6,"xp":35}}]],
-    [null,[1472,576,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":2,"dice":1,"sides":6,"xp":35}}]],
-    [null,[1456,640,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":2,"dice":1,"sides":6,"xp":35}}]],
-    [null,[1376,632,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":6,"dice":1,"sides":3,"xp":35}}]],
-    [null,[1504,616,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":6,"dice":1,"sides":3,"xp":35}}]],
-    [null,[1408,680,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":6,"dice":1,"sides":3,"xp":35}}]],
-    [null,[1488,688,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":6,"dice":1,"sides":3,"xp":35}}]]
+    [null,[1424,600,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Leader","hp":26}}]],
+    [null,[1392,568,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
+    [null,[1472,576,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
+    [null,[1456,640,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
+    [null,[1376,632,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
+    [null,[1504,616,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
+    [null,[1408,680,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
+    [null,[1488,688,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]]
   ],
   "actors": [
     {
@@ -2793,186 +2793,60 @@
       ]
     },
     {
-      "at": [
-        1424,
-        600,
-        {
-          "art": "grey-isles/silt-leader",
-          "base": 84,
-          "stats": {
-            "name": "Runner Leader",
-            "level": 4,
-            "hp": 26,
-            "ac": 5,
-            "thac0": 17,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "xp": 120
-          }
-        }
-      ],
+      "at": [1424, 600, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Leader", "hp": 26}}],
       "mood": "hostile",
-      "group": "Runners"
+      "group": "Runners",
+      "loot": [1012, 1189, 31018]
     },
     {
       "at": [
         1392,
         568,
-        {
-          "art": "grey-isles/silt-spearman",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 6,
-            "xp": 35
-          }
-        }
+        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}
       ],
       "mood": "hostile",
-      "group": "Runners"
+      "group": "Runners",
+      "loot": [1186, {"item": "javelin"}]
     },
     {
       "at": [
         1472,
         576,
-        {
-          "art": "grey-isles/silt-spearman",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 6,
-            "xp": 35
-          }
-        }
+        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}
       ],
       "mood": "hostile",
-      "group": "Runners"
+      "group": "Runners",
+      "loot": [1186, {"item": "javelin"}]
     },
     {
       "at": [
         1456,
         640,
-        {
-          "art": "grey-isles/silt-spearman",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 6,
-            "xp": 35
-          }
-        }
+        {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}
       ],
+      "mood": "hostile",
+      "group": "Runners",
+      "loot": [1186, {"item": "javelin"}]
+    },
+    {
+      "at": [1376, 632, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
+      "mood": "hostile",
+      "group": "Runners",
+      "loot": [31031]
+    },
+    {
+      "at": [1504, 616, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
       "mood": "hostile",
       "group": "Runners"
     },
     {
-      "at": [
-        1376,
-        632,
-        {
-          "art": "grey-isles/silt-runner",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 6,
-            "dice": 1,
-            "sides": 3,
-            "xp": 35
-          }
-        }
-      ],
+      "at": [1408, 680, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
       "mood": "hostile",
-      "group": "Runners"
+      "group": "Runners",
+      "loot": [31031]
     },
     {
-      "at": [
-        1504,
-        616,
-        {
-          "art": "grey-isles/silt-runner",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 6,
-            "dice": 1,
-            "sides": 3,
-            "xp": 35
-          }
-        }
-      ],
-      "mood": "hostile",
-      "group": "Runners"
-    },
-    {
-      "at": [
-        1408,
-        680,
-        {
-          "art": "grey-isles/silt-runner",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 6,
-            "dice": 1,
-            "sides": 3,
-            "xp": 35
-          }
-        }
-      ],
-      "mood": "hostile",
-      "group": "Runners"
-    },
-    {
-      "at": [
-        1488,
-        688,
-        {
-          "art": "grey-isles/silt-runner",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 6,
-            "dice": 1,
-            "sides": 3,
-            "xp": 35
-          }
-        }
-      ],
+      "at": [1488, 688, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
       "mood": "hostile",
       "group": "Runners"
     }
@@ -2998,6 +2872,7 @@
   ],
   "items": {
     "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true},
-    "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true}
+    "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true},
+    "javelin": {"base": 1010, "name": "Javelin", "icon": "javelin", "sides": 6, "dice": 1, "damage": 0, "value": 50}
   }
 }

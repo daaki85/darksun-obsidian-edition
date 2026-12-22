@@ -2735,7 +2735,8 @@
         "range": 4,
         "unless": ["Pens freed", "Guard bribed", "Guard called"],
         "actions": [{"set": "Guard called"}, {"talk": true}]
-      }
+      },
+      "loot": [1186, 31031, 31031]
     },
     {
       "at": [1520, 1136, {"art": "grey-isles/young", "base": 84, "stats": {"name": "Ssurran Young"}}],
@@ -2828,22 +2829,26 @@
     {
       "at": [1344, 1152, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
       "mood": "peaceful",
-      "group": "House guards"
+      "group": "House guards",
+      "loot": [1186]
     },
     {
       "at": [1376, 1120, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
       "mood": "peaceful",
-      "group": "House guards"
+      "group": "House guards",
+      "loot": [1186, 31018]
     },
     {
       "at": [1408, 1120, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
       "mood": "peaceful",
-      "group": "House guards"
+      "group": "House guards",
+      "loot": [1186]
     },
     {
       "at": [1424, 1152, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
       "mood": "peaceful",
-      "group": "House guards"
+      "group": "House guards",
+      "loot": [1186]
     },
     {
       "at": [1544, 1080, {"art": "grey-isles/glyph-door"}],

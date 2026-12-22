@@ -5973,7 +5973,8 @@
     {
       "at": [880, 1328, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
-      "group": "Raiders"
+      "group": "Raiders",
+      "loot": [31031]
     },
     {
       "at": [944, 1360, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
@@ -5988,7 +5989,8 @@
     {
       "at": [1072, 1360, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
-      "group": "Raiders"
+      "group": "Raiders",
+      "loot": [31018]
     },
     {
       "at": [1136, 1328, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
