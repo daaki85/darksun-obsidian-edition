@@ -546,9 +546,9 @@ MAGIC: Tuple[Gift, ...] = (
     Gift("Arant", (weapon(*SHORT_SWORD_2),), (22,), 0x04),  # (the gladiators' captor; the Isles move it: areastory.GIFTS)
     # bracers of defense on the wizards (AC 6, Mikquetzl's till 2026-11-18, the champions' defiler's:
     # champions.py)
-    Gift("Wyrmias", (bracers(5), URNST_GIRDLE_ITEM), (WYRMIAS,), 0x03),
+    Gift("Wyrmias", (bracers(4), URNST_GIRDLE_ITEM), (WYRMIAS,), 0x03),
     Gift("Balkazar", (bracers(4),), (BALKAZAR,), 0x0D),
-    Gift("Dagolar", (bracers(2),), (DAGOLAR,)),
+    Gift("Dagolar", (bracers(5),), (DAGOLAR,)),
     # the circlet sold by Kel (the game's magic items' merchant), the crown worn by Keldar
     # (with the Veiled Robe, robes.py: the Ashen Robe is Kalzith's, kalzith.py)
     Gift("Kel", (ARROWBANE_ITEM, VEILED_ROBE, MR_AMULET_ITEM), (107,), 0x1A),

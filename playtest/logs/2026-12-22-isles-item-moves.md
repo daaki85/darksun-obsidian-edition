@@ -47,6 +47,10 @@ counts the ring on his save: "d20 = 13 +1 Ring of Protection = 14". `autoplay.py
 damage and took 46." The body holds the ring ([img](img/2026-12-22-isles-item-moves/dirssa-ring.png)). In the build
 Pehtucl no longer has it and looks the same. Not played: a talk with Pehtucl, or Dirssa's trial by combat first.
 
+**The wizards' bracers** (`startat.py 3 48 53`, `startat.py 13 83 96`, `npcgear.py`). Wyrmias and Balkazar each wear
+Bracers/Defns +6 (AC 4). Dagolar's pair was read in the built file only (+5, AC 5): a script brings him, so a jump to his
+rooms doesn't.
+
 **The old owners.** In the built SEGOBJEX none of the first three still has the item. Arant (`startat.py 4 79 71`) stands with his
 long sword and shield ([img](img/2026-12-22-isles-item-moves/arant.png)): giving up the short sword had put him back in his
 bare stock figure, so the build now looks for a figure that fits what is left. Dagger keeps his lotulis figure (checked in

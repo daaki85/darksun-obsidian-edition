@@ -62,7 +62,8 @@ Releases, newest first (2.20.0 and older in the archive):
 **Four magic items move to the Grey Isles** (Shattered Lands, branch `claude/isles-item-moves`). **Changed**: Greenbright
 goes from Arant to an old grave in the burial court of the ruins of the curse, the Boots of Speed from Dagger to the
 trapped chest in the fear maze, Headsman from the arena Announcer to the captain of House Tsalaxa's guards, who had no
-weapon, and Pehtucl's Ring of Protection +1 to Dirssa, the tribe's false chief, who wears it in his true shape. Without the Isles they stay with their old owners. **New**: a second Eternal Light Coin, on a skeleton in the
+weapon, and Pehtucl's Ring of Protection +1 to Dirssa, the tribe's false chief, who wears it in his true shape. Without the Isles they stay with their old owners. The wizards' Bracers of Defense change: Dagolar's AC 2 pair is now AC 5, and Wyrmias's AC 5
+pair AC 4, the same as Balkazar's, as Dagolar is met much earlier. **New**: a second Eternal Light Coin, on a skeleton in the
 giants' cove. **Fixed**: a find in the new maps said "You can't carry any
 more!" when the party already had the same item, and could be taken again and again; the area builder's `quantity` condition
 counted no higher than one for the same reason. The game's plain scenery can be searched (the eye never found it).

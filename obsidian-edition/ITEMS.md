@@ -226,7 +226,7 @@ Worn in a hand, in this game.
 
 | Icon | Slot | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | AC for those wearing no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Wyrmias** (AC 5), **Balkazar** (AC 4), **Dagolar** (AC 2, the one carrying Dag's Dagger); worn by **[Celgor](PEOPLE.md#celgor-in-the-slave-pens)** in the slave pens, who sells them (AC 8); Highest Sun's festival prize (the AC 5 pair) ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | AC for those wearing no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Dagolar** (AC 5, the one carrying Dag's Dagger), **Balkazar** and **Wyrmias** (AC 4 each); worn by **[Celgor](PEOPLE.md#celgor-in-the-slave-pens)** in the slave pens, who sells them (AC 8); Highest Sun's festival prize (the AC 5 pair) ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/ashen-robe.png) | Chest | ***Ashen Robe*** | +1 AC; +1 on saves against spells | worn by **[Celgor](PEOPLE.md#celgor)**, in the arena's opening show and in the slave pens, where he sells it with his scrolls, and left with his body if he's killed ([Robes](#robes)) |
 | ![](docs/items/veiled-robe.png) | Chest | ***Veiled Robe*** | +2 AC; +1 on every save; a wizard slot more at spell levels 1-3 | sold by the **relic trader** in the market of the Grey Isles' merchants' isle ([Robes](#robes)) |
 | ![](docs/items/belt-of-might.png) | Waist | Belt of Might | STR at least 24 | on the ground in the Wyrm School |
@@ -542,7 +542,7 @@ their price: [Prices](#prices).
 They are the same item in Wake of the Ravager, where the sequel's own bracers become AC 9, AC 4 and AC 2 pairs
 ([the sequel's items](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel)).
 
-| AC 8 · Celgor | AC 6 · Arena defiler | AC 5 · Wyrmias, Highest Sun's prize | AC 4 · Balkazar | AC 2 · Dagolar |
+| AC 8 · Celgor | AC 6 · Arena defiler | AC 5 · Dagolar, Highest Sun's prize | AC 4 · Balkazar, Wyrmias | AC 2 · Wake of the Ravager |
 |---|---|---|---|---|
 | ![Laced leather cuffs](docs/items/bracers-of-defense-ac-8.png) | ![Short rolled cuffs](docs/items/bracers-of-defense.png) | ![Flared, double-banded cuffs](docs/items/bracers-of-defense-ac-5.png) | ![Overlapping steel plates](docs/items/bracers-of-defense-ac-4.png) | ![Pointed cuffs with a gold spine](docs/items/bracers-of-defense-ac-2.png) |
 
