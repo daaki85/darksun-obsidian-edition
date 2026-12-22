@@ -671,6 +671,8 @@ class Story:
     def reveal(self, script, group, form):
         # Use a short walk for the transformation. The arrival routine replaces
         # the intermediate figures together before the first combat round.
+        if not group:   # (an empty list built no figure, so no arrival routine to call: #1267)
+            raise ValueError("A reveal needs at least one figure")
         finish = kalzith._Script()
         foes = []
         for obj in group:
