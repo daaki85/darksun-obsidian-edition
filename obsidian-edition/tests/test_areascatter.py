@@ -90,6 +90,10 @@ class Games(unittest.TestCase):
             self.assertTrue(any("game" in ref for ref in refs) and any("art" in ref for ref in refs))
             stock.build(thrown.layout)
 
+    def test_both_games_offer_the_same_isles_pieces(self):
+        for stock in self.stocks:
+            self.assertEqual([p.name for p in areascatter.isles(stock)], list(areascatter.ISLES))
+
     def test_the_isles_pieces_shut_what_they_stand_on(self):
         """On ground with blocking of its own, and on a game's map as it comes, where the builder sees to it."""
         inside = [(x, y) for x in range(30, 90) for y in range(20, 80)]

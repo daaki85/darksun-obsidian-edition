@@ -20,10 +20,8 @@ from .areas import COLS, OBJECT, ROWS, SQ, square
 
 BLOCKED = 64
 # Scenery of the Isles that stands loose. The builder blocks the squares under it.
-ISLES = {"sl": ("conifer", "olive", "driftweed", "boulder-pile", "grove-stone", "bone-heap", "low-thicket-1",
-                "low-thicket-2", "low-thicket-3", "fallen-column", "fallen-shaft", "fallen-drum", "salt-stack", "jars",
-                "crate"),
-         "wotr": ("jars", "crate")}
+ISLES = ("conifer", "olive", "driftweed", "boulder-pile", "grove-stone", "bone-heap", "low-thicket-1", "low-thicket-2",
+         "low-thicket-3", "fallen-column", "fallen-shaft", "fallen-drum", "salt-stack", "jars", "crate")
 THICK = (("Few", 2), ("Some", 4), ("Many", 8))  # Pieces for each 100 open squares. The games' maps have 1 to 6.
 SIZES = 1, 1, 2, 3, 3, 4, 5, 7  # pieces in a clump
 APART = 5  # squares from one clump's middle to the next
@@ -115,7 +113,7 @@ def isles(stock):
     """The Isles' own loose scenery, as Picks."""
     collection = islesart.catalogue(stock)
     files, found = art.Files(chunks=[collection.objects]), []
-    for name in ISLES[stock.game]:
+    for name in ISLES:
         dx, dy, frame = art.object_frame(files, collection.ids[name])
         found.append(Pick(name, collection.refs[collection.ids[name]], 0, frame, dx, dy, Habit(True, False, 0)))
     return found
