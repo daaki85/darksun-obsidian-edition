@@ -29287,7 +29287,7 @@ night_far:
         out dx, ax
         mov ax, 0xFF08
         out dx, ax
-        mov ax, 0x0005
+        mov ax, 0x4005                  ;   (40h kept: the 256 colours; off, a long pass showed as stripes)
         out dx, ax
         call light_collect
         call world_collect

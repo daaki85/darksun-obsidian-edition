@@ -49,6 +49,7 @@ REDRAW_AFTER = 0.3  # seconds after a new table to have the view drawn again
 # A roof keeps the sky colour out. Its night light is the same from dusk to dawn.
 INDOOR_NIGHT = (0.72, 0.61, 0.52)
 STATUS_GONE = 8  # Both games use 8 for Gone. Ravager sets rings.STATUS_DEAD to 7 at run time.
+NEUTRAL = 4  # (a creature's side, game.CREATURE_SIDE: neither the party's nor a foe)
 LIGHT_TABLES = 5
 LIGHT_BYTES = 1 + 256 * (1 + LIGHT_TABLES) + 4
 # Magical darkness (dos/light_sizes.inc: kind 6): DARK marks a helper that draws it, DARK_TABLES' three past it,
@@ -59,33 +60,38 @@ DARK_BANDS = (0.6, 0.46, 0.36)
 TAIL_SPAN = 1 + 256 * (DARK_PAGE + len(DARK_BANDS))  # (NIGHT_ON to the last of them)
 
 
-def continual(gd, creature: int, offset: int) -> int:
-    """The kind of the continual light or darkness CREATURE wears, 0 for none or both (they cancel)."""
+def continual(gd, creature: int, offset: int, packed: bool = False) -> int:
+    """The kind of the continual light or darkness CREATURE wears, 0 for none or both (they cancel). PACKED: a
+    lantern anywhere among what it carries counts as worn."""
     found = set()
     for _, item, _ in gd._worn(creature):
         obj = -struct.unpack_from("<h", item)[0] - offset
-        if obj in (*lightart.CONTINUAL, lightart.DARK_LANTERN) and item[game.ITEM_SLOT] in lightslot.SLOTS[obj]:
+        if obj in (*lightart.CONTINUAL, lightart.DARK_LANTERN) and (packed or item[game.ITEM_SLOT] in lightslot.SLOTS[obj]):
             found.add(worldlights.DARKNESS if obj == lightart.DARK_LANTERN else worldlights.CONTINUAL)
     return found.pop() if len(found) == 1 else 0
 
 
 def bearers(gd, ravager: bool, offset: int) -> Dict[int, Tuple[int, int]]:
-    """{map thing: (kind, its flame's depth below the picture's top)} for each living creature on the map,
-    not the party's, that wears a continual lantern: the false patriarch's true form, from its first pass."""
+    """{map thing: (kind, its flame's depth below the picture's top)} for each of the party's living foes on the
+    map that wears a continual lantern: the false patriarch's true form, from its first pass. In the sequel, whose
+    people the Loader doesn't dress (people.py), a foe that carries one wears it: Solurnis. Not a neutral, such as a
+    merchant with a lantern the party sold."""
     layout = npclights.RAV_THING if ravager else npclights.SL_THING
     out = {}
     fighters = gd.combatants()
     if not fighters:
         return out
     drawn = worldlights.listed(gd, ravager)
+    ours = gd.creature(0)[game.CREATURE_SIDE] & 7
     for thing, creature in fighters.items():
         if creature < game.PARTY_SIZE or thing >= worldlights.COUNT or thing not in drawn:
             continue
         rec = gd.creature(creature)
         if (len(rec) <= game.CREATURE_STATUS or struct.unpack_from("<h", rec)[0] <= 0
-                or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, STATUS_GONE)):
+                or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, STATUS_GONE)
+                or rec[game.CREATURE_SIDE] & 7 in (ours, NEUTRAL)):
             continue
-        kind = continual(gd, creature, offset)
+        kind = continual(gd, creature, offset, packed=ravager)
         if kind:
             at = gd.ds * 16 + layout.things + thing * layout.size
             out[thing] = kind, gd.guest.read(at + layout.height, 1)[0] * 2 // 3

@@ -164,25 +164,33 @@ class BearerTests(unittest.TestCase):
             self.assertEqual(nighttint.carriers(gd, 0), bytes((kind, 0, 0, 0)))
 
     def test_a_creature_s(self):
-        """A creature outside the party sheds what it wears while it lives and is on the map."""
+        """A foe sheds what it wears while it lives and is on the map (in the sequel, what it carries); a neutral
+        doesn't: a merchant may have a lantern the party sold."""
         for sequel in (False, True):
             layout = npclights.RAV_THING if sequel else npclights.SL_THING
             offset = ravitems.own_object(lightart.COIN) - lightart.COIN if sequel else 0
             gd = Mock(ds=0)
-            rec = bytearray(game.CREATURE_STATUS + 1)
-            gd.creature.side_effect = lambda index: bytes(rec)
+            rec, member = bytearray(game.CREATURE_SIZE), bytearray(game.CREATURE_SIZE)
+            member[game.CREATURE_SIDE] = 1
+            gd.creature.side_effect = lambda index: bytes(rec if index else member)
             gd.combatants.return_value = {0: 0, 9: 20}
             gd._worn.return_value = [worn(lightart.DARK_LANTERN, self.WAIST, sequel)]
             data = {layout.things + 9 * layout.size + layout.height: bytes([36])}
             gd.guest.read.side_effect = lambda at, n: data[at]
             drawn = {0, 9}
             with unittest.mock.patch.object(worldlights, "listed", lambda *_: drawn):
-                for hp, status, on_map, want in ((5, 1, True, {9: (DARK, 24)}), (0, 1, True, {}), (5, 1, False, {}),
-                                                 (5, nighttint.rings.STATUS_DEAD, True, {})):
+                for hp, status, on_map, side, want in (
+                        (5, 1, True, 2, {9: (DARK, 24)}), (0, 1, True, 2, {}), (5, 1, False, 2, {}),
+                        (5, nighttint.rings.STATUS_DEAD, True, 2, {}), (5, 1, True, nighttint.NEUTRAL, {}),
+                        (5, 1, True, 1, {})):
                     struct.pack_into("<h", rec, 0, hp)
+                    rec[game.CREATURE_SIDE] = side
                     rec[game.CREATURE_STATUS] = status
                     drawn = {0, 9} if on_map else {0}
                     self.assertEqual(nighttint.bearers(gd, sequel, offset), want)
+                drawn, rec[game.CREATURE_SIDE], rec[game.CREATURE_STATUS] = {0, 9}, 2, 1
+                gd._worn.return_value = [worn(lightart.DARK_LANTERN, 19, sequel)]  # (in its backpack)
+                self.assertEqual(nighttint.bearers(gd, sequel, offset), {9: (DARK, 24)} if sequel else {})
 
     def test_who_stands_in_it(self):
         size = npclights.SL_THING.size
