@@ -81,6 +81,38 @@ as the game keeps it, use **Read scripts** ([below](#add-to-the-games-own-talks-
 
 ![Laussa on Shattered Lands area 10 with What's here on: her stats, and where she walks when she has nothing to do](docs/area-editor/whats-here.png)
 
+### Draw cliffs and coasts
+
+The games build every cliff from one set of rocks: a light rim along the north,
+a tall face along the south and a notched coast between. **Cliffs** lays
+that set for you, over your map's own ground.
+
+1. Press **Cliffs** and choose a shape:
+   - **High ground**: draw round an island or a plateau.
+   - **Crag**: draw round a rock that stands on the ground. Nobody
+     reaches its top.
+   - **Rock face**: draw a line. The high ground is north of it.
+   - **Rim**: draw a line. The high ground is south of it.
+2. Check the two grounds. **Pick on the map** changes one: click a square of
+   the ground you want.
+3. Choose the rock's colours and press **Draw**.
+4. Drag on the map. For the first two shapes, the outline closes itself when
+   you let go. Draw as many as you like and press Escape when you have enough.
+
+The rock blocks the way and the high ground is open to walk on. Draw over the
+edge of an island to make it larger: its whole coast is cut afresh, and the
+crags on it stay. Draw past the edge of the map and the ground runs off it.
+**Undo** takes back one drawing at a time.
+
+A map has one high ground, one low ground and one rock for all its cliffs. A
+cliff takes about 80 of the 255 tile pictures a map can hold, and the next one
+few or none. In Wake of the Ravager the rocks come from Shattered Lands, so
+that map needs both games.
+
+![Cliffs: the shapes, the two grounds and the rock's colours](docs/area-editor/cliffs.png)
+
+![An island and a coast being drawn round it](docs/area-editor/cliffs-drawing.png)
+
 ### Copy a piece of the games' own maps
 
 A house, a ruin or a stretch of cliff from any map can stand on yours.

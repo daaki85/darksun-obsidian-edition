@@ -1038,6 +1038,9 @@ to check the clear approach to the seat.
   until the view scrolls: walk two squares before a screenshot of a map. Open a copied door with the look pointer like
   any other. [Copied pieces](logs/2026-12-22-copied-pieces.md)
 
+- **Test from here and nothing moves the party?** Read the end of `obsidian-edition/play.log`: "Started without the new
+  areas" gives the reason the map was left out. [Drawn cliffs](logs/2026-12-22-drawn-cliffs.md)
+
 - **The clock in a Test from here game goes forward only**: a clock set back looks like a loaded save, and the test
   sets its own hour again. Use `gameclock.py +10` (`ravclock.py +10` in the sequel), the next 10:00. If the save already
   stands on the map tested, that map's own script doesn't run at the start: leave and come back
