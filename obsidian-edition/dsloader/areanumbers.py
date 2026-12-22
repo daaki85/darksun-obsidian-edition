@@ -6,7 +6,7 @@ word, each item by its slot. The Loader builds the maps anew at every start. Wer
 more map, person or trigger would move all that come after it, and a save would find another's talk or
 goods in its place. So a number once given stays with its part, and is never given to another.
 
-The numbers of the maps that ship are in areas/GAME-numbers.json, made by this module's command after a change
+The numbers of the maps that ship are in areas/GAME-numbers.json with their file names, made by this module's command after a change
 to a map and shipped with it. A player's own maps have theirs in the Loader's dos folder.
 
     python -m dsloader.areanumbers GAMEFOLDER [--other OTHERFOLDER]
@@ -45,9 +45,20 @@ def read(path):
         return {}
 
 
-def text(maps):
-    return json.dumps({area: {kind: parts for kind, parts in maps[area].items() if parts}
-                       for area in sorted(maps, key=int)}, indent=1, sort_keys=True) + "\n"
+def shipped_layouts(game):
+    """The file names of the maps that ship: a player's own map with the area of one of them gives way to it."""
+    try:
+        data = json.loads(shipped_file(game).read_text(encoding="utf-8"))
+        return {kinds["file"] for kinds in data.values() if "file" in kinds}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return set()
+
+
+def text(maps, files=None):
+    out = {area: {kind: parts for kind, parts in maps[area].items() if parts} for area in sorted(maps, key=int)}
+    for area, name in (files or {}).items():
+        out[area]["file"] = name
+    return json.dumps(out, indent=1, sort_keys=True) + "\n"
 
 
 class Book:
@@ -167,7 +178,9 @@ def record(game, folder, other=None):
     from . import areanumbers, areas, launch, ravager  # (itself: run as a command, this is another copy)
     path = shipped_file(game)
     maps = read(path)
-    for _, layout in areas.saved_layouts(game, staged=False):
+    files = {}
+    for layout_file, layout in areas.saved_layouts(game, staged=False):
+        files[str(layout["area"])] = layout_file.name
         maps.setdefault(str(layout["area"]), {kind: {} for kind in KINDS})
     made = []
     with tempfile.TemporaryDirectory() as dos, mock.patch.object(launch, "DOS_DIR", dos), \
@@ -176,7 +189,7 @@ def record(game, folder, other=None):
                    launch.prepare_patched_game(folder, {}))
         if problem or areas.LEFT_OUT:
             raise SystemExit(problem or "\n".join(areas.LEFT_OUT))
-    return text(made[-1].maps) if made else text(maps)
+    return text(made[-1].maps if made else maps, files)
 
 
 def main():

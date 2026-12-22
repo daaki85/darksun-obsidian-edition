@@ -114,6 +114,20 @@ class ShippedMaps(unittest.TestCase):
                 nothing = kalzith.START, gpl.decode(b"\x19\x31", b"")
                 self.assertEqual([after[n] for n in new], [nothing] * len(new))
 
+    def test_a_players_map_gives_way_to_one_that_ships(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, dos = Path(tmp), Path(tmp, "dos")
+            dos.mkdir()
+            shutil.copytree(areas.LAYOUTS, root / "areas")
+            ours = areanumbers.shipped_layouts("sl")
+            self.assertEqual(ours, {path.name for path in (root / "areas" / "sl").glob("*.json")})
+            (root / "areas" / "sl" / "area-12.json").write_text(json.dumps(dict(version=1, game="sl", source=2, area=12)))
+            with patch.object(areas, "LAYOUTS", root / "areas"), patch.object(launch, "DOS_DIR", str(dos)):
+                self.assertIsNone(launch.prepare_patched_game(SL, {}))
+            left, = areas.LEFT_OUT
+            self.assertIn("area-12.json", left)
+            self.assertEqual(len(json.loads((dos / "sl-areas.json").read_text())), len(ours))
+
     def test_a_trigger_taken_away_leaves_a_row_that_does_nothing(self):
         numbers = Book({"5": {ENTRY: {"6a 1 1 1 1": 20000, "6a 2 2 1 1": 20001}}}).of(5)
         from dsloader import areastory
