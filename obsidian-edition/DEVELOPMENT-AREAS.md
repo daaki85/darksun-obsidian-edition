@@ -326,7 +326,8 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   sends the silt runners at the salt traders' camp half the days.
   An `"every"` group may be friendly too, with `"chance":100`: the
   Cliff's `{"visit":"Sister roll","every":true,"if":"Cord given",...}`
-  puts Hadra by Toma on every visit once she has his cord.
+  puts Hadra by Toma on every visit once she has his cord. The group
+  can be the game's own creatures as well as the new figures.
 * For scripted exits use
   `"encounter":{"visit":"Hunt roll","ready":"Hunt ready","repeat_after":"Stone","group":"Hunters","chance":35}`.
   The first entry spends the visit without rolling. Each outgoing
@@ -449,8 +450,9 @@ Lands and 53 and 64 in Wake of the Ravager. Act 1 of the Grey Isles takes 1 (`cl
 That leaves ten Shattered Lands numbers for other layouts.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
-numbers and kept objects in saves. Keep a save made outside a new map, and use the same layouts and
-filenames when loading a save made inside one. The Loader adds doors in filename order. A save made
+numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
+another layout, person or trigger added later moves nothing in a save. Keep a save made outside a new map all the
+same, and keep a layout installed while a save made inside it is in use. The Loader adds doors in filename order. A save made
 before a door was added has the old triggers for the area where it was made: **leave and re-enter
 that area** to see the door.
 
@@ -876,6 +878,7 @@ a way out when all answers are conditional.
 | `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
 | `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
 | `if purse 100`, `pay 100` | Offer a reply only when the party has 100 ceramic pieces, and take them (a bribe or a fee). Without the money `pay` takes nothing and says so. |
+| `if fact 138` | True when the game's own yes/no number 138 is on (1 to 755, read with variable 8Dh). Shattered Lands turns 138 on once the war is won. A layout can only read these. |
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
@@ -902,6 +905,11 @@ A `switch` is built on the lever (SL 2243), which plays its object's SCMD at
 every Use. On such scenery the builder starts the switch's script with one more
 22h 5 to cancel that, so the picture changes only on a `toggle` (the glyph door
 flipped at every look before, 2026-12-21).
+
+`when ask Do you climb down?` puts a yes-or-no question to the player, as the
+game does at a way out (SL GPL 60 at 0A0Eh: the words, then command 38h). The
+rows inside run on yes, and those after `else` on no. In JSON the question is
+the branch's `"ask"`, in place of `if` and `unless`.
 
 In JSON, a flag condition uses its name as the value of `if` or `unless`.
 Actions run in order. Each is an object with one key, such as
@@ -944,7 +952,8 @@ entries at offset 1. The area script registers the events before its final
 end command. Existing code keeps its offsets.
 
 A save names a talk or trigger by its row number in GPLI, a person by an object
-number and a search by a bit, so each part of a map keeps its numbers from one
+number, a door by its pair of numbers and a search by a bit, so each part of a
+map keeps its numbers from one
 start to the next, whatever is added before it (`areanumbers.py`). The games
 look a row up by its number and gaps do no harm (SL 69BA7h, Wake 71660h).
 The numbers of the maps that ship are in `areas/sl-numbers.json`. **After a

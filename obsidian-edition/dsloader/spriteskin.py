@@ -123,6 +123,9 @@ def mark(out, rows, model, frame, combat, parts, costume, pad, own):
                 continue
             if p in hair and ((x, y) in head or parts.facing is None):
                 continue
+            if own and (x, y) in own.ears and p == rows[y][x]:  # (skin where the source has none, but no shadow)
+                row[x + pad] = Skin(p, p)
+                continue
             sx = own.back(x, y) if own and own.back else x
             original = source[y][sx] if 0 <= y < len(source) and 0 <= sx < len(source[y]) else None
             if p == 129 and not (model in (2072, 2074) and original in range(130, 154)):

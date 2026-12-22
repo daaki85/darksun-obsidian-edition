@@ -6,7 +6,7 @@ import struct
 from functools import lru_cache
 from typing import NamedTuple
 
-from . import (areanumbers, areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
+from . import (areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
                ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
@@ -483,11 +483,13 @@ def fought_groups(node):
 
 # Script locals for a search's item counts (talks use locals 2 and 3).
 SEARCH_COUNTS = (4, 5, 6, 7)
+ANSWER = 12  # the local a yes-or-no question's answer waits in
 MEMBER_LOCALS = (8, 10)  # (each with the next: the member walked to)
 FULL_PACK = "You can't carry any more! You put everything back."
 
 
 TALK_WORDS = ("Talk: next line", "Talk: current line")
+STOCK_FACTS = range(1, 756)  # the game's own yes/no numbers, which a layout may read (the Loader's follow them)
 CLOCK = ("var", 0x89, 41)  # the game's clock in seconds, 0 at 08:00 of the first day
 EVENTS = ("sight", "attacked", "killed")
 IN_FIGHT = 32  # (the engine's own number: not 0 while a fight runs)
@@ -620,6 +622,7 @@ class Story:
         self.taken = taken or {}
         self.editing = not getattr(imports, "installing", False)
         self.figures = {}
+        self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
         self.stock = stock
@@ -801,6 +804,9 @@ class Story:
             since = ["(", "(", CLOCK, "/", number(3600), ")", "+", number(24 + game.CLOCK_START//3600 - first), ")"]
             return ["(", *since, "-", "(", "(", *since, "/", number(24), ")", "*", number(24), ")", ")",
                     "<", number(lasts)]
+        if key == "fact":
+            # One of the game's own yes/no numbers, which its scripts set: SL's 138 once the war is won.
+            return [("var", 0x8D, areas.number(value, STOCK_FACTS[0], STOCK_FACTS[-1])), "==", number(1)]
         if key == "purse":
             # The party's ceramic, as a heal's price test (SL GPL 75), for a bribe or a fee.
             return [kalzith.MONEY, ">=", number(areas.number(value, 1, 32767))]
@@ -1112,14 +1118,15 @@ class Story:
                 # hold and "else" when they don't (a lamp lit in the count, or the count lost).
                 if not isinstance(value, dict):
                     raise ValueError("Give when an object with its tests and actions")
-                keys(value, "if unless actions else")
-                if not list(conditions(value)):
-                    raise ValueError("Give when an if or unless test")
+                keys(value, "if unless ask actions else")
+                if ("ask" in value) == bool(list(conditions(value))):
+                    raise ValueError("Give when an if or unless test, or a question to ask")
                 if any("give" in a or "take" in a for branch in [value, *branches({"actions": [action]})]
                        for a in branch.get("actions", []) if isinstance(a, dict)):
                     # A search counts what it gives, and a talk offers a missing item again.
                     raise ValueError("Give and take items outside a when")
-                test = self.condition(value, "rect" in node, script)
+                test = (self.question(script, value["ask"], "rect" in node) if "ask" in value else
+                        self.condition(value, "rect" in node, script))
                 otherwise = value.get("else")
                 # A branch of a walk trigger is still a walk trigger: its message clears the face too.
                 walk = {"rect": node["rect"]} if "rect" in node else {}
@@ -1158,6 +1165,17 @@ class Story:
         command(script, 0x4f, 98, kalzith.MORE)
         command(script, 0x4f, 98, kalzith.CLEAR)
         script.shown = 0
+
+    def question(self, script, text, walk):
+        """Ask the player yes or no, as the game does at a way out (SL GPL 60 at 0A0Eh): the test for yes."""
+        if self.stock.game == "sl" and walk:
+            command(script, 0x54, 0)  # (narration, as for a message)
+        command(script, 0x2a)
+        script.say(words(text), 98)
+        command(script, 0x16, ("op", gpl.Op(0, 0x38, [])), ("var", 2, ANSWER))
+        command(script, 0x4f, 98, kalzith.CLEAR)
+        script.shown = 0
+        return ("expr", [("var", 0x82, ANSWER), "==", number(1)])
 
     def guarded(self, script, node, body, failure=None):
         condition = self.condition(node, "rect" in node, script)
@@ -1406,8 +1424,8 @@ class Story:
             face = actor["face"]
             if face in isles.FACES:
                 return isles.portrait(self.stock, self.chunks, face)
-            if (type(face) is not int or face not in ssiart.FACES[self.stock.game]
-                    or ("PORT", face) not in self.chunks):
+            # (any the game has: a serf of ours speaks under the serfs' own, SL GPL 60)
+            if type(face) is not int or ("PORT", face) not in self.chunks:
                 raise ValueError("Unknown talk face")
             return face
         if obj in self.figures:
@@ -1622,7 +1640,7 @@ class Story:
             raise ValueError("Repeat encounters need a separate guard group and scripted exits")
         group = self.groups.get(encounter["group"])
         if (not group or (visit == state and not every)
-                or any(obj not in self.figures for obj in group)
+                or any(obj not in (self.squares if every else self.figures) for obj in group)
                 or any(a.get("mood") != "hostile" for a in actors
                        if a.get("group") == encounter["group"] and not every)):
             raise ValueError("Use a separate visit flag and a hostile group of new figures")
@@ -1633,7 +1651,7 @@ class Story:
             if not repeat and not every:
                 self.actions(script, {"actions": [{"set": state}]})
             for obj in group:
-                _, x, y = self.figures[obj]
+                x, y = self.squares[obj]
                 place = (0x25, -obj, 1, x, y, 6, 0)
                 if every:
                     # One left alive on the last visit still stands here (played, 2026-12-22: a
@@ -1761,6 +1779,8 @@ class Story:
                 self.toggles.add(obj)
             if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.FIGURES:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
+            if "mood" in actor:
+                self.squares[obj] = x//areas.SQ, y//areas.SQ
             if "unmasked" in actor:
                 if obj not in self.figures or not isinstance(actor["unmasked"], dict):
                     raise ValueError("Give a Grey Isles disguise its unmasked stats")

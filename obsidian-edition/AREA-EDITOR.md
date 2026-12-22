@@ -633,8 +633,10 @@ back as they were. Quick saves and autosaves are off meanwhile.
 3. Walk onto the door in the neighbouring area. If you loaded an older save
    made in that area, **leave it and come back** first. The save remembers
    the doors that were there when you saved.
-4. Try the return trip. Keep using the same layout files with the same names
-   when you load a save made inside. Before removing a layout, get the party
+4. Try the return trip. You can add people, doors and scripts later: a save
+   made inside still finds the ones it knew. Keep the layout installed while
+   you use such a save, and hide someone with a flag instead of deleting them.
+   Before removing a layout, get the party
    out and save in a separate slot.
 5. To share an area, send the layout's `.json` file. It contains your choices
    and no game files. Your friend checks **Free areas** first, then puts
