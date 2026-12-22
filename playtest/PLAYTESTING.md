@@ -1374,6 +1374,8 @@ to check the clear approach to the seat.
   print([i.hex() for i in worldgear.CHITINWARD])"`) on held items of K'ratchek's and another member's (the sequel's: [its recipe](RESEARCH-RAVAGER-RECORDS.md#its-inventory-items-and-shops)). An item made armour in memory but held in a hand or the missile slot is moved
   to the worn list when the inventory opens, so its AC counts at once: read the AC line before and after a piece
   is put on, not against the AC before the edit.
+  Or give a member another's whole worn list: swap the two creature records' words at +8 (both games;
+  logs/2026-12-22-chitinward-lower-plus.md).
 - **Which hand holds what** without opening the screen (logs/2026-11-29-gerakis-gythka-hand.md):
   `itemlists.py` prints each member's lists as (item, slot, type); slot 3 is the right hand (the weapon hand,
   where the inventory's DAM line shows the 1.5x of a gladiator's attacks), 10 the left, 2 the missile. In the
