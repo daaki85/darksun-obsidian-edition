@@ -668,6 +668,28 @@ can't use area 31's plain sand under its own name, as the kit would color it: us
   in place of 56 or 57 on the row above the face where one goes out.
 - Walls take grid 192. Ground with rubble or shade on it is open.
 
+The kit `dungeon` borrows area 28's stone walls and its floor, for the key `"28"`:
+
+```json
+"recast": {"28": {"kit": "dungeon", "ramp": [80, 80, 81, 96, 80, 17, 18, 19, 58, 101, 20, 21, 102, 24, 25, 103, 26, 26, 27],
+                  "floor": [83, 84, 84, 85, 86, 87, 88]}},
+"walls": [[1, 28, 1], [2, 28, 2], ...]
+```
+
+`floor` is a second ramp for the floor, dark to light, so this kit takes no `land` or `low`. With one color for
+each step of the kit, every color goes where you put it. `areadungeon.py` lays the set. Start from solid
+rock, take the holes out with `dig(west, north, east, south)`, and `lay()` gives the `tile`, `wall` and `grid` of
+every square, shade included. Its rules lay area 28 itself again from nothing but its rock, with 99.5% of the
+squares the same (`test_areadungeon.py` checks it):
+
+- The wall north of a hole shows three rows of face, and the walls beside it take a column each. So a passage
+  across the map three squares wide is dug six rows high, and one down the map five columns wide.
+- The floor runs one row on, under the top of the wall to the south: a wall picture, 1 to 8, over open ground.
+- Two walls side by side end on the same row or at least three rows apart. The set has no pieces for one or
+  two rows, and `faults()` lists where that happens.
+- A wall that ends beside an opening slopes there, and its end shuts one column more.
+- Shade falls two squares to the south-east, from the foot of a face and from walls that run down the map.
+
 Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
 kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
 `"rims": [[40, 22, 5], ...]`. The build makes them scenery with the flag 20h, as Wake's own
