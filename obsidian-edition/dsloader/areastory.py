@@ -6,7 +6,7 @@ import struct
 from functools import lru_cache
 
 from . import (areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
-               ravgear, ravlog, ravscripts, scriptfixes)
+               ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -16,7 +16,7 @@ LOADER_WORDS = {
            *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
            haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, *journal.NUMBERS},
     "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
-             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], *journal.NUMBERS},
+             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], tyrfeyrs.NUMBER, *journal.NUMBERS},
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}

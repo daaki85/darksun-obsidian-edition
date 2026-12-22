@@ -925,6 +925,29 @@ as the party arrives:
 A shift in a map layout (`areahooks.shift`) moves everyone of a number, which is why the watch is made again here.
 Tests: `tests/test_arantnight.py`.
 
+**Feyrs in Tyr's streets** (Wake of the Ravager, `tyrfeyrs.py`; Daaki's pick, 2026-12-22). The game has only great
+feyrs, in Kalak's Pyramid and the Crypt. The *Monstrous Manual* has common ones stalk a city's streets at night, 1-4
+together. The Loader's copy adds them:
+
+- **The creature** is object 7000, made in the copy's OBJEX.GFF from the Great Feyr's (401) with the book's numbers and
+  the hit dice's average, 18. Its race is the Great Feyr's, so its bite's fear is the game's own (special attack 294:
+  Afraid for 2d6 rounds unless saved against as a spell). Its figure is the Great Feyr's picture at five ninths (`small_bank`), as the copy
+  has it by then, so ours and not the original.
+- **The streets** are three box triggers (6Ah) put before the last command of Tyr's master script (MAS 50). Each runs a
+  part of a script of ours, GPL 340, with the square the pack comes from: (99, 35) before the Pyramid, (75, 37) in the
+  middle street, (112, 79) on the south road. It makes them (25h), sets them after the party (08h, 22h 18) and hooks
+  the leader within 12 squares of one (1Bh) and a blow at one (65h) to the game's own start of a fight (GPL 23 at 40).
+- **Once a night**: saved number 197 keeps the night of the last pack, counted from 1 at 18:00. No pack comes while it is
+  tonight's, by day, with one still about, or with flag 188 set (the Mistress of the Garden dead), which thins the
+  Pyramid's own feyrs too.
+- **Sunlight**: "Common feyrs are slain by direct sunlight." Any still about are taken off as the party arrives by day,
+  or as it comes near one.
+- With Day and night off, GPL 340 stays, each part ending at once, as a game saved in Tyr still holds the hooks to it.
+  The master script then only takes off any still about.
+
+The hooks are set as the party arrives, so a game saved in Tyr before this needs to leave the city and come back.
+Tests: `tests/test_tyrfeyrs.py`.
+
 ### A backstab multiplies the weapon's dice only
 
 Part of Thieves as in AD&D (`thief_table`; `game.RULE_BACKSTAB` names it, `RULE_THIEF_TABLE`;
