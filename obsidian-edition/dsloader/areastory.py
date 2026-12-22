@@ -356,7 +356,10 @@ def compile_story(borrowed, region, chunks, taken=None):
 # Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling or Arrows +2.
 GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
-         "Linebreaker": 1186, "Ironbulwark": 1189}
+         "Linebreaker": 1186, "Ironbulwark": 1189,
+         # The market trader's (the merchants' isle): sold at Kel's, Melkor's and Jark's without the isles.
+         "Veiled Robe": 1500, "Metal Great Sword": 1014, "Metal Lotulis": 1013,
+         "Double Spear": 1186, "Trikal": 1012}
 
 
 def gift_owner(name):
@@ -369,6 +372,11 @@ def gift_owner(name):
             "Lotulis +1": (2624, worldgear.weapon(*worldgear.LOTULIS_1)),  # a Hot Springs Guard's clone
             "Linebreaker": (worldgear.TROOP_LEADER, worldgear.weapon(*worldgear.POLEARM_2)),
             "Ironbulwark": (worldgear.GUARDIAN, worldgear.METAL_SHIELD_3),
+            "Veiled Robe": (107, worldgear.VEILED_ROBE),  # Kel
+            "Metal Great Sword": (233, worldgear.weapon(worldgear.METAL_TWOHAND_SWORD)),  # Melkor
+            "Metal Lotulis": (233, worldgear.weapon(worldgear.METAL_LOTULIS)),
+            "Double Spear": (106, worldgear.weapon(worldgear.DOUBLE_SPEAR)),  # Jark
+            "Trikal": (106, worldgear.weapon(worldgear.TRIKAL)),
             }[name]
 
 
@@ -763,6 +771,9 @@ class Story:
         return self.forms[kind, obj]
 
     def reveal(self, script, group, form, *, many=False, bound=False):
+        # The air wavers as the shape does (SL GPL 43's body that isn't there).
+        if self.stock.game == "sl":
+            command(script, 0x5d, 72)
         # Use a short walk for the transformation. The arrival routine replaces
         # the intermediate figures together before the first combat round.
         if not group:   # (an empty list built no figure, so no arrival routine to call: #1267)
