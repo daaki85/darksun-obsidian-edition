@@ -9,6 +9,7 @@ from pathlib import Path
 from . import areaart, areamap, arearecast, dataitems, gff, gpl, islesart, kalzith
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
+STAGES = ("grey-isles", "draj")  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
 SLOTS = {"sl": set(range(1, 46)), "wotr": {1, *range(50, 70)}}
 FREE = {"sl": {1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37}, "wotr": {53, 64}}
 COLS, ROWS, SQ = 128, 98, 16
@@ -74,9 +75,9 @@ def saved_layouts(game, exclude=None, *, staged=True):
     """Reserve staged numbers in the editor only. Installation reads active files alone."""
     folders = [LAYOUTS / game]
     if staged:
-        folders.append(LAYOUTS.parent / "grey-isles" / "areas" / game)
-    # An active file and its staged replacement share a name within this
-    # game's two folders. A Save As elsewhere owns neither reservation.
+        folders += [LAYOUTS.parent / stage / "areas" / game for stage in STAGES]
+    # An active file and its staged replacement share a name within these
+    # folders. A Save As elsewhere owns neither reservation.
     owner = None
     if exclude:
         target = exclude.resolve()

@@ -33,6 +33,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `freeze.py` | the freeze report, from DSCLOG's notes of the timer (Dark Sun Recompiled: its status record, and `Watch`'s report by itself when it stops) | [INTERNALS: the freeze report](DEVELOPMENT-INTERNALS.md#the-freeze-report) |
 | `unblock.py` | takes Windows' "downloaded from the internet" mark off the Loader's files | [README](README.md#one-time-setup) |
 | `namedsaves.py` | the game's saves kept a second time under their names in the game | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
+| `ownsaves.py` | the mod's saves in a folder of their own, for Dark Sun Recompiled started by RecompLauncher (`DS_LOADER_SAVES`) | the module's note |
 
 **Game data: the game's files and records**
 

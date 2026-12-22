@@ -76,6 +76,13 @@ the kank is a giant black ant with six long legs, no longer a recoloured beetle.
 walk sideways. Their chief wears the crown and string of teeth of his portrait, and is a little larger than his people. The
 sick heir lies in a bed like the game's own patient's, and tosses and turns in it (`isles.RESTLESS`).
 
+**The mod's saves in a folder of their own when Dark Sun Recompiled asks** (both games, branch
+`claude/launcher-saves-folder`). **New**: RecompLauncher keeps a game's saves in its own data folder. When Dark Sun
+Recompiled starts the Loader from there (`DS_LOADER_SAVES`), the Loader reads and writes the saves and the roster in
+that folder, and leaves the game's folder as it was. Without it nothing changes (`ownsaves.py`).
+**Fixed** on the way (Wake of the Ravager): older saves keep their dates when the Loader makes their character sheets
+bigger, so a quick save still replaces the oldest one and quick load still loads the newest (`ravager.widen_files`).
+
 **New maps entered from Tyr** (area editor, both games, branch `claude/doorway-from-tyr`). **Fixed**: a new map with a
 doorway from Tyr was left out of the start ("Unexpected end of MAS 50") since the feyrs came to its streets, as was one
 entered from any other map whose script the Loader adds to (54, 55 and 65 in the sequel; 4 and 26 in Shattered Lands).
