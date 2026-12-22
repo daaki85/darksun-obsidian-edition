@@ -57,6 +57,18 @@ hand. In market 286–296 the paving gives way to the earth a stone at a
 time. A map still holds 255 designs at most, but an Isles set may hold
 up to 999.
 
+The four outer sets in Shattered Lands leave the plain ground to the
+game. Their `clear` colors mark where it shows, and the map's `grounds`
+says which area it comes from. The [layout notes](../../../DEVELOPMENT-AREAS.md#what-the-layout-records)
+give the format.
+
+| Map | Set | Ground |
+| --- | --- | --- |
+| Druid's isle, 25 | druid from 103 | Area 33's grass and earth |
+| Giants' isle, 37 | giants from 103 | Area 27's basalt and dark earth |
+| Curse ruins, 12 | ruins from 103 | Area 31's rose sand |
+| Fear maze, 21 | maze from 33 | Area 27's dark earth |
+
 Each bank contains at least twenty hex strings of 256 one-byte local colour indices
 in row order. The accompanying RGB table is the artist's swatch list.
 The Loader matches each used colour to the current palette, excluding
