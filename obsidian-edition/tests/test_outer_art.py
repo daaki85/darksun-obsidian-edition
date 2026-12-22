@@ -92,12 +92,15 @@ class OuterArt(unittest.TestCase):
         self.assertEqual(len({number[at] for at in ((4, 4), (5, 4), (4, 5), (5, 5))}), 4)
         self.assertEqual(number[6, 6], number[4, 4])  # the same corner of the block again, the same number
         self.assertEqual(number[8, 4], number[9, 5])
+        flat = [[33, 166, 166, 166, 166], [33, 151, 151, 151, 151]]  # one tile: one number wherever it stands
+        region, _ = stock.build(dict(layout, grounds={"druid": flat}))
+        self.assertEqual(len({region["RMAP", 25][y*areas.COLS+x] for x, y in ((4, 4), (5, 4), (4, 5), (5, 5))}), 1)
         for wrong in ({"druid": blocks[:1]}, {"druid": [r[:4] for r in blocks]}, {"moss": blocks}):
             with self.assertRaises(ValueError):
                 stock.build(dict(layout, grounds=wrong))
 
     def test_staged_outer_isles_name_their_grounds(self):
-        for name in ("druids-isle", "giants-isle", "curse-ruins", "fear-maze"):
+        for name in ("druids-isle", "giants-isle", "curse-ruins", "fear-maze", "merchants-isle"):
             layout = json.loads((STAGE / (name + ".json")).read_bytes())
             banks = {t[2]["art"].split("/")[1] for t in layout["tiles"] if isinstance(t[2], dict)}
             with self.subTest(name=name):

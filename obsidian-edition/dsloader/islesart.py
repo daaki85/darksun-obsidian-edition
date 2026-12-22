@@ -51,15 +51,20 @@ LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
 TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall",
            *OUTER_PAIRS, "tomb")
+# Names the game lacks, for LOOKS: entries in SL's NAME chunk past the Loader's own (names.OWN +
+# names.EXTRA) and below the area items' (areaitems.finish: 400 on). The area builder writes them
+# into the Loader's copy of GPLDATA; the game reserves as much memory as the chunk is long.
+STAND, LAMP = 398, 399
+NAMES = {STAND: b"Stand", LAMP: b"Lamp"}
 # What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
-# by number). Without one it shows the donor's, "Junk" or "Lever".
+# by number), or one of NAMES. Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {
-    **dict.fromkeys(LAMP_SWITCHES, 249),  # Brazier
+    **dict.fromkeys(("lit-orb", *LAMP_SWITCHES), LAMP),  # the tunnel's five lamps
     "crate": 52, "chest": 52, "jars": 242, "obelisk": 217, "keepers-bell": 166,  # Chest (two), Jar, Obelisk, Gong
     **dict.fromkeys(("standing-stones", "keepers-stone", "kivssan-stone", "collapse"), 165),  # Rock
     **dict.fromkeys(("glyph-door", "curse-door"), 234),  # Door
     "crawl-seal": 283, "hold-bars": 45,  # A Wall, Grate
-    "device-stand": 219, "mirror-door": 132, "tomb": 105,  # altar, Mirrors, Coffin
+    "device-stand": STAND, "mirror-door": 132, "tomb": 105,  # Mirrors, Coffin
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
     "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
     "bone-heap": 282,  # Animal Bones
@@ -124,10 +129,12 @@ def clear_colours(game, donor, number):
     return [n for n, i in enumerate(drawn.get("clear", [])) if i in used]
 
 
-def phase(game, donor, number, x, y):
-    """Which square of the repeating block lies under this tile. A bank's "still" designs, which show
-    little ground, always take the first: a full map has no numbers for four pictures of each."""
-    return 0 if number in bank(game, donor, number).get("still", []) else x % 2 + y % 2 * 2
+def phase(game, donor, number, x, y, grounds):
+    """Which square of the repeating block lies under this tile, whose clear colours show `grounds`
+    (four tile numbers each). A bank's "still" designs, which show little ground, always take the first:
+    a full map has no numbers for four pictures of each. So does a design over grounds of one tile."""
+    still = number in bank(game, donor, number).get("still", [])
+    return 0 if still or all(len(set(g)) == 1 for g in grounds) else x % 2 + y % 2 * 2
 
 
 def over(game, donor, number, chunk, grounds):

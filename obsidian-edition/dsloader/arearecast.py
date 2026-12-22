@@ -32,6 +32,7 @@ from . import art, icons, isles
 
 SIDE = 16
 # A tile that shows this much ground is made for the square of the ground it stands on; the rest keep one.
+# A layout short of tile numbers can ask for more in its own "open".
 OPEN = 48
 
 
@@ -75,6 +76,9 @@ class Recast:
             self.grounds.append([art.decode_frame(chunk)[2] for chunk in tiles])
             self.plain &= len(set(tiles)) == 1
         self.low = set(self.kit["low"])
+        self.open = rule.get("open", OPEN)
+        if type(self.open) is not int or not OPEN <= self.open <= SIDE * SIDE:
+            raise ValueError(f"A recast's \"open\" is a number of pixels, {OPEN} to {SIDE * SIDE}")
         self.source = {}
 
     def ramp(self, steps, ramp):
@@ -102,7 +106,7 @@ class Recast:
         land, shade = self.kit["land"].get(tile), self.kit["shade"].get(tile)
         shown = sum(self.ground(c, land and land[r][k], shade and shade[r][k]) is not None
                     for r, row in enumerate(self.rows(tile)) for k, c in enumerate(row))
-        return x % 2 + y % 2 * 2 if shown >= OPEN else 0
+        return x % 2 + y % 2 * 2 if shown >= self.open else 0
 
     def paint(self, rows, land, phase, shade=None):
         out = []

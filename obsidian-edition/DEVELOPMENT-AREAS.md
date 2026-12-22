@@ -658,6 +658,7 @@ per clear color, in reading order: `"grounds":{"maze":[[27,19,18,7,6]]}`. The
 four repeat in twos both ways, as the game lays them, so one of our tiles
 may take four numbers on the map. The set lists designs that show only a little
 ground under `still`. Those keep to the first of the four and take one number.
+A ground that is one tile four times over takes one number for every design.
 A map using a set with `clear` colors needs this entry, or the bare
 color shows. The editor keeps it when it saves.
 
@@ -675,7 +676,9 @@ one set, and area 5's numbers are the ones to use:
 are the four tiles of the ground above and below the cliff, each `[area, tile]` or
 `{"art": "grey-isles/druid", "tile": 103}`. After that `tiles` entries name area 5's
 rock faces, and `walls` entries its wall pictures 1 to 12, which are the rims
-along the north side. `art/grey-isles/recast/cliffs.json` holds our own stencils of
+along the north side. A rock tile showing at least 48 pixels of ground follows the ground's four
+tiles, so it may take four numbers. A map short of numbers can raise that with `"open": 80`,
+to 256 at most. `art/grey-isles/recast/cliffs.json` holds our own stencils of
 where the ground shows and none of the game's pixels.
 
 `areacliffs.py` lays them. The game's cliffs go up or down one row at most over each
