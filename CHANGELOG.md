@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Elven evenings** (both games, branch `claude/elven-evenings`). **New**: with Day and night on, from 18:00 to 06:00
+elves dance round a fire at Shattered Lands' Elven Caravan and in Tyr's Shadow Square, and an elf throws dice with the
+party for 5, 20 or 50 ceramic pieces. In the caravan Madame Larissa reads the moons for 50, and tells of something the
+party has yet to see to. In the square a Night Trader sells twelve scrolls, potions and fruits no shop of the sequel
+has. The day's people and shops all stay. No saved number is used (`elvenevenings.py`). **Fixed**: a game saved in Tyr
+with feyrs about keeps their hooks (`tyrfeyrs.py`: they had no entry point, by which a save keeps a script's part). The sequel's scripts
+for the feyrs and the elves stay out when their objects could not be made (another mod's file with their numbers).
+
 **Shade in the right colours on entering an area, Wake of the Ravager** (branch `claude/wall-shade-area-change`).
 **Fixed: DSCLOG2**: after a move to another area the shade beside walls and under figures was drawn through
 the last area's table of darker colours, as pink or black specks, until the party walked. The table is now

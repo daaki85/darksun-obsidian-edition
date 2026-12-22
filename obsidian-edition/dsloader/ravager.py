@@ -2789,7 +2789,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     unless ravicons.SKIP is; and the magic items glowing as Shattered Lands' (GLOWS(the copy's chunks so far):
     ravglow's) unless ravglow.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, icons, ravitems, ravscripts, tyrfeyrs
+    from . import ashart, elvenevenings, icons, ravitems, ravscripts, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -2926,6 +2926,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(tyrfeyrs.SKIP)
+    if elvenevenings.SKIP not in skip:  # (Shadow Square's fire and elves by night)
+        made = elvenevenings.object_chunks({**chunks, **new}, wake=True)
+        if made:
+            new.update(made)
+            done.append(elvenevenings.SKIP)
     wide = resized_chunks({**chunks, **new}, SHEET_SIZE)
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)
@@ -3164,7 +3169,7 @@ def skipped(settings: dict) -> frozenset:
     """The patches and spell fixes the switches leave out: the new items (Shattered Lands' switch,
     "new_items": ravgear's), the new spells ("new_spells": ravspells'), Shattered Lands' screens and icons
     (the Options tab's box, ravui.SETTING) and steady pace (gamepatch.STEADY_PACE, "steady_pace"), and the
-    feyrs in Tyr's streets ("night_tint": tyrfeyrs'). The
+    feyrs in Tyr's streets and the elves of Shadow Square ("night_tint": tyrfeyrs', elvenevenings'). The
     switches gone from the tab leave nothing out, as in Shattered Lands (game.ALWAYS_ON: the spells as the
     manual describes them, gamepatch.SPELLS_MANUAL and RAV_SPELLS_MANUAL, and spells kept on the Effects
     screen, gamepatch.EFFECTS_KEPT, among them)."""
@@ -3172,9 +3177,9 @@ def skipped(settings: dict) -> frozenset:
     spells = game.setting_on(settings, "new_spells")  # (the new spells' switch: ravspells)
     screens = settings.get(ravui.SETTING, True) is not False  # (Shattered Lands' screens and icons: ravui)
     pace = settings.get("steady_pace", True) is not False  # (steady pace, Shattered Lands' switch)
-    from . import tyrfeyrs
+    from . import elvenevenings, tyrfeyrs
     night = settings.get("night_tint", True) is not False  # (Day and night, Shattered Lands' switch)
-    return (frozenset() if night else {tyrfeyrs.STILL}) \
+    return (frozenset() if night else {tyrfeyrs.STILL, elvenevenings.STILL}) \
         | (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
         | (frozenset() if screens else {ravui.SKIP}) | (frozenset() if items else {"new_items"}) \
         | (frozenset() if spells else {ravspells.SKIP, *ravspells.SWITCHED_PATCHES})
@@ -3185,7 +3190,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     items in OBJEX.GFF's with Shattered Lands' folder SL_DIR, their pictures'). The three GFF copies, the slow
     ones, are kept from the last start when nothing they are made from has changed (prepcache). Returns why
     the game can't be patched, or None."""
-    from . import prepcache, ravitems
+    from . import elvenevenings, prepcache, ravitems, tyrfeyrs
     skip = skipped(settings)
 
     def cached(copy: str, write, *extra):  # (built again only when what it is made from changed)
@@ -3204,10 +3209,12 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         if ravspells.SUNSTROKE_SKIP not in resources:  # (no Sunstroke record of 2 rounds a level: the game's own spell)
             skip |= set(ravspells.SUNSTROKE_PATCHES)
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
-        cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
-        cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
-               prepcache.file_stamp(os.path.join(dos_dir, ravitems.ADDED_FILE)))
+        objects = cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
+                         prepcache.file_stamp(os.path.join(dos_dir, ravitems.ADDED_FILE)))
+        # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)
+        skip |= {tyrfeyrs.SKIP, elvenevenings.SKIP} - set(objects)
+        cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         write_regions(game_dir, dos_dir, skip)
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:
         return str(e)

@@ -279,6 +279,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Elven evenings](logs/2026-12-22-elven-evenings.md), the Elven Caravan (26) round its fire ring and Tyr's Shadow
+  Square. No water, jug or waterskin noticed.
+
 - [Act 2 house](logs/2026-12-21-isles-act-2-house.md), staged 24's hall, family rooms, sickroom and barracks.
   No water seen; the kitchen and the slave hold's trough not visited.
 
