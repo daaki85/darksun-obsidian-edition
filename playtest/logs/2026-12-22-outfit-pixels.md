@@ -23,7 +23,6 @@ the same places in both.
 | half-giant man | two pale studs of his old clothes on his skirt with the bow | cloth |
 | halfling Psionicists | trousers missing from behind, a brown gap at the hip | drawn |
 | elves, half-elf man, half-giant man, Fighters | the white shoulder guard missing in some pictures | drawn |
-
 | human man Druid | his long cape was drawn only from the side: from behind and in a lunge he had the short mantle alone | drawn |
 | half-elf man Druid and his mixes | only the edges of the cape on a bare back in the low swing | drawn |
 | human woman Thief | a lock of hair outside her hood in ten pictures | the hood's cloth |
@@ -40,9 +39,9 @@ by the new one, with a grab of each. Each grab of a pair differed only on the fi
 clock, the party's own small movements and turning colours.
 
 - **Shattered Lands**: `pens-after-arena`, the party standing in the arena. Fourteen rounds of
-  three figures.
+  three figures, then six more for the second pass.
 - **Wake of the Ravager**: `ravager-roost`, then `startat.py --rav 1 40 30`. The same rounds, with the Mul
-  Thief in one of his own. The half-giant man's studs were behind the halfling there.
+  Thief in one of his own, and six more for the second pass. The half-giant man's studs were behind the halfling there.
 
 The Loader's own dresser was also run without the tool, in a walk and a fight in Shattered Lands: the pictures
 in the game's copy matched the build byte for byte.
@@ -55,6 +54,7 @@ in the game's copy matched the build byte for byte.
   hung out under it from behind in its own green: that part now takes the worn cloak's colours and is its hem.
 - The party stands close together, and the member drawn last covers the others. In the sequel's spot the member of
   object 300 stands behind the thri-kreen, so the figures to look at go to objects 305 and 308.
+- The sequel's log window covers the lower member of the party: shut it (`l`) before a grab, and look at the first one.
 - A picture too large for the object's room is left out, and the tool says so ("room for").
 - Some of the elf man's side pictures (walking 11 to 14) are two columns wider on each side than their masks.
   A repair counted from the mask lands two columns too far left: `classoutfits.Frame.corner` has the right count.
