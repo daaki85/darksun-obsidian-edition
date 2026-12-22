@@ -107,7 +107,7 @@ layout let Check area inspect each locked room.
 | --- | --- | --- |
 | 12 | Sand bar | Mooring (59,94), arrive (64,86), travel (64,87). |
 | 12 | Street | Center (63,70), side paths (58,59) and (69,59). South of row 65 the houses and rubble shut both sides, so everybody from the shore crosses (54,65,20,1). |
-| 12 | Silt yards | West columns 37,39,41,43 and east columns 82,84,86,88 on rows 57 and 61. Eight places per yard. In from the street only by the gaps in the walls: (45,56,3,7), strip (44,55,1,12), and (79,56,3,7), strip (82,55,1,12). |
+| 12 | Silt yards | The silt spawn stand scattered: west (39,56), (36,58), (41,58), (37,60), (42,61), (39,62), east (87,56), (84,58), (89,58), (85,60), (89,60), (86,62). The floaters in the street are at (56,59), (58,62), (69,57) and (70,61). In from the street only by the gaps in the walls: (45,56,3,7), strip (44,55,1,12), and (79,56,3,7), strip (82,55,1,12). |
 | 12 | Square | Court (51,28,26,18), open except for the obelisk at (63,36). Its base straddles two columns. Approach (63,37). |
 | 12 | Tomb | Fork (45,41), doorway (36,39,2,2). Tomb (37,35), approach (37,36). |
 | 12 | Ember cleft | Vent (93,33), approach (93,34). |
@@ -121,7 +121,7 @@ layout let Check area inspect each locked room.
 | 21 | Maze | Columns 83 to 110 north of row 66. Finds at (93,54) and (107,7), and at the far end of the way behind the four rooms (4,35). It ends at the west side of the chamber (112,45). |
 | 21 | Chamber | Stand (119,45), arrive (119,50). |
 | 21 | Glass | Words (114,60,11,1), strip (117,61,5,1), door (119,64), clear (118,64,3,1). |
-| 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
+| 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Six of the court at (102,76), (112,76), (101,78), (105,79), (109,78), (114,78). Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
 
 All pairs below are zero-based (column, row). Rectangles give the
 northwest square, width and height. An object on a wall can stand over a
@@ -155,16 +155,16 @@ three files.
 | 24 | Warehouse | Arrive (88,73), leave (87,76,3,1). Follow the gallery from (71,51) to the east passage (88,54). |
 | 24 | Slave hold | Approach (81,69), door (81,68), inside (81,66), trough (77,66). |
 | 24 | Pens | Steps (93,62,7,3), alarm (92,61,9,1). Glyph door (96,67), approach (96,65). Clear (96,66). Inside (96,70). The young who talks (95,71), the other eleven around on rows 68 to 74. |
-| 16 | West shallows | Close (0,55,17,5). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57). |
+| 16 | West shallows | Winding pale silt that a party can walk: rows 55 to 59, with bays up to row 52 and down to row 62. Close (0,52,17,11). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57), the runners at (22,56), (20,54), (25,54), (19,58) and (26,58). |
 | 16 | Huts | (35,31), (49,32), (90,55), (74,60), (35,60), (44,61), (56,63), (83,64), (63,66), (60,74). Gathering places (60,52) and (69,55). |
 | 16 | Chief | Seat (64,40), Dirssa (64,41). Horn totems (60,40), (67,40), (63,37), (65,37). |
 | 16 | Shaman | Hut (83,43), shaman (83,45), fire (82,47), approach (82,48). |
 | 16 | Burial ground | Kivssan's marker (43,24), approach (43,25). |
 | 37 | Outer shoal | Arrive (57,85), travel (57,86), mooring (56,92). Pyre (68,81), light it from (68,82). |
 | 37 | Causeway | Cross (62,66,4,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
-| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (69,42). The vent the chief warns of (71,38). |
-| 37 | Pen | A ring of boulders. Gap (41,48,1,4), trough (32,48). Herd at (32,50), (35,50), (38,50), (32,53), (35,53), (38,53). |
-| 37 | East cove | Approach (100,38), strip (103,36,1,8). Eight places at columns 105,107,109,111 on rows 38 and 41. |
+| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). |
+| 37 | Pen | A ring of boulders. Gap (41,48,1,4), trough (32,48). Herd at (31,51), (36,50), (38,52), (33,54), (35,52), (37,54). |
+| 37 | East cove | A bay of silt cut into the shore. Approach (100,38), strip (103,36,1,8), the whole way out. Eight silt spawn at (105,37), (110,37), (107,39), (112,39), (109,40), (105,41), (107,42), (111,42). |
 | 37 | Terrace | Steps (48,27,4,6), strips (48,29,4,1) and (38,25,20,1). Stones (45,23) and (55,23), bloom (50,22). Approach (50,23). |
 | 37 | Wind ledge | Steps (78,14,4,6). Stand at (73,6). |
 | 37 | Great crater | (94,65). Reach it from the north-west, between the crag and the cliff. |
