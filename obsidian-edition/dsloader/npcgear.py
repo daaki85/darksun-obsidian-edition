@@ -13,14 +13,16 @@ from pathlib import Path
 import struct
 import zipfile
 
-from . import art, dataitems, npcloadouts, sprites
+from . import art, dataitems, npcloadouts, ravfigures, sprites
 
 DATA = Path(__file__).with_name("npcgear.zip")
 # The studies were drawn in the arena's palette and Tyr's. These numbers of theirs are set by each
 # area for itself: a brown haft there was pink, orange or white elsewhere, and in the sequel a black
 # outline magenta. Each goes to the nearest colour no area changes.
 SL_STEADY = {91: 128, 93: 134, 103: 143, 104: 185}
-WAKE_STEADY = {32: 233, 40: 198, 43: 221, 55: 254, 58: 214, 60: 218, 62: 222, 83: 254, 88: 254, 90: 254}
+# (72 to 78 are ravfigures.OLIVE: Magnolia's trousers, in her redraw too.)
+WAKE_STEADY = {32: 233, 40: 198, 43: 221, 55: 254, 58: 214, 60: 218, 62: 222, 83: 254, 88: 254, 90: 254,
+               **ravfigures.OLIVE}
 
 
 def _bank(bank, edits, steady):
@@ -40,7 +42,7 @@ def _bank(bank, edits, steady):
         # Equal side margins preserve the horizontal origin on mirrored steps.
         blank = [None] * (width + 2 * left)
         frame = [blank[:] for _ in range(top)]
-        frame.extend([None] * left + row + [None] * left for row in rows)
+        frame.extend([None] * left + [steady.get(c, c) for c in row] + [None] * left for row in rows)
         frame.extend(blank[:] for _ in range(bottom))
         for x, y, colour in points:
             frame[y + top][x + left] = None if colour == 255 else steady.get(colour, colour)
