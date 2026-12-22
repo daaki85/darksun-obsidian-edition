@@ -114,6 +114,12 @@ has survives the text page; a world gift can be given on a map without new art. 
 half the time; Check area says when a map has no way in, lists scenes behind a visit or a question as ones to miss, and Check all maps
 names any map that can't be built; actions after a talk, which never ran, are refused.
 
+**Saves made on the new maps stay right** (both games, branch `claude/steady-map-numbers`, from
+[the audit](reports/audit-2026-12-22.md)). **Fixed**: a save names each talk, way out, person, door, search and item of a new map by a
+number, and the Loader gave those out in order at every start. One more map, trigger or Loader script moved the rest, so a save
+made on the Cliff could find both ways out dead. Each part now keeps its number (`areanumbers.py`, `areas/sl-numbers.json`).
+**Dev**: after a change to a shipped map, run `python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER`.
+
 **Sick Toma redrawn, and no more floating** (Grey Isles, both games, branch `claude/toma-sickbed`). **Changed**: the bitten
 crewman lies on a hide on the ground, his head on his pack and one knee up under a blanket, and tosses and turns with the waits of
 the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw a standing figure's shadow, which left a gap
