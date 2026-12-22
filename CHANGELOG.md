@@ -63,6 +63,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.8 ([release notes](release-notes/v2.21.8.md)).
 
+**All 35 Grey Isles figures redrawn** (#1286, Shattered Lands and Wake of the Ravager's sheets). **Changed**: every
+Isles figure is drawn again in the game's own style, with new anchors. In Act 1 that is the salt trader and his guard,
+the sick crewman, the silt runners, the kanks, the wall-walkers, the floaters and the Watcher. No helper changes.
+
+**Dev: the Druid's isle and the giants' isle laid out like the game's own maps** (#1305, #1309). The staged Act 3
+maps, with a map able to borrow Shattered Lands' cliffs in its own colours.
+
 **Shade in the right colours on entering an area, Wake of the Ravager** (#1310, branch `claude/wall-shade-area-change`).
 **Fixed: DSCLOG2**: after a move to another area the shade beside walls and under figures was drawn through
 the last area's table of darker colours, as pink or black specks, until the party walked. The table is now
