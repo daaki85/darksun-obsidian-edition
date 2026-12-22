@@ -1092,6 +1092,8 @@ to check the clear approach to the seat.
   with the `y` or `n` key. [Draj](logs/2026-12-22-draj-way-in.md)
 - **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
+- **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
+  click on the lips lands under the Look box and only shuts it. [Toma's bed](logs/2026-12-22-toma-bed.md)
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not
   run the map's opening script again, so a group that rolled no on the way in stays away, and a
   visit word stays set. Clear the roll's word with `gameflags.py`, then jump to another map and
