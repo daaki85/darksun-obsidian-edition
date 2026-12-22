@@ -88,6 +88,33 @@ Cliff's inland ledges. #1209 (branch `claude/grey-isles-act-1-playable`) moves t
 `grey-isles/areas/sl` to `areas/sl`, which the Loader builds, so every Shattered Lands game has Act 1; the release
 zip ships them, and `grey-isles/` stays the staging folder for later acts.
 
+**Grey Isles: scenery keeps a proper name in the Look box** (#1278) A piece of Isles scenery a script searched or
+switched was named "Junk" or "Lever" in the Look box; it keeps its own name now.
+
+**Grey Isles: wording fixes** (#1273) Every Isles line, Act 1's and the staged acts', read again against the writing
+guide, and the lines that failed rewritten. No flags, items or squares change.
+
+**Dev: the four outer isles' maps** (#1272, with #1258, #1260-#1264, Codex's) Raised walls and fuller ground on the
+staged outer isles (areas 12, 21, 25, 37), Daaki's pick of the versions.
+
+**Dev** (#1269) Play log of Grey Isles Act 1's fights at levels 5 to 10, and a guide recipe for letting the game play
+whole fights by itself.
+
+**Grey Isles: a search marks itself with one bit** (#1277, branch `claude/isles-search-bits`).
+**Fixed (the area builder)**: a one-time search took a whole saved number of its own, and with every
+Acts 3 and 4 draft placed the 47 free numbers ran out: the tunnel, the Cliff and the Druid's isle were
+left out of the start. A search now takes a bit of its layout's "Finds" word, sixteen to a word. A layout
+that names a search's word under `counters` keeps it; the Act 1 layouts' three (157-159) are dropped, as
+no released save has them. Played: the Isles maps all build, and the maze's searches work.
+
+**Grey Isles: the area builder's tools for Acts 3 and 4** (#1271, branch `claude/grey-isles-story-tools`).
+**Dev**: from the drafts of the rest of Acts 3 and 4. A search can set its own named flag (`"flag"`) and
+give its own "closed" message. New tests: `gone` (nobody of a group left on the map, in either form) and
+`member` (anyone in the party of a class). A talk can give a world gift. `reveal-bound` changes the
+ruler into his bound form. A map can have a starlight flag. `rest` can take a number of hours. `member` walks
+the party with the game's own 34h, as GPL 74 does: the draft's field reads of objects 1 to 3 read object
+templates, so a druid second in the party went unseen (played).
+
 **Grey Isles: the greater doppelgangers' mirror images** (#1266, branch `claude/grey-isles-mirror-images`).
 **Dev (DSCLOG)**: at its first turn of a fight, a greater doppelganger (kind 24 at THAC0 11 or better: the
 patriarch and Dirssa, plan decision 29) makes 1d4 + 3 mirror images of itself, the way DJINN_TURN does for the
@@ -106,6 +133,25 @@ spirit tells how Dirssa came home from the black ruins without the hunting songs
 husband, in his hall, what he called their daughter at her birth, and the whole tribe hears Dirssa asked for a
 hunting song: both are greater doppelgangers (9 HD, 65 HP, AC 0, THAC0 11) and change with their guards. The
 matriarch gives the house's signet and the shaman a black relic, each 4,000 XP, once the item is in a pack.
+
+**Wake of the Ravager: the game no longer stops answering after an attack** (#1270, branch `claude/ravager-interrupts-back`).
+**Fixed: DSCLOG2**: four of the helper's routines on the way of an attack (the quiver's last arrow, `AMMO_TURN` and
+`AMMO_OKAY`; the gladiator's armour bonus, `GL_ARMOUR`; the thri-kreen's claws, `KREEN_CLAWS`) handed the game its flags
+with `RETF 2` and left the interrupts the INT had turned off as they were. Until something else turned them on again
+the game heard no key and no click: a sword pointer's click on the shopkeeper south of the opening ambush in Tyr stopped
+it for a minute or more. Each now puts them back as the game had them (`KP_IF_FRAME`). A freeze report of 6 December
+from the opening ambush (no timer tick noted) shows the same signs. Shattered Lands' helper had every such routine right.
+**Dev**: `test_dsclog2_room` reads both helpers' sources and fails on a `RETF 2` with nothing before it to turn interrupts
+back on.
+
+**Shadows no longer flash white, gold or blue for a second** (#1270, branch `claude/ravager-interrupts-back`, both games).
+**Fixed: DSCLOG, DSCLOG2**: the shadows of walls and figures take their colours from a table made from the screen's
+palette. The helpers read that palette in one run of 768 reads. The games turn their moving colours (water, fire) round
+from the timer, and that reads the same port: when it fell inside the helper's run, the run went on from colour 32, and
+the table came out wrong until the next look a second later. The combat log's labels and the cinematics' pointer took
+their colours the same way. Every read now takes one colour at a time with interrupts off, as the games' own do
+(`DAC_READ`, `dos/shared_routines.inc`; `tests/test_palette_read.py`). Seen in Wake of the Ravager's Tyr with a spell
+pointer over a target; Shattered Lands has the same read and the same moving colours.
 
 **Grey Isles Act 2: the tribe's village and the matriarch's plea** (#1259, branch `claude/grey-isles-act-2-village`).
 **Dev**: the builder refuses a death counter written under `flags` (`"Deaths: X"` goes under `counters`): as a
