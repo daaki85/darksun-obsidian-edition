@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
@@ -52,13 +52,17 @@ EFFECTS: Dict[str, object] = {
     # the AC's effects (game.attack_ac, the chance to hit): Armor, Bio-Feedback, Shielded, Dispel Evil, Displaced
     "EFFECT_IMPROVED_AC": 5, "EFFECT_BIOFEEDBACK": 8, "EFFECT_SHIELDED": 89, "EFFECT_DISPEL_EVIL": 28,
     "EFFECT_DISPLACEMENT": 29,
-    "EFFECT_SAVE_PENALTY": NO_EFFECT, "STINK_EFFECT": NO_EFFECT + 5,
+    "EFFECT_SAVE_PENALTY": NO_EFFECT,
     # the new spells' (ravspells: 320-325, their effects the records 113-116 the Loader fills in)
     "GRACE_EFFECT": ravspells.GRACE_EFFECT, "CLAW_EFFECT": ravspells.CLAW_EFFECT,
     "FOG_EFFECT": ravspells.FOG_EFFECT, "FRIENDS_EFFECT": ravspells.FRIENDS_EFFECT,
     "GRACE_SPELL": ravspells.GRACE, "CLAW_SPELL": ravspells.CLAW, "FOG_SPELL": ravspells.FOG,
     "REFLECT_SPELL": ravspells.REFLECT, "SPOOK_SPELL": ravspells.SPOOK, "FRIENDS_SPELL": ravspells.FRIENDS,
     "RESTORE_YOUTH_SPELL": ravspells.RESTORE_YOUTH, "MAGICAL_STONE_SPELL": 121,
+    # the priests' Turn Undead button's (readied at 97699h; its caster level, 97E2Ah, the best of the priest
+    # classes): SL's 190 is the sequel's Conjure Fire Elemental
+    "TURN_UNDEAD": 306,
+    "PSIONIC_FIRST": 0xEB,  # (RAV_PSIONIC_FIRST; game.cast_spell: a spell or a power cast, not a monster's own)
     "NEW_SPELLS": dict(ravspells.SPELLS), "NEW_SPELL_LEVELS": dict(ravspells.LEVELS),
     "INITIATIVE_EFFECTS": {10: -2, 42: 2, 91: -2},  # Blind, Hasted, Slowed
     # the attack's speed (628h:5Ch, 85899h: its halves doubled for 4, halved for 1): Paralyzed 69, and 66 and
@@ -66,7 +70,10 @@ EFFECTS: Dict[str, object] = {
     # Hasted 42 or 51 twice; Slowed 52 half (game.SPEED_EFFECTS; DSCLOG2's SPEED_HALVES the same)
     "SPEED_EFFECTS": (((69, 66, 56), None), ((91, 50), "/2"), ((42, 51), "x2"), ((52,), "/2")),
     "HALVING_EFFECTS": ((77, 0x02), (73, 0x04), (78, 0x80), (38, 0x06)),  # Prot Fire, Cold, Lightning; Fire Shield
-    "HIT_EFFECTS": ((9, 1), (22, -1), (91, -4), (106, 1)),  # Blessed, Cursed, Slowed, Weapon Grafted
+    # Blessed, Cursed, Slowed, Impeded, Weapon Grafted, Heat Exhaustion (its to-hit routine: HIT_EFFECTS_RAV),
+    # then the mod's Fogbolt and the stinkpot's Nauseated (DSCLOG2's NS_SWING, STINK_SWING)
+    "HIT_EFFECTS": ((9, 1), (22, -1), (91, -4), (50, -2), (106, 1), (44, -2), (ravspells.FOG_EFFECT, -3),
+                    (ravager.NAUSEATED, -2)),
     # the effects that rule thief skills out or make one certain (game.THIEF_BLOCKED, THIEF_CERTAIN): SL's
     # by name in the sequel's numbers (SL's 25, Mirror Images, is the sequel's Detect Invisible, which had a
     # thief in Tyr hiding at 0): Berserk 7 and 102, Blind 10, Confused 21, Afraid 35, Feebleminded 37,
@@ -1514,6 +1521,8 @@ class RavGameData(game.GameData):
     def spell_name(self, spell: int) -> str:
         if spell in game.POISON_POWERS:  # (the monsters' poison, a Poisoner's: the records' "Mons273" and on)
             return game.POISON_POWERS[spell]
+        if spell == game.TURN_UNDEAD:  # (the table's "Mons306")
+            return "Turn Undead"
         if 0 <= spell < len(self.spell_names) and self.spell_names[spell]:
             name = self.spell_names[spell]
             if re.fullmatch(r"Mons\d+", name):  # (the table's own label for a monster's power: "Mons305", a thri-kreen's
@@ -1754,6 +1763,7 @@ class RavDiceLog(dicelog.DiceLog):
         # (and the dust's LIGHT: made for the old helper's count of palette changes, which the new one's may match,
         # so its DUST_ON was never set. The combat log's panel forgets its own in the base attach)
         self._dust_light = None
+        heapcheck.WATCH = heapcheck.Watch(wotr=True)  # (the base attach's is Shattered Lands')
         # A new game (a restart reattaches this log): the tint, the ghosts and the Dresser are made
         # again from it at their next pass, as SL's attach makes its own, never kept from the last
         # game (the tint's tables at the old helper's address, the Dresser's old GameData).
@@ -2309,6 +2319,25 @@ class RavDiceLog(dicelog.DiceLog):
         """(SL's _write_slots' table: DSCLOG2's is in its tail.)"""
         return self._slots_table()
 
+    def _routine_parts(self, attacker_combatant: int, target_combatant: int, melee: bool) -> List[Tuple[str, int]]:
+        """What the sequel's to-hit routine works out from an effect rather than adds for having it: the
+        target's Life Drained (2 worse a level), the attacker's Berserk by its preserver level, a Soothe's
+        Extra Hit Points in melee."""
+        g = self.game
+        mine = g._effect_ids(attacker_combatant)
+        parts: List[Tuple[str, int]] = []
+        drained = g._first_effect(target_combatant, LIFE_DRAINED)
+        if drained is not None and drained[8]:
+            parts.append((f"target's Life Drained ({drained[8]})", -2 * drained[8]))
+        attacker = g.combatant_creature(attacker_combatant) if BERSERK in mine else None
+        if attacker is not None:
+            level = g.dual_level(attacker, BERSERK_CLASS) - 1
+            parts.append(("Berserk", level - int(level / 3)))
+        extra = g._first_effect(attacker_combatant, EXTRA_HP) if EXTRA_HP in mine and melee else None
+        if extra is not None and struct.unpack_from("<H", extra, 4)[0] == SOOTHE:
+            parts.append(("Soothe", -2))
+        return parts
+
     def _hit_effects(self, attacker: int, attacker_combatant: int, target_combatant: int, mode: Optional[int],
                      item_type: Optional[int], e) -> List[Tuple[str, int]]:
         """The sequel's to-hit routine (628h:66h, 8599Eh; SL's 5B8h:EDh), besides STR or DEX: the target's
@@ -2317,18 +2346,8 @@ class RavDiceLog(dicelog.DiceLog):
         (SL's _halfling_shot); the girdle of Urnst (DSCLOG2's ITEM_REAR)."""
         g = self.game
         mine, theirs = g._effect_ids(attacker_combatant), g._effect_ids(target_combatant)
-        parts: List[Tuple[str, int]] = []
-        drained = g._first_effect(target_combatant, LIFE_DRAINED)
-        if drained is not None and drained[8]:
-            parts.append((f"target's Life Drained ({drained[8]})", -2 * drained[8]))
+        parts = self._routine_parts(attacker_combatant, target_combatant, mode is not None and mode <= 1)
         parts += [(name, value) for eid, value, name in HIT_EFFECTS_RAV if eid in mine]
-        if BERSERK in mine:
-            level = g.dual_level(attacker, BERSERK_CLASS) - 1
-            parts.append(("Berserk", level - int(level / 3)))
-        if EXTRA_HP in mine and mode is not None and mode <= 1:
-            extra = g._first_effect(attacker_combatant, EXTRA_HP)
-            if extra is not None and struct.unpack_from("<H", extra, 4)[0] == SOOTHE:
-                parts.append(("Soothe", -2))
         if BLURRY in theirs:
             parts.append(("target's Blurry", -2))
         if PRAYER in mine:
@@ -2609,19 +2628,22 @@ class RavDiceLog(dicelog.DiceLog):
                 self.guest.write(self.tsr_hdr + RAV_FESTIVAL_DAY, want)
 
     def _predict(self, attacker: int, target: int) -> List["hitchance.Swing"]:
-        """dicelog's chance to hit, with the parts DSCLOG2 adds at the swing (_after_setup): In Pain's -4 on every
-        swing, Reverse Winds' -5 on a missile from or at one in the winds."""
+        """dicelog's chance to hit, with what the sequel's own to-hit routine adds (_routine_parts), and the
+        parts DSCLOG2 adds at the swing (_after_setup): In Pain's -4 on every swing, Reverse Winds' -5 on a
+        missile from or at one in the winds."""
         swings = super()._predict(attacker, target)
         if not swings:
             return swings
         try:
             pain = 4 if ravspells.PAIN_EFFECT in self.game._effect_ids(attacker) else 0
             winds = RW_TO_HIT if self.in_winds(attacker) or self.in_winds(target) else 0
+            routine = {missile: -sum(n for _, n in self._routine_parts(attacker, target, not missile))
+                       for missile in {s.missile for s in swings}}
         except (struct.error, IndexError, ValueError):
             return swings
         out = []
         for s in swings:
-            worse = pain + (winds if s.missile else 0)
+            worse = pain + (winds if s.missile else 0) + routine[s.missile]
             out.append(s._replace(need=s.need + worse, thac0=s.thac0 + worse,
                                   behind=None if s.behind is None else s.behind + worse) if worse else s)
         return out
@@ -3101,6 +3123,11 @@ class RavDiceLog(dicelog.DiceLog):
         finally:
             itemgate.release(gd)
 
+    def _memory_pass(self) -> List[str]:
+        """The game's memory as Shattered Lands' log has it: a crash report's lines, and one when it runs low."""
+        gd = self.game
+        return [] if gd is None else heapcheck.WATCH.take(self.guest.read, gd.load_seg, gd.ds)
+
     def _walkers_pass(self) -> List[str]:
         """Shattered Lands' stuck walkers (DiceLog._watches' stuckwalk): a person a saved walk left standing for
         good set walking again, the sequel's table (rav_items) writable while it runs."""
@@ -3306,6 +3333,7 @@ RavDiceLog.PASS = (
     _own("aging", lambda log, now, loading: log._aging_pass()
          if log.game is not None and log.game.rules & game.RULE_AGING else None, dicelog.EFFECTS),
     _own("own_party", lambda log, now, loading: log._party_pass(), dicelog.EFFECTS),  # (its weapon specs and features)
+    _own("memory", lambda log, now, loading: log._memory_pass(), dicelog.EFFECTS, quiet=True),  # (heapcheck)
     _take("loading"),
     _take("torch_fuel"),
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)

@@ -169,6 +169,11 @@ def scenery(ref):
             return name
 
 
+def footprint(x, y, half):
+    """The squares the builder shuts under a piece that blocks. HALF: from its middle to its side, in pixels."""
+    return [(col, y//16) for col in range((x-half+4)//16, (x+half-4)//16 + 1)]
+
+
 def label(name):
     return name.replace("-", " ").title() + (" (blocks)" if name != "cleared" else "")
 

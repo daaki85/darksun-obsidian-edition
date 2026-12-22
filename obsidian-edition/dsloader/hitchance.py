@@ -37,7 +37,7 @@ from . import game, kits, specialize, stealth, worldgear
 WAIST_SLOT = game.EQUIP_SLOTS.index("waist")
 THIEF_FLAG = 0x400  # (the sheet's class flags, +12h: a thief)
 STAB_WEIGHT = 40  # (a backstab's weapon weighs this or less: the type's word +4)
-BLUR, BACKSTAB = 55, 2
+BACKSTAB = 2
 GYTHKA_KIND = specialize.KINDS.index("gythka")
 # the game's eight directions (its routine 96C:009Bh, 0EB5Bh: the table at 3779:0000h), by the
 # signs of the squares' difference (x, y): 0 north, then clockwise; a target faces its attacker,
@@ -140,7 +140,7 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     out = []
     for n, h in enumerate(swings):
         missile = h.slot == game.MISSILE_SLOT
-        thac0 = h.thac0 + 2 * _on(effects, target, BLUR) - 2 * _on(effects, target, game.FOG_EFFECT)
+        thac0 = h.thac0 + 2 * _on(effects, target, game.BLUR_EFFECT) - 2 * _on(effects, target, game.FOG_EFFECT)
         if not missile and h.type >= 0 and specialize.kind_of(h.type) in worldgear.SWORD_KINDS \
                 and gd.wears_type(it, game.URNST_GIRDLE_TYPE, WAIST_SLOT):
             thac0 += worldgear.URNST_AC

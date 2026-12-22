@@ -673,13 +673,14 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
         out.update(nighthunters.script_chunks(chunks, field_types, out))
     from . import arantnight  # Arant's guards in their tents by night, and back (arantnight.py)
     out.update(arantnight.script_chunks(chunks, out, night, spear))
-    if elves:  # the Elven Caravan after dark (elvenevenings.py; its people and fire in the objects' copy)
-        from . import elvenevenings
-        out.update(elvenevenings.script_chunks(chunks, out, night=night))
     from . import manualcheck  # no manual check (the dragon's question): always
     out.update(manualcheck.script_chunks(chunks, field_types))
     from . import scriptfixes  # the game's own script bugs mended (scriptfixes.py): always
     out.update(scriptfixes.script_chunks(chunks, out))
+    if elves:  # the Elven Caravan after dark (elvenevenings.py; its people and fire in the objects' copy).
+        # After scriptfixes, which mends Madame Larissa's menu by its place in the script
+        from . import elvenevenings
+        out.update(elvenevenings.script_chunks(chunks, out, night=night))
     from . import alagorn as ag  # what Alagorn says of the Quicksilver Glove and the Helm of Contemplation: always
     out.update(ag.retold_chunks(chunks, field_types, out))
     from . import kurzak  # Kurzak noticing Legcrusher is gone (kurzak.py): always

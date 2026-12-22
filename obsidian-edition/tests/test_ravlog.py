@@ -340,6 +340,42 @@ class SpellRollTests(unittest.TestCase):
         struct.pack_into("<H", record, 144 + 0x28 - 2, effect)
         return dicelog.Entry.parse(bytes(record))
 
+    def test_spells_past_shattered_lands_numbers(self):
+        """The sequel's priest spells of the 4th level up (172-234) and psionic powers (235-268), past Shattered
+        Lands' last number, are spells cast and not monsters' powers: Flame Strike's 6d8 and Rift's 6d6 rounds,
+        rolled behind the overlay manager's stub, have their lines and don't wait for a save as nameless dice."""
+        g, log = self.make()
+        for spell in (172, 198, 234, 235, 268):
+            self.assertTrue(game.cast_spell(spell), spell)
+        self.assertFalse(game.cast_spell(269) or game.cast_spell(306))  # (monsters' powers)
+        strike, rift = bytearray(game.SPELL_SIZE), bytearray(game.SPELL_SIZE)
+        strike[0x1D], strike[0x1E] = 6 << 3 | 1, 8
+        rift[4] = 6 << 4 | 6
+        struct.pack_into("<HH", rift, 5, 0, 60)
+        log.game.spell_record = lambda spell: bytes({198: strike, 234: rift}[spell])
+        log.game.spell_name = lambda spell: {198: "Flame Strike", 234: "Rift"}[spell]
+
+        def rolls(spell, count, sides):
+            out = []
+            for _ in range(count):
+                record = bytearray(dicelog.Entry.SIZE)
+                struct.pack_into("<H", record, 6, 1)  # (each die a 1)
+                struct.pack_into("<4H", record, 20, count, sides, 0, spell)  # (the dice routine's arguments)
+                struct.pack_into("<2H", record, 48 + 6 - 2, spell, 12)  # (its caller's: the spell, the caster level)
+                record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
+                record[128:130] = dicelog.OVERLAY_TRAP
+                out += log.describe(dicelog.Entry.parse(bytes(record)), now=1.0)
+            return out
+        self.assertIn("Flame Strike damage: 6d8", "".join(rolls(198, 6, 8)))
+        self.assertIn("Rift lasts 6 rounds", "".join(rolls(234, 6, 6)))
+        record = bytearray(dicelog.Entry.SIZE)  # the target's magic resistance: a d100, the caller's (target, spell)
+        struct.pack_into("<2H", record, 20, 1, 100)
+        struct.pack_into("<2H", record, 48 + 6 - 2, 0, 198)
+        record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
+        log.describe(dicelog.Entry.parse(bytes(record)), now=1.0)
+        self.assertEqual(log._pending[-1].resistance[:2], (0, 198))
+        self.assertEqual(log._power_lasts(234, "6d6 = 6"), "")  # (only a monster's power is said so)
+
     def test_dispel_magic(self):
         """Dispel Magic at level 7 on Slig's Blessed (no such effect listed: nothing to weigh), as SL's line."""
         _, log = self.make()
@@ -1559,7 +1595,7 @@ class EffectTests(unittest.TestCase):
         ravlog.apply_layout()
         self.assertEqual((game.PARALYZED_EFFECT, game.MIRROR_EFFECT, game.EFFECT_BLESSED, game.AFRAID_EFFECT),
                          (69, 46, 9, 35))
-        self.assertGreaterEqual(game.STINK_EFFECT, ravlog.NO_EFFECT)
+        self.assertEqual(game.STINK_EFFECT, ravager.NAUSEATED)  # (DSCLOG2's stinkpots)
         self.assertEqual((game.EFFECTS_SEG, game.EFFECTS_OFF), (0x3E71, 0x24D))
 
 
@@ -1718,12 +1754,35 @@ class PowerNameTests(unittest.TestCase):
         gd = ravlog.RavGameData.__new__(ravlog.RavGameData)
         names = dict(game.EFFECT_NAMES)
         names[69] = "Paralyzed"
-        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 305 + ["Mons305", "Mons306"]), \
+        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 305 + ["Mons305", "Mons306", "Mons307"]), \
                 mock.patch.object(game, "EFFECT_NAMES", names), \
                 mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: 69 if s == 305 else 0), \
                 mock.patch.object(ravlog.RavGameData, "_power_dice", lambda self, s: ""):
             self.assertEqual(gd.spell_name(305), "Paralysing attack")
-            self.assertEqual(gd.spell_name(306), "special attack 306")
+            self.assertEqual(gd.spell_name(307), "special attack 307")
+
+    def test_turn_undead_is_the_sequels_spell(self):
+        """Turn Undead is the sequel's spell 306 (the table's "Mons306"); SL's 190 is its Conjure Fire
+        Elemental, which floated "Turn Undead" over its caster and counted as it in the fight's summary."""
+        from unittest import mock
+        names = [""] * 190 + ["Conjure Fire Elemental"] + [""] * 115 + ["Mons306"]
+        log = ravlog.RavDiceLog(FakeGuest(0x10000))  # (the sequel's layout from here)
+        self.addCleanup(ravlog.restore_layout)
+        log.game = ravlog.RavGameData.__new__(ravlog.RavGameData)
+        floated = []
+        with mock.patch.object(ravlog.RavGameData, "spell_names", names), \
+                mock.patch.object(log, "_name", lambda c: "Dag"), \
+                mock.patch.object(log, "_float", lambda who, text, *a: floated.append(text)), \
+                mock.patch.object(log, "_fire_sun", lambda *a: ""), \
+                mock.patch("dsloader.sizes.not_person", lambda *a: None), \
+                mock.patch("dsloader.immunity.reason", lambda *a: None):
+            for spell in (190, 306):
+                record = bytearray(dicelog.Entry.SIZE)
+                struct.pack_into("<H", record, 6, spell)
+                struct.pack_into("<HHH", record, 20, 0, 1, spell)
+                struct.pack_into("<H", record, 184, dicelog.KIND_CAST)
+                log.describe(dicelog.Entry.parse(bytes(record)))
+        self.assertEqual(floated, ["Conjure Fire Elemental", "Turn Undead"])
 
     def test_power_past_255_keeps_its_dice(self):
         """Issue #550: the damage dice come from the sequel's own record (its powers go past 255), so power 278,
@@ -1764,7 +1823,12 @@ class LayoutHolderTests(unittest.TestCase):
             if not name.startswith("dsloader.") or module is None or module in holders:
                 continue
             for key in profile:
-                if key in vars(module) and hasattr(game, key) and vars(module)[key] == getattr(game, key) != profile[key]:
+                if key not in vars(module) or not hasattr(game, key) or getattr(game, key) == profile[key]:
+                    continue
+                # (the sequel's value too, but in its own modules: one first imported while the sequel is
+                # attached, as spellbook by an earlier test here, copies that)
+                own = name.startswith("dsloader.rav")
+                if vars(module)[key] == getattr(game, key) or not own and vars(module)[key] == profile[key]:
                     copies.append(f"{name}.{key}")
         self.assertEqual(copies, [], "read these through game (game.NAME), not a copy")
 class PassStepTests(unittest.TestCase):

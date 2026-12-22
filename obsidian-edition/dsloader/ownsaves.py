@@ -10,11 +10,14 @@ of the Ravager's character sheets bigger (ravager.widen_files), the unmodded gam
 """
 
 import os
-from typing import Optional
+import re
+from typing import List, Optional
 
 from .files import find_file
 
 SAVES_ENV = "DS_LOADER_SAVES"
+CLOUD_SAVES = "cloud_saves"  # GOG's folder, which its own shortcut puts over the game's in DOSBox
+SAVE_NAME = re.compile(r"SAVE\d\d\.SAV")  # (the unmodded game's ten)
 NAMES = ("shatteredlands-obsidian", "wakeofravager-obsidian")
 
 
@@ -47,3 +50,28 @@ def bring(game_dir: str) -> str:
             stamp = os.stat(path).st_mtime
             os.utime(to, (stamp, stamp))  # (the date it was saved: the oldest quick save is written over)
     return own
+
+
+def bring_cloud(game_dir: str, saves: str) -> List[str]:
+    """Wake of the Ravager's saves made from GOG's own shortcut, copied to SAVES, the folder the Loader's game
+    reads. GOG's shortcut keeps them in the game folder's cloud_saves, which no engine the Loader starts mounts
+    for this game, so they didn't show in its load window. Only a slot SAVES has nothing in is filled: with a
+    save in both, the player's own choice is needed. cloud_saves is left as it is. The names copied."""
+    from . import ravager
+    from .gff import write_atomic
+    cloud = find_file(game_dir, CLOUD_SAVES)
+    copied: List[str] = []
+    if cloud is None or not os.path.isdir(cloud):
+        return copied
+    for path in ravager.sheet_files(cloud):
+        name = os.path.basename(path).upper()
+        if not SAVE_NAME.fullmatch(name) or find_file(saves, name) is not None:
+            continue  # (the roster and the running game's files belong with the saves already there)
+        with open(path, "rb") as f:
+            data = f.read()
+        to = os.path.join(saves, name)
+        write_atomic(to, data)
+        stamp = os.stat(path).st_mtime
+        os.utime(to, (stamp, stamp))
+        copied.append(name)
+    return copied

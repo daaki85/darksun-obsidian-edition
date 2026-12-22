@@ -390,6 +390,48 @@ class ShowSpellsTests(unittest.TestCase):
         count = gd._word(game.EFFECT_COUNT)
         self.assertEqual({mem[base + i * 10 + 6] for i in range(count)}, {game.CLAW_EFFECT})
 
+    def test_full_table_left(self):
+        """192 records fill the game's table: none is written past it, and none moved."""
+        mem = bytearray(0x10000)
+        base = game.EFFECTS_OFF
+        for i in range(game.EFFECTS_MAX):
+            mem[base + i * 10:base + i * 10 + 10] = struct.pack("<hhhBBBb", i // 40, i // 40, 1, 2, i % 40, 0, 0)
+        gd = mock.Mock()
+        gd.guest = types.SimpleNamespace(read=lambda a, n: bytes(mem[a:a + n]), item_gate=None,
+                                         write=lambda a, data: mem.__setitem__(slice(a, a + len(data)), data))
+        gd.ds, gd.load_seg = 0, -game.EFFECTS_SEG
+        gd._word = lambda off: struct.unpack_from("<H", mem, off)[0]
+        gd.combatants.return_value = {5: 5}
+        for count in (game.EFFECTS_MAX, 300, 0xFFFF):
+            with self.subTest(count=count):
+                struct.pack_into("<H", mem, game.EFFECT_COUNT, count)
+                before = bytes(mem)
+                celgor.Show()._effects(gd, 5)
+                self.assertEqual(bytes(mem), before)
+
+    def test_game_held_while_written(self):
+        """The records are read again once the game is held still: an effect it added meanwhile is kept."""
+        mem = bytearray(0x10000)
+        base = game.EFFECTS_OFF
+        added = struct.pack("<hhhBBBb", 9, 9, 1, 2, 7, 0, 0)
+
+        def hold():
+            if not struct.unpack_from("<H", mem, game.EFFECT_COUNT)[0]:
+                mem[base:base + 10] = added
+                struct.pack_into("<H", mem, game.EFFECT_COUNT, 1)
+
+        gd = mock.Mock()
+        gd.guest = types.SimpleNamespace(read=lambda a, n: bytes(mem[a:a + n]),
+                                         item_gate=types.SimpleNamespace(open=hold),
+                                         write=lambda a, data: mem.__setitem__(slice(a, a + len(data)), data))
+        gd.ds, gd.load_seg = 0, -game.EFFECTS_SEG
+        gd._word = lambda off: struct.unpack_from("<H", mem, off)[0]
+        gd.combatants.return_value = {5: 5}
+        celgor.Show()._effects(gd, 5)
+        count = gd._word(game.EFFECT_COUNT)
+        self.assertEqual(count, 6)  # (the game's one, his claw and his four spells)
+        self.assertEqual(bytes(mem[base + 50:base + 60]), added)
+
     def test_base_ac(self):
         """A human's natural 10."""
         sheet = celgor.stronger_sheet(bytes(game.SHEET_SIZE))

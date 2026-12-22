@@ -161,7 +161,7 @@ def project(masks, entry, files):
     x, y, lift, flags, obj = entry
     obj = abs(obj)
     rd = files.get(("RDFF", obj))
-    if rd and dataitems.HEADER.unpack_from(rd)[2] in (1, 2):
+    if rd and dataitems.HEADER.unpack_from(rd)[2] in (1, 2, 5):  # (5: 58 of Wake's people)
         raise ValueError("Choose fixed scenery. Items and creatures can move.")
     left, top, bmp = struct.unpack_from("<hh6xH", files["OJFF", obj], 2)
     frame = pixels(files["BMP ", bmp])

@@ -46,6 +46,8 @@ def _rows(text: "tk.Text") -> int:
 
 # (the Music device's hint: the device is for Shattered Lands; launch.write_conf_wotr leaves the sequel's music, its
 # CD's audio tracks, as it is)
+# the Options tab's Engine choice for Dark Sun Recompiled: never in settings.json, where it is no engine chosen
+RECOMPILED_ENGINE = "recompiled"
 # the Options tab's engine, in a window Dark Sun Recompiled's picker opened (launch.RECOMPILED_NOW)
 RECOMPILED_ENGINE_NOTE = ("This window was opened from Dark Sun Recompiled, so the games started here, Shattered Lands "
                           "and Wake of the Ravager, start on Dark Sun Recompiled. To play in DOSBox-X or GOG's DOSBox, "
@@ -531,9 +533,11 @@ class Viewer:
         # Recompiled reads none of them, so they are greyed out in a window opened from it)
         motor = section("engine", "DOSBox (from the next start)")
         ttk.Label(motor, text="Engine", font="LedgerHeading").pack(anchor="w")
-        self.engine = tk.StringVar(value=dosboxx.engine(settings))
+        self.engine = tk.StringVar(value=self._engine_shown(settings))
         engine_controls = []
-        for value, text in ((dosboxx.DOSBOX_X, "DOSBox-X (the default when there is one: it comes with the mod "
+        engines = [(RECOMPILED_ENGINE, "Dark Sun Recompiled (the default when it is found)")] if (
+            launch.recompiled_program(settings) is not None) else []
+        for value, text in (*engines, (dosboxx.DOSBOX_X, "DOSBox-X (the default when there is no Recompiled: it comes with the mod "
                                                "on Windows; elsewhere choose your own below)"),
                             (dosboxx.GOG, "DOSBox 0.74, which comes with the game")):
             radio = ttk.Radiobutton(motor, text=text, value=value, variable=self.engine,
@@ -772,13 +776,26 @@ class Viewer:
                 "Ravager can't start it, and the 6th-level priest spells use the Loader's own icons. If it is "
                 "installed, choose its folder.")
 
+    @staticmethod
+    def _engine_shown(settings: dict) -> str:
+        """The engine the next start of the game uses, for the Engine choice: with none chosen, Dark Sun
+        Recompiled when it is found (launch.recompiled_now's order), else DOSBox-X or GOG's DOSBox."""
+        if dosboxx.chosen(settings) is None and launch.recompiled_program(settings) is not None:
+            return RECOMPILED_ENGINE
+        return dosboxx.engine(settings)
+
     def _engine_chosen(self) -> None:
         """Remember the engine; it applies the next time the game is started. DOSBox-X chosen with
-        no program named, or one too old: said, and the choice kept (the start says it again)."""
+        no program named, or one too old: said, and the choice kept (the start says it again). A click
+        on the one already shown is a choice too, saved as one: shown only as the default until then,
+        it would give way to a Recompiled found later."""
+        self._options_shown.pop(dosboxx.SETTING, None)  # (so it is written, changed or not)
         self._options_changed()
         if self._options_shown.get(dosboxx.SETTING) != self.engine.get():
             return  # (not saved: the status line says why)
-        if self.engine.get() == dosboxx.DOSBOX_X:
+        if self.engine.get() == RECOMPILED_ENGINE:
+            self.status.set("Engine: Dark Sun Recompiled, from the next start.")
+        elif self.engine.get() == dosboxx.DOSBOX_X:
             line = self._dosbox_x_line()
             self.dosbox_x_status.set(line)
             wrong = dosboxx.problem({dosboxx.PATH_SETTING: self.dosbox_x_path})
@@ -1051,9 +1068,10 @@ class Viewer:
         self.ring_mode.set(rings.mode({}))
         self.game_speed.set(str(launch.DEFAULT_SPEED))
         self.picture.set(launch.DEFAULT_PICTURE)
-        # (no engine chosen: DOSBox-X when one is found, else GOG's; the DOSBox-X program and the
+        # (no engine chosen: the one the next start finds, _engine_shown; the DOSBox-X program and the
         # soundfont file stay remembered)
-        self.engine.set(dosboxx.engine({dosboxx.PATH_SETTING: self.dosbox_x_path}))
+        kept = {key: value for key, value in launch.load_settings().items() if key != dosboxx.SETTING}
+        self.engine.set(self._engine_shown({**kept, dosboxx.PATH_SETTING: self.dosbox_x_path}))
         self._show_midi(midiout.DEFAULT)
         # (the game's speed in the same write as the switches, and success said only once it went in, #806)
         if not self._options_changed(every=True, retry="press Restore defaults again"):
@@ -1974,7 +1992,7 @@ class Viewer:
                 for old in ("turn_popups", "turn_popups_level", "turn_popups_detail"):  # (the turn pop-up, gone)
                     settings.pop(old, None)
                 settings.update(changes)
-                if every:
+                if every or settings.get(dosboxx.SETTING) == RECOMPILED_ENGINE:  # (Recompiled: no DOSBox chosen)
                     settings.pop(dosboxx.SETTING, None)
                 launch.save_settings(settings)
         except OSError as e:  # (settings.json held elsewhere: kept as it was, not saved over)
