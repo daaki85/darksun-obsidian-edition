@@ -3176,7 +3176,7 @@ class DiceLog:
         """festivals.NUMBER at CLOCK's festival (festivals.mark; RavDiceLog: through its read-only guest)."""
         from . import festivals
         festivals.mark(self.game, clock)
-        if getattr(self.game, "night_words", None):
+        if getattr(self.game, "night_words", None) or getattr(self.game, "star_words", None):
             from . import areaweather
             areaweather.mark(self.game, clock)
 
