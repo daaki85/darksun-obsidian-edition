@@ -2996,7 +2996,7 @@
       ],
       "mood": "peaceful",
       "group": "House guards",
-      "loot": [{"item": "inixhide"}, 1023, 1026, {"gift": "Headsman"}]
+      "loot": [{"gift": "Inixhide"}, 1023, 1026, {"gift": "Headsman"}]
     },
     {
       "at": [960, 848, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
@@ -3085,8 +3085,7 @@
   "counters": {"Deaths: Pens guard": 174},
   "items": {
     "signet": {"base": 2244, "name": "Signet Ring", "quest": true, "shared": true},
-    "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"},
-    "inixhide": {"base": 1022, "name": "Inixhide", "bonus": 1, "value": 6000}
+    "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"}
   },
   "shadows": {"paint": []}
 }

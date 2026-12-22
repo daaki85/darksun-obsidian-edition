@@ -36,7 +36,25 @@ sequel's power 250. An item of that power put on Ar'anda's cloak slot took AC 4 
 and looks like a freeze: the log says only "rolls came too fast to record". The sequel's window is 640x480 for the game's 320x200: a picture's y times 200/480 is the y `ravclick.py`
 wants. A click on the wrong slot says "ILLEGAL PLACEMENT" and the item stays in hand.
 
-**Not played.** The ruler's fight to its end with the last build, the fight against all eight giants to its end, their
-bodies searched, and the sequel's first attack missed (tested on the helper's own code only).
+**The ruler's fight won.** `grate-user`'s party raised to levels 7 to 9 (`award.py`, a fight in the giants' cove, `levelup.sh`), the
+face-binder shown to the ruler: over in 4 rounds, 292 damage dealt and 62 taken. The first attack on the ruler missed with the
+cloak's line. The dead ruler ends Displacement, the last box gives 15,000 experience, and T on the body gives Cromwell the cloak.
+The fight waits while the look pointer is up: put the walk arrow back (`pointer.py walk 60 150`) and it starts.
+
+**The eight giants** against the same party (levels 7 to 9, about 330 HP together), under Computer Control. With four of the eight at
+1 HP (left so by `fightout.sh`, which weakens everyone on the map: set the HP back after it) the party won in 4 rounds and took
+138 damage. With seven at their full 63 HP the whole party was down in round 3, two of those giants dead. The chief who has paid his 800
+ceramic for the silt spawn drops nothing more.
+
+**The icon drawn again.** Daaki found the first one (the game's cloak with violet glints) too like the Cloak of Protection's. It
+is now an upright hooded cloak in pale cloth with blue glints. The pictures above show the first one.
+
+**Alagorn's story** ([img](img/2026-12-22-cloak-of-displacement/alagorn.png)). `giveobj.py 0 4620`, then `startat.py 0x07 71 30`
+stands the party by him and he talks at once: 1, 1, Y, then 5 (Clothes), 3. A menu run through to its end needs a click before
+the next.
+
+**The wide item box** on Dark Sun Recompiled, its window 1024x576
+([img](img/2026-12-22-cloak-of-displacement/wide-box.png)): `PT_WIDE_SHEETS=1`, I, a slow right-click on the item.
+While another build ran, the title took longer than `loadsave.sh` waits, and its clicks were lost: LOAD SAVED GAME again by hand.
 
 **Water.** None looked for. The area's page has a trough in the erdlus' pen on the giants' isle (32,48).

@@ -208,7 +208,7 @@ class Staging(unittest.TestCase):
             self.assertEqual(a["at"][2]["stats"]["ac"], 10)
             self.assertEqual(a["at"][2]["stats"]["abilities"], [17, 18, 18, 12, 16, 12])
             self.assertTrue({1023, 1026} <= set(i for i in a["loot"] if isinstance(i, int)))
-        self.assertEqual(house["items"]["inixhide"], {"base": 1022, "name": "Inixhide", "bonus": 1, "value": 6000})
+        self.assertEqual(sum({"gift": "Inixhide"} in a["loot"] for a in armed), 1)
         self.stock.build(house, borrowed=areaart.Imports(self.stock))
         barracks = next(a for a in house["actors"] if a.get("group") == "Barracks")
         self.assertFalse(areastory.fought(house, barracks))
