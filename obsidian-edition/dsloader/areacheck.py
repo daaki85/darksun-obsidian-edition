@@ -201,6 +201,9 @@ def check(stock, layout, region):
         if not other:
             starts.append((x, y))
             exits = cells
+    if not starts and layout["area"] != layout["source"]:
+        results.append(Finding("No way in, so no paths were checked. Add a doorway, or list the squares a move "
+                               "brings the party to as arrivals"))
     reached = flood(grid, starts, exits) if starts else None
     if reached is not None and exits and not exits & reached:
         results.append(Finding("No path back to the doorway", tuple(door["inside"][:2])))

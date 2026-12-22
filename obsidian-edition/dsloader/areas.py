@@ -13,6 +13,9 @@ STAGES = ("grey-isles", "draj")  # campaigns whose unfinished maps wait in FOLDE
 SLOTS = {"sl": set(range(1, 46)), "wotr": {1, *range(50, 70)}}
 FREE = {"sl": {1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37}, "wotr": {53, 64}}
 COLS, ROWS, SQ = 128, 98, 16
+# What a layout with something wrong in it can raise while it is built.
+ERRORS = (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, OverflowError,
+          RecursionError, gff.GffError, gpl.ScriptError)
 OBJECT = struct.Struct("<hhbBh")
 
 
@@ -549,8 +552,7 @@ def install(folder, dos, game, other_folder=None):
     del LEFT_OUT[:]
     try:
         _install(folder, Path(dos), game, other_folder)
-    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
-            OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
+    except ERRORS as e:
         LEFT_OUT.append(f"the new areas ({e})")
         return f"Could not build {game} areas: {e}"
     from . import areatest
@@ -659,8 +661,7 @@ def _install(folder, dos, game, other_folder, paths=None):
                 sky, night, *more = climate or [None, None]
                 climate = [sky, night, timed, *more[1:]]
             made = gff.write_gff(data, region)
-        except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error,
-                OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
+        except ERRORS as e:
             LEFT_OUT.append(f"the area in {path.name} ({e})")
             continue
         taken.update({word: path.name for word, bit in claims})

@@ -389,9 +389,10 @@ def compile_story(borrowed, region, chunks, taken=None):
             names.extend(bytes(max(0, (index + 1) * itemtables.NAME_SIZE - len(names))))
             names[index * itemtables.NAME_SIZE:(index + 1) * itemtables.NAME_SIZE] = name.ljust(itemtables.NAME_SIZE, b"\0")
         chunks[itemtables.NAMES_CHUNK] = bytes(names)
-    objects = borrowed.objects
-    if borrowed.chunks:
-        objects = {**objects, **borrowed.chunks}
+    if borrowed.objects is None:  # (a map with no art of its own to allocate for: world_gift reads them too)
+        borrowed.objects = borrowed.stock.objects
+    # (always a copy: a moved gift is added to it, and must not stay behind when the layout is refused)
+    objects = {**borrowed.objects, **borrowed.chunks}
     return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
 
 
@@ -624,6 +625,7 @@ class Story:
         self.counters = layout.get("counters", {})
         self.chunks = chunks
         self.master = ("MAS ", layout["area"])
+        self.hooks = []
         self.foe = 7 if stock.game == "wotr" else 2
 
     def automatic(self, name):
@@ -666,10 +668,8 @@ class Story:
         self.append(hook)
 
     def append(self, hook):
-        data = self.chunks[self.master]
-        if not data.endswith(b"\x31"):
-            raise ValueError("Area script needs an end")
-        self.chunks[self.master] = data[:-1] + hook + data[-1:]
+        """A command for the area's own script, put there once the whole story is built."""
+        self.hooks.append(hook)
 
     def condition(self, node, trigger=False, script=None):
         self.members = []
@@ -1686,6 +1686,7 @@ class Story:
             for x, y, _, _, n in entries:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
+        fought = fought_groups(self.layout)
         for actor in actors:
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
                         "sight attacked killed")
@@ -1772,7 +1773,7 @@ class Story:
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
-                              actor.get("group") in fought_groups(self.layout),
+                              actor.get("group") in fought,
                               islesart.LOOKS.get(islesart.scenery(ref))))
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.
@@ -1892,6 +1893,7 @@ class Story:
                     self.append(areas._command(0x65, 1, index, -obj))
         for obj, script in strikes.items():
             self.register(script, 0x65, -obj)
+        areahooks.register(self.chunks, self.master, b"".join(self.hooks))
         if self.ambushes:
             self.imports.ambush_rows = [e for e in entries if abs(e[-1]) in self.ambushes]
             entries = [e for e in entries if abs(e[-1]) not in self.ambushes]

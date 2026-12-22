@@ -11,7 +11,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, arealimits, areas, areaset, areastory, areatest, gpl, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, arealimits, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
@@ -25,7 +25,7 @@ from .areas import COLS, ROWS, SQ, OBJECT
 CROSS = "#78e7ff"
 SHORT = {"sl": "SL", "wotr": "WotR", "isles": "Isles"}
 MODES = ("Ground", "Blocking", "Objects")
-ERRORS = (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, struct.error, gff.GffError, gpl.ScriptError, OverflowError, RecursionError)
+ERRORS = areas.ERRORS
 
 
 def change(rows, key, *values):
