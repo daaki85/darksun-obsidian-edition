@@ -1003,7 +1003,8 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         worldgear.ELVEN_CLOAK_OBJECT in new_objects, tome.TOME_OBJECT in new_objects,
         on["pens_gear"] and objects_ok, worldgear.HAYNEEDLE_OBJECT in new_objects,
         champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot, commander=pair[1] if objects_ok and pair else None,
-        night=chosen.get("night_tint", True) is not False))]  # (Alagorn knows
+        night=chosen.get("night_tint", True) is not False,
+        spear=worldgear.ARANT_SPEARMAN in new_objects))]  # (Alagorn knows
     # the weapons by their own pictures; the Elven Leader gives the cloak, Father Garyn the tome and
     # Merzol's hay stash Hayneedle, of its own object)
     if with_kalzith:

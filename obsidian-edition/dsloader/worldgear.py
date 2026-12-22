@@ -506,6 +506,7 @@ WEAPON_RACK, PENS_RACK = 1647, 131  # (the slave pens' rack, its entity in PENS)
 # the map (renumbering it in the save doesn't bring it back: something else there keeps 2563).
 NOT_AN_OBJECT = 2563
 PENS_RACK_OBJECT = 2599
+ARANT_SPEARMAN = 2628  # (Arant's guard with the Double Spear +2)
 RACK_TYPE = 0x6C  # (the weapon racks' item type)
 DAGOLAR, BALKAZAR = 26, 14  # (Dagolar: the one with Dag's Dagger, object 26; his double is 27)
 # Wake of the Ravager's magic weapons (the user's, 2026-11-25), placed by the walkthrough's way through the
@@ -530,7 +531,7 @@ RAVAGER_MAGIC: Tuple[Gift, ...] = (
     Gift("Guard", (weapon(*LOTULIS_2),), (108,), LOWER_CASTLE, clone=(17, 2626)),
     Gift("Body", (weapon(*TWOHAND_SWORD_2),), (UPPER_CASTLE_BODY,), UPPER_CASTLE),
     Gift("Magera", (weapon(*TRIKAL_2),), (71,), SSURAN_RUINS, clone=(49, 2627)),
-    Gift("Arant's Guard", (weapon(*DOUBLE_SPEAR_2),), (82,), GLADIATORS, clone=(349, 2628)),
+    Gift("Arant's Guard", (weapon(*DOUBLE_SPEAR_2),), (82,), GLADIATORS, clone=(349, ARANT_SPEARMAN)),
     Gift("Treasure chest", (weapon(*TWOHAND_SWORD_3),), (TREASURE_CHEST,), WYRM_SCHOOL, clone=(337, 2629)),
     # the obsidian lotulis +1 and the bone great sword +1 (the user's, 2026-11-25): each on a foe
     # of his own object (RGNFF's people, no clone): Dakaren, Jasmine's captor at the Silt Sea (with

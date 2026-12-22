@@ -86,6 +86,11 @@ triggers, foes, talks, things to use and chests in either game. A click shows wh
 and what its scripts do in plain words. Steps nobody has worked out say so (100 of 67,566 commands in
 Shattered Lands, 263 of 108,215 in Wake of the Ravager).
 
+**Arant's camp sleeps at night** (Shattered Lands, branch `claude/arant-night-guards`). **New**: with Day and night on,
+arriving at the camp between 18:00 and 06:00 finds ten of the twelve guards in their tents and two on watch by
+torchlight. By day all twelve are back. Once the camp has been attacked nobody moves with the hour, so the guards
+the party killed stay dead. No saved number is used (`arantnight.py`).
+
 **Hunters after dark in Shattered Lands' wilderness** (branch `claude/hunters-after-dark`). **New**: with Day and
 night on, arriving on a wilderness map between 18:00 and 06:00 doubles the chance of wandering foes, and the
 rampager comes only at night, as the so-ut does in *Terrors of the Desert* (15% of the draws on its maps, was 5%

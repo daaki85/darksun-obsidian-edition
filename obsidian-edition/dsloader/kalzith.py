@@ -603,7 +603,7 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
                   magic: bool = True, cloak: bool = False, tome: bool = False,
                   pens: bool = True, hay: bool = False, champions: bool = False,
                   lantern_slot: bool = True, commander: Optional[bytes] = None,
-                  night: bool = True) -> Dict[Tuple[str, int], bytes]:
+                  night: bool = True, spear: bool = False) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of GPLDATA: his conversation, and the master script running it (and
     Semyon's, semyon.py; Dinos's and the Trustee's questions, pensasks.py; Alagorn on Kreenfang
     and Shadowseeker, alagorn.py), each part only if switched on (the Options tab's new content)."""
@@ -669,6 +669,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     if night:  # the wilderness's wandering foes by the hour (nighthunters.py): with Day and night on
         from . import nighthunters
         out.update(nighthunters.script_chunks(chunks, field_types, out))
+    from . import arantnight  # Arant's guards in their tents by night, and back (arantnight.py)
+    out.update(arantnight.script_chunks(chunks, out, night, spear))
     from . import manualcheck  # no manual check (the dragon's question): always
     out.update(manualcheck.script_chunks(chunks, field_types))
     from . import scriptfixes  # the game's own script bugs mended (scriptfixes.py): always
@@ -929,11 +931,11 @@ def write_scripts(source: str, dest: str, kalzith: bool = True, semyon: bool = T
                   ring: bool = True, arms: bool = True, magic: bool = True, cloak: bool = False,
                   tome: bool = False, pens: bool = True, hay: bool = False, champions: bool = False,
                   lantern_slot: bool = True, commander: Optional[bytes] = None,
-                  night: bool = True) -> None:
+                  night: bool = True, spear: bool = False) -> None:
     """The game's GPLDATA.GFF (SOURCE, only read) with Kalzith's conversation (and the rest of
     the new content switched on), to DEST."""
     _write(source, dest, lambda data: script_chunks(data, kalzith, semyon, vulture, ring, arms, magic, cloak, tome, pens,
-                                                             hay, champions, lantern_slot, commander, night))
+                                                             hay, champions, lantern_slot, commander, night, spear))
 
 
 def write_region(source: str, dest: str, gifts=()) -> None:
