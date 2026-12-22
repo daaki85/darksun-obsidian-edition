@@ -407,9 +407,10 @@ class Stock:
                 for col in range(x // SQ - 1, x // SQ + 2):
                     grid[square(col, row)] = 64
             elif name and name != "cleared":
-                width = struct.unpack_from("<h", borrowed.chunks["OJFF", abs(obj)], 2)[0] * 2
-                for col in range(max(0, (x-width//2+4)//SQ), min(COLS, (x+width//2-4)//SQ+1)):
-                    grid[square(col, y//SQ)] = 64
+                half, = struct.unpack_from("<h", borrowed.chunks["OJFF", abs(obj)], 2)
+                for col, row in islesart.footprint(x, y, half):
+                    if 0 <= col < COLS:
+                        grid[square(col, row)] = 64
         for x, y, value in layout.get("grid", []):
             grid[square(x, y)] = number(value, 0, 255)
         region["GMAP", src] = bytes(grid)

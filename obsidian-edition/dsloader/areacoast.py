@@ -13,7 +13,7 @@ from collections import Counter
 from typing import NamedTuple
 
 from . import areapiece, areas, arearecast, ravshine
-from .areacliffs import BLOCKED, FACE, LAND, LOW, Terrain, steps
+from .areacliffs import BLOCKED, FACE, LAND, LOW, TOP, Terrain, steps
 from .areas import COLS, ROWS
 
 SHAPES = "ground", "crag", "front", "back"
@@ -206,7 +206,8 @@ def slab(north, south, west, east, left, right):
     up, down = smooth(rim, west, east, False), smooth(face, west, east, True)
     for q in range(west, east+1):
         for at, _, row in tips:
-            up[q], down[q] = max(up[q], row - abs(q-at)), min(down[q], row + 1 + abs(q-at))
+            away = max(0, abs(q-at) - 1)  # the end piece itself keeps its row
+            up[q], down[q] = max(up[q], row - away), min(down[q], row + 1 + away)
     return [(2*q, y) for q, y in up.items()], [(2*q, y) for q, y in down.items()], "".join(ends)
 
 
@@ -227,10 +228,10 @@ def track(squares, face, ends):
     away = 1 if face else -1  # the ends of a face stand higher than what is between them, a rim's lower
     if ends[0]:
         line[1] = line[2] - away
-        line[0] = line[1] - away
+        line[0] = line[1]  # an end piece keeps its row
     if ends[1]:
         line[-2] = line[-3] - away
-        line[-1] = line[-2] - away
+        line[-1] = line[-2]
     corners = [(2*q, y) for q, y in zip(range(first, last+1), line)]
     letters = ("L", "R", "FUD") if face else ("l", "r", "fud")
     return first, steps(corners, letters[0] if ends[0] else "", letters[1] if ends[1] else "", letters[2])
@@ -262,7 +263,29 @@ def standing(stock, layout, use):
     for x, y, picture, *owner in layout.get("rims", []):
         if not owner:
             land.wall[y][x] = picture
+    # A crag's top is the same ground, shut. It shows where rock with rubble at its foot stands before it.
+    shut = {(i % COLS, i // COLS) for i, value in enumerate(grid) if value >= BLOCKED}
+    shut = {(x, y) for x, y in shut if land.kind[y][x] == LAND}
+    for x, y in areapiece.spread([(x, y-1) for (x, y), *_ in rubble(land)], shut):
+        land.kind[y][x] = TOP
+    for x, y in shut:  # beside a corner of rock, or under a rim
+        land.shut[y][x] = bool(land.kind[y][x] == LAND and (land.rock[y][x ^ 1] or y and land.wall[y-1][x]))
     return land
+
+
+def rubble(land):
+    """The columns of rock with rubble at their foot, as a crag's are. Each is a list of squares from the top down."""
+    faces = {t for rows in land.kit["face"].values() for pair in rows for t in pair}
+    feet = {t for pair in land.kit["foot"].values() for t in pair[-1]} - faces
+    found = []
+    for x in range(COLS):
+        for y in range(ROWS):
+            if land.rock[y][x] in feet:
+                top = y
+                while top and land.rock[top-1][x]:
+                    top -= 1
+                found.append([(x, row) for row in range(top, y+1)])
+    return found
 
 
 def meets(land, x, row, wall):
@@ -297,16 +320,8 @@ def touched(land, squares):
 
 def clear(land, island):
     """Take an island away, to lay it again. Gives the squares of the rocks that stand on it."""
-    kit = arearecast.kit(KIT)
-    feet = {t for pair in kit["foot"].values() for t in pair[-1]} - {t for rows in kit["face"].values() for r in rows for t in r}
-    rocks = set()
-    for x, y in island:
-        if land.wall[y][x] and land.kind[y][x] == LAND:
-            rocks.add((x, y))
-        if land.rock[y][x] in feet:
-            while land.rock[y][x]:
-                rocks.add((x, y))
-                y -= 1
+    rocks = {(x, y) for x, y in island if land.kind[y][x] == TOP or land.wall[y][x] and land.kind[y][x] == LAND}
+    rocks.update(at for column in rubble(land) if column[-1] in island for at in column)
     for x, y in island:
         land.put(x, y, LOW)
         land.shut[y][x] = False
@@ -329,7 +344,9 @@ def join(land, before):
                 continue
             old = [row for row in range(start, y) if ground(x, row) and not before.rock[row][x]]
             if old and (ground(x, start) or ground(x, start-1)):
-                old = range(start, y)  # The old ground goes on past the new face, to a shore or cliff of its own.
+                # The old ground goes on past the new face, to a shore or cliff of its own. The squares at its two
+                # ends may be shut for its corner and its rim.
+                old = [*range(start, y), *(row for row in (start-1, y) if ground(x, row) and land.shut[row][x])]
             else:  # Old ground in front of the new face, with its rim.
                 old += [row-1 for row in old if row > start and before.wall[row-1][x]]
             for row in old:
@@ -377,8 +394,12 @@ def draw(stock, layout, shape, squares, use=None):
     new = copy.deepcopy(old)
     lay(new, shape, squares)
 
-    changed = [(x, y) for y in range(ROWS) for x in range(COLS) if new.shut[y][x] or any(
-        getattr(new, name)[y][x] != getattr(old, name)[y][x] for name in ("kind", "rock", "wall"))]
+    squares = [(x, y) for y in range(ROWS) for x in range(COLS)]
+    for x, y in squares[COLS:]:  # what an old rim leant over
+        if old.wall[y-1][x] and not new.wall[y-1][x] and new.kind[y][x] == LAND and not new.rock[y][x ^ 1]:
+            new.shut[y][x] = False
+    changed = [(x, y) for x, y in squares if any(
+        getattr(new, name)[y][x] != getattr(old, name)[y][x] for name in ("kind", "rock", "wall", "shut"))]
     if not own(layout):
         layout.setdefault("recast", {})[str(arearecast.key(stock.game, KIT))] = {
             "kit": KIT, "ramp": list(use.ramp), "land": use.land, "low": use.low}
@@ -393,6 +414,10 @@ def draw(stock, layout, shape, squares, use=None):
     tiles = {(r[0], r[1]): r for r in layout.get("tiles", [])}
     edits = {(r[0], r[1]): r for r in layout.get("grid", [])}
     ends = {picture for step in "lr" for pair in kit["rim"][step] for picture in pair}
+    # Nobody walks on silt. Round a plateau on a plain they do, and there the low ground stays open.
+    grid, low = stock.build(layout)[0]["GMAP", layout["area"]], {key(ref) for ref in use.low}
+    lows = [grid[i] < BLOCKED for i, ref in enumerate(shown(stock, layout)) if key(ref) in low and not grid[i] & WALL]
+    plain = 2 * sum(lows) > len(lows)
     for x, y in changed:
         kind, wall = new.kind[y][x], new.wall[y][x]
         if new.rock[y][x]:
@@ -400,10 +425,8 @@ def draw(stock, layout, shape, squares, use=None):
         elif kind != old.kind[y][x] or old.rock[y][x]:
             ref = (use.low if kind == LOW else use.land)[x % 2 + y % 2 * 2]
             tiles[x, y] = [x, y, *(ref if isinstance(ref, list) else [ref])]
-        walk = kind == LAND and not new.shut[y][x] and wall not in ends
+        walk = kind == LAND and not new.shut[y][x] and wall not in ends or plain and kind == LOW and not wall
         edits[x, y] = [x, y, (0 if walk else BLOCKED) | numbers.get(wall, 0)]
-        if old.wall[y][x] and not wall and y+1 < ROWS and new.kind[y+1][x] == LAND and not new.shut[y+1][x]:
-            edits[x, y+1] = [x, y+1, edits.get((x, y+1), [0, 0, 0])[2] & WALL]  # what the old rim leant over
     layout["tiles"], layout["grid"] = list(tiles.values()), list(edits.values())
     count = len(areapiece.designs(stock, layout))
     if count > areapiece.MOST:
