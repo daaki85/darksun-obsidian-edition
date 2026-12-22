@@ -651,6 +651,8 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-copied-pieces.md) | Houses, a crypt and doors copied from the games' own maps, walked into in both games |
 | [2026-12-22](2026-12-22-test-from-here.md) | The area editor's Test from here, started from its button in both games |
 | [2026-12-22](2026-12-22-isles-content-check.md) | The Isles' content beside the stock maps: the market, who moves, a silent award, an attack on a villager |
+| [2026-12-22](2026-12-22-isles-three-figures.md) | The redrawn giant, patriarch and ruler standing and fighting; a test layout needs an `objects` row for each actor |
+| [2026-12-22](2026-12-22-isles-all-figures.md) | All the redrawn Isles figures standing and fighting, 25 and then all 35; what a test layout may take out, and which record each figure needs |
 | [2026-12-22](2026-12-22-isles-ground-textures.md) | The outer isles on the game's own grass, earth, basalt and sand |
 | [2026-12-22](2026-12-22-isles-laussa-last-battle.md) | Laussa's news of the Isles (the young, Kivssan, the hush money and her cold shoulder) and the Isles war band in the last battle; her Ssovan menu loops in area 10 |
 | [2026-12-22](2026-12-22-isles-content-additions.md) | Grey Isles: the added sounds, first words, helpers, returning foes and trader; living foes no longer doubled |
@@ -856,3 +858,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-fear-maze-layout.md) | The fear maze's new layout: walked from the stair to the court, two ambushes, the prisoner, the great glass opened; switched pictures need both frames |
 | [2026-12-22](2026-12-22-feyrs-in-tyr.md) | Feyrs in Tyr's streets: three streets, a pack a night, the bite's fear, sunlight; a freeze of the game's own keyboard code found |
 | [2026-12-22](2026-12-22-ravager-area-shade.md) | Wake of the Ravager's shade after a move to another area: the last area's colours before, right at the first drawing after, on five areas; Shattered Lands not affected |
+| [2026-12-22](2026-12-22-two-keys-freeze.md) | Two keys pressed close together stop either game for good; the guard mended, with a control |

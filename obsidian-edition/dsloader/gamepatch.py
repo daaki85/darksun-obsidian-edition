@@ -1803,6 +1803,12 @@ PATCHES = (
     # same code, and a recast there too (ravager.py's "ms_setup")
     Patch("ms_spend", 0x720F7, bytes.fromhex("803efb54ff"), _site(MS_SPEND_SITE, 5)),
     Patch("pp_pointer", 0x1D757, bytes.fromhex("be7717"), _site(PP_POINTER_SITE, 3)),
+    # The game's own keyboard interrupt (355FFh) asks the BIOS whether a key waits (INT 16h, AH 1) and then reads
+    # it (AH 0), interrupts on. Its guard against a second keyboard interrupt in between, "test byte [cs:0Ah],0",
+    # is never true, so that one took the key, and the first waited for a key for ever: every later key went the
+    # same way, and no key or click reached the game again. The 0 made 1: the second leaves the key to the first,
+    # which reads until none is left. The same in the sequel (ravager.py's "keys_once")
+    Patch("keys_once", 0x35608, bytes.fromhex("2ef6060a0000"), bytes.fromhex("2ef6060a0001")),
 )
 
 

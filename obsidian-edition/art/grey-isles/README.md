@@ -3,8 +3,9 @@
 These figures ship with the area editor and Loader. The
 [original art archive](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-creatures/pictures.zip)
 records the first designs. Use the banks here at run time. The SL
-redraws have their own anchors in `sl/anchors.json`. Wake keeps the
-original pictures and registration points.
+redraws have their own anchors in `sl/anchors.json`. The 19 figures that
+Wake has too are the same drawings in its own steady colours, with their
+anchors in `anchors.json`.
 
 * `sl` holds the Shattered Lands pictures. `wr` uses Wake of the Ravager's
   stable region colours. Each figure has a base and combat bank.
@@ -36,8 +37,8 @@ The planted feet move back by the same amount in the side view. The
 knees fold on the return swing. The attack raises the forelegs, extends
 the head and claws, then lowers them before returning to stance.
 
-The ruler uses the common doppelganger’s grey ramp. In Wake its front stance is
-26 × 39 pixels beside the common 21 × 33. Pale raised scars cross the
+The ruler uses the common doppelganger’s grey ramp. Its front stance is
+29 × 36 pixels beside the common 22 × 28. Pale raised scars cross the
 chest and arms. A single glint marks the obsidian point in the brow.
 Use the disguise’s face before `reveal-ruler self` and `ruler` for the true form. The six additional
 32 by 32 talk faces (captain, son, giant chief, elder, ruler and the Old Watcher) have separate SL
@@ -51,7 +52,7 @@ The Old Watcher is a separate halfling raaig. His 22-pixel figure
 carries a lamp. Gaps in his robe let the floor show through. His hair
 and robe carry their own highlights and shadows to the outer pixels. Each
 game has its own 32 by 32 portrait palette. Kivssan keeps his
-original face and banks.
+original face.
 
 The skimmer has two 64 × 57 pictures in both palettes. Use `skimmer`
 for the wreck with the detached wheel and `skimmer-intact` for the
@@ -93,6 +94,43 @@ and proportions of the drawings. No donor pictures are shipped.
 | 84, ssurran | `dirssa`, `chief`, `warrior`, `female`, `shaman`, `young` |
 | 312, unarmed | `doppelganger`, `ruler` |
 | 182, Gilal | `heir` (reclined, keep stationary) |
+
+The figures were redrawn on 2026-12-22, nearly all from a body of the game's own with new light, clothes and
+head. The number before the slash is the body's walking picture, the one after its fights.
+
+| Body | Figures |
+| --- | --- |
+| 280 / 281, ssurran | `warrior`, `female`, `dirssa`, `chief`, `shaman`, `young`, `kivssan`, `silt-runner`, `silt-spearman`, `silt-leader` |
+| 1563 / 1564, robed man | `patriarch` |
+| 1124 / 1125, robed woman | `matriarch`, `salt-trader` |
+| 384 / 385, slim woman | `daughter`, `heir-well` |
+| 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well` |
+| 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid` |
+| 154 / 155, robed woman | `watcher` |
+| 2329 / 2330, bare man | `doppelganger` |
+| 48 / 49, Blind One | `ruler` |
+| Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
+| 563 / 564, bald man with an axe | `salt-guard` |
+| 1131 / 1132, boulder walker | `wood-golem` |
+| 2224 / 2225, tentacled beast | `silt-spawn` |
+| 2079 / 2080, great beetle | `kank` |
+
+`heir` (in his bed) is drawn from nothing. `survivor` is the head and chest of `survivor-well`, propped on his pack
+with a blanket over his legs. `erdlu` keeps its first shape under new scales and a yellow neck.
+`wall-walker` and `floater` keep their first shapes and poses to the pixel under new light: ringed tail and rows of
+scales on the one, a round ribbed dome and whole arms on the other.
+
+Where a body of the game's own lies under a figure, each pixel takes its light from the same pixel of that body
+and its colour from the figure's own cloth, skin or scale. That brings back the game's near-black folds and
+hatched scales. The giants swing on Gilad's own redrawn body in every frame, because his original attack
+pictures show a thinner man. Most hit and fallen frames follow the game's own
+(pictures 2054 to 2100, frames 12 and 13). The table of poses above gives the rules records, which stay as
+they were: a figure given another base record than its own stops the game on entering the area.
+
+To judge a figure, compare it with the game's own people, not with averages. No outline: the edge of the
+body is its own cloth or skin, a step darker at the right and below. The light falls from above and slightly
+left, with one highlight to a muscle or fold. Folds are one pixel wide. Near-white is kept for steel, bone
+and hair.
 
 The new art templates supply no encounter stats. The five new figures
 use editor record templates 55 (captain), 78 (heir), 84 (shaman and

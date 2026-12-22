@@ -1430,7 +1430,8 @@ the key's letter. The same key again, the loop not run since (the screen pauses
 it), turns into Escape, which closes the screen. U on the inventory or I on USE
 goes through (the game switches screens) and moves `OVERHEAD` to it; any other
 key there clears it. The game reads a key in its keyboard interrupt (35600h:
-a peek, `AH=1`, then the read, `AH=0`), so `OVERHEAD` changes only on the read
+a peek, `AH=1`, then the read, `AH=0`; `keys_once` mends its guard, without which a
+second key's interrupt between the two took the key and the read waited for ever), so `OVERHEAD` changes only on the read
 (`MK_READ`), and both give the same key. `PANEL_TICK` clears `OVERHEAD` when the
 map runs again.
 

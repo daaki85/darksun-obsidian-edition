@@ -146,6 +146,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravburst.sh NAME SECONDS [X Y W H]` | a burst of window grabs of the running Wake of the Ravager ($WORK/rav.pid's DOSBox), as fast as `import` goes (about 15 a second), into $WORK/burst/NAME-NNN.png, then a sheet of up to 24 of them, evenly spaced,... |
 | `ravclick.py X Y [left\|right\|none] [PID]` | Wake of the Ravager's click.py: moves the pointer to game pixel X,Y (320x200) by relative moves until the game's own pointer (DS:A109h x, A10Bh y; |
 | `ravclick_recomp.py X Y [left\|right\|none]` | ravclick.py's click on Dark Sun Recompiled's Wake of the Ravager ($WORK/dsun.pid): the X pointer moved by absolute moves inside the program's window (its size read with xdotool, any size) until the game's own pointer... |
+| `keyhammer.py PIDFILE N` | 20 keys with no pause between, N times, in either game, and whether the map's main loop still runs (the two-keys freeze, `keys_once`: slow DOSBox to 1000-2000 cycles with Ctrl+F11) |
 | `ravclock.py HOUR \| +HOUR` | Wake of the Ravager's clock moved to HOUR (0-23) of its present day, in memory (its GAME_TIME_PTR 9C0Ch and scale 9C0Ah, ravlog's; |
 | `ravcopied.py` | which of the Loader's copies the running sequel ($WORK/rav.pid) has opened: DSCLOG2's COPIED word (its header's +146), each bit named from dos/dsclog2.asm's COPIES table (the game file and the copy it was sent to). |
 | `ravcreation.py [ROLLS] [RULES] [PID]` | Wake of the Ravager's creation screen checked, the die pressed ROLLS times (default 20; |
