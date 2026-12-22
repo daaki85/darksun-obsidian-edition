@@ -192,6 +192,26 @@ Tyr); a weapon painted in the same colour replaces the tag. The half-giants keep
 the halfling man keeps his. `tests/test_spriteskin.py`; the measurements and DOSBox comparison are in
 the [play log](../playtest/logs/2026-12-21-skin.md).
 
+`outfitrepairs.py` repairs the class outfits by the pixel after their layers are read: `SPOTS` for every
+outfit of a figure (the game's own white dots, holes), `PATCHES` for the outfits named (a piece one pose
+left out, a loose scrap). A patch joins its region, so armour covers it like the cloth round it; one marked
+`CLOTH` joins the outfit's own cape or hood, which a worn cloak dyes. Draw a patch with the light of the body
+under it and an uneven edge, and look at it in both games' colours: Wake of the Ravager shows 53 to 56 as teal
+and 188 and 189 as leaf green, so a fold needs 53 between them. (`ravdress.Colours.CLOTH` gives 53 to 56 four teals from
+dark to light. By distance alone 55 and 56 were one colour.) Where a figure of the game's own
+wears the garment on that body, recolour it rather than draw one. The Druids' cape, in the outfit archives, comes from two
+such figures. One is the caped old man (pictures 2123 and 2124), who stands on the human man's body. The other is the
+human woman's own green cape (2099 and 2100), which the two women keep from the side and from behind. To put the old man's
+cape on another body, the human man's plain picture (2095 and 2096) was bent, pixel by pixel, until it lay on that
+body in the same pose, with the wristbands matched first; the same bend then carried the cape. Each of its colours became
+the green of about the same light, up to the palest. Over and under it each figure keeps the cloth it had: the human man's
+leafy collar lies on the cape, and the Mul's tunic leaves one shoulder bare. The cape's folds are the outfit's `cloak`, so
+a worn cloak dyes them; the black lining (254) is not dyed. A worn belt lies under it (the archive's `-belt` layers leave
+the cape out). An outfit's image and its dye may be wider and taller than its masks, for a cape
+that reaches further than the body. Points are in the game's own picture; `Frame.corner` says where that picture begins on the layer's
+wider image. To see one picture of an outfit in the running game, use `playtest/outfitpose.py`
+([play log](../playtest/logs/2026-12-22-outfit-pixels.md)).
+
 The game keeps every picture it loads in a table of 300 slots and a store of
 a fixed 741,376 bytes, appends a slot (and the room after the last) for each
 picture number it hasn't got, and gives neither back until an area loads. So

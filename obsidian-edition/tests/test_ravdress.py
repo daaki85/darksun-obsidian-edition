@@ -52,6 +52,16 @@ class ColourTests(unittest.TestCase):
         colours = ravdress.Colours(palette, [(10, (63, 0, 0)), (11, (0, 0, 63))])
         self.assertEqual((colours(0), colours(40), colours(41)), (0, 10, 11))
 
+    def test_green_cloth_keeps_its_steps_of_light(self):
+        """The four greens of a cape stay four colours, in the same order from dark to light."""
+        palette = [(0, 0, 0)] * 256
+        palette[53:57] = (0, 93, 64), (20, 117, 72), (56, 141, 85), (105, 165, 113)
+        greens = [(156, (0, 101, 97)), (155, (0, 121, 113)), (154, (0, 141, 125)), (153, (0, 161, 141))]
+        cloth = ravdress.Colours(palette, greens, cloth=True)
+        self.assertEqual([cloth(p) for p in range(53, 57)], [n for n, _ in greens])
+        without = ravdress.Colours(palette, greens[1:], cloth=True)  # (a region without one of them: the nearest)
+        self.assertEqual({without(p) for p in range(53, 57)} - {155, 154, 153}, set())
+
     def test_glints_cycle(self):
         """Shattered Lands' cycled colours (a magic item's glint on the figure) go to the sequel's run of the same
         colour, not to a steady one: they shimmer as in Shattered Lands."""

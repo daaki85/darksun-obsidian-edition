@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "game": "sl",
+  "source": 11,
+  "area": 11,
+  "name": "Teaquetzl",
+  "arrivals": [[53, 92]],
+  "objects": [
+    [null,[912,1376,0,14,-66]]
+  ],
+  "shared": {"News": "draj-market.json"},
+  "flags": {"Serf roll": {"number": 169, "bit": 0}},
+  "actors": [
+    {
+      "at": [912, 1376, 66],
+      "mood": "talk",
+      "face": 26,
+      "group": "Messenger",
+      "talk": [
+        {
+          "text": "You again! Have you seen Ylakez yet?",
+          "if": "News",
+          "answers": [
+            {"text": "  How do we get into Draj?", "next": "way"},
+            {"text": "  Where is she?", "next": "where"},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "text": "Are you the ones who beat the army? I walked five days to find you!",
+          "answers": [
+            {"text": "  What happened?", "next": "news"},
+            {"text": "  Who sent you?", "next": "who"},
+            {"text": "I can't talk now. Goodbye."}
+          ]
+        },
+        {
+          "id": "who",
+          "text": "Ylakez sent me. She used to live near here, so she knew the way. She said you'd listen.",
+          "answers": [
+            {"text": "  I'm listening. What happened?", "next": "news"},
+            {"text": "I can't talk now. Goodbye."}
+          ]
+        },
+        {
+          "id": "news",
+          "text": "The crops by the city wall died in one night! Then my brother wouldn't wake up. Now there are nine like him.",
+          "actions": [{"set": "News"}],
+          "answers": [
+            {"text": "  What killed the crops?", "next": "crops"},
+            {"text": "  Who is Ylakez?", "next": "ylakez"},
+            {"text": "  How do we get into Draj?", "next": "way"},
+            {"text": "We'll go. Goodbye.", "next": "thanks"}
+          ]
+        },
+        {
+          "id": "crops",
+          "text": "I don't know! They were green when we lay down. In the morning they were gray, and they broke when you touched them.",
+          "answers": [
+            {"text": "  Who is Ylakez?", "next": "ylakez"},
+            {"text": "  How do we get into Draj?", "next": "way"},
+            {"text": "We'll go. Goodbye.", "next": "thanks"}
+          ]
+        },
+        {
+          "id": "ylakez",
+          "text": "A templar's daughter, but she's no templar! She brings us bread at night. The guards would kill her for it.",
+          "answers": [
+            {"text": "  Where is she?", "next": "where"},
+            {"text": "  How do we get into Draj?", "next": "way"},
+            {"text": "We'll go. Goodbye.", "next": "thanks"}
+          ]
+        },
+        {
+          "id": "where",
+          "text": "In Draj, with the weavers. They have a big house west of the avenue.",
+          "answers": [
+            {"text": "  How do we get into Draj?", "next": "way"},
+            {"text": "We'll go. Goodbye.", "next": "thanks"}
+          ]
+        },
+        {
+          "id": "way",
+          "text": "Not by the gates! Take the drain in our fields. In the sewers, look for a pipe that runs green. Ylakez climbs that to the market.",
+          "answers": [
+            {"text": "  Do the guards watch the drain?", "next": "drain"},
+            {"text": "  Where is she?", "next": "where"},
+            {"text": "We'll go. Goodbye.", "next": "thanks"}
+          ]
+        },
+        {
+          "id": "drain",
+          "text": "A few still do. Most of them marched off with the army. You know how many came back.",
+          "answers": [{"text": "  Where is Ylakez?", "next": "where"}, {"text": "We'll go. Goodbye.", "next": "thanks"}]
+        },
+        {"id": "thanks", "text": "Hurry! My brother hasn't eaten since it started."}
+      ],
+      "sight": {"range": 4, "unless": "News", "actions": [{"talk": true}]}
+    }
+  ],
+  "encounter": {"visit": "Serf roll", "every": true, "if": {"fact": 138}, "chance": 100, "group": "Messenger"},
+  "requires": ["draj-market.json", "draj-villa.json", "draj-pyramid.json", "draj-sewers.json"]
+}

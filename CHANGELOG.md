@@ -59,12 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**The slig is large** (Shattered Lands, branch `claude/book-sizes`, Daaki's choice from
-[the audit](reports/audit-2026-12-22.md)). **Changed**: the Slig is large, 7 feet as *Terrors Beyond Tyr* has it (p. 98),
-man-sized before: weapons roll their dice against the large (a long sword 1d12, not 1d8), and the cahulaks and the trikal
-can't tangle one. Wake of the Ravager has no slig. Both mastyrials stay large though the book has them smaller, as the
-game draws them taller than a half-giant. **Docs**: the audit's report said the Terror Blade does 2d4 in Shattered Lands.
-It does 1d4 in both games.
+**Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Changed**: every human,
+half-elf, halfling and Mul Druid, alone or in a mix of classes, wears one long green cape in every picture. From the
+front it wraps both arms down to the wrist and shows its black lining. Each keeps the tunic it had, the human man his
+leafy collar over the cape and the Mul one bare shoulder. In Wake of the Ravager green cloth shows four shades, not
+three (`ravdress.py`). **Fixed**: the Mul's tunic keeps its top in two
+swings, halfling Psionicists keep their trousers seen from behind, the half-giants' tunic no longer all but goes in the
+low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard no longer comes and goes. The human woman
+Thief's hair stays inside her hood. White dots and grey beads on the halflings, bracer metal on the half-giants' bare
+wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
+woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
+**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
 
 **A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
@@ -98,6 +103,13 @@ Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMP
 in the README. The magic weapons by class tables are on the items pages, one for each game. Each class's weapons are listed
 in full once, under "What each class may use". **Dev**: `tests/test_classweapons.py` checks that list, and the clerics' by
 sphere, against the game's item types and the Loader's class rules.
+
+**The slig is large** (Shattered Lands, branch `claude/book-sizes`, Daaki's choice from
+[the audit](reports/audit-2026-12-22.md)). **Changed**: the Slig is large, 7 feet as *Terrors Beyond Tyr* has it (p. 98),
+man-sized before: weapons roll their dice against the large (a long sword 1d12, not 1d8), and the cahulaks and the trikal
+can't tangle one. Wake of the Ravager has no slig. Both mastyrials stay large though the book has them smaller, as the
+game draws them taller than a half-giant. **Docs**: the audit's report said the Terror Blade does 2d4 in Shattered Lands.
+It does 1d4 in both games.
 
 **The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
 players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80

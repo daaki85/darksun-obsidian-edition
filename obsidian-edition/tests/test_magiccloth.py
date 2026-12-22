@@ -77,7 +77,8 @@ class MagicClothTests(unittest.TestCase):
                 for f, frame in enumerate(classoutfits.frames(role, combat, model)):
                     pose = f + 15 * combat
                     base, worn = (art.decode_frame(p, f)[2] for p in (empty, cloak))
-                    cells = {(x, y) for x, y, _ in frame.equipped_cape}
+                    # (the Druid's own long cape takes the dye)
+                    cells = {(x, y) for x, y, _ in (frame.cloak if role == "Druid" else frame.equipped_cape)}
                     self.assertTrue(cells, (obj, pose))
                     protected = {point for slot in (classoutfits.FOREARM, classoutfits.BOW,
                                  classoutfits.LEFT_FOOT, classoutfits.RIGHT_FOOT)
