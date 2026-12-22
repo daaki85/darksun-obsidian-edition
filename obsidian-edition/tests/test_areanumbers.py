@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areanumbers, areas, gff, icons, kalzith, launch
+from dsloader import areanumbers, areas, gff, gpl, icons, kalzith, launch
 from dsloader.areanumbers import ENTRY, FIND, ITEM, OBJECT, WORD, Book
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
@@ -75,7 +75,19 @@ class ShippedMaps(unittest.TestCase):
         self.assertFalse(problem or areas.LEFT_OUT, problem or areas.LEFT_OUT)
         scripts = gff.read_gff((dos / kalzith.SCRIPTS_FILE).read_bytes())
         objects = gff.read_gff((dos / icons.OBJECTS_FILE).read_bytes())
-        rows = {n: (place, scripts.get(("GPL ", script))) for n, place, script in kalzith.ENTRY.iter_unpack(scripts[kalzith.ENTRIES])}
+        entries = list(kalzith.ENTRY.iter_unpack(scripts[kalzith.ENTRIES]))
+        named = {("n", script): ("entry", n) for n, _, script in entries if n >= areanumbers.SHIPPED_ENTRIES[0]}
+        rows = {}
+        for n, place, script in entries:
+            data = scripts.get(("GPL ", script))
+            if n >= areanumbers.SHIPPED_ENTRIES[0]:
+                # (a routine calls another, 14h, or gives it to a figure, 6Fh, by its script's number, which
+                # moves with the maps built before it: a save has the entry's)
+                data = gpl.decode(data, b"")
+                for op in gpl.walk(data):
+                    if op.code in (0x14, 0x6f):
+                        op.args[1] = named.get(op.args[1], op.args[1])
+            rows[n] = place, data
         return rows, {key: data for key, data in objects.items() if key[0] in ("OJFF", "RDFF")}
 
     def test_one_more_map_and_one_more_script_move_nothing(self):
@@ -99,7 +111,8 @@ class ShippedMaps(unittest.TestCase):
                 (root / "areas" / "sl" / "aaa.json").write_text(json.dumps(dict(mine, actors=[], objects=[])))
                 after, _ = self.start(dos)
                 self.assertEqual({n: after[n] for n in rows}, rows)
-                self.assertEqual({after[n] for n in new}, {(kalzith.START, b"\x19\x31")})
+                nothing = kalzith.START, gpl.decode(b"\x19\x31", b"")
+                self.assertEqual([after[n] for n in new], [nothing] * len(new))
 
     def test_a_trigger_taken_away_leaves_a_row_that_does_nothing(self):
         numbers = Book({"5": {ENTRY: {"6a 1 1 1 1": 20000, "6a 2 2 1 1": 20001}}}).of(5)
