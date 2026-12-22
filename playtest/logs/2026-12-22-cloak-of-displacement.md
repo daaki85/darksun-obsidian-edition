@@ -64,4 +64,10 @@ the next.
 ([img](img/2026-12-22-cloak-of-displacement/wide-box.png)): `PT_WIDE_SHEETS=1`, I, a slow right-click on the item.
 While another build ran, the title took longer than `loadsave.sh` waits, and its clicks were lost: LOAD SAVED GAME again by hand.
 
+**The same box in Wake of the Ravager** ([img](img/2026-12-22-cloak-of-displacement/wide-box-wake.png)), on the mod's own build: the
+full name, the note and every cloak's +10 to hide. A Longsword +1 was made the cloak by memory edits (type, slot, power, name), so the
+picture and the value are the sword's. The Loader writes the item names as its log attaches, so a name edited in before that is lost.
+The build's last two files (`recomp_033.c`, `recomp_036.c`) were still compiling at -O3 after 50 minutes with two at once; at -O0 they
+took 13 seconds together, which is enough for a picture check.
+
 **Water.** None looked for. The area's page has a trough in the erdlus' pen on the giants' isle (32,48).
