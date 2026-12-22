@@ -114,6 +114,9 @@ built from any other source. The Druid's hut and the giants' huts have no drawn
 shade. On 25 and 37 theirs is painted on the ground, so paint it again
 under **Shadows** if you move them.
 
+Stand loose plants, stones and bones in clumps beside walls and cliffs, clear
+of the wall's own picture. Shattered Lands' maps hardly ever let one overlap.
+
 ## Shattered Lands scenery for the outer isles
 
 Use the first name for scenery that changes in play. Its first picture

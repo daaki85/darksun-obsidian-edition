@@ -51,3 +51,5 @@ Pictures: the pull request's.
 - Looked at in DOSBox with every staged map in place: 36 (44,45), (62,43), (74,43) and (42,63), 16 (46,65)
   and (60,68). The strips follow each piece's foot, and the borders drew as in the editor. Arrivals only.
 - The start failed until a stale `/tmp/.X55-lock` was removed: its Xvfb had died in the last pause.
+- The clumps had put 51 plants, stones and bones partly over walls and cliffs on 36 and 16. All now
+  stand clear of them, most within 25 pixels of where they were. Not looked at in the game since.
