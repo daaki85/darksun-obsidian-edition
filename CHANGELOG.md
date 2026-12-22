@@ -66,8 +66,7 @@ list (`DELETE_ONCE`) has it delete eleven old branches the user approved, each o
 **Reverse Winds, Turn Undead and two helms** (Wake of the Ravager, branch `claude/winds-turning-helms`, from
 [the audit](reports/audit-2026-12-22.md)). **Fixed: DSCLOG2**: Reverse Winds' -5 to missiles no longer carries into the next
 fight, and ends with the winds with New spells off too. The Cloud Helm and the Helm of Might give the AC 1 that every helm
-gives. Dispel Magic weighs Turn Undead's fear at the turner's priest level (recorded as spell 306, not 310). **Fixed: DSCLOG**
-(Shattered Lands): a figure whose picture isn't loaded yet casts no shadow of another one's.
+gives. Dispel Magic weighs Turn Undead's fear at the turner's priest level (recorded as spell 306, not 310).
 
 **A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.

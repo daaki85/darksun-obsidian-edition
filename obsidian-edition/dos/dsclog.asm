@@ -452,8 +452,8 @@ shadow_of:
         mov si, [bx + 0x0F]             ; its picture's place in the cache
         cmp si, 0xFFFF
         je .no
-        cmp si, [CACHE_LAST]            ; (a count: the slot it names holds no picture yet)
-        jae .no
+        cmp si, [CACHE_LAST]            ; (JA, not JAE: a figure just being loaded has the next slot
+        ja .no                          ;   before it is counted, and JAE lost its shadow, 2026-12-22)
         ; where its picture is drawn (as the game works it out), on the ground
         mov al, [es:di + 5]
         mov [cs:mirror], al
