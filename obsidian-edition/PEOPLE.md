@@ -11,7 +11,7 @@ and the Old Watcher. All but Legcrusher's scene and the Grey Isles road have a s
 tab's **New content** section, on by default. People and the bout count from the next start, in
 places not yet visited; a saved game keeps what it already has.
 
-*In Wake of the Ravager*: these people and scenes are Shattered Lands' story, so the sequel has none of
+*In Wake of the Ravager* (the sequel): these people and scenes are Shattered Lands' story, so it has none of
 them. There **Notaku**, in Tyr, sells a spellbook of each new wizard spell ([the mod's gear in the
 sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
 
@@ -34,7 +34,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
 **Celgor** is the defiler the templars throw to a rampager in the arena as a new game starts, while
 the party watches. In the game he is hardly a match for it: the first claw that lands kills him.
 
-With the Loader he has a fighting chance. He was a gladiator before he turned to defiling, which is
+With the mod he has a fighting chance. He was a gladiator before he turned to defiling, which is
 why the templars want him dead, and he walks into the arena with four spells already cast. He wins
 about four shows in five, and if he wins, the party meets him again in the slave pens.
 

@@ -191,8 +191,8 @@ push. Do it at each stop, not only at the end: a pause can lose the container.
 
 ## Setting up a container
 
-1. Packages: `dosbox Xvfb xdotool imagemagick innoextract poppler-utils nasm python3-tk`, and
-   `pip install capstone unicorn` (check with `command -v`; the environment's setup script installs
+1. Packages: `dosbox Xvfb xdotool imagemagick innoextract poppler-utils nasm python3-tk
+   python3-pil.imagetk`, and `pip install capstone unicorn numpy` (check with `command -v`; the environment's setup script installs
    most of them, below).
 2. The game: `sh setup_game.sh` extracts the GOG installer with innoextract into `$DS_GAME`, from
    the private repository's checkout ([rule 10](#1-the-rules)): the scripts run its `join.sh`,
@@ -251,7 +251,7 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
 - **Saving**: Escape (nothing else open) brings EXIT: SAVE GAME? (SAVE / QUIT / CANCEL); **S**
   opens the SAVE screen: click a slot (the first at 120, 46), type a name (`xdotool type`), click
   SAVE (253, 46). "GAME SAVED", and then **the game quits to DOS** (it's the exit menu): restart
-  with loadsave.sh. The slot is `SAVE01.SAV` in the game folder (85,680 bytes), with
+  with loadsave.sh. The slot is `SAVE01.SAV` in the game folder (50 to 160 KB, by how far the game is), with
   `CHARSAVE.GFF` and `DARKSAVE.GFF` written at the same time; keep all three (`saves/README.md`).
   QUIT on the EXIT menu ends DOSBox.
 - **F1 opens the SAVE window and the game goes on after it** (the game's own key, on the map with
@@ -265,7 +265,7 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
 - **Quick saves and autosaves** (`dsloader/quicksave.py`; the dice log does them, so `start.sh`'s
   game has them): F5 on the map saves to `SAVQ01-05.SAV`, F9 opens the LOAD window on the QUICK
   page (Return loads the newest), and an autosave goes to `SAVQ06-10.SAV` 4 seconds after an area
-  change or a fight's end. **They are saves of the game as it stands: none after a memory edit**
+  change or a fight's end (a fight's end within 60 seconds of the last autosave saves nothing: `AUTO_GAP`). **They are saves of the game as it stands: none after a memory edit**
   (rule 8), so before a test that edits memory switch them off (`"quick_save": false, "autosave":
   false` in `obsidian-edition/settings.json` after `start.sh` has written it, then restart the dice
   log), and fight with `PT_NO_EDIT=1 sh fightout.sh` (no foe's HP changed) when the autosave after
@@ -286,13 +286,12 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
     still), `qsave.py 1 NAME`, then F1 and a window save: they differ in `STXT 1` and six words of
     `SAVE 1` only (the map objects' picture slots, which a window's opening lets go of).
   - **A second game's kit made again after every change** (logs/2026-11-18-squares-in-reach.md):
-    a small script that copies the tree's `playtest/` afresh, changes the display in `env.sh` and
-    `paths.py`, puts the copy's own `start.sh` back and links `obsidian-edition`; and one that
+    a small script that copies the tree's `playtest/` afresh, sets `PT_DISPLAY`, puts the copy's own `start.sh` back and links `obsidian-edition`; and one that
     starts only its dice log again with a setting changed (by its pid file), to compare a switch
     on and off in one game.
   - **A second game beside the shared one** (when the shared DOSBox is busy): a copy of the kit
-    and of `inst` in a scratch folder with the tree's `obsidian-edition` linked beside it, `env.sh`
-    and `paths.py` on display `:56`, and a `start.sh` that starts its own Xvfb, DOSBox copied
+    and of `inst` in a scratch folder with the tree's `obsidian-edition` linked beside it, its
+    display in `PT_DISPLAY` (`:56`; `env.sh` and `paths.py` read it), and a `start.sh` that starts its own Xvfb, DOSBox copied
     under another name (`dbq`, with `SDL_VIDEO_X11_WMCLASS=dosbox` so xdotool finds its window),
     writes its pid to `$WORK/dsun.pid` (live.py reads it) and starts the dice log as `python3 -u -m
     dsloader dicelog --pid PID`, stopping only
@@ -300,7 +299,8 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
     `DISPLAY` and changes to the copy's `playtest/` (logs/2026-11-18-integration.md: `:60`,
     `dbint`). `pgrep -a dosbox` also lists another agent's `dosbox-x`; `pgrep -x` tells them apart. Wake of the Ravager: [its recipe](RESEARCH-RAVAGER.md#its-loading-and-walking).
     `framerate.py` and the tools that look for a window of class `dosbox` on `:55` are the shared
-    game's: in a copy, change the display in `env.sh` and `paths.py` only. **The copy's `inst` goes
+    game's: set `PT_DISPLAY` for a copy (`pacerec.sh`, `picstart.sh`, `start_stock.sh`, `ravstart.sh` and
+    `ravmsgtime.py` name `:55` themselves). **The copy's `inst` goes
     in its own work folder** (`$PLAYTEST_WORK/inst`, or set `DS_GAME`): `loadsave.sh` copies the
     save there and the copy's `start.sh` starts DOSBox from it. **A control run with the old
     Loader**: the kit's `obsidian-edition` a link to a detached `git worktree` of
@@ -458,12 +458,12 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   tree's build is fine to run.
 - **The whole suite with nothing skipped** (2026-11-19, logs/2026-11-19-merge-2.19-update.md):
   `/usr/local/bin/python3` has unicorn and capstone but no tkinter, `/usr/bin/python3.12` tkinter
-  but not them: `python3.12 -m pip install --break-system-packages unicorn capstone` once, then
+  but not them: `python3.12 -m pip install --break-system-packages unicorn capstone` once, then (with `apt-get install python3-pil.imagetk`, for the area editor's windows, and numpy)
   `DISPLAY=:55 python3.12 -W error -m unittest discover -s tests` with the game's files below runs
   all of it, nothing skipped.
-- **The unit tests with the game's files** run more: `DSUN_GPLDATA=$G/GPLDATA.GFF
-  DSUN_OBJECTS=$G/SEGOBJEX.GFF DSUN_RESOURCE=$G/RESOURCE.GFF` (`G=$PLAYTEST_WORK/inst`). With them
-  set, only the tests that need tkinter (or a display) are skipped ([the
+- **The unit tests with the games' files** run more: `DSUN_SL=$G DSUN_EXE=$G/DSUN.EXE DSUN_GPLDATA=$G/GPLDATA.GFF
+  DSUN_OBJECTS=$G/SEGOBJEX.GFF DSUN_RESOURCE=$G/RESOURCE.GFF DSUN_WOTR=$PLAYTEST_WORK/rav`
+  (`G=$PLAYTEST_WORK/inst`). With them set, only the tests that need tkinter (or a display) are skipped ([the
   list](../obsidian-edition/DEVELOPMENT.md#tests)). `/usr/bin/python3.12` has tkinter.
 - **A failing tests/test_dsclog.py is slow** (each failing emulation runs to its count): 323 tests
   took 7 s passing and over 20 minutes failing, so a test run that drags means failures, not a
@@ -486,8 +486,8 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   starts the game with no text dice log, so the window is the only Loader. The window tests' display can be
   the same one. **A switch changed in play, as a player changes it**
   (logs/2026-12-14-new-spells-mid-game.md): `view --pid $(cat $WORK/dsun.pid)` (the sequel: `rav.pid`) attaches
-  to that DOSBox, after `python3 session.py stop $WORK/dice.pid` for start.sh's text dice log. On the
-  1280x1024 display the tabs are Dice log 655,132, Spells 907,132 and Options 1117,132; with `"options_open":
+  to that DOSBox, after `python3 session.py stop $WORK/dice.pid` for start.sh's text dice log. Read the tabs'
+  places from a shot (they moved when the Spells and Dialogue tabs went, 2026-12-16); with `"options_open":
   ["new_content"]` in `settings.json` only the Options tab's New content section is open, and its New spells
   box is at 633,452 (the sequel's window: 633,454). A click there saves `settings.json` and gives the running
   game the rule by the window's own code, which a word written into the helper does not test; read it back
@@ -495,8 +495,7 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   the Loader's `Named saves` (ignored by git). Stop the window by its pid when done: it needs a second or two
   to go. A DOSBox killed under a window that attached by itself shows
   "Disconnected (Read at ... failed: [Errno 5] Input/output error). Waiting for the game..." (the
-  Reconnect path says "process N has ended"); either way no party table error. **`start.sh` starts no Xvfb when any Xvfb is running** (`pgrep -x Xvfb`): with
-  `:77` up, start `:55` by hand first. The same when a display's socket is left in `/tmp/.X11-unix` by an Xvfb
+  Reconnect path says "process N has ended"); either way no party table error. **`start.sh` starts no Xvfb when `:55`'s socket is there**. That is wrong when the socket is left in `/tmp/.X11-unix` by an Xvfb
   that has gone (2026-12-14: env.sh takes the socket for a display that is up, and DOSBox then finds none):
   `pgrep -x Xvfb` first, and start the missing one by hand. Look at the Characters tab once: an error there shows as
   a line in the dice log's pane ("Loader error in the party table") and only with a game attached.
@@ -507,7 +506,7 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   The [slim banner](logs/2026-12-16-loader-ember.md) holds the status at the right. At 1080×640 check Record bytes and all six tab names.
   Check the silver name frames at both text sizes. At 1920×1080 check all four [party summaries](logs/2026-12-16-loader-character.md), then narrow the pane with a sheet open. The scores should move below the portrait and the sheet should stay open.
   For full sheets invoke the desired cards’ Show details buttons after the party connects.
-  In a Viewer test select Spells by its tab text after attachment, then capture both sizes.
+  In a Viewer test select a tab by its text after attachment, then capture both sizes.
   Check the captions on Play and Refresh too. A custom ttk border drawn last can cover the text.
 - **The Loader window's Help**: in this container `gio` takes the URL and finds no browser, so
   nothing opens; the status line names the guide either way.

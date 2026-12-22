@@ -47,8 +47,10 @@ Every roll in the game goes through one function, Borland C++'s `rand()`.
 1. When you start the game with the dice log, the Loader writes
    `dos\DSUNLOG.EXE`: a copy of the game's `DSUN.EXE` with a few hundred
    small changes, listed in `PATCHES` in `dsloader/gamepatch.py`. Most replace a few
-   bytes of the game's code with an `INT` (60h to 65h, and 80h to FFh; all of
-   them are taken, so later sites share one, a site number after the `INT`, as
+   bytes of the game's code with an `INT` (60h to 65h, and 80h to FFh; they ran
+   out once, so later sites share one, a site number after the `INT`: E9h and
+   ECh have been free since the seventh memory pass, and no patch uses 93h to
+   96h or F7h), as
    in [Scores and hit points as rolled](DEVELOPMENT-RULES.md#scores-and-hit-points-as-rolled)) that
    DSCLOG answers: `rand()`, the saving throw, AC, the dialogue window and
    message boxes for the dice log; the inventory, View Character, USE and
@@ -1418,7 +1420,8 @@ after it, 0 on an everyday day), **141-145** are 1 once a festival's arena prize
 numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which leaves out every number above). In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
-(the day's festival, `festivals.NUMBER`) and 198-199 (the journal's place). 151-159 and 166-197 are the area editor's.
+(the day's festival, `festivals.NUMBER`), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
+journal's place). 151-159 and 166-196 are the area editor's.
 
 **Reading them for the quests.** The Journal tab's quest list reads the game's own flags
 (0-755) and numbers, and the Loader's flags above, without changing any
