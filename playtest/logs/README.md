@@ -862,4 +862,5 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-two-keys-freeze.md) | Two keys pressed close together stop either game for good; the guard mended, with a control |
 | [2026-12-22](2026-12-22-elven-evenings.md) | Elven evenings at the caravan and in Shadow Square: dance, dice, moon reading, night shop, dawn, a fight, save and load; the sequel's room for people found |
 | [2026-12-22](2026-12-22-borrowed-fixtures.md) | Torches, wells, fires, shutters and chests of one game on a map of the other: lit, put out, drunk from, opened; candles that are out no longer light the ground |
+| [2026-12-22](2026-12-22-walls-and-scatter.md) | The area editor's drawn rooms, brick walls and scattered pieces, walked in both games; a way out through the south walls found and closed |
 | [2026-12-22](2026-12-22-isles-last-touches.md) | The giants' isle's cove, the village's shallows and the loosened groups in the ruins, the maze and the village: walked, fought and seen by day and at 23:00; hidden walls on the cove's shore found and opened |

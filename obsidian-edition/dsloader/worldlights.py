@@ -8,13 +8,13 @@ from . import game, npclights, rings, ssiart
 # Profiles 1 and 2 share the carried torch and lantern. 4 is a wick, 5 is banked coal.
 # Fixed pictures from islesart.LIGHTS. The psionic orb uses the coin's cool light.
 ISLES = {8100: (1, 8), 8101: (1, 9), 8102: (3, 5)}
+PYRES = {8180: (1, 11), 8181: (1, 11), 8182: (1, 7)}  # The signal pyre, lit, and the ember vent.
 EVENING = {7010: (1, 11)}  # (elvenevenings.FIRE_PICTURE)
-SL = {**ISLES, **EVENING, **{ssiart.CAMPFIRE + n: (1, 20) for n in range(1, 46)},
-      8180: (1, 11), 8181: (1, 11), 8182: (1, 7),
+SL = {**ISLES, **EVENING, **PYRES, **{ssiart.CAMPFIRE + n: (1, 20) for n in range(1, 46)},
       140: (1, 3), 255: (1, 9), 870: (1, 6), 532: (5, 4), 260: (2, 14),
       206: (4, 3), 208: (4, 2), 790: (4, 7), 882: (4, 3), 1033: (4, 7),
       1705: (4, 1), 1810: (4, 1), 1077: (2, 23)}
-RAV = {**ISLES, **EVENING, **{ssiart.CAMPFIRE + n: (1, 20) for n in (1, *range(50, 70))},
+RAV = {**ISLES, **EVENING, **PYRES, **{ssiart.CAMPFIRE + n: (1, 20) for n in (1, *range(50, 70))},
        2569: (5, 6), 3818: (5, 5), 3819: (5, 5), 3820: (5, 5),
        3121: (4, 5), 3821: (4, 5), 3822: (4, 4), 3343: (1, 30),
        1162: (1, 7), 2540: (2, 12), 2557: (2, 25)}
