@@ -636,6 +636,18 @@ class AreaChecks:
                         self.assertEqual(cycle, [(True, facing*3 + i) for i in range(3)]
                                          + [(False, facing)])
 
+    def test_heir_tosses_in_bed(self):
+        import struct
+        from dsloader import isles
+        rav = self.game == "wotr"
+        data = isles.motion("heir", rav)
+        slots = struct.unpack_from("<36H", data)
+        self.assertEqual(slots, (0, *[0xFFFF if rav else 0]*35))  # (as each game's own sleepers)
+        steps = [data[k:k+8] for k in range(72, len(data), 8)]
+        self.assertEqual([tuple(step[:2]) for step in steps[:-1]], list(isles.RESTLESS["heir"]))
+        self.assertEqual([step[2] for step in steps], [0]*(len(steps)-1) + [1])  # (over and over)
+        self.assertEqual({step[3:5] for step in steps}, {b"\0\0"})  # (he never leaves the bed)
+
     def test_wall_walker_motion(self):
         from dsloader import art, isles
         for part, count in (("base", 15), ("combat", 11)):

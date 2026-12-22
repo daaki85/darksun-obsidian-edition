@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The kank, the giants and the heir's bed redrawn** (Grey Isles, both games, branch `claude/heir-in-bed`). **Changed**:
+the kank is a giant black ant with six long legs, no longer a recoloured beetle. The giants' legs pass each other when they
+walk sideways. Their chief wears the crown and string of teeth of his portrait, and is a little larger than his people. The
+sick heir lies in a bed like the game's own patient's, and tosses and turns in it (`isles.RESTLESS`).
+
 **New maps entered from Tyr** (area editor, both games, branch `claude/doorway-from-tyr`). **Fixed**: a new map with a
 doorway from Tyr was left out of the start ("Unexpected end of MAS 50") since the feyrs came to its streets, as was one
 entered from any other map whose script the Loader adds to (54, 55 and 65 in the sequel; 4 and 26 in Shattered Lands).
