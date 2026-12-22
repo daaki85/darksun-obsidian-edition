@@ -70,6 +70,15 @@ class Sets(unittest.TestCase):
                 self.assertEqual(sum("arrives on blocked ground" in row for row in rows), 2, rows)
                 self.assertFalse([row for row in rows if "Seen" in row or "without" in row], rows)
 
+    def test_a_bad_flag_keeps_the_report(self):
+        for game in self.stocks:
+            with self.subTest(game):
+                layouts = self.pair(game)
+                layouts["one.json"]["flags"]["Lost"]["bit"] = 16
+                layouts["two.json"]["counters"] = {"Tally": areastory.pool(self.stocks[game])[0]}
+                self.assertTrue(self.rows(game, layouts))
+                self.assertEqual(areaset.words(self.stocks[game], layouts)[0], 2)
+
     def test_a_map_left_out_and_a_move_to_nowhere(self):
         layouts = self.pair("sl")
         layouts["one.json"]["requires"] = []

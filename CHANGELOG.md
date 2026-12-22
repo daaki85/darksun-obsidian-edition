@@ -66,6 +66,21 @@ at any hour). The Loader's copy of GPL 98 reads the game's clock (`nighthunters.
 The switch counts from the next start for this. Story rampagers stay. Shattered Lands only: Wake of the
 Ravager has no shared script for wandering foes.
 
+**The area editor's Test from here** (branch `claude/area-test-here`).
+**New**: a click on the map starts the game with the party going to that square, at the hour and with the story
+flags you tick, in either game. The map needn't be saved first, and saves made in a test aren't kept.
+
+**The area editor adds to the games' own talks and scenes, and checks all maps together** (#1285).
+**New**: a layout can add scenes to an original script in either game (`hooks`), bring its own people into one
+(`spawn`, `send`) and ask questions that read and set flags in a Shattered Lands talk. **Check all maps** finds
+what one map's check can't: missing maps, moves into walls, flags nobody sets, saved numbers running out.
+
+**The area editor shows how the game's own maps work** (branch `claude/stock-map-view`).
+**New**: **What's here**, over a map opened with **Open area** or seen through **View**, marks its exits,
+triggers, foes, talks, things to use and chests in either game. A click shows what each is, what it carries
+and what its scripts do in plain words. Steps nobody has worked out say so (100 of 67,566 commands in
+Shattered Lands, 263 of 108,215 in Wake of the Ravager).
+
 **Area builder: sounds, people who speak first, and neighbours who help** (branch `claude/isles-content-additions`).
 **New (the area builder, both games)**: a `sound` instruction, and any "gains N experience" notice plays the games'
 own fanfare. A creature can act on **First sight**, **When attacked** and **When killed**: call out under its own
