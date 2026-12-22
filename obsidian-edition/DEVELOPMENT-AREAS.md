@@ -321,7 +321,9 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   dead or gone are placed: one left alive last time stays the one
   there is. `"if"` and
   `"unless"` take a flag the roll needs, such as `"unless":"Night"`
-  for a band that hunts by day. The Far Sands has both:
+  for a band that hunts by day. A visit that fails the test takes
+  away anyone of the group who is still there from an earlier one, so
+  the day's people don't stand among the night's. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
   sends the silt runners at the salt traders' camp half the days.
   An `"every"` group may be friendly too, with `"chance":100`: the
@@ -878,14 +880,17 @@ a way out when all answers are conditional.
 | `set The watch`, `clear The watch` | Turn just this flag on or off. |
 | `give 1011`, `take 1011` | Give one item to the character talking, or take one from the party. Use a local number or a reference such as `give sl/1011` in Ravager. |
 | `money 10`, `xp 50` | Give ceramic pieces or party experience. |
-| `fight self`, `fight Raiders` | Fight the speaker or everyone in the named group. A trigger needs a group. |
+| `fight self`, `fight Raiders` | Fight the speaker or everyone in the named group. A trigger needs a group. `fight Raiders, Lookouts` (a list in JSON) brings the later groups' living into the same fight; a second `fight` after the first brings nobody. |
 | `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
+| `remove 39 85` | Take away the usable scenery at that square for good. Its picture goes, but not its shut squares: `unblock` those too. |
 | `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
 | `if purse 100`, `pay 100` | Offer a reply only when the party has 100 ceramic pieces, and take them (a bribe or a fee). Without the money `pay` takes nothing and says so. |
 | `if fact 138` | True when the game's own yes/no number 138 is on (1 to 755, read with variable 8Dh). Shattered Lands turns 138 on once the war is won. A layout can only read these. |
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
+| `voice 32 Visitors! Come in.` | Someone who isn't on the map speaks, under portrait 32 (the king of Draj, from his crystals). In JSON `{"voice":{"face":32,"text":"..."}}`. |
+| `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only on first sight, as the last instruction. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
 | `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. |
@@ -939,7 +944,8 @@ on `sight` makes a guard call the party over once and for all.
 on `attacked` brings the neighbours into the fight: set a flag so that the cry
 comes once.
 
-A line that starts a fight and has no answers waits for a click first: the fight's start wipes the box. A merchant's
+A line with no answers waits for a click before its instructions run: a fight's start, someone leaving, narration
+and an award's level-up each wipe the box. A merchant's
 `face` is shown in the shop too; without one the shop shows whoever spoke last.
 
 The game keeps one character sheet for each own word (sheet offset 16, Wake 14), and only so many: past them a creature
