@@ -6,7 +6,7 @@ from functools import cached_property, lru_cache
 from typing import NamedTuple, Optional
 from pathlib import Path
 
-from . import areaart, areamap, arearecast, dataitems, gff, gpl, islesart, kalzith
+from . import areaart, areamap, areanumbers, arearecast, dataitems, gff, gpl, islesart, kalzith
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 STAGES = ("grey-isles", "draj")  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
@@ -480,7 +480,7 @@ def _command(code, *args):
     return gpl.encode_op((code, [("n", arg) for arg in args]))
 
 
-def doorway(chunks, layout):
+def doorway(chunks, layout, numbers=None):
     """Register two 6Ah rectangles. Append moves so existing GPL offsets stay put."""
     dst = layout["area"]
     if ("MAS ", dst) not in chunks:
@@ -496,6 +496,7 @@ def doorway(chunks, layout):
         chunks["MAS ", dst] = setup + b"\x31"
     if "door" not in layout:
         return
+    from . import areastory  # (it imports this module)
     door = layout["door"]
     other = number(door["from"], 1, 255)
     if other == dst or other not in SLOTS[layout["game"]] - FREE[layout["game"]]:
@@ -519,13 +520,13 @@ def doorway(chunks, layout):
         if master.endswith(b"\x31"):
             chunks["MAS ", area] = master[:-1] + _command(0x6A, *trigger) + master[-1:]
         else:  # (the Loader's own scenes on that map run from past its end: the doorway is set first instead)
-            from . import areahooks, areastory  # (they import this module)
+            from . import areahooks  # (it imports this module)
             hook = kalzith._Script()
             areastory.command(hook, 0x6A, *trigger)
             areahooks.insert(chunks, ("MAS ", area), gpl.decode(master, areahooks.fields(chunks)), 0, hook)
         # A save stores the GPLI entry number, not the script offset.
         entries = chunks[kalzith.ENTRIES]
-        entry = max(i for i, _, _ in kalzith.ENTRY.iter_unpack(entries)) + 1
+        entry = areastory.entry_number(numbers or areanumbers.Numbers(), chunks, f"door {side}")
         chunks[kalzith.ENTRIES] = entries + kalzith.ENTRY.pack(entry, offset, script)
         travel = b""
         if side == "outside" and door.get("cleanup"):
@@ -570,11 +571,13 @@ def _install(folder, dos, game, other_folder, paths=None):
     from . import areaitems, ravitems
     item_path = dos / (game + "-area-items.json")
     book = areaitems.read(dos, game)
-    reserved, inventory = book.get("reserved", {}), {}
+    before_numbers = {"reserved": book["reserved"]} if "reserved" in book else {}  # (an older Loader's: areanumbers)
+    inventory = {}
+    numbers = areanumbers.load(dos, game)
     if Path(folder).resolve() == dos.resolve():
         raise ValueError("The game folder must be separate from the Loader's dos folder")
     if book.get("active"):
-        gff.write_atomic(str(item_path), json.dumps({"reserved": reserved}).encode())
+        gff.write_atomic(str(item_path), json.dumps(before_numbers).encode())
     if not paths and not marker.exists():
         return
     stock = Stock(folder, game, other_folder)
@@ -633,13 +636,13 @@ def _install(folder, dos, game, other_folder, paths=None):
                 objects.update((key, chunk) for key, chunk in stock.objects.items() if key[1] in absent)
             borrowed = areaart.Imports(stock, objects)
             borrowed.installing = True
-            borrowed.reserved = dict(reserved)
+            borrowed.numbers = numbers.of(dst)
             borrowed.inventory = dict(inventory)
             if game == "wotr" and layout.get("items"):
                 borrowed.kept = len(ravager.read_added(str(dos)).get(ravitems.NAMES_CHUNK, b"").splitlines())
             region, art = stock.build(layout, gff.read_gff(data), borrowed)
             apply_art(trial, layout, art)
-            doorway(trial, layout)
+            doorway(trial, layout, borrowed.numbers)
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             edits = borrowed.chunks
@@ -653,6 +656,7 @@ def _install(folder, dos, game, other_folder, paths=None):
                 edits[key] = areamap.overview(region, dst, art["PAL ", dst])
             claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
             arealimits.require_room(arealimits.measure(borrowed, region, trial, edits))
+            areastory.retire_entries(borrowed.numbers, trial)
             required = layout.get("requires", [])
             if not isinstance(required, list) or not all(isinstance(f, str) for f in required):
                 raise ValueError("Expected a list of required layout filenames")
@@ -669,7 +673,8 @@ def _install(folder, dos, game, other_folder, paths=None):
         if edits:
             objects.update(edits)
             objects_changed = True
-        reserved, inventory = borrowed.reserved, borrowed.inventory
+        borrowed.numbers.keep()
+        inventory = borrowed.inventory
         dependencies[path.name] = set(required)
         weather[dst] = climate
         built[dst] = made
@@ -698,10 +703,11 @@ def _install(folder, dos, game, other_folder, paths=None):
         packed_objects = gff.write_gff(object_data, objects, preserve_room=("BMP ", "CBMP", "SCMD"))
         writes.append((object_path, packed_objects))
     if inventory:
-        writes.append((item_path, json.dumps({"reserved": reserved, "active": inventory}).encode()))
+        writes.append((item_path, json.dumps({**before_numbers, "active": inventory}).encode()))
     writes.append((marker, json.dumps(weather if any(weather.values()) else list(built)).encode()))
     writes += [(dos / stock.filename(n, True), data) for n, data in built.items()]
     writes.append((scripts, packed))
+    areanumbers.save(numbers, dos, game)
     before = [(f, f.read_bytes() if f.exists() else None) for f, _ in writes]
     done = []
     try:

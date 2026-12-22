@@ -210,7 +210,7 @@ def place(chunks, game, name, obj, pic, source=None):
 
 
 def build(imports, name):
-    obj = imports.allocate(retrofit=name in RETROFITS)
+    obj = imports.allocate(f"scenery {name}", retrofit=name in RETROFITS)
     pic = LIGHTS.get(name, obj)
     place(imports.chunks, imports.stock.game, name, obj, pic, imports.source)
     if name in LAMP_SWITCHES:

@@ -154,7 +154,7 @@ frame one draws the shutter. The `-shut` entries also let you preview
 the closed picture in the editor. For `glyph-door`, `hold-bars` and `crawl-seal`
 the order is closed then open. Use `glyph-open`, `hold-open` or `crawl-open` to
 preview the far side. Opening a passage also requires an accessible
-square. The [handoff](../../grey-isles/areas/sl/README.md) lists them.
+square. The [handoff](../../areas/sl/README.md#handoff-squares) lists them.
 
 `tent`, `lodge`, `reed-hut`, `shaman-hut` and the stalls carry the shade
 they throw south-east in their pictures, so skip them under **Shadows**.

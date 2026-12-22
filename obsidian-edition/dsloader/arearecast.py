@@ -191,7 +191,7 @@ def rims(stock, layout, recasts, imports):
         chunk = stock.other.scripts["WALL", -area*100 + picture - 1]
         height = art.decode_frame(chunk)[1]
         if name not in imports.rims:
-            obj = imports.rims[name] = imports.allocate()
+            obj = imports.rims[name] = imports.allocate(f"rim {area} {picture}")
             imports.chunks["BMP ", obj] = recasts[area].wall(picture, chunk)
             imports.chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, SIDE//2, height, obj, 0)
         rows.append((x*SIDE + SIDE//2, (y+1)*SIDE, 0, 0 if owner else FLAT, imports.rims[name]))

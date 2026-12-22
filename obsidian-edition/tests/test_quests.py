@@ -108,10 +108,10 @@ class TableTests(unittest.TestCase):
         self.assertIsNone(quests.status(by["isles-road"], state(numbers={151: 0b11})))
 
     def test_staged_isles_bits(self):
-        """The later acts' quests read the flags their staged layouts name (grey-isles/areas/sl)."""
+        """The later acts' quests read the flags their layouts name (areas/sl)."""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         named = {}
-        for path in glob.glob(os.path.join(root, "grey-isles", "areas", "sl", "*.json")):
+        for path in glob.glob(os.path.join(root, "areas", "sl", "*.json")):
             with open(path, encoding="utf-8") as f:
                 for name, at in json.load(f).get("flags", {}).items():
                     if isinstance(at, dict):

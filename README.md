@@ -4,7 +4,7 @@
 
 Obsidian Edition brings **Dark Sun: Shattered Lands** (the GOG release) closer to the rules of
 AD&D. Take a kit, follow every roll as it happens and see your party on the map in clothes for
-their classes, carrying the gear they hold. The mod also adds spells, items and people to meet, and a road toward the Grey Isles.
+their classes, carrying the gear they hold. The mod also adds spells, items and people to meet, and the Grey Isles, an expansion SSI planned and dropped.
 
 Start the game with the **Dark Sun Obsidian Edition Loader**: it loads the mod with your options and
 keeps the full dice log while you play. Most of the mod is always on. The new content and a few rules
@@ -57,8 +57,8 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 
 ## What's new
 
-**Obsidian Edition 2.21.8** is out. The Grey Isles open in Shattered Lands: Act 1 of the expansion SSI
-planned and dropped leads from the Elven Slavers' ridge to an old halfling tunnel. Your party's figures show the missile they throw or sling, with clearer
+**Obsidian Edition 2.21.8** is out. The Grey Isles open in Shattered Lands: all four acts of the expansion SSI
+planned and dropped, from the Elven Slavers' ridge to the shapechangers' maze. Your party's figures show the missile they throw or sling, with clearer
 blades and shields, the mod's own lines read in the games' style, and an unlit lamp no longer lights a foe at night
 ([release notes](release-notes/v2.21.8.md)).
 **2.21.7** made the people you fight carry their own weapons and shields on the map (Kraxis wields Dragonsbane and

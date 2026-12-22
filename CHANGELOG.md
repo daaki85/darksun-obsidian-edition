@@ -63,6 +63,23 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.8 ([release notes](release-notes/v2.21.8.md)).
 
+**Our creatures in the arena** (Shattered Lands, #1349, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
+bare-handed (claw, claw, bite) and one with a bone polearm and an obsidian javelin, joins the two muls and two halflings of the arena's second
+trip. The random fights draw on the Isles' beasts too: one pick in five from the sixth trip on, one kind a fight, the
+number of foes as before (`arenafoes.py`). **Fixed**: a change to the Isles' pictures alone now makes the objects' copy again.
+
+**The Grey Isles, Acts 2 to 4, ship** (Shattered Lands, #1353, branch `claude/grey-isles-ship-acts-2-4`). **New**: the
+seven later maps (merchants' isle 36, Tsalaxa outpost 24, the tribe's village 16, the Druid's isle 25, the giants'
+isle 37, the ruins of the curse 12, the fear maze 21) move from `grey-isles/areas/sl/` into `areas/sl/` with the
+staged tunnel and Cliff, so every Shattered Lands game builds all four acts and the zip ships them. The Druid's
+Grey's Scale chest (scale +2, AC 5 better, Resist Fire while worn) and helm (+2, AC 3 better) are real armour, not
+stand-ins; the editor's items gain **material** and **power** (a worn item's spell). The war band at the last battle
+has the game's Village Hero's strength (level 9, 46 HP, THAC0 12, three attacks in two rounds). **Changed**: three
+talk lines shortened to fit their boxes; the matriarch's plain "It's dead." no longer shows beside the longer one.
+**Docs**: the manual's Grey Isles, features, people, items, area editor, route notes and patch notes cover all four
+acts; the staging page and its handoff tables moved into `areas/sl/README.md`. **Dev**: the Act 1-only tests and
+`trial.py` cover all ten areas.
+
 **Two fixes from Codex's review** (both games, #1355, branch `claude/pointer-and-walk-timer`). **Fixed**: with a damaged game file,
 the pointer in the scenes could vanish or show a wrong colour; the mod's plain arrow is drawn instead (`scenepointer.py`,
 #1346). Someone new, or someone given a new script, who starts to walk where a person had stood still is no longer stopped
@@ -100,6 +117,12 @@ round an enlarged plateau open; painting another area's wall leaves the walls al
 has survives the text page; a world gift can be given on a map without new art. **Changed**: starting with new maps takes about
 half the time; Check area says when a map has no way in, lists scenes behind a visit or a question as ones to miss, and Check all maps
 names any map that can't be built; actions after a talk, which never ran, are refused.
+
+**Saves made on the new maps stay right** (both games, #1351, branch `claude/steady-map-numbers`, from
+[the audit](reports/audit-2026-12-22.md)). **Fixed**: a save names each talk, way out, person, door, search and item of a new map by a
+number, and the Loader gave those out in order at every start. One more map, trigger or Loader script moved the rest, so a save
+made on the Cliff could find both ways out dead. Each part now keeps its number (`areanumbers.py`, `areas/sl-numbers.json`).
+**Dev**: after a change to a shipped map, run `python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER`.
 
 **All 35 Grey Isles figures redrawn** (#1286, Shattered Lands and Wake of the Ravager's sheets). **Changed**: every
 Isles figure is drawn again in the game's own style, with new anchors. In Act 1 that is the salt trader and his guard,
