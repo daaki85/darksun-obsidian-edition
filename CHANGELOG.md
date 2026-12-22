@@ -70,6 +70,7 @@ and night): a candle or candelabra that is out no longer lights the ground.
 shuts each trigger drawn across a way and walks the map from every arrival. If the party still gets to the other side,
 it names a square on the way round. `missable` in the trigger's instructions silences it (`areaways.py`). It also
 warns of four or more people, creatures or beds in even rows, which the games' own maps do once each (`arealook.py`).
+
 **Figures on film** (branch `claude/figure-film`). **Dev**: `playtest/figfilm.py` films a test fight in either game and
 lists which of an Isles figure's pictures were drawn, checked pixel by pixel against the art. All 35 redrawn figures
 were filmed with it ([log](playtest/logs/2026-12-22-figures-on-film.md)).
