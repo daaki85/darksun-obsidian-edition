@@ -103,7 +103,6 @@ LARGE_DICE = ((1, 12, 0), (1, 3, 0), (1, 3, 0), (1, 8, 0), (1, 6, -1), (1, 10, 0
 SHILLELAGH_TYPE, HAMMER_TYPE = 28, 30  # (Shillelagh's 2d4 is AD&D's large: 1d6+1 smaller; the Hammer's 1d4 large)
 SPELLS = {2: "Charm Person", 30: "Hold Person", 86: "Hold Person", 82: "Charm Person or Mammal"}
 PERSON_ONLY = frozenset((82,))  # (Charm Person or Mammal: a mammal is charmed whatever its size)
-ENLARGED = 16  # (the game's effect)
 TSR_TAIL_SEG, TSR_LARGE = 1834, 1842  # DSCLOG's header: the tail's segment, LARGE_BITS' offset in it
 MAP_COUNT = 520
 LARGE_BYTES = MAP_COUNT // 8 + 1
@@ -181,7 +180,7 @@ class Large:
 
 def is_large(gd, combatant: int) -> bool:
     """DSCLOG's IS_LARGE: COMBATANT Enlarged, large or bigger by this table, or a half-giant."""
-    if any(e.owner == combatant and e.id == ENLARGED for e in gd.effects()):
+    if any(e.owner == combatant and e.id == game.ENLARGE_EFFECT for e in gd.effects()):
         return True
     creature = gd.combatant_creature(combatant)
     if creature is None:

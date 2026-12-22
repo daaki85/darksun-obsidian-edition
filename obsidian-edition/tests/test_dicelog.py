@@ -1028,10 +1028,10 @@ class SaveTests(unittest.TestCase):
         log = make_game()
         self.make_undead(log, 2)
         with mock.patch.object(log, "_float") as floats:  # (the button's cast: named, not "special attack 190")
-            log.describe(entry(dicelog.TURN_UNDEAD_SPELL, frame=words(0, 0, 2, 0x29, dicelog.TURN_UNDEAD_SPELL),
+            log.describe(entry(game.TURN_UNDEAD, frame=words(0, 0, 2, 0x29, game.TURN_UNDEAD),
                                kind=dicelog.KIND_CAST))
         self.assertEqual(floats.call_args[0][:2], (2, "Turn Undead"))
-        self.assertEqual(log._cast, (2, dicelog.TURN_UNDEAD_SPELL))
+        self.assertEqual(log._cast, (2, game.TURN_UNDEAD))
         self.assertEqual(log.describe(self.turn(log, 9, 3, 7, overlay=True)),
                          ["Jellybelly turns Mountain Stalker: d20 = 9, needs 7+ (priest level 3 vs 2 HD) -> destroyed"])
         self.assertFalse(log._overlay_turn(self.turn(log, 9, 3, 8, overlay=True)))  # (not its number)
