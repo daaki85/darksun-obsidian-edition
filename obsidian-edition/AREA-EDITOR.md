@@ -216,6 +216,12 @@ it. Blue labels mark pictures from the other game. You can use its tiles,
 creatures, items and scenery. For a Ravager wall in Shattered Lands, place
 the scenery and paint the squares it blocks.
 
+Things work as they do at home. Torches, candles and braziers light the
+ground at night, and Use puts them out. Wells and fountains give a drink. Fire rings
+give a rest, shutters and wardrobes open, and chests open empty. Doors
+work only in their own game. Lifts, levers and other machines need a
+switch or a search of your own under **Placement**.
+
 The new map uses its own colours and rules. A visitor leaves their old
 quests behind. A borrowed item behaves like its local counterpart, or
 like a plain gem if the game has no match.
@@ -413,7 +419,8 @@ give @cure
   party's money first. Healing uses the game's full rest. A cure can
   depend on who is in the party. In Shattered Lands a fifth-level
   priest can cure disease during rest. Poison can kill during healing.
-* **Water** lets the party drink on Use. Wake's fountains take their
+* **Water** lets the party drink on Use. The games' own wells and fountains
+  have it already. Wake's fountains take their
   colours from the floor you are editing.
 * Choose **Rest** in Scripts. Turn off **Allow resting** to close the
   ordinary camps. Explicit safe camps remain open. For a chance of an attack, place the foes, give them a group

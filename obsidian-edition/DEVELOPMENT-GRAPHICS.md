@@ -579,8 +579,7 @@ torch, worn or packed (`relight`); a rest broken by a fight does not.
 
 **World lights** (`worldlights.py`). Each pass the Loader reads the area's map things in one go and gives each a
 light profile by the picture the game is drawing (`SL`, `RAV`: 1 torch, 2 lantern, 4 a wick, 5 banked coals, and
-the flame's height below the picture's top); an empty wall bracket (picture 140, frame 2) or a cold tripod (532,
-frame 1) stays dark, and a fire elemental (`ELEMENTALS`) only while alive. Only things on the game's draw list
+the flame's height below the picture's top); an empty wall bracket, a cold tripod or a candle put out stays dark (`DARK`), and a fire elemental (`ELEMENTALS`) only while alive. Only things on the game's draw list
 (`listed`) and with their picture loaded count, as the helpers' `WORLD_COLLECT` draws them: the list holds the
 whole area in both games, so the view panning changes nothing (#1162). The helpers draw them as the carried
 ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights). At night the
