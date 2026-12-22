@@ -62,6 +62,7 @@ EFFECTS: Dict[str, object] = {
     # the priests' Turn Undead button's (readied at 97699h; its caster level, 97E2Ah, the best of the priest
     # classes): SL's 190 is the sequel's Conjure Fire Elemental
     "TURN_UNDEAD": 306,
+    "PSIONIC_FIRST": 0xEB,  # (RAV_PSIONIC_FIRST; game.cast_spell: a spell or a power cast, not a monster's own)
     "NEW_SPELLS": dict(ravspells.SPELLS), "NEW_SPELL_LEVELS": dict(ravspells.LEVELS),
     "INITIATIVE_EFFECTS": {10: -2, 42: 2, 91: -2},  # Blind, Hasted, Slowed
     # the attack's speed (628h:5Ch, 85899h: its halves doubled for 4, halved for 1): Paralyzed 69, and 66 and

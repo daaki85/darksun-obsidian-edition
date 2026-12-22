@@ -340,6 +340,42 @@ class SpellRollTests(unittest.TestCase):
         struct.pack_into("<H", record, 144 + 0x28 - 2, effect)
         return dicelog.Entry.parse(bytes(record))
 
+    def test_spells_past_shattered_lands_numbers(self):
+        """The sequel's priest spells of the 4th level up (172-234) and psionic powers (235-268), past Shattered
+        Lands' last number, are spells cast and not monsters' powers: Flame Strike's 6d8 and Rift's 6d6 rounds,
+        rolled behind the overlay manager's stub, have their lines and don't wait for a save as nameless dice."""
+        g, log = self.make()
+        for spell in (172, 198, 234, 235, 268):
+            self.assertTrue(game.cast_spell(spell), spell)
+        self.assertFalse(game.cast_spell(269) or game.cast_spell(306))  # (monsters' powers)
+        strike, rift = bytearray(game.SPELL_SIZE), bytearray(game.SPELL_SIZE)
+        strike[0x1D], strike[0x1E] = 6 << 3 | 1, 8
+        rift[4] = 6 << 4 | 6
+        struct.pack_into("<HH", rift, 5, 0, 60)
+        log.game.spell_record = lambda spell: bytes({198: strike, 234: rift}[spell])
+        log.game.spell_name = lambda spell: {198: "Flame Strike", 234: "Rift"}[spell]
+
+        def rolls(spell, count, sides):
+            out = []
+            for _ in range(count):
+                record = bytearray(dicelog.Entry.SIZE)
+                struct.pack_into("<H", record, 6, 1)  # (each die a 1)
+                struct.pack_into("<4H", record, 20, count, sides, 0, spell)  # (the dice routine's arguments)
+                struct.pack_into("<2H", record, 48 + 6 - 2, spell, 12)  # (its caller's: the spell, the caster level)
+                record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
+                record[128:130] = dicelog.OVERLAY_TRAP
+                out += log.describe(dicelog.Entry.parse(bytes(record)), now=1.0)
+            return out
+        self.assertIn("Flame Strike damage: 6d8", "".join(rolls(198, 6, 8)))
+        self.assertIn("Rift lasts 6 rounds", "".join(rolls(234, 6, 6)))
+        record = bytearray(dicelog.Entry.SIZE)  # the target's magic resistance: a d100, the caller's (target, spell)
+        struct.pack_into("<2H", record, 20, 1, 100)
+        struct.pack_into("<2H", record, 48 + 6 - 2, 0, 198)
+        record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
+        log.describe(dicelog.Entry.parse(bytes(record)), now=1.0)
+        self.assertEqual(log._pending[-1].resistance[:2], (0, 198))
+        self.assertEqual(log._power_lasts(234, "6d6 = 6"), "")  # (only a monster's power is said so)
+
     def test_dispel_magic(self):
         """Dispel Magic at level 7 on Slig's Blessed (no such effect listed: nothing to weigh), as SL's line."""
         _, log = self.make()

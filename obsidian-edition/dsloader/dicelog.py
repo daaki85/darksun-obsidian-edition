@@ -5609,7 +5609,7 @@ class DiceLog:
         """"lasts 7 rounds" when DICE (a pending roll's text) are how long a monster's power's
         effect would last (the game rolls its record's dice for that before the saving throw),
         else ""."""
-        if spell is None or spell <= game.SPELL_COUNT or self.game.power_effect(spell) <= 0:
+        if spell is None or game.cast_spell(spell) or self.game.power_effect(spell) <= 0:
             return ""
         try:
             found = self.game.spell_duration(spell, 0, int(dice.rsplit("=", 1)[1]))
