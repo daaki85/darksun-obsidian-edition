@@ -364,9 +364,10 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   trap to the party's best for no XP. The XP comes once the find is
   kept, so a full pack never pays twice. `"key_xp":N` beside `pick` is the
   party award (N to each member) when the key opens it.
-* The SL search instructions `gift Hooded Lantern` and `gift Eternal
-  Light Coin` use the existing loose lantern and coin, one more of each:
-  nobody loses theirs, and with new items off both give a torch (1233).
+* The SL search instructions `gift Hooded Lantern`, `gift Eternal
+  Light Coin`, `gift Lantern of Continual Light` and `gift Lantern of
+  Continual Darkness` use the existing loose lights, one more of each:
+  nobody loses theirs, and with new items off all four give a torch (1233).
 * `gift Windlash` and `gift Arrowbane` move the matching item from the
   Bowyer and Kel respectively. `gift Amulet of Magic Resistance` takes
   Kel's amulet, `gift Great Sword +2` the Upper

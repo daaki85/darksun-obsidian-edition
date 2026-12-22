@@ -65,7 +65,8 @@ From the mod directory, check a disposable build with
   pair from appearing. Take the western path to avoid them.
   A keeper's box at (12,37), near the entrance, is trapped. A thief who
   opens it rolls their own skill and earns 250 XP alone; anyone else
-  leaves the trap to the party's best, for no XP. It holds 300 ceramic pieces.
+  leaves the trap to the party's best, for no XP. It holds 300 ceramic pieces
+  and a Lantern of Continual Light.
   Past column 60 a line warns of the stirring stones before the bend.
   A crushed sledge guard lies under fresh rubble at (61,61).
   Drink at the jars at (99,60) and rest at the fire pit at (96,66).
@@ -101,7 +102,9 @@ For the encounters and tabletop differences see the
 | 12 | `curse-ruins.json` | Open |
 | 21 | `fear-maze.json` | Indoors |
 
-House Tsalaxa's patriarch and matriarch live on Merchants' Isle.
+House Tsalaxa's patriarch and matriarch live on Merchants' Isle. The false
+patriarch's true form wears a Lantern of Continual Darkness: the dark falls
+as he changes and ends when he dies.
 
 ### Where to put the content
 
