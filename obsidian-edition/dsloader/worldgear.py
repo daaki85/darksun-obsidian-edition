@@ -380,7 +380,7 @@ def mend_items(gd) -> int:
     on the ground: each pass, as kalzith.mend), in one walk of its lists: the Flame Blade (an obsidian
     long sword +1, up to 2.18.0) made the Searing Blade, its type the obsidian short sword, +2, at its
     price now (its name, picture and Focus Heat are already the Searing Blade's); and a piece of
-    Grey's Scale with no plus (up to 2.21.8) made +2 (greyscale.py: its type is scale's AC 1 now). How
+    Grey's Scale with no plus (before 2.22.0) made +2 (greyscale.py: its type is scale's AC 1 now). How
     many were."""
     from . import greyscale, ring
     it = ring.Items(gd)
@@ -852,6 +852,8 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
         kind, = struct.unpack_from("<H", item, game.ITEM_TYPE)
         obj = -struct.unpack_from("<h", item)[0]
         out["RDFF", obj] = dataitems.item_object(item, numbers.get(kind, 0))
+    from . import kurzakweapons  # (what Kurzak's script sells for a broken weapon, whatever is on)
+    out.update(kurzakweapons.object_chunks({**chunks, **out}, numbers))
     from . import champions
     try:  # (a dead thri-kreen's body, for any that dies carrying something: DSCLOG's PROBE_WORN)
         out.update(champions.body_chunks(chunks))

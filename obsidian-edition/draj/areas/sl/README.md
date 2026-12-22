@@ -1,7 +1,7 @@
 # The City of Draj: maps in waiting
 
-Three maps for a chapter after the last battle, and what leads to them. The way in and out works; the city has no
-people or story yet, so all of it stays here, outside the Loader's search path and the release zip.
+Three maps for a chapter after the last battle, and what leads to them. The way in and out works and the
+market has its people; the villa and the pyramid are still empty, so all of it stays here, outside the Loader's search path and the release zip.
 
 | Slot | Layout | Built from | Sky |
 | --- | --- | --- | --- |
@@ -23,8 +23,23 @@ Everything waits for the game's own yes/no number 138, set when the last battle 
 - **The arena.** GPL 2 no longer starts bouts in the king's honor and GPL 3 lets the party out by the pens' corridor
   (hooks in `draj-market.json`).
 
-Saved numbers: 168 (bit 0 News, 1 In the city, 2 Arena quiet) and 169 (bit 0 Serf roll). Kept for this chapter and
-still free: 170, 195, 197. The five files need each other (`requires`), so the Loader takes all or none.
+## The market's people
+
+By day (06:00 to 18:00): the avenue, temple gate and post guards in pairs, the smith, the fruit seller, Izel, the hungry
+woman, the potter and a slave. By night: a watch of two on the avenue, and a deserter and a drinker in the pulque house.
+Ylakez, the weaver, the bartender and the dyer are always there. The temple gate can be passed only by night.
+
+- **The guards** ask once who the party belongs to. A good lie, 20 ceramic or going away lets them by. "We don't have
+  a master." starts a fight.
+- **The alarm.** That answer, or a dead guard, sets it, and every guard then attacks on sight. It dies down once night
+  falls or morning comes, seen to on the way up the pipe.
+- **Gear and stats.** The guards are 4th-level warriors (Veiled Alliance, PDF page 44) with the abilities of the pens'
+  Arena Guards, their armor class from the leather they wear and drop. They carry what the fields' guards do, and some
+  have a fruit. Only they can be looted. The townsfolk are 1st level and unarmed.
+
+Saved numbers: 168 (bit 0 News, 1 In the city, 2 Arena quiet, 3 Alarm, 4 Raised by day, 5 Guard passed, 6 Met Ylakez,
+7 Sickness known, 8 Grain asked, 9 Fed the hungry, 10 Weaver told), 169 (bit 0 Serf roll) and 170 (bits 0 to 6, who is
+out this visit). Kept for this chapter and still free: 195, 197. The five files need each other (`requires`), so the Loader takes all or none.
 
 ## Where things are (columns, rows)
 

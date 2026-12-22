@@ -27,7 +27,7 @@ for Acts 2 to 4.
 - Where Fermin is, how many lost items there are, Xarax's brewing time and Heat Exhaustion, in Wake of the Ravager.
 - A new character's level in the sequel: 6th or 7th, never 8th.
 - Dark Sun Recompiled: unzip it inside the mod's folder. Beside it, its own window doesn't find the mod.
-- Recompiled's Linux text told of an AppImage and built-in tools that 0.2.7 doesn't have; it now says from 0.2.8.
+- Recompiled's Linux text told of an AppImage and built-in tools that 0.2.7 doesn't have; it now says from 0.3.0.
 - Games unpacked with `innoextract` need their starting files copied, or they quit at once.
 
 ## Missing, now written
@@ -64,7 +64,7 @@ as chosen when Recompiled will start; the sequel's saves from GOG's shortcut, wh
 and earth clerics (GAME-BUGS and the player's guide are right only once it is fixed); a bare error on Linux with no
 DOSBox-X; five in the sequel's spells, difficulty and creation; four creature sizes that differ from *Terrors Beyond Tyr*.
 
-At the 0.2.8 release: take out Recompiled's text on 0.2.7's Linux download, and add its clicks on the outer map in a fight
+At the 0.3.0 release: take out Recompiled's text on 0.2.7's Linux download, and add its clicks on the outer map in a fight
 to the mod's README.
 
 ## Not verified

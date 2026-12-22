@@ -1099,6 +1099,9 @@ to check the clear approach to the seat.
   before the move. The party stops a row or two short of a map's edge: an exit strip on the last row is never
   reached. To walk to a map's foot use `click.py 160 175` (`walkto.py` aims too high there), and answer a yes/no box
   with the `y` or `n` key. [Draj](logs/2026-12-22-draj-way-in.md)
+- **A teleport beside someone who speaks on sight opens their line at once**, and the next `click.py` shuts it unseen:
+  take the picture before the click. A person speaks on sight once a visit. If the look pointer opens the USE screen,
+  Escape, `pointer.py walk 60 150`, and look again. [Draj](logs/2026-12-22-draj-market.md)
 - **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
@@ -1139,7 +1142,8 @@ to check the clear approach to the seat.
 
 - **Talk menus** (WHAT DO YOU SAY?): click the line, or press a number key: 1-5 choose the line at
   once, as the manual says (`xdotool key --window $W 2` chose Kurzak's second line, 5 his Goodbye).
-  **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a
+  **A menu shows ten replies at most**; the eleventh on can't be reached ([log](logs/2026-12-22-kurzak-weapons.md), with
+  where to click Kurzak from `pens-kurzak-door`). **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a
   click on it at 30,189. The game's talk key table, DSUN.EXE 7DDB0h: 1-5, Y, N, Up, PgUp, Down,
   PgDn; the Loader takes none of them ([an earlier note said they did
   nothing](HISTORY.md#message-boxes-and-yesno-questions)). The list scrolls: its down arrow is at

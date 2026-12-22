@@ -876,8 +876,10 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-kank-giants-heir.md) | The kank as an ant, the giants' side walk, their chief and the heir's bed, in both games |
 | [2026-12-22](2026-12-22-arena-new-creatures.md) | Our creatures in the arena: the silt runner pair beaten on the second trip, a random wave with a Floater, all eight in a test fight; any visit's fight reached in under two minutes |
 | [2026-12-22](2026-12-22-draj-way-in.md) | The way into Draj after the last battle: the serf, the sewers' pipe, the exits, the quiet arena |
+| [2026-12-22](2026-12-22-draj-market.md) | Draj's market by day and by night: its people, shops, guards and their alarm |
 | [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
 | [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
+| [2026-12-22](2026-12-22-kurzak-weapons.md) | Kurzak, bribed, sells another weapon for a broken one; a talk menu shows ten replies at most |
 | [2026-12-22](2026-12-22-celgor-dagger-figure.md) | Celgor's own figure in the opening show, drawn with a dagger |
 | [2026-12-22](2026-12-22-act-2-map-relief.md) | Act 2's maps (16, 24, 36) and the tunnel (22) with shade and fuller ground |
 | [2026-12-22](2026-12-22-draj-maps.md) | Draj: the old maps with the war won, and the three staged ones |
@@ -886,3 +888,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-ship-acts-2-4.md) | Acts 2 to 4 on the Loader's own build, before they shipped |
 | [2026-12-22](2026-12-22-docs-pictures-last.md) | The docs review's last part: 143 pictures opened, 14 retaken in the game or the Loader, two new ones of the Grey Isles; Celgor in the wrong figure in the opening show |
 | [2026-12-22](2026-12-22-wide-pictures-last.md) | The last eight pictures: the wide inventories and creation panels, Recompiled's arena and Tyr, Armor's charges and the backstab |
+| [2026-12-22](2026-12-22-kurzak-door-leaves.md) | Kurzak's door: the repair needs each leaf once, not two of one |

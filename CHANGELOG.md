@@ -59,6 +59,21 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
+day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
+**Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the
+fight began, on two of the Grey Isles too), a shop shows its own seller's face, and a crowded map no longer leaves someone
+out. **New: the area editor**: someone who talks first and fights later can carry loot.
+
+**Kurzak's door repair checks each leaf** (Shattered Lands, #1365, branch `claude/kurzak-door-leaves`). **Fixed**: the
+repair of the pens' barred doorway (`kurzakdoor.py`) counted the door's leaves together, so two open records of one leaf
+passed for both. Each leaf must now be there exactly once. No save is known to have hit it.
+
+**Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
+party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
+ceramic pieces of his flask, half on a won haggle; he takes the broken one (`kurzakweapons.py`). **Fixed**: a broken
+weapon handed over no longer writes an item report (`itemwatch.py`). **Dev**: `playtest/breakitem.py` breaks an item.
+
 **Three bugs the docs review found** (branch `claude/loot-celgor-area-order`). **Fixed**: Celgor wears his own grey
 mantle in the arena's opening show again (Shattered Lands; his dagger had given him the stock Defiler's figure,
 `celgor.py`). In the area editor, "Choose loot" works on a chest that has none yet (`areaeditstory.py`). A map of a
