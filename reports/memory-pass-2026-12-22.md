@@ -29,12 +29,14 @@ after the game and the heap's free blocks, in bytes, with the map open.
 |---|---:|---:|---|
 | Shattered Lands, DOSBox | 183 | 40 | 82,624 to 90,816 |
 | Shattered Lands, Recompiled | 104 | 37 | 189,152 to 194,272 |
-| Wake of the Ravager, DOSBox | RAVN | RAVM | RAVS |
-| Wake of the Ravager, Recompiled | RRN | RRM | RRS |
+| Wake of the Ravager, DOSBox | 75 | 17 | 68,960 to 75,440 |
+| Wake of the Ravager, Recompiled | 59 | 12 | 233,184 to 246,496 |
 
 - **No map had less each time.** Most of Shattered Lands' maps gave the same figure to the byte in rounds 1 and 6; the
   rest moved up and down by at most 5 KB, by what the map before had left loaded. With a menu or a fight's box up the map
   is away, and more is spare (up to 164,528).
+- **Wake of the Ravager's five maps with nothing on arrival** (51, 52, 54, 59, 62), six rounds in DOSBox: the same spare
+  memory to the byte from the first round to the sixth. On Recompiled it was the same to the byte from the third.
 - No effect was left over, and the picture slots stayed within 7 of the first round's on every map.
 - The heap had no free piece on the map: nothing is broken up.
 - **Wake of the Ravager's lowest** was 53,952, for a moment as the inventory opened. The warning comes at 24,576.

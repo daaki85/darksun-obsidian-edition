@@ -1,7 +1,10 @@
+import os
 import struct
+import sys
 import unittest
 
-from dsloader import heapcheck
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from dsloader import heapcheck  # noqa: E402
 
 LOAD = 0x0200
 
