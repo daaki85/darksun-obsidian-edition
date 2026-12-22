@@ -24,3 +24,13 @@ Pictures: the pull request's.
   the even darkening.
 - Looked at in DOSBox with every staged map in place: 36 (107,33) and (63,33), 24 (60,56),
   22 (88,54), 12 (56,52), 21 (22,14). Shade runs unbroken from each wall's foot. Arrivals only.
+
+## Shade from the wall's foot
+
+- The tunnel's shade starts at the rim of dirt round the rock and reaches 24 pixels east, as in the
+  game's tunnels. It follows the diagonal rock in one straight strip. Merchants' Isle's strip runs on
+  past the door steps. The outpost's shade has the tint of the game's village.
+- Looked at in DOSBox: 22 (38,24), (30,44) and (90,54), 36 (63,33) and (91,43), 24 (60,56). Arrivals
+  only. The sand grain after an arrival showed again at 36 (63,33).
+- `loadsave.sh` said "Cannot find the game window" twice: Xvfb had died with DOSBox still running and
+  `/tmp/.X55-lock` left behind. With the stale lock removed and Xvfb started again it loaded.

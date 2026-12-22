@@ -381,7 +381,7 @@ class Stock:
             # takes priority over the extra variation on a crowded map.
             primary = {ground[i]: imports[key] for i, key in edits.items()
                        if key in imports and ground[i] != imports[key]}
-            areashadows.apply(layout["shadows"], region, src, palette, objects, borrowed, primary)
+            areashadows.apply(layout["shadows"], region, src, palette, objects, borrowed, primary, edits)
         return {(k, i if k in ("GFFI", "TILE") else dst): v for (k, i), v in region.items()}, art
 
 
