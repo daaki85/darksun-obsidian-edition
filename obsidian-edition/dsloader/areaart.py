@@ -142,7 +142,8 @@ def local_art(layout):
     placed = {row[-1] for _, row in layout.get("objects", []) if row and isinstance(row[-1], int)}
     if layout["game"] == "wotr":
         return placed & FOUNTAINS.keys()
-    return {n for n in placed if drawn_shade(layout["source"], abs(n))}
+    # Placements are negative here, and the actors on them name the plain number.
+    return {sign for n in placed if drawn_shade(layout["source"], abs(n)) for sign in (n, -n)}
 
 
 class Imports:

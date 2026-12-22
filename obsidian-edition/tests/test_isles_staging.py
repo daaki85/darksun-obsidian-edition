@@ -60,6 +60,21 @@ class Staging(unittest.TestCase):
         after = art.decode_frame(imports.chunks["BMP ", pillar])[2]
         self.assertEqual(after, [[p + 18 if p is not None and 80 <= p < 86 else p for p in row] for row in before])
 
+    def test_an_action_follows_its_recoloured_scenery(self):
+        # The editor places scenery by negative number and names it by the positive one in actors.
+        for source, dst, obj in ((35, 24, 10158), (30, 22, 10158), (9, 36, 9008)):
+            with self.subTest(source=source):
+                layout = {"version": 1, "game": "sl", "source": source, "area": dst, "fill": 1,
+                          "tiles": [], "grid": [], "objects": [[None, [200, 304, 0, 0, -obj]]],
+                          "actors": [{"at": [200, 304, obj], "use": {"actions": [{"message": "A worn stone."}]}}],
+                          "shadows": {"scenery": [[200, 304, obj]]}}
+                imports = areaart.Imports(self.stock)
+                region, chunks = self.stock.build(layout, borrowed=imports)
+                self.assertEqual(imports.layout["actors"][0]["at"], [200, 304, imports.fountains[obj]])
+                scripts = {**self.stock.scripts, **chunks}
+                areas.doorway(scripts, layout)
+                areastory.compile_story(imports, region, scripts)
+
     def test_tunnel_replacements_share_only_their_own_reservations(self):
         for folder in (LIVE, STAGE):
             path = folder / "collapsed-tunnel.json"
