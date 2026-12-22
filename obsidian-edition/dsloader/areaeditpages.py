@@ -167,7 +167,9 @@ def record_page(dialog, title, rows, index, page, caption, new):
     bar = dialog.row()
 
     def add():
-        record = new()  # (refuses first, with the page still there)
+        if dialog.flush:
+            dialog.flush()
+        record = new()  # (either refuses first, with the page still there)
         rows().append(record)
         reload(dialog, lambda: page(dialog, len(rows())-1))
     dialog.button(bar, "New", lambda: dialog.attempt(add))

@@ -136,6 +136,24 @@ class Pages(unittest.TestCase):
         self.assertEqual(page.data["shifts"], [{"object": 267, "area": 4, "hours": [6, 18], "flag": "Roll",
                                                 "left": "Alive", "away": [[91, 28]]}])
 
+    def test_new_keeps_the_record_before(self):
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test",
+                          "flags": {"Roll": 197, "Again": 196, "Away": {"number": 178, "bit": 0},
+                                    "Off": {"number": 178, "bit": 1}}})
+        page.data["actors"] = [{"at": [1, 1, 1], "mood": "peaceful", "group": "Band"}]
+        page.switch(lambda: areaeditpages.visits_page(page))
+        self.press(page, "New")
+        self.widgets(page, "Text")[0].insert("1.0", "if hour 18 6")
+        self.press(page, "New")
+        self.assertEqual([row.get("if") for row in page.data["encounter"]], [{"hour": [18, 6]}, None])
+        page.switch(lambda: areaeditpages.hours_page(page))
+        self.press(page, "New")
+        number = self.widgets(page, "Entry")[0]
+        number.delete(0, "end")
+        number.insert(0, "267")
+        self.press(page, "New")
+        self.assertEqual([row["object"] for row in page.data["shifts"]], [267, 0])
+
     def test_the_map(self):
         page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": {"Dark": 197}})
         page.switch(lambda: areaeditpages.map_page(page))
