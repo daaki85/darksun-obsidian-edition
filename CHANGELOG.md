@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.8 ([release notes](release-notes/v2.21.8.md)).
 
+**Kurzak sells weapons** (Shattered Lands, #1362, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
+party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
+ceramic pieces of his flask, half on a won haggle; he takes the broken one (`kurzakweapons.py`). **Fixed**: a broken
+weapon handed over no longer writes an item report (`itemwatch.py`). **Dev**: `playtest/breakitem.py` breaks an item.
+
 **Three bugs the docs review found** (#1364, branch `claude/loot-celgor-area-order`). **Fixed**: Celgor wears his own grey
 mantle in the arena's opening show again (Shattered Lands; his dagger had given him the stock Defiler's figure,
 `celgor.py`). In the area editor, "Choose loot" works on a chest that has none yet (`areaeditstory.py`). A map of a

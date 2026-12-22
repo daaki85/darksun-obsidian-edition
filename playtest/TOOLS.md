@@ -16,6 +16,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `bodyitems.py` | each Dead Body on the map (object 1101 or the thri-kreen's 2666), its things: item, name, type, plus, power, value, name number and +02h, and the type's worn place, weight and flags. |
 | `bodywatch.py` | polls the map's things for bodies (objects 1101 and the thri-kreen's 2666) every 0.3 s and appends each change to $WORK/bodywatch.log with the dice log's line count and whether a fight is on, and the changed records'... |
 | `boxclick.sh` | click a waiting message away by clicking ON it (160, 20, the speech box at the top): a click wherever the pointer happens to be (after a drag, say) didn't always count (2026-11-01) |
+| `breakitem.py ITEM ... [money=N]` | breaks each item (its number in the item table, itemlists.py's) as the game does when a weapon breaks in a fight (DSUN.EXE 59E96h: type 107, "Broken Weapon", picture 1210, no value), and sets the party's money. |
 | `buildcheck.py [NAME...]` | checks the DSCLOG running in DOSBox is the build in obsidian-edition/dos. |
 | `buildcheck_syms.py` | read NASM symbol maps for the two DOS helpers (the tests' build_map, one reader for the tests and the playtest tools; |
 | `cachelist.py [all]` | the game's picture cache: the slots taken, the STALE ones, and with "all" every slot. |

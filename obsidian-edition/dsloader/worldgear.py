@@ -852,6 +852,8 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
         kind, = struct.unpack_from("<H", item, game.ITEM_TYPE)
         obj = -struct.unpack_from("<h", item)[0]
         out["RDFF", obj] = dataitems.item_object(item, numbers.get(kind, 0))
+    from . import kurzakweapons  # (what Kurzak's script sells for a broken weapon, whatever is on)
+    out.update(kurzakweapons.object_chunks({**chunks, **out}, numbers))
     from . import champions
     try:  # (a dead thri-kreen's body, for any that dies carrying something: DSCLOG's PROBE_WORN)
         out.update(champions.body_chunks(chunks))

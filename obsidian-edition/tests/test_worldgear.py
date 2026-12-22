@@ -544,12 +544,14 @@ class DataTests(unittest.TestCase):
 
     def test_switches(self):
         """The plain weapons, the magic ones (and the cloak's object), the bone scale set: each by
-        its switch."""
-        from dsloader import bonescale, dataitems as d
+        its switch. What Kurzak sells is made whatever is on."""
+        from dsloader import bonescale, dataitems as d, kurzakweapons
+        kurzaks = set(kurzakweapons.object_chunks(self.chunks, {}))
+        self.assertIn(("RDFF", kurzakweapons.PICK), kurzaks)
         none = worldgear.data_chunks(self.chunks, {"world_gear": False, "world_magic": False, "pens_gear": False})
-        self.assertEqual(none, {})
+        self.assertEqual(set(none), kurzaks)
         pens = worldgear.data_chunks(self.chunks, {"world_gear": False, "world_magic": False})
-        self.assertEqual(set(pens), {("RDFF", 1564)})
+        self.assertEqual(set(pens) - kurzaks, {("RDFF", 1564)})
         self.assertEqual([icons.which(r) for r in d.items_of(pens[("RDFF", 1564)])[2:]], [None, None, "Bone Helm"])
         self.assertEqual([r[:2] for r in d.items_of(pens[("RDFF", 1564)])[2:4]], [bonescale.ARM[:2], bonescale.LEG[:2]])
         magic = worldgear.data_chunks(self.chunks, {"world_gear": False, "pens_gear": False})
