@@ -7,6 +7,7 @@ every item of the sequel (Wake of the Ravager) is. Shattered Lands' items are on
 
 - [Wake of the Ravager's items](#wake-of-the-ravagers-items): [magic weapons](#magic-weapons-in-the-sequel),
   [missile weapons](#missile-weapons-and-ammunition-in-the-sequel), [by weapon spec](#by-weapon-spec-in-the-sequel),
+  [by class](#magic-weapons-by-class-in-the-sequel),
   [body armour](#body-armour-in-the-sequel), [arm and leg armour](#arm-and-leg-armour-in-the-sequel),
   [head](#head-in-the-sequel), [shields and gloves](#shields-and-gloves-in-the-sequel), [other worn
   items](#other-worn-items-in-the-sequel), [held items](#held-or-used-from-the-pack-in-the-sequel),
@@ -146,6 +147,30 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 | Trikal | Wooden Trikal +2 |
 | Javelin | Obsidian Javelin +2, Javelin Lightning |
 | Darts | Darts +1 |
+
+### Magic weapons by class in the sequel
+
+The same rules hold as in [Shattered Lands](ITEMS.md#magic-weapons-by-class): the sequel's weapons
+are usable by the classes Shattered Lands' weapons of the same kind and material are (the Loader
+gives them Shattered Lands' lists; Agafari Sage, of a kind and material Shattered Lands hasn't, by its
+rule for wooden weapons), and the kits' rules are as there. The weapons are those of the table above, and the
+Net +1 (no weapon spec: the game's own list). The mod's are marked \*. Of these, Short Sword +3 and
++1, Pick +3 and +1, and Great Axe and Polearm +1 are metal; Short Sword and Cahulaks +2
+obsidian; Pick +2 stone; Great Axe and Polearm +2 and Cahulaks +1 bone.
+
+| Class | The sequel's magic weapons |
+|---|---|
+| Fighter | every one but the double spears and the trikal (gladiators' alone) |
+| Gladiator | every one |
+| Ranger | every one but the double spears and the trikal |
+| Thief | every one but the double spears, the trikal and the javelins |
+| Preserver | the daggers (Sandstrider, the Stone and Metal Daggers), the quarterstaffs and Staff Paralysis, the slings, the staff slings, Darts +1 |
+| Cleric of air | the daggers, the cahulaks, Chatchka +1, Bow/Accuracy, the slings, the staff slings, the javelins, Darts +1 |
+| Cleric of earth | the long swords, the clubs, the daggers, the short swords, Promere Hammer, Jasmine, the Metal Axes, Obsidian Great Axe +3, Great Axe\* +1, the picks, the quarterstaffs and Staff Paralysis, Polearm\* +1, Cahulaks\* +2, Chatchka +1, Bow/Accuracy, the two-handed swords, the lotulises, the javelins, Darts +1, Net +1 |
+| Cleric of fire | Obsidian Longsword +2, Short Sword\* +2, Obsidian Great Axe +3, Cahulaks\* +2, Chatchka +1, the two-handed swords, the javelins |
+| Cleric of water | Agafari Sage, the clubs, the Bone Maces, Great Axe\* +2, the quarterstaffs and Staff Paralysis, Bone Polearm +3, Polearm\* +2, the gythkas, Bone Cahulaks +3, Cahulaks\* +1, Bow/Accuracy, Darts +1, Net +1 |
+| Druid | every one but the great axes, the two-handed swords, the double spears and the trikal |
+| Psionicist | the daggers, Short Sword\* +2, the clubs, Chatchka +1, Bow/Accuracy, Darts +1; with another class, also those its other class's lists allow, as in Shattered Lands |
 
 ### Body armour in the sequel
 
