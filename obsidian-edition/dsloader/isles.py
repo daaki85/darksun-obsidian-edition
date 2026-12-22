@@ -206,7 +206,8 @@ def creature(stock, objects, ref, number, sheets=None):
     # change all the others' max HP, attacks, saves and defences.
     identity = number
     if rules and sheets is not None:
-        identity = sheets.setdefault((rules, tuple(values[k] for k in LIMITS if k != "side")), number)
+        identity = sheets.setdefault((rules, tuple(values[k] for k in LIMITS if k != "side"),
+                                      tuple(values["abilities"])), number)
     struct.pack_into("<h", s, b(0x10), -identity)
     data = dataitems.chunk([r._replace(data=bytes(buf)) for r, buf in zip(rows, (c, s))], end)
     return dataitems.renumbered(data, number)

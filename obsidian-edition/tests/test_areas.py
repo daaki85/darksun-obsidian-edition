@@ -548,6 +548,23 @@ class AreaChecks:
             else:
                 self.assertEqual(face, 0)
 
+    def test_isles_sheets_split_by_abilities(self):
+        # Both engines share a sheet by its signed owner word: figures with other abilities need their own
+        # (Codex's review on #1359, 2026-12-22).
+        import struct
+        from dsloader import areaart, dataitems, isles
+        imports = areaart.Imports(self.stock)
+        rav = self.game == "wotr"
+
+        def owner(abilities):
+            ref = dict(isles.reference(self.stock, "silt-spearman"), stats={"abilities": abilities})
+            records, _ = dataitems.records(imports.chunks["RDFF", isles.build(imports, ref)])
+            return struct.unpack_from("<h", records[1].data, 14 if rav else 16)[0]
+
+        first = owner([17, 18, 18, 12, 16, 12])
+        self.assertNotEqual(first, owner([12, 18, 18, 12, 16, 12]))
+        self.assertEqual(first, owner([17, 18, 18, 12, 16, 12]))
+
     def test_isles_book_sheets(self):
         import struct
         from dsloader import areaart, areasheet, dataitems, isles, islesrules, sizes
